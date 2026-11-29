@@ -24,6 +24,7 @@ final readonly class PlanetaryRevenueCalculator
         private PlanetSchematicTypeRepository $schematicTypeRepository,
         private PlanetaryProductionCalculator $productionCalculator,
         private WalletReadingStateReader $walletReadingStateReader,
+        private PlanetaryEstimatePricer $estimatePricer,
     ) {
     }
 

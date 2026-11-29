@@ -29,7 +29,7 @@ const REVENUE: PlanetaryRevenue = {
   realisedChange: 12.5,
   realisedDaily: [{ date: '2026-11-16', amount: 4_000_000 }],
   realisedContributors: [{ characterId: 7, characterName: 'Ilyra Castell', value: 4_000_000 }],
-  estimate: { dailyIsk: 500_000, periodIsk: 15_000_000, contributors: [{ characterId: 7, characterName: 'Ilyra Castell', value: 15_000_000 }] },
+  estimate: { dailyIsk: 500_000, periodIsk: 15_000_000, contributors: [{ characterId: 7, characterName: 'Ilyra Castell', value: 15_000_000 }], source: 'hub', followedTemplateName: null, feeRate: 0.075, unpricedTypeCount: 0 },
   toFix: [
     { characterId: 8, characterName: 'Doran Vex', planetId: 40009081, planetName: 'Perimeter II', solarSystemName: 'Perimeter' },
     { characterId: 8, characterName: 'Doran Vex', planetId: 40009082, planetName: 'Perimeter III', solarSystemName: 'Perimeter' },
@@ -124,6 +124,47 @@ describe('PiRevenueTab estimate assumption', () => {
     const wrapper = await mountTab(REVENUE, 'fr')
 
     expect(wrapper.text()).toContain('aucun réapprovisionnement des entrées')
+  })
+})
+
+describe('PiRevenueTab estimate valuation', () => {
+  const FOLLOWED_ESTIMATE = { ...REVENUE.estimate, source: 'jita-sell', followedTemplateName: 'Followed plan', feeRate: 0.075 }
+
+  it('names in English the source of the plan the production is valued at, net of tax and broker', async () => {
+    const wrapper = await mountTab({ ...REVENUE, estimate: FOLLOWED_ESTIMATE })
+
+    expect(wrapper.text()).toContain('production valued at Jita sell, net of sales tax and broker fee')
+  })
+
+  it('names in French the source of the plan the production is valued at, net de taxe et courtier', async () => {
+    const wrapper = await mountTab({ ...REVENUE, estimate: FOLLOWED_ESTIMATE }, 'fr')
+
+    expect(wrapper.text()).toContain('production valorisée au sell Jita, net de taxe de vente et de frais de courtier')
+  })
+
+  it('names the hub when no plan is followed', async () => {
+    const wrapper = await mountTab()
+
+    expect(wrapper.text()).toContain('production valued at Hub, net of sales tax and broker fee')
+  })
+
+  it('says the figure is gross when the fees of the seller are unknown instead of calling it net', async () => {
+    const wrapper = await mountTab({ ...REVENUE, estimate: { ...REVENUE.estimate, feeRate: null } })
+
+    expect(wrapper.text()).toContain('gross')
+    expect(wrapper.text()).not.toContain('net of sales tax and broker fee')
+  })
+
+  it('states the number of products without a price instead of counting them as zero', async () => {
+    const wrapper = await mountTab({ ...REVENUE, estimate: { ...REVENUE.estimate, unpricedTypeCount: 2 } })
+
+    expect(wrapper.get('[data-testid="estimate-unpriced"]').text()).toContain('2 products without a price')
+  })
+
+  it('shows no unpriced line when every product has a price', async () => {
+    const wrapper = await mountTab()
+
+    expect(wrapper.find('[data-testid="estimate-unpriced"]').exists()).toBe(false)
   })
 })
 

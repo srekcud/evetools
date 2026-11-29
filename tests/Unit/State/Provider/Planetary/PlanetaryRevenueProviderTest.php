@@ -15,6 +15,8 @@ use App\Repository\Sde\PlanetSchematicTypeRepository;
 use App\Service\Industry\SellOrders\ProjectSellOrder;
 use App\Service\Industry\SellOrders\ProjectSellOrders;
 use App\Service\Industry\SellOrders\ProjectSellOrdersReader;
+use App\Service\Planetary\PlanetaryEstimatePricer;
+use App\Service\Planetary\PlanetaryEstimatePricing;
 use App\Service\Planetary\PlanetaryProductionCalculator;
 use App\Service\Planetary\PlanetaryProductTypes;
 use App\Service\Planetary\PlanetaryRevenueCalculator;
@@ -129,7 +131,9 @@ final class PlanetaryRevenueProviderTest extends TestCase
         $schematicTypeRepository = $this->createStub(PlanetSchematicTypeRepository::class);
         $schematicTypeRepository->method('getSchematicMap')->willReturn([]);
         $productionCalculator = $this->createStub(PlanetaryProductionCalculator::class);
-        $productionCalculator->method('calculateTotalDailyIsk')->willReturn(0.0);
+        $productionCalculator->method('sellableDailyQuantities')->willReturn([]);
+        $pricer = $this->createStub(PlanetaryEstimatePricer::class);
+        $pricer->method('forUser')->willReturn(new PlanetaryEstimatePricing('hub', null, 0.0, []));
 
         $calculator = new PlanetaryRevenueCalculator(
             $this->createStub(CachedWalletTransactionRepository::class),
@@ -137,6 +141,7 @@ final class PlanetaryRevenueProviderTest extends TestCase
             $schematicTypeRepository,
             $productionCalculator,
             new WalletReadingStateReader($this->createStub(CharacterWalletReadingRepository::class)),
+            $pricer,
         );
 
         $productTypes = $this->createStub(PlanetaryProductTypes::class);

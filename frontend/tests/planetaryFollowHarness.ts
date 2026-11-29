@@ -52,7 +52,7 @@ export function revenueOf(realisedIsk: number, days: number): PlanetaryRevenue {
     realisedChange: null,
     realisedDaily: [],
     realisedContributors: [],
-    estimate: { dailyIsk: 0, periodIsk: 0, contributors: [] },
+    estimate: { dailyIsk: 0, periodIsk: 0, contributors: [], source: 'hub', followedTemplateName: null, feeRate: 0.075, unpricedTypeCount: 0 },
     toFix: [],
     unsyncedWallets: [],
     sellOrders: { orders: [], charactersToReconnect: [], syncedAt: null },

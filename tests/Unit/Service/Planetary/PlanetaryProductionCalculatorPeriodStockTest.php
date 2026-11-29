@@ -187,7 +187,7 @@ final class PlanetaryProductionCalculatorPeriodStockTest extends TestCase
         $extractor->setExtractorProductTypeId(self::INPUT_TYPE_ID);
         $extractor->setExtractorCycleTime(self::CYCLE_SECONDS);
         $extractor->setExtractorQtyPerCycle($quantityPerCycle);
-        $extractor->setExpiryTime(new \DateTimeImmutable('+1 day'));
+        $extractor->setExpiryTime(new \DateTimeImmutable('+1 year'));
 
         return $extractor;
     }

@@ -75,6 +75,15 @@ class PlanetaryProductionCalculator
 
     /**
      * @param PlanetaryColony[] $colonies
+     * @return array<int, float>
+     */
+    public function sellableDailyQuantities(array $colonies, ?int $periodDays = null): array
+    {
+        return [];
+    }
+
+    /**
+     * @param PlanetaryColony[] $colonies
      */
     public function calculatePeriodIsk(array $colonies, int $days): float
     {

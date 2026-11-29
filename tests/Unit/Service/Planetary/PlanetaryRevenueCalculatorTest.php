@@ -15,6 +15,8 @@ use App\Repository\CachedWalletTransactionRepository;
 use App\Repository\CharacterWalletReadingRepository;
 use App\Repository\PlanetaryColonyRepository;
 use App\Repository\Sde\PlanetSchematicTypeRepository;
+use App\Service\Planetary\PlanetaryEstimatePricer;
+use App\Service\Planetary\PlanetaryEstimatePricing;
 use App\Service\Planetary\PlanetaryProductionCalculator;
 use App\Service\Planetary\PlanetaryRevenueCalculator;
 use App\Service\Sync\WalletReadingStateReader;
@@ -186,6 +188,61 @@ final class PlanetaryRevenueCalculatorTest extends TestCase
         );
     }
 
+    #[Group('issue-1489')]
+    public function testTheEstimateIsValuedAtTheSalePriceOfTheSourceNetOfTheFeesWhateverThePeriod(): void
+    {
+        $first = $this->character(2112000001, 'Pilot One');
+        $second = $this->character(2112000002, 'Pilot Two');
+        $report = $this->report(
+            [],
+            [$first, $second],
+            [$this->factoryColony($first, 40000001), $this->factoryColony($second, 40000002)],
+            dailyIskByCharacter: [2112000001 => 10.0, 2112000002 => 30.0],
+            pricing: new PlanetaryEstimatePricing('jita-sell', 'Followed plan', 0.075, [self::COOLANT => 1_000.0]),
+        );
+
+        $this->assertEqualsWithDelta(40 * 925.0, $report['estimate']['dailyIsk'], 0.01);
+        $this->assertEqualsWithDelta(40 * 925.0 * self::DAYS, $report['estimate']['periodIsk'], 0.01);
+        $this->assertEqualsWithDelta(30 * 925.0 * self::DAYS, $report['estimate']['contributors'][0]['value'], 0.01);
+        $this->assertEqualsWithDelta(10 * 925.0 * self::DAYS, $report['estimate']['contributors'][1]['value'], 0.01);
+    }
+
+    #[Group('issue-1489')]
+    public function testTheEstimateNamesItsPriceSourceItsFeeRateAndTheTypesItCouldNotPrice(): void
+    {
+        $pilot = $this->character(2112000001, 'Pilot One');
+        $report = $this->report(
+            [],
+            [$pilot],
+            [$this->factoryColony($pilot, 40000001)],
+            dailyIskByCharacter: [2112000001 => 10.0],
+            pricing: new PlanetaryEstimatePricing('jita-sell', 'Followed plan', 0.075, [self::COOLANT => null]),
+        );
+
+        $this->assertSame('jita-sell', $report['estimate']['source']);
+        $this->assertSame('Followed plan', $report['estimate']['followedTemplateName']);
+        $this->assertSame(0.075, $report['estimate']['feeRate']);
+        $this->assertSame(1, $report['estimate']['unpricedTypeCount']);
+        $this->assertSame(0.0, $report['estimate']['periodIsk']);
+    }
+
+    #[Group('issue-1489')]
+    public function testTheEstimateIsGrossAndSaysSoWhenTheFeesOfTheSellerAreUnknown(): void
+    {
+        $pilot = $this->character(2112000001, 'Pilot One');
+        $report = $this->report(
+            [],
+            [$pilot],
+            [$this->factoryColony($pilot, 40000001)],
+            dailyIskByCharacter: [2112000001 => 10.0],
+            pricing: new PlanetaryEstimatePricing('hub', null, null, [self::COOLANT => 1_000.0]),
+        );
+
+        $this->assertNull($report['estimate']['feeRate']);
+        $this->assertNull($report['estimate']['followedTemplateName']);
+        $this->assertEqualsWithDelta(10_000.0, $report['estimate']['dailyIsk'], 0.01);
+    }
+
     public function testProducingColoniesOfCharactersThatDoNotSellAreNotToFixWhileAnotherCharacterOfTheAccountSells(): void
     {
         $selling = $this->character(2112000001, 'Pilot One');
@@ -311,7 +368,7 @@ final class PlanetaryRevenueCalculatorTest extends TestCase
      * @param array<int, float> $periodIskByCharacter
      * @return array<string, mixed>
      */
-    private function report(array $sales, array $characters, array $colonies, array $dailyIskByCharacter = [], array $unreadWalletCharacterIds = [], array $periodIskByCharacter = []): array
+    private function report(array $sales, array $characters, array $colonies, array $dailyIskByCharacter = [], array $unreadWalletCharacterIds = [], array $periodIskByCharacter = [], ?PlanetaryEstimatePricing $pricing = null): array
     {
         $user = new User();
         foreach ($characters as $character) {
@@ -345,28 +402,21 @@ final class PlanetaryRevenueCalculatorTest extends TestCase
             [self::ROBOTICS, 'P3'],
             [self::WATER, null],
         ]);
-        $productionCalculator->method('calculateTotalDailyIsk')->willReturnCallback(
-            static function (array $colonies) use ($dailyIskByCharacter): float {
-                $total = 0.0;
-                foreach ($colonies as $colony) {
-                    $total += $dailyIskByCharacter[$colony->getCharacter()->getEveCharacterId()] ?? 0.0;
-                }
-
-                return $total;
-            },
-        );
-
-        $productionCalculator->method('calculatePeriodIsk')->willReturnCallback(
-            static function (array $colonies, int $days) use ($dailyIskByCharacter, $periodIskByCharacter): float {
+        $productionCalculator->method('sellableDailyQuantities')->willReturnCallback(
+            static function (array $colonies, ?int $periodDays = null) use ($dailyIskByCharacter, $periodIskByCharacter): array {
                 $total = 0.0;
                 foreach ($colonies as $colony) {
                     $eveCharacterId = $colony->getCharacter()->getEveCharacterId();
-                    $total += $periodIskByCharacter[$eveCharacterId] ?? ($dailyIskByCharacter[$eveCharacterId] ?? 0.0) * $days;
+                    $dailyIsk = $dailyIskByCharacter[$eveCharacterId] ?? 0.0;
+                    $total += $periodDays === null ? $dailyIsk : ($periodIskByCharacter[$eveCharacterId] ?? $dailyIsk * $periodDays) / $periodDays;
                 }
 
-                return $total;
+                return $total === 0.0 ? [] : [self::COOLANT => $total];
             },
         );
+
+        $pricer = $this->createStub(PlanetaryEstimatePricer::class);
+        $pricer->method('forUser')->willReturn($pricing ?? new PlanetaryEstimatePricing('hub', null, 0.0, [self::COOLANT => 1.0]));
 
         $readings = array_map(
             fn (Character $character): CharacterWalletReading => (new CharacterWalletReading())
@@ -381,7 +431,7 @@ final class PlanetaryRevenueCalculatorTest extends TestCase
         $readingRepository = $this->createStub(CharacterWalletReadingRepository::class);
         $readingRepository->method('findByCharacters')->willReturn($readings);
 
-        return (new PlanetaryRevenueCalculator($transactionRepository, $colonyRepository, $schematicTypeRepository, $productionCalculator, new WalletReadingStateReader($readingRepository)))
+        return (new PlanetaryRevenueCalculator($transactionRepository, $colonyRepository, $schematicTypeRepository, $productionCalculator, new WalletReadingStateReader($readingRepository), $pricer))
             ->calculate($user, new \DateTimeImmutable(self::NOW), self::DAYS);
     }
 
