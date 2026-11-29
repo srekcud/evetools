@@ -9,6 +9,7 @@ use App\Industry\Application\InventionRecipe;
 use App\Industry\Infrastructure\Sde\SdeInventionCatalog;
 use App\Tests\Integration\IntegrationTestCase;
 use Doctrine\DBAL\Connection;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Adapter of the InventionCatalog port over the SDE tables (ADR-0009, spec R8): the T2 product is manufactured
@@ -48,6 +49,8 @@ final class SdeInventionCatalogTest extends IntegrationTestCase
     private const int SYNTHETIC_T2_PRODUCT = 990_000_103;
     private const int SYNTHETIC_T2_BLUEPRINT = 990_000_104;
     private const int SYNTHETIC_RELIC = 990_000_105;
+    private const int SYNTHETIC_MALFUNCTIONING_RELIC = 990_000_106;
+    private const int SYNTHETIC_WRECKED_RELIC = 990_000_107;
     private const int SYNTHETIC_MATERIAL = 990_000_110;
 
     private Connection $connection;
@@ -138,6 +141,82 @@ final class SdeInventionCatalogTest extends IntegrationTestCase
             self::DATACORE_ELECTRONIC_ENGINEERING => 2,
             self::SYNTHETIC_RELIC => 1,
         ], $this->datacoreQuantitiesPerAttempt($invention));
+    }
+
+    #[Group('issue-1473')]
+    public function testRelicsOfListsEveryRelicOfTheProductWithItsOwnProbabilityAndRunsHighestRunsFirst(): void
+    {
+        $this->insertProductInventedFromThreeRelics();
+
+        $relics = $this->catalog()->relicsOf(self::SYNTHETIC_T2_PRODUCT);
+
+        $this->assertSame(
+            [self::SYNTHETIC_RELIC, self::SYNTHETIC_MALFUNCTIONING_RELIC, self::SYNTHETIC_WRECKED_RELIC],
+            array_map(static fn (InventionRecipe $relic): int => $relic->t1BlueprintTypeId, $relics),
+        );
+        $this->assertSame([0.26, 0.21, 0.14], array_map(static fn (InventionRecipe $relic): ?float => $relic->baseProbability, $relics));
+        $this->assertSame([20, 10, 3], array_map(static fn (InventionRecipe $relic): int => $relic->baseRuns->value, $relics));
+    }
+
+    #[Group('issue-1473')]
+    public function testInventionFromAChosenRelicReadsItsOwnProbabilityAndRunsAndConsumesThatRelic(): void
+    {
+        $this->insertProductInventedFromThreeRelics();
+
+        $invention = $this->catalog()->inventionOf(self::SYNTHETIC_T2_PRODUCT, self::SYNTHETIC_WRECKED_RELIC);
+
+        $this->assertNotNull($invention);
+        $this->assertSame(self::SYNTHETIC_WRECKED_RELIC, $invention->t1BlueprintTypeId);
+        $this->assertNull($invention->t1ProductTypeId);
+        $this->assertSame(0.14, $invention->baseProbability);
+        $this->assertSame(3, $invention->baseRuns->value);
+        $this->assertSame([
+            self::DATACORE_ELECTRONIC_ENGINEERING => 2,
+            self::SYNTHETIC_WRECKED_RELIC => 1,
+        ], $this->datacoreQuantitiesPerAttempt($invention));
+    }
+
+    #[Group('issue-1473')]
+    public function testInventionWithoutChosenRelicKeepsTheRelicOfTheHighestRuns(): void
+    {
+        $this->insertProductInventedFromThreeRelics();
+
+        $invention = $this->catalog()->inventionOf(self::SYNTHETIC_T2_PRODUCT);
+
+        $this->assertNotNull($invention);
+        $this->assertSame(self::SYNTHETIC_RELIC, $invention->t1BlueprintTypeId);
+        $this->assertSame(20, $invention->baseRuns->value);
+    }
+
+    #[Group('issue-1473')]
+    public function testInventionFromASourceWhichIsNotARelicOfTheProductIsRefused(): void
+    {
+        $this->insertProductInventedFromThreeRelics();
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->catalog()->inventionOf(self::SYNTHETIC_T2_PRODUCT, self::TRITANIUM);
+    }
+
+    #[Group('issue-1473')]
+    public function testProductInventedFromAT1BlueprintHasNoRelicToChoose(): void
+    {
+        $this->insertHobgoblinBlueprints();
+
+        $this->assertSame([], $this->catalog()->relicsOf(self::HOBGOBLIN_II));
+    }
+
+    private function insertProductInventedFromThreeRelics(): void
+    {
+        $this->insertBlueprint(self::SYNTHETIC_T2_BLUEPRINT, self::ACTIVITY_MANUFACTURING, self::SYNTHETIC_T2_PRODUCT, 1, [self::SYNTHETIC_MATERIAL => 1]);
+        foreach ([
+            [self::SYNTHETIC_RELIC, 20, 0.26],
+            [self::SYNTHETIC_MALFUNCTIONING_RELIC, 10, 0.21],
+            [self::SYNTHETIC_WRECKED_RELIC, 3, 0.14],
+        ] as [$relic, $runs, $probability]) {
+            $this->insertActivity($relic, self::ACTIVITY_INVENTION, [self::DATACORE_ELECTRONIC_ENGINEERING => 2]);
+            $this->insertActivityProduct($relic, self::ACTIVITY_INVENTION, self::SYNTHETIC_T2_BLUEPRINT, $runs, $probability);
+        }
     }
 
     private function catalog(): SdeInventionCatalog

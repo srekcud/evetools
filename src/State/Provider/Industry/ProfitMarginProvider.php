@@ -11,6 +11,7 @@ use App\Constant\EveConstants;
 use App\Entity\Character;
 use App\Entity\User;
 use App\Industry\Application\Decryptors;
+use App\Industry\Application\InventionCatalog;
 use App\Repository\IndustryUserSettingsRepository;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
 use App\Service\Industry\AnalysisSolarSystems;
@@ -37,6 +38,7 @@ class ProfitMarginProvider implements ProviderInterface
         private readonly IndustryUserSettingsRepository $settingsRepository,
         private readonly Decryptors $decryptors,
         private readonly SellerSalesFeesResolver $salesFeesResolver,
+        private readonly InventionCatalog $inventions,
     ) {
     }
 

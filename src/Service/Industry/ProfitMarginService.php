@@ -71,6 +71,7 @@ class ProfitMarginService
         ?User $user,
         int $reactionSolarSystemId,
         ?Character $inventor = null,
+        ?int $relicTypeId = null,
     ): array {
         $decryptors = $this->decryptors->all();
         $skillLevels = $this->inventorSkills->levelsFor($typeId, $inventor);

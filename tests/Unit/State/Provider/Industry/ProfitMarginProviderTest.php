@@ -10,8 +10,11 @@ use App\Entity\Character;
 use App\Entity\IndustryUserSettings;
 use App\Entity\User;
 use App\Industry\Application\Decryptors;
+use App\Industry\Application\InventionCatalog;
+use App\Industry\Application\InventionRecipe;
 use App\Industry\Domain\Decryptor;
 use App\Industry\Domain\Multiplier;
+use App\Industry\Domain\Runs;
 use App\Repository\IndustryUserSettingsRepository;
 use App\Service\Industry\SalesFees\SalesFees;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
@@ -56,6 +59,8 @@ class ProfitMarginProviderTest extends TestCase
     private const int HYDROGEN_FUEL_BLOCK_TYPE_ID = 4246;
     private const int PROCESS_DECRYPTOR = 34205;
     private const int UNKNOWN_DECRYPTOR = 34299;
+    private const int INTACT_RELIC_TYPE_ID = 990_000_201;
+    private const int WRECKED_RELIC_TYPE_ID = 990_000_202;
     private const string OWN_CHARACTER_ID = '0192f5a0-7c1e-7d2a-9b4e-3a5c6d7e8f90';
     private const string FOREIGN_CHARACTER_ID = '0192f5a0-7c1e-7d2a-9b4e-3a5c6d7e8faa';
 
@@ -716,6 +721,57 @@ class ProfitMarginProviderTest extends TestCase
             ->provide(new Get(), ['typeId' => (string) self::HAIL_L_TYPE_ID]);
     }
 
+    #[Group('issue-1473')]
+    public function testChosenRelicIsPassedToTheAnalysis(): void
+    {
+        $profitMarginService = $this->createMock(ProfitMarginService::class);
+        $profitMarginService->expects($this->once())
+            ->method('analyze')
+            ->with(...[...array_fill(0, 11, $this->anything()), self::WRECKED_RELIC_TYPE_ID])
+            ->willReturn($this->analysis());
+
+        $this->provider(new User(), new Request(['relicTypeId' => (string) self::WRECKED_RELIC_TYPE_ID]), $profitMarginService, relicTypeIds: [self::INTACT_RELIC_TYPE_ID, self::WRECKED_RELIC_TYPE_ID])
+            ->provide(new Get(), ['typeId' => (string) self::HAIL_L_TYPE_ID]);
+    }
+
+    #[Group('issue-1473')]
+    public function testWithoutRelicTheAnalysisKeepsItsDefaultRelic(): void
+    {
+        $profitMarginService = $this->createMock(ProfitMarginService::class);
+        $profitMarginService->expects($this->once())
+            ->method('analyze')
+            ->with(...[...array_fill(0, 11, $this->anything()), null])
+            ->willReturn($this->analysis());
+
+        $this->provider(new User(), new Request(), $profitMarginService, relicTypeIds: [self::INTACT_RELIC_TYPE_ID])
+            ->provide(new Get(), ['typeId' => (string) self::HAIL_L_TYPE_ID]);
+    }
+
+    #[Group('issue-1473')]
+    public function testARelicWhichTheProductIsNotInventedFromIsABadRequest(): void
+    {
+        $profitMarginService = $this->createMock(ProfitMarginService::class);
+        $profitMarginService->expects($this->never())->method('analyze');
+
+        $this->expectException(BadRequestHttpException::class);
+
+        $this->provider(new User(), new Request(['relicTypeId' => (string) self::WRECKED_RELIC_TYPE_ID]), $profitMarginService)
+            ->provide(new Get(), ['typeId' => (string) self::HAIL_L_TYPE_ID]);
+    }
+
+    #[Group('issue-1473')]
+    public function testARelicTypeIdThatIsNotAnIntegerIsABadRequest(): void
+    {
+        $profitMarginService = $this->createMock(ProfitMarginService::class);
+        $profitMarginService->expects($this->never())->method('analyze');
+
+        $this->expectException(BadRequestHttpException::class);
+        $this->expectExceptionMessage("Query parameter 'relicTypeId' must be an integer.");
+
+        $this->provider(new User(), new Request(['relicTypeId' => 'wrecked']), $profitMarginService)
+            ->provide(new Get(), ['typeId' => (string) self::HAIL_L_TYPE_ID]);
+    }
+
     private function characterWithId(string $id): Character
     {
         $character = new Character();
@@ -724,7 +780,7 @@ class ProfitMarginProviderTest extends TestCase
         return $character;
     }
 
-    private function provider(User $user, ?Request $request, ProfitMarginService $profitMarginService, ?IndustryUserSettings $settings = null, ?SalesFees $sellerSalesFees = new SalesFees(0.036, 0.036)): ProfitMarginProvider
+    private function provider(User $user, ?Request $request, ProfitMarginService $profitMarginService, ?IndustryUserSettings $settings = null, ?SalesFees $sellerSalesFees = new SalesFees(0.036, 0.036), array $relicTypeIds = []): ProfitMarginProvider
     {
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
@@ -749,7 +805,13 @@ class ProfitMarginProviderTest extends TestCase
         $decryptors = $this->createStub(Decryptors::class);
         $decryptors->method('all')->willReturn([new Decryptor(self::PROCESS_DECRYPTOR, new Multiplier(1.1), 0, 3, 6)]);
 
-        return new ProfitMarginProvider($security, $requestStack, $profitMarginService, $settingsRepository, $decryptors, $salesFeesResolver);
+        $inventions = $this->createStub(InventionCatalog::class);
+        $inventions->method('relicsOf')->willReturn(array_map(
+            static fn (int $relicTypeId): InventionRecipe => new InventionRecipe($relicTypeId, null, 0.2, new Runs(10), []),
+            $relicTypeIds,
+        ));
+
+        return new ProfitMarginProvider($security, $requestStack, $profitMarginService, $settingsRepository, $decryptors, $salesFeesResolver, $inventions);
     }
 
     /**

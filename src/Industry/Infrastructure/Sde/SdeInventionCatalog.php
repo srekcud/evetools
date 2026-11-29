@@ -24,7 +24,12 @@ final readonly class SdeInventionCatalog implements InventionCatalog
     ) {
     }
 
-    public function inventionOf(int $t2ProductTypeId): ?InventionRecipe
+    public function relicsOf(int $t2ProductTypeId): array
+    {
+        return [];
+    }
+
+    public function inventionOf(int $t2ProductTypeId, ?int $sourceBlueprintTypeId = null): ?InventionRecipe
     {
         $t2Manufacturing = $this->activityProductRepository->findBlueprintForProduct($t2ProductTypeId, self::ACTIVITY_MANUFACTURING);
         if (null === $t2Manufacturing) {

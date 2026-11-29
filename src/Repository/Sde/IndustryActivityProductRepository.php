@@ -239,6 +239,17 @@ class IndustryActivityProductRepository extends ServiceEntityRepository
     }
 
     /**
+     * @return list<IndustryActivityProduct> every blueprint inventing the T2 blueprint, highest runs first
+     */
+    public function findInventionSourcesOf(int $t2BlueprintTypeId): array
+    {
+        return $this->findBy(
+            ['productTypeId' => $t2BlueprintTypeId, 'activityId' => IndustryActivityType::Invention->value],
+            ['quantity' => 'DESC', 'typeId' => 'ASC'],
+        );
+    }
+
+    /**
      * @param list<int> $productTypeIds
      * @return array<int, array{blueprintTypeId: int, activityId: int}>
      */

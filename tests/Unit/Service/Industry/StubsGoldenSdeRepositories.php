@@ -43,6 +43,9 @@ trait StubsGoldenSdeRepositories
     private array $typesMissingFromSde = [];
     private ?float $hailLInventionProbability = self::HAIL_L_INVENTION_PROBABILITY;
 
+    /** @var list<array{int, int, float}> relic blueprint typeId, invented runs and probability, highest runs first; empty when Hail L is invented from its T1 blueprint */
+    private array $hailLRelics = [];
+
     private function loadGoldenSde(): void
     {
         $fixture = json_decode((string) file_get_contents(self::SDE_RECIPES_FIXTURE), true, flags: \JSON_THROW_ON_ERROR);
@@ -61,9 +64,11 @@ trait StubsGoldenSdeRepositories
         $repository->method('findBlueprintForProduct')->willReturnCallback(
             function (int $productTypeId, int $activityId): ?IndustryActivityProduct {
                 if (IndustryActivityType::Invention->value === $activityId) {
-                    return $productTypeId === $this->blueprintOf(self::HAIL_L)
-                        ? $this->product(self::HAIL_L_T1_BLUEPRINT, $activityId, $productTypeId, self::HAIL_L_INVENTED_RUNS, $this->hailLInventionProbability)
-                        : null;
+                    if ($productTypeId !== $this->blueprintOf(self::HAIL_L)) {
+                        return null;
+                    }
+
+                    return $this->inventionSourcesOfHailL()[0];
                 }
                 if (self::HAIL_L_T1_PRODUCT === $productTypeId) {
                     return IndustryActivityType::Manufacturing->value === $activityId ? $this->hailLT1Manufacturing() : null;
@@ -75,6 +80,9 @@ trait StubsGoldenSdeRepositories
 
                 return $this->product($this->blueprintOf($productTypeId), $activityId, $productTypeId, $recipe['outputPerRun']);
             },
+        );
+        $repository->method('findInventionSourcesOf')->willReturnCallback(
+            fn (int $t2BlueprintTypeId): array => $t2BlueprintTypeId === $this->blueprintOf(self::HAIL_L) ? $this->inventionSourcesOfHailL() : [],
         );
         $repository->method('findOneBy')->willReturnCallback(
             fn (array $criteria): ?IndustryActivityProduct => self::HAIL_L_T1_BLUEPRINT === $criteria['typeId'] && IndustryActivityType::Manufacturing->value === $criteria['activityId']
@@ -116,7 +124,7 @@ trait StubsGoldenSdeRepositories
         );
         $repository->method('findByBlueprintAndActivity')->willReturnCallback(
             function (int $blueprintTypeId, int $activityId): array {
-                if (self::HAIL_L_T1_BLUEPRINT === $blueprintTypeId) {
+                if (self::HAIL_L_T1_BLUEPRINT === $blueprintTypeId || \in_array($blueprintTypeId, array_column($this->hailLRelics, 0), true)) {
                     $materials = match ($activityId) {
                         IndustryActivityType::Invention->value => [self::STUB_DATACORE_A => self::DATACORE_QUANTITY_PER_ATTEMPT, self::STUB_DATACORE_B => self::DATACORE_QUANTITY_PER_ATTEMPT],
                         IndustryActivityType::Manufacturing->value => self::HAIL_L_T1_MATERIALS,
@@ -183,6 +191,21 @@ trait StubsGoldenSdeRepositories
         );
 
         return $repository;
+    }
+
+    /**
+     * @return non-empty-list<IndustryActivityProduct>
+     */
+    private function inventionSourcesOfHailL(): array
+    {
+        if ([] === $this->hailLRelics) {
+            return [$this->product(self::HAIL_L_T1_BLUEPRINT, IndustryActivityType::Invention->value, $this->blueprintOf(self::HAIL_L), self::HAIL_L_INVENTED_RUNS, $this->hailLInventionProbability)];
+        }
+
+        return array_map(
+            fn (array $relic): IndustryActivityProduct => $this->product($relic[0], IndustryActivityType::Invention->value, $this->blueprintOf(self::HAIL_L), $relic[1], $relic[2]),
+            $this->hailLRelics,
+        );
     }
 
     private function hailLT1Manufacturing(): IndustryActivityProduct

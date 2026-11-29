@@ -105,6 +105,8 @@ final class ProductionCostCalculatorTest extends TestCase
     private const float HOBGOBLIN_II_BASE_PROBABILITY = 0.34;
     private const int PROCESS_DECRYPTOR = 34205;
     private const int INTACT_HULL_SECTION = 990_000_201;
+    private const int WRECKED_HULL_SECTION = 990_000_202;
+    private const float WRECKED_HULL_SECTION_PRICE = 12_000.0;
     private const float INTACT_HULL_SECTION_PRICE = 35000.0;
 
     private const int ISOGEN_PER_HOBGOBLIN_II_RUN = 7;
@@ -403,6 +405,51 @@ final class ProductionCostCalculatorTest extends TestCase
         $this->assertEqualsWithDelta(2.152080344, $invention->expectedAttempts, self::FLOAT_TOLERANCE);
         $this->assertKnownCost(678284.72, $invention->total);
         $this->assertKnownCost(1709634.72, $productionCost->totalCost);
+    }
+
+    #[Group('issue-1473')]
+    public function testInventionFromTheChosenRelicUsesItsRunsAndBuysThatRelicInsteadOfTheDefaultOne(): void
+    {
+        $wreckedRelic = new InventionRecipe(
+            t1BlueprintTypeId: self::WRECKED_HULL_SECTION,
+            t1ProductTypeId: null,
+            baseProbability: 0.14,
+            baseRuns: new Runs(3),
+            datacores: [
+                new RecipeMaterial(self::FIRST_DATACORE, new Quantity(2)),
+                new RecipeMaterial(self::SECOND_DATACORE, new Quantity(2)),
+                new RecipeMaterial(self::WRECKED_HULL_SECTION, new Quantity(1)),
+            ],
+        );
+
+        $productionCost = self::hobgoblinIICalculator(
+            null,
+            additionalMarketPrices: [
+                self::INTACT_HULL_SECTION => self::INTACT_HULL_SECTION_PRICE,
+                self::WRECKED_HULL_SECTION => self::WRECKED_HULL_SECTION_PRICE,
+            ],
+            relics: [self::relicInventionRecipe(), $wreckedRelic],
+        )->costOf(self::hobgoblinIIRequest(inventionSourceTypeId: self::WRECKED_HULL_SECTION));
+
+        $invention = $productionCost->invention;
+        $this->assertNotNull($invention);
+        $this->assertSame(self::WRECKED_HULL_SECTION, $invention->recipe->t1BlueprintTypeId);
+        $this->assertSame(3, $invention->outcome->runs->value);
+        $this->assertKnownCost(292000.0, $invention->datacoresCost);
+    }
+
+    #[Group('issue-1473')]
+    public function testInventionWithoutChosenRelicKeepsTheDefaultRelic(): void
+    {
+        $productionCost = self::hobgoblinIICalculator(
+            null,
+            additionalMarketPrices: [self::INTACT_HULL_SECTION => self::INTACT_HULL_SECTION_PRICE],
+            relics: [self::relicInventionRecipe()],
+        )->costOf(self::hobgoblinIIRequest());
+
+        $this->assertNotNull($productionCost->invention);
+        $this->assertSame(self::INTACT_HULL_SECTION, $productionCost->invention->recipe->t1BlueprintTypeId);
+        $this->assertKnownCost(315000.0, $productionCost->invention->datacoresCost);
     }
 
     #[Group('issue-1473')]
@@ -1151,11 +1198,13 @@ final class ProductionCostCalculatorTest extends TestCase
      * (Hobgoblin I: 2 500 Tritanium per run), 10 runs per invented BPC, 2 + 2 datacores per attempt.
      * Favorite manufacturing system indices: manufacturing 0.04, invention 0.06, copying 0.03. No rig targets any group.
      */
-    private static function hobgoblinIICalculator(?float $baseProbability, ?BlueprintCatalog $catalog = null, ?InventionRecipe $inventionRecipe = null, array $additionalMarketPrices = []): ProductionCostCalculator
+    private static function hobgoblinIICalculator(?float $baseProbability, ?BlueprintCatalog $catalog = null, ?InventionRecipe $inventionRecipe = null, array $additionalMarketPrices = [], array $relics = []): ProductionCostCalculator
     {
         return new ProductionCostCalculator(
             $catalog ?? self::hobgoblinCatalog(),
-            new InMemoryInventionCatalog([self::HOBGOBLIN_II => $inventionRecipe ?? self::hobgoblinIIInventionRecipe($baseProbability)]),
+            [] === $relics
+                ? new InMemoryInventionCatalog([self::HOBGOBLIN_II => $inventionRecipe ?? self::hobgoblinIIInventionRecipe($baseProbability)])
+                : new InMemoryInventionCatalog([], [self::HOBGOBLIN_II => $relics]),
             new InMemoryMarketPrices([
                 self::TRITANIUM => 4.0,
                 self::MORPHITE => 9000.0,
@@ -1224,6 +1273,7 @@ final class ProductionCostCalculatorTest extends TestCase
         array $blueprintCopyMaxRuns = [],
         array $assignedStructures = [],
         array $structures = [],
+        ?int $inventionSourceTypeId = null,
     ): ProductionCostRequest {
         return new ProductionCostRequest(
             productTypeId: self::HOBGOBLIN_II,
@@ -1238,6 +1288,7 @@ final class ProductionCostCalculatorTest extends TestCase
                 encryptionSkillLevel: 4,
                 decryptor: $decryptor,
             ),
+            inventionSourceTypeId: $inventionSourceTypeId,
             blueprintCopyMaxRuns: $blueprintCopyMaxRuns,
             assignedStructures: $assignedStructures,
         );
