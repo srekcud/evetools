@@ -82,6 +82,12 @@ describe('PiLaunchpadStockCurve', () => {
     expect(Number(existing(wrapper, CAPACITY).attributes('y1'))).toBeLessThan(start.y)
   })
 
+  it('labels the empty date as the one of the launchpad, apart from the factory autonomy', () => {
+    const wrapper = mountCurve()
+
+    expect(wrapper.text()).toContain('Launchpad empty')
+  })
+
   it('draws a flat line without empty point and says the stock is not consumed when the daily volume is zero', () => {
     const wrapper = mountCurve({ dailyVolumeM3: 0 })
 

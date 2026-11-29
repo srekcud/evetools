@@ -321,7 +321,31 @@ final class PlanetaryResourceMapperTest extends TestCase
             [self::NANITES, 'Nanites', 2, 5, 50, 7200],
             [$progress['finalProductTypeId'], $progress['finalProductName'], $progress['factoryCount'], $progress['stockedFinalProduct'], $progress['maxProducts'], $progress['remainingSeconds']],
         );
-        $this->assertSame('2026-10-18T11:05:00+00:00', $progress['endsAt']);
+        $this->assertSame('2026-10-18T11:00:00+00:00', $progress['endsAt']);
+    }
+
+    #[Group('issue-1453')]
+    public function testFactoryProgressEndsFromTheLastInGameViewNotFromTheSync(): void
+    {
+        $tracker = $this->createMock(PlanetaryFactoryColonyTracker::class);
+        $tracker->method('track')->willReturn([
+            'finalProductTypeId' => self::NANITES,
+            'finalProductName' => 'Nanites',
+            'factoryCount' => 2,
+            'stockedFinalProduct' => 5,
+            'maxProducts' => 50,
+            'remainingSeconds' => 3 * 86_400,
+        ]);
+        $this->factoryColonyTracker = $tracker;
+        $colony = $this->colony()
+            ->setLastUpdate(new \DateTimeImmutable('2026-10-11T09:00:00+00:00'))
+            ->setCachedAt(new \DateTimeImmutable('2026-10-18T09:05:00+00:00'));
+        $colony->addPin($this->factoryPin(self::SCHEMATIC_NANITES));
+
+        $progress = $this->mapper()->toResource($colony)->factoryProgress;
+
+        $this->assertNotNull($progress);
+        $this->assertSame('2026-10-14T09:00:00+00:00', $progress['endsAt']);
     }
 
     #[Group('issue-744')]
@@ -366,7 +390,34 @@ final class PlanetaryResourceMapperTest extends TestCase
         $resource = $this->mapper()->toResource($colony);
 
         $this->assertSame(1.5, $resource->factoryAutonomyDays);
-        $this->assertSame('2026-10-19T21:05:00+00:00', $resource->factoryRefillBy);
+        $this->assertSame('2026-10-19T21:00:00+00:00', $resource->factoryRefillBy);
+    }
+
+    #[Group('issue-1453')]
+    public function testFactoryRefillDateCountsFromTheLastInGameViewWhenTheSyncIsMoreRecent(): void
+    {
+        $this->factoryAutonomyDays = 10.0;
+        $colony = $this->colony()
+            ->setLastUpdate(new \DateTimeImmutable('2026-10-11T09:00:00+00:00'))
+            ->setCachedAt(new \DateTimeImmutable('2026-10-18T09:05:00+00:00'));
+        $colony->addPin($this->factoryPin(self::SCHEMATIC_NANITES));
+
+        $resource = $this->mapper()->toResource($colony);
+
+        $this->assertSame(10.0, $resource->factoryAutonomyDays);
+        $this->assertSame('2026-10-21T09:00:00+00:00', $resource->factoryRefillBy);
+    }
+
+    #[Group('issue-1453')]
+    public function testFactoryRefillDateInThePastWhenTheStockOfTheLastViewIsAlreadyConsumed(): void
+    {
+        $this->factoryAutonomyDays = 6.5;
+        $colony = $this->colony()
+            ->setLastUpdate(new \DateTimeImmutable('2026-10-01T09:00:00+00:00'))
+            ->setCachedAt(new \DateTimeImmutable('2026-10-18T09:05:00+00:00'));
+        $colony->addPin($this->factoryPin(self::SCHEMATIC_NANITES));
+
+        $this->assertSame('2026-10-07T21:00:00+00:00', $this->mapper()->toResource($colony)->factoryRefillBy);
     }
 
     #[Group('issue-1379')]
