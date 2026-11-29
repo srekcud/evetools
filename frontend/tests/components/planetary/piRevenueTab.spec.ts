@@ -113,6 +113,20 @@ const UNDERCUT_ORDER = {
   suggestedPrice: 899.9,
 } as const
 
+describe('PiRevenueTab estimate assumption', () => {
+  it('says in English that the estimate assumes no restocking of the inputs', async () => {
+    const wrapper = await mountTab()
+
+    expect(wrapper.text()).toContain('no restocking of the inputs')
+  })
+
+  it('says in French that the estimate assumes no réapprovisionnement des entrées', async () => {
+    const wrapper = await mountTab(REVENUE, 'fr')
+
+    expect(wrapper.text()).toContain('aucun réapprovisionnement des entrées')
+  })
+})
+
 describe('PiRevenueTab estimate profit', () => {
   it('shows the production profit over the period next to the theoretical production: 40,000 a day over 30 days is 1.20M', async () => {
     const wrapper = await mountTab()
