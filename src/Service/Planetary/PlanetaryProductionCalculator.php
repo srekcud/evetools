@@ -62,7 +62,30 @@ class PlanetaryProductionCalculator
      * @param PlanetaryColony[] $colonies
      * @return array{tiers: list<array<string, mixed>>, totalDailyIsk: float, totalMonthlyIsk: float}
      */
-    public function calculateProduction(array $colonies): array
+    public function calculateProduction(array $colonies, ?int $periodDays = null): array
+    {
+        $production = $this->productionOf($colonies, $periodDays);
+
+        return [
+            'tiers' => $production['tiers'],
+            'totalDailyIsk' => round($production['totalDailyIsk'], 2),
+            'totalMonthlyIsk' => round($production['totalDailyIsk'] * self::DAYS_PER_MONTH, 2),
+        ];
+    }
+
+    /**
+     * @param PlanetaryColony[] $colonies
+     */
+    public function calculatePeriodIsk(array $colonies, int $days): float
+    {
+        return round($this->productionOf($colonies, $days)['totalDailyIsk'] * $days, 2);
+    }
+
+    /**
+     * @param PlanetaryColony[] $colonies
+     * @return array{tiers: list<array<string, mixed>>, totalDailyIsk: float}
+     */
+    private function productionOf(array $colonies, ?int $periodDays): array
     {
         $schematicMap = $this->schematicTypeRepository->getSchematicMap();
 
@@ -70,14 +93,10 @@ class PlanetaryProductionCalculator
         $consumptionByType = [];
         /** @var array<int, array<int, float>> $inputsByOutputType */
         $inputsByOutputType = [];
-        $outputsByType = $this->aggregateOutputs($colonies, $schematicMap, $consumptionByType, $inputsByOutputType);
+        $outputsByType = $this->aggregateOutputs($colonies, $schematicMap, $consumptionByType, $inputsByOutputType, $periodDays);
 
         if (empty($outputsByType)) {
-            return [
-                'tiers' => [],
-                'totalDailyIsk' => 0.0,
-                'totalMonthlyIsk' => 0.0,
-            ];
+            return ['tiers' => [], 'totalDailyIsk' => 0.0];
         }
 
         // Resolve type names and prices (include input types for name resolution)
@@ -151,11 +170,7 @@ class PlanetaryProductionCalculator
         }
         unset($tier);
 
-        return [
-            'tiers' => array_values($tierData),
-            'totalDailyIsk' => round($totalDailyIsk, 2),
-            'totalMonthlyIsk' => round($totalDailyIsk * self::DAYS_PER_MONTH, 2),
-        ];
+        return ['tiers' => array_values($tierData), 'totalDailyIsk' => $totalDailyIsk];
     }
 
     /**
@@ -174,6 +189,7 @@ class PlanetaryProductionCalculator
         array $schematicMap,
         array &$consumptionByType,
         array &$inputsByOutputType,
+        ?int $periodDays,
     ): array {
         $outputsByType = [];
         $now = new \DateTimeImmutable();
@@ -181,7 +197,7 @@ class PlanetaryProductionCalculator
         foreach ($colonies as $colony) {
             $producers = $this->producersOf($colony, $schematicMap, $now);
 
-            $runRates = $this->resolveRunRates($producers, $colony->getStockByType());
+            $runRates = $this->resolveRunRates($producers, $colony->getStockByType(), $periodDays);
 
             foreach ($producers as $index => $producer) {
                 $typeId = $producer['typeId'];
@@ -254,7 +270,7 @@ class PlanetaryProductionCalculator
      * @param array<int, int>                                                      $stock
      * @return list<float> run rate between 0 and 1 of each producer
      */
-    private function resolveRunRates(array $producers, array $stock): array
+    private function resolveRunRates(array $producers, array $stock, ?int $periodDays = null): array
     {
         $demand = [];
         foreach ($producers as $producer) {
@@ -274,9 +290,12 @@ class PlanetaryProductionCalculator
             foreach ($producers as $producer) {
                 $runRate = 1.0;
                 foreach (array_keys($producer['inputs']) as $inputTypeId) {
-                    $coverage = isset($stock[$inputTypeId])
-                        ? 1.0
-                        : min(1.0, ($supply[$inputTypeId] ?? 0.0) / $demand[$inputTypeId]);
+                    $supplyCoverage = ($supply[$inputTypeId] ?? 0.0) / $demand[$inputTypeId];
+                    $coverage = match (true) {
+                        !isset($stock[$inputTypeId]) => min(1.0, $supplyCoverage),
+                        $periodDays === null => 1.0,
+                        default => min(1.0, $supplyCoverage + $stock[$inputTypeId] / ($demand[$inputTypeId] * $periodDays)),
+                    };
                     $runRate = min($runRate, $coverage);
                 }
                 $nextRunRates[] = $runRate;
