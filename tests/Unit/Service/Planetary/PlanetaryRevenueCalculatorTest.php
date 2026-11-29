@@ -163,6 +163,29 @@ final class PlanetaryRevenueCalculatorTest extends TestCase
         );
     }
 
+    public function testThePeriodEstimateIsTheStockBoundedFigureOfTheProductionCalculatorWhileTheDailyRateStaysTheCurrentOne(): void
+    {
+        $first = $this->character(2112000001, 'Pilot One');
+        $second = $this->character(2112000002, 'Pilot Two');
+        $report = $this->report(
+            [],
+            [$first, $second],
+            [$this->factoryColony($first, 40000001), $this->factoryColony($second, 40000002)],
+            dailyIskByCharacter: [2112000001 => 10_000.0, 2112000002 => 30_000.0],
+            periodIskByCharacter: [2112000001 => 50_000.0, 2112000002 => 70_000.0],
+        );
+
+        $this->assertSame(40_000.0, $report['estimate']['dailyIsk']);
+        $this->assertSame(120_000.0, $report['estimate']['periodIsk']);
+        $this->assertSame(
+            [
+                ['characterId' => 2112000002, 'characterName' => 'Pilot Two', 'value' => 70_000.0],
+                ['characterId' => 2112000001, 'characterName' => 'Pilot One', 'value' => 50_000.0],
+            ],
+            $report['estimate']['contributors'],
+        );
+    }
+
     public function testProducingColoniesOfCharactersThatDoNotSellAreNotToFixWhileAnotherCharacterOfTheAccountSells(): void
     {
         $selling = $this->character(2112000001, 'Pilot One');
@@ -285,9 +308,10 @@ final class PlanetaryRevenueCalculatorTest extends TestCase
      * @param PlanetaryColony[] $colonies
      * @param array<int, float> $dailyIskByCharacter
      * @param list<int> $unreadWalletCharacterIds
+     * @param array<int, float> $periodIskByCharacter
      * @return array<string, mixed>
      */
-    private function report(array $sales, array $characters, array $colonies, array $dailyIskByCharacter = [], array $unreadWalletCharacterIds = []): array
+    private function report(array $sales, array $characters, array $colonies, array $dailyIskByCharacter = [], array $unreadWalletCharacterIds = [], array $periodIskByCharacter = []): array
     {
         $user = new User();
         foreach ($characters as $character) {
@@ -326,6 +350,18 @@ final class PlanetaryRevenueCalculatorTest extends TestCase
                 $total = 0.0;
                 foreach ($colonies as $colony) {
                     $total += $dailyIskByCharacter[$colony->getCharacter()->getEveCharacterId()] ?? 0.0;
+                }
+
+                return $total;
+            },
+        );
+
+        $productionCalculator->method('calculatePeriodIsk')->willReturnCallback(
+            static function (array $colonies, int $days) use ($dailyIskByCharacter, $periodIskByCharacter): float {
+                $total = 0.0;
+                foreach ($colonies as $colony) {
+                    $eveCharacterId = $colony->getCharacter()->getEveCharacterId();
+                    $total += $periodIskByCharacter[$eveCharacterId] ?? ($dailyIskByCharacter[$eveCharacterId] ?? 0.0) * $days;
                 }
 
                 return $total;
