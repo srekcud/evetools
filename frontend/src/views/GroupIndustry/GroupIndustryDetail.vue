@@ -15,6 +15,7 @@ import { useGroupSurplusStore } from '@/stores/group-industry/surplus'
 import { useGroupActivityStore } from '@/stores/group-industry/activity'
 import { useGroupCompanionStore } from '@/stores/group-industry/companion'
 import { useGroupPlaceActionsStore } from '@/stores/group-industry/placeActions'
+import { useGroupTransportLegsStore } from '@/stores/group-industry/transportLegs'
 import { useGroupStationQuantitiesStore } from '@/stores/group-industry/stationQuantities'
 import { useGroupSellForecastStore } from '@/stores/group-industry/sellForecast'
 import { useSyncStore } from '@/stores/sync'
@@ -53,6 +54,7 @@ import ProjectIskBand from '@/components/group-industry/ProjectIskBand.vue'
 import { buildIskBand } from '@/components/group-industry/projectIskBand'
 import ProjectFlowPlanning from '@/components/group-industry/ProjectFlowPlanning.vue'
 import ProjectSection from '@/components/group-industry/ProjectSection.vue'
+import ProjectTransportSection from '@/components/group-industry/ProjectTransportSection.vue'
 import { buildFlowGrid, FLOW_COLUMNS } from '@/components/group-industry/projectFlow'
 import { lineOfCard } from '@/components/group-industry/projectFlowCardDetail'
 import ProjectPriceAlertBanner from '@/components/group-industry/ProjectPriceAlertBanner.vue'
@@ -86,6 +88,8 @@ import { groupJoinUrl } from './groupJoinUrl'
 import { DETAIL_TABS, type ProjectDetailTab } from './projectDetailTabs'
 import { PROJECTS_HOME } from './projectsHome'
 import { flowStateSummary, readFlowCollapsed, writeFlowCollapsed } from './flowCollapse'
+import { isMultiStation, showsTransportSection } from './transportSection'
+import { readTransportCollapsed, writeTransportCollapsed } from './transportCollapse'
 import { isSourcingCollapsed, isSourcingComplete, readSourcingOverride, writeSourcingOverride, type SourcingOverride } from './sourcingCollapse'
 import { refreshesWithSettlementBlock, type GroupProjectRefresh } from './groupProjectRefreshes'
 import { useFlash } from '@/composables/useUpdateFlash'
@@ -113,6 +117,7 @@ const surplusStore = useGroupSurplusStore()
 const stationQuantitiesStore = useGroupStationQuantitiesStore()
 const sellForecastStore = useGroupSellForecastStore()
 const placeActionsStore = useGroupPlaceActionsStore()
+const transportLegsStore = useGroupTransportLegsStore()
 
 type SalesTabSection = 'sellOrders' | 'sales' | 'transactionsToLink' | 'contractsToLink'
 
@@ -289,9 +294,17 @@ const flowNow = computed(() => Math.floor(clock.value / MS_PER_MINUTE) * MS_PER_
 const selectedCardKey = ref<string | null>(null)
 const cardDetail = useTemplateRef<InstanceType<typeof ProjectFlowCardDetail>>('cardDetail')
 
+const transportShown = computed(() => (
+  project.value !== null
+  && showsTransportSection(project.value.status)
+  && stationQuantitiesStore.error === null
+  && isMultiStation(stationQuantitiesStore.quantities)
+))
+
 function refreshFlow(id: string, alreadyRefreshed: { sales?: boolean; distribution?: boolean } = {}): Promise<void>[] {
   return [
     stationQuantitiesStore.fetchStationQuantities(id),
+    ...(transportShown.value ? [transportLegsStore.fetchForProject(id)] : []),
     placeActionsStore.fetchOfProject(id),
     ...(alreadyRefreshed.sales === true ? [] : [distributionStore.fetchSales(id)]),
     ...(alreadyRefreshed.distribution === true ? [] : [distributionStore.fetchDistribution(id)]),
@@ -326,6 +339,21 @@ watch(projectId, id => {
 function toggleFlow(): void {
   flowCollapsed.value = !flowCollapsed.value
   writeFlowCollapsed(localStorage, projectId.value, flowCollapsed.value)
+}
+
+const transportCollapsed = ref(false)
+
+watch(projectId, id => {
+  transportCollapsed.value = readTransportCollapsed(localStorage, id)
+}, { immediate: true })
+
+watch(transportShown, (shown) => {
+  if (shown) void transportLegsStore.fetchForProject(projectId.value)
+})
+
+function toggleTransport(): void {
+  transportCollapsed.value = !transportCollapsed.value
+  writeTransportCollapsed(localStorage, projectId.value, transportCollapsed.value)
 }
 
 const iskBand = computed(() => buildIskBand({
@@ -923,6 +951,15 @@ function applyShareLinkShortcut(): void {
           <ProjectFlowActions :actions="placeActionsStore.actions" :loading="placeActionsStore.loading" :error="placeActionsStore.error" />
         </div>
       </div>
+
+      <ProjectTransportSection
+        v-if="transportShown"
+        :legs="transportLegsStore.legs"
+        :loading="transportLegsStore.loading"
+        :now="flowNow"
+        :collapsed="transportCollapsed"
+        @toggle="toggleTransport"
+      />
 
       <ProjectSettlementBlock
         v-if="showSettlementBlock"
