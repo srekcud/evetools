@@ -47,6 +47,14 @@ const estimateProfit = computed(() => {
   }
 })
 
+const estimateSub = computed(() => {
+  const estimate = revenue.value?.estimate
+  if (!estimate) return ''
+
+  const source = t(`pi.revenue.profit.source.${estimate.source}`)
+  return t(estimate.feeRate === null ? 'pi.revenue.estimateSubGross' : 'pi.revenue.estimateSub', { source })
+})
+
 const labels = computed<PlanetaryRevenueLabels>(() => ({
   tier: tier => t(`pi.revenue.tiers.${tier}`),
   offMarket: t('pi.revenue.offMarket'),
@@ -132,12 +140,16 @@ watch(selectedDays, days => planetaryStore.fetchRevenue(days))
       <RevenueLineGrid
         :title="t('pi.revenue.estimateTitle')"
         :row-label="t('pi.revenue.rowLabel')"
-        :row-sub="t('pi.revenue.estimateSub')"
+        :row-sub="estimateSub"
         :net-label="t('pi.revenue.estimateNet')"
         :columns="estimateColumns"
         :net="ESTIMATE_NET"
         :period="period"
       />
+
+      <p v-if="revenue.estimate.unpricedTypeCount > 0" class="text-sm text-amber-300" data-testid="estimate-unpriced">
+        {{ t('pi.revenue.estimateUnpriced', { n: revenue.estimate.unpricedTypeCount }, revenue.estimate.unpricedTypeCount) }}
+      </p>
 
       <p v-if="estimateProfit !== null" class="text-sm text-slate-300" data-testid="estimate-profit" :data-incomplete="estimateProfit.unknownLineCount > 0">
         {{ t('pi.revenue.estimateProfit', { n: period.days, profit: estimateProfit.amount, purchase: estimateProfit.purchase, sale: estimateProfit.sale }) }}

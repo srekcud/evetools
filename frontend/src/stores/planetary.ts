@@ -71,6 +71,10 @@ export interface PlanetaryRevenue {
     dailyIsk: number
     periodIsk: number
     contributors: PlanetaryRevenueContributor[]
+    source: string
+    followedTemplateName: string | null
+    feeRate: number | null
+    unpricedTypeCount: number
   }
   toFix: PlanetaryRevenueToFix[]
   unsyncedWallets: PlanetaryRevenueUnsyncedWallet[]

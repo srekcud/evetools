@@ -139,7 +139,7 @@ describe('PiRevenueTab estimate valuation', () => {
   it('names in French the source of the plan the production is valued at, net de taxe et courtier', async () => {
     const wrapper = await mountTab({ ...REVENUE, estimate: FOLLOWED_ESTIMATE }, 'fr')
 
-    expect(wrapper.text()).toContain('production valorisée au sell Jita, net de taxe de vente et de frais de courtier')
+    expect(wrapper.text()).toContain('production valorisée au prix Jita vendeur, net de taxe de vente et de frais de courtier')
   })
 
   it('names the hub when no plan is followed', async () => {

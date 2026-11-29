@@ -44,8 +44,8 @@ final class PlanetaryRevenueResource
     /** @var list<array{characterId: int, characterName: string, value: float}> */
     public array $realisedContributors = [];
 
-    /** @var array{dailyIsk: float, periodIsk: float, contributors: list<array{characterId: int, characterName: string, value: float}>} */
-    public array $estimate = ['dailyIsk' => 0.0, 'periodIsk' => 0.0, 'contributors' => []];
+    /** @var array{dailyIsk: float, periodIsk: float, contributors: list<array{characterId: int, characterName: string, value: float}>, source: string, followedTemplateName: string|null, feeRate: float|null, unpricedTypeCount: int} */
+    public array $estimate = ['dailyIsk' => 0.0, 'periodIsk' => 0.0, 'contributors' => [], 'source' => '', 'followedTemplateName' => null, 'feeRate' => null, 'unpricedTypeCount' => 0];
 
     /** @var list<array{characterId: int, characterName: string, planetId: int, planetName: string|null, solarSystemName: string|null}> */
     public array $toFix = [];
