@@ -45,6 +45,9 @@ class IndustryProjectProduct
     #[ORM\Column(type: 'integer', nullable: true)]
     private ?int $inventionDecryptorTypeId = null;
 
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $inventionSourceTypeId = null;
+
     public function getId(): ?Uuid
     {
         return $this->id;
@@ -135,6 +138,17 @@ class IndustryProjectProduct
     public function setInventionDecryptorTypeId(?int $inventionDecryptorTypeId): static
     {
         $this->inventionDecryptorTypeId = $inventionDecryptorTypeId;
+        return $this;
+    }
+
+    public function getInventionSourceTypeId(): ?int
+    {
+        return $this->inventionSourceTypeId;
+    }
+
+    public function setInventionSourceTypeId(?int $inventionSourceTypeId): static
+    {
+        $this->inventionSourceTypeId = $inventionSourceTypeId;
         return $this;
     }
 }

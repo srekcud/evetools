@@ -766,6 +766,20 @@ class IndustryProject
         return $decryptorByProductTypeId;
     }
 
+    /** @return array<int, int> */
+    public function inventionSourcesByProductTypeId(): array
+    {
+        $sourceByProductTypeId = [];
+        foreach ($this->items as $item) {
+            $sourceTypeId = $item->getInventionSourceTypeId();
+            if (null !== $sourceTypeId) {
+                $sourceByProductTypeId[$item->getTypeId()] = $sourceTypeId;
+            }
+        }
+
+        return $sourceByProductTypeId;
+    }
+
     /** @return Collection<int, IndustryProjectContribution> */
     public function getContributions(): Collection
     {

@@ -13,6 +13,7 @@ use App\Industry\Application\InventionRecipe;
 use App\Industry\Domain\Runs;
 use App\Service\Industry\Project\InventionLineExpectedCopies;
 use App\Tests\Unit\Industry\Application\Double\InMemoryDecryptors;
+use App\Tests\Unit\Industry\Application\Double\InMemoryInventionCatalog;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -27,6 +28,8 @@ final class InventionLineExpectedCopiesTest extends TestCase
     private const int T1_PRODUCT_OF_HAIL_L = 12_778;
     private const int PRODUCT_WITHOUT_BASE_PROBABILITY = 990_004;
     private const int RIFTER = 587;
+    private const int INTACT_RELIC = 990_007;
+    private const int MALFUNCTIONING_RELIC = 990_009;
     private const float EXACT_PROBABILITY_DELTA = 0.000_000_001;
 
     public function testInventionLineExpectsItsAttemptsTimesTheBaseProbabilityOfTheRecipe(): void
@@ -47,6 +50,28 @@ final class InventionLineExpectedCopiesTest extends TestCase
         $expectedCopies = $this->expectedCopies()->of($project, $line);
 
         self::assertEqualsWithDelta(14.688, $expectedCopies, self::EXACT_PROBABILITY_DELTA);
+    }
+
+    #[Group('issue-1490')]
+    public function testRelicChosenOnTheProductOfTheProjectGivesTheProbabilityOfTheInventionLine(): void
+    {
+        $project = $this->projectOf();
+        $project->getItems()->first()->setInventionSourceTypeId(self::MALFUNCTIONING_RELIC);
+        $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 10);
+
+        $expectedCopies = $this->expectedCopiesOnRelics()->of($project, $line);
+
+        self::assertEqualsWithDelta(2.1, $expectedCopies, self::EXACT_PROBABILITY_DELTA);
+    }
+
+    #[Group('issue-1490')]
+    public function testProductWithoutChosenRelicKeepsTheProbabilityOfTheDefaultRelic(): void
+    {
+        $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 10);
+
+        $expectedCopies = $this->expectedCopiesOnRelics()->of($this->projectOf(), $line);
+
+        self::assertEqualsWithDelta(2.6, $expectedCopies, self::EXACT_PROBABILITY_DELTA);
     }
 
     #[DataProvider('linesWithoutExpectedBlueprintCopiesProvider')]
@@ -84,6 +109,16 @@ final class InventionLineExpectedCopiesTest extends TestCase
         );
 
         return new InventionLineExpectedCopies($catalog, InMemoryDecryptors::ofTheSde());
+    }
+
+    private function expectedCopiesOnRelics(): InventionLineExpectedCopies
+    {
+        $relics = [
+            new InventionRecipe(self::INTACT_RELIC, null, 0.26, new Runs(20), []),
+            new InventionRecipe(self::MALFUNCTIONING_RELIC, null, 0.21, new Runs(10), []),
+        ];
+
+        return new InventionLineExpectedCopies(new InMemoryInventionCatalog([], [self::HAIL_L => $relics]), InMemoryDecryptors::ofTheSde());
     }
 
     private function projectOf(?int $decryptorTypeIdOfHailL = null): IndustryProject

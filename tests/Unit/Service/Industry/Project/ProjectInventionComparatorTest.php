@@ -68,6 +68,26 @@ final class ProjectInventionComparatorTest extends TestCase
         );
     }
 
+    #[Group('issue-1490')]
+    public function testRelicChosenOnTheProductIsTheRelicOfTheAnalysis(): void
+    {
+        $project = $this->projectOf([[self::HAMMERHEAD_II, 'Hammerhead II', 50, 2, 4]]);
+        $project->getItems()->first()->setInventionSourceTypeId(990_009);
+        $this->settings->method('findOneBy')->willReturn(null);
+        $relicTypeId = 'not analyzed';
+        $this->profitMargin->method('analyze')->willReturnCallback(
+            function (...$arguments) use (&$relicTypeId): array {
+                $relicTypeId = $arguments[11];
+
+                return $this->analysisOf(self::HAMMERHEAD_II, []);
+            },
+        );
+
+        $this->comparator([self::HAMMERHEAD_II])->compare($project, null);
+
+        self::assertSame(990_009, $relicTypeId);
+    }
+
     #[Group('issue-880')]
     public function testFirstMarketStructureOfTheOwnerListIsTheSellStructureOfTheAnalysisWhenNoPreferredStructureIsSet(): void
     {
