@@ -89,6 +89,44 @@ final class PlanetaryFactoryColonyTrackerTest extends TestCase
         $this->assertNull($this->tracker()->track($colony));
     }
 
+    #[Group('issue-1488')]
+    public function testAFactoryWhoseSchematicIsUnreadableLeavesTheProgressUnknownNextToAReadableFactory(): void
+    {
+        $colony = $this->colony(
+            $this->storagePin([
+                ['type_id' => self::ELECTROLYTES, 'amount' => 400],
+                ['type_id' => self::WATER, 'amount' => 240],
+            ]),
+            $this->factoryPin(self::SCHEMATIC_COOLANT),
+            $this->factoryPin(4242),
+        );
+
+        $this->assertNull($this->tracker()->track($colony));
+    }
+
+    #[Group('issue-1488')]
+    public function testAFactoryWithoutSchematicIsIgnoredNextToAReadableFactory(): void
+    {
+        $idleFactory = new PlanetaryPin();
+        $idleFactory->setPinId($this->nextPinId++);
+        $idleFactory->setTypeId(2473);
+
+        $colony = $this->colony(
+            $this->storagePin([
+                ['type_id' => self::ELECTROLYTES, 'amount' => 400],
+                ['type_id' => self::WATER, 'amount' => 240],
+            ]),
+            $this->factoryPin(self::SCHEMATIC_COOLANT),
+            $idleFactory,
+        );
+
+        $progress = $this->tracker()->track($colony);
+
+        $this->assertNotNull($progress);
+        $this->assertSame(self::COOLANT, $progress['finalProductTypeId']);
+        $this->assertSame(30, $progress['maxProducts']);
+    }
+
     public function testStockLimitsTheCyclesOfTheFinalProductByItsScarcestInput(): void
     {
         $colony = $this->colony(
