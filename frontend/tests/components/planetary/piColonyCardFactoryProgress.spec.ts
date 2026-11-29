@@ -99,14 +99,15 @@ describe('PiColonyCard factory colony', () => {
   it('shows the autonomy in days and the refill date of a factory colony', () => {
     const wrapper = mountCard({ ...FACTORY_COLONY, factoryAutonomyDays: 1.5, factoryRefillBy: '2026-11-13T22:00:00+00:00' })
 
-    expect(wrapper.find(FACTORY_AUTONOMY).text()).toContain('Autonomy 1.5 d')
+    expect(wrapper.find(FACTORY_AUTONOMY).text()).toContain('Factory autonomy 1.5 d')
+    expect(wrapper.find(FACTORY_AUTONOMY).text()).toContain('all storage')
     expect(wrapper.find(FACTORY_AUTONOMY).text()).toContain('refill by')
   })
 
   it('shows an empty stock as zero days of autonomy', () => {
     const wrapper = mountCard({ ...FACTORY_COLONY, factoryAutonomyDays: 0, factoryRefillBy: '2026-11-12T09:05:00+00:00' })
 
-    expect(wrapper.find(FACTORY_AUTONOMY).text()).toContain('Autonomy 0 d')
+    expect(wrapper.find(FACTORY_AUTONOMY).text()).toContain('Factory autonomy 0 d')
   })
 
   it('shows no autonomy when the colony has none', () => {
