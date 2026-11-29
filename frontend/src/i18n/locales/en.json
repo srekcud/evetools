@@ -3786,6 +3786,16 @@
         "provisionalProfit": "sold so far, products remain"
       }
     },
+    "transportSection": {
+      "title": "Transport",
+      "collapse": "Collapse the transport section",
+      "expand": "Expand the transport section",
+      "empty": "Nothing to move between the stations.",
+      "unknown": "Legs unknown: the transport legs could not be read",
+      "unreadable": "{count} reading missing, the legs may be incomplete | {count} readings missing, the legs may be incomplete",
+      "accessUnknown": "access unknown",
+      "readyNow": "ready"
+    },
     "flow": {
       "sectionTitle": "Flow",
       "collapse": "Collapse the flow",

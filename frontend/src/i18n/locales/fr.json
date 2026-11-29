@@ -3786,6 +3786,16 @@
         "provisionalProfit": "vendu jusqu'ici, il reste des produits"
       }
     },
+    "transportSection": {
+      "title": "Transport",
+      "collapse": "Replier la section transport",
+      "expand": "Déplier la section transport",
+      "empty": "Rien à déplacer entre les stations.",
+      "unknown": "Courses inconnues : les courses n'ont pas pu être lues",
+      "unreadable": "{count} lecture manquante, les courses peuvent être incomplètes | {count} lectures manquantes, les courses peuvent être incomplètes",
+      "accessUnknown": "accès inconnu",
+      "readyNow": "prêt"
+    },
     "flow": {
       "sectionTitle": "Flux",
       "collapse": "Replier le flux",
