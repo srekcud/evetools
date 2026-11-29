@@ -67,14 +67,17 @@ class PlanetaryFactoryColonyTracker
         $recipes = [];
         foreach ($factories as $factory) {
             $schematicId = $factory->getSchematicId();
-            if ($schematicId === null || !isset($schematicMap[$schematicId])) {
+            if ($schematicId === null) {
                 continue;
+            }
+            if (!isset($schematicMap[$schematicId])) {
+                return [];
             }
 
             $output = $schematicMap[$schematicId]['output'];
             $schematic = $this->schematicRepository->findBySchematicId($schematicId);
             if ($output === null || $schematic === null || $schematic->getCycleTime() <= 0) {
-                continue;
+                return [];
             }
 
             $recipes[$output['typeId']] ??= [
