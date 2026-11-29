@@ -23,6 +23,7 @@ import type {
   ProjectPriceAlert,
   ProjectPlanning,
   ProjectSellOrder,
+  ProjectTransportLegs,
   SellForecast,
   TypeStationQuantities,
 } from '@/stores/group-industry/types'
@@ -39,6 +40,7 @@ export const SALES_PATH = `${PROJECT_PATH}/sales`
 export const SELL_FORECAST_PATH = `${PROJECT_PATH}/sell-forecast`
 export const DISTRIBUTION_PATH = `${PROJECT_PATH}/distribution`
 export const PLANNING_PATH = `${PROJECT_PATH}/planning`
+export const TRANSPORT_LEGS_PATH = `${PROJECT_PATH}/transport-legs`
 export const COCKPIT_RAIL = '[data-testid="cockpit-rail"]'
 export const NEXT_ACTION_CARD = '[data-testid="next-action-card"]'
 export const TAB_BAR_BUTTON = '[data-testid^="project-tab-"]'
@@ -174,6 +176,7 @@ export type CockpitAnswers = {
   placeActions?: PlacedAction[]
   sales?: GroupSale[]
   planning?: ProjectPlanning
+  transportLegs?: ProjectTransportLegs | Error
 }
 
 export const NYX_INVENTION_PRODUCTS: ProjectInventionProduct[] = [{
@@ -207,7 +210,7 @@ export const NYX_DISTRIBUTION: Distribution = {
   members: [],
 }
 
-export function answerApi({ project, bom = [], cockpit, cockpitFailure, members = [], distribution = NYX_DISTRIBUTION, invention = NYX_INVENTION_PRODUCTS, stationQuantities = [], placeActions = [], sales = [], sellForecast, planning = projectPlanning({ id: PROJECT_ID, lanesShown: false }) }: CockpitAnswers): void {
+export function answerApi({ project, bom = [], cockpit, cockpitFailure, members = [], distribution = NYX_DISTRIBUTION, invention = NYX_INVENTION_PRODUCTS, stationQuantities = [], placeActions = [], sales = [], sellForecast, planning = projectPlanning({ id: PROJECT_ID, lanesShown: false }), transportLegs }: CockpitAnswers): void {
   vi.mocked(apiRequest).mockImplementation(async (endpoint: string, options?: RequestInit) => {
     if (options?.method === 'PATCH') return { ...project, ...JSON.parse(String(options.body)) }
     if (endpoint === PROJECT_PATH) return project
@@ -220,6 +223,10 @@ export function answerApi({ project, bom = [], cockpit, cockpitFailure, members 
       return sellForecast
     }
     if (endpoint === PLANNING_PATH) return planning
+    if (endpoint === TRANSPORT_LEGS_PATH && transportLegs !== undefined) {
+      if (transportLegs instanceof Error) throw transportLegs
+      return transportLegs
+    }
     if (endpoint === `${PROJECT_PATH}/settlement`) return projectSettlement()
     if (endpoint === `${PROJECT_PATH}/distribution`) {
       if (distribution instanceof Error) throw distribution
