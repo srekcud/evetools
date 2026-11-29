@@ -853,7 +853,7 @@
       "estimateTitle": "Revenus planétaires · production théorique",
       "rowLabel": "Planétaire",
       "rowSub": "ventes wallet des produits PI",
-      "estimateSub": "production valorisée au sell Jita, jamais ajoutée aux ventes",
+      "estimateSub": "production valorisée au sell Jita, aucun réapprovisionnement des entrées, jamais ajoutée aux ventes",
       "realisedNet": "Réalisé",
       "estimateNet": "Estimation",
       "estimateColumn": "Estimation de production",

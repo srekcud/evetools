@@ -69,6 +69,7 @@ final readonly class PlanetaryRevenueCalculator
         }
 
         $estimatedDailyIsk = $this->productionCalculator->calculateTotalDailyIsk($colonies);
+        $estimatedPeriodIsk = $this->productionCalculator->calculatePeriodIsk($colonies, $days);
         $unsyncedStatuses = $this->walletReadingStateReader->unsyncedStatusByEveCharacterId($user);
 
         return [
@@ -81,7 +82,7 @@ final readonly class PlanetaryRevenueCalculator
             'realisedContributors' => $this->contributors($current),
             'estimate' => [
                 'dailyIsk' => $estimatedDailyIsk,
-                'periodIsk' => round($estimatedDailyIsk * $days, 2),
+                'periodIsk' => $estimatedPeriodIsk,
                 'contributors' => $this->estimateContributors($colonies, $days),
             ],
             'toFix' => $this->coloniesWithoutSale($colonies, $current, $unsyncedStatuses),
@@ -187,7 +188,7 @@ final readonly class PlanetaryRevenueCalculator
             $byCharacter[$eveCharacterId] = [
                 'characterId' => $eveCharacterId,
                 'characterName' => $characters[$eveCharacterId]->getName(),
-                'value' => $this->productionCalculator->calculateTotalDailyIsk($characterColonies) * $days,
+                'value' => $this->productionCalculator->calculatePeriodIsk($characterColonies, $days),
             ];
         }
 

@@ -853,7 +853,7 @@
       "estimateTitle": "Planetary revenue · theoretical production",
       "rowLabel": "Planetary",
       "rowSub": "wallet sales of PI products",
-      "estimateSub": "production valued at Jita sell, never added to the sales",
+      "estimateSub": "production valued at Jita sell, no restocking of the inputs, never added to the sales",
       "realisedNet": "Realised",
       "estimateNet": "Estimate",
       "estimateColumn": "Production estimate",
