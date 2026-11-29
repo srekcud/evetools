@@ -33,6 +33,7 @@ final readonly class ProductionCostRequest
         public array $blueprintCopyMaxRuns = [],
         public array $assignedStructures = [],
         public StructureSelectionPolicy $selectionPolicy = new StructureSelectionPolicy(false, new Isk(0.0)),
+        public ?int $inventionSourceTypeId = null,
     ) {
     }
 }

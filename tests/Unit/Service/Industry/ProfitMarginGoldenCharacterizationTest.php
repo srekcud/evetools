@@ -92,6 +92,9 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
     private const int PARITY_DECRYPTOR = 34204;
     private const string PILOT_ID = '0192f5a0-7c1e-7d2a-9b4e-3a5c6d7e8f90';
     private const int PROCESS_DECRYPTOR = 34205;
+    private const int INTACT_RELIC = 2_000_000_201;
+    private const int MALFUNCTIONING_RELIC = 2_000_000_202;
+    private const int WRECKED_RELIC = 2_000_000_203;
     /** @var array<int, array{string, float, int, int, int}> typeId => name, probability multiplier, runs, ME, TE modifiers */
     private const array DECRYPTORS = [
         34201 => ['Accelerant Decryptor', 1.2, 1, 2, 10],
@@ -1044,7 +1047,7 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
      *
      * @return array<string, mixed>
      */
-    private function analyzeHailL(int $runs, ?int $decryptorTypeId = null): array
+    private function analyzeHailL(int $runs, ?int $decryptorTypeId = null, ?int $relicTypeId = null): array
     {
         return $this->analyze(
             self::HAIL_L,
@@ -1054,6 +1057,7 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
             decryptorTypeId: $decryptorTypeId,
             user: $this->user(),
             blacklistedTypeIds: [self::FERNITE_CARBIDE, self::FULLERIDES],
+            relicTypeId: $relicTypeId,
         );
     }
 
@@ -1093,6 +1097,7 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
         ?User $user = null,
         array $blacklistedTypeIds = [],
         ?int $reactionSolarSystemId = null,
+        ?int $relicTypeId = null,
     ): array {
         $productRepository = $this->sdeProductRepository();
         $materialRepository = $this->sdeMaterialRepository();
@@ -1156,6 +1161,7 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
             $user,
             $reactionSolarSystemId ?? $solarSystemId,
             $this->inventor,
+            $relicTypeId,
         );
     }
 
@@ -1574,6 +1580,56 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
 
         $this->assertNull($result['invention']['inventor']);
         $this->assertEqualsWithDelta(self::HAIL_L_INVENTION_PROBABILITY, $result['invention']['options'][0]['probability'], 1e-12);
+    }
+
+    #[Group('issue-1473')]
+    public function testProductInventedFromRelicsListsThemWithTheirOwnProbabilityAndRunsAndSelectsTheHighestRunsByDefault(): void
+    {
+        $this->inventHailLFromThreeRelics();
+
+        $result = $this->analyzeHailL(runs: 1);
+
+        $this->assertSame(self::INTACT_RELIC, $result['invention']['selectedRelicTypeId']);
+        $this->assertSame([
+            ['typeId' => self::INTACT_RELIC, 'name' => 'Intact Hull Section', 'baseProbability' => 0.26, 'runs' => 20],
+            ['typeId' => self::MALFUNCTIONING_RELIC, 'name' => 'Malfunctioning Hull Section', 'baseProbability' => 0.21, 'runs' => 10],
+            ['typeId' => self::WRECKED_RELIC, 'name' => 'Wrecked Hull Section', 'baseProbability' => 0.14, 'runs' => 3],
+        ], $result['invention']['relics']);
+        $this->assertSame(0.26, $result['invention']['baseProbability']);
+    }
+
+    #[Group('issue-1473')]
+    public function testChosenRelicSetsTheProbabilityTheRunsAndTheSelectionOfTheInvention(): void
+    {
+        $this->inventHailLFromThreeRelics();
+
+        $result = $this->analyzeHailL(runs: 1, relicTypeId: self::WRECKED_RELIC);
+
+        $this->assertSame(self::WRECKED_RELIC, $result['invention']['selectedRelicTypeId']);
+        $this->assertSame(0.14, $result['invention']['baseProbability']);
+        $this->assertSame(3, $result['invention']['options'][0]['runs']);
+        $this->assertCount(3, $result['invention']['relics']);
+    }
+
+    #[Group('issue-1473')]
+    public function testProductInventedFromAT1BlueprintHasNoRelicToChoose(): void
+    {
+        $result = $this->analyzeHailL(runs: 1);
+
+        $this->assertSame([], $result['invention']['relics']);
+        $this->assertNull($result['invention']['selectedRelicTypeId']);
+    }
+
+    private function inventHailLFromThreeRelics(): void
+    {
+        $this->hailLRelics = [
+            [self::INTACT_RELIC, 20, 0.26],
+            [self::MALFUNCTIONING_RELIC, 10, 0.21],
+            [self::WRECKED_RELIC, 3, 0.14],
+        ];
+        $this->typeNames[(string) self::INTACT_RELIC] = 'Intact Hull Section';
+        $this->typeNames[(string) self::MALFUNCTIONING_RELIC] = 'Malfunctioning Hull Section';
+        $this->typeNames[(string) self::WRECKED_RELIC] = 'Wrecked Hull Section';
     }
 
     private function pilot(): Character

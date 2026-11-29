@@ -12,5 +12,12 @@ interface InventionCatalog
     /**
      * Null when the product is not invented (T1, reaction...).
      */
-    public function inventionOf(int $t2ProductTypeId): ?InventionRecipe;
+    public function inventionOf(int $t2ProductTypeId, ?int $sourceBlueprintTypeId = null): ?InventionRecipe;
+
+    /**
+     * Every relic the product is invented from, the default one (highest runs) first; empty when it is not invented from a relic.
+     *
+     * @return list<InventionRecipe>
+     */
+    public function relicsOf(int $t2ProductTypeId): array;
 }
