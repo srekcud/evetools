@@ -542,7 +542,7 @@ export type CreateGroupProjectInput = {
   name?: string
   private: boolean
   personalUse?: boolean
-  items: { typeId: number; typeName: string; meLevel: number; teLevel: number; runs: number }[]
+  items: { typeId: number; typeName: string; meLevel: number; teLevel: number; runs: number; inventionSourceTypeId?: number }[]
   blacklistCategoryKeys?: string[]
   blacklistGroupIds?: number[]
   blacklistTypeIds?: number[]

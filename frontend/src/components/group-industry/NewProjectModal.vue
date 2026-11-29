@@ -7,10 +7,11 @@ import { DEFAULT_MINIMUM_OUTSIDE_SAVING, useProjectsStore } from '@/stores/indus
 import { useBlacklistStore } from '@/stores/industry/blacklist'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import { useGroupProjectReferencesStore } from '@/stores/group-industry/projectReferences'
+import { useProductRelicsStore } from '@/stores/group-industry/productRelics'
 import { useGroupDistributionStore } from '@/stores/group-industry/distribution'
 import { useBlueprintsStore } from '@/stores/industry/blueprints'
 import { useFormatters } from '@/composables/useFormatters'
-import type { ProjectPrefill, ProjectPrefillItem, SearchResult } from '@/stores/industry/types'
+import type { ProfitMarginRelic, ProjectPrefill, ProjectPrefillItem, SearchResult } from '@/stores/industry/types'
 import type { CreateGroupProjectInput, GroupProject, ProjectReferenceRow, ProjectTemplate } from '@/stores/group-industry/types'
 import BaseModal from '@/components/common/BaseModal.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
@@ -50,6 +51,7 @@ const projectsStore = useProjectsStore()
 const blacklistStore = useBlacklistStore()
 const groupProjectStore = useGroupProjectStore()
 const referencesStore = useGroupProjectReferencesStore()
+const relicsStore = useProductRelicsStore()
 const distributionStore = useGroupDistributionStore()
 const blueprintsStore = useBlueprintsStore()
 const { formatIskFull, formatNumber, formatDate } = useFormatters()
@@ -178,8 +180,35 @@ type ProjectItem = {
   teLevel: number
   runs: number
   blueprintSource?: 'owned' | 'assumed'
+  inventionSourceTypeId?: number
 }
 const items = ref<ProjectItem[]>([])
+
+watch(
+  () => items.value.map(item => item.typeId),
+  typeIds => {
+    for (const typeId of typeIds) {
+      if (typeId > 0) void relicsStore.fetchRelics(typeId)
+    }
+  },
+  { immediate: true },
+)
+
+function relicsOf(productTypeId: number): ProfitMarginRelic[] {
+  return relicsStore.relicsOf(productTypeId)
+}
+
+function relicLabel(relic: ProfitMarginRelic): string {
+  return t('industry.margins.relicOption', {
+    name: relic.name ?? t('common.unknownName'),
+    probability: relic.baseProbability == null ? t('industry.inventionUnknown.label') : `${(relic.baseProbability * 100).toFixed(1)}%`,
+    runs: relic.runs,
+  })
+}
+
+function onRelicChange(item: ProjectItem, event: Event) {
+  item.inventionSourceTypeId = Number((event.target as HTMLSelectElement).value)
+}
 const blacklistTypeIds = ref<number[]>([])
 const blacklistGroupIds = ref<number[]>([])
 
@@ -506,6 +535,7 @@ async function handleCreate() {
       meLevel: i.meLevel,
       teLevel: i.teLevel,
       runs: i.runs,
+      inventionSourceTypeId: i.inventionSourceTypeId,
     })),
     containerNames: containerNamesInForm.value.length > 0 ? containerNamesInForm.value : undefined,
     blacklistCategoryKeys: blacklistCategories.value
@@ -830,6 +860,16 @@ function handleClose() {
                         ]"
                       >{{ t(`groupIndustry.modals.newProject.blueprintSource.${item.blueprintSource}`) }}</span>
                     </div>
+                    <label v-if="relicsOf(item.typeId).length > 0" class="mt-1 flex items-center gap-1 text-xs text-slate-500">{{ t('industry.margins.relicLabel') }}:
+                      <select
+                        :data-testid="`item-relic-select-${item.typeId}`"
+                        class="min-w-0 bg-slate-800 border border-slate-700 rounded-sm text-slate-200 px-1.5 py-0.5"
+                        :value="item.inventionSourceTypeId ?? relicsOf(item.typeId)[0].typeId"
+                        @change="onRelicChange(item, $event)"
+                      >
+                        <option v-for="relic in relicsOf(item.typeId)" :key="relic.typeId" :value="relic.typeId">{{ relicLabel(relic) }}</option>
+                      </select>
+                    </label>
                   </td>
                   <td class="py-2 px-2 text-center">
                     <input
@@ -892,6 +932,9 @@ function handleClose() {
               </tbody>
             </table>
           </DataTable>
+          <p v-if="relicsStore.error !== null" data-testid="product-relics-error" class="px-3 py-2 text-xs text-slate-500 border-t border-slate-700">
+            {{ relicsStore.error }}
+          </p>
           <p v-if="referencesStore.error !== null" data-testid="project-reference-error" class="px-3 py-2 text-xs text-slate-500 border-t border-slate-700">
             {{ referencesStore.error }}
           </p>

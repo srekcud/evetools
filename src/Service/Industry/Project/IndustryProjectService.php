@@ -108,6 +108,11 @@ class IndustryProjectService
             $item->setTeLevel($itemData['teLevel']);
             $item->setRuns($itemData['runs']);
             $item->setSortOrder($index);
+            $inventionSourceTypeId = $itemData['inventionSourceTypeId'] ?? null;
+            if (null !== $inventionSourceTypeId) {
+                $this->assertIsARelicOf($itemData['typeId'], $inventionSourceTypeId);
+                $item->setInventionSourceTypeId($inventionSourceTypeId);
+            }
             $project->addItem($item);
         }
 
@@ -148,7 +153,7 @@ class IndustryProjectService
         }
         $jobAggregation = $this->jobLinesOf($plannedProduction, $producers, $typeNames, $owner);
 
-        $this->replaceT2BlueprintCopiesByInventions($materialAggregation, $jobAggregation, $plannedProduction->copyStructureChoice ?? throw new \LogicException('A planned production has no copy structure choice.'), $project->declaredRunsByProductTypeId(), $project->isExcludesInvention(), $project->inventionDecryptorsByProductTypeId());
+        $this->replaceT2BlueprintCopiesByInventions($materialAggregation, $jobAggregation, $plannedProduction->copyStructureChoice ?? throw new \LogicException('A planned production has no copy structure choice.'), $project->declaredRunsByProductTypeId(), $project->isExcludesInvention(), $project->inventionDecryptorsByProductTypeId(), $project->inventionSourcesByProductTypeId());
 
         $consumedStockByTypeId = $this->consumedStockByTypeId($project, $plan, $stockByTypeId);
         $coveredLines = $this->coveredLinesOf($project, $plan, $coveredIntermediateTypeIds, $stockByTypeId, $consumedStockByTypeId, $ownedBlueprints, $typeNames);
@@ -846,8 +851,9 @@ class IndustryProjectService
      * @param array<int|string, JobLine> $jobAggregation
      * @param array<int, int> $declaredRunsByProductTypeId
      * @param array<int, int> $decryptorTypeIdByProductTypeId
+     * @param array<int, int> $sourceTypeIdByProductTypeId
      */
-    private function replaceT2BlueprintCopiesByInventions(array &$materialAggregation, array &$jobAggregation, StructureChoice $copyStructureChoice, array $declaredRunsByProductTypeId, bool $excludesInvention, array $decryptorTypeIdByProductTypeId): void
+    private function replaceT2BlueprintCopiesByInventions(array &$materialAggregation, array &$jobAggregation, StructureChoice $copyStructureChoice, array $declaredRunsByProductTypeId, bool $excludesInvention, array $decryptorTypeIdByProductTypeId, array $sourceTypeIdByProductTypeId): void
     {
         $manufacturingRunsByProduct = [];
         $firstManufacturingJobByProduct = [];
@@ -866,7 +872,7 @@ class IndustryProjectService
         $inventionsByProduct = [];
         $inventionTypeIds = [];
         foreach (array_keys($firstManufacturingJobByProduct) as $productTypeId) {
-            $invention = $this->inventionService->getInventionData($productTypeId);
+            $invention = $this->inventionService->getInventionData($productTypeId, $sourceTypeIdByProductTypeId[$productTypeId] ?? null);
             if ($invention === null) {
                 continue;
             }
@@ -1041,6 +1047,16 @@ class IndustryProjectService
         $ownerId = $owner->getId() ?? throw new \LogicException('A user without id has no configured structure.');
 
         return $ownerId->toRfc4122();
+    }
+
+    private function assertIsARelicOf(int $productTypeId, int $relicTypeId): void
+    {
+        $invention = $this->inventionService->getInventionData($productTypeId, $relicTypeId)
+            ?? throw new \InvalidArgumentException(\sprintf('Type %d is not invented from a relic.', $productTypeId));
+
+        if (null !== $this->t1ProductTypeIdOf($invention['t1BlueprintTypeId'])) {
+            throw new \InvalidArgumentException(\sprintf('Type %d is not a relic of product %d.', $relicTypeId, $productTypeId));
+        }
     }
 
     private function t1ProductTypeIdOf(int $t1BlueprintTypeId): ?int
