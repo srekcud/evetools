@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Entity;
 
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProject;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
@@ -74,5 +75,15 @@ final class IndustryProjectTest extends TestCase
 
         self::assertFalse(method_exists($project, 'isPlannedBySteps'));
         self::assertFalse(method_exists($project, 'isPlannedByStepsAndOwnedBy'));
+    }
+
+    #[Group('issue-1490')]
+    public function testInventionSourcesByProductTypeIdListsOnlyTheProductsWithAChosenRelic(): void
+    {
+        $project = new IndustryProject();
+        $project->addItem((new IndustryProjectProduct())->setTypeId(990_006)->setTypeName('Tactical Destroyer')->setInventionSourceTypeId(990_009));
+        $project->addItem((new IndustryProjectProduct())->setTypeId(990_008)->setTypeName('Subsystem'));
+
+        self::assertSame([990_006 => 990_009], $project->inventionSourcesByProductTypeId());
     }
 }

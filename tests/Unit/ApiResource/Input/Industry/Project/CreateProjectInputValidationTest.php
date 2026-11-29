@@ -36,6 +36,27 @@ final class CreateProjectInputValidationTest extends TestCase
         self::assertSame([], $this->violatedPathsOf([$this->ishtarItem()]));
     }
 
+    #[Group('issue-1490')]
+    public function testInventionSourceOfAnItemIsAPositiveIntegerOrAbsent(): void
+    {
+        $violatedPathsByInventionSource = [];
+        foreach ([990_009, null, 0, -3, '990009', 1.5] as $inventionSourceTypeId) {
+            $violatedPathsByInventionSource[var_export($inventionSourceTypeId, true)] = $this->violatedPathsOf([$this->ishtarItem(['inventionSourceTypeId' => $inventionSourceTypeId])]);
+        }
+
+        self::assertSame(
+            [
+                '990009' => [],
+                'NULL' => [],
+                '0' => ['items[0][inventionSourceTypeId]'],
+                '-3' => ['items[0][inventionSourceTypeId]'],
+                "'990009'" => ['items[0][inventionSourceTypeId]'],
+                '1.5' => ['items[0][inventionSourceTypeId]'],
+            ],
+            $violatedPathsByInventionSource,
+        );
+    }
+
     #[Group('issue-50')]
     public function testSellStructureSentIsStrictlyPositiveAndAbsentIsAccepted(): void
     {

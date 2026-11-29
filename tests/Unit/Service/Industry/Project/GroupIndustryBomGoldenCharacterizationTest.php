@@ -169,6 +169,8 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
 
     private array $otherInventions = [];
 
+    private array $inventionsBySource = [];
+
     private array $ownerStructures = [];
 
     private array $manufacturingRigCategories = [];
@@ -953,6 +955,111 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
                 $this->materialBomItemsOf($project, self::DATACORE_NUCLEAR_PHYSICS),
             ),
         );
+    }
+
+    #[Group('issue-1490')]
+    public function testProductWithAChosenRelicConsumesThatRelicAndFollowsItsProbabilityRunsAndDatacores(): void
+    {
+        $this->addTacticalDestroyerInventedFromTwoRelics();
+        $project = $this->projectOf([[self::TACTICAL_DESTROYER, 20, 0, 0]]);
+        $project->getItems()->first()->setInventionSourceTypeId(self::MALFUNCTIONING_HULL_SECTION);
+
+        $this->service->buildBom($project, $this->owner);
+
+        self::assertSame([10], $this->runsOf($project, self::TACTICAL_DESTROYER, 'invention'));
+        self::assertSame(
+            [self::MALFUNCTIONING_HULL_SECTION => 10],
+            array_intersect_key($this->materials($project), [self::INTACT_HULL_SECTION => true, self::MALFUNCTIONING_HULL_SECTION => true]),
+        );
+        self::assertSame([[self::DATACORE_NUCLEAR_PHYSICS, 'Datacore - Nuclear Physics', 50]], $this->datacoreLines($project));
+    }
+
+    #[Group('issue-1490')]
+    public function testProductWithoutAChosenRelicKeepsTheDefaultRelicWhenSeveralExist(): void
+    {
+        $this->addTacticalDestroyerInventedFromTwoRelics();
+        $project = $this->projectOf([[self::TACTICAL_DESTROYER, 20, 0, 0]]);
+
+        $this->service->buildBom($project, $this->owner);
+
+        self::assertSame([4], $this->runsOf($project, self::TACTICAL_DESTROYER, 'invention'));
+        self::assertSame(
+            [self::INTACT_HULL_SECTION => 4],
+            array_intersect_key($this->materials($project), [self::INTACT_HULL_SECTION => true, self::MALFUNCTIONING_HULL_SECTION => true]),
+        );
+    }
+
+    #[Group('issue-1490')]
+    public function testCreatingAProjectWithAChosenRelicStoresItOnTheProductAndBuildsTheBomWithIt(): void
+    {
+        $this->addTacticalDestroyerInventedFromTwoRelics();
+
+        $project = $this->service->createProject($this->owner, new CreateProjectData(
+            name: 'Tactical destroyer run',
+            items: [['typeId' => self::TACTICAL_DESTROYER, 'typeName' => 'Tactical Destroyer', 'meLevel' => 0, 'teLevel' => 0, 'runs' => 20, 'inventionSourceTypeId' => self::MALFUNCTIONING_HULL_SECTION]],
+        ));
+
+        self::assertSame(self::MALFUNCTIONING_HULL_SECTION, $project->getItems()->first()->getInventionSourceTypeId());
+        self::assertSame([10], $this->runsOf($project, self::TACTICAL_DESTROYER, 'invention'));
+    }
+
+    #[Group('issue-1490')]
+    public function testCreatingAProjectWithoutAChosenRelicStoresNoRelic(): void
+    {
+        $this->addTacticalDestroyerInventedFromTwoRelics();
+
+        $project = $this->service->createProject($this->owner, new CreateProjectData(
+            name: 'Tactical destroyer run',
+            items: [['typeId' => self::TACTICAL_DESTROYER, 'typeName' => 'Tactical Destroyer', 'meLevel' => 0, 'teLevel' => 0, 'runs' => 20]],
+        ));
+
+        self::assertNull($project->getItems()->first()->getInventionSourceTypeId());
+    }
+
+    #[Group('issue-1490')]
+    public function testCreatingAProjectWithABlueprintThatIsNotARelicOfTheProductIsRefusedAndPersistsNothing(): void
+    {
+        $this->addTacticalDestroyerInventedFromTwoRelics();
+        $this->entityManager->expects(self::never())->method('persist');
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->service->createProject($this->owner, new CreateProjectData(
+            name: 'Tactical destroyer run',
+            items: [['typeId' => self::TACTICAL_DESTROYER, 'typeName' => 'Tactical Destroyer', 'meLevel' => 0, 'teLevel' => 0, 'runs' => 20, 'inventionSourceTypeId' => self::MORPHITE]],
+        ));
+    }
+
+    #[Group('issue-1490')]
+    public function testCreatingAProjectWithARelicOnAProductThatIsNotInventedIsRefusedAndPersistsNothing(): void
+    {
+        $this->entityManager->expects(self::never())->method('persist');
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->service->createProject($this->owner, new CreateProjectData(
+            name: 'Fuel run',
+            items: [['typeId' => self::NITROGEN_FUEL_BLOCK, 'typeName' => 'Nitrogen Fuel Block', 'meLevel' => 0, 'teLevel' => 0, 'runs' => 20, 'inventionSourceTypeId' => self::INTACT_HULL_SECTION]],
+        ));
+    }
+
+    #[Group('issue-1490')]
+    public function testCreatingAProjectWithTheT1BlueprintOfAProductInventedFromItIsRefusedBecauseItIsNotARelic(): void
+    {
+        $this->inventionsBySource[self::HAIL_L][self::DEPLETED_URANIUM_L_BLUEPRINT] = self::inventionFromDepletedUraniumL(
+            self::HAIL_L,
+            self::HAIL_L_BASE_PROBABILITY,
+            self::HAIL_L_INVENTED_BPC_RUNS,
+            [self::DATACORE_NUCLEAR_PHYSICS => self::NUCLEAR_PHYSICS_PER_ATTEMPT],
+        );
+        $this->entityManager->expects(self::never())->method('persist');
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->service->createProject($this->owner, new CreateProjectData(
+            name: 'Hail run',
+            items: [['typeId' => self::HAIL_L, 'typeName' => 'Hail L', 'meLevel' => 0, 'teLevel' => 0, 'runs' => 20, 'inventionSourceTypeId' => self::DEPLETED_URANIUM_L_BLUEPRINT]],
+        ));
     }
 
     #[Group('issue-105')]
@@ -2602,7 +2709,14 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
         );
         $inventionService = $this->createStub(InventionService::class);
         $inventionService->method('getInventionData')->willReturnCallback(
-            fn (int $t2TypeId): ?array => $t2TypeId === self::HAIL_L ? $hailLInvention : ($this->otherInventions[$t2TypeId] ?? null),
+            function (int $t2TypeId, ?int $sourceBlueprintTypeId = null) use ($hailLInvention): ?array {
+                if (null !== $sourceBlueprintTypeId) {
+                    return $this->inventionsBySource[$t2TypeId][$sourceBlueprintTypeId]
+                        ?? throw new \InvalidArgumentException(sprintf('Blueprint %d does not invent product %d.', $sourceBlueprintTypeId, $t2TypeId));
+                }
+
+                return $t2TypeId === self::HAIL_L ? $hailLInvention : ($this->otherInventions[$t2TypeId] ?? null);
+            },
         );
 
         $productRepository = $this->productRepositoryOnGoldenSde();
@@ -2825,6 +2939,20 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
                 ['typeId' => self::DATACORE_NUCLEAR_PHYSICS, 'typeName' => 'Datacore - Nuclear Physics', 'quantity' => 2],
                 ['typeId' => self::DATACORE_MECHANICAL_ENGINEERING, 'typeName' => 'Datacore - Mechanical Engineering', 'quantity' => 3],
             ],
+        ];
+    }
+
+    private function addTacticalDestroyerInventedFromTwoRelics(): void
+    {
+        $this->addTacticalDestroyerInventedFromARelic();
+        $this->sde['typeNames'][(string) self::MALFUNCTIONING_HULL_SECTION] = 'Malfunctioning Hull Section';
+        $this->inventionsBySource[self::TACTICAL_DESTROYER][self::INTACT_HULL_SECTION] = $this->otherInventions[self::TACTICAL_DESTROYER];
+        $this->inventionsBySource[self::TACTICAL_DESTROYER][self::MALFUNCTIONING_HULL_SECTION] = [
+            't1BlueprintTypeId' => self::MALFUNCTIONING_HULL_SECTION,
+            't2BlueprintTypeId' => self::TACTICAL_DESTROYER + self::BLUEPRINT_TYPE_ID_OFFSET,
+            'probability' => 0.21,
+            'baseRuns' => 10,
+            'materials' => [['typeId' => self::DATACORE_NUCLEAR_PHYSICS, 'typeName' => 'Datacore - Nuclear Physics', 'quantity' => 5]],
         ];
     }
 
