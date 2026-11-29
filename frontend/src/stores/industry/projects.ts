@@ -60,6 +60,7 @@ export const useProjectsStore = defineStore('industry-projects', () => {
       structureId?: number
       decryptorTypeId?: number | null
       inventorCharacterId?: string | null
+      relicTypeId?: number | null
     } = {},
   ): Promise<ProfitMarginResult | null> {
     const requestId = ++latestMarginRequestId
@@ -74,6 +75,7 @@ export const useProjectsStore = defineStore('industry-projects', () => {
       if (params.structureId != null) queryParams.set('structureId', params.structureId.toString())
       if (params.decryptorTypeId != null) queryParams.set('decryptorTypeId', params.decryptorTypeId.toString())
       if (params.inventorCharacterId != null) queryParams.set('inventorCharacterId', params.inventorCharacterId)
+      if (params.relicTypeId != null) queryParams.set('relicTypeId', params.relicTypeId.toString())
       const qs = queryParams.toString() ? `?${queryParams.toString()}` : ''
       const data = await apiRequest<ProfitMarginResult>(
         `/industry/profit-margin/${typeId}${qs}`,

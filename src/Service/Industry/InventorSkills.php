@@ -21,9 +21,9 @@ class InventorSkills
     ) {
     }
 
-    public function levelsFor(int $productTypeId, ?Character $inventor): InventionSkillLevels
+    public function levelsFor(int $productTypeId, ?Character $inventor, ?int $relicTypeId = null): InventionSkillLevels
     {
-        $recipe = null === $inventor ? null : $this->inventions->inventionOf($productTypeId);
+        $recipe = null === $inventor ? null : $this->inventions->inventionOf($productTypeId, $relicTypeId);
         if (null === $inventor || null === $recipe) {
             return InventionSkillLevels::none();
         }

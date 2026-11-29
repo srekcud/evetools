@@ -1,26 +1,32 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
-import type { InventionUnknownReason, ProfitMarginInventionOption } from '@/stores/industry/types'
+import type { InventionUnknownReason, ProfitMarginInventionOption, ProfitMarginRelic } from '@/stores/industry/types'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   baseProbability: number | null
   unknownReason: InventionUnknownReason | null
   datacores: (string | null)[]
   datacoresCostPerAttempt: number | null
   inventors: { id: string, name: string }[]
   selectedInventorId: string | null
+  relics?: ProfitMarginRelic[]
+  selectedRelicTypeId?: number | null
   options: ProfitMarginInventionOption[]
   bestDecryptorIndex: number
   selectedDecryptorTypeId: number | null | undefined
   effectiveInventionCost: number | null
   effectiveTotalCost: number | null
   bestMargin: number | null
-}>()
+}>(), {
+  relics: () => [],
+  selectedRelicTypeId: null,
+})
 
 const emit = defineEmits<{
   'select-decryptor': [option: ProfitMarginInventionOption]
   'select-inventor': [characterId: string | null]
+  'select-relic': [relicTypeId: number]
 }>()
 
 const { t } = useI18n()
@@ -63,6 +69,18 @@ function formatCost(cost: number | null): string {
 function onInventorChange(event: Event) {
   const characterId = (event.target as HTMLSelectElement).value
   emit('select-inventor', characterId === '' ? null : characterId)
+}
+
+function onRelicChange(event: Event) {
+  emit('select-relic', Number((event.target as HTMLSelectElement).value))
+}
+
+function relicLabel(relic: ProfitMarginRelic): string {
+  return t('industry.margins.relicOption', {
+    name: relic.name ?? t('common.unknownName'),
+    probability: formatProbability(relic.baseProbability),
+    runs: relic.runs,
+  })
 }
 
 function formatAttempts(attempts: number | null): string {
@@ -116,6 +134,19 @@ function selectedDecryptorName(): string {
           <span>{{ t('industry.bpcKitTab.baseProbability') }}: <span class="text-cyan-400 font-mono">{{ formatProbability(props.baseProbability) }}</span></span>
           <span class="text-slate-500">|</span>
           <span>{{ t('industry.bpcKitTab.datacoresLabel') }}: <span class="text-slate-400">{{ props.datacores.map(name => name ?? t('common.unknownName')).join(' + ') }}</span></span>
+          <template v-if="props.relics.length > 0">
+            <span class="text-slate-500">|</span>
+            <label class="flex items-center gap-1">{{ t('industry.margins.relicLabel') }}:
+              <select
+                data-test="relic-select"
+                class="bg-slate-800 border border-slate-700 rounded-sm text-slate-200 px-1.5 py-0.5"
+                :value="props.selectedRelicTypeId ?? ''"
+                @change="onRelicChange"
+              >
+                <option v-for="relic in props.relics" :key="relic.typeId" :value="relic.typeId">{{ relicLabel(relic) }}</option>
+              </select>
+            </label>
+          </template>
           <span class="text-slate-500">|</span>
           <label class="flex items-center gap-1">{{ t('industry.margins.inventorLabel') }}:
             <select

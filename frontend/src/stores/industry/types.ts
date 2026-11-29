@@ -232,6 +232,13 @@ export interface ProfitMarginInventionOption {
   costPerUnitDelta: number | null
 }
 
+export interface ProfitMarginRelic {
+  typeId: number
+  name: string | null
+  baseProbability: number | null
+  runs: number
+}
+
 export type InventionUnknownReason = 'missing_invention_probability' | 'missing_market_price' | 'missing_inventor_skills'
 
 export type ProductionCostUnknownReason = InventionUnknownReason | 'missing_material_price' | JobInstallCostUnknownReason
@@ -256,6 +263,8 @@ export interface ProfitMarginResult {
     datacores: (string | null)[]
     datacoresCostPerAttempt: number | null
     inventor: { characterId: string, characterName: string, skillsKnown: boolean } | null
+    relics?: ProfitMarginRelic[]
+    selectedRelicTypeId?: number | null
     selectedDecryptorTypeId: number | null
     selectedDecryptorName: string
     options: ProfitMarginInventionOption[]
