@@ -46,7 +46,7 @@ const RESPONSES: Record<string, unknown> = {
     realisedChange: null,
     realisedDaily: [],
     realisedContributors: [],
-    estimate: { dailyIsk: 1_000_000, periodIsk: 30_000_000, contributors: [] },
+    estimate: { dailyIsk: 1_000_000, periodIsk: 30_000_000, contributors: [], source: 'hub', followedTemplateName: null, feeRate: 0.075, unpricedTypeCount: 0 },
     toFix: [],
   },
 }

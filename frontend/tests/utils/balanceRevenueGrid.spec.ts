@@ -64,7 +64,7 @@ const PLANETARY: PlanetaryRevenue = {
   realisedChange: 5,
   realisedDaily: [{ date: '2026-11-14', amount: 80 }],
   realisedContributors: [{ characterId: 9, characterName: 'Hauler', value: 80 }],
-  estimate: { dailyIsk: 10, periodIsk: 300, contributors: [{ characterId: 9, characterName: 'Hauler', value: 300 }] },
+  estimate: { dailyIsk: 10, periodIsk: 300, contributors: [{ characterId: 9, characterName: 'Hauler', value: 300 }], source: 'hub', followedTemplateName: null, feeRate: 0.075, unpricedTypeCount: 0 },
   toFix: [],
   unsyncedWallets: [],
   sellOrders: { orders: [], charactersToReconnect: [], syncedAt: null },

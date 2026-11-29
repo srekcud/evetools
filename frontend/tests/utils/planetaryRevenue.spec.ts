@@ -23,7 +23,7 @@ const REVENUE: PlanetaryRevenue = {
   realisedChange: 12.5,
   realisedDaily: [{ date: '2026-11-16', amount: 4_000_000 }],
   realisedContributors: [{ characterId: 7, characterName: 'Ilyra Castell', value: 4_000_000 }],
-  estimate: { dailyIsk: 500_000, periodIsk: 15_000_000, contributors: [{ characterId: 7, characterName: 'Ilyra Castell', value: 15_000_000 }] },
+  estimate: { dailyIsk: 500_000, periodIsk: 15_000_000, contributors: [{ characterId: 7, characterName: 'Ilyra Castell', value: 15_000_000 }], source: 'hub', followedTemplateName: null, feeRate: 0.075, unpricedTypeCount: 0 },
   toFix: [],
   unsyncedWallets: [],
   sellOrders: { orders: [], charactersToReconnect: [], syncedAt: null },
