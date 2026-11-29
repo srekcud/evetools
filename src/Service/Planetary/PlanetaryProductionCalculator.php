@@ -79,7 +79,19 @@ class PlanetaryProductionCalculator
      */
     public function sellableDailyQuantities(array $colonies, ?int $periodDays = null): array
     {
-        return [];
+        $consumptionByType = [];
+        $inputsByOutputType = [];
+        $outputsByType = $this->aggregateOutputs($colonies, $this->schematicTypeRepository->getSchematicMap(), $consumptionByType, $inputsByOutputType, $periodDays);
+
+        $sellable = [];
+        foreach ($outputsByType as $typeId => $dailyQuantity) {
+            $dailySellable = $dailyQuantity - ($consumptionByType[$typeId] ?? 0.0);
+            if ($dailySellable > 0.0) {
+                $sellable[$typeId] = $dailySellable;
+            }
+        }
+
+        return $sellable;
     }
 
     /**
@@ -204,7 +216,7 @@ class PlanetaryProductionCalculator
         $now = new \DateTimeImmutable();
 
         foreach ($colonies as $colony) {
-            $producers = $this->producersOf($colony, $schematicMap, $now);
+            $producers = $this->producersOf($colony, $schematicMap, $now, $periodDays);
 
             $runRates = $this->resolveRunRates($producers, $colony->getStockByType(), $periodDays);
 
@@ -261,11 +273,11 @@ class PlanetaryProductionCalculator
      * @param array<int, array<string, mixed>> $schematicMap
      * @return list<array{typeId: int, quantity: float, inputs: array<int, float>}>
      */
-    private function producersOf(PlanetaryColony $colony, array $schematicMap, \DateTimeImmutable $now): array
+    private function producersOf(PlanetaryColony $colony, array $schematicMap, \DateTimeImmutable $now, ?int $periodDays = null): array
     {
         $producers = [];
         foreach ($colony->getPins() as $pin) {
-            $producer = $this->calculatePinDailyOutput($pin, $schematicMap, $now);
+            $producer = $this->calculatePinDailyOutput($pin, $schematicMap, $now, $periodDays);
             if ($producer !== null) {
                 $producers[] = $producer;
             }
@@ -325,7 +337,7 @@ class PlanetaryProductionCalculator
      * @param array<int, array<string, mixed>> $schematicMap
      * @return array{typeId: int, quantity: float, inputs: array<int, float>}|null
      */
-    private function calculatePinDailyOutput(PlanetaryPin $pin, array $schematicMap, \DateTimeImmutable $now): ?array
+    private function calculatePinDailyOutput(PlanetaryPin $pin, array $schematicMap, \DateTimeImmutable $now, ?int $periodDays = null): ?array
     {
         // Extractors: use cycle time and qty per cycle (only if still active)
         if ($pin->isExtractor()) {
@@ -346,6 +358,11 @@ class PlanetaryProductionCalculator
             $dailyQty = $this->extractorYield->programDailyAverage($qtyPerCycle, $cycleTime, $pin->getInstallTime(), $expiry);
             if ($dailyQty === null) {
                 return null;
+            }
+
+            if ($periodDays !== null && $expiry !== null) {
+                $daysLeft = ($expiry->getTimestamp() - $now->getTimestamp()) / self::SECONDS_PER_DAY;
+                $dailyQty *= min(1.0, $daysLeft / $periodDays);
             }
 
             return ['typeId' => $productTypeId, 'quantity' => $dailyQty, 'inputs' => []];

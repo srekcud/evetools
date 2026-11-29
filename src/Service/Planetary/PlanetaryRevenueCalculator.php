@@ -37,7 +37,7 @@ final readonly class PlanetaryRevenueCalculator
      *     realisedChange: float|null,
      *     realisedDaily: list<array{date: string, amount: float}>,
      *     realisedContributors: list<array{characterId: int, characterName: string, value: float}>,
-     *     estimate: array{dailyIsk: float, periodIsk: float, contributors: list<array{characterId: int, characterName: string, value: float}>},
+     *     estimate: array{dailyIsk: float, periodIsk: float, contributors: list<array{characterId: int, characterName: string, value: float}>, source: string, followedTemplateName: string|null, feeRate: float|null, unpricedTypeCount: int},
      *     toFix: list<array{characterId: int, characterName: string, planetId: int, planetName: string|null, solarSystemName: string|null}>,
      *     unsyncedWallets: list<array{characterId: int, characterName: string, status: string}>
      * }
@@ -69,8 +69,9 @@ final readonly class PlanetaryRevenueCalculator
             ];
         }
 
-        $estimatedDailyIsk = $this->productionCalculator->calculateTotalDailyIsk($colonies);
-        $estimatedPeriodIsk = $this->productionCalculator->calculatePeriodIsk($colonies, $days);
+        $dailyQuantities = $this->productionCalculator->sellableDailyQuantities($colonies);
+        $periodQuantities = $this->productionCalculator->sellableDailyQuantities($colonies, $days);
+        $pricing = $this->estimatePricer->forUser($user, array_keys($dailyQuantities + $periodQuantities));
         $unsyncedStatuses = $this->walletReadingStateReader->unsyncedStatusByEveCharacterId($user);
 
         return [
@@ -82,9 +83,13 @@ final readonly class PlanetaryRevenueCalculator
             'realisedDaily' => $this->daily($current),
             'realisedContributors' => $this->contributors($current),
             'estimate' => [
-                'dailyIsk' => $estimatedDailyIsk,
-                'periodIsk' => $estimatedPeriodIsk,
-                'contributors' => $this->estimateContributors($colonies, $days),
+                'dailyIsk' => round($pricing->valueOf($dailyQuantities), 2),
+                'periodIsk' => round($pricing->valueOf($periodQuantities) * $days, 2),
+                'contributors' => $this->estimateContributors($colonies, $days, $pricing),
+                'source' => $pricing->saleSource,
+                'followedTemplateName' => $pricing->followedTemplateName,
+                'feeRate' => $pricing->feeRate,
+                'unpricedTypeCount' => $pricing->unpricedTypeCount($dailyQuantities + $periodQuantities),
             ],
             'toFix' => $this->coloniesWithoutSale($colonies, $current, $unsyncedStatuses),
             'unsyncedWallets' => $this->unsyncedWallets($colonies, $unsyncedStatuses),
@@ -174,7 +179,7 @@ final readonly class PlanetaryRevenueCalculator
      * @param PlanetaryColony[] $colonies
      * @return list<array{characterId: int, characterName: string, value: float}>
      */
-    private function estimateContributors(array $colonies, int $days): array
+    private function estimateContributors(array $colonies, int $days, PlanetaryEstimatePricing $pricing): array
     {
         $coloniesByCharacter = [];
         $characters = [];
@@ -189,7 +194,7 @@ final readonly class PlanetaryRevenueCalculator
             $byCharacter[$eveCharacterId] = [
                 'characterId' => $eveCharacterId,
                 'characterName' => $characters[$eveCharacterId]->getName(),
-                'value' => $this->productionCalculator->calculatePeriodIsk($characterColonies, $days),
+                'value' => $pricing->valueOf($this->productionCalculator->sellableDailyQuantities($characterColonies, $days)) * $days,
             ];
         }
 

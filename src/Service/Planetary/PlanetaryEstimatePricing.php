@@ -22,7 +22,16 @@ final readonly class PlanetaryEstimatePricing
      */
     public function valueOf(array $quantities): float
     {
-        return 0.0;
+        $value = 0.0;
+        foreach ($quantities as $typeId => $quantity) {
+            $price = $this->unitPrices[$typeId] ?? null;
+            if ($price === null) {
+                continue;
+            }
+            $value += $quantity * ($this->feeRate === null ? $price : $price * (1.0 - $this->feeRate));
+        }
+
+        return $value;
     }
 
     /**
@@ -30,6 +39,13 @@ final readonly class PlanetaryEstimatePricing
      */
     public function unpricedTypeCount(array $quantities): int
     {
-        return 0;
+        $unpriced = 0;
+        foreach ($quantities as $typeId => $quantity) {
+            if ($quantity > 0.0 && ($this->unitPrices[$typeId] ?? null) === null) {
+                ++$unpriced;
+            }
+        }
+
+        return $unpriced;
     }
 }
