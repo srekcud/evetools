@@ -25,7 +25,8 @@ final readonly class InventionLineExpectedCopies
             return null;
         }
 
-        $baseProbability = $this->inventions->inventionOf($line->getTypeId())?->baseProbability;
+        $relicTypeId = $project->inventionSourcesByProductTypeId()[$line->getTypeId()] ?? null;
+        $baseProbability = $this->inventions->inventionOf($line->getTypeId(), $relicTypeId)?->baseProbability;
         if (null === $baseProbability || $baseProbability <= 0.0) {
             return null;
         }

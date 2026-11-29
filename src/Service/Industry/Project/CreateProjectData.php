@@ -14,7 +14,7 @@ use App\Entity\IndustryProjectTemplate;
 final readonly class CreateProjectData
 {
     /**
-     * @param list<array{typeId: int, typeName: string, meLevel: int, teLevel: int, runs: int}> $items
+     * @param list<array{typeId: int, typeName: string, meLevel: int, teLevel: int, runs: int, inventionSourceTypeId?: ?int}> $items
      * @param int[] $blacklistGroupIds
      * @param int[] $blacklistTypeIds
      * @param list<string> $containerNames

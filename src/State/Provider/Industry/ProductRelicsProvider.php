@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\ProductRelicsResource;
 use App\Industry\Application\InventionCatalog;
+use App\Industry\Application\InventionRecipe;
 use App\Service\TypeNameResolver;
 
 /**
@@ -25,6 +26,15 @@ final readonly class ProductRelicsProvider implements ProviderInterface
     {
         $resource = new ProductRelicsResource();
         $resource->typeId = (int) $uriVariables['typeId'];
+        $resource->relics = array_map(
+            fn (InventionRecipe $relic): array => [
+                'typeId' => $relic->t1BlueprintTypeId,
+                'name' => $this->typeNameResolver->findName($relic->t1BlueprintTypeId),
+                'baseProbability' => $relic->baseProbability,
+                'runs' => $relic->baseRuns->value,
+            ],
+            $this->inventions->relicsOf($resource->typeId),
+        );
 
         return $resource;
     }

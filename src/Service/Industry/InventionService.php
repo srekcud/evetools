@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Industry;
 
+use App\Entity\Sde\IndustryActivityProduct;
 use App\Enum\IndustryActivityType;
 use App\Industry\Application\ProductionStructure;
 use App\Repository\Sde\IndustryActivityMaterialRepository;
@@ -114,7 +115,7 @@ class InventionService
      *
      * @return array{t1BlueprintTypeId: int, t2BlueprintTypeId: int, probability: ?float, baseRuns: int, materials: list<array{typeId: int, typeName: string|null, quantity: int}>}|null
      */
-    public function getInventionData(int $t2TypeId): ?array
+    public function getInventionData(int $t2TypeId, ?int $sourceBlueprintTypeId = null): ?array
     {
         // Step 1: Find T2 blueprint that manufactures this T2 item
         $t2Manufacturing = $this->activityProductRepository->findBlueprintForProduct(
@@ -129,10 +130,12 @@ class InventionService
         $t2BlueprintTypeId = $t2Manufacturing->getTypeId();
 
         // Step 2: Find T1 blueprint that invents into this T2 blueprint
-        $inventionProduct = $this->activityProductRepository->findBlueprintForProduct(
-            $t2BlueprintTypeId,
-            IndustryActivityType::Invention->value,
-        );
+        $inventionProduct = null === $sourceBlueprintTypeId
+            ? $this->activityProductRepository->findBlueprintForProduct(
+                $t2BlueprintTypeId,
+                IndustryActivityType::Invention->value,
+            )
+            : $this->inventionSourceOf($t2BlueprintTypeId, $t2TypeId, $sourceBlueprintTypeId);
 
         if ($inventionProduct === null) {
             return null;
@@ -171,6 +174,17 @@ class InventionService
             'baseRuns' => $baseRuns,
             'materials' => $materials,
         ];
+    }
+
+    private function inventionSourceOf(int $t2BlueprintTypeId, int $t2TypeId, int $sourceBlueprintTypeId): IndustryActivityProduct
+    {
+        foreach ($this->activityProductRepository->findInventionSourcesOf($t2BlueprintTypeId) as $source) {
+            if ($source->getTypeId() === $sourceBlueprintTypeId) {
+                return $source;
+            }
+        }
+
+        throw new \InvalidArgumentException(\sprintf('Blueprint %d does not invent product %d.', $sourceBlueprintTypeId, $t2TypeId));
     }
 
     /**

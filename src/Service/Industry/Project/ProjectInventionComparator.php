@@ -51,6 +51,7 @@ final readonly class ProjectInventionComparator
                 $owner,
                 $solarSystems->reactionSolarSystemId,
                 $inventor,
+                $product->getInventionSourceTypeId(),
             );
             $entries[] = $this->entryOf($product, $analysis['invention'] ?? throw new \LogicException('An invented product has an invention analysis.'));
         }
