@@ -246,7 +246,7 @@ class PlanetaryResourceMapper implements ResetInterface
         }
 
         $resource->factoryAutonomyDays = $autonomyDays;
-        $resource->factoryRefillBy = $colony->getCachedAt()
+        $resource->factoryRefillBy = $colony->getLastUpdate()
             ->modify('+'.(int) round($autonomyDays * self::SECONDS_PER_DAY).' seconds')
             ->format('c');
     }
@@ -265,7 +265,7 @@ class PlanetaryResourceMapper implements ResetInterface
             return null;
         }
 
-        $progress['endsAt'] = $colony->getCachedAt()->modify('+'.$progress['remainingSeconds'].' seconds')->format('c');
+        $progress['endsAt'] = $colony->getLastUpdate()->modify('+'.$progress['remainingSeconds'].' seconds')->format('c');
 
         return $progress;
     }

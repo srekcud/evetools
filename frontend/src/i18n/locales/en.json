@@ -983,7 +983,7 @@
         "lastView": "Last view",
         "capacity": "Capacity {capacity} m3",
         "used": "Used {volume} m3",
-        "emptyAt": "Empty {date}",
+        "emptyAt": "Launchpad empty {date}",
         "notConsumed": "Not consumed"
       }
     },
@@ -991,7 +991,7 @@
       "unknown": "Unknown",
       "noExtractors": "No extractors",
       "factoryProgress": "{product}: {stocked} in stock, {max} left to make",
-      "factoryAutonomy": "Autonomy {days} d, refill by {date}",
+      "factoryAutonomy": "Factory autonomy {days} d (all storage), refill by {date}",
       "stale": "STALE",
       "noDetail": "No details available for this colony. Sync to load installation data.",
       "extractors": "Extractors",
