@@ -63,7 +63,7 @@ final class ProjectInventionComparatorTest extends TestCase
         $this->comparator([self::HAMMERHEAD_II])->compare($project, $inventor);
 
         self::assertSame(
-            [self::HAMMERHEAD_II, 50, 2, 4, EveConstants::JITA_STATION_ID, EveConstants::JITA_SOLAR_SYSTEM_ID, null, null, $this->owner, EveConstants::JITA_SOLAR_SYSTEM_ID, $inventor],
+            [self::HAMMERHEAD_II, 50, 2, 4, EveConstants::JITA_STATION_ID, EveConstants::JITA_SOLAR_SYSTEM_ID, null, null, $this->owner, EveConstants::JITA_SOLAR_SYSTEM_ID, $inventor, null],
             $received,
         );
     }

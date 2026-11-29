@@ -56,12 +56,20 @@ final readonly class ProductionCostCalculator
         $this->planner = new ProductionPlanner($blueprints);
     }
 
+    /**
+     * @return list<InventionRecipe>
+     */
+    public function relicsOf(int $productTypeId): array
+    {
+        return $this->inventions->relicsOf($productTypeId);
+    }
+
     public function costOf(ProductionCostRequest $request): ProductionCost
     {
         $recipes = new RecipeMemory($this->blueprints);
         $recipe = self::recipeOf($request->productTypeId, $recipes);
         $selector = new StructureSelector($request->structures, $request->favoriteSystems, $this->costIndices, $this->structureTotalCostComparator, $request->selectionPolicy);
-        $inventionRecipe = $this->inventions->inventionOf($request->productTypeId);
+        $inventionRecipe = $this->inventions->inventionOf($request->productTypeId, $request->inventionSourceTypeId);
         $invention = null === $inventionRecipe ? null : $this->inventionCost($inventionRecipe, $request, $selector, $recipes);
         $targetEfficiency = null === $invention
             ? $request->efficiency

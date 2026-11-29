@@ -10,6 +10,7 @@ use App\Industry\Application\CostMode;
 use App\Industry\Application\Decryptors;
 use App\Industry\Application\FavoriteSystems;
 use App\Industry\Application\InventionCost;
+use App\Industry\Application\InventionRecipe;
 use App\Industry\Application\InventionSkillLevels;
 use App\Industry\Application\JobCost;
 use App\Industry\Application\LeafCost;
@@ -74,7 +75,7 @@ class ProfitMarginService
         ?int $relicTypeId = null,
     ): array {
         $decryptors = $this->decryptors->all();
-        $skillLevels = $this->inventorSkills->levelsFor($typeId, $inventor);
+        $skillLevels = $this->inventorSkills->levelsFor($typeId, $inventor, $relicTypeId);
         $costOf = $this->costFunction(
             $typeId,
             $runs,
@@ -83,6 +84,7 @@ class ProfitMarginService
             $reactionSolarSystemId,
             $user,
             $skillLevels,
+            $relicTypeId,
         );
 
         $productionCost = $costOf(self::decryptorOf($decryptors, $decryptorTypeId));
@@ -110,7 +112,7 @@ class ProfitMarginService
             'costPerUnit' => self::amountOf($productionCost->costPerUnit),
             'invention' => null === $productionCost->invention
                 ? null
-                : $this->inventionDetails($productionCost->invention, $runs, $decryptorTypeId, $decryptors, $productionCost, $costOf, $marginsOf, $inventor, $skillLevels),
+                : $this->inventionDetails($productionCost->invention, $typeId, $runs, $decryptorTypeId, $decryptors, $productionCost, $costOf, $marginsOf, $inventor, $skillLevels),
             'sellPrices' => $sellPrices,
             'brokerFeeRate' => $salesFees?->brokerFeeRate,
             'salesTaxRate' => $salesFees?->salesTaxRate,
@@ -145,7 +147,7 @@ class ProfitMarginService
     /**
      * @return \Closure(?Decryptor): ProductionCost
      */
-    private function costFunction(int $typeId, int $runs, BlueprintEfficiency $efficiency, int $solarSystemId, int $reactionSolarSystemId, ?User $user, InventionSkillLevels $skillLevels): \Closure
+    private function costFunction(int $typeId, int $runs, BlueprintEfficiency $efficiency, int $solarSystemId, int $reactionSolarSystemId, ?User $user, InventionSkillLevels $skillLevels, ?int $relicTypeId): \Closure
     {
         $structures = null === $user ? [] : $this->productionStructures->configuredBy(self::idOf($user));
         $blacklist = null === $user ? [] : $this->blacklistService->resolveBlacklistedTypeIds($user);
@@ -160,6 +162,7 @@ class ProfitMarginService
             $favoriteSystems,
             $blacklist,
             $skillLevels->settingsWith($decryptor),
+            inventionSourceTypeId: $relicTypeId,
         ));
     }
 
@@ -240,6 +243,7 @@ class ProfitMarginService
      */
     private function inventionDetails(
         InventionCost $invention,
+        int $productTypeId,
         int $requestedRuns,
         ?int $selectedDecryptorTypeId,
         array $decryptors,
@@ -276,7 +280,19 @@ class ProfitMarginService
             ];
         }
 
+        $relics = $this->productionCosts->relicsOf($productTypeId);
+
         return [
+            'relics' => array_map(
+                fn (InventionRecipe $relic): array => [
+                    'typeId' => $relic->t1BlueprintTypeId,
+                    'name' => $this->typeNameResolver->findName($relic->t1BlueprintTypeId),
+                    'baseProbability' => $relic->baseProbability,
+                    'runs' => $relic->baseRuns->value,
+                ],
+                $relics,
+            ),
+            'selectedRelicTypeId' => [] === $relics ? null : $invention->recipe->t1BlueprintTypeId,
             'baseProbability' => $invention->recipe->baseProbability,
             'unknownReason' => self::inventionUnknownReasonOf($invention),
             'datacores' => array_map(

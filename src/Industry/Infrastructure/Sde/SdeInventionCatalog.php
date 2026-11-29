@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Industry\Infrastructure\Sde;
 
+use App\Entity\Sde\IndustryActivityProduct;
 use App\Industry\Application\InventionCatalog;
 use App\Industry\Application\InventionRecipe;
 use App\Industry\Domain\Quantity;
@@ -26,21 +27,52 @@ final readonly class SdeInventionCatalog implements InventionCatalog
 
     public function relicsOf(int $t2ProductTypeId): array
     {
-        return [];
+        $sources = $this->sourcesOf($t2ProductTypeId);
+        $relics = [];
+        foreach ($sources as $source) {
+            $recipe = $this->recipeFrom($source);
+            if (null === $recipe->t1ProductTypeId) {
+                $relics[] = $recipe;
+            }
+        }
+
+        return $relics;
     }
 
     public function inventionOf(int $t2ProductTypeId, ?int $sourceBlueprintTypeId = null): ?InventionRecipe
     {
+        if (null !== $sourceBlueprintTypeId) {
+            foreach ($this->sourcesOf($t2ProductTypeId) as $source) {
+                if ($source->getTypeId() === $sourceBlueprintTypeId) {
+                    return $this->recipeFrom($source);
+                }
+            }
+
+            throw new \InvalidArgumentException(\sprintf('Blueprint %d does not invent product %d.', $sourceBlueprintTypeId, $t2ProductTypeId));
+        }
+
         $t2Manufacturing = $this->activityProductRepository->findBlueprintForProduct($t2ProductTypeId, self::ACTIVITY_MANUFACTURING);
         if (null === $t2Manufacturing) {
             return null;
         }
 
         $invention = $this->activityProductRepository->findBlueprintForProduct($t2Manufacturing->getTypeId(), self::ACTIVITY_INVENTION);
-        if (null === $invention) {
-            return null;
-        }
 
+        return null === $invention ? null : $this->recipeFrom($invention);
+    }
+
+    /**
+     * @return list<IndustryActivityProduct>
+     */
+    private function sourcesOf(int $t2ProductTypeId): array
+    {
+        $t2Manufacturing = $this->activityProductRepository->findBlueprintForProduct($t2ProductTypeId, self::ACTIVITY_MANUFACTURING);
+
+        return null === $t2Manufacturing ? [] : $this->activityProductRepository->findInventionSourcesOf($t2Manufacturing->getTypeId());
+    }
+
+    private function recipeFrom(IndustryActivityProduct $invention): InventionRecipe
+    {
         $t1BlueprintTypeId = $invention->getTypeId();
         $t1Manufacturing = $this->activityProductRepository->findOneBy(['typeId' => $t1BlueprintTypeId, 'activityId' => self::ACTIVITY_MANUFACTURING]);
 

@@ -85,6 +85,8 @@ class ProfitMarginProvider implements ProviderInterface
             throw new BadRequestHttpException(sprintf('Type %d is not a decryptor.', $decryptorTypeId));
         }
 
+        $relicTypeId = $this->relicTypeIdOf($typeId, $request?->query->get('relicTypeId'));
+
         $result = $this->profitMarginService->analyze(
             $typeId,
             $runs,
@@ -97,9 +99,30 @@ class ProfitMarginProvider implements ProviderInterface
             $user,
             $solarSystems->reactionSolarSystemId,
             $this->inventorOf($user, $request?->query->get('inventorCharacterId')),
+            $relicTypeId,
         );
 
         return $this->mapToResource($result);
+    }
+
+    private function relicTypeIdOf(int $productTypeId, mixed $rawValue): ?int
+    {
+        if (null === $rawValue) {
+            return null;
+        }
+
+        $relicTypeId = filter_var($rawValue, FILTER_VALIDATE_INT);
+        if (false === $relicTypeId) {
+            throw new BadRequestHttpException("Query parameter 'relicTypeId' must be an integer.");
+        }
+
+        foreach ($this->inventions->relicsOf($productTypeId) as $relic) {
+            if ($relic->t1BlueprintTypeId === $relicTypeId) {
+                return $relicTypeId;
+            }
+        }
+
+        throw new BadRequestHttpException(sprintf('Type %d is not a relic of product %d.', $relicTypeId, $productTypeId));
     }
 
     private function inventorOf(User $user, mixed $rawCharacterId): ?Character

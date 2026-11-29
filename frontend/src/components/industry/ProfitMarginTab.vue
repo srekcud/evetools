@@ -51,6 +51,7 @@ const selectedSolarSystemId = ref<number | null>(null)
 const selectedDecryptorTypeId = ref<number | null | undefined>(undefined)
 const authStore = useAuthStore()
 const inventorChoices = computed(() => (authStore.user?.characters ?? []).map(character => ({ id: character.id, name: character.name })))
+const selectedRelicTypeId = ref<number | null>(null)
 const selectedInventorId = ref<string | null>(authStore.user?.characters.find(character => character.isMain)?.id ?? null)
 
 // UI state
@@ -320,6 +321,7 @@ function onProductSelect(product: SearchResult) {
   applyDefaultLevels(product.isT2)
   // Reset state
   selectedDecryptorTypeId.value = undefined
+  selectedRelicTypeId.value = null
 }
 
 function clearProduct() {
@@ -335,6 +337,7 @@ async function analyzeType(typeId: number): Promise<ProfitMarginResult | null> {
     solarSystemId: selectedSolarSystemId.value ?? undefined,
     decryptorTypeId: selectedDecryptorTypeId.value,
     inventorCharacterId: selectedInventorId.value,
+    relicTypeId: selectedRelicTypeId.value,
   })
 }
 
@@ -374,6 +377,11 @@ watch(() => props.initialTypeId, (typeId) => {
 
 function selectInventor(characterId: string | null) {
   selectedInventorId.value = characterId
+  return analyze()
+}
+
+function selectRelic(relicTypeId: number) {
+  selectedRelicTypeId.value = relicTypeId
   return analyze()
 }
 
@@ -600,6 +608,8 @@ store.fetchUserSettings()
         :datacores-cost-per-attempt="inventionData.datacoresCostPerAttempt"
         :inventors="inventorChoices"
         :selected-inventor-id="selectedInventorId"
+        :relics="inventionData.relics ?? []"
+        :selected-relic-type-id="inventionData.selectedRelicTypeId ?? null"
         :options="inventionOptions"
         :best-decryptor-index="bestDecryptorIndex"
         :selected-decryptor-type-id="selectedDecryptorTypeId"
@@ -608,6 +618,7 @@ store.fetchUserSettings()
         :best-margin="bestMargin"
         @select-decryptor="selectDecryptor"
         @select-inventor="selectInventor"
+        @select-relic="selectRelic"
       />
 
       <!-- SECTION E1: Material Cost Breakdown -->
