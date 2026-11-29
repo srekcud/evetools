@@ -3,6 +3,58 @@
 ================================================================================
 
 --------------------------------------------------------------------------------
+Version 0.33 (2026-11-29)
+--------------------------------------------------------------------------------
+
+### Planetaire - planificateur
+- Nouveau mode chaine sur une planete : toute la production planifiee sur une
+  seule planete selon son CPU et son PG
+- Sources de prix d'achat et de vente separees (hub, prix paye, meilleur
+  prix) dans le planificateur et le classement, gardees dans vos templates
+- Marge des etapes intermediaires si elles etaient vendues, avec un lien vers
+  le classement
+
+### Planetaire - colonies
+- Bouton Synchroniser les competences quand le maximum de colonies d'un
+  personnage est inconnu
+- Date de recharge d'une usine comptee depuis votre derniere vue en jeu, les
+  deux chiffres sont libelles
+- Les produits fabriques sur la planete ne sont plus demandes en
+  approvisionnement du launchpad
+- Une usine dont le schema est illisible affiche une progression inconnue au
+  lieu d'un statut expire
+
+### Planetaire - stock et approvisionnement
+- Nouvelle colonne Ailleurs dans Stock : le stock du compte hors maison et hub
+- Excluez un produit de la couverture, la liste d'achat suit
+- Filtre par tier sur les tableaux de couverture, de prix et de launchpads,
+  barre de couverture sur la couverture avec ordres
+- Approvisionnement : ce que chaque personnage doit recevoir des detenteurs
+  du stock, et le personnage affiche sur les alertes, les launchpads et les
+  sources de ramassage
+
+### Planetaire - revenus
+- Production theorique bornee par le stock d'intrants sur la periode, les
+  extracteurs s'arretent a la fin de leur programme
+- Production valorisee a la source de vente du plan suivi, frais deduits, avec
+  son profit a cote
+- L'alerte "aucune vente PI" est evaluee pour le compte entier, plus par
+  personnage
+
+### Industrie
+- Choisissez la relique d'une invention depuis les Marges et a la creation du
+  projet ; l'invention depuis une relique (destroyers T3, croiseurs
+  strategiques, sous-systemes) ne tombe plus en erreur
+- Etape station : rigs et donnees manquantes de chaque candidat
+- Page projet : les trajets de transport d'un projet sur plusieurs stations
+- Le stock d'une ligne de materiaux est indique station par station
+- Les lignes de copie ne depassent plus le nombre maximum de runs par copie
+  du blueprint
+- Profit previsionnel : plus de signe moins sur un cout nul, montants sur une
+  ligne a cote d'un long nom de structure
+- En-tete court pour un projet sans nom
+
+--------------------------------------------------------------------------------
 Version 0.32 (2026-11-26)
 --------------------------------------------------------------------------------
 
