@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, watch, type WatchHandle } from 'vue'
 import { apiRequest } from '@/services/api'
 import { useSyncStore, type SyncProgress } from './sync'
+import type { ProjectPreloadRow } from './group-industry/projectPreload'
 
 export const STARTUP_REFRESH_ENDPOINT = '/me/startup-refresh'
 export const STARTUP_REFRESH_TIMEOUT_MS = 120_000
@@ -55,6 +56,9 @@ export const useStartupRefreshStore = defineStore('startupRefresh', () => {
   const syncStore = useSyncStore()
   const phase = ref<StartupRefreshPhase>('idle')
   const rows = ref<StartupRefreshRow[]>([])
+  const projectsShown = ref(false)
+  const projectRows = ref<ProjectPreloadRow[]>([])
+  const projectListFailed = ref(false)
 
   let hasStarted = false
   let expectedEvents: Record<string, number> = {}
@@ -162,5 +166,5 @@ export const useStartupRefreshStore = defineStore('startupRefresh', () => {
     finish()
   }
 
-  return { phase, rows, start, skip }
+  return { phase, rows, projectsShown, projectRows, projectListFailed, start, skip }
 })
