@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Enum\AuthStatus;
+use App\Enum\StartupRefreshPolicy;
 use App\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -24,6 +25,10 @@ class User implements UserInterface
     #[ORM\GeneratedValue(strategy: 'CUSTOM')]
     #[ORM\CustomIdGenerator(class: 'doctrine.uuid_generator')]
     private ?Uuid $id = null;
+
+    private StartupRefreshPolicy $startupRefreshPolicy = StartupRefreshPolicy::Never;
+
+    private ?\DateTimeImmutable $startupRefreshLastRunAt = null;
 
     /** @var Collection<int, Character> */
     #[ORM\OneToMany(targetEntity: Character::class, mappedBy: 'user', cascade: ['persist', 'remove'], orphanRemoval: true)]
@@ -407,5 +412,29 @@ class User implements UserInterface
     {
         /** @var non-empty-string */
         return $this->id?->toRfc4122() ?? 'anonymous';
+    }
+
+    public function getStartupRefreshPolicy(): StartupRefreshPolicy
+    {
+        return $this->startupRefreshPolicy;
+    }
+
+    public function setStartupRefreshPolicy(StartupRefreshPolicy $startupRefreshPolicy): static
+    {
+        $this->startupRefreshPolicy = $startupRefreshPolicy;
+
+        return $this;
+    }
+
+    public function getStartupRefreshLastRunAt(): ?\DateTimeImmutable
+    {
+        return $this->startupRefreshLastRunAt;
+    }
+
+    public function setStartupRefreshLastRunAt(?\DateTimeImmutable $startupRefreshLastRunAt): static
+    {
+        $this->startupRefreshLastRunAt = $startupRefreshLastRunAt;
+
+        return $this;
     }
 }

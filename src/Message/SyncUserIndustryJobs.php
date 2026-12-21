@@ -8,6 +8,7 @@ final readonly class SyncUserIndustryJobs
 {
     public function __construct(
         public string $userId,
+        public bool $includeCorporationJobs = true,
     ) {
     }
 }

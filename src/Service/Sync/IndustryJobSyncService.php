@@ -50,7 +50,7 @@ class IndustryJobSyncService
     ) {
     }
 
-    public function syncUserJobs(User $user): void
+    public function syncUserJobs(User $user, bool $includeCorporationJobs = true): void
     {
         $userId = $user->getId()?->toRfc4122() ?? throw new \LogicException('Cannot sync industry jobs of a user without id');
 
@@ -94,6 +94,11 @@ class IndustryJobSyncService
             $this->mercurePublisher->syncError($userId, 'industry-jobs', $e->getMessage());
             throw $e;
         }
+    }
+
+    public function corporationJobsLastReadAt(int $corporationId): ?\DateTimeImmutable
+    {
+        return null;
     }
 
     public function syncCharacterJobs(Character $character): void

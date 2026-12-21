@@ -39,7 +39,7 @@ class BlueprintSyncService
     ) {
     }
 
-    public function syncUserBlueprints(User $user): void
+    public function syncUserBlueprints(User $user, ?array $corporationIds = null): void
     {
         $userId = $user->getId()?->toRfc4122() ?? throw new \LogicException('Cannot sync blueprints of a user without id');
 

@@ -82,6 +82,7 @@ class IndustryJobSyncServiceTest extends TestCase
     private const int CORPORATION_JOB_OF_E_ID = 710;
     private const int PERSONAL_JOB_OF_D_ID = 100;
     private const int ESI_EXPIRES_AFTER_SECONDS = 300;
+    private const int CORPORATION_JOBS_FRESH_FOR_SECONDS = 1800;
     private const string OLD_CORPORATION_NAME = 'Old Corp';
     private const string NEW_CORPORATION_NAME = 'New Corp';
     private const int NEW_ALLIANCE_ID = 99000001;
@@ -1152,6 +1153,63 @@ class IndustryJobSyncServiceTest extends TestCase
 
         $this->assertSame('ready', $corporationJob->getStatus());
         $this->assertSame('active', $personalStaleJob->getStatus());
+    }
+
+    #[Group('issue-1496')]
+    public function testSyncOfAUserWhoseCorporationJobsAreExcludedReadsNoCorporationEndpointAndMarksNoJobAsDeliveredButRecordsPersonalJobs(): void
+    {
+        [$character, $corporationJob, $personalStaleJob] = $this->givenCharacterWithReadyCorporationJobAndStalePersonalJob();
+        $this->givenCorporationJobs([]);
+
+        $this->service->syncUserJobs($character->getUser(), false);
+
+        $this->assertSame([], $this->corporationJobsReads);
+        $this->assertSame('ready', $corporationJob->getStatus());
+        $this->assertSame('active', $personalStaleJob->getStatus());
+        $this->assertSame([[101, 7, 'active']], array_map(
+            static fn (CachedIndustryJob $job): array => [$job->getJobId(), $job->getRuns(), $job->getStatus()],
+            $this->persistedJobs,
+        ));
+    }
+
+    #[Group('issue-1496')]
+    public function testCorporationJobsReadFromTheEsiRecordTheMomentTheyWereRead(): void
+    {
+        $character = $this->createCharacterWithUser(self::CHARACTER_A_ID);
+        $this->esiClient->method('get')->willReturn([]);
+        $this->givenCorporationJobs($this->corporationJobsOfSpec213());
+        $this->jobMatchRepository->method('findByEsiJobIds')->willReturn([]);
+        $this->stubCachedJobs([]);
+        $this->stubActiveJobsByCharacter([]);
+        $this->assertNull($this->service->corporationJobsLastReadAt(self::CORPORATION_ID));
+
+        $beforeRead = time();
+        $this->service->syncCharacterJobs($character);
+        $afterRead = time();
+
+        $readAt = $this->service->corporationJobsLastReadAt(self::CORPORATION_ID);
+        $this->assertNotNull($readAt);
+        $this->assertGreaterThanOrEqual($beforeRead, $readAt->getTimestamp());
+        $this->assertLessThanOrEqual($afterRead, $readAt->getTimestamp());
+        $this->assertNull($this->service->corporationJobsLastReadAt(self::OTHER_CORPORATION_ID));
+    }
+
+    #[Group('issue-1496')]
+    public function testMomentOfTheCorporationJobsReadIsKeptForTheWholeFreshnessWindowBeyondTheEsiCacheOfTheJobs(): void
+    {
+        $character = $this->createCharacterWithUser(self::CHARACTER_A_ID);
+        $this->esiClient->method('get')->willReturn([]);
+        $this->givenCorporationJobs($this->corporationJobsOfSpec213());
+        $this->jobMatchRepository->method('findByEsiJobIds')->willReturn([]);
+        $this->stubCachedJobs([]);
+        $this->stubActiveJobsByCharacter([]);
+        $this->service->syncCharacterJobs($character);
+        $readAt = $this->service->corporationJobsLastReadAt(self::CORPORATION_ID);
+
+        $this->esiCacheClock->sleep(self::CORPORATION_JOBS_FRESH_FOR_SECONDS - 1);
+
+        $this->assertNotNull($readAt);
+        $this->assertEquals($readAt, $this->service->corporationJobsLastReadAt(self::CORPORATION_ID));
     }
 
     public function testForbiddenCorporationJobsReadStillRecordsPersonalJobsFromEsi(): void

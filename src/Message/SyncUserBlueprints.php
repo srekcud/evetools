@@ -8,6 +8,7 @@ final readonly class SyncUserBlueprints
 {
     public function __construct(
         public string $userId,
+        public ?array $corporationIds = null,
     ) {
     }
 }

@@ -106,6 +106,30 @@ final class SyncUserIndustryJobsHandlerTest extends TestCase
         self::assertSame([$user], $syncedUsers);
     }
 
+    #[Group('issue-1496')]
+    public function testSkipsTheCorporationJobsWhenTheMessageExcludesThem(): void
+    {
+        $user = $this->user(self::USER_ID);
+        $industryJobSyncService = $this->createMock(IndustryJobSyncService::class);
+        $industryJobSyncService->expects(self::once())->method('syncUserJobs')->with($user, false);
+
+        (new SyncUserIndustryJobsHandler($this->repositoryHolding([self::USER_ID => $user]), $industryJobSyncService, new NullLogger()))(
+            new SyncUserIndustryJobs(self::USER_ID, false),
+        );
+    }
+
+    #[Group('issue-1496')]
+    public function testReadsTheCorporationJobsWhenTheMessageSaysNothingAboutThem(): void
+    {
+        $user = $this->user(self::USER_ID);
+        $industryJobSyncService = $this->createMock(IndustryJobSyncService::class);
+        $industryJobSyncService->expects(self::once())->method('syncUserJobs')->with($user, true);
+
+        (new SyncUserIndustryJobsHandler($this->repositoryHolding([self::USER_ID => $user]), $industryJobSyncService, new NullLogger()))(
+            new SyncUserIndustryJobs(self::USER_ID),
+        );
+    }
+
     /** @param array<string, User> $usersById */
     private function repositoryHolding(array $usersById): UserRepository
     {
