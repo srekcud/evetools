@@ -19,18 +19,24 @@ import { multibuyText } from '@/utils/multibuy'
 import {
   DEFAULT_SUPPLY_DAYS,
   MAX_SUPPLY_DAYS,
+  NO_ROUNDING_STEP,
+  SUPPLY_ROUNDING_STEPS,
   UNKNOWN_SUPPLY_TIER,
   buildSupplyGrid,
+  explainSupplyCell,
   groupSupplyProductsByTier,
   isValidSupplyDays,
   sumKnownSupplyRows,
   supplyCharacterOptions,
   supplyProductLabel,
+  type LaunchpadRefill,
   type SupplyTierKey,
 } from '@/utils/planetarySupply'
 
 const ICON_SIZE = 32
 const ONE_DECIMAL = 1
+const WHOLE_NUMBER = 0
+const TITLE_LINE_SEPARATOR = '\n'
 const LEADING_AND_TOTAL_COLUMNS = 2
 
 const emit = defineEmits<{ 'open-stock': [] }>()
@@ -44,6 +50,7 @@ const { tierOf, ensureCatalog } = usePlanetaryTiers()
 const { selectedTier, matchesTier } = usePlanetaryTierFilter()
 
 const daysInput = ref<string | number>(DEFAULT_SUPPLY_DAYS)
+const roundingStep = ref<number>(NO_ROUNDING_STEP)
 
 const rawDays = computed(() => String(daysInput.value).trim())
 const days = computed(() => Number(rawDays.value))
@@ -51,7 +58,7 @@ const isDaysValid = computed(() => rawDays.value !== '' && isValidSupplyDays(day
 
 const launchpads = computed(() => supplyStore.data?.launchpads ?? [])
 const hasFedLaunchpad = computed(() => launchpads.value.some(launchpad => launchpad.feeds.length > 0))
-const grid = computed(() => buildSupplyGrid(launchpads.value, isDaysValid.value ? days.value : Number.NaN))
+const grid = computed(() => buildSupplyGrid(launchpads.value, isDaysValid.value ? days.value : Number.NaN, roundingStep.value))
 
 const selectedCharacter = ref<SupplyCharacterSelection>('all')
 const characterOptions = computed(() => supplyCharacterOptions(launchpads.value))
@@ -101,8 +108,37 @@ function formatDecimal(value: number): string {
   return value.toLocaleString(locale.value, { minimumFractionDigits: ONE_DECIMAL, maximumFractionDigits: ONE_DECIMAL })
 }
 
-function quantityOf(lines: readonly { typeId: number; quantity: number }[], typeId: number): number | undefined {
-  return lines.find(line => line.typeId === typeId)?.quantity
+function lineOf(refill: LaunchpadRefill, typeId: number): LaunchpadRefill['lines'][number] | undefined {
+  return refill.lines.find(line => line.typeId === typeId)
+}
+
+function roundingStepLabel(step: number): string {
+  return step === NO_ROUNDING_STEP ? t('pi.supply.roundingNone') : formatNumber(step, WHOLE_NUMBER)
+}
+
+function cellTitle(refill: LaunchpadRefill, typeId: number): string | undefined {
+  const explanation = explainSupplyCell(refill, typeId, roundingStep.value)
+  if (explanation === null) return undefined
+
+  const lines = [t('pi.supply.cell.need', {
+    rate: formatNumber(explanation.dailyRate, WHOLE_NUMBER),
+    days: formatNumber(explanation.days),
+    need: formatNumber(explanation.need, WHOLE_NUMBER),
+  })]
+  if (explanation.limited) lines.push(t('pi.supply.cell.capped'))
+  if (explanation.projectedStock > 0) lines.push(t('pi.supply.cell.stock', { stock: formatNumber(explanation.projectedStock, WHOLE_NUMBER) }))
+  lines.push(t('pi.supply.cell.unrounded', { quantity: formatNumber(explanation.unroundedQuantity, WHOLE_NUMBER) }))
+  if (explanation.rounding !== 'none') {
+    lines.push(t(`pi.supply.cell.rounded.${explanation.rounding}`, {
+      quantity: formatNumber(explanation.quantity, WHOLE_NUMBER),
+      step: formatNumber(explanation.roundingStep, WHOLE_NUMBER),
+    }))
+  }
+  lines.push(t('pi.supply.cell.volume', {
+    fill: formatNumber(explanation.fillVolumeM3, ONE_DECIMAL),
+    capacity: formatNumber(explanation.capacityM3, ONE_DECIMAL),
+  }))
+  return lines.join(TITLE_LINE_SEPARATOR)
 }
 
 function autonomyClass(limited: boolean): string {
@@ -148,6 +184,16 @@ watch(characterOptions, options => {
               isDaysValid ? 'border-slate-700 focus:border-cyan-500' : 'border-red-500/60 focus:border-red-400',
             ]"
           />
+        </label>
+        <label class="block">
+          <span class="mb-1.5 block text-xs uppercase tracking-wider text-slate-500">{{ t('pi.supply.roundingLabel') }}</span>
+          <select
+            v-model.number="roundingStep"
+            data-testid="pi-supply-rounding"
+            class="w-28 rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 font-mono-tech text-sm text-white focus:border-cyan-500 focus:outline-hidden"
+          >
+            <option v-for="step in SUPPLY_ROUNDING_STEPS" :key="step" :value="step">{{ roundingStepLabel(step) }}</option>
+          </select>
         </label>
         <button
           type="button"
@@ -215,7 +261,7 @@ watch(characterOptions, options => {
           }) }}
         </p>
 
-        <PiSupplyStockTransfer :launchpads="launchpads" :days="days" :rows="grid.rows" @open-stock="emit('open-stock')" />
+        <PiSupplyStockTransfer :launchpads="launchpads" :days="days" :rounding-step="roundingStep" :rows="grid.rows" @open-stock="emit('open-stock')" />
 
         <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
           <PiTierFilter v-model="selectedTier" test-id="supply-tier-filter" />
@@ -275,10 +321,18 @@ watch(characterOptions, options => {
                     data-testid="pi-supply-cell"
                     :data-type-id="product.typeId"
                     :data-launchpad-key="row.key"
+                    :title="cellTitle(row.refill, product.typeId)"
                   >
                     <template v-if="row.consumedTypeIds.includes(product.typeId)">
                       <span v-if="row.refill.status === 'unknown'" class="text-slate-500" data-testid="pi-supply-unknown">{{ t('pi.supply.unknown') }}</span>
-                      <template v-else>{{ formatNumber(quantityOf(row.refill.lines, product.typeId), 0) }}</template>
+                      <template v-else>
+                        <span
+                          v-if="lineOf(row.refill, product.typeId)?.rounding === 'down'"
+                          class="mr-1 text-orange-400"
+                          data-testid="pi-supply-rounded-down"
+                          :title="t('pi.supply.roundedDown')"
+                        >↓</span>{{ formatNumber(lineOf(row.refill, product.typeId)?.quantity, WHOLE_NUMBER) }}
+                      </template>
                     </template>
                   </td>
                   <td
