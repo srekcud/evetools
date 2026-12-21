@@ -34,6 +34,10 @@ class IndustryJobSyncService
 
     private const string CORPORATION_JOBS_CACHE_KEY_PREFIX = 'industry_corporation_jobs_';
 
+    private const string CORPORATION_JOBS_READ_AT_CACHE_KEY_PREFIX = 'industry_corporation_jobs_read_at_';
+
+    public const int CORPORATION_JOBS_FRESH_FOR_SECONDS = 1800;
+
     public function __construct(
         private readonly EsiClient $esiClient,
         private readonly CachedIndustryJobRepository $jobRepository,
@@ -64,7 +68,7 @@ class IndustryJobSyncService
             $processedCount = 0;
 
             foreach ($characters as $character) {
-                $outcome = $this->syncCharacterOfUser($character, $user);
+                $outcome = $this->syncCharacterOfUser($character, $user, $includeCorporationJobs);
                 if ($outcome instanceof CharacterSyncFailure) {
                     $failures[] = $outcome->toArray();
                 } else {
@@ -98,7 +102,12 @@ class IndustryJobSyncService
 
     public function corporationJobsLastReadAt(int $corporationId): ?\DateTimeImmutable
     {
-        return null;
+        $readAtItem = $this->esiCache->getItem(self::CORPORATION_JOBS_READ_AT_CACHE_KEY_PREFIX . $corporationId);
+        if (!$readAtItem->isHit()) {
+            return null;
+        }
+
+        return (new \DateTimeImmutable())->setTimestamp($readAtItem->get());
     }
 
     public function syncCharacterJobs(Character $character): void
@@ -131,7 +140,7 @@ class IndustryJobSyncService
     }
 
     /** @return array<int, string>|CharacterSyncFailure */
-    private function syncCharacterOfUser(Character $character, User $user): array|CharacterSyncFailure
+    private function syncCharacterOfUser(Character $character, User $user, bool $includeCorporationJobs): array|CharacterSyncFailure
     {
         $token = $character->getEveToken();
         if ($token === null) {
@@ -142,7 +151,7 @@ class IndustryJobSyncService
         }
 
         try {
-            return $this->syncJobsOfCharacter($character, $token, $user);
+            return $this->syncJobsOfCharacter($character, $token, $user, $includeCorporationJobs);
         } catch (\Throwable $e) {
             $failure = CharacterSyncFailure::fromThrowable($character, $e);
             $this->logger->warning('Failed to sync jobs for character', $failure->logContext($e->getMessage()));
@@ -152,7 +161,7 @@ class IndustryJobSyncService
     }
 
     /** @return array<int, string> */
-    private function syncJobsOfCharacter(Character $character, EveToken $token, ?User $user): array
+    private function syncJobsOfCharacter(Character $character, EveToken $token, ?User $user, bool $includeCorporationJobs = true): array
     {
         $character->updateAffiliation($this->characterService->getCharacterInfo($character->getEveCharacterId()));
 
@@ -170,7 +179,9 @@ class IndustryJobSyncService
         }
 
         $corporationJobsUnknown = false;
-        if ($token->hasScope('esi-industry.read_corporation_jobs.v1')) {
+        if ($token->hasScope('esi-industry.read_corporation_jobs.v1') && !$includeCorporationJobs) {
+            $corporationJobsUnknown = true;
+        } elseif ($token->hasScope('esi-industry.read_corporation_jobs.v1')) {
             try {
                 $allJobs = array_merge($this->corporationJobs($character->getCorporationId(), $token), $allJobs);
             } catch (EsiApiException $e) {
@@ -443,6 +454,11 @@ class IndustryJobSyncService
         );
         if ($response->expiresAt !== null) {
             $this->esiCache->save($cacheItem->set($response->items)->expiresAt($response->expiresAt));
+            $this->esiCache->save(
+                $this->esiCache->getItem(self::CORPORATION_JOBS_READ_AT_CACHE_KEY_PREFIX . $corporationId)
+                    ->set(time())
+                    ->expiresAfter(self::CORPORATION_JOBS_FRESH_FOR_SECONDS),
+            );
         }
 
         return $response->items;

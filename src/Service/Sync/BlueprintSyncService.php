@@ -39,7 +39,8 @@ class BlueprintSyncService
     ) {
     }
 
-    public function syncUserBlueprints(User $user, ?array $corporationIds = null): void
+    /** @param list<int>|null $corporationIdsToRead */
+    public function syncUserBlueprints(User $user, ?array $corporationIdsToRead = null): void
     {
         $userId = $user->getId()?->toRfc4122() ?? throw new \LogicException('Cannot sync blueprints of a user without id');
 
@@ -47,7 +48,10 @@ class BlueprintSyncService
 
         try {
             $characters = $user->getCharacters()->getValues();
-            $corporationIds = $user->getCharacterCorporationIds();
+            $userCorporationIds = $user->getCharacterCorporationIds();
+            $corporationIds = $corporationIdsToRead === null
+                ? $userCorporationIds
+                : array_values(array_intersect($userCorporationIds, $corporationIdsToRead));
             $stepCount = count($characters) + count($corporationIds);
             $stepsDone = 0;
             $corporationNames = [];

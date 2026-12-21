@@ -31,6 +31,6 @@ final readonly class SyncUserBlueprintsHandler
             return;
         }
 
-        $this->blueprintSyncService->syncUserBlueprints($user);
+        $this->blueprintSyncService->syncUserBlueprints($user, $message->corporationIds);
     }
 }

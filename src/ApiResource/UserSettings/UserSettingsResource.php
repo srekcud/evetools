@@ -44,6 +44,11 @@ use App\State\Provider\UserSettings\UserSettingsProvider;
                                         'nullable' => true,
                                         'description' => 'Preferred structure name (for display)',
                                     ],
+                                    'startupRefreshPolicy' => [
+                                        'type' => 'string',
+                                        'enum' => ['never', 'daily', 'always'],
+                                        'description' => 'When the app refreshes the data of the user at opening: never, once a day (UTC) or at every opening. Left unchanged when absent',
+                                    ],
                                     'marketStructures' => [
                                         'type' => 'array',
                                         'description' => 'List of favorite market structures',
@@ -64,6 +69,7 @@ use App\State\Provider\UserSettings\UserSettingsProvider;
         ),
     ],
     security: "is_granted('ROLE_USER')",
+    normalizationContext: ['skip_null_values' => false],
 )]
 class UserSettingsResource
 {
@@ -88,4 +94,10 @@ class UserSettingsResource
 
     /** @var list<array{id: int, name: string}> User's favorite market structures. */
     public array $marketStructures = [];
+
+    /** Policy of the data refresh at the opening of the app: never, daily or always. */
+    public ?string $startupRefreshPolicy = null;
+
+    #[ApiProperty(writable: false)]
+    public ?\DateTimeImmutable $startupRefreshLastRunAt = null;
 }

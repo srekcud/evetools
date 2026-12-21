@@ -26,8 +26,10 @@ class User implements UserInterface
     #[ORM\CustomIdGenerator(class: 'doctrine.uuid_generator')]
     private ?Uuid $id = null;
 
+    #[ORM\Column(type: 'string', length: 16, enumType: StartupRefreshPolicy::class, options: ['default' => 'never'])]
     private StartupRefreshPolicy $startupRefreshPolicy = StartupRefreshPolicy::Never;
 
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $startupRefreshLastRunAt = null;
 
     /** @var Collection<int, Character> */
