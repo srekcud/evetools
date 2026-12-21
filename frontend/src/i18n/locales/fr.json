@@ -222,6 +222,11 @@
       "unavailable": "indisponible",
       "timedOut": "sans réponse"
     },
+    "projects": {
+      "title": "Projets actifs",
+      "empty": "Aucun projet actif",
+      "loaded": "chargé"
+    },
     "syncType": {
       "character-assets": "Assets des personnages",
       "industry-jobs": "Jobs d'industrie",
@@ -243,7 +248,10 @@
       "dailyHint": "Seulement à la première ouverture de la journée (heure EVE).",
       "lastRun": "Dernière actualisation : {date}",
       "never": "Jamais",
-      "neverHint": "Comme aujourd'hui : les données se mettent à jour selon leur planification, ou via le bouton d'actualisation."
+      "neverHint": "Comme aujourd'hui : les données se mettent à jour selon leur planification, ou via le bouton d'actualisation.",
+      "preloadProjects": "Précharger les projets actifs",
+      "preloadProjectsHint": "Pendant le chargement, ouvrir aussi les projets d'industrie en cours, pour passer de l'un à l'autre sans attente.",
+      "preloadProjectsNeedsRefresh": "Ne s'applique que si l'actualisation à l'ouverture est activée."
     }
   },
   "auth": {

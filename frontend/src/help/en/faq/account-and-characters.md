@@ -40,6 +40,8 @@ In **Settings**, **Account** tab, the **Data at startup** block decides whether 
 
 When the setting applies, an **Updating your data** screen lists one line per reading: character assets, industry jobs, blueprints, planetary colonies, corporation assets, wallet transactions and mining ledger. An **up to date** line did not need a new reading, an **unavailable** line has no eligible character (missing token or scope, or no Director for the corporation assets). A **failed** reading does not stop the others: the line shows the date of the last successful reading, or "never read". The **Continue without waiting** link closes the screen at any time, and it closes by itself when everything is done or after two minutes.
 
+The **Preload active projects** switch, under the three choices, adds an **Active projects** section to the screen: one line per industry project that is not finished, with its state (waiting, in progress, loaded, failed). The projects are read one by one while the data refreshes, so that switching from one to another in the companion needs no wait. A failed project stops nothing and opens as usual. A preloaded project is served for ten minutes only. The setting is kept in this browser (off by default) and only applies when the refresh at startup is turned on: with **Never**, the switch is greyed out and keeps its value.
+
 The opening only reads your own characters. It never starts the global syncs (market, adjusted prices, cost indices, public contracts, volumes). Corporation data is read again only if its last reading is old: more than 30 minutes for jobs, more than one hour for blueprints and for corporation assets.
 
 ## Is my data visible to my corporation? To the members of a group project?
