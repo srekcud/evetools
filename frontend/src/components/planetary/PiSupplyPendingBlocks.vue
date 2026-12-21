@@ -8,13 +8,20 @@ import { useEveImages } from '@/composables/useEveImages'
 import { useFormatters } from '@/composables/useFormatters'
 import { usePlanetaryStore } from '@/stores/planetary'
 import { usePlanetaryPendingStockStore } from '@/stores/planetaryPendingStock'
+import { usePlanetaryPlannerStore } from '@/stores/planetaryPlanner'
 import { usePlanetaryStockStore } from '@/stores/planetaryStock'
 import { buildPickupPlan, shortfallOf, sortBringBack } from '@/utils/planetaryPickup'
 import type { PendingOutput, PickupSource } from '@/utils/planetaryPickup'
+import { salePrice, type SaleSource } from '@/utils/planetaryPlanner'
 
 const ICON_SIZE = 32
 const ONE_DECIMAL = 1
 const SECONDS_PER_HOUR = 3600
+const SALE_SOURCE_LABEL_KEY: Record<SaleSource, string> = {
+  'jita-sell': 'pi.planner.settings.jitaSell',
+  'jita-buy': 'pi.planner.settings.jitaBuy',
+  hub: 'pi.planner.settings.hubSource',
+}
 
 const props = defineProps<{
   totals: readonly { typeId: number; quantity: number }[]
@@ -23,11 +30,12 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'open-stock': [] }>()
 const { t } = useI18n()
-const { formatNumber } = useFormatters()
+const { formatNumber, formatIsk } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
 const planetaryStore = usePlanetaryStore()
 const pendingStore = usePlanetaryPendingStockStore()
 const stockStore = usePlanetaryStockStore()
+const plannerStore = usePlanetaryPlannerStore()
 
 const homeByTypeId = computed(() => new Map(stockStore.rows.map(row => [row.typeId, row.home])))
 
@@ -45,6 +53,29 @@ const pickupRows = computed(() => pendingStore.data === null
   : buildPickupPlan(props.totals, props.typeNames, pendingStore.data.pendingOutputs, pendingStore.data.customsOfficeStocks))
 const bringBackRows = computed(() => sortBringBack(outputs.value))
 const hasUnknownSource = computed(() => pickupRows.value.some(row => row.unknownSources.length > 0))
+
+const saleSourceLabel = computed(() => {
+  const source = plannerStore.settings.saleSource
+  if (source !== 'hub') return t(SALE_SOURCE_LABEL_KEY[source])
+
+  const hub = plannerStore.hub
+  return hub === null || hub.structureName === ''
+    ? t('pi.planner.settings.hubSourceUnnamed')
+    : t(SALE_SOURCE_LABEL_KEY.hub, { name: hub.structureName })
+})
+
+function valueOf(output: PendingOutput): number | null {
+  const catalog = plannerStore.catalog
+  if (catalog === null || output.quantity === null) return null
+
+  const price = salePrice(output.typeId, catalog, plannerStore.settings.saleSource)
+  return price === null ? null : output.quantity * price
+}
+
+const bringBackValues = computed(() => bringBackRows.value.map(valueOf))
+const knownValues = computed(() => bringBackValues.value.filter((value): value is number => value !== null))
+const unknownValueCount = computed(() => bringBackValues.value.length - knownValues.value.length)
+const totalValue = computed(() => knownValues.value.length === 0 ? null : knownValues.value.reduce((sum, value) => sum + value, 0))
 
 function typeLabel(typeId: number, typeName: string | null): string {
   return typeName ?? `#${typeId}`
@@ -218,12 +249,13 @@ watch(() => planetaryStore.lastSyncAt, () => pendingStore.fetchPendingStock())
                 <th class="px-3 py-3 font-medium">{{ t('pi.supply.bringBack.product') }}</th>
                 <th class="px-3 py-3 text-right font-medium">{{ t('pi.supply.bringBack.quantity') }}</th>
                 <th class="px-3 py-3 text-right font-medium">{{ t('pi.supply.bringBack.volume') }}</th>
+                <th class="px-3 py-3 text-right font-medium" data-testid="pi-bringback-value-header">{{ t('pi.supply.bringBack.value', { source: saleSourceLabel }) }}</th>
                 <th class="px-4 py-3 font-medium">{{ t('pi.supply.bringBack.destination') }}</th>
               </tr>
             </thead>
             <tbody>
               <tr
-                v-for="output in bringBackRows"
+                v-for="(output, index) in bringBackRows"
                 :key="`${output.colonyId}-${output.typeId}`"
                 class="border-b border-slate-800/60"
                 data-testid="pi-bringback-row"
@@ -257,6 +289,10 @@ watch(() => planetaryStore.lastSyncAt, () => pendingStore.fetchPendingStock())
                   <span v-if="output.volumeM3 === null" class="text-slate-500">{{ t('pi.supply.bringBack.unknown') }}</span>
                   <template v-else>{{ formatNumber(output.volumeM3, ONE_DECIMAL) }} m³</template>
                 </td>
+                <td class="px-3 py-2 text-right font-mono-tech text-slate-200" data-testid="pi-bringback-value">
+                  <span v-if="bringBackValues[index] === null" class="text-slate-500">{{ t('pi.supply.bringBack.unknown') }}</span>
+                  <template v-else>{{ formatIsk(bringBackValues[index]) }}</template>
+                </td>
                 <td
                   class="max-w-72 px-4 py-2"
                   :class="output.destination === 'colony' ? 'text-slate-200' : 'text-slate-400'"
@@ -267,6 +303,20 @@ watch(() => planetaryStore.lastSyncAt, () => pendingStore.fetchPendingStock())
                 </td>
               </tr>
             </tbody>
+            <tfoot>
+              <tr class="bg-slate-950/60 text-slate-100">
+                <td class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-cyan-400">{{ t('pi.supply.bringBack.total') }}</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td class="px-3 py-3 text-right font-mono-tech font-semibold">
+                  <span v-if="totalValue === null" class="text-slate-500" data-testid="pi-bringback-total-value">{{ t('pi.supply.bringBack.unknown') }}</span>
+                  <span v-else data-testid="pi-bringback-total-value">{{ formatIsk(totalValue) }}</span>
+                  <span v-if="unknownValueCount > 0" class="ml-1 text-xs font-normal text-amber-400" data-testid="pi-bringback-total-unknown">{{ t('pi.supply.bringBack.unknownPrices', { count: unknownValueCount }, unknownValueCount) }}</span>
+                </td>
+                <td></td>
+              </tr>
+            </tfoot>
           </table>
         </div>
       </section>
