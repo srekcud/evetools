@@ -206,6 +206,46 @@
       "typesTitle": "Ammo types"
     }
   },
+  "startupRefresh": {
+    "title": "Updating your data",
+    "progress": "{done} of {total}",
+    "skip": "Continue without waiting",
+    "lastRead": "last read: {date}",
+    "neverRead": "never read",
+    "percent": "{percent}%",
+    "state": {
+      "waiting": "waiting",
+      "running": "in progress",
+      "completed": "done",
+      "failed": "failed",
+      "upToDate": "up to date",
+      "unavailable": "unavailable",
+      "timedOut": "no answer"
+    },
+    "syncType": {
+      "character-assets": "Character assets",
+      "industry-jobs": "Industry jobs",
+      "blueprints": "Blueprints",
+      "planetary": "Planetary colonies",
+      "corporation-assets": "Corporation assets",
+      "wallet-transactions": "Wallet transactions",
+      "mining": "Mining"
+    },
+    "settings": {
+      "title": "Data at startup",
+      "description": "When the app opens, refresh your characters' data before showing the page.",
+      "loading": "Loading the startup setting...",
+      "loadError": "The startup setting could not be loaded.",
+      "saveError": "The startup setting could not be saved, the previous choice is kept.",
+      "always": "On every opening",
+      "alwaysHint": "Assets, industry jobs, blueprints, colonies, wallet transactions and your mining ledger are read again each time. Corporation data is read again only if its last reading is old.",
+      "daily": "Once a day",
+      "dailyHint": "Only at the first opening of the day (EVE time).",
+      "lastRun": "Last refresh: {date}",
+      "never": "Never",
+      "neverHint": "As today: data refreshes on its schedule, or with the refresh button."
+    }
+  },
   "auth": {
     "logout": "Logout",
     "loggingOut": "Logging out...",

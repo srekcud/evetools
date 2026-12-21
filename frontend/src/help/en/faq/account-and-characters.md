@@ -30,6 +30,18 @@ When EVE SSO refuses the renewal (you revoked the application on the CCP side, o
 
 The **Missing scopes** badge flags another case: the token is valid but does not cover every required scope. Reauthorizing fixes that case too.
 
+## What does the "Data at startup" setting do?
+
+In **Settings**, **Account** tab, the **Data at startup** block decides whether the app reads your data again when you open it, before showing the page:
+
+- **Never** (default): nothing changes, data refreshes on its schedule or with the refresh button;
+- **Once a day**: only at the first opening of the day (EVE time). The date of the last refresh is shown under the choice;
+- **On every opening**: each time the app loads.
+
+When the setting applies, an **Updating your data** screen lists one line per reading: character assets, industry jobs, blueprints, planetary colonies, corporation assets, wallet transactions and mining ledger. An **up to date** line did not need a new reading, an **unavailable** line has no eligible character (missing token or scope, or no Director for the corporation assets). A **failed** reading does not stop the others: the line shows the date of the last successful reading, or "never read". The **Continue without waiting** link closes the screen at any time, and it closes by itself when everything is done or after two minutes.
+
+The opening only reads your own characters. It never starts the global syncs (market, adjusted prices, cost indices, public contracts, volumes). Corporation data is read again only if its last reading is old: more than 30 minutes for jobs, more than one hour for blueprints and for corporation assets.
+
 ## Is my data visible to my corporation? To the members of a group project?
 
 Your inventory, wallet, skills, jobs and colonies are attached to your account. These are the places where something is shared.
