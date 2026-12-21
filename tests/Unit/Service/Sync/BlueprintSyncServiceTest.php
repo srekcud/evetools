@@ -202,6 +202,56 @@ final class BlueprintSyncServiceTest extends TestCase
         self::assertSame(1, $this->completedData()['corporations']);
     }
 
+    #[Group('issue-1496')]
+    public function testReadsOnlyTheCharactersWhenTheListOfCorporationsToReadIsEmpty(): void
+    {
+        $this->user = $this->userOf(self::MAIN_USER_ID, $this->main, $this->alt);
+        $this->personalReads['Aria Solberg'] = [];
+        $this->personalReads['Brann Holt'] = [];
+        $this->corporationReads[self::MAIN_CORPORATION_ID] = [
+            new BlueprintDto(6_101, self::HURRICANE_BLUEPRINT, 1_040_000_000_001, 'CorpSAG2', -1, 9, 18, -1),
+        ];
+
+        $this->service()->syncUserBlueprints($this->user, []);
+
+        self::assertSame(
+            [],
+            array_values(array_filter($this->events, static fn (string $event): bool => str_contains($event, 'corporation'))),
+        );
+        self::assertSame(
+            ['characters' => 2, 'corporations' => 0, 'failedCharacters' => []],
+            $this->completedData(),
+        );
+    }
+
+    #[Group('issue-1496')]
+    public function testReadsOnlyTheCorporationsNamedInTheList(): void
+    {
+        $holtAlt = $this->pilot('Brann Holt', self::ALT_CORPORATION_ID, 'Holt Haulage', [self::PERSONAL_SCOPE, self::CORPORATION_SCOPE, self::ROLES_SCOPE]);
+        $this->user = $this->userOf(self::MAIN_USER_ID, $this->main, $holtAlt);
+        $this->corporationMembers = [$this->main, $holtAlt];
+        $this->rolesByEveCharacterId[$holtAlt->getEveCharacterId()] = ['Director'];
+        $this->personalReads['Aria Solberg'] = [];
+        $this->personalReads['Brann Holt'] = [];
+        $this->corporationReads[self::MAIN_CORPORATION_ID] = [
+            new BlueprintDto(6_201, self::HURRICANE_BLUEPRINT, 1_040_000_000_001, 'CorpSAG2', -1, 9, 18, -1),
+        ];
+        $this->corporationReads[self::ALT_CORPORATION_ID] = [
+            new BlueprintDto(6_202, self::ATRON_BLUEPRINT, 1_040_000_000_002, 'CorpSAG3', -1, 7, 14, -1),
+        ];
+
+        $this->service()->syncUserBlueprints($this->user, [self::ALT_CORPORATION_ID]);
+
+        self::assertSame(
+            ['read-corporation:' . self::ALT_CORPORATION_ID, 'delete-corporation:' . self::ALT_CORPORATION_ID],
+            array_values(array_filter($this->events, static fn (string $event): bool => str_contains($event, 'corporation'))),
+        );
+        self::assertSame(
+            ['characters' => 2, 'corporations' => 1, 'failedCharacters' => []],
+            $this->completedData(),
+        );
+    }
+
     public function testForbiddenCorporationReadKeepsTheCachedCorporationBlueprintsAndIsListedAsAFailedCharacter(): void
     {
         $this->user = $this->userOf(self::MAIN_USER_ID, $this->main);
