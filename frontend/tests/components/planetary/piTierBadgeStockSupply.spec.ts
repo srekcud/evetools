@@ -61,9 +61,8 @@ async function mountSupply(catalog: PlannerCatalog | null) {
   return wrapper
 }
 
-function headerOf(wrapper: Awaited<ReturnType<typeof mountSupply>>, typeId: number) {
-  const index = wrapper.findAll('[data-testid="pi-supply-cell"]').findIndex(cell => cell.attributes('data-type-id') === String(typeId))
-  return wrapper.findAll('[data-testid="pi-supply-grid"] thead th')[index + 1]
+function rowOf(wrapper: Awaited<ReturnType<typeof mountSupply>>, typeId: number) {
+  return wrapper.get(`[data-testid="pi-supply-product-row"][data-type-id="${typeId}"]`)
 }
 
 enableAutoUnmount(afterEach)
@@ -98,20 +97,20 @@ describe('tier badge on the stock grid', () => {
 })
 
 describe('tier badge on the supply grid', () => {
-  it('shows the tier of each fed type in its column header', async () => {
+  it('shows the tier of each fed type in its product row', async () => {
     const wrapper = await mountSupply(supplyCatalog())
 
-    expect(headerOf(wrapper, SUPPLY_COOLANT).get('[data-testid="tier-badge"]').text()).toBe('P2')
-    expect(headerOf(wrapper, MECHANICAL_PARTS).get('[data-testid="tier-badge"]').text()).toBe('P2')
+    expect(rowOf(wrapper, SUPPLY_COOLANT).get('[data-testid="tier-badge"]').text()).toBe('P2')
+    expect(rowOf(wrapper, MECHANICAL_PARTS).get('[data-testid="tier-badge"]').text()).toBe('P2')
   })
 
-  it('shows no badge on a column whose type is not in the catalog', async () => {
+  it('shows no badge on a row whose type is not in the catalog', async () => {
     const wrapper = await mountSupply(supplyCatalog())
 
-    expect(headerOf(wrapper, FERTILIZER).find('[data-testid="tier-badge"]').exists()).toBe(false)
+    expect(rowOf(wrapper, FERTILIZER).find('[data-testid="tier-badge"]').exists()).toBe(false)
   })
 
-  it('loads the planner catalog when it is missing and badges the columns once it arrives', async () => {
+  it('loads the planner catalog when it is missing and badges the rows once it arrives', async () => {
     setActivePinia(createPinia())
     vi.mocked(apiRequest).mockReset()
     vi.mocked(apiRequest).mockImplementation((async (endpoint: string) => {
@@ -123,7 +122,7 @@ describe('tier badge on the supply grid', () => {
     const wrapper = mount(PiSupplyTab, { global: { plugins: [i18nPlugin()] } })
     await flushPromises()
 
-    expect(headerOf(wrapper, SUPPLY_COOLANT).get('[data-testid="tier-badge"]').text()).toBe('P2')
+    expect(rowOf(wrapper, SUPPLY_COOLANT).get('[data-testid="tier-badge"]').text()).toBe('P2')
   })
 
   it('does not request the planner catalog again when it is already loaded', async () => {

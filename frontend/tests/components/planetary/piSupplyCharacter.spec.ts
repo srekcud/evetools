@@ -58,10 +58,10 @@ const TWO_COLONIES = [colonyOf(FIRST_COLONY, 'Pilot One'), colonyOf(SECOND_COLON
 enableAutoUnmount(afterEach)
 
 describe('PiSupplyTab character on planets', () => {
-  it('names the character on each launchpad row so same-named planets are told apart', async () => {
+  it('names the character in each launchpad column header so same-named planets are told apart', async () => {
     const wrapper = await mountTab(twoLaunchpadsOnTheSamePlanet(), TWO_COLONIES)
 
-    const characters = wrapper.findAll('[data-testid="pi-supply-row"]').map(row => row.get('[data-testid="pi-supply-row-character"]').text())
+    const characters = wrapper.findAll('[data-testid="pi-supply-launchpad"]').map(column => column.get('[data-testid="pi-supply-row-character"]').text())
     expect(characters).toEqual(['Pilot One', 'Pilot Two'])
   })
 

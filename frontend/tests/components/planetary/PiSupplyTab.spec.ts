@@ -51,12 +51,27 @@ function numbersOf(text: string): string {
   return text.replace(/[^\d.]/g, '')
 }
 
-function rows(wrapper: Wrapper) {
-  return wrapper.findAll('[data-testid="pi-supply-row"]')
+const REFERENCE_KEY = 'colony-jita-1001'
+const UNKNOWN_CAPACITY_KEY = 'colony-amarr-3003'
+
+function columns(wrapper: Wrapper) {
+  return wrapper.findAll('[data-testid="pi-supply-launchpad"]')
 }
 
-function cellNumber(row: ReturnType<typeof rows>[number], typeId: number): string {
-  return numbersOf(row.get(`[data-testid="pi-supply-cell"][data-type-id="${typeId}"]`).text())
+function cellsOf(wrapper: Wrapper, launchpadKey: string) {
+  return wrapper.findAll(`[data-testid="pi-supply-cell"][data-launchpad-key="${launchpadKey}"]`)
+}
+
+function cellNumber(wrapper: Wrapper, typeId: number, launchpadKey: string): string {
+  return numbersOf(wrapper.get(`[data-testid="pi-supply-cell"][data-type-id="${typeId}"][data-launchpad-key="${launchpadKey}"]`).text())
+}
+
+function bringOf(wrapper: Wrapper, launchpadKey: string) {
+  return wrapper.get(`[data-testid="pi-supply-bring"][data-launchpad-key="${launchpadKey}"]`)
+}
+
+function autonomyOf(wrapper: Wrapper, launchpadKey: string) {
+  return wrapper.get(`[data-testid="pi-supply-autonomy"][data-launchpad-key="${launchpadKey}"]`)
 }
 
 function totalNumber(wrapper: Wrapper, typeId: number): string {
@@ -88,26 +103,26 @@ describe('PiSupplyTab grid', () => {
     expect((wrapper.get('[data-testid="pi-supply-days"]').element as HTMLInputElement).value).toBe('4')
   })
 
-  it('shows one row per launchpad with the quantity of each input, the m3 to bring and the autonomy', async () => {
+  it('shows one column per launchpad with the quantity of each input, the m3 to bring and the autonomy', async () => {
     const wrapper = await mountTab([referenceLaunchpad()])
 
-    expect(rows(wrapper)).toHaveLength(1)
-    const row = rows(wrapper)[0]
-    expect(row.text()).toContain('Jita IV')
-    expect(row.text()).toContain('Launchpad')
-    expect([COOLANT, MECHANICAL_PARTS, CONSUMER_ELECTRONICS, FERTILIZER].map(typeId => cellNumber(row, typeId))).toEqual(['11520', '11520', '11520', '11520'])
-    expect(numbersOf(row.get('[data-testid="pi-supply-bring"]').text())).toBe('8755.2')
-    expect(numbersOf(row.get('[data-testid="pi-supply-autonomy"]').text())).toBe('4.0')
+    expect(columns(wrapper)).toHaveLength(1)
+    expect(columns(wrapper)[0].attributes('data-launchpad-key')).toBe(REFERENCE_KEY)
+    expect(columns(wrapper)[0].text()).toContain('Jita IV')
+    expect(columns(wrapper)[0].text()).toContain('Launchpad')
+    expect([COOLANT, MECHANICAL_PARTS, CONSUMER_ELECTRONICS, FERTILIZER].map(typeId => cellNumber(wrapper, typeId, REFERENCE_KEY))).toEqual(['11520', '11520', '11520', '11520'])
+    expect(numbersOf(bringOf(wrapper, REFERENCE_KEY).text())).toBe('8755.2')
+    expect(numbersOf(autonomyOf(wrapper, REFERENCE_KEY).text())).toBe('4.0')
   })
 
-  it('shows the total of each input and the total m3 in the last row', async () => {
+  it('shows the total of each input in its row and the total m3 in the total column', async () => {
     const wrapper = await mountTab([referenceLaunchpad(), launchpadOf({
       pinId: 2_002,
       planetName: 'Perimeter II',
       feeds: [feedOf(COOLANT, { projectedStock: 2000 })],
     })])
 
-    expect(rows(wrapper)).toHaveLength(2)
+    expect(columns(wrapper)).toHaveLength(2)
     expect(totalNumber(wrapper, COOLANT)).toBe('21040')
     expect(totalNumber(wrapper, FERTILIZER)).toBe('11520')
     expect(numbersOf(wrapper.get('[data-testid="pi-supply-total-bring"]').text())).toBe('10564')
@@ -142,25 +157,25 @@ describe('PiSupplyTab capacity', () => {
     expect(warnings).toHaveLength(1)
     expect(warnings[0].text()).toContain('Jita IV')
     expect(warnings[0].text()).toContain('7')
-    expect(rows(wrapper)[0].get('[data-testid="pi-supply-autonomy"]').classes().some(name => name.includes('orange'))).toBe(true)
-    expect(cellNumber(rows(wrapper)[0], COOLANT)).toBe('13158')
+    expect(autonomyOf(wrapper, REFERENCE_KEY).classes().some(name => name.includes('orange'))).toBe(true)
+    expect(cellNumber(wrapper, COOLANT, REFERENCE_KEY)).toBe('13158')
   })
 
   it('shows no capacity warning when 4 days fit everywhere', async () => {
     const wrapper = await mountTab([referenceLaunchpad()])
 
     expect(wrapper.find('[data-testid="pi-supply-capacity-warning"]').exists()).toBe(false)
-    expect(rows(wrapper)[0].get('[data-testid="pi-supply-autonomy"]').classes().some(name => name.includes('orange'))).toBe(false)
+    expect(autonomyOf(wrapper, REFERENCE_KEY).classes().some(name => name.includes('orange'))).toBe(false)
   })
 })
 
-describe('PiSupplyTab unknown rows', () => {
-  it('shows an unknown row without quantity, counts it as excluded and leaves it out of the totals', async () => {
+describe('PiSupplyTab unknown columns', () => {
+  it('shows an unknown column without quantity, counts it as excluded and leaves it out of the totals', async () => {
     const wrapper = await mountTab([referenceLaunchpad(), unknownCapacityLaunchpad()])
 
-    expect(rows(wrapper)).toHaveLength(2)
-    expect(rows(wrapper)[1].findAll('[data-testid="pi-supply-unknown"]').length).toBeGreaterThan(0)
-    expect(rows(wrapper)[1].findAll('[data-testid="pi-supply-cell"]').filter(cell => /\d/.test(cell.text()))).toEqual([])
+    expect(columns(wrapper)).toHaveLength(2)
+    expect(cellsOf(wrapper, UNKNOWN_CAPACITY_KEY).filter(cell => cell.find('[data-testid="pi-supply-unknown"]').exists())).toHaveLength(2)
+    expect(cellsOf(wrapper, UNKNOWN_CAPACITY_KEY).filter(cell => /\d/.test(cell.text()))).toEqual([])
     expect(wrapper.get('[data-testid="pi-supply-excluded"]').text()).toContain('1')
     expect(totalNumber(wrapper, COOLANT)).toBe('11520')
   })
@@ -222,23 +237,23 @@ describe('PiSupplyTab states', () => {
     expect(wrapper.find('[data-testid="pi-supply-empty"]').exists()).toBe(false)
   })
 
-  it('shows no row and says the days are invalid for 0 days', async () => {
+  it('shows no launchpad column and says the days are invalid for 0 days', async () => {
     const wrapper = await mountTab([referenceLaunchpad()])
 
     await setDays(wrapper, '0')
 
-    expect(rows(wrapper)).toHaveLength(0)
+    expect(columns(wrapper)).toHaveLength(0)
     expect(wrapper.find('[data-testid="pi-supply-days-invalid"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="pi-supply-copy"]').attributes('disabled')).toBeDefined()
   })
 
-  it('shows the rows again once the days are valid', async () => {
+  it('shows the launchpad columns again once the days are valid', async () => {
     const wrapper = await mountTab([referenceLaunchpad()])
     await setDays(wrapper, '0')
 
     await setDays(wrapper, '4')
 
-    expect(rows(wrapper)).toHaveLength(1)
+    expect(columns(wrapper)).toHaveLength(1)
     expect(wrapper.find('[data-testid="pi-supply-days-invalid"]').exists()).toBe(false)
   })
 

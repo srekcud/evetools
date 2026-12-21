@@ -171,7 +171,7 @@ describe('PiSupplyTab stock to character', () => {
     expect(blocks.map(block => block.findComponent(ErrorBanner).exists() ? block.findComponent(ErrorBanner).props('message') : null))
       .toEqual(['supply holders unavailable'])
     expect(cards(wrapper)).toHaveLength(0)
-    expect(wrapper.findAll('[data-testid="pi-supply-row"]')).toHaveLength(3)
+    expect(wrapper.findAll('[data-testid="pi-supply-launchpad"]')).toHaveLength(3)
   })
 
   it('shows the shortfall of 400 Y and none for X of E1 and folds the detail into the grid lines of the character', async () => {

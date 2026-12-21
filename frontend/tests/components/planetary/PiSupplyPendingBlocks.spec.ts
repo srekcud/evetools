@@ -199,7 +199,7 @@ describe('PiSupplyTab pending stock states', () => {
     const wrapper = await mountTab([], true, new Error('pending stock unavailable'))
 
     expect(wrapper.findAllComponents(ErrorBanner).map(banner => banner.props('message'))).toEqual(['pending stock unavailable'])
-    expect(wrapper.findAll('[data-testid="pi-supply-row"]')).toHaveLength(1)
+    expect(wrapper.findAll('[data-testid="pi-supply-launchpad"]')).toHaveLength(1)
     expect(bringBackRows(wrapper)).toHaveLength(0)
   })
 
