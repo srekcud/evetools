@@ -1034,6 +1034,20 @@
       "title": "Launchpad refill",
       "help": "Quantities to bring to each launchpad to last the chosen number of days, within its capacity. Purchases are not listed here.",
       "daysLabel": "I come back in (days)",
+      "roundingLabel": "Round to",
+      "roundingNone": "None",
+      "roundedDown": "The launchpad capacity blocks the round-up: rounded down",
+      "cell": {
+        "need": "{rate} per day × {days} d = {need}",
+        "capped": "Days capped by the launchpad capacity.",
+        "stock": "Minus the stock on the launchpad: {stock}",
+        "unrounded": "Quantity: {quantity}",
+        "rounded": {
+          "up": "Rounded up to {quantity} (step {step})",
+          "down": "Rounded down to {quantity} (step {step}), the capacity blocks the round-up"
+        },
+        "volume": "Launchpad volume: {fill} m³ of {capacity}"
+      },
       "daysInvalid": "Enter a number of days above 0 and up to {max}.",
       "copy": "Copy the load",
       "copied": "Copied",
