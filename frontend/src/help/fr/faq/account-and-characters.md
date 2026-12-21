@@ -30,6 +30,18 @@ Quand EVE SSO refuse le renouvellement (vous avez révoqué l'application côté
 
 Le badge **Scopes manquants** signale un autre cas : le jeton est valide mais ne couvre pas tous les scopes requis. Re-autoriser règle aussi ce cas.
 
+## Que fait le réglage « Données à l'ouverture » ?
+
+Dans **Paramètres**, onglet **Compte**, le bloc **Données à l'ouverture** décide si l'app relit vos données quand vous l'ouvrez, avant d'afficher la page :
+
+- **Jamais** (par défaut) : rien ne change, les données se mettent à jour selon leur planification ou avec le bouton d'actualisation ;
+- **Une fois par jour** : seulement à la première ouverture de la journée (heure EVE). La date de la dernière actualisation est affichée sous le choix ;
+- **À chaque ouverture** : à chaque chargement de l'app.
+
+Quand le réglage s'applique, un écran **Mise à jour des données** liste une ligne par lecture : assets des personnages, jobs d'industrie, blueprints, colonies planétaires, assets de la corporation, transactions du wallet et ledger de minage. Une ligne **à jour** n'avait pas besoin d'être relue, une ligne **indisponible** n'a pas de personnage éligible (jeton ou scope manquant, ou pas de Director pour les assets de la corporation). Une lecture en **échec** n'arrête pas les autres : la ligne affiche la date de la dernière lecture réussie, ou « jamais lue ». Le lien **Continuer sans attendre** ferme l'écran à tout moment, et il se ferme seul quand tout est terminé ou après deux minutes.
+
+L'ouverture ne relit que vos propres personnages. Elle ne lance jamais les synchronisations globales (marché, prix ajustés, indices de coût, contrats publics, volumes). Les données de la corporation ne sont relues que si leur dernière lecture date : plus de 30 minutes pour les jobs, plus d'une heure pour les blueprints et pour les assets de la corporation.
+
 ## Mes données sont-elles visibles par ma corporation ? Par les membres d'un projet de groupe ?
 
 Votre inventaire, votre wallet, vos compétences, vos jobs et vos colonies sont rattachés à votre compte. Les endroits où quelque chose est partagé sont les suivants.
