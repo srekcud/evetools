@@ -10,6 +10,7 @@ import type { BomItem, JobLocation, JobMatch } from '@/stores/group-industry/typ
 import OpenInGameButton from '@/components/common/OpenInGameButton.vue'
 import BlueprintNameCopyButton from './BlueprintNameCopyButton.vue'
 import CompanionGauge from './CompanionGauge.vue'
+import CompanionJobActivityRuns from './CompanionJobActivityRuns.vue'
 import CompanionGroupHeader from './CompanionGroupHeader.vue'
 import CompanionHereBadge from './CompanionHereBadge.vue'
 import CompanionLinePlace from './CompanionLinePlace.vue'
@@ -299,11 +300,6 @@ function freeValueUnknown(item: BomItem): boolean {
 
 function freeValue(item: BomItem): string {
   return item.estimatedPrice === null ? '' : formatIsk(item.freeQuantity * item.estimatedPrice, VALUE_DECIMALS)
-}
-
-function activityText(item: BomItem): string | null {
-  const group = activityGroupOf(item)
-  return group === 'unknown' || group === 'material' ? null : t(`groupIndustry.companion.activities.${group}`)
 }
 
 function lineStyle(group: ActivityGroup): string {
@@ -637,11 +633,7 @@ function unknownReasonText(output: JobLocation): string | null {
                     class="inline-block rounded border border-amber-500/40 px-1 text-xs text-amber-300"
                   >{{ t('groupIndustry.companion.waitingForComponents') }}</span>
                   <p v-if="item.isJob" class="truncate font-mono text-xs text-slate-400">
-                    <template v-if="activityText(item) !== null">{{ activityText(item) }}</template>
-                    <template v-else><span data-unknown="true" class="font-sans italic text-slate-500">{{ t('common.unknownValue') }}</span></template>
-                    &middot;
-                    <template v-if="item.runs !== null">{{ t('groupIndustry.companion.runs', { runs: item.runs }, item.runs) }}</template>
-                    <template v-else><span data-unknown="true" class="font-sans italic text-slate-500">{{ t('common.unknownValue') }}</span></template>
+                    <CompanionJobActivityRuns :item="item" />
                   </p>
                   <p v-else class="truncate font-mono text-xs text-slate-400" style="font-variant-numeric: tabular-nums;">
                     <span class="font-mono">&times;{{ formatNumber(item.freeQuantity, NUMBER_DECIMALS) }}</span>
@@ -735,6 +727,7 @@ function unknownReasonText(output: JobLocation): string | null {
                     class="inline-block rounded border border-amber-500/40 px-1 text-xs text-amber-300"
                   >{{ t('groupIndustry.companion.waitingForComponents') }}</span>
                   <p class="truncate font-mono text-xs text-slate-400" style="font-variant-numeric: tabular-nums;">
+                    <template v-if="entry.item.isJob"><CompanionJobActivityRuns :item="entry.item" /> &middot;</template>
                     &times;{{ formatNumber(entry.quantity, NUMBER_DECIMALS) }}
                     <span
                       v-if="reservationExpiryText(entry.item.id) !== null"
