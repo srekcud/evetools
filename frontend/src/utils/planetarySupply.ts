@@ -194,6 +194,77 @@ export function buildSupplyGrid(launchpads: readonly SupplyLaunchpad[], days: nu
   }
 }
 
+export const SUPPLY_TIER_ORDER = ['P1', 'P2', 'P3', 'P4'] as const
+export const UNKNOWN_SUPPLY_TIER = 'unknown'
+
+export type SupplyTierKey = (typeof SUPPLY_TIER_ORDER)[number] | typeof UNKNOWN_SUPPLY_TIER
+export type SupplyRow = SupplyGrid['rows'][number]
+
+export interface SupplyProduct {
+  typeId: number
+  typeName: string | null
+}
+
+export interface SupplyTierGroup {
+  tier: SupplyTierKey
+  products: SupplyProduct[]
+}
+
+export interface SupplyCharacterOption {
+  characterId: number
+  characterName: string
+}
+
+export interface SupplyKnownTotals {
+  quantityByType: Map<number, number>
+  totalM3: number
+}
+
+export function supplyProductLabel(product: SupplyProduct): string {
+  return product.typeName ?? `#${product.typeId}`
+}
+
+function supplyTierKeyOf(tier: string | null): SupplyTierKey {
+  return SUPPLY_TIER_ORDER.find(known => known === tier) ?? UNKNOWN_SUPPLY_TIER
+}
+
+export function groupSupplyProductsByTier(
+  products: readonly SupplyProduct[],
+  tierOf: (typeId: number) => string | null,
+): SupplyTierGroup[] {
+  const groupOrder: readonly SupplyTierKey[] = [...SUPPLY_TIER_ORDER, UNKNOWN_SUPPLY_TIER]
+  return groupOrder
+    .map(tier => ({
+      tier,
+      products: products
+        .filter(product => supplyTierKeyOf(tierOf(product.typeId)) === tier)
+        .sort((first, second) => supplyProductLabel(first).localeCompare(supplyProductLabel(second), undefined, { sensitivity: 'base' })),
+    }))
+    .filter(group => group.products.length > 0)
+}
+
+export function supplyCharacterOptions(launchpads: readonly SupplyLaunchpad[]): SupplyCharacterOption[] {
+  const byId = new Map<number, SupplyCharacterOption>()
+  launchpads
+    .filter(launchpad => launchpad.feeds.length > 0)
+    .forEach(launchpad => byId.set(launchpad.characterId, { characterId: launchpad.characterId, characterName: launchpad.characterName }))
+  return [...byId.values()].sort((first, second) => first.characterName.localeCompare(second.characterName))
+}
+
+export function sumKnownSupplyRows(rows: readonly SupplyRow[]): SupplyKnownTotals {
+  const quantityByType = new Map<number, number>()
+  let totalM3 = 0
+  rows.forEach(row => {
+    if (row.refill.status === 'unknown' || row.refill.bringM3 === null) return
+    totalM3 += row.refill.bringM3
+    row.refill.lines.forEach(line => {
+      const known = quantityByType.get(line.typeId)
+      quantityByType.set(line.typeId, known === undefined ? line.quantity : known + line.quantity)
+    })
+  })
+  return { quantityByType, totalM3 }
+}
+
 function compareByName(first: { characterName: string }, second: { characterName: string }): number {
   return first.characterName.localeCompare(second.characterName)
 }

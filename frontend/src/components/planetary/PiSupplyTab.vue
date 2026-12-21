@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import PiSupplyCharacterFilter, { type SupplyCharacterSelection } from '@/components/planetary/PiSupplyCharacterFilter.vue'
 import PiSupplyPendingBlocks from '@/components/planetary/PiSupplyPendingBlocks.vue'
 import PiSupplyStockTransfer from '@/components/planetary/PiSupplyStockTransfer.vue'
 import PiTierBadge from '@/components/planetary/PiTierBadge.vue'
@@ -15,10 +16,22 @@ import { usePlanetaryTiers } from '@/composables/usePlanetaryTiers'
 import { usePlanetaryStore } from '@/stores/planetary'
 import { usePlanetarySupplyStore } from '@/stores/planetarySupply'
 import { multibuyText } from '@/utils/multibuy'
-import { DEFAULT_SUPPLY_DAYS, MAX_SUPPLY_DAYS, buildSupplyGrid, isValidSupplyDays } from '@/utils/planetarySupply'
+import {
+  DEFAULT_SUPPLY_DAYS,
+  MAX_SUPPLY_DAYS,
+  UNKNOWN_SUPPLY_TIER,
+  buildSupplyGrid,
+  groupSupplyProductsByTier,
+  isValidSupplyDays,
+  sumKnownSupplyRows,
+  supplyCharacterOptions,
+  supplyProductLabel,
+  type SupplyTierKey,
+} from '@/utils/planetarySupply'
 
 const ICON_SIZE = 32
 const ONE_DECIMAL = 1
+const LEADING_AND_TOTAL_COLUMNS = 2
 
 const emit = defineEmits<{ 'open-stock': [] }>()
 const { t, locale } = useI18n()
@@ -40,9 +53,16 @@ const launchpads = computed(() => supplyStore.data?.launchpads ?? [])
 const hasFedLaunchpad = computed(() => launchpads.value.some(launchpad => launchpad.feeds.length > 0))
 const grid = computed(() => buildSupplyGrid(launchpads.value, isDaysValid.value ? days.value : Number.NaN))
 
-const visibleColumns = computed(() => grid.value.columns.filter(column => matchesTier(column.typeId)))
+const selectedCharacter = ref<SupplyCharacterSelection>('all')
+const characterOptions = computed(() => supplyCharacterOptions(launchpads.value))
 
-const totalByType = computed(() => new Map(grid.value.totals.map(total => [total.typeId, total.quantity])))
+const visibleRows = computed(() => grid.value.rows.filter(row => selectedCharacter.value === 'all' || row.characterId === selectedCharacter.value))
+const visibleSums = computed(() => sumKnownSupplyRows(visibleRows.value))
+const visibleProducts = computed(() => grid.value.columns.filter(column => matchesTier(column.typeId)
+  && visibleRows.value.some(row => row.consumedTypeIds.includes(column.typeId))))
+const tierGroups = computed(() => groupSupplyProductsByTier(visibleProducts.value, tierOf))
+const groupHeaderSpan = computed(() => visibleRows.value.length + LEADING_AND_TOTAL_COLUMNS)
+
 const typeNameById = computed(() => new Map(grid.value.columns.map(column => [column.typeId, column.typeName])))
 
 const copyLines = computed(() => grid.value.totals
@@ -56,12 +76,12 @@ const unnamedTypeIds = computed(() => grid.value.totals
   .filter(total => total.quantity > 0 && typeNameById.value.get(total.typeId) === null)
   .map(total => total.typeId))
 
-const limitedRows = computed(() => grid.value.rows.filter(row => row.refill.status === 'known' && row.refill.limited))
+const limitedRows = computed(() => visibleRows.value.filter(row => row.refill.status === 'known' && row.refill.limited))
 
 const showGrid = computed(() => supplyStore.error === null && isDaysValid.value && hasFedLaunchpad.value)
 
-function typeLabel(typeId: number, typeName: string | null): string {
-  return typeName ?? `#${typeId}`
+function tierLabel(tier: SupplyTierKey): string {
+  return tier === UNKNOWN_SUPPLY_TIER ? t('pi.supply.tierUnknown') : t(`pi.tiers.${tier}`)
 }
 
 function planetLabel(planetName: string | null): string {
@@ -99,6 +119,10 @@ onMounted(() => {
 })
 
 watch(() => planetaryStore.lastSyncAt, () => supplyStore.fetchInputNeeds())
+
+watch(characterOptions, options => {
+  if (selectedCharacter.value !== 'all' && !options.some(option => option.characterId === selectedCharacter.value)) selectedCharacter.value = 'all'
+})
 </script>
 
 <template>
@@ -193,86 +217,110 @@ watch(() => planetaryStore.lastSyncAt, () => supplyStore.fetchInputNeeds())
 
         <PiSupplyStockTransfer :launchpads="launchpads" :days="days" :rows="grid.rows" @open-stock="emit('open-stock')" />
 
-        <PiTierFilter v-model="selectedTier" test-id="supply-tier-filter" />
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <PiTierFilter v-model="selectedTier" test-id="supply-tier-filter" />
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs uppercase tracking-wider text-slate-500">{{ t('pi.supply.character') }}</span>
+            <PiSupplyCharacterFilter v-model="selectedCharacter" :characters="characterOptions" />
+          </div>
+        </div>
 
         <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900">
           <table class="w-full text-sm" data-testid="pi-supply-grid">
             <thead>
               <tr class="border-b border-slate-800 text-left text-xs uppercase tracking-wider text-slate-500">
-                <th class="px-4 py-3 font-medium">{{ t('pi.supply.launchpad') }}</th>
+                <th class="px-4 py-3 font-medium">{{ t('pi.supply.product') }}</th>
                 <th
-                  v-for="column in visibleColumns"
-                  :key="column.typeId"
-                  class="max-w-40 px-3 py-3 text-right font-medium"
+                  v-for="row in visibleRows"
+                  :key="row.key"
+                  class="max-w-40 px-3 py-3 text-right font-medium normal-case tracking-normal"
+                  data-testid="pi-supply-launchpad"
+                  :data-launchpad-key="row.key"
                 >
-                  <div class="flex items-center justify-end gap-2">
-                    <img
-                      :src="getTypeIconUrl(column.typeId, ICON_SIZE)"
-                      :alt="typeLabel(column.typeId, column.typeName)"
-                      class="h-6 w-6 shrink-0 rounded"
-                      @error="onImageError"
-                    />
-                    <span class="truncate" :title="typeLabel(column.typeId, column.typeName)">{{ typeLabel(column.typeId, column.typeName) }}</span>
-                    <PiTierBadge :tier="tierOf(column.typeId)" />
-                  </div>
+                  <div class="truncate font-medium text-white" :title="planetLabel(row.planetName)">{{ planetLabel(row.planetName) }}</div>
+                  <div class="truncate text-xs font-normal text-slate-500" :title="row.launchpadTypeName ?? ''">{{ row.launchpadTypeName }}</div>
+                  <div v-if="characterOf(row.colonyId) !== null" class="truncate text-xs font-normal text-cyan-400" :title="characterOf(row.colonyId) ?? ''" data-testid="pi-supply-row-character">{{ characterOf(row.colonyId) }}</div>
                 </th>
-                <th class="px-3 py-3 text-right font-medium">{{ t('pi.supply.bring') }}</th>
-                <th class="px-3 py-3 text-right font-medium">{{ t('pi.supply.autonomy') }}</th>
+                <th class="px-3 py-3 text-right font-medium">{{ t('pi.supply.total') }}</th>
               </tr>
             </thead>
             <tbody>
-              <tr
-                v-for="row in grid.rows"
-                :key="row.key"
-                class="border-b border-slate-800/60"
-                data-testid="pi-supply-row"
-              >
-                <td class="max-w-56 px-4 py-2">
-                  <div class="truncate font-medium text-white" :title="planetLabel(row.planetName)">{{ planetLabel(row.planetName) }}</div>
-                  <div class="truncate text-xs text-slate-500" :title="row.launchpadTypeName ?? ''">{{ row.launchpadTypeName }}</div>
-                  <div v-if="characterOf(row.colonyId) !== null" class="truncate text-xs text-cyan-400" :title="characterOf(row.colonyId) ?? ''" data-testid="pi-supply-row-character">{{ characterOf(row.colonyId) }}</div>
-                </td>
-                <td
-                  v-for="column in visibleColumns"
-                  :key="column.typeId"
-                  class="px-3 py-2 text-right font-mono-tech text-slate-200"
-                  data-testid="pi-supply-cell"
-                  :data-type-id="column.typeId"
+              <template v-for="group in tierGroups" :key="group.tier">
+                <tr class="bg-slate-950/40" data-testid="pi-supply-tier-group" :data-tier="group.tier">
+                  <th :colspan="groupHeaderSpan" scope="colgroup" class="px-4 py-1.5 text-left text-xs font-semibold uppercase tracking-wider text-cyan-400">{{ tierLabel(group.tier) }}</th>
+                </tr>
+                <tr
+                  v-for="product in group.products"
+                  :key="product.typeId"
+                  class="border-b border-slate-800/60"
+                  data-testid="pi-supply-product-row"
+                  :data-type-id="product.typeId"
                 >
-                  <template v-if="row.consumedTypeIds.includes(column.typeId)">
-                    <span v-if="row.refill.status === 'unknown'" class="text-slate-500" data-testid="pi-supply-unknown">{{ t('pi.supply.unknown') }}</span>
-                    <template v-else>{{ formatNumber(quantityOf(row.refill.lines, column.typeId), 0) }}</template>
-                  </template>
-                </td>
-                <td class="px-3 py-2 text-right font-mono-tech text-slate-200" data-testid="pi-supply-bring">
+                  <td class="max-w-56 px-4 py-2">
+                    <div class="flex items-center gap-2">
+                      <img
+                        :src="getTypeIconUrl(product.typeId, ICON_SIZE)"
+                        :alt="supplyProductLabel(product)"
+                        class="h-6 w-6 shrink-0 rounded"
+                        @error="onImageError"
+                      />
+                      <span class="truncate text-white" :title="supplyProductLabel(product)">{{ supplyProductLabel(product) }}</span>
+                      <PiTierBadge :tier="tierOf(product.typeId)" />
+                    </div>
+                  </td>
+                  <td
+                    v-for="row in visibleRows"
+                    :key="row.key"
+                    class="px-3 py-2 text-right font-mono-tech text-slate-200"
+                    data-testid="pi-supply-cell"
+                    :data-type-id="product.typeId"
+                    :data-launchpad-key="row.key"
+                  >
+                    <template v-if="row.consumedTypeIds.includes(product.typeId)">
+                      <span v-if="row.refill.status === 'unknown'" class="text-slate-500" data-testid="pi-supply-unknown">{{ t('pi.supply.unknown') }}</span>
+                      <template v-else>{{ formatNumber(quantityOf(row.refill.lines, product.typeId), 0) }}</template>
+                    </template>
+                  </td>
+                  <td
+                    class="px-3 py-2 text-right font-mono-tech font-semibold text-slate-100"
+                    data-testid="pi-supply-total-cell"
+                    :data-type-id="product.typeId"
+                  >
+                    <template v-if="visibleSums.quantityByType.has(product.typeId)">{{ formatNumber(visibleSums.quantityByType.get(product.typeId), 0) }}</template>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+            <tfoot>
+              <tr class="bg-slate-950/60 text-slate-100">
+                <td class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-cyan-400">{{ t('pi.supply.bring') }}</td>
+                <td
+                  v-for="row in visibleRows"
+                  :key="row.key"
+                  class="px-3 py-3 text-right font-mono-tech"
+                  data-testid="pi-supply-bring"
+                  :data-launchpad-key="row.key"
+                >
                   <span v-if="row.refill.bringM3 === null" class="text-slate-500" data-testid="pi-supply-unknown">{{ t('pi.supply.unknown') }}</span>
                   <template v-else>{{ formatNumber(row.refill.bringM3, ONE_DECIMAL) }} m³</template>
                 </td>
+                <td class="px-3 py-3 text-right font-mono-tech font-semibold" data-testid="pi-supply-total-bring">
+                  {{ formatNumber(visibleSums.totalM3, ONE_DECIMAL) }} m³
+                </td>
+              </tr>
+              <tr class="bg-slate-950/60">
+                <td class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-cyan-400">{{ t('pi.supply.autonomy') }}</td>
                 <td
-                  class="px-3 py-2 text-right font-mono-tech"
+                  v-for="row in visibleRows"
+                  :key="row.key"
+                  class="px-3 py-3 text-right font-mono-tech"
                   :class="autonomyClass(row.refill.limited)"
                   data-testid="pi-supply-autonomy"
+                  :data-launchpad-key="row.key"
                 >
                   <span v-if="row.refill.status === 'unknown'" class="text-slate-500" data-testid="pi-supply-unknown">{{ t('pi.supply.unknown') }}</span>
                   <template v-else-if="row.refill.autonomyDays === null">{{ t('pi.supply.noConsumption') }}</template>
                   <template v-else>{{ t('pi.supply.daysShort', { value: formatDecimal(row.refill.autonomyDays) }) }}</template>
-                </td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr class="bg-slate-950/60 text-slate-100">
-                <td class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-cyan-400">{{ t('pi.supply.total') }}</td>
-                <td
-                  v-for="column in visibleColumns"
-                  :key="column.typeId"
-                  class="px-3 py-3 text-right font-mono-tech font-semibold"
-                  data-testid="pi-supply-total-cell"
-                  :data-type-id="column.typeId"
-                >
-                  <template v-if="totalByType.has(column.typeId)">{{ formatNumber(totalByType.get(column.typeId), 0) }}</template>
-                </td>
-                <td class="px-3 py-3 text-right font-mono-tech font-semibold" data-testid="pi-supply-total-bring">
-                  {{ formatNumber(grid.totalM3, ONE_DECIMAL) }} m³
                 </td>
                 <td class="px-3 py-3"></td>
               </tr>
