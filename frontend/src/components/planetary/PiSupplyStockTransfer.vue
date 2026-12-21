@@ -10,17 +10,18 @@ import { useFormatters } from '@/composables/useFormatters'
 import { usePlanetaryTiers } from '@/composables/usePlanetaryTiers'
 import { usePlanetarySupplyHoldersStore } from '@/stores/planetarySupplyHolders'
 import { multibuyText } from '@/utils/multibuy'
-import { planStockTransfers } from '@/utils/planetarySupply'
+import { NO_ROUNDING_STEP, planStockTransfers } from '@/utils/planetarySupply'
 import type { StockHolder, StockTransferRecipient, SupplyGrid, SupplyLaunchpad } from '@/utils/planetarySupply'
 
 const ICON_SIZE = 32
 const ONE_DECIMAL = 1
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   launchpads: readonly SupplyLaunchpad[]
   days: number
   rows: SupplyGrid['rows']
-}>()
+  roundingStep?: number
+}>(), { roundingStep: NO_ROUNDING_STEP })
 
 const emit = defineEmits<{ 'open-stock': [] }>()
 const { t } = useI18n()
@@ -33,7 +34,7 @@ const holdersStore = usePlanetarySupplyHoldersStore()
 const copiedCharacterId = ref<number | null>(null)
 
 const holders = computed(() => holdersStore.data)
-const plan = computed(() => holders.value === null ? null : planStockTransfers(props.launchpads, props.days, holders.value))
+const plan = computed(() => holders.value === null ? null : planStockTransfers(props.launchpads, props.days, holders.value, props.roundingStep))
 const homeUnset = computed(() => holders.value !== null && holders.value.homeLocationId === null)
 const holdersByType = computed(() => new Map((plan.value?.types ?? []).map(type => [type.typeId, type])))
 const rowByKey = computed(() => new Map(props.rows.map(row => [row.key, row])))
