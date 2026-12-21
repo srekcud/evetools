@@ -1,5 +1,7 @@
 export const MAX_SUPPLY_DAYS = 90
 export const DEFAULT_SUPPLY_DAYS = 4
+export const NO_ROUNDING_STEP = 0
+export const SUPPLY_ROUNDING_STEPS = [NO_ROUNDING_STEP, 100, 1000] as const
 
 export interface SupplyFeed {
   typeId: number
@@ -29,13 +31,26 @@ export interface SupplyLaunchpad {
   feeds: SupplyFeed[]
 }
 
+export type RefillRounding = 'none' | 'up' | 'down'
+
+export interface RefillLine {
+  typeId: number
+  quantity: number
+  dailyRate: number
+  projectedStock: number
+  unroundedQuantity: number
+  rounding: RefillRounding
+}
+
 export interface LaunchpadRefill {
   status: 'known' | 'unknown'
   balancedDays: number | null
   capacityDays: number | null
   limited: boolean
-  lines: { typeId: number; quantity: number }[]
+  lines: RefillLine[]
   bringM3: number | null
+  fillVolumeM3: number | null
+  capacityM3: number | null
   autonomyDays: number | null
 }
 
@@ -108,6 +123,8 @@ const UNKNOWN_REFILL: LaunchpadRefill = {
   limited: false,
   lines: [],
   bringM3: null,
+  fillVolumeM3: null,
+  capacityM3: null,
   autonomyDays: null,
 }
 
@@ -120,7 +137,30 @@ function feedVolumes(feeds: readonly SupplyFeed[]): number[] | null {
   return volumes.every(volume => volume !== null) ? volumes : null
 }
 
-export function planLaunchpadRefill(launchpad: SupplyLaunchpad, days: number): LaunchpadRefill {
+function volumeAfterFill(feeds: readonly SupplyFeed[], volumes: readonly number[], quantities: readonly number[]): number {
+  return feeds.reduce((sum, feed, index) => sum + (feed.projectedStock + quantities[index]) * volumes[index], 0)
+}
+
+function roundedQuantities(
+  feeds: readonly SupplyFeed[],
+  volumes: readonly number[],
+  unrounded: readonly number[],
+  capacityM3: number,
+  roundingStep: number,
+): number[] {
+  if (roundingStep <= NO_ROUNDING_STEP) return [...unrounded]
+
+  const raised = unrounded.map(quantity => Math.ceil(quantity / roundingStep) * roundingStep)
+  if (volumeAfterFill(feeds, volumes, raised) <= capacityM3) return raised
+  return unrounded.map(quantity => Math.floor(quantity / roundingStep) * roundingStep)
+}
+
+function roundingOf(quantity: number, unroundedQuantity: number): RefillRounding {
+  if (quantity > unroundedQuantity) return 'up'
+  return quantity < unroundedQuantity ? 'down' : 'none'
+}
+
+export function planLaunchpadRefill(launchpad: SupplyLaunchpad, days: number, roundingStep: number = NO_ROUNDING_STEP): LaunchpadRefill {
   const volumes = feedVolumes(launchpad.feeds)
   if (launchpad.capacityM3 === null || volumes === null) return { ...UNKNOWN_REFILL }
 
@@ -128,9 +168,15 @@ export function planLaunchpadRefill(launchpad: SupplyLaunchpad, days: number): L
   const capacityDays = launchpad.capacityM3 / dailyVolume
   const balancedDays = Math.min(days, capacityDays)
 
-  const lines = launchpad.feeds.map(feed => ({
+  const unrounded = launchpad.feeds.map(feed => Math.max(0, Math.ceil(feed.dailyRate * balancedDays - feed.projectedStock)))
+  const quantities = roundedQuantities(launchpad.feeds, volumes, unrounded, launchpad.capacityM3, roundingStep)
+  const lines = launchpad.feeds.map((feed, index) => ({
     typeId: feed.typeId,
-    quantity: Math.max(0, Math.ceil(feed.dailyRate * balancedDays - feed.projectedStock)),
+    quantity: quantities[index],
+    dailyRate: feed.dailyRate,
+    projectedStock: feed.projectedStock,
+    unroundedQuantity: unrounded[index],
+    rounding: roundingOf(quantities[index], unrounded[index]),
   }))
   const bringM3 = lines.reduce((sum, line, index) => sum + line.quantity * volumes[index], 0)
   const autonomies = launchpad.feeds
@@ -144,11 +190,13 @@ export function planLaunchpadRefill(launchpad: SupplyLaunchpad, days: number): L
     limited: capacityDays < days,
     lines,
     bringM3,
+    fillVolumeM3: volumeAfterFill(launchpad.feeds, volumes, quantities),
+    capacityM3: launchpad.capacityM3,
     autonomyDays: autonomies.length === 0 ? null : Math.min(...autonomies),
   }
 }
 
-export function buildSupplyGrid(launchpads: readonly SupplyLaunchpad[], days: number): SupplyGrid {
+export function buildSupplyGrid(launchpads: readonly SupplyLaunchpad[], days: number, roundingStep: number = NO_ROUNDING_STEP): SupplyGrid {
   if (!isValidSupplyDays(days)) return { columns: [], rows: [], totals: [], totalM3: 0, excludedCount: 0 }
 
   const fed = launchpads.filter(launchpad => launchpad.feeds.length > 0)
@@ -160,7 +208,7 @@ export function buildSupplyGrid(launchpads: readonly SupplyLaunchpad[], days: nu
     planetName: launchpad.planetName,
     launchpadTypeName: launchpad.typeName,
     consumedTypeIds: launchpad.feeds.map(feed => feed.typeId),
-    refill: planLaunchpadRefill(launchpad, days),
+    refill: planLaunchpadRefill(launchpad, days, roundingStep),
   }))
 
   const typeNames = new Map<number, string | null>()
@@ -265,6 +313,40 @@ export function sumKnownSupplyRows(rows: readonly SupplyRow[]): SupplyKnownTotal
   return { quantityByType, totalM3 }
 }
 
+export interface SupplyCellExplanation {
+  dailyRate: number
+  days: number
+  limited: boolean
+  need: number
+  projectedStock: number
+  unroundedQuantity: number
+  quantity: number
+  rounding: RefillRounding
+  roundingStep: number
+  fillVolumeM3: number
+  capacityM3: number
+}
+
+export function explainSupplyCell(refill: LaunchpadRefill, typeId: number, roundingStep: number): SupplyCellExplanation | null {
+  const line = refill.lines.find(candidate => candidate.typeId === typeId)
+  if (refill.status === 'unknown' || line === undefined) return null
+  if (refill.balancedDays === null || refill.fillVolumeM3 === null || refill.capacityM3 === null) return null
+
+  return {
+    dailyRate: line.dailyRate,
+    days: refill.balancedDays,
+    limited: refill.limited,
+    need: line.dailyRate * refill.balancedDays,
+    projectedStock: line.projectedStock,
+    unroundedQuantity: line.unroundedQuantity,
+    quantity: line.quantity,
+    rounding: line.rounding,
+    roundingStep,
+    fillVolumeM3: refill.fillVolumeM3,
+    capacityM3: refill.capacityM3,
+  }
+}
+
 function compareByName(first: { characterName: string }, second: { characterName: string }): number {
   return first.characterName.localeCompare(second.characterName)
 }
@@ -292,8 +374,9 @@ export function planStockTransfers(
   launchpads: readonly SupplyLaunchpad[],
   days: number,
   holders: SupplyHolders,
+  roundingStep: number = NO_ROUNDING_STEP,
 ): StockTransferPlan {
-  const grid = buildSupplyGrid(launchpads, days)
+  const grid = buildSupplyGrid(launchpads, days, roundingStep)
   if (grid.rows.length === 0) return { recipients: [], types: [] }
 
   const knownKeys = new Set(grid.rows.filter(row => row.refill.status === 'known').map(row => row.key))
