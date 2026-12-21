@@ -123,12 +123,14 @@ describe('tier filter on prices and signals', () => {
 })
 
 describe('tier filter on the launchpad table', () => {
-  it('shows only the input columns of the picked tier', async () => {
+  it('shows only the input rows of the picked tier', async () => {
     const wrapper = await mountSupply()
     expect(wrapper.findAll('[data-testid="pi-supply-cell"]')).toHaveLength(3)
+    expect(wrapper.findAll('[data-testid="pi-supply-product-row"]')).toHaveLength(3)
 
     await pickTier(wrapper, 'supply-tier-filter', 'P1')
 
+    expect(wrapper.findAll('[data-testid="pi-supply-product-row"]').map(row => row.attributes('data-type-id'))).toEqual([String(FERTILIZER)])
     const cells = wrapper.findAll('[data-testid="pi-supply-cell"]')
     expect(cells.map(cell => cell.attributes('data-type-id'))).toEqual([String(FERTILIZER)])
     expect(wrapper.findAll('[data-testid="pi-supply-total-cell"]').map(cell => cell.attributes('data-type-id'))).toEqual([String(FERTILIZER)])
