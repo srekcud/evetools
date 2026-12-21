@@ -3,6 +3,29 @@
 ================================================================================
 
 --------------------------------------------------------------------------------
+Version 0.34 (2026-12-21)
+--------------------------------------------------------------------------------
+
+### Compte
+- Nouveau reglage Donnees a l'ouverture (Parametres > Compte) : a chaque
+  ouverture, une fois par jour ou jamais (par defaut). Assets, jobs,
+  blueprints, colonies, wallet et minage de vos personnages sont relus avant
+  l'accueil, avec un ecran de progression
+- Option Precharger les projets actifs pendant cet ecran, pour passer d'un
+  projet a l'autre sans attente
+
+### Industrie
+- Compagnon : l'onglet A livrer affiche l'activite et les runs des jobs
+
+### Planetaire - approvisionnement
+- Grille de remplissage retournee : une colonne par launchpad, les produits
+  en lignes groupes par tier, et un filtre par personnage
+- Nouveau choix Arrondir a (100 ou 1 000) pour les quantites a apporter,
+  avec le detail du calcul au survol
+- A rapporter : valeur de chaque ligne et total, au prix de vente du
+  planificateur
+
+--------------------------------------------------------------------------------
 Version 0.33 (2026-11-29)
 --------------------------------------------------------------------------------
 
