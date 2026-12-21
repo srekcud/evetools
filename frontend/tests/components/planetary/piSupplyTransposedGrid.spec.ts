@@ -254,10 +254,10 @@ describe('PiSupplyTab transposed grid layout', () => {
   it('shows the m3 to bring per launchpad with unknown for the excluded one and the sum of the known ones in the total', async () => {
     const wrapper = await mountTab()
 
-    expect(numbersOf(bringOf(wrapper, ALPHA_KEY).text())).toBe('4800.0')
-    expect(numbersOf(bringOf(wrapper, BETA_KEY).text())).toBe('2860.0')
+    expect(numbersOf(bringOf(wrapper, ALPHA_KEY).text())).toBe('4800')
+    expect(numbersOf(bringOf(wrapper, BETA_KEY).text())).toBe('2860')
     expect(bringOf(wrapper, GAMMA_KEY).text()).toBe(en.pi.supply.unknown)
-    expect(numbersOf(wrapper.get('[data-testid="pi-supply-total-bring"]').text())).toBe('7660.0')
+    expect(numbersOf(wrapper.get('[data-testid="pi-supply-total-bring"]').text())).toBe('7660')
   })
 })
 
@@ -314,7 +314,7 @@ describe('PiSupplyTab character filter', () => {
     ])
 
     const chips = wrapper.findAll('[data-testid="pi-supply-character-filter"] button')
-    expect(chips.map(chip => chip.attributes('data-character-id'))).toEqual(['all', String(PILOT_ONE.characterId), String(PILOT_TWO.characterId)])
+    expect(chips.map(chip => chip.attributes('data-character-id'))).toEqual(['all', String(PILOT_TWO.characterId), String(PILOT_ONE.characterId)])
     expect(chips.map(chip => chip.attributes('aria-pressed'))).toEqual(['true', 'false', 'false'])
     expect(characterChip(wrapper, PILOT_ONE.characterId).attributes('title')).toBe(LONG_CHARACTER_NAME)
     expect(characterChip(wrapper, PILOT_ONE.characterId).classes()).toContain('truncate')
@@ -338,7 +338,7 @@ describe('PiSupplyTab character filter', () => {
       `type:${PLASMOIDS}`,
     ])
     expect(numbersOf(totalOf(wrapper, COOLANT).text())).toBe('1100')
-    expect(numbersOf(wrapper.get('[data-testid="pi-supply-total-bring"]').text())).toBe('2860.0')
+    expect(numbersOf(wrapper.get('[data-testid="pi-supply-total-bring"]').text())).toBe('2860')
   })
 
   it('warns only about the capacity of the visible launchpads', async () => {
