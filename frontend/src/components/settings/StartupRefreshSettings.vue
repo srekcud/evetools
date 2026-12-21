@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { apiRequest } from '@/services/api'
 import { useFormatters } from '@/composables/useFormatters'
 import type { StartupRefreshPolicy } from '@/stores/startupRefresh'
+import { isProjectPreloadEnabled, setProjectPreloadEnabled } from '@/utils/startupPreloadPreference'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 
 interface StartupRefreshSettingsPayload {
@@ -33,6 +34,9 @@ const lastRunAt = ref<string | null>(null)
 const isLoading = ref(true)
 const loadFailed = ref(false)
 const saveFailed = ref(false)
+const preloadProjects = ref(isProjectPreloadEnabled())
+
+const preloadDisabled = computed(() => policy.value === 'never')
 
 const lastRunLabel = computed(() => (lastRunAt.value === null ? null : t('startupRefresh.settings.lastRun', { date: formatDateTime(lastRunAt.value) })))
 
@@ -61,6 +65,11 @@ async function choosePolicy(chosen: StartupRefreshPolicy): Promise<void> {
     policy.value = previous
     saveFailed.value = true
   }
+}
+
+function changePreloadProjects(enabled: boolean): void {
+  preloadProjects.value = enabled
+  setProjectPreloadEnabled(enabled)
 }
 
 onMounted(loadSettings)
@@ -99,6 +108,24 @@ onMounted(loadSettings)
             data-testid="startup-refresh-last-run"
             class="mt-0.5 block text-xs text-slate-500"
           >{{ lastRunLabel }}</span>
+        </span>
+      </label>
+      <label
+        class="flex items-start gap-3 border border-slate-700 px-3 py-2"
+        :class="preloadDisabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-slate-500'"
+      >
+        <input
+          type="checkbox"
+          class="mt-1 accent-cyan-400"
+          data-testid="startup-preload-projects"
+          :checked="preloadProjects"
+          :disabled="preloadDisabled"
+          @change="changePreloadProjects(($event.target as HTMLInputElement).checked)"
+        />
+        <span class="min-w-0">
+          <span class="block text-sm text-slate-100">{{ t('startupRefresh.settings.preloadProjects') }}</span>
+          <span class="block text-xs text-slate-400">{{ t('startupRefresh.settings.preloadProjectsHint') }}</span>
+          <span v-if="preloadDisabled" class="mt-0.5 block text-xs text-amber-500">{{ t('startupRefresh.settings.preloadProjectsNeedsRefresh') }}</span>
         </span>
       </label>
       <p v-if="saveFailed" role="alert" class="text-sm text-red-400">{{ t('startupRefresh.settings.saveError') }}</p>

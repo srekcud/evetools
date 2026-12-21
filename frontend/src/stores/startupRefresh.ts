@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia'
-import { ref, watch, type WatchHandle } from 'vue'
+import { computed, ref, watch, type WatchHandle } from 'vue'
 import { apiRequest } from '@/services/api'
 import { useSyncStore, type SyncProgress } from './sync'
-import type { ProjectPreloadRow } from './group-industry/projectPreload'
+import { useProjectPreloadStore } from './group-industry/projectPreload'
+import { isProjectPreloadEnabled } from '@/utils/startupPreloadPreference'
 
 export const STARTUP_REFRESH_ENDPOINT = '/me/startup-refresh'
 export const STARTUP_REFRESH_TIMEOUT_MS = 120_000
@@ -56,11 +57,14 @@ export const useStartupRefreshStore = defineStore('startupRefresh', () => {
   const syncStore = useSyncStore()
   const phase = ref<StartupRefreshPhase>('idle')
   const rows = ref<StartupRefreshRow[]>([])
-  const projectsShown = ref(false)
-  const projectRows = ref<ProjectPreloadRow[]>([])
-  const projectListFailed = ref(false)
+  const projectPreload = useProjectPreloadStore()
+  const projectsRequested = ref(false)
+  const projectsShown = computed(() => projectsRequested.value && projectPreload.listRead)
+  const projectRows = computed(() => projectPreload.rows)
+  const projectListFailed = computed(() => projectPreload.listFailed)
 
   let hasStarted = false
+  let projectsSettled = true
   let expectedEvents: Record<string, number> = {}
   let baseline: EventCounts = { terminal: {}, errors: {} }
   let timeout: ReturnType<typeof setTimeout> | null = null
@@ -91,7 +95,7 @@ export const useStartupRefreshStore = defineStore('startupRefresh', () => {
   }
 
   function closeWhenSettled(): boolean {
-    const allSettled = rows.value.every(row => SETTLED_ROW_STATES.includes(row.state))
+    const allSettled = projectsSettled && rows.value.every(row => SETTLED_ROW_STATES.includes(row.state))
     if (allSettled) finish()
     return allSettled
   }
@@ -108,6 +112,15 @@ export const useStartupRefreshStore = defineStore('startupRefresh', () => {
     rows.value.filter(isPending).forEach((row) => {
       row.state = 'timedOut'
       row.progress = null
+    })
+  }
+
+  function preloadProjects(): void {
+    projectsRequested.value = true
+    projectsSettled = false
+    void projectPreload.preloadActiveProjects().then(() => {
+      projectsSettled = true
+      if (phase.value === 'running') closeWhenSettled()
     })
   }
 
@@ -150,6 +163,7 @@ export const useStartupRefreshStore = defineStore('startupRefresh', () => {
       lastReadAt,
     }))
     phase.value = 'running'
+    if (isProjectPreloadEnabled()) preloadProjects()
 
     if (!connected) giveUpOnPendingRows()
     rows.value.forEach(settleRow)
@@ -158,6 +172,7 @@ export const useStartupRefreshStore = defineStore('startupRefresh', () => {
     stopWatching = watch(() => syncStore.syncStatus, onSyncEvents, { flush: 'sync' })
     timeout = setTimeout(() => {
       giveUpOnPendingRows()
+      projectPreload.giveUpOnPendingProjects()
       finish()
     }, STARTUP_REFRESH_TIMEOUT_MS)
   }

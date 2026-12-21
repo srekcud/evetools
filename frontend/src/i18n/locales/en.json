@@ -222,6 +222,11 @@
       "unavailable": "unavailable",
       "timedOut": "no answer"
     },
+    "projects": {
+      "title": "Active projects",
+      "empty": "No active project",
+      "loaded": "loaded"
+    },
     "syncType": {
       "character-assets": "Character assets",
       "industry-jobs": "Industry jobs",
@@ -243,7 +248,10 @@
       "dailyHint": "Only at the first opening of the day (EVE time).",
       "lastRun": "Last refresh: {date}",
       "never": "Never",
-      "neverHint": "As today: data refreshes on its schedule, or with the refresh button."
+      "neverHint": "As today: data refreshes on its schedule, or with the refresh button.",
+      "preloadProjects": "Preload active projects",
+      "preloadProjectsHint": "While loading, also open the industry projects in progress, to switch between them without waiting.",
+      "preloadProjectsNeedsRefresh": "Only applies when the refresh at startup is turned on."
     }
   },
   "auth": {
