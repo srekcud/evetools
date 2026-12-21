@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
 import { SETTLED_ROW_STATES, useStartupRefreshStore, type StartupRefreshRow, type StartupRefreshRowState } from '@/stores/startupRefresh'
+import type { ProjectPreloadRow, ProjectPreloadRowState } from '@/stores/group-industry/projectPreload'
 
 interface RowAppearance {
   icon: string
@@ -28,6 +29,14 @@ const APPEARANCE_BY_STATE: Record<StartupRefreshRowState, RowAppearance> = {
   timedOut: WARNING_APPEARANCE,
 }
 
+const APPEARANCE_BY_PROJECT_STATE: Record<ProjectPreloadRowState, RowAppearance> = {
+  waiting: WAITING_APPEARANCE,
+  running: RUNNING_APPEARANCE,
+  loaded: DONE_APPEARANCE,
+  failed: WARNING_APPEARANCE,
+  timedOut: WARNING_APPEARANCE,
+}
+
 const { t, te } = useI18n()
 const { formatDateTime } = useFormatters()
 const store = useStartupRefreshStore()
@@ -47,6 +56,10 @@ function statusOf(row: StartupRefreshRow): string {
     parts.push(row.lastReadAt === null ? t('startupRefresh.neverRead') : t('startupRefresh.lastRead', { date: formatDateTime(row.lastReadAt) }))
   }
   return parts.join(' · ')
+}
+
+function projectStatusOf(row: ProjectPreloadRow): string {
+  return row.state === 'loaded' ? t('startupRefresh.projects.loaded') : t(`startupRefresh.state.${row.state}`)
 }
 </script>
 
@@ -80,6 +93,37 @@ function statusOf(row: StartupRefreshRow): string {
           <span class="max-w-[55%] shrink-0 truncate font-mono text-xs" :class="APPEARANCE_BY_STATE[row.state].statusClass" :title="statusOf(row)">{{ statusOf(row) }}</span>
         </li>
       </ul>
+      <section v-if="store.projectsShown" data-testid="startup-refresh-projects" class="border-t border-slate-800">
+        <h3 data-testid="startup-refresh-projects-title" class="px-5 pb-1 pt-3 font-display text-xs font-bold uppercase tracking-[0.14em] text-slate-400">{{ t('startupRefresh.projects.title') }}</h3>
+        <ul class="max-h-48 overflow-y-auto">
+          <li
+            v-if="store.projectListFailed"
+            data-testid="startup-refresh-projects-list-failed"
+            class="flex items-center gap-3 border-b border-slate-900 px-5 py-2 text-sm"
+          >
+            <span class="w-4 shrink-0 text-center font-bold" :class="WARNING_APPEARANCE.iconClass" aria-hidden="true">{{ WARNING_APPEARANCE.icon }}</span>
+            <span class="min-w-0 flex-1 truncate" :class="WARNING_APPEARANCE.nameClass">{{ t('startupRefresh.projects.title') }}</span>
+            <span class="shrink-0 font-mono text-xs" :class="WARNING_APPEARANCE.statusClass">{{ t('startupRefresh.state.failed') }}</span>
+          </li>
+          <li
+            v-else-if="store.projectRows.length === 0"
+            data-testid="startup-refresh-projects-empty"
+            class="px-5 py-2 text-sm text-slate-500"
+          >
+            {{ t('startupRefresh.projects.empty') }}
+          </li>
+          <li
+            v-for="row in store.projectRows"
+            :key="row.projectId"
+            :data-testid="`startup-refresh-project-${row.projectId}`"
+            class="flex items-center gap-3 border-b border-slate-900 px-5 py-2 text-sm"
+          >
+            <span class="w-4 shrink-0 text-center font-bold" :class="APPEARANCE_BY_PROJECT_STATE[row.state].iconClass" aria-hidden="true">{{ APPEARANCE_BY_PROJECT_STATE[row.state].icon }}</span>
+            <span class="min-w-0 flex-1 truncate" :class="APPEARANCE_BY_PROJECT_STATE[row.state].nameClass" :title="row.name">{{ row.name }}</span>
+            <span class="shrink-0 font-mono text-xs" :class="APPEARANCE_BY_PROJECT_STATE[row.state].statusClass">{{ projectStatusOf(row) }}</span>
+          </li>
+        </ul>
+      </section>
       <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-xs text-slate-500">
         <span>{{ t('startupRefresh.progress', { done: settledCount, total: store.rows.length }) }}</span>
         <button
