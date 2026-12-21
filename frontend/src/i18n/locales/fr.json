@@ -206,6 +206,46 @@
       "typesTitle": "Types de munitions"
     }
   },
+  "startupRefresh": {
+    "title": "Mise à jour des données",
+    "progress": "{done} sur {total}",
+    "skip": "Continuer sans attendre",
+    "lastRead": "dernière lecture : {date}",
+    "neverRead": "jamais lue",
+    "percent": "{percent} %",
+    "state": {
+      "waiting": "en attente",
+      "running": "en cours",
+      "completed": "terminée",
+      "failed": "échec",
+      "upToDate": "à jour",
+      "unavailable": "indisponible",
+      "timedOut": "sans réponse"
+    },
+    "syncType": {
+      "character-assets": "Assets des personnages",
+      "industry-jobs": "Jobs d'industrie",
+      "blueprints": "Blueprints",
+      "planetary": "Colonies planétaires",
+      "corporation-assets": "Assets de la corporation",
+      "wallet-transactions": "Transactions du wallet",
+      "mining": "Minage"
+    },
+    "settings": {
+      "title": "Données à l'ouverture",
+      "description": "Quand l'app s'ouvre, mettre à jour les données de vos personnages avant d'afficher la page.",
+      "loading": "Chargement du réglage d'ouverture...",
+      "loadError": "Le réglage d'ouverture n'a pas pu être chargé.",
+      "saveError": "Le réglage d'ouverture n'a pas pu être enregistré, le choix précédent est conservé.",
+      "always": "À chaque ouverture",
+      "alwaysHint": "Assets, jobs d'industrie, blueprints, colonies, transactions du wallet et ledger de minage sont relus à chaque fois. Les données de la corporation ne sont relues que si leur dernière lecture date.",
+      "daily": "Une fois par jour",
+      "dailyHint": "Seulement à la première ouverture de la journée (heure EVE).",
+      "lastRun": "Dernière actualisation : {date}",
+      "never": "Jamais",
+      "neverHint": "Comme aujourd'hui : les données se mettent à jour selon leur planification, ou via le bouton d'actualisation."
+    }
+  },
   "auth": {
     "logout": "Deconnexion",
     "loggingOut": "Deconnexion...",

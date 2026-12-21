@@ -61,6 +61,7 @@ export const useSyncStore = defineStore('sync', () => {
   let connectionDropped = false
   let subscribedTopics: string[] = []
   let subscriptionQueue: Promise<unknown> = Promise.resolve()
+  let pendingConnection: Promise<boolean> | null = null
 
   // Config
   const maxReconnectAttempts = 5
@@ -111,17 +112,24 @@ export const useSyncStore = defineStore('sync', () => {
     }
   }
 
-  async function connect(): Promise<boolean> {
+  function connect(): Promise<boolean> {
     // Already connected
     if (eventSource.value && isConnected.value) {
-      return true
+      return Promise.resolve(true)
     }
 
     // Not authenticated
     if (!authStore.isAuthenticated) {
-      return false
+      return Promise.resolve(false)
     }
 
+    pendingConnection ??= openConnection().finally(() => {
+      pendingConnection = null
+    })
+    return pendingConnection
+  }
+
+  async function openConnection(): Promise<boolean> {
     // Disconnect any existing connection first
     disconnect()
 
@@ -131,6 +139,21 @@ export const useSyncStore = defineStore('sync', () => {
     }
 
     return openEventSource(tokenData)
+  }
+
+  function countTerminalEvent(event: SyncProgress) {
+    if (event.status !== 'completed' && event.status !== 'error') return
+
+    terminalEventCounts.value = {
+      ...terminalEventCounts.value,
+      [event.syncType]: (terminalEventCounts.value[event.syncType] ?? 0) + 1,
+    }
+    if (event.status === 'error') {
+      errorEventCounts.value = {
+        ...errorEventCounts.value,
+        [event.syncType]: (errorEventCounts.value[event.syncType] ?? 0) + 1,
+      }
+    }
   }
 
   function openEventSource(tokenData: MercureToken): boolean {
@@ -205,6 +228,7 @@ export const useSyncStore = defineStore('sync', () => {
 
           // Default: sync progress message
           const syncData = data as SyncProgress
+          countTerminalEvent(syncData)
           syncStatus.value = {
             ...syncStatus.value,
             [syncData.syncType]: syncData,

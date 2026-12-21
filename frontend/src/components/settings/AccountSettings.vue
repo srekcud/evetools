@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useCorporationAssetVisibility } from '@/composables/useCorporationAssetVisibility'
 import CorpVisibilityPanel from '@/components/assets/CorpVisibilityPanel.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import StartupRefreshSettings from '@/components/settings/StartupRefreshSettings.vue'
 
 const { t } = useI18n()
 const { visibility, visibilityPanel, isDirector, loadFailed, saveError, fetchVisibility, saveVisibility } = useCorporationAssetVisibility()
@@ -17,6 +18,7 @@ onMounted(async () => {
 
 <template>
   <div class="space-y-3">
+    <StartupRefreshSettings />
     <div v-if="isLoading" class="flex items-center gap-2 text-sm text-slate-500 py-2">
       <LoadingSpinner size="sm" class="text-cyan-500" />
       {{ t('settings.account.loading') }}
