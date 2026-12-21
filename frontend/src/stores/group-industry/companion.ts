@@ -7,6 +7,7 @@ import { useAuthStore } from '@/stores/auth'
 import { legsViewOf } from '@/components/group-industry/companionLegs'
 import { projectDisplayNameOf } from '@/components/group-industry/projectDisplayName'
 import { useUnassignedJobsStore } from './unassignedJobs'
+import { useProjectPreloadStore, type ProjectSnapshot } from './projectPreload'
 import type { BomItem, CharacterLocationRead, ChainNode, GroupMember, GroupProject, IntermediateStockProposal, PlacedAction, ProjectChain, ProjectCockpit, ProjectPriceAlert, ProjectSellOrder, ProjectStationTransfer, ProjectTransportLegs } from './types'
 
 const MEMBER_EVENT_PREFIX = 'member_'
@@ -37,6 +38,7 @@ export const useGroupCompanionStore = defineStore('group-companion', () => {
     .map(candidate => ({ id: candidate.id, name: projectDisplayNameOf(candidate) })))
   const error = ref<string | null>(null)
   const unassignedJobs = useUnassignedJobsStore()
+  const projectPreload = useProjectPreloadStore()
   const authStore = useAuthStore()
 
   const isAdmin = computed(() => project.value?.myRole === 'owner' || project.value?.myRole === 'admin')
@@ -147,8 +149,7 @@ export const useGroupCompanionStore = defineStore('group-companion', () => {
     }
   }
 
-  async function open(id: string): Promise<void> {
-    projectId.value = id
+  function clearOpenedProject(): void {
     bomItems.value = []
     chainNodes.value = null
     project.value = null
@@ -157,6 +158,47 @@ export const useGroupCompanionStore = defineStore('group-companion', () => {
     undercutOrders.value = []
     resetFlow()
     error.value = null
+  }
+
+  function showSnapshot(snapshot: ProjectSnapshot): void {
+    bomItems.value = snapshot.bomItems
+    chainNodes.value = snapshot.chainNodes
+    project.value = snapshot.project
+    members.value = snapshot.members
+    priceAlert.value = snapshot.priceAlert
+    undercutOrders.value = snapshot.undercutOrders
+    placedActions.value = snapshot.placedActions
+    positions.value = snapshot.positions
+    transfers.value = snapshot.transfers
+    stockProposal.value = snapshot.stockProposal
+    transportLegs.value = snapshot.transportLegs
+    error.value = null
+  }
+
+  function rememberOpenedProject(id: string): void {
+    if (!isStillOpen(id) || error.value !== null) return
+    if (project.value === null || chainNodes.value === null || placedActions.value === null || positions.value === null || transfers.value === null || transportLegs.value === null) return
+    projectPreload.rememberSnapshot(id, {
+      project: project.value,
+      bomItems: bomItems.value,
+      chainNodes: chainNodes.value,
+      priceAlert: priceAlert.value,
+      undercutOrders: undercutOrders.value,
+      placedActions: placedActions.value,
+      positions: positions.value,
+      transfers: transfers.value,
+      transportLegs: transportLegs.value,
+      stockProposal: stockProposal.value,
+      members: members.value,
+      readAt: Date.now(),
+    })
+  }
+
+  async function open(id: string): Promise<void> {
+    projectId.value = id
+    const snapshot = projectPreload.snapshotOf(id)
+    if (snapshot === null) clearOpenedProject()
+    else showSnapshot(snapshot)
     const projectLoad = loadProject(id)
     await Promise.all([
       projectLoad,
@@ -172,19 +214,13 @@ export const useGroupCompanionStore = defineStore('group-companion', () => {
       loadMyProjects(id),
     ])
     if (isStillOpen(id) && isAdmin.value) await loadMembers(id)
+    rememberOpenedProject(id)
   }
 
   function close(): void {
     projectId.value = null
-    bomItems.value = []
-    chainNodes.value = null
-    project.value = null
-    members.value = []
-    priceAlert.value = null
-    undercutOrders.value = []
-    resetFlow()
+    clearOpenedProject()
     myProjects.value = null
-    error.value = null
   }
 
   async function changeReservation(lineId: string, request: RequestInit, fallbackMessage: string): Promise<void> {
@@ -296,6 +332,7 @@ export const useGroupCompanionStore = defineStore('group-companion', () => {
     if (actions.includes(RECONNECTION_REFRESH)) loads.push(loadPositions(id), loadMyProjects(id))
     if (actions.some(action => action.startsWith(MEMBER_EVENT_PREFIX)) && isAdmin.value) loads.push(loadMembers(id))
     await Promise.all(loads)
+    rememberOpenedProject(id)
   }
 
   function handleEvent(action: string): Promise<void> {

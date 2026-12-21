@@ -1,7 +1,20 @@
 export const PRELOAD_PROJECTS_STORAGE_KEY = 'evetools.startupPreloadProjects'
 
+const ENABLED_VALUE = 'true'
+const DISABLED_VALUE = 'false'
+
 export function isProjectPreloadEnabled(): boolean {
-  return false
+  try {
+    return localStorage.getItem(PRELOAD_PROJECTS_STORAGE_KEY) === ENABLED_VALUE
+  } catch {
+    return false
+  }
 }
 
-export function setProjectPreloadEnabled(_enabled: boolean): void {}
+export function setProjectPreloadEnabled(enabled: boolean): void {
+  try {
+    localStorage.setItem(PRELOAD_PROJECTS_STORAGE_KEY, enabled ? ENABLED_VALUE : DISABLED_VALUE)
+  } catch {
+    return
+  }
+}
