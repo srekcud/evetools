@@ -106,9 +106,9 @@ describe('PiSupplyTab rounding step', () => {
 
     expect([COOLANT, MECHANICAL_PARTS, FERTILIZER].map(typeId => numbersOf(cellOf(wrapper, typeId, REFERENCE_KEY).text()))).toEqual(['12000', '12000', '12000'])
     expect(totalNumber(wrapper, COOLANT)).toBe('12000')
-    expect(bringNumber(wrapper, REFERENCE_KEY)).toBe('9120.0')
+    expect(bringNumber(wrapper, REFERENCE_KEY)).toBe('9120')
     expect(wrapper.get(`[data-testid="pi-supply-autonomy"][data-launchpad-key="${REFERENCE_KEY}"]`).text()).toContain('4.2')
-    expect(numbersOf(wrapper.get('[data-testid="pi-supply-total-bring"]').text())).toBe('9120.0')
+    expect(numbersOf(wrapper.get('[data-testid="pi-supply-total-bring"]').text())).toBe('9120')
   })
 
   it('copies the rounded totals as a multibuy list', async () => {
@@ -147,7 +147,7 @@ describe('PiSupplyTab rounding step', () => {
     expect(markers(wrapper)).toHaveLength(4)
     expect(numbersOf(cellOf(wrapper, COOLANT, REFERENCE_KEY).text())).toBe('13000')
     expect(markers(wrapper)[0].attributes('title')).toBeTruthy()
-    expect(bringNumber(wrapper, REFERENCE_KEY)).toBe('9880.0')
+    expect(bringNumber(wrapper, REFERENCE_KEY)).toBe('9880')
 
     await setDays(wrapper, '4')
 
