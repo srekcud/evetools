@@ -1,13 +1,30 @@
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { computed, watch } from 'vue'
+import { RouterView, useRoute } from 'vue-router'
 import { dateFormat } from '@/composables/useFormatters'
+import { useAuthStore } from '@/stores/auth'
+import { useStartupRefreshStore } from '@/stores/startupRefresh'
 import ToastContainer from '@/components/common/ToastContainer.vue'
+import StartupRefreshScreen from '@/components/startup/StartupRefreshScreen.vue'
 import MiningCompanionHost from '@/components/mining-site/MiningCompanionHost.vue'
 import GroupCompanionHost from '@/components/group-industry/GroupCompanionHost.vue'
+
+const SIGN_IN_ROUTE_NAMES: readonly unknown[] = ['login', 'eve-callback']
+
+const route = useRoute()
+const authStore = useAuthStore()
+const startupRefreshStore = useStartupRefreshStore()
+
+const canRefreshAtStartup = computed(() => authStore.isAuthenticated && route.matched.length > 0 && !SIGN_IN_ROUTE_NAMES.includes(route.name))
+
+watch(canRefreshAtStartup, (canRefresh) => {
+  if (canRefresh) void startupRefreshStore.start()
+}, { immediate: true })
 </script>
 
 <template>
   <RouterView :key="dateFormat" />
+  <StartupRefreshScreen />
   <ToastContainer />
   <MiningCompanionHost />
   <GroupCompanionHost />
