@@ -31,6 +31,6 @@ final readonly class SyncUserIndustryJobsHandler
             return;
         }
 
-        $this->industryJobSyncService->syncUserJobs($user);
+        $this->industryJobSyncService->syncUserJobs($user, $message->includeCorporationJobs);
     }
 }

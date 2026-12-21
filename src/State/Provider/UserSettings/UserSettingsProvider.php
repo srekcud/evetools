@@ -45,6 +45,8 @@ class UserSettingsProvider implements ProviderInterface
             $marketStructures = [['id' => $user->getPreferredMarketStructureId(), 'name' => $user->getPreferredMarketStructureName() ?? 'Unknown']];
         }
         $resource->marketStructures = $marketStructures;
+        $resource->startupRefreshPolicy = $user->getStartupRefreshPolicy()->value;
+        $resource->startupRefreshLastRunAt = $user->getStartupRefreshLastRunAt();
 
         return $resource;
     }

@@ -9,6 +9,7 @@ use ApiPlatform\State\ProcessorInterface;
 use ApiPlatform\Validator\Exception\ValidationException;
 use App\ApiResource\UserSettings\UserSettingsResource;
 use App\Entity\User;
+use App\Enum\StartupRefreshPolicy;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CachedStructureRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -43,11 +44,15 @@ class UpdateUserSettingsProcessor implements ProcessorInterface
         assert($data instanceof UserSettingsResource);
 
         $this->refuseInaccessiblePreferredStructure($user, $data->preferredMarketStructureId);
+        $startupRefreshPolicy = $data->startupRefreshPolicy === null
+            ? $user->getStartupRefreshPolicy()
+            : $this->startupRefreshPolicyOf($data->startupRefreshPolicy);
 
         // Apply merged values from the PATCH payload
         $user->setPreferredMarketStructureId($data->preferredMarketStructureId);
         $user->setPreferredMarketStructureName($data->preferredMarketStructureName);
         $user->setMarketStructures($data->marketStructures);
+        $user->setStartupRefreshPolicy($startupRefreshPolicy);
 
         // If ID is cleared, also clear the name
         if ($data->preferredMarketStructureId === null) {
@@ -65,8 +70,24 @@ class UpdateUserSettingsProcessor implements ProcessorInterface
         $resource->effectiveMarketStructureId = $user->getEffectiveMarketStructureId() ?? $this->defaultMarketStructureId;
         $resource->effectiveMarketStructureName = $user->getEffectiveMarketStructureName() ?? $this->defaultMarketStructureName;
         $resource->marketStructures = $user->getMarketStructures();
+        $resource->startupRefreshPolicy = $user->getStartupRefreshPolicy()->value;
+        $resource->startupRefreshLastRunAt = $user->getStartupRefreshLastRunAt();
 
         return $resource;
+    }
+
+    private function startupRefreshPolicyOf(string $value): StartupRefreshPolicy
+    {
+        $policy = StartupRefreshPolicy::tryFrom($value);
+        if ($policy !== null) {
+            return $policy;
+        }
+
+        $message = 'The refresh policy must be never, daily or always.';
+
+        throw new ValidationException(new ConstraintViolationList([
+            new ConstraintViolation($message, $message, [], $value, 'startupRefreshPolicy', $value),
+        ]));
     }
 
     private function refuseInaccessiblePreferredStructure(User $user, ?int $structureId): void
