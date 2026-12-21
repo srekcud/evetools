@@ -161,7 +161,7 @@ describe('planLaunchpadRefill unknown', () => {
   it('stays unknown without a quantity when the capacity is unknown', () => {
     const refill = planLaunchpadRefill(unknownCapacityLaunchpad(), 4)
 
-    expect(refill).toEqual({ status: 'unknown', balancedDays: null, capacityDays: null, limited: false, lines: [], bringM3: null, autonomyDays: null })
+    expect(refill).toEqual({ status: 'unknown', balancedDays: null, capacityDays: null, limited: false, lines: [], bringM3: null, autonomyDays: null, fillVolumeM3: null, capacityM3: null })
   })
 
   it('stays unknown without a quantity when one feed has an unknown volume', () => {
@@ -169,7 +169,7 @@ describe('planLaunchpadRefill unknown', () => {
 
     const refill = planLaunchpadRefill(launchpad, 4)
 
-    expect(refill).toEqual({ status: 'unknown', balancedDays: null, capacityDays: null, limited: false, lines: [], bringM3: null, autonomyDays: null })
+    expect(refill).toEqual({ status: 'unknown', balancedDays: null, capacityDays: null, limited: false, lines: [], bringM3: null, autonomyDays: null, fillVolumeM3: null, capacityM3: null })
   })
 })
 
