@@ -4,6 +4,8 @@ import type { ExtractionPlanetRow, FactoryPlanetRow, FactoryTier, PlanetRow } fr
 const CHAIN_TIER_ORDER: readonly FactoryTier[] = ['P2', 'P3', 'P4']
 const SUMMARY_TIER_ORDER: readonly SetupTier[] = ['P1', 'P2', 'P3', 'P4']
 const EXTRACTION_LAUNCHPADS = 1
+const MAX_PLANET_PINS = 200
+const EXTRACTOR_PINS = 1
 const FIRST_RING_FACTORIES = 8
 const RING_GROWTH = 8
 const RING_STEP = 56
@@ -76,8 +78,9 @@ function chainSetup(row: ChainPlanetRow): PlanetSetup {
   return buildSetup(launchpads, factoryTiers, false)
 }
 
-function extractionSetup(row: ExtractionPlanetRow): PlanetSetup {
+function extractionSetup(row: ExtractionPlanetRow): PlanetSetup | null {
   const factories = row.planets === null ? row.p1Factories : Math.ceil(row.p1Factories / row.planets)
+  if (EXTRACTION_LAUNCHPADS + factories + EXTRACTOR_PINS > MAX_PLANET_PINS) return null
   return buildSetup(EXTRACTION_LAUNCHPADS, repeated('P1', factories), true)
 }
 
