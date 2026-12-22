@@ -20,7 +20,20 @@ export function detailTabOfNextAction(tab: ProjectNextActionTab): ProjectDetailT
   return TAB_OF_NEXT_ACTION[tab]
 }
 
+const START_PHASE_ORDER: ProjectDetailTab[] = ['bom', 'contributions', 'members', 'invention', 'chain', 'distribution', 'sales', 'journal']
+
+const PRODUCTION_PHASE_ORDER: ProjectDetailTab[] = ['chain', 'bom', 'contributions', 'invention', 'journal', 'members', 'sales', 'distribution']
+
+const SALE_PHASE_ORDER: ProjectDetailTab[] = ['sales', 'distribution', 'journal', 'contributions', 'chain', 'members', 'invention', 'bom']
+
+const SECTION_ORDER_OF_STATUS: Record<GroupProjectStatus, ProjectDetailTab[]> = {
+  draft: START_PHASE_ORDER,
+  published: START_PHASE_ORDER,
+  in_progress: PRODUCTION_PHASE_ORDER,
+  selling: SALE_PHASE_ORDER,
+  completed: SALE_PHASE_ORDER,
+}
+
 export function sectionOrderOfStatus(status: GroupProjectStatus): ProjectDetailTab[] {
-  void status
-  return [...DETAIL_TABS]
+  return [...SECTION_ORDER_OF_STATUS[status]]
 }

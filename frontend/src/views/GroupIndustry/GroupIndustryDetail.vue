@@ -85,7 +85,7 @@ import type { BomItem, GroupProject, GroupProjectStatus, ProjectCockpit } from '
 import { headerStatuses } from './nextProjectStatus'
 import { unfinishedLinesOf } from './sellingConfirmation'
 import { groupJoinUrl } from './groupJoinUrl'
-import { DETAIL_TABS, type ProjectDetailTab } from './projectDetailTabs'
+import { DETAIL_TABS, sectionOrderOfStatus, type ProjectDetailTab } from './projectDetailTabs'
 import { PROJECTS_HOME } from './projectsHome'
 import { flowStateSummary, readFlowCollapsed, writeFlowCollapsed } from './flowCollapse'
 import { isMultiStation, showsTransportSection } from './transportSection'
@@ -232,6 +232,11 @@ const hiddenTabs = computed<ProjectDetailTab[]>(() => [
   ...(hasNoInventedProduct.value || isInventedProductUnknown.value ? INVENTION_TABS : []),
   ...(project.value?.personalUse ? PERSONAL_USE_HIDDEN_TABS : []),
 ])
+const orderedTabs = computed<ProjectDetailTab[]>(() =>
+  project.value === null
+    ? []
+    : sectionOrderOfStatus(project.value.status).filter(tab => !hiddenTabs.value.includes(tab))
+)
 const activeTab = computed<ProjectDetailTab | null>({
   get: () => (openTab.value !== null && !hiddenTabs.value.includes(openTab.value) ? openTab.value : null),
   set: (tab) => { openTab.value = tab },
@@ -972,259 +977,261 @@ function applyShareLinkShortcut(): void {
       />
 
       <div ref="sectionsRoot" class="space-y-2">
-        <ProjectSection
-          v-if="!hiddenTabs.includes('bom')"
-          section-key="bom"
-          :open="activeTab === 'bom'"
-          @toggle="toggleSection('bom')"
-        >
-          <template #title>{{ t('groupIndustry.tabs.sourcing') }}</template>
-          <template #badge>
-            <span class="ml-1.5 rounded px-1.5 py-0.5 text-xs font-medium normal-case tracking-normal bg-slate-700 text-slate-400">{{ materialsCount }}</span>
-          </template>
-          <div class="relative rounded-xl" :class="{ 'hud-updated': projectUpdated }">
-            <!-- BOM description -->
-            <p class="text-xs text-slate-500 mb-4">
-              {{ t('groupIndustry.detail.leafMaterials', { count: project.items.length }) }}
-              (<template v-for="(item, idx) in project.items" :key="item.typeId">
-                <span class="text-slate-400">{{ item.typeName }}</span> x{{ item.runs }}<template v-if="idx < project.items.length - 1">, </template>
-              </template>)
-              <template v-if="project.blacklistGroupIds.length > 0">
-                &middot; <span class="text-amber-400/60">{{ t('groupIndustry.detail.blacklistedCategories', project.blacklistGroupIds.length) }}</span>
-              </template>
-              &middot; <span class="text-slate-400">{{ t('groupIndustry.bom.jobsOnProduction') }}</span>
-            </p>
-
-            <ProjectPrepareBlock :status="project.status">
-              <ProjectStartupChoices
-                :key="startupChoicesRevision"
-                :project-id="projectId"
-                :status="project.status"
-                :can-edit="isOwnerOrAdmin"
-              />
-
-              <ProjectBlacklistEditor
-                :project-id="projectId"
-                :status="project.status"
-                :can-edit="isOwnerOrAdmin"
-                :blacklist-group-ids="project.blacklistGroupIds"
-                :blacklist-type-ids="project.blacklistTypeIds"
-                @saved="onBlacklistSaved"
-              />
-
-              <ProjectInventionExclusionToggle
-                :project-id="projectId"
-                :status="project.status"
-                :can-edit="isOwnerOrAdmin"
-                :excludes-invention="project.excludesInvention"
-                @saved="onInventionExclusionSaved"
-              />
-            </ProjectPrepareBlock>
-
-            <IntermediateStockProposal
-              v-if="(isOwner || isAcceptedMember) && !isCompleted"
-              :project-id="projectId"
-              :project-status="project.status"
-              @validated="onContributionSubmitted"
-            />
-
-            <T2BlueprintCopyProposal
-              v-if="isOwner && !isCompleted"
-              :project-id="projectId"
-              :project-status="project.status"
-              @declared="onContributionSubmitted"
-            />
-
-            <!-- Materials Table -->
-            <BomTable @contribute="openContributeModal" />
-
-            <CollapsibleSourcing
-              :complete="sourcingComplete"
-              :collapsed="sourcingCollapsed"
-              :material-count="projectStore.materials.length"
-              @toggle="toggleSourcing"
-              @open-chain="activeTab = 'chain'"
-            >
-              <MaterialSourcing :project-id="projectId" />
-
-              <ProjectPurchasesToDeliver
-                :project-id="projectId"
-                :can-edit="isOwnerOrAdmin"
-                @edit-containers="openEditModalOnContainers"
-              />
-
-              <ProjectCourier :project-id="projectId" />
-
-              <ContainerBanner
-                v-if="project.containerNames.length > 0"
-                :container-names="project.containerNames"
-                :project-id="projectId"
-                :can-verify="isOwnerOrAdmin"
-              />
-            </CollapsibleSourcing>
-
-            <ProjectSurplus v-if="isCompleted && !showSettlementBlock" :project-id="projectId" class="mt-6" />
-          </div>
-        </ProjectSection>
-
-        <ProjectSection
-          v-if="!hiddenTabs.includes('contributions')"
-          section-key="contributions"
-          :open="activeTab === 'contributions'"
-          @toggle="toggleSection('contributions')"
-        >
-          <template #title>{{ t('groupIndustry.tabs.contributions') }}</template>
-          <template v-if="pendingContributionCount !== null && pendingContributionCount > 0" #badge>
-            <span class="ml-1.5 rounded px-1.5 py-0.5 text-xs font-medium normal-case tracking-normal bg-amber-500/15 text-amber-400">{{ pendingContributionCount }}</span>
-          </template>
-          <div class="relative rounded-xl" :class="{ 'hud-updated': projectUpdated }">
-            <ContributionTable :project-id="projectId" :is-admin="isOwnerOrAdmin">
-              <template #actions>
-                <button
-                  v-if="!isCompleted"
-                  @click="openContributeModal()"
-                  class="px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-medium flex items-center gap-2 transition-all hover:-translate-y-px"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                  </svg>
-                  {{ t('groupIndustry.detail.addContribution') }}
-                </button>
-              </template>
-            </ContributionTable>
-          </div>
-        </ProjectSection>
-
-        <ProjectSection
-          v-if="!hiddenTabs.includes('distribution')"
-          section-key="distribution"
-          :open="activeTab === 'distribution'"
-          @toggle="toggleSection('distribution')"
-        >
-          <template #title>{{ t('groupIndustry.tabs.finances') }}</template>
-          <div class="relative rounded-xl" :class="{ 'hud-updated': projectUpdated }">
-            <div v-if="distributionStore.loadingDistribution && !distributionStore.distribution" data-testid="distribution-loading" class="flex items-center gap-3 text-sm text-slate-400 mb-8">
-              <LoadingSpinner size="sm" />
-              <span>{{ t('common.status.loading') }}</span>
-            </div>
-            <template v-else>
-              <FinancialCascade v-if="!showSettlementBlock" />
-              <FinancialSummary v-if="!project?.personalUse" />
-              <SellForecastCard v-if="!project?.personalUse" :project-id="projectId" />
-              <DistributionTable v-if="!showSettlementBlock && !isWorkedOnAlone && !project?.personalUse" />
-              <ProjectTransfers v-if="!showSettlementBlock && !isWorkedOnAlone && !project?.personalUse" :project-id="projectId" />
-              <ProjectDiscordRecap v-if="!showSettlementBlock" class="mt-8" />
+        <template v-for="tab in orderedTabs" :key="tab">
+          <ProjectSection
+            v-if="tab === 'bom'"
+            section-key="bom"
+            :open="activeTab === 'bom'"
+            @toggle="toggleSection('bom')"
+          >
+            <template #title>{{ t('groupIndustry.tabs.sourcing') }}</template>
+            <template #badge>
+              <span class="ml-1.5 rounded px-1.5 py-0.5 text-xs font-medium normal-case tracking-normal bg-slate-700 text-slate-400">{{ materialsCount }}</span>
             </template>
-          </div>
-        </ProjectSection>
+            <div class="relative rounded-xl" :class="{ 'hud-updated': projectUpdated }">
+              <!-- BOM description -->
+              <p class="text-xs text-slate-500 mb-4">
+                {{ t('groupIndustry.detail.leafMaterials', { count: project.items.length }) }}
+                (<template v-for="(item, idx) in project.items" :key="item.typeId">
+                  <span class="text-slate-400">{{ item.typeName }}</span> x{{ item.runs }}<template v-if="idx < project.items.length - 1">, </template>
+                </template>)
+                <template v-if="project.blacklistGroupIds.length > 0">
+                  &middot; <span class="text-amber-400/60">{{ t('groupIndustry.detail.blacklistedCategories', project.blacklistGroupIds.length) }}</span>
+                </template>
+                &middot; <span class="text-slate-400">{{ t('groupIndustry.bom.jobsOnProduction') }}</span>
+              </p>
 
-        <ProjectSection
-          v-if="!hiddenTabs.includes('sales')"
-          section-key="sales"
-          :open="activeTab === 'sales'"
-          @toggle="toggleSection('sales')"
-        >
-          <template #title>{{ t('groupIndustry.tabs.sales') }}</template>
-          <div class="relative rounded-xl" :class="{ 'hud-updated': projectUpdated }">
-            <template v-for="section in salesTabSections" :key="section">
-              <ProjectSellOrdersSection v-if="section === 'sellOrders'" :project-id="projectId" />
-              <SalesTable v-else-if="section === 'sales'" :project-id="projectId" :is-admin="isOwnerOrAdmin" :can-record="canRecordSales" :is-completed="isCompleted" />
-              <SaleSuggestionsPanel v-else-if="section === 'transactionsToLink' && canRecordSales && !isCompleted" :project-id="projectId" />
-              <ContractSaleSuggestions v-else-if="section === 'contractsToLink' && canRecordSales && !isCompleted" :project-id="projectId" />
-            </template>
-          </div>
-        </ProjectSection>
+              <ProjectPrepareBlock :status="project.status">
+                <ProjectStartupChoices
+                  :key="startupChoicesRevision"
+                  :project-id="projectId"
+                  :status="project.status"
+                  :can-edit="isOwnerOrAdmin"
+                />
 
-        <ProjectSection
-          v-if="!hiddenTabs.includes('chain')"
-          section-key="chain"
-          :open="activeTab === 'chain'"
-          @toggle="toggleSection('chain')"
-        >
-          <template #title>{{ t('groupIndustry.tabs.chain') }}</template>
-          <div class="relative rounded-xl space-y-6">
-            <div data-testid="project-jobs-section">
-              <ProductionChain
+                <ProjectBlacklistEditor
+                  :project-id="projectId"
+                  :status="project.status"
+                  :can-edit="isOwnerOrAdmin"
+                  :blacklist-group-ids="project.blacklistGroupIds"
+                  :blacklist-type-ids="project.blacklistTypeIds"
+                  @saved="onBlacklistSaved"
+                />
+
+                <ProjectInventionExclusionToggle
+                  :project-id="projectId"
+                  :status="project.status"
+                  :can-edit="isOwnerOrAdmin"
+                  :excludes-invention="project.excludesInvention"
+                  @saved="onInventionExclusionSaved"
+                />
+              </ProjectPrepareBlock>
+
+              <IntermediateStockProposal
+                v-if="(isOwner || isAcceptedMember) && !isCompleted"
                 :project-id="projectId"
-                :excludes-invention="project.excludesInvention"
-                :can-mark="isOwnerOrAdmin && !isCompleted"
-                :markable-node-ids="markableNodeIds"
-                :can-match-jobs="isOwner"
-                    :can-link-jobs="isAcceptedMember"
-                @marked="refreshGroupProject.cockpit(projectId)"
-                @contribute="openContributeModal"
-                @open-sourcing="activeTab = 'bom'"
+                :project-status="project.status"
+                @validated="onContributionSubmitted"
+              />
+
+              <T2BlueprintCopyProposal
+                v-if="isOwner && !isCompleted"
+                :project-id="projectId"
+                :project-status="project.status"
+                @declared="onContributionSubmitted"
+              />
+
+              <!-- Materials Table -->
+              <BomTable @contribute="openContributeModal" />
+
+              <CollapsibleSourcing
+                :complete="sourcingComplete"
+                :collapsed="sourcingCollapsed"
+                :material-count="projectStore.materials.length"
+                @toggle="toggleSourcing"
+                @open-chain="activeTab = 'chain'"
+              >
+                <MaterialSourcing :project-id="projectId" />
+
+                <ProjectPurchasesToDeliver
+                  :project-id="projectId"
+                  :can-edit="isOwnerOrAdmin"
+                  @edit-containers="openEditModalOnContainers"
+                />
+
+                <ProjectCourier :project-id="projectId" />
+
+                <ContainerBanner
+                  v-if="project.containerNames.length > 0"
+                  :container-names="project.containerNames"
+                  :project-id="projectId"
+                  :can-verify="isOwnerOrAdmin"
+                />
+              </CollapsibleSourcing>
+
+              <ProjectSurplus v-if="isCompleted && !showSettlementBlock" :project-id="projectId" class="mt-6" />
+            </div>
+          </ProjectSection>
+
+          <ProjectSection
+            v-else-if="tab === 'contributions'"
+            section-key="contributions"
+            :open="activeTab === 'contributions'"
+            @toggle="toggleSection('contributions')"
+          >
+            <template #title>{{ t('groupIndustry.tabs.contributions') }}</template>
+            <template v-if="pendingContributionCount !== null && pendingContributionCount > 0" #badge>
+              <span class="ml-1.5 rounded px-1.5 py-0.5 text-xs font-medium normal-case tracking-normal bg-amber-500/15 text-amber-400">{{ pendingContributionCount }}</span>
+            </template>
+            <div class="relative rounded-xl" :class="{ 'hud-updated': projectUpdated }">
+              <ContributionTable :project-id="projectId" :is-admin="isOwnerOrAdmin">
+                <template #actions>
+                  <button
+                    v-if="!isCompleted"
+                    @click="openContributeModal()"
+                    class="px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-medium flex items-center gap-2 transition-all hover:-translate-y-px"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    {{ t('groupIndustry.detail.addContribution') }}
+                  </button>
+                </template>
+              </ContributionTable>
+            </div>
+          </ProjectSection>
+
+          <ProjectSection
+            v-else-if="tab === 'distribution'"
+            section-key="distribution"
+            :open="activeTab === 'distribution'"
+            @toggle="toggleSection('distribution')"
+          >
+            <template #title>{{ t('groupIndustry.tabs.finances') }}</template>
+            <div class="relative rounded-xl" :class="{ 'hud-updated': projectUpdated }">
+              <div v-if="distributionStore.loadingDistribution && !distributionStore.distribution" data-testid="distribution-loading" class="flex items-center gap-3 text-sm text-slate-400 mb-8">
+                <LoadingSpinner size="sm" />
+                <span>{{ t('common.status.loading') }}</span>
+              </div>
+              <template v-else>
+                <FinancialCascade v-if="!showSettlementBlock" />
+                <FinancialSummary v-if="!project?.personalUse" />
+                <SellForecastCard v-if="!project?.personalUse" :project-id="projectId" />
+                <DistributionTable v-if="!showSettlementBlock && !isWorkedOnAlone && !project?.personalUse" />
+                <ProjectTransfers v-if="!showSettlementBlock && !isWorkedOnAlone && !project?.personalUse" :project-id="projectId" />
+                <ProjectDiscordRecap v-if="!showSettlementBlock" class="mt-8" />
+              </template>
+            </div>
+          </ProjectSection>
+
+          <ProjectSection
+            v-else-if="tab === 'sales'"
+            section-key="sales"
+            :open="activeTab === 'sales'"
+            @toggle="toggleSection('sales')"
+          >
+            <template #title>{{ t('groupIndustry.tabs.sales') }}</template>
+            <div class="relative rounded-xl" :class="{ 'hud-updated': projectUpdated }">
+              <template v-for="section in salesTabSections" :key="section">
+                <ProjectSellOrdersSection v-if="section === 'sellOrders'" :project-id="projectId" />
+                <SalesTable v-else-if="section === 'sales'" :project-id="projectId" :is-admin="isOwnerOrAdmin" :can-record="canRecordSales" :is-completed="isCompleted" />
+                <SaleSuggestionsPanel v-else-if="section === 'transactionsToLink' && canRecordSales && !isCompleted" :project-id="projectId" />
+                <ContractSaleSuggestions v-else-if="section === 'contractsToLink' && canRecordSales && !isCompleted" :project-id="projectId" />
+              </template>
+            </div>
+          </ProjectSection>
+
+          <ProjectSection
+            v-else-if="tab === 'chain'"
+            section-key="chain"
+            :open="activeTab === 'chain'"
+            @toggle="toggleSection('chain')"
+          >
+            <template #title>{{ t('groupIndustry.tabs.chain') }}</template>
+            <div class="relative rounded-xl space-y-6">
+              <div data-testid="project-jobs-section">
+                <ProductionChain
+                  :project-id="projectId"
+                  :excludes-invention="project.excludesInvention"
+                  :can-mark="isOwnerOrAdmin && !isCompleted"
+                  :markable-node-ids="markableNodeIds"
+                  :can-match-jobs="isOwner"
+                      :can-link-jobs="isAcceptedMember"
+                  @marked="refreshGroupProject.cockpit(projectId)"
+                  @contribute="openContributeModal"
+                  @open-sourcing="activeTab = 'bom'"
+                />
+              </div>
+              <ProjectResearch :project-id="projectId" />
+              <ProjectStructureHealth :project-id="projectId" />
+            </div>
+          </ProjectSection>
+
+          <ProjectSection
+            v-else-if="tab === 'invention'"
+            section-key="invention"
+            :open="activeTab === 'invention'"
+            @toggle="toggleSection('invention')"
+          >
+            <template #title>{{ t('groupIndustry.tabs.invention') }}</template>
+            <div class="relative rounded-xl">
+              <ProjectInvention
+                :project-id="projectId"
+                :can-edit="isOwnerOrAdmin && !isCompleted"
+                @applied="onBlacklistSaved"
               />
             </div>
-            <ProjectResearch :project-id="projectId" />
-            <ProjectStructureHealth :project-id="projectId" />
-          </div>
-        </ProjectSection>
+          </ProjectSection>
 
-        <ProjectSection
-          v-if="!hiddenTabs.includes('invention')"
-          section-key="invention"
-          :open="activeTab === 'invention'"
-          @toggle="toggleSection('invention')"
-        >
-          <template #title>{{ t('groupIndustry.tabs.invention') }}</template>
-          <div class="relative rounded-xl">
-            <ProjectInvention
-              :project-id="projectId"
-              :can-edit="isOwnerOrAdmin && !isCompleted"
-              @applied="onBlacklistSaved"
-            />
-          </div>
-        </ProjectSection>
-
-        <ProjectSection
-          v-if="!hiddenTabs.includes('journal')"
-          section-key="journal"
-          :open="activeTab === 'journal'"
-          @toggle="toggleSection('journal')"
-        >
-          <template #title>{{ t('groupIndustry.tabs.journal') }}</template>
-          <div class="relative rounded-xl">
-            <div
-              v-if="activityStore.error !== null"
-              data-testid="project-journal-error"
-              role="alert"
-              class="mb-4 p-3 rounded border border-red-500/30 bg-red-500/10 text-sm text-red-300"
-            >
-              <p class="font-semibold">{{ t('groupIndustry.journal.loadError') }}</p>
-              <p class="mt-1 break-words">{{ activityStore.error }}</p>
+          <ProjectSection
+            v-else-if="tab === 'journal'"
+            section-key="journal"
+            :open="activeTab === 'journal'"
+            @toggle="toggleSection('journal')"
+          >
+            <template #title>{{ t('groupIndustry.tabs.journal') }}</template>
+            <div class="relative rounded-xl">
+              <div
+                v-if="activityStore.error !== null"
+                data-testid="project-journal-error"
+                role="alert"
+                class="mb-4 p-3 rounded border border-red-500/30 bg-red-500/10 text-sm text-red-300"
+              >
+                <p class="font-semibold">{{ t('groupIndustry.journal.loadError') }}</p>
+                <p class="mt-1 break-words">{{ activityStore.error }}</p>
+              </div>
+              <ProjectJournal
+                :events="activityStore.events"
+                :running-jobs="activityStore.runningJobs"
+                :live="syncStore.isConnected"
+              />
             </div>
-            <ProjectJournal
-              :events="activityStore.events"
-              :running-jobs="activityStore.runningJobs"
-              :live="syncStore.isConnected"
-            />
-          </div>
-        </ProjectSection>
+          </ProjectSection>
 
-        <ProjectSection
-          v-if="!hiddenTabs.includes('members')"
-          section-key="members"
-          :open="activeTab === 'members'"
-          @toggle="toggleSection('members')"
-        >
-          <template #title>{{ t('groupIndustry.tabs.team') }}</template>
-          <template #badge>
-            <span class="ml-1.5 rounded px-1.5 py-0.5 text-xs font-medium normal-case tracking-normal bg-slate-700 text-slate-400">{{ memberCount }}</span>
-          </template>
-          <div class="relative rounded-xl" :class="{ 'hud-updated': projectUpdated }">
-            <p class="mb-6 text-sm text-slate-400">
-              {{ t('groupIndustry.detail.activeMembers', distributionStore.members.filter(m => m.status === 'accepted').length) }}
-              <template v-if="distributionStore.members.filter(m => m.status === 'pending').length > 0">
-                &middot; {{ t('groupIndustry.detail.pendingMembers', { count: distributionStore.members.filter(m => m.status === 'pending').length }) }}
-              </template>
-            </p>
+          <ProjectSection
+            v-else-if="tab === 'members'"
+            section-key="members"
+            :open="activeTab === 'members'"
+            @toggle="toggleSection('members')"
+          >
+            <template #title>{{ t('groupIndustry.tabs.team') }}</template>
+            <template #badge>
+              <span class="ml-1.5 rounded px-1.5 py-0.5 text-xs font-medium normal-case tracking-normal bg-slate-700 text-slate-400">{{ memberCount }}</span>
+            </template>
+            <div class="relative rounded-xl" :class="{ 'hud-updated': projectUpdated }">
+              <p class="mb-6 text-sm text-slate-400">
+                {{ t('groupIndustry.detail.activeMembers', distributionStore.members.filter(m => m.status === 'accepted').length) }}
+                <template v-if="distributionStore.members.filter(m => m.status === 'pending').length > 0">
+                  &middot; {{ t('groupIndustry.detail.pendingMembers', { count: distributionStore.members.filter(m => m.status === 'pending').length }) }}
+                </template>
+              </p>
 
-            <MemberTable :project-id="projectId" :is-admin="isOwnerOrAdmin" :is-owner="isOwner" :owner-corporation-id="project.ownerCorporationId" @left="handleLeaveProject" />
-            <PendingRequestsTable :project-id="projectId" :is-admin="isOwnerOrAdmin" />
-            <ShareLinkCard v-if="project.shortLinkCode" :short-link-code="project.shortLinkCode" />
-          </div>
-        </ProjectSection>
+              <MemberTable :project-id="projectId" :is-admin="isOwnerOrAdmin" :is-owner="isOwner" :owner-corporation-id="project.ownerCorporationId" @left="handleLeaveProject" />
+              <PendingRequestsTable :project-id="projectId" :is-admin="isOwnerOrAdmin" />
+              <ShareLinkCard v-if="project.shortLinkCode" :short-link-code="project.shortLinkCode" />
+            </div>
+          </ProjectSection>
+        </template>
       </div>
     </div>
 
