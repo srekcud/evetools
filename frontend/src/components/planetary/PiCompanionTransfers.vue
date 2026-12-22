@@ -115,7 +115,7 @@ function isDonorDone(donor: TransferAssignment['donors'][number]): boolean {
           <span class="text-cyan-400">→</span>
           <span class="min-w-0 truncate" :title="recipient.characterName">{{ recipient.characterName }}</span>
           <span class="ml-auto whitespace-nowrap font-mono text-[11.5px] font-normal text-slate-300">
-            <em class="mr-1 text-[10px] uppercase not-italic tracking-wider text-slate-500">{{ t('pi.supply.total') }}</em>{{ volumeText(recipient.totalM3) }}
+            <em class="mr-1 text-xs uppercase not-italic tracking-wider text-slate-500">{{ t('pi.supply.total') }}</em>{{ volumeText(recipient.totalM3) }}
           </span>
         </p>
 

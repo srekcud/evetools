@@ -116,17 +116,17 @@ function copyLoad(): Promise<void> {
       <button
         v-if="card.copyLines.length > 0"
         type="button"
-        class="ml-auto whitespace-nowrap border border-cyan-400/40 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-cyan-300 hover:bg-cyan-400/10"
+        class="ml-auto whitespace-nowrap border border-cyan-400/40 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-cyan-300 hover:bg-cyan-400/10"
         data-testid="pi-companion-copy"
         @click="copyLoad"
       >{{ copied ? t('pi.supply.copied') : t('pi.supply.transfer.copy') }}</button>
     </div>
 
-    <p v-if="failed" class="mt-1 text-[11px] text-red-400">{{ t('pi.supply.copyFailed') }}</p>
-    <p v-if="card.unnamedTypeIds.length > 0" class="mt-1 text-[11px] text-amber-400" data-testid="pi-companion-card-unnamed">
+    <p v-if="failed" class="mt-1 text-xs text-red-400">{{ t('pi.supply.copyFailed') }}</p>
+    <p v-if="card.unnamedTypeIds.length > 0" class="mt-1 text-xs text-amber-400" data-testid="pi-companion-card-unnamed">
       {{ t('pi.supply.unnamed', { types: card.unnamedTypeIds.map(typeId => `#${typeId}`).join(', ') }) }}
     </p>
-    <p v-if="!isKnown" class="mt-1 text-[11px] leading-tight text-amber-400">{{ t('pi.supply.excluded', { count: 1 }, 1) }}</p>
+    <p v-if="!isKnown" class="mt-1 text-xs leading-tight text-amber-400">{{ t('pi.supply.excluded', { count: 1 }, 1) }}</p>
 
     <div v-if="card.pickups.length > 0" class="mt-1.5 border-t border-dashed border-slate-700 pt-1">
       <span class="text-[9.5px] uppercase tracking-[0.14em] text-violet-400">{{ t('pi.supply.pickup.amount') }}</span>
