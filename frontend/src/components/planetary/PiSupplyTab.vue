@@ -87,6 +87,10 @@ const unnamedTypeIds = computed(() => grid.value.totals
 
 const limitedRows = computed(() => visibleRows.value.filter(row => row.refill.status === 'known' && row.refill.limited))
 
+const hasUnreachedCapacity = computed(() => visibleRows.value.some(row => {
+  return row.refill.status === 'known' && row.refill.capacityDays !== null && !row.refill.limited
+}))
+
 const showGrid = computed(() => supplyStore.error === null && isDaysValid.value && hasFedLaunchpad.value)
 
 function tierLabel(tier: SupplyTierKey): string {
@@ -398,9 +402,27 @@ watch(characterOptions, options => {
                   </td>
                   <td class="px-3 py-3"></td>
                 </tr>
+                <tr class="bg-slate-950/60" data-testid="pi-supply-capacity-row">
+                  <td class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-cyan-400">{{ t('pi.supply.capacityDays') }}</td>
+                  <td
+                    v-for="row in visibleRows"
+                    :key="row.key"
+                    class="px-3 py-3 text-right font-mono-tech"
+                    data-testid="pi-supply-capacity-days"
+                    :data-launchpad-key="row.key"
+                  >
+                    <span v-if="row.refill.capacityDays === null" class="text-slate-500">{{ t('pi.supply.unknown') }}</span>
+                    <template v-else-if="!Number.isFinite(row.refill.capacityDays)">{{ t('pi.supply.noConsumption') }}</template>
+                    <template v-else>{{ t('pi.supply.daysShort', { value: formatDecimal(row.refill.capacityDays) }) }}</template>
+                  </td>
+                  <td class="px-3 py-3"></td>
+                </tr>
               </tfoot>
             </table>
           </div>
+          <p v-if="hasUnreachedCapacity" class="mt-3 text-xs text-slate-400" data-testid="pi-supply-capacity-hint">
+            {{ t('pi.supply.capacityHint') }}
+          </p>
         </PiSection>
       </template>
     </template>

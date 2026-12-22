@@ -1137,6 +1137,8 @@
       "tierUnknown": "Tier unknown",
       "bring": "To bring",
       "autonomy": "Autonomy after refill",
+      "capacityDays": "Capacity of the launchpad",
+      "capacityHint": "The launchpad holds more than the days covered. Optimize with a number of days at or above its capacity fills it up to that capacity.",
       "total": "Total",
       "unknown": "unknown",
       "noConsumption": "no consumption",

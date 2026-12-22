@@ -1137,6 +1137,8 @@
       "tierUnknown": "Tier inconnu",
       "bring": "À apporter",
       "autonomy": "Autonomie après le plein",
+      "capacityDays": "Capacité du launchpad",
+      "capacityHint": "Le launchpad tient plus que les jours couverts. Optimiser avec un nombre de jours égal ou supérieur à sa capacité le remplit jusqu'à cette capacité.",
       "total": "Total",
       "unknown": "inconnu",
       "noConsumption": "aucune consommation",
