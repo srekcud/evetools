@@ -1084,7 +1084,10 @@
       "daysLabel": "Je repasse dans (jours)",
       "roundingLabel": "Arrondir à",
       "roundingNone": "Aucun",
+      "optimize": "Optimiser",
+      "optimizeHint": "Rempli à la capacité, jusqu'à {days} jours par planète",
       "roundedDown": "La capacité du launchpad bloque l'arrondi au-dessus : arrondi en dessous",
+      "roundedDownOptimized": "En dessous de la quantité brute : la capacité du launchpad ne laisse pas de place pour le reste",
       "cell": {
         "need": "{rate} par jour × {days} j = {need}",
         "capped": "Jours plafonnés par la capacité du launchpad.",
@@ -1094,6 +1097,7 @@
           "up": "Arrondi au-dessus à {quantity} (pas de {step})",
           "down": "Arrondi en dessous à {quantity} (pas de {step}), la capacité bloque l'arrondi au-dessus"
         },
+        "optimized": "Optimisé à {quantity} : rempli à la capacité dans la durée maximale",
         "volume": "Volume du launchpad : {fill} m³ sur {capacity}"
       },
       "daysInvalid": "Saisis un nombre de jours supérieur à 0 et au plus égal à {max}.",

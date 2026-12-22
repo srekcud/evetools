@@ -1,6 +1,7 @@
 export const MAX_SUPPLY_DAYS = 90
 export const DEFAULT_SUPPLY_DAYS = 4
 export const NO_ROUNDING_STEP = 0
+const UNROUNDED_STEP = 1
 export const SUPPLY_ROUNDING_STEPS = [NO_ROUNDING_STEP, 100, 1000] as const
 
 export interface SupplyFeed {
@@ -160,16 +161,30 @@ function roundingOf(quantity: number, unroundedQuantity: number): RefillRounding
   return quantity < unroundedQuantity ? 'down' : 'none'
 }
 
-export function planLaunchpadRefill(launchpad: SupplyLaunchpad, days: number, roundingStep: number = NO_ROUNDING_STEP): LaunchpadRefill {
+interface RefillBasis {
+  launchpad: SupplyLaunchpad
+  volumes: number[]
+  capacityM3: number
+  days: number
+  capacityDays: number
+  balancedDays: number
+  unrounded: number[]
+}
+
+function refillBasisOf(launchpad: SupplyLaunchpad, days: number): RefillBasis | null {
   const volumes = feedVolumes(launchpad.feeds)
-  if (launchpad.capacityM3 === null || volumes === null) return { ...UNKNOWN_REFILL }
+  if (launchpad.capacityM3 === null || volumes === null) return null
 
   const dailyVolume = launchpad.feeds.reduce((sum, feed, index) => sum + feed.dailyRate * volumes[index], 0)
   const capacityDays = launchpad.capacityM3 / dailyVolume
   const balancedDays = Math.min(days, capacityDays)
-
   const unrounded = launchpad.feeds.map(feed => Math.max(0, Math.ceil(feed.dailyRate * balancedDays - feed.projectedStock)))
-  const quantities = roundedQuantities(launchpad.feeds, volumes, unrounded, launchpad.capacityM3, roundingStep)
+
+  return { launchpad, volumes, capacityM3: launchpad.capacityM3, days, capacityDays, balancedDays, unrounded }
+}
+
+function assembleRefill(basis: RefillBasis, quantities: readonly number[]): LaunchpadRefill {
+  const { launchpad, volumes, unrounded } = basis
   const lines = launchpad.feeds.map((feed, index) => ({
     typeId: feed.typeId,
     quantity: quantities[index],
@@ -185,29 +200,72 @@ export function planLaunchpadRefill(launchpad: SupplyLaunchpad, days: number, ro
 
   return {
     status: 'known',
-    balancedDays,
-    capacityDays,
-    limited: capacityDays < days,
+    balancedDays: basis.balancedDays,
+    capacityDays: basis.capacityDays,
+    limited: basis.capacityDays < basis.days,
     lines,
     bringM3,
     fillVolumeM3: volumeAfterFill(launchpad.feeds, volumes, quantities),
-    capacityM3: launchpad.capacityM3,
+    capacityM3: basis.capacityM3,
     autonomyDays: autonomies.length === 0 ? null : Math.min(...autonomies),
   }
 }
 
+export function planLaunchpadRefill(launchpad: SupplyLaunchpad, days: number, roundingStep: number = NO_ROUNDING_STEP): LaunchpadRefill {
+  const basis = refillBasisOf(launchpad, days)
+  if (basis === null) return { ...UNKNOWN_REFILL }
+
+  return assembleRefill(basis, roundedQuantities(launchpad.feeds, basis.volumes, basis.unrounded, basis.capacityM3, roundingStep))
+}
+
+function lowestAutonomyCandidate(basis: RefillBasis, quantities: readonly number[], step: number): number | null {
+  const { launchpad, volumes, capacityM3, days } = basis
+  let lowestIndex: number | null = null
+  let lowestAutonomy = Infinity
+
+  launchpad.feeds.forEach((feed, index) => {
+    if (feed.dailyRate <= 0) return
+    const autonomy = (feed.projectedStock + quantities[index]) / feed.dailyRate
+    if (autonomy >= days || autonomy >= lowestAutonomy) return
+
+    const raised = quantities.map((quantity, position) => (position === index ? quantity + step : quantity))
+    if (volumeAfterFill(launchpad.feeds, volumes, raised) > capacityM3) return
+
+    lowestIndex = index
+    lowestAutonomy = autonomy
+  })
+
+  return lowestIndex
+}
+
 export function planOptimizedLaunchpadRefill(launchpad: SupplyLaunchpad, maxDays: number, roundingStep: number = NO_ROUNDING_STEP): LaunchpadRefill {
-  return planLaunchpadRefill(launchpad, maxDays, roundingStep)
+  const basis = refillBasisOf(launchpad, maxDays)
+  if (basis === null) return { ...UNKNOWN_REFILL }
+
+  const step = roundingStep > NO_ROUNDING_STEP ? roundingStep : UNROUNDED_STEP
+  const quantities = launchpad.feeds.map(feed => {
+    const needed = Math.max(0, Math.floor(feed.dailyRate * basis.balancedDays - feed.projectedStock))
+    return Math.floor(needed / step) * step
+  })
+
+  let candidate = lowestAutonomyCandidate(basis, quantities, step)
+  while (candidate !== null) {
+    quantities[candidate] += step
+    candidate = lowestAutonomyCandidate(basis, quantities, step)
+  }
+
+  return assembleRefill(basis, quantities)
 }
 
 export function buildSupplyGrid(
   launchpads: readonly SupplyLaunchpad[],
   days: number,
   roundingStep: number = NO_ROUNDING_STEP,
-  _optimized: boolean = false,
+  optimized: boolean = false,
 ): SupplyGrid {
   if (!isValidSupplyDays(days)) return { columns: [], rows: [], totals: [], totalM3: 0, excludedCount: 0 }
 
+  const plan = optimized ? planOptimizedLaunchpadRefill : planLaunchpadRefill
   const fed = launchpads.filter(launchpad => launchpad.feeds.length > 0)
   const rows = fed.map(launchpad => ({
     key: `${launchpad.colonyId}-${launchpad.pinId}`,
@@ -217,7 +275,7 @@ export function buildSupplyGrid(
     planetName: launchpad.planetName,
     launchpadTypeName: launchpad.typeName,
     consumedTypeIds: launchpad.feeds.map(feed => feed.typeId),
-    refill: planLaunchpadRefill(launchpad, days, roundingStep),
+    refill: plan(launchpad, days, roundingStep),
   }))
 
   const typeNames = new Map<number, string | null>()
@@ -384,8 +442,9 @@ export function planStockTransfers(
   days: number,
   holders: SupplyHolders,
   roundingStep: number = NO_ROUNDING_STEP,
+  optimized: boolean = false,
 ): StockTransferPlan {
-  const grid = buildSupplyGrid(launchpads, days, roundingStep)
+  const grid = buildSupplyGrid(launchpads, days, roundingStep, optimized)
   if (grid.rows.length === 0) return { recipients: [], types: [] }
 
   const knownKeys = new Set(grid.rows.filter(row => row.refill.status === 'known').map(row => row.key))

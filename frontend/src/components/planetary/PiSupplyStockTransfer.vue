@@ -21,7 +21,8 @@ const props = withDefaults(defineProps<{
   days: number
   rows: SupplyGrid['rows']
   roundingStep?: number
-}>(), { roundingStep: NO_ROUNDING_STEP })
+  optimized?: boolean
+}>(), { roundingStep: NO_ROUNDING_STEP, optimized: false })
 
 const emit = defineEmits<{ 'open-stock': [] }>()
 const { t } = useI18n()
@@ -34,7 +35,7 @@ const holdersStore = usePlanetarySupplyHoldersStore()
 const copiedCharacterId = ref<number | null>(null)
 
 const holders = computed(() => holdersStore.data)
-const plan = computed(() => holders.value === null ? null : planStockTransfers(props.launchpads, props.days, holders.value, props.roundingStep))
+const plan = computed(() => holders.value === null ? null : planStockTransfers(props.launchpads, props.days, holders.value, props.roundingStep, props.optimized))
 const homeUnset = computed(() => holders.value !== null && holders.value.homeLocationId === null)
 const holdersByType = computed(() => new Map((plan.value?.types ?? []).map(type => [type.typeId, type])))
 const rowByKey = computed(() => new Map(props.rows.map(row => [row.key, row])))

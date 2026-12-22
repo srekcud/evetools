@@ -1084,7 +1084,10 @@
       "daysLabel": "I come back in (days)",
       "roundingLabel": "Round to",
       "roundingNone": "None",
+      "optimize": "Optimize",
+      "optimizeHint": "Filled to capacity, up to {days} days per planet",
       "roundedDown": "The launchpad capacity blocks the round-up: rounded down",
+      "roundedDownOptimized": "Below the plain quantity: the launchpad capacity leaves no room for the rest",
       "cell": {
         "need": "{rate} per day × {days} d = {need}",
         "capped": "Days capped by the launchpad capacity.",
@@ -1094,6 +1097,7 @@
           "up": "Rounded up to {quantity} (step {step})",
           "down": "Rounded down to {quantity} (step {step}), the capacity blocks the round-up"
         },
+        "optimized": "Optimized to {quantity}: filled to capacity within the maximum duration",
         "volume": "Launchpad volume: {fill} m³ of {capacity}"
       },
       "daysInvalid": "Enter a number of days above 0 and up to {max}.",
