@@ -284,6 +284,77 @@ describe('planStockTransfers recipients left without a known launchpad or a know
   })
 })
 
+describe('planStockTransfers lines of a recipient sorted by name', () => {
+  const BIOFUELS = 93_001
+  const REACTIVE_METALS = 93_002
+  const BACTERIA = 93_003
+  const PLASMOIDS_TYPE = 93_004
+  const UNNAMED = 93_005
+
+  function namedFeed(typeId: number, typeName: string | null, dailyRate: number) {
+    return feedOf(typeId, { typeName, dailyRate, volumePerUnit: 0.5 })
+  }
+
+  function alphaLaunchpadWith(feeds: ReturnType<typeof namedFeed>[]) {
+    return alphaFirstLaunchpad({ feeds })
+  }
+
+  function lineTypeIds(feeds: ReturnType<typeof namedFeed>[]) {
+    const plan = planStockTransfers([alphaLaunchpadWith(feeds)], TRANSFER_DAYS, holdersOf([knownHolder(ALPHA, [])]))
+    return plan.recipients[0].lines.map(recipientLine => recipientLine.typeId)
+  }
+
+  it('lists Bacteria, Biofuels, Plasmoids then Reactive Metals although their type ids run Biofuels, Reactive Metals, Bacteria, Plasmoids', () => {
+    const typeIds = lineTypeIds([
+      namedFeed(BIOFUELS, 'Biofuels', 100),
+      namedFeed(REACTIVE_METALS, 'Reactive Metals', 200),
+      namedFeed(BACTERIA, 'Bacteria', 300),
+      namedFeed(PLASMOIDS_TYPE, 'Plasmoids', 400),
+    ])
+
+    expect(typeIds).toEqual([BACTERIA, BIOFUELS, PLASMOIDS_TYPE, REACTIVE_METALS])
+  })
+
+  it('ignores the case of the names so that bacteria comes before Biofuels and plasmoids before Reactive Metals', () => {
+    const typeIds = lineTypeIds([
+      namedFeed(BIOFUELS, 'Biofuels', 100),
+      namedFeed(REACTIVE_METALS, 'Reactive Metals', 200),
+      namedFeed(BACTERIA, 'bacteria', 300),
+      namedFeed(PLASMOIDS_TYPE, 'plasmoids', 400),
+    ])
+
+    expect(typeIds).toEqual([BACTERIA, BIOFUELS, PLASMOIDS_TYPE, REACTIVE_METALS])
+  })
+
+  it('ignores the accents of the names so that Écume comes before Fertilizer and Zircon after it', () => {
+    const typeIds = lineTypeIds([
+      namedFeed(BIOFUELS, 'Zircon', 100),
+      namedFeed(REACTIVE_METALS, 'Fertilizer', 200),
+      namedFeed(BACTERIA, 'Écume', 300),
+    ])
+
+    expect(typeIds).toEqual([BACTERIA, REACTIVE_METALS, BIOFUELS])
+  })
+
+  it('sorts a type without a name under its #type id label, before the named types', () => {
+    const plan = planStockTransfers(
+      [alphaLaunchpadWith([
+        namedFeed(BIOFUELS, 'Biofuels', 100),
+        namedFeed(BACTERIA, 'Bacteria', 300),
+        namedFeed(UNNAMED, null, 400),
+      ])],
+      TRANSFER_DAYS,
+      holdersOf([knownHolder(ALPHA, [])]),
+    )
+
+    expect(plan.recipients[0].lines.map(recipientLine => [recipientLine.typeId, recipientLine.typeName])).toEqual([
+      [UNNAMED, null],
+      [BACTERIA, 'Bacteria'],
+      [BIOFUELS, 'Biofuels'],
+    ])
+  })
+})
+
 describe('planStockTransfers with the optimized refill', () => {
   const OWNER = { characterId: 2_119_000_001, characterName: 'Jita Pilot' }
   const OPTIMIZED_DAYS = 7
@@ -307,16 +378,16 @@ describe('planStockTransfers with the optimized refill', () => {
     const manual = planStockTransfers([referenceLaunchpad()], OPTIMIZED_DAYS, ownerHolders(), STEP)
 
     expect(needsAndTransfers(optimized)).toEqual([
-      [COOLANT, 13_200, 12_200],
-      [MECHANICAL_PARTS, 13_200, 13_000],
       [CONSUMER_ELECTRONICS, 13_100, 0],
+      [COOLANT, 13_200, 12_200],
       [FERTILIZER, 13_100, 13_050],
+      [MECHANICAL_PARTS, 13_200, 13_000],
     ])
     expect(needsAndTransfers(manual)).toEqual([
-      [COOLANT, 13_100, 12_100],
-      [MECHANICAL_PARTS, 13_100, 12_900],
       [CONSUMER_ELECTRONICS, 13_100, 0],
+      [COOLANT, 13_100, 12_100],
       [FERTILIZER, 13_100, 13_050],
+      [MECHANICAL_PARTS, 13_100, 12_900],
     ])
   })
 })

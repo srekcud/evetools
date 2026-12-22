@@ -161,19 +161,19 @@ describe('PiSupplyTab optimized refill with a known holder', () => {
     await pickRounding(wrapper, '100')
 
     expect(transferLines(wrapper)).toEqual([
-      [String(COOLANT), '13100', '12100'],
-      [String(MECHANICAL_PARTS), '13100', '13100'],
       [String(CONSUMER_ELECTRONICS), '13100', '13100'],
+      [String(COOLANT), '13100', '12100'],
       [String(FERTILIZER), '13100', '13100'],
+      [String(MECHANICAL_PARTS), '13100', '13100'],
     ])
 
     await toggleOptimize(wrapper)
 
     expect(transferLines(wrapper)).toEqual([
-      [String(COOLANT), '13200', '12200'],
-      [String(MECHANICAL_PARTS), '13200', '13200'],
       [String(CONSUMER_ELECTRONICS), '13100', '13100'],
+      [String(COOLANT), '13200', '12200'],
       [String(FERTILIZER), '13100', '13100'],
+      [String(MECHANICAL_PARTS), '13200', '13200'],
     ])
   })
 
@@ -189,7 +189,7 @@ describe('PiSupplyTab optimized refill with a known holder', () => {
     await flushPromises()
 
     expect(writeText).toHaveBeenNthCalledWith(1, 'Coolant\t13200\nMechanical Parts\t13200\nConsumer Electronics\t13100\nFertilizer\t13100')
-    expect(writeText).toHaveBeenNthCalledWith(2, 'Coolant\t12200\nMechanical Parts\t13200\nConsumer Electronics\t13100\nFertilizer\t13100')
+    expect(writeText).toHaveBeenNthCalledWith(2, 'Consumer Electronics\t13100\nCoolant\t12200\nFertilizer\t13100\nMechanical Parts\t13200')
   })
 
   it('hides the hint while the days are invalid and shows it again for 7 days', async () => {

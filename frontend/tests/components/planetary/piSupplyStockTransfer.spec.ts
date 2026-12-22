@@ -8,7 +8,7 @@ import PiSupplyTab from '@/components/planetary/PiSupplyTab.vue'
 import { apiRequest } from '@/services/api'
 import type { SupplyHolders } from '@/utils/planetarySupply'
 import { pendingStockResponse } from '../../planetaryPendingStockFixtures'
-import { supplyResponse } from '../../planetarySupplyFixtures'
+import { feedOf, supplyResponse } from '../../planetarySupplyFixtures'
 import type { SupplyLaunchpad } from '@/utils/planetarySupply'
 import {
   ALPHA,
@@ -276,5 +276,35 @@ describe('PiSupplyTab stock to character', () => {
 
     expect(hidden).toBe(0)
     expect(cards(wrapper).map(card => card.get('[data-testid="pi-transfer-character"]').text())).toEqual(['Alpha', 'Bravo'])
+  })
+})
+
+describe('PiSupplyTab stock to character line order', () => {
+  const BIOFUELS = 93_001
+  const REACTIVE_METALS = 93_002
+  const BACTERIA = 93_003
+  const PLASMOIDS_TYPE = 93_004
+  const UNNAMED = 93_005
+
+  it('lists the products of a recipient by name, case and accents ignored, a type without a name under its #type id label', async () => {
+    const launchpad = alphaFirstLaunchpad({
+      feeds: [
+        feedOf(BIOFUELS, { typeName: 'Biofuels', dailyRate: 100, volumePerUnit: 0.5 }),
+        feedOf(REACTIVE_METALS, { typeName: 'Reactive Metals', dailyRate: 200, volumePerUnit: 0.5 }),
+        feedOf(BACTERIA, { typeName: 'bacteria', dailyRate: 300, volumePerUnit: 0.5 }),
+        feedOf(PLASMOIDS_TYPE, { typeName: 'Plasmoids', dailyRate: 400, volumePerUnit: 0.5 }),
+        feedOf(UNNAMED, { typeName: null, dailyRate: 500, volumePerUnit: 0.5 }),
+      ],
+    })
+
+    const wrapper = await mountTab(holdersOf([knownHolder(ALPHA, [])]), [launchpad])
+
+    expect(linesOf(wrapper, ALPHA.characterId).map(line => line.attributes('data-type-id'))).toEqual([
+      String(UNNAMED),
+      String(BACTERIA),
+      String(BIOFUELS),
+      String(PLASMOIDS_TYPE),
+      String(REACTIVE_METALS),
+    ])
   })
 })

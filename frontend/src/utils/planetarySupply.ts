@@ -342,6 +342,10 @@ export function supplyProductLabel(product: SupplyProduct): string {
   return product.typeName ?? `#${product.typeId}`
 }
 
+function compareBySupplyLabel(first: SupplyProduct, second: SupplyProduct): number {
+  return supplyProductLabel(first).localeCompare(supplyProductLabel(second), undefined, { sensitivity: 'base' })
+}
+
 function supplyTierKeyOf(tier: string | null): SupplyTierKey {
   return SUPPLY_TIER_ORDER.find(known => known === tier) ?? UNKNOWN_SUPPLY_TIER
 }
@@ -356,7 +360,7 @@ export function groupSupplyProductsByTier(
       tier,
       products: products
         .filter(product => supplyTierKeyOf(tierOf(product.typeId)) === tier)
-        .sort((first, second) => supplyProductLabel(first).localeCompare(supplyProductLabel(second), undefined, { sensitivity: 'base' })),
+        .sort(compareBySupplyLabel),
     }))
     .filter(group => group.products.length > 0)
 }
@@ -492,7 +496,6 @@ export function planStockTransfers(
   const recipients: StockTransferRecipient[] = [...rowsByCharacter.entries()]
     .map(([characterId, rows]) => {
       const lines: StockTransferLine[] = [...(needByCharacter.get(characterId) ?? new Map<number, number>()).entries()]
-        .sort(([first], [second]) => first - second)
         .map(([typeId, need]) => {
           const transfer = transferOf(characterId, need, typeId)
           return {
@@ -503,6 +506,7 @@ export function planStockTransfers(
             volumeM3: transfer === null ? null : transfer * volumeOf(typeId),
           }
         })
+        .sort((first, second) => compareBySupplyLabel(first, second) || first.typeId - second.typeId)
       return {
         characterId,
         characterName: rows[0].characterName,
