@@ -133,7 +133,7 @@ const showsTabs = computed(() => plan.isLoaded.value && plan.hasFedLaunchpad.val
           @click="activeTab = 'transfers'"
         >
           {{ t('piCompanion.tabs.transfers') }}
-          <span class="border border-slate-700 px-1 font-mono text-[11px] font-normal normal-case text-slate-200" data-testid="pi-companion-count-transfers">{{ transfersLeft }}</span>
+          <span class="border border-slate-700 px-1 font-mono text-xs font-normal normal-case text-slate-200" data-testid="pi-companion-count-transfers">{{ transfersLeft }}</span>
           <span v-if="activeTab === 'transfers'" class="absolute inset-x-[12%] -bottom-px h-0.5 bg-cyan-400 shadow-[0_0_8px_rgb(34_211_238)]" />
         </button>
         <button
@@ -147,7 +147,7 @@ const showsTabs = computed(() => plan.isLoaded.value && plan.hasFedLaunchpad.val
         >
           {{ t('piCompanion.tabs.loading') }}
           <span
-            class="border px-1 font-mono text-[11px] font-normal normal-case"
+            class="border px-1 font-mono text-xs font-normal normal-case"
             :class="launchpadsLeft > 0 ? 'border-emerald-500 text-emerald-400' : 'border-slate-700 text-slate-200'"
             data-testid="pi-companion-count-loading"
           >{{ launchpadsLeft }}</span>
@@ -172,7 +172,7 @@ const showsTabs = computed(() => plan.isLoaded.value && plan.hasFedLaunchpad.val
         </template>
       </div>
 
-      <footer v-if="showsTabs" class="flex flex-shrink-0 flex-col gap-0.5 border-t border-slate-800 bg-slate-950 px-3 py-1.5 text-[11px] text-slate-400" data-testid="pi-companion-footer">
+      <footer v-if="showsTabs" class="flex flex-shrink-0 flex-col gap-0.5 border-t border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-slate-400" data-testid="pi-companion-footer">
         <div class="flex gap-2.5">
           <span><b class="font-mono font-normal text-slate-200">{{ plan.summary.value.launchpadsLoaded }} / {{ plan.summary.value.launchpadsTotal }}</b> {{ t('piCompanion.footer.launchpads') }}</span>
           <span>·</span>
