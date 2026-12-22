@@ -7055,7 +7055,42 @@
   "companionWindow": {
     "replaced": {
       "mining": "Le compagnon de minage a été fermé : le navigateur n'autorise qu'une seule fenêtre détachée par onglet.",
-      "group": "Le compagnon de groupe a été fermé : le navigateur n'autorise qu'une seule fenêtre détachée par onglet."
+      "group": "Le compagnon de groupe a été fermé : le navigateur n'autorise qu'une seule fenêtre détachée par onglet.",
+      "pi": "Le compagnon PI a été fermé : le navigateur n'autorise qu'une seule fenêtre détachée par onglet."
+    }
+  },
+  "piCompanion": {
+    "title": "Compagnon PI",
+    "windowTitle": "EVE Tools · compagnon PI",
+    "openTitle": "Ouvrir le compagnon PI dans une fenêtre détachée",
+    "loading": "Lecture des données d'approvisionnement...",
+    "refill": "{days} j · arrondi {step}",
+    "refillTitle": "Durée et pas d'arrondi, réglés dans l'onglet Approvisionnement",
+    "tabs": {
+      "transfers": "Transferts",
+      "loading": "Chargement"
+    },
+    "transfers": {
+      "donor": "{name} · donne",
+      "given": "donné",
+      "empty": "Aucun transfert à faire.",
+      "shortfallFor": "pour {name}",
+      "recipientUnknown": "{name} : transfert inconnu."
+    },
+    "loadingTab": {
+      "loaded": "chargé",
+      "volume": "Volume"
+    },
+    "footer": {
+      "launchpads": "launchpads chargés",
+      "transfers": "transferts donnés",
+      "local": "Les coches restent dans ce navigateur."
+    },
+    "bar": {
+      "transfersLeft": "Transferts restants",
+      "launchpadsToLoad": "Launchpads à charger",
+      "volumeToLoad": "m³ à charger",
+      "unknownCount": "+ {count} inconnu"
     }
   },
   "miningCompanion": {

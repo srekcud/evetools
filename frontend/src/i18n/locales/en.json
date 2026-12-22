@@ -7055,7 +7055,42 @@
   "companionWindow": {
     "replaced": {
       "mining": "The mining companion was closed: the browser allows only one detached window per tab.",
-      "group": "The group companion was closed: the browser allows only one detached window per tab."
+      "group": "The group companion was closed: the browser allows only one detached window per tab.",
+      "pi": "The PI companion was closed: the browser allows only one detached window per tab."
+    }
+  },
+  "piCompanion": {
+    "title": "PI companion",
+    "windowTitle": "EVE Tools · PI companion",
+    "openTitle": "Open the PI companion in a detached window",
+    "loading": "Reading the supply data...",
+    "refill": "{days} d · rounding {step}",
+    "refillTitle": "Duration and rounding step, set in the Supply tab",
+    "tabs": {
+      "transfers": "Transfers",
+      "loading": "Loading"
+    },
+    "transfers": {
+      "donor": "{name} · gives",
+      "given": "given",
+      "empty": "No transfer to make.",
+      "shortfallFor": "for {name}",
+      "recipientUnknown": "{name}: transfer unknown."
+    },
+    "loadingTab": {
+      "loaded": "loaded",
+      "volume": "Volume"
+    },
+    "footer": {
+      "launchpads": "launchpads loaded",
+      "transfers": "transfers given",
+      "local": "Checks stay in this browser."
+    },
+    "bar": {
+      "transfersLeft": "Transfers left",
+      "launchpadsToLoad": "Launchpads to load",
+      "volumeToLoad": "m³ to load",
+      "unknownCount": "+ {count} unknown"
     }
   },
   "miningCompanion": {

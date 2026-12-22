@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
@@ -14,11 +15,11 @@ import { useEveImages } from '@/composables/useEveImages'
 import { useFormatters } from '@/composables/useFormatters'
 import { usePlanetaryTierFilter } from '@/composables/usePlanetaryTierFilter'
 import { usePlanetaryTiers } from '@/composables/usePlanetaryTiers'
+import { usePiCompanionStore } from '@/stores/piCompanion'
 import { usePlanetaryStore } from '@/stores/planetary'
 import { usePlanetarySupplyStore } from '@/stores/planetarySupply'
 import { multibuyText } from '@/utils/multibuy'
 import {
-  DEFAULT_SUPPLY_DAYS,
   MAX_SUPPLY_DAYS,
   NO_ROUNDING_STEP,
   SUPPLY_ROUNDING_STEPS,
@@ -47,11 +48,11 @@ const { getTypeIconUrl, onImageError } = useEveImages()
 const { copied, failed, copy } = useCopyFeedback()
 const planetaryStore = usePlanetaryStore()
 const supplyStore = usePlanetarySupplyStore()
+const companionStore = usePiCompanionStore()
 const { tierOf, ensureCatalog } = usePlanetaryTiers()
 const { selectedTier, matchesTier } = usePlanetaryTierFilter()
 
-const daysInput = ref<string | number>(DEFAULT_SUPPLY_DAYS)
-const roundingStep = ref<number>(NO_ROUNDING_STEP)
+const { daysInput, roundingStep } = storeToRefs(supplyStore)
 const optimized = ref(false)
 
 const rawDays = computed(() => String(daysInput.value).trim())
@@ -222,6 +223,15 @@ watch(characterOptions, options => {
           @click="copyTotals"
         >
           {{ copied ? t('pi.supply.copied') : t('pi.supply.copy') }}
+        </button>
+        <button
+          type="button"
+          data-testid="pi-supply-companion"
+          :title="t('piCompanion.openTitle')"
+          class="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm font-semibold text-slate-200 transition-colors hover:border-slate-600 focus:outline-hidden focus-visible:border-cyan-500"
+          @click="companionStore.open()"
+        >
+          {{ t('groupIndustry.companion.open') }}
         </button>
       </div>
 
