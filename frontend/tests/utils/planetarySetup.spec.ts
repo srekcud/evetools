@@ -134,6 +134,17 @@ describe('planetSetupOf extraction rows', () => {
   })
 })
 
+describe('planetSetupOf extraction rows beyond what a planet holds', () => {
+  it('draws 198 P1 factories, the most a 200 pin planet takes next to its launchpad and extractor, and refuses 199', () => {
+    expect(planetSetupOf(extractionRow(EXTRACTION_AQUEOUS_LIQUIDS, 198, 1, 18_000))?.nodes).toHaveLength(200)
+    expect(planetSetupOf(extractionRow(EXTRACTION_AQUEOUS_LIQUIDS, 199, 1, 18_000))).toBeNull()
+  })
+
+  it('draws nothing instead of building millions of nodes when a huge target needs millions of P1 factories and the planet count is unknown', () => {
+    expect(planetSetupOf(extractionRow(EXTRACTION_BASE_METALS, 5_000_000, null, null))).toBeNull()
+  })
+})
+
 describe('setupPositions', () => {
   it('gives every node its own position, launchpads in a line at the center, 8 factories on the first ring and the extractor above everything', () => {
     const setup = bareSetup(2, FIRST_RING_FACTORIES, true)
