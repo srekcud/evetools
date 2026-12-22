@@ -8,6 +8,7 @@ import ToastContainer from '@/components/common/ToastContainer.vue'
 import StartupRefreshScreen from '@/components/startup/StartupRefreshScreen.vue'
 import MiningCompanionHost from '@/components/mining-site/MiningCompanionHost.vue'
 import GroupCompanionHost from '@/components/group-industry/GroupCompanionHost.vue'
+import PiCompanionHost from '@/components/planetary/PiCompanionHost.vue'
 
 const SIGN_IN_ROUTE_NAMES: readonly unknown[] = ['login', 'eve-callback']
 
@@ -28,4 +29,5 @@ watch(canRefreshAtStartup, (canRefresh) => {
   <ToastContainer />
   <MiningCompanionHost />
   <GroupCompanionHost />
+  <PiCompanionHost />
 </template>

@@ -5,15 +5,16 @@ export type CompanionOwner = 'mining' | 'group' | 'pi'
 
 export type CompanionWindowKind = 'pip' | 'popup'
 
+const OWNERS: readonly CompanionOwner[] = ['mining', 'group', 'pi']
+
 const holders = new Map<CompanionOwner, () => void>()
 
-function otherOf(owner: CompanionOwner): CompanionOwner {
-  return owner === 'mining' ? 'group' : 'mining'
+function othersOf(owner: CompanionOwner): CompanionOwner[] {
+  return OWNERS.filter(candidate => candidate !== owner)
 }
 
 export function otherOwnerHolding(owner: CompanionOwner): CompanionOwner | null {
-  const other = otherOf(owner)
-  return holders.has(other) ? other : null
+  return othersOf(owner).find(other => holders.has(other)) ?? null
 }
 
 export function claimCompanionWindow(
@@ -22,13 +23,15 @@ export function claimCompanionWindow(
   heldByOther: CompanionOwner | null,
   onReplaced: () => void,
 ): CompanionOwner | null {
-  const other = otherOf(owner)
-  const replaced = windowKind === 'pip' ? holders.get(other) : undefined
+  const replaced = windowKind === 'pip' ? othersOf(owner).filter(other => holders.has(other)) : []
   holders.set(owner, onReplaced)
   if (windowKind !== 'pip' || heldByOther === null) return null
-  holders.delete(other)
-  replaced?.()
-  useToast().showToast(i18n.global.t(`companionWindow.replaced.${heldByOther}`), 'warning')
+  replaced.forEach(other => {
+    const closeReplaced = holders.get(other)
+    holders.delete(other)
+    closeReplaced?.()
+    useToast().showToast(i18n.global.t(`companionWindow.replaced.${other}`), 'warning')
+  })
   return heldByOther
 }
 
