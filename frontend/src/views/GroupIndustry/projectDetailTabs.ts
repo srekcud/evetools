@@ -1,4 +1,4 @@
-import type { ProjectNextActionTab } from '@/stores/group-industry/types'
+import type { GroupProjectStatus, ProjectNextActionTab } from '@/stores/group-industry/types'
 
 export type ProjectDetailTab = 'bom' | 'contributions' | 'distribution' | 'sales' | 'members' | 'chain' | 'journal' | 'invention'
 
@@ -18,4 +18,22 @@ const TAB_OF_NEXT_ACTION: Record<ProjectNextActionTab, ProjectDetailTab> = {
 
 export function detailTabOfNextAction(tab: ProjectNextActionTab): ProjectDetailTab {
   return TAB_OF_NEXT_ACTION[tab]
+}
+
+const START_PHASE_ORDER: ProjectDetailTab[] = ['bom', 'contributions', 'members', 'invention', 'chain', 'distribution', 'sales', 'journal']
+
+const PRODUCTION_PHASE_ORDER: ProjectDetailTab[] = ['chain', 'bom', 'contributions', 'invention', 'journal', 'members', 'sales', 'distribution']
+
+const SALE_PHASE_ORDER: ProjectDetailTab[] = ['sales', 'distribution', 'journal', 'contributions', 'chain', 'members', 'invention', 'bom']
+
+const SECTION_ORDER_OF_STATUS: Record<GroupProjectStatus, ProjectDetailTab[]> = {
+  draft: START_PHASE_ORDER,
+  published: START_PHASE_ORDER,
+  in_progress: PRODUCTION_PHASE_ORDER,
+  selling: SALE_PHASE_ORDER,
+  completed: SALE_PHASE_ORDER,
+}
+
+export function sectionOrderOfStatus(status: GroupProjectStatus): ProjectDetailTab[] {
+  return [...SECTION_ORDER_OF_STATUS[status]]
 }
