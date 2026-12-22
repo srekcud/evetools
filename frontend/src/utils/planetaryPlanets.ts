@@ -346,3 +346,21 @@ export function buildPlanetPlan(
     allocations: rowsAfterEachProduction.map((productionRows, position) => allocationsOf(productionRows, position === 0 ? [] : rowsAfterEachProduction[position - 1])),
   }
 }
+
+export type MaximumProductionStatus = 'noProductions' | 'unknownBudget' | 'incomplete' | 'doesNotFit'
+
+export type MaximumProduction =
+  | { status: 'applied', targets: number[], totalPlanets: number, budget: number }
+  | { status: MaximumProductionStatus }
+
+export function maximumProduction(
+  _productions: PlannedProduction[],
+  _catalog: PlannerCatalog,
+  _choices: Record<number, BuildChoice>,
+  _settings: PlannerSettings,
+  _account: PlannerAccount | null,
+  _overrides: Record<number, number>,
+  _planetMode: PlanetMode,
+): MaximumProduction {
+  return { status: 'noProductions' }
+}
