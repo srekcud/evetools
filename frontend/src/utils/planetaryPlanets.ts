@@ -24,11 +24,16 @@ export interface PlanetFacility {
   pg: number
 }
 
+export interface PlannerFacility extends PlanetFacility {
+  typeId: number
+}
+
 export interface PlannerPlanetType {
+  typeId: number
   name: string
   commandCenter: PlanetFacility
-  launchpad: PlanetFacility & { capacity: number }
-  facilities: { basic: PlanetFacility | null, advanced: PlanetFacility | null, highTech: PlanetFacility | null }
+  launchpad: PlannerFacility & { capacity: number }
+  facilities: { basic: PlannerFacility | null, advanced: PlannerFacility | null, highTech: PlannerFacility | null }
 }
 
 export interface PlannerExtractionPlanetTypes {

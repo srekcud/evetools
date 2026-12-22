@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\Planetary;
 use App\Exception\PlanetaryCommandCenterMissingFromSdeException;
 use App\Exception\PlanetaryInstallationAttributeMissingException;
 use App\Exception\PlanetaryInstallationNameUnrecognizedException;
+use App\Exception\PlanetaryPlanetTypeMissingFromSdeException;
 use App\Service\Planetary\PlanetaryPlanetTypeCatalog;
 use App\Tests\Unit\Support\StubsPlanetaryTypes;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -29,7 +30,52 @@ final class PlanetaryPlanetTypeCatalogTest extends TestCase
             ['cpu' => 3_600, 'pg' => 700, 'capacity' => 10_000.0],
             ['cpu' => 3_400, 'pg' => 650, 'capacity' => 8_000.0],
             ['cpu' => 3_200, 'pg' => 600, 'capacity' => 12_000.0],
-        ], array_column($planetTypes, 'launchpad'));
+        ], array_map($this->withoutTypeId(...), array_column($planetTypes, 'launchpad')));
+    }
+
+    public function testEachPlanetTypeExposesTheTypeIdOfItsPlanetAndOfItsLaunchpad(): void
+    {
+        $planetTypes = $this->catalogOver(self::planetaryTypeTable())->build()['planetTypes'];
+
+        $this->assertSame(['Barren', 'Gas', 'Ice'], array_column($planetTypes, 'name'));
+        $this->assertSame([self::BARREN_PLANET, self::GAS_PLANET, self::ICE_PLANET], array_column($planetTypes, 'typeId'));
+        $this->assertSame(
+            [self::BARREN_LAUNCHPAD, self::GAS_LAUNCHPAD, self::ICE_LAUNCHPAD],
+            array_column(array_column($planetTypes, 'launchpad'), 'typeId'),
+        );
+    }
+
+    public function testWhenTwoPlanetTypesOfTheSdeShareANameTheSmallestTypeIdWins(): void
+    {
+        $table = self::planetaryTypeTable();
+        $table['types'][self::BARREN_PLANET_WITH_THE_SAME_NAME] = ['name' => 'Planet (Barren)', 'group' => self::PLANETS_GROUP_ID, 'capacity' => null];
+
+        $planetTypes = $this->catalogOver($table)->build()['planetTypes'];
+
+        $this->assertSame(self::BARREN_PLANET, $planetTypes[0]['typeId']);
+        $this->assertSame(self::GAS_PLANET, $planetTypes[1]['typeId']);
+    }
+
+    public function testThePlanetTypeIsFoundByNameAmongThePlanetsGroupOnly(): void
+    {
+        $table = self::planetaryTypeTable();
+        $table['types'][self::BARREN_PLANET] = ['name' => 'Planet (Barren)', 'group' => self::COMMAND_CENTERS_GROUP_ID, 'capacity' => null];
+
+        $this->expectException(PlanetaryPlanetTypeMissingFromSdeException::class);
+        $this->expectExceptionMessage('Barren');
+
+        $this->catalogOver($table)->build();
+    }
+
+    public function testALaunchpadPlanetWithoutPlanetTypeInTheSdeRaisesAnErrorNamingThePlanet(): void
+    {
+        $table = self::planetaryTypeTable();
+        unset($table['types'][self::ICE_PLANET]);
+
+        $this->expectException(PlanetaryPlanetTypeMissingFromSdeException::class);
+        $this->expectExceptionMessage('Ice');
+
+        $this->catalogOver($table)->build();
     }
 
     public function testTheCommandCenterOfAPlanetIsTheOneWithTheHighestCpuOutput(): void
@@ -78,7 +124,8 @@ final class PlanetaryPlanetTypeCatalogTest extends TestCase
         $planetTypes = $this->catalogOver($table)->build()['planetTypes'];
 
         $this->assertSame(['Barren', 'Gas', 'Ice'], array_column($planetTypes, 'name'));
-        $this->assertSame(['cpu' => 3_600, 'pg' => 700, 'capacity' => 10_000.0], $planetTypes[0]['launchpad']);
+        $this->assertSame(['cpu' => 3_600, 'pg' => 700, 'capacity' => 10_000.0], $this->withoutTypeId($planetTypes[0]['launchpad']));
+        $this->assertSame(91_999, $planetTypes[0]['launchpad']['typeId']);
     }
 
     public function testExtractionPlanetTypesAreSortedByResourceAndPlanetWhateverTheOrderOfTheExtractorsInTheSde(): void
@@ -106,7 +153,27 @@ final class PlanetaryPlanetTypeCatalogTest extends TestCase
             ['basic' => ['cpu' => 200, 'pg' => 800], 'advanced' => ['cpu' => 500, 'pg' => 700], 'highTech' => ['cpu' => 1_100, 'pg' => 400]],
             ['basic' => ['cpu' => 250, 'pg' => 750], 'advanced' => ['cpu' => 550, 'pg' => 650], 'highTech' => null],
             ['basic' => null, 'advanced' => ['cpu' => 450, 'pg' => 600], 'highTech' => null],
-        ], array_column($planetTypes, 'facilities'));
+        ], array_map(
+            fn (array $facilities): array => array_map(fn (?array $facility): ?array => $facility === null ? null : $this->withoutTypeId($facility), $facilities),
+            array_column($planetTypes, 'facilities'),
+        ));
+    }
+
+    public function testEachFacilityExposesItsTypeIdAndAMissingOneStaysNullWithoutTypeId(): void
+    {
+        $planetTypes = $this->catalogOver(self::planetaryTypeTable())->build()['planetTypes'];
+
+        $this->assertSame(self::BARREN_BASIC_FACILITY, $planetTypes[0]['facilities']['basic']['typeId']);
+        $this->assertSame(self::BARREN_ADVANCED_FACILITY, $planetTypes[0]['facilities']['advanced']['typeId']);
+        $this->assertSame(self::BARREN_HIGH_TECH_PLANT, $planetTypes[0]['facilities']['highTech']['typeId']);
+        $this->assertSame(self::GAS_BASIC_FACILITY, $planetTypes[1]['facilities']['basic']['typeId']);
+        $this->assertSame(self::GAS_ADVANCED_FACILITY, $planetTypes[1]['facilities']['advanced']['typeId']);
+        $this->assertArrayHasKey('highTech', $planetTypes[1]['facilities']);
+        $this->assertNull($planetTypes[1]['facilities']['highTech']);
+        $this->assertArrayHasKey('basic', $planetTypes[2]['facilities']);
+        $this->assertNull($planetTypes[2]['facilities']['basic']);
+        $this->assertSame(self::ICE_ADVANCED_FACILITY, $planetTypes[2]['facilities']['advanced']['typeId']);
+        $this->assertNull($planetTypes[2]['facilities']['highTech']);
     }
 
     public function testEachRawResourceListsTheSortedPlanetTypesOfItsExtractorsWithoutDuplicateAndAResourceWithoutExtractorIsAbsent(): void
@@ -202,6 +269,13 @@ final class PlanetaryPlanetTypeCatalogTest extends TestCase
         $this->expectExceptionMessage('Zeta Heavy Metals Extractor');
 
         $this->catalogOver($table)->build();
+    }
+
+    private function withoutTypeId(array $installation): array
+    {
+        unset($installation['typeId']);
+
+        return $installation;
     }
 
     private function catalogOver(array $table): PlanetaryPlanetTypeCatalog

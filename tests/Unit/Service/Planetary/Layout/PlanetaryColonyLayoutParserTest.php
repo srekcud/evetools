@@ -35,8 +35,12 @@ final class PlanetaryColonyLayoutParserTest extends TestCase
     private const int BARREN_EXTRACTOR_CONTROL_UNIT = 2848;
     private const int AQUEOUS_LIQUIDS = 2268;
     private const int WATER = 3645;
+    private const int ELECTROLYTES = 2390;
+    private const int ROBOTICS = 9848;
     private const int COOLANT = 9832;
     private const int COOLANT_SCHEMATIC = 121;
+    private const int ROBOTICS_SCHEMATIC = 122;
+    private const int SPECIALIZED_COMMODITY_GROUP = 1040;
     private const int MISSING_TYPE = 999999;
 
     private const int TEMPLATE_BYTE_LIMIT = 65_536;
@@ -349,6 +353,76 @@ final class PlanetaryColonyLayoutParserTest extends TestCase
         ], $this->sortedByPath($this->refusedErrors($json)));
     }
 
+    #[Group('issue-1515')]
+    public function testTheLayoutTheGeneratorEmitsForTenCoolantFactoriesOnOneLaunchpadIsAccepted(): void
+    {
+        $factoryCount = 10;
+        $pins = [['T' => self::BARREN_LAUNCHPAD, 'S' => null, 'La' => 0.0, 'Lo' => 0.0, 'H' => 0]];
+        $links = [];
+        $routes = [];
+        for ($factory = 1; $factory <= $factoryCount; ++$factory) {
+            $pinIndex = $factory + 1;
+            $pins[] = ['T' => self::BARREN_ADVANCED_FACILITY, 'S' => self::COOLANT, 'La' => 0.1 * $factory, 'Lo' => 0.05 * $factory, 'H' => 0];
+            $links[] = ['S' => 1, 'D' => $pinIndex, 'Lv' => 0];
+            $routes[] = ['P' => [1, $pinIndex], 'Q' => 40, 'T' => self::ELECTROLYTES];
+            $routes[] = ['P' => [1, $pinIndex], 'Q' => 40, 'T' => self::WATER];
+            $routes[] = ['P' => [$pinIndex, 1], 'Q' => 5, 'T' => self::COOLANT];
+        }
+        $json = json_encode([
+            'CmdCtrLv' => 5,
+            'Cmt' => 'Coolant · P2 · 10 usines',
+            'Diam' => 10_000.0,
+            'L' => $links,
+            'P' => $pins,
+            'Pln' => self::BARREN_PLANET,
+            'R' => $routes,
+        ], \JSON_THROW_ON_ERROR);
+
+        $normalized = $this->parser()->parse($json);
+
+        self::assertArrayHasKey('P', $normalized);
+        self::assertArrayHasKey('L', $normalized);
+        self::assertArrayHasKey('R', $normalized);
+        self::assertCount(11, $normalized['P']);
+        self::assertCount(10, $normalized['L']);
+        self::assertCount(30, $normalized['R']);
+    }
+
+    #[Group('issue-1515')]
+    public function testAChainRouteThroughTwoLaunchpadsToTheConsumingFactoryIsAccepted(): void
+    {
+        $json = json_encode([
+            'CmdCtrLv' => 5,
+            'Cmt' => 'Robotics · P3 · 1 usines',
+            'Diam' => 10_000.0,
+            'L' => [
+                ['S' => 1, 'D' => 2, 'Lv' => 0],
+                ['S' => 1, 'D' => 3, 'Lv' => 0],
+                ['S' => 2, 'D' => 4, 'Lv' => 0],
+            ],
+            'P' => [
+                ['T' => self::BARREN_LAUNCHPAD, 'S' => null, 'La' => 0.0, 'Lo' => 0.0, 'H' => 0],
+                ['T' => self::BARREN_LAUNCHPAD, 'S' => null, 'La' => 0.0, 'Lo' => 0.2, 'H' => 0],
+                ['T' => self::BARREN_ADVANCED_FACILITY, 'S' => self::COOLANT, 'La' => 0.1, 'Lo' => 0.0, 'H' => 0],
+                ['T' => self::BARREN_ADVANCED_FACILITY, 'S' => self::ROBOTICS, 'La' => 0.1, 'Lo' => 0.2, 'H' => 0],
+            ],
+            'Pln' => self::BARREN_PLANET,
+            'R' => [
+                ['P' => [1, 3], 'Q' => 40, 'T' => self::ELECTROLYTES],
+                ['P' => [1, 3], 'Q' => 40, 'T' => self::WATER],
+                ['P' => [3, 1], 'Q' => 5, 'T' => self::COOLANT],
+                ['P' => [1, 2, 4], 'Q' => 10, 'T' => self::COOLANT],
+                ['P' => [4, 2], 'Q' => 3, 'T' => self::ROBOTICS],
+            ],
+        ], \JSON_THROW_ON_ERROR);
+
+        $normalized = $this->parser()->parse($json);
+
+        self::assertArrayHasKey('R', $normalized);
+        self::assertSame([1, 2, 4], $normalized['R'][3]['P']);
+        self::assertCount(5, $normalized['R']);
+    }
+
     /**
      * @return list<array{path: string, code: string}>
      */
@@ -419,6 +493,8 @@ final class PlanetaryColonyLayoutParserTest extends TestCase
             self::AQUEOUS_LIQUIDS => ['Aqueous Liquids', self::RAW_RESOURCE_GROUP],
             self::WATER => ['Water', self::BASIC_COMMODITY_GROUP],
             self::COOLANT => ['Coolant', self::REFINED_COMMODITY_GROUP],
+            self::ELECTROLYTES => ['Electrolytes', self::BASIC_COMMODITY_GROUP],
+            self::ROBOTICS => ['Robotics', self::SPECIALIZED_COMMODITY_GROUP],
         ];
         $invTypes = [];
         foreach ($sdeTypes as $typeId => [$name, $groupId]) {
@@ -440,6 +516,10 @@ final class PlanetaryColonyLayoutParserTest extends TestCase
             self::COOLANT_SCHEMATIC => [
                 'inputs' => [self::WATER => 40, self::AQUEOUS_LIQUIDS => 40],
                 'output' => ['typeId' => self::COOLANT, 'quantity' => 5],
+            ],
+            self::ROBOTICS_SCHEMATIC => [
+                'inputs' => [self::COOLANT => 10],
+                'output' => ['typeId' => self::ROBOTICS, 'quantity' => 3],
             ],
         ]);
 
