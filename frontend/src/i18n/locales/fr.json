@@ -770,6 +770,16 @@
             "extractor": "Extracteur",
             "factory": "Usine {tier}"
           }
+        },
+        "layoutCreate": {
+          "planetType": "Type de planète",
+          "create": "Créer le layout",
+          "hint": "Ajoute à l'onglet Layouts le layout d'une planète de cette ligne. Les liens consomment aussi du CPU et du PG, et les positions sont approximatives : prévoyez de les ajuster en jeu.",
+          "missingSchema": "Pas de layout : le catalogue n'a pas de schéma pour {products}.",
+          "created": "Layout créé.",
+          "open": "Ouvrir l'onglet Layouts",
+          "generationFailed": "Le layout n'a pas pu être généré : {reason}",
+          "loadWarning": "Les bâtiments consomment {cpu} CPU et {powergrid} PG, au-dessus des {cpuLimit} CPU et {powergridLimit} PG d'un command center {planetType}, et les liens s'y ajoutent."
         }
       },
       "ranking": {

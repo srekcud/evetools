@@ -2,9 +2,11 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PiPlanetSetupDrawing from '@/components/planetary/PiPlanetSetupDrawing.vue'
+import PiPlannerLayoutCreate from '@/components/planetary/PiPlannerLayoutCreate.vue'
 import { TIER_CONFIG } from '@/composables/usePlanetaryHelpers'
 import { useEveImages } from '@/composables/useEveImages'
 import { usePlannerDisplay } from '@/composables/usePlannerDisplay'
+import { useRememberedPlanetType } from '@/composables/useRememberedPlanetType'
 import { usePlanetaryPlannerStore } from '@/stores/planetaryPlanner'
 import { parseDecimalInput } from '@/utils/planetaryPlanner'
 import { planetSetupOf, summarizeSetup, type SetupSummary } from '@/utils/planetarySetup'
@@ -25,6 +27,7 @@ const { t } = useI18n()
 const store = usePlanetaryPlannerStore()
 const { getTypeIconUrl, onImageError } = useEveImages()
 const { typeOf, formatNumber } = usePlannerDisplay()
+const { remembered: rememberedPlanetType, remember: rememberPlanetType } = useRememberedPlanetType()
 
 const yieldDrafts = ref<Record<number, string>>({})
 const invalidYields = ref<Record<number, boolean>>({})
@@ -274,6 +277,12 @@ function chainVolumeHeld(layout: ChainLayout, planets: number): number {
               <p v-else-if="entry.row.yieldSource === null" class="mt-1 text-xs text-amber-400">{{ t('pi.planner.planets.yield.unknown') }}</p>
               <p v-else class="mt-1 text-xs text-slate-500">{{ t(`pi.planner.planets.yield.${entry.row.yieldSource}`) }}</p>
             </template>
+            <PiPlannerLayoutCreate
+              v-if="entry.row.role !== 'extraction' && entry.row.status === 'ok'"
+              :row="entry.row"
+              :remembered="rememberedPlanetType"
+              @remember="rememberPlanetType"
+            />
           </div>
 
           <span
