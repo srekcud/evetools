@@ -12,7 +12,7 @@ Circuit `circuit:m`, mode nuit. Investigation chiffrée dans `.claude/tasks/loop
 
 ## Règles
 
-1. `ProjectOverviewCollectionProvider::provide` initialise, avant de calculer les aperçus, les collections `jobMatches` et `marks` de toutes les lignes BOM des projets du membre, avec une requête par collection quel que soit le nombre de projets ou de lignes (méthode de dépôt sur `IndustryProjectBomLineRepository`, sur le modèle de `IndustryProjectParticipantRepository::loadListedCollections`).
+1. `ProjectOverviewCollectionProvider::provide` initialise, avant de calculer les aperçus, les collections `jobMatches` et `marks` de toutes les lignes BOM des projets du membre, avec une requête par collection quel que soit le nombre de projets ou de lignes (méthode `IndustryProjectParticipantRepository::loadBomLineCollections`, dépôt déjà injecté dans le provider, sur le modèle de `IndustryProjectParticipantRepository::loadListedCollections`).
 2. Le nombre de requêtes SQL de `GET /industry/projects/overview` ne dépend plus du nombre de lignes job : pour un même nombre de projets, ajouter des lignes job à chaque projet n'ajoute aucune requête.
 3. La réponse de `GET /industry/projects/overview` est strictement identique à celle d'avant (mêmes `flow`, `awaited`, `team`, mêmes comptes) : les tests existants `ProjectOverviewApiTest` et `ProjectOverviewCollectionProviderTest` restent verts sans modification d'assertion.
 4. `GroupIndustryList.fetchProjects` lance les trois lectures (`fetchMyProjects`, `fetchAvailableProjects`, `fetchProjectOverviews`) en parallèle ; `isLoading` passe à `false` quand les trois sont terminées ; l'erreur affichée reste `myProjectsError ?? availableProjectsError` (la première non nulle dans cet ordre).
