@@ -6,6 +6,7 @@ import {
   MECHANICAL_PARTS,
   WATER,
   feedOf,
+  launchpadOf,
   referenceLaunchpad,
   secondLaunchpad,
   unknownCapacityLaunchpad,
@@ -134,6 +135,99 @@ describe('planOptimizedLaunchpadRefill', () => {
     expect(limited.autonomyDays).toBeCloseTo(13_100 / 2880, 6)
     expect(unlimited.balancedDays).toBe(DAYS)
     expect(unlimited.limited).toBe(false)
+  })
+})
+
+describe('planOptimizedLaunchpadRefill boundaries', () => {
+  it('keeps 11 520 each and 8 755.2 m3 when the autonomy of every feed is exactly the 4 days maximum without rounding', () => {
+    const refill = planOptimizedLaunchpadRefill(referenceLaunchpad(), DAYS, NO_STEP)
+
+    expect(quantities(refill)).toEqual([11_520, 11_520, 11_520, 11_520])
+    expect(refill.fillVolumeM3).toBeCloseTo(8755.2, 6)
+  })
+
+  it('reaches a capacity of 9 000 m3 exactly: 10 000 and 8 000 for two feeds of 900 per day at 0.5 m3', () => {
+    const launchpad = launchpadOf({
+      capacityM3: 9000,
+      feeds: [
+        feedOf(COOLANT, { dailyRate: 900, volumePerUnit: 0.5 }),
+        feedOf(MECHANICAL_PARTS, { dailyRate: 900, volumePerUnit: 0.5 }),
+      ],
+    })
+
+    const refill = planOptimizedLaunchpadRefill(launchpad, 20, 2000)
+
+    expect(quantities(refill)).toEqual([10_000, 8000])
+    expect(refill.fillVolumeM3).toBeCloseTo(9000, 6)
+  })
+
+  it('raises the feed with the lowest autonomy first: 500 and 500 when the stock of the second feed is 50', () => {
+    const launchpad = launchpadOf({
+      capacityM3: 1050,
+      feeds: [
+        feedOf(COOLANT, { dailyRate: 100, volumePerUnit: 1 }),
+        feedOf(MECHANICAL_PARTS, { dailyRate: 100, volumePerUnit: 1, projectedStock: 50 }),
+      ],
+    })
+
+    const refill = planOptimizedLaunchpadRefill(launchpad, 20, STEP_HUNDRED)
+
+    expect(quantities(refill)).toEqual([500, 500])
+    expect(refill.fillVolumeM3).toBeCloseTo(1050, 6)
+  })
+
+  it('keeps raising the next feed when the feed with the lowest autonomy no longer fits: 500 and 100', () => {
+    const launchpad = launchpadOf({
+      capacityM3: 600,
+      feeds: [
+        feedOf(COOLANT, { dailyRate: 100, volumePerUnit: 1 }),
+        feedOf(MECHANICAL_PARTS, { dailyRate: 10, volumePerUnit: 0.1, projectedStock: 60 }),
+      ],
+    })
+
+    const refill = planOptimizedLaunchpadRefill(launchpad, 10, STEP_HUNDRED)
+
+    expect(quantities(refill)).toEqual([500, 100])
+    expect(refill.fillVolumeM3).toBeCloseTo(516, 6)
+  })
+
+  it('never brings a negative quantity when the stock exceeds the need: 0 for 13 000 held and 100 for 11 500 held', () => {
+    const covered = planOptimizedLaunchpadRefill(
+      referenceLaunchpad({ feeds: [feedOf(COOLANT, { projectedStock: 13_000 }), feedOf(MECHANICAL_PARTS)] }),
+      DAYS,
+      STEP_HUNDRED,
+    )
+    const almostCovered = planOptimizedLaunchpadRefill(
+      referenceLaunchpad({ feeds: [feedOf(COOLANT, { projectedStock: 11_500 }), feedOf(MECHANICAL_PARTS)] }),
+      DAYS,
+      STEP_HUNDRED,
+    )
+
+    expect(quantities(covered)).toEqual([0, 11_600])
+    expect(almostCovered.lines[0].unroundedQuantity).toBe(20)
+    expect(quantities(almostCovered)).toEqual([100, 11_600])
+  })
+
+  it('brings 0 for a feed without consumption and without stock, and 0 everywhere when no feed consumes', () => {
+    const oneIdle = planOptimizedLaunchpadRefill(
+      referenceLaunchpad({
+        feeds: [feedOf(COOLANT), feedOf(MECHANICAL_PARTS), feedOf(FERTILIZER, { dailyRate: 0, projectedStock: 0 })],
+      }),
+      DAYS,
+      STEP_HUNDRED,
+    )
+    const allIdle = planOptimizedLaunchpadRefill(
+      referenceLaunchpad({
+        feeds: [feedOf(COOLANT, { dailyRate: 0 }), feedOf(MECHANICAL_PARTS, { dailyRate: 0 })],
+      }),
+      DAYS,
+      STEP_HUNDRED,
+    )
+
+    expect(quantities(oneIdle)).toEqual([11_600, 11_600, 0])
+    expect(quantities(allIdle)).toEqual([0, 0])
+    expect(allIdle.fillVolumeM3).toBe(0)
+    expect(allIdle.autonomyDays).toBeNull()
   })
 })
 
