@@ -1,5 +1,5 @@
 import { planStockTransfers } from '@/utils/planetarySupply'
-import { FERTILIZER, feedOf, launchpadOf } from '../planetarySupplyFixtures'
+import { COOLANT, CONSUMER_ELECTRONICS, FERTILIZER, MECHANICAL_PARTS, feedOf, launchpadOf, referenceLaunchpad } from '../planetarySupplyFixtures'
 import {
   ALPHA,
   BRAVO,
@@ -281,5 +281,42 @@ describe('planStockTransfers recipients left without a known launchpad or a know
       ['Bravo', [line(X, 'Coolant', 400, null, null)], null],
     ])
     expect(plan.types.map(type => [type.typeId, type.shortfall])).toEqual([[X, null], [Y, 400]])
+  })
+})
+
+describe('planStockTransfers with the optimized refill', () => {
+  const OWNER = { characterId: 2_119_000_001, characterName: 'Jita Pilot' }
+  const OPTIMIZED_DAYS = 7
+  const STEP = 100
+
+  function ownerHolders() {
+    return holdersOf([knownHolder(OWNER, [
+      { typeId: COOLANT, quantity: 1000 },
+      { typeId: MECHANICAL_PARTS, quantity: 200 },
+      { typeId: CONSUMER_ELECTRONICS, quantity: 13_100 },
+      { typeId: FERTILIZER, quantity: 50 },
+    ])])
+  }
+
+  function needsAndTransfers(plan: ReturnType<typeof planStockTransfers>) {
+    return plan.recipients[0].lines.map(candidate => [candidate.typeId, candidate.need, candidate.transfer])
+  }
+
+  it('takes the need from the optimized refill, 13 200, 13 200, 13 100 and 13 100, and the transfer as need minus held, against 13 100 each when manual', () => {
+    const optimized = planStockTransfers([referenceLaunchpad()], OPTIMIZED_DAYS, ownerHolders(), STEP, true)
+    const manual = planStockTransfers([referenceLaunchpad()], OPTIMIZED_DAYS, ownerHolders(), STEP)
+
+    expect(needsAndTransfers(optimized)).toEqual([
+      [COOLANT, 13_200, 12_200],
+      [MECHANICAL_PARTS, 13_200, 13_000],
+      [CONSUMER_ELECTRONICS, 13_100, 0],
+      [FERTILIZER, 13_100, 13_050],
+    ])
+    expect(needsAndTransfers(manual)).toEqual([
+      [COOLANT, 13_100, 12_100],
+      [MECHANICAL_PARTS, 13_100, 12_900],
+      [CONSUMER_ELECTRONICS, 13_100, 0],
+      [FERTILIZER, 13_100, 13_050],
+    ])
   })
 })
