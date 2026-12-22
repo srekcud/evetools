@@ -196,7 +196,16 @@ export function planLaunchpadRefill(launchpad: SupplyLaunchpad, days: number, ro
   }
 }
 
-export function buildSupplyGrid(launchpads: readonly SupplyLaunchpad[], days: number, roundingStep: number = NO_ROUNDING_STEP): SupplyGrid {
+export function planOptimizedLaunchpadRefill(launchpad: SupplyLaunchpad, maxDays: number, roundingStep: number = NO_ROUNDING_STEP): LaunchpadRefill {
+  return planLaunchpadRefill(launchpad, maxDays, roundingStep)
+}
+
+export function buildSupplyGrid(
+  launchpads: readonly SupplyLaunchpad[],
+  days: number,
+  roundingStep: number = NO_ROUNDING_STEP,
+  _optimized: boolean = false,
+): SupplyGrid {
   if (!isValidSupplyDays(days)) return { columns: [], rows: [], totals: [], totalM3: 0, excludedCount: 0 }
 
   const fed = launchpads.filter(launchpad => launchpad.feeds.length > 0)
