@@ -28,7 +28,7 @@ vi.mock(import('@/services/api'), async importOriginal => ({
 
 const writeText = vi.fn()
 
-async function mountTab(launchpads: SupplyLaunchpad[], complete = true, failure: Error | null = null) {
+async function mountTab(launchpads: SupplyLaunchpad[], complete = true, failure: Error | null = null, locale = 'en') {
   setActivePinia(createPinia())
   vi.mocked(apiRequest).mockReset()
   vi.mocked(apiRequest).mockImplementation((endpoint: string) => {
@@ -39,7 +39,7 @@ async function mountTab(launchpads: SupplyLaunchpad[], complete = true, failure:
     return new Promise(() => {})
   })
   const wrapper = mount(PiSupplyTab, {
-    global: { plugins: [createI18n({ legacy: false, locale: 'en', messages: { en, fr } })] },
+    global: { plugins: [createI18n({ legacy: false, locale, messages: { en, fr } })] },
   })
   await flushPromises()
   return wrapper
@@ -72,6 +72,10 @@ function bringOf(wrapper: Wrapper, launchpadKey: string) {
 
 function autonomyOf(wrapper: Wrapper, launchpadKey: string) {
   return wrapper.get(`[data-testid="pi-supply-autonomy"][data-launchpad-key="${launchpadKey}"]`)
+}
+
+function capacityDaysOf(wrapper: Wrapper, launchpadKey: string) {
+  return wrapper.get(`[data-testid="pi-supply-capacity-days"][data-launchpad-key="${launchpadKey}"]`)
 }
 
 function totalNumber(wrapper: Wrapper, typeId: number): string {
@@ -166,6 +170,44 @@ describe('PiSupplyTab capacity', () => {
 
     expect(wrapper.find('[data-testid="pi-supply-capacity-warning"]').exists()).toBe(false)
     expect(autonomyOf(wrapper, REFERENCE_KEY).classes().some(name => name.includes('orange'))).toBe(false)
+  })
+})
+
+describe('PiSupplyTab capacity days', () => {
+  it('shows the days the launchpad capacity allows under the days the refill covers', async () => {
+    const wrapper = await mountTab([referenceLaunchpad()])
+
+    expect(capacityDaysOf(wrapper, REFERENCE_KEY).text()).toBe('4.6 d')
+    expect(autonomyOf(wrapper, REFERENCE_KEY).text()).toBe('4.0 d')
+  })
+
+  it('explains that the maximum refill fills up to the capacity when the capacity is not reached', async () => {
+    const wrapper = await mountTab([referenceLaunchpad()])
+
+    expect(wrapper.get('[data-testid="pi-supply-capacity-hint"]').text()).toContain('Optimize')
+  })
+
+  it('shows no capacity hint once the requested days exceed the capacity', async () => {
+    const wrapper = await mountTab([referenceLaunchpad()])
+
+    await setDays(wrapper, '7')
+
+    expect(wrapper.find('[data-testid="pi-supply-capacity-hint"]').exists()).toBe(false)
+    expect(capacityDaysOf(wrapper, REFERENCE_KEY).text()).toBe('4.6 d')
+  })
+
+  it('shows an unknown capacity as unknown, never 0, and gives no hint for it', async () => {
+    const wrapper = await mountTab([unknownCapacityLaunchpad()])
+
+    expect(capacityDaysOf(wrapper, UNKNOWN_CAPACITY_KEY).text()).toBe('unknown')
+    expect(wrapper.find('[data-testid="pi-supply-capacity-hint"]').exists()).toBe(false)
+  })
+
+  it('shows the French labels', async () => {
+    const wrapper = await mountTab([referenceLaunchpad()], true, null, 'fr')
+
+    expect(wrapper.get('[data-testid="pi-supply-capacity-row"]').text()).toContain('Capacité du launchpad')
+    expect(wrapper.get('[data-testid="pi-supply-capacity-hint"]').text()).toContain('Optimiser')
   })
 })
 
