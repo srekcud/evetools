@@ -52,6 +52,7 @@ const { selectedTier, matchesTier } = usePlanetaryTierFilter()
 
 const daysInput = ref<string | number>(DEFAULT_SUPPLY_DAYS)
 const roundingStep = ref<number>(NO_ROUNDING_STEP)
+const optimized = ref(false)
 
 const rawDays = computed(() => String(daysInput.value).trim())
 const days = computed(() => Number(rawDays.value))
@@ -59,7 +60,7 @@ const isDaysValid = computed(() => rawDays.value !== '' && isValidSupplyDays(day
 
 const launchpads = computed(() => supplyStore.data?.launchpads ?? [])
 const hasFedLaunchpad = computed(() => launchpads.value.some(launchpad => launchpad.feeds.length > 0))
-const grid = computed(() => buildSupplyGrid(launchpads.value, isDaysValid.value ? days.value : Number.NaN, roundingStep.value))
+const grid = computed(() => buildSupplyGrid(launchpads.value, isDaysValid.value ? days.value : Number.NaN, roundingStep.value, optimized.value))
 
 const selectedCharacter = ref<SupplyCharacterSelection>('all')
 const characterOptions = computed(() => supplyCharacterOptions(launchpads.value))
@@ -130,10 +131,10 @@ function cellTitle(refill: LaunchpadRefill, typeId: number): string | undefined 
   if (explanation.projectedStock > 0) lines.push(t('pi.supply.cell.stock', { stock: formatNumber(explanation.projectedStock, WHOLE_NUMBER) }))
   lines.push(t('pi.supply.cell.unrounded', { quantity: formatNumber(explanation.unroundedQuantity, WHOLE_NUMBER) }))
   if (explanation.rounding !== 'none') {
-    lines.push(t(`pi.supply.cell.rounded.${explanation.rounding}`, {
-      quantity: formatNumber(explanation.quantity, WHOLE_NUMBER),
-      step: formatNumber(explanation.roundingStep, WHOLE_NUMBER),
-    }))
+    const quantity = formatNumber(explanation.quantity, WHOLE_NUMBER)
+    lines.push(optimized.value
+      ? t('pi.supply.cell.optimized', { quantity })
+      : t(`pi.supply.cell.rounded.${explanation.rounding}`, { quantity, step: formatNumber(explanation.roundingStep, WHOLE_NUMBER) }))
   }
   lines.push(t('pi.supply.cell.volume', {
     fill: formatNumber(explanation.fillVolumeM3, ONE_DECIMAL),
@@ -198,6 +199,19 @@ watch(characterOptions, options => {
         </label>
         <button
           type="button"
+          data-testid="pi-supply-optimize"
+          :aria-pressed="optimized"
+          :disabled="!isDaysValid"
+          :class="[
+            'rounded-md border px-3 py-1.5 text-sm font-semibold transition-colors focus:outline-hidden focus-visible:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-50',
+            optimized ? 'border-cyan-500 bg-cyan-500/15 text-cyan-300' : 'border-slate-700 bg-slate-800 text-slate-200 hover:border-slate-600',
+          ]"
+          @click="optimized = !optimized"
+        >
+          {{ t('pi.supply.optimize') }}
+        </button>
+        <button
+          type="button"
           data-testid="pi-supply-copy"
           :disabled="copyLines.length === 0"
           class="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
@@ -207,6 +221,9 @@ watch(characterOptions, options => {
         </button>
       </div>
 
+      <p v-if="optimized && isDaysValid" class="mt-2 text-xs text-cyan-400" data-testid="pi-supply-optimize-hint">
+        {{ t('pi.supply.optimizeHint', { days: formatNumber(days) }) }}
+      </p>
       <p v-if="!isDaysValid" class="mt-2 text-xs text-red-400" data-testid="pi-supply-days-invalid">
         {{ t('pi.supply.daysInvalid', { max: MAX_SUPPLY_DAYS }) }}
       </p>
@@ -262,7 +279,7 @@ watch(characterOptions, options => {
           }) }}
         </p>
 
-        <PiSupplyStockTransfer :launchpads="launchpads" :days="days" :rounding-step="roundingStep" :rows="grid.rows" @open-stock="emit('open-stock')" />
+        <PiSupplyStockTransfer :launchpads="launchpads" :days="days" :rounding-step="roundingStep" :optimized="optimized" :rows="grid.rows" @open-stock="emit('open-stock')" />
 
         <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
           <PiTierFilter v-model="selectedTier" test-id="supply-tier-filter" />
@@ -333,7 +350,7 @@ watch(characterOptions, options => {
                             v-if="lineOf(row.refill, product.typeId)?.rounding === 'down'"
                             class="mr-1 text-orange-400"
                             data-testid="pi-supply-rounded-down"
-                            :title="t('pi.supply.roundedDown')"
+                            :title="optimized ? t('pi.supply.roundedDownOptimized') : t('pi.supply.roundedDown')"
                           >↓</span>{{ formatNumber(lineOf(row.refill, product.typeId)?.quantity, WHOLE_NUMBER) }}
                         </template>
                       </template>

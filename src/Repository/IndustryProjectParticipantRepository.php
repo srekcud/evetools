@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProject;
 use App\Entity\User;
@@ -246,6 +247,27 @@ class IndustryProjectParticipantRepository extends ServiceEntityRepository
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
+    }
+
+    /**
+     * @param IndustryProject[] $projects
+     */
+    public function loadBomLineCollections(array $projects): void
+    {
+        if ($projects === []) {
+            return;
+        }
+
+        foreach (['jobMatches', 'marks'] as $collection) {
+            $this->getEntityManager()->createQueryBuilder()
+                ->select('line', 'c')
+                ->from(IndustryProjectBomLine::class, 'line')
+                ->leftJoin('line.'.$collection, 'c')
+                ->andWhere('line.project IN (:projects)')
+                ->setParameter('projects', $projects)
+                ->getQuery()
+                ->getResult();
+        }
     }
 
     /**

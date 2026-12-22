@@ -634,7 +634,15 @@
         "select": "Afficher l'arbre de {name}",
         "planetsAdded": "Planètes ajoutées",
         "allocation": "{onFree} sur emplacements libres, {onNew} sur de nouvelles planètes, {remaining} emplacements restants",
-        "remove": "Retirer {name}"
+        "remove": "Retirer {name}",
+        "maximumProduction": "Production maximale",
+        "maximumReason": {
+          "noProductions": "Ajoutez d'abord une production.",
+          "unknownBudget": "Les emplacements de planètes de vos personnages sont inconnus : chargez d'abord le compte.",
+          "incomplete": "Le nombre de planètes est incomplet : renseignez d'abord les rendements d'extraction manquants ou les volumes inconnus.",
+          "doesNotFit": "Même la plus petite production ne tient pas dans les emplacements de planètes de votre compte."
+        },
+        "maximumUsage": "{planets} planètes sur {budget} disponibles · profit par jour"
       },
       "tree": {
         "title": "Arbre de production",
@@ -758,6 +766,18 @@
           "occupied": "{count} planète | {count} planètes",
           "free": "Libres",
           "freeUnknown": "Emplacements libres inconnus : le maximum d'un personnage n'est pas connu"
+        },
+        "setup": {
+          "toggle": "Voir l'installation",
+          "summary": "Une planète sur {planets} : {launchpads}, {factories}",
+          "summaryUnknown": "Une planète type : {launchpads}, {factories}",
+          "aria": "Installation de la planète : {launchpads} launchpads, usines {factories}.",
+          "ariaExtractor": "Un extracteur.",
+          "legend": {
+            "launchpad": "Launchpad",
+            "extractor": "Extracteur",
+            "factory": "Usine {tier}"
+          }
         }
       },
       "ranking": {
@@ -1085,7 +1105,10 @@
       "daysLabel": "Je repasse dans (jours)",
       "roundingLabel": "Arrondir à",
       "roundingNone": "Aucun",
+      "optimize": "Optimiser",
+      "optimizeHint": "Rempli à la capacité, jusqu'à {days} jours par planète",
       "roundedDown": "La capacité du launchpad bloque l'arrondi au-dessus : arrondi en dessous",
+      "roundedDownOptimized": "En dessous de la quantité brute : la capacité du launchpad ne laisse pas de place pour le reste",
       "cell": {
         "need": "{rate} par jour × {days} j = {need}",
         "capped": "Jours plafonnés par la capacité du launchpad.",
@@ -1095,6 +1118,7 @@
           "up": "Arrondi au-dessus à {quantity} (pas de {step})",
           "down": "Arrondi en dessous à {quantity} (pas de {step}), la capacité bloque l'arrondi au-dessus"
         },
+        "optimized": "Optimisé à {quantity} : rempli à la capacité dans la durée maximale",
         "volume": "Volume du launchpad : {fill} m³ sur {capacity}"
       },
       "daysInvalid": "Saisis un nombre de jours supérieur à 0 et au plus égal à {max}.",

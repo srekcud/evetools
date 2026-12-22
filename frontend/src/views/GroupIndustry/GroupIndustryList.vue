@@ -128,11 +128,11 @@ async function fetchProjects() {
   isLoading.value = true
   error.value = null
   try {
-    await groupProjectStore.fetchMyProjects()
-    const myProjectsError = groupProjectStore.error
-    await groupProjectStore.fetchAvailableProjects()
-    const availableProjectsError = groupProjectStore.error
-    await groupProjectStore.fetchProjectOverviews()
+    const [myProjectsError, availableProjectsError] = await Promise.all([
+      groupProjectStore.fetchMyProjects(),
+      groupProjectStore.fetchAvailableProjects(),
+      groupProjectStore.fetchProjectOverviews(),
+    ])
     myProjects.value = groupProjectStore.myProjects
     availableProjects.value = groupProjectStore.availableProjects
     error.value = myProjectsError ?? availableProjectsError

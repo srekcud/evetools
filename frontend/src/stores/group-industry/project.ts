@@ -42,16 +42,19 @@ export const useGroupProjectStore = defineStore('group-project', () => {
   const componentJobs = computed(() => jobs.value.filter(j => j.jobGroup === 'component'))
   const finalJobs = computed(() => jobs.value.filter(j => j.jobGroup === 'final'))
 
-  async function fetchMyProjects(): Promise<void> {
+  async function fetchMyProjects(): Promise<string | null> {
     loading.value = true
     error.value = null
+    let failure: string | null = null
     try {
       myProjects.value = await apiRequest<GroupProject[]>('/industry/projects')
     } catch (e) {
-      error.value = e instanceof Error ? e.message : 'Failed to fetch projects'
+      failure = e instanceof Error ? e.message : 'Failed to fetch projects'
+      error.value = failure
     } finally {
       loading.value = false
     }
+    return failure
   }
 
   async function fetchProjectOverviews(): Promise<void> {
@@ -64,16 +67,19 @@ export const useGroupProjectStore = defineStore('group-project', () => {
     }
   }
 
-  async function fetchAvailableProjects(): Promise<void> {
+  async function fetchAvailableProjects(): Promise<string | null> {
     loading.value = true
     error.value = null
+    let failure: string | null = null
     try {
       availableProjects.value = await apiRequest<GroupProject[]>('/industry/projects/available')
     } catch (e) {
-      error.value = e instanceof Error ? e.message : 'Failed to fetch available projects'
+      failure = e instanceof Error ? e.message : 'Failed to fetch available projects'
+      error.value = failure
     } finally {
       loading.value = false
     }
+    return failure
   }
 
   async function fetchProjectDetail(id: string): Promise<void> {
