@@ -8,11 +8,13 @@ use App\Entity\Sde\InvType;
 use App\Exception\PlanetaryCommandCenterMissingFromSdeException;
 use App\Exception\PlanetaryInstallationAttributeMissingException;
 use App\Exception\PlanetaryInstallationNameUnrecognizedException;
+use App\Exception\PlanetaryPlanetTypeMissingFromSdeException;
 use App\Repository\Sde\DgmTypeAttributeRepository;
 use App\Repository\Sde\InvTypeRepository;
 
 final readonly class PlanetaryPlanetTypeCatalog
 {
+    private const int PLANETS_GROUP_ID = 7;
     private const int EXTRACTORS_GROUP_ID = 1026;
     private const int COMMAND_CENTERS_GROUP_ID = 1027;
     private const int PROCESSORS_GROUP_ID = 1028;
@@ -25,6 +27,7 @@ final readonly class PlanetaryPlanetTypeCatalog
     private const int HARVESTER_TYPE_ATTRIBUTE_ID = 709;
 
     private const string LAUNCHPAD_NAME_PATTERN = '/^(\S+) Launchpad$/';
+    private const string PLANET_NAME_PATTERN = '/^Planet \((.+)\)$/';
     private const string COMMAND_CENTER_SUFFIX = ' Command Center';
     private const string BASIC_FACILITY_SUFFIX = ' Basic Industry Facility';
     private const string ADVANCED_FACILITY_SUFFIX = ' Advanced Industry Facility';
@@ -38,7 +41,7 @@ final readonly class PlanetaryPlanetTypeCatalog
 
     /**
      * @return array{
-     *     planetTypes: list<array{name: string, commandCenter: array{cpu: int, pg: int}, launchpad: array{cpu: int, pg: int, capacity: float}, facilities: array{basic: array{cpu: int, pg: int}|null, advanced: array{cpu: int, pg: int}|null, highTech: array{cpu: int, pg: int}|null}}>,
+     *     planetTypes: list<array{typeId: int, name: string, commandCenter: array{cpu: int, pg: int}, launchpad: array{typeId: int, cpu: int, pg: int, capacity: float}, facilities: array{basic: array{typeId: int, cpu: int, pg: int}|null, advanced: array{typeId: int, cpu: int, pg: int}|null, highTech: array{typeId: int, cpu: int, pg: int}|null}}>,
      *     extractionPlanetTypes: list<array{typeId: int, planetTypes: list<string>}>
      * }
      */
@@ -69,9 +72,12 @@ final readonly class PlanetaryPlanetTypeCatalog
             $processorsByName[$processor->getTypeName()] = $processor;
         }
 
+        $planetTypeIds = $this->planetTypeIdsByName();
+
         $planetTypes = [];
         foreach ($launchpadsByPlanet as $planet => $launchpad) {
             $planetTypes[] = [
+                'typeId' => $planetTypeIds[$planet] ?? throw new PlanetaryPlanetTypeMissingFromSdeException($planet),
                 'name' => $planet,
                 'commandCenter' => $this->commandCenterOf($planet, $commandCenters, $attributes),
                 'launchpad' => [
@@ -110,6 +116,22 @@ final readonly class PlanetaryPlanetTypeCatalog
     }
 
     /**
+     * @return array<string, int>
+     */
+    private function planetTypeIdsByName(): array
+    {
+        $planetTypeIds = [];
+        foreach ($this->invTypeRepository->findByGroupIds([self::PLANETS_GROUP_ID]) as $planetType) {
+            if (preg_match(self::PLANET_NAME_PATTERN, $planetType->getTypeName(), $matches) !== 1) {
+                continue;
+            }
+            $planetTypeIds[$matches[1]] = min($planetTypeIds[$matches[1]] ?? $planetType->getTypeId(), $planetType->getTypeId());
+        }
+
+        return $planetTypeIds;
+    }
+
+    /**
      * @param list<InvType> $commandCenters
      * @param array<int, array<int, float|int|null>> $attributes
      * @return array{cpu: int, pg: int}
@@ -142,7 +164,7 @@ final readonly class PlanetaryPlanetTypeCatalog
 
     /**
      * @param array<int, array<int, float|int|null>> $attributes
-     * @return array{cpu: int, pg: int}|null
+     * @return array{typeId: int, cpu: int, pg: int}|null
      */
     private function facilityOf(?InvType $facility, array $attributes): ?array
     {
@@ -151,11 +173,12 @@ final readonly class PlanetaryPlanetTypeCatalog
 
     /**
      * @param array<int, array<int, float|int|null>> $attributes
-     * @return array{cpu: int, pg: int}
+     * @return array{typeId: int, cpu: int, pg: int}
      */
     private function loadOf(InvType $type, array $attributes): array
     {
         return [
+            'typeId' => $type->getTypeId(),
             'cpu' => (int) $this->requiredAttribute($type->getTypeId(), 'cpuLoad', self::CPU_LOAD_ATTRIBUTE_ID, $attributes),
             'pg' => (int) $this->requiredAttribute($type->getTypeId(), 'powerLoad', self::POWER_LOAD_ATTRIBUTE_ID, $attributes),
         ];

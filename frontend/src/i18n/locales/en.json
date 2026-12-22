@@ -778,6 +778,16 @@
             "extractor": "Extractor",
             "factory": "{tier} factory"
           }
+        },
+        "layoutCreate": {
+          "planetType": "Planet type",
+          "create": "Create the layout",
+          "hint": "Adds the layout of one planet of this row to the Layouts tab. The links also use CPU and powergrid, and the positions are approximate: expect to adjust them in game.",
+          "missingSchema": "No layout: the catalog has no schema for {products}.",
+          "created": "Layout created.",
+          "open": "Open the Layouts tab",
+          "generationFailed": "The layout could not be generated: {reason}",
+          "loadWarning": "The buildings use {cpu} CPU and {powergrid} PG, above the {cpuLimit} CPU and {powergridLimit} PG of a {planetType} command center, and the links add to it."
         }
       },
       "ranking": {
