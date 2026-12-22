@@ -1,4 +1,4 @@
-import type { ProjectNextActionTab } from '@/stores/group-industry/types'
+import type { GroupProjectStatus, ProjectNextActionTab } from '@/stores/group-industry/types'
 
 export type ProjectDetailTab = 'bom' | 'contributions' | 'distribution' | 'sales' | 'members' | 'chain' | 'journal' | 'invention'
 
@@ -18,4 +18,9 @@ const TAB_OF_NEXT_ACTION: Record<ProjectNextActionTab, ProjectDetailTab> = {
 
 export function detailTabOfNextAction(tab: ProjectNextActionTab): ProjectDetailTab {
   return TAB_OF_NEXT_ACTION[tab]
+}
+
+export function sectionOrderOfStatus(status: GroupProjectStatus): ProjectDetailTab[] {
+  void status
+  return [...DETAIL_TABS]
 }
