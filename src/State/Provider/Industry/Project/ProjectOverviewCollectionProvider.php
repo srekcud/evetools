@@ -50,6 +50,7 @@ final readonly class ProjectOverviewCollectionProvider implements ProviderInterf
             static fn (IndustryProjectParticipant $membership): IndustryProject => $membership->getProject(),
             $memberships,
         ));
+        $this->memberRepository->loadBomLineCollections($projects);
         $participantsByProject = $this->memberRepository->findAcceptedGroupedByProject($projects);
 
         $overviews = [];
