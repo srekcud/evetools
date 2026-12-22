@@ -24,6 +24,8 @@ import {
 import {
   buildPlanetPlan,
   isValidExtractionYield,
+  maximumProduction,
+  type MaximumProduction,
   type PlanetMode,
   type PlanetPlan,
   type PlannerAccount,
@@ -324,6 +326,11 @@ export const usePlanetaryPlannerStore = defineStore('planetaryPlanner', () => {
     return true
   }
 
+  function applyMaximumProduction(): MaximumProduction {
+    if (!catalog.value) return { status: 'noProductions' }
+    return maximumProduction(productions.value, catalog.value, choices.value, settings.value, account.value, extractionYieldOverrides.value, planetMode.value)
+  }
+
   function removeProduction(index: number): void {
     if (index < 0 || index >= productions.value.length) return
 
@@ -420,6 +427,7 @@ export const usePlanetaryPlannerStore = defineStore('planetaryPlanner', () => {
     clearError,
     addProduction,
     setTarget,
+    applyMaximumProduction,
     removeProduction,
     selectProduction,
     setChoice,
