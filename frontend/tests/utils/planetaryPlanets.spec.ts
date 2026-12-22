@@ -7,6 +7,7 @@ import {
   factoryLayout,
   isValidExtractionYield,
   planetsForFactories,
+  type PlannerFacility,
   type PlannerPlanetType,
 } from '@/utils/planetaryPlanets'
 import { DEFAULT_SETTINGS, buildPlan, type BuildChoice, type PlannedProduction, type PlannerCatalog } from '@/utils/planetaryPlanner'
@@ -24,8 +25,8 @@ import {
 } from '../planetaryPlannerFixtures'
 
 const BARREN = PLANET_TYPES[0] as PlannerPlanetType
-const ADVANCED = BARREN.facilities.advanced as { cpu: number, pg: number }
-const HIGH_TECH = BARREN.facilities.highTech as { cpu: number, pg: number }
+const ADVANCED = BARREN.facilities.advanced as PlannerFacility
+const HIGH_TECH = BARREN.facilities.highTech as PlannerFacility
 const DAYS = 4
 
 const BROADCAST_NODE_PRODUCTION: PlannedProduction[] = [{ typeId: BROADCAST_NODE, targetPerDay: 24 }]
@@ -41,10 +42,11 @@ describe('bestLayout', () => {
 
   it('takes the smallest launchpad count when several counts fit the same number of factories', () => {
     const cpuBound: PlannerPlanetType = {
+      typeId: 2063,
       name: 'Plasma',
       commandCenter: { cpu: 5_990, pg: 1_000_000 },
-      launchpad: { cpu: 100, pg: 1, capacity: 10_000 },
-      facilities: { basic: null, advanced: { cpu: 1_000, pg: 1 }, highTech: null },
+      launchpad: { typeId: 2547, cpu: 100, pg: 1, capacity: 10_000 },
+      facilities: { basic: null, advanced: { typeId: 2493, cpu: 1_000, pg: 1 }, highTech: null },
     }
 
     expect(bestLayout(cpuBound, { cpu: 1_000, pg: 1 }, 1, 1)).toEqual({ launchpads: 1, factories: 5, dailyVolume: 1, capacity: 10_000, days: 1 })

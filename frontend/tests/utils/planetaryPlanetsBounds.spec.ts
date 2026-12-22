@@ -5,6 +5,7 @@ import {
   extractionPlanets,
   factoryDailyVolume,
   isValidExtractionYield,
+  type PlannerFacility,
   type PlannerPlanetType,
 } from '@/utils/planetaryPlanets'
 import { DEFAULT_SETTINGS, buildPlan, type PlannedProduction, type PlannerCatalog } from '@/utils/planetaryPlanner'
@@ -21,7 +22,7 @@ import {
 } from '../planetaryPlannerFixtures'
 
 const BARREN = PLANET_TYPES[0] as PlannerPlanetType
-const ADVANCED = BARREN.facilities.advanced as { cpu: number, pg: number }
+const ADVANCED = BARREN.facilities.advanced as PlannerFacility
 const DAYS = 4
 
 const BROADCAST_NODE_PRODUCTION: PlannedProduction[] = [{ typeId: BROADCAST_NODE, targetPerDay: 24 }]
@@ -33,9 +34,10 @@ function trees(catalog: PlannerCatalog) {
 describe('bestLayout bounds', () => {
   it('never uses more than six launchpads however strong the command center and however large the volume', () => {
     const unlimited: PlannerPlanetType = {
+      typeId: 2063,
       name: 'Plasma',
       commandCenter: { cpu: 1_000_000, pg: 1_000_000 },
-      launchpad: { cpu: 3_600, pg: 700, capacity: 10_000 },
+      launchpad: { typeId: 2547, cpu: 3_600, pg: 700, capacity: 10_000 },
       facilities: { basic: null, advanced: ADVANCED, highTech: null },
     }
 

@@ -11,6 +11,7 @@ use App\Repository\Sde\InvTypeRepository;
 
 trait StubsPlanetaryTypes
 {
+    private const int PLANETS_GROUP_ID = 7;
     private const int EXTRACTORS_GROUP_ID = 1026;
     private const int COMMAND_CENTERS_GROUP_ID = 1027;
     private const int PROCESSORS_GROUP_ID = 1028;
@@ -25,7 +26,17 @@ trait StubsPlanetaryTypes
     private const int AQUEOUS_LIQUIDS_P0 = 91_001;
     private const int BASE_METALS_P0 = 91_002;
 
+    private const int BARREN_PLANET = 2016;
+    private const int BARREN_PLANET_WITH_THE_SAME_NAME = 56_018;
+    private const int ICE_PLANET = 12;
+    private const int GAS_PLANET = 13;
     private const int BARREN_LAUNCHPAD = 2544;
+    private const int GAS_LAUNCHPAD = 91_510;
+    private const int ICE_LAUNCHPAD = 91_511;
+    private const int BARREN_BASIC_FACILITY = 91_530;
+    private const int GAS_BASIC_FACILITY = 91_532;
+    private const int GAS_ADVANCED_FACILITY = 91_533;
+    private const int ICE_ADVANCED_FACILITY = 91_534;
     private const int ELITE_BARREN_COMMAND_CENTER = 2133;
     private const int LEVEL_ONE_BARREN_COMMAND_CENTER = 2524;
     private const int BARREN_HIGH_TECH_PLANT = 2475;
@@ -39,19 +50,22 @@ trait StubsPlanetaryTypes
     private static function planetaryTypeTable(bool $withLowerCommandCenters = true): array
     {
         $types = [
+            self::BARREN_PLANET => ['name' => 'Planet (Barren)', 'group' => self::PLANETS_GROUP_ID, 'capacity' => null],
+            self::GAS_PLANET => ['name' => 'Planet (Gas)', 'group' => self::PLANETS_GROUP_ID, 'capacity' => null],
+            self::ICE_PLANET => ['name' => 'Planet (Ice)', 'group' => self::PLANETS_GROUP_ID, 'capacity' => null],
             self::BARREN_LAUNCHPAD => ['name' => 'Barren Launchpad', 'group' => self::SPACEPORTS_GROUP_ID, 'capacity' => 10_000.0],
-            91_510 => ['name' => 'Gas Launchpad', 'group' => self::SPACEPORTS_GROUP_ID, 'capacity' => 8_000.0],
-            91_511 => ['name' => 'Ice Launchpad', 'group' => self::SPACEPORTS_GROUP_ID, 'capacity' => 12_000.0],
+            self::GAS_LAUNCHPAD => ['name' => 'Gas Launchpad', 'group' => self::SPACEPORTS_GROUP_ID, 'capacity' => 8_000.0],
+            self::ICE_LAUNCHPAD => ['name' => 'Ice Launchpad', 'group' => self::SPACEPORTS_GROUP_ID, 'capacity' => 12_000.0],
             self::ELITE_BARREN_COMMAND_CENTER => ['name' => 'Elite Barren Command Center', 'group' => self::COMMAND_CENTERS_GROUP_ID, 'capacity' => null],
             self::ELITE_GAS_COMMAND_CENTER => ['name' => 'Elite Gas Command Center', 'group' => self::COMMAND_CENTERS_GROUP_ID, 'capacity' => null],
             91_522 => ['name' => 'Elite Ice Command Center', 'group' => self::COMMAND_CENTERS_GROUP_ID, 'capacity' => null],
             91_524 => ['name' => 'Elite Lava Command Center', 'group' => self::COMMAND_CENTERS_GROUP_ID, 'capacity' => null],
-            91_530 => ['name' => 'Barren Basic Industry Facility', 'group' => self::PROCESSORS_GROUP_ID, 'capacity' => null],
+            self::BARREN_BASIC_FACILITY => ['name' => 'Barren Basic Industry Facility', 'group' => self::PROCESSORS_GROUP_ID, 'capacity' => null],
             self::BARREN_ADVANCED_FACILITY => ['name' => 'Barren Advanced Industry Facility', 'group' => self::PROCESSORS_GROUP_ID, 'capacity' => null],
             self::BARREN_HIGH_TECH_PLANT => ['name' => 'Barren High-Tech Production Plant', 'group' => self::PROCESSORS_GROUP_ID, 'capacity' => null],
-            91_532 => ['name' => 'Gas Basic Industry Facility', 'group' => self::PROCESSORS_GROUP_ID, 'capacity' => null],
-            91_533 => ['name' => 'Gas Advanced Industry Facility', 'group' => self::PROCESSORS_GROUP_ID, 'capacity' => null],
-            91_534 => ['name' => 'Ice Advanced Industry Facility', 'group' => self::PROCESSORS_GROUP_ID, 'capacity' => null],
+            self::GAS_BASIC_FACILITY => ['name' => 'Gas Basic Industry Facility', 'group' => self::PROCESSORS_GROUP_ID, 'capacity' => null],
+            self::GAS_ADVANCED_FACILITY => ['name' => 'Gas Advanced Industry Facility', 'group' => self::PROCESSORS_GROUP_ID, 'capacity' => null],
+            self::ICE_ADVANCED_FACILITY => ['name' => 'Ice Advanced Industry Facility', 'group' => self::PROCESSORS_GROUP_ID, 'capacity' => null],
             91_535 => ['name' => 'Lava Advanced Industry Facility', 'group' => self::PROCESSORS_GROUP_ID, 'capacity' => null],
             91_545 => ['name' => 'Ice Base Metals Extractor', 'group' => self::EXTRACTORS_GROUP_ID, 'capacity' => null],
             self::BARREN_AQUEOUS_EXTRACTOR => ['name' => 'Barren Aqueous Liquids Extractor', 'group' => self::EXTRACTORS_GROUP_ID, 'capacity' => null],
@@ -61,18 +75,18 @@ trait StubsPlanetaryTypes
         ];
         $attributes = [
             self::BARREN_LAUNCHPAD => [self::CPU_LOAD => 3_600, self::POWER_LOAD => 700],
-            91_510 => [self::CPU_LOAD => 3_400, self::POWER_LOAD => 650],
-            91_511 => [self::CPU_LOAD => 3_200, self::POWER_LOAD => 600],
+            self::GAS_LAUNCHPAD => [self::CPU_LOAD => 3_400, self::POWER_LOAD => 650],
+            self::ICE_LAUNCHPAD => [self::CPU_LOAD => 3_200, self::POWER_LOAD => 600],
             self::ELITE_BARREN_COMMAND_CENTER => [self::CPU_OUTPUT => 25_415, self::POWER_OUTPUT => 19_000],
             self::ELITE_GAS_COMMAND_CENTER => [self::CPU_OUTPUT => 22_750, self::POWER_OUTPUT => 17_250],
             91_522 => [self::CPU_OUTPUT => 20_500, self::POWER_OUTPUT => 15_000],
             91_524 => [self::CPU_OUTPUT => 28_000, self::POWER_OUTPUT => 21_000],
-            91_530 => [self::CPU_LOAD => 200, self::POWER_LOAD => 800],
+            self::BARREN_BASIC_FACILITY => [self::CPU_LOAD => 200, self::POWER_LOAD => 800],
             self::BARREN_ADVANCED_FACILITY => [self::CPU_LOAD => 500, self::POWER_LOAD => 700],
             self::BARREN_HIGH_TECH_PLANT => [self::CPU_LOAD => 1_100, self::POWER_LOAD => 400],
-            91_532 => [self::CPU_LOAD => 250, self::POWER_LOAD => 750],
-            91_533 => [self::CPU_LOAD => 550, self::POWER_LOAD => 650],
-            91_534 => [self::CPU_LOAD => 450, self::POWER_LOAD => 600],
+            self::GAS_BASIC_FACILITY => [self::CPU_LOAD => 250, self::POWER_LOAD => 750],
+            self::GAS_ADVANCED_FACILITY => [self::CPU_LOAD => 550, self::POWER_LOAD => 650],
+            self::ICE_ADVANCED_FACILITY => [self::CPU_LOAD => 450, self::POWER_LOAD => 600],
             91_535 => [self::CPU_LOAD => 480, self::POWER_LOAD => 660],
             91_545 => [self::HARVESTER_TYPE => self::BASE_METALS_P0],
             self::BARREN_AQUEOUS_EXTRACTOR => [self::HARVESTER_TYPE => self::AQUEOUS_LIQUIDS_P0],

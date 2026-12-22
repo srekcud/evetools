@@ -104,6 +104,9 @@ final class PlanetaryPlannerProviderTest extends TestCase
 
         $this->assertSame(['Barren', 'Gas', 'Ice'], array_column($resource->planetTypes, 'name'));
         $this->assertSame(['cpu' => 25_415, 'pg' => 19_000], $resource->planetTypes[0]['commandCenter']);
+        $this->assertSame([self::BARREN_PLANET, self::GAS_PLANET, self::ICE_PLANET], array_column($resource->planetTypes, 'typeId'));
+        $this->assertSame(self::BARREN_LAUNCHPAD, $resource->planetTypes[0]['launchpad']['typeId']);
+        $this->assertSame(self::BARREN_HIGH_TECH_PLANT, $resource->planetTypes[0]['facilities']['highTech']['typeId']);
         $this->assertSame([
             ['typeId' => self::AQUEOUS_LIQUIDS_P0, 'planetTypes' => ['Barren', 'Gas']],
             ['typeId' => self::BASE_METALS_P0, 'planetTypes' => ['Barren', 'Ice']],
