@@ -27,22 +27,33 @@ export const LONG_TYPE_NAME = 'Coolant Reinforced Thermal Dissipation Compound o
 
 export const PLANET_TYPES: PlannerPlanetType[] = [
   {
+    typeId: 2016,
     name: 'Barren',
     commandCenter: { cpu: 25_415, pg: 19_000 },
-    launchpad: { cpu: 3_600, pg: 700, capacity: 10_000 },
-    facilities: { basic: { cpu: 200, pg: 800 }, advanced: { cpu: 500, pg: 700 }, highTech: { cpu: 1_100, pg: 400 } },
+    launchpad: { typeId: 2544, cpu: 3_600, pg: 700, capacity: 10_000 },
+    facilities: {
+      basic: { typeId: 2473, cpu: 200, pg: 800 },
+      advanced: { typeId: 2474, cpu: 500, pg: 700 },
+      highTech: { typeId: 2475, cpu: 1_100, pg: 400 },
+    },
   },
   {
+    typeId: 2015,
     name: 'Lava',
     commandCenter: { cpu: 21_000, pg: 15_000 },
-    launchpad: { cpu: 3_600, pg: 700, capacity: 10_000 },
-    facilities: { basic: { cpu: 200, pg: 800 }, advanced: { cpu: 500, pg: 700 }, highTech: null },
+    launchpad: { typeId: 2545, cpu: 3_600, pg: 700, capacity: 10_000 },
+    facilities: { basic: { typeId: 2480, cpu: 200, pg: 800 }, advanced: { typeId: 2481, cpu: 500, pg: 700 }, highTech: null },
   },
   {
+    typeId: 11,
     name: 'Temperate',
     commandCenter: { cpu: 24_000, pg: 18_000 },
-    launchpad: { cpu: 3_600, pg: 700, capacity: 10_000 },
-    facilities: { basic: { cpu: 200, pg: 800 }, advanced: { cpu: 500, pg: 700 }, highTech: { cpu: 1_100, pg: 400 } },
+    launchpad: { typeId: 2546, cpu: 3_600, pg: 700, capacity: 10_000 },
+    facilities: {
+      basic: { typeId: 2490, cpu: 200, pg: 800 },
+      advanced: { typeId: 2491, cpu: 500, pg: 700 },
+      highTech: { typeId: 2492, cpu: 1_100, pg: 400 },
+    },
   },
 ]
 
@@ -171,10 +182,11 @@ export const PLANNER_MARKET: PlannerMarket = {
 }
 
 export const RANKING_PLANET_TYPE: PlannerPlanetType = {
+  typeId: 2016,
   name: 'Barren',
   commandCenter: { cpu: 25_415, pg: 19_000 },
-  launchpad: { cpu: 3_600, pg: 700, capacity: 10_000 },
-  facilities: { basic: null, advanced: { cpu: 500, pg: 700 }, highTech: null },
+  launchpad: { typeId: 2544, cpu: 3_600, pg: 700, capacity: 10_000 },
+  facilities: { basic: null, advanced: { typeId: 2474, cpu: 500, pg: 700 }, highTech: null },
 }
 
 export const RANKING_CATALOG: PlannerCatalog = {
