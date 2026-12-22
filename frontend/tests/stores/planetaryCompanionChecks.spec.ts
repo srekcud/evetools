@@ -64,16 +64,18 @@ describe('pi companion checks', () => {
     const refusedRead = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new DOMException('denied', 'SecurityError') })
     const refusedWrite = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('denied', 'SecurityError') })
 
-    const checks = usePiCompanionChecksStore()
-    expect(() => checks.toggle('transfer-key')).not.toThrow()
-    expect(checks.isChecked('transfer-key')).toBe(true)
-    expect(() => checks.retain(['transfer-key'])).not.toThrow()
-    expect(checks.isChecked('transfer-key')).toBe(true)
-    checks.toggle('transfer-key')
-    expect(checks.isChecked('transfer-key')).toBe(false)
-
-    refusedRead.mockRestore()
-    refusedWrite.mockRestore()
+    try {
+      const checks = usePiCompanionChecksStore()
+      expect(() => checks.toggle('transfer-key')).not.toThrow()
+      expect(checks.isChecked('transfer-key')).toBe(true)
+      expect(() => checks.retain(['transfer-key'])).not.toThrow()
+      expect(checks.isChecked('transfer-key')).toBe(true)
+      checks.toggle('transfer-key')
+      expect(checks.isChecked('transfer-key')).toBe(false)
+    } finally {
+      refusedRead.mockRestore()
+      refusedWrite.mockRestore()
+    }
     expect(localStorage.getItem(CHECKS_STORAGE_KEY)).toBeNull()
   })
 })
