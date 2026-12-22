@@ -36,6 +36,8 @@ final class PlanetaryPlannerApiTest extends WebTestCase
     private const int EXTRACTORS_GROUP_ID = 1026;
     private const int COMMAND_CENTERS_GROUP_ID = 1027;
     private const int PROCESSORS_GROUP_ID = 1028;
+    private const int PLANETS_GROUP_ID = 7;
+    private const int ZETATEST_PLANET = 990_207;
     private const int SPACEPORTS_GROUP_ID = 1030;
     private const int ZETATEST_LAUNCHPAD = 990_201;
     private const int ZETATEST_ELITE_COMMAND_CENTER = 990_202;
@@ -128,12 +130,16 @@ final class PlanetaryPlannerApiTest extends WebTestCase
         self::assertCount(1, $planets);
         $planet = $planets[0];
 
+        self::assertSame(self::ZETATEST_PLANET, $planet['typeId']);
         self::assertSame(['cpu' => 21_000, 'pg' => 16_000], $planet['commandCenter']);
+        self::assertSame(self::ZETATEST_LAUNCHPAD, $planet['launchpad']['typeId']);
         self::assertSame(3_300, $planet['launchpad']['cpu']);
         self::assertSame(640, $planet['launchpad']['pg']);
         self::assertEqualsWithDelta(7_500.0, $planet['launchpad']['capacity'], 0.0001);
-        self::assertSame(['cpu' => 210, 'pg' => 790], $planet['facilities']['basic']);
-        self::assertSame(['cpu' => 510, 'pg' => 690], $planet['facilities']['advanced']);
+        self::assertSame(self::ZETATEST_BASIC_FACILITY, $planet['facilities']['basic']['typeId']);
+        self::assertSame(['cpu' => 210, 'pg' => 790], array_diff_key($planet['facilities']['basic'], ['typeId' => true]));
+        self::assertSame(self::ZETATEST_ADVANCED_FACILITY, $planet['facilities']['advanced']['typeId']);
+        self::assertSame(['cpu' => 510, 'pg' => 690], array_diff_key($planet['facilities']['advanced'], ['typeId' => true]));
         self::assertArrayHasKey('highTech', $planet['facilities']);
         self::assertNull($planet['facilities']['highTech']);
     }
@@ -298,6 +304,7 @@ final class PlanetaryPlannerApiTest extends WebTestCase
         $this->em->persist($category);
         $groups = [];
         foreach ([
+            self::PLANETS_GROUP_ID => 'Planet',
             self::EXTRACTORS_GROUP_ID => 'Extractors',
             self::COMMAND_CENTERS_GROUP_ID => 'Command Centers',
             self::PROCESSORS_GROUP_ID => 'Processors',
@@ -312,6 +319,7 @@ final class PlanetaryPlannerApiTest extends WebTestCase
         }
 
         $installations = [
+            [self::ZETATEST_PLANET, 'Planet (Zetatest)', self::PLANETS_GROUP_ID, null, []],
             [self::ZETATEST_LAUNCHPAD, 'Zetatest Launchpad', self::SPACEPORTS_GROUP_ID, 7_500.0, [self::CPU_LOAD => 3_300, self::POWER_LOAD => 640]],
             [self::ZETATEST_ELITE_COMMAND_CENTER, 'Elite Zetatest Command Center', self::COMMAND_CENTERS_GROUP_ID, null, [self::CPU_OUTPUT => 21_000, self::POWER_OUTPUT => 16_000]],
             [self::ZETATEST_LEVEL_ONE_COMMAND_CENTER, 'Zetatest Command Center', self::COMMAND_CENTERS_GROUP_ID, null, [self::CPU_OUTPUT => 1_500, self::POWER_OUTPUT => 5_000]],

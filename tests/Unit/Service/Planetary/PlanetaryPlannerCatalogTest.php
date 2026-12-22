@@ -103,6 +103,12 @@ final class PlanetaryPlannerCatalogTest extends TestCase
 
         $this->assertSame(['recipes', 'types', 'prices', 'planetTypes', 'extractionPlanetTypes'], array_keys($built));
         $this->assertSame(['Barren', 'Gas', 'Ice'], array_column($built['planetTypes'], 'name'));
+        $this->assertSame([self::BARREN_PLANET, self::GAS_PLANET, self::ICE_PLANET], array_column($built['planetTypes'], 'typeId'));
+        $this->assertSame(
+            [self::BARREN_LAUNCHPAD, self::GAS_LAUNCHPAD, self::ICE_LAUNCHPAD],
+            array_column(array_column($built['planetTypes'], 'launchpad'), 'typeId'),
+        );
+        $this->assertSame(self::BARREN_ADVANCED_FACILITY, $built['planetTypes'][0]['facilities']['advanced']['typeId']);
         $this->assertSame([self::AQUEOUS_LIQUIDS_P0, self::BASE_METALS_P0], array_column($built['extractionPlanetTypes'], 'typeId'));
     }
 
