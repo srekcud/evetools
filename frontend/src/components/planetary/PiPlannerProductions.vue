@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { TIER_CONFIG } from '@/composables/usePlanetaryHelpers'
 import { useEveImages } from '@/composables/useEveImages'
 import { usePlannerDisplay } from '@/composables/usePlannerDisplay'
 import { usePlanetaryPlannerStore } from '@/stores/planetaryPlanner'
 import { indexCatalog, parseDecimalInput, type PlanetaryTier, type PlannerType } from '@/utils/planetaryPlanner'
+import type { MaximumProductionStatus } from '@/utils/planetaryPlanets'
 
 const SELECTABLE_TIERS: readonly PlanetaryTier[] = ['P4', 'P3', 'P2', 'P1']
 const ICON_SIZE = 32
@@ -15,7 +16,10 @@ const store = usePlanetaryPlannerStore()
 const { getTypeIconUrl, onImageError } = useEveImages()
 const { typeOf, formatPlannerIsk, formatNumber } = usePlannerDisplay()
 
+type DisabledReason = Exclude<MaximumProductionStatus, 'doesNotFit'>
+
 const invalidTargets = ref<Record<number, boolean>>({})
+const doesNotFit = ref(false)
 
 const selectableGroups = computed(() => {
   const catalog = store.catalog
@@ -37,6 +41,35 @@ const rows = computed(() =>
     allocations: store.planetPlan && store.selectedIndex === index ? store.planetPlan.allocations[index] : [],
   })),
 )
+
+const disabledReason = computed<DisabledReason | null>(() => {
+  if (store.productions.length === 0) return 'noProductions'
+  if (store.planetPlan === null || store.planetPlan.accountMaxPlanets === null) return 'unknownBudget'
+  return store.planetPlan.incomplete ? 'incomplete' : null
+})
+
+const shownReason = computed<MaximumProductionStatus | null>(() => disabledReason.value ?? (doesNotFit.value ? 'doesNotFit' : null))
+
+const usage = computed(() => {
+  const planetPlan = store.planetPlan
+  const summary = store.plan ? store.plan.summary : null
+  if (store.productions.length === 0 || planetPlan === null || planetPlan.accountMaxPlanets === null || summary === null) return null
+  const profitKnown = summary.profitPerDay.some(profit => profit !== null)
+  return {
+    planets: planetPlan.totalPlanets,
+    budget: planetPlan.accountMaxPlanets,
+    profit: profitKnown ? summary.totalProfitPerDay : null,
+    profitIncomplete: summary.profitIncomplete,
+  }
+})
+
+watch(() => store.planetPlan, () => {
+  doesNotFit.value = false
+})
+
+function onMaximumProduction(): void {
+  doesNotFit.value = store.applyMaximumProduction().status === 'doesNotFit'
+}
 
 function onAdd(event: Event): void {
   const select = event.target as HTMLSelectElement
@@ -66,6 +99,26 @@ function rowClass(index: number): string[] {
 <template>
   <section class="rounded-xl border border-slate-800 bg-slate-900 p-5" data-testid="planner-productions">
     <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-300">{{ t('pi.planner.productions.title') }}</h3>
+
+    <div class="mb-4" data-testid="planner-max">
+      <button
+        type="button"
+        data-testid="planner-max-production"
+        class="w-full rounded-md border border-cyan-500/50 bg-cyan-500/10 px-3 py-1.5 text-sm font-medium text-cyan-300 transition-colors hover:bg-cyan-500/20 disabled:cursor-not-allowed disabled:border-slate-700 disabled:bg-slate-800 disabled:text-slate-500"
+        :disabled="disabledReason !== null"
+        @click="onMaximumProduction"
+      >
+        {{ t('pi.planner.productions.maximumProduction') }}
+      </button>
+      <p v-if="shownReason !== null" class="mt-1.5 text-xs text-amber-400" data-testid="planner-max-reason" :data-reason="shownReason">
+        {{ t(`pi.planner.productions.maximumReason.${shownReason}`) }}
+      </p>
+      <p v-if="usage !== null" class="mt-1.5 text-xs text-slate-400" data-testid="planner-max-usage" :data-planets="usage.planets" :data-budget="usage.budget">
+        {{ t('pi.planner.productions.maximumUsage', { planets: formatNumber(usage.planets, 0), budget: formatNumber(usage.budget, 0) }) }}
+        <span :class="['font-mono-tech', usage.profit !== null && usage.profit < 0 ? 'text-red-400' : 'text-emerald-400']">{{ usage.profit === null ? t('pi.planner.unknown') : formatPlannerIsk(usage.profit) }}</span>
+        <span v-if="usage.profitIncomplete" class="text-amber-400">{{ t('pi.planner.summary.profitIncomplete') }}</span>
+      </p>
+    </div>
 
     <label class="mb-4 block">
       <span class="mb-1.5 block text-xs uppercase tracking-wider text-slate-500">{{ t('pi.planner.productions.addLabel') }}</span>
