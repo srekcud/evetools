@@ -2,6 +2,7 @@
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import UnknownValue from '@/components/common/UnknownValue.vue'
+import PiSection from '@/components/planetary/PiSection.vue'
 import { useEveImages } from '@/composables/useEveImages'
 import { useFormatters } from '@/composables/useFormatters'
 import { useTypeNames } from '@/composables/useTypeNames'
@@ -17,8 +18,8 @@ const store = usePlanetaryProjectNeedsStore()
 </script>
 
 <template>
-  <section class="rounded-xl border border-slate-800 bg-slate-900 p-5" data-testid="pi-stock-project-needs">
-    <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-300">{{ t('pi.stock.projectNeeds.title') }}</h3>
+  <PiSection tab="stock" section-key="project-needs" data-testid="pi-stock-project-needs">
+    <template #title>{{ t('pi.stock.projectNeeds.title') }}</template>
 
     <p v-if="store.error" class="rounded-md border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300" role="alert" data-testid="project-needs-error">{{ store.error }}</p>
 
@@ -68,5 +69,5 @@ const store = usePlanetaryProjectNeedsStore()
         </tbody>
       </table>
     </div>
-  </section>
+  </PiSection>
 </template>

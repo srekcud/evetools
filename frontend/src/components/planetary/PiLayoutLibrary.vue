@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import PiSection from '@/components/planetary/PiSection.vue'
 import PiTierBadge from '@/components/planetary/PiTierBadge.vue'
 import { exportedColonyTemplate, useColonyLayoutExport } from '@/composables/useColonyLayoutExport'
 import { usePlanetaryLayoutLibraryStore, type LibraryLayout } from '@/stores/planetaryLayoutLibrary'
@@ -62,11 +63,9 @@ async function onAdd(entry: LibraryLayout): Promise<void> {
 </script>
 
 <template>
-  <section class="rounded-xl border border-slate-800 bg-slate-900 p-5" data-testid="layout-library">
-    <div class="mb-4">
-      <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300">{{ t('pi.layouts.library.title') }}</h3>
-      <p class="mt-1 max-w-3xl text-xs text-slate-500">{{ t('pi.layouts.library.subtitle') }}</p>
-    </div>
+  <PiSection tab="layouts" section-key="library" data-testid="layout-library">
+    <template #title>{{ t('pi.layouts.library.title') }}</template>
+    <p class="mb-4 max-w-3xl text-xs text-slate-500">{{ t('pi.layouts.library.subtitle') }}</p>
 
     <div class="mb-4 flex flex-wrap items-end gap-3">
       <label class="block min-w-0 flex-1 basis-48">
@@ -143,5 +142,5 @@ async function onAdd(entry: LibraryLayout): Promise<void> {
         </div>
       </article>
     </div>
-  </section>
+  </PiSection>
 </template>

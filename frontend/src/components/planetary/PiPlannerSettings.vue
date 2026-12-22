@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePlanetaryPlannerStore } from '@/stores/planetaryPlanner'
 import { PAID_PRICE_DAYS, parseDecimalInput, type PurchaseSource, type SaleSource } from '@/utils/planetaryPlanner'
+import PiSection from '@/components/planetary/PiSection.vue'
 
 const PURCHASE_SOURCES: readonly PurchaseSource[] = ['jita-sell', 'jita-buy', 'hub', 'paid', 'best']
 const SALE_SOURCES: readonly SaleSource[] = ['jita-sell', 'jita-buy', 'hub']
@@ -53,8 +54,8 @@ function inputClass(isInvalid: boolean): string[] {
 </script>
 
 <template>
-  <section class="rounded-xl border border-slate-800 bg-slate-900 p-5" data-testid="planner-settings">
-    <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-300">{{ t('pi.planner.settings.title') }}</h3>
+  <PiSection tab="planner" section-key="settings" data-testid="planner-settings">
+    <template #title>{{ t('pi.planner.settings.title') }}</template>
 
     <div class="space-y-4">
       <div>
@@ -124,5 +125,5 @@ function inputClass(isInvalid: boolean): string[] {
         </span>
       </label>
     </div>
-  </section>
+  </PiSection>
 </template>

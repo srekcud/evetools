@@ -1101,6 +1101,7 @@
       "supply": "Supply",
       "title": "Launchpad refill",
       "help": "Quantities to bring to each launchpad to last the chosen number of days, within its capacity. Purchases are not listed here.",
+      "gridTitle": "Refill grid",
       "daysLabel": "I come back in (days)",
       "roundingLabel": "Round to",
       "roundingNone": "None",

@@ -7,6 +7,7 @@ import { usePlannerDisplay } from '@/composables/usePlannerDisplay'
 import { usePlanetaryPlannerStore } from '@/stores/planetaryPlanner'
 import { indexCatalog, parseDecimalInput, type PlanetaryTier, type PlannerType } from '@/utils/planetaryPlanner'
 import type { MaximumProductionStatus } from '@/utils/planetaryPlanets'
+import PiSection from '@/components/planetary/PiSection.vue'
 
 const SELECTABLE_TIERS: readonly PlanetaryTier[] = ['P4', 'P3', 'P2', 'P1']
 const ICON_SIZE = 32
@@ -97,8 +98,8 @@ function rowClass(index: number): string[] {
 </script>
 
 <template>
-  <section class="rounded-xl border border-slate-800 bg-slate-900 p-5" data-testid="planner-productions">
-    <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-300">{{ t('pi.planner.productions.title') }}</h3>
+  <PiSection tab="planner" section-key="productions" data-testid="planner-productions">
+    <template #title>{{ t('pi.planner.productions.title') }}</template>
 
     <div class="mb-4" data-testid="planner-max">
       <button
@@ -209,5 +210,5 @@ function rowClass(index: number): string[] {
         </ul>
       </li>
     </ul>
-  </section>
+  </PiSection>
 </template>
