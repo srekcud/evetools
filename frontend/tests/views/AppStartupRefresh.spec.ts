@@ -35,7 +35,7 @@ describe('App startup refresh', () => {
       attachTo: document.body,
       global: {
         plugins: [pinia, router, messagesFor('en')],
-        stubs: { ToastContainer: true, MiningCompanionHost: true, GroupCompanionHost: true },
+        stubs: { ToastContainer: true, MiningCompanionHost: true, GroupCompanionHost: true, PiCompanionHost: true },
       },
     })
     await flushPromises()

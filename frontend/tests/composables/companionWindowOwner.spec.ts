@@ -15,6 +15,7 @@ const BAR_SIZE = { width: 440, height: 72 }
 const SITE_TARGET = { siteId: '0198f1e0-7c1a-7a52-9d3e-5b6a1c2d3e4f', operationId: null }
 const MINING_CLOSED_KEY = 'companionWindow.replaced.mining'
 const GROUP_CLOSED_KEY = 'companionWindow.replaced.group'
+const PI_CLOSED_KEY = 'companionWindow.replaced.pi'
 
 interface FakeWindow {
   listeners: Map<string, () => void>
@@ -64,6 +65,7 @@ beforeEach(() => {
   useToast().toasts.value = []
   releaseCompanionWindow('mining')
   releaseCompanionWindow('group')
+  releaseCompanionWindow('pi')
   Reflect.deleteProperty(window, 'documentPictureInPicture')
   vi.mocked(openCompanionWindow).mockReset()
 })
@@ -149,5 +151,34 @@ describe('single companion window per tab', () => {
 
     expect({ groupOpen: group.isOpen.value, miningKind: mining.windowKind, toasts: toastMessages() })
       .toEqual({ groupOpen: true, miningKind: 'popup', toasts: [] })
+  })
+
+  it('lets the pi companion replace the mining companion and the group companion replace the pi companion, telling which one was closed', async () => {
+    const mining = useMiningCompanionStore()
+    miningGrants('pip', fakeWindow())
+    await mining.detach(SITE_TARGET)
+    const pi = useDetachedWindow('pi')
+    groupGrantsPictureInPicture(fakeWindow())
+
+    await pi.open(BAR_SIZE)
+
+    expect({ miningWindow: mining.companionWindow, piOpen: pi.isOpen.value, toasts: toastMessages() })
+      .toEqual({ miningWindow: null, piOpen: true, toasts: [i18n.global.t(MINING_CLOSED_KEY)] })
+
+    const group = useDetachedWindow('group')
+    groupGrantsPictureInPicture(fakeWindow())
+
+    await group.open(BAR_SIZE)
+
+    expect({ piOpen: pi.isOpen.value, piKind: pi.kind.value, groupOpen: group.isOpen.value, toasts: toastMessages() })
+      .toEqual({
+        piOpen: false,
+        piKind: null,
+        groupOpen: true,
+        toasts: [i18n.global.t(MINING_CLOSED_KEY), i18n.global.t(PI_CLOSED_KEY)],
+      })
+    expect(i18n.global.te(PI_CLOSED_KEY, 'fr')).toBe(true)
+    expect(i18n.global.te(PI_CLOSED_KEY, 'en')).toBe(true)
+    expect(i18n.global.t(PI_CLOSED_KEY)).not.toBe(PI_CLOSED_KEY)
   })
 })

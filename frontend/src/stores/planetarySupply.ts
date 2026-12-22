@@ -2,7 +2,9 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { i18n } from '@/i18n'
 import { apiRequest } from '@/services/api'
-import type { SupplyLaunchpad } from '@/utils/planetarySupply'
+import { DEFAULT_SUPPLY_DAYS, NO_ROUNDING_STEP, type SupplyLaunchpad } from '@/utils/planetarySupply'
+
+export const SUPPLY_REFILL_STORAGE_KEY = 'piSupplyRefill'
 
 export interface InputNeedsResponse {
   launchpads: SupplyLaunchpad[]
@@ -13,6 +15,8 @@ export const usePlanetarySupplyStore = defineStore('planetarySupply', () => {
   const data = ref<InputNeedsResponse | null>(null)
   const isLoading = ref(false)
   const error = ref<string | null>(null)
+  const daysInput = ref<string | number>(DEFAULT_SUPPLY_DAYS)
+  const roundingStep = ref<number>(NO_ROUNDING_STEP)
 
   async function fetchInputNeeds(): Promise<void> {
     isLoading.value = true
@@ -33,5 +37,5 @@ export const usePlanetarySupplyStore = defineStore('planetarySupply', () => {
     error.value = null
   }
 
-  return { data, isLoading, error, fetchInputNeeds, clearError }
+  return { data, isLoading, error, daysInput, roundingStep, fetchInputNeeds, clearError }
 })
