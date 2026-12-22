@@ -766,6 +766,18 @@
           "occupied": "{count} planète | {count} planètes",
           "free": "Libres",
           "freeUnknown": "Emplacements libres inconnus : le maximum d'un personnage n'est pas connu"
+        },
+        "setup": {
+          "toggle": "Voir l'installation",
+          "summary": "Une planète sur {planets} : {launchpads}, {factories}",
+          "summaryUnknown": "Une planète type : {launchpads}, {factories}",
+          "aria": "Installation de la planète : {launchpads} launchpads, usines {factories}.",
+          "ariaExtractor": "Un extracteur.",
+          "legend": {
+            "launchpad": "Launchpad",
+            "extractor": "Extracteur",
+            "factory": "Usine {tier}"
+          }
         }
       },
       "ranking": {
