@@ -758,6 +758,18 @@
           "occupied": "{count} planet | {count} planets",
           "free": "Free",
           "freeUnknown": "Free slots unknown: the maximum of a character is not known"
+        },
+        "setup": {
+          "toggle": "View the setup",
+          "summary": "One planet out of {planets}: {launchpads}, {factories}",
+          "summaryUnknown": "One typical planet: {launchpads}, {factories}",
+          "aria": "Planet setup: {launchpads} launchpads, factories {factories}.",
+          "ariaExtractor": "One extractor.",
+          "legend": {
+            "launchpad": "Launchpad",
+            "extractor": "Extractor",
+            "factory": "{tier} factory"
+          }
         }
       },
       "ranking": {
