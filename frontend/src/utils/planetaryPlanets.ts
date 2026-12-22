@@ -3,6 +3,7 @@ import {
   SECONDS_PER_DAY,
   activeNodes,
   buildPlan,
+  defaultTargetPerDay,
   extractionPerHourOf,
   factoriesOfTier,
   indexCatalog,
@@ -353,14 +354,83 @@ export type MaximumProduction =
   | { status: 'applied', targets: number[], totalPlanets: number, budget: number }
   | { status: MaximumProductionStatus }
 
+interface FactorEvaluation {
+  targets: number[]
+  totalPlanets: number
+}
+
+interface FactorBracket {
+  fitting: number
+  tooLarge: number
+  best: FactorEvaluation
+}
+
+const INITIAL_FACTOR = 1
+const SMALLEST_FACTOR = 0.001
+const MAX_FACTOR_DOUBLINGS = 64
+const FACTOR_BISECTION_ITERATIONS = 60
+const MIN_MAXIMUM_TARGET = 1
+
+function bracketFactor(evaluate: (factor: number) => FactorEvaluation, budget: number): FactorBracket | null {
+  const initial = evaluate(INITIAL_FACTOR)
+  if (initial.totalPlanets > budget) {
+    const smallest = evaluate(SMALLEST_FACTOR)
+    return smallest.totalPlanets > budget ? null : { fitting: SMALLEST_FACTOR, tooLarge: INITIAL_FACTOR, best: smallest }
+  }
+
+  let bracket: FactorBracket = { fitting: INITIAL_FACTOR, tooLarge: INITIAL_FACTOR, best: initial }
+  for (let doubling = 0; doubling < MAX_FACTOR_DOUBLINGS; doubling++) {
+    const factor = bracket.fitting * 2
+    const evaluation = evaluate(factor)
+    if (evaluation.totalPlanets > budget) return { ...bracket, tooLarge: factor }
+    bracket = { fitting: factor, tooLarge: factor, best: evaluation }
+  }
+  throw new Error(`The maximum production still fits ${budget} planets after ${MAX_FACTOR_DOUBLINGS} doublings of its factor`)
+}
+
+function refineFactor(evaluate: (factor: number) => FactorEvaluation, budget: number, start: FactorBracket): FactorEvaluation {
+  let { fitting, tooLarge, best } = start
+  for (let iteration = 0; iteration < FACTOR_BISECTION_ITERATIONS; iteration++) {
+    const middle = (fitting + tooLarge) / 2
+    const evaluation = evaluate(middle)
+    if (evaluation.totalPlanets > budget) {
+      tooLarge = middle
+    } else {
+      fitting = middle
+      best = evaluation
+    }
+  }
+  return best
+}
+
 export function maximumProduction(
-  _productions: PlannedProduction[],
-  _catalog: PlannerCatalog,
-  _choices: Record<number, BuildChoice>,
-  _settings: PlannerSettings,
-  _account: PlannerAccount | null,
-  _overrides: Record<number, number>,
-  _planetMode: PlanetMode,
+  productions: PlannedProduction[],
+  catalog: PlannerCatalog,
+  choices: Record<number, BuildChoice>,
+  settings: PlannerSettings,
+  account: PlannerAccount | null,
+  overrides: Record<number, number>,
+  planetMode: PlanetMode,
 ): MaximumProduction {
-  return { status: 'noProductions' }
+  if (productions.length === 0) return { status: 'noProductions' }
+  const budget = accountMaxPlanets(account)
+  if (budget === null) return { status: 'unknownBudget' }
+  if (buildPlanetPlan(productions, catalog, choices, settings, account, overrides, planetMode).incomplete) return { status: 'incomplete' }
+
+  const { recipeByOutput } = indexCatalog(catalog)
+  const defaults = productions.map(production => {
+    const recipe = recipeByOutput.get(production.typeId)
+    if (!recipe) throw new Error(`Type ${production.typeId} has no recipe in the planner catalog`)
+    return defaultTargetPerDay(recipe)
+  })
+  const evaluate = (factor: number): FactorEvaluation => {
+    const targets = defaults.map(defaultPerDay => Math.max(MIN_MAXIMUM_TARGET, Math.floor(defaultPerDay * factor)))
+    const planned = productions.map((production, position) => ({ typeId: production.typeId, targetPerDay: targets[position] }))
+    return { targets, totalPlanets: buildPlanetPlan(planned, catalog, choices, settings, account, overrides, planetMode).totalPlanets }
+  }
+
+  const bracket = bracketFactor(evaluate, budget)
+  if (bracket === null) return { status: 'doesNotFit' }
+  const { targets, totalPlanets } = refineFactor(evaluate, budget, bracket)
+  return { status: 'applied', targets, totalPlanets, budget }
 }

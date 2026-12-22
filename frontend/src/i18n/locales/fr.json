@@ -634,7 +634,15 @@
         "select": "Afficher l'arbre de {name}",
         "planetsAdded": "Planètes ajoutées",
         "allocation": "{onFree} sur emplacements libres, {onNew} sur de nouvelles planètes, {remaining} emplacements restants",
-        "remove": "Retirer {name}"
+        "remove": "Retirer {name}",
+        "maximumProduction": "Production maximale",
+        "maximumReason": {
+          "noProductions": "Ajoutez d'abord une production.",
+          "unknownBudget": "Les emplacements de planètes de vos personnages sont inconnus : chargez d'abord le compte.",
+          "incomplete": "Le nombre de planètes est incomplet : renseignez d'abord les rendements d'extraction manquants ou les volumes inconnus.",
+          "doesNotFit": "Même la plus petite production ne tient pas dans les emplacements de planètes de votre compte."
+        },
+        "maximumUsage": "{planets} planètes sur {budget} disponibles · profit par jour"
       },
       "tree": {
         "title": "Arbre de production",

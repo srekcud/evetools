@@ -634,7 +634,15 @@
         "select": "Show the tree of {name}",
         "planetsAdded": "Planets added",
         "allocation": "{onFree} on free slots, {onNew} on new planets, {remaining} slots left",
-        "remove": "Remove {name}"
+        "remove": "Remove {name}",
+        "maximumProduction": "Maximum daily production",
+        "maximumReason": {
+          "noProductions": "Add a production first.",
+          "unknownBudget": "The planet slots of your characters are unknown: load the account first.",
+          "incomplete": "The planet count is incomplete: fill in the missing extraction yields or the unknown volumes first.",
+          "doesNotFit": "Even the smallest production does not fit the planet slots of your account."
+        },
+        "maximumUsage": "{planets} planets of {budget} available · profit per day"
       },
       "tree": {
         "title": "Production tree",
