@@ -1,7 +1,8 @@
-import { enableAutoUnmount, type VueWrapper } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { apiRequest } from '@/services/api'
-import type { GroupMember, GroupProjectStatus } from '@/stores/group-industry/types'
+import { useGroupProjectStore } from '@/stores/group-industry/project'
+import type { GroupMember, GroupProject, GroupProjectStatus } from '@/stores/group-industry/types'
 import {
   cockpitOf,
   isSectionOpen,
@@ -41,10 +42,10 @@ function sectionOrderOf(wrapper: VueWrapper): (string | undefined)[] {
   return wrapper.findAll('[data-section]').map(section => section.attributes('data-section'))
 }
 
-async function mountTeamProject(status: GroupProjectStatus, query: Record<string, string> = {}): Promise<VueWrapper> {
+async function mountTeamProject(status: GroupProjectStatus, query: Record<string, string> = {}, overrides: Partial<GroupProject> = {}): Promise<VueWrapper> {
   route.query = query
   return mountCockpitDetail({
-    project: nyxProject(status, 'owner', { membersCount: 2, pendingContributionCount: 0 }),
+    project: nyxProject(status, 'owner', { membersCount: 2, pendingContributionCount: 0, ...overrides }),
     cockpit: cockpitOf(status, nextAction({ code: 'nothing_to_do' })),
     members: [pilot('owner-1', 'owner'), pilot('pilot-3', 'member')],
   })
@@ -93,5 +94,38 @@ describe('section order of the project detail page', () => {
       sourcingOpen: isSectionOpen(selling, 'bom'),
       lastSection: order[order.length - 1],
     }).toEqual({ sourcingOpen: true, lastSection: 'bom' })
+  })
+
+  it.each([
+    ['in_progress', ['chain', 'bom', 'contributions', 'invention', 'journal', 'members', 'sales', 'distribution']],
+    ['completed', ['sales', 'distribution', 'journal', 'contributions', 'chain', 'members', 'invention', 'bom']],
+  ] as const)('renders the sections of a team project %s in the order of its phase', async (status, expectedOrder) => {
+    const team = await mountTeamProject(status)
+
+    expect(sectionOrderOf(team)).toEqual(expectedOrder)
+  })
+
+  it('starts the order of the sale phase with the distribution on a personal use project selling', async () => {
+    const personal = await mountTeamProject('selling', {}, { personalUse: true })
+
+    expect(sectionOrderOf(personal)).toEqual(['distribution', 'journal', 'contributions', 'chain', 'members', 'invention', 'bom'])
+  })
+
+  it('keeps the sourcing open while the project moves from in progress to selling and reorders the sections', async () => {
+    const team = await mountTeamProject('in_progress', { tab: 'bom' })
+    const productionOrder = sectionOrderOf(team)
+    const projectStore = useGroupProjectStore()
+    projectStore.currentProject = nyxProject('selling', 'owner', { membersCount: 2, pendingContributionCount: 0 })
+    await flushPromises()
+
+    expect({
+      productionOrder,
+      saleOrder: sectionOrderOf(team),
+      sourcingOpen: isSectionOpen(team, 'bom'),
+    }).toEqual({
+      productionOrder: ['chain', 'bom', 'contributions', 'invention', 'journal', 'members', 'sales', 'distribution'],
+      saleOrder: ['sales', 'distribution', 'journal', 'contributions', 'chain', 'members', 'invention', 'bom'],
+      sourcingOpen: true,
+    })
   })
 })
