@@ -129,13 +129,11 @@ function cellTitle(refill: LaunchpadRefill, typeId: number): string | undefined 
   if (explanation.limited) lines.push(t('pi.supply.cell.capped'))
   if (explanation.projectedStock > 0) lines.push(t('pi.supply.cell.stock', { stock: formatNumber(explanation.projectedStock, WHOLE_NUMBER) }))
   lines.push(t('pi.supply.cell.unrounded', { quantity: formatNumber(explanation.unroundedQuantity, WHOLE_NUMBER) }))
-  if (explanation.rounding !== 'none' && optimized.value) {
-    lines.push(t('pi.supply.cell.optimized', { quantity: formatNumber(explanation.quantity, WHOLE_NUMBER) }))
-  } else if (explanation.rounding !== 'none') {
-    lines.push(t(`pi.supply.cell.rounded.${explanation.rounding}`, {
-      quantity: formatNumber(explanation.quantity, WHOLE_NUMBER),
-      step: formatNumber(explanation.roundingStep, WHOLE_NUMBER),
-    }))
+  if (explanation.rounding !== 'none') {
+    const quantity = formatNumber(explanation.quantity, WHOLE_NUMBER)
+    lines.push(optimized.value
+      ? t('pi.supply.cell.optimized', { quantity })
+      : t(`pi.supply.cell.rounded.${explanation.rounding}`, { quantity, step: formatNumber(explanation.roundingStep, WHOLE_NUMBER) }))
   }
   lines.push(t('pi.supply.cell.volume', {
     fill: formatNumber(explanation.fillVolumeM3, ONE_DECIMAL),

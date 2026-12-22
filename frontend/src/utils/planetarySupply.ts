@@ -161,6 +161,10 @@ function roundingOf(quantity: number, unroundedQuantity: number): RefillRounding
   return quantity < unroundedQuantity ? 'down' : 'none'
 }
 
+function neededQuantity(feed: SupplyFeed, days: number, toWholeUnits: (quantity: number) => number): number {
+  return Math.max(0, toWholeUnits(feed.dailyRate * days - feed.projectedStock))
+}
+
 interface RefillBasis {
   launchpad: SupplyLaunchpad
   volumes: number[]
@@ -178,7 +182,7 @@ function refillBasisOf(launchpad: SupplyLaunchpad, days: number): RefillBasis | 
   const dailyVolume = launchpad.feeds.reduce((sum, feed, index) => sum + feed.dailyRate * volumes[index], 0)
   const capacityDays = launchpad.capacityM3 / dailyVolume
   const balancedDays = Math.min(days, capacityDays)
-  const unrounded = launchpad.feeds.map(feed => Math.max(0, Math.ceil(feed.dailyRate * balancedDays - feed.projectedStock)))
+  const unrounded = launchpad.feeds.map(feed => neededQuantity(feed, balancedDays, Math.ceil))
 
   return { launchpad, volumes, capacityM3: launchpad.capacityM3, days, capacityDays, balancedDays, unrounded }
 }
@@ -244,8 +248,7 @@ export function planOptimizedLaunchpadRefill(launchpad: SupplyLaunchpad, maxDays
 
   const step = roundingStep > NO_ROUNDING_STEP ? roundingStep : UNROUNDED_STEP
   const quantities = launchpad.feeds.map(feed => {
-    const needed = Math.max(0, Math.floor(feed.dailyRate * basis.balancedDays - feed.projectedStock))
-    return Math.floor(needed / step) * step
+    return Math.floor(neededQuantity(feed, basis.balancedDays, Math.floor) / step) * step
   })
 
   let candidate = lowestAutonomyCandidate(basis, quantities, step)
