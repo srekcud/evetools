@@ -4,6 +4,7 @@ import { TIER_CONFIG } from '@/composables/usePlanetaryHelpers'
 import { useFactoryGapDisplay } from '@/composables/useFactoryGapDisplay'
 import { useFormatters } from '@/composables/useFormatters'
 import { usePlanetaryPlannerStore } from '@/stores/planetaryPlanner'
+import PiSection from '@/components/planetary/PiSection.vue'
 
 const UNKNOWN_FIGURE = '—'
 
@@ -16,8 +17,8 @@ const { gapText, gapClass } = useFactoryGapDisplay()
 </script>
 
 <template>
-  <section class="rounded-xl border border-slate-800 bg-slate-900 p-5" data-testid="factory-gap">
-    <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-300">{{ t('pi.planner.follow.factories.title') }}</h3>
+  <PiSection tab="planner" section-key="factory-gap" data-testid="factory-gap">
+    <template #title>{{ t('pi.planner.follow.factories.title') }}</template>
 
     <div class="grid grid-cols-[3rem_1fr_1fr_minmax(6rem,auto)_auto] items-center gap-x-4 gap-y-2 text-sm">
       <span />
@@ -41,5 +42,5 @@ const { gapText, gapClass } = useFactoryGapDisplay()
         </div>
       </template>
     </div>
-  </section>
+  </PiSection>
 </template>

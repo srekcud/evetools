@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import UnknownValue from '@/components/common/UnknownValue.vue'
+import PiSection from '@/components/planetary/PiSection.vue'
 import PiStockPin from '@/components/planetary/PiStockPin.vue'
 import PiTierBadge from '@/components/planetary/PiTierBadge.vue'
 import PiTierFilter from '@/components/planetary/PiTierFilter.vue'
@@ -62,8 +63,8 @@ function excludeType(typeId: number): void {
 </script>
 
 <template>
-  <section class="rounded-xl border border-slate-800 bg-slate-900 p-5" data-testid="pi-stock-grid">
-    <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-300">{{ t('pi.stock.grid.title') }}</h3>
+  <PiSection tab="stock" section-key="grid" data-testid="pi-stock-grid">
+    <template #title>{{ t('pi.stock.grid.title') }}</template>
     <PiTierFilter v-model="selectedTier" test-id="stock-tier-filter" class="mb-4" />
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
@@ -175,5 +176,5 @@ function excludeType(typeId: number): void {
         </tbody>
       </table>
     </div>
-  </section>
+  </PiSection>
 </template>

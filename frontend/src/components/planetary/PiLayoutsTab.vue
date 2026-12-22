@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import PiSection from '@/components/planetary/PiSection.vue'
 import PiLayoutLibrary from '@/components/planetary/PiLayoutLibrary.vue'
 import PiTierBadge from '@/components/planetary/PiTierBadge.vue'
 import { useColonyLayoutExport } from '@/composables/useColonyLayoutExport'
@@ -112,11 +113,9 @@ function isPending(layout: ColonyLayout, action: PendingAction): boolean {
 
 <template>
   <div class="space-y-6" data-testid="pi-layouts-tab">
-    <section class="rounded-xl border border-slate-800 bg-slate-900 p-5" data-testid="layout-import">
-      <div class="mb-4">
-        <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300">{{ t('pi.layouts.import.title') }}</h3>
-        <p class="mt-1 max-w-3xl text-xs text-slate-500">{{ t('pi.layouts.import.subtitle') }}</p>
-      </div>
+    <PiSection tab="layouts" section-key="import" data-testid="layout-import">
+      <template #title>{{ t('pi.layouts.import.title') }}</template>
+      <p class="mb-4 max-w-3xl text-xs text-slate-500">{{ t('pi.layouts.import.subtitle') }}</p>
 
       <label class="block">
         <span class="block text-xs uppercase tracking-wider text-slate-500">{{ t('pi.layouts.import.textLabel') }}</span>
@@ -165,13 +164,11 @@ function isPending(layout: ColonyLayout, action: PendingAction): boolean {
           <span class="min-w-0">{{ errorMessageOf(error) }}</span>
         </li>
       </ul>
-    </section>
+    </PiSection>
 
-    <section class="rounded-xl border border-slate-800 bg-slate-900 p-5" data-testid="layout-list">
-      <div class="mb-4">
-        <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300">{{ t('pi.layouts.mine.title') }}</h3>
-        <p class="mt-1 max-w-3xl text-xs text-slate-500">{{ t('pi.layouts.mine.subtitle') }}</p>
-      </div>
+    <PiSection tab="layouts" section-key="mine" data-testid="layout-list">
+      <template #title>{{ t('pi.layouts.mine.title') }}</template>
+      <p class="mb-4 max-w-3xl text-xs text-slate-500">{{ t('pi.layouts.mine.subtitle') }}</p>
 
       <p v-if="store.error" class="mb-3 rounded-md border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300" role="alert" data-testid="layouts-error">{{ store.error }}</p>
 
@@ -321,15 +318,13 @@ function isPending(layout: ColonyLayout, action: PendingAction): boolean {
           </div>
         </article>
       </div>
-    </section>
+    </PiSection>
 
     <PiLayoutLibrary />
 
-    <section class="rounded-xl border border-slate-800 bg-slate-900 p-5" data-testid="layout-community">
-      <div class="mb-4">
-        <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300">{{ t('pi.layouts.community.title') }}</h3>
-        <p class="mt-1 max-w-3xl text-xs text-slate-500">{{ t('pi.layouts.community.subtitle') }}</p>
-      </div>
+    <PiSection tab="layouts" section-key="community" data-testid="layout-community">
+      <template #title>{{ t('pi.layouts.community.title') }}</template>
+      <p class="mb-4 max-w-3xl text-xs text-slate-500">{{ t('pi.layouts.community.subtitle') }}</p>
       <ul class="grid gap-3 md:grid-cols-2">
         <li v-for="collection in COMMUNITY_COLLECTIONS" :key="collection.id" class="min-w-0">
           <a
@@ -344,6 +339,6 @@ function isPending(layout: ColonyLayout, action: PendingAction): boolean {
           </a>
         </li>
       </ul>
-    </section>
+    </PiSection>
   </div>
 </template>

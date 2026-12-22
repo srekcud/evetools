@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isValidCoverageWeeks, usePlanetarySettingsStore, type HomeLocationCandidate, type HubChoice } from '@/stores/planetarySettings'
 import { parseDecimalInput } from '@/utils/planetaryPlanner'
+import PiSection from '@/components/planetary/PiSection.vue'
 
 const { t } = useI18n()
 const store = usePlanetarySettingsStore()
@@ -67,8 +68,8 @@ onMounted(() => store.load())
 </script>
 
 <template>
-  <section class="rounded-xl border border-slate-800 bg-slate-900 p-5" data-testid="stock-settings">
-    <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-300">{{ t('pi.stock.settings.title') }}</h3>
+  <PiSection tab="stock" section-key="settings" data-testid="stock-settings">
+    <template #title>{{ t('pi.stock.settings.title') }}</template>
 
     <p v-if="store.error" class="mb-4 rounded-md border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300" role="alert" data-testid="stock-settings-error">
       {{ store.error }}
@@ -126,5 +127,5 @@ onMounted(() => store.load())
         <span :class="['mt-1 block text-xs', isWeeksInvalid ? 'text-red-400' : 'text-slate-500']">{{ t('pi.stock.settings.coverageWeeksHint') }}</span>
       </label>
     </div>
-  </section>
+  </PiSection>
 </template>

@@ -7,6 +7,7 @@ import { usePlannerDisplay } from '@/composables/usePlannerDisplay'
 import { usePlanetaryPlannerStore } from '@/stores/planetaryPlanner'
 import { parseDecimalInput } from '@/utils/planetaryPlanner'
 import { PLANETS_PER_CHARACTER, type ChainLayout, type ChainPlanetRow, type ExtractionPlanetRow, type FactoryTier, type PlanetMode, type PlanetRow } from '@/utils/planetaryPlanets'
+import PiSection from '@/components/planetary/PiSection.vue'
 
 const ICON_SIZE = 32
 const YIELD_DECIMALS = 2
@@ -113,11 +114,9 @@ function chainVolumeHeld(layout: ChainLayout, planets: number): number {
 </script>
 
 <template>
-  <section v-if="plan !== null && store.productions.length > 0" class="rounded-xl border border-slate-800 bg-slate-900 p-5" data-testid="planner-planets">
-    <div class="mb-4">
-      <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300">{{ t('pi.planner.planets.title') }}</h3>
-      <p class="mt-1 max-w-3xl text-xs text-slate-500">{{ t('pi.planner.planets.subtitle') }}</p>
-    </div>
+  <PiSection v-if="plan !== null && store.productions.length > 0" tab="planner" section-key="planets" data-testid="planner-planets">
+    <template #title>{{ t('pi.planner.planets.title') }}</template>
+    <p class="mb-4 max-w-3xl text-xs text-slate-500">{{ t('pi.planner.planets.subtitle') }}</p>
 
     <div
       v-if="missingPlanets !== null"
@@ -302,5 +301,5 @@ function chainVolumeHeld(layout: ChainLayout, planets: number): number {
         <li v-else class="text-slate-500">{{ t('pi.planner.planets.slots.freeUnknown') }}</li>
       </ul>
     </div>
-  </section>
+  </PiSection>
 </template>

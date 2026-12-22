@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import UnknownValue from '@/components/common/UnknownValue.vue'
+import PiSection from '@/components/planetary/PiSection.vue'
 import { useEveImages } from '@/composables/useEveImages'
 import { useFormatters } from '@/composables/useFormatters'
 import { usePlanetaryStore } from '@/stores/planetary'
@@ -135,11 +136,9 @@ watch(() => planetaryStore.lastSyncAt, () => pendingStore.fetchPendingStock())
         {{ t('pi.supply.pickup.incomplete') }}
       </p>
 
-      <section v-if="pickupRows.length > 0" class="rounded-xl border border-slate-800 bg-slate-900" data-testid="pi-pickup">
-        <div class="p-5 pb-3">
-          <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300">{{ t('pi.supply.pickup.title') }}</h3>
-          <p class="mt-1 text-sm text-slate-500">{{ t('pi.supply.pickup.help') }}</p>
-        </div>
+      <PiSection v-if="pickupRows.length > 0" tab="supply" section-key="pickup" data-testid="pi-pickup">
+        <template #title>{{ t('pi.supply.pickup.title') }}</template>
+        <p class="mb-3 text-sm text-slate-500">{{ t('pi.supply.pickup.help') }}</p>
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
@@ -225,15 +224,13 @@ watch(() => planetaryStore.lastSyncAt, () => pendingStore.fetchPendingStock())
             </tbody>
           </table>
         </div>
-        <p v-if="hasUnknownSource" class="px-5 py-3 text-xs text-slate-500" data-testid="pi-pickup-unknown-note">
+        <p v-if="hasUnknownSource" class="px-1 pt-3 text-xs text-slate-500" data-testid="pi-pickup-unknown-note">
           {{ t('pi.supply.pickup.unknownNote') }}
         </p>
-      </section>
+      </PiSection>
 
-      <section class="rounded-xl border border-slate-800 bg-slate-900" data-testid="pi-bringback">
-        <div class="p-5 pb-3">
-          <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300">{{ t('pi.supply.bringBack.title') }}</h3>
-        </div>
+      <PiSection tab="supply" section-key="bringback" data-testid="pi-bringback">
+        <template #title>{{ t('pi.supply.bringBack.title') }}</template>
         <div
           v-if="bringBackRows.length === 0"
           class="px-6 py-10 text-center text-sm text-slate-400"
@@ -319,7 +316,7 @@ watch(() => planetaryStore.lastSyncAt, () => pendingStore.fetchPendingStock())
             </tfoot>
           </table>
         </div>
-      </section>
+      </PiSection>
     </template>
   </div>
 </template>

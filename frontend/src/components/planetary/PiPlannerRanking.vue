@@ -14,6 +14,7 @@ import {
   type RankingRow,
   type RankingTierFilter,
 } from '@/utils/planetaryRanking'
+import PiSection from '@/components/planetary/PiSection.vue'
 
 const ICON_SIZE = 32
 const PERCENT = 100
@@ -78,11 +79,9 @@ function addToPlan(row: RankingRow): void {
 </script>
 
 <template>
-  <section class="rounded-xl border border-slate-800 bg-slate-900 p-5" data-testid="planner-ranking">
-    <div class="mb-4">
-      <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300">{{ t('pi.planner.ranking.title') }}</h3>
-      <p class="mt-1 max-w-3xl text-xs text-slate-500">{{ t('pi.planner.ranking.subtitle') }}</p>
-    </div>
+  <PiSection tab="planner" section-key="ranking" data-testid="planner-ranking">
+    <template #title>{{ t('pi.planner.ranking.title') }}</template>
+    <p class="mb-4 max-w-3xl text-xs text-slate-500">{{ t('pi.planner.ranking.subtitle') }}</p>
 
     <div class="mb-4 flex flex-wrap items-start gap-x-8 gap-y-4">
       <div>
@@ -266,5 +265,5 @@ function addToPlan(row: RankingRow): void {
       data-testid="ranking-show-all"
       @click="showAll = !showAll"
     >{{ showAll ? t('pi.planner.ranking.showLess', { count: DEFAULT_RANKING_ROWS }) : t('pi.planner.ranking.showAll', { count: rows.length }) }}</button>
-  </section>
+  </PiSection>
 </template>

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { TIER_CONFIG } from '@/composables/usePlanetaryHelpers'
 import { usePlannerDisplay } from '@/composables/usePlannerDisplay'
 import { usePlanetaryPlannerStore } from '@/stores/planetaryPlanner'
+import PiSection from '@/components/planetary/PiSection.vue'
 
 type FigureState = 'known' | 'incomplete' | 'unknown'
 
@@ -52,8 +53,8 @@ function profitClass(): string {
 </script>
 
 <template>
-  <section v-if="summary !== null && store.productions.length > 0" class="rounded-xl border border-slate-800 bg-slate-900 p-5" data-testid="planner-summary">
-    <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-300">{{ t('pi.planner.summary.title') }}</h3>
+  <PiSection v-if="summary !== null && store.productions.length > 0" tab="planner" section-key="summary" data-testid="planner-summary">
+    <template #title>{{ t('pi.planner.summary.title') }}</template>
 
     <div class="grid gap-4 md:grid-cols-2">
       <div class="rounded-lg border border-slate-800 bg-slate-950/40 p-4" :title="selectedName === null ? undefined : t('pi.planner.summary.unitCostOf', { name: selectedName })">
@@ -114,5 +115,5 @@ function profitClass(): string {
         </ul>
       </div>
     </div>
-  </section>
+  </PiSection>
 </template>

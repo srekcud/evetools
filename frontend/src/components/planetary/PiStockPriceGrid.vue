@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import UnknownValue from '@/components/common/UnknownValue.vue'
+import PiSection from '@/components/planetary/PiSection.vue'
 import PiStockPin from '@/components/planetary/PiStockPin.vue'
 import PiTierFilter from '@/components/planetary/PiTierFilter.vue'
 import { useEveImages } from '@/composables/useEveImages'
@@ -60,8 +61,8 @@ function percentText(percent: number): string {
 </script>
 
 <template>
-  <section class="rounded-xl border border-slate-800 bg-slate-900 p-5" data-testid="pi-stock-price-grid">
-    <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-300">{{ t('pi.stock.prices.title') }}</h3>
+  <PiSection tab="stock" section-key="prices" data-testid="pi-stock-price-grid">
+    <template #title>{{ t('pi.stock.prices.title') }}</template>
     <PiTierFilter v-model="selectedTier" test-id="price-tier-filter" class="mb-4" />
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
@@ -137,5 +138,5 @@ function percentText(percent: number): string {
       <p v-if="isMarketIncomplete">{{ t('pi.stock.prices.noteMarketIncomplete') }}</p>
       <p v-if="hasUnsyncedWallets">{{ t('pi.stock.prices.noteWalletIncomplete') }}</p>
     </div>
-  </section>
+  </PiSection>
 </template>
