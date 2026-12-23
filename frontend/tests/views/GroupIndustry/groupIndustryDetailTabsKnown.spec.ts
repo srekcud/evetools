@@ -131,7 +131,7 @@ describe('project detail invention section', () => {
     expect(sectionIds(wrapper)).toEqual(sorted(SOLO_TABS))
   })
 
-  it('is not shown while the invented products are unknown, then appears with them', async () => {
+  it('is shown while the invented products load, and stays with them', async () => {
     const products = deferred<ProjectInventionProduct[]>()
     const wrapper = await mountOn({ invention: products.promise })
     const whileLoading = sectionIds(wrapper)
@@ -139,7 +139,7 @@ describe('project detail invention section', () => {
     products.resolve(NYX_INVENTION_PRODUCTS)
     await flushPromises()
 
-    expect({ whileLoading, afterLoading: sectionIds(wrapper) }).toEqual({ whileLoading: sorted(SOLO_TABS_WITHOUT_INVENTION), afterLoading: sorted(SOLO_TABS) })
+    expect({ whileLoading, afterLoading: sectionIds(wrapper) }).toEqual({ whileLoading: sorted(SOLO_TABS), afterLoading: sorted(SOLO_TABS) })
   })
 
   it('stays reachable when the invention comparison fails to load, so the error can be read', async () => {

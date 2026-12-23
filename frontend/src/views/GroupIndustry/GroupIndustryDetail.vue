@@ -222,14 +222,11 @@ const isTeamUnknownOnSoloProject = computed(() =>
 )
 const hasNoInventedProduct = computed(() => {
   if (project.value?.excludesInvention === true) return true
-  return Array.isArray(inventionStore.products) && inventionStore.products.length === 0
+  return inventionStore.knownToHaveNoProduct
 })
-const isInventedProductUnknown = computed(() =>
-  project.value?.excludesInvention !== true && inventionStore.products === null && inventionStore.error === null
-)
 const hiddenTabs = computed<ProjectDetailTab[]>(() => [
   ...(isWorkedOnAlone.value || isTeamUnknownOnSoloProject.value ? TEAM_ONLY_TABS : []),
-  ...(hasNoInventedProduct.value || isInventedProductUnknown.value ? INVENTION_TABS : []),
+  ...(hasNoInventedProduct.value ? INVENTION_TABS : []),
   ...(project.value?.personalUse ? PERSONAL_USE_HIDDEN_TABS : []),
 ])
 const orderedTabs = computed<ProjectDetailTab[]>(() =>
