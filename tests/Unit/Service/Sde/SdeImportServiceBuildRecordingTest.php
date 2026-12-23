@@ -14,6 +14,8 @@ use App\Service\Sde\SdeLatestBuildFetcher;
 use App\Service\Sde\SdeMapImporter;
 use App\Service\Sde\SdePlanetaryImporter;
 use App\Service\Sde\SdeReferenceImporter;
+use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Stub;
@@ -146,6 +148,7 @@ final class SdeImportServiceBuildRecordingTest extends TestCase
             $this->createStub(SdePlanetaryImporter::class),
             new SdeLatestBuildFetcher($httpClient),
             $buildStateRepository,
+            $this->entityManagerWithStubConnection(),
             new MockClock('2026-11-13 15:30:00 UTC'),
             $this->projectDir,
         );
@@ -161,5 +164,13 @@ final class SdeImportServiceBuildRecordingTest extends TestCase
         $zip->close();
 
         return new MockResponse((string) file_get_contents($archivePath));
+    }
+
+    private function entityManagerWithStubConnection(): EntityManagerInterface
+    {
+        $entityManager = $this->createStub(EntityManagerInterface::class);
+        $entityManager->method('getConnection')->willReturn($this->createStub(Connection::class));
+
+        return $entityManager;
     }
 }
