@@ -6,10 +6,12 @@ import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import UnknownValue from '@/components/common/UnknownValue.vue'
 import ProductionOpportunitiesCard from '@/components/industry/ProductionOpportunitiesCard.vue'
+import WorkshopAlertRow from '@/components/industry/WorkshopAlertRow.vue'
 import WorkshopKpiCard from '@/components/industry/WorkshopKpiCard.vue'
 import { useEveImages } from '@/composables/useEveImages'
 import { useFormatters } from '@/composables/useFormatters'
 import { useIndustryJobsSync } from '@/composables/useIndustryJobsSync'
+import { useWorkshopAlerts } from '@/composables/useWorkshopAlerts'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { GroupProject, GroupProjectStatus, ProjectPhase } from '@/stores/group-industry/types'
 import { useIndustryStore } from '@/stores/industry'
@@ -67,6 +69,7 @@ const syncStore = useSyncStore()
 const workshopProjectsStore = useIndustryWorkshopProjectsStore()
 const { getTypeIconUrl, getCharacterPortraitUrl, onImageError } = useEveImages()
 const { formatIsk, formatDateTime, formatTimeSince } = useFormatters()
+const { alerts, hasCriticalStockpile } = useWorkshopAlerts()
 
 useIndustryJobsSync(() => slotsStore.fetchSlots())
 
@@ -148,12 +151,20 @@ const stockpileProposals = computed<StockpileProposal[]>(() =>
 )
 
 const queueCount = computed(() =>
-  actionsStore.count === null ? null : actionsStore.count + stockpileProposals.value.length,
+  actionsStore.count === null ? null : actionsStore.count + stockpileProposals.value.length + alerts.value.length,
 )
 
 const isQueueEmpty = computed(() =>
-  actionsStore.isLoaded && actionsStore.actions.length === 0 && stockpileProposals.value.length === 0,
+  actionsStore.isLoaded && actionsStore.actions.length === 0 && stockpileProposals.value.length === 0 && alerts.value.length === 0,
 )
+
+function openStockpile(): void {
+  industryStore.navigationIntent = { target: 'stockpile' }
+}
+
+function openProfitScan(): void {
+  industryStore.navigationIntent = { target: 'batch' }
+}
 
 function createStockpileProject(proposal: StockpileProposal): void {
   industryStore.navigationIntent = {
@@ -177,12 +188,20 @@ function openProjectInNewTab(projectId: string): void {
   window.open(router.resolve({ name: 'industry-project', params: { id: projectId } }).href, '_blank')
 }
 
-function openProjectRow(projectId: string, event: MouseEvent | KeyboardEvent): void {
+function openProjectRow(projectId: string, event: KeyboardEvent): void {
   if (event.ctrlKey || event.metaKey) {
     openProjectInNewTab(projectId)
     return
   }
   openCockpit(projectId)
+}
+
+function clickProjectRow(projectId: string, event: MouseEvent): void {
+  if (event.ctrlKey || event.metaKey) {
+    openProjectInNewTab(projectId)
+    return
+  }
+  pickedProjectId.value = projectId
 }
 
 function openProjectRowOnMiddleClick(projectId: string, event: MouseEvent): void {
@@ -218,12 +237,9 @@ function formatTimeLeft(seconds: number): string {
 }
 
 const sortedProjects = computed(() =>
-  [...groupProjectStore.myProjects].sort((left, right) => {
-    const leftIsDone = left.status === 'completed' ? 1 : 0
-    const rightIsDone = right.status === 'completed' ? 1 : 0
-    if (leftIsDone !== rightIsDone) return leftIsDone - rightIsDone
-    return Date.parse(right.createdAt) - Date.parse(left.createdAt)
-  }),
+  groupProjectStore.myProjects
+    .filter(project => project.status !== 'completed')
+    .sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt)),
 )
 
 function isSolo(project: GroupProject): boolean {
@@ -380,11 +396,29 @@ function productSubline(project: GroupProject): string | null {
       </button>
       <button
         type="button"
-        data-testid="workshop-link-revenue"
+        data-testid="workshop-scan-profits"
         class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 text-slate-300 hover:border-cyan-500/50 hover:text-cyan-400"
-        @click="router.push({ name: 'balance', query: { tab: 'industry' } })"
+        @click="openProfitScan"
       >
-        {{ t('industry.workshop.header.revenue') }}
+        {{ t('industry.dashboard.scanProfits') }}
+      </button>
+      <button
+        v-if="hasCriticalStockpile"
+        type="button"
+        data-testid="workshop-restock"
+        class="btn-warning px-3 py-1.5 text-xs"
+        @click="openStockpile"
+      >
+        {{ t('industry.dashboard.restockCritical') }}
+      </button>
+      <button
+        v-else
+        type="button"
+        data-testid="workshop-view-stockpile"
+        class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 text-slate-300 hover:border-cyan-500/50 hover:text-cyan-400"
+        @click="openStockpile"
+      >
+        {{ t('industry.dashboard.viewStockpile') }}
       </button>
       <button
         type="button"
@@ -395,59 +429,6 @@ function productSubline(project: GroupProject): string | null {
         {{ t('industry.workshop.header.newProject') }}
       </button>
     </nav>
-
-    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      <WorkshopKpiCard test-id="workshop-kpi-jobs" :label="t('industry.workshop.kpis.jobs.label')">
-        <UnknownValue v-if="runningJobsCount === null" />
-        <span v-else class="text-cyan-400">{{ runningJobsCount }}</span>
-        <template #meta>
-          <span v-if="runningJobsCount !== null">{{ t(runningJobsCount > 0 ? 'industry.workshop.kpis.jobs.allCharacters' : 'industry.workshop.kpis.jobs.none') }}</span>
-        </template>
-      </WorkshopKpiCard>
-
-      <WorkshopKpiCard test-id="workshop-kpi-slots" :label="t('industry.workshop.kpis.slots.label')">
-        <UnknownValue v-if="manufacturingSlots === null" />
-        <template v-else>
-          <span class="text-white">{{ manufacturingSlots.max - manufacturingSlots.used }}</span>
-          <span class="text-lg text-slate-500"> / {{ manufacturingSlots.max }}</span>
-        </template>
-        <template #meta>
-          <div v-if="manufacturingSlots !== null" class="flex flex-wrap gap-x-2">
-            <span
-              v-for="character in freeManufacturingSlotsByCharacter"
-              :key="character.characterId"
-              class="max-w-full truncate"
-              :title="character.characterName"
-            >{{ character.characterName }} <UnknownValue v-if="character.free === null" /><template v-else>{{ character.free }}</template></span>
-          </div>
-          <p v-if="slotsStore.data !== null && slotsStore.data.unknownSkillsCharacterCount > 0" class="text-violet-400">
-            {{ t('industry.slots.partialKpis', { count: slotsStore.data.unknownSkillsCharacterCount }) }}
-          </p>
-        </template>
-      </WorkshopKpiCard>
-
-      <WorkshopKpiCard test-id="workshop-kpi-capital" :label="t('industry.workshop.kpis.capital.label')">
-        <UnknownValue v-if="!workshopProjectsStore.isLoaded || kpis.capital.amount === null" />
-        <span v-else class="text-white">{{ formatIsk(kpis.capital.amount) }}</span>
-        <template #meta>
-          <span>{{ t('industry.workshop.kpis.capital.meta') }}</span>
-          <p v-if="workshopProjectsStore.isLoaded && kpis.capital.unknownCount > 0" class="text-violet-400">
-            {{ t('industry.workshop.kpis.unknownProjects', { count: kpis.capital.unknownCount }) }}
-          </p>
-        </template>
-      </WorkshopKpiCard>
-
-      <WorkshopKpiCard test-id="workshop-kpi-profit" :label="t('industry.workshop.kpis.profit.label')">
-        <UnknownValue v-if="!workshopProjectsStore.isLoaded || kpis.profit.amount === null" />
-        <span v-else :class="expectedProfitClass">{{ signedIsk(kpis.profit.amount) }}</span>
-        <template #meta>
-          <span>{{ t('industry.workshop.kpis.profit.meta') }}</span>
-          <p v-if="workshopProjectsStore.isLoaded && kpis.profit.unknownCount > 0" class="text-violet-400">
-            {{ t('industry.workshop.kpis.unknownProjects', { count: kpis.profit.unknownCount }) }}
-          </p>
-        </template>
-      </WorkshopKpiCard>
-    </div>
 
     <section data-testid="workshop-action-queue" class="bg-slate-900 rounded-xl border border-slate-800">
       <header class="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-slate-800">
@@ -460,6 +441,12 @@ function productSubline(project: GroupProject): string | null {
           {{ t('industry.workshop.queue.count', { count: queueCount }) }}
         </span>
       </header>
+
+      <ul v-if="alerts.length > 0" class="divide-y divide-slate-800 border-b border-slate-800">
+        <li v-for="alert in alerts" :key="alert.id">
+          <WorkshopAlertRow data-testid="workshop-alert-row" :alert="alert" />
+        </li>
+      </ul>
 
       <ErrorBanner
         v-if="stockpileStore.error !== null"
@@ -567,6 +554,59 @@ function productSubline(project: GroupProject): string | null {
       </ul>
     </section>
 
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <WorkshopKpiCard test-id="workshop-kpi-jobs" :label="t('industry.workshop.kpis.jobs.label')">
+        <UnknownValue v-if="runningJobsCount === null" />
+        <span v-else class="text-cyan-400">{{ runningJobsCount }}</span>
+        <template #meta>
+          <span v-if="runningJobsCount !== null">{{ t(runningJobsCount > 0 ? 'industry.workshop.kpis.jobs.allCharacters' : 'industry.workshop.kpis.jobs.none') }}</span>
+        </template>
+      </WorkshopKpiCard>
+
+      <WorkshopKpiCard test-id="workshop-kpi-slots" :label="t('industry.workshop.kpis.slots.label')">
+        <UnknownValue v-if="manufacturingSlots === null" />
+        <template v-else>
+          <span class="text-white">{{ manufacturingSlots.max - manufacturingSlots.used }}</span>
+          <span class="text-lg text-slate-500"> / {{ manufacturingSlots.max }}</span>
+        </template>
+        <template #meta>
+          <div v-if="manufacturingSlots !== null" class="flex flex-wrap gap-x-2">
+            <span
+              v-for="character in freeManufacturingSlotsByCharacter"
+              :key="character.characterId"
+              class="max-w-full truncate"
+              :title="character.characterName"
+            >{{ character.characterName }} <UnknownValue v-if="character.free === null" /><template v-else>{{ character.free }}</template></span>
+          </div>
+          <p v-if="slotsStore.data !== null && slotsStore.data.unknownSkillsCharacterCount > 0" class="text-violet-400">
+            {{ t('industry.slots.partialKpis', { count: slotsStore.data.unknownSkillsCharacterCount }) }}
+          </p>
+        </template>
+      </WorkshopKpiCard>
+
+      <WorkshopKpiCard test-id="workshop-kpi-capital" :label="t('industry.workshop.kpis.capital.label')">
+        <UnknownValue v-if="!workshopProjectsStore.isLoaded || kpis.capital.amount === null" />
+        <span v-else class="text-white">{{ formatIsk(kpis.capital.amount) }}</span>
+        <template #meta>
+          <span>{{ t('industry.workshop.kpis.capital.meta') }}</span>
+          <p v-if="workshopProjectsStore.isLoaded && kpis.capital.unknownCount > 0" class="text-violet-400">
+            {{ t('industry.workshop.kpis.unknownProjects', { count: kpis.capital.unknownCount }) }}
+          </p>
+        </template>
+      </WorkshopKpiCard>
+
+      <WorkshopKpiCard test-id="workshop-kpi-profit" :label="t('industry.workshop.kpis.profit.label')">
+        <UnknownValue v-if="!workshopProjectsStore.isLoaded || kpis.profit.amount === null" />
+        <span v-else :class="expectedProfitClass">{{ signedIsk(kpis.profit.amount) }}</span>
+        <template #meta>
+          <span>{{ t('industry.workshop.kpis.profit.meta') }}</span>
+          <p v-if="workshopProjectsStore.isLoaded && kpis.profit.unknownCount > 0" class="text-violet-400">
+            {{ t('industry.workshop.kpis.unknownProjects', { count: kpis.profit.unknownCount }) }}
+          </p>
+        </template>
+      </WorkshopKpiCard>
+    </div>
+
     <ProductionOpportunitiesCard />
 
     <section class="bg-slate-900 rounded-xl border border-slate-800">
@@ -618,7 +658,23 @@ function productSubline(project: GroupProject): string | null {
     <section class="bg-slate-900 rounded-xl border border-slate-800">
       <header class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-800">
         <h2 class="font-display text-base font-bold uppercase tracking-[0.14em] text-slate-100">{{ t('industry.workshop.projects.title') }}</h2>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-testid="workshop-link-projects"
+            class="rounded-md px-3 py-1 text-xs font-medium text-cyan-400 hover:text-cyan-300"
+            @click="router.push({ name: 'industry-projects' })"
+          >
+            {{ t('industry.dashboard.viewAllProjects') }}
+          </button>
+          <button
+            type="button"
+            data-testid="workshop-link-todo"
+            class="rounded-md px-3 py-1 text-xs font-medium text-cyan-400 hover:text-cyan-300"
+            @click="router.push({ name: 'industry-todo' })"
+          >
+            {{ t('industry.workshop.projects.todoLink') }}
+          </button>
           <button
             v-for="filter in TEAM_FILTERS"
             :key="filter"
@@ -680,9 +736,9 @@ function productSubline(project: GroupProject): string | null {
             :aria-selected="selectedProject !== null && selectedProject.id === project.id"
             class="grid cursor-pointer gap-2 px-4 py-3 transition-colors hover:bg-slate-800/50 sm:grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1.3fr)_minmax(0,0.9fr)] sm:items-center sm:gap-4"
             :class="selectedProject !== null && selectedProject.id === project.id ? 'bg-cyan-500/5 border-l-2 border-cyan-400' : 'border-l-2 border-transparent'"
-            @mouseenter="pickedProjectId = project.id"
             @focus="pickedProjectId = project.id"
-            @click="openProjectRow(project.id, $event)"
+            @click="clickProjectRow(project.id, $event)"
+            @dblclick="openCockpit(project.id)"
             @auxclick="openProjectRowOnMiddleClick(project.id, $event)"
             @keydown.enter.prevent="openProjectRow(project.id, $event)"
             @keydown.space.prevent="pickedProjectId = project.id"

@@ -2016,10 +2016,11 @@
         "unknownProduct": "Unknown product"
       },
       "projects": {
-        "title": "Projects",
+        "title": "Projects in progress",
         "empty": "No project yet",
         "emptyFilter": "No project matches this filter",
         "openCockpit": "Open the cockpit",
+        "todoLink": "To do by place",
         "actionUnavailable": "The next action could not be loaded.",
         "filters": {
           "all": "All",

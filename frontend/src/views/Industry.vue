@@ -13,7 +13,6 @@ import BaseModal from '@/components/common/BaseModal.vue'
 import DataFreshnessList from '@/components/common/DataFreshnessList.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import IndustrySettings, { type IndustryConfigSection } from '@/components/industry/IndustrySettings.vue'
-import IndustryDashboard from '@/components/industry/IndustryDashboard.vue'
 import IndustryWorkshop from '@/components/industry/IndustryWorkshop.vue'
 import IndustrySlotsSection from '@/components/industry/IndustrySlotsSection.vue'
 import ProfitMarginTab from '@/components/industry/ProfitMarginTab.vue'
@@ -144,10 +143,7 @@ watch(() => store.navigationIntent, (intent) => {
 
       <ErrorBanner v-if="store.error" :message="store.error" class="mb-6" dismissible @dismiss="store.clearError()" />
 
-      <template v-if="page === 'workshop'">
-        <IndustryDashboard />
-        <IndustryWorkshop />
-      </template>
+      <IndustryWorkshop v-if="page === 'workshop'" />
 
       <template v-else>
         <SubTabs v-model="activeSubTab" :tabs="subTabs" />

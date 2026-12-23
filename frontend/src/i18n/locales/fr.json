@@ -2016,10 +2016,11 @@
         "unknownProduct": "Produit inconnu"
       },
       "projects": {
-        "title": "Projets",
+        "title": "Projets en cours",
         "empty": "Aucun projet pour l'instant",
         "emptyFilter": "Aucun projet ne correspond à ce filtre",
         "openCockpit": "Ouvrir le cockpit",
+        "todoLink": "À faire par lieu",
         "actionUnavailable": "La prochaine action n'a pas pu être chargée.",
         "filters": {
           "all": "Tous",
