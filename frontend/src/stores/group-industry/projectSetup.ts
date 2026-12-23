@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiRequest } from '@/services/api'
-import type { BomItem, ProjectWorkStations, SetupMarketWrite, SourcingDecisions } from './types'
+import type { ProjectWorkStations, SetupMarketWrite, SourcingDecisions } from './types'
 
 export type SetupSaveInput = {
   workStations: Record<string, string>
@@ -10,12 +10,6 @@ export type SetupSaveInput = {
 }
 
 type SourcingQuery = { buy: number[]; build: number[] }
-
-class SetupLineNotFoundError extends Error {
-  constructor(typeId: number) {
-    super(`No material line of the project buys the type ${typeId}`)
-  }
-}
 
 function queryStringOf(query: SourcingQuery | undefined): string {
   if (query === undefined) return ''
@@ -65,22 +59,15 @@ export const useProjectSetupStore = defineStore('group-project-setup', () => {
   }
 
   async function saveSetup(projectId: string, input: SetupSaveInput): Promise<boolean> {
-    const projectPath = `/industry/projects/${projectId}`
     saving.value = true
     saveError.value = null
     try {
-      await apiRequest(projectPath, { method: 'PATCH', body: JSON.stringify({ workStations: input.workStations }) })
-      if (input.blacklistTypeIds !== null) {
-        await apiRequest(projectPath, { method: 'PATCH', body: JSON.stringify({ blacklistTypeIds: input.blacklistTypeIds }) })
-      }
-      if (input.markets.length > 0) {
-        const lines = await apiRequest<BomItem[]>(`${projectPath}/bom`)
-        for (const write of input.markets) {
-          const line = lines.find(candidate => !candidate.isJob && candidate.typeId === write.typeId)
-          if (line === undefined) throw new SetupLineNotFoundError(write.typeId)
-          await apiRequest(`${projectPath}/bom/${line.id}/sourcing-market`, { method: 'POST', body: JSON.stringify({ market: write.market }) })
-        }
-      }
+      const markets: Record<number, SetupMarketWrite['market']> = {}
+      for (const write of input.markets) markets[write.typeId] = write.market
+      const body = input.blacklistTypeIds === null
+        ? { workStations: input.workStations, markets }
+        : { workStations: input.workStations, blacklistTypeIds: input.blacklistTypeIds, markets }
+      await apiRequest(`/industry/projects/${projectId}/setup`, { method: 'POST', body: JSON.stringify(body) })
       return true
     } catch (e) {
       saveError.value = e instanceof Error ? e.message : 'Failed to save the project setup'

@@ -21,22 +21,24 @@ final readonly class ProjectWorkStationChoices
     /**
      * @param array<int|string, string|null> $requested structure id by WorkType value, null removes the choice
      *
+     * @return bool whether a station of the project changed, the bill of materials is not rebuilt
+     *
      * @throws \InvalidArgumentException when a choice is refused: nothing is changed
      */
     public function apply(IndustryProject $project, array $requested): bool
     {
-        throw new \LogicException('not implemented');
-    }
-
-    /**
-     * @param array<int|string, string|null> $requested structure id by WorkType value, null removes the choice
-     *
-     * @throws \InvalidArgumentException when a choice is refused: nothing is changed
-     */
-    public function change(IndustryProject $project, array $requested): void
-    {
         if ([] === $requested) {
-            return;
+            return false;
+        }
+
+        $stored = $project->getWorkStations();
+        $anyDiffers = false;
+        foreach ($requested as $key => $structureId) {
+            $workType = self::workTypeOf($key);
+            $anyDiffers = $anyDiffers || ($stored[$workType->value]['structureId'] ?? null) !== $structureId;
+        }
+        if (!$anyDiffers) {
+            return false;
         }
 
         $owner = $project->getOwner();
@@ -58,8 +60,7 @@ final readonly class ProjectWorkStationChoices
         $previous = $project->getWorkStations();
         $updated = $previous;
         foreach ($requested as $key => $structureId) {
-            $workType = WorkType::tryFrom((string) $key)
-                ?? throw new \InvalidArgumentException(\sprintf('"%s" is not a type of work.', $key));
+            $workType = self::workTypeOf($key);
             $advice = $advicesByType[$workType->value]
                 ?? throw new \InvalidArgumentException(\sprintf('The plan of the project has no %s work.', $workType->value));
 
@@ -78,12 +79,28 @@ final readonly class ProjectWorkStationChoices
         }
 
         if ($updated === $previous) {
-            return;
+            return false;
         }
 
         $project->setWorkStations($updated);
+
+        return true;
+    }
+
+    /**
+     * @param array<int|string, string|null> $requested structure id by WorkType value, null removes the choice
+     *
+     * @throws \InvalidArgumentException when a choice is refused: nothing is changed
+     */
+    public function change(IndustryProject $project, array $requested): void
+    {
+        $previous = $project->getWorkStations();
+        if (!$this->apply($project, $requested)) {
+            return;
+        }
+
         try {
-            $this->projectService->buildBom($project, $owner, refuseToDropWorkedLines: ProjectStatus::Draft !== $project->getStatus());
+            $this->projectService->buildBom($project, $project->getOwner(), refuseToDropWorkedLines: ProjectStatus::Draft !== $project->getStatus());
         } catch (\RuntimeException $e) {
             $project->setWorkStations($previous);
 
@@ -105,5 +122,11 @@ final readonly class ProjectWorkStationChoices
         }
 
         return ['structureId' => $structure->id, 'recommendedStructureId' => $advice->recommendedStructureId];
+    }
+
+    private static function workTypeOf(int|string $key): WorkType
+    {
+        return WorkType::tryFrom((string) $key)
+            ?? throw new \InvalidArgumentException(\sprintf('"%s" is not a type of work.', $key));
     }
 }
