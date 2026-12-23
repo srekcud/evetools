@@ -3,7 +3,7 @@ import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
 import { ACTIVITY_STYLES } from './companionActivityStyles'
-import { selectedStructureId, stationBannerOf, stationsSummary, type StationBanner, type StationPicks, type StationPolicy } from './projectSetup'
+import { selectedStructureId, stationBannerOf, stationRowsOf, stationsSummary, type StationBanner, type StationPicks, type StationPolicy } from './projectSetup'
 import type { ProjectWorkStations, WorkStationRig, WorkStationRow, WorkStationType } from '@/stores/group-industry/types'
 
 const STRUCTURE_SETTINGS_LOCATION = { name: 'settings', params: { section: 'industry' } }
@@ -267,7 +267,7 @@ const gapLabel = computed(() => {
           </template>
           <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             <label
-              v-for="row in type.rows"
+              v-for="row in stationRowsOf(type)"
               :key="row.structureId"
               :data-testid="`station-card-${type.workType}-${row.structureId}`"
               class="block rounded-lg border p-3 text-sm transition-colors"

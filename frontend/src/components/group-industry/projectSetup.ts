@@ -4,6 +4,7 @@ import type {
   SetupSourcingChoice,
   SourcingDecisions,
   SourcingRow,
+  WorkStationRow,
   WorkStationType,
 } from '@/stores/group-industry/types'
 
@@ -41,6 +42,12 @@ function sumOrNull(amounts: Array<number | null>): number | null {
 
 export function selectedStructureId(type: WorkStationType, picks: StationPicks): string | null {
   return picks[type.workType] ?? type.chosenStructureId ?? type.recommendedStructureId
+}
+
+export function stationRowsOf(type: WorkStationType): WorkStationRow[] {
+  const favoriteIndex = type.rows.findIndex((row) => row.inFavoriteSystem)
+  if (favoriteIndex <= 0) return [...type.rows]
+  return [type.rows[favoriteIndex], ...type.rows.slice(0, favoriteIndex), ...type.rows.slice(favoriteIndex + 1)]
 }
 
 export type StationPolicy = { acceptsOutsideFavoriteSystem: boolean; minimumOutsideSaving: number }
