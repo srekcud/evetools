@@ -7,9 +7,11 @@ import fr from '@/i18n/locales/fr.json'
 import { amarrLegPlace, COMPANION_NOW, perimeterLegPlace, projectTransportLegs, transportLeg, transportLegLine } from './companionFixtures'
 
 const NOW = Date.parse(COMPANION_NOW)
-const SECTION = '[data-testid="transport-section"]'
-const TOGGLE = '[data-testid="transport-section-toggle"]'
+const SECTION = '[data-testid="project-section-transport"]'
+const TOGGLE = '[data-testid="project-section-toggle-transport"]'
 const COUNT = '[data-testid="transport-section-count"]'
+const SOURCING_BADGE_CLASSES = ['rounded', 'bg-slate-700', 'text-slate-400', 'text-xs', 'font-medium']
+const LONG_STATION_NAME = 'Perimeter VII (Extraordinarily Long Orbit Designation) - Tranquility Trading Tower Annex of the Northern Logistics Consortium'
 const LEG = '[data-testid="transport-leg"]'
 const LEG_ROUTE = '[data-testid="transport-leg-route"]'
 const LEG_LINE = '[data-testid="transport-leg-line"]'
@@ -96,7 +98,7 @@ describe('transport section of the project page', () => {
     expect(wrapper.findAll(LEG)).toHaveLength(1)
   })
 
-  it('asks the page to toggle on a click of the title, and shows the leg count in the header once collapsed', async () => {
+  it('asks the page to toggle on a click of the header, and shows the leg count in the header badge open or collapsed', async () => {
     const legs = projectTransportLegs({ legs: [transportLeg(), amarrToPerimeter()] })
     const expanded = mountSection(legs)
     const collapsed = mountSection(legs, { collapsed: true })
@@ -106,9 +108,40 @@ describe('transport section of the project page', () => {
     expect(expanded.emitted('toggle')).toHaveLength(1)
     expect(expanded.get(TOGGLE).attributes('aria-expanded')).toBe('true')
     expect(expanded.findAll(LEG)).toHaveLength(2)
+    expect(expanded.get(COUNT).text()).toBe('2')
     expect(collapsed.get(TOGGLE).attributes('aria-expanded')).toBe('false')
     expect(collapsed.findAll(LEG)).toHaveLength(0)
     expect(collapsed.get(COUNT).text()).toBe('2')
+  })
+
+  it('sits in the common section frame, with the count in the badge style of the other sections', () => {
+    const wrapper = mountSection(projectTransportLegs({ legs: [transportLeg()] }))
+    const frame = wrapper.get(SECTION)
+
+    expect(frame.element.tagName).toBe('DETAILS')
+    expect(frame.attributes('data-section')).toBe('transport')
+    expect(frame.classes()).toEqual(expect.arrayContaining(['border', 'border-slate-800', 'bg-slate-900/60']))
+    expect(wrapper.get(TOGGLE).element.tagName).toBe('SUMMARY')
+    expect(wrapper.get(TOGGLE).text()).toContain('Transport')
+    expect(wrapper.get(COUNT).classes()).toEqual(expect.arrayContaining(SOURCING_BADGE_CLASSES))
+    expect(wrapper.get(COUNT).element.closest('summary')).not.toBeNull()
+  })
+
+  it('shows no count badge when there is no leg', () => {
+    const wrapper = mountSection(projectTransportLegs())
+
+    expect(wrapper.find(COUNT).exists()).toBe(false)
+  })
+
+  it('keeps a long station name inside the frame, truncated, with the full name on hover', () => {
+    const leg = transportLeg({ arrival: perimeterLegPlace({ stationName: LONG_STATION_NAME }) })
+
+    const wrapper = mountSection(projectTransportLegs({ legs: [leg] }))
+    const destination = wrapper.get(`${LEG_ROUTE} [title="${LONG_STATION_NAME}"]`)
+
+    expect(wrapper.get(SECTION).find(LEG).exists()).toBe(true)
+    expect(destination.classes()).toContain('truncate')
+    expect(destination.text()).toBe(LONG_STATION_NAME)
   })
 
   it('is written in French as well', () => {
