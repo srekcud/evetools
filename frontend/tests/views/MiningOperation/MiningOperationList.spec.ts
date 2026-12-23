@@ -264,7 +264,7 @@ describe('MiningOperationList, archive', () => {
     const linkedChunk = { id: '0195f3a0-2740-7000-8000-000000000103', moonId: 40_302_003, moonName: 'Ihakana II - Moon 1', structureId: 1_035_000_000_102, structureName: 'Ihakana - Deep Core Tatara', chunkArrivalTime: '2026-11-05T17:00:00+00:00' }
     answerLists([g1Operation({ chunkId: linkedChunk.id, chunk: linkedChunk }), startedSpodumainOperation({ id: OPERATION_P2, label: P2_LABEL })], [])
     const mine = await mountList(ARIA_OF_C1, 'fr')
-    const mineState = mine.findAll('li').map(card => linkedChunkText(card))
+    const mineState = mine.findAll('[data-testid="operation-row"]').map(row => linkedChunkText(row))
     mine.unmount()
     route.query = { tab: 'archive' }
     answerLists([], [settledG1Operation({ chunkId: linkedChunk.id, chunk: linkedChunk }), completedP2Operation()])

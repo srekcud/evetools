@@ -136,13 +136,32 @@ describe('MiningSeasonPanel', () => {
     const { wrapper, t } = mountPanel(seasonOfOneUnknownOperation())
     await flushPromises()
 
-    const unknown = t('miningOperation.quantities.unknown')
+    const unknown = t('common.unknownValue')
     expect([
       card(wrapper, 'known-value').includes(unknown),
       /\d/.test(card(wrapper, 'known-value')),
       card(wrapper, 'isk-per-hour').includes(unknown),
       /\d/.test(card(wrapper, 'isk-per-hour')),
     ]).toEqual([true, false, true, false])
+  })
+
+  it('shows the four indicators as one band of the figure grid, not as four cards, with the unknown ones hatched', async () => {
+    const { wrapper, t } = mountPanel(seasonOfOneUnknownOperation())
+    await flushPromises()
+
+    const group = wrapper.find('[data-testid="season-group"]')
+    const cell = (name: string) => wrapper.get(`[data-testid="season-${name}"]`)
+    expect({
+      group: [group.exists(), group.attributes('role'), group.attributes('aria-label')],
+      cells: group.findAll('[data-testid="figure-band-label"]').length,
+      cards: ['operations', 'known-value', 'mined-hours', 'isk-per-hour'].map(name => cell(name).classes().includes('eve-card')),
+      unknown: ['operations', 'known-value', 'mined-hours', 'isk-per-hour'].map(name => cell(name).attributes('data-unknown')),
+    }).toEqual({
+      group: [true, 'group', t('miningOperation.season.kpi.groupLabel')],
+      cells: 4,
+      cards: [false, false, false, false],
+      unknown: [undefined, 'true', undefined, 'true'],
+    })
   })
 
   it('warns that the value of the season is unknown only when an operation has no known value', async () => {

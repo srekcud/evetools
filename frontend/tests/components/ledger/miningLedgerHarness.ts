@@ -72,7 +72,7 @@ export async function mountTab() {
 export type MiningTabWrapper = Awaited<ReturnType<typeof mountTab>>
 
 export function card(wrapper: MiningTabWrapper, label: string) {
-  const found = wrapper.findAll('div.rounded-xl').find(div => div.find('span').exists() && div.get('span').text() === label)
+  const found = wrapper.findAll('[data-testid^="figure-band-cell-"]').find(cell => cell.get('[data-testid="figure-band-label"]').text() === label)
   if (!found) throw new Error(`No card labelled ${label}`)
   return found
 }

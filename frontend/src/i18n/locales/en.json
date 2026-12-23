@@ -2677,6 +2677,7 @@
       "minedVolume": "Mined volume",
       "units": "units",
       "mainSystem": "Main system",
+      "figuresLabel": "Mining activity",
       "percentOfVolume": "{percent}% of volume",
       "toCategorize": "To categorize",
       "allAssigned": "All assigned",
@@ -6566,7 +6567,12 @@
       "open": "Open",
       "join": "Join",
       "chunkUnavailable": "This moon chunk is no longer available: it has exploded or is no longer visible to you.",
-      "linkedChunk": "Linked moon →"
+      "linkedChunk": "Linked moon →",
+      "columns": {
+        "start": "Start (EVE)",
+        "visibility": "Visibility",
+        "action": "Action"
+      }
     },
     "status": {
       "settled": "Settled",
@@ -6947,7 +6953,8 @@
         "knownValue": "Known value",
         "minedHours": "Mined hours",
         "players": "{count} player | {count} players",
-        "iskPerHour": "Average ISK/h"
+        "iskPerHour": "Average ISK/h",
+        "groupLabel": "Season indicators"
       },
       "unknownBanner": {
         "title": "Season value unknown",

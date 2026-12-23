@@ -2677,6 +2677,7 @@
       "minedVolume": "Volume mine",
       "units": "unites",
       "mainSystem": "Systeme principal",
+      "figuresLabel": "Activité de minage",
       "percentOfVolume": "{percent}% du volume",
       "toCategorize": "A categoriser",
       "allAssigned": "Tout assigne",
@@ -6566,7 +6567,12 @@
       "open": "Ouvrir",
       "join": "Rejoindre",
       "chunkUnavailable": "Ce chunk lunaire n'est plus disponible : il a explosé ou n'est plus visible pour vous.",
-      "linkedChunk": "Lune liée →"
+      "linkedChunk": "Lune liée →",
+      "columns": {
+        "start": "Début (EVE)",
+        "visibility": "Visibilité",
+        "action": "Action"
+      }
     },
     "status": {
       "settled": "Réglée",
@@ -6947,7 +6953,8 @@
         "knownValue": "Valeur connue",
         "minedHours": "Heures minées",
         "players": "{count} joueur | {count} joueurs",
-        "iskPerHour": "ISK/h moyen"
+        "iskPerHour": "ISK/h moyen",
+        "groupLabel": "Indicateurs de la saison"
       },
       "unknownBanner": {
         "title": "Valeur de la saison inconnue",
