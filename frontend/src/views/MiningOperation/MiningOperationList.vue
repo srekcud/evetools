@@ -172,7 +172,7 @@ onMounted(async () => {
           >{{ t('miningCompanion.detachFree') }}</button>
           <button
             type="button"
-            class="flex items-center gap-2 rounded-md bg-cyan-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-cyan-500"
+            class="flex items-center gap-2 btn-primary px-4 py-2 text-sm"
             @click="openCreation"
           >{{ t('miningOperation.list.new') }}</button>
         </div>
@@ -277,7 +277,7 @@ onMounted(async () => {
             <router-link
               v-else-if="operation.joinCode !== null"
               :to="joinTarget(operation.joinCode)"
-              class="rounded-md bg-cyan-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-cyan-500"
+              class="btn-primary px-4 py-1.5 text-sm"
             >{{ t('miningOperation.list.join') }}</router-link>
           </div>
         </li>

@@ -99,7 +99,7 @@ const { getTypeIconUrl, onImageError } = useEveImages()
         <p>{{ t('pve.noLootTypesProjectsOnly') }}</p>
         <button
           type="button"
-          class="px-3 py-1 text-xs bg-amber-600 hover:bg-amber-500 rounded-sm text-white font-medium"
+          class="px-3 py-1 text-xs btn-warning"
           @click="emit('openLootConfig')"
         >
           {{ t('pve.configureLootTypes') }}

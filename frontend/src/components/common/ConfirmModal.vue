@@ -35,9 +35,9 @@ const emit = defineEmits<{
 }>()
 
 const colorMap: Record<string, { border: string; shadow: string; iconBg: string; iconText: string; btn: string }> = {
-  red:     { border: 'border-red-500/30',     shadow: 'shadow-red-500/10',     iconBg: 'bg-red-500/20 border-red-500/30',     iconText: 'text-red-400',     btn: 'bg-red-600 hover:bg-red-500' },
-  emerald: { border: 'border-emerald-500/30', shadow: 'shadow-emerald-500/10', iconBg: 'bg-emerald-500/20 border-emerald-500/30', iconText: 'text-emerald-400', btn: 'bg-emerald-600 hover:bg-emerald-500' },
-  cyan:    { border: 'border-cyan-500/30',    shadow: 'shadow-cyan-500/10',    iconBg: 'bg-cyan-500/20 border-cyan-500/30',    iconText: 'text-cyan-400',    btn: 'bg-cyan-600 hover:bg-cyan-500' },
+  red:     { border: 'border-red-500/30',     shadow: 'shadow-red-500/10',     iconBg: 'bg-red-500/20 border-red-500/30',     iconText: 'text-red-400',     btn: 'btn-danger' },
+  emerald: { border: 'border-emerald-500/30', shadow: 'shadow-emerald-500/10', iconBg: 'bg-emerald-500/20 border-emerald-500/30', iconText: 'text-emerald-400', btn: 'btn-success' },
+  cyan:    { border: 'border-cyan-500/30',    shadow: 'shadow-cyan-500/10',    iconBg: 'bg-cyan-500/20 border-cyan-500/30',    iconText: 'text-cyan-400',    btn: 'btn-primary' },
 }
 
 function colors() {
@@ -76,12 +76,12 @@ function colors() {
     <div class="px-6 pb-6 flex items-center gap-3">
       <button
         @click="emit('cancel')"
-        class="flex-1 px-4 py-2.5 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-700 transition-colors"
+        class="btn-secondary flex-1 px-4 py-2.5 text-sm"
       >{{ t('common.actions.cancel') }}</button>
       <button
         @click="emit('confirm')"
         :disabled="isLoading || confirmDisabled"
-        class="flex-1 px-4 py-2.5 disabled:bg-slate-700 disabled:text-slate-500 rounded-lg text-white text-sm font-medium transition-colors flex items-center justify-center gap-2"
+        class="flex-1 px-4 py-2.5 text-sm flex items-center justify-center gap-2"
         :class="colors().btn"
       >
         <LoadingSpinner v-if="isLoading" size="sm" />

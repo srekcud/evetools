@@ -284,7 +284,7 @@ watch(() => props.show, (show) => {
       <div class="flex shrink-0 items-center justify-end gap-3 border-t border-slate-800 px-6 py-4">
         <p v-if="failure !== null" class="mr-auto min-w-0 truncate text-sm text-red-400" role="alert" :title="failure">{{ failure }}</p>
         <button type="button" class="rounded-md border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800" @click="emit('close')">{{ t('common.actions.cancel') }}</button>
-        <button type="submit" :disabled="!canSubmit" class="flex items-center gap-2 rounded-md bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50">
+        <button type="submit" :disabled="!canSubmit" class="flex items-center gap-2 btn-primary px-4 py-2 text-sm">
           <LoadingSpinner v-if="submitting" size="sm" />
           {{ t('miningOperation.create.submit') }}
         </button>
@@ -295,7 +295,7 @@ watch(() => props.show, (show) => {
       <p class="rounded-md border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 text-sm text-cyan-200" role="status">{{ t('miningOperation.created.planned') }}</p>
       <MiningInvitationLink v-if="created.joinCode !== null" :join-code="created.joinCode" />
       <div class="flex justify-end">
-        <button type="button" class="rounded-md bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500" @click="emit('open', created.id)">{{ t('miningOperation.created.open') }}</button>
+        <button type="button" class="btn-primary px-4 py-2 text-sm" @click="emit('open', created.id)">{{ t('miningOperation.created.open') }}</button>
       </div>
     </div>
   </BaseModal>

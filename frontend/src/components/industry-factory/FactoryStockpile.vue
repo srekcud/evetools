@@ -77,7 +77,7 @@ onMounted(() => stockpileStore.fetchStockpileStatus())
                 <button
                   type="button"
                   data-testid="factory-create-project"
-                  class="px-3 py-1 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-xs font-medium transition-colors"
+                  class="px-3 py-1 btn-primary text-xs"
                   @click="createProject(item)"
                 >{{ t('industryFactory.stockpile.createProject') }}</button>
               </template>

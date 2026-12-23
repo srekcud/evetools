@@ -816,7 +816,7 @@ function applyShareLinkShortcut(): void {
               <button
                 v-for="target in nextStatuses"
                 :key="target"
-                class="px-3 py-2 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-medium transition-all hover:-translate-y-px disabled:opacity-50"
+                class="px-3 py-2 btn-primary text-sm"
                 :disabled="isAdvancingStatus"
                 @click="requestNextStatus(target)"
               >
@@ -1087,7 +1087,7 @@ function applyShareLinkShortcut(): void {
                   <button
                     v-if="!isCompleted"
                     @click="openContributeModal()"
-                    class="px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-medium flex items-center gap-2 transition-all hover:-translate-y-px"
+                    class="px-4 py-2.5 btn-primary text-sm flex items-center gap-2"
                   >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -1365,7 +1365,7 @@ function applyShareLinkShortcut(): void {
           {{ t('common.actions.cancel') }}
         </button>
         <button
-          class="px-6 py-2.5 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-medium flex items-center gap-2 transition-all disabled:opacity-50"
+          class="px-6 py-2.5 btn-primary text-sm flex items-center gap-2"
           :disabled="isEditSaving"
           @click="handleEditSave"
         >
@@ -1447,7 +1447,7 @@ function applyShareLinkShortcut(): void {
           {{ t('common.actions.cancel') }}
         </button>
         <button
-          class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-white text-sm font-medium flex items-center gap-2 transition-all disabled:opacity-50"
+          class="px-6 py-2.5 btn-success text-sm flex items-center gap-2"
           :disabled="isAdvancingStatus"
           @click="advanceStatus"
         >
@@ -1502,7 +1502,7 @@ function applyShareLinkShortcut(): void {
           {{ t('common.actions.cancel') }}
         </button>
         <button
-          class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-white text-sm font-medium flex items-center gap-2 transition-all disabled:opacity-50"
+          class="px-6 py-2.5 btn-success text-sm flex items-center gap-2"
           data-testid="selling-confirm-button"
           :disabled="isAdvancingStatus"
           @click="advanceStatus"
@@ -1547,7 +1547,7 @@ function applyShareLinkShortcut(): void {
           {{ t('common.actions.cancel') }}
         </button>
         <button
-          class="px-6 py-2.5 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-medium flex items-center gap-2 transition-all disabled:opacity-50"
+          class="px-6 py-2.5 btn-primary text-sm flex items-center gap-2"
           data-testid="start-confirm-button"
           :disabled="isAdvancingStatus"
           @click="advanceStatus"

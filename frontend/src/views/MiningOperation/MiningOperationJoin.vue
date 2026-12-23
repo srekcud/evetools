@@ -106,7 +106,7 @@ onMounted(loadInvitation)
           <p class="mb-4 text-slate-200">{{ t('miningOperation.join.alreadyMember') }}</p>
           <router-link
             :to="{ name: 'mining-operation-detail', params: { id: invitation.operationId } }"
-            class="inline-block rounded-md bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500"
+            class="inline-block btn-primary px-4 py-2 text-sm"
           >{{ t('miningOperation.list.open') }}</router-link>
         </div>
 
@@ -139,7 +139,7 @@ onMounted(loadInvitation)
 
           <button
             type="button"
-            class="w-full rounded-md bg-cyan-600 px-4 py-3 font-display text-base font-semibold text-white transition-colors hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
+            class="w-full btn-primary px-4 py-3 font-display text-base"
             :disabled="tickedCharacterIds.length === 0 || submitting"
             @click="submit"
           >{{ t('miningOperation.join.submit', tickedCharacterIds.length) }}</button>

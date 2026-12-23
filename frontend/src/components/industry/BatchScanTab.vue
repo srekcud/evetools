@@ -493,7 +493,7 @@ onBeforeUnmount(() => {
         <button
           @click="onScan"
           :disabled="scannerStore.scanLoading"
-          class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-semibold flex items-center gap-2 transition-colors shadow-lg shadow-cyan-600/20 disabled:opacity-50"
+          class="px-5 py-2.5 btn-primary text-sm flex items-center gap-2 shadow-lg shadow-cyan-600/20"
         >
           <svg v-if="scannerStore.scanLoading" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -610,7 +610,7 @@ onBeforeUnmount(() => {
         type="button"
         data-test="rescan-stale-filters"
         @click="onScan"
-        class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 rounded-lg text-white text-xs font-semibold transition-colors"
+        class="px-3 py-1.5 btn-warning text-xs"
       >
         {{ t('industry.scanner.batch.rescanStaleFilters') }}
       </button>
@@ -747,7 +747,7 @@ onBeforeUnmount(() => {
             <span v-if="startProjectError" class="text-xs text-red-400" data-testid="scan-start-project-error">{{ startProjectError }}</span>
             <button
               type="button"
-              class="px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white text-table-cell font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              class="px-3 py-1.5 btn-primary text-table-cell"
               :disabled="selectedProducts.length === 0 || blueprintsStore.loading"
               data-testid="scan-start-project"
               @click="startProjectFromSelection"
@@ -912,7 +912,7 @@ onBeforeUnmount(() => {
                           <button
                             @click="saveBpcPrice(item.typeId)"
                             :disabled="bpcSaving || bpcPriceInput == null || bpcPriceInput <= 0"
-                            class="flex-1 px-2.5 py-1.5 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed rounded text-table-cell font-semibold text-white transition-colors"
+                            class="flex-1 px-2.5 py-1.5 btn-primary text-table-cell"
                           >{{ t('industry.scanner.batch.saveBpcPrice') }}</button>
                           <button
                             v-if="item.bpcCostPerRun != null"

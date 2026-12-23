@@ -129,7 +129,7 @@ async function doImport(mode: 'replace' | 'merge'): Promise<void> {
             </div>
             <button
               :disabled="!selectedProduct || stockpileStore.importLoading"
-              class="w-full px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-700 disabled:text-slate-500 text-white text-sm font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors"
+              class="w-full px-4 py-2.5 btn-primary text-sm flex items-center justify-center gap-2"
               @click="calculate"
             >
               <svg v-if="stockpileStore.importLoading" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -195,7 +195,7 @@ async function doImport(mode: 'replace' | 'merge'): Promise<void> {
               <div class="flex items-center gap-3 mt-4 pt-3 border-t border-slate-700">
                 <button
                   :disabled="stockpileStore.importLoading"
-                  class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-700 disabled:text-slate-500 text-white text-sm font-semibold rounded-lg flex items-center gap-2 transition-colors"
+                  class="px-4 py-2 btn-primary text-sm flex items-center gap-2"
                   @click="doImport('replace')"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

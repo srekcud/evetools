@@ -637,7 +637,7 @@ function resetForm(): void {
         <button
           @click="submitForm"
           :disabled="(!isEditMode && !isFormValid) || isSubmitting"
-          class="px-5 py-2 bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed rounded-lg text-white text-sm font-medium transition-colors flex items-center gap-2 shadow-lg shadow-cyan-500/20 disabled:shadow-none"
+          class="px-5 py-2 btn-primary text-sm flex items-center gap-2 shadow-lg shadow-cyan-500/20 disabled:shadow-none"
         >
           <LoadingSpinner v-if="isSubmitting" size="sm" />
           {{ isSubmitting ? (isEditMode ? t('escalations.modal.saving') : t('escalations.modal.adding')) : (isEditMode ? t('escalations.modal.save') : t('escalations.modal.add')) }}

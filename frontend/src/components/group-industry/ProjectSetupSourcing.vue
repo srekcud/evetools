@@ -251,7 +251,7 @@ const gapLabel = computed(() => {
         <button
           type="button"
           data-testid="sourcing-validate"
-          class="rounded-lg bg-cyan-600 px-3 py-2 text-sm font-medium text-white hover:bg-cyan-500"
+          class="btn-primary px-3 py-2 text-sm"
           @click="emit('validate')"
         >
           {{ t('groupIndustry.setup.sourcing.validate') }}

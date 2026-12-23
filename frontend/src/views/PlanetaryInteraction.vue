@@ -310,7 +310,7 @@ async function toggleColony(colonyId: string): Promise<void> {
           <button
             @click="planetaryStore.syncColonies()"
             :disabled="isSyncing"
-            class="flex items-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            class="flex items-center gap-2 px-4 py-2 btn-primary text-sm"
             :title="t('pi.syncTooltip')"
           >
             <svg
@@ -398,7 +398,7 @@ async function toggleColony(colonyId: string): Promise<void> {
             type="button"
             data-testid="slots-skills-sync-button"
             :disabled="isSkillsSyncing"
-            class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 rounded-lg text-white text-xs font-medium transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+            class="px-3 py-1.5 btn-warning text-xs whitespace-nowrap"
             @click="syncSkills"
           >
             {{ isSkillsSyncing ? t('common.actions.syncing') : t('pi.slots.syncSkills') }}

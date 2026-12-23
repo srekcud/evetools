@@ -136,7 +136,7 @@ function handleClose() {
         {{ t('common.actions.cancel') }}
       </button>
       <button
-        class="btn-action px-6 py-2.5 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-medium flex items-center gap-2"
+        class="btn-action px-6 py-2.5 btn-primary text-sm flex items-center gap-2"
         :disabled="isSaving"
         @click="handleSave"
       >

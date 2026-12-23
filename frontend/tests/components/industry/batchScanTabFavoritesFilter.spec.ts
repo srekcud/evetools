@@ -117,7 +117,7 @@ describe('BatchScanTab favorites entry of the category dropdown (issue 1001)', (
     const wrapper = await mountScannerWithFavorites([FAVORITE_SHIP_TYPE_ID])
 
     await wrapper.find(CATEGORY_SELECTOR).setValue(FAVORITES_OPTION_VALUE)
-    await wrapper.find('button.bg-cyan-600, button[data-test="scan-button"]').trigger('click')
+    await wrapper.find('button.btn-primary, button[data-test="scan-button"]').trigger('click')
     await flushPromises()
 
     const urls = profitScanUrls()

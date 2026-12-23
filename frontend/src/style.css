@@ -210,10 +210,46 @@
   @apply bg-slate-900 border border-slate-800 rounded-lg;
 }
 
-@utility eve-button {
-  @apply px-4 py-2 bg-eve-accent/20 border border-eve-accent/50
-           text-eve-accent rounded-sm font-medium transition-all duration-200
-           hover:bg-eve-accent/30 hover:border-eve-accent hover:shadow-[0_0_10px_rgba(0,212,255,0.3)];
+@utility btn-primary {
+  @apply rounded-sm border border-cyan-500 bg-cyan-600 font-display font-semibold uppercase tracking-wider text-white transition-colors
+    not-disabled:hover:bg-cyan-800 not-disabled:hover:shadow-[0_0_12px_rgb(6_182_212/0.5)]
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300
+    disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+}
+
+@utility btn-secondary {
+  @apply rounded-sm border border-slate-600 bg-transparent font-display font-semibold uppercase tracking-wider text-slate-200 transition-colors
+    not-disabled:hover:border-slate-500 not-disabled:hover:bg-slate-800
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300
+    disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+}
+
+@utility btn-danger {
+  @apply rounded-sm border border-red-500 bg-red-600 font-display font-semibold uppercase tracking-wider text-white transition-colors
+    not-disabled:hover:bg-red-700 not-disabled:hover:shadow-[0_0_12px_rgb(239_68_68/0.5)]
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-300
+    disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+}
+
+@utility btn-ghost {
+  @apply rounded-sm border border-transparent bg-transparent font-display font-semibold uppercase tracking-wider text-slate-300 transition-colors
+    not-disabled:hover:bg-slate-800 not-disabled:hover:text-slate-100
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300
+    disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+}
+
+@utility btn-success {
+  @apply rounded-sm border border-emerald-400 bg-emerald-500 font-display font-semibold uppercase tracking-wider text-slate-950 transition-colors
+    not-disabled:hover:bg-emerald-400 not-disabled:hover:shadow-[0_0_12px_rgb(16_185_129/0.5)]
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300
+    disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+}
+
+@utility btn-warning {
+  @apply rounded-sm border border-amber-400 bg-amber-500 font-display font-semibold uppercase tracking-wider text-slate-950 transition-colors
+    not-disabled:hover:bg-amber-400 not-disabled:hover:shadow-[0_0_12px_rgb(245_158_11/0.5)]
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300
+    disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
 }
 
 @utility hud-hex {

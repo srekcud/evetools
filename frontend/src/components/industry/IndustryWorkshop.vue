@@ -389,7 +389,7 @@ function productSubline(project: GroupProject): string | null {
       <button
         type="button"
         data-testid="workshop-link-new-project"
-        class="rounded-lg bg-cyan-600 px-3 py-1.5 text-xs font-medium text-white transition-all hover:-translate-y-px hover:bg-cyan-500"
+        class="btn-primary px-3 py-1.5 text-xs"
         @click="industryStore.navigationIntent = { target: 'projects', openCreateModal: true }"
       >
         {{ t('industry.workshop.header.newProject') }}
@@ -531,8 +531,8 @@ function productSubline(project: GroupProject): string | null {
           <button
             type="button"
             data-testid="workshop-action-button"
-            class="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-white transition-all hover:-translate-y-px"
-            :class="action.blocked ? 'bg-amber-600 hover:bg-amber-500' : 'bg-cyan-600 hover:bg-cyan-500'"
+            class="shrink-0 px-4 py-2 text-sm"
+            :class="action.blocked ? 'btn-warning' : 'btn-primary'"
             @click="openCockpit(action.projectId, action)"
           >
             {{ t(`industry.workshop.actions.${action.code}.button`) }}
@@ -558,7 +558,7 @@ function productSubline(project: GroupProject): string | null {
           <button
             type="button"
             data-testid="workshop-stockpile-button"
-            class="shrink-0 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white transition-all hover:-translate-y-px hover:bg-amber-500"
+            class="shrink-0 btn-warning px-4 py-2 text-sm"
             @click="createStockpileProject(proposal)"
           >
             {{ t('industry.workshop.queue.stockpileCreateProject') }}
@@ -860,8 +860,8 @@ function productSubline(project: GroupProject): string | null {
             <button
               type="button"
               data-testid="workshop-action-button"
-              class="w-full rounded-lg px-4 py-2 text-sm font-medium text-white transition-all hover:-translate-y-px"
-              :class="selectedAction.blocked ? 'bg-amber-600 hover:bg-amber-500' : 'bg-cyan-600 hover:bg-cyan-500'"
+              class="w-full px-4 py-2 text-sm"
+              :class="selectedAction.blocked ? 'btn-warning' : 'btn-primary'"
               @click="openCockpit(selectedAction.projectId, selectedAction)"
             >
               {{ t(`industry.workshop.actions.${selectedAction.code}.button`) }}

@@ -435,7 +435,7 @@ const gapLabel = computed(() => {
         <button
           type="button"
           data-testid="stations-next"
-          class="rounded-lg bg-cyan-600 px-3 py-2 text-sm font-medium text-white hover:bg-cyan-500"
+          class="btn-primary px-3 py-2 text-sm"
           @click="emit('next')"
         >
           {{ stationsOnly ? t('groupIndustry.setup.saveStations') : t('groupIndustry.setup.stations.next') }}

@@ -122,7 +122,7 @@ async function save(): Promise<void> {
           type="button"
           data-testid="project-blacklist-save"
           :disabled="isSaving"
-          class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-sm text-white"
+          class="px-3 py-1.5 btn-primary text-sm"
           @click="save"
         >{{ t('groupIndustry.blacklistEditor.save') }}</button>
         <button

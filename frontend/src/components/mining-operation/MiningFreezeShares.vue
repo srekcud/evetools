@@ -32,7 +32,7 @@ function blockerText(blocker: MiningShareBlocker): string {
     </ul>
     <button
       type="button"
-      class="rounded-md bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
+      class="btn-primary px-4 py-2 text-sm"
       :disabled="!valuation.canFreeze"
       @click="emit('freeze')"
     >{{ t('miningOperation.freeze.action') }}</button>

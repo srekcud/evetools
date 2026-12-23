@@ -192,7 +192,7 @@ onMounted(oreTypes.load)
     <button
       type="submit"
       :disabled="submitting"
-      class="flex items-center gap-2 rounded-md bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
+      class="flex items-center gap-2 btn-primary px-4 py-2 text-sm"
     >
       <LoadingSpinner v-if="submitting" size="sm" />
       {{ t('miningSite.scan.submit') }}

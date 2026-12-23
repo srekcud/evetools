@@ -185,7 +185,7 @@ onMounted(() => {
       </label>
       <button
         v-if="mayRecord"
-        class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-medium flex items-center gap-2 transition-all hover:-translate-y-px"
+        class="px-4 py-2 btn-primary text-sm flex items-center gap-2"
         @click="toggleSaleForm"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -405,7 +405,7 @@ onMounted(() => {
           <div class="flex items-end">
             <button
               :disabled="submittingSale || !saleForm.typeName || saleForm.quantity <= 0 || saleForm.unitPrice === null || saleForm.unitPrice <= 0"
-              class="w-full px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 rounded-lg text-white text-sm font-medium transition-colors flex items-center justify-center gap-2"
+              class="w-full px-4 py-2 btn-success text-sm flex items-center justify-center gap-2"
               @click="handleSaveSale"
             >
               <LoadingSpinner v-if="submittingSale" size="sm" />

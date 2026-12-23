@@ -83,7 +83,7 @@ onMounted(async () => {
         type="button"
         data-testid="discord-webhook-save"
         :disabled="!canSave"
-        class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed rounded-lg text-white text-sm font-medium transition-colors"
+        class="px-4 py-2 btn-primary text-sm"
         @click="saveWebhook"
       >
         {{ t('notificationHub.discord.save') }}

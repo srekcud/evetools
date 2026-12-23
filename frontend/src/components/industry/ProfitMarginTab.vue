@@ -507,7 +507,7 @@ store.fetchUserSettings()
         <button
           @click="analyze"
           :disabled="!selectedProduct || loading"
-          class="px-5 py-1.5 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-white text-sm font-medium flex items-center gap-2 transition-colors"
+          class="px-5 py-1.5 btn-primary text-sm flex items-center gap-2"
         >
           <LoadingSpinner v-if="loading" size="sm" />
           <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

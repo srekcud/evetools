@@ -36,7 +36,7 @@ function openBuyVsBuild(): void {
     <button
       type="button"
       data-testid="margin-create-project"
-      class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-medium flex items-center gap-2 transition-colors"
+      class="px-4 py-2 btn-primary text-sm flex items-center gap-2"
       @click="createProject"
     >
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
