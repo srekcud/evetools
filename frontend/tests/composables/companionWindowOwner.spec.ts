@@ -16,6 +16,7 @@ const SITE_TARGET = { siteId: '0198f1e0-7c1a-7a52-9d3e-5b6a1c2d3e4f', operationI
 const MINING_CLOSED_KEY = 'companionWindow.replaced.mining'
 const GROUP_CLOSED_KEY = 'companionWindow.replaced.group'
 const PI_CLOSED_KEY = 'companionWindow.replaced.pi'
+const INTEL_CLOSED_KEY = 'companionWindow.replaced.intel'
 
 interface FakeWindow {
   listeners: Map<string, () => void>
@@ -66,6 +67,7 @@ beforeEach(() => {
   releaseCompanionWindow('mining')
   releaseCompanionWindow('group')
   releaseCompanionWindow('pi')
+  releaseCompanionWindow('intel')
   Reflect.deleteProperty(window, 'documentPictureInPicture')
   vi.mocked(openCompanionWindow).mockReset()
 })
@@ -180,5 +182,21 @@ describe('single companion window per tab', () => {
     expect(i18n.global.te(PI_CLOSED_KEY, 'fr')).toBe(true)
     expect(i18n.global.te(PI_CLOSED_KEY, 'en')).toBe(true)
     expect(i18n.global.t(PI_CLOSED_KEY)).not.toBe(PI_CLOSED_KEY)
+  })
+
+  it('lets the mining companion replace the intel companion opened in picture-in-picture, telling which one was closed in both languages', async () => {
+    const intel = useDetachedWindow('intel')
+    groupGrantsPictureInPicture(fakeWindow())
+    await intel.open(BAR_SIZE)
+    const mining = useMiningCompanionStore()
+    miningGrants('pip', fakeWindow())
+
+    await mining.detach(SITE_TARGET)
+
+    expect({ intelOpen: intel.isOpen.value, intelKind: intel.kind.value, miningKind: mining.windowKind, toasts: toastMessages() })
+      .toEqual({ intelOpen: false, intelKind: null, miningKind: 'pip', toasts: [i18n.global.t(INTEL_CLOSED_KEY)] })
+    expect(i18n.global.te(INTEL_CLOSED_KEY, 'fr')).toBe(true)
+    expect(i18n.global.te(INTEL_CLOSED_KEY, 'en')).toBe(true)
+    expect(i18n.global.t(INTEL_CLOSED_KEY)).not.toBe(INTEL_CLOSED_KEY)
   })
 })
