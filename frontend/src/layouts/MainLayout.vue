@@ -8,11 +8,13 @@ import { useRateLimitStore } from '@/stores/rateLimit'
 import { useAdminStore } from '@/stores/admin'
 import { useIndustryActionsStore } from '@/stores/industry/actions'
 import BaseModal from '@/components/common/BaseModal.vue'
+import LoadingOverlay from '@/components/common/LoadingOverlay.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import CommandPalette from '@/components/common/CommandPalette.vue'
 import AccountMenu from '@/components/layout/AccountMenu.vue'
 import { useModuleLastPage } from '@/composables/useModuleLastPage'
 import { useHiddenModules } from '@/composables/useHiddenModules'
+import { useNavigationPending } from '@/composables/useNavigationPending'
 import {
   adminNavItem,
   allNavEntries,
@@ -24,6 +26,7 @@ import {
 
 const router = useRouter()
 const { t } = useI18n()
+const { isOverlayVisible } = useNavigationPending()
 const authStore = useAuthStore()
 const rateLimitStore = useRateLimitStore()
 const adminStore = useAdminStore()
@@ -414,11 +417,13 @@ const logout = async () => {
         <div role="status" class="empty:hidden mx-4 md:mx-8 mt-4 flex items-center gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-sm text-amber-200"><template v-if="rateLimitStore.isRateLimited"><svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg><span>{{ t('header.rateLimitBanner', { seconds: rateLimitStore.remainingSeconds }) }}</span></template></div>
 
         <!-- Page content -->
-        <div class="p-4 md:p-8">
-          <div class="max-w-7xl mx-auto">
-            <slot />
+        <LoadingOverlay :loading="isOverlayVisible">
+          <div class="p-4 md:p-8">
+            <div class="max-w-7xl mx-auto">
+              <slot />
+            </div>
           </div>
-        </div>
+        </LoadingOverlay>
 
         <!-- Legal footer -->
         <LegalFooter />

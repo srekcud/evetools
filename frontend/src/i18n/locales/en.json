@@ -1,5 +1,8 @@
 {
   "common": {
+    "loadingOverlay": {
+      "label": "Loading..."
+    },
     "unknownTypeName": "Unknown name (#{typeId})",
     "unknownName": "Unknown name",
     "unknownValue": "Unknown value",

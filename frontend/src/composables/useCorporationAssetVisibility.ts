@@ -16,12 +16,14 @@ export function useCorporationAssetVisibility() {
   const authStore = useAuthStore()
   const visibility = ref<CorpAssetVisibility | null>(null)
   const loadFailed = ref(false)
+  const isLoading = ref(false)
   const saveError = ref('')
   const visibilityPanel = ref<InstanceType<typeof CorpVisibilityPanel> | null>(null)
 
   const isDirector = computed(() => visibility.value?.isDirector === true)
 
   async function fetchVisibility(): Promise<void> {
+    isLoading.value = true
     try {
       const response = await fetch(VISIBILITY_URL, {
         headers: { 'Authorization': `Bearer ${authStore.token}` },
@@ -33,6 +35,8 @@ export function useCorporationAssetVisibility() {
       console.error('Failed to load corp visibility:', e)
       visibility.value = null
       loadFailed.value = true
+    } finally {
+      isLoading.value = false
     }
   }
 
@@ -63,5 +67,5 @@ export function useCorporationAssetVisibility() {
     loadFailed.value = false
   }
 
-  return { visibility, visibilityPanel, isDirector, loadFailed, saveError, fetchVisibility, saveVisibility, clearVisibility }
+  return { visibility, visibilityPanel, isDirector, loadFailed, isLoading, saveError, fetchVisibility, saveVisibility, clearVisibility }
 }
