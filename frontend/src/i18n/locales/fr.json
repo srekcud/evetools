@@ -135,6 +135,7 @@
     "characters": "Personnages",
     "revenue": "Revenus",
     "pve": "PVE",
+    "intel": "Intel",
     "balance": "Bilan",
     "industry": "Industrie",
     "pi": "PI",
@@ -7635,6 +7636,12 @@
     }
   },
   "intel": {
+    "tabs": {
+      "map": "Carte",
+      "pilots": "Pilotes",
+      "bridges": "Ponts",
+      "sources": "Sources"
+    },
     "chatLogs": {
       "unsupported": "La lecture des logs de chat EVE demande un navigateur basé sur Chromium (Chrome, Edge). Ce navigateur ne peut pas ouvrir le dossier Chatlogs.",
       "permissionNeeded": "Autorisez la lecture du dossier Chatlogs pour reprendre la lecture des canaux d'intel.",

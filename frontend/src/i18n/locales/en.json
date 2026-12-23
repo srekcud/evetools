@@ -135,6 +135,7 @@
     "characters": "Characters",
     "revenue": "Revenue",
     "pve": "PVE",
+    "intel": "Intel",
     "balance": "Balance",
     "industry": "Industry",
     "pi": "PI",
@@ -7635,6 +7636,12 @@
     }
   },
   "intel": {
+    "tabs": {
+      "map": "Map",
+      "pilots": "Pilots",
+      "bridges": "Bridges",
+      "sources": "Sources"
+    },
     "chatLogs": {
       "unsupported": "Reading EVE chat logs needs a Chromium-based browser (Chrome, Edge). This browser cannot open the Chatlogs folder.",
       "permissionNeeded": "Allow read access to the Chatlogs folder to resume reading intel channels.",
