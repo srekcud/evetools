@@ -7642,6 +7642,207 @@
       "bridges": "Bridges",
       "sources": "Sources"
     },
+    "unknown": "unknown",
+    "openInGame": "Open in game",
+    "picker": {
+      "placeholder": "Search a system",
+      "failed": "System search failed: {cause}"
+    },
+    "report": {
+      "clear": "clear",
+      "hostile": "hostile",
+      "unnamed": "{count} unnamed | {count} unnamed | {count} unnamed",
+      "unnamedUnknownCount": "unnamed hostiles"
+    },
+    "map": {
+      "centeredOn": "Centered on",
+      "manualSystem": "Or pick a system",
+      "noCharacterLocated": "No located character",
+      "range": "Range",
+      "show": "Show",
+      "layers": {
+        "bridges": "Bridges",
+        "ownCharacters": "My characters",
+        "kills": "Kills of the last hour",
+        "jumps": "Jumps of the last hour"
+      },
+      "loading": "Loading the map...",
+      "positionUnknown": "Position unknown: none of your characters has a known location. Pick a system above to center the map.",
+      "failed": "The map could not be loaded: {cause}",
+      "charactersFailed": "Your characters could not be loaded: {cause}",
+      "svgLabel": "Map of the systems around the center system",
+      "systemAria": "{name}, {jumps} jumps from the center | {name}, {jumps} jump from the center | {name}, {jumps} jumps from the center",
+      "unplaced": "Position unknown:",
+      "legend": {
+        "fresh": "< 2 min",
+        "recent": "< 5 min",
+        "aging": "< 15 min",
+        "clear": "clear",
+        "bridge": "bridge",
+        "character": "character"
+      },
+      "threat": {
+        "hostiles": "{count} hostile at {system} | {count} hostile at {system} | {count} hostiles at {system}",
+        "hostilesUnknownCount": "Hostiles at {system}",
+        "jumps": "jumps | jump | jumps",
+        "avoidRoute": "Route that avoids it",
+        "none": "No hostile reported in the last 15 minutes."
+      },
+      "detail": {
+        "close": "Close the system detail",
+        "jumps": "{count} jumps | {count} jump | {count} jumps",
+        "noReport": "No report for this system.",
+        "avoid": "Avoid",
+        "stopAvoiding": "Stop avoiding"
+      },
+      "stats": {
+        "lastHour": "{system}, last hour:",
+        "unknown": "Kills and jumps of {system} for the last hour are unknown.",
+        "failed": "Kills and jumps could not be loaded: {cause}",
+        "source": "Public ESI data, refreshed every hour",
+        "jumps": "{count} jumps | {count} jump | {count} jumps",
+        "ships": "{count} ships destroyed | {count} ship destroyed | {count} ships destroyed",
+        "pods": "{count} pods | {count} pod | {count} pods",
+        "npcs": "{count} NPCs killed"
+      }
+    },
+    "feed": {
+      "title": "Reports",
+      "rangeOnly": "In range only",
+      "empty": "No report to show.",
+      "rawLine": "raw line"
+    },
+    "route": {
+      "title": "Route",
+      "from": "From",
+      "to": "To",
+      "useBridges": "Use the bridges",
+      "avoidFlagged": "Avoid the flagged systems",
+      "noDeparture": "Pick a departure system or locate one of your characters.",
+      "pickDestination": "Pick a destination.",
+      "loading": "Computing the route...",
+      "failed": "The route could not be computed: {cause}",
+      "noPath": "No path between these systems.",
+      "noAvoidingPath": "No path avoids the flagged systems.",
+      "shortest": "Shortest",
+      "retained": "Retained",
+      "jumps": "jumps | jump | jumps",
+      "includingBridges": "including {count} bridge | including {count} bridge | including {count} bridges",
+      "reason": "passes through {system}: {count} hostile {minutes} min ago | passes through {system}: {count} hostile {minutes} min ago | passes through {system}: {count} hostiles {minutes} min ago",
+      "reasonUnknownCount": "passes through {system}: hostiles {minutes} min ago",
+      "avoids": "avoids {systems}",
+      "post": "Set the route in game",
+      "reverse": "Reverse",
+      "posted": "Destination set in game: {system}",
+      "postFailed": "The destination could not be set in game."
+    },
+    "characters": {
+      "title": "My characters",
+      "empty": "No character.",
+      "online": "online",
+      "offline": "offline",
+      "calm": "calm",
+      "threatAt": "threat at {count}"
+    },
+    "pilots": {
+      "title": "Pilots",
+      "period": "Period",
+      "search": "Pilot, corporation, alliance",
+      "periods": {
+        "hour": "Last hour",
+        "day": "Today",
+        "week": "7 days"
+      },
+      "columns": {
+        "pilot": "Pilot",
+        "lastSeen": "Last seen",
+        "jumps": "Jumps",
+        "ships": "Ships seen"
+      },
+      "empty": "No named pilot in the reports of this period.",
+      "unresolved": "unresolved",
+      "noAlliance": "no alliance",
+      "shipsUnspecified": "not specified",
+      "ago": "{age} ago",
+      "unnamedNote": "{count} unnamed pilots in the reports: counted on the map, absent from this list. | {count} unnamed pilot in the reports: counted on the map, absent from this list. | {count} unnamed pilots in the reports: counted on the map, absent from this list.",
+      "resolveFailed": "Pilot names could not be resolved: {cause}",
+      "card": {
+        "title": "Pilot",
+        "pick": "Pick a pilot in the list.",
+        "seenByIntel": "Seen by the intel"
+      }
+    },
+    "bridges": {
+      "title": "Bridges",
+      "info": "Ansiblex jump gates of your alliance. The scheduled sync reads them from the structures of your corporation; « Search bridges » adds the ones found by search. A bridge not seen for 7 days leaves the jump calculation.",
+      "noAlliance": "Your main character has no alliance: no bridge to show, the routes use the stargates only.",
+      "filter": "Bridge filter",
+      "filters": {
+        "all": "All",
+        "inRange": "In my range",
+        "stale": "Stale"
+      },
+      "search": "System",
+      "discover": "Search bridges",
+      "discovering": "Searching...",
+      "discoverFailed": "The bridge search failed: {cause}",
+      "failed": "The bridges could not be loaded: {cause}",
+      "loading": "Loading the bridges...",
+      "empty": "No bridge matches.",
+      "columns": {
+        "bridge": "Bridge",
+        "region": "Region",
+        "distance": "Distance",
+        "distanceFrom": "Distance from {name}",
+        "intel": "Intel at both ends",
+        "lastSeen": "Last seen",
+        "state": "State",
+        "actions": "Actions"
+      },
+      "intelHostile": "{system}: {count} hostile · {minutes} min | {system}: {count} hostile · {minutes} min | {system}: {count} hostiles · {minutes} min",
+      "intelHostileUnknownCount": "{system}: hostiles · {minutes} min",
+      "intelCalm": "calm",
+      "intelNone": "no intel",
+      "active": "active",
+      "stale": "stale",
+      "route": "Route",
+      "fuelNote": "Fuel is not shown: the ESI gives it only to the corporation that owns the structure."
+    },
+    "sources": {
+      "folder": {
+        "title": "Chat logs on this PC",
+        "label": "Chatlogs folder",
+        "none": "No folder chosen",
+        "change": "Change the folder",
+        "privacy": "The files stay on this PC: only the names of the pilots of the reports are sent to the server, to be resolved."
+      },
+      "channels": "Channels found · pick the ones to read as intel",
+      "noChannels": "No channel found yet.",
+      "readChannel": "Read the channel {name} as intel",
+      "lastLine": "last line {age} ago",
+      "lines": "{count} lines | {count} line | {count} lines",
+      "intel": "intel",
+      "ignored": "ignored",
+      "preview": "Reading of the last lines",
+      "noPreview": "No line read yet.",
+      "ignoredNoSystem": "ignored: no system"
+    },
+    "alerts": {
+      "title": "Alerts",
+      "sound": "Sound",
+      "soundHint": "A hostile reported near one of my characters.",
+      "soundThreshold": "Sound threshold in jumps",
+      "notification": "Browser notification",
+      "notificationHint": "A hostile reported near one of my characters, while the Intel module is open.",
+      "notificationThreshold": "Notification threshold in jumps",
+      "notificationUnsupported": "This browser does not support notifications.",
+      "notificationBlocked": "Notifications are blocked for this site in the browser.",
+      "countBridges": "Count the bridges in the distance",
+      "countBridgesHint": "A hostile one bridge away counts for 1 jump.",
+      "withinJumps": "≤ {count} jumps | ≤ {count} jump | ≤ {count} jumps",
+      "notificationTitle": "Hostile at {system}",
+      "notificationBody": "Reported in {channel}"
+    },
     "chatLogs": {
       "unsupported": "Reading EVE chat logs needs a Chromium-based browser (Chrome, Edge). This browser cannot open the Chatlogs folder.",
       "permissionNeeded": "Allow read access to the Chatlogs folder to resume reading intel channels.",

@@ -7642,6 +7642,207 @@
       "bridges": "Ponts",
       "sources": "Sources"
     },
+    "unknown": "inconnu",
+    "openInGame": "Ouvrir en jeu",
+    "picker": {
+      "placeholder": "Rechercher un système",
+      "failed": "La recherche de système a échoué : {cause}"
+    },
+    "report": {
+      "clear": "clr",
+      "hostile": "hostile",
+      "unnamed": "{count} non nommé | {count} non nommé | {count} non nommés",
+      "unnamedUnknownCount": "hostiles non nommés"
+    },
+    "map": {
+      "centeredOn": "Centrée sur",
+      "manualSystem": "Ou choisir un système",
+      "noCharacterLocated": "Aucun personnage localisé",
+      "range": "Portée",
+      "show": "Afficher",
+      "layers": {
+        "bridges": "Ponts",
+        "ownCharacters": "Mes personnages",
+        "kills": "Kills de la dernière heure",
+        "jumps": "Sauts de la dernière heure"
+      },
+      "loading": "Chargement de la carte...",
+      "positionUnknown": "Position inconnue : aucun de vos personnages n'a de localisation connue. Choisissez un système ci-dessus pour centrer la carte.",
+      "failed": "La carte n'a pas pu être chargée : {cause}",
+      "charactersFailed": "Vos personnages n'ont pas pu être chargés : {cause}",
+      "svgLabel": "Carte des systèmes autour du système central",
+      "systemAria": "{name}, à {jumps} sauts du centre | {name}, à {jumps} saut du centre | {name}, à {jumps} sauts du centre",
+      "unplaced": "Position inconnue :",
+      "legend": {
+        "fresh": "< 2 min",
+        "recent": "< 5 min",
+        "aging": "< 15 min",
+        "clear": "clr",
+        "bridge": "pont",
+        "character": "perso"
+      },
+      "threat": {
+        "hostiles": "{count} hostile à {system} | {count} hostile à {system} | {count} hostiles à {system}",
+        "hostilesUnknownCount": "Hostiles à {system}",
+        "jumps": "sauts | saut | sauts",
+        "avoidRoute": "Route qui l'évite",
+        "none": "Aucun hostile signalé ces 15 dernières minutes."
+      },
+      "detail": {
+        "close": "Fermer le détail du système",
+        "jumps": "{count} sauts | {count} saut | {count} sauts",
+        "noReport": "Aucun rapport pour ce système.",
+        "avoid": "Éviter",
+        "stopAvoiding": "Ne plus éviter"
+      },
+      "stats": {
+        "lastHour": "{system}, dernière heure :",
+        "unknown": "Les kills et sauts de {system} de la dernière heure sont inconnus.",
+        "failed": "Les kills et les sauts n'ont pas pu être chargés : {cause}",
+        "source": "Données ESI publiques, mises à jour toutes les heures",
+        "jumps": "{count} sauts | {count} saut | {count} sauts",
+        "ships": "{count} vaisseaux détruits | {count} vaisseau détruit | {count} vaisseaux détruits",
+        "pods": "{count} capsules | {count} capsule | {count} capsules",
+        "npcs": "{count} PNJ tués"
+      }
+    },
+    "feed": {
+      "title": "Rapports",
+      "rangeOnly": "Portée seulement",
+      "empty": "Aucun rapport à afficher.",
+      "rawLine": "ligne brute"
+    },
+    "route": {
+      "title": "Itinéraire",
+      "from": "Départ",
+      "to": "Arrivée",
+      "useBridges": "Utiliser les ponts",
+      "avoidFlagged": "Éviter les systèmes signalés",
+      "noDeparture": "Choisissez un système de départ ou localisez un de vos personnages.",
+      "pickDestination": "Choisissez une arrivée.",
+      "loading": "Calcul de l'itinéraire...",
+      "failed": "L'itinéraire n'a pas pu être calculé : {cause}",
+      "noPath": "Aucun chemin entre ces systèmes.",
+      "noAvoidingPath": "Aucun chemin n'évite les systèmes signalés.",
+      "shortest": "Plus court",
+      "retained": "Retenu",
+      "jumps": "sauts | saut | sauts",
+      "includingBridges": "dont {count} pont | dont {count} pont | dont {count} ponts",
+      "reason": "passe par {system} : {count} hostile il y a {minutes} min | passe par {system} : {count} hostile il y a {minutes} min | passe par {system} : {count} hostiles il y a {minutes} min",
+      "reasonUnknownCount": "passe par {system} : hostiles il y a {minutes} min",
+      "avoids": "évite {systems}",
+      "post": "Poser la route en jeu",
+      "reverse": "Inverser",
+      "posted": "Destination posée en jeu : {system}",
+      "postFailed": "La destination n'a pas pu être posée en jeu."
+    },
+    "characters": {
+      "title": "Mes personnages",
+      "empty": "Aucun personnage.",
+      "online": "en ligne",
+      "offline": "hors ligne",
+      "calm": "calme",
+      "threatAt": "menace à {count}"
+    },
+    "pilots": {
+      "title": "Pilotes",
+      "period": "Période",
+      "search": "Pilote, corpo, alliance",
+      "periods": {
+        "hour": "Dernière heure",
+        "day": "Aujourd'hui",
+        "week": "7 jours"
+      },
+      "columns": {
+        "pilot": "Pilote",
+        "lastSeen": "Dernier vu",
+        "jumps": "Sauts",
+        "ships": "Vaisseaux vus"
+      },
+      "empty": "Aucun pilote nommé dans les rapports de cette période.",
+      "unresolved": "non résolu",
+      "noAlliance": "sans alliance",
+      "shipsUnspecified": "non précisé",
+      "ago": "il y a {age}",
+      "unnamedNote": "{count} pilotes non nommés dans les rapports : comptés sur la carte, absents de cette liste. | {count} pilote non nommé dans les rapports : compté sur la carte, absent de cette liste. | {count} pilotes non nommés dans les rapports : comptés sur la carte, absents de cette liste.",
+      "resolveFailed": "Les noms des pilotes n'ont pas pu être résolus : {cause}",
+      "card": {
+        "title": "Fiche pilote",
+        "pick": "Choisissez un pilote dans la liste.",
+        "seenByIntel": "Vu par l'intel"
+      }
+    },
+    "bridges": {
+      "title": "Ponts",
+      "info": "Ponts Ansiblex de votre alliance. La synchro planifiée les lit depuis les structures de votre corpo ; « Rechercher des ponts » ajoute ceux trouvés par recherche. Un pont plus vu depuis 7 jours sort du calcul des sauts.",
+      "noAlliance": "Votre personnage principal n'a pas d'alliance : aucun pont à afficher, les itinéraires utilisent les portes seules.",
+      "filter": "Filtre des ponts",
+      "filters": {
+        "all": "Tous",
+        "inRange": "Dans ma portée",
+        "stale": "Périmés"
+      },
+      "search": "Système",
+      "discover": "Rechercher des ponts",
+      "discovering": "Recherche...",
+      "discoverFailed": "La recherche de ponts a échoué : {cause}",
+      "failed": "Les ponts n'ont pas pu être chargés : {cause}",
+      "loading": "Chargement des ponts...",
+      "empty": "Aucun pont ne correspond.",
+      "columns": {
+        "bridge": "Pont",
+        "region": "Région",
+        "distance": "Distance",
+        "distanceFrom": "Distance de {name}",
+        "intel": "Intel aux deux bouts",
+        "lastSeen": "Dernière vue",
+        "state": "État",
+        "actions": "Actions"
+      },
+      "intelHostile": "{system} : {count} hostile · {minutes} min | {system} : {count} hostile · {minutes} min | {system} : {count} hostiles · {minutes} min",
+      "intelHostileUnknownCount": "{system} : hostiles · {minutes} min",
+      "intelCalm": "calme",
+      "intelNone": "pas d'intel",
+      "active": "actif",
+      "stale": "périmé",
+      "route": "Route",
+      "fuelNote": "Carburant non affiché : l'ESI ne le donne qu'à la corpo propriétaire de la structure."
+    },
+    "sources": {
+      "folder": {
+        "title": "Logs de chat sur ce PC",
+        "label": "Dossier Chatlogs",
+        "none": "Aucun dossier choisi",
+        "change": "Changer de dossier",
+        "privacy": "Les fichiers restent sur ce PC : seuls les noms des pilotes des rapports partent vers le serveur, pour être résolus."
+      },
+      "channels": "Canaux trouvés · choisir ceux à lire comme intel",
+      "noChannels": "Aucun canal trouvé pour l'instant.",
+      "readChannel": "Lire le canal {name} comme intel",
+      "lastLine": "dernière ligne il y a {age}",
+      "lines": "{count} lignes | {count} ligne | {count} lignes",
+      "intel": "intel",
+      "ignored": "ignoré",
+      "preview": "Lecture des dernières lignes",
+      "noPreview": "Aucune ligne lue pour l'instant.",
+      "ignoredNoSystem": "ignoré : aucun système"
+    },
+    "alerts": {
+      "title": "Alertes",
+      "sound": "Son",
+      "soundHint": "Hostile signalé près d'un de mes personnages.",
+      "soundThreshold": "Seuil du son en sauts",
+      "notification": "Notification du navigateur",
+      "notificationHint": "Hostile signalé près d'un de mes personnages, tant que le module Intel est ouvert.",
+      "notificationThreshold": "Seuil de la notification en sauts",
+      "notificationUnsupported": "Ce navigateur ne gère pas les notifications.",
+      "notificationBlocked": "Les notifications sont bloquées pour ce site dans le navigateur.",
+      "countBridges": "Compter les ponts dans la distance",
+      "countBridgesHint": "Un hostile à 1 pont de moi compte pour 1 saut.",
+      "withinJumps": "≤ {count} sauts | ≤ {count} saut | ≤ {count} sauts",
+      "notificationTitle": "Hostile à {system}",
+      "notificationBody": "Signalé dans {channel}"
+    },
     "chatLogs": {
       "unsupported": "La lecture des logs de chat EVE demande un navigateur basé sur Chromium (Chrome, Edge). Ce navigateur ne peut pas ouvrir le dossier Chatlogs.",
       "permissionNeeded": "Autorisez la lecture du dossier Chatlogs pour reprendre la lecture des canaux d'intel.",
