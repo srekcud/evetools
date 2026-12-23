@@ -1,4 +1,4 @@
-import { MAXIMUM_BLUEPRINT_COPIES, parseBulkLine } from '@/components/group-industry/bulkPasteLines'
+import { MAXIMUM_BLUEPRINT_COPIES, parseBulkLine, splitBulkLineFields } from '@/components/group-industry/bulkPasteLines'
 
 describe('parseBulkLine blueprint copies', () => {
   it('reads the repeat suffix as the number of identical blueprint copies', () => {
@@ -69,5 +69,53 @@ describe('parseBulkLine faulty field', () => {
 
   it('points no field for a line that does not follow the format', () => {
     expect(parseBulkLine('Ferox lots of runs')).toEqual({ rejection: 'format' })
+  })
+})
+
+describe('parseBulkLine bounds ahead of the copies syntax', () => {
+  it.each([
+    ['Ferox 2 21 x100 [3]', 'timeEfficiency'],
+    ['Ferox 2 4 x0 (3)', 'runs'],
+  ])('rejects %s for its %s before the misspelled copies', (line, faultyField) => {
+    expect(parseBulkLine(line)).toEqual({ rejection: faultyField, faultyField })
+  })
+})
+
+describe('splitBulkLineFields', () => {
+  it('cuts a line with copies into its fields and gaps', () => {
+    expect(splitBulkLineFields('Ogre II 2 4 x10 *5')).toEqual([
+      { field: 'item', text: 'Ogre II' },
+      { field: null, text: ' ' },
+      { field: 'materialEfficiency', text: '2' },
+      { field: null, text: ' ' },
+      { field: 'timeEfficiency', text: '4' },
+      { field: null, text: ' ' },
+      { field: 'runs', text: 'x10' },
+      { field: null, text: ' ' },
+      { field: 'copies', text: '*5' },
+    ])
+  })
+
+  it('names the bracketed copies token copiesSyntax', () => {
+    expect(splitBulkLineFields('Ogre II 2 4 x10 [ 5 ]')?.slice(-2)).toEqual([
+      { field: null, text: ' ' },
+      { field: 'copiesSyntax', text: '[ 5 ]' },
+    ])
+  })
+
+  it('stops at the runs when the line has no copies', () => {
+    expect(splitBulkLineFields('Ferox 2 4 x100')).toEqual([
+      { field: 'item', text: 'Ferox' },
+      { field: null, text: ' ' },
+      { field: 'materialEfficiency', text: '2' },
+      { field: null, text: ' ' },
+      { field: 'timeEfficiency', text: '4' },
+      { field: null, text: ' ' },
+      { field: 'runs', text: 'x100' },
+    ])
+  })
+
+  it('returns null for a line that does not follow the format', () => {
+    expect(splitBulkLineFields('Ferox lots of runs')).toBeNull()
   })
 })
