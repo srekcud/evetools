@@ -28,7 +28,7 @@ const SCORDITE_WITHOUT_YIELD = miningEntry({ id: 'scordite', typeId: SCORDITE_TY
 function mountTable(entries: MiningEntry[]) {
   setActivePinia(createPinia())
   return mount(MiningEntriesTable, {
-    props: { entries, selectedStructureId: ASTRAHUS_STRUCTURE_ID },
+    props: { entries, selectedStructureId: ASTRAHUS_STRUCTURE_ID, selectedStructureName: 'Astrahus' },
     global: { plugins: [i18nPlugin()] },
   })
 }

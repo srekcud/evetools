@@ -21,7 +21,7 @@ const UNPRICED_MYSTERY_ORE = miningEntry({ id: 'mystery-ore', typeId: MYSTERY_OR
 function mountTable(entries: MiningEntry[]) {
   setActivePinia(createPinia())
   return mount(MiningEntriesTable, {
-    props: { entries, selectedStructureId: ASTRAHUS_STRUCTURE_ID },
+    props: { entries, selectedStructureId: ASTRAHUS_STRUCTURE_ID, selectedStructureName: 'Astrahus' },
     global: { plugins: [i18nPlugin()] },
   })
 }
@@ -30,7 +30,7 @@ type TableWrapper = ReturnType<typeof mountTable>
 
 function cell(wrapper: TableWrapper, rowIndex: number, header: string) {
   const headers = wrapper.findAll('thead th').map(th => th.text())
-  const columnIndex = headers.indexOf(header)
+  const columnIndex = headers.findIndex(text => text === header || (header === 'Structure' && text.startsWith(header)))
   if (columnIndex === -1) throw new Error(`No column ${header}`)
   return wrapper.findAll('tbody tr')[rowIndex].findAll('td')[columnIndex]
 }
