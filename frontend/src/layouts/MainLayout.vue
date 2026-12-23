@@ -315,46 +315,27 @@ const logout = async () => {
         </div>
       </aside>
 
-      <!-- Release Notes Modal -->
       <BaseModal
         :show="showReleaseNotes"
         :title="t('header.releaseNotes')"
-        panel-class="border-cyan-500/30 shadow-cyan-500/10 max-w-2xl max-h-[80vh] flex flex-col"
+        panel-class="border-cyan-500/30 shadow-cyan-500/10 max-w-2xl"
         @close="showReleaseNotes = false"
       >
-        <!-- Header -->
-        <template #title="{ titleId }">
-          <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800">
-            <h3 :id="titleId" class="text-lg font-semibold text-slate-100">{{ t('header.releaseNotes') }}</h3>
-            <button
-              @click="showReleaseNotes = false"
-              :aria-label="t('common.actions.close')"
-              class="p-1 hover:bg-slate-800 rounded-lg transition-colors"
-            >
-              <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-              </svg>
-            </button>
-          </div>
-        </template>
-
-        <!-- Content -->
-        <div class="flex-1 overflow-y-auto p-6">
+        <div class="p-6">
           <div v-if="loadingReleaseNotes" class="flex items-center justify-center py-8">
             <LoadingSpinner size="lg" class="text-cyan-500" />
           </div>
           <pre v-else class="text-sm text-slate-300 whitespace-pre-wrap font-mono leading-relaxed">{{ releaseNotes }}</pre>
         </div>
 
-        <!-- Footer -->
-        <div class="px-6 py-4 border-t border-slate-800 flex justify-end">
+        <template #footer>
           <button
             @click="showReleaseNotes = false"
             class="px-4 py-2 btn-primary text-sm"
           >
             {{ t('common.actions.close') }}
           </button>
-        </div>
+        </template>
       </BaseModal>
 
       <main class="flex-1 min-w-0 overflow-auto" :inert="isDrawerOpen">

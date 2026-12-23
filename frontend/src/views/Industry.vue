@@ -9,6 +9,7 @@ import { DATA_FRESHNESS_SOURCES, useDataFreshnessStore } from '@/stores/dataFres
 import MainLayout from '@/layouts/MainLayout.vue'
 import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.vue'
 import SubTabs from '@/components/common/SubTabs.vue'
+import BaseModal from '@/components/common/BaseModal.vue'
 import DataFreshnessList from '@/components/common/DataFreshnessList.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import IndustrySettings, { type IndustryConfigSection } from '@/components/industry/IndustrySettings.vue'
@@ -166,54 +167,18 @@ watch(() => store.navigationIntent, (intent) => {
         <BlueprintLibraryTab v-else-if="activeSubTab === 'blueprints'" />
       </template>
 
-      <!-- Config Slide-Over Panel -->
-      <Teleport to="body">
-        <div
-          v-if="showConfigPanel"
-          class="fixed inset-0 z-50"
-          role="presentation"
-          @keydown.escape="showConfigPanel = false"
-        >
-          <!-- Backdrop -->
-          <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" role="presentation" @click="showConfigPanel = false"></div>
-
-          <!-- Panel -->
-          <div
-            class="absolute top-0 right-0 bottom-0 w-full max-w-md bg-slate-900 border-l border-slate-700 shadow-2xl animate-slide-in-right overflow-y-auto"
-            role="dialog"
-            aria-modal="true"
-            :aria-label="t('industry.tabs.config')"
-          >
-            <!-- Header -->
-            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between sticky top-0 bg-slate-900 z-10">
-              <h3 class="text-lg font-semibold text-white">{{ t('industry.tabs.config') }}</h3>
-              <button
-                @click="showConfigPanel = false"
-                class="p-1.5 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-slate-200 transition-colors"
-                :aria-label="t('common.actions.close')"
-              >
-                <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-            <IndustrySettings v-model:expanded-section="expandedConfigSection" />
-          </div>
-        </div>
-      </Teleport>
+      <BaseModal
+        :show="showConfigPanel"
+        :title="t('industry.tabs.config')"
+        variant="drawer"
+        @close="showConfigPanel = false"
+      >
+        <IndustrySettings v-model:expanded-section="expandedConfigSection" />
+      </BaseModal>
   </MainLayout>
 </template>
 
 <style scoped>
-@keyframes slide-in-right {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
-}
-.animate-slide-in-right {
-  animation: slide-in-right 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-}
-
 .nav-pill-inactive {
   background: rgba(30, 41, 59, 0.6);
   color: var(--color-muted);
