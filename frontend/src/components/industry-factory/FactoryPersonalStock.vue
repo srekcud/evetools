@@ -78,7 +78,7 @@ onMounted(() => store.fetchPersonalContainers())
         data-testid="factory-container-declare-input"
         type="text"
         inputmode="numeric"
-        class="px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-sm text-slate-200 focus:outline-hidden focus:border-cyan-500"
+        class="px-3 py-1.5 bg-slate-800 field rounded-lg text-sm text-slate-200 focus:border-cyan-500"
       />
       <button
         type="button"

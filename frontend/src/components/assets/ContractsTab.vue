@@ -204,7 +204,7 @@ function onAvailabilityChange() {
         v-model="selectedStatus"
         :aria-label="t('contracts.status')"
         @change="onStatusChange"
-        class="bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-hidden focus:border-cyan-500"
+        class="bg-slate-900 field rounded-lg px-4 py-2 text-sm focus:border-cyan-500"
       >
         <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
           {{ opt.label }}
@@ -215,7 +215,7 @@ function onAvailabilityChange() {
         v-model="selectedAvailability"
         :aria-label="t('a11y.zoneC.assets.contractAvailability')"
         @change="onAvailabilityChange"
-        class="bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-hidden focus:border-cyan-500"
+        class="bg-slate-900 field rounded-lg px-4 py-2 text-sm focus:border-cyan-500"
       >
         <option v-for="opt in availabilityOptions" :key="opt.value" :value="opt.value">
           {{ opt.label }}

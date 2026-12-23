@@ -39,7 +39,7 @@ onMounted(() => store.fetchLibrary())
         type="search"
         :placeholder="t('industry.blueprints.searchPlaceholder')"
         :aria-label="t('industry.blueprints.searchLabel')"
-        class="ml-auto min-w-40 max-w-xs px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-sm text-slate-200 placeholder-slate-500 focus:outline-hidden focus:border-cyan-500"
+        class="ml-auto min-w-40 max-w-xs px-3 py-1.5 bg-slate-800 field rounded-lg text-sm text-slate-200 placeholder-slate-500 focus:border-cyan-500"
       />
     </div>
 

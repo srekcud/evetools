@@ -225,7 +225,7 @@ const salesTaxLabel = computed(() => {
         >
           <p
             class="text-xs uppercase tracking-wider mb-1"
-            :class="profitUnknown ? 'text-slate-500' : isProfit ? 'text-emerald-400/60' : 'text-red-400/60'"
+            :class="profitUnknown ? 'text-slate-500' : isProfit ? 'text-emerald-400' : 'text-red-400'"
           >{{ profitLabel }}</p>
           <p
             class="text-3xl font-mono font-bold"
@@ -234,7 +234,7 @@ const salesTaxLabel = computed(() => {
           ><AwaitingSalesValue v-if="isAwaitingSales" /><UnknownValue v-else-if="profit === null" /><template v-else>{{ isProfit ? '+' : '' }}{{ formatIsk(profit) }}</template></p>
           <p
             class="text-sm font-mono mt-1"
-            :class="profitUnknown ? 'text-slate-500' : isProfit ? 'text-emerald-400/80' : 'text-red-400/80'"
+            :class="profitUnknown ? 'text-slate-500' : isProfit ? 'text-emerald-400' : 'text-red-400'"
           >{{ t('groupIndustry.financialSummary.marginLabel') }} <AwaitingSalesValue v-if="isAwaitingSales" /><UnknownValue v-else-if="dist.marginPercent === null" /><template v-else>{{ dist.marginPercent >= 0 ? '+' : '' }}{{ dist.marginPercent.toFixed(1) }}%</template></p>
         </div>
       </div>

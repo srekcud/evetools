@@ -47,7 +47,7 @@ const isDrawer = computed(() => props.variant === 'drawer')
 const hasDescription = computed(() => Boolean(props.description) || Boolean(slots.description))
 const showsDescriptionBlock = computed(() => Boolean(slots.description) || (Boolean(props.description) && !slots.title))
 const panelClasses = computed(() => [
-  'relative bg-slate-900 shadow-2xl w-full flex flex-col focus:outline-none',
+  'relative bg-slate-900 shadow-2xl w-full flex flex-col',
   isDrawer.value ? 'h-full border-l border-slate-700 drawer-panel' : 'rounded-2xl mx-4 border max-h-[calc(100dvh-2rem)]',
   props.panelClass ?? (isDrawer.value ? DEFAULT_DRAWER_WIDTH_CLASS : DEFAULT_MODAL_WIDTH_CLASS),
 ])

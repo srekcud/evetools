@@ -399,7 +399,7 @@ async function deletePurchase(purchaseId: string): Promise<void> {
                 type="number"
                 min="1"
                 step="1"
-                class="mt-1 block w-32 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:outline-hidden focus:border-cyan-500"
+                class="mt-1 block w-32 bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:border-cyan-500"
               />
             </label>
             <label :for="manualUnitPriceFieldId" class="block text-xs text-slate-500">
@@ -408,7 +408,7 @@ async function deletePurchase(purchaseId: string): Promise<void> {
                 :id="manualUnitPriceFieldId"
                 v-model="manualUnitPrice"
                 data-testid="manual-purchase-unit-price"
-                class="mt-1 block w-40 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:outline-hidden focus:border-cyan-500"
+                class="mt-1 block w-40 bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:border-cyan-500"
               />
             </label>
             <button

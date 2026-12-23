@@ -133,7 +133,7 @@ onMounted(() => {
             type="button"
             data-testid="dashboard-todo-acknowledge"
             :aria-label="t('dashboard.todo.acknowledgeLine', { line: todoLineLabel(todoItem) })"
-            class="flex shrink-0 items-center px-3 rounded-lg border border-slate-700 bg-slate-800/50 text-xs font-semibold uppercase tracking-wider text-slate-400 transition-colors hover:border-slate-500 hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+            class="flex shrink-0 items-center px-3 rounded-lg field bg-slate-800/50 text-xs font-semibold uppercase tracking-wider text-slate-400 transition-colors hover:border-slate-500 hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
             @click="acknowledge(todoItem)"
           >{{ t('dashboard.todo.acknowledge') }}</button>
         </li>
@@ -143,7 +143,7 @@ onMounted(() => {
           type="button"
           data-testid="dashboard-todo-acknowledge-all"
           :aria-label="t('dashboard.todo.acknowledgeAllLabel')"
-          class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/50 text-xs font-semibold uppercase tracking-wider text-slate-400 transition-colors hover:border-slate-500 hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+          class="px-3 py-1.5 rounded-lg field bg-slate-800/50 text-xs font-semibold uppercase tracking-wider text-slate-400 transition-colors hover:border-slate-500 hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
           @click="acknowledgeAll()"
         >{{ t('dashboard.todo.acknowledgeAll') }}</button>
       </div>
@@ -242,7 +242,7 @@ onMounted(() => {
                     {{ character.name }}
                   </h4>
                   <p class="text-sm text-slate-400 truncate">{{ character.corporationName }}</p>
-                  <p class="text-xs text-amber-400/70 truncate mt-1">{{ character.allianceName }}</p>
+                  <p class="text-xs text-amber-400 truncate mt-1">{{ character.allianceName }}</p>
                   <div class="flex items-center gap-2 mt-3">
                     <span
                       :class="[
@@ -273,7 +273,8 @@ onMounted(() => {
               </span>
             </div>
             <div class="flex items-center gap-2">
-              <div :class="['w-2 h-2 rounded-full', syncStore.isConnected ? 'bg-emerald-400' : 'bg-slate-600']" :title="syncStore.isConnected ? t('dashboard.mercureConnected') : t('dashboard.disconnected')"></div>
+              <div data-testid="live-updates-dot" aria-hidden="true" :class="['w-2 h-2 rounded-full', syncStore.isConnected ? 'bg-emerald-400' : 'bg-slate-600']" :title="syncStore.isConnected ? t('dashboard.mercureConnected') : t('dashboard.disconnected')"></div>
+              <span data-testid="live-updates-status" class="sr-only">{{ syncStore.isConnected ? t('dashboard.liveUpdatesConnected') : t('dashboard.liveUpdatesDisconnected') }}</span>
               <button v-if="notifications.length > 0" @click="clearAll" class="text-xs text-slate-500 hover:text-slate-300 transition-colors">
                 {{ t('common.actions.clear') }}
               </button>
@@ -304,7 +305,7 @@ onMounted(() => {
                   </div>
                   <button
                     @click="removeNotification(notif.id)"
-                    class="opacity-0 group-hover/notif:opacity-100 text-slate-500 hover:text-slate-400 transition-all shrink-0"
+                    class="opacity-0 group-hover/notif:opacity-100 group-focus-within/notif:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 text-slate-500 hover:text-slate-400 transition-all shrink-0"
                     :aria-label="t('common.actions.delete')"
                   >
                     <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

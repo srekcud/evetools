@@ -81,21 +81,21 @@ watch(() => props.show, (show) => {
     <form class="space-y-4 p-6" @submit.prevent="submit">
       <div>
         <label :for="`${fieldId}-character`" class="mb-1 block text-sm font-medium text-slate-300">{{ t('miningOperation.correction.character') }}</label>
-        <select :id="`${fieldId}-character`" v-model="characterId" class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100">
+        <select :id="`${fieldId}-character`" v-model="characterId" class="w-full rounded-md field bg-slate-950 px-3 py-2 text-slate-100">
           <option v-for="character in correctableCharacters" :key="character.id" :value="character.id">{{ character.name }}</option>
         </select>
       </div>
 
       <div>
         <label :for="`${fieldId}-type`" class="mb-1 block text-sm font-medium text-slate-300">{{ t('miningOperation.correction.type') }}</label>
-        <select :id="`${fieldId}-type`" v-model="typeId" class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100">
+        <select :id="`${fieldId}-type`" v-model="typeId" class="w-full rounded-md field bg-slate-950 px-3 py-2 text-slate-100">
           <option v-for="measuredType in measuredTypes" :key="measuredType.typeId" :value="measuredType.typeId">{{ measuredType.typeName }}</option>
         </select>
       </div>
 
       <div>
         <label :for="`${fieldId}-quantity`" class="mb-1 block text-sm font-medium text-slate-300">{{ t('miningOperation.correction.quantity') }}</label>
-        <input :id="`${fieldId}-quantity`" v-model.number="quantity" type="number" min="0" step="1" required class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-slate-100" />
+        <input :id="`${fieldId}-quantity`" v-model.number="quantity" type="number" min="0" step="1" required class="w-full rounded-md field bg-slate-950 px-3 py-2 font-mono text-slate-100" />
         <p v-if="measuredText !== null" class="mt-1 font-mono text-xs text-slate-400">{{ t('miningOperation.correction.measured', { value: measuredText }) }}</p>
       </div>
 

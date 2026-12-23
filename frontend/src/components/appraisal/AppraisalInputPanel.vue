@@ -134,7 +134,7 @@ function onStructureInputBlur(): void {
         :value="props.inputText"
         @input="emit('update:inputText', ($event.target as HTMLTextAreaElement).value)"
         rows="6"
-        class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-slate-200 placeholder-slate-500 focus:outline-hidden font-mono text-[13px] resize-y leading-relaxed"
+        class="w-full bg-slate-800 border border-field-border rounded-lg px-4 py-3 text-slate-200 placeholder-slate-500 font-mono text-[13px] resize-y leading-relaxed"
         :class="{ 'ring-1 ring-cyan-500/40 border-cyan-500/40 shadow-[0_0_20px_-6px_rgba(6,182,212,0.15)]': props.inputText.trim().length > 0 }"
         placeholder="Tritanium&#9;10000&#10;Pyerite&#9;5000&#10;Megacyte 200&#10;200x Nocxium&#10;..."
       ></textarea>
@@ -184,7 +184,7 @@ function onStructureInputBlur(): void {
             :placeholder="props.selectedStructure.id ? props.selectedStructure.name : t('shopping.searchStructure')"
             @focus="showStructureDropdown = true"
             @blur="onStructureInputBlur"
-            class="w-full bg-slate-800 border border-slate-700 rounded-lg pl-8 pr-8 py-2 text-slate-200 text-[13px] focus:outline-hidden focus:border-cyan-500/50 placeholder-slate-400"
+            class="w-full bg-slate-800 border border-field-border rounded-lg pl-8 pr-8 py-2 text-slate-200 text-[13px] focus:border-cyan-500 placeholder-slate-400"
             :class="{ 'border-cyan-500/50 text-cyan-400 placeholder-cyan-400': props.selectedStructure.id }"
           />
           <button

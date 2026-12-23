@@ -197,8 +197,8 @@ async function validate(): Promise<void> {
                     :max="line.proposedQuantity"
                     step="1"
                     :data-testid="`intermediate-stock-proposal-quantity-${line.bomItemId}`"
-                    class="w-24 px-2 py-1 bg-slate-950 border rounded text-right tabular-nums text-slate-100 focus:outline-none focus:border-cyan-500/60"
-                    :class="selected[line.bomItemId] && !isValidQuantity(line) ? 'border-red-500/60' : 'border-slate-700'"
+                    class="w-24 px-2 py-1 bg-slate-950 border rounded text-right tabular-nums text-slate-100 focus:border-cyan-500"
+                    :class="selected[line.bomItemId] && !isValidQuantity(line) ? 'border-red-500/60' : 'border-field-border'"
                   />
                 </td>
               </tr>

@@ -148,7 +148,7 @@ watch([() => props.projectId, selectedInventorId], () => inventionStore.fetchInv
           <label class="flex items-center gap-1">{{ t('industry.margins.inventorLabel') }}:
             <select
               data-testid="invention-inventor-select"
-              class="bg-slate-800 border border-slate-700 rounded-sm text-slate-200 px-1.5 py-0.5"
+              class="bg-slate-800 field rounded-sm text-slate-200 px-1.5 py-0.5"
               :value="selectedInventorId ?? ''"
               @change="onInventorChange"
             >

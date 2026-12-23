@@ -92,7 +92,7 @@ watch(() => props.modelValue, preselectThePreferredStructure)
       data-testid="sell-structure-select"
       :value="modelValue ?? ''"
       :disabled="disabled"
-      class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500 focus:outline-none disabled:opacity-50"
+      class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500 disabled:opacity-50"
       @change="pick"
     >
       <option v-if="needsPlaceholder" value="" disabled>{{ t('groupIndustry.sellStructure.notSet') }}</option>

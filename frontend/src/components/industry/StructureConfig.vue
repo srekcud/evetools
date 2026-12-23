@@ -609,7 +609,7 @@ watch(
               v-model="selectedCorpStructure"
               :id="`${uid}-corp-structure`"
               @change="onCorpStructureSelected"
-              class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-200 text-sm focus:outline-hidden focus:border-cyan-500"
+              class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-200 text-sm focus:border-cyan-500"
             >
               <option :value="null">-- {{ t('industry.structures.selectStructure') }} --</option>
               <option
@@ -640,7 +640,7 @@ watch(
               @input="onEsiSearchInput"
               @focus="showEsiSearchDropdown = esiSearchResults.length > 0"
               @blur="hideEsiDropdownDelayed"
-              class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-200 text-sm focus:outline-hidden focus:border-cyan-500"
+              class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-200 text-sm focus:border-cyan-500"
             />
             <div v-if="isSearchingEsi" class="absolute right-3 top-7">
               <LoadingSpinner size="sm" class="text-slate-400" />
@@ -709,7 +709,7 @@ watch(
             :id="`${uid}-name`"
             type="text"
             :placeholder="t('industry.structures.namePlaceholder')"
-            class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-200 text-sm focus:outline-hidden focus:border-cyan-500"
+            class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-200 text-sm focus:border-cyan-500"
           />
         </div>
 
@@ -719,7 +719,7 @@ watch(
           <select
             v-model="formStructureType"
             :id="`${uid}-structure-type`"
-            class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-200 text-sm focus:outline-hidden focus:border-cyan-500"
+            class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-200 text-sm focus:border-cyan-500"
           >
             <optgroup label="NPC">
               <option value="station">{{ t('industry.structures.npcStationOption') }}</option>
@@ -772,7 +772,7 @@ watch(
               inputmode="decimal"
               :placeholder="t('industry.structures.facilityTaxNotSet')"
               :aria-invalid="isFacilityTaxRateOutOfRange"
-              class="w-full sm:w-48 px-3 py-2 bg-slate-900 border rounded-lg text-slate-200 text-sm focus:outline-hidden"
+              class="w-full sm:w-48 px-3 py-2 bg-slate-900 border rounded-lg text-slate-200 text-sm"
               :class="isFacilityTaxRateOutOfRange ? 'border-red-500 focus:border-red-400' : 'border-slate-600 focus:border-cyan-500'"
             />
             <p
@@ -802,7 +802,7 @@ watch(
               type="text"
               :placeholder="canAddMoreRigs ? t('industry.structures.searchRig') : t('industry.structures.maxRigsReached')"
               :disabled="!canAddMoreRigs"
-              class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-200 text-sm focus:outline-hidden focus:border-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-200 text-sm focus:border-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed"
               @focus="showRigDropdown = filteredRigs.length > 0"
               @blur="hideDropdownDelayed"
               @input="showRigDropdown = true"
@@ -824,7 +824,7 @@ watch(
                   <RigBonusLabels :rig="rig" class="ml-2" />
                 </div>
                 <div class="text-table-cell text-slate-500 mt-0.5">{{ formatTargetCategories(rig.targetCategories) }}</div>
-                <div v-if="rig.categoryBonuses" class="text-table-cell text-emerald-400/80 mt-0.5">ME {{ formatCategoryBonuses(rig.categoryBonuses) }}</div>
+                <div v-if="rig.categoryBonuses" class="text-table-cell text-emerald-400 mt-0.5">ME {{ formatCategoryBonuses(rig.categoryBonuses) }}</div>
               </button>
             </div>
 
@@ -861,7 +861,7 @@ watch(
                 </button>
               </div>
               <div class="text-table-cell text-slate-500 mt-0.5">{{ formatTargetCategories(rigInfo.targetCategories) }}</div>
-                <div v-if="rigInfo.categoryBonuses" class="text-table-cell text-emerald-400/80 mt-0.5">ME {{ formatCategoryBonuses(rigInfo.categoryBonuses) }}</div>
+                <div v-if="rigInfo.categoryBonuses" class="text-table-cell text-emerald-400 mt-0.5">ME {{ formatCategoryBonuses(rigInfo.categoryBonuses) }}</div>
             </div>
           </div>
 

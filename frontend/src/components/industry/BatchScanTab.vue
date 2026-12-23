@@ -515,7 +515,7 @@ onBeforeUnmount(() => {
           <select
             v-model="categoryFilter"
             :id="`${uid}-category`"
-            class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors"
+            class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500 transition-colors"
           >
             <option :value="ALL_CATEGORIES">{{ t('industry.scanner.batch.allCategories') }}</option>
             <option :value="FAVORITES_CATEGORY" :disabled="scannerStore.favorites.length === 0">{{ t('industry.scanner.batch.favorites') }}</option>
@@ -535,7 +535,7 @@ onBeforeUnmount(() => {
               type="number"
               min="0"
               max="100"
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors"
+              class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm font-mono text-slate-200 focus:border-cyan-500 transition-colors"
             />
             <span class="text-xs text-slate-500">%</span>
           </div>
@@ -550,7 +550,7 @@ onBeforeUnmount(() => {
             type="number"
             min="0"
             placeholder="0"
-            class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors"
+            class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm font-mono text-slate-200 focus:border-cyan-500 transition-colors"
           />
         </div>
 
@@ -560,7 +560,7 @@ onBeforeUnmount(() => {
           <select
             v-model="sellVenueFilter"
             :id="`${uid}-sell-venue`"
-            class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors"
+            class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500 transition-colors"
           >
             <option v-for="opt in SELL_VENUE_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
           </select>
@@ -572,7 +572,7 @@ onBeforeUnmount(() => {
           <select
             v-model="structureIdFilter"
             :id="`${uid}-structure`"
-            class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors"
+            class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500 transition-colors"
           >
             <option :value="null" disabled>{{ t('industry.scanner.batch.selectStructure') }}</option>
             <option
@@ -589,8 +589,8 @@ onBeforeUnmount(() => {
         <div class="flex items-center gap-2 pb-1">
           <div class="relative">
             <input type="checkbox" id="buildableToggle" class="sr-only" disabled />
-            <div class="w-9 h-5 bg-slate-700 rounded-full opacity-40 cursor-not-allowed"></div>
-            <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-slate-500 rounded-full opacity-40"></div>
+            <div class="w-9 h-5 bg-slate-800 border border-dashed border-slate-600 rounded-full cursor-not-allowed"></div>
+            <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-slate-600 rounded-full"></div>
           </div>
           <label for="buildableToggle" class="text-xs text-slate-500 cursor-not-allowed select-none">
             {{ t('industry.scanner.batch.buildableOnly') }}
@@ -655,7 +655,7 @@ onBeforeUnmount(() => {
           </div>
           <div class="flex items-baseline gap-2">
             <p class="text-2xl font-mono text-emerald-400 font-bold">{{ formatNumber(profitableCount, 0) }}</p>
-            <span class="text-sm font-mono text-emerald-400/60">({{ profitablePercent }}%)</span>
+            <span class="text-sm font-mono text-emerald-400">({{ profitablePercent }}%)</span>
           </div>
           <p class="text-table-cell text-slate-500 font-mono mt-1">{{ t('industry.scanner.batch.profitableDesc') }}</p>
         </div>
@@ -786,12 +786,12 @@ onBeforeUnmount(() => {
                 <th class="text-left py-2.5 px-3 w-10"></th>
                 <th class="text-left py-2.5 px-3 cursor-pointer select-none hover:text-slate-200" @click="toggleSort('typeName')">
                   {{ t('industry.scanner.batch.itemName') }}
-                  <svg class="w-3 h-3 inline ml-0.5 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" /></svg>
+                  <svg class="w-3 h-3 inline ml-0.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" /></svg>
                 </th>
                 <th class="text-center py-2.5 px-2 cursor-pointer select-none hover:text-slate-200" @click="toggleSort('categoryLabel')">{{ t('industry.scanner.batch.category') }}</th>
                 <th class="text-right py-2.5 px-3 cursor-pointer select-none hover:text-slate-200" @click="toggleSort('marginPercent')">
                   {{ t('industry.scanner.batch.marginPercent') }}
-                  <svg class="w-3 h-3 inline ml-0.5 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" /></svg>
+                  <svg class="w-3 h-3 inline ml-0.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" /></svg>
                 </th>
                 <th class="text-right py-2.5 px-3 cursor-pointer select-none hover:text-slate-200" @click="toggleSort('profitPerUnit')">{{ t('industry.scanner.batch.profitUnit') }}</th>
                 <th class="text-right py-2.5 px-3 cursor-pointer select-none hover:text-slate-200" @click="toggleSort('dailyVolume')">{{ t('industry.scanner.batch.dailyVol') }}</th>
@@ -819,7 +819,7 @@ onBeforeUnmount(() => {
                   idx === 0 && currentPage === 1
                     ? 'hover:bg-emerald-500/5 bg-emerald-500/[0.03]'
                     : item.marginPercent != null && item.marginPercent < 0
-                      ? 'hover:bg-slate-800/50 opacity-70'
+                      ? 'hover:bg-slate-800/50 text-slate-400 [&>td:first-child]:border-l-2 [&>td:first-child]:border-dashed [&>td:first-child]:border-slate-500'
                       : 'hover:bg-slate-800/50',
                 ]"
                 :style="idx === 0 && currentPage === 1 ? 'box-shadow: inset 0 0 20px rgba(16, 185, 129, 0.05)' : ''"
@@ -905,7 +905,7 @@ onBeforeUnmount(() => {
                           v-model="bpcPriceInput"
                           :id="`${uid}-bpc-price`"
                           placeholder="ISK"
-                          class="w-full bg-slate-900 border border-slate-600 rounded px-2.5 py-1.5 text-sm font-mono text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors mb-2"
+                          class="w-full bg-slate-900 border border-slate-600 rounded px-2.5 py-1.5 text-sm font-mono text-slate-200 focus:border-cyan-500 transition-colors mb-2"
                           @keyup.enter="saveBpcPrice(item.typeId)"
                         />
                         <div class="flex items-center gap-2">
@@ -946,7 +946,7 @@ onBeforeUnmount(() => {
                 <td v-if="item.profitPerUnit == null" class="py-3 px-3 text-right font-mono whitespace-nowrap text-amber-400 cursor-help" :title="unknownCostTooltip(item)">
                   {{ t('industry.inventionUnknown.label') }}
                 </td>
-                <td v-else class="py-3 px-3 text-right font-mono whitespace-nowrap" :class="item.profitPerUnit < 0 ? 'text-red-400/70' : 'text-slate-200'">
+                <td v-else class="py-3 px-3 text-right font-mono whitespace-nowrap" :class="item.profitPerUnit < 0 ? 'text-red-400' : 'text-slate-200'">
                   {{ formatIsk(item.profitPerUnit) }}
                 </td>
                 <td v-if="item.dailyVolume == null" class="py-3 px-3 text-right font-mono whitespace-nowrap text-amber-400 cursor-help" :title="t('industry.inventionUnknown.missing_daily_volume')">
@@ -964,7 +964,7 @@ onBeforeUnmount(() => {
                   {{ t('industry.inventionUnknown.label') }}
                 </td>
                 <td v-else class="py-3 px-3 text-right font-mono whitespace-nowrap" :class="[
-                  item.iskPerDay < 0 ? 'text-red-400/60' : idx === 0 && currentPage === 1 ? 'text-cyan-400 font-bold' : 'text-cyan-400 font-semibold',
+                  item.iskPerDay < 0 ? 'text-red-400' : idx === 0 && currentPage === 1 ? 'text-cyan-400 font-bold' : 'text-cyan-400 font-semibold',
                 ]">
                   {{ formatIsk(item.iskPerDay) }}
                 </td>

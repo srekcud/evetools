@@ -12,6 +12,11 @@
   body {
     font-variant-numeric: tabular-nums;
   }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cyan-400);
+    outline-offset: 2px;
+  }
 }
 
 /* Rajdhani - self-hosted (GDPR compliance, no Google Fonts) */
@@ -151,6 +156,7 @@
 
   --color-slate-500: #8796a6;
   --color-cyan-600: #007595;
+  --color-field-border: #6b7a90;
 
   --text-body: 0.875rem;
   --text-body--line-height: 1.25rem;
@@ -208,6 +214,16 @@
 
 @utility eve-card {
   @apply bg-slate-900 border border-slate-800 rounded-lg;
+}
+
+@utility field {
+  @apply border border-field-border
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400;
+}
+
+@utility reveal-on-hover {
+  @apply opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100
+    [@media(hover:none)]:opacity-100;
 }
 
 @utility btn-primary {

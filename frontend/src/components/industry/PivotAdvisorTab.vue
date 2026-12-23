@@ -184,7 +184,7 @@ function getMatrixCellData(row: { candidates: Record<number, { needed: number; s
             :id="`${uid}-runs`"
             type="number"
             min="1"
-            class="w-20 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2.5 text-sm font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+            class="w-20 bg-slate-800 field rounded-lg px-3 py-2.5 text-sm font-mono text-slate-200 focus:border-cyan-500"
           />
         </div>
         <div>
@@ -192,7 +192,7 @@ function getMatrixCellData(row: { candidates: Record<number, { needed: number; s
           <select
             v-model.number="selectedSystemId"
             :id="`${uid}-system`"
-            class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-cyan-500"
+            class="bg-slate-800 field rounded-lg px-3 py-2.5 text-sm text-slate-200 focus:border-cyan-500"
           >
             <option :value="null">--</option>
             <option v-for="sys in favoriteSystems" :key="sys.id" :value="sys.id">{{ sys.name }}</option>
@@ -482,7 +482,7 @@ function getMatrixCellData(row: { candidates: Record<number, { needed: number; s
             <select
               v-model="sortBy"
               :aria-label="t('industry.scanner.pivotAdvisor.sortBy')"
-              class="text-table-cell bg-slate-800 border border-slate-700 text-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:border-cyan-500"
+              class="text-table-cell bg-slate-800 field text-slate-300 rounded-lg px-2 py-1 focus:border-cyan-500"
             >
               <option value="score">{{ t('industry.scanner.pivotAdvisor.coverageMargin') }}</option>
               <option value="margin">{{ t('industry.scanner.pivotAdvisor.marginPercent') }}</option>

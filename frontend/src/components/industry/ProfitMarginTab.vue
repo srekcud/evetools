@@ -449,7 +449,7 @@ store.fetchUserSettings()
             :id="`${uid}-runs`"
             type="number"
             min="1"
-            class="w-20 bg-slate-800 border border-slate-700 rounded-sm px-3 py-1.5 text-sm font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+            class="w-20 bg-slate-800 field rounded-sm px-3 py-1.5 text-sm font-mono text-slate-200 focus:border-cyan-500"
           />
         </div>
         <div>
@@ -463,7 +463,7 @@ store.fetchUserSettings()
               max="10"
               :disabled="isT2"
               :class="[
-                'w-20 bg-slate-800 border border-slate-700 rounded-sm px-3 py-1.5 text-sm font-mono text-slate-200 focus:outline-none focus:border-cyan-500',
+                'w-20 bg-slate-800 field rounded-sm px-3 py-1.5 text-sm font-mono text-slate-200 focus:border-cyan-500',
                 isT2 ? 'opacity-50 cursor-not-allowed' : '',
               ]"
             />
@@ -484,7 +484,7 @@ store.fetchUserSettings()
               step="2"
               :disabled="isT2"
               :class="[
-                'w-20 bg-slate-800 border border-slate-700 rounded-sm px-3 py-1.5 text-sm font-mono text-slate-200 focus:outline-none focus:border-cyan-500',
+                'w-20 bg-slate-800 field rounded-sm px-3 py-1.5 text-sm font-mono text-slate-200 focus:border-cyan-500',
                 isT2 ? 'opacity-50 cursor-not-allowed' : '',
               ]"
             />
@@ -498,7 +498,7 @@ store.fetchUserSettings()
           <select
             v-model="selectedSolarSystemId"
             :id="`${uid}-system`"
-            class="bg-slate-800 border border-slate-700 rounded-sm px-3 py-1.5 text-sm text-slate-200 focus:outline-none focus:border-cyan-500"
+            class="bg-slate-800 field rounded-sm px-3 py-1.5 text-sm text-slate-200 focus:border-cyan-500"
           >
             <option :value="null">{{ t('industry.margins.defaultSystem') }}</option>
             <option v-for="sys in favoriteSystems" :key="sys.id" :value="sys.id">{{ sys.name }}</option>
@@ -589,7 +589,7 @@ store.fetchUserSettings()
       <!-- Unknown production cost: margins cannot be computed even if sell prices exist -->
       <div v-else-if="!loading && productionCostUnknownReasons.length > 0" class="eve-card p-6 text-center">
         <p v-for="reason in productionCostUnknownReasons" :key="reason" class="text-sm text-amber-400">{{ t(`industry.inventionUnknown.${reason}`) }}</p>
-        <p v-if="missingPriceTypeNames !== ''" class="mt-1 text-xs text-amber-400/80">{{ t('industry.inventionUnknown.missingPriceTypes', { types: missingPriceTypeNames }) }}</p>
+        <p v-if="missingPriceTypeNames !== ''" class="mt-1 text-xs text-amber-400">{{ t('industry.inventionUnknown.missingPriceTypes', { types: missingPriceTypeNames }) }}</p>
       </div>
 
       <!-- No market data -->

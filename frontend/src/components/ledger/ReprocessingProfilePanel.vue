@@ -76,7 +76,7 @@ function onSave() {
 
 watch(() => props.profile, applyProfile, { immediate: true })
 
-const fieldClass = 'w-full min-w-0 rounded-sm border border-slate-700 bg-slate-900 px-2 py-1 text-sm text-slate-200 focus:border-cyan-500/60 focus:outline-hidden disabled:opacity-40 disabled:cursor-not-allowed'
+const fieldClass = 'w-full min-w-0 rounded-sm field bg-slate-900 px-2 py-1 text-sm text-slate-200 focus:border-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed'
 const labelClass = 'block space-y-1'
 const labelTextClass = 'text-xs uppercase tracking-wider text-slate-500'
 </script>

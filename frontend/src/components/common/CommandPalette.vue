@@ -205,7 +205,7 @@ function onKeydown(event: KeyboardEvent): void {
           :aria-controls="listboxId"
           :aria-activedescendant="activeOptionId"
           :placeholder="t('commandPalette.placeholder')"
-          class="w-full bg-transparent px-4 py-3 text-slate-100 placeholder-slate-500 border-b border-slate-800 focus:outline-hidden"
+          class="w-full bg-transparent px-4 py-3 text-slate-100 placeholder-slate-500 border-b border-slate-800"
           @keydown="onKeydown"
         />
         <div :id="listboxId" role="listbox" tabindex="-1" :aria-label="t('commandPalette.title')" class="max-h-[50vh] overflow-y-auto" @mousedown.prevent @keydown="onKeydown">

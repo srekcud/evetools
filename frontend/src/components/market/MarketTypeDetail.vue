@@ -204,7 +204,7 @@ const price30dAgo = computed(() => {
           </template>
           <template v-else>---</template>
         </div>
-        <div class="text-xs text-amber-400/70 mt-1">
+        <div class="text-xs text-amber-400 mt-1">
           <template v-if="spreadPercent">{{ spreadPercent }}</template>
         </div>
       </div>

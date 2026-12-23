@@ -113,7 +113,7 @@ function rowKey(opportunity: ProductionOpportunity): string {
           :min="1"
           data-testid="opportunities-capital-input"
           :placeholder="t('industry.opportunities.capital.placeholder')"
-          class="w-36 px-2 py-1 bg-slate-900 border border-slate-700 rounded-sm text-right font-mono text-slate-100 normal-case tabular-nums focus:border-cyan-500 focus:outline-hidden"
+          class="w-36 px-2 py-1 bg-slate-900 field rounded-sm text-right font-mono text-slate-100 normal-case tabular-nums focus:border-cyan-500"
           @change="applyCapital"
         />
         {{ t('industry.opportunities.capital.unit') }}

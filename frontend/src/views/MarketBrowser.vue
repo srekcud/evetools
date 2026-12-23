@@ -139,7 +139,7 @@ const categoryPillClasses = (groupId: number): string => {
     return 'bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-500/40'
   }
   if (marketStore.excludedGroupIds.has(groupId)) {
-    return 'bg-red-500/10 text-red-400/50 line-through'
+    return 'bg-red-500/10 text-red-400 line-through'
   }
   return 'bg-slate-800/40 text-slate-500 hover:bg-slate-700/50 hover:text-slate-300'
 }

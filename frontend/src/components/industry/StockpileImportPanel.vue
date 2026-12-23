@@ -110,7 +110,7 @@ async function doImport(mode: 'replace' | 'merge'): Promise<void> {
                   :id="`${uid}-runs`"
                   type="number"
                   min="1"
-                  class="w-full bg-slate-800 border border-slate-700 text-slate-200 text-sm rounded-lg px-3 py-2.5 font-mono focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/30"
+                  class="w-full bg-slate-800 field text-slate-200 text-sm rounded-lg px-3 py-2.5 font-mono focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/30"
                 />
               </div>
               <div>
@@ -123,7 +123,7 @@ async function doImport(mode: 'replace' | 'merge'): Promise<void> {
                   type="number"
                   min="0"
                   max="10"
-                  class="w-full bg-slate-800 border border-slate-700 text-slate-200 text-sm rounded-lg px-3 py-2.5 font-mono focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/30"
+                  class="w-full bg-slate-800 field text-slate-200 text-sm rounded-lg px-3 py-2.5 font-mono focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/30"
                 />
               </div>
             </div>

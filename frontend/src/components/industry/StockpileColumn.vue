@@ -124,7 +124,7 @@ function onDeleteTarget(targetId: string): void {
               </span>
               <div class="flex items-center gap-1.5">
                 <button
-                  class="text-slate-500 hover:text-red-400 opacity-0 group-hover/item:opacity-100 lg:opacity-0 max-lg:opacity-100 transition-opacity p-0.5"
+                  class="text-slate-500 hover:text-red-400 opacity-0 group-hover/item:opacity-100 group-focus-within/item:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 lg:opacity-0 max-lg:opacity-100 transition-opacity p-0.5"
                   :title="t('common.actions.delete')"
                   @click="onDeleteTarget(item.id)"
                   :aria-label="t('common.actions.delete')"

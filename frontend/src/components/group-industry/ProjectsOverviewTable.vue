@@ -155,7 +155,7 @@ function awaitedOf(project: GroupProject): ProjectOverview['awaited'] | null {
           >
             <span
               class="inline-block min-w-8 rounded border px-2 py-0.5 font-mono text-xs"
-              :class="flowCellOf(project, column).active ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300' : 'border-slate-800 text-slate-600'"
+              :class="flowCellOf(project, column).active ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300' : 'border-slate-800 text-slate-500'"
             >{{ flowCellOf(project, column).text }}</span>
           </td>
           <td data-column="awaited" class="px-4 py-3">
@@ -164,7 +164,7 @@ function awaitedOf(project: GroupProject): ProjectOverview['awaited'] | null {
             <span v-else-if="awaitedOf(project)?.length === 0" class="text-slate-500">{{ t('groupIndustry.overview.esi') }}</span>
             <template v-else>
               <template v-for="(entry, index) in awaitedOf(project)" :key="entry.name">
-                <span v-if="index > 0" class="text-slate-600">{{ AWAITED_SEPARATOR }}</span>
+                <span v-if="index > 0" class="text-slate-600" aria-hidden="true">{{ AWAITED_SEPARATOR }}</span>
                 <span :class="entry.mine ? 'awaited-mine text-amber-400' : 'text-slate-400'">{{ entry.mine ? t('groupIndustry.overview.you') : entry.name }} {{ entry.count }}</span>
               </template>
             </template>

@@ -126,7 +126,7 @@ function rowClass(index: number): string[] {
       <span class="mb-1.5 block text-xs uppercase tracking-wider text-slate-500">{{ t('pi.planner.productions.addLabel') }}</span>
       <select
         data-testid="planner-add-select"
-        class="w-full rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-white focus:border-cyan-500 focus:outline-hidden"
+        class="w-full rounded-md field bg-slate-800 px-3 py-1.5 text-sm text-white focus:border-cyan-500"
         @change="onAdd"
       >
         <option value="">{{ t('pi.planner.productions.addPlaceholder') }}</option>
@@ -184,7 +184,7 @@ function rowClass(index: number): string[] {
                 step="any"
                 data-testid="planner-target-input"
                 :value="row.production.targetPerDay"
-                :class="['w-full rounded-md border bg-slate-800 px-2 py-1 font-mono-tech text-sm text-white focus:outline-hidden', invalidTargets[row.index] === true ? 'border-red-500/60' : 'border-slate-700 focus:border-cyan-500']"
+                :class="['w-full rounded-md border bg-slate-800 px-2 py-1 font-mono-tech text-sm text-white', invalidTargets[row.index] === true ? 'border-red-500/60' : 'border-field-border focus:border-cyan-500']"
                 @input="onTargetInput(row.index, $event)"
               />
             </template>

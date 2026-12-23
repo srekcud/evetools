@@ -200,7 +200,7 @@ watch(
     >{{ matchJobsError }}</p>
     <div v-if="failedCharacters.length > 0" class="mx-4 mt-3 rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3">
       <p class="text-sm text-amber-400">{{ t('groupIndustry.jobs.matchFailedCharacters') }}</p>
-      <ul class="mt-1 space-y-0.5 text-xs text-amber-400/80">
+      <ul class="mt-1 space-y-0.5 text-xs text-amber-400">
         <li v-for="failure in failedCharacters" :key="failure.characterName">
           <span class="font-medium">{{ failure.characterName }}</span>: {{ characterFailureReason(failure) }}
         </li>
@@ -208,7 +208,7 @@ watch(
     </div>
     <div v-if="failedLines.length > 0" class="mx-4 mt-3 rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3">
       <p class="text-sm text-amber-400">{{ t('groupIndustry.jobs.matchFailedLines') }}</p>
-      <ul class="mt-1 space-y-0.5 text-xs text-amber-400/80">
+      <ul class="mt-1 space-y-0.5 text-xs text-amber-400">
         <li v-for="(failure, index) in failedLines" :key="`${failure.typeId}-${failure.reason}-${index}`" data-testid="match-failed-line">
           <span class="font-medium">{{ failure.typeName }}</span>: {{ t(`groupIndustry.jobs.matchLineReasons.${failure.reason}`) }}
         </li>

@@ -184,7 +184,7 @@ function amountOf(value: number): string {
         <label :for="recipientFieldId" class="text-xs text-slate-400">{{ t('miningOperation.fleetStorage.recipient') }}</label>
         <select
           :id="recipientFieldId"
-          class="rounded-md border border-slate-700 bg-slate-950 px-2.5 py-2 text-sm text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400"
+          class="rounded-md field bg-slate-950 px-2.5 py-2 text-sm text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400"
           :value="fleetStorage.recipientMemberId ?? ''"
           @change="changeRecipient"
         >
@@ -198,7 +198,7 @@ function amountOf(value: number): string {
           :id="containerFieldId"
           type="text"
           maxlength="100"
-          class="rounded-md border border-slate-700 bg-slate-950 px-2.5 py-2 text-sm text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400"
+          class="rounded-md field bg-slate-950 px-2.5 py-2 text-sm text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400"
           :value="fleetStorage.containerName ?? ''"
           @change="changeContainer"
         />
@@ -245,7 +245,7 @@ function amountOf(value: number): string {
                   type="number"
                   min="0"
                   class="w-28 rounded-md border bg-slate-950 px-2 py-1 text-right font-mono text-sm disabled:cursor-not-allowed disabled:opacity-50"
-                  :class="exceeds(field) ? 'border-amber-500/60 text-amber-200' : 'border-slate-700 text-slate-100'"
+                  :class="exceeds(field) ? 'border-amber-500/60 text-amber-200' : 'border-field-border text-slate-100'"
                   :value="field.delivered"
                   :disabled="!canPress(declaration)"
                   :aria-label="field.typeName"

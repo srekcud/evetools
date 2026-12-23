@@ -72,7 +72,7 @@ async function record(): Promise<void> {
       rows="6"
       spellcheck="false"
       :placeholder="t('ledger.mining.moonChunks.value.paste.placeholder')"
-      class="w-full rounded-sm border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-200 placeholder:text-slate-600 focus:border-cyan-500/60 focus:outline-none"
+      class="w-full rounded-sm field bg-slate-950 px-3 py-2 font-mono text-sm text-slate-200 placeholder:text-slate-500 focus:border-cyan-500"
     />
     <ul v-if="refusals.length > 0" role="alert" class="space-y-1">
       <li

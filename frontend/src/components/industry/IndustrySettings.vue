@@ -45,7 +45,7 @@ function onMaxJobDurationChange(event: Event): void {
           type="number"
           min="0.5"
           step="0.1"
-          class="w-32 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:border-cyan-500"
+          class="w-32 bg-slate-800 field rounded-lg px-3 py-2 text-sm focus:border-cyan-500"
         />
         <p class="text-xs text-slate-500">{{ t('industry.config.maxJobDurationHint') }}</p>
       </div>

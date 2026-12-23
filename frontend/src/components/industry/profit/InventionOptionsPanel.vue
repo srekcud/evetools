@@ -139,7 +139,7 @@ function selectedDecryptorName(): string {
             <label class="flex items-center gap-1">{{ t('industry.margins.relicLabel') }}:
               <select
                 data-test="relic-select"
-                class="bg-slate-800 border border-slate-700 rounded-sm text-slate-200 px-1.5 py-0.5"
+                class="bg-slate-800 field rounded-sm text-slate-200 px-1.5 py-0.5"
                 :value="props.selectedRelicTypeId ?? ''"
                 @change="onRelicChange"
               >
@@ -151,7 +151,7 @@ function selectedDecryptorName(): string {
           <label class="flex items-center gap-1">{{ t('industry.margins.inventorLabel') }}:
             <select
               data-test="inventor-select"
-              class="bg-slate-800 border border-slate-700 rounded-sm text-slate-200 px-1.5 py-0.5"
+              class="bg-slate-800 field rounded-sm text-slate-200 px-1.5 py-0.5"
               :value="props.selectedInventorId ?? ''"
               @change="onInventorChange"
             >

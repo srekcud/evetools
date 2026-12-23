@@ -121,7 +121,7 @@ onMounted(oreTypes.load)
         rows="4"
         spellcheck="false"
         :placeholder="t('miningSite.scan.paste.placeholder')"
-        class="w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-2 font-mono text-xs text-slate-100"
+        class="w-full rounded-md field bg-slate-950 px-2 py-2 font-mono text-xs text-slate-100"
       ></textarea>
       <button
         type="button"
@@ -140,7 +140,7 @@ onMounted(oreTypes.load)
           v-model="line.typeId"
           name="typeId"
           :aria-label="t('miningSite.scan.type')"
-          class="min-w-0 flex-1 rounded-md border border-slate-700 bg-slate-950 px-2 py-2 text-sm text-slate-100"
+          class="min-w-0 flex-1 rounded-md field bg-slate-950 px-2 py-2 text-sm text-slate-100"
         >
           <option value="">{{ t('miningSite.scan.chooseType') }}</option>
           <option v-for="row in oreTypes.rows.value" :key="row.typeId" :value="String(row.typeId)">{{ row.typeName }}</option>
@@ -153,7 +153,7 @@ onMounted(oreTypes.load)
           autocomplete="off"
           :aria-label="t('miningSite.scan.units')"
           :placeholder="t('miningSite.scan.units')"
-          class="w-28 rounded-md border border-slate-700 bg-slate-950 px-2 py-2 text-right font-mono text-sm text-slate-100"
+          class="w-28 rounded-md field bg-slate-950 px-2 py-2 text-right font-mono text-sm text-slate-100"
         />
         <button
           type="button"

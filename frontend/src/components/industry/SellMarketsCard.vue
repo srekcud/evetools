@@ -82,7 +82,7 @@ function formatFeeRate(feeRate: number): string {
           :min="MINIMUM_QUANTITY"
           :max="MAXIMUM_QUANTITY"
           step="1"
-          class="w-28 px-2 py-1 bg-slate-900 border border-slate-700 rounded-sm text-right font-mono text-slate-100 normal-case tabular-nums focus:border-cyan-500 focus:outline-hidden"
+          class="w-28 px-2 py-1 bg-slate-900 field rounded-sm text-right font-mono text-slate-100 normal-case tabular-nums focus:border-cyan-500"
           @change="reloadForEditedQuantity"
         />
       </label>
@@ -128,7 +128,7 @@ function formatFeeRate(feeRate: number): string {
                   <span v-if="market.volumeKind === 'structure_estimate'" class="ml-1 text-xs font-sans text-slate-500">{{ t('industry.sellMarkets.capitalEstimate') }}</span>
                 </template>
               </td>
-              <td data-testid="sell-market-fees" class="py-2.5 px-3 text-right font-mono tabular-nums text-amber-400/70">
+              <td data-testid="sell-market-fees" class="py-2.5 px-3 text-right font-mono tabular-nums text-amber-400">
                 <SellMarketUnknownValue v-if="market.feeRate === null" :cause="t('industry.sellMarkets.unknown.noFees')" />
                 <template v-else>{{ formatFeeRate(market.feeRate) }}</template>
               </td>

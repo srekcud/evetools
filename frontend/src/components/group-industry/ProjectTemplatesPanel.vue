@@ -100,7 +100,7 @@ async function confirmDelete(): Promise<void> {
                 class="text-xs px-2 py-0.5 rounded border font-medium"
                 :class="template.sharedWithCorporation
                   ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/20'
-                  : 'bg-slate-700 text-slate-400 border-slate-600'"
+                  : 'bg-slate-700 text-slate-300 border-slate-600'"
               >{{ template.sharedWithCorporation ? t('groupIndustry.templates.scopeCorporation') : t('groupIndustry.templates.scopePersonal') }}</span>
             </td>
             <td data-testid="project-template-usage" class="py-2.5 px-2 text-center font-mono text-slate-300">

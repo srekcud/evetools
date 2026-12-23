@@ -113,9 +113,9 @@ function hasWalletProof(contribution: GroupContribution): boolean | null {
 }
 
 const WALLET_PROOF_BADGE_CLASSES: Record<WalletProofState, string> = {
-  complete: 'bg-emerald-500/10 text-emerald-400/70 border-emerald-500/15',
-  partial: 'bg-amber-500/10 text-amber-400/70 border-amber-500/15',
-  none: 'bg-red-500/10 text-red-400/70 border-red-500/15',
+  complete: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/15',
+  partial: 'bg-amber-500/10 text-amber-400 border-amber-500/15',
+  none: 'bg-red-500/10 text-red-400 border-red-500/15',
 }
 
 function isAwaitingUnits(contribution: GroupContribution): boolean {
@@ -246,7 +246,7 @@ onMounted(() => {
       <select
         v-model="typeFilter"
         :aria-label="t('a11y.zoneB.groupIndustry.contributionTypeFilter')"
-        class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-300 focus:border-cyan-500 focus:outline-none"
+        class="bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-300 focus:border-cyan-500"
       >
         <option value="all">{{ t('groupIndustry.contributions.table.allTypes') }}</option>
         <option v-for="type in CONTRIBUTION_TYPES" :key="type" :value="type">{{ t(`groupIndustry.contributions.typeLabels.${type}`) }}</option>
@@ -254,7 +254,7 @@ onMounted(() => {
       <select
         v-model="statusFilter"
         :aria-label="t('a11y.zoneB.groupIndustry.contributionStatusFilter')"
-        class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-300 focus:border-cyan-500 focus:outline-none"
+        class="bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-300 focus:border-cyan-500"
       >
         <option value="all">{{ t('groupIndustry.contributions.table.allStatuses') }}</option>
         <option v-for="status in CONTRIBUTION_STATUSES" :key="status" :value="status">{{ t(`groupIndustry.contributions.statusLabels.${status}`) }}</option>
@@ -263,7 +263,7 @@ onMounted(() => {
         v-model="walletProofFilter"
         data-testid="wallet-proof-filter"
         :aria-label="t('a11y.zoneB.groupIndustry.contributionWalletProofFilter')"
-        class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-300 focus:border-cyan-500 focus:outline-none"
+        class="bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-300 focus:border-cyan-500"
       >
         <option value="all">{{ t('groupIndustry.contributions.walletProofFilter.all') }}</option>
         <option value="backed">{{ t('groupIndustry.contributions.walletProofFilter.backed') }}</option>
@@ -367,7 +367,7 @@ onMounted(() => {
                       type="text"
                       maxlength="500"
                       :aria-label="t('groupIndustry.contributions.own.note')"
-                      class="mt-1 w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-300 focus:border-cyan-500 focus:outline-none"
+                      class="mt-1 w-full bg-slate-800 field rounded px-2 py-1 text-xs text-slate-300 focus:border-cyan-500"
                     />
                     <p v-else-if="contrib.note && contrib.bomItemTypeName" class="text-xs text-slate-500">{{ contrib.note }}</p>
                   </div>
@@ -382,7 +382,7 @@ onMounted(() => {
                   type="number"
                   min="1"
                   :aria-label="t('groupIndustry.contributions.own.quantity')"
-                  class="w-24 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-right text-sm text-slate-300 focus:border-cyan-500 focus:outline-none"
+                  class="w-24 bg-slate-800 field rounded px-2 py-1 text-right text-sm text-slate-300 focus:border-cyan-500"
                 />
                 <template v-else>{{ formatNumber(contrib.quantity, 0) }}</template>
               </td>
@@ -397,7 +397,7 @@ onMounted(() => {
                   v-model="editValue"
                   data-testid="edit-value"
                   :aria-label="t('groupIndustry.contributions.own.value')"
-                  class="w-32 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-right text-sm text-slate-300 focus:border-cyan-500 focus:outline-none"
+                  class="w-32 bg-slate-800 field rounded px-2 py-1 text-right text-sm text-slate-300 focus:border-cyan-500"
                 />
                 <template v-else-if="contrib.awaitingQuantity !== undefined && contrib.awaitingQuantity > 0">
                   <template v-if="contrib.estimatedValue !== null">{{ formatIsk(contrib.estimatedValue) }}</template>
@@ -421,7 +421,7 @@ onMounted(() => {
                   </span>
                   <span
                     v-if="isValueReadFromEsi(contrib)"
-                    class="whitespace-nowrap text-xs px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400/70 border border-emerald-500/15"
+                    class="whitespace-nowrap text-xs px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/15"
                   >ESI &#10003;</span>
                 </div>
               </td>
@@ -436,7 +436,7 @@ onMounted(() => {
                   </span>
                   <span
                     v-if="contrib.isAutoDetected"
-                    class="whitespace-nowrap text-xs px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400/70 border border-emerald-500/15"
+                    class="whitespace-nowrap text-xs px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/15"
                   >{{ t('groupIndustry.contributions.badges.autoDetected') }}</span>
                   <span
                     v-if="walletProof(contrib) !== null"
@@ -446,15 +446,15 @@ onMounted(() => {
                   >{{ walletProof(contrib)!.label }}</span>
                   <span
                     v-if="!contrib.isVerified && (contrib.isAutoDetected || isPending(contrib.status))"
-                    class="whitespace-nowrap text-xs px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400/70 border border-amber-500/15"
+                    class="whitespace-nowrap text-xs px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/15"
                   >{{ t('groupIndustry.contributions.badges.unverified') }}</span>
                   <span
                     v-if="isDeliveryConfirmedByHand(contrib)"
-                    class="whitespace-nowrap text-xs px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400/70 border border-amber-500/15"
+                    class="whitespace-nowrap text-xs px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/15"
                   >{{ t('groupIndustry.contributions.badges.deliveryConfirmedByHand') }}</span>
                   <span
                     v-if="contrib.duplicatesDerived"
-                    class="whitespace-nowrap text-xs px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400/70 border border-amber-500/15"
+                    class="whitespace-nowrap text-xs px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/15"
                   >{{ t('groupIndustry.contributions.duplicatesDerived') }}</span>
                 </div>
               </td>

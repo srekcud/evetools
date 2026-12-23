@@ -83,7 +83,7 @@ const { formatIsk } = useFormatters()
             </td>
             <td class="py-2.5 px-3 text-right font-mono tabular-nums" :class="row.isBest ? 'text-slate-100' : 'text-slate-300'">{{ formatIsk(row.revenue) }}<PartialPriceMarker :percent="row.coveragePercent" tooltip-key="industry.partialPrice.sellTooltip" /></td>
             <td v-if="row.fees === null" class="py-2.5 px-3 text-right font-mono text-slate-500 tabular-nums"><UnknownValue /></td>
-            <td v-else class="py-2.5 px-3 text-right font-mono text-amber-400 tabular-nums" :class="!row.isBest ? 'text-amber-400/70' : ''">-{{ formatIsk(Math.abs(row.fees)) }}</td>
+            <td v-else class="py-2.5 px-3 text-right font-mono text-amber-400 tabular-nums" :class="!row.isBest ? 'text-amber-400' : ''">-{{ formatIsk(Math.abs(row.fees)) }}</td>
             <td v-if="row.profit === null" class="py-2.5 px-3 text-right font-mono text-slate-500 tabular-nums"><UnknownValue /></td>
             <td v-else class="py-2.5 px-3 text-right font-mono tabular-nums" :class="[row.profit >= 0 ? 'text-emerald-400' : 'text-red-400', row.isBest ? 'font-bold' : '']">{{ row.profit >= 0 ? '+' : '' }}{{ formatIsk(row.profit) }}</td>
             <td v-if="row.margin == null" class="py-2.5 px-3 text-right font-mono text-slate-500 tabular-nums">{{ t('industry.inventionUnknown.label') }}</td>

@@ -193,7 +193,7 @@ onMounted(async () => {
             :min="THRESHOLD_MIN_MINUTES"
             :max="THRESHOLD_MAX_MINUTES"
             :disabled="!pref.enabled"
-            class="w-16 px-2 py-1 text-xs text-center bg-slate-800 border border-slate-700 rounded-md text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed focus:border-cyan-500/50 focus:outline-none"
+            class="w-16 px-2 py-1 text-xs text-center bg-slate-800 field rounded-md text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed focus:border-cyan-500"
             :aria-label="t('a11y.zoneC.notifications.thresholdInput', { category: t(`notificationHub.categories.${pref.category}`) })"
             :placeholder="t('notificationHub.settingsModal.threshold')"
           />

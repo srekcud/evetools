@@ -49,7 +49,7 @@ const PROFIT_CAPTION_KEYS: Record<WorkshopProjectProfitStatus, string> = {
   unknown: 'industry.workshop.profit.unknown',
 }
 const STATUS_CLASSES: Record<GroupProjectStatus, string> = {
-  draft: 'bg-slate-700 text-slate-400 border-slate-600',
+  draft: 'bg-slate-700 text-slate-300 border-slate-600',
   published: 'bg-violet-500/15 text-violet-400 border-violet-500/20',
   in_progress: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/20',
   selling: 'bg-violet-500/15 text-violet-400 border-violet-500/20',

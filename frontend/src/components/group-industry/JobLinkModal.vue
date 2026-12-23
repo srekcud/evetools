@@ -134,7 +134,7 @@ function link(job: AvailableJob): void {
                     :max="job.remainingRuns"
                     :value="runsToAssignOf(job)"
                     :aria-label="t('groupIndustry.jobs.runsToAssign')"
-                    class="ml-2 w-16 px-1 py-0.5 rounded-sm text-xs text-right font-mono bg-slate-900 border border-slate-700 text-slate-200"
+                    class="ml-2 w-16 px-1 py-0.5 rounded-sm text-xs text-right font-mono bg-slate-900 field text-slate-200"
                     @input="setRunsToAssign(job, $event)"
                   />
                   <button

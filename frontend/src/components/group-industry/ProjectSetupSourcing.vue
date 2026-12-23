@@ -207,7 +207,7 @@ const gapLabel = computed(() => {
                   </template>
                   <p v-if="!row.options[option]!.eligible" class="mt-0.5 text-xs text-red-300">{{ stockLabelOf(row.options[option]!) }}</p>
                 </td>
-                <td v-else class="p-2 text-slate-600">—</td>
+                <td v-else class="p-2 text-slate-500">—</td>
               </template>
             </tr>
           </template>

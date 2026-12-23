@@ -90,7 +90,7 @@ async function submit(): Promise<void> {
           type="text"
           maxlength="255"
           :placeholder="t('groupIndustry.templates.namePlaceholder')"
-          class="form-input w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500"
+          class="form-input w-full bg-slate-800 field rounded-lg px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500"
           @keydown.enter="submit"
         />
       </div>

@@ -80,7 +80,7 @@ const addIconClass = props.accentColor === 'amber' ? 'text-amber-500' : 'text-cy
         @input="onSearchInput"
         type="text"
         :placeholder="searchPlaceholder"
-        :class="['w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-hidden pr-10', focusClass]"
+        :class="['w-full bg-slate-800 field rounded-lg px-4 py-2 text-sm pr-10', focusClass]"
       />
       <div v-if="isSearching" class="absolute right-3 top-2.5">
         <svg :class="['w-5 h-5 animate-spin', spinnerClass]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -99,7 +99,7 @@ const addIconClass = props.accentColor === 'amber' ? 'text-amber-500' : 'text-cy
         class="w-full px-4 py-2 text-left hover:bg-slate-700 text-sm flex items-center justify-between group disabled:opacity-50"
       >
         <span>{{ typeNameLabel(result.typeName, result.typeId) }}</span>
-        <svg :class="['w-4 h-4 opacity-0 group-hover:opacity-100', addIconClass]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg :class="['w-4 h-4 reveal-on-hover', addIconClass]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
         </svg>
       </button>

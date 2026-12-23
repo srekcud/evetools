@@ -67,7 +67,7 @@ watch(() => props.show, (show) => {
           type="text"
           :maxlength="LABEL_MAX_LENGTH"
           autocomplete="off"
-          class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
+          class="w-full rounded-md field bg-slate-950 px-3 py-2 text-slate-100"
         />
       </div>
 

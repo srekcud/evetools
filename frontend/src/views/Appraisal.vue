@@ -551,7 +551,7 @@ async function shareAppraisal(): Promise<void> {
                 <IskInput
                   :id="transportCostFieldId"
                   v-model="transportCostPerM3"
-                  class="w-28 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 text-[13px] focus:outline-hidden focus:border-cyan-500/50 font-mono"
+                  class="w-28 bg-slate-800 field rounded-lg px-3 py-2 text-slate-200 text-[13px] focus:border-cyan-500 font-mono"
                 />
               </div>
 

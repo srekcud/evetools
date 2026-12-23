@@ -332,7 +332,7 @@ onMounted(() => {
               :id="saleTypeNameFieldId"
               data-testid="sale-item-select"
               :value="pickedItemTypeId ?? ''"
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500 focus:outline-none"
+              class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500"
               @change="pickItem(($event.target as HTMLSelectElement).value === '' ? null : Number(($event.target as HTMLSelectElement).value))"
             >
               <option value="">{{ t('groupIndustry.sales.chooseItem') }}</option>
@@ -348,7 +348,7 @@ onMounted(() => {
               v-model="saleForm.typeName"
               type="text"
               :placeholder="t('groupIndustry.sales.form.itemNamePlaceholder')"
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+              class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:border-cyan-500"
             />
           </div>
           <div>
@@ -358,7 +358,7 @@ onMounted(() => {
               v-model.number="saleForm.quantity"
               type="number"
               min="1"
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:border-cyan-500 focus:outline-none"
+              class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:border-cyan-500"
             />
           </div>
           <div>
@@ -367,7 +367,7 @@ onMounted(() => {
               :id="saleUnitPriceFieldId"
               v-model="saleForm.unitPrice"
               :disabled="correctedSaleIsLinked"
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:border-cyan-500 focus:outline-none disabled:opacity-50"
+              class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:border-cyan-500 disabled:opacity-50"
             />
           </div>
           <div>
@@ -375,7 +375,7 @@ onMounted(() => {
             <select
               :id="saleChannelFieldId"
               v-model="saleForm.channel"
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500 focus:outline-none"
+              class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500"
             >
               <option v-for="channel in SALE_CHANNELS" :key="channel" :value="channel">{{ t(`groupIndustry.sales.channels.${channel}`) }}</option>
             </select>
@@ -387,7 +387,7 @@ onMounted(() => {
               v-model="saleForm.venue"
               type="text"
               :placeholder="t('groupIndustry.sales.form.venuePlaceholder')"
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+              class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:border-cyan-500"
             />
           </div>
           <div>
@@ -396,7 +396,7 @@ onMounted(() => {
               :id="saleSellerFieldId"
               v-model="chosenSellerCharacterId"
               :disabled="correctedSaleIsLinked"
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500 focus:outline-none disabled:opacity-50"
+              class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500 disabled:opacity-50"
             >
               <option :value="null">{{ t('groupIndustry.sales.unknownSellerOption') }}</option>
               <option v-for="character in myCharacters" :key="character.eveCharacterId" :value="character.eveCharacterId">{{ character.name }}</option>

@@ -706,7 +706,7 @@ function handleClose() {
                 type="text"
                 :aria-label="t('groupIndustry.modals.newProject.searchPlaceholder')"
                 :placeholder="t('groupIndustry.modals.newProject.searchPlaceholder')"
-                class="form-input w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500"
+                class="form-input w-full bg-slate-800 field rounded-lg px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500"
                 @input="onSearchInput"
                 @focus="onSearchFocus"
                 @blur="onSearchBlur"
@@ -747,7 +747,7 @@ function handleClose() {
               max="10"
               placeholder="ME"
               title="ME"
-              class="form-input w-16 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2.5 text-sm text-slate-200 font-mono text-center"
+              class="form-input w-16 bg-slate-800 field rounded-lg px-2.5 py-2.5 text-sm text-slate-200 font-mono text-center"
             />
             <input
               v-model.number="itemTe"
@@ -757,7 +757,7 @@ function handleClose() {
               max="20"
               placeholder="TE"
               title="TE"
-              class="form-input w-16 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2.5 text-sm text-slate-200 font-mono text-center"
+              class="form-input w-16 bg-slate-800 field rounded-lg px-2.5 py-2.5 text-sm text-slate-200 font-mono text-center"
             />
             <input
               v-model.number="itemRuns"
@@ -765,7 +765,7 @@ function handleClose() {
               min="1"
               :placeholder="t('groupIndustry.modals.newProject.columnRuns')"
               :title="t('groupIndustry.modals.newProject.columnRuns')"
-              class="form-input w-20 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2.5 text-sm text-slate-200 font-mono text-center"
+              class="form-input w-20 bg-slate-800 field rounded-lg px-2.5 py-2.5 text-sm text-slate-200 font-mono text-center"
             />
             <button
               class="btn-action px-3 py-2.5 btn-primary text-sm flex-shrink-0 whitespace-nowrap"
@@ -794,7 +794,7 @@ function handleClose() {
             :aria-label="t('groupIndustry.modals.newProject.itemsLabel')"
             rows="5"
             :placeholder="t('groupIndustry.modals.newProject.bulkPlaceholder')"
-            class="form-input w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-sm text-slate-200 font-mono placeholder-slate-500 resize-none"
+            class="form-input w-full bg-slate-800 field rounded-lg px-4 py-3 text-sm text-slate-200 font-mono placeholder-slate-500 resize-none"
             style="font-variant-numeric: tabular-nums;"
           ></textarea>
           <div class="mt-2 space-y-2 text-xs text-slate-400" data-testid="bulk-format-anatomy">
@@ -971,7 +971,7 @@ function handleClose() {
                     <label v-if="relicsOf(item.typeId).length > 0" class="mt-1 flex items-center gap-1 text-xs text-slate-500">{{ t('industry.margins.relicLabel') }}:
                       <select
                         :data-testid="`item-relic-select-${item.typeId}`"
-                        class="min-w-0 bg-slate-800 border border-slate-700 rounded-sm text-slate-200 px-1.5 py-0.5"
+                        class="min-w-0 bg-slate-800 field rounded-sm text-slate-200 px-1.5 py-0.5"
                         :value="item.inventionSourceTypeId ?? relicsOf(item.typeId)[0].typeId"
                         @change="onRelicChange(item, $event)"
                       >
@@ -986,7 +986,7 @@ function handleClose() {
                       type="number"
                       min="0"
                       max="10"
-                      class="w-12 bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-xs text-slate-200 font-mono text-center focus:border-cyan-500 focus:outline-none"
+                      class="w-12 bg-slate-900 field rounded px-1.5 py-1 text-xs text-slate-200 font-mono text-center focus:border-cyan-500"
                     />
                   </td>
                   <td class="py-2 px-2 text-center">
@@ -996,7 +996,7 @@ function handleClose() {
                       type="number"
                       min="0"
                       max="20"
-                      class="w-12 bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-xs text-slate-200 font-mono text-center focus:border-cyan-500 focus:outline-none"
+                      class="w-12 bg-slate-900 field rounded px-1.5 py-1 text-xs text-slate-200 font-mono text-center focus:border-cyan-500"
                     />
                   </td>
                   <td class="py-2 px-2 text-center">
@@ -1005,7 +1005,7 @@ function handleClose() {
                       :aria-label="`${item.typeName} ${t('groupIndustry.modals.newProject.columnRuns')}`"
                       type="number"
                       min="1"
-                      class="w-16 bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-xs text-slate-200 font-mono text-center focus:border-cyan-500 focus:outline-none"
+                      class="w-16 bg-slate-900 field rounded px-1.5 py-1 text-xs text-slate-200 font-mono text-center focus:border-cyan-500"
                       style="font-variant-numeric: tabular-nums;"
                     />
                   </td>
@@ -1066,7 +1066,7 @@ function handleClose() {
           v-model="projectName"
           type="text"
           :placeholder="t('groupIndustry.modals.newProject.namePlaceholder')"
-          class="form-input w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500"
+          class="form-input w-full bg-slate-800 field rounded-lg px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500"
         />
       </div>
 
@@ -1192,7 +1192,7 @@ function handleClose() {
           v-model="containerNames"
           rows="2"
           :placeholder="t('groupIndustry.modals.newProject.containerPlaceholder')"
-          class="form-input w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500"
+          class="form-input w-full bg-slate-800 field rounded-lg px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500"
         />
         <p class="text-xs text-slate-500 mt-1.5">{{ t('groupIndustry.modals.newProject.containerHint') }}</p>
       </div>
@@ -1259,7 +1259,7 @@ function handleClose() {
                       v-model.number="rate.value"
                       :aria-label="t(lineRentalRateLabelKey(rate.key))"
                       type="text"
-                      class="w-24 bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-sm text-slate-200 font-mono text-right focus:border-cyan-500 focus:outline-none"
+                      class="w-24 bg-slate-900 field rounded px-2.5 py-1 text-sm text-slate-200 font-mono text-right focus:border-cyan-500"
                       style="font-variant-numeric: tabular-nums;"
                       @input="lineRentalEdited = true"
                     />

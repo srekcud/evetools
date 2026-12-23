@@ -89,7 +89,7 @@ function submit(): void {
         <select
           v-model="draft.period"
           data-field="period"
-          class="rounded-sm border border-slate-700 bg-slate-800 px-2 py-1 text-sm normal-case tracking-normal text-slate-200"
+          class="rounded-sm field bg-slate-800 px-2 py-1 text-sm normal-case tracking-normal text-slate-200"
         >
           <option v-for="period in PERIODS" :key="period" :value="period">{{ t(`ledger.mining.moonTax.refinery.periods.${period}`) }}</option>
         </select>
@@ -100,7 +100,7 @@ function submit(): void {
         <select
           v-model.number="draft.walletDivision"
           data-field="walletDivision"
-          class="rounded-sm border border-slate-700 bg-slate-800 px-2 py-1 text-sm normal-case tracking-normal text-slate-200"
+          class="rounded-sm field bg-slate-800 px-2 py-1 text-sm normal-case tracking-normal text-slate-200"
         >
           <option value="" disabled>{{ t('ledger.mining.moonTax.refinery.chooseDivision') }}</option>
           <option v-for="division in WALLET_DIVISIONS" :key="division" :value="division">{{ division }}</option>
@@ -118,7 +118,7 @@ function submit(): void {
           :min="MIN_TAX_RATE"
           :max="MAX_TAX_RATE"
           :step="TAX_RATE_STEP"
-          class="w-full rounded-sm border border-slate-700 bg-slate-800 px-2 py-1 text-right text-sm text-slate-200 focus:border-cyan-500/60 focus:outline-hidden"
+          class="w-full rounded-sm field bg-slate-800 px-2 py-1 text-right text-sm text-slate-200 focus:border-cyan-500"
         />
       </label>
     </div>

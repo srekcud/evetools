@@ -107,7 +107,7 @@ const chipIdleClass = 'bg-slate-900 border-slate-700 text-slate-400 hover:text-s
         :value="props.selectedCharacterId"
         :aria-label="t('assets.selectCharacter')"
         @change="emit('update:selectedCharacterId', ($event.target as HTMLSelectElement).value)"
-        class="bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-hidden focus:border-cyan-500"
+        class="bg-slate-900 field rounded-lg px-4 py-2 text-sm focus:border-cyan-500"
       >
         <option v-for="char in props.characters" :key="char.id" :value="char.id">
           {{ char.name }} {{ char.isMain ? t('assets.mainCharacterSuffix') : '' }}
@@ -125,7 +125,7 @@ const chipIdleClass = 'bg-slate-900 border-slate-700 text-slate-400 hover:text-s
           type="text"
           :aria-label="t('assets.searchPlaceholder')"
           :placeholder="t('assets.searchPlaceholder')"
-          class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-10 pr-4 py-2 text-sm focus:outline-hidden focus:border-cyan-500"
+          class="w-full bg-slate-900 field rounded-lg pl-10 pr-4 py-2 text-sm focus:border-cyan-500"
         />
       </div>
     </div>
@@ -138,7 +138,7 @@ const chipIdleClass = 'bg-slate-900 border-slate-700 text-slate-400 hover:text-s
           :value="props.selectedSolarSystem"
           :aria-label="t('assets.solarSystem')"
           @change="emit('update:selectedSolarSystem', ($event.target as HTMLSelectElement).value)"
-          class="bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 pr-8 text-sm focus:outline-hidden focus:border-cyan-500 min-w-[200px]"
+          class="bg-slate-900 field rounded-lg px-4 py-2 pr-8 text-sm focus:border-cyan-500 min-w-[200px]"
         >
           <option value="">{{ t('assets.allSystems') }} ({{ props.solarSystems.length }})</option>
           <option v-for="system in props.solarSystems" :key="system" :value="system">
@@ -153,7 +153,7 @@ const chipIdleClass = 'bg-slate-900 border-slate-700 text-slate-400 hover:text-s
           :value="props.selectedLocation"
           :aria-label="t('assets.location')"
           @change="emit('update:selectedLocation', ($event.target as HTMLSelectElement).value)"
-          class="bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 pr-8 text-sm focus:outline-hidden focus:border-cyan-500 min-w-[250px]"
+          class="bg-slate-900 field rounded-lg px-4 py-2 pr-8 text-sm focus:border-cyan-500 min-w-[250px]"
         >
           <option value="">{{ t('assets.allLocations') }} ({{ props.locations.length }})</option>
           <option v-for="loc in props.locations" :key="loc.name" :value="loc.name">

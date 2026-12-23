@@ -127,7 +127,7 @@ function onExportTaxBlur(event: Event) {
           :value="exportTax.toFixed(0)"
           min="0"
           step="100"
-          class="w-20 bg-slate-800/50 border border-slate-600 rounded-lg px-2 py-2 text-sm text-slate-200 text-right focus:outline-hidden focus:border-cyan-500/50"
+          class="w-20 bg-slate-800/50 border border-slate-600 rounded-lg px-2 py-2 text-sm text-slate-200 text-right focus:border-cyan-500"
           :title="t('ledger.mining.exportTaxTooltip')"
           @change="onExportTaxInput"
           @blur="onExportTaxBlur"
@@ -146,10 +146,10 @@ function onExportTaxBlur(event: Event) {
           :placeholder="structure.id ? structure.name : 'C-J6MT - 1st Taj Mahgoon (defaut)'"
           :title="structure.id ? structure.name : undefined"
           :class="[
-            'w-full max-w-80 sm:w-80 rounded-lg pl-3 pr-10 py-2 text-sm truncate focus:outline-hidden',
+            'w-full max-w-80 sm:w-80 rounded-lg pl-3 pr-10 py-2 text-sm truncate',
             structure.id
               ? 'bg-slate-800/50 border-2 border-cyan-500/50 text-cyan-400 placeholder-cyan-400'
-              : 'bg-slate-800/50 border border-slate-600 text-slate-200 placeholder-slate-400 focus:border-cyan-500/50'
+              : 'bg-slate-800/50 border border-slate-600 text-slate-200 placeholder-slate-400 focus:border-cyan-500'
           ]"
           @focus="showStructureDropdown = true"
           @blur="onStructureInputBlur"

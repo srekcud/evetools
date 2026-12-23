@@ -316,6 +316,8 @@
     "realtimeEventsWillAppear": "Real-time events will appear here",
     "mercureConnected": "Mercure connected",
     "disconnected": "Disconnected",
+    "liveUpdatesConnected": "Live updates connected",
+    "liveUpdatesDisconnected": "Live updates disconnected",
     "todo": {
       "title": "To do",
       "charactersToReconnect": "{count} character to reconnect | {count} characters to reconnect",

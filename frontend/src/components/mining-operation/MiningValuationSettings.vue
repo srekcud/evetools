@@ -218,7 +218,7 @@ watch(structureQuery, (query) => {
             :id="ids.structure"
             v-model="structureQuery"
             type="text"
-            class="w-full rounded-sm border border-slate-700 bg-slate-950 px-2 py-1 text-sm text-slate-100"
+            class="w-full rounded-sm field bg-slate-950 px-2 py-1 text-sm text-slate-100"
             :placeholder="t('miningOperation.valuation.structureSearch')"
             @focus="structureDropdownOpen = true"
             @blur="closeStructureDropdownSoon"
@@ -256,7 +256,7 @@ watch(structureQuery, (query) => {
           max="100"
           step="0.01"
           :disabled="!editable"
-          class="w-28 rounded-sm border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-sm text-slate-100"
+          class="w-28 rounded-sm field bg-slate-950 px-2 py-1 font-mono text-sm text-slate-100"
         >
         <span class="text-sm text-slate-400">%</span>
       </div>
@@ -267,14 +267,14 @@ watch(structureQuery, (query) => {
       <div class="space-y-1">
         <label :for="ids.boosterCut" class="block text-xs uppercase tracking-wider text-slate-400">{{ t('miningOperation.valuation.boosterCut') }}</label>
         <div class="flex items-center gap-2">
-          <input :id="ids.boosterCut" v-model.number="form.boosterCutPercent" type="number" min="0" max="100" step="1" :disabled="cutsDisabled" class="w-24 rounded-sm border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-sm text-slate-100 disabled:opacity-50">
+          <input :id="ids.boosterCut" v-model.number="form.boosterCutPercent" type="number" min="0" max="100" step="1" :disabled="cutsDisabled" class="w-24 rounded-sm field bg-slate-950 px-2 py-1 font-mono text-sm text-slate-100 disabled:opacity-50">
           <span class="text-sm text-slate-400">%</span>
         </div>
       </div>
       <div class="space-y-1">
         <label :for="ids.corporationCut" class="block text-xs uppercase tracking-wider text-slate-400">{{ t('miningOperation.valuation.corporationCut') }}</label>
         <div class="flex items-center gap-2">
-          <input :id="ids.corporationCut" v-model.number="form.corporationCutPercent" type="number" min="0" max="100" step="1" :disabled="cutsDisabled || !corporationKnown" class="w-24 rounded-sm border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-sm text-slate-100 disabled:opacity-50">
+          <input :id="ids.corporationCut" v-model.number="form.corporationCutPercent" type="number" min="0" max="100" step="1" :disabled="cutsDisabled || !corporationKnown" class="w-24 rounded-sm field bg-slate-950 px-2 py-1 font-mono text-sm text-slate-100 disabled:opacity-50">
           <span class="text-sm text-slate-400">%</span>
         </div>
       </div>
@@ -284,7 +284,7 @@ watch(structureQuery, (query) => {
 
     <div class="space-y-1">
       <label :for="ids.booster" class="block text-xs uppercase tracking-wider text-slate-400">{{ t('miningOperation.valuation.booster') }}</label>
-      <select :id="ids.booster" v-model="form.boosterMemberId" :disabled="cutsDisabled" class="w-full rounded-sm border border-slate-700 bg-slate-950 px-2 py-1 text-sm text-slate-100 disabled:opacity-50">
+      <select :id="ids.booster" v-model="form.boosterMemberId" :disabled="cutsDisabled" class="w-full rounded-sm field bg-slate-950 px-2 py-1 text-sm text-slate-100 disabled:opacity-50">
         <option :value="null">{{ t('miningOperation.valuation.noBooster') }}</option>
         <option v-for="member in acceptedMembers" :key="member.id" :value="member.id">{{ member.characterName }}</option>
       </select>

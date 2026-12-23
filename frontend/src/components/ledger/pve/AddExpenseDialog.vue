@@ -84,7 +84,7 @@ defineExpose({ resetForm })
         <select
           :id="`${formFieldIdPrefix}-type`"
           v-model="newExpense.type"
-          class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-hidden focus:border-cyan-500"
+          class="w-full bg-slate-800 field rounded-lg px-4 py-2 text-sm focus:border-cyan-500"
         >
           <option v-for="et in expenseTypes" :key="et.value" :value="et.value">{{ et.label }}</option>
         </select>
@@ -99,8 +99,8 @@ defineExpose({ resetForm })
           type="text"
           :placeholder="t('pve.descriptionPlaceholder')"
           :class="[
-            'w-full bg-slate-800 border rounded-lg px-4 py-2 text-sm focus:outline-hidden',
-            formErrors.description ? 'border-red-500 focus:border-red-500' : 'border-slate-700 focus:border-cyan-500'
+            'w-full bg-slate-800 border rounded-lg px-4 py-2 text-sm',
+            formErrors.description ? 'border-red-500 focus:border-red-500' : 'border-field-border focus:border-cyan-500'
           ]"
         />
         <p v-if="formErrors.description" class="text-red-400 text-xs mt-1">{{ formErrors.description }}</p>
@@ -114,8 +114,8 @@ defineExpose({ resetForm })
           v-model="newExpense.amount"
           placeholder="150000000"
           :class="[
-            'w-full bg-slate-800 border rounded-lg px-4 py-2 text-sm focus:outline-hidden',
-            formErrors.amount ? 'border-red-500 focus:border-red-500' : 'border-slate-700 focus:border-cyan-500'
+            'w-full bg-slate-800 border rounded-lg px-4 py-2 text-sm',
+            formErrors.amount ? 'border-red-500 focus:border-red-500' : 'border-field-border focus:border-cyan-500'
           ]"
         />
         <p v-if="formErrors.amount" class="text-red-400 text-xs mt-1">{{ formErrors.amount }}</p>
@@ -128,7 +128,7 @@ defineExpose({ resetForm })
           :id="`${formFieldIdPrefix}-date`"
           v-model="newExpense.date"
           type="date"
-          class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-hidden focus:border-cyan-500"
+          class="w-full bg-slate-800 field rounded-lg px-4 py-2 text-sm focus:border-cyan-500"
         />
       </div>
     </div>

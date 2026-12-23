@@ -294,7 +294,7 @@ onMounted(() => {
                     <span
                       v-for="sale in duplicatedSalesOf(suggestion)"
                       :key="sale.id"
-                      class="text-xs text-amber-400/80"
+                      class="text-xs text-amber-400"
                     >{{ t('groupIndustry.saleSuggestions.duplicateOf', { date: formatDate(sale.soldAt), total: formatNumber(sale.totalPrice, 0) }) }}</span>
                   </div>
                   <input
@@ -304,7 +304,7 @@ onMounted(() => {
                     :max="suggestion.quantity"
                     :placeholder="String(suggestion.quantity)"
                     :aria-label="t('groupIndustry.saleSuggestions.quantityLabel')"
-                    class="w-24 bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200 font-mono focus:border-cyan-500 focus:outline-none"
+                    class="w-24 bg-slate-800 field rounded-lg px-3 py-1.5 text-sm text-slate-200 font-mono focus:border-cyan-500"
                   />
                   <button
                     :disabled="recordingDisabled || recordingTransactionId !== null || isRecordingAll"

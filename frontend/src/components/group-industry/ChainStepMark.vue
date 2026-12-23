@@ -70,7 +70,7 @@ async function remove(): Promise<void> {
         v-model="state"
         data-testid="chain-step-mark-state"
         :aria-label="t('groupIndustry.chain.mark.title')"
-        class="bg-slate-900 border border-slate-700 rounded-sm px-1 py-0.5 text-xs text-slate-300 focus:border-cyan-500 focus:outline-none"
+        class="bg-slate-900 field rounded-sm px-1 py-0.5 text-xs text-slate-300 focus:border-cyan-500"
       >
         <option v-for="option in STATES" :key="option" :value="option">{{ t(`groupIndustry.chain.mark.${option}`) }}</option>
       </select>
@@ -83,7 +83,7 @@ async function remove(): Promise<void> {
         step="1"
         required
         :aria-label="t('groupIndustry.chain.mark.runs')"
-        class="w-14 bg-slate-900 border border-slate-700 rounded-sm px-1 py-0.5 text-xs font-mono text-slate-300 focus:border-cyan-500 focus:outline-none"
+        class="w-14 bg-slate-900 field rounded-sm px-1 py-0.5 text-xs font-mono text-slate-300 focus:border-cyan-500"
       />
       <button
         type="submit"

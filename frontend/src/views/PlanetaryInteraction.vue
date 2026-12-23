@@ -447,7 +447,7 @@ async function toggleColony(colonyId: string): Promise<void> {
             <select
               v-model="colonySortMode"
               data-testid="sort-select"
-              class="px-2 py-1 bg-slate-900 border border-slate-800 rounded-lg text-xs font-semibold text-slate-300 focus:outline-none focus:border-cyan-500"
+              class="px-2 py-1 bg-slate-900 border border-slate-800 rounded-lg text-xs font-semibold text-slate-300 focus:border-cyan-500"
             >
               <option v-for="mode in COLONY_SORT_MODES" :key="mode" :value="mode">{{ t(`pi.sort.${mode}`) }}</option>
             </select>

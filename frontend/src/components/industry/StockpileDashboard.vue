@@ -293,7 +293,7 @@ onMounted(async () => {
               <div v-if="hasBottleneck" class="text-lg font-bold text-red-400">
                 {{ kpis!.bottleneck!.typeName }}
               </div>
-              <div v-if="hasBottleneck" class="text-xs text-red-400/70">
+              <div v-if="hasBottleneck" class="text-xs text-red-400">
                 {{ t('industry.stockpile.kpi.blocksProducts', {
                   percent: kpis!.bottleneck!.percent,
                   count: kpis!.bottleneck!.blocksProducts,

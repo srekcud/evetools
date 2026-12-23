@@ -121,7 +121,7 @@ async function create(): Promise<void> {
         <select
           data-testid="planets-layout-planet-type"
           :value="selectedName"
-          class="rounded-md border border-slate-700 bg-slate-800 px-2 py-1 text-xs text-white focus:border-cyan-500 focus:outline-hidden"
+          class="rounded-md field bg-slate-800 px-2 py-1 text-xs text-white focus:border-cyan-500"
           @change="onPlanetTypeChange"
         >
           <option v-for="planetTypeName in row.planetTypes" :key="planetTypeName" :value="planetTypeName">{{ planetTypeName }}</option>

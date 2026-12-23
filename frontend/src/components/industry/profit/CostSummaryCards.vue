@@ -29,8 +29,8 @@ function signedCost(cost: number | null): string {
 
 function profitColor(value: number | null, muted: boolean = false): string {
   if (value == null) return 'text-slate-500'
-  if (value >= 0) return muted ? 'text-emerald-400/70' : 'text-emerald-400'
-  return muted ? 'text-red-400/70' : 'text-red-400'
+  if (value >= 0) return muted ? 'text-emerald-400' : 'text-emerald-400'
+  return muted ? 'text-red-400' : 'text-red-400'
 }
 </script>
 

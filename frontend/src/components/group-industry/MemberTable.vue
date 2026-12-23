@@ -49,7 +49,7 @@ const confirmModal = ref({
 const ROLE_BADGE_CLASSES: Record<GroupMemberRole, string> = {
   owner: 'bg-amber-500/15 text-amber-400 border-amber-500/25',
   admin: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/25',
-  member: 'bg-slate-700 text-slate-400 border-slate-600',
+  member: 'bg-slate-700 text-slate-300 border-slate-600',
 }
 
 function statusLabel(member: GroupMember): string {
@@ -223,14 +223,14 @@ onMounted(() => {
                 >{{ t('groupIndustry.members.confirm.demote') }}</button>
                 <!-- Kick -->
                 <button
-                  class="px-2.5 py-1 rounded bg-red-600/10 text-red-400/70 text-xs font-medium hover:bg-red-600/20 hover:text-red-400 transition-colors border border-red-600/20"
+                  class="px-2.5 py-1 rounded bg-red-600/10 text-red-400 text-xs font-medium hover:bg-red-600/20 hover:text-red-400 transition-colors border border-red-600/20"
                   @click="confirmKick(member)"
                 >{{ t('groupIndustry.members.confirm.kick') }}</button>
               </div>
               <!-- Leave button for the current user -->
               <div v-else-if="canLeave(member)" class="flex items-center justify-center">
                 <button
-                  class="px-2.5 py-1 rounded bg-red-600/10 text-red-400/70 text-xs font-medium hover:bg-red-600/20 hover:text-red-400 transition-colors border border-red-600/20 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-red-600/10 disabled:hover:text-red-400/70"
+                  class="px-2.5 py-1 rounded bg-red-600/10 text-red-400 text-xs font-medium hover:bg-red-600/20 hover:text-red-400 transition-colors border border-red-600/20 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-red-600/10 disabled:hover:text-red-400"
                   :disabled="hasContributed(member)"
                   :title="hasContributed(member) ? t('groupIndustry.members.leaveBlockedByContributions') : undefined"
                   @click="confirmLeave"

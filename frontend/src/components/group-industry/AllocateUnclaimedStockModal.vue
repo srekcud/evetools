@@ -90,7 +90,7 @@ async function submit(): Promise<void> {
           :id="participantFieldId"
           v-model="participantId"
           data-testid="allocation-participant"
-          class="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-200 focus:border-cyan-500 focus:outline-none"
+          class="w-full rounded-lg field bg-slate-800 px-3 py-2 text-sm text-slate-200 focus:border-cyan-500"
         >
           <option value="" disabled>{{ t('groupIndustry.bom.allocation.participantPlaceholder') }}</option>
           <option v-for="participant in participants" :key="participant.id" :value="participant.id">{{ participant.characterName }}</option>
@@ -106,7 +106,7 @@ async function submit(): Promise<void> {
           min="1"
           :max="maximumQuantity"
           data-testid="allocation-quantity"
-          class="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 font-mono text-sm text-slate-200 focus:border-cyan-500 focus:outline-none"
+          class="w-full rounded-lg field bg-slate-800 px-3 py-2 font-mono text-sm text-slate-200 focus:border-cyan-500"
           style="font-variant-numeric: tabular-nums;"
         />
       </div>

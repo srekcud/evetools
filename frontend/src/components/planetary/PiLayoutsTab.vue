@@ -125,7 +125,7 @@ function isPending(layout: ColonyLayout, action: PendingAction): boolean {
           spellcheck="false"
           data-testid="layout-import-text"
           :placeholder="t('pi.layouts.import.textPlaceholder')"
-          class="mt-1 w-full rounded-md border border-slate-700 bg-slate-800 px-3 py-2 font-mono-tech text-xs text-white focus:border-cyan-500 focus:outline-hidden"
+          class="mt-1 w-full rounded-md field bg-slate-800 px-3 py-2 font-mono-tech text-xs text-white focus:border-cyan-500"
         />
       </label>
 
@@ -138,7 +138,7 @@ function isPending(layout: ColonyLayout, action: PendingAction): boolean {
             :maxlength="MAX_LAYOUT_NAME_LENGTH"
             data-testid="layout-import-name"
             :placeholder="t('pi.layouts.import.namePlaceholder')"
-            class="mt-1 w-full rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-white focus:border-cyan-500 focus:outline-hidden"
+            class="mt-1 w-full rounded-md field bg-slate-800 px-3 py-1.5 text-sm text-white focus:border-cyan-500"
             @keydown.enter="onImport"
           />
         </label>
@@ -275,7 +275,7 @@ function isPending(layout: ColonyLayout, action: PendingAction): boolean {
                 type="text"
                 :maxlength="MAX_LAYOUT_NAME_LENGTH"
                 data-testid="layout-rename-input"
-                class="mt-1 w-full rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-white focus:border-cyan-500 focus:outline-hidden"
+                class="mt-1 w-full rounded-md field bg-slate-800 px-3 py-1.5 text-sm text-white focus:border-cyan-500"
                 @keydown.enter="onAcceptRename(layout)"
               />
             </label>

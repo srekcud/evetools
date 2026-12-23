@@ -289,7 +289,7 @@ onBeforeUnmount(() => {
               :min="RESCAN_MINUTES_MIN"
               :max="RESCAN_MINUTES_MAX"
               :value="rescanMinutes"
-              class="w-16 rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-right font-mono text-slate-100"
+              class="w-16 rounded-md field bg-slate-950 px-2 py-1 text-right font-mono text-slate-100"
               @change="changeRescanMinutes"
             />
             <span>{{ t('miningSite.rescan.minutes') }}</span>

@@ -57,7 +57,7 @@ async function choose(projectId: string): Promise<void> {
       :value="selectedProjectId"
       :disabled="saving"
       :aria-label="t('industry.activeProject.placeholder', { character: character.name })"
-      class="bg-slate-800 border border-slate-700 rounded-sm px-2 py-1 text-sm text-cyan-400 focus:outline-hidden focus:border-cyan-500 disabled:opacity-50 max-w-48"
+      class="bg-slate-800 field rounded-sm px-2 py-1 text-sm text-cyan-400 focus:border-cyan-500 disabled:opacity-50 max-w-48"
       @change="choose(($event.target as HTMLSelectElement).value)"
     >
       <option :value="NO_PROJECT">{{ t('industry.activeProject.none') }}</option>

@@ -460,7 +460,7 @@ defineEmits<{
                     <div class="px-3 pb-3 space-y-2">
                       <!-- Incoming flows -->
                       <div v-if="flowData.incoming.length > 0" class="space-y-1">
-                        <div class="flex items-center gap-1.5 text-xs text-emerald-400/70 uppercase tracking-wider font-medium">
+                        <div class="flex items-center gap-1.5 text-xs text-emerald-400 uppercase tracking-wider font-medium">
                           <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
                           </svg>
@@ -474,7 +474,7 @@ defineEmits<{
                           <span class="text-emerald-400">{{ typeNameLabel(flow.contentTypeName, flow.contentTypeId) }}</span>
                           <div class="flex items-center gap-3 text-slate-400 font-mono-tech">
                             <span>{{ formatNumber(flow.quantityPerCycle, 0) }}/cycle</span>
-                            <span v-if="flow.dailyQuantity !== null" class="text-emerald-400/80">
+                            <span v-if="flow.dailyQuantity !== null" class="text-emerald-400">
                               ~{{ formatNumber(flow.dailyQuantity, 0) }}/jour
                             </span>
                           </div>
@@ -483,7 +483,7 @@ defineEmits<{
 
                       <!-- Outgoing flows -->
                       <div v-if="flowData.outgoing.length > 0" class="space-y-1">
-                        <div class="flex items-center gap-1.5 text-xs text-amber-400/70 uppercase tracking-wider font-medium">
+                        <div class="flex items-center gap-1.5 text-xs text-amber-400 uppercase tracking-wider font-medium">
                           <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
                           </svg>
@@ -497,7 +497,7 @@ defineEmits<{
                           <span class="text-amber-400">{{ typeNameLabel(flow.contentTypeName, flow.contentTypeId) }}</span>
                           <div class="flex items-center gap-3 text-slate-400 font-mono-tech">
                             <span>{{ formatNumber(flow.quantityPerCycle, 0) }}/cycle</span>
-                            <span v-if="flow.dailyQuantity !== null" class="text-amber-400/80">
+                            <span v-if="flow.dailyQuantity !== null" class="text-amber-400">
                               ~{{ formatNumber(flow.dailyQuantity, 0) }}/jour
                             </span>
                           </div>

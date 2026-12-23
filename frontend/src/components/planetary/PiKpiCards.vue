@@ -38,7 +38,7 @@ defineProps<{
     <div class="relative bg-slate-900 rounded-xl p-5 border border-emerald-500/20 overflow-hidden" :class="{ 'hud-updated': updated }">
       <div class="flex items-center justify-between">
         <span class="text-emerald-400 text-sm font-medium uppercase tracking-wider">{{ t('pi.kpi.activeExtractors') }}</span>
-        <svg class="w-5 h-5 text-emerald-400/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
         </svg>
       </div>
@@ -61,7 +61,7 @@ defineProps<{
     <div class="relative bg-slate-900 rounded-xl p-5 border border-amber-500/20 overflow-hidden" :class="{ 'hud-updated': updated }">
       <div class="flex items-center justify-between">
         <span class="text-amber-400 text-sm font-medium uppercase tracking-wider">{{ t('pi.kpi.expiringSoon') }}</span>
-        <svg class="w-5 h-5 text-amber-400/60 timer-urgent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-5 h-5 text-amber-400 timer-urgent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       </div>

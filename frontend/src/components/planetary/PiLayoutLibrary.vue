@@ -73,7 +73,7 @@ async function onAdd(entry: LibraryLayout): Promise<void> {
         <select
           v-model="planetFilter"
           data-testid="library-filter-planet"
-          class="mt-1 w-full rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-white focus:border-cyan-500 focus:outline-hidden"
+          class="mt-1 w-full rounded-md field bg-slate-800 px-3 py-1.5 text-sm text-white focus:border-cyan-500"
         >
           <option :value="ALL_PLANETS">{{ t('pi.layouts.library.allPlanets') }}</option>
           <option v-for="planet in planets" :key="planet.value" :value="planet.value">{{ planet.label }}</option>
@@ -86,7 +86,7 @@ async function onAdd(entry: LibraryLayout): Promise<void> {
           type="text"
           data-testid="library-filter-product"
           :placeholder="t('pi.layouts.library.productPlaceholder')"
-          class="mt-1 w-full rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-white focus:border-cyan-500 focus:outline-hidden"
+          class="mt-1 w-full rounded-md field bg-slate-800 px-3 py-1.5 text-sm text-white focus:border-cyan-500"
         />
       </label>
     </div>

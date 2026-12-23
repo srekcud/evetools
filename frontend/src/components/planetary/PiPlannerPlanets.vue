@@ -275,7 +275,7 @@ function chainVolumeHeld(layout: ChainLayout, planets: number): number {
                       data-testid="planets-yield-input"
                       :data-source="entry.row.yieldSource === null ? 'none' : entry.row.yieldSource"
                       :value="yieldValue(entry.row)"
-                      :class="['w-28 rounded-md border bg-slate-800 px-2 py-1 font-mono-tech text-sm text-white focus:outline-hidden', isYieldInvalid(entry.row.typeId) ? 'border-red-500/60' : 'border-slate-700 focus:border-cyan-500']"
+                      :class="['w-28 rounded-md border bg-slate-800 px-2 py-1 font-mono-tech text-sm text-white', isYieldInvalid(entry.row.typeId) ? 'border-red-500/60' : 'border-field-border focus:border-cyan-500']"
                       @input="onYieldInput(entry.row.typeId, $event)"
                     />
                     <span class="text-xs text-slate-500">{{ t('pi.planner.planets.yield.unit') }}</span>

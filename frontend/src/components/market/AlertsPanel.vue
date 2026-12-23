@@ -101,7 +101,7 @@ function priceSourceLabel(alert: MarketAlert): string {
                   </div>
                   <div
                     v-if="alert.triggeredAt && alert.triggeredPrice !== null"
-                    class="text-xs text-amber-400/80"
+                    class="text-xs text-amber-400"
                     data-testid="alert-last-trigger"
                   >
                     {{ t('market.alert.lastTrigger', { date: formatDate(alert.triggeredAt), price: formatIsk(alert.triggeredPrice) }) }}

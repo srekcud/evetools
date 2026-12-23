@@ -55,7 +55,7 @@ function backToWorkshop() {
             v-model="selectedCharacterId"
             data-testid="skills-character-select"
             :aria-label="t('industry.skillGains.character')"
-            class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200"
+            class="bg-slate-900 field rounded-lg px-3 py-1.5 text-sm text-slate-200"
           >
             <option v-for="character in characters" :key="character.id" :value="character.id">{{ character.name }}</option>
           </select>

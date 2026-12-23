@@ -316,6 +316,8 @@
     "realtimeEventsWillAppear": "Les evenements temps reel apparaitront ici",
     "mercureConnected": "Mercure connecte",
     "disconnected": "Deconnecte",
+    "liveUpdatesConnected": "Mises à jour en direct connectées",
+    "liveUpdatesDisconnected": "Mises à jour en direct déconnectées",
     "todo": {
       "title": "À faire",
       "charactersToReconnect": "{count} personnage à reconnecter | {count} personnages à reconnecter",

@@ -59,8 +59,8 @@ async function onCoverageWeeksChange(event: Event): Promise<void> {
 
 function fieldClass(isInvalid: boolean): string[] {
   return [
-    'w-full rounded-md border bg-slate-800 px-3 py-1.5 font-mono-tech text-sm text-white focus:outline-hidden',
-    isInvalid ? 'border-red-500/60 focus:border-red-400' : 'border-slate-700 focus:border-cyan-500',
+    'w-full rounded-md border bg-slate-800 px-3 py-1.5 font-mono-tech text-sm text-white',
+    isInvalid ? 'border-red-500/60 focus:border-red-400' : 'border-field-border focus:border-cyan-500',
   ]
 }
 

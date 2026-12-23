@@ -865,7 +865,7 @@ function applyShareLinkShortcut(): void {
             </button>
             <button
               v-if="isOwnerOrAdmin && !isCompleted"
-              class="px-3 py-2 bg-slate-700 hover:bg-red-600/80 rounded-lg text-slate-400 hover:text-white text-sm transition-all hover:-translate-y-px"
+              class="px-3 py-2 bg-slate-700 hover:bg-red-600/80 rounded-lg text-slate-300 hover:text-white text-sm transition-all hover:-translate-y-px"
               :title="t('groupIndustry.detail.delete')"
               @click="showDeleteConfirm = true"
               :aria-label="t('groupIndustry.detail.delete')"
@@ -1022,7 +1022,7 @@ function applyShareLinkShortcut(): void {
           >
             <template #title>{{ t('groupIndustry.tabs.sourcing') }}</template>
             <template #badge>
-              <span class="ml-1.5 rounded px-1.5 py-0.5 text-xs font-medium normal-case tracking-normal bg-slate-700 text-slate-400">{{ materialsCount }}</span>
+              <span class="ml-1.5 rounded px-1.5 py-0.5 text-xs font-medium normal-case tracking-normal bg-slate-700 text-slate-300">{{ materialsCount }}</span>
             </template>
             <div class="relative rounded-xl" :class="{ 'hud-updated': projectUpdated }">
               <!-- BOM description -->
@@ -1032,7 +1032,7 @@ function applyShareLinkShortcut(): void {
                   <span class="text-slate-400">{{ item.typeName }}</span> x{{ item.runs }}<template v-if="idx < project.items.length - 1">, </template>
                 </template>)
                 <template v-if="project.blacklistGroupIds.length > 0">
-                  &middot; <span class="text-amber-400/60">{{ t('groupIndustry.detail.blacklistedCategories', project.blacklistGroupIds.length) }}</span>
+                  &middot; <span class="text-amber-400">{{ t('groupIndustry.detail.blacklistedCategories', project.blacklistGroupIds.length) }}</span>
                 </template>
                 &middot; <span class="text-slate-400">{{ t('groupIndustry.bom.jobsOnProduction') }}</span>
               </p>
@@ -1252,7 +1252,7 @@ function applyShareLinkShortcut(): void {
           >
             <template #title>{{ t('groupIndustry.tabs.team') }}</template>
             <template #badge>
-              <span class="ml-1.5 rounded px-1.5 py-0.5 text-xs font-medium normal-case tracking-normal bg-slate-700 text-slate-400">{{ memberCount }}</span>
+              <span class="ml-1.5 rounded px-1.5 py-0.5 text-xs font-medium normal-case tracking-normal bg-slate-700 text-slate-300">{{ memberCount }}</span>
             </template>
             <div class="relative rounded-xl" :class="{ 'hud-updated': projectUpdated }">
               <p class="mb-6 text-sm text-slate-400">
@@ -1328,7 +1328,7 @@ function applyShareLinkShortcut(): void {
             :id="editNameFieldId"
             v-model="editForm.name"
             type="text"
-            class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500 focus:outline-none"
+            class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500"
             :placeholder="t('groupIndustry.detail.editFields.namePlaceholder')"
           />
         </div>
@@ -1339,7 +1339,7 @@ function applyShareLinkShortcut(): void {
             ref="editContainerNamesField"
             v-model="editForm.containerNames"
             rows="3"
-            class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500 focus:outline-none"
+            class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500"
             :placeholder="t('groupIndustry.detail.editFields.containerPlaceholder')"
           />
         </div>
@@ -1353,7 +1353,7 @@ function applyShareLinkShortcut(): void {
               step="0.01"
               min="0"
               max="100"
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:border-cyan-500 focus:outline-none"
+              class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:border-cyan-500"
             />
           </div>
           <div>
@@ -1365,7 +1365,7 @@ function applyShareLinkShortcut(): void {
               step="0.01"
               min="0"
               max="100"
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:border-cyan-500 focus:outline-none"
+              class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:border-cyan-500"
             />
           </div>
         </div>

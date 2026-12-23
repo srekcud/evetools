@@ -243,7 +243,7 @@ function formatMargin(percent: number | null): string {
 function stageBadgeClasses(stage: string): string {
   if (stage.includes('T2')) return 'bg-blue-500/20 text-blue-400'
   if (stage.includes('Reaction')) return 'bg-purple-500/20 text-purple-400'
-  return 'bg-slate-700 text-slate-400'
+  return 'bg-slate-700 text-slate-300'
 }
 
 function stageLabelColor(stage: string): string {
@@ -330,7 +330,7 @@ const SUMMARY_LIST_LIMIT = 5
             :id="`${uid}-runs`"
             type="number"
             min="1"
-            class="w-20 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2.5 text-sm font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+            class="w-20 bg-slate-800 field rounded-lg px-3 py-2.5 text-sm font-mono text-slate-200 focus:border-cyan-500"
           />
         </div>
         <div>
@@ -341,7 +341,7 @@ const SUMMARY_LIST_LIMIT = 5
             type="number"
             min="0"
             max="10"
-            class="w-20 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2.5 text-sm font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+            class="w-20 bg-slate-800 field rounded-lg px-3 py-2.5 text-sm font-mono text-slate-200 focus:border-cyan-500"
           />
         </div>
         <div>
@@ -349,7 +349,7 @@ const SUMMARY_LIST_LIMIT = 5
           <select
             v-model.number="selectedSystemId"
             :id="`${uid}-system`"
-            class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-cyan-500"
+            class="bg-slate-800 field rounded-lg px-3 py-2.5 text-sm text-slate-200 focus:border-cyan-500"
           >
             <option :value="null">--</option>
             <option v-for="sys in favoriteSystems" :key="sys.id" :value="sys.id">{{ sys.name }}</option>

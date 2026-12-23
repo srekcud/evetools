@@ -1188,7 +1188,7 @@ watch([selectedCharacterId, viewMode], (_current, previous) => {
                 id="assets-location-sort"
                 v-model="locationSort"
                 data-testid="location-sort"
-                class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200"
+                class="bg-slate-900 field rounded-lg px-3 py-1.5 text-sm text-slate-200"
               >
                 <option value="items">{{ t('assets.sort.items') }}</option>
                 <option value="name">{{ t('assets.sort.name') }}</option>
@@ -1199,7 +1199,7 @@ watch([selectedCharacterId, viewMode], (_current, previous) => {
                 id="assets-item-sort"
                 v-model="itemSort"
                 data-testid="item-sort"
-                class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200"
+                class="bg-slate-900 field rounded-lg px-3 py-1.5 text-sm text-slate-200"
               >
                 <option value="name">{{ t('assets.itemSort.name') }}</option>
                 <option value="quantity">{{ t('assets.itemSort.quantity') }}</option>

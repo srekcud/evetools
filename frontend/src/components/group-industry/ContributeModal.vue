@@ -508,7 +508,7 @@ async function submit(): Promise<void> {
             v-else
             :id="bomItemFieldId"
             v-model="selectedBomItemId"
-            class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-300 focus:border-cyan-500 focus:outline-none transition-colors"
+            class="w-full bg-slate-800 field rounded-lg px-4 py-2.5 text-sm text-slate-300 focus:border-cyan-500 transition-colors"
           >
             <option value="" disabled>{{ t('groupIndustry.contribute.selectItem') }}</option>
             <option v-for="item in availableBomItems" :key="item.id" :value="item.id">
@@ -539,7 +539,7 @@ async function submit(): Promise<void> {
             v-model.number="quantity"
             type="number"
             min="1"
-            class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-200 font-mono focus:border-cyan-500 focus:outline-none transition-colors"
+            class="w-full bg-slate-800 field rounded-lg px-4 py-2.5 text-sm text-slate-200 font-mono focus:border-cyan-500 transition-colors"
             style="font-variant-numeric: tabular-nums;"
           />
         </div>
@@ -600,7 +600,7 @@ async function submit(): Promise<void> {
           <IskInput
             :id="estimatedValueFieldId"
             v-model="estimatedValue"
-            class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-200 font-mono focus:border-cyan-500 focus:outline-none transition-colors"
+            class="w-full bg-slate-800 field rounded-lg px-4 py-2.5 text-sm text-slate-200 font-mono focus:border-cyan-500 transition-colors"
             style="font-variant-numeric: tabular-nums;"
           />
           <p v-if="isEnteredValueMissing" data-testid="contribute-value-required" class="mt-1.5 text-xs text-amber-400">
@@ -649,7 +649,7 @@ async function submit(): Promise<void> {
 
         <!-- Total Valuation display -->
         <div v-if="requiresEnteredValue && enteredValue !== null && enteredValue > 0" class="bg-emerald-500/5 rounded-xl border border-emerald-500/30 p-5 text-center">
-          <p class="text-xs text-emerald-400/60 uppercase tracking-wider mb-1">{{ t('groupIndustry.contribute.totalValuation') }}</p>
+          <p class="text-xs text-emerald-400 uppercase tracking-wider mb-1">{{ t('groupIndustry.contribute.totalValuation') }}</p>
           <p class="text-3xl font-mono font-bold text-emerald-400" style="font-variant-numeric: tabular-nums;">
             {{ formatIskFull(enteredValue) }}
           </p>
@@ -665,7 +665,7 @@ async function submit(): Promise<void> {
             v-model="note"
             :placeholder="t('groupIndustry.contribute.notesPlaceholder')"
             rows="2"
-            class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-400 resize-none placeholder-slate-500 focus:border-cyan-500 focus:outline-none transition-colors"
+            class="w-full bg-slate-800 field rounded-lg px-4 py-2.5 text-sm text-slate-400 resize-none placeholder-slate-500 focus:border-cyan-500 transition-colors"
           ></textarea>
         </div>
 

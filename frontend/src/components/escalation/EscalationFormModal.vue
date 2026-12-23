@@ -436,7 +436,7 @@ function resetForm(): void {
               @focus="onSystemSearch(formSystemSearch)"
               :placeholder="t('escalations.modal.searchSystem')"
               autocomplete="off"
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-sm placeholder-slate-500 focus:outline-hidden focus:border-cyan-500 hover:border-cyan-500/50 transition-colors"
+              class="w-full bg-slate-800 field rounded-lg pl-9 pr-3 py-2 text-sm placeholder-slate-500 focus:border-cyan-500 hover:border-cyan-500/50 transition-colors"
             >
 
             <!-- Autocomplete dropdown -->
@@ -486,7 +486,7 @@ function resetForm(): void {
                 :aria-label="t('a11y.zoneB.escalation.timerDays')"
                 min="0"
                 max="3"
-                class="w-14 bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-sm text-center focus:outline-hidden focus:border-cyan-500 font-mono hover:border-cyan-500/50 transition-colors"
+                class="w-14 bg-slate-800 field rounded-lg px-2 py-2 text-sm text-center focus:border-cyan-500 font-mono hover:border-cyan-500/50 transition-colors"
               >
               <span class="text-xs text-slate-500">j</span>
             </div>
@@ -497,7 +497,7 @@ function resetForm(): void {
                 :aria-label="t('a11y.zoneB.escalation.timerHours')"
                 min="0"
                 max="23"
-                class="w-14 bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-sm text-center focus:outline-hidden focus:border-cyan-500 font-mono hover:border-cyan-500/50 transition-colors"
+                class="w-14 bg-slate-800 field rounded-lg px-2 py-2 text-sm text-center focus:border-cyan-500 font-mono hover:border-cyan-500/50 transition-colors"
               >
               <span class="text-xs text-slate-500">h</span>
             </div>
@@ -508,7 +508,7 @@ function resetForm(): void {
                 :aria-label="t('a11y.zoneB.escalation.timerMinutes')"
                 min="0"
                 max="59"
-                class="w-14 bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-sm text-center focus:outline-hidden focus:border-cyan-500 font-mono hover:border-cyan-500/50 transition-colors"
+                class="w-14 bg-slate-800 field rounded-lg px-2 py-2 text-sm text-center focus:border-cyan-500 font-mono hover:border-cyan-500/50 transition-colors"
               >
               <span class="text-xs text-slate-500">m</span>
             </div>
@@ -535,7 +535,7 @@ function resetForm(): void {
               type="number"
               v-model.number="formPrice"
               min="0"
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:border-cyan-500 font-mono pr-8 hover:border-cyan-500/50 transition-colors"
+              class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm focus:border-cyan-500 font-mono pr-8 hover:border-cyan-500/50 transition-colors"
             >
             <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">m</span>
           </div>
@@ -565,7 +565,7 @@ function resetForm(): void {
           type="text"
           v-model="formNotes"
           :placeholder="t('escalations.modal.notesPlaceholder')"
-          class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm placeholder-slate-500 focus:outline-hidden focus:border-cyan-500 hover:border-cyan-500/50 transition-colors"
+          class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm placeholder-slate-500 focus:border-cyan-500 hover:border-cyan-500/50 transition-colors"
         >
       </div>
 

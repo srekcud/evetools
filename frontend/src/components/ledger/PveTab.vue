@@ -445,7 +445,7 @@ defineExpose({
               <button
                 v-if="scanning.declinedContractsCount.value > 0 || scanning.declinedTransactionsCount.value > 0"
                 @click="scanning.resetSeenContracts()"
-                class="p-1.5 bg-slate-700 hover:bg-red-600 rounded-sm text-slate-400 hover:text-white"
+                class="p-1.5 bg-slate-700 hover:bg-red-600 rounded-sm text-slate-300 hover:text-white"
                 :title="t('pve.resetFilter', { count: scanning.declinedContractsCount.value + scanning.declinedTransactionsCount.value })"
                 :aria-label="t('pve.resetFilter', { count: scanning.declinedContractsCount.value + scanning.declinedTransactionsCount.value })"
               >
@@ -488,7 +488,7 @@ defineExpose({
                 <span class="text-amber-400 font-mono text-sm">+{{ formatIskFull(sale.amount) }}</span>
                 <button
                   @click="deleteLootSale(sale.id)"
-                  class="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-500/20 rounded-sm text-slate-400 hover:text-red-400 transition-all"
+                  class="reveal-on-hover p-1 hover:bg-red-500/20 rounded-sm text-slate-400 hover:text-red-400 transition-all"
                   :title="t('common.actions.delete')"
                   :aria-label="t('common.actions.delete')"
                 >
@@ -553,7 +553,7 @@ defineExpose({
                 <span class="text-red-400 font-mono text-sm">-{{ formatIskFull(expense.amount) }}</span>
                 <button
                   @click="deleteExpense(expense.id)"
-                  class="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-500/20 rounded-sm text-slate-400 hover:text-red-400 transition-all"
+                  class="reveal-on-hover p-1 hover:bg-red-500/20 rounded-sm text-slate-400 hover:text-red-400 transition-all"
                   :title="t('common.actions.delete')"
                   :aria-label="t('common.actions.delete')"
                 >

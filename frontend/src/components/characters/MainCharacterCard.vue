@@ -94,7 +94,7 @@ function romanLevel(level: number | null): string {
         <div class="flex-1 min-w-0">
           <h3 class="text-xl font-bold text-slate-100 tracking-wide">{{ props.character.name }}</h3>
           <p class="text-slate-400 mt-0.5">{{ props.character.corporationName }}</p>
-          <p v-if="props.character.allianceName" class="text-sm text-amber-400/80 mt-0.5">{{ props.character.allianceName }}</p>
+          <p v-if="props.character.allianceName" class="text-sm text-amber-400 mt-0.5">{{ props.character.allianceName }}</p>
 
           <!-- Stats -->
           <div class="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-slate-800">

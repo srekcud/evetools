@@ -186,8 +186,8 @@ async function declare(): Promise<void> {
                     :max="line.proposedRuns"
                     step="1"
                     :data-testid="`t2-blueprint-copy-proposal-runs-${line.productTypeId}`"
-                    class="w-24 px-2 py-1 bg-slate-950 border rounded text-right tabular-nums text-slate-100 focus:outline-none focus:border-cyan-500/60"
-                    :class="selected[line.productTypeId] && !isValidRuns(line) ? 'border-red-500/60' : 'border-slate-700'"
+                    class="w-24 px-2 py-1 bg-slate-950 border rounded text-right tabular-nums text-slate-100 focus:border-cyan-500"
+                    :class="selected[line.productTypeId] && !isValidRuns(line) ? 'border-red-500/60' : 'border-field-border'"
                   />
                 </td>
               </tr>

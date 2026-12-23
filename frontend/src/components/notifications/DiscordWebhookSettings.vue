@@ -83,8 +83,8 @@ onMounted(async () => {
             spellcheck="false"
             data-testid="discord-webhook-url-input"
             :class="[
-              'flex-1 min-w-0 px-3 py-2 text-sm bg-slate-800 border rounded-lg text-slate-200 focus:outline-none',
-              store.fieldError ? 'border-red-500/50 focus:border-red-500/70' : 'border-slate-700 focus:border-cyan-500/50'
+              'flex-1 min-w-0 px-3 py-2 text-sm bg-slate-800 border rounded-lg text-slate-200',
+              store.fieldError ? 'border-red-500/50 focus:border-red-500' : 'border-field-border focus:border-cyan-500'
             ]"
           />
           <button

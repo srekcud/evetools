@@ -137,7 +137,7 @@ watch(() => syncStore.corporationAssetsProgress?.status, async status => {
         </p>
         <div v-if="approvedGapLines.length > 0" class="mt-1">
           <p class="text-xs text-amber-400">{{ t('groupIndustry.container.approvedGapTitle') }}</p>
-          <ul class="text-xs text-amber-400/80">
+          <ul class="text-xs text-amber-400">
             <li v-for="line in approvedGapLines" :key="line.bomItemId">
               {{ t('groupIndustry.container.approvedGapLine', {
                 name: line.typeName,

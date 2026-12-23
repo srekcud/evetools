@@ -187,8 +187,8 @@ watch(characterOptions, options => {
             step="any"
             data-testid="pi-supply-days"
             :class="[
-              'w-28 rounded-md border bg-slate-800 px-3 py-1.5 font-mono-tech text-sm text-white focus:outline-hidden',
-              isDaysValid ? 'border-slate-700 focus:border-cyan-500' : 'border-red-500/60 focus:border-red-400',
+              'w-28 rounded-md border bg-slate-800 px-3 py-1.5 font-mono-tech text-sm text-white',
+              isDaysValid ? 'border-field-border focus:border-cyan-500' : 'border-red-500/60 focus:border-red-400',
             ]"
           />
         </label>
@@ -197,7 +197,7 @@ watch(characterOptions, options => {
           <select
             v-model.number="roundingStep"
             data-testid="pi-supply-rounding"
-            class="w-28 rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 font-mono-tech text-sm text-white focus:border-cyan-500 focus:outline-hidden"
+            class="w-28 rounded-md field bg-slate-800 px-3 py-1.5 font-mono-tech text-sm text-white focus:border-cyan-500"
           >
             <option v-for="step in SUPPLY_ROUNDING_STEPS" :key="step" :value="step">{{ roundingStepLabel(step) }}</option>
           </select>
@@ -208,7 +208,7 @@ watch(characterOptions, options => {
           :aria-pressed="optimized"
           :disabled="!isDaysValid"
           :class="[
-            'rounded-md border px-3 py-1.5 text-sm font-semibold transition-colors focus:outline-hidden focus-visible:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-50',
+            'rounded-md border px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-50',
             optimized ? 'border-cyan-500 bg-cyan-500/15 text-cyan-300' : 'border-slate-700 bg-slate-800 text-slate-200 hover:border-slate-600',
           ]"
           @click="optimized = !optimized"
@@ -228,7 +228,7 @@ watch(characterOptions, options => {
           type="button"
           data-testid="pi-supply-companion"
           :title="t('piCompanion.openTitle')"
-          class="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm font-semibold text-slate-200 transition-colors hover:border-slate-600 focus:outline-hidden focus-visible:border-cyan-500"
+          class="rounded-md field bg-slate-800 px-3 py-1.5 text-sm font-semibold text-slate-200 transition-colors hover:border-slate-600 focus-visible:border-cyan-500"
           @click="companionStore.open()"
         >
           {{ t('groupIndustry.companion.open') }}

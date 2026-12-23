@@ -78,7 +78,7 @@ function changeRescan(event: Event): void {
           :min="RESCAN_MINUTES_MIN"
           :max="RESCAN_MINUTES_MAX"
           :value="rescanMinutes"
-          class="w-14 rounded-md border border-slate-700 bg-slate-950 px-2 py-0.5 text-right text-slate-100"
+          class="w-14 rounded-md field bg-slate-950 px-2 py-0.5 text-right text-slate-100"
           @change="changeRescan"
         />
         <span>{{ t('miningCompanion.settings.minutes') }}</span>

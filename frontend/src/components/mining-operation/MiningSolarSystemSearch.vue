@@ -82,7 +82,7 @@ onBeforeUnmount(cancelPendingSearch)
       name="solarSystem"
       type="text"
       autocomplete="off"
-      class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
+      class="w-full rounded-md field bg-slate-950 px-3 py-2 text-slate-100"
     />
     <ul v-if="results.length > 0" class="mt-1 max-h-48 overflow-y-auto rounded-md border border-slate-700 bg-slate-950">
       <li v-for="system in results" :key="system.solarSystemId">

@@ -230,10 +230,10 @@ async function loginWithEve() {
       </button>
 
       <!-- Info text -->
-      <p class="text-center text-eve-text/60 text-sm mt-8">
+      <p class="text-center text-eve-text text-sm mt-8">
         {{ t('auth.secureAuth') }}
       </p>
-      <p class="text-center text-eve-text/40 text-xs mt-2">
+      <p class="text-center text-eve-text text-xs mt-2">
         {{ t('auth.noCredentialsShared') }}
       </p>
     </div>
@@ -241,7 +241,7 @@ async function loginWithEve() {
     <!-- Footer -->
     <div class="absolute bottom-0 left-0 right-0 flex flex-col items-center gap-1 pb-3">
       <LegalFooter />
-      <span class="text-eve-text/40 font-mono text-xs">v{{ APP_VERSION }}</span>
+      <span class="text-eve-text font-mono text-xs">v{{ APP_VERSION }}</span>
     </div>
   </div>
 </template>

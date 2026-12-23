@@ -98,7 +98,7 @@ onMounted(async () => {
       <div class="flex flex-wrap items-center gap-3">
         <label v-if="systemOptions.length > 0" class="flex items-center gap-2 text-sm text-slate-400">
           <span>{{ t('miningSite.history.filter') }}</span>
-          <select v-model="systemFilter" data-testid="system-filter" class="max-w-40 rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-sm text-slate-100">
+          <select v-model="systemFilter" data-testid="system-filter" class="max-w-40 rounded-md field bg-slate-950 px-2 py-1.5 text-sm text-slate-100">
             <option value="">{{ t('miningSite.history.allSystems') }}</option>
             <option v-for="option in systemOptions" :key="option.solarSystemId" :value="String(option.solarSystemId)">{{ option.name }}</option>
           </select>

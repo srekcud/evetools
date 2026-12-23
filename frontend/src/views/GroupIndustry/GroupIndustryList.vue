@@ -231,7 +231,7 @@ onMounted(() => {
             {{ t('groupIndustry.tabs.myProjects') }}
             <span
               class="ml-1.5 text-xs px-1.5 py-0.5 rounded"
-              :class="activeTab === 'my-projects' ? 'bg-cyan-500/15 text-cyan-400' : 'bg-slate-700 text-slate-400'"
+              :class="activeTab === 'my-projects' ? 'bg-cyan-500/15 text-cyan-400' : 'bg-slate-700 text-slate-300'"
             >
               {{ myProjects.length }}
             </span>
@@ -244,7 +244,7 @@ onMounted(() => {
             {{ t('groupIndustry.tabs.available') }}
             <span
               class="ml-1.5 text-xs px-1.5 py-0.5 rounded"
-              :class="activeTab === 'available' ? 'bg-cyan-500/15 text-cyan-400' : 'bg-slate-700 text-slate-400'"
+              :class="activeTab === 'available' ? 'bg-cyan-500/15 text-cyan-400' : 'bg-slate-700 text-slate-300'"
             >
               {{ availableProjects.length }}
             </span>

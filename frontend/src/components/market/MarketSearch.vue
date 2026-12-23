@@ -82,7 +82,7 @@ onUnmounted(() => {
 <template>
   <div class="relative">
     <div class="relative rounded-xl overflow-hidden">
-      <div class="flex items-center bg-slate-900/80 border border-slate-700/50 rounded-xl focus-within:border-cyan-500/50 transition-colors">
+      <div class="flex items-center bg-slate-900/80 border border-field-border rounded-xl focus-within:border-cyan-400 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-cyan-400 transition-colors">
         <svg
           class="w-5 h-5 text-slate-500 ml-4"
           fill="none"
@@ -97,7 +97,7 @@ onUnmounted(() => {
           type="text"
           :aria-label="t('market.search.placeholder')"
           :placeholder="t('market.search.placeholder')"
-          class="w-full bg-transparent px-4 py-3.5 text-sm text-slate-200 placeholder-slate-500 outline-none"
+          class="w-full bg-transparent px-4 py-3.5 text-sm text-slate-200 placeholder-slate-500 focus-visible:outline-none"
           @focus="handleFocus"
           @blur="handleBlur"
           @keydown.enter="handleSubmit"

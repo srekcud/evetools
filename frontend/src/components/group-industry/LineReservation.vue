@@ -181,7 +181,7 @@ function release(): Promise<void> {
             :min="MINIMUM_RESERVED_QUANTITY"
             :max="maximumCorrectedQuantity(contribution)"
             :aria-label="t('groupIndustry.reservation.correctedQuantity')"
-            class="w-20 rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-slate-200"
+            class="w-20 rounded field bg-slate-900 px-1.5 py-0.5 font-mono text-slate-200"
           />
           <button
             v-if="!isConfirmingRemoval"
@@ -222,7 +222,7 @@ function release(): Promise<void> {
           :min="MINIMUM_RESERVED_QUANTITY"
           :max="maximumQuantity"
           :aria-label="t('groupIndustry.reservation.quantity')"
-          class="w-20 rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-xs font-mono text-slate-200"
+          class="w-20 rounded field bg-slate-900 px-1.5 py-0.5 text-xs font-mono text-slate-200"
         />
         <button
           type="button"

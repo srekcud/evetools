@@ -114,7 +114,7 @@ function addToPlan(row: RankingRow): void {
             :value="String(store.volumeSharePercent)"
             :aria-invalid="shareRejected"
             :title="t('pi.planner.ranking.share.help')"
-            :class="['w-24 rounded-md border bg-slate-800 px-2 py-1.5 text-right font-mono-tech text-sm text-white focus:outline-hidden', shareRejected ? 'border-red-500/60' : 'border-slate-700 focus:border-cyan-500']"
+            :class="['w-24 rounded-md border bg-slate-800 px-2 py-1.5 text-right font-mono-tech text-sm text-white', shareRejected ? 'border-red-500/60' : 'border-field-border focus:border-cyan-500']"
             @change="onShareChange"
           />
           <span class="text-sm text-slate-400">{{ t('pi.planner.ranking.share.unit') }}</span>

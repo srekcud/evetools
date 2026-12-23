@@ -43,7 +43,7 @@ async function copyToClipboard(): Promise<void> {
         :value="joinUrl"
         :aria-labelledby="titleId"
         readonly
-        class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-300 font-mono"
+        class="flex-1 bg-slate-900 field rounded-lg px-4 py-2.5 text-sm text-slate-300 font-mono"
         style="font-variant-numeric: tabular-nums;"
       />
       <button

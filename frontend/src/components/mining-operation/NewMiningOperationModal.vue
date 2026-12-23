@@ -184,11 +184,11 @@ watch(() => props.show, (show) => {
           <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
             <div class="min-w-0">
               <label :for="`${fieldId}-label`" :class="LEGEND_CLASS" class="block">{{ t('miningOperation.create.label') }}</label>
-              <input :id="`${fieldId}-label`" v-model="label" type="text" maxlength="100" required class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100" />
+              <input :id="`${fieldId}-label`" v-model="label" type="text" maxlength="100" required class="w-full rounded-md field bg-slate-950 px-3 py-2 text-slate-100" />
             </div>
             <div>
               <label :for="`${fieldId}-start`" :class="LEGEND_CLASS" class="block">{{ t('miningOperation.create.start') }}</label>
-              <input :id="`${fieldId}-start`" v-model="startInput" type="datetime-local" required class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-slate-100" />
+              <input :id="`${fieldId}-start`" v-model="startInput" type="datetime-local" required class="w-full rounded-md field bg-slate-950 px-3 py-2 font-mono text-slate-100" />
             </div>
           </div>
 
@@ -256,7 +256,7 @@ watch(() => props.show, (show) => {
                 :id="`${fieldId}-refinery`"
                 v-model.number="recurrenceStructureId"
                 data-testid="recurrence-structure"
-                class="w-full max-w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
+                class="w-full max-w-full rounded-md field bg-slate-950 px-3 py-2 text-slate-100"
               >
                 <option v-for="refinery in refineries" :key="refinery.structureId" :value="refinery.structureId">{{ refinery.name }}</option>
               </select>

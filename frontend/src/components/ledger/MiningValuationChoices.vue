@@ -63,7 +63,7 @@ function onFormChange(event: Event): void {
       <select
         data-valuation-form
         :value="form"
-        class="rounded-sm border border-slate-700 bg-slate-800/50 px-2 py-1 text-xs font-medium uppercase tracking-wider text-slate-200 focus:outline-hidden focus:border-cyan-500/50"
+        class="rounded-sm field bg-slate-800/50 px-2 py-1 text-xs font-medium uppercase tracking-wider text-slate-200 focus:border-cyan-500"
         @change="onFormChange"
       >
         <option v-for="valuationForm in VALUATION_FORMS" :key="valuationForm" :value="valuationForm">

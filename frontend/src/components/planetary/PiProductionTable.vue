@@ -64,7 +64,7 @@ function toggleTier(tier: string): void {
             <!-- Tier Row -->
             <tr
               class="cursor-pointer hover:bg-slate-800/30 transition-colors"
-              :class="{ 'opacity-40': tier.items.length === 0 }"
+              :class="{ '[&>td:first-child]:border-l-2 [&>td:first-child]:border-dashed [&>td:first-child]:border-slate-600': tier.items.length === 0 }"
               @click="toggleTier(tier.tier)"
             >
               <td class="py-2.5 pr-1">

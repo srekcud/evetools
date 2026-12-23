@@ -52,7 +52,7 @@ function productionText(line: ProjectTransportLegLine): string | null {
   <ProjectSection section-key="transport" :open="!collapsed" @toggle="$emit('toggle')">
     <template #title>{{ t('groupIndustry.transportSection.title') }}</template>
     <template v-if="view.legs.length > 0" #badge>
-      <span data-testid="transport-section-count" class="ml-1.5 rounded px-1.5 py-0.5 text-xs font-medium normal-case tracking-normal bg-slate-700 text-slate-400">{{ view.legs.length }}</span>
+      <span data-testid="transport-section-count" class="ml-1.5 rounded px-1.5 py-0.5 text-xs font-medium normal-case tracking-normal bg-slate-700 text-slate-300">{{ view.legs.length }}</span>
     </template>
     <div data-testid="transport-section-body" class="flex flex-col gap-2">
       <div v-if="loading && legs === null" class="flex items-center gap-3 text-sm text-slate-400">

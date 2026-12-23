@@ -284,7 +284,7 @@ function copyTable() {
                   <div
                     v-if="item.avgDailyVolume != null"
                     class="text-table-cell mt-0.5"
-                    :class="item.quantity > item.avgDailyVolume ? 'text-amber-400/70' : 'text-slate-500'"
+                    :class="item.quantity > item.avgDailyVolume ? 'text-amber-400' : 'text-slate-500'"
                     :title="t('appraisal.avgDailyVolumeTooltip')"
                   >
                     {{ t('appraisal.avgDailyVolume', { volume: formatNumber(Math.round(item.avgDailyVolume), 0) }) }}

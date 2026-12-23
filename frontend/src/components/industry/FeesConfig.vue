@@ -59,7 +59,7 @@ async function save(): Promise<void> {
           <IskInput
             v-model="exportCostPerM3"
             :id="`${uid}-export-cost`"
-            class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:border-cyan-500 font-mono"
+            class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm focus:border-cyan-500 font-mono"
           />
           <span class="absolute right-3 top-[1.125rem] -translate-y-1/2 text-sm text-slate-500">ISK/m³</span>
         </div>
@@ -70,7 +70,7 @@ async function save(): Promise<void> {
           <IskInput
             v-model="jumpBridgeCostPerM3"
             :id="`${uid}-jump-bridge-cost`"
-            class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:border-cyan-500 font-mono"
+            class="w-full bg-slate-800 field rounded-lg px-3 py-2 text-sm focus:border-cyan-500 font-mono"
           />
           <span class="absolute right-3 top-[1.125rem] -translate-y-1/2 text-sm text-slate-500">ISK/m³</span>
         </div>

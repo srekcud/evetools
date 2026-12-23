@@ -162,7 +162,7 @@ onMounted(() => {
                   data-attribute-select
                   :value="chosenMiner(donation) ?? ''"
                   :aria-label="t('ledger.mining.moonTax.donations.chooseMiner')"
-                  class="max-w-[12rem] rounded-sm border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-200 focus:border-cyan-500/60 focus:outline-none"
+                  class="max-w-[12rem] rounded-sm field bg-slate-950 px-2 py-1 text-xs text-slate-200 focus:border-cyan-500"
                   @change="chooseMiner(donation.journalId, ($event.target as HTMLSelectElement).value)"
                 >
                   <option value="">{{ t('ledger.mining.moonTax.donations.chooseMiner') }}</option>
