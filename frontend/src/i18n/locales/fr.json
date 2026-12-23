@@ -86,6 +86,7 @@
     }
   },
   "a11y": {
+    "skipToContent": "Aller au contenu principal",
     "remove": "Retirer",
     "industry": {
       "skillLevel": "Niveau {skill} de {character}"
@@ -122,7 +123,13 @@
       }
     }
   },
+  "pageTitles": {
+    "login": "Connexion",
+    "legal": "Mentions légales",
+    "sharedAppraisal": "Estimation partagée"
+  },
   "nav": {
+    "main": "Navigation principale",
     "dashboard": "Accueil",
     "characters": "Personnages",
     "revenue": "Revenus",

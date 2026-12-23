@@ -1,7 +1,10 @@
-import { createRouter, createWebHistory, type LocationQuery, type RouteLocationRaw } from 'vue-router'
+import { watch } from 'vue'
+import { createRouter, createWebHistory, START_LOCATION, type LocationQuery, type RouteLocationRaw } from 'vue-router'
 import { rememberModulePage } from '@/composables/useModuleLastPage'
 import { registerNavigationPending } from '@/composables/useNavigationPending'
+import { i18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
+import { announcePageAndFocusMain, applyDocumentTitle } from '@/router/pageNavigation'
 import { DEFAULT_SETTINGS_SECTION, SETTINGS_PATH, SETTINGS_SECTIONS } from '@/constants/settingsSections'
 
 const MINING_OPERATIONS_PATH = '/mining/operations'
@@ -132,13 +135,13 @@ const router = createRouter({
       path: '/login',
       name: 'login',
       component: () => import('@/views/Login.vue'),
-      meta: { requiresAuth: false },
+      meta: { requiresAuth: false, titleKey: 'pageTitles.login' },
     },
     {
       path: '/auth/eve/callback',
       name: 'eve-callback',
       component: () => import('@/views/Login.vue'),
-      meta: { requiresAuth: false },
+      meta: { requiresAuth: false, titleKey: 'pageTitles.login' },
     },
     {
       path: '/dashboard',
@@ -274,7 +277,7 @@ const router = createRouter({
       path: '/appraisal/shared/:token',
       name: 'shared-appraisal',
       component: () => import('@/views/SharedShoppingList.vue'),
-      meta: { requiresAuth: false },
+      meta: { requiresAuth: false, titleKey: 'pageTitles.sharedAppraisal' },
     },
     {
       path: '/shopping-list/shared/:token',
@@ -284,13 +287,13 @@ const router = createRouter({
       path: '/legal',
       name: 'legal',
       component: () => import('@/views/Legal.vue'),
-      meta: { requiresAuth: false },
+      meta: { requiresAuth: false, titleKey: 'pageTitles.legal' },
     },
     {
       path: '/help',
       name: 'help',
       component: () => import('@/views/Help.vue'),
-      meta: { requiresAuth: false },
+      meta: { requiresAuth: false, titleKey: 'help.title' },
     },
     {
       path: '/market',
@@ -428,7 +431,7 @@ const router = createRouter({
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFound.vue'),
-      meta: { requiresAuth: false, optionalAuth: true },
+      meta: { requiresAuth: false, optionalAuth: true, titleKey: 'notFound.title' },
     },
   ],
 })
@@ -471,8 +474,21 @@ router.beforeEach(async (to, _from, next) => {
   continueWithoutSession()
 })
 
-router.afterEach((to) => {
+router.afterEach((to, from, failure) => {
   rememberModulePage(to.path)
+  if (failure) {
+    return
+  }
+  applyDocumentTitle(to)
+  if (from !== START_LOCATION && to.path !== from.path) {
+    void announcePageAndFocusMain(to)
+  }
+})
+
+watch(() => i18n.global.locale.value, () => {
+  if (router.currentRoute.value !== START_LOCATION) {
+    applyDocumentTitle(router.currentRoute.value)
+  }
 })
 
 export default router

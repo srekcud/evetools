@@ -17,13 +17,13 @@ import { useModuleLastPage } from '@/composables/useModuleLastPage'
 import { useHiddenModules } from '@/composables/useHiddenModules'
 import { useNavigationPending } from '@/composables/useNavigationPending'
 import {
-  adminNavItem,
   allNavEntries,
   isNavItemActive,
   isProjectsHidden,
-  pageOfPath,
+  adminNavItem,
   type NavItem,
 } from '@/constants/sidebarNavigation'
+import { MAIN_AREA_ID, pageTitleOf } from '@/router/pageNavigation'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -36,7 +36,6 @@ const { lastPageOf } = useModuleLastPage()
 const { hiddenModules, reloadHiddenModules, isModuleVisible } = useHiddenModules()
 const industryActionsStore = useIndustryActionsStore()
 const INDUSTRY_NAV_ITEM_ID = 'industry'
-const TITLE_SEPARATOR = ' › '
 
 // Check admin access on mount
 const isAdmin = ref(false)
@@ -200,16 +199,11 @@ function isActiveRoute(item: NavItem): boolean {
   return isNavItemActive(item, router.currentRoute.value.path)
 }
 
-const currentPageTitle = computed(() => {
-  const currentPath = router.currentRoute.value.path
-  const activeModule = allNavEntries.find(module => isNavItemActive(module, currentPath))
-  if (activeModule !== undefined) {
-    const activePage = pageOfPath(activeModule, currentPath)
-    return activePage === undefined ? t(activeModule.labelKey) : `${t(activeModule.labelKey)}${TITLE_SEPARATOR}${t(activePage.labelKey)}`
-  }
-  if (currentPath === adminNavItem.route) return t(adminNavItem.labelKey)
-  return t('nav.dashboard')
-})
+const currentPageTitle = computed(() => pageTitleOf(router.currentRoute.value, t))
+
+function focusMainArea(): void {
+  document.getElementById(MAIN_AREA_ID)?.focus()
+}
 
 const isLoggingOut = ref(false)
 
@@ -234,6 +228,11 @@ const logout = async () => {
 
 <template>
   <div class="min-h-screen bg-slate-950 text-slate-100 font-sans">
+    <a
+      :href="`#${MAIN_AREA_ID}`"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:border focus:border-cyan-500/60 focus:bg-slate-900 focus:px-4 focus:py-2 focus:text-sm focus:text-cyan-300"
+      @click.prevent="focusMainArea"
+    >{{ t('a11y.skipToContent') }}</a>
     <div class="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
       <div class="absolute -top-1/2 -left-1/2 w-full h-full bg-gradient-radial from-cyan-900/20 via-transparent to-transparent opacity-40"></div>
       <div class="absolute -bottom-1/2 -right-1/2 w-full h-full bg-gradient-radial from-indigo-900/15 via-transparent to-transparent opacity-30"></div>
@@ -277,7 +276,7 @@ const logout = async () => {
           </button>
         </div>
 
-        <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto min-h-0">
+        <nav :aria-label="t('nav.main')" class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto min-h-0">
           <RouterLink
             v-for="entry in visibleNavEntries"
             :key="entry.id"
@@ -340,8 +339,8 @@ const logout = async () => {
         </template>
       </BaseModal>
 
-      <main class="flex-1 min-w-0 overflow-auto" :inert="isDrawerOpen">
-        <header class="sticky top-0 z-10 h-14 bg-slate-950/90 backdrop-blur border-b border-slate-800 px-3 md:px-6 flex items-center gap-2 md:gap-3">
+      <div class="flex-1 min-w-0 min-h-0 flex flex-col" :inert="isDrawerOpen">
+        <header class="relative z-10 shrink-0 h-14 bg-slate-950/90 backdrop-blur border-b border-slate-800 px-3 md:px-6 flex items-center gap-2 md:gap-3">
           <button
             v-if="!isWideScreen"
             ref="menuButton"
@@ -397,20 +396,22 @@ const logout = async () => {
           </div>
         </header>
 
-        <div role="status" class="empty:hidden mx-4 md:mx-8 mt-4 flex items-center gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-sm text-amber-200"><template v-if="rateLimitStore.isRateLimited"><svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg><span>{{ t('header.rateLimitBanner', { seconds: rateLimitStore.remainingSeconds }) }}</span></template></div>
+        <main :id="MAIN_AREA_ID" tabindex="-1" class="flex-1 min-h-0 overflow-auto scroll-pt-14 focus:outline-none">
+          <div role="status" class="empty:hidden mx-4 md:mx-8 mt-4 flex items-center gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-sm text-amber-200"><template v-if="rateLimitStore.isRateLimited"><svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg><span>{{ t('header.rateLimitBanner', { seconds: rateLimitStore.remainingSeconds }) }}</span></template></div>
 
-        <!-- Page content -->
-        <LoadingOverlay :loading="isOverlayVisible">
-          <div class="p-4 md:p-8">
-            <div class="max-w-7xl mx-auto">
-              <slot />
+          <!-- Page content -->
+          <LoadingOverlay :loading="isOverlayVisible">
+            <div class="p-4 md:p-8">
+              <div class="max-w-7xl mx-auto">
+                <slot />
+              </div>
             </div>
-          </div>
-        </LoadingOverlay>
+          </LoadingOverlay>
 
-        <!-- Legal footer -->
-        <LegalFooter />
-      </main>
+          <!-- Legal footer -->
+          <LegalFooter />
+        </main>
+      </div>
     </div>
 
     <CommandPalette

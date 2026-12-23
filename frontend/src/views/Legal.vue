@@ -17,7 +17,7 @@ import { APP_VERSION } from '@/version'
           </svg>
           Back to app
         </RouterLink>
-        <nav class="flex items-center gap-4 text-sm">
+        <nav aria-label="Legal sections" class="flex items-center gap-4 text-sm">
           <a href="#legal-notice" class="text-slate-400 hover:text-slate-200 transition-colors">Legal Notice</a>
           <span class="text-slate-500">|</span>
           <a href="#privacy-policy" class="text-slate-400 hover:text-slate-200 transition-colors">Privacy Policy</a>
