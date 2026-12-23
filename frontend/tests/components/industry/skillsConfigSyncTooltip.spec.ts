@@ -6,7 +6,7 @@ import en from '@/i18n/locales/en.json'
 import SkillsConfig from '@/components/industry/SkillsConfig.vue'
 import { useStructuresStore } from '@/stores/industry/structures'
 
-const SYNC_INFO = 'Updates the local cache from ESI. Data reflects your last in-game interaction.'
+const SYNC_INFO = 'Sync skills from ESI'
 const PANEL = '[role="tooltip"]'
 const EmptyView = { render: () => null }
 
