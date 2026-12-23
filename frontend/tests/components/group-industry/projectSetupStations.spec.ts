@@ -472,3 +472,203 @@ describe('ProjectSetupStations', () => {
     }).toEqual({ named: [true, true, false], unnamed: [false, true], unknownRates: false })
   })
 })
+
+const FAVORITE_CHEAP_ID = '1101'
+const FAVORITE_PRICEY_ID = '1102'
+const OUTSIDE_CHEAPEST_ID = '1103'
+const OUTSIDE_MIDDLE_ID = '1104'
+const OUTSIDE_LAST_ID = '1105'
+const LONG_NAME_PREFIX = 'Raitaru Fortizar Sotiyo Perimeter Trade Hub Annex Industrial Complex Number '
+
+function cardOrder(wrapper: VueWrapper, workType: string): string[] {
+  return wrapper
+    .findAll(`[data-testid^="station-card-${workType}-"]`)
+    .map(card => (card.attributes('data-testid') ?? '').replace(`station-card-${workType}-`, ''))
+}
+
+function reactionRowsOf(rows: Array<{ id: string; totalCost: number; inFavoriteSystem: boolean; name?: string }>) {
+  return rows.map(({ id, totalCost, inFavoriteSystem, name }) => stationRow(id, { totalCost, inFavoriteSystem, ...(name === undefined ? {} : { name }) }))
+}
+
+describe('ProjectSetupStations card order', () => {
+  it('puts the cheapest station of the favorite system first while the recommended badge stays on the cheapest station overall', () => {
+    const workStations = projectWorkStations([
+      reactionType({
+        recommendedStructureId: OUTSIDE_CHEAPEST_ID,
+        rows: reactionRowsOf([
+          { id: OUTSIDE_CHEAPEST_ID, totalCost: 900, inFavoriteSystem: false },
+          { id: OUTSIDE_MIDDLE_ID, totalCost: 1000, inFavoriteSystem: false },
+          { id: FAVORITE_CHEAP_ID, totalCost: 1100, inFavoriteSystem: true },
+          { id: OUTSIDE_LAST_ID, totalCost: 1300, inFavoriteSystem: false },
+        ]),
+      }),
+      componentsType(),
+    ])
+    const wrapper = mountStations(workStations, {})
+
+    expect({
+      order: cardOrder(wrapper, 'reaction'),
+      badges: [FAVORITE_CHEAP_ID, OUTSIDE_CHEAPEST_ID, OUTSIDE_MIDDLE_ID, OUTSIDE_LAST_ID].map(id => byTestId(wrapper, `station-recommended-reaction-${id}`).exists()),
+      componentsOrder: cardOrder(wrapper, 'components'),
+    }).toEqual({
+      order: [FAVORITE_CHEAP_ID, OUTSIDE_CHEAPEST_ID, OUTSIDE_MIDDLE_ID, OUTSIDE_LAST_ID],
+      badges: [false, true, false, false],
+      componentsOrder: [COMPONENTS_RECOMMENDED_ID, COMPONENTS_ALTERNATIVE_ID],
+    })
+  })
+
+  it('keeps the received order when no station is in the favorite system', () => {
+    const workStations = projectWorkStations([
+      reactionType({
+        recommendedStructureId: OUTSIDE_CHEAPEST_ID,
+        rows: reactionRowsOf([
+          { id: OUTSIDE_CHEAPEST_ID, totalCost: 900, inFavoriteSystem: false },
+          { id: OUTSIDE_MIDDLE_ID, totalCost: 1000, inFavoriteSystem: false },
+          { id: OUTSIDE_LAST_ID, totalCost: 1300, inFavoriteSystem: false },
+        ]),
+      }),
+      componentsType(),
+    ])
+
+    const wrapper = mountStations(workStations, {})
+
+    expect(cardOrder(wrapper, 'reaction')).toEqual([OUTSIDE_CHEAPEST_ID, OUTSIDE_MIDDLE_ID, OUTSIDE_LAST_ID])
+  })
+
+  it('moves nothing when the cheapest station is already in the favorite system', () => {
+    const workStations = projectWorkStations([
+      reactionType({
+        recommendedStructureId: FAVORITE_CHEAP_ID,
+        rows: reactionRowsOf([
+          { id: FAVORITE_CHEAP_ID, totalCost: 900, inFavoriteSystem: true },
+          { id: OUTSIDE_MIDDLE_ID, totalCost: 1000, inFavoriteSystem: false },
+          { id: OUTSIDE_LAST_ID, totalCost: 1300, inFavoriteSystem: false },
+        ]),
+      }),
+      componentsType(),
+    ])
+
+    const wrapper = mountStations(workStations, {})
+
+    expect({
+      order: cardOrder(wrapper, 'reaction'),
+      badge: byTestId(wrapper, `station-recommended-reaction-${FAVORITE_CHEAP_ID}`).exists(),
+    }).toEqual({ order: [FAVORITE_CHEAP_ID, OUTSIDE_MIDDLE_ID, OUTSIDE_LAST_ID], badge: true })
+  })
+
+  it('promotes only the first of several favorite system stations and keeps the others in their cost order', () => {
+    const workStations = projectWorkStations([
+      reactionType({
+        recommendedStructureId: OUTSIDE_CHEAPEST_ID,
+        rows: reactionRowsOf([
+          { id: OUTSIDE_CHEAPEST_ID, totalCost: 900, inFavoriteSystem: false },
+          { id: FAVORITE_CHEAP_ID, totalCost: 1000, inFavoriteSystem: true },
+          { id: OUTSIDE_MIDDLE_ID, totalCost: 1100, inFavoriteSystem: false },
+          { id: FAVORITE_PRICEY_ID, totalCost: 1200, inFavoriteSystem: true },
+          { id: OUTSIDE_LAST_ID, totalCost: 1300, inFavoriteSystem: false },
+        ]),
+      }),
+      componentsType(),
+    ])
+
+    const wrapper = mountStations(workStations, {})
+
+    expect(cardOrder(wrapper, 'reaction')).toEqual([
+      FAVORITE_CHEAP_ID,
+      OUTSIDE_CHEAPEST_ID,
+      OUTSIDE_MIDDLE_ID,
+      FAVORITE_PRICEY_ID,
+      OUTSIDE_LAST_ID,
+    ])
+  })
+
+  it('orders each type of work on its own and leaves the picked radio, the summary and the banner unchanged', () => {
+    const workStations = projectWorkStations([
+      reactionType({
+        recommendedStructureId: OUTSIDE_CHEAPEST_ID,
+        rows: reactionRowsOf([
+          { id: OUTSIDE_CHEAPEST_ID, totalCost: 900, inFavoriteSystem: false },
+          { id: FAVORITE_CHEAP_ID, totalCost: 1000, inFavoriteSystem: true },
+        ]),
+      }),
+      componentsType({
+        rows: [
+          stationRow(COMPONENTS_RECOMMENDED_ID, { totalCost: 500, inFavoriteSystem: true }),
+          stationRow(COMPONENTS_ALTERNATIVE_ID, { totalCost: 450, inFavoriteSystem: false }),
+        ],
+      }),
+    ])
+    const ordered = mountStations(workStations, { reaction: OUTSIDE_CHEAPEST_ID, components: COMPONENTS_ALTERNATIVE_ID })
+    const unordered = mountStations(
+      projectWorkStations([
+        reactionType({
+          recommendedStructureId: OUTSIDE_CHEAPEST_ID,
+          rows: reactionRowsOf([
+            { id: OUTSIDE_CHEAPEST_ID, totalCost: 900, inFavoriteSystem: false },
+            { id: FAVORITE_CHEAP_ID, totalCost: 1000, inFavoriteSystem: false },
+          ]),
+        }),
+        componentsType({
+          rows: [
+            stationRow(COMPONENTS_RECOMMENDED_ID, { totalCost: 500, inFavoriteSystem: false }),
+            stationRow(COMPONENTS_ALTERNATIVE_ID, { totalCost: 450, inFavoriteSystem: false }),
+          ],
+        }),
+      ]),
+      { reaction: OUTSIDE_CHEAPEST_ID, components: COMPONENTS_ALTERNATIVE_ID },
+    )
+
+    expect({
+      reactionOrder: cardOrder(ordered, 'reaction'),
+      componentsOrder: cardOrder(ordered, 'components'),
+      checked: [
+        isChecked(ordered, `station-radio-reaction-${OUTSIDE_CHEAPEST_ID}`),
+        isChecked(ordered, `station-radio-reaction-${FAVORITE_CHEAP_ID}`),
+        isChecked(ordered, `station-radio-components-${COMPONENTS_ALTERNATIVE_ID}`),
+        isChecked(ordered, `station-radio-components-${COMPONENTS_RECOMMENDED_ID}`),
+      ],
+      sameTotal: textOf(ordered, 'stations-total') === textOf(unordered, 'stations-total'),
+      sameGap: textOf(ordered, 'stations-gap') === textOf(unordered, 'stations-gap'),
+      sameCount: textOf(ordered, 'stations-count') === textOf(unordered, 'stations-count'),
+    }).toEqual({
+      reactionOrder: [FAVORITE_CHEAP_ID, OUTSIDE_CHEAPEST_ID],
+      componentsOrder: [COMPONENTS_RECOMMENDED_ID, COMPONENTS_ALTERNATIVE_ID],
+      checked: [true, false, true, false],
+      sameTotal: true,
+      sameGap: true,
+      sameCount: true,
+    })
+  })
+
+  it('keeps the promoted card rendered with a long station name in its title and no raw translation key', () => {
+    const longFavoriteName = `${LONG_NAME_PREFIX}One`
+    const longOutsideName = `${LONG_NAME_PREFIX}Two`
+    const workStations = projectWorkStations([
+      reactionType({
+        recommendedStructureId: OUTSIDE_CHEAPEST_ID,
+        rows: reactionRowsOf([
+          { id: OUTSIDE_CHEAPEST_ID, totalCost: 900, inFavoriteSystem: false, name: longOutsideName },
+          { id: FAVORITE_CHEAP_ID, totalCost: 1000, inFavoriteSystem: true, name: longFavoriteName },
+        ]),
+      }),
+      componentsType(),
+    ])
+
+    const wrapper = mountStations(workStations, {})
+    const favoriteCard = byTestId(wrapper, `station-card-reaction-${FAVORITE_CHEAP_ID}`)
+
+    expect({
+      longNamesAreLong: [longFavoriteName.length >= 60, longOutsideName.length >= 60],
+      order: cardOrder(wrapper, 'reaction'),
+      titles: wrapper.findAll(`[data-testid^="station-card-reaction-"] b[title]`).map(title => title.attributes('title')),
+      favoriteCardHasName: favoriteCard.text().includes(longFavoriteName),
+      rawKey: RAW_TRANSLATION_KEY.test(wrapper.text()),
+    }).toEqual({
+      longNamesAreLong: [true, true],
+      order: [FAVORITE_CHEAP_ID, OUTSIDE_CHEAPEST_ID],
+      titles: [longFavoriteName, longOutsideName],
+      favoriteCardHasName: true,
+      rawKey: false,
+    })
+  })
+})
