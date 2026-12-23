@@ -173,6 +173,19 @@ describe('ProjectInvention', () => {
     expect(rowText(wrapper, 34_207)).toContain('+')
   })
 
+  it('writes a real 0 delta as 0 and an unknown delta as UnknownValue, never both as a dash', async () => {
+    const unknownDelta = option({ decryptorTypeId: 34_209, decryptorName: 'Symmetry Decryptor', costPerUnitDelta: null })
+    const wrapper = await mountInvention(payload([product({ invention: { ...product().invention, options: [NO_DECRYPTOR, ACCELERANT, unknownDelta] } })]))
+    const deltaCell = (decryptorTypeId: number | 'none') => wrapper.get(`[data-testid="invention-option-${HAMMERHEAD_II_TYPE_ID}-${decryptorTypeId}"]`).findAll('td')[9]
+
+    expect({
+      baseline: deltaCell('none').text(),
+      baselineDash: deltaCell('none').text().includes('—'),
+      unknownMarker: deltaCell(34_209).find('[aria-hidden="true"]').text(),
+      unknownDash: deltaCell(34_209).text().includes('—'),
+    }).toEqual({ baseline: '0', baselineDash: false, unknownMarker: '?', unknownDash: false })
+  })
+
   it('marks the decryptor with the lowest known cost per unit as the cheapest and no other', async () => {
     const wrapper = await mountInvention(payload([product()]))
 

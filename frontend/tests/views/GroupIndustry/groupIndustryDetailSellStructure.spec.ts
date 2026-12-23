@@ -110,6 +110,16 @@ describe('group project edit modal sell structure', () => {
     expect(sentPatchBodies()).toEqual([expect.objectContaining({ sellStructureId: 1_042_000_000_001 })])
   })
 
+  it('labels a sell structure whose name is lost with the unnamed structure text, never with its raw id', async () => {
+    const lostId = 1_042_000_000_099
+    const wrapper = await openEditModalOf(nyxProject('selling', 'owner', { sellStructureId: lostId, sellStructureName: null }), SETTINGS_WITH_KEEPSTAR)
+    const labels = wrapper.get(SELL_STRUCTURE_SELECT).findAll('option').map(option => option.text())
+
+    expect(en.groupIndustry.sellStructure.unnamed).toBe('Unnamed structure (access lost?)')
+    expect(labels).toContain(en.groupIndustry.sellStructure.unnamed)
+    expect(labels.some(label => label.includes(String(lostId)) || label.startsWith('Structure '))).toBe(false)
+  })
+
   it('shows a project without sell structure as not set, never as Jita, when no preferred structure can be preselected', async () => {
     const wrapper = await openEditModalOf(nyxProject('selling', 'owner', { sellStructureId: null, sellStructureName: null }), SETTINGS_WITHOUT_STRUCTURE)
 

@@ -145,6 +145,19 @@ describe('intermediate stock proposal refresh', () => {
     })
   })
 
+  it('shows an unknown container quantity as UnknownValue and a real 0 as 0, never both as a dash', async () => {
+    const emptyContainer: IntermediateStockProposalLine = { ...HYDROGEN_FUEL_BLOCK, bomItemId: 'line-empty-container', typeName: 'Empty Container Block', containerQuantity: 0 }
+    serveProposals(proposal([FERNITE_ALLOY, emptyContainer]))
+    const { wrapper } = await mountProposal('draft')
+    const containerCell = (line: IntermediateStockProposalLine) => wrapper.get(`[data-testid="intermediate-stock-proposal-row-${line.bomItemId}"]`).findAll('td')[4]
+
+    expect({
+      unknownMarker: containerCell(FERNITE_ALLOY).find('[aria-hidden="true"]').text(),
+      unknownDash: containerCell(FERNITE_ALLOY).text().includes('—'),
+      zero: containerCell(emptyContainer).text(),
+    }).toEqual({ unknownMarker: '?', unknownDash: false, zero: '0' })
+  })
+
   it('reads the proposal again when a job of its project is delivered and not when a job of another project is', async () => {
     serveProposals(proposal([HYDROGEN_FUEL_BLOCK]))
     const { syncStore } = await mountProposal('in_progress')

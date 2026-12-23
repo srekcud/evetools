@@ -26,7 +26,7 @@ vi.mock(import('@/services/api'), async importOriginal => ({
 const PROJECT_ID = 'project-ishtar-batch'
 const COURIER_PATH = `/industry/projects/${PROJECT_ID}/courier`
 const LINK_PATH = `/industry/projects/${PROJECT_ID}/courier-contract`
-const DASH = '—'
+const DASH = en.common.unknownValue
 const clipboard = { writeText: vi.fn() }
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, fr } })
@@ -212,6 +212,28 @@ describe('ProjectCourier', () => {
 
     expect(wrapper.text()).toContain('Your courier contracts')
     expect(wrapper.find('[data-testid="courier-no-candidate"]').exists()).toBe(true)
+  })
+
+  it('shows an unknown origin and an unknown hub as UnknownValue and writes the unknown label, never a dash, in the copied contract', async () => {
+    const wrapper = await mountCourier(readyCourier(PROJECT_ID, { originSolarSystemName: null, courierHubSolarSystemName: null }))
+    const route = wrapper.get('[data-testid="courier-route"]')
+    const copied = wrapper.get('[data-testid="courier-contract-text"]').element.textContent ?? ''
+
+    expect({
+      markers: route.findAll('[aria-hidden="true"]').map(marker => marker.text()),
+      routeHasDash: route.text().includes('—'),
+      copiedHasDash: copied.includes('—'),
+      copiedHasUnknown: copied.includes(`${en.groupIndustry.courier.contract.from}: ${en.common.unknownValue}`),
+    }).toEqual({ markers: ['?', '?'], routeHasDash: false, copiedHasDash: false, copiedHasUnknown: true })
+  })
+
+  it('shows an unknown volume, reward and jumps as the UnknownValue marker, never as a dash', async () => {
+    const wrapper = await mountCourier(readyCourier(PROJECT_ID, { volumeCubicMeters: null, reward: null, jumps: null, quoteStatus: 'route_unknown' }))
+
+    expect(['courier-volume', 'courier-reward', 'courier-jumps'].map(testId => ({
+      marker: wrapper.get(`[data-testid="${testId}"] [aria-hidden="true"]`).text(),
+      dash: shown(wrapper, testId).includes('—'),
+    }))).toEqual([{ marker: '?', dash: false }, { marker: '?', dash: false }, { marker: '?', dash: false }])
   })
 
   it('copies exactly the shown contract to the clipboard', async () => {

@@ -118,6 +118,17 @@ describe.each(TEST_LOCALES)('station view (%s)', locale => {
     }).toEqual({ title: 'Azbel', system: 'Perimeter', here: messageOf(locale, 'groupIndustry.flow.here') })
   })
 
+  it('shows the access tile as UnknownValue, never as a dash, when no access information is available', async () => {
+    const wrapper = await mountStation({ ...twoProjectsAtAzbel(), actions: [] }, locale)
+    const tile = wrapper.get('[data-testid="station-tile-access"] [data-testid="station-tile-value"]')
+
+    expect({
+      marker: tile.find('[aria-hidden="true"]').text(),
+      dash: tile.text().includes('—'),
+      reader: tile.text().includes(messageOf(locale, 'common.unknownValue')),
+    }).toEqual({ marker: '?', dash: false, reader: true })
+  })
+
   it('summarises lines in use, arrivals, carry away and access', async () => {
     const wrapper = await mountStation(twoProjectsAtAzbel(), locale)
 

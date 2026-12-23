@@ -30,6 +30,8 @@ const knownPlanetaryStats = {
   nearestExpiry: '2026-10-29T15:00:00+00:00',
 }
 
+let walletsAnswer: unknown = walletsWithOneUnknownBalance
+
 async function mountDashboard() {
   const pinia = createPinia()
   setActivePinia(pinia)
@@ -37,7 +39,7 @@ async function mountDashboard() {
     if (url === '/api/planetary/stats') return new Response(JSON.stringify(knownPlanetaryStats), { status: 200 })
     if (url === '/api/market/alerts') return new Response(JSON.stringify([]), { status: 200 })
     if (url === '/api/me/bridge/acknowledgements') return new Response(JSON.stringify([]), { status: 200 })
-    return new Response(JSON.stringify(walletsWithOneUnknownBalance), { status: 200 })
+    return new Response(JSON.stringify(walletsAnswer), { status: 200 })
   }))
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
   const wrapper = mount(Dashboard, {
@@ -55,6 +57,19 @@ enableAutoUnmount(afterEach)
 describe('Dashboard wallet total with an unknown balance', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    walletsAnswer = walletsWithOneUnknownBalance
+  })
+
+  it('shows an unknown total as the UnknownValue marker, never as a dash', async () => {
+    walletsAnswer = { ...walletsWithOneUnknownBalance, totalBalance: null, wallets: [{ ...walletsWithOneUnknownBalance.wallets[0], balance: null }, walletsWithOneUnknownBalance.wallets[1]] }
+    const wrapper = await mountDashboard()
+    const total = wrapper.findAll('p').find(paragraph => paragraph.classes().includes('text-4xl') && paragraph.classes().includes('text-amber-400'))
+
+    expect({
+      marker: total?.find('[aria-hidden="true"]').text(),
+      dash: total?.text().includes('—'),
+      reader: total?.text().includes(en.common.unknownValue),
+    }).toEqual({ marker: '?', dash: false, reader: true })
   })
 
   it('shows the partial total line counting the one unknown balance', async () => {

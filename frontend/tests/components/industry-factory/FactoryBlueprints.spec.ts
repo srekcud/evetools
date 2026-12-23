@@ -50,6 +50,8 @@ async function mountBlueprints(library: BlueprintLibrary = LIBRARY) {
   })
 }
 
+const ROW_WITHOUT_OWNER = blueprint({ typeId: 1002, name: 'Rifter Blueprint', ownerName: null, divisionNumber: null, divisionName: null, usedByRunningJob: false })
+
 describe('FactoryBlueprints', () => {
   it('lists only the blueprints in a running job, with their kind, ME and TE, and no search field', async () => {
     const { wrapper } = await mountBlueprints()
@@ -61,6 +63,26 @@ describe('FactoryBlueprints', () => {
     expect(rows[0].attributes('data-in-job')).toBe('true')
     expect(wrapper.text()).not.toContain('Vexor Blueprint')
     expect(wrapper.find(SEARCH).exists()).toBe(false)
+  })
+
+  it('shows an unknown owner as UnknownValue in the where column, and keeps the dash for a blueprint that is not in a job', async () => {
+    const owned = blueprint({ ownerName: null, divisionNumber: null, divisionName: null })
+    const { wrapper } = await mountBlueprints({ ...LIBRARY, blueprints: [owned, { ...ROW_WITHOUT_OWNER, usedByRunningJob: true }] })
+    const rows = wrapper.findAll(ROWS)
+    const whereCell = rows[0].findAll('td')[3]
+
+    expect({
+      rows: rows.length,
+      marker: whereCell.find('[aria-hidden="true"]').text(),
+      dash: whereCell.text().includes('—'),
+    }).toEqual({ rows: 2, marker: '?', dash: false })
+  })
+
+  it('writes the known owner and the division as before', async () => {
+    const { wrapper } = await mountBlueprints()
+
+    expect(wrapper.get(ROWS).findAll('td')[3].text()).toBe('Mira')
+    expect(wrapper.get(ROWS).findAll('td')[3].find('[aria-hidden="true"]').exists()).toBe(false)
   })
 
   it('links to the full blueprint library of the Production page', async () => {

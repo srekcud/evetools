@@ -47,8 +47,11 @@ interface MainLayoutMountOptions {
   storedHiddenModules?: string[]
   storedModuleLastPage?: string
   industryActionsAnswer?: ApiAnswer
+  esiStatusAnswer?: ApiAnswer | 'network-error'
   isAdministrator?: boolean
 }
+
+export const ESI_STATUS_URL = 'https://esi.evetech.net/latest/status/?datasource=tranquility'
 
 export const INDUSTRY_ACTIONS_URL = '/api/industry/actions'
 
@@ -68,7 +71,7 @@ export function setViewportWidth(width: number): void {
 
 export async function mountMainLayoutAt(
   path: string,
-  { viewportWidth = WIDE_VIEWPORT_WIDTH, storedCollapsedGroups, storedHiddenModules, storedModuleLastPage, industryActionsAnswer, isAdministrator = false }: MainLayoutMountOptions = {},
+  { viewportWidth = WIDE_VIEWPORT_WIDTH, storedCollapsedGroups, storedHiddenModules, storedModuleLastPage, industryActionsAnswer, esiStatusAnswer, isAdministrator = false }: MainLayoutMountOptions = {},
 ) {
   localStorage.clear()
   if (storedHiddenModules !== undefined) {
@@ -85,6 +88,12 @@ export async function mountMainLayoutAt(
   setActivePinia(pinia)
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input)
+    if (url === ESI_STATUS_URL && esiStatusAnswer === 'network-error') {
+      throw new TypeError('network down')
+    }
+    if (url === ESI_STATUS_URL && esiStatusAnswer !== undefined) {
+      return new Response(JSON.stringify(esiStatusAnswer.body), { status: esiStatusAnswer.status })
+    }
     if (url === INDUSTRY_ACTIONS_URL && industryActionsAnswer !== undefined) {
       return new Response(JSON.stringify(industryActionsAnswer.body), { status: industryActionsAnswer.status })
     }

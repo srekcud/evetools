@@ -132,13 +132,13 @@ describe('InventionOptionsPanel comparison columns', () => {
     expect(cellsOf(wrapper, NO_DECRYPTOR_LABEL)[DECRYPTOR_COST_CELL]).toBe('0')
   })
 
-  it('shows the cost per unit and its signed delta against no decryptor, a dash for the baseline', () => {
+  it('shows the cost per unit and its signed delta against no decryptor, an explicit 0 for the baseline', () => {
     const wrapper = mountPanel()
 
     expect(cellsOf(wrapper, 'Process Decryptor')[COST_PER_UNIT_CELL]).toBe('1.06 K')
     expect(cellsOf(wrapper, 'Process Decryptor')[DELTA_CELL]).toBe('-80')
     expect(cellsOf(wrapper, 'Parity Decryptor')[DELTA_CELL]).toBe('+160')
-    expect(cellsOf(wrapper, NO_DECRYPTOR_LABEL)[DELTA_CELL]).toBe('—')
+    expect(cellsOf(wrapper, NO_DECRYPTOR_LABEL)[DELTA_CELL]).toBe('0')
   })
 
   it('shows an unknown attempts, price, cost and delta as unknown, never as 0', () => {
@@ -146,7 +146,10 @@ describe('InventionOptionsPanel comparison columns', () => {
 
     const cells = cellsOf(wrapper, 'Augmentation Decryptor')
     expect([cells[ATTEMPTS_CELL], cells[DECRYPTOR_COST_CELL], cells[COST_PER_UNIT_CELL]]).toEqual([UNKNOWN_LABEL, UNKNOWN_LABEL, UNKNOWN_LABEL])
-    expect(cells[DELTA_CELL]).toBe('—')
+    expect(cells[DELTA_CELL]).not.toContain('—')
+    expect(cells[DELTA_CELL]).toContain(en.common.unknownValue)
+    const unknownRow = wrapper.findAll('tbody tr').find(candidate => candidate.text().includes('Augmentation Decryptor'))
+    expect(unknownRow?.findAll('td')[DELTA_CELL].find('[aria-hidden="true"]').text()).toBe('?')
   })
 
   it('shows the datacores cost per attempt in the header', () => {

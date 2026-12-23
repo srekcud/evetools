@@ -74,6 +74,22 @@ describe('transport section of the project page', () => {
     expect(transit.find('[data-unknown="true"]').exists()).toBe(true)
   })
 
+  it('writes every absent origin, destination, volume and quantity as the UnknownValue marker, never as italic text', () => {
+    const leg = transportLeg({
+      departure: null,
+      arrival: null,
+      volume: null,
+      lines: [transportLegLine({ typeId: 35, typeName: 'Pyerite', quantity: null, state: 'in_transit', source: 'transfer', volume: null, unknownReason: 'transfer_unreadable' })],
+    })
+
+    const wrapper = mountSection(projectTransportLegs({ legs: [leg] }))
+    const unknowns = wrapper.findAll('[data-unknown="true"]')
+
+    expect(unknowns.length).toBeGreaterThanOrEqual(4)
+    expect(unknowns.map(unknown => unknown.find('[aria-hidden="true"]').text())).toEqual(unknowns.map(() => '?'))
+    expect(unknowns.some(unknown => unknown.classes().includes('italic') || unknown.html().includes('italic'))).toBe(false)
+  })
+
   it('says the legs are unknown, not that there is nothing to move, when they could not be read', () => {
     const wrapper = mountSection(null)
 

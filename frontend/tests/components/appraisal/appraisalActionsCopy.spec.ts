@@ -69,6 +69,24 @@ afterEach(() => {
   useToast().toasts.value = []
 })
 
+describe('AppraisalActions copied table', () => {
+  it('writes the unknown label, never a dash, for a price and a total that are unknown', async () => {
+    const writeText = vi.fn(async () => undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const wrapper = mountActions()
+
+    await copyTableButton(wrapper).trigger('click')
+    await flushPromises()
+
+    const [header, row] = String(writeText.mock.calls[0][0]).split('\n')
+    const cells = row.split('\t')
+    expect(header.split('\t')).toHaveLength(cells.length)
+    expect(cells.slice(3, 7)).toEqual([en.shopping.unknown, en.shopping.unknown, en.shopping.unknown, en.shopping.unknown])
+    expect(cells[7]).toBe('jita')
+    expect(row).not.toMatch(/(^|\t)-(\t|$)/)
+  })
+})
+
 describe('AppraisalActions copy buttons', () => {
   it('shows the copied state and a success toast once the clipboard write resolved', async () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn(async () => undefined) }, configurable: true })
