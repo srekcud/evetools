@@ -321,7 +321,7 @@ describe('CommandPalette', () => {
 
       await typeQuery('marché')
 
-      expect(optionLabels()).toEqual(['Commerce › Marché', 'Compte › Parametres › Marché'])
+      expect(optionLabels()).toEqual(['Commerce › Marché', 'Compte › Paramètres › Marché'])
     })
   })
 
