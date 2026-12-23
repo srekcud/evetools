@@ -94,6 +94,11 @@ export function reactionType(overrides: Partial<WorkStationType> = {}): WorkStat
   }
 }
 
+export function manyStationsReactionType(stationCount: number, overrides: Partial<WorkStationType> = {}): WorkStationType {
+  const rows = Array.from({ length: stationCount }, (_, index) => stationRow(String(5001 + index), { name: `Reaction Hub ${index + 1}`, totalCost: 1000 + index * 70 }))
+  return reactionType({ recommendedStructureId: '5001', rows, ...overrides })
+}
+
 export function componentsType(overrides: Partial<WorkStationType> = {}): WorkStationType {
   return {
     workType: 'components',
