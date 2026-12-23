@@ -105,7 +105,7 @@ function confirmCancel(statementId: string): void {
                       type="button"
                       data-action="confirm-cancel"
                       :disabled="busyStatementId === statement.id"
-                      :class="[ACTION_BUTTON_CLASSES, 'border-red-500/60 bg-red-500/10 text-red-300 hover:bg-red-500/20']"
+                      class="btn-danger px-2 py-0.5 text-xs"
                       @click="confirmCancel(statement.id)"
                     >
                       {{ t('ledger.mining.moonTax.actions.confirmCancel') }}
@@ -113,7 +113,7 @@ function confirmCancel(statementId: string): void {
                     <button
                       type="button"
                       data-action="keep"
-                      :class="[ACTION_BUTTON_CLASSES, 'border-slate-700 text-slate-400 hover:text-slate-200']"
+                      class="btn-secondary px-2 py-0.5 text-xs"
                       @click="confirmingCancelId = null"
                     >
                       {{ t('ledger.mining.moonTax.actions.keep') }}

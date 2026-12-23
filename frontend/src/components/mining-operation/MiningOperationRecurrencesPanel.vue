@@ -77,18 +77,18 @@ onMounted(() => {
         </div>
 
         <div v-if="pendingStopId === recurrence.id" class="flex flex-wrap items-center justify-end gap-2" role="group" :aria-label="t('miningOperation.recurrence.stopConfirm')">
-          <span class="text-xs text-amber-200">{{ t('miningOperation.recurrence.stopConfirm') }}</span>
+          <span class="text-xs text-red-200">{{ t('miningOperation.recurrence.stopConfirm') }}</span>
           <button
             type="button"
             data-testid="confirm-stop-recurrence"
             :disabled="stopping"
-            class="rounded-md bg-red-600 px-3 py-1 text-xs font-medium text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+            class="btn-danger px-3 py-1 text-xs"
             @click="confirmStop(recurrence.id)"
           >{{ t('miningOperation.recurrence.stopConfirmAction') }}</button>
           <button
             type="button"
             :disabled="stopping"
-            class="rounded-md border border-slate-700 px-3 py-1 text-xs text-slate-300 hover:bg-slate-800 disabled:opacity-50"
+            class="btn-secondary px-3 py-1 text-xs"
             @click="pendingStopId = null"
           >{{ t('common.actions.cancel') }}</button>
         </div>

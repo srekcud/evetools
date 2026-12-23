@@ -296,7 +296,7 @@ function isPending(layout: ColonyLayout, action: PendingAction): boolean {
 
           <div
             v-if="isPending(layout, 'delete')"
-            class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-amber-200"
+            class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-red-500/30 bg-red-500/5 px-3 py-2 text-sm text-red-200"
             role="alert"
             data-testid="layout-delete-confirm"
           >
@@ -305,13 +305,13 @@ function isPending(layout: ColonyLayout, action: PendingAction): boolean {
               <button
                 type="button"
                 data-testid="layout-delete-accept"
-                class="rounded-md border border-amber-500/50 px-3 py-1 text-xs text-amber-200 transition-colors hover:bg-amber-500/10"
+                class="btn-danger px-3 py-1 text-xs"
                 @click="onAcceptDelete(layout)"
               >{{ t('pi.layouts.card.confirm') }}</button>
               <button
                 type="button"
                 data-testid="layout-delete-cancel"
-                class="rounded-md border border-slate-700 px-3 py-1 text-xs text-slate-300 transition-colors hover:border-slate-500"
+                class="btn-secondary px-3 py-1 text-xs"
                 @click="pending = null"
               >{{ t('pi.layouts.card.cancel') }}</button>
             </span>
