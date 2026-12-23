@@ -100,7 +100,7 @@ const totalReason = computed(() => t(props.loadFailed ? 'dashboard.characterGrid
             </span>
           </td>
           <td :class="CELL_CLASS">
-            <DataFreshness source="character" :freshness="syncedAtFreshness(character.lastSyncAt, null)" />
+            <DataFreshness source="assets" :freshness="syncedAtFreshness(character.lastSyncAt, null)" />
           </td>
           <td :class="CELL_CLASS">
             <button

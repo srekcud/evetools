@@ -60,8 +60,7 @@
         "pi-colonies": "Colonies planétaires",
         "mining": "Minage",
         "pve": "PVE",
-        "assets": "Inventaire",
-        "character": "Données du personnage"
+        "assets": "Inventaire"
       },
       "unknownDate": "date inconnue",
       "lastSyncFailed": "dernière sync en échec"

@@ -216,7 +216,7 @@ describe('Dashboard character grid', () => {
     const wrapper = await mountDashboard({ user })
 
     const ilyra = rowOf(wrapper, ILYRA_ID).find('[data-testid="data-freshness"]')
-    expect(ilyra.text()).toContain('Character data')
+    expect(ilyra.text()).toContain('Assets')
     expect(ilyra.text()).toContain('unknown date')
     expect(rowOf(wrapper, DORAN_ID).find('[data-testid="data-freshness"]').text()).not.toContain('unknown date')
   })
