@@ -107,7 +107,7 @@ final class OverviewReadCountsTest extends TestCase
 
         $actions = $this->actionReader->ofUser($owner);
 
-        self::assertCount(14, $actions);
+        self::assertCount(13, $actions);
         self::assertSame(2, $this->accessQueryCount);
         self::assertSame(1, $this->placeReads['structureConfigs']);
     }

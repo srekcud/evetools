@@ -66,6 +66,7 @@ use App\Tests\Unit\Service\Industry\Project\Action\BuildsLineReservations;
 use App\Tests\Unit\Service\Industry\Project\StructureAccess\BuildsStructureAccess;
 use App\Tests\Unit\State\Provider\Industry\Project\BuildsWorkshopProjects;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Uid\Uuid;
 
 trait BuildsOverviewReadGraph
 {
@@ -136,10 +137,12 @@ trait BuildsOverviewReadGraph
     {
         $characters = [];
         for ($index = 0; $index < self::CHARACTERS_PER_PILOT; ++$index) {
-            $characters[] = (new Character())
+            $character = (new Character())
                 ->setEveCharacterId($this->nextWorldPilotId++)
                 ->setName(0 === $index ? $name : $name.' alt '.$index)
                 ->setCorporationId($corporationId);
+            (new \ReflectionProperty(Character::class, 'id'))->setValue($character, Uuid::v7());
+            $characters[] = $character;
         }
         $pilot = $this->pilotOf(...$characters);
         $pilot->setMainCharacter($characters[0]);
