@@ -3813,6 +3813,8 @@
     "projectProgressMessage": "Progression projet"
   },
   "notificationHub": {
+    "titleWithCount": "Notifications, {count} non lue | Notifications, {count} non lues",
+    "unread": "Non lue",
     "title": "Notifications",
     "markAllRead": "Tout marquer comme lu",
     "clearRead": "Supprimer lues",

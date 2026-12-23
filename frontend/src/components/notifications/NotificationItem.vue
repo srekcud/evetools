@@ -79,7 +79,7 @@ function handleDelete(): void {
             ]"
             @click="handleClick"
           >
-            {{ notification.title }}
+            <span v-if="!notification.isRead" class="sr-only">{{ t('notificationHub.unread') }}</span>{{ notification.title }}
           </button>
           <div class="flex items-center gap-1.5 shrink-0">
             <span class="text-xs text-slate-500 whitespace-nowrap group-hover/item:hidden group-focus-within/item:hidden">
