@@ -2,6 +2,7 @@
 import { ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
+import IskInput from '@/components/common/IskInput.vue'
 
 defineProps<{
   visible: boolean
@@ -16,9 +17,9 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const formFieldIdPrefix = useId()
 
-const newLootSale = ref({
+const newLootSale = ref<{ description: string; amount: number | null; date: string }>({
   description: '',
-  amount: '',
+  amount: null,
   date: new Date().toISOString().split('T')[0],
 })
 const formErrors = ref<{ description?: string; amount?: string }>({})
@@ -29,15 +30,16 @@ function handleSubmit() {
   if (!newLootSale.value.description.trim()) {
     formErrors.value.description = t('pve.validation.descriptionRequired')
   }
-  if (!newLootSale.value.amount || parseFloat(newLootSale.value.amount) <= 0) {
+  const amount = newLootSale.value.amount
+  if (amount === null || amount <= 0) {
     formErrors.value.amount = t('pve.validation.amountRequired')
   }
 
-  if (Object.keys(formErrors.value).length > 0) return
+  if (Object.keys(formErrors.value).length > 0 || amount === null) return
 
   emit('submit', {
     description: newLootSale.value.description,
-    amount: parseFloat(newLootSale.value.amount),
+    amount,
     date: newLootSale.value.date,
   })
 }
@@ -45,7 +47,7 @@ function handleSubmit() {
 function resetForm() {
   newLootSale.value = {
     description: '',
-    amount: '',
+    amount: null,
     date: new Date().toISOString().split('T')[0],
   }
   formErrors.value = {}
@@ -85,10 +87,9 @@ defineExpose({ resetForm })
       <!-- Amount -->
       <div>
         <label :for="`${formFieldIdPrefix}-amount`" class="block text-sm text-slate-400 mb-1">{{ t('pve.amount') }} <span class="text-red-400">*</span></label>
-        <input
+        <IskInput
           :id="`${formFieldIdPrefix}-amount`"
           v-model="newLootSale.amount"
-          type="number"
           placeholder="500000000"
           :class="[
             'w-full bg-slate-800 border rounded-lg px-4 py-2 text-sm focus:outline-hidden',

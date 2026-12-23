@@ -6,6 +6,7 @@ import MainLayout from '@/layouts/MainLayout.vue'
 import CommerceModuleTabs from '@/components/commerce/CommerceModuleTabs.vue'
 import DataFreshnessList from '@/components/common/DataFreshnessList.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
+import IskInput from '@/components/common/IskInput.vue'
 import { JITA_PRICES_SOURCES, useDataFreshnessStore } from '@/stores/dataFreshness'
 import { useAppraisalHandoffStore } from '@/stores/appraisalHandoff'
 import { useStructuresStore } from '@/stores/industry/structures'
@@ -115,7 +116,7 @@ onMounted(async () => {
 const DEFAULT_TRANSPORT_COST_PER_M3 = 800
 
 const inputText = ref('')
-const transportCostPerM3 = ref(DEFAULT_TRANSPORT_COST_PER_M3)
+const transportCostPerM3 = ref<number | null>(DEFAULT_TRANSPORT_COST_PER_M3)
 const selectedFormat = ref<FormatType>('auto')
 const detectedFormat = ref<FormatType | null>(null)
 const selectedStructure = ref<{ id: number | null; name: string }>({ id: null, name: '' })
@@ -137,6 +138,7 @@ const shareUrl = ref<string | null>(null)
 // -- Computed --
 
 const hasInput = computed(() => inputText.value.trim().length > 0)
+const canAnalyze = computed(() => hasInput.value && transportCostPerM3.value !== null)
 const hasResults = computed(() => appraisalResult.value != null && appraisalResult.value.items.length > 0)
 const hasStructureResults = computed(() => shoppingResult.value != null && shoppingResult.value.items.length > 0)
 
@@ -267,7 +269,7 @@ function toggleConfig(): void {
 }
 
 async function analyze(): Promise<void> {
-  if (!hasInput.value) return
+  if (!canAnalyze.value) return
 
   isLoading.value = true
   error.value = ''
@@ -353,7 +355,7 @@ async function syncStructureMarket(): Promise<void> {
 }
 
 async function shareAppraisal(): Promise<void> {
-  if (!appraisalResult.value) return
+  if (!appraisalResult.value || transportCostPerM3.value === null) return
 
   isSharing.value = true
   shareUrl.value = null
@@ -414,7 +416,7 @@ async function shareAppraisal(): Promise<void> {
         :detected-format="detectedFormat"
         :selected-structure="selectedStructure"
         :is-loading="isLoading"
-        :has-input="hasInput"
+        :has-input="canAnalyze"
         :has-results="hasResults"
         @update:input-text="inputText = $event"
         @update:selected-format="selectedFormat = $event"
@@ -546,12 +548,9 @@ async function shareAppraisal(): Promise<void> {
                 <label :for="transportCostFieldId" class="block text-[13px] font-medium text-slate-300 mb-1.5">
                   {{ t('shopping.transportCost') }}
                 </label>
-                <input
+                <IskInput
                   :id="transportCostFieldId"
-                  v-model.number="transportCostPerM3"
-                  type="number"
-                  min="0"
-                  step="100"
+                  v-model="transportCostPerM3"
                   class="w-28 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 text-[13px] focus:outline-hidden focus:border-cyan-500/50 font-mono"
                 />
               </div>

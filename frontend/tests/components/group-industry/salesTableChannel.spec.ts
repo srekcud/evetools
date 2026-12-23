@@ -108,7 +108,7 @@ describe('SalesTable channel', () => {
     const wrapper = await mountSales()
     await buttonNamed(wrapper, 'Record Sale').trigger('click')
     await wrapper.find<HTMLInputElement>('input[placeholder="e.g. Ishtar"]').setValue('Hammerhead II')
-    await wrapper.find<HTMLInputElement>('input[type="number"][min="0"]').setValue(13_650_000)
+    await wrapper.find<HTMLInputElement>('input[inputmode="decimal"]').setValue(13_650_000)
 
     await buttonNamed(wrapper, 'Save').trigger('click')
     await flushPromises()
@@ -116,7 +116,7 @@ describe('SalesTable channel', () => {
 
     await buttonNamed(wrapper, 'Record Sale').trigger('click')
     await wrapper.find<HTMLInputElement>('input[placeholder="e.g. Ishtar"]').setValue('Hammerhead II')
-    await wrapper.find<HTMLInputElement>('input[type="number"][min="0"]').setValue(13_650_000)
+    await wrapper.find<HTMLInputElement>('input[inputmode="decimal"]').setValue(13_650_000)
     await channelField(wrapper, 'Channel').setValue('contract')
     await buttonNamed(wrapper, 'Save').trigger('click')
     await flushPromises()

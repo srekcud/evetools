@@ -100,7 +100,7 @@ describe('AlertFormModal structure source in creation mode', () => {
     const wrapper = await openCreationModal([PERIMETER_PRICES, HEK_PRICES])
     await priceSourceSelector(wrapper)?.setValue('structure_buy')
     await structureSelector(wrapper)?.setValue(String(HEK_STRUCTURE_ID))
-    await wrapper.find('input[type="number"]').setValue(2_000_000)
+    await wrapper.find('input[inputmode="decimal"]').setValue(2_000_000)
     await wrapper.find('form').trigger('submit')
 
     expect(wrapper.emitted('submit')).toEqual([[
@@ -111,7 +111,7 @@ describe('AlertFormModal structure source in creation mode', () => {
   it('submits no structureId for a Jita source even when several structures are known', async () => {
     const wrapper = await openCreationModal([PERIMETER_PRICES, HEK_PRICES])
     await priceSourceSelector(wrapper)?.setValue('jita_buy')
-    await wrapper.find('input[type="number"]').setValue(46)
+    await wrapper.find('input[inputmode="decimal"]').setValue(46)
     await wrapper.find('form').trigger('submit')
 
     const payload = (wrapper.emitted('submit') ?? [])[0][0] as Record<string, unknown>

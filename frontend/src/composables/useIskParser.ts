@@ -6,37 +6,25 @@
  *
  * Supports formats like: 10k, 1.5M, 2.5B, 500, 1,234,567
  */
+const ISK_SHORTCUT_PATTERN = /^-?(\d+\.?\d*|\.\d+)[kmb]?$/i
+const ISK_SHORTCUT_MULTIPLIERS: Record<string, number> = {
+  k: 1_000,
+  m: 1_000_000,
+  b: 1_000_000_000,
+}
+const ISK_DECIMAL_SCALE = 100
+
 export function parseIskValue(input: string): number | null {
-  if (!input || input.trim() === '') {
+  const compact = input.replace(/[\s,]/g, '')
+
+  if (!ISK_SHORTCUT_PATTERN.test(compact)) {
     return null
   }
 
-  // Remove spaces and commas
-  let value = input.trim().replace(/[\s,]/g, '')
+  const multiplier = ISK_SHORTCUT_MULTIPLIERS[compact.slice(-1).toLowerCase()]
+  const digits = multiplier === undefined ? compact : compact.slice(0, -1)
 
-  // Check for suffix multipliers
-  const lastChar = value.slice(-1).toLowerCase()
-  let multiplier = 1
-
-  if (lastChar === 'k') {
-    multiplier = 1_000
-    value = value.slice(0, -1)
-  } else if (lastChar === 'm') {
-    multiplier = 1_000_000
-    value = value.slice(0, -1)
-  } else if (lastChar === 'b') {
-    multiplier = 1_000_000_000
-    value = value.slice(0, -1)
-  }
-
-  // Parse the numeric part
-  const numValue = parseFloat(value)
-
-  if (isNaN(numValue)) {
-    return null
-  }
-
-  return Math.round(numValue * multiplier * 100) / 100 // Round to 2 decimal places
+  return Math.round(parseFloat(digits) * (multiplier ?? 1) * ISK_DECIMAL_SCALE) / ISK_DECIMAL_SCALE
 }
 
 /**

@@ -80,7 +80,7 @@ beforeEach(() => {
 })
 
 function displayedFees(wrapper: Awaited<ReturnType<typeof mountFeesConfig>>): string[] {
-  return wrapper.findAll('input[type="number"]').map(input => (input.element as HTMLInputElement).value)
+  return wrapper.findAll('input[inputmode="decimal"]').map(input => (input.element as HTMLInputElement).value)
 }
 
 describe('FeesConfig fields', () => {
@@ -98,7 +98,7 @@ describe('FeesConfig fields', () => {
     const wrapper = await mountFeesConfig('en', { ...STORED_SETTINGS, exportCostPerM3: 750 })
     saveOutcomes = [() => ({ ...UPDATED_SETTINGS })]
 
-    const inputs = wrapper.findAll('input[type="number"]')
+    const inputs = wrapper.findAll('input[inputmode="decimal"]')
     await inputs[0]?.setValue('1200')
     await inputs[1]?.setValue('65')
     await clickSave(wrapper)
@@ -110,7 +110,7 @@ describe('FeesConfig fields', () => {
     const wrapper = await mountFeesConfig()
     saveOutcomes = [() => ({ ...UPDATED_SETTINGS, jumpBridgeCostPerM3: 0 })]
 
-    await wrapper.findAll('input[type="number"]')[1]?.setValue('0')
+    await wrapper.findAll('input[inputmode="decimal"]')[1]?.setValue('0')
     await clickSave(wrapper)
 
     expect(savedBodies).toEqual([{ exportCostPerM3: 1200, jumpBridgeCostPerM3: 0 }])

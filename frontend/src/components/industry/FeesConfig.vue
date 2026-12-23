@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { ref, onMounted, useId } from 'vue'
+import { ref, computed, onMounted, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useIndustryStore } from '@/stores/industry'
 import { isValidationError } from '@/services/api'
+import IskInput from '@/components/common/IskInput.vue'
 
 const { t } = useI18n()
 const uid = useId()
 const store = useIndustryStore()
 
-const exportCostPerM3 = ref(800)
-const jumpBridgeCostPerM3 = ref(50)
+const exportCostPerM3 = ref<number | null>(800)
+const jumpBridgeCostPerM3 = ref<number | null>(50)
+const hasBothCosts = computed(() => exportCostPerM3.value !== null && jumpBridgeCostPerM3.value !== null)
 const loaded = ref(false)
 const saving = ref(false)
 const saved = ref(false)
@@ -26,6 +28,7 @@ onMounted(async () => {
 })
 
 async function save(): Promise<void> {
+  if (exportCostPerM3.value === null || jumpBridgeCostPerM3.value === null) return
   saving.value = true
   saved.value = false
   saveErrorKey.value = null
@@ -53,37 +56,29 @@ async function save(): Promise<void> {
       <div class="w-48">
         <label :for="`${uid}-export-cost`" class="block text-xs text-slate-500 mb-1">{{ t('industry.config.exportCost') }}</label>
         <div class="relative">
-          <input
-            v-model.number="exportCostPerM3"
+          <IskInput
+            v-model="exportCostPerM3"
             :id="`${uid}-export-cost`"
-            type="number"
-            min="0"
-            max="50000"
-            step="100"
             class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:border-cyan-500 font-mono"
           />
-          <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">ISK/m³</span>
+          <span class="absolute right-3 top-[1.125rem] -translate-y-1/2 text-sm text-slate-500">ISK/m³</span>
         </div>
       </div>
       <div class="w-48">
         <label :for="`${uid}-jump-bridge-cost`" class="block text-xs text-slate-500 mb-1">{{ t('industry.config.jumpBridgeCost') }}</label>
         <div class="relative">
-          <input
-            v-model.number="jumpBridgeCostPerM3"
+          <IskInput
+            v-model="jumpBridgeCostPerM3"
             :id="`${uid}-jump-bridge-cost`"
-            type="number"
-            min="0"
-            max="50000"
-            step="10"
             class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:border-cyan-500 font-mono"
           />
-          <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">ISK/m³</span>
+          <span class="absolute right-3 top-[1.125rem] -translate-y-1/2 text-sm text-slate-500">ISK/m³</span>
         </div>
       </div>
       <div class="flex items-center gap-3">
         <button
           @click="save"
-          :disabled="saving"
+          :disabled="saving || !hasBothCosts"
           class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 disabled:bg-cyan-600/50 rounded-lg text-white text-sm font-medium transition-colors disabled:cursor-not-allowed"
         >
           {{ saving ? t('common.actions.loading') : t('common.actions.save') }}

@@ -2,6 +2,7 @@
 import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
+import IskInput from '@/components/common/IskInput.vue'
 import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
 import type { MarketAlert, StructurePrice } from '@/stores/market'
@@ -38,7 +39,7 @@ const directionLabelId = useId()
 const thresholdId = useId()
 
 const direction = ref<'above' | 'below'>('below')
-const threshold = ref<number>(0)
+const threshold = ref<number | null>(null)
 const priceSource = ref<string>('jita_sell')
 const selectedStructureId = ref<number | null>(null)
 const isSubmitting = ref(false)
@@ -78,7 +79,7 @@ watch(() => props.visible, (val) => {
       priceSource.value = props.editingAlert.priceSource
     } else {
       direction.value = 'below'
-      threshold.value = props.currentSellPrice ?? 0
+      threshold.value = props.currentSellPrice
       priceSource.value = 'jita_sell'
       selectedStructureId.value = structureOptions.value[0]?.structureId ?? null
     }
@@ -87,7 +88,8 @@ watch(() => props.visible, (val) => {
 })
 
 async function handleSubmit(): Promise<void> {
-  if (isSubmitting.value || threshold.value <= 0) return
+  const enteredThreshold = threshold.value
+  if (isSubmitting.value || enteredThreshold === null || enteredThreshold <= 0) return
   isSubmitting.value = true
 
   try {
@@ -95,13 +97,13 @@ async function handleSubmit(): Promise<void> {
       emit('update', {
         id: props.editingAlert.id,
         direction: direction.value,
-        threshold: threshold.value,
+        threshold: enteredThreshold,
       })
     } else {
       const payload = {
         typeId: props.typeId,
         direction: direction.value,
-        threshold: threshold.value,
+        threshold: enteredThreshold,
         priceSource: priceSource.value,
       }
       emit('submit', isStructureSource.value && selectedStructure.value !== null
@@ -241,12 +243,9 @@ async function handleSubmit(): Promise<void> {
       <!-- Threshold -->
       <div>
         <label :for="thresholdId" class="block text-sm font-medium text-slate-400 mb-1">{{ t('market.alert.threshold') }} (ISK)</label>
-        <input
+        <IskInput
           :id="thresholdId"
-          v-model.number="threshold"
-          type="number"
-          min="0"
-          step="0.01"
+          v-model="threshold"
           class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 font-mono focus:outline-none focus:border-cyan-500/50"
         />
       </div>
@@ -262,7 +261,7 @@ async function handleSubmit(): Promise<void> {
         </button>
         <button
           type="submit"
-          :disabled="isSubmitting || threshold <= 0"
+          :disabled="isSubmitting || threshold === null || threshold <= 0"
           class="flex-1 px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-white text-sm font-medium transition-colors"
         >
           {{ submitLabel }}

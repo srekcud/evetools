@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
+import IskInput from '@/components/common/IskInput.vue'
 import { useFormatters } from '@/composables/useFormatters'
 import type { DetectedLootSale } from '@/types/pve'
 
@@ -23,13 +24,10 @@ const sale = computed(() => reactive(props.detectedSale))
 <template>
   <div class="flex flex-col items-end gap-2">
     <div v-if="sale.price === null || ((sale.source === 'contract' || sale.source === 'corp_project') && sale.price === 0)" class="flex items-center gap-1">
-      <input
-        type="number"
-        v-model.number="sale.price"
+      <IskInput
+        v-model="sale.price"
         :aria-label="sale.typeName"
         class="w-28 px-2 py-1 text-right bg-slate-700 border border-slate-600 rounded-sm text-amber-400 font-mono text-sm focus:outline-hidden focus:border-amber-500"
-        min="0"
-        step="100000"
         :placeholder="sale.source === 'corp_project' ? 'Valeur' : 'Prix'"
       />
       <span class="text-xs text-slate-500">ISK</span>

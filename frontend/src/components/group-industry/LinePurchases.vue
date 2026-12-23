@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import { useSyncStore } from '@/stores/sync'
 import { useFormatters } from '@/composables/useFormatters'
 import BaseModal from '@/components/common/BaseModal.vue'
+import IskInput from '@/components/common/IskInput.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import WalletReadingChips from '@/components/group-industry/WalletReadingChips.vue'
 import WalletRefreshButton from '@/components/group-industry/WalletRefreshButton.vue'
@@ -40,6 +41,7 @@ const purchaseError = ref<string | null>(null)
 const isSubmitting = ref(false)
 const manualQuantity = ref<number | null>(null)
 const manualUnitPrice = ref<number | null>(null)
+const manualUnitPriceFieldId = useId()
 const isConfirmingLinkAll = ref(false)
 
 const MIN_TRANSACTIONS_FOR_LINK_ALL = 2
@@ -400,14 +402,12 @@ async function deletePurchase(purchaseId: string): Promise<void> {
                 class="mt-1 block w-32 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:outline-hidden focus:border-cyan-500"
               />
             </label>
-            <label class="block text-xs text-slate-500">
+            <label :for="manualUnitPriceFieldId" class="block text-xs text-slate-500">
               {{ t('groupIndustry.purchases.unitPrice') }}
-              <input
-                v-model.number="manualUnitPrice"
+              <IskInput
+                :id="manualUnitPriceFieldId"
+                v-model="manualUnitPrice"
                 data-testid="manual-purchase-unit-price"
-                type="number"
-                min="0"
-                step="any"
                 class="mt-1 block w-40 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:outline-hidden focus:border-cyan-500"
               />
             </label>
