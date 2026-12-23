@@ -94,7 +94,7 @@ function mountList(): VueWrapper {
         MainLayout: { template: '<div><slot /></div>' },
         IndustryModuleTabs: true,
         LoadingSpinner: true,
-        ProjectKpiCards: true,
+        ProjectSummaryBand: true,
         UnassignedJobsPanel: true,
         NewProjectModal: true,
         LineRentalModal: true,

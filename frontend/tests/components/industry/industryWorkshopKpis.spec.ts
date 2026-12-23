@@ -1,6 +1,7 @@
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import en from '@/i18n/locales/en.json'
 import IndustryWorkshop from '@/components/industry/IndustryWorkshop.vue'
 import { apiRequest } from '@/services/api'
@@ -8,11 +9,21 @@ import type { GroupProject, GroupProjectStatus } from '@/stores/group-industry/t
 import type { WorkshopProject } from '@/stores/industry/workshopProjects'
 import { workshopProject } from '../../industryWorkshopProjectFixtures'
 
-vi.mock(import('vue-router'), async importOriginal => ({
-  ...(await importOriginal()),
-  useRoute: (() => ({ query: {}, params: {} })) as never,
-  useRouter: (() => ({ push: vi.fn(), replace: vi.fn(), resolve: vi.fn() })) as never,
-}))
+const noopComponent = { template: '<div />' }
+
+function memoryRouter() {
+  return createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/industry', name: 'industry', component: noopComponent },
+      { path: '/industry/projects', name: 'industry-projects', component: noopComponent },
+      { path: '/industry/production', name: 'industry-production', component: noopComponent },
+      { path: '/industry/skills', name: 'industry-skills', component: noopComponent },
+      { path: '/industry/hangars', name: 'industry-hangars', component: noopComponent },
+      { path: '/industry/projects/:id', name: 'industry-project', component: noopComponent },
+    ],
+  })
+}
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -140,17 +151,29 @@ async function mountWorkshop({ workshop = [RUNNING_ROW, SELLING_ROW, DRAFT_ROW, 
   }) as never)
   setActivePinia(createPinia())
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
-  const wrapper = mount(IndustryWorkshop, { global: { plugins: [i18n] } })
+  const router = memoryRouter()
+  await router.push('/industry')
+  const wrapper = mount(IndustryWorkshop, { global: { plugins: [i18n, router] } })
   await flushPromises()
   return wrapper
 }
 
-function card(wrapper: VueWrapper, name: 'jobs' | 'slots' | 'capital' | 'profit') {
-  return wrapper.get(`[data-testid="workshop-kpi-${name}"]`)
+function cell(wrapper: VueWrapper, name: 'jobs' | 'slots' | 'capital' | 'profit') {
+  return wrapper.get(`[data-testid="summary-band-cell-${name}"]`)
 }
 
-function isUnknown(cardWrapper: ReturnType<typeof card>): boolean {
-  return cardWrapper.find('[title="Unknown value"]').exists()
+function band(wrapper: VueWrapper): Element {
+  const element = cell(wrapper, 'jobs').element.parentElement
+  if (element === null) throw new Error('Summary band not found')
+  return element
+}
+
+function valueOf(wrapper: VueWrapper, name: 'jobs' | 'slots' | 'capital' | 'profit') {
+  return cell(wrapper, name).get('[data-testid="summary-band-value"]')
+}
+
+function isUnknown(cellWrapper: ReturnType<typeof cell>): boolean {
+  return cellWrapper.attributes('data-unknown') === 'true'
 }
 
 enableAutoUnmount(afterEach)
@@ -159,91 +182,115 @@ beforeEach(() => {
   vi.mocked(apiRequest).mockReset()
 })
 
-describe('IndustryWorkshop KPI cards', () => {
-  it('shows the four cards in the order of the mockup', async () => {
+describe('IndustryWorkshop summary band', () => {
+  it('is one labelled band with the four cells in order and no KPI card left', async () => {
     const wrapper = await mountWorkshop()
 
-    const ids = wrapper.findAll('[data-testid^="workshop-kpi-"]').map(element => element.attributes('data-testid'))
-    expect(ids).toStrictEqual(['workshop-kpi-jobs', 'workshop-kpi-slots', 'workshop-kpi-capital', 'workshop-kpi-profit'])
+    expect(band(wrapper).getAttribute('role')).toBe('group')
+    expect(band(wrapper).getAttribute('aria-label')).toBe(en.industry.workshop.kpis.bandLabel)
+    const ids = wrapper.findAll('[data-testid^="summary-band-cell-"]').map(element => element.attributes('data-testid'))
+    expect(ids).toStrictEqual(['summary-band-cell-jobs', 'summary-band-cell-slots', 'summary-band-cell-capital', 'summary-band-cell-profit'])
+    expect(wrapper.find('[data-testid^="workshop-kpi-"]').exists()).toBe(false)
+  })
+
+  it('sits under the action queue', async () => {
+    const wrapper = await mountWorkshop()
+
+    const queue = wrapper.get('[data-testid="workshop-action-queue"]').element
+    expect(queue.compareDocumentPosition(band(wrapper)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('carries no decorative animation and no oversized card value', async () => {
+    const wrapper = await mountWorkshop()
+
+    const html = band(wrapper).outerHTML
+    expect(html).not.toContain('animate-pulse')
+    expect(html).not.toContain('card-enter')
+    expect(html).not.toContain('text-3xl')
+  })
+
+  it('leads the jobs and slots cells to the slots screen and the capital and profit cells to the projects', async () => {
+    const wrapper = await mountWorkshop()
+
+    expect(cell(wrapper, 'jobs').attributes('href')).toBe('/industry/production?tab=slots')
+    expect(cell(wrapper, 'slots').attributes('href')).toBe('/industry/production?tab=slots')
+    expect(cell(wrapper, 'capital').attributes('href')).toBe('/industry/projects')
+    expect(cell(wrapper, 'profit').attributes('href')).toBe('/industry/projects')
   })
 
   it('counts the jobs still running on every character and leaves out the jobs ready to deliver', async () => {
     const wrapper = await mountWorkshop()
 
-    expect(card(wrapper, 'jobs').text()).toContain('3')
-    expect(card(wrapper, 'jobs').text()).not.toContain('4')
+    expect(valueOf(wrapper, 'jobs').text()).toBe('3')
+    expect(cell(wrapper, 'jobs').text()).toContain('all characters')
   })
 
-  it('shows the free manufacturing slots out of the maximum with the free slots of each character', async () => {
+  it('shows the free manufacturing slots with the maximum and the free slots of each character', async () => {
     const wrapper = await mountWorkshop()
 
-    const text = card(wrapper, 'slots').text()
-    expect(text).toContain('12')
-    expect(text).toContain('/ 16')
-    expect(text).toContain('Ilyra Castell 7')
-    expect(text).toContain('Corin Vale 5')
+    expect(valueOf(wrapper, 'slots').text()).toBe('12')
+    const note = cell(wrapper, 'slots').get('[data-testid="summary-band-note"]').text()
+    expect(note).toContain('of 16')
+    expect(note).toContain('Ilyra Castell 7')
+    expect(note).toContain('Corin Vale 5')
   })
 
-  it('shows the free slots of a character with unknown skills as unknown and warns that the totals are partial', async () => {
+  it('shows the free slots of a character with unknown skills as unknown and flags the total as partial', async () => {
     const slots = slotsData({
       unknownSkillsCharacterCount: 1,
       characters: [slotCharacter('Ilyra Castell', 3, 10, []), slotCharacter('Dorn Achar', 0, null, [])],
     })
     const wrapper = await mountWorkshop({ slots })
 
-    const slotsCard = card(wrapper, 'slots')
-    expect(slotsCard.text()).toContain('Ilyra Castell 7')
-    expect(slotsCard.text()).toContain('Dorn Achar')
-    expect(slotsCard.text()).not.toContain('Dorn Achar 0')
-    expect(isUnknown(slotsCard)).toBe(true)
-    expect(slotsCard.text()).toContain('1 character(s) with unknown skills are excluded')
+    const note = cell(wrapper, 'slots').get('[data-testid="summary-band-note"]').text()
+    expect(note).toContain('Ilyra Castell 7')
+    expect(note).toContain('Dorn Achar ?')
+    expect(note).not.toContain('Dorn Achar 0')
+    expect(valueOf(wrapper, 'slots').text()).toContain('partial: 1 without value')
   })
 
   it('shows the jobs and the slots as unknown while the slots are not loaded', async () => {
     const wrapper = await mountWorkshop({ slots: 'pending' })
 
-    expect([isUnknown(card(wrapper, 'jobs')), isUnknown(card(wrapper, 'slots'))]).toStrictEqual([true, true])
+    expect([isUnknown(cell(wrapper, 'jobs')), isUnknown(cell(wrapper, 'slots'))]).toStrictEqual([true, true])
   })
 
   it('sums the capital engaged of the projects that are not completed', async () => {
     const wrapper = await mountWorkshop()
 
-    expect(card(wrapper, 'capital').text()).toContain('2.25 M')
-    expect(card(wrapper, 'capital').text()).not.toContain('10.25 M')
+    expect(valueOf(wrapper, 'capital').text()).toContain('2.25 M')
+    expect(valueOf(wrapper, 'capital').text()).not.toContain('10.25 M')
   })
 
-  it('sums the known profit of the active projects with its sign and counts the projects without a figure', async () => {
+  it('sums the known profit of the active projects in green and flags the projects without a figure inside the value', async () => {
     const wrapper = await mountWorkshop()
 
-    const profitCard = card(wrapper, 'profit')
-    expect(profitCard.text()).toContain('+600.00 K')
-    expect(profitCard.text()).toContain('1 project without a value')
-    expect(profitCard.html()).toContain('text-emerald-400')
+    const value = valueOf(wrapper, 'profit')
+    expect(value.text()).toContain('600.00 K')
+    expect(value.text()).toContain('partial: 1 without value')
+    expect(value.classes()).toContain('text-emerald-400')
   })
 
   it('shows a negative expected profit in red', async () => {
     const wrapper = await mountWorkshop({ workshop: [SELLING_ROW, COMPLETED_ROW] })
 
-    const profitCard = card(wrapper, 'profit')
-    expect(profitCard.text()).toContain('-300.00 K')
-    expect(profitCard.html()).toContain('text-red-400')
+    const value = valueOf(wrapper, 'profit')
+    expect(value.text()).toContain('-300.00 K')
+    expect(value.classes()).toContain('text-red-400')
   })
 
   it('shows the profit as unknown and never as zero when no active project has a known profit', async () => {
     const wrapper = await mountWorkshop({ workshop: [DRAFT_ROW, COMPLETED_ROW] })
 
-    const profitCard = card(wrapper, 'profit')
-    expect(isUnknown(profitCard)).toBe(true)
-    expect(profitCard.text()).not.toContain('0.00')
-    expect(profitCard.text()).toContain('1 project without a value')
+    expect(isUnknown(cell(wrapper, 'profit'))).toBe(true)
+    expect(valueOf(wrapper, 'profit').text()).not.toContain('0.00')
   })
 
-  it('shows the capital as unknown and never as zero when the figures cannot be loaded', async () => {
+  it('shows the capital and the profit as unknown and never as zero when the figures cannot be loaded', async () => {
     const wrapper = await mountWorkshop({ workshop: new Error('Workshop service unavailable') })
 
-    const capitalCard = card(wrapper, 'capital')
-    expect(isUnknown(capitalCard)).toBe(true)
-    expect(isUnknown(card(wrapper, 'profit'))).toBe(true)
-    expect(capitalCard.text()).not.toContain('0.00')
+    expect(isUnknown(cell(wrapper, 'capital'))).toBe(true)
+    expect(isUnknown(cell(wrapper, 'profit'))).toBe(true)
+    expect(valueOf(wrapper, 'capital').text()).not.toContain('0.00')
   })
 })

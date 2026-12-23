@@ -24,7 +24,7 @@ const stubs = {
   IndustryModuleTabs: true,
   teleport: true,
   LoadingSpinner: true,
-  ProjectKpiCards: true,
+  ProjectSummaryBand: true,
   LineRentalModal: true,
   AvailableProjectCard: true,
   ProjectsOverviewTable: true,

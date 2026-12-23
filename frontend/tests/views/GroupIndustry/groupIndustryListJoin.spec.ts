@@ -66,7 +66,7 @@ async function mountList(locale: TestLocale = 'en'): Promise<VueWrapper> {
         MainLayout: { template: '<div><slot /></div>' },
         IndustryModuleTabs: true,
         LoadingSpinner: true,
-        ProjectKpiCards: true,
+        ProjectSummaryBand: true,
         ProjectsOverviewTable: true,
         NewProjectModal: true,
         LineRentalModal: true,

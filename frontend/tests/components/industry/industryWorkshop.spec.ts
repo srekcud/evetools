@@ -1,4 +1,4 @@
-import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
@@ -143,7 +143,7 @@ async function mountWorkshop(answers: Answers = {}): Promise<VueWrapper> {
   answerWith(answers)
   setActivePinia(createPinia())
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
-  const wrapper = mount(IndustryWorkshop, { global: { plugins: [i18n] } })
+  const wrapper = mount(IndustryWorkshop, { global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub } } })
   await flushPromises()
   return wrapper
 }

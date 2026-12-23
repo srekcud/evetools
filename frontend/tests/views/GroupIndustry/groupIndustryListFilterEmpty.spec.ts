@@ -39,7 +39,7 @@ async function mountList(projects: GroupProject[]): Promise<VueWrapper> {
         MainLayout: { template: '<div><slot /></div>' },
         IndustryModuleTabs: true,
         LoadingSpinner: true,
-        ProjectKpiCards: true,
+        ProjectSummaryBand: true,
         NewProjectModal: true,
         LineRentalModal: true,
         AvailableProjectCard: true,
