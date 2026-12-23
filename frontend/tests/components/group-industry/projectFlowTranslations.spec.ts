@@ -251,7 +251,7 @@ describe('the flow card detail labels exist in both languages', () => {
   const DETAIL_KEYS = 'groupIndustry.flow.detail'
   const MESSAGES: Record<TestLocale, unknown> = { en, fr }
   const ORIGIN_KINDS = ['buyOrBuild', 'whereToBuy', 'courier', 'contributions', 'useMyStock', 'depositToCheck', 'blueprints', 'research', 'jobs', 'reservation', 'planning', 'structure', 'decryptors', 'whereToSell', 'sellOrders', 'salesToMatch']
-  const PLAIN_KEYS = ['unknown', 'closeDetail', 'nothingMore', 'intro', 'linkJob', 'openTab']
+  const PLAIN_KEYS = ['unknown', 'closeDetail', 'nothingMore', 'linkJob', 'openTab']
   const FRENCH_ORIGINS: Record<string, string> = {
     buyOrBuild: 'Approvisionnement › Acheter ou fabriquer',
     whereToBuy: 'Approvisionnement › Où acheter',
