@@ -5,13 +5,14 @@ import ConfirmModal from '@/components/common/ConfirmModal.vue'
 
 const CONFIRM_TITLE = 'Delete project'
 const CONFIRM_LABEL = 'Delete'
+const CONFIRM_MESSAGE = 'This cannot be undone'
 
 enableAutoUnmount(afterEach)
 
-async function mountOpenConfirmModal() {
+async function mountOpenConfirmModal(message?: string) {
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
   const wrapper = mount(ConfirmModal, {
-    props: { show: true, title: CONFIRM_TITLE, confirmLabel: CONFIRM_LABEL },
+    props: { show: true, title: CONFIRM_TITLE, confirmLabel: CONFIRM_LABEL, message },
     global: { plugins: [i18n] },
     attachTo: document.body,
   })
@@ -33,7 +34,7 @@ describe('ConfirmModal', () => {
   it('exposes a modal dialog labelled by its title', async () => {
     await mountOpenConfirmModal()
 
-    const dialog = document.querySelector('[role="dialog"]') as HTMLElement
+    const dialog = document.querySelector('[role="alertdialog"]') as HTMLElement
     expect(dialog).not.toBeNull()
     expect(dialog.getAttribute('aria-modal')).toBe('true')
     const titleId = dialog.getAttribute('aria-labelledby') as string
@@ -58,5 +59,29 @@ describe('ConfirmModal', () => {
 
     expect(wrapper.emitted('cancel')).toEqual([[]])
     expect(wrapper.emitted('confirm')).toEqual([[]])
+  })
+
+  it('is an alertdialog that stays modal and labelled by its title', async () => {
+    await mountOpenConfirmModal()
+
+    const dialog = document.querySelector('[role="alertdialog"]') as HTMLElement
+    expect(dialog).not.toBeNull()
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(dialog.getAttribute('aria-modal')).toBe('true')
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby') as string)?.textContent?.trim()).toBe(CONFIRM_TITLE)
+  })
+
+  it('describes the alertdialog with its message', async () => {
+    await mountOpenConfirmModal(CONFIRM_MESSAGE)
+
+    const dialog = document.querySelector('[role="alertdialog"]') as HTMLElement
+    const describedBy = dialog.getAttribute('aria-describedby') as string
+    expect(document.getElementById(describedBy)?.textContent?.trim()).toBe(CONFIRM_MESSAGE)
+  })
+
+  it('sets no aria-describedby without a message', async () => {
+    await mountOpenConfirmModal()
+
+    expect(document.querySelector('[role="alertdialog"]')?.hasAttribute('aria-describedby')).toBe(false)
   })
 })

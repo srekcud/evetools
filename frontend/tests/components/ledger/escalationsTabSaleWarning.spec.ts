@@ -51,7 +51,7 @@ describe('EscalationsTab sale dialog', () => {
     await wrapper.findAll('button').find(button => button.text() === forSaleLabel)?.trigger('click')
     await flushPromises()
 
-    const dialog = wrapper.find('[role="dialog"]')
+    const dialog = wrapper.find('[role="alertdialog"]')
     expect({ title: dialog.exists() ? dialog.text().includes(messages.escalations.sellModal.title) : null, warning: dialog.exists() ? dialog.text().includes(expectedWarning) : null })
       .toEqual({ title: true, warning: true })
   })
