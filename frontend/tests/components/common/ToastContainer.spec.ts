@@ -5,6 +5,7 @@ import en from '@/i18n/locales/en.json'
 import ToastContainer from '@/components/common/ToastContainer.vue'
 import { useToast } from '@/composables/useToast'
 
+const AUTO_CLOSE_MS = 3500
 const FADE_OUT_MS = 300
 
 function mountContainer() {
@@ -33,30 +34,31 @@ afterEach(() => {
 enableAutoUnmount(afterEach)
 
 describe('ToastContainer', () => {
-  it('sits under the mobile header and returns to the top corner from the md breakpoint', () => {
+  it('sits in the top right corner at every breakpoint, as before', () => {
     const wrapper = mountContainer()
 
     const classes = wrapper.get('[data-testid="toast-container"]').classes()
 
-    expect(classes).toEqual(expect.arrayContaining(['top-16', 'md:top-6']))
-    expect(classes).not.toContain('top-6')
+    expect(classes).toEqual(expect.arrayContaining(['top-6', 'right-6']))
+    expect(classes).not.toContain('top-16')
+    expect(classes).not.toContain('md:top-6')
   })
 
-  it('gives each toast a close button labelled with the close action', async () => {
+  it('renders the toast without a close button, as before', async () => {
     const wrapper = mountContainer()
     useToast().showToast('Save failed', 'error')
     await nextTick()
 
-    expect(wrapper.findAll(`button[aria-label="${en.common.actions.close}"]`)).toHaveLength(1)
+    expect(wrapper.text()).toContain('Save failed')
+    expect(wrapper.findAll('button')).toHaveLength(0)
   })
 
-  it('removes the toast when its close button is clicked', async () => {
+  it('removes an error toast after the auto-close delay', async () => {
     const wrapper = mountContainer()
     useToast().showToast('Save failed', 'error')
     await nextTick()
 
-    await wrapper.get(`button[aria-label="${en.common.actions.close}"]`).trigger('click')
-    vi.advanceTimersByTime(FADE_OUT_MS)
+    vi.advanceTimersByTime(AUTO_CLOSE_MS + FADE_OUT_MS)
     await nextTick()
 
     expect(wrapper.text()).not.toContain('Save failed')

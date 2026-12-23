@@ -1,4 +1,5 @@
 import { useClipboardCopy } from '@/composables/useClipboardCopy'
+import { useAnnouncer } from '@/composables/useAnnouncer'
 import { useToast } from '@/composables/useToast'
 
 const COPY_REFUSED = 'The clipboard refused the copy: select the text and copy it by hand.'
@@ -9,56 +10,62 @@ function stubClipboard(writeText: (text: string) => Promise<void>) {
   return spy
 }
 
-function shownToasts() {
-  return useToast().toasts.value.map(({ message, type }) => ({ message, type }))
+function announcements() {
+  const { politeMessage, assertiveMessage } = useAnnouncer()
+  return { polite: politeMessage.value, assertive: assertiveMessage.value }
 }
 
 beforeEach(() => {
-  vi.useFakeTimers()
   useToast().toasts.value = []
+  useAnnouncer().politeMessage.value = ''
+  useAnnouncer().assertiveMessage.value = ''
 })
 
 afterEach(() => {
   useToast().toasts.value = []
-  vi.useRealTimers()
 })
 
 describe('useClipboardCopy', () => {
-  it('writes the text, toasts the success message and answers true once the write resolved', async () => {
+  it('writes the text, announces the success message and answers true once the write resolved', async () => {
     const writeText = stubClipboard(async () => undefined)
 
     const copied = await useClipboardCopy().copyText('Tritanium\t100', 'Multibuy copied')
 
-    expect({ copied, written: writeText.mock.calls, toasts: shownToasts() }).toEqual({
+    expect({ copied, written: writeText.mock.calls, announced: announcements() }).toEqual({
       copied: true,
       written: [['Tritanium\t100']],
-      toasts: [{ message: 'Multibuy copied', type: 'success' }],
+      announced: { polite: 'Multibuy copied', assertive: '' },
     })
   })
 
-  it('toasts the failure and answers false when the browser refuses the write', async () => {
+  it('announces the failure assertively and answers false when the browser refuses the write', async () => {
     stubClipboard(() => Promise.reject(new DOMException('denied', 'NotAllowedError')))
 
     const copied = await useClipboardCopy().copyText('Tritanium\t100', 'Multibuy copied')
 
-    expect({ copied, toasts: shownToasts() }).toEqual({
+    expect({ copied, announced: announcements() }).toEqual({
       copied: false,
-      toasts: [{ message: COPY_REFUSED, type: 'error' }],
+      announced: { polite: '', assertive: COPY_REFUSED },
     })
   })
 
-  it('does not toast the success before the write has resolved', async () => {
+  it('does not announce the success before the write has resolved', async () => {
     let finishWrite: () => void = () => undefined
     stubClipboard(() => new Promise<void>((resolve) => { finishWrite = resolve }))
 
     const pending = useClipboardCopy().copyText('Tritanium\t100', 'Multibuy copied')
-    const toastsWhileWriting = shownToasts()
+    const whileWriting = announcements().polite
     finishWrite()
     await pending
 
-    expect({ toastsWhileWriting, toastsAfter: shownToasts() }).toEqual({
-      toastsWhileWriting: [],
-      toastsAfter: [{ message: 'Multibuy copied', type: 'success' }],
-    })
+    expect({ whileWriting, after: announcements().polite }).toEqual({ whileWriting: '', after: 'Multibuy copied' })
+  })
+
+  it('shows no toast, as before the live announcer', async () => {
+    stubClipboard(async () => undefined)
+
+    await useClipboardCopy().copyText('Tritanium\t100', 'Multibuy copied')
+
+    expect(useToast().toasts.value).toEqual([])
   })
 })

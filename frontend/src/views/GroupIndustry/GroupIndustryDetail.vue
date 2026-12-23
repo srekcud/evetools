@@ -22,6 +22,7 @@ import { useGroupSellForecastStore } from '@/stores/group-industry/sellForecast'
 import { useSyncStore } from '@/stores/sync'
 import { useEveImages } from '@/composables/useEveImages'
 import { useToast } from '@/composables/useToast'
+import { useAnnouncer } from '@/composables/useAnnouncer'
 import { useFormatters } from '@/composables/useFormatters'
 import { useNow } from '@/composables/useNow'
 import { useOptionalTabQuery } from '@/composables/useOptionalTabQuery'
@@ -139,6 +140,7 @@ const companionStore = useGroupCompanionStore()
 const syncStore = useSyncStore()
 const { getTypeIconUrl, onImageError } = useEveImages()
 const { showToast } = useToast()
+const { announce } = useAnnouncer()
 
 const projectId = computed(() => route.params.id as string)
 
@@ -583,10 +585,10 @@ async function handleEditSave(): Promise<void> {
       ...(producerCharactersChanged.value ? { producerCharacterIds: editForm.value.producerCharacterIds } : {}),
     } as Partial<GroupProject>)
     showEditModal.value = false
-    showToast(t('groupIndustry.toasts.projectSaved'), 'success')
+    announce(t('groupIndustry.toasts.projectSaved'))
   } catch (e) {
     editError.value = e instanceof Error ? e.message : t('groupIndustry.detail.editError')
-    showToast(editError.value, 'error')
+    announce(editError.value, 'assertive')
     isEditSaving.value = false
   }
 }
@@ -640,9 +642,9 @@ async function handleDeleteProject(): Promise<void> {
   isDeleting.value = true
   await projectStore.deleteProject(projectId.value)
   if (projectStore.error) {
-    showToast(projectStore.error, 'error')
+    announce(projectStore.error, 'assertive')
   } else {
-    showToast(t('groupIndustry.toasts.projectDeleted'), 'success')
+    announce(t('groupIndustry.toasts.projectDeleted'))
     router.push(PROJECTS_HOME)
   }
   isDeleting.value = false
