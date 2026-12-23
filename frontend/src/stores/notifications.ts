@@ -36,6 +36,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
   const isLoadingMore = ref(false)
   const isSavingPreferences = ref(false)
   const error = ref<string | null>(null)
+  const loadFailed = ref(false)
   const currentPage = ref(1)
   const hasMore = ref(false)
   const totalItems = ref(0)
@@ -59,6 +60,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
       isLoadingMore.value = true
     }
     error.value = null
+    loadFailed.value = false
     lastCategory = category
     lastIsRead = isRead
 
@@ -81,6 +83,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
       hasMore.value = items.length >= PAGE_SIZE
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Failed to fetch notifications'
+      loadFailed.value = true
     } finally {
       isLoading.value = false
       isLoadingMore.value = false
@@ -225,6 +228,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
     isLoadingMore,
     isSavingPreferences,
     error,
+    loadFailed,
     currentPage,
     hasMore,
     totalItems,

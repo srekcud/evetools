@@ -170,6 +170,7 @@ export const useMarketStore = defineStore('market', () => {
   const favorites = ref<MarketFavorite[]>([])
   const alerts = ref<MarketAlert[]>([])
   const searchQuery = ref('')
+  const lastSearchedQuery = ref<string | null>(null)
   const selectedTypeId = ref<number | null>(null)
   const historyDays = ref(30)
   const historySource = ref<'jita' | 'structure'>('jita')
@@ -189,6 +190,7 @@ export const useMarketStore = defineStore('market', () => {
   async function searchItems(q: string): Promise<void> {
     if (!q || q.length < 2) {
       searchResults.value = []
+      lastSearchedQuery.value = null
       return
     }
 
@@ -200,9 +202,11 @@ export const useMarketStore = defineStore('market', () => {
         `/market/search?q=${encodeURIComponent(q)}`
       )
       searchResults.value = data.results ?? []
+      lastSearchedQuery.value = q
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Search failed'
       searchResults.value = []
+      lastSearchedQuery.value = null
     } finally {
       isSearching.value = false
     }
@@ -412,6 +416,7 @@ export const useMarketStore = defineStore('market', () => {
     favorites,
     alerts,
     searchQuery,
+    lastSearchedQuery,
     selectedTypeId,
     historyDays,
     historySource,

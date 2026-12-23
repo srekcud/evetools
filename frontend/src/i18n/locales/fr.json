@@ -315,6 +315,8 @@
     "accountMenu": "Menu du compte"
   },
   "dashboard": {
+    "walletLoadError": "Le portefeuille n'a pas pu être chargé",
+    "addCharacterError": "Le personnage n'a pas pu être ajouté",
     "kpi": {
       "characters": "Personnages",
       "linkedAccounts": "comptes lies",
@@ -441,6 +443,7 @@
     "subtitle": "Gestion des colonies PI",
     "lastSync": "Derniere sync :",
     "syncTooltip": "Met a jour le cache local depuis l'ESI. Les donnees refletent votre derniere interaction en jeu.",
+    "syncColonies": "Synchroniser les colonies",
     "tabs": {
       "planner": "Planificateur",
       "colonies": "Colonies",
@@ -1454,6 +1457,7 @@
     "errors": {
       "loadFailed": "Erreur lors du chargement des donnees PVE",
       "addExpenseFailed": "Erreur lors de l'ajout de la depense",
+      "expensesLoadFailed": "Les dépenses n'ont pas pu être chargées",
       "scanFailed": "Erreur lors du scan",
       "importFailed": "Erreur lors de l'import",
       "scanLootFailed": "Erreur lors du scan des ventes de loot",
@@ -3780,6 +3784,7 @@
     "deleteOne": "Supprimer",
     "settings": "Preferences",
     "empty": "Aucune notification",
+    "loadError": "Les notifications n'ont pas pu être chargées",
     "loadMore": "Charger plus",
     "timeAgo": {
       "justNow": "A l'instant",
@@ -5640,7 +5645,8 @@
       "approvedGapLine": "{name} : {container} / {approved} dans le container, {approved} approuvés"
     },
     "actions": {
-      "createProject": "Nouveau projet"
+      "createProject": "Nouveau projet",
+      "showAllProjects": "Afficher tous les projets"
     },
     "producerCharacters": {
       "label": "Personnages producteurs",
@@ -5867,7 +5873,9 @@
     },
     "empty": {
       "title": "Aucun projet",
-      "description": "Creez un nouveau projet pour commencer."
+      "description": "Creez un nouveau projet pour commencer.",
+      "filterTitle": "Aucun projet ne correspond à ce filtre",
+      "filterDescription": "Vos projets ont un autre statut."
     },
     "detail": {
       "itemsCount": "{count} objet | {count} objets",
@@ -6211,7 +6219,10 @@
     },
     "search": {
       "placeholder": "Rechercher un item... (ex: Tritanium, Raven, Large Shield Extender)",
-      "noResults": "Aucun resultat"
+      "noResults": "Aucun resultat",
+      "noResultFor": "Aucun résultat pour « {query} »",
+      "allHiddenByCategories": "Tous les résultats sont masqués par les filtres de catégorie",
+      "resetFilters": "Réinitialiser les filtres"
     },
     "tabs": {
       "browse": "Parcourir",

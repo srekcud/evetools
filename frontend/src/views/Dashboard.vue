@@ -31,9 +31,12 @@ const totalBalance = ref<number | null>(null)
 const unknownBalanceCount = ref(0)
 const isLoadingWallet = ref(false)
 const isAddingCharacter = ref(false)
+const walletLoadFailed = ref(false)
+const addCharacterFailed = ref(false)
 
 async function fetchWallets() {
   isLoadingWallet.value = true
+  walletLoadFailed.value = false
   try {
     const response = await authFetch('/api/me/wallets', {
       headers: { 'Authorization': `Bearer ${authStore.token}` }
@@ -44,8 +47,11 @@ async function fetchWallets() {
       unknownBalanceCount.value = data.incomplete
         ? (data.wallets ?? []).filter((wallet) => wallet.balance === null).length
         : 0
+    } else {
+      walletLoadFailed.value = true
     }
   } catch (e) {
+    walletLoadFailed.value = true
     console.error('Failed to fetch wallets:', e)
   } finally {
     isLoadingWallet.value = false
@@ -54,6 +60,7 @@ async function fetchWallets() {
 
 async function addCharacter() {
   isAddingCharacter.value = true
+  addCharacterFailed.value = false
   try {
     const response = await authFetch('/auth/eve/redirect', {
       headers: { 'Authorization': `Bearer ${authStore.token}` }
@@ -64,8 +71,11 @@ async function addCharacter() {
       sessionStorage.setItem('eve_oauth_state', data.state || '')
       sessionStorage.setItem('eve_oauth_action', 'add-character')
       window.location.href = data.redirect_url
+    } else {
+      addCharacterFailed.value = true
     }
   } catch (e) {
+    addCharacterFailed.value = true
     console.error('Failed to add character:', e)
   } finally {
     isAddingCharacter.value = false
@@ -191,6 +201,11 @@ onMounted(() => {
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
               </svg>
             </p>
+            <ErrorBanner v-else-if="walletLoadFailed" data-testid="dashboard-wallet-error" class="mb-2" :message="t('dashboard.walletLoadError')">
+              <template #action>
+                <button type="button" class="btn-secondary px-3 py-1 text-xs" @click="fetchWallets">{{ t('common.actions.retry') }}</button>
+              </template>
+            </ErrorBanner>
             <p v-else class="text-4xl font-bold text-amber-400 mb-1">{{ totalBalance !== null ? formatIsk(totalBalance) : '\u2014' }}</p>
             <p class="text-sm text-slate-500">{{ t('dashboard.kpi.iskTotal') }}</p>
             <p v-if="!isLoadingWallet && unknownBalanceCount > 0" class="text-xs text-amber-500/80 mt-1">
@@ -201,6 +216,8 @@ onMounted(() => {
 
         <!-- Mercure Connection Status -->
         <ErrorBanner v-if="syncStore.connectionError" :message="syncStore.connectionError" />
+
+        <ErrorBanner v-if="addCharacterFailed" data-testid="dashboard-add-character-error" :message="t('dashboard.addCharacterError')" dismissible @dismiss="addCharacterFailed = false" />
 
         <!-- Character Cards -->
         <div>

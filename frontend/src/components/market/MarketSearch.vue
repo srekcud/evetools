@@ -25,6 +25,7 @@ watch(query, (val) => {
 
   if (!val || val.length < 2) {
     marketStore.searchResults = []
+    marketStore.lastSearchedQuery = null
     showDropdown.value = false
     return
   }

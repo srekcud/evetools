@@ -318,11 +318,14 @@ async function toggleColony(colonyId: string): Promise<void> {
           />
           <SyncButton
             :loading="isSyncing"
+            :label="isSyncing ? t('common.actions.syncing') : t('pi.syncColonies')"
             :title="t('pi.syncTooltip')"
             @click="planetaryStore.syncColonies()"
           />
         </div>
       </div>
+
+      <ErrorBanner v-if="planetaryStore.error" :message="planetaryStore.error" dismissible @dismiss="planetaryStore.clearError()" />
 
       <SubTabs v-model="activeTab" :tabs="subTabs" />
 
@@ -337,9 +340,6 @@ async function toggleColony(colonyId: string): Promise<void> {
       <PiLayoutsTab v-else-if="activeTab === 'layouts'" />
 
       <template v-else>
-
-      <!-- ============ ERROR BANNER ============ -->
-      <ErrorBanner v-if="planetaryStore.error" :message="planetaryStore.error" dismissible @dismiss="planetaryStore.clearError()" />
 
       <p v-if="plannerStore.error !== null && plannerStore.followedTemplate !== null" class="text-sm text-amber-400" data-testid="followed-plan-error">{{ plannerStore.error }}</p>
 
