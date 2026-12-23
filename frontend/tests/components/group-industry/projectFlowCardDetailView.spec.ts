@@ -142,6 +142,17 @@ describe('ProjectFlowCardDetail', () => {
     }
   })
 
+  it('shows no development sentence about the former tabs, only the origins', async () => {
+    const MIGRATION_SENTENCES = ['onglets actuels', 'current tabs']
+    for (const locale of ['fr', 'en'] as const) {
+      const wrapper = await mountDetail(tritaniumToBuy(), locale)
+
+      const text = squashed(wrapper.text())
+      expect(MIGRATION_SENTENCES.filter(sentence => text.includes(sentence)), locale).toEqual([])
+      expect(originTexts(wrapper), locale).toEqual(originLabels(locale, SUPPLY_ORIGINS))
+    }
+  })
+
   it('shows unknown, never 0, for a stock that cannot be read and for sourcing totals that are null', async () => {
     const stockWrapper = await mountDetail({
       card: flowCard('onSite', { ...NOCXIUM, quantity: 600, source: 'stock', key: 'onSite:38:azbel' }),
