@@ -30,7 +30,7 @@ const countLabel = computed(() => {
   <button
     type="button"
     :data-testid="`chain-group-${group.id}`"
-    :title="t('groupIndustry.chain.flow.openInTree')"
+    :title="`${t('groupIndustry.chain.flow.openInTree')} (${countLabel})`"
     class="text-left w-full rounded border border-slate-700 border-l-4 bg-slate-800/50 px-3 py-2 hover:bg-slate-800 transition-colors"
     :class="chainStatusEdgeClass(dominantStatus)"
     @click="emit('select', firstNode.id)"

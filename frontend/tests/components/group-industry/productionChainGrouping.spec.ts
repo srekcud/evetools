@@ -149,4 +149,60 @@ describe('production chain overview grouping', () => {
     expect(name.text()).toBe(LONG_TYPE_NAME)
     expect(card.text()).toContain(jobsAndRuns('en', 6, 1))
   })
+
+  it('colours the edge after the dominant status and not after the first node', () => {
+    const wrapper = mountFlow([component('hull-1', { status: 'todo' }), ...copies('hull-blocked', 3, 'blocked')])
+
+    expect(wrapper.get('[data-testid="chain-group-hull-1"]').classes()).toContain('border-l-amber-500')
+  })
+
+  it('omits the runs part of the count when the runs are unknown', () => {
+    const wrapper = mountFlow(copies('hull', 3, 'todo', { runs: null }))
+
+    const text = cardText(wrapper, 'chain-group-hull-1')
+    expect(text).toContain(messageOf('en', 'groupIndustry.chain.flow.groupJobs').replace('{count}', '3'))
+    expect(text).not.toContain('×')
+  })
+
+  it('shows the activity label of the grouped nodes and a placeholder when the type is unknown', () => {
+    const wrapper = mountFlow(copies('copy', 2, 'todo', { activity: 'copy', typeId: null, typeName: null }))
+
+    expect(cardText(wrapper, 'chain-group-copy-1')).toContain(messageOf('en', 'groupIndustry.chain.activity.copy'))
+    expect(wrapper.find('[data-testid="chain-group-copy-1"] img').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="chain-group-copy-1"] [data-testid="chain-icon-placeholder"]').exists()).toBe(true)
+  })
+
+  it('colours each status chip with its own status classes and lets the chips wrap', () => {
+    const wrapper = mountFlow([...copies('hull-todo', 2, 'todo'), ...copies('hull-active', 2, 'active')])
+
+    const chips = wrapper.get('[data-testid="chain-group-hull-todo-1"]').findAll('span.rounded-sm')
+    expect(chips.map(chip => chip.classes())).toEqual([
+      expect.arrayContaining(['text-cyan-400']),
+      expect.arrayContaining(['text-slate-400']),
+    ])
+    expect(chips[0].element.parentElement?.classList.contains('flex-wrap')).toBe(true)
+  })
+
+  it('groups two identical done nodes inside the fold', () => {
+    const wrapper = mountFlow(copies('hull', 2, 'done'))
+
+    const fold = wrapper.get('[data-testid="chain-done-components"]')
+    expect(fold.find('[data-testid="chain-group-hull-1"]').exists()).toBe(true)
+    expect(fold.text()).toContain(messageOf('en', 'groupIndustry.chain.flow.doneCount').replace('{count}', '2'))
+  })
+
+  it('keeps a done sale node in the sale column instead of folding it', () => {
+    const wrapper = mountFlow([chainNode({ id: 'sale-done', stage: 'sale', typeId: null, typeName: null, activity: null, runs: null, status: 'done', soldQuantity: 5, grossRevenue: 3_600_000 })])
+
+    expect(wrapper.find('[data-testid="chain-done-sale"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="chain-column-sale"] > [data-testid="chain-node-sale-done"]').exists()).toBe(true)
+  })
+
+  it('adds the count of nodes to the title of the group card', () => {
+    const wrapper = mountFlow(copies('hull', 4, 'todo'))
+
+    expect(wrapper.get('[data-testid="chain-group-hull-1"]').attributes('title')).toBe(
+      `${messageOf('en', 'groupIndustry.chain.flow.openInTree')} (${jobsAndRuns('en', 4, 1)})`,
+    )
+  })
 })
