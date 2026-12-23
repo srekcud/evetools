@@ -146,4 +146,29 @@ describe('ProjectsOverviewTable', () => {
     expect(cell(wrapper, ISHTAR_ID, 'inProduction').text()).toBe('?')
     expect(cell(wrapper, ISHTAR_ID, 'inProduction').attributes('title')).toBe('Service unavailable')
   })
+
+  it.each([
+    [ISHTAR_ID, ISHTAR_PROJECT, 'In Progress'],
+    [HECATE_ID, HECATE_PROJECT, 'Selling'],
+    [DRAFT_ID, DRAFT_PROJECT, 'Draft'],
+    ['project-completed', COMPLETED_PROJECT, 'Completed'],
+  ])('shows the status of project %s under its name', (projectId, projectOfRow, label) => {
+    const wrapper = mountTable([projectOfRow], [overview(projectId, {})])
+
+    expect(cell(wrapper, projectId, 'project').get('[data-testid="project-status"]').text()).toBe(label)
+  })
+
+  it('tells a draft from a project on sale in the same table', () => {
+    const wrapper = mountTable([DRAFT_PROJECT, HECATE_PROJECT], [overview(DRAFT_ID, {}), overview(HECATE_ID, {})])
+
+    const statuses = wrapper.findAll('[data-testid="project-status"]').map(badge => badge.text())
+
+    expect(statuses).toEqual(['Draft', 'Selling'])
+  })
+
+  it('adds no column for the status', () => {
+    const wrapper = mountTable([DRAFT_PROJECT], [overview(DRAFT_ID, {})])
+
+    expect(wrapper.findAll('th')).toHaveLength(9)
+  })
 })
