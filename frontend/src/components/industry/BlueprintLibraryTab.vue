@@ -160,7 +160,7 @@ onMounted(() => {
       </div>
       <button
         data-testid="blueprints-refresh"
-        class="flex items-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 rounded-lg text-white text-sm font-medium transition-colors"
+        class="flex items-center gap-2 px-4 py-2 btn-primary text-sm"
         :disabled="syncing"
         @click="store.requestRefresh()"
       >
@@ -230,7 +230,7 @@ onMounted(() => {
             <button
               type="button"
               data-testid="blueprints-create-project"
-              class="px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 disabled:hover:bg-cyan-600 rounded-lg text-white text-sm font-medium transition-colors"
+              class="px-3 py-1.5 btn-primary text-sm"
               :disabled="selectedEntries.length === 0"
               @click="createProject"
             >{{ t('industry.blueprints.createProject', { count: selectedEntries.length }) }}</button>

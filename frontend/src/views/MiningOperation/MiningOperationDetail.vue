@@ -779,7 +779,7 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="flex flex-wrap gap-3">
-          <button v-if="canStart" type="button" class="rounded-md bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500" @click="startModalOpen = true">{{ t('miningOperation.start.action') }}</button>
+          <button v-if="canStart" type="button" class="btn-primary px-4 py-2 text-sm" @click="startModalOpen = true">{{ t('miningOperation.start.action') }}</button>
           <button v-if="canEnd" type="button" class="rounded-md border border-amber-500/40 px-4 py-2 text-sm text-amber-200 hover:bg-amber-500/10" @click="confirmation = 'end'">{{ t('miningOperation.end.action') }}</button>
           <button v-if="canDepart" type="button" class="rounded-md border border-slate-600 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800" @click="confirmation = 'depart'">{{ t('miningOperation.depart.action') }}</button>
           <button v-if="canLeave" type="button" class="rounded-md border border-slate-600 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800" @click="leaveOperation">{{ t('miningOperation.detail.leave') }}</button>

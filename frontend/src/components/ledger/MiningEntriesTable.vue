@@ -166,13 +166,13 @@ defineExpose({ resetPage: () => { currentPage.value = 1 } })
       <span class="text-sm text-slate-400 mr-2">{{ t('ledger.mining.setAs') }} :</span>
       <button
         @click="setSelectedEntriesUsage('sold')"
-        class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-white text-sm font-medium"
+        class="px-3 py-1.5 btn-success text-sm"
       >
         {{ t('ledger.mining.personal') }}
       </button>
       <button
         @click="setSelectedEntriesUsage('corp_project')"
-        class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 rounded-lg text-white text-sm font-medium"
+        class="px-3 py-1.5 btn-warning text-sm"
       >
         {{ t('ledger.mining.corp') }}
       </button>

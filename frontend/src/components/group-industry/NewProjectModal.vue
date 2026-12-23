@@ -768,7 +768,7 @@ function handleClose() {
               class="form-input w-20 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2.5 text-sm text-slate-200 font-mono text-center"
             />
             <button
-              class="btn-action px-3 py-2.5 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-medium flex-shrink-0 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+              class="btn-action px-3 py-2.5 btn-primary text-sm flex-shrink-0 whitespace-nowrap"
               :disabled="!selectedItem"
               @click="addSelectedItem"
             >
@@ -821,7 +821,7 @@ function handleClose() {
             </p>
           </div>
           <button
-            class="btn-action mt-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-medium flex items-center gap-2"
+            class="btn-action mt-2 px-4 py-2 btn-primary text-sm flex items-center gap-2"
             :disabled="!bulkText.trim() || isParsingBulk"
             @click="parseBulkText"
           >
@@ -1289,7 +1289,7 @@ function handleClose() {
           {{ t('common.actions.cancel') }}
         </button>
         <button
-          class="btn-action px-6 py-2.5 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="btn-action px-6 py-2.5 btn-primary text-sm flex items-center gap-2"
           :disabled="!canCreate || isCreating || !hasValidMinimumOutsideSaving"
           @click="handleCreate"
         >

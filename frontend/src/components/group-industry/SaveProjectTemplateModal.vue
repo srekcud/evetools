@@ -121,7 +121,7 @@ async function submit(): Promise<void> {
         type="button"
         data-testid="template-save-submit"
         :disabled="trimmedName === '' || isSaving"
-        class="flex-1 px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-700 disabled:text-slate-500 rounded-lg text-white text-sm font-medium transition-colors flex items-center justify-center gap-2"
+        class="flex-1 px-4 py-2.5 btn-primary text-sm flex items-center justify-center gap-2"
         @click="submit"
       >
         <LoadingSpinner v-if="isSaving" size="sm" />

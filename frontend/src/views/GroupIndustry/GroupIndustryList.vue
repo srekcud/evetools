@@ -208,7 +208,7 @@ onMounted(() => {
               </svg>
             </button>
             <button
-              class="btn-action px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-medium flex items-center gap-2"
+              class="btn-action px-4 py-2.5 btn-primary text-sm flex items-center gap-2"
               @click="openNewProjectModal"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -327,7 +327,7 @@ onMounted(() => {
           <p class="text-slate-400 text-sm mb-2">{{ t('groupIndustry.empty.title') }}</p>
           <p class="text-slate-500 text-xs mb-4">{{ t('groupIndustry.empty.description') }}</p>
           <button
-            class="px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-medium inline-flex items-center gap-2"
+            class="px-4 py-2.5 btn-primary text-sm inline-flex items-center gap-2"
             @click="openNewProjectModal"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

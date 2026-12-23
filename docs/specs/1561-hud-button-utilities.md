@@ -20,7 +20,7 @@ Circuit M, front seul, aucune donnée ni route touchée. Source : `.claude/tasks
 
 5. `ConfirmModal` : `colorMap.btn` vaut `btn-danger` (red), `btn-success` (emerald), `btn-primary` (cyan) ; le bouton Annuler utilise `btn-secondary`. Le contrat (props, événements, `disabled` pendant `isLoading`) ne change pas.
 6. Remplacement mécanique : toute chaîne de classes qui porte `bg-cyan-600` et `hover:bg-cyan-500` reçoit `btn-primary` ; `bg-amber-600` devient `btn-warning`, `bg-emerald-600` devient `btn-success`. On retire du même coup les classes que l'utilitaire porte déjà (`bg-*`, `hover:bg-*`, `text-white`, `rounded-*`, `font-medium`, `font-semibold`, `transition-*`, `hover:-translate-y-px`, `disabled:opacity-*`, `disabled:cursor-not-allowed`, `disabled:bg-slate-*`, `disabled:text-slate-500`). Padding, taille, flex, gap, largeur restent.
-7. Cas manuels : `ShareLinkCard` et `MiningInvitationLink` (état copié → `btn-success`, état normal inchangé), `PiPlannerTree.choiceButtonClass` (`bg-amber-600 text-white` → `bg-amber-500 text-slate-950`), `Characters.vue` (bouton ambre sans couleur de texte).
+7. Cas manuels : `ShareLinkCard` et `MiningInvitationLink` (état copié → `btn-success`, état normal → `btn-secondary`), `PiPlannerTree.choiceButtonClass` (`bg-amber-600 text-white` → `bg-amber-500 text-slate-950`), `Characters.vue` (bouton ambre sans couleur de texte).
 8. Un test statique vitest refuse dans `frontend/src` : `hover:bg-cyan-500` avec `text-white`, et les jetons `bg-amber-600` / `bg-emerald-600`.
 
 ## Hors périmètre

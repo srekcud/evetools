@@ -262,7 +262,7 @@ async function handleSubmit(): Promise<void> {
         <button
           type="submit"
           :disabled="isSubmitting || threshold === null || threshold <= 0"
-          class="flex-1 px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-white text-sm font-medium transition-colors"
+          class="flex-1 px-4 py-2.5 btn-primary text-sm"
         >
           {{ submitLabel }}
         </button>

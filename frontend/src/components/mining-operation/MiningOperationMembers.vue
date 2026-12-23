@@ -68,7 +68,7 @@ const ROLE_BADGE_CLASS: Record<string, string> = {
 
         <div v-if="canManage(member)" class="ml-auto flex flex-wrap items-center gap-2">
           <template v-if="member.status === 'pending'">
-            <button type="button" class="rounded-md bg-emerald-600 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-500" @click="emit('accept', member)">{{ t('miningOperation.detail.accept') }}</button>
+            <button type="button" class="btn-success px-3 py-1 text-xs" @click="emit('accept', member)">{{ t('miningOperation.detail.accept') }}</button>
             <button type="button" class="rounded-md border border-slate-600 px-3 py-1 text-xs text-slate-200 hover:bg-slate-800" @click="emit('remove', member)">{{ t('miningOperation.detail.refuse') }}</button>
           </template>
           <template v-else>

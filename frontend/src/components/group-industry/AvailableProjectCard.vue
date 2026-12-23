@@ -126,7 +126,7 @@ function handleJoin(event: Event) {
 
     <!-- Join button -->
     <button
-      class="btn-action w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-white text-sm font-medium flex items-center justify-center gap-2"
+      class="btn-action w-full py-2.5 btn-success text-sm flex items-center justify-center gap-2"
       @click="handleJoin"
     >
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

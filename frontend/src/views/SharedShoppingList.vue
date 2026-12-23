@@ -94,7 +94,7 @@ async function loadSharedList() {
         <p class="text-red-400 text-lg font-medium">{{ error }}</p>
         <a
           href="/appraisal"
-          class="inline-block mt-4 px-6 py-2 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-medium transition-colors"
+          class="inline-block mt-4 px-6 py-2 btn-primary text-sm"
         >
           {{ t('shopping.createNewAppraisal') }}
         </a>

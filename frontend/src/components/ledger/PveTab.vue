@@ -309,7 +309,7 @@ defineExpose({
         <button
           @click="syncPveData"
           :disabled="isSyncing"
-          class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-white text-sm font-medium flex items-center gap-2 disabled:opacity-50"
+          class="px-4 py-2 btn-success text-sm flex items-center gap-2"
           :title="t('pve.syncTooltip')"
         >
           <svg :class="['w-4 h-4', isSyncing ? 'animate-spin' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -333,7 +333,7 @@ defineExpose({
         <button
           type="button"
           @click="showAddForm = true"
-          class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-medium flex items-center gap-2"
+          class="px-4 py-2 btn-primary text-sm flex items-center gap-2"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
@@ -431,7 +431,7 @@ defineExpose({
               <button
                 @click="scanning.scanLootSales(selectedDays)"
                 :disabled="scanning.isScanningLoot.value"
-                class="p-1.5 bg-amber-600 hover:bg-amber-500 rounded-sm text-white disabled:opacity-50"
+                class="p-1.5 btn-warning"
                 :title="t('pve.scanSales')"
                 :aria-label="t('pve.scanSales')"
               >

@@ -23,7 +23,7 @@ const unpaidCount = computed(() => props.payments.filter(payment => !payment.pai
     <p v-if="unpaidCount > 0" class="mb-3 rounded-sm border border-amber-500/30 bg-amber-500/5 px-3 py-1.5 text-xs text-amber-200">{{ t('miningOperation.settle.left', { count: unpaidCount }) }}</p>
     <button
       type="button"
-      class="rounded-md bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
+      class="btn-primary px-4 py-2 text-sm"
       :disabled="unpaidCount > 0"
       @click="emit('settle')"
     >{{ t('miningOperation.settle.action') }}</button>

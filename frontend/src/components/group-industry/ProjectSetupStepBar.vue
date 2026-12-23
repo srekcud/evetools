@@ -44,7 +44,7 @@ const STEP_TODO = 'border-slate-800 bg-slate-900/40 text-slate-500'
       v-if="step === 2 && !stationsOnly"
       type="button"
       data-testid="setup-next"
-      class="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-cyan-500 disabled:opacity-50"
+      class="btn-primary px-4 py-2 text-sm"
       :disabled="busy"
       @click="$emit('next')"
     >
@@ -54,7 +54,7 @@ const STEP_TODO = 'border-slate-800 bg-slate-900/40 text-slate-500'
       v-else
       type="button"
       data-testid="setup-validate"
-      class="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-cyan-500 disabled:opacity-50"
+      class="btn-primary px-4 py-2 text-sm"
       :disabled="busy"
       @click="$emit('validate')"
     >
