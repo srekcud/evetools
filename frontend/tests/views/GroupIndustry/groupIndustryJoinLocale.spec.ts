@@ -23,7 +23,7 @@ vi.mock(import('@/services/api'), async importOriginal => ({
   apiRequest: vi.fn(),
 }))
 
-const PENDING_PROJECT = { id: 'project-219', myStatus: 'pending', items: [] } as GroupProject
+const PENDING_PROJECT = { id: 'project-219', myStatus: 'pending', items: [] as GroupProject['items'] } as GroupProject
 
 const FORMER_HARDCODED_TEXTS = [
   'Joining Project...',
