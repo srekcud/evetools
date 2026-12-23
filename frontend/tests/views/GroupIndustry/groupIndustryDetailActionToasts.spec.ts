@@ -81,7 +81,6 @@ async function mountDetail(): Promise<VueWrapper> {
         PendingRequestsTable: true,
         ShareLinkCard: true,
         LoadingSpinner: true,
-        ConfirmModal: true,
       },
     },
   })
