@@ -4,6 +4,14 @@ import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
 import NewProjectModal from '@/components/group-industry/NewProjectModal.vue'
 import { apiRequest } from '@/services/api'
+import {
+  MAXIMUM_BLUEPRINT_COPIES,
+  MAXIMUM_MATERIAL_EFFICIENCY,
+  MAXIMUM_RUNS,
+  MAXIMUM_TIME_EFFICIENCY,
+  MINIMUM_BLUEPRINT_COPIES,
+  MINIMUM_RUNS,
+} from '@/components/group-industry/bulkPasteLines'
 import { present } from '../../present'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
@@ -329,5 +337,60 @@ describe('NewProjectModal bulk paste format guidance', () => {
     expect(anatomy.text()).toContain('Copies')
     for (const bound of ['10', '20', '100000', '100']) expect(anatomy.text()).toContain(bound)
     expect(anatomy.text()).not.toContain('[')
+  })
+
+  it('points the misspelled copies token of the line as its faulty field', async () => {
+    const wrapper = mountModal()
+
+    await pasteAndParse(wrapper, 'Nomad 5 10 1 [3]')
+
+    const faultyField = wrapper.get(`${LINE_RESULT} [data-faulty-field]`)
+    expect(faultyField.attributes('data-faulty-field')).toBe('copiesSyntax')
+    expect(faultyField.text()).toBe('[3]')
+  })
+
+  it.each([
+    ['Ferox 2 21 x100', 'timeEfficiency', '21'],
+    ['Ferox 2 4 x0', 'runs', 'x0'],
+    ['Ferox 2 4 x10 *101', 'copies', '*101'],
+  ])('points the exact faulty piece of the rejected line %s', async (line, field, faultyText) => {
+    const wrapper = mountModal()
+
+    await pasteAndParse(wrapper, line)
+
+    const faultyFields = wrapper.findAll(`${LINE_RESULT} [data-faulty-field]`)
+    expect(faultyFields).toHaveLength(1)
+    expect(faultyFields[0].attributes('data-faulty-field')).toBe(field)
+    expect(faultyFields[0].text()).toBe(faultyText)
+  })
+
+  it('gives each field of the anatomy its own rule with its exact bounds', async () => {
+    const wrapper = mountModal()
+
+    await clickButton(wrapper, 'Bulk Paste')
+
+    const rules = wrapper.findAll('[data-testid="bulk-format-anatomy"] li').map(row => {
+      const [name, rule] = row.findAll('span')
+      return [name.text(), rule.text()]
+    })
+    expect(rules).toEqual([
+      ['Item', 'exact product name'],
+      ['ME', `0 to ${MAXIMUM_MATERIAL_EFFICIENCY}`],
+      ['TE', `0 to ${MAXIMUM_TIME_EFFICIENCY}`],
+      ['Runs', `${MINIMUM_RUNS} to ${MAXIMUM_RUNS}, the x is optional`],
+      ['Copies', `optional, ${MINIMUM_BLUEPRINT_COPIES} to ${MAXIMUM_BLUEPRINT_COPIES}, 1 by default, always written with *`],
+    ])
+  })
+
+  it('turns a corrected line whose copies exceed the maximum into an invalid result with the copies reason', async () => {
+    const wrapper = mountModal()
+    await pasteAndParse(wrapper, 'Ferox 2 4 x10 [101]')
+
+    await clickButton(wrapper, 'Correct')
+    await flushPromises()
+
+    const result = onlyLineResult(wrapper)
+    expect(result.status).toBe('invalid')
+    expect(result.text).toContain(`Copies must be between ${MINIMUM_BLUEPRINT_COPIES} and ${MAXIMUM_BLUEPRINT_COPIES}`)
   })
 })
