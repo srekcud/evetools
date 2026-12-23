@@ -67,6 +67,10 @@ function buttonLabelled(wrapper: VueWrapper, label: string) {
   return present(wrapper.findAll('button').find(button => button.text() === label), `button ${label}`)
 }
 
+function openedConfirmation(wrapper: VueWrapper) {
+  return present(wrapper.findAllComponents({ name: 'ConfirmModal' }).find(modal => modal.props('show')), 'opened confirmation')
+}
+
 async function mountContributionTable(): Promise<VueWrapper> {
   vi.mocked(apiRequest).mockResolvedValueOnce([PENDING_CONTRIBUTION])
   const wrapper = mount(ContributionTable, { global: { plugins: [i18nPlugin()] }, props: { projectId: PROJECT_ID, isAdmin: true } })
@@ -107,6 +111,7 @@ describe('group project contribution toasts', () => {
     vi.mocked(apiRequest).mockResolvedValueOnce({ ...PENDING_CONTRIBUTION, status: 'rejected' })
 
     await buttonLabelled(wrapper, en.groupIndustry.contributions.table.reject).trigger('click')
+    openedConfirmation(wrapper).vm.$emit('confirm')
     await flushPromises()
 
     expect(shownToasts()).toEqual([{ message: 'Contribution rejected', type: 'success' }])
@@ -149,6 +154,7 @@ describe('group project membership toasts', () => {
     vi.mocked(apiRequest).mockResolvedValueOnce(undefined)
 
     await buttonLabelled(wrapper, en.groupIndustry.members.rejectRequest).trigger('click')
+    openedConfirmation(wrapper).vm.$emit('confirm')
     await flushPromises()
 
     expect(shownToasts()).toEqual([{ message: 'Request rejected', type: 'success' }])

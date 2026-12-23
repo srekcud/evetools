@@ -74,3 +74,27 @@ describe('useToast', () => {
     expect(toasts.value.map(toast => toast.message)).toEqual(['Save failed'])
   })
 })
+
+describe('useToast with an action', () => {
+  const ACTION_AUTO_CLOSE_MS = 8000
+
+  it('keeps a toast that carries an action beyond the usual delay and closes it after the longer one', () => {
+    const { showToast, toasts } = useToast()
+
+    showToast('Job unlinked', 'success', { action: { label: 'Undo', run: vi.fn() } })
+    vi.advanceTimersByTime(AUTO_CLOSE_MS + FADE_OUT_MS)
+    const afterUsualDelay = toasts.value.map(toast => toast.message)
+    vi.advanceTimersByTime(ACTION_AUTO_CLOSE_MS)
+
+    expect({ afterUsualDelay, afterLongDelay: toasts.value }).toEqual({ afterUsualDelay: ['Job unlinked'], afterLongDelay: [] })
+  })
+
+  it('exposes the label and the callback of the action on the toast', () => {
+    const { showToast, toasts } = useToast()
+    const run = vi.fn()
+
+    showToast('Job unlinked', 'success', { action: { label: 'Undo', run } })
+
+    expect(toasts.value[0].action).toEqual({ label: 'Undo', run })
+  })
+})

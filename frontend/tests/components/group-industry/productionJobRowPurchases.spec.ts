@@ -20,6 +20,8 @@ const BOM_URL = `/industry/projects/${PROJECT_ID}/bom`
 const SUGGESTIONS_URL = `/industry/projects/${PROJECT_ID}/purchase-suggestions`
 const PLATES_LINE_ID = 'job-capital-armor-plates'
 const PURCHASES_URL = `/industry/projects/${PROJECT_ID}/bom/${PLATES_LINE_ID}/purchases`
+const TRASH_CAN_PATH_START = 'M14.74 9l-.346 9'
+const CROSS_PATH = 'M6 18L18 6M6 6l12 12'
 const DELETE_SECOND_PURCHASE_URL = `/industry/projects/${PROJECT_ID}/purchases/purchase-manual`
 const OPEN_PURCHASES = '[data-testid="purchases-open"]'
 const SUGGESTION = '[data-testid="purchase-suggestion"]'
@@ -175,6 +177,10 @@ async function openPurchases(wrapper: VueWrapper) {
   await flushPromises()
 }
 
+function openedConfirmation(wrapper: VueWrapper) {
+  return present(wrapper.findAllComponents({ name: 'ConfirmModal' }).find(modal => modal.props('show')), 'opened confirmation')
+}
+
 enableAutoUnmount(afterEach)
 
 beforeEach(() => {
@@ -233,8 +239,35 @@ describe('Production job row purchases', () => {
     await wrapper.findAll(PURCHASE)[1].get(PURCHASE_DELETE).trigger('click')
     await flushPromises()
 
+    expect(apiRequest).not.toHaveBeenCalledWith(DELETE_SECOND_PURCHASE_URL, { method: 'DELETE' })
+    openedConfirmation(wrapper).vm.$emit('confirm')
+    await flushPromises()
+
     expect(apiRequest).toHaveBeenCalledWith(DELETE_SECOND_PURCHASE_URL, { method: 'DELETE' })
     expect(callsTo(BOM_URL)).toBe(1)
+  })
+
+  it('names the quantity and the type of the purchase in the deletion confirmation and sends nothing when it is cancelled', async () => {
+    const wrapper = await mountRows('owner', [CAPITAL_ARMOR_PLATES])
+
+    await wrapper.findAll(PURCHASE)[1].get(PURCHASE_DELETE).trigger('click')
+
+    const confirmation = openedConfirmation(wrapper)
+    expect(`${confirmation.props('title')} ${confirmation.props('subtitle')}`).toMatch(/10.*Capital Armor Plates/)
+    confirmation.vm.$emit('cancel')
+    await flushPromises()
+
+    expect(wrapper.findAllComponents({ name: 'ConfirmModal' }).some(modal => modal.props('show'))).toBe(false)
+    expect(apiRequest).not.toHaveBeenCalledWith(DELETE_SECOND_PURCHASE_URL, { method: 'DELETE' })
+  })
+
+  it('draws a trash can and no cross on the purchase deletion button', async () => {
+    const wrapper = await mountRows('owner', [CAPITAL_ARMOR_PLATES])
+
+    const icon = wrapper.findAll(PURCHASE)[1].get(PURCHASE_DELETE).get('svg path').attributes('d')
+
+    expect(icon).toContain(TRASH_CAN_PATH_START)
+    expect(icon).not.toContain(CROSS_PATH)
   })
 
   it('offers the purchase screen to every participant and the deletion of a purchase to the owner or to its buyer only, on component lines and on material lines', async () => {

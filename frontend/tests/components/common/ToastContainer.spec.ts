@@ -70,3 +70,26 @@ describe('ToastContainer', () => {
     expect(wrapper.find('[role="alert"], [role="status"], [aria-live]').exists()).toBe(false)
   })
 })
+
+describe('ToastContainer action', () => {
+  it('shows the label of the action as a button, runs the action on click and closes the toast', async () => {
+    const wrapper = mountContainer()
+    const run = vi.fn()
+    useToast().showToast('Job unlinked', 'success', { action: { label: 'Undo', run } })
+    await nextTick()
+
+    const label = wrapper.get('[data-testid="toast-action"]').text()
+    await wrapper.get('[data-testid="toast-action"]').trigger('click')
+    vi.advanceTimersByTime(FADE_OUT_MS)
+
+    expect({ label, calls: run.mock.calls.length, remaining: useToast().toasts.value }).toEqual({ label: 'Undo', calls: 1, remaining: [] })
+  })
+
+  it('renders no action button on a toast without action', async () => {
+    const wrapper = mountContainer()
+    useToast().showToast('Project saved', 'success')
+    await nextTick()
+
+    expect(wrapper.find('[data-testid="toast-action"]').exists()).toBe(false)
+  })
+})

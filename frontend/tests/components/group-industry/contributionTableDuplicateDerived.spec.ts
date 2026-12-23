@@ -6,6 +6,7 @@ import fr from '@/i18n/locales/fr.json'
 import ContributionTable from '@/components/group-industry/ContributionTable.vue'
 import { apiRequest } from '@/services/api'
 import type { GroupContribution } from '@/stores/group-industry/types'
+import { present } from '../../present'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -118,6 +119,8 @@ describe('ContributionTable approved duplicate of a derived contribution', () =>
     vi.mocked(apiRequest).mockResolvedValueOnce(contribution({ id: 'duplicate-declared', status: 'rejected', duplicatesDerived: false }))
 
     await rowOf(wrapper, 'Tritanium', 400).find('button').trigger('click')
+    expect(apiRequest).not.toHaveBeenCalledWith(`/industry/projects/${PROJECT_ID}/contributions/duplicate-declared`, expect.anything())
+    present(wrapper.findAllComponents({ name: 'ConfirmModal' }).find(modal => modal.props('show')), 'opened confirmation').vm.$emit('confirm')
     await flushPromises()
 
     expect(apiRequest).toHaveBeenLastCalledWith(

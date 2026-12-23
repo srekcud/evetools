@@ -3,6 +3,7 @@ import FactoryPersonalStock from '@/components/industry-factory/FactoryPersonalS
 import { useFactoryStore } from '@/stores/industry/factory'
 import { callsTo } from '../../backendStub'
 import { CONTAINERS_URL, KNOWN_CONTAINER, UNKNOWN_CONTAINER } from '../../industryFactoryFixtures'
+import { present } from '../../present'
 import { mountFactory } from './mountFactory'
 
 enableAutoUnmount(afterEach)
@@ -23,6 +24,10 @@ async function mountContainers() {
       useFactoryStore().personalContainers = [KNOWN_CONTAINER, UNKNOWN_CONTAINER]
     },
   })
+}
+
+function openedConfirmation(wrapper: VueWrapper) {
+  return present(wrapper.findAllComponents({ name: 'ConfirmModal' }).find(modal => modal.props('show')), 'opened confirmation')
 }
 
 function containerRows(wrapper: VueWrapper) {
@@ -46,8 +51,25 @@ describe('FactoryPersonalStock', () => {
 
     await known.get(REMOVE).trigger('click')
     await flushPromises()
+    expect(callsTo(calls, 'DELETE', `${CONTAINERS_URL}/${KNOWN_CONTAINER.id}`)).toHaveLength(0)
+    openedConfirmation(wrapper).vm.$emit('confirm')
+    await flushPromises()
 
     expect(callsTo(calls, 'DELETE', `${CONTAINERS_URL}/${KNOWN_CONTAINER.id}`)).toHaveLength(1)
+  })
+
+  it('names the container in the removal confirmation and removes nothing when it is cancelled', async () => {
+    const { wrapper, calls } = await mountContainers()
+
+    await containerRows(wrapper)[1].get(REMOVE).trigger('click')
+
+    const confirmation = openedConfirmation(wrapper)
+    expect(`${confirmation.props('title')} ${confirmation.props('subtitle')}`).toContain('Perso B')
+    confirmation.vm.$emit('cancel')
+    await flushPromises()
+
+    expect(wrapper.findComponent({ name: 'ConfirmModal' }).props('show')).toBe(false)
+    expect(callsTo(calls, 'DELETE', `${CONTAINERS_URL}/${UNKNOWN_CONTAINER.id}`)).toHaveLength(0)
   })
 
   it('declares the typed item id with a POST and shows the message of the API when it is refused', async () => {
