@@ -60,7 +60,8 @@
         "pi-colonies": "Colonies planétaires",
         "mining": "Minage",
         "pve": "PVE",
-        "assets": "Inventaire"
+        "assets": "Inventaire",
+        "character": "Données du personnage"
       },
       "unknownDate": "date inconnue",
       "lastSyncFailed": "dernière sync en échec"
@@ -325,6 +326,27 @@
   },
   "dashboard": {
     "walletLoadError": "Le portefeuille n'a pas pu être chargé",
+    "reauthorizeError": "La ré-autorisation n'a pas pu être lancée",
+    "characterGrid": {
+      "caption": "Personnages : solde, état du jeton et fraîcheur des données",
+      "character": "Personnage",
+      "corporation": "Corporation",
+      "balance": "Solde (ISK)",
+      "token": "Jeton",
+      "freshness": "Données",
+      "action": "Action",
+      "main": "Principal",
+      "tokenValid": "Valide",
+      "tokenExpired": "Expiré",
+      "reauthorize": "Ré-autoriser",
+      "reauthorizeLabel": "Ré-autoriser {name}",
+      "total": "Total",
+      "empty": "Aucun personnage lié pour le moment",
+      "reasonWalletFailed": "le portefeuille n'a pas pu être chargé",
+      "reasonTokenExpired": "jeton expiré : ré-autorisez pour lire le solde",
+      "reasonNotReturned": "l'ESI n'a pas renvoyé ce solde",
+      "reasonNoBalance": "aucun solde n'a pu être lu"
+    },
     "addCharacterError": "Le personnage n'a pas pu être ajouté",
     "kpi": {
       "characters": "Personnages",
@@ -3577,7 +3599,16 @@
       "historyTypes": "Types suivis",
       "alertsActive": "Alertes actives",
       "alertsTriggered": "Alertes declenchees",
-      "favorites": "Favoris"
+      "favorites": "Favoris",
+      "unknownReason": "non fourni par le serveur",
+      "band": {
+        "operations": "Opérations",
+        "accounts": "Comptes",
+        "charactersTokens": "Personnages et jetons",
+        "platform": "Plateforme",
+        "notifications": "Notifications",
+        "market": "Marché"
+      }
     },
     "sync": {
       "title": "Synchronisations",

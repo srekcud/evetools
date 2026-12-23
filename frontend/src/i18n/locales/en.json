@@ -60,7 +60,8 @@
         "pi-colonies": "Planetary colonies",
         "mining": "Mining",
         "pve": "PVE",
-        "assets": "Assets"
+        "assets": "Assets",
+        "character": "Character data"
       },
       "unknownDate": "unknown date",
       "lastSyncFailed": "last sync failed"
@@ -325,6 +326,27 @@
   },
   "dashboard": {
     "walletLoadError": "The wallet could not be loaded",
+    "reauthorizeError": "The re-authorisation could not be started",
+    "characterGrid": {
+      "caption": "Characters: balance, token state and data freshness",
+      "character": "Character",
+      "corporation": "Corporation",
+      "balance": "Balance (ISK)",
+      "token": "Token",
+      "freshness": "Data",
+      "action": "Action",
+      "main": "Main",
+      "tokenValid": "Valid",
+      "tokenExpired": "Expired",
+      "reauthorize": "Re-authorise",
+      "reauthorizeLabel": "Re-authorise {name}",
+      "total": "Total",
+      "empty": "No characters linked yet",
+      "reasonWalletFailed": "wallet could not be loaded",
+      "reasonTokenExpired": "token expired: re-authorise to read the balance",
+      "reasonNotReturned": "ESI did not return this balance",
+      "reasonNoBalance": "no balance could be read"
+    },
     "addCharacterError": "The character could not be added",
     "kpi": {
       "characters": "Characters",
@@ -3577,7 +3599,16 @@
       "historyTypes": "Types tracked",
       "alertsActive": "Alerts active",
       "alertsTriggered": "Alerts triggered",
-      "favorites": "Favorites"
+      "favorites": "Favorites",
+      "unknownReason": "not reported by the server",
+      "band": {
+        "operations": "Operations",
+        "accounts": "Accounts",
+        "charactersTokens": "Characters and tokens",
+        "platform": "Platform",
+        "notifications": "Notifications",
+        "market": "Market"
+      }
     },
     "sync": {
       "title": "Synchronizations",
