@@ -73,6 +73,27 @@ jobs:
         working-directory: frontend
         run: npx vue-tsc -b
 
+  frontend-test:
+    name: Frontend test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm --prefix frontend ci
+
+      - name: Frontend test suite
+        run: npm --prefix frontend test
+
   integration:
     name: Integration
     runs-on: ubuntu-24.04
