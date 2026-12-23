@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { VOLUME_UNIT } from '@/composables/useFormatters'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import { useAuthStore } from '@/stores/auth'
 import type { SelectedStructure } from '@/composables/useMiningValuationSettings'
@@ -128,7 +129,7 @@ function onExportTaxBlur(event: Event) {
         @change="onExportTaxInput"
         @blur="onExportTaxBlur"
       />
-      <span class="text-xs text-slate-500">ISK/m3</span>
+      <span class="text-xs text-slate-500">ISK/{{ VOLUME_UNIT }}</span>
     </div>
 
     <div class="flex min-w-0 items-center gap-2">

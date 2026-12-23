@@ -6,9 +6,16 @@ export const dateFormat = ref<'eu' | 'us'>(
   (localStorage.getItem('evetools_date_format') as 'eu' | 'us') || 'eu'
 )
 
+export const VOLUME_UNIT = 'm³'
+export const EVE_TIME_SUFFIX = 'EVE'
+
 const MS_PER_MINUTE = 60_000
 const MINUTES_PER_HOUR = 60
 const HOURS_PER_DAY = 24
+
+function twoDigits(value: number): string {
+  return String(value).padStart(2, '0')
+}
 
 function setDateFormat(format: 'eu' | 'us') {
   dateFormat.value = format
@@ -65,12 +72,9 @@ export function useFormatters() {
   }
 
   function formatDateTime(dateStr: string): string {
-    return new Date(dateStr).toLocaleString(getDateLocaleStr(), {
-      day: '2-digit',
-      month: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
+    const moment = new Date(dateStr)
+    const day = `${moment.getUTCFullYear()}-${twoDigits(moment.getUTCMonth() + 1)}-${twoDigits(moment.getUTCDate())}`
+    return `${day} ${twoDigits(moment.getUTCHours())}:${twoDigits(moment.getUTCMinutes())} ${EVE_TIME_SUFFIX}`
   }
 
   function formatTime(dateStr: string): string {
@@ -111,12 +115,19 @@ export function useFormatters() {
     return value.toLocaleString(getLocaleStr(), { maximumFractionDigits: decimals })
   }
 
+  function formatVolume(value: number | undefined | null, decimals = 2): string {
+    if (value === undefined || value === null) return '---'
+    return `${formatNumber(value, decimals)} ${VOLUME_UNIT}`
+  }
+
   // Alias for backward compatibility
   const formatIskShort = formatIsk
+  const formatCompact = formatIsk
 
   return {
     formatIsk,
     formatIskShort,
+    formatCompact,
     formatIskFull,
     formatIskExact,
     formatDate,
@@ -125,6 +136,7 @@ export function useFormatters() {
     formatTimeSince,
     formatDuration,
     formatNumber,
+    formatVolume,
     dateFormat,
     setDateFormat,
   }

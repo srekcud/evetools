@@ -31,7 +31,7 @@ const props = defineProps<{
 const { t } = useI18n()
 const uid = useId()
 const store = useIndustryStore()
-const { formatIsk, formatIskFull } = useFormatters()
+const { formatIsk, formatIskFull, formatNumber } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
 
 // Item selection
@@ -667,7 +667,7 @@ store.fetchUserSettings()
                     <span class="text-slate-200">{{ mat.typeName }}</span>
                   </div>
                 </td>
-                <td class="py-2.5 px-3 text-right font-mono text-slate-300 tabular-nums">{{ mat.quantity.toLocaleString() }}</td>
+                <td class="py-2.5 px-3 text-right font-mono text-slate-300 tabular-nums">{{ formatNumber(mat.quantity) }}</td>
                 <td class="py-2.5 px-3 text-right font-mono text-slate-400 tabular-nums">{{ formatAmount(mat.unitPrice, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</td>
                 <td class="py-2.5 px-4 text-right font-mono text-slate-200 tabular-nums">
                   {{ formatAmount(mat.totalPrice, { maximumFractionDigits: 0 }) }}
@@ -770,7 +770,7 @@ store.fetchUserSettings()
                     }}
                   </span>
                 </td>
-                <td class="py-2.5 px-3 text-right font-mono text-slate-300 tabular-nums">{{ step.runs.toLocaleString() }}</td>
+                <td class="py-2.5 px-3 text-right font-mono text-slate-300 tabular-nums">{{ formatNumber(step.runs) }}</td>
                 <td class="py-2.5 px-4 text-right font-mono text-slate-200 tabular-nums">{{ formatAmount(step.installCost, { maximumFractionDigits: 0 }) }}</td>
               </tr>
             </tbody>

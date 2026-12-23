@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
 import { useTypeNames } from '@/composables/useTypeNames'
 import OpenInGameButton from '@/components/common/OpenInGameButton.vue'
@@ -155,9 +156,7 @@ const quantityBarWidth = computed(() =>
     : null,
 )
 
-function formatNumber(n: number): string {
-  return n.toLocaleString()
-}
+const { formatNumber } = useFormatters()
 
 function resolvedItemName(asset: Asset): string | null {
   const resolution = resolutionByAssetId.value[asset.id]

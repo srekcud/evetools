@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { useFormatters } from '@/composables/useFormatters'
 
 interface LocationOption {
   name: string
@@ -52,6 +53,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { formatNumber } = useFormatters()
 
 const chipClass = 'px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-2 border transition-colors'
 const chipActiveClass = 'bg-cyan-600 border-cyan-500 text-white'
@@ -189,7 +191,7 @@ const chipIdleClass = 'bg-slate-900 border-slate-700 text-slate-400 hover:text-s
         @click="emit('update:selectedDivision', '')"
       >
         {{ t('assets.divisionFilter.all') }}
-        <span class="font-mono text-xs opacity-70">{{ props.allDivisionsRowCount.toLocaleString() }}</span>
+        <span class="font-mono text-xs opacity-70">{{ formatNumber(props.allDivisionsRowCount) }}</span>
       </button>
       <button
         v-for="division in props.divisions"
@@ -201,7 +203,7 @@ const chipIdleClass = 'bg-slate-900 border-slate-700 text-slate-400 hover:text-s
         @click="emit('update:selectedDivision', division.name)"
       >
         {{ t('assets.divisionName', { name: division.name }) }}
-        <span class="font-mono text-xs opacity-70">{{ division.rowCount.toLocaleString() }}</span>
+        <span class="font-mono text-xs opacity-70">{{ formatNumber(division.rowCount) }}</span>
       </button>
     </div>
   </div>

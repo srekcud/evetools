@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
 import OpenInGameButton from '@/components/common/OpenInGameButton.vue'
 import AssetVolumeBadge from '@/components/assets/AssetVolumeBadge.vue'
@@ -59,9 +60,7 @@ function toggleType(typeId: number): void {
   expandedTypeIds.value = next
 }
 
-function formatNumber(value: number): string {
-  return value.toLocaleString()
-}
+const { formatNumber } = useFormatters()
 </script>
 
 <template>

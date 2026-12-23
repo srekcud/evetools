@@ -54,7 +54,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const { formatIsk, formatNumber } = useFormatters()
+const { formatIsk, formatNumber, formatVolume } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
 
 function coverageColorClass(coverage: number | null): string {
@@ -233,7 +233,7 @@ function displayBuyTotalWeighted(item: MergedItem): number | null {
             </td>
             <!-- Volume -->
             <td class="px-4 py-2.5 text-right text-slate-400 font-mono text-xs">
-              <template v-if="item.totalVolume !== null">{{ formatNumber(item.totalVolume) }} m<sup>3</sup></template>
+              <template v-if="item.totalVolume !== null">{{ formatVolume(item.totalVolume) }}</template>
               <span v-else class="text-amber-400">{{ t('shopping.unknown') }}</span>
             </td>
 
@@ -249,7 +249,7 @@ function displayBuyTotalWeighted(item: MergedItem): number | null {
                     v-if="item.sellCoverage != null && item.sellCoverage < 1.0"
                     class="shrink-0"
                     :class="coverageColorClass(item.sellCoverage)"
-                    :title="t('appraisal.coverageTooltip', { available: Math.round((item.sellCoverage ?? 1) * item.quantity).toLocaleString(), total: item.quantity.toLocaleString() })"
+                    :title="t('appraisal.coverageTooltip', { available: formatNumber(Math.round((item.sellCoverage ?? 1) * item.quantity)), total: formatNumber(item.quantity) })"
                   >
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -333,7 +333,7 @@ function displayBuyTotalWeighted(item: MergedItem): number | null {
                     v-if="item.structureCoverage != null && item.structureCoverage < 1.0"
                     class="w-[13px] h-[13px] shrink-0"
                     :class="structurePriceColorClass(item.structureCoverage)"
-                    :title="t('appraisal.coverageTooltip', { available: Math.round((item.structureCoverage ?? 1) * item.quantity).toLocaleString(), total: item.quantity.toLocaleString() })"
+                    :title="t('appraisal.coverageTooltip', { available: formatNumber(Math.round((item.structureCoverage ?? 1) * item.quantity)), total: formatNumber(item.quantity) })"
                     fill="none" stroke="currentColor" viewBox="0 0 24 24"
                   >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -390,7 +390,7 @@ function displayBuyTotalWeighted(item: MergedItem): number | null {
             <td class="px-4 py-3 font-semibold text-slate-200 text-[13px]">Total</td>
             <td class="px-4 py-3 text-right text-slate-400 font-mono">--</td>
             <td class="px-4 py-3 text-right text-slate-400 font-mono text-[13px]">
-              <template v-if="props.totalVolume !== null">{{ formatNumber(props.totalVolume) }} m<sup>3</sup></template>
+              <template v-if="props.totalVolume !== null">{{ formatVolume(props.totalVolume) }}</template>
               <span v-else class="text-amber-400">{{ t('shopping.unknown') }}</span>
             </td>
             <!-- Unit Price -->

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { useFormatters } from '@/composables/useFormatters'
 
 defineProps<{
   totalItems: number
@@ -10,9 +11,7 @@ defineProps<{
 
 const { t } = useI18n()
 
-function formatNumber(n: number): string {
-  return n.toLocaleString()
-}
+const { formatNumber } = useFormatters()
 </script>
 
 <template>

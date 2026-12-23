@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { VOLUME_UNIT } from '@/composables/useFormatters'
 import type { MiningSiteScan } from '@/stores/miningSite'
 import { curveSeriesOf, CURVE_AXIS_MAX_MINUTES, type CurveSeries, type CurveUnit } from '@/views/MiningSite/miningSiteEstimate'
 import { formatEveClock } from '@/views/MiningOperation/miningOperationTime'
@@ -97,7 +98,7 @@ function nameOf(typeId: number): string {
   return props.typeNames[typeId] ?? t('common.unknownTypeName', { typeId })
 }
 
-const unitLabel = computed(() => (shownUnit.value === 'm3' ? 'm³' : t('miningSite.curve.unitsShort')))
+const unitLabel = computed(() => (shownUnit.value === 'm3' ? VOLUME_UNIT : t('miningSite.curve.unitsShort')))
 
 const description = computed(() => t('miningSite.curve.alt', {
   count: props.scans.length,

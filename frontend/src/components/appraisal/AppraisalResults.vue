@@ -51,7 +51,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const { formatIsk, formatNumber } = useFormatters()
+const { formatIsk, formatNumber, formatVolume } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
 
 const copied = ref(false)
@@ -59,7 +59,7 @@ const copied = ref(false)
 const missingVolumeTypeNamesText = computed(() => missingVolumeTypeNames(props.items, props.missingVolumeTypeIds))
 
 function formatVolumeForCopy(volume: number | null): string {
-  return volume !== null ? formatNumber(volume) + ' m3' : t('shopping.unknown')
+  return volume !== null ? formatVolume(volume) : t('shopping.unknown')
 }
 
 function coverageClass(coverage: number | null): string {
@@ -270,7 +270,7 @@ function copyTable() {
                       v-if="item.sellCoverage !== null && item.sellCoverage < 1.0"
                       class="shrink-0"
                       :class="coverageClass(item.sellCoverage)"
-                      :title="t('appraisal.coverageTooltip', { available: Math.round((item.sellCoverage ?? 1) * item.quantity).toLocaleString(), total: item.quantity.toLocaleString() })"
+                      :title="t('appraisal.coverageTooltip', { available: formatNumber(Math.round((item.sellCoverage ?? 1) * item.quantity)), total: formatNumber(item.quantity) })"
                     >
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -310,7 +310,7 @@ function copyTable() {
                       v-if="item.buyCoverage !== null && item.buyCoverage < 1.0"
                       class="shrink-0"
                       :class="coverageClass(item.buyCoverage)"
-                      :title="t('appraisal.coverageTooltip', { available: Math.round((item.buyCoverage ?? 1) * item.quantity).toLocaleString(), total: item.quantity.toLocaleString() })"
+                      :title="t('appraisal.coverageTooltip', { available: formatNumber(Math.round((item.buyCoverage ?? 1) * item.quantity)), total: formatNumber(item.quantity) })"
                     >
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />

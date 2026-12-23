@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormatters } from '@/composables/useFormatters'
 import AssetCourierContractPanel from '@/components/assets/AssetCourierContractPanel.vue'
 import AssetVolumeBadge from '@/components/assets/AssetVolumeBadge.vue'
 import MultibuyBridgeActions from '@/components/appraisal/MultibuyBridgeActions.vue'
@@ -26,9 +27,7 @@ const { t } = useI18n()
 const courierOpen = ref(false)
 const canDraftCourierContract = computed(() => props.volume !== null && props.volume.cubicMeters > 0)
 
-function formatNumber(n: number): string {
-  return n.toLocaleString()
-}
+const { formatNumber } = useFormatters()
 </script>
 
 <template>

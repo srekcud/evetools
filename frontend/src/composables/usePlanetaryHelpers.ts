@@ -1,5 +1,5 @@
 import { useI18n } from 'vue-i18n'
-import { useFormatters } from '@/composables/useFormatters'
+import { useFormatters, VOLUME_UNIT } from '@/composables/useFormatters'
 import { usePlanetaryStore, type Colony, type Pin } from '@/stores/planetary'
 
 // ========== Constants ==========
@@ -87,7 +87,7 @@ export function usePlanetaryHelpers() {
     if (net === null) return '-'
     const sign = net > 0 ? '+' : ''
     const unit = t('common.time.perDay').replace('/ ', '/')
-    return `${sign}${formatNumber(net, 1)} m3${unit}`
+    return `${sign}${formatNumber(net, 1)} ${VOLUME_UNIT}${unit}`
   }
 
   // Supply delta helpers

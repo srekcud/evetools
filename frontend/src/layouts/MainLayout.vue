@@ -3,6 +3,7 @@ import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useEventListener, useMediaQuery } from '@vueuse/core'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useFormatters } from '@/composables/useFormatters'
 import { useAuthStore } from '@/stores/auth'
 import { useRateLimitStore } from '@/stores/rateLimit'
 import { useAdminStore } from '@/stores/admin'
@@ -26,6 +27,7 @@ import {
 
 const router = useRouter()
 const { t } = useI18n()
+const { formatNumber } = useFormatters()
 const { isOverlayVisible } = useNavigationPending()
 const authStore = useAuthStore()
 const rateLimitStore = useRateLimitStore()
@@ -391,7 +393,7 @@ const logout = async () => {
 
             <div
               class="hidden xl:flex items-center gap-2 h-8 px-3 rounded-md border border-slate-800 bg-slate-900/60 text-xs"
-              :title="esiError ? t('header.esiUnavailable') : esiRateLimited ? t('header.esiRateLimitedTitle') : t('header.esiOkTitle', { players: esiStatus?.players?.toLocaleString() || '0' })"
+              :title="esiError ? t('header.esiUnavailable') : esiRateLimited ? t('header.esiRateLimitedTitle') : t('header.esiOkTitle', { players: esiStatus?.players ? formatNumber(esiStatus.players) : '0' })"
             >
               <span
                 :class="['w-2 h-2 rotate-45 shrink-0', esiError ? 'bg-red-400' : esiRateLimited ? 'bg-amber-400' : 'bg-emerald-400']"
@@ -400,7 +402,7 @@ const logout = async () => {
               <span class="font-display font-semibold uppercase tracking-wider text-slate-200">Tranquility</span>
               <span v-if="esiError" class="text-red-300">{{ t('header.esiUnavailable') }}</span>
               <span v-else-if="esiRateLimited" class="text-amber-300">{{ t('header.esiRateLimitedTitle') }}</span>
-              <span v-else-if="esiStatus?.players" class="font-mono text-slate-400">{{ esiStatus.players.toLocaleString() }}</span>
+              <span v-else-if="esiStatus?.players" class="font-mono text-slate-400">{{ formatNumber(esiStatus.players) }}</span>
             </div>
 
             <NotificationBell />

@@ -16,7 +16,7 @@ const groupProjectStore = useGroupProjectStore()
 const slotsStore = useSlotsStore()
 const kpisUpdated = useUpdateFlash(() => slotsStore.data)
 const stockpileStore = useStockpileStore()
-const { formatIsk } = useFormatters()
+const { formatIsk, formatNumber } = useFormatters()
 
 useIndustryJobsSync(() => slotsStore.fetchSlots())
 
@@ -91,8 +91,8 @@ const alerts = computed<DashboardAlert[]>(() => {
       icon: 'warning',
       title: t('industry.dashboard.alerts.stockpileCriticalTitle', { name: item.typeName, percent: item.percent }),
       description: t('industry.dashboard.alerts.stockpileCriticalDesc', {
-        stock: item.stock.toLocaleString(),
-        target: item.targetQuantity.toLocaleString(),
+        stock: formatNumber(item.stock),
+        target: formatNumber(item.targetQuantity),
         cost: item.deficitCost === null ? t('industry.inventionUnknown.label') : `${formatIsk(item.deficitCost)} ISK`,
       }),
       action: navigateToStockpile,

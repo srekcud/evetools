@@ -30,7 +30,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { formatIsk } = useFormatters()
+const { formatIsk, formatCompact } = useFormatters()
 const marketStore = useMarketStore()
 
 function isFavorite(typeId: number): boolean {
@@ -43,14 +43,6 @@ async function toggleFavorite(typeId: number): Promise<void> {
   } else {
     await marketStore.addFavorite(typeId)
   }
-}
-
-function formatVolume(value: number | null | undefined): string {
-  if (value === null || value === undefined) return '---'
-  if (value >= 1_000_000_000) return (value / 1_000_000_000).toFixed(1) + 'B'
-  if (value >= 1_000_000) return (value / 1_000_000).toFixed(0) + 'M'
-  if (value >= 1_000) return (value / 1_000).toFixed(0) + 'K'
-  return value.toFixed(0)
 }
 </script>
 
@@ -104,7 +96,7 @@ function formatVolume(value: number | null | undefined): string {
               {{ item.spread !== null && item.spread !== undefined ? item.spread.toFixed(1) + '%' : '---' }}
             </td>
             <td class="px-4 py-3 text-right font-mono text-sm text-slate-300 hidden lg:table-cell">
-              {{ formatVolume(item.avgDailyVolume) }}
+              {{ formatCompact(item.avgDailyVolume) }}
             </td>
             <td class="px-4 py-3 text-right">
               <span

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { VOLUME_UNIT } from '@/composables/useFormatters'
 import { useIndustryStore } from '@/stores/industry'
 import { isValidationError } from '@/services/api'
 import IskInput from '@/components/common/IskInput.vue'
@@ -61,7 +62,7 @@ async function save(): Promise<void> {
             :id="`${uid}-export-cost`"
             class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:border-cyan-500 font-mono"
           />
-          <span class="absolute right-3 top-[1.125rem] -translate-y-1/2 text-sm text-slate-500">ISK/m³</span>
+          <span class="absolute right-3 top-[1.125rem] -translate-y-1/2 text-sm text-slate-500">ISK/{{ VOLUME_UNIT }}</span>
         </div>
       </div>
       <div class="w-48">
@@ -72,7 +73,7 @@ async function save(): Promise<void> {
             :id="`${uid}-jump-bridge-cost`"
             class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:border-cyan-500 font-mono"
           />
-          <span class="absolute right-3 top-[1.125rem] -translate-y-1/2 text-sm text-slate-500">ISK/m³</span>
+          <span class="absolute right-3 top-[1.125rem] -translate-y-1/2 text-sm text-slate-500">ISK/{{ VOLUME_UNIT }}</span>
         </div>
       </div>
       <div class="flex items-center gap-3">

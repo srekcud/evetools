@@ -20,7 +20,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { formatNumber } = useFormatters()
+const { formatNumber, formatVolume } = useFormatters()
 
 const copiedJita = ref(false)
 const copiedStructure = ref(false)
@@ -53,7 +53,7 @@ function copyTable(): void {
   const rows = props.mergedItems.map(i => [
     i.typeName,
     i.quantity,
-    i.totalVolume !== null ? formatNumber(i.totalVolume) + ' m3' : t('shopping.unknown'),
+    i.totalVolume !== null ? formatVolume(i.totalVolume) : t('shopping.unknown'),
     i.sellTotalWeighted != null ? formatNumber(i.sellTotalWeighted) : '-',
     i.buyTotalWeighted != null ? formatNumber(i.buyTotalWeighted) : '-',
     formatJitaWithImportForCopy(i),
