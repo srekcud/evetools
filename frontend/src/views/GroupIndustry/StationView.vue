@@ -144,10 +144,11 @@ watch(() => syncStore.getSyncProgress('industry-project'), () => {
               <div
                 v-for="column in FLOW_COLUMNS"
                 :key="column"
-                class="px-1.5 py-1 font-display text-[11.5px] font-bold uppercase tracking-[0.12em] text-slate-500"
+                data-testid="station-column-header"
+                class="px-1.5 py-1 font-display text-[13px] font-bold uppercase tracking-[0.12em] text-slate-400"
               >{{ columnLabel(column) }}</div>
               <div v-for="row in station.rows" :key="row.projectId" data-testid="station-project-row" class="contents">
-                <div class="flex min-w-0 flex-col gap-1 border border-slate-800 bg-slate-900 p-2">
+                <div data-testid="station-project-cell" class="sticky left-0 z-10 flex min-w-0 flex-col gap-1 border border-slate-800 bg-slate-900 p-2">
                   <router-link
                     :to="{ name: 'industry-project', params: { id: row.projectId } }"
                     data-testid="station-project-link"

@@ -18,13 +18,13 @@ const READY_BAR = 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]'
 const TIME_UNIT_DIGITS = 2
 
 const SOLID_BASE = 'border-slate-800 bg-slate-900'
+const CONSUMED_BASE = 'border-dashed border-slate-600 bg-slate-900'
 const EXPECTED_BASE = 'border-dashed border-slate-600 bg-transparent opacity-85 hover:bg-white/5 hover:opacity-100'
 const HIGHLIGHT_CLASS = 'ring-1 ring-cyan-400/70'
 const SELECTED_CLASS = 'ring-2 ring-cyan-400'
 
 const STATE_SURFACE_CLASSES: Partial<Record<FlowCardState, string>> = {
   inTransit: STRIPES_SKY,
-  consumed: 'opacity-50',
   unknown: `italic text-slate-400 ${STRIPES_GREY}`,
 }
 
@@ -93,7 +93,12 @@ const isExpected = computed(() => props.card.state === 'expected')
 const cardKey = computed(() => props.card.expected?.cardKey ?? props.card.key)
 const stripeClass = computed(() => (props.card.ready && !isExpected.value ? READY_STRIPE : activityStyle.value.stripe))
 const tintClass = computed(() => (props.card.state === 'inTransit' || props.card.state === 'unknown' || isExpected.value ? '' : `bg-gradient-to-r ${props.card.ready ? READY_TINT : activityStyle.value.tint} to-transparent`))
-const baseClass = computed(() => (isExpected.value ? EXPECTED_BASE : SOLID_BASE))
+const isConsumed = computed(() => props.card.state === 'consumed')
+const baseClass = computed(() => {
+  if (isExpected.value) return EXPECTED_BASE
+  return isConsumed.value ? CONSUMED_BASE : SOLID_BASE
+})
+const nameClass = computed(() => (isConsumed.value ? 'text-slate-400' : 'text-slate-200'))
 const expectedWhy = computed(() => {
   const { expected } = props.card
   if (expected === null) return null
@@ -114,6 +119,13 @@ const remaining = computed(() => {
     : t('groupIndustry.companion.countdown.clock', { hours: padTimeUnit(hours), minutes: padTimeUnit(minutes) })
   return t('groupIndustry.flow.remaining', { time })
 })
+
+const announcement = computed(() => [
+  name.value,
+  props.card.quantity === null ? null : formatNumber(props.card.quantity, 0),
+  t(`groupIndustry.flow.states.${props.card.state}`),
+  remaining.value,
+].filter(part => part !== null).join(', '))
 </script>
 
 <template>
@@ -123,7 +135,7 @@ const remaining = computed(() => {
     :data-state="card.state"
     :data-activity="card.activity"
     v-bind="interactiveBindings"
-    :aria-label="name"
+    :aria-label="announcement"
     :data-selected="String(selected)"
     :data-card-key="cardKey"
     :data-highlighted="String(highlighted)"
@@ -145,7 +157,7 @@ const remaining = computed(() => {
           class="absolute inset-0 border border-violet-400 shadow-[inset_0_0_0_1px_#000]"
         />
       </span>
-      <span class="min-w-0 flex-1 truncate text-sm font-medium text-slate-200" :title="name">{{ name }}</span>
+      <span class="min-w-0 flex-1 truncate text-sm font-medium" :class="nameClass" :title="name">{{ name }}</span>
       <span v-if="card.quantity !== null" class="whitespace-nowrap text-xs tabular-nums text-slate-400">{{ formatNumber(card.quantity, 0) }}</span>
     </div>
     <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-slate-400">

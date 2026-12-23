@@ -15,6 +15,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   select: [cardKey: string | null]
+  openColumn: [column: FlowColumn]
 }>()
 
 const LEGEND_ACTIVITIES: ActivityGroup[] = ACTIVITY_GROUP_ORDER.filter(activity => activity !== 'unknown')
@@ -43,6 +44,10 @@ function isSelected(card: FlowCard): boolean {
 
 function hoverCard(card: FlowCard, entered: boolean): void {
   hoveredLinkKey.value = entered && linkedKeys.value.has(linkKeyOf(card)) ? linkKeyOf(card) : null
+}
+
+function columnCount(column: FlowColumn): number {
+  return props.grid.rows.reduce((total, row) => total + row.cells[column].filter(card => card.expected === null).length, 0)
 }
 
 function columnLabel(column: FlowColumn): string {
@@ -111,14 +116,19 @@ function foldLabel(row: FlowRow, column: FlowColumn): string {
       <div class="overflow-x-auto pb-1">
         <div class="grid min-w-[930px] grid-cols-[150px_repeat(5,minmax(150px,1fr))] gap-1.5">
           <div />
-          <div
+          <button
             v-for="column in FLOW_COLUMNS"
             :key="column"
-            data-testid="flow-column-header"
-            class="px-1.5 py-1 font-display text-[11.5px] font-bold uppercase tracking-[0.12em] text-slate-500"
-          >{{ columnLabel(column) }}</div>
+            type="button"
+            data-testid="flow-column-open"
+            class="flex items-baseline gap-1.5 px-1.5 py-1 text-left font-display text-[13px] font-bold uppercase tracking-[0.12em] text-slate-400 transition-colors hover:text-cyan-300 focus-visible:text-cyan-300"
+            @click="emit('openColumn', column)"
+          >
+            <span data-testid="flow-column-header">{{ columnLabel(column) }}</span>
+            <span data-testid="flow-column-count" class="tabular-nums text-slate-500">{{ columnCount(column) }}</span>
+          </button>
           <div v-for="row in grid.rows" :key="row.key" data-testid="flow-row" class="contents">
-            <div class="flex min-w-0 flex-col gap-1 border border-slate-800 bg-slate-900 p-2">
+            <div data-testid="flow-row-station" class="sticky left-0 z-10 flex min-w-0 flex-col gap-1 border border-slate-800 bg-slate-900 p-2">
               <router-link
                 v-if="row.locationId !== null"
                 :to="{ name: 'industry-station', params: { locationId: String(row.locationId) } }"

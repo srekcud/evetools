@@ -85,7 +85,7 @@ import type { BomItem, GroupProject, GroupProjectStatus, ProjectCockpit } from '
 import { headerStatuses } from './nextProjectStatus'
 import { unfinishedLinesOf } from './sellingConfirmation'
 import { groupJoinUrl } from './groupJoinUrl'
-import { DETAIL_TABS, sectionOrderOfStatus, type ProjectDetailTab } from './projectDetailTabs'
+import { DETAIL_TABS, detailTabOfFlowColumn, sectionOrderOfStatus, type ProjectDetailTab } from './projectDetailTabs'
 import { PROJECTS_HOME } from './projectsHome'
 import { flowStateSummary, readFlowCollapsed, writeFlowCollapsed } from './flowCollapse'
 import { isMultiStation, showsTransportSection } from './transportSection'
@@ -952,6 +952,7 @@ function applyShareLinkShortcut(): void {
               :personal-use="project.personalUse === true"
               :selected-key="selectedCardKey"
               @select="selectedCardKey = $event"
+              @open-column="activeTab = detailTabOfFlowColumn($event)"
             />
             <ProjectFlowPlanning v-else :project-id="projectId" :grid="flowGrid" :bom-items="projectStore.bomItems" />
           </template>
