@@ -186,7 +186,7 @@ onMounted(async () => {
 
       <SubTabs v-model="activeTab" :tabs="subTabs" />
 
-      <ErrorBanner v-if="listError !== null" class="mb-6" :message="listError" @dismiss="listError = null" />
+      <ErrorBanner v-if="listError !== null" class="mb-6" :message="listError" dismissible @dismiss="listError = null" />
 
       <div v-if="loading" class="flex justify-center py-16">
         <LoadingSpinner size="xl" class="text-cyan-400" />
