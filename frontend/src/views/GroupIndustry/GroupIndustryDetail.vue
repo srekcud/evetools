@@ -963,6 +963,7 @@ function applyShareLinkShortcut(): void {
         :loading="transportLegsStore.loading"
         :now="flowNow"
         :collapsed="transportCollapsed"
+        class="mb-6"
         @toggle="toggleTransport"
       />
 

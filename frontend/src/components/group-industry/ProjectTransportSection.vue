@@ -5,6 +5,7 @@ import { useCompanionCountdown } from '@/composables/useCompanionCountdown'
 import { useFormatters } from '@/composables/useFormatters'
 import type { ProjectTransportLegLine, ProjectTransportLegs } from '@/stores/group-industry/types'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import ProjectSection from './ProjectSection.vue'
 import { legsViewOf } from './companionLegs'
 import type { CompanionLeg } from './companionTasks'
 
@@ -48,24 +49,12 @@ function productionText(line: ProjectTransportLegLine): string | null {
 </script>
 
 <template>
-  <section data-testid="transport-section" class="mb-6">
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-1" :class="collapsed ? '' : 'mb-3'">
-      <button
-        type="button"
-        data-testid="transport-section-toggle"
-        :aria-expanded="!collapsed"
-        :title="t(collapsed ? 'groupIndustry.transportSection.expand' : 'groupIndustry.transportSection.collapse')"
-        class="flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-widest text-slate-300 hover:text-cyan-300"
-        @click="$emit('toggle')"
-      >
-        <svg class="h-3 w-3 flex-none text-slate-500 transition-transform" :class="collapsed ? '' : 'rotate-90'" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
-        {{ t('groupIndustry.transportSection.title') }}
-        <span v-if="collapsed && view.legs.length > 0" data-testid="transport-section-count" class="font-mono font-normal text-slate-400">{{ view.legs.length }}</span>
-      </button>
-    </div>
-    <div v-if="!collapsed" data-testid="transport-section-body" class="flex flex-col gap-2">
+  <ProjectSection section-key="transport" :open="!collapsed" @toggle="$emit('toggle')">
+    <template #title>{{ t('groupIndustry.transportSection.title') }}</template>
+    <template v-if="view.legs.length > 0" #badge>
+      <span data-testid="transport-section-count" class="ml-1.5 rounded px-1.5 py-0.5 text-xs font-medium normal-case tracking-normal bg-slate-700 text-slate-400">{{ view.legs.length }}</span>
+    </template>
+    <div data-testid="transport-section-body" class="flex flex-col gap-2">
       <div v-if="loading && legs === null" class="flex items-center gap-3 text-sm text-slate-400">
         <LoadingSpinner size="sm" />
         <span>{{ t('common.status.loading') }}</span>
@@ -132,5 +121,5 @@ function productionText(line: ProjectTransportLegLine): string | null {
         </li>
       </ul>
     </div>
-  </section>
+  </ProjectSection>
 </template>
