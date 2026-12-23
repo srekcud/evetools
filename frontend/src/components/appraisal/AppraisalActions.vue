@@ -14,6 +14,7 @@ const props = defineProps<{
   structureItemCount: number
   isSharing: boolean
   shareUrl: string | null
+  readOnly?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -127,6 +128,7 @@ watch(() => props.shareUrl, (newUrl) => {
 
     <!-- Share -->
     <button
+      v-if="!props.readOnly"
       @click="emit('share')"
       :disabled="props.isSharing"
       class="flex items-center gap-2 px-4 py-2 bg-emerald-500/15 border border-emerald-500/30 rounded-lg text-emerald-300 text-[13px] font-medium cursor-pointer hover:bg-emerald-500/25 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"

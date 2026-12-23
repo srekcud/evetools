@@ -39,7 +39,7 @@ C'est le chiffre en petit sous chaque prix pondéré et le « Meilleur prix: » 
 
 ### Split
 
-split = (Sell + Buy) ÷ 2, en pondéré comme en meilleur prix. Il n'apparaît que sur une évaluation partagée (carte « Valeur Split »).
+split = (Sell + Buy) ÷ 2, en pondéré comme en meilleur prix. Il n'apparaît que sur une évaluation partagée (bande « Valeur Split » au-dessus du tableau).
 
 ### Comparaison avec une structure
 
@@ -116,7 +116,7 @@ Notez que « Jita + Transport » part du meilleur prix (400 000), pas du total p
 - **Un carnet limité.** Seuls les 20 meilleurs ordres de chaque côté sont gardés, lus sur la première page de résultats ESI. Une couverture à 100 % veut dire « ces ordres suffisent », pas « le marché suffit ».
 - **Station ou région.** Les ordres de la station Jita 4-4 sont pris en priorité. S'il n'y en a aucun sur un côté, ce sont ceux de toute la région The Forge, sans mention à l'écran.
 - **Le format n'est pas lu.** Le choix « Format : » n'est pas envoyé à l'analyse, et « Multibuy detecte » s'affiche quel que soit le format collé en mode « Auto-detect ».
-- **Une évaluation partagée est une photo.** Le lien (« Partager », copié automatiquement) ouvre une page lisible sans compte, avec les prix du moment du partage, jamais rafraîchis. Elle montre la colonne Split mais pas la comparaison avec la structure. Après une semaine, la page affiche « Cet appraisal partage n'existe pas ou a expire. » ; les évaluations expirées sont effacées une fois par jour.
+- **Une évaluation partagée est une photo.** Le lien (« Partager », copié automatiquement) ouvre une page lisible sans compte, avec les prix du moment du partage, jamais rafraîchis. Elle montre le même tableau de résultats que l'Évaluateur (colonnes Jita), plus la valeur Split en bande au-dessus, mais pas la comparaison avec la structure. Après une semaine, la page affiche « Cette évaluation partagée n'existe pas ou a expiré. » ; les évaluations expirées sont effacées une fois par jour.
 
 ## Note technique
 

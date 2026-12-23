@@ -39,7 +39,7 @@ This is the small figure under each weighted price and the "Best price:" on the 
 
 ### Split
 
-split = (Sell + Buy) ÷ 2, for weighted and best prices alike. It only appears on a shared appraisal ("Split Value" card).
+split = (Sell + Buy) ÷ 2, for weighted and best prices alike. It only appears on a shared appraisal ("Split Value" strip above the table).
 
 ### Comparison with a structure
 
@@ -116,7 +116,7 @@ Note that "Jita + Transport" starts from the best price (400,000), not from the 
 - **A limited order book.** Only the 20 best orders on each side are kept, read from the first page of ESI results. 100% coverage means "these orders are enough", not "the market is deep enough".
 - **Station or region.** Orders at the Jita 4-4 station come first. If there are none on one side, orders from the whole The Forge region are used, with no mention on screen.
 - **The format is not read.** The "Format:" choice is not sent to the analysis, and "Multibuy detected" is shown whatever format you pasted in "Auto-detect" mode.
-- **A shared appraisal is a snapshot.** The link ("Share", copied automatically) opens a page anyone can read without an account, with the prices at the time of sharing, never refreshed. It shows the Split column but not the structure comparison. After one week, the page shows "This shared appraisal does not exist or has expired."; expired appraisals are deleted once a day.
+- **A shared appraisal is a snapshot.** The link ("Share", copied automatically) opens a page anyone can read without an account, with the prices at the time of sharing, never refreshed. It shows the same results table as the Appraisal page (Jita columns), plus the Split value in a strip above it, but not the structure comparison. After one week, the page shows "This shared appraisal does not exist or has expired."; expired appraisals are deleted once a day.
 
 ## Technical note
 
