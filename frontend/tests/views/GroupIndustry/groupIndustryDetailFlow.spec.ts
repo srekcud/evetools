@@ -182,7 +182,7 @@ describe('group project detail as a flow grid', () => {
     expect(cards.filter(card => card.includes('Capital Armor Plates'))).toHaveLength(1)
     expect(cards.filter(card => card.includes('Tritanium') && card.includes('400'))).toHaveLength(1)
     expect(wrapper.findAll('[data-testid="flow-row"]')).toHaveLength(2)
-    expect(wrapper.findAll('[data-testid="flow-action-row"]')).toHaveLength(2)
+    expect(wrapper.findAll('[data-testid="todo-action"]')).toHaveLength(2)
   })
 
   it('keeps the status buttons of the header and no longer hides the one the next action card used to carry', async () => {
