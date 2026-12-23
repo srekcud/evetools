@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ConfirmModal from '@/components/common/ConfirmModal.vue'
 import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
 import type { MarketAlert } from '@/stores/market'
@@ -18,6 +20,14 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const { formatIsk, formatDate } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
+
+const alertToDelete = ref<MarketAlert | null>(null)
+
+function confirmDelete(): void {
+  if (alertToDelete.value === null) return
+  emit('delete', alertToDelete.value.id)
+  alertToDelete.value = null
+}
 
 function statusClasses(status: string): string {
   switch (status) {
@@ -171,7 +181,7 @@ function priceSourceLabel(alert: MarketAlert): string {
                 </svg>
               </button>
               <button
-                @click="emit('delete', alert.id)"
+                @click="alertToDelete = alert"
                 class="p-1 text-slate-500 hover:text-red-400 rounded transition-colors"
                 :title="t('market.alert.delete')"
                 :aria-label="t('market.alert.delete')"
@@ -185,6 +195,18 @@ function priceSourceLabel(alert: MarketAlert): string {
         </tbody>
       </table>
     </div>
+
+    <ConfirmModal
+      :show="alertToDelete !== null"
+      :title="t('market.alert.deleteConfirm.title')"
+      :subtitle="alertToDelete?.typeName"
+      :message="t('market.alert.deleteConfirm.message')"
+      :confirm-label="t('market.alert.delete')"
+      confirm-color="red"
+      icon="delete"
+      @confirm="confirmDelete"
+      @cancel="alertToDelete = null"
+    />
 
     <!-- Empty state -->
     <div v-if="alerts.length === 0" class="p-8 text-center">

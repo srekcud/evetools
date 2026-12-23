@@ -1402,6 +1402,11 @@
     "resetFilter": "Reset filters ({count} ignored)",
     "addManually": "Add manually",
     "project": "Project",
+    "deleteConfirm": {
+      "lootSaleTitle": "Delete this loot sale?",
+      "expenseTitle": "Delete this expense?",
+      "message": "The PVE net is recalculated without it."
+    },
     "noSales": "No loot sales",
     "soldEscalations": "Sold escalations",
     "soldEscalationsDescription": "Escalations marked as sold, counted on their sale date",
@@ -6314,7 +6319,11 @@
         "expired": "Expired"
       },
       "delete": "Delete",
-      "currentPrice": "Current price"
+      "currentPrice": "Current price",
+      "deleteConfirm": {
+        "title": "Delete this price alert?",
+        "message": "Its threshold and price source are lost."
+      }
     },
     "period": {
       "30d": "30d",
@@ -6675,6 +6684,18 @@
       "leave": "Leave operation",
       "delete": "Delete operation",
       "deleteConfirm": "Participants and their characters will be removed.",
+      "removeConfirm": {
+        "title": "Remove {name}?",
+        "message": "The member leaves the share of this operation."
+      },
+      "refuseConfirm": {
+        "title": "Refuse {name}?",
+        "message": "The join request is rejected."
+      },
+      "leaveConfirm": {
+        "title": "Leave this operation?",
+        "message": "You go back to the list of operations and leave its share."
+      },
       "deleted": "This operation was deleted."
     },
     "role": {

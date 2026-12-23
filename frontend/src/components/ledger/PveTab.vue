@@ -11,6 +11,7 @@ import AddLootSaleDialog from '@/components/ledger/pve/AddLootSaleDialog.vue'
 import TypeConfigDialog from '@/components/ledger/pve/TypeConfigDialog.vue'
 import ContractScanDialog from '@/components/ledger/pve/ContractScanDialog.vue'
 import LootSaleScanDialog from '@/components/ledger/pve/LootSaleScanDialog.vue'
+import ConfirmModal from '@/components/common/ConfirmModal.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import UnknownValue from '@/components/common/UnknownValue.vue'
 import DataFreshness from '@/components/common/DataFreshness.vue'
@@ -53,6 +54,36 @@ const showLootConfig = ref(false)
 // Submitting states
 const isSubmitting = ref(false)
 const isSubmittingLootSale = ref(false)
+
+interface PendingDeletion {
+  kind: 'lootSale' | 'expense'
+  id: string
+  description: string
+}
+
+const pendingDeletion = ref<PendingDeletion | null>(null)
+const isDeleting = ref(false)
+
+function askDeletion(kind: PendingDeletion['kind'], id: string, description: string): void {
+  pendingDeletion.value = { kind, id, description }
+}
+
+function cancelDeletion(): void {
+  pendingDeletion.value = null
+}
+
+async function confirmDeletion(): Promise<void> {
+  const pending = pendingDeletion.value
+  if (pending === null || isDeleting.value) return
+  isDeleting.value = true
+  try {
+    if (pending.kind === 'lootSale') await deleteLootSale(pending.id)
+    else await deleteExpense(pending.id)
+  } finally {
+    isDeleting.value = false
+    pendingDeletion.value = null
+  }
+}
 
 const expenseTypes = computed(() => [
   { value: 'fuel', label: 'Fuel' },
@@ -486,8 +517,8 @@ defineExpose({
               <div class="flex items-center gap-3">
                 <span class="text-amber-400 font-mono text-sm">+{{ formatIskFull(sale.amount) }}</span>
                 <button
-                  @click="deleteLootSale(sale.id)"
-                  class="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-500/20 rounded-sm text-slate-400 hover:text-red-400 transition-all"
+                  @click="askDeletion('lootSale', sale.id, sale.description)"
+                  class="p-1 hover:bg-red-500/20 rounded-sm text-slate-400 hover:text-red-400 transition-colors"
                   :title="t('common.actions.delete')"
                   :aria-label="t('common.actions.delete')"
                 >
@@ -555,8 +586,8 @@ defineExpose({
               <div class="flex items-center gap-3">
                 <span class="text-red-400 font-mono text-sm">-{{ formatIskFull(expense.amount) }}</span>
                 <button
-                  @click="deleteExpense(expense.id)"
-                  class="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-500/20 rounded-sm text-slate-400 hover:text-red-400 transition-all"
+                  @click="askDeletion('expense', expense.id, expense.description)"
+                  class="p-1 hover:bg-red-500/20 rounded-sm text-slate-400 hover:text-red-400 transition-colors"
                   :title="t('common.actions.delete')"
                   :aria-label="t('common.actions.delete')"
                 >
@@ -573,6 +604,19 @@ defineExpose({
         </div>
       </div>
     </template>
+
+    <ConfirmModal
+      :show="pendingDeletion !== null"
+      :title="pendingDeletion?.kind === 'lootSale' ? t('pve.deleteConfirm.lootSaleTitle') : t('pve.deleteConfirm.expenseTitle')"
+      :subtitle="pendingDeletion?.description"
+      :message="t('pve.deleteConfirm.message')"
+      :confirm-label="t('common.actions.delete')"
+      :is-loading="isDeleting"
+      confirm-color="red"
+      icon="delete"
+      @confirm="confirmDeletion"
+      @cancel="cancelDeletion"
+    />
 
     <!-- Dialogs -->
     <AddExpenseDialog

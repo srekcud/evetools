@@ -50,7 +50,7 @@ import { formatWhole } from './miningOperationQuantity'
 import { formatDuration, formatEveClock, formatEveDateTime } from './miningOperationTime'
 import { missingTypeNames, unknownParticipantNames } from './miningOperationValuation'
 
-type PendingConfirmation = 'renew' | 'delete' | 'end' | 'depart' | 'freeze' | 'settle' | 'complete' | null
+type PendingConfirmation = 'renew' | 'delete' | 'end' | 'depart' | 'freeze' | 'settle' | 'complete' | 'remove' | 'leave' | null
 
 const MEMBER_ACTIONS_RELOADING_THE_OPERATION = [
   'member_joined',
@@ -99,7 +99,9 @@ const operation = computed(() => store.currentOperation)
 const loading = ref(true)
 const actionFailure = ref<string | null>(null)
 const confirmation = ref<PendingConfirmation>(null)
+const memberToRemove = ref<MiningOperationMember | null>(null)
 const confirming = ref(false)
+const memberToRemoveName = computed(() => memberToRemove.value?.characterName ?? t('miningOperation.unknownPilot'))
 const startModalOpen = ref(false)
 const correctionModalOpen = ref(false)
 const correctionFailure = ref<string | null>(null)
@@ -297,10 +299,17 @@ async function confirmPending(): Promise<void> {
     } else if (pending === 'complete') {
       await store.complete(operationId.value)
       await load()
+    } else if (pending === 'remove' && memberToRemove.value !== null) {
+      await store.removeMember(operationId.value, memberToRemove.value.id)
+      await load()
+    } else if (pending === 'leave') {
+      await store.leave(operationId.value)
+      goBackToList()
     }
   })
   confirming.value = false
   confirmation.value = null
+  memberToRemove.value = null
 }
 
 const acceptMember = (member: MiningOperationMember) =>
@@ -312,17 +321,15 @@ const acceptMember = (member: MiningOperationMember) =>
 const changeRole = (member: MiningOperationMember, role: 'admin' | 'member') =>
   runAction(() => store.updateMember(operationId.value, member.id, { role }))
 
-const removeMember = (member: MiningOperationMember) =>
-  runAction(async () => {
-    await store.removeMember(operationId.value, member.id)
-    await load()
-  })
+function askToRemoveMember(member: MiningOperationMember): void {
+  memberToRemove.value = member
+  confirmation.value = 'remove'
+}
 
-const leaveOperation = () =>
-  runAction(async () => {
-    await store.leave(operationId.value)
-    goBackToList()
-  })
+function cancelConfirmation(): void {
+  confirmation.value = null
+  memberToRemove.value = null
+}
 
 async function startOperation(solarSystemId: number | null): Promise<void> {
   submitting.value = true
@@ -566,7 +573,7 @@ onBeforeUnmount(() => {
             :can-administer="canAdminister"
             :is-owner="isOwner"
             @accept="acceptMember"
-            @remove="removeMember"
+            @remove="askToRemoveMember"
             @promote="member => changeRole(member, 'admin')"
             @demote="member => changeRole(member, 'member')"
           />
@@ -789,7 +796,7 @@ onBeforeUnmount(() => {
 
         <div v-if="canDepart || canLeave || canDelete" class="flex flex-wrap gap-3" data-testid="operation-secondary-actions">
           <button v-if="canDepart" type="button" class="rounded-md border border-slate-600 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800" @click="confirmation = 'depart'">{{ t('miningOperation.depart.action') }}</button>
-          <button v-if="canLeave" type="button" class="rounded-md border border-slate-600 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800" @click="leaveOperation">{{ t('miningOperation.detail.leave') }}</button>
+          <button v-if="canLeave" type="button" class="rounded-md border border-slate-600 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800" @click="confirmation = 'leave'">{{ t('miningOperation.detail.leave') }}</button>
           <button v-if="canDelete" type="button" class="rounded-md border border-red-500/40 px-4 py-2 text-sm text-red-300 hover:bg-red-500/10" @click="confirmation = 'delete'">{{ t('miningOperation.detail.delete') }}</button>
         </div>
       </div>
@@ -859,6 +866,28 @@ onBeforeUnmount(() => {
       icon="check"
       @confirm="confirmPending"
       @cancel="confirmation = null"
+    />
+    <ConfirmModal
+      :show="confirmation === 'remove' && memberToRemove !== null"
+      :title="memberToRemove?.status === 'pending' ? t('miningOperation.detail.refuseConfirm.title', { name: memberToRemoveName }) : t('miningOperation.detail.removeConfirm.title', { name: memberToRemoveName })"
+      :message="memberToRemove?.status === 'pending' ? t('miningOperation.detail.refuseConfirm.message') : t('miningOperation.detail.removeConfirm.message')"
+      :confirm-label="memberToRemove?.status === 'pending' ? t('miningOperation.detail.refuse') : t('miningOperation.detail.remove')"
+      :is-loading="confirming"
+      confirm-color="red"
+      icon="delete"
+      @confirm="confirmPending"
+      @cancel="cancelConfirmation"
+    />
+    <ConfirmModal
+      :show="confirmation === 'leave'"
+      :title="t('miningOperation.detail.leaveConfirm.title')"
+      :message="t('miningOperation.detail.leaveConfirm.message')"
+      :confirm-label="t('miningOperation.detail.leave')"
+      :is-loading="confirming"
+      confirm-color="red"
+      icon="delete"
+      @confirm="confirmPending"
+      @cancel="cancelConfirmation"
     />
     <MiningStartModal
       :show="startModalOpen"
