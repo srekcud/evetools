@@ -68,6 +68,7 @@ onMounted(async () => {
 
     <FormField
       :label="t('notificationHub.discord.urlLabel')"
+      label-class="block text-xs text-slate-400 mb-1"
       :error="store.fieldError"
       error-test-id="discord-webhook-field-error"
     >

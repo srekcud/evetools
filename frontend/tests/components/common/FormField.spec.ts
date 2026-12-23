@@ -100,4 +100,22 @@ describe('FormField', () => {
     expect(wrapper.get('[data-testid="field-input"]').attributes('aria-invalid')).toBe('false')
     expect(wrapper.get('[data-testid="field-input"]').attributes('aria-describedby')).toBeUndefined()
   })
+
+  it('renders the label with the class it is given, to keep the look of the field it replaces', () => {
+    const wrapper = mountField({ labelClass: 'block text-xs text-slate-400 mb-1' })
+
+    expect(wrapper.get('label').classes()).toEqual(['block', 'text-xs', 'text-slate-400', 'mb-1'])
+  })
+
+  it('lays an inline field out on one row with a small gap when it shows neither help nor error', () => {
+    const wrapper = mountField({ inline: true })
+
+    expect(wrapper.classes()).toEqual(['flex', 'items-center', 'gap-1'])
+  })
+
+  it('lets an inline field wrap its help or error under the row', () => {
+    const wrapper = mountField({ inline: true, error: ERROR })
+
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['flex', 'flex-wrap', 'items-center']))
+  })
 })

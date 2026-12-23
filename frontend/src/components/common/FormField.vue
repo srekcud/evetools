@@ -9,6 +9,7 @@ const props = defineProps<{
   labelHidden?: boolean
   inline?: boolean
   errorTestId?: string
+  labelClass?: string
 }>()
 
 const generatedId = useId()
@@ -25,15 +26,21 @@ const describedBy = computed(() => {
   return ids.length > 0 ? ids.join(' ') : undefined
 })
 
-const labelClass = computed(() => {
+const resolvedLabelClass = computed(() => {
   if (props.labelHidden) return 'sr-only'
+  if (props.labelClass !== undefined) return props.labelClass
   return props.inline ? 'text-xs text-slate-500' : 'mb-1 block text-xs text-slate-500'
+})
+
+const rootClass = computed(() => {
+  if (!props.inline) return undefined
+  return hasHelp.value || hasError.value ? 'flex flex-wrap items-center gap-x-1' : 'flex items-center gap-1'
 })
 </script>
 
 <template>
-  <div :class="inline ? 'flex flex-wrap items-center gap-x-1' : undefined">
-    <label :for="inputId" :class="labelClass">{{ label }}</label>
+  <div :class="rootClass">
+    <label :for="inputId" :class="resolvedLabelClass">{{ label }}</label>
     <slot :id="inputId" :described-by="describedBy" :invalid="hasError" />
     <p v-if="hasHelp" :id="helpId" :class="['mt-1 text-xs text-slate-500', inline ? 'basis-full' : '']">{{ help }}</p>
     <p v-if="hasError" :id="errorId" role="alert" :data-testid="errorTestId" :class="['mt-1 text-xs text-red-400', inline ? 'basis-full' : '']">{{ error }}</p>
