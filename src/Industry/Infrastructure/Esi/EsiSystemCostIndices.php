@@ -11,7 +11,7 @@ use Symfony\Contracts\Service\ResetInterface;
 
 final class EsiSystemCostIndices implements SystemCostIndices, ResetInterface
 {
-    /** @var array<string, float|null> by solar system and activity */
+    /** @var array<int, array<string, float|null>> by solar system, then by activity */
     private array $costIndices = [];
 
     public function __construct(private readonly EsiCostIndexService $esiCostIndexService)
@@ -25,12 +25,11 @@ final class EsiSystemCostIndices implements SystemCostIndices, ResetInterface
 
     public function costIndexOf(int $solarSystemId, ActivityKind $activity): ?float
     {
-        $memoryKey = $solarSystemId.'_'.$activity->name;
-        if (!\array_key_exists($memoryKey, $this->costIndices)) {
-            $this->costIndices[$memoryKey] = $this->esiCostIndexService->getCostIndex($solarSystemId, self::esiActivityOf($activity));
+        if (!\array_key_exists($activity->name, $this->costIndices[$solarSystemId] ?? [])) {
+            $this->costIndices[$solarSystemId][$activity->name] = $this->esiCostIndexService->getCostIndex($solarSystemId, self::esiActivityOf($activity));
         }
 
-        return $this->costIndices[$memoryKey];
+        return $this->costIndices[$solarSystemId][$activity->name];
     }
 
     private static function esiActivityOf(ActivityKind $activity): string
