@@ -387,6 +387,15 @@ watch(selectedCard, (card) => {
   if (card === null) selectedCardKey.value = null
 })
 
+const CARD_DETAIL_BESIDE_GRID_QUERY = '(min-width: 1280px)'
+
+watch(selectedCardKey, (key) => {
+  if (key === null) return
+  if (window.matchMedia?.(CARD_DETAIL_BESIDE_GRID_QUERY).matches === true) return
+  const detailElement = cardDetail.value?.$el as HTMLElement | undefined
+  detailElement?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+}, { flush: 'post' })
+
 onMounted(async () => {
   void syncStore.ensureGroupProjectSubscribed(projectId.value)
   void Promise.all(refreshFlow(projectId.value, { distribution: openTab.value === 'distribution' })).then(() => { flowLoaded.value = true })
