@@ -299,7 +299,9 @@
     "eveMaintenanceTitle": "EVE Online servers are under maintenance",
     "cannotReachEsi": "Cannot reach ESI servers",
     "esiDegraded": "ESI services are degraded",
-    "esiMaintenanceMode": "ESI is currently in maintenance mode"
+    "esiMaintenanceMode": "ESI is currently in maintenance mode",
+    "tagline": "Industrial Management Suite",
+    "ssoButtonAlt": "Log in with EVE Online"
   },
   "header": {
     "welcomeBack": "Welcome back, capsuleer",
@@ -415,6 +417,26 @@
     "skillTraining": "Training",
     "skillsInQueue": "{count} in queue",
     "noSkillTraining": "No skill training",
+    "remove": {
+      "title": "Remove Character",
+      "subtitle": "This action cannot be undone",
+      "message": "Remove {name}? This will delete all cached data for this character.",
+      "confirmLabel": "Remove"
+    },
+    "setMain": {
+      "title": "Set as Main",
+      "subtitle": "Change your main character",
+      "message": "Make {name} your main character?",
+      "differentCorporation": "This character is in a different corporation. Your corp reference will change.",
+      "confirmLabel": "Confirm"
+    },
+    "errors": {
+      "loadFailed": "Failed to load characters",
+      "deleteFailed": "Failed to remove the character",
+      "setMainFailed": "Failed to set the main character",
+      "redirectFailed": "Failed to get redirect URL",
+      "connectionError": "Connection error"
+    },
     "deleteAccount": {
       "dangerZone": "Danger zone",
       "description": "Permanently delete your EVE Tools account. This action cannot be undone.",

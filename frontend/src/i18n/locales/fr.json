@@ -286,20 +286,22 @@
   "auth": {
     "logout": "Deconnexion",
     "loggingOut": "Deconnexion...",
-    "connectingToEve": "Connecting to EVE Online...",
-    "secureAuth": "Secure authentication via EVE Online SSO",
-    "noCredentialsShared": "Your credentials are never shared with this application",
-    "authFailed": "Authentication failed",
-    "authError": "Authentication error",
-    "authFailedMaintenance": "Authentication failed - EVE servers may be under maintenance",
-    "cannotConnect": "Cannot connect - EVE servers may be under maintenance",
-    "failedRedirect": "Failed to get redirect URL",
-    "failedAddCharacter": "Failed to add character",
+    "connectingToEve": "Connexion à EVE Online...",
+    "secureAuth": "Authentification sécurisée via EVE Online SSO",
+    "noCredentialsShared": "Vos identifiants ne sont jamais partagés avec cette application",
+    "authFailed": "Échec de l'authentification",
+    "authError": "Erreur d'authentification",
+    "authFailedMaintenance": "Échec de l'authentification - les serveurs d'EVE sont peut-être en maintenance",
+    "cannotConnect": "Connexion impossible - les serveurs d'EVE sont peut-être en maintenance",
+    "failedRedirect": "Impossible d'obtenir l'URL de redirection",
+    "failedAddCharacter": "Impossible d'ajouter le personnage",
     "openSettings": "Ouvrir les parametres",
-    "eveMaintenanceTitle": "EVE Online servers are under maintenance",
-    "cannotReachEsi": "Cannot reach ESI servers",
-    "esiDegraded": "ESI services are degraded",
-    "esiMaintenanceMode": "ESI is currently in maintenance mode"
+    "eveMaintenanceTitle": "Les serveurs d'EVE Online sont en maintenance",
+    "cannotReachEsi": "Impossible de joindre les serveurs ESI",
+    "esiDegraded": "Les services ESI sont dégradés",
+    "esiMaintenanceMode": "L'ESI est actuellement en maintenance",
+    "tagline": "Suite de gestion industrielle",
+    "ssoButtonAlt": "Se connecter avec EVE Online"
   },
   "header": {
     "welcomeBack": "Bon retour, capsulier",
@@ -415,6 +417,26 @@
     "skillTraining": "En formation",
     "skillsInQueue": "{count} dans la file",
     "noSkillTraining": "Pas de formation en cours",
+    "remove": {
+      "title": "Retirer le personnage",
+      "subtitle": "Cette action est irréversible",
+      "message": "Retirer {name} ? Toutes les données en cache de ce personnage seront supprimées.",
+      "confirmLabel": "Retirer"
+    },
+    "setMain": {
+      "title": "Définir comme principal",
+      "subtitle": "Changer votre personnage principal",
+      "message": "Faire de {name} votre personnage principal ?",
+      "differentCorporation": "Ce personnage est dans une autre corporation. Votre corporation de référence va changer.",
+      "confirmLabel": "Confirmer"
+    },
+    "errors": {
+      "loadFailed": "Impossible de charger les personnages",
+      "deleteFailed": "Impossible de retirer le personnage",
+      "setMainFailed": "Impossible de définir le personnage principal",
+      "redirectFailed": "Impossible d'obtenir l'URL de redirection",
+      "connectionError": "Erreur de connexion"
+    },
     "deleteAccount": {
       "dangerZone": "Zone de danger",
       "description": "Supprime définitivement votre compte EVE Tools. Cette action est irréversible.",

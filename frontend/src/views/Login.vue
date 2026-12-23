@@ -195,7 +195,7 @@ async function loginWithEve() {
           </svg>
         </div>
         <h1 class="text-4xl font-bold text-eve-text-bright mb-2 tracking-wide">EVE Tools</h1>
-        <p class="text-eve-text">Industrial Management Suite</p>
+        <p class="text-eve-text">{{ t('auth.tagline') }}</p>
       </div>
 
       <!-- ESI Maintenance warning -->
@@ -228,7 +228,7 @@ async function loginWithEve() {
       >
         <img
           src="https://web.ccpgamescdn.com/eveonlineassets/developers/eve-sso-login-black-large.png"
-          alt="Log in with EVE Online"
+          :alt="t('auth.ssoButtonAlt')"
           class="h-auto max-w-full"
         />
       </button>
