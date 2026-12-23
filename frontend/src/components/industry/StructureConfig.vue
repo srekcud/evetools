@@ -10,6 +10,7 @@ import BaseModal from '@/components/common/BaseModal.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import { ApiError } from '@/services/api'
 import { useFormatters } from '@/composables/useFormatters'
+import { useCombobox } from '@/composables/useCombobox'
 
 const { t } = useI18n()
 const uid = useId()
@@ -158,11 +159,20 @@ function selectEsiSearchResult(result: StructureSearchResult) {
   showEsiSearchDropdown.value = false
 }
 
-function hideEsiDropdownDelayed() {
-  window.setTimeout(() => {
-    showEsiSearchDropdown.value = false
-  }, 200)
-}
+const {
+  inputAttributes: esiInputAttributes,
+  listboxAttributes: esiListboxAttributes,
+  statusMessage: esiStatusMessage,
+  optionAttributes: esiOptionAttributes,
+  isActive: isEsiOptionActive,
+  onKeydown: onEsiKeydown,
+  onBlur: onEsiBlur,
+} = useCombobox({
+  items: esiSearchResults,
+  isOpen: showEsiSearchDropdown,
+  label: () => t('industry.structures.searchByNameEsi'),
+  onSelect: selectEsiSearchResult,
+})
 
 // The security modifiers depend on the rig (manufacturing, reaction, Thukker): the backend applies them
 const securityLabels = {
@@ -475,11 +485,23 @@ function removeRig(rigName: string) {
   }
 }
 
-function hideDropdownDelayed() {
-  window.setTimeout(() => {
-    showRigDropdown.value = false
-  }, 200)
-}
+const showsNoRigFound = computed(() => showRigDropdown.value && rigSearchQuery.value.length >= 2 && filteredRigs.value.length === 0)
+
+const {
+  inputAttributes: rigInputAttributes,
+  listboxAttributes: rigListboxAttributes,
+  statusMessage: rigStatusMessage,
+  optionAttributes: rigOptionAttributes,
+  isActive: isRigOptionActive,
+  onKeydown: onRigKeydown,
+  onBlur: onRigBlur,
+} = useCombobox({
+  items: filteredRigs,
+  isOpen: showRigDropdown,
+  label: () => t('industry.structures.searchRig'),
+  showsNoResults: showsNoRigFound,
+  onSelect: addRig,
+})
 
 function formatRigName(name: string): string {
   // Remove common prefixes for display
@@ -634,12 +656,14 @@ watch(
             <label :for="`${uid}-esi-search`" class="block text-xs text-slate-400 mb-1">{{ t('industry.structures.searchByNameEsi') }}</label>
             <input
               v-model="esiSearchQuery"
+              v-bind="esiInputAttributes"
               :id="`${uid}-esi-search`"
               type="text"
               :placeholder="t('industry.structures.searchStructure')"
               @input="onEsiSearchInput"
               @focus="showEsiSearchDropdown = esiSearchResults.length > 0"
-              @blur="hideEsiDropdownDelayed"
+              @blur="onEsiBlur"
+              @keydown="onEsiKeydown"
               class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-200 text-sm focus:outline-hidden focus:border-cyan-500"
             />
             <div v-if="isSearchingEsi" class="absolute right-3 top-7">
@@ -649,14 +673,21 @@ watch(
             <!-- ESI Search Dropdown -->
             <div
               v-if="showEsiSearchDropdown && esiSearchResults.length > 0"
+              v-bind="esiListboxAttributes"
               class="absolute z-10 mt-1 w-full bg-slate-800 border border-slate-600 rounded-lg shadow-lg max-h-60 overflow-y-auto"
+              @mousedown.prevent
             >
-              <button
-                v-for="result in esiSearchResults"
+              <div
+                v-for="(result, index) in esiSearchResults"
                 :key="result.locationId"
-                @mousedown.prevent="selectEsiSearchResult(result)"
-                class="w-full px-3 py-2 hover:bg-slate-700 text-left"
-                :class="{ 'opacity-50': isAlreadyImported(result.locationId) }"
+                v-bind="esiOptionAttributes(index)"
+                role="option"
+                tabindex="-1"
+                :aria-selected="isEsiOptionActive(index)"
+                @keydown.enter.self.stop.prevent="selectEsiSearchResult(result)"
+                class="w-full px-3 py-2 hover:bg-slate-700 text-left cursor-pointer"
+                :class="{ 'opacity-50': isAlreadyImported(result.locationId), 'bg-slate-700': isEsiOptionActive(index) }"
+                @click="selectEsiSearchResult(result)"
               >
                 <div class="text-sm text-slate-200">
                   {{ result.isCorporationOwned ? '★ ' : '' }}{{ result.locationName }}
@@ -667,8 +698,9 @@ watch(
                   {{ result.structureType ? result.structureType.charAt(0).toUpperCase() + result.structureType.slice(1) : 'Structure' }}
                   {{ result.isCorporationOwned ? ` - ${t('industry.structures.corpStructure')}` : '' }}
                 </div>
-              </button>
+              </div>
             </div>
+            <p role="status" class="sr-only">{{ esiStatusMessage }}</p>
 
             <!-- ESI Search Error -->
             <div v-if="esiSearchError" class="mt-1 text-body text-amber-400">
@@ -798,26 +830,36 @@ watch(
           <div class="relative">
             <input
               v-model="rigSearchQuery"
+              v-bind="rigInputAttributes"
               :id="`${uid}-rig-search`"
               type="text"
               :placeholder="canAddMoreRigs ? t('industry.structures.searchRig') : t('industry.structures.maxRigsReached')"
               :disabled="!canAddMoreRigs"
               class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-200 text-sm focus:outline-hidden focus:border-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed"
               @focus="showRigDropdown = filteredRigs.length > 0"
-              @blur="hideDropdownDelayed"
+              @blur="onRigBlur"
+              @keydown="onRigKeydown"
               @input="showRigDropdown = true"
             />
 
             <!-- Dropdown -->
             <div
               v-if="showRigDropdown && filteredRigs.length > 0"
+              v-bind="rigListboxAttributes"
               class="absolute z-10 mt-1 w-full bg-slate-800 border border-slate-600 rounded-lg shadow-lg max-h-60 overflow-y-auto"
+              @mousedown.prevent
             >
-              <button
-                v-for="rig in filteredRigs"
+              <div
+                v-for="(rig, index) in filteredRigs"
                 :key="rig.name"
-                @mousedown.prevent="addRig(rig)"
-                class="w-full px-3 py-2 hover:bg-slate-700 text-left"
+                v-bind="rigOptionAttributes(index)"
+                role="option"
+                tabindex="-1"
+                :aria-selected="isRigOptionActive(index)"
+                @keydown.enter.self.stop.prevent="addRig(rig)"
+                class="w-full px-3 py-2 hover:bg-slate-700 text-left cursor-pointer"
+                :class="{ 'bg-slate-700': isRigOptionActive(index) }"
+                @click="addRig(rig)"
               >
                 <div class="flex items-center justify-between">
                   <span class="text-sm text-slate-200">{{ formatRigName(rig.name) }}</span>
@@ -825,8 +867,9 @@ watch(
                 </div>
                 <div class="text-table-cell text-slate-500 mt-0.5">{{ formatTargetCategories(rig.targetCategories) }}</div>
                 <div v-if="rig.categoryBonuses" class="text-table-cell text-emerald-400/80 mt-0.5">ME {{ formatCategoryBonuses(rig.categoryBonuses) }}</div>
-              </button>
+              </div>
             </div>
+            <p role="status" class="sr-only">{{ rigStatusMessage }}</p>
 
             <!-- No results -->
             <div

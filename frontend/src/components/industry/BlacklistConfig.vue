@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useIndustryStore } from '@/stores/industry'
 import { useEveImages } from '@/composables/useEveImages'
+import { useCombobox } from '@/composables/useCombobox'
 import type { SearchResult } from '@/stores/industry'
 
 const { t } = useI18n()
@@ -102,11 +103,12 @@ watch(itemSearchQuery, (val) => {
   }, 300)
 })
 
-function hideDropdownDelayed() {
-  window.setTimeout(() => {
-    showDropdown.value = false
-  }, 200)
-}
+const { inputAttributes, listboxAttributes, statusMessage, optionAttributes, isActive, onKeydown, onBlur } = useCombobox({
+  items: itemSearchResults,
+  isOpen: showDropdown,
+  label: () => t('industry.blacklist.searchPlaceholder'),
+  onSelect: (result: SearchResult) => addItem(result.typeId),
+})
 </script>
 
 <template>
@@ -167,23 +169,32 @@ function hideDropdownDelayed() {
         <div class="relative mb-3">
           <input
             v-model="itemSearchQuery"
+            v-bind="inputAttributes"
             type="text"
             :placeholder="t('industry.blacklist.searchPlaceholder')"
             :aria-label="t('industry.blacklist.searchPlaceholder')"
             class="w-full px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 placeholder-slate-500 focus:outline-hidden focus:ring-1 focus:ring-cyan-500 focus:border-cyan-500"
             @focus="showDropdown = itemSearchResults.length > 0"
-            @blur="hideDropdownDelayed"
+            @blur="onBlur"
+            @keydown="onKeydown"
           />
           <div
             v-if="showDropdown"
+            v-bind="listboxAttributes"
             class="absolute z-10 mt-1 w-full bg-slate-800 border border-slate-700 rounded-lg shadow-lg max-h-60 overflow-y-auto"
+            @mousedown.prevent
           >
-            <button
-              v-for="result in itemSearchResults"
+            <div
+              v-for="(result, index) in itemSearchResults"
               :key="result.typeId"
-              @mousedown.prevent="addItem(result.typeId)"
-              class="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-700 text-left"
-              :class="activeTypeIds.has(result.typeId) ? 'opacity-50' : ''"
+              v-bind="optionAttributes(index)"
+              role="option"
+              tabindex="-1"
+              :aria-selected="isActive(index)"
+              @keydown.enter.self.stop.prevent="addItem(result.typeId)"
+              @click="addItem(result.typeId)"
+              class="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-700 text-left cursor-pointer"
+              :class="[activeTypeIds.has(result.typeId) ? 'opacity-50' : '', isActive(index) ? 'bg-slate-700' : '']"
             >
               <img
                 :src="getTypeIconUrl(result.typeId, 32)"
@@ -195,8 +206,9 @@ function hideDropdownDelayed() {
               <span v-if="activeTypeIds.has(result.typeId)" class="text-xs text-slate-500 ml-auto">
                 {{ t('industry.blacklist.alreadyAdded') }}
               </span>
-            </button>
+            </div>
           </div>
+          <p role="status" class="sr-only">{{ statusMessage }}</p>
         </div>
 
         <!-- List of blacklisted items -->
