@@ -273,7 +273,7 @@ async function mountPveTab(locale: Locale): Promise<MountedComponent> {
   await buttonMatching(wrapper, button => button.attributes('title') === messages.configAmmo).trigger('click')
   await buttonMatching(wrapper, button => button.attributes('aria-label') === messages.configLootTypes).trigger('click')
   await flushPromises()
-  return { wrapper, expectedIconOnlyButtons: 11 }
+  return { wrapper, expectedIconOnlyButtons: 12 }
 }
 
 async function mountNewProjectModal(locale: Locale): Promise<MountedComponent> {

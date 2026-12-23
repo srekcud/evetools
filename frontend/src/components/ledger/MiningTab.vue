@@ -2,8 +2,10 @@
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLedgerStore, type MiningEntry } from '@/stores/ledger'
-import { useFormatters } from '@/composables/useFormatters'
 import { useMiningValuationSettings } from '@/composables/useMiningValuationSettings'
+import DataFreshness from '@/components/common/DataFreshness.vue'
+import SyncButton from '@/components/common/SyncButton.vue'
+import { MINING_SYNC_INTERVAL_SECONDS, syncedAtFreshness } from '@/utils/dataFreshness'
 import ValuationSourceLabel from '@/components/mining-module/ValuationSourceLabel.vue'
 import MiningRevenueGrid from '@/components/revenue/MiningRevenueGrid.vue'
 import MiningStatsCards from './MiningStatsCards.vue'
@@ -19,7 +21,6 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const ledgerStore = useLedgerStore()
-const { formatDateTime } = useFormatters()
 
 const { selectedStructure, selectedStructureId } = useMiningValuationSettings()
 
@@ -120,27 +121,17 @@ defineExpose({
 <template>
   <div class="space-y-6">
     <!-- Header with sync and structure selector -->
-    <div class="flex items-center justify-between">
+    <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <p class="text-slate-400">{{ t('ledger.mining.subtitle') }}</p>
-        <p v-if="settings?.lastMiningSyncAt" class="text-xs text-slate-500 mt-1">
-          {{ t('ledger.mining.lastSync') }} {{ formatDateTime(settings.lastMiningSyncAt) }}
-        </p>
-        <p v-else class="text-xs text-amber-500 mt-1">
-          {{ t('ledger.mining.noSync') }}
-        </p>
+        <DataFreshness
+          class="mt-1"
+          source="mining"
+          :freshness="syncedAtFreshness(settings?.lastMiningSyncAt, MINING_SYNC_INTERVAL_SECONDS)"
+        />
       </div>
-      <div class="flex items-center gap-3">
-        <button
-          @click="syncMining"
-          :disabled="isSyncing"
-          class="px-4 py-2 btn-warning text-sm flex items-center gap-2"
-        >
-          <svg :class="['w-4 h-4', isSyncing ? 'animate-spin' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-          </svg>
-          {{ isSyncing ? t('common.actions.syncing') : t('common.actions.refresh') }}
-        </button>
+      <div class="flex flex-wrap items-center gap-3">
+        <SyncButton :loading="isSyncing" @click="syncMining" />
       </div>
     </div>
 

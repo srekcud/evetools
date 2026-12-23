@@ -56,7 +56,11 @@
       "sources": {
         "market-jita": "Prix Jita",
         "cost-indices": "Cost index",
-        "adjusted-prices": "Prix ajustés"
+        "adjusted-prices": "Prix ajustés",
+        "pi-colonies": "Colonies planétaires",
+        "mining": "Minage",
+        "pve": "PVE",
+        "assets": "Inventaire"
       },
       "unknownDate": "date inconnue",
       "lastSyncFailed": "dernière sync en échec"

@@ -17,6 +17,7 @@ const LEVEL_CLASSES: Record<DataFreshnessLevel, string> = {
   fresh: 'text-emerald-400',
   aging: 'text-amber-400',
   stale: 'text-red-400',
+  manual: 'text-slate-400',
   unknown: 'text-slate-400',
 }
 

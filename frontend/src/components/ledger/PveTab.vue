@@ -12,6 +12,9 @@ import TypeConfigDialog from '@/components/ledger/pve/TypeConfigDialog.vue'
 import ContractScanDialog from '@/components/ledger/pve/ContractScanDialog.vue'
 import LootSaleScanDialog from '@/components/ledger/pve/LootSaleScanDialog.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
+import DataFreshness from '@/components/common/DataFreshness.vue'
+import SyncButton from '@/components/common/SyncButton.vue'
+import { PVE_SYNC_INTERVAL_SECONDS, syncedAtFreshness } from '@/utils/dataFreshness'
 import PveRevenueGrid from '@/components/revenue/PveRevenueGrid.vue'
 import type { PveData, Expense } from '@/types/pve'
 
@@ -284,43 +287,34 @@ defineExpose({
 <template>
   <div class="space-y-6">
     <!-- Header -->
-    <div class="flex items-center justify-between">
+    <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <p class="text-slate-400">{{ t('pve.subtitle') }}</p>
-        <p v-if="pveData?.lastSyncAt" class="text-xs text-slate-500 mt-1">
-          {{ t('pve.lastSync') }} {{ formatDateTime(pveData.lastSyncAt) }}
-        </p>
-        <p v-else class="text-xs text-amber-500 mt-1">
-          {{ t('pve.noSync') }}
-        </p>
+        <DataFreshness
+          class="mt-1"
+          source="pve"
+          :freshness="syncedAtFreshness(pveData?.lastSyncAt, PVE_SYNC_INTERVAL_SECONDS)"
+        />
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-3">
         <button
+          type="button"
           @click="showAmmoConfig = true"
-          class="px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-slate-300 text-sm font-medium flex items-center gap-2"
+          class="btn-secondary p-2"
+          :aria-label="t('pve.configAmmo')"
           :title="t('pve.configAmmo')"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
           </svg>
-          {{ t('pve.expenseTypes.ammo') }}
         </button>
+        <SyncButton :loading="isSyncing" :title="t('pve.syncTooltip')" @click="syncPveData" />
         <button
-          @click="syncPveData"
-          :disabled="isSyncing"
-          class="px-4 py-2 btn-success text-sm flex items-center gap-2"
-          :title="t('pve.syncTooltip')"
-        >
-          <svg :class="['w-4 h-4', isSyncing ? 'animate-spin' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-          </svg>
-          {{ isSyncing ? t('common.actions.syncing') : t('common.actions.refresh') }}
-        </button>
-        <button
+          type="button"
           @click="scanning.scanContracts(selectedDays)"
           :disabled="scanning.isScanning.value"
-          class="px-4 py-2 bg-purple-600 hover:bg-purple-500 rounded-lg text-white text-sm font-medium flex items-center gap-2 disabled:opacity-50"
+          class="px-4 py-2 btn-secondary text-sm flex items-center gap-2"
         >
           <svg v-if="scanning.isScanning.value" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>

@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { usePlanetaryStore, type Colony, type PlanetaryInputNeedsLaunchpad, type PlanetarySlotCharacter } from '@/stores/planetary'
 import { useSyncStore } from '@/stores/sync'
-import { useFormatters } from '@/composables/useFormatters'
 import MainLayout from '@/layouts/MainLayout.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import PiKpiCards from '@/components/planetary/PiKpiCards.vue'
@@ -39,6 +38,9 @@ import PiSupplyTab from '@/components/planetary/PiSupplyTab.vue'
 import PiFollowedPlanBanner from '@/components/planetary/PiFollowedPlanBanner.vue'
 import { usePlanetaryPlannerStore } from '@/stores/planetaryPlanner'
 import { useStructuresStore } from '@/stores/industry/structures'
+import DataFreshness from '@/components/common/DataFreshness.vue'
+import SyncButton from '@/components/common/SyncButton.vue'
+import { PI_SYNC_INTERVAL_SECONDS, syncedAtFreshness } from '@/utils/dataFreshness'
 import CharacterSyncFailuresAlert from '@/components/industry/CharacterSyncFailuresAlert.vue'
 import type { CharacterSyncFailure } from '@/stores/industry/types'
 
@@ -70,7 +72,6 @@ const plannerStore = usePlanetaryPlannerStore()
 const structuresStore = useStructuresStore()
 const coloniesUpdated = useUpdateFlash(() => planetaryStore.colonies)
 const syncStore = useSyncStore()
-const { formatTimeSince } = useFormatters()
 const { labelOf: nextActionLabelOf, isOverdue: isNextActionOverdue, whenOf: nextActionWhenOf } = useColonyNextActionText()
 const activeTab = useTabQuery<PlanetaryTab>(PLANETARY_TABS, 'colonies')
 const subTabs = computed(() => PLANETARY_TABS.map(tab => ({ id: tab, label: t(`pi.tabs.${tab}`) })))
@@ -297,7 +298,7 @@ async function toggleColony(colonyId: string): Promise<void> {
     <div class="space-y-6">
 
       <!-- ============ HEADER ============ -->
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-4">
           <div class="relative w-10 h-10">
             <svg class="w-10 h-10 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -310,25 +311,16 @@ async function toggleColony(colonyId: string): Promise<void> {
             <p class="text-sm text-slate-500 -mt-0.5">{{ t('pi.subtitle') }}</p>
           </div>
         </div>
-        <div class="flex items-center gap-3">
-          <span class="text-xs text-slate-500">
-            {{ t('pi.lastSync') }}
-            <span class="text-slate-400">{{ planetaryStore.lastSyncAt ? formatTimeSince(planetaryStore.lastSyncAt) : t('common.status.never') }}</span>
-          </span>
-          <button
-            @click="planetaryStore.syncColonies()"
-            :disabled="isSyncing"
-            class="flex items-center gap-2 px-4 py-2 btn-primary text-sm"
+        <div class="flex flex-wrap items-center gap-3">
+          <DataFreshness
+            source="pi-colonies"
+            :freshness="syncedAtFreshness(planetaryStore.lastSyncAt, PI_SYNC_INTERVAL_SECONDS)"
+          />
+          <SyncButton
+            :loading="isSyncing"
             :title="t('pi.syncTooltip')"
-          >
-            <svg
-              :class="['w-4 h-4', isSyncing ? 'animate-spin' : '']"
-              fill="none" stroke="currentColor" viewBox="0 0 24 24"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            {{ isSyncing ? t('common.actions.syncing') : t('common.actions.sync') }}
-          </button>
+            @click="planetaryStore.syncColonies()"
+          />
         </div>
       </div>
 

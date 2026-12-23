@@ -1,12 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiRequest } from '@/services/api'
-import type { DataFreshnessSource, DataFreshnessState } from '@/utils/dataFreshness'
+import type { DataFreshnessSource, DataFreshnessState, PriceFreshnessSource } from '@/utils/dataFreshness'
 
-export const DATA_FRESHNESS_SOURCES: readonly DataFreshnessSource[] = ['market-jita', 'cost-indices', 'adjusted-prices']
-export const JITA_PRICES_SOURCES: readonly DataFreshnessSource[] = ['market-jita']
+export const DATA_FRESHNESS_SOURCES: readonly PriceFreshnessSource[] = ['market-jita', 'cost-indices', 'adjusted-prices']
+export const JITA_PRICES_SOURCES: readonly PriceFreshnessSource[] = ['market-jita']
 
-type DataFreshnessStates = Record<DataFreshnessSource, DataFreshnessState | null>
+type DataFreshnessStates = Partial<Record<DataFreshnessSource, DataFreshnessState | null>>
 
 interface DataFreshnessEntry extends DataFreshnessState {
   source: string

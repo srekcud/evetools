@@ -12,8 +12,7 @@ import { useSyncStore } from '@/stores/sync'
 import { usePilotName } from '@/composables/usePilotName'
 import { ApiError, apiRequest, carriesServerMessage } from '@/services/api'
 import { SYNC_EVENT_TIMEOUT_MS } from '@/constants/syncConstants'
-import { ASSET_SEARCH_DEBOUNCE_MS, ASSET_SEARCH_MIN_LENGTH, AUTO_EXPAND_MAX_LOCATIONS, COLLAPSE_LOCATIONS_ROW_THRESHOLD, FRESHNESS_TICK_MS, SEARCH_REVEAL_CONTAINER_LIMIT } from '@/constants/assetsConstants'
-import { useFormatters } from '@/composables/useFormatters'
+import { ASSET_SEARCH_DEBOUNCE_MS, ASSET_SEARCH_MIN_LENGTH, AUTO_EXPAND_MAX_LOCATIONS, COLLAPSE_LOCATIONS_ROW_THRESHOLD, SEARCH_REVEAL_CONTAINER_LIMIT } from '@/constants/assetsConstants'
 import { useTypeNames } from '@/composables/useTypeNames'
 import { useAssetChanges } from '@/composables/useAssetChanges'
 import { useAssetBrowse, type AssetSearchState } from '@/composables/useAssetBrowse'
@@ -60,6 +59,9 @@ interface LocationSummary {
   isLoadingContents: boolean
 }
 import { useFlash } from '@/composables/useUpdateFlash'
+import DataFreshness from '@/components/common/DataFreshness.vue'
+import SyncButton from '@/components/common/SyncButton.vue'
+import { syncedAtFreshness } from '@/utils/dataFreshness'
 import { formatEveClock } from '@/views/MiningOperation/miningOperationTime'
 
 const { t } = useI18n()
@@ -68,7 +70,6 @@ const router = useRouter()
 const { pilotName } = usePilotName()
 const authStore = useAuthStore()
 const { typeNameLabel } = useTypeNames()
-const { formatTimeSince } = useFormatters()
 const syncStore = useSyncStore()
 
 const user = computed(() => authStore.user)
@@ -100,7 +101,6 @@ const selectedLocationNames = ref<Set<string>>(new Set())
 const selectedTypeIds = ref<Set<number>>(new Set())
 const locationSort = ref<AssetLocationSort>(urlFilters.locationSort)
 const itemSort = ref<AssetItemSort>(urlFilters.itemSort)
-const freshnessNow = ref(new Date())
 
 const { visibility, visibilityPanel, isDirector, saveError: visibilitySaveError, fetchVisibility, saveVisibility, clearVisibility } = useCorporationAssetVisibility()
 
@@ -143,11 +143,11 @@ const refreshBlockedUntil = computed(() =>
     : null
 )
 
-const refreshButtonLabel = computed(() => {
-  if (isRefreshing.value) return t('common.actions.syncing')
-  if (refreshBlockedUntil.value !== null) return t('assets.refreshAvailableAt', { time: formatEveClock(refreshBlockedUntil.value) })
-  return t('common.actions.refresh')
-})
+const refreshBlockedLabel = computed(() =>
+  refreshBlockedUntil.value === null
+    ? undefined
+    : t('assets.refreshAvailableAt', { time: formatEveClock(refreshBlockedUntil.value) }),
+)
 
 let cooldownTimeoutId: ReturnType<typeof setTimeout> | null = null
 
@@ -494,31 +494,9 @@ const largestLocationQuantity = computed(() =>
 
 const lastSyncedAt = computed(() => fullSummary.value?.lastSyncedAt ?? null)
 
-const freshnessLabel = computed(() =>
-  lastSyncedAt.value === null
-    ? null
-    : t('assets.syncedAt', { time: formatTimeSince(lastSyncedAt.value, freshnessNow.value) }),
-)
-
-let freshnessIntervalId: ReturnType<typeof setInterval> | null = null
-
-function startFreshnessClock() {
-  freshnessIntervalId = setInterval(() => {
-    freshnessNow.value = new Date()
-  }, FRESHNESS_TICK_MS)
-}
-
-function stopFreshnessClock() {
-  if (freshnessIntervalId === null) return
-  clearInterval(freshnessIntervalId)
-  freshnessIntervalId = null
-}
-
-onMounted(startFreshnessClock)
 onMounted(() => {
   void fetchPackagedVolumes()
 })
-onUnmounted(stopFreshnessClock)
 
 async function ensureFullList() {
   try {
@@ -698,7 +676,6 @@ async function fetchAssets() {
     if (sequence !== fetchSequence) return
     nextRefreshAt.value = isCorporationRequest ? (fullSummary.value?.nextRefreshAt ?? null) : null
     hasLoadedCurrentOwner.value = true
-    freshnessNow.value = new Date()
     dropFiltersMissingFromSummary()
     if (isReload) {
       await reloadLoaded()
@@ -986,21 +963,17 @@ watch([selectedCharacterId, viewMode], (_current, previous) => {
     <div class="space-y-6">
       <div class="space-y-6">
         <!-- Action bar -->
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p class="text-slate-400">{{ t('assets.subtitle') }}</p>
-            <p v-if="freshnessLabel" data-testid="assets-freshness" class="text-xs text-slate-500">{{ freshnessLabel }}</p>
+            <DataFreshness source="assets" :freshness="syncedAtFreshness(lastSyncedAt, null)" />
           </div>
-          <button
+          <SyncButton
+            :loading="isRefreshing"
+            :disabled="isLoading || refreshBlockedUntil !== null"
+            :label="isRefreshing ? undefined : refreshBlockedLabel"
             @click="refreshAssets"
-            :disabled="isRefreshing || isLoading || refreshBlockedUntil !== null"
-            class="px-4 py-2 btn-primary text-sm flex items-center gap-2"
-          >
-            <svg :class="['w-4 h-4', isRefreshing && 'animate-spin']" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-            </svg>
-            {{ refreshButtonLabel }}
-          </button>
+          />
         </div>
 
         <!-- Sync progress bar (Mercure real-time) -->
