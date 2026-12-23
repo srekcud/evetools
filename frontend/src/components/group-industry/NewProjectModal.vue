@@ -28,10 +28,14 @@ import {
   MAXIMUM_TIME_EFFICIENCY,
   MINIMUM_BLUEPRINT_COPIES,
   MINIMUM_RUNS,
+  copiesStarOf,
   parseBulkLine,
+  splitBulkLineFields,
   splitBulkLines,
-  type BulkLineRejection,
+  type BulkFaultyField,
+  type BulkLineFieldName,
   type BulkLineRequest,
+  type BulkRejectedLine,
 } from '@/components/group-industry/bulkPasteLines'
 
 const DEFAULT_PREFILL_LEVEL = 0
@@ -169,8 +173,33 @@ const isParsingBulk = ref(false)
 type BulkLineResult =
   | { line: string; status: 'recognized'; items: ProjectItem[] }
   | { line: string; status: 'unknown'; request: BulkLineRequest; suggestion: SearchResult | null }
-  | { line: string; status: 'invalid'; rejection: BulkLineRejection }
+  | ({ line: string; status: 'invalid' } & BulkRejectedLine)
 const bulkResults = ref<BulkLineResult[]>([])
+
+const BULK_EXAMPLE_LINES = ['Ferox 2 4 x100', 'Ishtar 4 8 50', 'Ogre II 2 4 x10 *5']
+const BULK_ANATOMY_LINE = BULK_EXAMPLE_LINES[BULK_EXAMPLE_LINES.length - 1]
+const BULK_FIELD_NAMES = ['item', 'materialEfficiency', 'timeEfficiency', 'runs', 'copies'] as const
+const BULK_FIELD_BOUNDS: Record<(typeof BULK_FIELD_NAMES)[number], { min: number; max: number } | null> = {
+  item: null,
+  materialEfficiency: { min: 0, max: MAXIMUM_MATERIAL_EFFICIENCY },
+  timeEfficiency: { min: 0, max: MAXIMUM_TIME_EFFICIENCY },
+  runs: { min: MINIMUM_RUNS, max: MAXIMUM_RUNS },
+  copies: { min: MINIMUM_BLUEPRINT_COPIES, max: MAXIMUM_BLUEPRINT_COPIES },
+}
+const BULK_FIELD_CLASSES: Record<BulkLineFieldName, string> = {
+  item: 'border border-cyan-500/40 bg-cyan-500/10 text-cyan-300',
+  materialEfficiency: 'border border-violet-500/40 bg-violet-500/10 text-violet-300',
+  timeEfficiency: 'border border-blue-500/40 bg-blue-500/10 text-blue-300',
+  runs: 'border border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
+  copies: 'border border-dashed border-amber-500/50 bg-amber-500/10 text-amber-300',
+  copiesSyntax: 'border border-dashed border-amber-500/50 bg-amber-500/10 text-amber-300',
+}
+const BULK_FAULTY_FIELD_CLASS = 'border border-red-500 bg-red-500/10 text-red-300 underline decoration-red-400 decoration-2 underline-offset-4'
+const bulkAnatomySegments = splitBulkLineFields(BULK_ANATOMY_LINE) ?? []
+
+function bulkSegmentClass(field: BulkLineFieldName, faultyField: BulkFaultyField | undefined): string {
+  return field === faultyField ? BULK_FAULTY_FIELD_CLASS : BULK_FIELD_CLASSES[field]
+}
 
 // Items list
 type ProjectItem = {
@@ -447,7 +476,7 @@ function bulkItemsOf(request: BulkLineRequest, product: SearchResult): ProjectIt
 
 function resolveBulkLine(line: string, catalogs: Map<string, SearchResult[]>): BulkLineResult {
   const parsed = parseBulkLine(line)
-  if ('rejection' in parsed) return { line, status: 'invalid', rejection: parsed.rejection }
+  if ('rejection' in parsed) return { line, status: 'invalid', ...parsed }
 
   const candidates = catalogs.get(lookupKey(parsed.request.typeName)) ?? []
   const exactMatch = candidates.find(candidate => lookupKey(candidate.typeName) === lookupKey(parsed.request.typeName))
@@ -457,12 +486,7 @@ function resolveBulkLine(line: string, catalogs: Map<string, SearchResult[]>): B
   return { line, status: 'unknown', request: parsed.request, suggestion: candidates[0] ?? null }
 }
 
-async function parseBulkText() {
-  const lines = splitBulkLines(bulkText.value)
-  if (lines.length === 0) return
-  isParsingBulk.value = true
-  errorMsg.value = null
-
+async function lookupBulkCatalogs(lines: string[]): Promise<Map<string, SearchResult[]> | null> {
   const typeNames = new Set<string>()
   for (const line of lines) {
     const parsed = parseBulkLine(line)
@@ -476,6 +500,19 @@ async function parseBulkText() {
     }))
   } catch {
     errorMsg.value = t('groupIndustry.modals.newProject.bulkLookupFailed')
+    return null
+  }
+  return catalogs
+}
+
+async function parseBulkText() {
+  const lines = splitBulkLines(bulkText.value)
+  if (lines.length === 0) return
+  isParsingBulk.value = true
+  errorMsg.value = null
+
+  const catalogs = await lookupBulkCatalogs(lines)
+  if (catalogs === null) {
     isParsingBulk.value = false
     return
   }
@@ -501,11 +538,41 @@ function acceptSuggestion(index: number) {
   bulkText.value = remainingLines.join('\n')
 }
 
-function bulkRejectionMessage(rejection: BulkLineRejection): string {
-  switch (rejection) {
+async function correctBulkLine(index: number) {
+  const result = bulkResults.value[index]
+  if (result.status !== 'invalid' || result.rejection !== 'copiesSyntax') return
+  isParsingBulk.value = true
+  errorMsg.value = null
+
+  const catalogs = await lookupBulkCatalogs([result.correctedLine])
+  if (catalogs === null) {
+    isParsingBulk.value = false
+    return
+  }
+
+  const corrected = resolveBulkLine(result.correctedLine, catalogs)
+  const lines = splitBulkLines(bulkText.value)
+  const lineIndex = lines.indexOf(result.line)
+  if (corrected.status === 'recognized') {
+    items.value.push(...corrected.items)
+    if (lineIndex >= 0) lines.splice(lineIndex, 1)
+  } else if (lineIndex >= 0) {
+    lines[lineIndex] = result.correctedLine
+  }
+  bulkText.value = lines.join('\n')
+  bulkResults.value[index] = corrected
+  isParsingBulk.value = false
+}
+
+function bulkRejectionMessage(result: BulkRejectedLine): string {
+  switch (result.rejection) {
     case 'format':
-    case 'copiesSyntax':
       return t('groupIndustry.modals.newProject.bulkInvalidFormat')
+    case 'copiesSyntax':
+      return t('groupIndustry.modals.newProject.bulkInvalidCopiesSyntax', {
+        token: result.faultyToken,
+        copies: copiesStarOf(result.faultyToken),
+      })
     case 'materialEfficiency':
       return t('groupIndustry.modals.newProject.bulkInvalidMaterialEfficiency', { max: MAXIMUM_MATERIAL_EFFICIENCY })
     case 'timeEfficiency':
@@ -729,10 +796,29 @@ function handleClose() {
             class="form-input w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-sm text-slate-200 font-mono placeholder-slate-500 resize-none"
             style="font-variant-numeric: tabular-nums;"
           ></textarea>
-          <p class="text-xs text-slate-500 mt-1.5">
-            {{ t('groupIndustry.modals.newProject.bulkFormat') }}
-            <span class="font-mono text-slate-500">ItemName ME TE xRuns [*Copies]</span>
-          </p>
+          <div class="mt-2 space-y-2 text-xs text-slate-400" data-testid="bulk-format-anatomy">
+            <p class="font-semibold text-slate-300">{{ t('groupIndustry.modals.newProject.bulkFormat') }}</p>
+            <p class="font-mono text-sm whitespace-pre-wrap break-words">
+              <span
+                v-for="(segment, segmentIndex) in bulkAnatomySegments"
+                :key="segmentIndex"
+                :class="segment.field === null ? '' : ['rounded px-1.5 py-0.5', BULK_FIELD_CLASSES[segment.field]]"
+              >{{ segment.text }}</span>
+            </p>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
+              <li v-for="fieldName in BULK_FIELD_NAMES" :key="fieldName" class="flex items-baseline gap-2">
+                <span class="shrink-0 rounded px-1.5 py-0.5 font-mono" :class="BULK_FIELD_CLASSES[fieldName]">
+                  {{ t(`groupIndustry.modals.newProject.bulkFieldName.${fieldName}`) }}
+                </span>
+                <span>{{ t(`groupIndustry.modals.newProject.bulkFieldRule.${fieldName}`, BULK_FIELD_BOUNDS[fieldName] ?? {}) }}</span>
+              </li>
+            </ul>
+            <p>{{ t('groupIndustry.modals.newProject.bulkReading') }}</p>
+            <p class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span class="text-slate-500">{{ t('groupIndustry.modals.newProject.bulkExamples') }}</span>
+              <span v-for="exampleLine in BULK_EXAMPLE_LINES" :key="exampleLine" class="font-mono text-slate-300">{{ exampleLine }}</span>
+            </p>
+          </div>
           <button
             class="btn-action mt-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white text-sm font-medium flex items-center gap-2"
             :disabled="!bulkText.trim() || isParsingBulk"
@@ -788,8 +874,19 @@ function handleClose() {
                   </p>
                 </template>
                 <template v-else>
-                  <p class="font-mono text-xs break-words">{{ result.line }}</p>
-                  <p class="mt-0.5 text-slate-400">{{ bulkRejectionMessage(result.rejection) }}</p>
+                  <p v-if="splitBulkLineFields(result.line) !== null && result.faultyField !== undefined" class="font-mono text-xs whitespace-pre-wrap break-words">
+                    <span
+                      v-for="(segment, segmentIndex) in splitBulkLineFields(result.line)"
+                      :key="segmentIndex"
+                      :class="segment.field === null ? '' : ['rounded px-1 py-0.5', bulkSegmentClass(segment.field, result.faultyField)]"
+                      :data-faulty-field="segment.field !== null && segment.field === result.faultyField ? segment.field : undefined"
+                    >{{ segment.text }}</span>
+                  </p>
+                  <p v-else class="font-mono text-xs break-words">{{ result.line }}</p>
+                  <p class="mt-0.5 text-slate-400">{{ bulkRejectionMessage(result) }}</p>
+                  <p v-if="result.rejection === 'copiesSyntax'" class="mt-0.5 text-slate-400">
+                    {{ t('groupIndustry.modals.newProject.bulkSuggestion', { name: result.correctedLine }) }}
+                  </p>
                 </template>
               </div>
               <button
@@ -797,6 +894,15 @@ function handleClose() {
                 type="button"
                 class="shrink-0 rounded-md border border-cyan-500/40 px-2.5 py-1 text-xs font-medium text-cyan-300 hover:bg-cyan-500/10"
                 @click="acceptSuggestion(index)"
+              >
+                {{ t('groupIndustry.modals.newProject.bulkCorrect') }}
+              </button>
+              <button
+                v-else-if="result.status === 'invalid' && result.rejection === 'copiesSyntax'"
+                type="button"
+                class="shrink-0 rounded-md border border-cyan-500/40 px-2.5 py-1 text-xs font-medium text-cyan-300 hover:bg-cyan-500/10"
+                :disabled="isParsingBulk"
+                @click="correctBulkLine(index)"
               >
                 {{ t('groupIndustry.modals.newProject.bulkCorrect') }}
               </button>
