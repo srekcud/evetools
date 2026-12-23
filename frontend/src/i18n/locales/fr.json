@@ -4446,7 +4446,9 @@
         "materialsSummary": "{supplied} / {total} lignes de matériaux livrées",
         "materialsSummaryUnknown": "{count} inconnues",
         "openSourcing": "Ouvrir l'onglet Approvisionnement",
-        "doneCount": "Terminés : {count}"
+        "doneCount": "Terminés : {count}",
+        "groupJobs": "{count} jobs",
+        "groupRuns": "{n} run | {n} runs"
       },
       "columns": {
         "element": "Élément",

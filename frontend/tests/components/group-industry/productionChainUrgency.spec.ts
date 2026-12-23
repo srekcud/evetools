@@ -119,7 +119,7 @@ describe('production chain overview urgency', () => {
   })
 
   it('gives the missing materials status its own colour, distinct from blocked', async () => {
-    const wrapper = await mountChain([COMPONENT_MISSING, chainNode({ ...COMPONENT_MISSING, id: 'component-blocked', status: 'blocked' })])
+    const wrapper = await mountChain([COMPONENT_MISSING, chainNode({ ...COMPONENT_MISSING, id: 'component-blocked', typeId: 8, typeName: 'Golf part', status: 'blocked' })])
 
     const missingClass = wrapper.get('[data-testid="chain-node-component-missing"]').classes().join(' ')
     const blockedClass = wrapper.get('[data-testid="chain-node-component-blocked"]').classes().join(' ')

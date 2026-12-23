@@ -2,7 +2,9 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { ChainNode, ChainStage, ChainStatus } from '@/stores/group-industry/types'
+import { groupChainNodes } from './chainNodeGrouping'
 import { filterChainNodes } from './chainStatusFilter'
+import ProductionChainFlowGroup from './ProductionChainFlowGroup.vue'
 import ProductionChainFlowNode from './ProductionChainFlowNode.vue'
 import ProductionChainMaterialsSummary from './ProductionChainMaterialsSummary.vue'
 
@@ -34,8 +36,9 @@ const columns = computed(() => FLOW_COLUMNS.map((column) => {
   const isFolded = (node: ChainNode): boolean => column.foldsDone && node.status === 'done'
   return {
     key: column.key,
-    openNodes: nodes.filter(node => !isFolded(node)),
+    openGroups: groupChainNodes(nodes.filter(node => !isFolded(node))),
     doneNodes: nodes.filter(isFolded),
+    doneGroups: groupChainNodes(nodes.filter(isFolded)),
   }
 }))
 </script>
@@ -54,12 +57,18 @@ const columns = computed(() => FLOW_COLUMNS.map((column) => {
             :materials="materialNodes"
             @open-sourcing="emit('open-sourcing')"
           />
-          <ProductionChainFlowNode
-            v-for="node in column.openNodes"
-            :key="node.id"
-            :node="node"
-            @select="emit('select', $event)"
-          />
+          <template v-for="group in column.openGroups" :key="group.id">
+            <ProductionChainFlowGroup
+              v-if="group.nodes.length > 1"
+              :group="group"
+              @select="emit('select', $event)"
+            />
+            <ProductionChainFlowNode
+              v-else
+              :node="group.nodes[0]"
+              @select="emit('select', $event)"
+            />
+          </template>
           <details
             v-if="column.doneNodes.length > 0"
             :data-testid="`chain-done-${column.key}`"
@@ -69,12 +78,18 @@ const columns = computed(() => FLOW_COLUMNS.map((column) => {
               {{ t('groupIndustry.chain.flow.doneCount', { count: column.doneNodes.length }) }}
             </summary>
             <div class="flex flex-col gap-2 mt-2">
-              <ProductionChainFlowNode
-                v-for="node in column.doneNodes"
-                :key="node.id"
-                :node="node"
-                @select="emit('select', $event)"
-              />
+              <template v-for="group in column.doneGroups" :key="group.id">
+                <ProductionChainFlowGroup
+                  v-if="group.nodes.length > 1"
+                  :group="group"
+                  @select="emit('select', $event)"
+                />
+                <ProductionChainFlowNode
+                  v-else
+                  :node="group.nodes[0]"
+                  @select="emit('select', $event)"
+                />
+              </template>
             </div>
           </details>
         </div>

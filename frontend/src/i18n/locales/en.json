@@ -4446,7 +4446,9 @@
         "materialsSummary": "{supplied} / {total} material lines delivered",
         "materialsSummaryUnknown": "{count} unknown",
         "openSourcing": "Open the Sourcing tab",
-        "doneCount": "Done: {count}"
+        "doneCount": "Done: {count}",
+        "groupJobs": "{count} jobs",
+        "groupRuns": "{n} run | {n} runs"
       },
       "columns": {
         "element": "Element",
