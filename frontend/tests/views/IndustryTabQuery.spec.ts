@@ -8,7 +8,6 @@ import Industry from '@/views/Industry.vue'
 import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.vue'
 import BatchScanTab from '@/components/industry/BatchScanTab.vue'
 import BlueprintLibraryTab from '@/components/industry/BlueprintLibraryTab.vue'
-import IndustryDashboard from '@/components/industry/IndustryDashboard.vue'
 import IndustrySlotsSection from '@/components/industry/IndustrySlotsSection.vue'
 import IndustryWorkshop from '@/components/industry/IndustryWorkshop.vue'
 import ProfitMarginTab from '@/components/industry/ProfitMarginTab.vue'
@@ -37,7 +36,6 @@ const stubbedChildren = {
   StructureConfig: true,
   SkillsConfig: true,
   FeesConfig: true,
-  IndustryDashboard: true,
   IndustryWorkshop: true,
   IndustrySlotsSection: true,
   ProfitMarginTab: true,
@@ -145,14 +143,10 @@ describe('Industry pages and their sub-tabs', () => {
     expect(activeModulePage(wrapper)).toBe(active)
   })
 
-  it('shows the dashboard blocks then the workshop on the workshop page, with no sub-tab', async () => {
+  it('shows the workshop on the workshop page, with no sub-tab', async () => {
     const wrapper = await mountPage('workshop', {})
 
-    const dashboard = wrapper.findComponent(IndustryDashboard)
-    const workshop = wrapper.findComponent(IndustryWorkshop)
-    expect(dashboard.exists()).toBe(true)
-    expect(workshop.exists()).toBe(true)
-    expect(dashboard.element.compareDocumentPosition(workshop.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(wrapper.findComponent(IndustryWorkshop).exists()).toBe(true)
     expect(subTabs(wrapper)).toHaveLength(0)
   })
 

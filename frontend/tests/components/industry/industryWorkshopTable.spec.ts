@@ -94,9 +94,9 @@ const HECATE_IN_PROGRESS = groupProject(HECATE_PROJECT_ID, 'Hecate in progress',
   myRole: 'admin',
   createdAt: '2026-10-01T10:00:00+00:00',
 })
-const ISHTAR_COMPLETED = groupProject(ISHTAR_PROJECT_ID, 'Ishtar completed', 'completed', {
+const ISHTAR_SELLING = groupProject(ISHTAR_PROJECT_ID, 'Ishtar selling', 'selling', {
   items: [{ typeId: 12005, typeName: 'Ishtar', meLevel: 8, teLevel: 16, runs: 2 }],
-  createdAt: '2026-10-20T10:00:00+00:00',
+  createdAt: '2026-09-20T10:00:00+00:00',
 })
 const SABRE_SELLING = groupProject(SABRE_PROJECT_ID, 'Sabre selling', 'selling', {
   membersCount: 2,
@@ -109,7 +109,7 @@ const SABRE_SELLING = groupProject(SABRE_PROJECT_ID, 'Sabre selling', 'selling',
   createdAt: '2026-10-10T10:00:00+00:00',
 })
 
-const GROUP_PROJECTS = [WIDOW_DRAFT, HECATE_IN_PROGRESS, ISHTAR_COMPLETED, SABRE_SELLING]
+const GROUP_PROJECTS = [WIDOW_DRAFT, HECATE_IN_PROGRESS, ISHTAR_SELLING, SABRE_SELLING]
 
 const SABRE_WORKSHOP = workshopProject({
   projectId: SABRE_PROJECT_ID,
@@ -275,7 +275,7 @@ describe('IndustryWorkshop project team', () => {
   it('lists in the panel every member of the hovered project with the role, including those beyond the avatars', async () => {
     const wrapper = await mountWorkshop()
 
-    await projectRows(wrapper)[HECATE_ROW].trigger('mouseenter')
+    await projectRows(wrapper)[HECATE_ROW].trigger('click')
     const panelText = wrapper.get('[data-testid="workshop-project-panel"]').text()
 
     for (const memberName of ['Ilyra Castell', 'Corin Vale', 'Brann Holt', 'Dorn Achar', 'Elia Varr', 'Fara Nyx', 'Gale Orm']) {
@@ -340,15 +340,6 @@ describe('IndustryWorkshop project lifecycle', () => {
       widowPhase: en.groupIndustry.cockpit.phases.produce,
       widowReason: en.groupIndustry.cockpit.blockedReasons.jobs_unfinished.replace('{count}', '2'),
     })
-  })
-
-  it('shows a completed project as completed, without any blocked reason', async () => {
-    const wrapper = await mountWorkshop()
-    const ishtarRow = projectRows(wrapper)[ISHTAR_ROW]
-
-    expect(ishtarRow.get('[data-testid="workshop-phase-label"]').text()).toBe(en.groupIndustry.status.completed)
-    expect(ishtarRow.find('[data-testid="workshop-phase-blocked-segment"]').exists()).toBe(false)
-    expect(ishtarRow.find('[data-testid="workshop-phase-blocked-reason"]').exists()).toBe(false)
   })
 })
 
@@ -516,28 +507,18 @@ describe('IndustryWorkshop product sub-line', () => {
 })
 
 describe('IndustryWorkshop header links', () => {
-  it('opens the blueprints, the industry revenue and the project creation from the header, and no longer carries the skills link in the action queue', async () => {
+  it('opens the blueprints and the project creation from the header, and no longer carries the skills link in the action queue', async () => {
     const wrapper = await mountWorkshop()
 
     await wrapper.get('[data-testid="workshop-link-blueprints"]').trigger('click')
-    await wrapper.get('[data-testid="workshop-link-revenue"]').trigger('click')
     await wrapper.get('[data-testid="workshop-link-new-project"]').trigger('click')
 
     expect(routerPush.mock.calls).toEqual([
       [{ path: '/industry/production', query: { tab: 'blueprints' } }],
-      [{ name: 'balance', query: { tab: 'industry' } }],
     ])
     expect(useIndustryStore().navigationIntent).toEqual({ target: 'projects', openCreateModal: true })
     expect(wrapper.find('[data-testid="workshop-link-skills"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="workshop-action-queue"]').find('[data-testid="workshop-link-skills"]').exists()).toBe(false)
-  })
-
-  it('opens the industry tab of the balance page from the revenue button and never the pve revenue page', async () => {
-    const wrapper = await mountWorkshop()
-
-    await wrapper.get('[data-testid="workshop-link-revenue"]').trigger('click')
-
-    expect(routerPush).toHaveBeenCalledExactlyOnceWith({ name: 'balance', query: { tab: 'industry' } })
   })
 })
 

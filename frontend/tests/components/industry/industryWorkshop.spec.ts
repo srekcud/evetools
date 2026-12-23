@@ -430,11 +430,11 @@ describe('IndustryWorkshop upcoming jobs', () => {
 })
 
 describe('IndustryWorkshop projects', () => {
-  it('lists the unfinished projects first, newest first, with the product, and tells solo from group with the role of the member', async () => {
+  it('lists the projects not completed, newest first, with the product, and tells solo from group with the role of the member', async () => {
     const wrapper = await mountWorkshop()
     const rows = testIds(wrapper, 'workshop-project-row')
 
-    expect(projectRowNames(wrapper)).toEqual(['Sabre selling', 'Widow draft', 'Hecate in progress', 'Ishtar completed'])
+    expect(projectRowNames(wrapper)).toEqual(['Sabre selling', 'Widow draft', 'Hecate in progress'])
     expect(rows[0].text()).toContain('Sabre')
     expect(rows[0].text()).toMatch(/\+\s?1/)
     expect(rows[1].text()).toContain('Widow')
@@ -442,7 +442,6 @@ describe('IndustryWorkshop projects', () => {
       [false, true],
       [true, false],
       [false, true],
-      [true, false],
     ])
     expect(rows[0].get('[data-testid="workshop-team-group"]').text()).toMatch(/\b2\b/)
     expect(rows[0].text()).toContain(en.groupIndustry.members.roles.member)
@@ -459,19 +458,19 @@ describe('IndustryWorkshop projects', () => {
     await wrapper.get('[data-testid="workshop-filter-solo"]').trigger('click')
     const soloView = [projectRowNames(wrapper), selectedProjectName(wrapper)]
 
-    expect(counters[0]).toMatch(/\b4\b/)
-    expect(counters[1]).toMatch(/\b2\b/)
+    expect(counters[0]).toMatch(/\b3\b/)
+    expect(counters[1]).toMatch(/\b1\b/)
     expect(counters[2]).toMatch(/\b2\b/)
     expect(groupView).toEqual([['Sabre selling', 'Hecate in progress'], 'Sabre selling'])
-    expect(soloView).toEqual([['Widow draft', 'Ishtar completed'], 'Widow draft'])
+    expect(soloView).toEqual([['Widow draft'], 'Widow draft'])
     expect(queueRows(wrapper)).toHaveLength(4)
   })
 
-  it('opens the project when its row is clicked or entered with the keyboard', async () => {
+  it('opens the project when its row is double clicked or entered with the keyboard', async () => {
     const wrapper = await mountWorkshop()
     const rows = testIds(wrapper, 'workshop-project-row')
 
-    await rows[2].trigger('click')
+    await rows[2].trigger('dblclick')
     await rows[0].trigger('keydown', { key: 'Enter' })
 
     expect(routerPush.mock.calls).toEqual([
@@ -498,15 +497,18 @@ describe('IndustryWorkshop projects', () => {
     openWindow.mockRestore()
   })
 
-  it('shows in the panel the project hovered or focused', async () => {
+  it('shows in the panel the project focused or clicked, and keeps it when another row is hovered', async () => {
     const wrapper = await mountWorkshop()
     const rows = testIds(wrapper, 'workshop-project-row')
 
     await rows[2].trigger('focus')
     const focused = selectedProjectName(wrapper)
     await rows[1].trigger('mouseenter')
+    const afterHover = selectedProjectName(wrapper)
+    await rows[1].trigger('click')
 
     expect(focused).toBe('Hecate in progress')
+    expect(afterHover).toBe('Hecate in progress')
     expect(selectedProjectName(wrapper)).toBe(projectOfRow(rows[1]))
     expect(routerPush).not.toHaveBeenCalled()
   })
@@ -520,7 +522,7 @@ describe('IndustryWorkshop projects', () => {
       actionButton: panelOfFirstProject.find('[data-testid="workshop-action-button"]').exists(),
     }
 
-    await testIds(wrapper, 'workshop-project-row')[2].trigger('mouseenter')
+    await testIds(wrapper, 'workshop-project-row')[2].trigger('click')
     const panelOfHecate = wrapper.get('[data-testid="workshop-project-panel"]')
     await panelOfHecate.get('[data-testid="workshop-open-cockpit"]').trigger('click')
 
