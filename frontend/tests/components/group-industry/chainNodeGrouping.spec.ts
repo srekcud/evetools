@@ -95,7 +95,7 @@ describe('groupChainNodes', () => {
       rifter('named-punisher', { typeId: null, typeName: 'Punisher' }),
     ])
 
-    expect(idsOf(groups)).toEqual([['with-runs', 'untyped-1', 'untyped-2'], ['no-runs-1', 'no-runs-2'], ['named-merlin'], ['named-punisher']])
+    expect(idsOf(groups)).toEqual([['with-runs'], ['no-runs-1', 'no-runs-2'], ['untyped-1', 'untyped-2'], ['named-merlin'], ['named-punisher']])
   })
 
   it('orders the groups by first appearance and gives a lone node a group of one', () => {
