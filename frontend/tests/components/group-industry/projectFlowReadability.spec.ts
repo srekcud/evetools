@@ -43,7 +43,7 @@ function mountGrid(grid: FlowGrid, locale: TestLocale = 'en'): VueWrapper {
 }
 
 function squashed(text: string): string {
-  return text.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim()
+  return text.replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
 describe('flow column to section mapping', () => {
