@@ -1054,7 +1054,7 @@ watch([selectedCharacterId, viewMode], (_current, previous) => {
         </div>
 
         <!-- Error message -->
-        <ErrorBanner v-if="error" :message="error" @dismiss="error = ''" />
+        <ErrorBanner v-if="error" :message="error" dismissible @dismiss="error = ''" />
         <p v-if="refreshNotice" data-testid="assets-refresh-notice" class="text-sm text-cyan-300">{{ refreshNotice }}</p>
 
         <!-- No divisions shared (non-director, no config) -->

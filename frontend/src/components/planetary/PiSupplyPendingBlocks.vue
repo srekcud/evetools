@@ -118,7 +118,7 @@ watch(() => planetaryStore.lastSyncAt, () => pendingStore.fetchPendingStock())
 
 <template>
   <div class="space-y-4" data-testid="pi-supply-pending">
-    <ErrorBanner v-if="pendingStore.error" :message="pendingStore.error" @dismiss="pendingStore.clearError()" />
+    <ErrorBanner v-if="pendingStore.error" :message="pendingStore.error" dismissible @dismiss="pendingStore.clearError()" />
 
     <div v-if="pendingStore.isLoading && pendingStore.data === null" class="flex items-center justify-center py-10">
       <div class="flex flex-col items-center gap-4">

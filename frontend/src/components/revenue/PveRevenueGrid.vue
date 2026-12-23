@@ -76,7 +76,7 @@ onMounted(load)
 <template>
   <div class="space-y-6">
     <RevenueLineGrid v-if="pveStore.grid && netSeries && period" :title="t('revenue.pve.title')" row-label="PVE" :columns="columns" :net="netSeries" :period="period" contributor-unit="characters" />
-    <ErrorBanner v-else-if="pveStore.error" :message="pveStore.error" @dismiss="pveStore.clearError()" />
+    <ErrorBanner v-else-if="pveStore.error" :message="pveStore.error" dismissible @dismiss="pveStore.clearError()" />
     <LoadingSpinner v-else />
     <RevenueTodoPanel :items="todoItems" @action="onTodoAction" />
   </div>

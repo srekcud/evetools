@@ -112,7 +112,7 @@ onMounted(() => {
     <div class="space-y-4">
       <p class="text-sm text-slate-500">{{ t('pi.supply.transfer.help') }}</p>
 
-      <ErrorBanner v-if="holdersStore.error" :message="holdersStore.error" @dismiss="holdersStore.clearError()" />
+      <ErrorBanner v-if="holdersStore.error" :message="holdersStore.error" dismissible @dismiss="holdersStore.clearError()" />
 
       <div v-if="holdersStore.isLoading && holders === null" class="flex items-center justify-center py-8">
         <div class="flex flex-col items-center gap-3">

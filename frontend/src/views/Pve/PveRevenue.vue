@@ -33,7 +33,7 @@ onMounted(reloadDashboard)
 
       <PveTab :selected-days="selectedDays" @sync="reloadDashboard" />
 
-      <ErrorBanner v-if="ledgerStore.error" class="mt-6" :message="ledgerStore.error" @dismiss="ledgerStore.clearError()" />
+      <ErrorBanner v-if="ledgerStore.error" class="mt-6" :message="ledgerStore.error" dismissible @dismiss="ledgerStore.clearError()" />
     </div>
   </MainLayout>
 </template>

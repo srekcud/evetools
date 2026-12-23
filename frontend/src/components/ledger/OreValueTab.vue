@@ -83,7 +83,7 @@ onMounted(async () => {
       <span class="text-xs text-slate-500">{{ t('ledger.mining.oreValue.unit') }}</span>
     </MiningValuationChoices>
 
-    <ErrorBanner v-if="errorMessage !== null" :message="errorMessage" @dismiss="errorMessage = null" />
+    <ErrorBanner v-if="errorMessage !== null" :message="errorMessage" dismissible @dismiss="errorMessage = null" />
     <ErrorBanner v-if="hasProfileError" :message="t('ledger.mining.reprocessingProfile.requestError')" />
 
     <ReprocessingProfilePanel :profile="profile" :characters="characters" @save="saveProfile" @refresh="refreshProfile" />

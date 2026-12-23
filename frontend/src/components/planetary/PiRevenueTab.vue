@@ -118,7 +118,7 @@ watch(selectedDays, days => planetaryStore.fetchRevenue(days))
       >{{ t('pi.revenue.days', { n: days }) }}</button>
     </div>
 
-    <ErrorBanner v-if="planetaryStore.error" :message="planetaryStore.error" @dismiss="planetaryStore.clearError()" />
+    <ErrorBanner v-if="planetaryStore.error" :message="planetaryStore.error" dismissible @dismiss="planetaryStore.clearError()" />
 
     <div v-if="revenue === null && planetaryStore.error === null" class="flex justify-center py-12">
       <LoadingSpinner size="lg" class="text-cyan-500" />

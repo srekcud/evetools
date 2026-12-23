@@ -141,7 +141,7 @@ watch(() => store.navigationIntent, (intent) => {
         </button>
       </div>
 
-      <ErrorBanner v-if="store.error" :message="store.error" class="mb-6" @dismiss="store.clearError()" />
+      <ErrorBanner v-if="store.error" :message="store.error" class="mb-6" dismissible @dismiss="store.clearError()" />
 
       <template v-if="page === 'workshop'">
         <IndustryDashboard />

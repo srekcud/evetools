@@ -140,7 +140,7 @@ onMounted(() => {
 
     <template v-else>
       <ErrorBanner v-if="hasLoadError" :message="t('ledger.mining.moonTax.loadError')" />
-      <ErrorBanner v-if="syncError !== null" :message="syncError" @dismiss="syncError = null" />
+      <ErrorBanner v-if="syncError !== null" :message="syncError" dismissible @dismiss="syncError = null" />
 
       <div v-if="isLoading && corporation === null" class="flex justify-center py-8">
         <LoadingSpinner size="lg" class="text-cyan-500" />
@@ -205,7 +205,7 @@ onMounted(() => {
           </button>
         </div>
 
-        <ErrorBanner v-if="exportError !== null" :message="exportError" @dismiss="exportError = null" />
+        <ErrorBanner v-if="exportError !== null" :message="exportError" dismissible @dismiss="exportError = null" />
         <ErrorBanner v-if="hasStatementsError" :message="t('ledger.mining.moonTax.statementsLoadError')" />
 
         <div v-if="isLoadingStatements && statements.length === 0" class="flex justify-center py-8">

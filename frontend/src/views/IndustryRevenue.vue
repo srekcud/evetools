@@ -29,7 +29,7 @@ onMounted(() => ledgerStore.fetchDashboard(selectedDays.value))
 
       <IndustryRevenueTab :selected-days="selectedDays" />
 
-      <ErrorBanner v-if="ledgerStore.error" class="mt-6" :message="ledgerStore.error" @dismiss="ledgerStore.clearError()" />
+      <ErrorBanner v-if="ledgerStore.error" class="mt-6" :message="ledgerStore.error" dismissible @dismiss="ledgerStore.clearError()" />
     </div>
   </MainLayout>
 </template>

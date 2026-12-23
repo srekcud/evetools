@@ -24,6 +24,7 @@ import PveCorpRevenue from '@/components/admin/PveCorpRevenue.vue'
 import ModuleActiveUsersCard from '@/components/admin/ModuleActiveUsersCard.vue'
 import type { MaintenanceActionKey } from '@/components/admin/maintenanceActionKeys'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -250,12 +251,13 @@ watch(
     </div>
 
     <!-- Error state -->
-    <div v-else-if="adminStore.error" class="bg-red-500/20 border border-red-500 p-4 rounded-lg">
-      <p class="text-red-400">{{ adminStore.error }}</p>
-      <button @click="refreshData" class="mt-2 px-4 py-2 bg-red-500/30 hover:bg-red-500/50 rounded-sm text-sm">
-        {{ t('common.actions.retry') }}
-      </button>
-    </div>
+    <ErrorBanner v-else-if="adminStore.error" :message="adminStore.error">
+      <template #action>
+        <button type="button" class="btn-secondary px-3 py-1 text-xs" @click="refreshData">
+          {{ t('common.actions.retry') }}
+        </button>
+      </template>
+    </ErrorBanner>
 
     <!-- Admin Dashboard -->
     <div v-else-if="hasAccess" class="space-y-6">
@@ -277,18 +279,18 @@ watch(
       </div>
 
       <!-- Action Message -->
+      <div role="status" data-action-feedback>
+        <Transition name="fade">
+          <div
+            v-if="actionMessage?.type === 'success'"
+            class="p-4 rounded-lg border bg-emerald-500/20 border-emerald-500/50 text-emerald-400"
+          >
+            {{ actionMessage.text }}
+          </div>
+        </Transition>
+      </div>
       <Transition name="fade">
-        <div
-          v-if="actionMessage"
-          :class="[
-            'p-4 rounded-lg border',
-            actionMessage.type === 'success'
-              ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400'
-              : 'bg-red-500/20 border-red-500/50 text-red-400'
-          ]"
-        >
-          {{ actionMessage.text }}
-        </div>
+        <ErrorBanner v-if="actionMessage?.type === 'error'" :message="actionMessage.text" />
       </Transition>
 
       <div class="border-b border-slate-800 overflow-x-auto">

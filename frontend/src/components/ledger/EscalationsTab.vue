@@ -8,6 +8,7 @@ import { useEscalationHelpers } from '@/composables/useEscalationHelpers'
 import { useToast } from '@/composables/useToast'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import EscalationKpiCards from '@/components/escalation/EscalationKpiCards.vue'
 import EscalationFilters from '@/components/escalation/EscalationFilters.vue'
 import EscalationRow from '@/components/escalation/EscalationRow.vue'
@@ -360,15 +361,13 @@ onUnmounted(() => {
     </div>
 
     <!-- Error State -->
-    <div v-else-if="escalationStore.error" class="bg-red-500/10 border border-red-500/30 rounded-xl p-6 text-center">
-      <svg class="w-8 h-8 text-red-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
-      </svg>
-      <p class="text-red-400 mb-3">{{ escalationStore.error }}</p>
-      <button @click="loadData" class="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg text-sm transition-colors">
-        {{ t('common.actions.retry') }}
-      </button>
-    </div>
+    <ErrorBanner v-else-if="escalationStore.error" :message="escalationStore.error">
+      <template #action>
+        <button type="button" class="btn-secondary px-3 py-1 text-xs" @click="loadData">
+          {{ t('common.actions.retry') }}
+        </button>
+      </template>
+    </ErrorBanner>
 
     <!-- Empty State -->
     <div v-else-if="filteredEscalations.length === 0" class="bg-slate-900 rounded-xl border border-slate-800 p-12 text-center">

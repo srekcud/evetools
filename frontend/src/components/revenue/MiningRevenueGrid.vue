@@ -56,7 +56,7 @@ const todoItems = computed<RevenueTodoItem[]>(() => {
 <template>
   <div class="space-y-6">
     <RevenueLineGrid v-if="grid && netSeries && period" :title="t('revenue.mining.title')" :row-label="t('revenue.mining.rowLabel')" :columns="columns" :net="netSeries" :period="period" contributor-unit="characters" />
-    <ErrorBanner v-else-if="ledgerStore.error" :message="ledgerStore.error" @dismiss="ledgerStore.clearError()" />
+    <ErrorBanner v-else-if="ledgerStore.error" :message="ledgerStore.error" dismissible @dismiss="ledgerStore.clearError()" />
     <LoadingSpinner v-else />
     <RevenueTodoPanel :items="todoItems" @action="emit('categorise')" />
   </div>

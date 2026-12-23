@@ -7,6 +7,7 @@ import { safeJsonParse } from '@/services/api'
 import LegalFooter from '@/components/LegalFooter.vue'
 import { APP_VERSION } from '@/version'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import ErrorBanner from '@/components/common/ErrorBanner.vue'
 
 const { t } = useI18n()
 
@@ -207,9 +208,7 @@ async function loginWithEve() {
       </div>
 
       <!-- Error message -->
-      <div v-if="error" class="mb-6 p-3 bg-red-500/20 border border-red-500/50 rounded-lg text-red-400 text-sm text-center">
-        {{ error }}
-      </div>
+      <ErrorBanner v-if="error" :message="error" class="mb-6" />
 
       <!-- Loading state -->
       <div v-if="isLoading" class="flex flex-col items-center gap-4">
