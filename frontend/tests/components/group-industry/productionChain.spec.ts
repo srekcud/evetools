@@ -316,7 +316,7 @@ describe('ProductionChain job tree', () => {
     expect(hammerheadI('character').text()).toBe('Wenzel Roth')
     expect(part(wrapper, HAMMERHEAD_I_ID, 'statusChip').text()).toBe(label('en', 'status.done'))
     expect(hammerheadI('realCost').text()).toBe('214.00 K')
-    expect(part(wrapper, HAMMERHEAD_I_ID, 'end').text()).toContain('03/11')
+    expect(part(wrapper, HAMMERHEAD_I_ID, 'end').text()).toContain('2026-11-03 14:30 EVE')
     expect(hammerheadI('structure').text()).toContain('Raitaru Alpha')
   })
 
@@ -779,7 +779,7 @@ describe('ProductionChain end of a copy job', () => {
 
     const end = part(wrapper, 'copy-launched', 'end')
 
-    expect(end.text()).toContain('12/11')
+    expect(end.text()).toContain('2026-11-12 18:00 EVE')
     expect(end.find('[data-testid="chain-planned-copy-duration"]').exists()).toBe(false)
     expect(end.text()).not.toContain('8h 51m')
   })

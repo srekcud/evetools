@@ -128,10 +128,10 @@ describe('DataFreshness', () => {
     })
 
     it.each([
-      ['eu', '2026-10-25T23:45:00Z', '25/10 23:45'],
-      ['us', '2026-10-25T23:45:00Z', '10/25, 11:45 PM'],
-      ['eu', '2026-10-26T07:05:00Z', '26/10 07:05'],
-      ['us', '2026-10-26T07:05:00Z', '10/26, 07:05 AM'],
+      ['eu', '2026-10-25T23:45:00Z', '2026-10-25 23:45 EVE'],
+      ['us', '2026-10-25T23:45:00Z', '2026-10-25 23:45 EVE'],
+      ['eu', '2026-10-26T07:05:00Z', '2026-10-26 07:05 EVE'],
+      ['us', '2026-10-26T07:05:00Z', '2026-10-26 07:05 EVE'],
     ] as const)('shows the last successful sync in the tooltip, %s date format, %s as %s', (format, lastSuccessAt, tooltip) => {
       dateFormat.value = format
 

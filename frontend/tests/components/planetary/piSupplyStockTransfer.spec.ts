@@ -159,7 +159,7 @@ describe('PiSupplyTab stock to character', () => {
     expect(unknownMarks.map(mark => [mark.attributes('data-character-id'), mark.attributes('data-reason'), mark.text().includes('Bravo')]))
       .toEqual([[String(BRAVO.characterId), 'assets_never_read', true]])
     const staleMarks = wrapper.findAll('[data-testid="pi-transfer-assets-stale"]')
-    expect(staleMarks.map(mark => [mark.attributes('data-character-id'), mark.text().includes('Hold'), mark.text().includes('26/11')]))
+    expect(staleMarks.map(mark => [mark.attributes('data-character-id'), mark.text().includes('Hold'), mark.text().includes('2026-11-26 12:00 EVE')]))
       .toEqual([[String(HOLD.characterId), true, true]])
     expect(wrapper.find('[data-testid="pi-transfer-home-unset"]').exists()).toBe(false)
   })

@@ -209,10 +209,7 @@ describe('IndustryWorkshop action queue', () => {
     const rows = queueRows(wrapper)
     const known = rows[0].text()
     const unknown = rows[1].text()
-    const formatted = [
-      new Date(endsAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
-      new Date(endsAt).toLocaleString('en-US', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
-    ]
+    const formatted = ['2026-11-23 10:30 EVE']
 
     expect(known).not.toContain('industry.workshop.actions')
     expect(known).not.toMatch(/(^|\D)0(\D|$)/)

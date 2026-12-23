@@ -93,7 +93,7 @@ describe('AppraisalResults table copy with a type of unknown volume', () => {
 
     const rows = (present(writeText.mock.calls[0])[0] as string).split('\n').map(row => row.split('\t'))
     expect(present(rows[1])[2]).toBe('Unknown')
-    expect(present(rows[2])[2]).toBe('20 m3')
+    expect(present(rows[2])[2]).toBe('20 m³')
     expect(present(rows[3])[2]).toBe('Unknown')
   })
 })

@@ -251,6 +251,15 @@ describe('MiningOperationList, archive', () => {
     })
   })
 
+  it('writes the archive date in EVE time with the EVE suffix like the cards', async () => {
+    route.query = { tab: 'archive' }
+    answerLists([], [settledG1Operation()])
+
+    const wrapper = await mountList(ARIA_OF_C1)
+
+    expect(archiveRowOf(wrapper, 'Anomalie Spodumain — 20:00')?.text()).toContain('2026-11-05 23:35 EVE')
+  })
+
   it('links the linked moon from the operation card and from the archive row, and offers no moon link without chunk', async () => {
     const linkedChunk = { id: '0195f3a0-2740-7000-8000-000000000103', moonId: 40_302_003, moonName: 'Ihakana II - Moon 1', structureId: 1_035_000_000_102, structureName: 'Ihakana - Deep Core Tatara', chunkArrivalTime: '2026-11-05T17:00:00+00:00' }
     answerLists([g1Operation({ chunkId: linkedChunk.id, chunk: linkedChunk }), startedSpodumainOperation({ id: OPERATION_P2, label: P2_LABEL })], [])
