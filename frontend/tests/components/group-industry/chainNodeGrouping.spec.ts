@@ -98,6 +98,25 @@ describe('groupChainNodes', () => {
     expect(idsOf(groups)).toEqual([['with-runs'], ['no-runs-1', 'no-runs-2'], ['untyped-1', 'untyped-2'], ['named-merlin'], ['named-punisher']])
   })
 
+  it('does not merge nodes whose fields only collide once flattened', () => {
+    const groups = groupChainNodes([
+      rifter('flat-1', { typeId: 603, typeName: '3X' }),
+      rifter('flat-2', { typeId: 60, typeName: '33X' }),
+      rifter('empty-name', { typeId: null, typeName: '' }),
+      rifter('null-name', { typeId: null, typeName: null }),
+      rifter('zero-runs', { runs: 0 }),
+      rifter('null-runs', { runs: null }),
+    ])
+
+    expect(idsOf(groups)).toEqual([['flat-1'], ['flat-2'], ['empty-name'], ['null-name'], ['zero-runs'], ['null-runs']])
+  })
+
+  it('never merges two sale nodes with identical fields', () => {
+    const sale = { stage: 'sale', typeId: null, typeName: null, activity: null, runs: null, status: 'active' } as const
+
+    expect(idsOf(groupChainNodes([chainNode({ ...sale, id: 'sale-1' }), chainNode({ ...sale, id: 'sale-2' })]))).toEqual([['sale-1'], ['sale-2']])
+  })
+
   it('orders the groups by first appearance and gives a lone node a group of one', () => {
     const groups = groupChainNodes([
       rifter('rifter-1'),
