@@ -4,6 +4,11 @@ import HudTooltip from '@/components/common/HudTooltip.vue'
 const TIP = 'Skills are read from ESI'
 const TRIGGER = 'button[type="button"]'
 const PANEL = '[role="tooltip"]'
+const HOVER_CLOSE_WINDOW_MS = 1_000
+
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 function mountTooltip() {
   return mount(HudTooltip, {
@@ -34,24 +39,32 @@ describe('HudTooltip', () => {
     expect(wrapper.find(TRIGGER).attributes('aria-describedby')).toBe(panel.attributes('id'))
   })
 
-  it('opens on hover and closes when the pointer leaves', async () => {
+  it('opens on hover and closes shortly after the pointer leaves', async () => {
+    vi.useFakeTimers()
     const wrapper = mountTooltip()
 
     await wrapper.find(TRIGGER).trigger('mouseenter')
     expect(wrapper.find(PANEL).exists()).toBe(true)
 
     await wrapper.find(TRIGGER).trigger('mouseleave')
+    await vi.advanceTimersByTimeAsync(HOVER_CLOSE_WINDOW_MS)
     expect(wrapper.find(PANEL).exists()).toBe(false)
   })
 
   it('stays open while the pointer is on the panel', async () => {
+    vi.useFakeTimers()
     const wrapper = mountTooltip()
 
     await wrapper.find(TRIGGER).trigger('mouseenter')
     await wrapper.find(TRIGGER).trigger('mouseleave')
     await wrapper.find(PANEL).trigger('mouseenter')
+    await vi.advanceTimersByTimeAsync(HOVER_CLOSE_WINDOW_MS)
 
     expect(wrapper.find(PANEL).exists()).toBe(true)
+
+    await wrapper.find(PANEL).trigger('mouseleave')
+    await vi.advanceTimersByTimeAsync(HOVER_CLOSE_WINDOW_MS)
+    expect(wrapper.find(PANEL).exists()).toBe(false)
   })
 
   it('closes on blur', async () => {
