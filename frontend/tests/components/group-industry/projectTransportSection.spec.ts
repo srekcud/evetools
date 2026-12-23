@@ -10,7 +10,7 @@ const NOW = Date.parse(COMPANION_NOW)
 const SECTION = '[data-testid="project-section-transport"]'
 const TOGGLE = '[data-testid="project-section-toggle-transport"]'
 const COUNT = '[data-testid="transport-section-count"]'
-const SOURCING_BADGE_CLASSES = ['rounded', 'bg-slate-700', 'text-slate-400', 'text-xs', 'font-medium']
+const SOURCING_BADGE_CLASSES = ['rounded', 'bg-slate-700', 'text-slate-300', 'text-xs', 'font-medium']
 const LONG_STATION_NAME = 'Perimeter VII (Extraordinarily Long Orbit Designation) - Tranquility Trading Tower Annex of the Northern Logistics Consortium'
 const LEG = '[data-testid="transport-leg"]'
 const LEG_ROUTE = '[data-testid="transport-leg-route"]'
