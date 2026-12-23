@@ -80,7 +80,7 @@ async function mountCorporationAssetsRefreshing() {
   await flushPromises()
   wrapper.findComponent(AssetsFilterBar).vm.$emit('update:view-mode', 'corporation')
   await flushPromises()
-  const button = wrapper.findAll('button').find(candidate => candidate.text() === 'Refresh')
+  const button = wrapper.findAll('button').find(candidate => candidate.text() === 'Sync')
   await present(button).trigger('click')
   await flushPromises()
   return { wrapper, fetchMock, syncStore, button: present(button) }

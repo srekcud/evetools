@@ -99,7 +99,7 @@ function requestsTo(fetchMock: ReturnType<typeof vi.fn>, endpoint: string) {
 }
 
 async function clickRefresh(wrapper: ReturnType<typeof mount>) {
-  const button = wrapper.findAll('button').find(candidate => candidate.text() === 'Refresh')
+  const button = wrapper.findAll('button').find(candidate => candidate.text() === 'Sync')
   await present(button).trigger('click')
   await flushPromises()
 }

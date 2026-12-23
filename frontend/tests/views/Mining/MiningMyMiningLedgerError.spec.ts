@@ -47,7 +47,7 @@ async function mountMyMining(): Promise<VueWrapper> {
 }
 
 async function clickRefresh(wrapper: VueWrapper): Promise<void> {
-  const refresh = wrapper.findAll('button').find(button => button.text() === 'Refresh')
+  const refresh = wrapper.findAll('button').find(button => button.text() === 'Sync')
   expect(refresh, 'refresh button').toBeDefined()
   await refresh?.trigger('click')
   await flushPromises()

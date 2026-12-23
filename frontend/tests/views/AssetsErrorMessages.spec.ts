@@ -82,7 +82,7 @@ async function mountCorporationAssets(answers: Record<string, Answer>, locale: '
 }
 
 async function clickRefresh(wrapper: ReturnType<typeof mount>) {
-  const button = wrapper.findAll('button').find(candidate => ['Refresh', 'Actualiser', 'Rafraîchir'].includes(candidate.text()))
+  const button = wrapper.findAll('button').find(candidate => ['Sync', 'Synchroniser'].includes(candidate.text()))
   expect(button).toBeDefined()
   await present(button).trigger('click')
   await flushPromises()

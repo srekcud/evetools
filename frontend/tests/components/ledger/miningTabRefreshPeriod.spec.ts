@@ -23,7 +23,7 @@ async function mountTabAndClickRefresh(selectedDays: number) {
   const wrapper = mount(MiningTab, { props: { selectedDays }, global: { plugins: [i18nPlugin()] } })
   await flushPromises()
   vi.mocked(apiRequest).mockClear()
-  const refresh = wrapper.findAll('button').find(button => button.text() === 'Refresh')
+  const refresh = wrapper.findAll('button').find(button => button.text() === 'Sync')
   expect(refresh, 'refresh button').toBeDefined()
   await refresh?.trigger('click')
   await flushPromises()

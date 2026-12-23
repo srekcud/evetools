@@ -72,7 +72,7 @@ async function mountCorporationAssets(refreshAnswer: Record<string, unknown>, lo
 }
 
 async function clickRefresh(wrapper: ReturnType<typeof mount>) {
-  const button = wrapper.findAll('button').find(candidate => candidate.text() === 'Refresh')
+  const button = wrapper.findAll('button').find(candidate => candidate.text() === 'Sync')
   expect(button).toBeDefined()
   await present(button).trigger('click')
   await flushPromises()
@@ -110,7 +110,7 @@ describe('Corporation assets refresh answered with an error status', () => {
 
   it('shows the same fallback message in French', async () => {
     const { wrapper } = await mountCorporationAssets({ status: 'error' }, 'fr')
-    const button = wrapper.findAll('button').find(candidate => candidate.text() === 'Actualiser' || candidate.text() === 'Rafraîchir')
+    const button = wrapper.findAll('button').find(candidate => candidate.text() === 'Synchroniser')
     expect(button).toBeDefined()
 
     await present(button).trigger('click')

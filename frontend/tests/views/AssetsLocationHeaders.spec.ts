@@ -176,7 +176,7 @@ describe('Assets location headers', () => {
       asset(2, { locationName: ALPHA, cachedAt: '2026-11-13T11:48:00+00:00' }),
     ])
 
-    expect(wrapper.get('[data-testid="assets-freshness"]').text()).toBe('Synced 12min ago')
+    expect(wrapper.get('[data-testid="data-freshness"]').text()).toBe('Assets · 12min ago')
   })
 
   it('says the inventory was synced just now right after a sync', async () => {
@@ -184,13 +184,13 @@ describe('Assets location headers', () => {
       asset(1, { locationName: ALPHA, cachedAt: NOW.toISOString() }),
     ])
 
-    expect(wrapper.get('[data-testid="assets-freshness"]').text()).toBe('Synced just now')
+    expect(wrapper.get('[data-testid="data-freshness"]').text()).toBe('Assets · just now')
   })
 
-  it('shows no freshness without assets', async () => {
+  it('shows an unknown date without assets', async () => {
     const wrapper = await mountAssets([])
 
-    expect(wrapper.find('[data-testid="assets-freshness"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="data-freshness"]').text()).toBe('Assets · unknown date')
   })
 
   it('keeps the unresolved location badge on its header', async () => {
