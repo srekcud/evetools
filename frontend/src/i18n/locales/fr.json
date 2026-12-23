@@ -16,6 +16,7 @@
     "actions": {
       "save": "Enregistrer",
       "cancel": "Annuler",
+      "undo": "Annuler l'action",
       "delete": "Supprimer",
       "close": "Fermer",
       "add": "Ajouter",
@@ -3870,7 +3871,9 @@
       "memberAccepted": "Membre accepté",
       "requestRejected": "Demande refusée",
       "jobLinked": "Job lié",
-      "jobUnlinked": "Job délié"
+      "jobUnlinked": "Job délié",
+      "courierLinked": "Contrat de transport lié",
+      "courierUnlinked": "Contrat de transport délié"
     },
     "station": {
       "back": "Projets",
@@ -5206,7 +5209,11 @@
       "loadError": "Échec du chargement des suggestions d'achat",
       "linkError": "Échec du lien de la transaction",
       "addError": "Échec de l'ajout de l'achat",
-      "deleteError": "Échec de la suppression de l'achat"
+      "deleteError": "Échec de la suppression de l'achat",
+      "confirm": {
+        "deleteTitle": "Supprimer l'achat",
+        "deleteSubtitle": "Supprimer l'achat de {quantity} × {item} à {price} pièce ?"
+      }
     },
     "contribute": {
       "walletFirst": {
@@ -5306,6 +5313,11 @@
         "approvedCount": "Approuvés : {count}",
         "pendingCount": "En attente : {count}",
         "rejectedCount": "Rejetés : {count}"
+      },
+      "confirm": {
+        "rejectTitle": "Rejeter l'apport",
+        "rejectSubtitle": "Rejeter l'apport de {item} de {name} ?",
+        "rejectSubtitleNoItem": "Rejeter l'apport de {name} ?"
       },
       "own": {
         "edit": "Modifier",
@@ -5571,7 +5583,9 @@
         "demote": "Rétrograder",
         "kickTitle": "Exclure le membre",
         "kickSubtitle": "Retirer {name} du projet ?",
-        "kick": "Exclure"
+        "kick": "Exclure",
+        "rejectRequestTitle": "Refuser la demande",
+        "rejectRequestSubtitle": "Refuser la demande de {name} pour rejoindre le projet ?"
       },
       "corporationLogoAlt": "Logo de la corporation",
       "roles": {
@@ -6433,6 +6447,10 @@
         "reading": "Lecture"
       },
       "items": "{count} article | {count} articles",
+      "confirm": {
+        "removeTitle": "Retirer le container",
+        "removeSubtitle": "Retirer {name} de votre stock personnel ?"
+      },
       "remove": "Retirer",
       "itemIdLabel": "Item id du container",
       "itemIdHelp": "Le numéro qui identifie ce container précis, pas son type : l'item_id du container dans vos assets. Exemple : 1132401000099.",

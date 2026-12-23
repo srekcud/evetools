@@ -7,6 +7,7 @@ import { useEveImages } from '@/composables/useEveImages'
 import { useToast } from '@/composables/useToast'
 import { usePilotName } from '@/composables/usePilotName'
 import type { GroupContribution, ContributionType, ContributionStatus, EditContributionInput } from '@/stores/group-industry/types'
+import ConfirmModal from '@/components/common/ConfirmModal.vue'
 import IskInput from '@/components/common/IskInput.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import UnknownContributionValue from '@/components/group-industry/UnknownContributionValue.vue'
@@ -225,8 +226,22 @@ async function handleApproveAll(): Promise<void> {
   toastOutcome(t('groupIndustry.toasts.contributionsApproved'))
 }
 
-async function handleReject(id: string): Promise<void> {
-  await store.rejectContribution(props.projectId, id)
+const rejectedContribution = ref<GroupContribution | null>(null)
+
+const rejectionSubtitle = computed(() => {
+  const contribution = rejectedContribution.value
+  if (contribution === null) return undefined
+  const name = pilotName(contribution.memberCharacterName)
+  return contribution.bomItemTypeName === null
+    ? t('groupIndustry.contributions.confirm.rejectSubtitleNoItem', { name })
+    : t('groupIndustry.contributions.confirm.rejectSubtitle', { name, item: contribution.bomItemTypeName })
+})
+
+async function handleReject(): Promise<void> {
+  const contribution = rejectedContribution.value
+  if (contribution === null) return
+  rejectedContribution.value = null
+  await store.rejectContribution(props.projectId, contribution.id)
   toastOutcome(t('groupIndustry.toasts.contributionRejected'))
 }
 
@@ -517,7 +532,7 @@ onMounted(() => {
                   >{{ t(isDeliveryProposal(contrib) ? 'groupIndustry.contributions.table.confirmDelivery' : 'groupIndustry.contributions.table.approve') }}</button>
                   <button
                     class="px-2.5 py-1 rounded bg-red-600/20 text-red-400 text-xs font-medium hover:bg-red-600/30 transition-colors border border-red-600/30"
-                    @click="handleReject(contrib.id)"
+                    @click="rejectedContribution = contrib"
                   >{{ t('groupIndustry.contributions.table.reject') }}</button>
                 </div>
                 <div
@@ -535,7 +550,7 @@ onMounted(() => {
                 >
                   <button
                     class="px-2.5 py-1 rounded bg-red-600/20 text-red-400 text-xs font-medium hover:bg-red-600/30 transition-colors border border-red-600/30"
-                    @click="handleReject(contrib.id)"
+                    @click="rejectedContribution = contrib"
                   >{{ t('groupIndustry.contributions.table.reject') }}</button>
                 </div>
                 <span v-else-if="!contrib.switchableToJitaPrice" class="text-xs text-slate-500">--</span>
@@ -585,4 +600,15 @@ onMounted(() => {
   <div v-if="store.error" class="mt-4 bg-red-500/10 border border-red-500/20 rounded-xl p-4">
     <p class="text-sm text-red-400">{{ store.error }}</p>
   </div>
+
+  <ConfirmModal
+    :show="rejectedContribution !== null"
+    :title="t('groupIndustry.contributions.confirm.rejectTitle')"
+    :subtitle="rejectionSubtitle"
+    :confirm-label="t('groupIndustry.contributions.table.reject')"
+    confirm-color="red"
+    icon="delete"
+    @confirm="handleReject"
+    @cancel="rejectedContribution = null"
+  />
 </template>

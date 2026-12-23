@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import { ApiError } from '@/services/api'
 import { useToast } from '@/composables/useToast'
-import type { AvailableJob, BomItem, CharacterMatchFailure, LineMatchFailure } from '@/stores/group-industry/types'
+import type { AvailableJob, BomItem, CharacterMatchFailure, JobMatch, LineMatchFailure } from '@/stores/group-industry/types'
 import { linkRefusalOf } from './jobLinking'
 
 export function useProjectJobActions() {
@@ -92,11 +92,25 @@ export function useProjectJobActions() {
     }
   }
 
+  async function relinkJob(projectId: string, match: JobMatch): Promise<void> {
+    try {
+      await projectStore.linkJob(projectId, match.bomLineId, match.esiJobId, match.runs)
+      showToast(t('groupIndustry.toasts.jobLinked'), 'success')
+    } catch (e) {
+      showToast(linkFailureMessage(e), 'error')
+    }
+  }
+
   async function unlinkJob(projectId: string, matchId: string): Promise<void> {
     jobLinkError.value = null
+    const match = projectStore.bomItems
+      .flatMap(item => item.jobMatches ?? [])
+      .find(candidate => candidate.id === matchId)
     try {
       await projectStore.unlinkJob(projectId, matchId)
-      showToast(t('groupIndustry.toasts.jobUnlinked'), 'success')
+      showToast(t('groupIndustry.toasts.jobUnlinked'), 'success', match === undefined
+        ? {}
+        : { action: { label: t('common.actions.undo'), run: () => relinkJob(projectId, match) } })
     } catch (e) {
       jobLinkError.value = failureMessage(e, 'groupIndustry.jobs.unlinkError')
       showToast(jobLinkError.value, 'error')

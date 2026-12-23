@@ -16,6 +16,7 @@
     "actions": {
       "save": "Save",
       "cancel": "Cancel",
+      "undo": "Undo",
       "delete": "Delete",
       "close": "Close",
       "add": "Add",
@@ -3870,7 +3871,9 @@
       "memberAccepted": "Member accepted",
       "requestRejected": "Request rejected",
       "jobLinked": "Job linked",
-      "jobUnlinked": "Job unlinked"
+      "jobUnlinked": "Job unlinked",
+      "courierLinked": "Courier contract linked",
+      "courierUnlinked": "Courier contract unlinked"
     },
     "station": {
       "back": "Projects",
@@ -5206,7 +5209,11 @@
       "loadError": "Failed to load the purchase suggestions",
       "linkError": "Failed to link the transaction",
       "addError": "Failed to add the purchase",
-      "deleteError": "Failed to delete the purchase"
+      "deleteError": "Failed to delete the purchase",
+      "confirm": {
+        "deleteTitle": "Delete purchase",
+        "deleteSubtitle": "Delete the purchase of {quantity} × {item} at {price} each?"
+      }
     },
     "contribute": {
       "walletFirst": {
@@ -5306,6 +5313,11 @@
         "approvedCount": "Approved: {count}",
         "pendingCount": "Pending: {count}",
         "rejectedCount": "Rejected: {count}"
+      },
+      "confirm": {
+        "rejectTitle": "Reject contribution",
+        "rejectSubtitle": "Reject the contribution of {item} from {name}?",
+        "rejectSubtitleNoItem": "Reject the contribution from {name}?"
       },
       "own": {
         "edit": "Edit",
@@ -5571,7 +5583,9 @@
         "demote": "Demote",
         "kickTitle": "Kick Member",
         "kickSubtitle": "Remove {name} from the project?",
-        "kick": "Kick"
+        "kick": "Kick",
+        "rejectRequestTitle": "Reject join request",
+        "rejectRequestSubtitle": "Reject the request of {name} to join the project?"
       },
       "corporationLogoAlt": "Corporation logo",
       "roles": {
@@ -6433,6 +6447,10 @@
         "reading": "Reading"
       },
       "items": "{count} item | {count} items",
+      "confirm": {
+        "removeTitle": "Remove container",
+        "removeSubtitle": "Remove {name} from your personal stock?"
+      },
       "remove": "Remove",
       "itemIdLabel": "Container item id",
       "itemIdHelp": "The number that identifies this one container, not its type: the item_id of the container in your assets. Example: 1132401000099.",

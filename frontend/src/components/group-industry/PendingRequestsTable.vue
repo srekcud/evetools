@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import ConfirmModal from '@/components/common/ConfirmModal.vue'
 import DataTable from '@/components/common/DataTable.vue'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useGroupDistributionStore } from '@/stores/group-industry/distribution'
 import { useFormatters } from '@/composables/useFormatters'
@@ -46,7 +47,12 @@ async function handleAccept(member: GroupMember): Promise<void> {
   toastOutcome(t('groupIndustry.toasts.memberAccepted'))
 }
 
-async function handleReject(member: GroupMember): Promise<void> {
+const rejectedMember = ref<GroupMember | null>(null)
+
+async function handleReject(): Promise<void> {
+  const member = rejectedMember.value
+  if (member === null) return
+  rejectedMember.value = null
   await store.kickMember(props.projectId, member.id)
   toastOutcome(t('groupIndustry.toasts.requestRejected'))
 }
@@ -121,7 +127,7 @@ async function handleReject(member: GroupMember): Promise<void> {
                   >{{ t('groupIndustry.members.acceptRequest') }}</button>
                   <button
                     class="px-3 py-1.5 rounded bg-red-600/20 text-red-400 text-xs font-medium hover:bg-red-600/30 transition-colors border border-red-600/30"
-                    @click="handleReject(member)"
+                    @click="rejectedMember = member"
                   >{{ t('groupIndustry.members.rejectRequest') }}</button>
                 </div>
                 <span v-else class="text-xs text-slate-500">--</span>
@@ -132,4 +138,15 @@ async function handleReject(member: GroupMember): Promise<void> {
       </DataTable>
     </div>
   </div>
+
+  <ConfirmModal
+    :show="rejectedMember !== null"
+    :title="t('groupIndustry.members.confirm.rejectRequestTitle')"
+    :subtitle="rejectedMember !== null ? t('groupIndustry.members.confirm.rejectRequestSubtitle', { name: pilotName(rejectedMember.characterName) }) : undefined"
+    :confirm-label="t('groupIndustry.members.rejectRequest')"
+    confirm-color="red"
+    icon="delete"
+    @confirm="handleReject"
+    @cancel="rejectedMember = null"
+  />
 </template>

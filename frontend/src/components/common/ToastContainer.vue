@@ -1,9 +1,14 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { useToast } from '@/composables/useToast'
+import { useToast, type Toast } from '@/composables/useToast'
 
 const { t } = useI18n()
 const { toasts, dismissToast } = useToast()
+
+async function runAction(toast: Toast): Promise<void> {
+  dismissToast(toast.id)
+  await toast.action?.run()
+}
 </script>
 
 <template>
@@ -30,6 +35,13 @@ const { toasts, dismissToast } = useToast()
           <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
         </span>
         <p class="text-sm font-medium">{{ toast.message }}</p>
+        <button
+          v-if="toast.action"
+          type="button"
+          data-testid="toast-action"
+          class="shrink-0 px-2 py-1 rounded border border-current text-xs font-semibold uppercase tracking-wider hover:bg-white/10 transition-colors cursor-pointer"
+          @click="runAction(toast)"
+        >{{ toast.action.label }}</button>
         <button
           type="button"
           class="shrink-0 -mr-1 p-1 rounded opacity-70 hover:opacity-100 transition-opacity cursor-pointer"

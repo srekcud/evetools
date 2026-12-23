@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ConfirmModal from '@/components/common/ConfirmModal.vue'
 import { useFactoryStore } from '@/stores/industry/factory'
 import type { PersonalStockContainer } from '@/stores/industry/types'
 
@@ -18,6 +19,15 @@ function reasonOf(container: PersonalStockContainer): string {
 
 function placeOf(container: PersonalStockContainer): string {
   return [container.divisionName, container.stationName].filter((part): part is string => part !== null).join(' · ')
+}
+
+const removedContainer = ref<PersonalStockContainer | null>(null)
+
+async function removeConfirmed(): Promise<void> {
+  const container = removedContainer.value
+  if (container === null) return
+  removedContainer.value = null
+  await store.removeContainer(container.id)
 }
 
 async function declare(): Promise<void> {
@@ -62,7 +72,7 @@ onMounted(() => store.fetchPersonalContainers())
                 type="button"
                 data-testid="factory-container-remove"
                 class="px-3 py-1 bg-slate-700 hover:bg-slate-600 rounded-lg text-slate-200 text-xs transition-colors"
-                @click="store.removeContainer(container.id)"
+                @click="removedContainer = container"
               >{{ t('industryFactory.personalStock.remove') }}</button>
             </td>
           </tr>
@@ -91,5 +101,16 @@ onMounted(() => store.fetchPersonalContainers())
     </form>
     <p id="factory-container-item-id-help" class="mt-2 text-xs text-slate-400">{{ t('industryFactory.personalStock.itemIdHelp') }}</p>
     <p v-if="store.declareError" data-testid="factory-container-error" role="alert" class="mt-2 text-sm text-red-400">{{ store.declareError }}</p>
+
+    <ConfirmModal
+      :show="removedContainer !== null"
+      :title="t('industryFactory.personalStock.confirm.removeTitle')"
+      :subtitle="removedContainer !== null ? t('industryFactory.personalStock.confirm.removeSubtitle', { name: removedContainer.name }) : undefined"
+      :confirm-label="t('industryFactory.personalStock.remove')"
+      confirm-color="red"
+      icon="delete"
+      @confirm="removeConfirmed"
+      @cancel="removedContainer = null"
+    />
   </section>
 </template>

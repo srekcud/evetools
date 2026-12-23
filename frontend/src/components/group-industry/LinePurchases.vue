@@ -5,11 +5,12 @@ import { useGroupProjectStore } from '@/stores/group-industry/project'
 import { useSyncStore } from '@/stores/sync'
 import { useFormatters } from '@/composables/useFormatters'
 import BaseModal from '@/components/common/BaseModal.vue'
+import ConfirmModal from '@/components/common/ConfirmModal.vue'
 import IskInput from '@/components/common/IskInput.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import WalletReadingChips from '@/components/group-industry/WalletReadingChips.vue'
 import WalletRefreshButton from '@/components/group-industry/WalletRefreshButton.vue'
-import type { BomItem, PurchaseSuggestion, WalletReading } from '@/stores/group-industry/types'
+import type { BomItem, ProjectPurchase, PurchaseSuggestion, WalletReading } from '@/stores/group-industry/types'
 
 const props = defineProps<{
   item: BomItem
@@ -196,9 +197,24 @@ async function addManualPurchase(): Promise<void> {
   }
 }
 
-async function deletePurchase(purchaseId: string): Promise<void> {
+const deletedPurchase = ref<ProjectPurchase | null>(null)
+
+const deletionSubtitle = computed(() => {
+  const purchase = deletedPurchase.value
+  if (purchase === null) return undefined
+  return t('groupIndustry.purchases.confirm.deleteSubtitle', {
+    quantity: formatNumber(purchase.quantity, 0),
+    item: props.item.typeName,
+    price: formatIsk(purchase.unitPrice, 1),
+  })
+})
+
+async function deletePurchase(): Promise<void> {
+  const purchase = deletedPurchase.value
+  if (purchase === null) return
+  deletedPurchase.value = null
   await submitPurchase(
-    projectId => projectStore.deletePurchase(projectId, purchaseId),
+    projectId => projectStore.deletePurchase(projectId, purchase.id),
     'groupIndustry.purchases.deleteError',
   )
 }
@@ -225,10 +241,10 @@ async function deletePurchase(purchaseId: string): Promise<void> {
           :disabled="isSubmitting"
           :aria-label="t('common.actions.delete')"
           :title="t('common.actions.delete')"
-          @click="deletePurchase(purchase.id)"
+          @click="deletedPurchase = purchase"
         >
           <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
           </svg>
         </button>
       </li>
@@ -421,5 +437,16 @@ async function deletePurchase(purchaseId: string): Promise<void> {
         </section>
       </div>
     </BaseModal>
+
+    <ConfirmModal
+      :show="deletedPurchase !== null"
+      :title="t('groupIndustry.purchases.confirm.deleteTitle')"
+      :subtitle="deletionSubtitle"
+      :confirm-label="t('common.actions.delete')"
+      confirm-color="red"
+      icon="delete"
+      @confirm="deletePurchase"
+      @cancel="deletedPurchase = null"
+    />
   </div>
 </template>

@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useEveImages } from '@/composables/useEveImages'
 import { useFormatters } from '@/composables/useFormatters'
+import { useToast } from '@/composables/useToast'
 import { useGroupCourierStore } from '@/stores/group-industry/courier'
 import type { CourierCandidate, CourierQuoteStatus, CourierTransportState, CourierUnknownOriginLine } from '@/stores/group-industry/types'
 import { useSyncStore } from '@/stores/sync'
@@ -33,12 +34,34 @@ const { formatIskFull, formatNumber, formatDateTime } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
 const syncStore = useSyncStore()
 const courierStore = useGroupCourierStore()
+const { showToast } = useToast()
 
 const copied = ref(false)
 const copyError = ref<string | null>(null)
 let copiedTimer: ReturnType<typeof setTimeout> | null = null
 
 const courier = computed(() => courierStore.courier)
+
+async function relinkContract(contractId: number): Promise<void> {
+  await courierStore.linkContract(props.projectId, contractId)
+  if (courierStore.error !== null) {
+    showToast(courierStore.error, 'error')
+    return
+  }
+  showToast(t('groupIndustry.toasts.courierLinked'), 'success')
+}
+
+async function unlinkContract(): Promise<void> {
+  const contractId = courier.value?.contract?.contractId
+  await courierStore.unlinkContract(props.projectId)
+  if (courierStore.error !== null) {
+    showToast(courierStore.error, 'error')
+    return
+  }
+  showToast(t('groupIndustry.toasts.courierUnlinked'), 'success', contractId === undefined
+    ? {}
+    : { action: { label: t('common.actions.undo'), run: () => relinkContract(contractId) } })
+}
 
 const hasQuote = computed(() => courier.value !== null && courier.value.quoteStatus !== 'no_purchases')
 
@@ -271,7 +294,7 @@ onBeforeUnmount(() => {
               data-testid="courier-unlink"
               :disabled="courierStore.saving"
               class="px-3 py-1.5 rounded border border-slate-600 text-xs uppercase tracking-wider text-slate-300 hover:bg-slate-700/50 disabled:opacity-50"
-              @click="courierStore.unlinkContract(projectId)"
+              @click="unlinkContract"
             >{{ t('groupIndustry.courier.unlink') }}</button>
           </div>
           <dl class="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-400">
