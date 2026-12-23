@@ -8,7 +8,15 @@ const politeRevision = ref(0)
 const assertiveRevision = ref(0)
 
 export function useAnnouncer() {
-  function announce(_message: string, _priority: AnnouncementPriority = 'polite'): void {}
+  function announce(message: string, priority: AnnouncementPriority = 'polite'): void {
+    if (priority === 'assertive') {
+      assertiveMessage.value = message
+      assertiveRevision.value++
+      return
+    }
+    politeMessage.value = message
+    politeRevision.value++
+  }
 
   return { announce, politeMessage, assertiveMessage, politeRevision, assertiveRevision }
 }

@@ -2,6 +2,9 @@ import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { useAuthStore } from './auth'
 import { safeJsonParse } from '@/services/api'
+import { i18n } from '@/i18n'
+import { SILENT_SYNC_TYPES, SYNC_TITLE_KEYS } from '@/constants/syncTitles'
+import { useAnnouncer } from '@/composables/useAnnouncer'
 
 export type SyncStatus = 'idle' | 'started' | 'in_progress' | 'completed' | 'error' | 'unknown'
 
@@ -141,8 +144,25 @@ export const useSyncStore = defineStore('sync', () => {
     return openEventSource(tokenData)
   }
 
+  function announceTerminalEvent(event: SyncProgress) {
+    if (SILENT_SYNC_TYPES.has(event.syncType)) return
+
+    const { t, te } = i18n.global
+    const titleKey = SYNC_TITLE_KEYS[event.syncType]
+    const sync = titleKey !== undefined && te(titleKey) ? t(titleKey) : event.syncType
+    const { announce } = useAnnouncer()
+
+    if (event.status === 'error') {
+      announce(t('common.announcements.syncError', { sync }), 'assertive')
+      return
+    }
+    announce(t('common.announcements.syncCompleted', { sync }))
+  }
+
   function countTerminalEvent(event: SyncProgress) {
     if (event.status !== 'completed' && event.status !== 'error') return
+
+    announceTerminalEvent(event)
 
     terminalEventCounts.value = {
       ...terminalEventCounts.value,

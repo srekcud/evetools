@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useGroupContributionStore } from '@/stores/group-industry/contribution'
 import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
+import { useToast } from '@/composables/useToast'
 import { usePilotName } from '@/composables/usePilotName'
 import type { GroupContribution, ContributionType, ContributionStatus, EditContributionInput } from '@/stores/group-industry/types'
 import IskInput from '@/components/common/IskInput.vue'
@@ -19,6 +20,7 @@ const props = defineProps<{
 }>()
 
 const store = useGroupContributionStore()
+const { showToast } = useToast()
 const { formatIsk, formatNumber } = useFormatters()
 const { getCharacterPortraitUrl, getTypeIconUrl, onImageError } = useEveImages()
 const { pilotName } = usePilotName()
@@ -197,8 +199,17 @@ async function confirmWithdrawal(id: string): Promise<void> {
   if (withdrawn || store.error !== null) withdrawingId.value = null
 }
 
+function toastOutcome(successMessage: string): void {
+  if (store.error !== null) {
+    showToast(store.error, 'error')
+    return
+  }
+  showToast(successMessage, 'success')
+}
+
 async function handleApprove(id: string): Promise<void> {
   await store.approveContribution(props.projectId, id)
+  toastOutcome(t('groupIndustry.toasts.contributionApproved'))
 }
 
 const isApprovingAll = ref(false)
@@ -211,10 +222,12 @@ async function handleApproveAll(): Promise<void> {
   isApprovingAll.value = true
   await store.approveContributions(props.projectId, approvableContributions.value.map(c => c.id))
   isApprovingAll.value = false
+  toastOutcome(t('groupIndustry.toasts.contributionsApproved'))
 }
 
 async function handleReject(id: string): Promise<void> {
   await store.rejectContribution(props.projectId, id)
+  toastOutcome(t('groupIndustry.toasts.contributionRejected'))
 }
 
 async function handleReopen(id: string): Promise<void> {

@@ -5,6 +5,7 @@ import { dateFormat } from '@/composables/useFormatters'
 import { useAuthStore } from '@/stores/auth'
 import { useStartupRefreshStore } from '@/stores/startupRefresh'
 import ToastContainer from '@/components/common/ToastContainer.vue'
+import LiveAnnouncer from '@/components/common/LiveAnnouncer.vue'
 import StartupRefreshScreen from '@/components/startup/StartupRefreshScreen.vue'
 import MiningCompanionHost from '@/components/mining-site/MiningCompanionHost.vue'
 import GroupCompanionHost from '@/components/group-industry/GroupCompanionHost.vue'
@@ -27,6 +28,7 @@ watch(canRefreshAtStartup, (canRefresh) => {
   <RouterView :key="dateFormat" />
   <StartupRefreshScreen />
   <ToastContainer />
+  <LiveAnnouncer />
   <MiningCompanionHost />
   <GroupCompanionHost />
   <PiCompanionHost />

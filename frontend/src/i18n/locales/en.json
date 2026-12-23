@@ -69,7 +69,14 @@
       "deleteFailed": "Failed to delete",
       "syncFailed": "Sync failed"
     },
-    "deletedPilot": "Deleted pilot"
+    "deletedPilot": "Deleted pilot",
+    "announcements": {
+      "syncCompleted": "{sync} sync finished.",
+      "syncError": "{sync} sync failed."
+    },
+    "clipboard": {
+      "copyFailed": "The clipboard refused the copy: select the text and copy it by hand."
+    }
   },
   "a11y": {
     "remove": "Remove",
@@ -3799,6 +3806,17 @@
     }
   },
   "groupIndustry": {
+    "toasts": {
+      "projectSaved": "Project saved",
+      "projectDeleted": "Project deleted",
+      "contributionApproved": "Contribution approved",
+      "contributionsApproved": "Contributions approved",
+      "contributionRejected": "Contribution rejected",
+      "memberAccepted": "Member accepted",
+      "requestRejected": "Request rejected",
+      "jobLinked": "Job linked",
+      "jobUnlinked": "Job unlinked"
+    },
     "station": {
       "back": "Projects",
       "backToProject": "Back to the project",

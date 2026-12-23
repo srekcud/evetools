@@ -27,6 +27,7 @@ import { summarizeVolume, type VolumeSummary } from '@/utils/assetVolume'
 import { locateContainer, projectPinnedFirst } from '@/utils/pinnedContainers'
 import MainLayout from '@/layouts/MainLayout.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
+import SyncProgressBar from '@/components/common/SyncProgressBar.vue'
 import AssetsFilterBar from '@/components/assets/AssetsFilterBar.vue'
 import AssetsStatsCards from '@/components/assets/AssetsStatsCards.vue'
 import AssetSafetyBlock from '@/components/assets/AssetSafetyBlock.vue'
@@ -1009,12 +1010,7 @@ watch([selectedCharacterId, viewMode], (_current, previous) => {
               <span class="text-sm text-slate-300">{{ currentSyncProgress.message || t('assets.syncing') }}</span>
               <span v-if="currentSyncProgress.progress !== null" class="text-sm text-cyan-400 font-mono">{{ currentSyncProgress.progress }}%</span>
             </div>
-            <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
-              <div
-                class="h-full bg-linear-to-r from-cyan-500 to-cyan-400 transition-all duration-300"
-                :style="{ width: (currentSyncProgress.progress ?? 0) + '%' }"
-              ></div>
-            </div>
+            <SyncProgressBar :progress="currentSyncProgress.progress" :label="currentSyncProgress.message || t('assets.syncing')" />
           </div>
         </div>
 
