@@ -7,6 +7,9 @@
     "unknownName": "Unknown name",
     "unknownValue": "Unknown value",
     "unknownValueWithReason": "Unknown value: {reason}",
+    "summaryBand": {
+      "partial": "partial: {count} without value"
+    },
     "iskInput": {
       "invalid": "Invalid value: a number, optionally with k, m or b (e.g. 1.5m)"
     },

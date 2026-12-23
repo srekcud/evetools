@@ -88,14 +88,14 @@ describe('SummaryBand', () => {
   })
 
   it.each([
-    ['en', `partial: ${MISSING_PRICES} without value`],
-    ['fr', `partiel : ${MISSING_PRICES} sans valeur`],
-  ] as const)('writes the partial sum inside the value itself, not in the note (%s)', (locale, partialText) => {
+    ['en', '1.50 M', `partial: ${MISSING_PRICES} without value`],
+    ['fr', '1,50 M', `partiel : ${MISSING_PRICES} sans valeur`],
+  ] as const)('writes the partial sum inside the value itself, not in the note (%s)', (locale, amountText, partialText) => {
     const wrapper = mountBand([cell({ key: 'wallet', missingCount: MISSING_PRICES, note: 'All characters' })], locale)
 
     const wallet = wrapper.get('[data-testid="summary-band-cell-wallet"]')
     const value = wallet.get('[data-testid="summary-band-value"]')
-    expect(value.text()).toContain(WALLET_TEXT)
+    expect(value.text()).toContain(amountText)
     expect(value.text()).toContain(partialText)
     expect(wallet.text().split(partialText)).toHaveLength(2)
   })
