@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 import IntelCheckbox from '@/components/intel/IntelCheckbox.vue'
 import IntelSegmented from '@/components/intel/IntelSegmented.vue'
 import IntelSystemPicker from '@/components/intel/IntelSystemPicker.vue'
-import { LABEL_CLASS } from '@/components/intel/intelStyles'
+import { BUTTON_DEFAULT_CLASS, LABEL_CLASS } from '@/components/intel/intelStyles'
 import { INTEL_MAP_RANGES } from '@/stores/intelMap'
 import type { IntelMapRange, OwnCharacter, SolarSystemChoice } from '@/types/intel'
 
@@ -16,6 +16,7 @@ defineProps<{
 const emit = defineEmits<{
   selectCharacter: [eveCharacterId: number]
   chooseSystem: [system: SolarSystemChoice]
+  detach: []
 }>()
 
 const range = defineModel<IntelMapRange>('range', { required: true })
@@ -62,5 +63,6 @@ function onCharacterChange(event: Event): void {
       <IntelCheckbox v-model="showKills" :label="t('intel.map.layers.kills')" />
       <IntelCheckbox v-model="showJumps" :label="t('intel.map.layers.jumps')" />
     </fieldset>
+    <button type="button" :class="[BUTTON_DEFAULT_CLASS, 'ml-auto']" :title="t('intelCompanion.openTitle')" data-testid="intel-companion-open" @click="emit('detach')">{{ t('intelCompanion.detach') }}</button>
   </div>
 </template>

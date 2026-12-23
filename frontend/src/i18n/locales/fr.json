@@ -7213,7 +7213,70 @@
     "replaced": {
       "mining": "Le compagnon de minage a été fermé : le navigateur n'autorise qu'une seule fenêtre détachée par onglet.",
       "group": "Le compagnon de groupe a été fermé : le navigateur n'autorise qu'une seule fenêtre détachée par onglet.",
-      "pi": "Le compagnon PI a été fermé : le navigateur n'autorise qu'une seule fenêtre détachée par onglet."
+      "pi": "Le compagnon PI a été fermé : le navigateur n'autorise qu'une seule fenêtre détachée par onglet.",
+      "intel": "Le compagnon Intel a été fermé : le navigateur n'autorise qu'une seule fenêtre détachée par onglet."
+    }
+  },
+  "intelCompanion": {
+    "windowTitle": "EVE Tools · compagnon Intel",
+    "openTitle": "Ouvrir le compagnon Intel dans une fenêtre détachée (touche D)",
+    "detach": "Détacher",
+    "sizeGroup": "Taille de la fenêtre",
+    "sizes": {
+      "bar": "Barre",
+      "compact": "Compact",
+      "detail": "Détail"
+    },
+    "sizesShort": {
+      "bar": "B",
+      "compact": "C",
+      "detail": "D"
+    },
+    "jumps": "{count} sauts | {count} saut | {count} sauts",
+    "header": {
+      "positionUnknown": "position inconnue",
+      "character": "Personnage",
+      "noCharacter": "Aucun personnage : ajoutez-en un dans la page Personnages."
+    },
+    "reader": {
+      "live": "direct",
+      "permission": "permission requise",
+      "stopped": "lecture arrêtée"
+    },
+    "threat": {
+      "none": "Aucune menace signalée",
+      "route": "Route",
+      "routeTitle": "Poser l'itinéraire vers {system} en jeu"
+    },
+    "bar": {
+      "headlineTitle": "Sauts · système · hostiles · âge"
+    },
+    "map": {
+      "hidden": "Carte masquée : la position du personnage est inconnue.",
+      "focusedOn": "Carte centrée sur {system}",
+      "recenter": "Mon système"
+    },
+    "reports": {
+      "focus": "Centrer la carte sur {system}"
+    },
+    "bridges": {
+      "title": "Ponts à moins de {count} sauts",
+      "empty": "Aucun pont à moins de {count} sauts.",
+      "routeTo": "Poser l'itinéraire vers le pont de {system} en jeu"
+    },
+    "characters": {
+      "routeFailed": "La distance à la menace n'a pas pu être calculée : {cause}"
+    },
+    "folder": {
+      "none": "Aucun dossier Chatlogs choisi.",
+      "mainWindow": "Le dossier se choisit depuis la fenêtre principale, dans Intel > Sources.",
+      "choose": "Ouvrir Intel > Sources"
+    },
+    "alerts": {
+      "soundOff": "alertes sonores désactivées",
+      "mute": "Muet",
+      "muted": "Muet activé",
+      "muteTitle": "Couper le son des alertes jusqu'à la fin de cette session"
     }
   },
   "piCompanion": {

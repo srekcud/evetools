@@ -10,7 +10,7 @@ import { MAX_RANGE, useIntelMapStore } from '@/stores/intelMap'
 import { useIntelReportsStore } from '@/stores/intelReports'
 
 export function useIntelAlerts(): void {
-  const { alertSettings } = useIntelAlertSettings()
+  const { alertSettings, soundMutedForSession } = useIntelAlertSettings()
   const { reports } = storeToRefs(useIntelReportsStore())
   const intelStore = useIntelMapStore()
   const { ownCharacters } = storeToRefs(intelStore)
@@ -38,7 +38,7 @@ export function useIntelAlerts(): void {
     const decision = shouldAlert(report, ownCharacterJumps(report), alertSettings.value, lastAlertAtBySystem, Date.now())
     if (!decision.sound && !decision.notification) return
     lastAlertAtBySystem.set(report.system.id, Date.now())
-    if (decision.sound) void playAlertBeep()
+    if (decision.sound && !soundMutedForSession.value) void playAlertBeep()
     if (decision.notification) showNotification(report)
   }
 

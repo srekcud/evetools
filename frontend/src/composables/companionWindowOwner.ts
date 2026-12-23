@@ -5,7 +5,7 @@ export type CompanionOwner = 'mining' | 'group' | 'pi' | 'intel'
 
 export type CompanionWindowKind = 'pip' | 'popup'
 
-const OWNERS: readonly CompanionOwner[] = ['mining', 'group', 'pi']
+const OWNERS: readonly CompanionOwner[] = ['mining', 'group', 'pi', 'intel']
 
 const holders = new Map<CompanionOwner, () => void>()
 
