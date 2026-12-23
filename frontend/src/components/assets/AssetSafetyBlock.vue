@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { useFormatters } from '@/composables/useFormatters'
 import AssetVolumeBadge from '@/components/assets/AssetVolumeBadge.vue'
 import type { AssetSafetyLocation } from '@/utils/assetSafety'
 import type { VolumeSummary } from '@/utils/assetVolume'
@@ -15,9 +16,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
-function formatNumber(n: number): string {
-  return n.toLocaleString()
-}
+const { formatNumber } = useFormatters()
 </script>
 
 <template>

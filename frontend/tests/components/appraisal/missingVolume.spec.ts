@@ -81,7 +81,7 @@ describe('AppraisalResultsTable with a type of unknown volume', () => {
   })
 
   it('shows the known volume of the other item in cubic meters', () => {
-    expect(rowCells(mountTable(null, null), 1)[VOLUME_COLUMN]).toBe('20 m3')
+    expect(rowCells(mountTable(null, null), 1)[VOLUME_COLUMN]).toBe('20 m³')
   })
 
   it('shows a dash and not unknown for the Jita + import of an item with a known volume and no Jita price', () => {
@@ -96,7 +96,7 @@ describe('AppraisalResultsTable with a type of unknown volume', () => {
 
   it('shows the total volume and the Jita + import total when they are known', () => {
     const footerCells = mountTable(40, 68000).find('tfoot').findAll('td').map(cell => cell.text())
-    expect(footerCells[VOLUME_COLUMN]).toBe('40 m3')
+    expect(footerCells[VOLUME_COLUMN]).toBe('40 m³')
     expect(footerCells[JITA_WITH_IMPORT_COLUMN]).not.toBe('Unknown')
   })
 })
@@ -123,7 +123,7 @@ describe('AppraisalActions table copy with a type of unknown volume', () => {
     const rows = (present(writeText.mock.calls[0])[0] as string).split('\n').map(row => row.split('\t'))
     expect(present(rows[1])[VOLUME_COLUMN]).toBe('Unknown')
     expect(present(rows[1])[JITA_WITH_IMPORT_COLUMN]).toBe('Unknown')
-    expect(present(rows[2])[VOLUME_COLUMN]).toBe('20 m3')
+    expect(present(rows[2])[VOLUME_COLUMN]).toBe('20 m³')
     expect(present(rows[3])[JITA_WITH_IMPORT_COLUMN]).toBe('-')
   })
 })

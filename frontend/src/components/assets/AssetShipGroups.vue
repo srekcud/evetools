@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
 import { useTypeNames } from '@/composables/useTypeNames'
 import { formatEft, groupAssembledShips } from '@/utils/shipFit'
@@ -19,6 +20,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
+const { formatNumber } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
 const { typeNameLabel } = useTypeNames()
 
@@ -170,13 +172,13 @@ onBeforeUnmount(() => {
         <div v-if="group.fit.drones.length > 0">
           <div class="text-xs uppercase tracking-wide text-slate-500">{{ t('assets.shipGroups.drones') }}</div>
           <div v-for="stack in group.fit.drones" :key="stack.typeId" class="text-sm text-slate-300">
-            {{ typeNameLabel(stack.typeName, stack.typeId) }} <span class="font-mono text-slate-500">x{{ stack.quantity.toLocaleString() }}</span>
+            {{ typeNameLabel(stack.typeName, stack.typeId) }} <span class="font-mono text-slate-500">x{{ formatNumber(stack.quantity) }}</span>
           </div>
         </div>
         <div v-if="group.fit.cargo.length > 0">
           <div class="text-xs uppercase tracking-wide text-slate-500">{{ t('assets.shipGroups.cargo') }}</div>
           <div v-for="stack in group.fit.cargo" :key="stack.typeId" class="text-sm text-slate-300">
-            {{ typeNameLabel(stack.typeName, stack.typeId) }} <span class="font-mono text-slate-500">x{{ stack.quantity.toLocaleString() }}</span>
+            {{ typeNameLabel(stack.typeName, stack.typeId) }} <span class="font-mono text-slate-500">x{{ formatNumber(stack.quantity) }}</span>
           </div>
         </div>
       </div>

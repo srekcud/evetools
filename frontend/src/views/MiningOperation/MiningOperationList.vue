@@ -233,7 +233,7 @@ onMounted(async () => {
                     @click.stop
                   >{{ t('miningOperation.list.linkedChunk') }}</router-link>
                 </td>
-                <td class="px-3 py-2.5 font-mono text-xs text-cyan-200">{{ operation.archivedAt === null ? t('miningOperation.quantities.unknown') : formatEveDateTime(operation.archivedAt) }}</td>
+                <td class="px-3 py-2.5 font-mono text-xs text-cyan-200">{{ operation.archivedAt === null ? t('miningOperation.quantities.unknown') : `${formatEveDateTime(operation.archivedAt)} EVE` }}</td>
                 <td class="max-w-40 truncate px-3 py-2.5 text-slate-300" :title="operation.solarSystemName ?? ''">{{ operation.solarSystemName ?? t('miningOperation.start.systemNone') }}</td>
                 <td class="px-3 py-2.5 text-right font-mono text-slate-300">{{ operation.participantsCount }}</td>
                 <td class="px-3 py-2.5 text-right font-mono" :class="totalValueOf(operation) === null ? 'text-amber-300' : 'text-slate-100'">{{ amountText(totalValueOf(operation)) }}</td>

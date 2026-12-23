@@ -21,7 +21,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { formatNumber } = useFormatters()
+const { formatNumber, formatVolume } = useFormatters()
 const { copyText } = useClipboardCopy()
 
 const copiedJita = ref(false)
@@ -55,7 +55,7 @@ async function copyTable(): Promise<void> {
   const rows = props.mergedItems.map(i => [
     i.typeName,
     i.quantity,
-    i.totalVolume !== null ? formatNumber(i.totalVolume) + ' m3' : t('shopping.unknown'),
+    i.totalVolume !== null ? formatVolume(i.totalVolume) : t('shopping.unknown'),
     i.sellTotalWeighted != null ? formatNumber(i.sellTotalWeighted) : '-',
     i.buyTotalWeighted != null ? formatNumber(i.buyTotalWeighted) : '-',
     formatJitaWithImportForCopy(i),

@@ -108,7 +108,7 @@ function toggleTier(tier: string): void {
                     <span class="flex-1">{{ t('pi.production.products') }}</span>
                     <span v-if="tier.tier !== 'P0'" class="w-28 text-right">{{ t('pi.supply.inputs') }}</span>
                     <span class="w-14 text-right">{{ t('pi.supply.output') }}</span>
-                    <span class="w-20 text-right">ISK/j</span>
+                    <span class="w-20 text-right">{{ t('pi.production.iskPerDay') }}</span>
                     <span v-if="tier.tier !== 'P0'" class="w-24 text-right">{{ t('pi.supply.supply') }}</span>
                   </div>
                   <!-- Items -->

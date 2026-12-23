@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormatters } from '@/composables/useFormatters'
 import { Doughnut } from 'vue-chartjs'
 import {
   Chart as ChartJS,
@@ -22,6 +23,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
+const { formatNumber } = useFormatters()
 
 const TOP_N = 8
 
@@ -92,7 +94,7 @@ const chartOptions = computed(() => ({
           const value = context.raw as number
           const total = context.dataset.data.reduce((a: number, b: number) => a + b, 0)
           const pct = total > 0 ? ((value / total) * 100).toFixed(1) : '0'
-          return `  ${value.toLocaleString()} items (${pct}%)`
+          return `  ${formatNumber(value)} items (${pct}%)`
         },
       },
     },

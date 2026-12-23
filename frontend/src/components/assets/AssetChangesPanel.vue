@@ -10,7 +10,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const { formatDateTime } = useFormatters()
+const { formatDateTime, formatNumber } = useFormatters()
 
 const MINUS_SIGN = '−'
 
@@ -48,7 +48,7 @@ function sumOf(units: (change: AssetChange) => number): number {
 }
 
 function signedQuantity(delta: number): string {
-  const magnitude = Math.abs(delta).toLocaleString()
+  const magnitude = formatNumber(Math.abs(delta))
   return delta > 0 ? `+${magnitude}` : `${MINUS_SIGN}${magnitude}`
 }
 
@@ -74,8 +74,8 @@ function typeLabel(change: AssetChange): string {
       <span class="font-semibold text-slate-200">{{ t('assets.changes.title') }}</span>
       <span class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span data-testid="asset-changes-interval" class="text-slate-500">{{ interval }}</span>
-        <span data-testid="asset-changes-added" class="font-mono text-emerald-400">{{ t('assets.changes.added', { count: addedUnits.toLocaleString() }) }}</span>
-        <span data-testid="asset-changes-removed" class="font-mono text-red-400">{{ t('assets.changes.removed', { count: removedUnits.toLocaleString() }) }}</span>
+        <span data-testid="asset-changes-added" class="font-mono text-emerald-400">{{ t('assets.changes.added', { count: formatNumber(addedUnits) }) }}</span>
+        <span data-testid="asset-changes-removed" class="font-mono text-red-400">{{ t('assets.changes.removed', { count: formatNumber(removedUnits) }) }}</span>
       </span>
     </button>
     <p v-if="locations.length === 0" data-testid="asset-changes-empty" class="border-t border-slate-800 px-4 py-3 text-sm text-slate-400">{{ t('assets.changes.empty') }}</p>

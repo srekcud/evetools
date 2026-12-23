@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormatters } from '@/composables/useFormatters'
 import { Bar } from 'vue-chartjs'
 import {
   Chart as ChartJS,
@@ -43,25 +44,13 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { formatIsk, formatNumber, formatCompact } = useFormatters()
 
 const periods = [
   { days: 30, label: 'market.period.30d' },
   { days: 90, label: 'market.period.90d' },
   { days: 365, label: 'market.period.365d' },
 ]
-
-function formatPrice(value: number): string {
-  if (value >= 1_000_000_000) return (value / 1_000_000_000).toFixed(2) + 'B'
-  if (value >= 1_000_000) return (value / 1_000_000).toFixed(2) + 'M'
-  if (value >= 1_000) return (value / 1_000).toFixed(1) + 'K'
-  return value.toFixed(2)
-}
-
-function formatVolume(value: number): string {
-  if (value >= 1_000_000) return (value / 1_000_000).toFixed(1) + 'M'
-  if (value >= 1_000) return (value / 1_000).toFixed(1) + 'K'
-  return value.toFixed(0)
-}
 
 const crosshairPlugin: Plugin = {
   id: 'crosshair',
@@ -239,9 +228,9 @@ const chartOptions = computed((): ChartOptions<'bar'> => {
             const value = context.raw as number
             if (value == null) return ''
             if (context.dataset.label === volumeLabel.value) {
-              return `  ${volumeLabel.value}:  ${value.toLocaleString()}`
+              return `  ${volumeLabel.value}:  ${formatNumber(value)}`
             }
-            return `  ${context.dataset.label}:  ${formatPrice(value)} ISK`
+            return `  ${context.dataset.label}:  ${formatIsk(value)} ISK`
           },
         },
       },
@@ -264,7 +253,7 @@ const chartOptions = computed((): ChartOptions<'bar'> => {
         ticks: {
           color: CHART_COLORS.subtle,
           font: { family: 'JetBrains Mono', size: 10 },
-          callback: (value: string | number) => formatPrice(Number(value)),
+          callback: (value: string | number) => formatIsk(Number(value)),
           padding: 8,
         },
         border: { display: false },
@@ -275,7 +264,7 @@ const chartOptions = computed((): ChartOptions<'bar'> => {
         ticks: {
           color: CHART_COLORS.grid,
           font: { family: 'JetBrains Mono', size: 10 },
-          callback: (value: string | number) => formatVolume(Number(value)),
+          callback: (value: string | number) => formatCompact(Number(value)),
           padding: 8,
         },
         border: { display: false },

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { useFormatters } from '@/composables/useFormatters'
 import type { PinnedContainer } from '@/types'
 
 const props = defineProps<{
@@ -11,6 +12,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { formatNumber } = useFormatters()
 
 function open(): void {
   if (props.entry.found && props.entry.itemId !== null) {
@@ -33,6 +35,6 @@ function open(): void {
       </span>
       <span v-else class="block text-xs text-amber-400">{{ t('assets.pinned.notFound') }}</span>
     </span>
-    <span v-if="props.entry.itemCount !== null" class="shrink-0 text-xs font-mono text-cyan-400">{{ t('assets.itemsCount', { count: props.entry.itemCount.toLocaleString() }, props.entry.itemCount) }}</span>
+    <span v-if="props.entry.itemCount !== null" class="shrink-0 text-xs font-mono text-cyan-400">{{ t('assets.itemsCount', { count: formatNumber(props.entry.itemCount) }, props.entry.itemCount) }}</span>
   </button>
 </template>

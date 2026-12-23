@@ -10,7 +10,7 @@ import ErrorBanner from '@/components/common/ErrorBanner.vue'
 
 const { t } = useI18n()
 const authStore = useAuthStore()
-const { formatIsk, formatDate, formatDateTime } = useFormatters()
+const { formatIsk, formatDate, formatDateTime, formatNumber } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
 const { typeNameLabel } = useTypeNames()
 
@@ -436,7 +436,7 @@ function onAvailabilityChange() {
                   />
                   <div class="flex-1 min-w-0">
                     <p class="text-sm text-slate-300 truncate">{{ typeNameLabel(item.typeName, item.typeId) }}</p>
-                    <p class="text-xs text-slate-500">x{{ item.quantity.toLocaleString() }}</p>
+                    <p class="text-xs text-slate-500">x{{ formatNumber(item.quantity) }}</p>
                   </div>
                   <div class="text-right flex gap-4">
                     <div v-if="item.jitaPrice">

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref, computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormatters } from '@/composables/useFormatters'
 import { calculateMaxRuns, calculateDurationForRuns, formatDuration } from '@/composables/useProductionCalculator'
 
 const { t } = useI18n()
+const { formatNumber } = useFormatters()
 const uid = useId()
 
 const mode = ref<'maxRuns' | 'duration'>('maxRuns')
@@ -102,7 +104,7 @@ const desiredTotalOutput = computed(() => (desiredRuns.value ?? 0) * (outputPerR
         </div>
         <div>
           <p class="text-xs text-slate-500 uppercase tracking-wider">{{ t('industry.calculator.totalOutput') }}</p>
-          <p class="text-xl font-mono font-bold text-emerald-400">{{ totalOutput.toLocaleString() }}</p>
+          <p class="text-xl font-mono font-bold text-emerald-400">{{ formatNumber(totalOutput) }}</p>
         </div>
       </div>
     </div>
@@ -121,7 +123,7 @@ const desiredTotalOutput = computed(() => (desiredRuns.value ?? 0) * (outputPerR
         </div>
         <div>
           <p class="text-xs text-slate-500 uppercase tracking-wider">{{ t('industry.calculator.totalOutput') }}</p>
-          <p class="text-xl font-mono font-bold text-emerald-400">{{ desiredTotalOutput.toLocaleString() }}</p>
+          <p class="text-xl font-mono font-bold text-emerald-400">{{ formatNumber(desiredTotalOutput) }}</p>
         </div>
       </div>
     </div>
