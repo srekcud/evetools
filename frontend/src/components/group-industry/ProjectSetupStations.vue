@@ -123,7 +123,7 @@ function withMember(set: Set<string>, member: string, present: boolean): Set<str
 }
 
 function isCollapsedOnChoice(type: WorkStationType): boolean {
-  return collapsedTypes.value.has(type.workType) && type.rows.length > VISIBLE_STATIONS_LIMIT
+  return collapsedTypes.value.has(type.workType) && type.rows.length > 1
 }
 
 function shownRowsOf(type: WorkStationType): WorkStationRow[] {
