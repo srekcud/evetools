@@ -14,7 +14,7 @@ import { useFormatters } from '@/composables/useFormatters'
 import type { ProfitMarginRelic, ProjectPrefill, ProjectPrefillItem, SearchResult } from '@/stores/industry/types'
 import type { CreateGroupProjectInput, GroupProject, ProjectReferenceRow, ProjectTemplate } from '@/stores/group-industry/types'
 import BaseModal from '@/components/common/BaseModal.vue'
-import IskInput from '@/components/common/IskInput.vue'
+import FormField from '@/components/common/FormField.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import ProjectTemplatesPanel from '@/components/group-industry/ProjectTemplatesPanel.vue'
 import ProducerCharactersSelect from '@/components/group-industry/ProducerCharactersSelect.vue'
@@ -49,8 +49,7 @@ const DEFAULT_ITEM_RUNS = 100
 const { t } = useI18n()
 const projectNameFieldId = useId()
 const containerNameFieldId = useId()
-const minimumOutsideSavingFieldId = useId()
-const excludeInventionFieldId = useId()
+const lineRentalRateErrorIdPrefix = useId()
 const { getTypeIconUrl, onImageError } = useEveImages()
 const projectsStore = useProjectsStore()
 const blacklistStore = useBlacklistStore()
@@ -255,10 +254,7 @@ const producerCharacterIds = ref<number[] | null>(null)
 const acceptsOutsideFavoriteSystem = ref(false)
 const excludesInvention = ref(false)
 const excludesInventionChosen = ref(false)
-const minimumOutsideSaving = ref<number | null>(DEFAULT_MINIMUM_OUTSIDE_SAVING)
-const hasValidMinimumOutsideSaving = computed(() =>
-  minimumOutsideSaving.value !== null && minimumOutsideSaving.value >= 0,
-)
+const minimumOutsideSaving = ref(DEFAULT_MINIMUM_OUTSIDE_SAVING)
 
 // Blacklist categories
 type BlacklistCategory = {
@@ -278,10 +274,7 @@ const BLACKLIST_CATEGORY_IDS = [
   'biochem_reactions',
 ]
 const blacklistCategories = ref<BlacklistCategory[]>(BLACKLIST_CATEGORY_IDS.map(id => ({ id, checked: false })))
-const blacklistEdited = ref(false)
 const blacklistDefaultsUnavailable = ref(false)
-const settingsLockedCategoryIds = ref<string[]>([])
-const settingsExcludedItemCount = ref(0)
 
 async function applyBlacklistDefaults() {
   blacklistDefaultsUnavailable.value = false
@@ -299,17 +292,10 @@ async function applyBlacklistDefaults() {
   if (!excludesInventionChosen.value) {
     excludesInvention.value = blacklistStore.blacklist?.excludeInvention === true
   }
-  if (blacklistEdited.value) return
   const blacklistedKeys = new Set(settingsCategories.filter(category => category.blacklisted).map(category => category.key))
   blacklistCategories.value.forEach(cat => {
     cat.checked = blacklistedKeys.has(cat.id)
   })
-  settingsLockedCategoryIds.value = [...blacklistedKeys]
-  settingsExcludedItemCount.value = blacklistStore.blacklist?.items.length ?? 0
-}
-
-function isLockedBySettings(categoryId: string): boolean {
-  return settingsLockedCategoryIds.value.includes(categoryId)
 }
 
 // Line rental override
@@ -414,10 +400,7 @@ function resetForm() {
   bulkText.value = ''
   bulkResults.value = []
   isParsingBulk.value = false
-  blacklistEdited.value = false
   blacklistDefaultsUnavailable.value = false
-  settingsLockedCategoryIds.value = []
-  settingsExcludedItemCount.value = 0
   items.value = []
   blacklistTypeIds.value = []
   blacklistGroupIds.value = []
@@ -587,10 +570,28 @@ function bulkRejectionMessage(result: BulkRejectedLine): string {
 
 const canCreate = computed(() => items.value.length > 0 || selectedItem.value !== null)
 
+function isValidLineRentalRate(value: unknown): boolean {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0
+}
+
+function lineRentalRateErrorId(rateKey: string): string {
+  return `${lineRentalRateErrorIdPrefix}-${rateKey}`
+}
+
+const hasInvalidLineRentalRate = computed(() =>
+  lineRentalRates.value.some(rate => !isValidLineRentalRate(rate.value)),
+)
+
+const createBlockedReason = computed(() => {
+  if (isCreating.value) return null
+  if (!canCreate.value) return t('groupIndustry.modals.newProject.createBlockedNoProduct')
+  if (hasInvalidLineRentalRate.value) return t('groupIndustry.modals.newProject.createBlockedRentalRate')
+  return null
+})
+
 async function handleCreate() {
   if (selectedItem.value !== null) addSelectedItem()
   if (items.value.length === 0) return
-  if (minimumOutsideSaving.value === null || !hasValidMinimumOutsideSaving.value) return
   isCreating.value = true
   errorMsg.value = null
 
@@ -699,7 +700,7 @@ function handleClose() {
 
         <!-- Mode A: Add single item -->
         <div v-if="addMode === 'add-item'">
-          <div class="flex gap-2 items-start">
+          <div class="flex gap-2 items-end">
             <div class="flex-1 relative">
               <input
                 v-model="searchQuery"
@@ -739,34 +740,46 @@ function handleClose() {
                 </button>
               </div>
             </div>
-            <input
-              v-model.number="itemMe"
-              @input="onItemLevelInput"
-              type="number"
-              min="0"
-              max="10"
-              placeholder="ME"
-              title="ME"
-              class="form-input w-16 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2.5 text-sm text-slate-200 font-mono text-center"
-            />
-            <input
-              v-model.number="itemTe"
-              @input="onItemLevelInput"
-              type="number"
-              min="0"
-              max="20"
-              placeholder="TE"
-              title="TE"
-              class="form-input w-16 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2.5 text-sm text-slate-200 font-mono text-center"
-            />
-            <input
-              v-model.number="itemRuns"
-              type="number"
-              min="1"
-              :placeholder="t('groupIndustry.modals.newProject.columnRuns')"
-              :title="t('groupIndustry.modals.newProject.columnRuns')"
-              class="form-input w-20 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2.5 text-sm text-slate-200 font-mono text-center"
-            />
+            <FormField :label="t('groupIndustry.modals.newProject.meLabel')" class="w-20 flex-shrink-0">
+              <template #default="{ id }">
+                <input
+                  :id="id"
+                  v-model.number="itemMe"
+                  data-testid="new-project-item-me"
+                  type="number"
+                  min="0"
+                  max="10"
+                  class="form-input w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2.5 text-sm text-slate-200 font-mono text-center"
+                  @input="onItemLevelInput"
+                />
+              </template>
+            </FormField>
+            <FormField :label="t('groupIndustry.modals.newProject.teLabel')" class="w-20 flex-shrink-0">
+              <template #default="{ id }">
+                <input
+                  :id="id"
+                  v-model.number="itemTe"
+                  data-testid="new-project-item-te"
+                  type="number"
+                  min="0"
+                  max="20"
+                  class="form-input w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2.5 text-sm text-slate-200 font-mono text-center"
+                  @input="onItemLevelInput"
+                />
+              </template>
+            </FormField>
+            <FormField :label="t('groupIndustry.modals.newProject.columnRuns')" class="w-20 flex-shrink-0">
+              <template #default="{ id }">
+                <input
+                  :id="id"
+                  v-model.number="itemRuns"
+                  data-testid="new-project-item-runs"
+                  type="number"
+                  min="1"
+                  class="form-input w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2.5 text-sm text-slate-200 font-mono text-center"
+                />
+              </template>
+            </FormField>
             <button
               class="btn-action px-3 py-2.5 btn-primary text-sm flex-shrink-0 whitespace-nowrap"
               :disabled="!selectedItem"
@@ -774,13 +787,6 @@ function handleClose() {
             >
               {{ t('groupIndustry.modals.newProject.addToList') }}
             </button>
-          </div>
-          <div class="flex gap-10 mt-1.5 ml-0 text-xs text-slate-500 uppercase tracking-wider">
-            <span class="flex-1 pl-4">{{ t('groupIndustry.modals.newProject.columnItem') }}</span>
-            <span class="w-16 text-center">ME</span>
-            <span class="w-16 text-center">TE</span>
-            <span class="w-20 text-center">{{ t('groupIndustry.modals.newProject.columnRuns') }}</span>
-            <span class="w-[88px]"></span>
           </div>
         </div>
 
@@ -1103,83 +1109,10 @@ function handleClose() {
 
       <ProducerCharactersSelect v-model="producerCharacterIds" />
 
-      <div>
-        <label class="flex items-center gap-2.5 cursor-pointer">
-          <input
-            v-model="acceptsOutsideFavoriteSystem"
-            data-testid="project-outside-favorite"
-            type="checkbox"
-            class="w-3.5 h-3.5 rounded border-slate-600 bg-slate-800 accent-cyan-500 cursor-pointer"
-          />
-          <span class="text-sm font-medium text-slate-300">{{ t('groupIndustry.modals.newProject.outsideFavoriteLabel') }}</span>
-        </label>
-        <div class="mt-2">
-          <label :for="minimumOutsideSavingFieldId" class="block text-xs text-slate-500 mb-1.5">{{ t('groupIndustry.modals.newProject.minimumSavingLabel') }}</label>
-          <IskInput
-            :id="minimumOutsideSavingFieldId"
-            v-model="minimumOutsideSaving"
-            data-testid="project-minimum-outside-saving"
-            :disabled="!acceptsOutsideFavoriteSystem"
-            class="form-input w-40 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono disabled:opacity-50"
-          />
-        </div>
-      </div>
-
-      <div>
-        <div class="flex items-center gap-2.5">
-          <input
-            :id="excludeInventionFieldId"
-            v-model="excludesInvention"
-            data-testid="project-exclude-invention"
-            type="checkbox"
-            class="w-3.5 h-3.5 rounded border-slate-600 bg-slate-800 accent-cyan-500 cursor-pointer"
-            @change="excludesInventionChosen = true"
-          />
-          <label :for="excludeInventionFieldId" class="text-sm font-medium text-slate-300 cursor-pointer">{{ t('groupIndustry.modals.newProject.excludeInventionLabel') }}</label>
-        </div>
-        <p class="text-xs text-slate-500 mt-1 ml-6">{{ t('groupIndustry.modals.newProject.excludeInventionHint') }}</p>
-      </div>
-
-      <!-- Production Blacklist -->
-      <div>
-        <p class="text-sm font-medium text-slate-300 mb-1 block">{{ t('groupIndustry.modals.newProject.blacklistLabel') }}</p>
-        <p class="text-xs text-slate-500 mb-3">{{ t('groupIndustry.modals.newProject.blacklistDesc') }}</p>
-
-        <!-- Predefined categories -->
-        <div class="grid grid-cols-2 gap-x-6 gap-y-2 mb-4">
-          <div v-for="cat in blacklistCategories" :key="cat.id" class="flex items-center gap-2">
-            <label
-              class="flex items-center gap-2.5 group"
-              :class="isLockedBySettings(cat.id) ? 'cursor-not-allowed' : 'cursor-pointer'"
-            >
-              <input
-                v-model="cat.checked"
-                type="checkbox"
-                :disabled="isLockedBySettings(cat.id)"
-                @change="blacklistEdited = true"
-                class="w-3.5 h-3.5 rounded border-slate-600 bg-slate-800 accent-cyan-500 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
-              />
-              <span
-                class="text-sm group-hover:text-slate-100"
-                :class="cat.checked ? 'text-slate-200' : 'text-slate-400 group-hover:text-slate-300'"
-              >
-                {{ t(`groupIndustry.modals.newProject.blacklistCategories.${cat.id}`) }}
-              </span>
-            </label>
-            <span v-if="isLockedBySettings(cat.id)" class="text-xs uppercase tracking-wide text-cyan-500/80">
-              {{ t('groupIndustry.modals.newProject.blacklistFromSettings') }}
-            </span>
-          </div>
-        </div>
-
-        <p v-if="settingsExcludedItemCount > 0" class="mb-1 text-xs text-cyan-400">
-          {{ t('groupIndustry.modals.newProject.blacklistSettingsItems', { count: settingsExcludedItemCount }, settingsExcludedItemCount) }}
-        </p>
-        <p v-if="blacklistDefaultsUnavailable" role="alert" class="mb-1 text-xs text-amber-400">
-          {{ t('groupIndustry.modals.newProject.blacklistDefaultsUnavailable') }}
-        </p>
-        <p class="text-xs text-slate-500">{{ t('groupIndustry.modals.newProject.blacklistHint') }}</p>
-      </div>
+      <p data-testid="new-project-advanced-hint" class="text-xs text-slate-500">{{ t('groupIndustry.modals.newProject.advancedSettingsHint') }}</p>
+      <p v-if="blacklistDefaultsUnavailable" role="alert" class="text-xs text-amber-400">
+        {{ t('groupIndustry.modals.newProject.blacklistDefaultsUnavailable') }}
+      </p>
 
       <!-- Corp Container (Optional) -->
       <div>
@@ -1258,11 +1191,22 @@ function handleClose() {
                     <input
                       v-model.number="rate.value"
                       :aria-label="t(lineRentalRateLabelKey(rate.key))"
-                      type="text"
-                      class="w-24 bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-sm text-slate-200 font-mono text-right focus:border-cyan-500 focus:outline-none"
+                      :aria-invalid="isValidLineRentalRate(rate.value) ? undefined : 'true'"
+                      :aria-describedby="isValidLineRentalRate(rate.value) ? undefined : lineRentalRateErrorId(rate.key)"
+                      type="number"
+                      min="0"
+                      step="1"
+                      class="w-28 bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-sm text-slate-200 font-mono text-right focus:border-cyan-500 focus:outline-none"
                       style="font-variant-numeric: tabular-nums;"
                       @input="lineRentalEdited = true"
                     />
+                    <p
+                      v-if="!isValidLineRentalRate(rate.value)"
+                      :id="lineRentalRateErrorId(rate.key)"
+                      role="alert"
+                      :data-testid="`line-rental-rate-error-${rate.key}`"
+                      class="mt-1 text-xs text-red-400"
+                    >{{ t('groupIndustry.modals.newProject.lineRentalRateInvalid') }}</p>
                   </td>
                   <td class="py-2 px-4 text-xs text-slate-500">{{ t(lineRentalRateUnitKey(rate.unit)) }}</td>
                 </tr>
@@ -1281,6 +1225,7 @@ function handleClose() {
     <div class="px-6 py-4 border-t border-slate-800">
       <p v-if="errorMsg" class="text-sm text-red-400 mb-3">{{ errorMsg }}</p>
       <p class="text-xs text-slate-500 mb-3">{{ t('groupIndustry.modals.newProject.bomNote') }}</p>
+      <p v-if="createBlockedReason" role="status" data-testid="create-blocked-reason" class="text-xs text-amber-400 mb-3">{{ createBlockedReason }}</p>
       <div class="flex items-center justify-end gap-3">
         <button
           class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300 text-sm font-medium transition-colors"
@@ -1290,7 +1235,7 @@ function handleClose() {
         </button>
         <button
           class="btn-action px-6 py-2.5 btn-primary text-sm flex items-center gap-2"
-          :disabled="!canCreate || isCreating || !hasValidMinimumOutsideSaving"
+          :disabled="!canCreate || isCreating || hasInvalidLineRentalRate"
           @click="handleCreate"
         >
           <LoadingSpinner v-if="isCreating" size="sm" />
