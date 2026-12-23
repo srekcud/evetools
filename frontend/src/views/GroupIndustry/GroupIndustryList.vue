@@ -10,7 +10,7 @@ import { useUnassignedJobsStore } from '@/stores/group-industry/unassignedJobs'
 import { useIndustryStore } from '@/stores/industry'
 import MainLayout from '@/layouts/MainLayout.vue'
 import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.vue'
-import ProjectKpiCards from '@/components/group-industry/ProjectKpiCards.vue'
+import ProjectSummaryBand from '@/components/group-industry/ProjectSummaryBand.vue'
 import UnassignedJobsPanel from '@/components/group-industry/UnassignedJobsPanel.vue'
 import ProjectsOverviewTable from '@/components/group-industry/ProjectsOverviewTable.vue'
 import AvailableProjectCard from '@/components/group-industry/AvailableProjectCard.vue'
@@ -288,8 +288,7 @@ onMounted(() => {
       <div v-else-if="activeTab === 'my-projects'" class="screen-enter">
         <UnassignedJobsPanel />
 
-        <!-- KPI Cards -->
-        <ProjectKpiCards :projects="myProjects" />
+        <ProjectSummaryBand :projects="myProjects" />
 
         <!-- Status filter pills -->
         <div class="flex gap-2 mb-6 card-enter" style="animation-delay: 300ms;">

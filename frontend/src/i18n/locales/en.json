@@ -1965,13 +1965,15 @@
     },
     "workshop": {
       "kpis": {
+        "bandLabel": "Workshop summary",
         "jobs": {
           "label": "Jobs running",
           "allCharacters": "all characters",
           "none": "none"
         },
         "slots": {
-          "label": "Free manufacturing slots"
+          "label": "Free manufacturing slots",
+          "of": "of {max}"
         },
         "capital": {
           "label": "Capital engaged",
@@ -4993,7 +4995,9 @@
       "approvalsDesc": "contributions awaiting review",
       "pipelineValue": "Pipeline Value",
       "pipelineDesc": "estimated material cost",
-      "unknownValueExcluded": "{count} project with unknown value excluded | {count} projects with unknown value excluded"
+      "unknownValueExcluded": "{count} project with unknown value excluded | {count} projects with unknown value excluded",
+      "bandLabel": "Project list summary",
+      "noKnownValue": "No project has a value yet ({count} without value)"
     },
     "private": "Private",
     "status": {

@@ -1965,13 +1965,15 @@
     },
     "workshop": {
       "kpis": {
+        "bandLabel": "Synthèse de l'Atelier",
         "jobs": {
           "label": "Jobs en cours",
           "allCharacters": "tous les personnages",
           "none": "aucun"
         },
         "slots": {
-          "label": "Slots de fabrication libres"
+          "label": "Slots de fabrication libres",
+          "of": "sur {max}"
         },
         "capital": {
           "label": "Capital engagé",
@@ -4993,7 +4995,9 @@
       "approvalsDesc": "contributions en attente de validation",
       "pipelineValue": "Valeur pipeline",
       "pipelineDesc": "coût matériaux estimé",
-      "unknownValueExcluded": "{count} projet à la valeur inconnue exclu | {count} projets à la valeur inconnue exclus"
+      "unknownValueExcluded": "{count} projet à la valeur inconnue exclu | {count} projets à la valeur inconnue exclus",
+      "bandLabel": "Synthèse de la liste des projets",
+      "noKnownValue": "Aucun projet n'a de valeur pour le moment ({count} sans valeur)"
     },
     "private": "Privé",
     "status": {
