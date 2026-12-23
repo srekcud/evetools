@@ -186,30 +186,30 @@ describe('project setup station rows order with unknown amounts', () => {
 describe('visible station rows', () => {
   const idsOf = (rows: Array<{ structureId: string }>) => rows.map(row => row.structureId)
 
-  it('keeps the first five stations in order when collapsed, with the selected station added at the end when beyond the fifth, and all of them when expanded', () => {
-    const type = manyStationsReactionType(8)
+  it('keeps the first six stations in order when collapsed, with the selected station added at the end when beyond the sixth, and all of them when expanded', () => {
+    const type = manyStationsReactionType(9)
 
     expect({
       limit: VISIBLE_STATIONS_LIMIT,
       collapsed: idsOf(visibleStationRowsOf(type, {}, false)),
-      selectedBeyond: idsOf(visibleStationRowsOf(type, { reaction: '5007' }, false)),
+      selectedBeyond: idsOf(visibleStationRowsOf(type, { reaction: '5008' }, false)),
       selectedWithin: idsOf(visibleStationRowsOf(type, { reaction: '5003' }, false)),
-      expanded: idsOf(visibleStationRowsOf(type, { reaction: '5007' }, true)),
+      expanded: idsOf(visibleStationRowsOf(type, { reaction: '5008' }, true)),
     }).toEqual({
-      limit: 5,
-      collapsed: ['5001', '5002', '5003', '5004', '5005'],
-      selectedBeyond: ['5001', '5002', '5003', '5004', '5005', '5007'],
-      selectedWithin: ['5001', '5002', '5003', '5004', '5005'],
-      expanded: ['5001', '5002', '5003', '5004', '5005', '5006', '5007', '5008'],
+      limit: 6,
+      collapsed: ['5001', '5002', '5003', '5004', '5005', '5006'],
+      selectedBeyond: ['5001', '5002', '5003', '5004', '5005', '5006', '5008'],
+      selectedWithin: ['5001', '5002', '5003', '5004', '5005', '5006'],
+      expanded: ['5001', '5002', '5003', '5004', '5005', '5006', '5007', '5008', '5009'],
     })
   })
 
-  it('shows every station of a type with five stations or fewer', () => {
+  it('shows every station of a type with six stations or fewer', () => {
     expect({
-      five: idsOf(visibleStationRowsOf(manyStationsReactionType(5), {}, false)),
+      six: idsOf(visibleStationRowsOf(manyStationsReactionType(6), {}, false)),
       two: idsOf(visibleStationRowsOf(reactionType(), {}, false)),
     }).toEqual({
-      five: ['5001', '5002', '5003', '5004', '5005'],
+      six: ['5001', '5002', '5003', '5004', '5005', '5006'],
       two: ['1001', '1002'],
     })
   })
