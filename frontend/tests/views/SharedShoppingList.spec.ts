@@ -63,12 +63,12 @@ function mountView(locale: Locale = 'en') {
   })
 }
 
-async function mountSharedList(items: SharedAppraisalItem[], volume: number | null, options: { notFound?: string[], locale?: Locale } = {}) {
+async function mountSharedList(items: SharedAppraisalItem[], volume: number | null, options: { notFound?: string[], locale?: Locale, splitTotalWeighted?: number } = {}) {
   const body = {
     token: 'shared-token',
     items,
     notFound: options.notFound ?? [],
-    totals: totals(volume),
+    totals: { ...totals(volume), splitTotalWeighted: options.splitTotalWeighted ?? null },
     transportCostPerM3: 1200,
     structureId: null,
     structureName: null,
@@ -153,6 +153,27 @@ describe('SharedShoppingList results table', () => {
     expect(wrapper.findComponent(AppraisalActions).props('readOnly')).toBe(true)
     expect(buttonLabels).toContain(en.appraisal.copyTable)
     expect(buttonLabels).not.toContain(en.common.actions.share)
+  })
+})
+
+describe('SharedShoppingList split value', () => {
+  it('keeps the split value of the shared appraisal above the table', async () => {
+    const wrapper = await mountSharedList([appraisalItem({})], 20)
+
+    const splitValue = wrapper.find('[data-testid="shared-split-value"]')
+    expect(splitValue.exists()).toBe(true)
+    expect(splitValue.text()).toContain(en.appraisal.splitValue)
+    expect(splitValue.text()).toContain('9.50 K')
+    expect(splitValue.text()).not.toContain(en.appraisal.bestPrice)
+  })
+
+  it('shows the weighted split value first and the best price split under it', async () => {
+    const wrapper = await mountSharedList([appraisalItem({})], 20, { splitTotalWeighted: 9400 })
+
+    const splitValue = wrapper.find('[data-testid="shared-split-value"]')
+    expect(splitValue.exists()).toBe(true)
+    expect(splitValue.text()).toContain('9.40 K')
+    expect(splitValue.text()).toContain(`${en.appraisal.bestPrice}: 9.50 K`)
   })
 })
 
