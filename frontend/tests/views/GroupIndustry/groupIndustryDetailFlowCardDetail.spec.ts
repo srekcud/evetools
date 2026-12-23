@@ -178,3 +178,79 @@ describe('group project detail card detail', () => {
     expect(completed.find(SWITCH).exists()).toBe(false)
   })
 })
+
+describe('group project detail card detail scrolling', () => {
+  const XL_QUERY = '(min-width: 1280px)'
+  const scrollIntoView = vi.fn()
+
+  function stubViewport(isXl: boolean): void {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === XL_QUERY ? isXl : false,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+    }))
+  }
+
+  function scrolledElements(): Element[] {
+    return scrollIntoView.mock.contexts.slice() as Element[]
+  }
+
+  beforeEach(() => {
+    scrollIntoView.mockReset()
+    window.HTMLElement.prototype.scrollIntoView = scrollIntoView
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('scrolls the card detail into view when a card is selected below the xl breakpoint', async () => {
+    stubViewport(false)
+    const wrapper = await mountWithZydrineCard()
+    scrollIntoView.mockClear()
+
+    await clickZydrineCard(wrapper)
+
+    expect(scrolledElements()).toContain(wrapper.get(DETAIL).element)
+    expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }))
+  })
+
+  it('does not scroll to the card detail from the xl breakpoint, where it sits beside the grid', async () => {
+    stubViewport(true)
+    const wrapper = await mountWithZydrineCard()
+    scrollIntoView.mockClear()
+
+    await clickZydrineCard(wrapper)
+
+    expect(wrapper.find(DETAIL).exists()).toBe(true)
+    expect(scrolledElements()).not.toContain(wrapper.get(DETAIL).element)
+  })
+
+  it('does not scroll when the selected card is deselected below the xl breakpoint', async () => {
+    stubViewport(false)
+    const wrapper = await mountWithZydrineCard()
+    await clickZydrineCard(wrapper)
+    scrollIntoView.mockClear()
+
+    await clickZydrineCard(wrapper)
+
+    expect(wrapper.find(DETAIL).exists()).toBe(false)
+    expect(scrollIntoView).not.toHaveBeenCalled()
+  })
+
+  it('scrolls to the card detail again when the card is selected anew after the detail was closed below the xl breakpoint', async () => {
+    stubViewport(false)
+    const wrapper = await mountWithZydrineCard()
+    await clickZydrineCard(wrapper)
+    await wrapper.get(DETAIL).findAll('button').find(button => button.text() === '✕')?.trigger('click')
+    await flushPromises()
+    scrollIntoView.mockClear()
+
+    await clickZydrineCard(wrapper)
+
+    expect(scrolledElements()).toContain(wrapper.get(DETAIL).element)
+  })
+})
