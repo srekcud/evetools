@@ -204,7 +204,7 @@ describe('CommandPalette', () => {
       expect(activeOption.id).not.toBe('')
       expect(input.getAttribute('aria-activedescendant')).toBe(activeOption.id)
       expect(optionElements().map(option => option.getAttribute('aria-selected'))).toEqual([
-        'false', 'true', 'false', 'false', 'false', 'false', 'false', 'false', 'false',
+        'false', 'true', 'false', 'false', 'false', 'false', 'false', 'false', 'false', 'false',
       ])
       expect(groups.map(accessibleName)).toEqual(['Navigation'])
     })
@@ -220,6 +220,7 @@ describe('CommandPalette', () => {
         'Industry › Projects',
         'Mining',
         'PVE',
+        'Intel',
         'Planetary',
         'Commerce',
         'Wealth',
@@ -366,6 +367,7 @@ describe('CommandPalette', () => {
         'Industry › Projects',
         'Mining',
         'PVE',
+        'Intel',
         'Planetary',
         'Wealth',
         'Account',
@@ -428,7 +430,7 @@ describe('CommandPalette', () => {
 
     it('navigates to a screen without a tab query', async () => {
       const { router } = await mountOpenPalette()
-      await pressArrowDown(6)
+      await pressArrowDown(7)
 
       await pressKey('Enter')
 

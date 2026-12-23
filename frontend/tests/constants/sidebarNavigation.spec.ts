@@ -19,12 +19,13 @@ function messageAt(messages: unknown, key: string): unknown {
 }
 
 describe('sidebar navigation registry', () => {
-  it('declares the eight modules in order with their route and their pages, and no collapsible group', () => {
+  it('declares the nine modules in order with their route and their pages, and no collapsible group', () => {
     expect(allNavEntries.map(module => [module.id, module.route, pagesOf(module).map(page => page.route)])).toEqual([
       ['dashboard', '/dashboard', []],
       ['industry', '/industry', ['/industry', '/industry/todo', '/industry/projects', '/industry/analysis', '/industry/production', '/industry/factory', '/industry/revenue', '/industry/skills', '/industry/hangars']],
       ['mining', '/mining/operations', ['/mining/operations', '/mining/moons', '/mining/sites', '/mining/ore-value', '/mining/my-mining']],
       ['pve', '/pve/revenue', ['/pve/revenue', '/pve/escalations']],
+      ['intel', '/intel', ['/intel', '/intel/pilots', '/intel/bridges', '/intel/sources']],
       ['planetary', '/planetary', []],
       ['commerce', '/market', ['/market', '/appraisal', '/contracts']],
       ['patrimoine', '/balance', ['/balance', '/assets']],
@@ -54,7 +55,7 @@ describe('sidebar navigation registry', () => {
   })
 
   it('activates a module on its pages and on its path prefixes, including details and invitations', () => {
-    expect(allNavEntries.map(module => module.id)).toHaveLength(8)
+    expect(allNavEntries.map(module => module.id)).toHaveLength(9)
     const moduleOf = (id: string) => present(allNavEntries.find(module => module.id === id))
 
     expect([
@@ -64,15 +65,16 @@ describe('sidebar navigation registry', () => {
       isNavItemActive(moduleOf('industry'), '/industry/join/AB12CD'),
       isNavItemActive(moduleOf('industry'), '/join/AB12CD'),
       isNavItemActive(moduleOf('pve'), '/pve/escalations'),
+      isNavItemActive(moduleOf('intel'), '/intel/pilots'),
       isNavItemActive(moduleOf('account'), '/settings/mining'),
       isNavItemActive(moduleOf('commerce'), '/contracts'),
       isNavItemActive(moduleOf('patrimoine'), '/assets'),
       isNavItemActive(moduleOf('dashboard'), '/assets'),
-    ]).toEqual([true, true, true, true, true, true, true, true, true, false])
+    ]).toEqual([true, true, true, true, true, true, true, true, true, true, false])
   })
 
-  it('lets the user hide the seven modules except Account, which carries the settings', () => {
-    expect(settableModules.map(module => module.id)).toEqual(['dashboard', 'industry', 'mining', 'pve', 'planetary', 'commerce', 'patrimoine'])
+  it('lets the user hide the eight modules except Account, which carries the settings', () => {
+    expect(settableModules.map(module => module.id)).toEqual(['dashboard', 'industry', 'mining', 'pve', 'intel', 'planetary', 'commerce', 'patrimoine'])
   })
 
   it('reads the legacy page ids of the former economy group as the hidden state of Commerce and Wealth', () => {
