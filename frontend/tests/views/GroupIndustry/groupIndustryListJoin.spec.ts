@@ -237,4 +237,18 @@ describe('GroupIndustryList loading failure', () => {
 
     expect(wrapper.text()).toContain(EMPTY_STATE_TITLE)
   })
+
+  it.each([
+    ['en', 'Members of your corporation join directly', 'waits for the owner\'s approval'],
+    ['fr', 'rejoignent directement', 'attend l\'approbation du responsable'],
+  ] as const)('tells in %s that a member joins directly and that an outside request waits', async (locale, directly, waits) => {
+    answerLists({})
+
+    const wrapper = await mountList(locale)
+
+    const banner = wrapper.text()
+    expect(banner).toContain(directly)
+    expect(banner).toContain(waits)
+    expect(banner).not.toMatch(/without approval|no approval|sans approbation/i)
+  })
 })

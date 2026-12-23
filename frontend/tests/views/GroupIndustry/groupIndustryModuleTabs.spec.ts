@@ -65,14 +65,14 @@ describe('industry module tabs on the project pages', () => {
     expect(activeModulePage(wrapper)).toBe('projects')
   })
 
-  it('shows no module tabs on the invitation page', async () => {
-    vi.mocked(apiRequest).mockImplementation((async () => ({ id: 'project-219', myStatus: 'pending' })) as never)
+  it('shows the module tabs on the invitation page once the request is pending', async () => {
+    vi.mocked(apiRequest).mockImplementation((async () => ({ id: 'project-219', myStatus: 'pending', items: [] })) as never)
 
     const wrapper = mount(GroupIndustryJoin, {
       global: { plugins: [createI18n({ legacy: false, locale: 'en', messages: { en } })], stubs },
     })
     await flushPromises()
 
-    expect(wrapper.findComponent(IndustryModuleTabs).exists()).toBe(false)
+    expect(activeModulePage(wrapper)).toBe('projects')
   })
 })
