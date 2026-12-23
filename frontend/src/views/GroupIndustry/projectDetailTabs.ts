@@ -1,3 +1,4 @@
+import type { FlowColumn } from '@/components/group-industry/projectFlow'
 import type { GroupProjectStatus, ProjectNextActionTab } from '@/stores/group-industry/types'
 
 export type ProjectDetailTab = 'bom' | 'contributions' | 'distribution' | 'sales' | 'members' | 'chain' | 'journal' | 'invention'
@@ -18,6 +19,18 @@ const TAB_OF_NEXT_ACTION: Record<ProjectNextActionTab, ProjectDetailTab> = {
 
 export function detailTabOfNextAction(tab: ProjectNextActionTab): ProjectDetailTab {
   return TAB_OF_NEXT_ACTION[tab]
+}
+
+const TAB_OF_FLOW_COLUMN: Record<FlowColumn, ProjectDetailTab> = {
+  toBring: 'bom',
+  onSite: 'bom',
+  inProduction: 'chain',
+  out: 'sales',
+  done: 'sales',
+}
+
+export function detailTabOfFlowColumn(column: FlowColumn): ProjectDetailTab {
+  return TAB_OF_FLOW_COLUMN[column]
 }
 
 const START_PHASE_ORDER: ProjectDetailTab[] = ['bom', 'contributions', 'members', 'invention', 'chain', 'distribution', 'sales', 'journal']

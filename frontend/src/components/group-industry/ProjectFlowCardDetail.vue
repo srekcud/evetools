@@ -83,7 +83,6 @@ defineExpose({ refresh })
       >{{ t(`groupIndustry.flow.sources.${card.source}`) }}</span>
       <span data-testid="flow-detail-state">{{ t(`groupIndustry.flow.states.${card.state}`) }}</span>
     </div>
-    <p class="px-3 pb-2 text-xs text-slate-500">{{ t('groupIndustry.flow.detail.intro') }}</p>
     <p v-if="kinds.length === 0 || line === undefined" class="border-t border-slate-800 px-3 py-3 text-xs text-slate-400">{{ t('groupIndustry.flow.detail.nothingMore') }}</p>
     <template v-else>
       <FlowDetailBlock
