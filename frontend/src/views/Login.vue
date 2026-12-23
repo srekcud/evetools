@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { safeJsonParse } from '@/services/api'
+import { internalRedirectTarget, LOGIN_REDIRECT_STORAGE_KEY, rememberRedirectTarget, takeRedirectTarget } from '@/utils/loginRedirect'
 import LegalFooter from '@/components/LegalFooter.vue'
 import { APP_VERSION } from '@/version'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
@@ -18,6 +19,7 @@ const isLoading = ref(false)
 const error = ref('')
 const esiMaintenance = ref(false)
 const esiStatus = ref<string | null>(null)
+const DEFAULT_LANDING_PATH = '/dashboard'
 
 async function checkEsiStatus() {
   try {
@@ -97,7 +99,7 @@ onMounted(async () => {
       if (data.token) {
         authStore.setToken(data.token)
         await authStore.fetchUser()
-        router.push('/dashboard')
+        router.push(takeRedirectTarget() ?? DEFAULT_LANDING_PATH)
         return
       } else {
         error.value = data.message || t('auth.authFailed')
@@ -122,19 +124,21 @@ onMounted(async () => {
   if (token) {
     authStore.setToken(token)
     await authStore.fetchUser()
-    router.push('/dashboard')
+    router.push(takeRedirectTarget() ?? DEFAULT_LANDING_PATH)
     return
   }
 
   // If already authenticated, redirect to dashboard
   if (authStore.isAuthenticated) {
-    router.push('/dashboard')
+    router.push(internalRedirectTarget(route.query.redirect) ?? DEFAULT_LANDING_PATH)
   }
 })
 
 async function loginWithEve() {
   isLoading.value = true
   error.value = ''
+  sessionStorage.removeItem(LOGIN_REDIRECT_STORAGE_KEY)
+  rememberRedirectTarget(route.query.redirect)
 
   try {
     const response = await fetch('/auth/eve/redirect')

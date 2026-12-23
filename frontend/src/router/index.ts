@@ -424,37 +424,51 @@ const router = createRouter({
       component: () => import('@/views/Admin.vue'),
       meta: { requiresAuth: true },
     },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('@/views/NotFound.vue'),
+      meta: { requiresAuth: false, optionalAuth: true },
+    },
   ],
 })
 
 registerNavigationPending(router)
 
+async function sessionRestored(authStore: ReturnType<typeof useAuthStore>, token: string): Promise<boolean> {
+  authStore.setToken(token)
+  try {
+    await authStore.fetchUser()
+  } catch {
+    return false
+  }
+  return authStore.isAuthenticated
+}
+
 router.beforeEach(async (to, _from, next) => {
   const authStore = useAuthStore()
+  const signInRequired = to.meta.requiresAuth !== false
+  const sessionWanted = signInRequired || to.meta.optionalAuth === true
 
-  if (to.meta.requiresAuth !== false && !authStore.isAuthenticated) {
-    const token = localStorage.getItem('jwt_token')
-    if (token) {
-      authStore.setToken(token)
-      try {
-        await authStore.fetchUser()
-        // Check if user was actually loaded (fetchUser doesn't throw on failure)
-        if (authStore.isAuthenticated) {
-          next()
-        } else {
-          authStore.logout()
-          next({ name: 'login' })
-        }
-      } catch {
-        authStore.logout()
-        next({ name: 'login' })
-      }
-    } else {
-      next({ name: 'login' })
-    }
-  } else {
+  if (!sessionWanted || authStore.isAuthenticated) {
     next()
+    return
   }
+
+  const withoutSession: RouteLocationRaw | undefined = signInRequired ? { name: 'login', query: { redirect: to.fullPath } } : undefined
+  const continueWithoutSession = () => (withoutSession === undefined ? next() : next(withoutSession))
+  const token = localStorage.getItem('jwt_token')
+  if (!token) {
+    continueWithoutSession()
+    return
+  }
+
+  if (await sessionRestored(authStore, token)) {
+    next()
+    return
+  }
+  authStore.logout()
+  continueWithoutSession()
 })
 
 router.afterEach((to) => {

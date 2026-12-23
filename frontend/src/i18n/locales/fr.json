@@ -160,6 +160,14 @@
       "limits": { "title": "Limites" }
     }
   },
+  "notFound": {
+    "title": "Page introuvable",
+    "message": "Aucune page n'existe à cette adresse. Le lien est peut-être périmé ou mal saisi.",
+    "requestedPath": "Adresse demandée",
+    "dashboardLink": "Aller au tableau de bord",
+    "loginLink": "Se connecter",
+    "paletteHint": "Appuyez sur {shortcut} pour chercher un écran."
+  },
   "commandPalette": {
     "open": "Ouvrir la palette de commandes (Ctrl+K)",
     "title": "Palette de commandes",

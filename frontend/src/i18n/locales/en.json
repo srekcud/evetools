@@ -160,6 +160,14 @@
       "limits": { "title": "Limits" }
     }
   },
+  "notFound": {
+    "title": "Page not found",
+    "message": "No page lives at this address. The link may be outdated or mistyped.",
+    "requestedPath": "Requested address",
+    "dashboardLink": "Go to the dashboard",
+    "loginLink": "Sign in",
+    "paletteHint": "Press {shortcut} to search a screen."
+  },
   "commandPalette": {
     "open": "Open command palette (Ctrl+K)",
     "title": "Command palette",
