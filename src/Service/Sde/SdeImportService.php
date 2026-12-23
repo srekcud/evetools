@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Sde;
 
 use App\Repository\SdeBuildStateRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\Filesystem\Filesystem;
@@ -35,6 +36,7 @@ class SdeImportService
         private readonly SdePlanetaryImporter $planetaryImporter,
         private readonly SdeLatestBuildFetcher $latestBuildFetcher,
         private readonly SdeBuildStateRepository $buildStateRepository,
+        private readonly EntityManagerInterface $entityManager,
         private readonly ClockInterface $clock,
         string $projectDir,
     ) {
