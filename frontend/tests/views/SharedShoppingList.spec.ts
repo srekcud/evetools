@@ -1,8 +1,12 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
+import fr from '@/i18n/locales/fr.json'
 import SharedShoppingList from '@/views/SharedShoppingList.vue'
-import type { AppraisalItem, AppraisalTotals } from '@/components/appraisal/AppraisalResults.vue'
+import AppraisalResultsTable from '@/components/appraisal/AppraisalResultsTable.vue'
+import AppraisalActions from '@/components/appraisal/AppraisalActions.vue'
+import type { SharedAppraisalItem, SharedAppraisalTotals } from '@/components/appraisal/sharedAppraisal'
+import { present } from '../present'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -11,8 +15,9 @@ vi.mock(import('vue-router'), async importOriginal => ({
 
 const UNKNOWN_TYPE_NAME = 'Mystery Ore'
 const MISSING_VOLUME_WARNING = 'Unknown volume in the SDE for:'
+const APPRAISAL_ROUTE = { name: 'appraisal' }
 
-function appraisalItem(overrides: Partial<AppraisalItem>): AppraisalItem {
+function appraisalItem(overrides: Partial<SharedAppraisalItem>): SharedAppraisalItem {
   return {
     typeId: 35,
     typeName: 'Pyerite',
@@ -37,7 +42,7 @@ function appraisalItem(overrides: Partial<AppraisalItem>): AppraisalItem {
   }
 }
 
-function totals(volume: number | null): AppraisalTotals {
+function totals(volume: number | null): SharedAppraisalTotals {
   return {
     sellTotal: 10000,
     buyTotal: 9000,
@@ -49,11 +54,20 @@ function totals(volume: number | null): AppraisalTotals {
   }
 }
 
-async function mountSharedList(items: AppraisalItem[], volume: number | null) {
+type Locale = 'en' | 'fr'
+
+function mountView(locale: Locale = 'en') {
+  const i18n = createI18n({ legacy: false, locale, messages: { en, fr } })
+  return mount(SharedShoppingList, {
+    global: { plugins: [i18n], stubs: { OpenInGameButton: true, RouterLink: RouterLinkStub } },
+  })
+}
+
+async function mountSharedList(items: SharedAppraisalItem[], volume: number | null, options: { notFound?: string[], locale?: Locale } = {}) {
   const body = {
     token: 'shared-token',
     items,
-    notFound: [],
+    notFound: options.notFound ?? [],
     totals: totals(volume),
     transportCostPerM3: 1200,
     structureId: null,
@@ -62,8 +76,14 @@ async function mountSharedList(items: AppraisalItem[], volume: number | null) {
     expiresAt: '2026-10-25T10:00:00Z',
   }
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status: 200 })))
-  const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
-  const wrapper = mount(SharedShoppingList, { global: { plugins: [i18n], stubs: { OpenInGameButton: true } } })
+  const wrapper = mountView(options.locale)
+  await flushPromises()
+  return wrapper
+}
+
+async function mountExpiredSharedList() {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })))
+  const wrapper = mountView()
   await flushPromises()
   return wrapper
 }
@@ -71,14 +91,6 @@ async function mountSharedList(items: AppraisalItem[], volume: number | null) {
 afterEach(() => {
   vi.unstubAllGlobals()
 })
-
-async function mountExpiredSharedList() {
-  vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })))
-  const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
-  const wrapper = mount(SharedShoppingList, { global: { plugins: [i18n], stubs: { OpenInGameButton: true } } })
-  await flushPromises()
-  return wrapper
-}
 
 describe('SharedShoppingList', () => {
   it('tells that the shared appraisal does not exist or has expired when the token is unknown', async () => {
@@ -100,5 +112,100 @@ describe('SharedShoppingList', () => {
     const wrapper = await mountSharedList([appraisalItem({})], 20)
     expect(wrapper.text()).toContain('Pyerite')
     expect(wrapper.text()).not.toContain(MISSING_VOLUME_WARNING)
+  })
+
+  it('shows the item volume and the total volume as unknown, never as 0', async () => {
+    const wrapper = await mountSharedList(
+      [appraisalItem({ typeId: 34, typeName: UNKNOWN_TYPE_NAME, volume: null, totalVolume: null }), appraisalItem({})],
+      null,
+    )
+    expect(wrapper.findAll('tbody tr')[0]?.findAll('td')[2]?.text()).toBe('Unknown')
+    expect(wrapper.find('tfoot').findAll('td')[2]?.text()).toBe('Unknown')
+    expect(wrapper.text()).not.toMatch(/(^|[^\d,.])0 m/)
+  })
+
+  it('lists the names that were not found', async () => {
+    const wrapper = await mountSharedList([appraisalItem({})], 20, { notFound: ['Tritanium Typo'] })
+    expect(wrapper.text()).toContain('1 item(s) not found')
+    expect(wrapper.text()).toContain('Tritanium Typo')
+  })
+})
+
+describe('SharedShoppingList results table', () => {
+  it('uses the results table of the Appraisal page', async () => {
+    const wrapper = await mountSharedList([appraisalItem({})], 20)
+
+    expect(wrapper.findComponent(AppraisalResultsTable).exists()).toBe(true)
+  })
+
+  it('shows the item in the Jita price columns with its total volume in the footer', async () => {
+    const wrapper = await mountSharedList([appraisalItem({})], 20)
+
+    expect(wrapper.find('thead').text()).toContain('Unit Price')
+    expect(wrapper.findAll('tbody tr')[0]?.text()).toContain('Pyerite')
+    expect(wrapper.find('tfoot').findAll('td')[2]?.text()).toBe('20 m3')
+  })
+
+  it('keeps the table read-only: the share action is gone and the copy action stays', async () => {
+    const wrapper = await mountSharedList([appraisalItem({})], 20)
+
+    const buttonLabels = wrapper.findAll('button').map(button => button.text())
+    expect(wrapper.findComponent(AppraisalActions).props('readOnly')).toBe(true)
+    expect(buttonLabels).toContain(en.appraisal.copyTable)
+    expect(buttonLabels).not.toContain(en.common.actions.share)
+  })
+})
+
+describe('SharedShoppingList page chrome', () => {
+  it('links to the Appraisal page with a router link instead of a reloading anchor', async () => {
+    const wrapper = await mountSharedList([appraisalItem({})], 20)
+
+    const links = wrapper.findAllComponents(RouterLinkStub)
+    expect(links).toHaveLength(1)
+    expect(present(links[0]).props('to')).toEqual(APPRAISAL_ROUTE)
+    expect(wrapper.find('a[href="/appraisal"]').exists()).toBe(false)
+  })
+
+  it('offers the router link on the expired page too', async () => {
+    const wrapper = await mountExpiredSharedList()
+
+    const links = wrapper.findAllComponents(RouterLinkStub)
+    expect(links).toHaveLength(1)
+    expect(present(links[0]).props('to')).toEqual(APPRAISAL_ROUTE)
+    expect(wrapper.find('a[href="/appraisal"]').exists()).toBe(false)
+  })
+
+  it('shows a plain page title, without a gradient', async () => {
+    const wrapper = await mountSharedList([appraisalItem({})], 20)
+
+    const title = wrapper.find('h1')
+    expect(title.text()).toBe('Shared Appraisal')
+    expect(title.classes()).not.toContain('text-transparent')
+    expect(title.classes()).not.toContain('bg-clip-text')
+  })
+
+  it('writes the subtitle and the footer through the translations', async () => {
+    const wrapper = await mountSharedList([appraisalItem({})], 20)
+
+    expect(wrapper.text()).not.toContain('Utilitaires pour EVE Online')
+    expect(wrapper.text()).toContain(en.shopping.sharedSubtitle)
+    expect(wrapper.text()).toContain(en.shopping.sharedFooter)
+  })
+
+  it('names the tool « Évaluateur » everywhere in French, never « appraisal »', async () => {
+    const wrapper = await mountSharedList([appraisalItem({})], 20, { locale: 'fr' })
+
+    expect(wrapper.text()).toContain('Évaluateur')
+    expect(wrapper.text()).not.toMatch(/appraisal/i)
+    expect(wrapper.text()).toContain(fr.shopping.sharedFooter)
+  })
+
+  it('names the tool « Évaluateur » on the French expired page too', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })))
+    const wrapper = mountView('fr')
+    await flushPromises()
+
+    expect(wrapper.text()).not.toMatch(/appraisal/i)
+    expect(wrapper.text()).toContain('Évaluateur')
   })
 })

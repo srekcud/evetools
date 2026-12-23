@@ -13,8 +13,12 @@ describe('shopping list removal', () => {
   })
 
   it('keeps the appraisal components at their new place', () => {
-    expect(['AppraisalResults.vue', 'MissingVolumeWarning.vue', 'missingVolume.ts'].filter(
+    expect(['AppraisalResultsTable.vue', 'MissingVolumeWarning.vue', 'missingVolume.ts'].filter(
       file => !existsSync(resolve(SOURCE_ROOT, 'components/appraisal', file)),
     )).toEqual([])
+  })
+
+  it('keeps a single appraisal results table, shared by the Appraisal page and the shared page', () => {
+    expect(existsSync(resolve(SOURCE_ROOT, 'components/appraisal/AppraisalResults.vue'))).toBe(false)
   })
 })
