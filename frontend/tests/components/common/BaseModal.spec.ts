@@ -8,6 +8,7 @@ const MODAL_DESCRIPTION = 'This removes the stockpile and its targets'
 const FOOTER_SLOT = '<button id="footer-action">Apply</button>'
 const CUSTOM_TITLE_SLOT = '<h3 id="custom-title">Custom</h3>'
 const VIEWPORT_HEIGHT_CAP = 'max-h-[calc(100dvh-2rem)]'
+const TITLE_SLOT_WITH_CLOSE_BUTTON = '<h3 id="custom-title">Custom</h3><button id="header-close" data-modal-close>Close</button>'
 const ACTIONS_SLOT =
   '<button id="cancel-action">Cancel</button><input id="quantity-input" /><button id="save-action">Save</button>'
 const TEXT_ONLY_SLOT = '<p id="notice-text">Nothing to edit</p>'
@@ -123,32 +124,51 @@ describe('BaseModal', () => {
     expect(document.activeElement).toBe(document.querySelector('[role="dialog"]'))
   })
 
-  it('wraps Tab from the last focusable element back to the header close button', async () => {
+  it('wraps Tab from the last focusable element back to the first one', async () => {
     const { wrapper } = mountModal(false)
     await open(wrapper)
     byId('save-action').focus()
 
     pressKey('Tab')
 
-    expect(document.activeElement).toBe(document.querySelector(`button[aria-label="${en.common.actions.close}"]`))
+    expect(document.activeElement).toBe(byId('cancel-action'))
   })
 
-  it('wraps Shift+Tab from the header close button to the last focusable element', async () => {
+  it('wraps Shift+Tab from the first focusable element to the last one', async () => {
     const { wrapper } = mountModal(false)
     await open(wrapper)
-    ;(document.querySelector(`button[aria-label="${en.common.actions.close}"]`) as HTMLElement).focus()
+    byId('cancel-action').focus()
 
     pressKey('Tab', true)
 
     expect(document.activeElement).toBe(byId('save-action'))
   })
 
+  it('wraps Tab from the last body control back to a close button of the title slot', async () => {
+    const { wrapper } = mountModal(false, ACTIONS_SLOT, {}, { title: TITLE_SLOT_WITH_CLOSE_BUTTON })
+    await open(wrapper)
+    byId('save-action').focus()
+
+    pressKey('Tab')
+
+    expect(document.activeElement).toBe(byId('header-close'))
+  })
+
   it('moves the focus between body controls without wrapping', async () => {
     const { wrapper } = mountModal(false)
     await open(wrapper)
-    byId('cancel-action').focus()
+    byId('quantity-input').focus()
 
     pressKey('Tab', true)
+
+    expect(document.activeElement).toBe(byId('quantity-input'))
+  })
+
+  it('skips a close button of the title slot when it moves the focus in on opening', async () => {
+    addTrigger()
+    const { wrapper } = mountModal(false, ACTIONS_SLOT, {}, { title: TITLE_SLOT_WITH_CLOSE_BUTTON })
+
+    await open(wrapper)
 
     expect(document.activeElement).toBe(byId('cancel-action'))
   })
@@ -241,7 +261,7 @@ describe('BaseModal', () => {
     expect(document.activeElement).not.toBe(trigger)
   })
 
-  it('renders a built-in header with the title as a heading and a labelled close button', async () => {
+  it('renders the title as the original unstyled heading without a close button by default', async () => {
     const { wrapper } = mountModal(false)
 
     await open(wrapper)
@@ -250,11 +270,8 @@ describe('BaseModal', () => {
     const heading = dialog.querySelector('h2') as HTMLElement
     expect(heading.textContent?.trim()).toBe(MODAL_TITLE)
     expect(heading.id).toBe(dialog.getAttribute('aria-labelledby'))
-    expect(heading.className).toContain('font-display')
-    const closeButton = dialog.querySelector(`button[aria-label="${en.common.actions.close}"]`) as HTMLButtonElement
-    expect(closeButton).not.toBeNull()
-    closeButton.click()
-    expect(wrapper.emitted('close')).toEqual([[]])
+    expect(heading.className).toBe('')
+    expect(dialog.querySelector(`button[aria-label="${en.common.actions.close}"]`)).toBeNull()
   })
 
   it('replaces the built-in header when a title slot is given', async () => {
@@ -268,26 +285,26 @@ describe('BaseModal', () => {
     expect(dialog.querySelector(`button[aria-label="${en.common.actions.close}"]`)).toBeNull()
   })
 
-  it('caps the panel height to the viewport and scrolls the body', async () => {
+  it('keeps the original panel: no viewport height cap and the body rendered straight in the panel', async () => {
     const { wrapper } = mountModal(false)
 
     await open(wrapper)
 
     const dialog = document.querySelector('[role="dialog"]') as HTMLElement
-    expect(dialog.className).toContain(VIEWPORT_HEIGHT_CAP)
-    const body = byId('quantity-input').parentElement as HTMLElement
-    expect(body.className).toContain('overflow-y-auto')
+    expect(dialog.className).not.toContain(VIEWPORT_HEIGHT_CAP)
+    expect(dialog.className).not.toContain('flex-col')
+    expect(byId('quantity-input').parentElement).toBe(dialog)
   })
 
-  it('renders the footer slot after the body, outside the scrolling area', async () => {
+  it('renders the footer slot after the body in the original bordered footer row', async () => {
     const { wrapper } = mountModal(false, ACTIONS_SLOT, {}, { footer: FOOTER_SLOT })
 
     await open(wrapper)
 
     const footerAction = byId('footer-action')
-    const body = byId('quantity-input').parentElement as HTMLElement
-    expect(body.contains(footerAction)).toBe(false)
-    expect(body.compareDocumentPosition(footerAction) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const footerRow = footerAction.parentElement as HTMLElement
+    expect(byId('save-action').compareDocumentPosition(footerAction) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(footerRow.className.split(' ')).toEqual(expect.arrayContaining(['flex', 'justify-end', 'px-6', 'py-4', 'border-t', 'border-slate-800']))
   })
 
   it('renders no footer area without a footer slot', async () => {
@@ -345,10 +362,10 @@ describe('BaseModal', () => {
 
     const dialog = document.querySelector('[role="dialog"]') as HTMLElement
     expect(dialog.getAttribute('aria-modal')).toBe('true')
-    expect(dialog.className).toContain('border-l')
-    expect(dialog.className).toContain('h-full')
+    expect(dialog.className.split(' ')).toEqual(expect.arrayContaining(['absolute', 'top-0', 'right-0', 'bottom-0', 'max-w-md', 'border-l', 'overflow-y-auto', 'drawer-panel']))
     expect(dialog.className).not.toContain('rounded-2xl')
-    expect(dialog.parentElement?.className).toContain('justify-end')
+    expect(dialog.parentElement?.className).not.toContain('items-center')
+    expect(dialog.previousElementSibling?.className.split(' ')).toEqual(expect.arrayContaining(['bg-slate-950/60', 'backdrop-blur-sm']))
     expect(document.activeElement).toBe(byId('cancel-action'))
 
     pressKey('Escape')
