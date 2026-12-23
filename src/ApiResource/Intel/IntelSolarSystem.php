@@ -16,11 +16,12 @@ use App\State\Provider\Intel\IntelSolarSystemProvider;
         new Get(
             uriTemplate: '/intel/solar-systems',
             provider: IntelSolarSystemProvider::class,
-            cacheHeaders: ['max_age' => 3600, 'public' => true],
+            cacheHeaders: ['max_age' => 3600],
             openapi: new Model\Operation(summary: 'Every solar system id and name, for the chat log parser', tags: ['Intel']),
         ),
     ],
     security: "is_granted('ROLE_USER')",
+    normalizationContext: ['skip_null_values' => false],
 )]
 final class IntelSolarSystem
 {

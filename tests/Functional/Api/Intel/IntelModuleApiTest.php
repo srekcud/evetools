@@ -95,6 +95,22 @@ final class IntelModuleApiTest extends WebTestCase
         self::assertNull($freshBridge['jumpsFromOrigin']);
     }
 
+    public function testUserWithoutAllianceGetsAnExplicitNullAllianceAndNoBridges(): void
+    {
+        $user = $this->persistPilotInAlliance(null);
+        $this->seedSolarSystems();
+        $this->em->flush();
+        $this->client->loginUser($user, 'api');
+
+        $this->client->request('GET', self::BRIDGES_ENDPOINT, server: ['HTTP_ACCEPT' => 'application/json']);
+
+        self::assertResponseIsSuccessful();
+        $payload = $this->decodedResponse();
+        self::assertArrayHasKey('allianceId', $payload);
+        self::assertNull($payload['allianceId']);
+        self::assertSame([], $payload['bridges']);
+    }
+
     public function testMapRefusesARangeOutsideTheAllowedValues(): void
     {
         $user = $this->persistPilotInAlliance(self::USER_ALLIANCE_ID);

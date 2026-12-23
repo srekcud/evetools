@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository\Sde;
 
 use App\Entity\Sde\DgmTypeAttribute;
+use App\Constant\EveConstants;
 use App\Entity\Sde\InvType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
@@ -49,6 +50,25 @@ class InvTypeRepository extends ServiceEntityRepository
             ->orderBy('t.typeId', 'ASC')
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function findPublishedShipNames(): array
+    {
+        $names = $this->createQueryBuilder('t')
+            ->select('t.typeName')
+            ->join('t.group', 'g')
+            ->join('g.category', 'c')
+            ->where('c.categoryId = :shipCategoryId')
+            ->andWhere('t.published = true')
+            ->setParameter('shipCategoryId', EveConstants::SHIP_CATEGORY_ID)
+            ->orderBy('t.typeName', 'ASC')
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_values(array_unique($names));
     }
 
     /**

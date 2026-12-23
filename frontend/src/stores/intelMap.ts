@@ -48,6 +48,7 @@ function chunksOf<Item>(items: Item[], size: number): Item[][] {
 export const useIntelMapStore = defineStore('intelMap', () => {
   const solarSystems = ref<SolarSystemRef[]>([])
   const solarSystemsLoaded = ref(false)
+  const ships = ref<string[]>([])
   const ownCharacters = ref<OwnCharacter[]>([])
   const ownCharactersLoaded = ref(false)
   const selectedCharacterId = ref<number | null>(null)
@@ -95,9 +96,13 @@ export const useIntelMapStore = defineStore('intelMap', () => {
     if (solarSystemsLoaded.value) return true
     await track(
       'solarSystems',
-      () => apiRequest<{ systems: { solarSystemId: number; solarSystemName: string }[] }>('/intel/solar-systems'),
-      response => {
-        solarSystems.value = response.systems.map(system => ({ id: system.solarSystemId, name: system.solarSystemName }))
+      () => Promise.all([
+        apiRequest<{ systems: { solarSystemId: number; solarSystemName: string }[] }>('/intel/solar-systems'),
+        apiRequest<{ ships: string[] }>('/intel/ships'),
+      ]),
+      ([systemsResponse, shipsResponse]) => {
+        solarSystems.value = systemsResponse.systems.map(system => ({ id: system.solarSystemId, name: system.solarSystemName }))
+        ships.value = shipsResponse.ships
         solarSystemsLoaded.value = true
       },
     )
@@ -256,6 +261,7 @@ export const useIntelMapStore = defineStore('intelMap', () => {
 
   return {
     solarSystems,
+    ships,
     ownCharacters,
     selectedCharacterId,
     selectedCharacter,

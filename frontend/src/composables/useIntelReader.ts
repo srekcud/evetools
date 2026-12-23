@@ -17,7 +17,7 @@ function createSharedReader(): SharedIntelReader {
   const intelStore = useIntelMapStore()
   const created = scope.run(() => {
     useIntelAlerts()
-    return useChatLogReader(() => intelStore.solarSystems)
+    return useChatLogReader(() => intelStore.solarSystems, () => intelStore.ships)
   })
   if (created === undefined) throw new Error('The intel reader scope did not start')
   const reader: ReturnType<typeof useChatLogReader> = created
