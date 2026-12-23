@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { apiRequest } from '@/services/api'
 import type { ProjectInvention, ProjectInventionProduct } from './types'
 
@@ -8,6 +8,7 @@ export const useGroupInventionStore = defineStore('group-invention', () => {
   const loading = ref(false)
   const error = ref<string | null>(null)
   const openedProjectId = ref<string | null>(null)
+  const knownToHaveNoProduct = computed(() => Array.isArray(products.value) && products.value.length === 0)
   const applying = ref(false)
   const applyError = ref<string | null>(null)
   let inventorCharacterIdInView: string | null = null
@@ -59,5 +60,5 @@ export const useGroupInventionStore = defineStore('group-invention', () => {
     return true
   }
 
-  return { products, loading, error, applying, applyError, fetchInvention, applyDecryptor }
+  return { products, loading, error, knownToHaveNoProduct, applying, applyError, fetchInvention, applyDecryptor }
 })
