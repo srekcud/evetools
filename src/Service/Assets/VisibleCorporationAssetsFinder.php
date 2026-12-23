@@ -8,12 +8,16 @@ use App\Entity\CachedAsset;
 use App\Entity\User;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CorpAssetVisibilityRepository;
+use App\Service\Memory\ReadScopeMemory;
 
 class VisibleCorporationAssetsFinder
 {
+    private const string VISIBLE_ASSETS = 'visible-corporation-assets';
+
     public function __construct(
         private readonly CachedAssetRepository $cachedAssetRepository,
         private readonly CorpAssetVisibilityRepository $visibilityRepository,
+        private readonly ReadScopeMemory $memory,
     ) {
     }
 
@@ -21,6 +25,16 @@ class VisibleCorporationAssetsFinder
      * @return CachedAsset[]
      */
     public function findVisibleAssets(int $corporationId, ?string $divisionName = null, ?User $viewer = null): array
+    {
+        $key = implode('|', [$corporationId, $divisionName ?? '', null === $viewer ? 'no-viewer' : spl_object_id($viewer)]);
+
+        return $this->memory->remember(self::VISIBLE_ASSETS, $key, fn (): array => $this->readVisibleAssets($corporationId, $divisionName, $viewer));
+    }
+
+    /**
+     * @return CachedAsset[]
+     */
+    private function readVisibleAssets(int $corporationId, ?string $divisionName, ?User $viewer): array
     {
         $visibility = $this->visibilityRepository->findByCorporationId($corporationId);
         if ($visibility === null) {

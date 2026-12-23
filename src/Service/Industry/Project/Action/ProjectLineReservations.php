@@ -11,6 +11,8 @@ use App\Service\Memory\ReadScopeMemory;
 
 final readonly class ProjectLineReservations
 {
+    private const string PROJECT_RESERVATIONS = 'project-line-reservations';
+
     public function __construct(
         private IndustryProjectLineReservationRepository $reservations,
         private ReadScopeMemory $memory,
@@ -22,6 +24,6 @@ final readonly class ProjectLineReservations
      */
     public function of(IndustryProject $project): array
     {
-        return $this->reservations->findByProject($project);
+        return $this->memory->remember(self::PROJECT_RESERVATIONS, $project->getId()->toRfc4122(), fn (): array => $this->reservations->findByProject($project));
     }
 }

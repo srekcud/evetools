@@ -6,11 +6,17 @@ namespace App\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Industry\Application\PlannedProduction;
+use App\Service\Memory\ReadScopeMemory;
 
 final readonly class ProjectJobMaterialNeedsLoader
 {
-    public function __construct(private IndustryProjectService $projectService)
-    {
+    private const string PROJECT_PLANS = 'project-plans';
+
+    public function __construct(
+        private IndustryProjectService $projectService,
+        private ReadScopeMemory $memory,
+    ) {
     }
 
     /**
@@ -19,12 +25,14 @@ final readonly class ProjectJobMaterialNeedsLoader
      */
     public function load(IndustryProject $project, array $bomLines): ?array
     {
-        try {
-            $plannedProduction = $this->projectService->planOf($project, $project->getOwner());
-        } catch (\RuntimeException) {
-            return null;
-        }
+        $plannedProduction = $this->memory->remember(self::PROJECT_PLANS, $project->getId()->toRfc4122(), function () use ($project): ?PlannedProduction {
+            try {
+                return $this->projectService->planOf($project, $project->getOwner());
+            } catch (\RuntimeException) {
+                return null;
+            }
+        });
 
-        return JobMaterialNeedsMapper::map($bomLines, $plannedProduction->plan);
+        return null === $plannedProduction ? null : JobMaterialNeedsMapper::map($bomLines, $plannedProduction->plan);
     }
 }
