@@ -30,7 +30,7 @@ function openDrawer(): HTMLElement | null {
 
 function drawerNavigationLabels(): string[] {
   const drawer = openDrawer()
-  return drawer === null ? [] : Array.from(drawer.querySelectorAll('a[href]')).map(link => link.textContent?.trim() ?? '')
+  return drawer === null ? [] : Array.from(drawer.querySelectorAll('a[href]:not([data-testid="brand-link"])')).map(link => link.textContent?.trim() ?? '')
 }
 
 function drawerNavigationLink(label: string): HTMLAnchorElement | undefined {

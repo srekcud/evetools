@@ -261,7 +261,7 @@ const logout = async () => {
       >
         <div class="h-14 px-4 flex items-center gap-3 border-b border-slate-800 shrink-0">
           <div class="hud-hex w-8 h-8 shrink-0 grid place-items-center bg-linear-to-br from-cyan-300 to-blue-600 text-slate-950 font-display font-bold text-sm" aria-hidden="true">ET</div>
-          <h1 class="font-display font-bold text-lg uppercase tracking-[0.14em] text-slate-100">EVE <span class="text-cyan-400">Tools</span></h1>
+          <RouterLink to="/dashboard" data-testid="brand-link" class="font-display font-bold text-lg uppercase tracking-[0.14em] text-slate-100">EVE <span class="text-cyan-400">Tools</span></RouterLink>
           <button
             v-if="!isWideScreen"
             ref="drawerCloseButton"
@@ -371,7 +371,7 @@ const logout = async () => {
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
             </svg>
           </button>
-          <h2 class="min-w-24 truncate font-display font-bold uppercase tracking-[0.08em] text-lg text-slate-100">{{ currentPageTitle }}</h2>
+          <h1 class="min-w-24 truncate font-display font-bold uppercase tracking-[0.08em] text-lg text-slate-100">{{ currentPageTitle }}</h1>
 
           <div class="ml-auto flex items-center gap-1.5 md:gap-3 min-w-0">
             <button

@@ -787,7 +787,7 @@ function applyShareLinkShortcut(): void {
           <!-- Project info -->
           <div class="flex-1 min-w-[16rem]">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-1">
-              <h1 data-testid="project-header-title" class="text-xl font-bold text-slate-100 break-words min-w-0">{{ projectDisplayName }}</h1>
+              <h2 data-testid="project-header-title" class="text-xl font-bold text-slate-100 break-words min-w-0">{{ projectDisplayName }}</h2>
               <span
                 class="text-xs px-2.5 py-1 rounded-lg font-medium border"
                 :class="[statusConfig[project.status].bg, statusConfig[project.status].text, statusConfig[project.status].border]"

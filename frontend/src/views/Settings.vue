@@ -27,7 +27,7 @@ const currentSection = computed(() => isSettingsSection(route.params.section) ? 
 <template>
   <MainLayout>
     <AccountModuleTabs active="settings" />
-    <h1 class="mb-6 font-display text-2xl font-bold uppercase tracking-[0.08em] text-slate-100">{{ t('settings.title') }}</h1>
+    <h2 class="mb-6 font-display text-2xl font-bold uppercase tracking-[0.08em] text-slate-100">{{ t('settings.title') }}</h2>
     <div class="flex flex-col gap-6 md:flex-row">
       <nav :aria-label="t('settings.title')" class="flex shrink-0 flex-col gap-0.5 md:w-56">
         <RouterLink

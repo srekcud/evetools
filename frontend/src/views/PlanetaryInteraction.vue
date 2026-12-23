@@ -308,7 +308,7 @@ async function toggleColony(colonyId: string): Promise<void> {
             <div class="absolute inset-[-4px] border border-cyan-500/20 rounded-full orbit-ring"></div>
           </div>
           <div>
-            <h1 class="text-2xl font-bold text-white tracking-wide">{{ t('pi.title') }}</h1>
+            <h2 class="text-2xl font-bold text-white tracking-wide">{{ t('pi.title') }}</h2>
             <p class="text-sm text-slate-500 -mt-0.5">{{ t('pi.subtitle') }}</p>
           </div>
         </div>

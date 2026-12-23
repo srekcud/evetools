@@ -155,7 +155,7 @@ onMounted(() => {
   <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 class="text-xl font-bold text-white">{{ t('industry.blueprints.title') }}</h1>
+        <h2 class="text-xl font-bold text-white">{{ t('industry.blueprints.title') }}</h2>
         <p class="text-sm text-slate-400">{{ t('industry.blueprints.subtitle') }}</p>
       </div>
       <button

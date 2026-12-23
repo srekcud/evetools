@@ -259,7 +259,7 @@ async function reauthorize(character: Character) {
       <!-- Header -->
       <div class="flex items-center justify-between mb-8">
         <div>
-          <h1 class="text-2xl font-bold text-slate-100 tracking-wide">{{ t('characters.title') }}</h1>
+          <h2 class="text-2xl font-bold text-slate-100 tracking-wide">{{ t('characters.title') }}</h2>
           <p class="text-slate-400 mt-1">{{ t('characters.subtitle') }}</p>
         </div>
         <button

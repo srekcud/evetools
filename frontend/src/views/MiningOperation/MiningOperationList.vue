@@ -170,7 +170,7 @@ onMounted(async () => {
       <MiningModuleTabs active="operations" />
 
       <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="font-display text-2xl font-bold text-slate-100">{{ t('miningOperation.title') }}</h1>
+        <h2 class="font-display text-2xl font-bold text-slate-100">{{ t('miningOperation.title') }}</h2>
         <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"

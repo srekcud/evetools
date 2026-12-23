@@ -94,9 +94,9 @@ onMounted(loadInvitation)
 
       <div v-else-if="invitation !== null" class="space-y-5">
         <header>
-          <h1 class="font-display text-2xl font-bold text-slate-100" :title="invitation.label">
+          <h2 class="font-display text-2xl font-bold text-slate-100" :title="invitation.label">
             <span class="block truncate">{{ t('miningOperation.join.title', { label: invitation.label }) }}</span>
-          </h1>
+          </h2>
           <p class="mt-1 truncate font-mono text-sm text-slate-400">
             {{ t('miningOperation.join.subtitle', { owner: ownerName, start: formatEveDateTime(invitation.plannedStartAt) }) }}
           </p>

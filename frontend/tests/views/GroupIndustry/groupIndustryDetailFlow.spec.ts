@@ -146,7 +146,9 @@ describe('group project detail as a flow grid', () => {
     route.query = {}
     const wrapper = await mountCockpitDetail({ project: nyxProject('in_progress', 'owner', { membersCount: 3 }), cockpitFailure: 'Cockpit unavailable' })
 
-    expect(wrapper.find('h1').text()).toBe('Nyx batch')
+    expect(wrapper.find('h1').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="project-header-title"]').element.tagName).toBe('H2')
+    expect(wrapper.find('[data-testid="project-header-title"]').text()).toBe('Nyx batch')
     expect(wrapper.findComponent(ProjectFlowGrid).exists()).toBe(true)
     expect(wrapper.findComponent(ProjectFlowActions).exists()).toBe(true)
     expect(wrapper.find(COCKPIT_RAIL).exists()).toBe(false)

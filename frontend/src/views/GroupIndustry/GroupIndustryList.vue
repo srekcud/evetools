@@ -182,7 +182,7 @@ onMounted(() => {
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-4">
             <div>
-              <h1 class="text-2xl font-bold text-slate-100">{{ t('groupIndustry.title') }}</h1>
+              <h2 class="text-2xl font-bold text-slate-100">{{ t('groupIndustry.title') }}</h2>
               <div class="flex items-center gap-2 mt-1">
                 <img
                   v-if="corporationId > 0"
