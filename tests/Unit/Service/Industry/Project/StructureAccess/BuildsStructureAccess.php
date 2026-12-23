@@ -25,6 +25,7 @@ use Symfony\Component\Cache\Adapter\TagAwareAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Component\Uid\Uuid;
 
 trait BuildsStructureAccess
 {
@@ -45,6 +46,7 @@ trait BuildsStructureAccess
     private function characterOf(bool $withScope = true, bool $withToken = true): Character
     {
         $character = (new Character())->setEveCharacterId(self::$nextEveCharacterId++)->setName('Pilot '.self::$nextEveCharacterId);
+        (new \ReflectionProperty(Character::class, 'id'))->setValue($character, Uuid::v7());
         if ($withToken) {
             $character->setEveToken((new EveToken())->setScopes($withScope ? [StructureAccessProbe::REQUIRED_SCOPE] : ['esi-location.read_location.v1']));
         }
