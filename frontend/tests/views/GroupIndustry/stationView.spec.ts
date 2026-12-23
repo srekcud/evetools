@@ -11,9 +11,12 @@ import { TEST_LOCALES, messageOf, type TestLocale } from '../../localeTexts'
 import { stationQuantity, typeQuantities, STATION_A_ID, STATION_B_ID, TRITANIUM, ZYDRINE, projectOf } from '../../components/group-industry/projectFlowFixtures'
 import { AZBEL_PLACE, placedAction } from '../../todoPlaceFixtures'
 
+const { push, back } = vi.hoisted(() => ({ push: vi.fn(), back: vi.fn() }))
+
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
   useRoute: (() => ({ params: { locationId: String(1_040_000_000_002) }, query: {} })) as never,
+  useRouter: (() => ({ push, back })) as never,
 }))
 
 vi.mock(import('@/services/api'), async importOriginal => ({
@@ -207,5 +210,65 @@ describe.each(TEST_LOCALES)('station view (%s)', locale => {
     const wrapper = await mountStation(backend, locale)
 
     expect(textOf(wrapper, '[data-testid="station-unavailable"]')).toContain('Project p1')
+  })
+})
+
+describe('station view deep links', () => {
+  beforeEach(() => {
+    push.mockReset()
+    back.mockReset()
+    window.history.replaceState(null, '')
+  })
+
+  it('makes the cards buttons that open their project on the selected card', async () => {
+    const wrapper = await mountStation(twoProjectsAtAzbel())
+
+    const cards = wrapper.findAll('[data-testid="flow-card"]')
+    expect(cards.length).toBeGreaterThan(0)
+    expect(cards.every(card => card.attributes('role') === 'button' && card.attributes('tabindex') === '0')).toBe(true)
+
+    const launchCard = wrapper.get('[data-testid="flow-card"][data-card-key="action:a1"]')
+    await launchCard.trigger('click')
+
+    expect(push).toHaveBeenCalledWith({ name: 'industry-project', params: { id: 'p1' }, query: { card: 'action:a1' } })
+  })
+
+  it('shows what to do here right under the title when the user is in the station', async () => {
+    const wrapper = await mountStation(twoProjectsAtAzbel())
+
+    const todo = wrapper.get('[data-testid="station-todo"]').element
+    expect(wrapper.findAll('[data-testid="station-todo"]')).toHaveLength(1)
+    expect(wrapper.get('[data-testid="station-title"]').element.compareDocumentPosition(todo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(todo.compareDocumentPosition(wrapper.get('[data-testid="station-tile-occupied"]').element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('keeps what to do here below the grid when the user is elsewhere', async () => {
+    const backend = twoProjectsAtAzbel()
+    backend.actions = backend.actions?.map(action => ({ ...action, here: false }))
+    const wrapper = await mountStation(backend)
+
+    const todo = wrapper.get('[data-testid="station-todo"]').element
+    expect(wrapper.findAll('[data-testid="station-todo"]')).toHaveLength(1)
+    expect(wrapper.get('[data-testid="station-tile-occupied"]').element.compareDocumentPosition(todo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('goes back in the history, labelled for the project, when the user came from a project page', async () => {
+    window.history.replaceState({ back: '/industry/projects/p1' }, '')
+    const wrapper = await mountStation(twoProjectsAtAzbel())
+
+    const backControl = wrapper.get('[data-testid="station-back"]')
+    expect(backControl.element.tagName).toBe('BUTTON')
+    expect(squashed(backControl.text())).toBe(messageOf('en', 'groupIndustry.station.backToProject'))
+    await backControl.trigger('click')
+
+    expect(back).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([null, { back: '/industry/projects' }, { back: '/industry/projects/p1/setup' }, { back: '/industry/todo' }])('links to the project list when the history state is %j', async (state) => {
+    window.history.replaceState(state, '')
+    const wrapper = await mountStation(twoProjectsAtAzbel())
+
+    expect(wrapper.get('[data-testid="station-back"]').element.tagName).toBe('A')
+    expect(wrapper.findAllComponents(RouterLinkStub).find(candidate => candidate.attributes('data-testid') === 'station-back')?.props('to')).toEqual({ name: 'industry-projects' })
   })
 })
