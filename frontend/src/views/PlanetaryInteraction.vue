@@ -124,7 +124,7 @@ const clockTimer = setInterval(() => {
 // ========== Data loading ==========
 
 onMounted(async () => {
-  if (activeTab.value === 'colonies') void plannerStore.loadFollowContext()
+  const followContext = activeTab.value === 'colonies' ? plannerStore.loadFollowContext() : Promise.resolve()
 
   await Promise.all([
     planetaryStore.fetchColonies(),
@@ -136,6 +136,13 @@ onMounted(async () => {
 
   const hasNoColony = planetaryStore.error === null && planetaryStore.colonies.length === 0
   if (hasNoColony && route.query.tab === undefined) {
+    activeTab.value = 'planner'
+    return
+  }
+
+  await followContext
+  const followsNoPlan = plannerStore.error === null && plannerStore.followedTemplate === null
+  if (followsNoPlan && route.query.tab === undefined && activeTab.value === 'colonies') {
     activeTab.value = 'planner'
   }
 })

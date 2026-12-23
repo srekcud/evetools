@@ -36,6 +36,7 @@ onMounted(() => {
     </div>
 
     <template v-else-if="store.catalog !== null">
+      <PiPlannerRanking />
       <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
         <div class="min-w-0 space-y-6">
           <PiPlannerProductions />
@@ -48,7 +49,6 @@ onMounted(() => {
       </div>
       <PiPlannerPlanets />
       <PiPlannerFactoryGap @show-colonies="tier => emit('show-colonies', tier)" />
-      <PiPlannerRanking />
       <PiPlannerTemplates />
     </template>
   </div>

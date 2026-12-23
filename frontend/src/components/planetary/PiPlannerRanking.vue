@@ -79,7 +79,7 @@ function addToPlan(row: RankingRow): void {
 </script>
 
 <template>
-  <PiSection tab="planner" section-key="ranking" data-testid="planner-ranking">
+  <PiSection tab="planner" section-key="ranking" :auto-collapse="store.productions.length > 0" data-testid="planner-ranking">
     <template #title>{{ t('pi.planner.ranking.title') }}</template>
     <p class="mb-4 max-w-3xl text-xs text-slate-500">{{ t('pi.planner.ranking.subtitle') }}</p>
 
