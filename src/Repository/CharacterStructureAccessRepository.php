@@ -31,6 +31,10 @@ class CharacterStructureAccessRepository extends ServiceEntityRepository
      */
     public function findByCharacters(array $characters): array
     {
-        throw new \LogicException('not implemented');
+        if ([] === $characters) {
+            return [];
+        }
+
+        return $this->findBy(['character' => $characters]);
     }
 }

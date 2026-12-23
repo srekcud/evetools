@@ -26,14 +26,19 @@ final readonly class CharacterStructureAccessReader implements CharacterStructur
         $row = $this->accessRepository->findOneByCharacterAndStructure($character, $structureId);
         $latestJobEnd = $this->jobRepository->latestEndDateAtStructure($character, $structureId);
 
-        if (null === $row) {
-            return null === $latestJobEnd ? StructureAccessStatus::Unknown : StructureAccessStatus::Granted;
+        return CharacterStructureProofs::statusFrom($row, $latestJobEnd);
+    }
+
+    /**
+     * @param list<Character> $characters
+     */
+    public function proofsOf(array $characters): CharacterStructureProofs
+    {
+        $rowsByCharacterAndStructure = [];
+        foreach ($this->accessRepository->findByCharacters($characters) as $row) {
+            $rowsByCharacterAndStructure[CharacterStructureProofs::keyOf($row->getCharacter())][$row->getStructureId()] = $row;
         }
 
-        if (StructureAccessStatus::Granted === $row->getStatus()) {
-            return StructureAccessStatus::Granted;
-        }
-
-        return null !== $latestJobEnd && $latestJobEnd >= $row->getCheckedAt() ? StructureAccessStatus::Granted : StructureAccessStatus::Denied;
+        return new CharacterStructureProofs($rowsByCharacterAndStructure, $this->jobRepository->latestEndDatesByCharacterAndStructure($characters));
     }
 }

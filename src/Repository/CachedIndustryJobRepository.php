@@ -117,7 +117,25 @@ class CachedIndustryJobRepository extends ServiceEntityRepository
      */
     public function latestEndDatesByCharacterAndStructure(array $characters): array
     {
-        throw new \LogicException('not implemented');
+        if ([] === $characters) {
+            return [];
+        }
+
+        $rows = $this->createQueryBuilder('j')
+            ->select('IDENTITY(j.character) AS characterId', 'j.stationId AS stationId', 'MAX(j.endDate) AS latestEndDate')
+            ->where('j.character IN (:characters)')
+            ->andWhere('j.stationId IS NOT NULL')
+            ->setParameter('characters', $characters)
+            ->groupBy('j.character', 'j.stationId')
+            ->getQuery()
+            ->getArrayResult();
+
+        $endDates = [];
+        foreach ($rows as $row) {
+            $endDates[(string) $row['characterId']][(int) $row['stationId']] = new \DateTimeImmutable($row['latestEndDate']);
+        }
+
+        return $endDates;
     }
 
     /**
