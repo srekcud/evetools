@@ -2726,6 +2726,7 @@
         "noRole": "aucun rôle"
       },
       "moonChunks": {
+        "noCountdown": "Chunk explosé : pas de compte à rebours",
         "title": "Chunks lunaires",
         "subtitle": "Extractions des raffineries de la corporation. Les heures sont en EVE time (UTC), avec une conversion en heure locale possible.",
         "corporation": "Corporation {id}",

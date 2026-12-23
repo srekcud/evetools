@@ -2726,6 +2726,7 @@
         "noRole": "no role"
       },
       "moonChunks": {
+        "noCountdown": "Exploded chunk: no countdown",
         "title": "Moon chunks",
         "subtitle": "Extractions of the corporation refineries. Times are in EVE time (UTC) unless you switch to local time.",
         "corporation": "Corporation {id}",

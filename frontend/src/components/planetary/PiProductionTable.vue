@@ -5,6 +5,7 @@ import { useFormatters } from '@/composables/useFormatters'
 import { usePlanetaryHelpers } from '@/composables/usePlanetaryHelpers'
 import { useTypeNames } from '@/composables/useTypeNames'
 import OpenInGameButton from '@/components/common/OpenInGameButton.vue'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 import { TIER_CONFIG } from '@/composables/usePlanetaryHelpers'
 import type { ProductionTier } from '@/stores/planetary'
 
@@ -85,16 +86,17 @@ function toggleTier(tier: string): void {
                 </div>
               </td>
               <td class="py-2.5 text-right" :class="tier.items.length > 0 ? 'text-white font-medium' : 'text-slate-500'">
-                {{ tier.items.length > 0 ? tier.items.length : '0' }}
+                {{ tier.items.length }}
               </td>
               <td class="py-2.5 text-right" :class="tier.items.length > 0 ? 'text-slate-300 font-mono-tech' : 'text-slate-500'">
-                {{ tier.items.length > 0 ? formatNumber(getTierTotalVolume(tier), 0) : '-' }}
+                {{ formatNumber(getTierTotalVolume(tier), 0) }}
               </td>
               <td class="py-2.5 text-right" :class="tier.dailyIskValue > 0 ? getTierIskColor(tier.tier) + ' font-medium' : 'text-slate-500'">
-                {{ tier.dailyIskValue > 0 ? formatIsk(tier.dailyIskValue) : '-' }}
+                {{ formatIsk(tier.dailyIskValue) }}
               </td>
               <td class="py-2.5 text-right" :class="tier.dailyIskValue > 0 ? 'text-slate-300' : 'text-slate-500'">
-                {{ tier.dailyIskValue > 0 ? getTierPercentage(tier.dailyIskValue, props.totalDailyIsk) : '-' }}
+                <UnknownValue v-if="props.totalDailyIsk <= 0" />
+                <template v-else>{{ getTierPercentage(tier.dailyIskValue, props.totalDailyIsk) }}</template>
               </td>
             </tr>
 
@@ -145,11 +147,11 @@ function toggleTier(tier: string): void {
                         </span>
                       </div>
                       <span v-if="tier.tier !== 'P0'" class="w-28 text-right text-slate-500 font-mono-tech">
-                        {{ item.inputs?.length ? formatNumber(item.inputs.reduce((s, i) => s + i.dailyConsumed, 0), 0) : '-' }}
+                        {{ formatNumber(item.inputs.reduce((s, i) => s + i.dailyConsumed, 0), 0) }}
                       </span>
                       <span class="w-14 text-right text-slate-400 font-mono-tech">{{ formatNumber(item.dailyQuantity, 0) }}/j</span>
                       <span class="w-20 text-right font-mono-tech" :class="item.dailyIskValue > 0 ? 'text-cyan-400' : 'text-slate-500'">
-                        {{ item.dailyIskValue > 0 ? formatIsk(item.dailyIskValue) : '-' }}
+                        {{ formatIsk(item.dailyIskValue) }}
                       </span>
                       <div v-if="tier.tier !== 'P0'" class="w-24 flex items-center gap-1.5 justify-end">
                         <template v-if="item.inputs?.length">
