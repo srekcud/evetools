@@ -70,6 +70,17 @@ final class IndustryProjectParticipantRepositoryBomLineCollectionsTest extends I
         self::assertSame([], $queries);
     }
 
+    public function testALoadedCollectionDoesNotStopTheNextRequestedOneFromBeingRead(): void
+    {
+        $projects = $this->projectsWithTheirLines();
+        $this->repository->loadBomLineCollections($projects, ['jobMatches']);
+
+        $queries = $this->sqlExecutedDuring(fn () => $this->repository->loadBomLineCollections($projects, ['jobMatches', 'purchases']));
+
+        self::assertCount(1, $queries);
+        self::assertSame(['jobMatches' => true, 'marks' => false, 'purchases' => true], $this->initializedCollections($projects));
+    }
+
     private function projectsWithTheirLines(): array
     {
         $projects = array_map(fn (string $id): IndustryProject => $this->em->find(IndustryProject::class, $id), $this->projectIds);
