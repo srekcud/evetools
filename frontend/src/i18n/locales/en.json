@@ -86,6 +86,7 @@
     }
   },
   "a11y": {
+    "skipToContent": "Skip to main content",
     "remove": "Remove",
     "industry": {
       "skillLevel": "{skill} level for {character}"
@@ -122,7 +123,13 @@
       }
     }
   },
+  "pageTitles": {
+    "login": "Sign in",
+    "legal": "Legal",
+    "sharedAppraisal": "Shared appraisal"
+  },
   "nav": {
+    "main": "Main navigation",
     "dashboard": "Home",
     "characters": "Characters",
     "revenue": "Revenue",
