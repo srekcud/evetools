@@ -20,7 +20,7 @@ final class ReadScopeMemory implements ResetInterface
         try {
             return $read();
         } finally {
-            --$this->depth;
+            $this->depth = max(0, $this->depth - 1);
             if (0 === $this->depth) {
                 $this->remembered = [];
             }
