@@ -12,8 +12,6 @@ vi.mock(import('@/services/api'), async importOriginal => ({
 }))
 
 const PRIVATE_CHECKBOX = '[data-testid="project-private"]'
-const OUTSIDE_FAVORITE_CHECKBOX = '[data-testid="project-outside-favorite"]'
-const PERSONAL_USE_CHECKBOX = '[data-testid="project-personal-use"]'
 const DEFAULT_MINIMUM_OUTSIDE_SAVING = 500_000
 const BULK_CATALOG = [
   { typeId: 16227, typeName: 'Ferox', isT2: false },
@@ -34,12 +32,6 @@ async function clickButton(wrapper: VueWrapper, label: string) {
   const button = wrapper.findAll('button').find(candidate => candidate.text() === label)
   expect(button, `button ${label}`).toBeDefined()
   await present(button).trigger('click')
-}
-
-async function checkBlacklistCategory(wrapper: VueWrapper, label: string) {
-  const category = wrapper.findAll('label').find(candidate => candidate.text() === label)
-  expect(category, `category ${label}`).toBeDefined()
-  await present(category).get('input[type="checkbox"]').setValue(true)
 }
 
 async function addItemsByBulkPaste(wrapper: VueWrapper) {
@@ -80,30 +72,19 @@ describe('NewProjectModal production blacklist', () => {
     expect(wrapper.find('input[aria-label="Add specific item..."]').exists()).toBe(false)
   })
 
-  it('still lists the ten blacklist categories, unchecked', () => {
+  it('offers no blacklist category checkbox, which lives on the project page', () => {
     const wrapper = mountNewProjectModal()
 
-    const categories = wrapper.findAll('label').filter(label => label.find('input[type="checkbox"]').exists() && !label.find(PRIVATE_CHECKBOX).exists() && !label.find(OUTSIDE_FAVORITE_CHECKBOX).exists() && !label.find(PERSONAL_USE_CHECKBOX).exists())
+    const labels = wrapper.findAll('label').map(label => label.text())
 
-    expect(categories.map(label => [label.text(), (label.get('input').element as HTMLInputElement).checked])).toEqual([
-      ['Advanced Components', false],
-      ['Capital Components', false],
-      ['Advanced Capital Components', false],
-      ['Hybrid Components', false],
-      ['Fuel Blocks', false],
-      ['Tools (R.A.M.)', false],
-      ['Simple Reactions', false],
-      ['Composite Reactions', false],
-      ['Hybrid Reactions', false],
-      ['Biochemical Reactions', false],
-    ])
+    expect(labels).not.toContain('Fuel Blocks')
+    expect(labels).not.toContain('Composite Reactions')
+    expect(wrapper.text()).not.toContain('Blacklist')
   })
 
-  it('creates the project with the checked blacklist categories and without blacklisted type ids', async () => {
+  it('creates the project with the whole payload and no blacklist category by default', async () => {
     const wrapper = mountNewProjectModal()
     await addItemsByBulkPaste(wrapper)
-    await checkBlacklistCategory(wrapper, 'Fuel Blocks')
-    await checkBlacklistCategory(wrapper, 'Composite Reactions')
 
     await clickButton(wrapper, 'Create Project')
     await flushPromises()
@@ -114,7 +95,7 @@ describe('NewProjectModal production blacklist', () => {
         { typeId: 16227, typeName: 'Ferox', meLevel: 2, teLevel: 4, runs: 100 },
         { typeId: 22456, typeName: 'Sabre', meLevel: 4, teLevel: 8, runs: 20 },
       ],
-      blacklistCategoryKeys: ['fuel_blocks', 'complex_reactions'],
+      blacklistCategoryKeys: [],
       private: true,
       personalUse: false,
       excludesInvention: false,
