@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { formatIskShort } from '@/composables/useIskParser'
 import { usePlanetaryStore } from '@/stores/planetary'
 import { usePlanetaryPlannerStore } from '@/stores/planetaryPlanner'
+import LedgerPeriodSelector from '@/components/ledger/LedgerPeriodSelector.vue'
+import { useLedgerPeriod } from '@/composables/useLedgerPeriod'
 import PiRevenuePlanLine from '@/components/planetary/PiRevenuePlanLine.vue'
 import RevenueLineGrid from '@/components/revenue/RevenueLineGrid.vue'
 import RevenueTodoPanel from '@/components/revenue/RevenueTodoPanel.vue'
@@ -21,15 +23,15 @@ import {
   type PlanetaryRevenueLabels,
 } from '@/utils/planetaryRevenue'
 
-const PERIOD_OPTIONS = [7, 30, 90] as const
-const DEFAULT_PERIOD_DAYS = 30
+const MAXIMUM_REVENUE_DAYS = 365
 
 const emit = defineEmits<{ 'open-planner': [] }>()
 const { t } = useI18n()
 const planetaryStore = usePlanetaryStore()
 const plannerStore = usePlanetaryPlannerStore()
 
-const selectedDays = ref<number>(DEFAULT_PERIOD_DAYS)
+const { selectedDays, periodOptions, yearToDateDays } = useLedgerPeriod()
+const requestedDays = computed(() => Math.min(selectedDays.value, MAXIMUM_REVENUE_DAYS))
 const revenue = computed(() => planetaryStore.revenue)
 const now = ref(Date.now())
 const productionProfit = computed(() => planetaryStore.productionProfit)
@@ -62,7 +64,7 @@ const labels = computed<PlanetaryRevenueLabels>(() => ({
   estimate: t('pi.revenue.estimateColumn'),
 }))
 
-const period = computed(() => ({ to: revenue.value?.periodEnd ?? '', days: revenue.value?.days ?? selectedDays.value }))
+const period = computed(() => ({ to: revenue.value?.periodEnd ?? '', days: revenue.value?.days ?? requestedDays.value }))
 const realisedColumns = computed(() => (revenue.value ? buildRealisedColumns(revenue.value, labels.value) : []))
 const estimateColumns = computed(() => (revenue.value ? [buildEstimateColumn(revenue.value, labels.value)] : []))
 const realisedNet = computed(() => (revenue.value ? buildRealisedNet(revenue.value) : ESTIMATE_NET))
@@ -87,36 +89,20 @@ const unsoldColoniesTodoItems = computed<RevenueTodoItem[]>(() =>
 
 const todoItems = computed<RevenueTodoItem[]>(() => [...walletTodoItems.value, ...unsoldColoniesTodoItems.value])
 
-function periodButtonClass(days: number): string[] {
-  return [
-    'px-3 py-1.5 rounded-md text-sm font-medium transition-colors',
-    selectedDays.value === days ? 'bg-cyan-600 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-700/50',
-  ]
-}
-
 watch(revenue, () => {
   now.value = Date.now()
 })
 onMounted(() => {
   void plannerStore.loadFollowContext()
   planetaryStore.fetchProductionProfit()
-  return planetaryStore.fetchRevenue(selectedDays.value)
+  return planetaryStore.fetchRevenue(requestedDays.value)
 })
-watch(selectedDays, days => planetaryStore.fetchRevenue(days))
+watch(requestedDays, days => planetaryStore.fetchRevenue(days))
 </script>
 
 <template>
   <div class="space-y-6" data-testid="pi-revenue-tab">
-    <div class="flex w-fit max-w-full flex-wrap items-center gap-2 rounded-lg bg-slate-900 p-1" role="group" :aria-label="t('pi.revenue.period')">
-      <button
-        v-for="days in PERIOD_OPTIONS"
-        :key="days"
-        type="button"
-        :class="periodButtonClass(days)"
-        :aria-pressed="selectedDays === days"
-        @click="selectedDays = days"
-      >{{ t('pi.revenue.days', { n: days }) }}</button>
-    </div>
+    <LedgerPeriodSelector v-model="selectedDays" :options="periodOptions" :ytd-days="yearToDateDays" :all-days="null" />
 
     <ErrorBanner v-if="planetaryStore.error" :message="planetaryStore.error" dismissible @dismiss="planetaryStore.clearError()" />
 
