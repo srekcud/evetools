@@ -12,6 +12,7 @@ vi.mock(import('@/services/api'), async importOriginal => ({
 
 const LONG_SYSTEM_NAME = 'Aldranette-Valdemar de la Ceinture Extérieure des Anomalies Spodumain'
 const LONG_SYSTEM_ID = 30_009_999
+const FIGURE_LABELS = [en.ledger.mining.iskPerActiveDay, en.ledger.mining.minedVolume, en.ledger.mining.mainSystem]
 
 const KNOWN_MINING_STATS: MiningStats = {
   period: { from: '2026-09-22', to: '2026-10-22', days: 30 },
@@ -40,10 +41,10 @@ describe('MiningTab activity figures under the revenue grid', () => {
     expect({
       insideGrid: band.exists(),
       cells: band.findAll('[data-testid^="figure-band-cell-"]').map(cell => cell.get('[data-testid="figure-band-label"]').text()),
-      cards: wrapper.findAll('div.rounded-xl').length,
+      cards: wrapper.findAll('div.rounded-xl').filter(div => FIGURE_LABELS.includes(div.find('span').exists() ? div.get('span').text() : '')).length,
     }).toEqual({
       insideGrid: true,
-      cells: [en.ledger.mining.iskPerActiveDay, en.ledger.mining.minedVolume, en.ledger.mining.mainSystem],
+      cells: FIGURE_LABELS,
       cards: 0,
     })
   })

@@ -102,8 +102,8 @@ function textOfFirst(wrapper: VueWrapper, testId: string): string | null {
 }
 
 function card(wrapper: VueWrapper, name: string): string {
-  const element = wrapper.find(`[data-testid="season-${name}"]`)
-  expect(element.exists(), `season-${name}`).toBe(true)
+  const element = wrapper.find(`[data-testid="season-cell-${name}"]`)
+  expect(element.exists(), `season-cell-${name}`).toBe(true)
   return element.text()
 }
 
@@ -150,7 +150,7 @@ describe('MiningSeasonPanel', () => {
     await flushPromises()
 
     const group = wrapper.find('[data-testid="season-group"]')
-    const cell = (name: string) => wrapper.get(`[data-testid="season-${name}"]`)
+    const cell = (name: string) => wrapper.get(`[data-testid="season-cell-${name}"]`)
     expect({
       group: [group.exists(), group.attributes('role'), group.attributes('aria-label')],
       cells: group.findAll('[data-testid="figure-band-label"]').length,

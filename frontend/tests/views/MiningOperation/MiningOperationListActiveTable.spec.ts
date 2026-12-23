@@ -71,7 +71,7 @@ function cellText(row: ReturnType<typeof rowsOf>[number], column: string): strin
 }
 
 function linkTargetsOf(row: ReturnType<typeof rowsOf>[number]): unknown[] {
-  return row.findAllComponents(RouterLinkStub).map(link => link.props('to'))
+  return row.findAllComponents(RouterLinkStub).map((link: { props: () => { to: unknown } }) => link.props().to)
 }
 
 beforeEach(() => {

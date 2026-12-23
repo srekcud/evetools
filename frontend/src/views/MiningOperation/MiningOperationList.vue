@@ -10,7 +10,6 @@ import MiningModuleTabs from '@/components/mining-module/MiningModuleTabs.vue'
 import SubTabs from '@/components/common/SubTabs.vue'
 import MiningStatusBadge from '@/components/mining-operation/MiningStatusBadge.vue'
 import NewMiningOperationModal from '@/components/mining-operation/NewMiningOperationModal.vue'
-import { moonChunkAnchorId } from '@/composables/useCorporationMiningExtractions'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import { useTabQuery } from '@/composables/useTabQuery'
 import { useKnownCorporation } from '@/composables/useKnownCorporation'
@@ -19,6 +18,8 @@ import { useMiningOperationStore, type MiningOperation } from '@/stores/miningOp
 import { useSyncStore, type MiningOperationEvent } from '@/stores/sync'
 import { formatWhole } from './miningOperationQuantity'
 import { formatEveDateTime } from './miningOperationTime'
+import { moonAnchorTarget, operationDetailTarget } from './miningOperationTargets'
+import MiningOperationActiveTable from './MiningOperationActiveTable.vue'
 
 type ListTab = 'mine' | 'available' | 'archive'
 
@@ -127,18 +128,6 @@ watch(
   },
 )
 
-function detailTarget(operation: MiningOperation) {
-  return { name: 'mining-operation-detail', params: { id: operation.id } }
-}
-
-function moonAnchorTarget(chunkId: string) {
-  return { name: 'mining-moons', hash: `#${moonChunkAnchorId(chunkId)}` }
-}
-
-function joinTarget(joinCode: string) {
-  return { name: 'mining-operation-join', params: { code: joinCode } }
-}
-
 function openCreation(): void {
   showCreation.value = true
 }
@@ -153,7 +142,7 @@ function openCreatedOperation(operationId: string): void {
 }
 
 function openDetail(operation: MiningOperation): void {
-  router.push(detailTarget(operation))
+  router.push(operationDetailTarget(operation))
 }
 
 useRefetchOnReconnect(loadLists)
@@ -219,7 +208,7 @@ onMounted(async () => {
             <tbody>
               <tr v-for="operation in shownOperations" :key="operation.id" class="cursor-pointer border-b border-slate-800/60 hover:bg-slate-800/40" @click="openDetail(operation)">
                 <td class="max-w-56 px-3 py-2.5">
-                  <router-link :to="detailTarget(operation)" class="block text-slate-100 hover:text-cyan-200" @click.stop>
+                  <router-link :to="operationDetailTarget(operation)" class="block text-slate-100 hover:text-cyan-200" @click.stop>
                     <span class="block truncate font-display font-semibold" :title="operation.label">
                       <span v-if="operation.recurrenceId !== null" class="mr-1 text-violet-300" role="img" :aria-label="t('miningOperation.recurrence.icon')">↻</span>{{ operation.label }}
                     </span>
@@ -256,41 +245,7 @@ onMounted(async () => {
         {{ activeTab === 'mine' ? t('miningOperation.list.emptyMine') : t('miningOperation.list.emptyAvailable') }}
       </p>
 
-      <ul v-else class="grid gap-4 md:grid-cols-2">
-        <li v-for="operation in shownOperations" :key="operation.id" class="eve-card flex flex-col gap-3 p-5">
-          <div class="flex items-start justify-between gap-3">
-            <h2 class="min-w-0 truncate font-display text-lg font-semibold text-slate-100" :title="operation.label">
-              <span v-if="operation.recurrenceId !== null" class="mr-1 text-violet-300" role="img" :aria-label="t('miningOperation.recurrence.icon')">↻</span>{{ operation.label }}
-            </h2>
-            <MiningStatusBadge :status="operation.status" />
-          </div>
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="rounded-sm border border-slate-600 bg-slate-800 px-2 py-0.5 font-mono text-slate-300">{{ t(`miningOperation.visibility.${operation.visibility}`) }}</span>
-            <span class="font-mono text-cyan-200">{{ formatEveDateTime(operation.plannedStartAt) }} EVE</span>
-            <span class="text-slate-400">{{ t('miningOperation.list.participants', { count: operation.participantsCount }) }}</span>
-          </div>
-          <div class="mt-auto flex items-center justify-between gap-3">
-            <router-link
-              v-if="operation.chunk !== null"
-              :to="moonAnchorTarget(operation.chunk.id)"
-              data-linked-chunk
-              :title="operation.chunk.moonName ?? String(operation.chunk.moonId)"
-              class="min-w-0 truncate text-sm text-cyan-300 hover:text-cyan-200"
-            >{{ t('miningOperation.list.linkedChunk') }}</router-link>
-            <span v-else />
-            <router-link
-              v-if="activeTab === 'mine'"
-              :to="detailTarget(operation)"
-              class="rounded-md border border-slate-600 px-4 py-1.5 text-sm text-slate-100 hover:bg-slate-800"
-            >{{ t('miningOperation.list.open') }}</router-link>
-            <router-link
-              v-else-if="operation.joinCode !== null"
-              :to="joinTarget(operation.joinCode)"
-              class="btn-primary px-4 py-1.5 text-sm"
-            >{{ t('miningOperation.list.join') }}</router-link>
-          </div>
-        </li>
-      </ul>
+      <MiningOperationActiveTable v-else :operations="shownOperations" :mode="activeTab === 'mine' ? 'mine' : 'available'" />
 
       <MiningOperationRecurrencesPanel v-if="activeTab === 'mine' && !loading" class="mt-8" />
     </div>

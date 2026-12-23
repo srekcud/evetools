@@ -2,6 +2,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import MiningFigureBand from '@/components/mining-module/MiningFigureBand.vue'
+import type { MiningFigureCell } from '@/components/mining-module/miningFigureBand'
 import { useMiningOperationStore, type MiningSeasonPeriod, type MiningSeasonSystemSites } from '@/stores/miningOperation'
 import { formatSeasonDuration } from './miningOperationSeason'
 import { formatWhole } from './miningOperationQuantity'
@@ -18,6 +20,36 @@ const period = ref<MiningSeasonPeriod>('30d')
 const season = computed(() => store.season)
 const longestPlayerMinutes = computed(() => Math.max(0, ...(season.value?.players ?? []).map(player => player.minutes)))
 const bestShipIskPerHour = computed(() => Math.max(0, ...(season.value?.ships ?? []).flatMap(ship => (ship.iskPerHour === null ? [] : [ship.iskPerHour]))))
+
+const figureCells = computed((): MiningFigureCell[] => {
+  const current = season.value
+  if (current === null) return []
+  const withoutPrice = current.unknownValueOperationsCount
+  return [
+    {
+      key: 'operations',
+      label: t('miningOperation.season.kpi.operations'),
+      text: formatWhole(current.operationsCount, locale.value),
+      ...(withoutPrice > 0 ? { note: t('miningOperation.season.kpi.withoutPrice', { count: withoutPrice }), noteTone: 'warning' as const } : {}),
+    },
+    {
+      key: 'known-value',
+      label: t('miningOperation.season.kpi.knownValue'),
+      text: current.knownValue === null ? null : formatWhole(current.knownValue, locale.value),
+    },
+    {
+      key: 'mined-hours',
+      label: t('miningOperation.season.kpi.minedHours'),
+      text: formatSeasonDuration(current.playedMinutes),
+      note: t('miningOperation.season.kpi.players', { count: current.players.length }),
+    },
+    {
+      key: 'isk-per-hour',
+      label: t('miningOperation.season.kpi.iskPerHour'),
+      text: current.iskPerHour === null ? null : formatWhole(current.iskPerHour, locale.value),
+    },
+  ]
+})
 
 function amountText(amount: number | null): string {
   return amount === null ? t('miningOperation.quantities.unknown') : formatWhole(amount, locale.value)
@@ -85,26 +117,7 @@ onMounted(reload)
       <span class="block text-xs">{{ t('miningOperation.season.unknownBanner.text', { count: season.unknownValueOperationsCount }) }}</span>
     </p>
 
-    <div class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="eve-card p-4" data-testid="season-operations">
-        <p class="font-mono text-xs uppercase tracking-wider text-slate-400">{{ t('miningOperation.season.kpi.operations') }}</p>
-        <p class="mt-1 font-mono text-2xl text-slate-100">{{ formatWhole(season.operationsCount, locale) }}</p>
-        <p v-if="season.unknownValueOperationsCount > 0" class="text-xs text-amber-300">{{ t('miningOperation.season.kpi.withoutPrice', { count: season.unknownValueOperationsCount }) }}</p>
-      </div>
-      <div class="eve-card p-4" data-testid="season-known-value">
-        <p class="font-mono text-xs uppercase tracking-wider text-slate-400">{{ t('miningOperation.season.kpi.knownValue') }}</p>
-        <p class="mt-1 font-mono text-2xl" :class="season.knownValue === null ? 'text-amber-300' : 'text-slate-100'">{{ amountText(season.knownValue) }}</p>
-      </div>
-      <div class="eve-card p-4" data-testid="season-mined-hours">
-        <p class="font-mono text-xs uppercase tracking-wider text-slate-400">{{ t('miningOperation.season.kpi.minedHours') }}</p>
-        <p class="mt-1 font-mono text-2xl text-slate-100">{{ formatSeasonDuration(season.playedMinutes) }}</p>
-        <p class="text-xs text-slate-400">{{ t('miningOperation.season.kpi.players', { count: season.players.length }) }}</p>
-      </div>
-      <div class="eve-card p-4" data-testid="season-isk-per-hour">
-        <p class="font-mono text-xs uppercase tracking-wider text-slate-400">{{ t('miningOperation.season.kpi.iskPerHour') }}</p>
-        <p class="mt-1 font-mono text-2xl" :class="season.iskPerHour === null ? 'text-amber-300' : 'text-slate-100'">{{ amountText(season.iskPerHour) }}</p>
-      </div>
-    </div>
+    <MiningFigureBand class="mb-6" :cells="figureCells" :label="t('miningOperation.season.kpi.groupLabel')" test-id-prefix="season" />
 
     <p v-if="season.operationsCount === 0" class="eve-card p-6 text-sm text-slate-300">{{ t('miningOperation.season.empty') }}</p>
 

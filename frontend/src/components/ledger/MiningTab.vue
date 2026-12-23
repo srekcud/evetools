@@ -3,12 +3,14 @@ import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLedgerStore, type MiningEntry } from '@/stores/ledger'
 import { useMiningValuationSettings } from '@/composables/useMiningValuationSettings'
+import { useFormatters } from '@/composables/useFormatters'
 import DataFreshness from '@/components/common/DataFreshness.vue'
 import SyncButton from '@/components/common/SyncButton.vue'
 import { MINING_SYNC_INTERVAL_SECONDS, syncedAtFreshness } from '@/utils/dataFreshness'
 import ValuationSourceLabel from '@/components/mining-module/ValuationSourceLabel.vue'
 import MiningRevenueGrid from '@/components/revenue/MiningRevenueGrid.vue'
-import MiningStatsCards from './MiningStatsCards.vue'
+import MiningFigureBand from '@/components/mining-module/MiningFigureBand.vue'
+import type { MiningFigureCell } from '@/components/mining-module/miningFigureBand'
 import MiningEntriesTable from './MiningEntriesTable.vue'
 
 const props = defineProps<{
@@ -20,6 +22,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { formatIskShort, formatNumber } = useFormatters()
 const ledgerStore = useLedgerStore()
 
 const { selectedStructure, selectedStructureId } = useMiningValuationSettings()
@@ -70,6 +73,35 @@ const mainSystem = computed(() => {
   const backendTotal = miningStats.value.totals.totalValue
   if (backendTotal === null) return { ...maxSystem, percent: null }
   return { ...maxSystem, percent: backendTotal > 0 ? (maxSystem.value / backendTotal) * 100 : 0 }
+})
+
+const activityCells = computed((): MiningFigureCell[] => {
+  const loading = ledgerStore.isLoading
+  const perActiveDay = iskPerActiveDay.value
+  const stats = miningStats.value
+  const system = mainSystem.value
+  return [
+    {
+      key: 'isk-per-active-day',
+      label: t('ledger.mining.iskPerActiveDay'),
+      text: loading || perActiveDay === null ? null : formatIskShort(perActiveDay),
+      loading,
+      note: t('ledger.mining.activeDays', { count: activeDays.value }),
+    },
+    {
+      key: 'mined-volume',
+      label: t('ledger.mining.minedVolume'),
+      text: loading || stats === null ? null : formatNumber(stats.totals.totalQuantity),
+      loading,
+      note: t('ledger.mining.units'),
+    },
+    {
+      key: 'main-system',
+      label: t('ledger.mining.mainSystem'),
+      text: system.name,
+      note: system.percent === null ? null : t('ledger.mining.percentOfVolume', { percent: system.percent.toFixed(0) }),
+    },
+  ]
 })
 
 // Table ref for page reset
@@ -135,17 +167,12 @@ defineExpose({
       </div>
     </div>
 
-    <!-- Stats Cards -->
     <div v-if="miningStats !== null" class="-mb-3 text-right"><ValuationSourceLabel :source="miningStats.valuationSource ?? null" /></div>
-    <MiningRevenueGrid :missing-price-labels="missingPriceTypeLabels" @categorise="showEntriesToCategorise" />
-
-    <MiningStatsCards
-      :isk-per-active-day="iskPerActiveDay"
-      :active-days="activeDays"
-      :mining-stats="miningStats"
-      :loading="ledgerStore.isLoading"
-      :main-system="mainSystem"
-    />
+    <MiningRevenueGrid :missing-price-labels="missingPriceTypeLabels" @categorise="showEntriesToCategorise">
+      <template #footer>
+        <MiningFigureBand :cells="activityCells" :label="t('ledger.mining.figuresLabel')" />
+      </template>
+    </MiningRevenueGrid>
 
     <!-- Entries Table -->
     <div ref="entriesSection">
