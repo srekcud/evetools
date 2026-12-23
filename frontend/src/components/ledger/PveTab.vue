@@ -12,6 +12,7 @@ import TypeConfigDialog from '@/components/ledger/pve/TypeConfigDialog.vue'
 import ContractScanDialog from '@/components/ledger/pve/ContractScanDialog.vue'
 import LootSaleScanDialog from '@/components/ledger/pve/LootSaleScanDialog.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 import DataFreshness from '@/components/common/DataFreshness.vue'
 import SyncButton from '@/components/common/SyncButton.vue'
 import { PVE_SYNC_INTERVAL_SECONDS, syncedAtFreshness } from '@/utils/dataFreshness'
@@ -40,6 +41,7 @@ const expenses = ref<Expense[]>([])
 const isLoading = ref(false)
 const isSyncing = ref(false)
 const error = ref('')
+const expensesLoadFailed = ref(false)
 const syncWarning = ref('')
 
 // Dialog visibility
@@ -101,15 +103,18 @@ async function fetchPveData() {
 }
 
 async function fetchExpenses() {
+  expensesLoadFailed.value = false
   try {
     const response = await authFetch(`/api/pve/expenses?days=${props.selectedDays}`, {
       headers: { 'Authorization': `Bearer ${authStore.token}` }
     })
 
-    if (response.ok) {
-      expenses.value = await safeJsonParse(response)
-    }
+    if (!response.ok) throw new Error('Failed to fetch expenses')
+
+    expenses.value = await safeJsonParse(response)
   } catch (e) {
+    expensesLoadFailed.value = true
+    error.value = t('pve.errors.expensesLoadFailed')
     console.error('Failed to fetch expenses:', e)
   }
 }
@@ -528,7 +533,11 @@ defineExpose({
             <h3 class="font-semibold">{{ t('pve.expenses') }}</h3>
             <p class="text-sm text-slate-500">{{ t('pve.expensesDescription') }}</p>
           </div>
-          <div v-if="expenses.length > 0" class="divide-y divide-slate-800 max-h-96 overflow-y-auto">
+          <div v-if="expensesLoadFailed" data-testid="pve-expenses-unknown" class="px-5 py-8 text-center text-slate-500">
+            <UnknownValue :reason="t('pve.errors.expensesLoadFailed')" />
+            <p class="mt-2 text-xs">{{ t('pve.errors.expensesLoadFailed') }}</p>
+          </div>
+          <div v-else-if="expenses.length > 0" class="divide-y divide-slate-800 max-h-96 overflow-y-auto">
             <div
               v-for="expense in expenses"
               :key="expense.id"

@@ -317,6 +317,8 @@
     "accountMenu": "Account menu"
   },
   "dashboard": {
+    "walletLoadError": "The wallet could not be loaded",
+    "addCharacterError": "The character could not be added",
     "kpi": {
       "characters": "Characters",
       "linkedAccounts": "linked accounts",
@@ -463,6 +465,7 @@
     "subtitle": "PI colony management",
     "lastSync": "Last sync:",
     "syncTooltip": "Updates the local cache from ESI. Data reflects your last in-game interaction.",
+    "syncColonies": "Synchronise colonies",
     "tabs": {
       "planner": "Planner",
       "colonies": "Colonies",
@@ -1476,6 +1479,7 @@
     "errors": {
       "loadFailed": "Failed to load PVE data",
       "addExpenseFailed": "Failed to add expense",
+      "expensesLoadFailed": "The expenses could not be loaded",
       "scanFailed": "Scan failed",
       "importFailed": "Import failed",
       "scanLootFailed": "Failed to scan loot sales",
@@ -3802,6 +3806,7 @@
     "deleteOne": "Delete",
     "settings": "Preferences",
     "empty": "No notifications",
+    "loadError": "Notifications could not be loaded",
     "loadMore": "Load more",
     "timeAgo": {
       "justNow": "Just now",
@@ -5662,7 +5667,8 @@
       "approvedGapLine": "{name}: {container} / {approved} in the container, {approved} approved"
     },
     "actions": {
-      "createProject": "New Project"
+      "createProject": "New Project",
+      "showAllProjects": "Show all projects"
     },
     "producerCharacters": {
       "label": "Producing characters",
@@ -5889,7 +5895,9 @@
     },
     "empty": {
       "title": "No projects yet",
-      "description": "Create a new project to get started."
+      "description": "Create a new project to get started.",
+      "filterTitle": "No project matches this filter",
+      "filterDescription": "Other statuses hold your projects."
     },
     "detail": {
       "itemsCount": "{count} item | {count} items",
@@ -6233,7 +6241,10 @@
     },
     "search": {
       "placeholder": "Search items... (e.g. Tritanium, Raven, Large Shield Extender)",
-      "noResults": "No results"
+      "noResults": "No results",
+      "noResultFor": "No result for “{query}”",
+      "allHiddenByCategories": "All results are hidden by the category filters",
+      "resetFilters": "Reset filters"
     },
     "tabs": {
       "browse": "Browse",

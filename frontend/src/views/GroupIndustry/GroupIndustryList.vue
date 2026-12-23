@@ -314,6 +314,14 @@ onMounted(() => {
           @open="navigateToProject"
         />
 
+        <div v-else-if="statusFilter !== 'all' && myProjects.length > 0" data-testid="group-industry-filter-empty" class="bg-slate-900/80 rounded-xl border border-dashed border-slate-700 p-12 text-center">
+          <p class="text-slate-400 text-sm mb-2">{{ t('groupIndustry.empty.filterTitle') }}</p>
+          <p class="text-slate-500 text-xs mb-4">{{ t('groupIndustry.empty.filterDescription') }}</p>
+          <button class="px-4 py-2.5 btn-secondary text-sm" @click="statusFilter = 'all'">
+            {{ t('groupIndustry.actions.showAllProjects') }}
+          </button>
+        </div>
+
         <!-- Empty state -->
         <div v-else class="bg-slate-900/80 rounded-xl border border-dashed border-slate-700 p-12 text-center">
           <svg class="w-12 h-12 mx-auto text-slate-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

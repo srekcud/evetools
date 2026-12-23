@@ -6,6 +6,7 @@ import { useNotificationsStore } from '@/stores/notifications'
 import type { AppNotification, NotificationCategory } from '@/stores/notifications'
 import NotificationItem from './NotificationItem.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import { useUpdateFlash } from '@/composables/useUpdateFlash'
 
 const { t } = useI18n()
@@ -69,6 +70,10 @@ async function handleDelete(id: string): Promise<void> {
 
 async function handleClearRead(): Promise<void> {
   await store.clearRead()
+}
+
+function retryLoad(): void {
+  store.fetchNotifications(1, activeCategory.value)
 }
 
 function loadMore(): void {
@@ -150,6 +155,16 @@ onUnmounted(() => {
       <div v-if="store.isLoading" class="flex items-center justify-center py-8">
         <LoadingSpinner size="md+" class="text-cyan-500" />
       </div>
+
+      <ErrorBanner v-else-if="store.loadFailed && store.notifications.length === 0" data-testid="notifications-load-error" class="m-3" :message="t('notificationHub.loadError')">
+        <template #action>
+          <button
+            type="button"
+            class="btn-secondary px-3 py-1 text-xs"
+            @click="retryLoad"
+          >{{ t('common.actions.retry') }}</button>
+        </template>
+      </ErrorBanner>
 
       <!-- Empty state -->
       <div v-else-if="store.notifications.length === 0" class="px-4 py-10 text-center">

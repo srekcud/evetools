@@ -336,7 +336,7 @@ const allButtonLabel = computed(() => {
 
         <!-- Empty state when no search results -->
         <div
-          v-if="filteredSearchResults.length === 0 && marketStore.searchResults.length === 0"
+          v-if="marketStore.searchResults.length === 0 && marketStore.lastSearchedQuery === null"
           class="flex items-center justify-center py-16"
         >
           <div class="text-center">
@@ -345,6 +345,25 @@ const allButtonLabel = computed(() => {
             </svg>
             <p class="text-slate-500 text-sm">{{ t('market.search.placeholder') }}</p>
           </div>
+        </div>
+
+        <div
+          v-else-if="marketStore.searchResults.length === 0 && !marketStore.isSearching"
+          data-testid="market-no-result"
+          class="flex items-center justify-center py-16"
+        >
+          <p class="text-slate-500 text-sm">{{ t('market.search.noResultFor', { query: marketStore.lastSearchedQuery }) }}</p>
+        </div>
+
+        <div
+          v-else-if="filteredSearchResults.length === 0 && marketStore.searchResults.length > 0"
+          data-testid="market-hidden-by-categories"
+          class="flex flex-col items-center justify-center gap-3 py-16"
+        >
+          <p class="text-slate-500 text-sm">{{ t('market.search.allHiddenByCategories') }}</p>
+          <button type="button" class="btn-secondary px-4 py-2 text-sm" @click="marketStore.resetGroupFilters()">
+            {{ t('market.search.resetFilters') }}
+          </button>
         </div>
 
         <!-- Loading spinner while nothing is shown yet -->

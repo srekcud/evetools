@@ -27,9 +27,9 @@ onMounted(() => ledgerStore.fetchDashboard(selectedDays.value))
 
       <LedgerPeriodSelector v-model="selectedDays" :options="periodOptions" :ytd-days="yearToDateDays" :all-days="allDays" class="mb-6" />
 
-      <IndustryRevenueTab :selected-days="selectedDays" />
+      <ErrorBanner v-if="ledgerStore.error" class="mb-6" :message="ledgerStore.error" dismissible @dismiss="ledgerStore.clearError()" />
 
-      <ErrorBanner v-if="ledgerStore.error" class="mt-6" :message="ledgerStore.error" dismissible @dismiss="ledgerStore.clearError()" />
+      <IndustryRevenueTab :selected-days="selectedDays" />
     </div>
   </MainLayout>
 </template>
