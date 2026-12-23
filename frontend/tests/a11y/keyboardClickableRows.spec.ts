@@ -381,6 +381,7 @@ describe('ProjectsOverviewTable project link', () => {
   async function mountOverview(): Promise<VueWrapper> {
     const router = routerWith('/industry/projects/:id', 'industry-project')
     const wrapper = mount(ProjectsOverviewTable, { props: { projects: [PROJECT], overviews: [], overviewError: null }, global: { plugins: [i18nPlugin(), router] } })
+    await router.push('/industry/projects/project-ishtar')
     await router.isReady()
     return wrapper
   }

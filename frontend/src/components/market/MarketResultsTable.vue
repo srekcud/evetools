@@ -80,7 +80,11 @@ async function toggleFavorite(typeId: number): Promise<void> {
                 />
                 <div>
                   <div class="text-sm font-medium text-slate-200 group-hover:text-cyan-400 transition-colors flex items-center gap-1.5">
-                    {{ item.typeName }}
+                    <button
+                      type="button"
+                      class="text-left"
+                      @click.stop="emit('select', item.typeId)"
+                    >{{ item.typeName }}</button>
                     <OpenInGameButton type="market" :target-id="item.typeId" />
                   </div>
                   <div v-if="item.categoryName" class="text-xs text-slate-500">{{ item.categoryName }}</div>

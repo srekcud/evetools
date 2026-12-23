@@ -5,6 +5,7 @@ const sources = import.meta.glob<string>('/src/**/*.vue', { query: '?raw', impor
 
 const NON_INTERACTIVE_TAGS = new Set(['tr', 'td', 'th', 'div', 'span', 'li', 'p', 'section', 'article'])
 const NATIVE_CONTROL_TAGS = new Set(['button', 'a', 'router-link', 'routerlink', 'input', 'select', 'textarea'])
+const PARSE_ALL_COMPONENTS_TIMEOUT_MS = 60_000
 const KEY_EVENTS = new Set(['keydown', 'keyup', 'keypress'])
 const ELEMENT_NODE_TYPE = 1
 const ATTRIBUTE_PROP_TYPE = 6
@@ -76,5 +77,5 @@ describe('clickable elements are reachable with the keyboard', () => {
     })
 
     expect(violations).toEqual([])
-  })
+  }, PARSE_ALL_COMPONENTS_TIMEOUT_MS)
 })
