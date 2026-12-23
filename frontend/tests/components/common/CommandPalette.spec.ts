@@ -280,8 +280,8 @@ describe('CommandPalette', () => {
         'Account › Settings › Industry',
         'Account › Settings › Mining',
         'Account › Settings › PVE',
+        'Account › Settings › Wealth',
         'Account › Settings › Notifications',
-        'Industry › Projects › Available',
       ])
     })
 

@@ -3,7 +3,8 @@ import { usePlanetaryHelpers } from '@/composables/usePlanetaryHelpers'
 import * as planetaryHelpers from '@/composables/usePlanetaryHelpers'
 import type { Colony, Pin, Route } from '@/stores/planetary'
 
-vi.mock('vue-i18n', () => ({
+vi.mock('vue-i18n', async importOriginal => ({
+  ...(await importOriginal<typeof import('vue-i18n')>()),
   useI18n: () => ({ t: (key: string) => key }),
 }))
 
