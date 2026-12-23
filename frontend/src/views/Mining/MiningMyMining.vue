@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MainLayout from '@/layouts/MainLayout.vue'
 import MiningTab from '@/components/ledger/MiningTab.vue'
+import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import MiningModuleTabs from '@/components/mining-module/MiningModuleTabs.vue'
 import SubTabs from '@/components/common/SubTabs.vue'
 import { useLedgerPeriod } from '@/composables/useLedgerPeriod'
@@ -57,6 +58,8 @@ onMounted(() => ledgerStore.fetchSettings())
         </div>
 
         <MiningTab :selected-days="selectedDays" @sync="ledgerStore.fetchSettings()" />
+
+        <ErrorBanner v-if="ledgerStore.error" class="mt-6" :message="ledgerStore.error" @dismiss="ledgerStore.clearError()" />
       </template>
 
       <MiningSeasonPanel v-else />

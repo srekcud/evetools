@@ -421,7 +421,7 @@ export const useLedgerStore = defineStore('ledger', () => {
     }
   }
 
-  async function syncMining() {
+  async function syncMining(days: number) {
     isSyncing.value = true
     error.value = null
 
@@ -433,10 +433,10 @@ export const useLedgerStore = defineStore('ledger', () => {
 
       // Refresh data after sync
       await Promise.all([
-        fetchDashboard(),
-        fetchMiningStats(),
-        fetchMiningGrid(),
-        fetchMiningEntries(),
+        fetchDashboard(days),
+        fetchMiningStats(days),
+        fetchMiningGrid(days),
+        fetchMiningEntries(days),
       ])
 
       return result

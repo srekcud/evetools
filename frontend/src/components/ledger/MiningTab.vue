@@ -90,22 +90,14 @@ function showEntriesToCategorise() {
 
 // Sync mining
 async function syncMining() {
-  try {
-    await ledgerStore.syncMining()
-    emit('sync')
-  } catch (e) {
-    console.error('Sync failed:', e)
-  }
+  const synced = await ledgerStore.syncMining(props.selectedDays).then(() => true, () => false)
+  if (synced) emit('sync')
 }
 
 // Usage update
 async function handleUpdateUsage(entryId: string, usage: MiningEntry['usage']) {
-  try {
-    await ledgerStore.updateMiningEntryUsage(entryId, usage)
-    await ledgerStore.fetchMiningGrid(props.selectedDays)
-  } catch (e) {
-    console.error('Failed to update entry usage:', e)
-  }
+  const updated = await ledgerStore.updateMiningEntryUsage(entryId, usage).then(() => true, () => false)
+  if (updated) await ledgerStore.fetchMiningGrid(props.selectedDays)
 }
 
 // Watch for days changes
