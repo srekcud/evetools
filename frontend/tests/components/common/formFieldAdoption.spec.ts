@@ -134,6 +134,50 @@ describe('FormField adoption', () => {
     expect(describedAlert(wrapper, input)?.text()).toBe(INVALID_YIELD_MESSAGE)
   })
 
+  it('keeps the original look of the Discord webhook url label', async () => {
+    setActivePinia(createPinia())
+    vi.mocked(apiRequest).mockReset()
+    vi.mocked(apiRequest).mockImplementation(async (endpoint: string) => {
+      if (endpoint === '/me/notification-preferences') return { preferences: [] }
+      if (endpoint === '/me/discord-webhook') return { configured: false }
+      throw new Error(`unexpected request ${endpoint}`)
+    })
+    const wrapper = mount(NotificationPreferencesForm, {
+      props: { showCancel: false },
+      global: { plugins: [i18nPlugin()] },
+    })
+    await flushPromises()
+    const input = wrapper.get('[data-testid="discord-webhook-url-input"]')
+
+    expect(wrapper.get(`label[for="${input.attributes('id')}"]`).classes()).toEqual(['block', 'text-xs', 'text-slate-400', 'mb-1'])
+  })
+
+  it('shows the invalid production target message under the whole row, as before', async () => {
+    const wrapper = await mountPlanner()
+    await wrapper.get('[data-testid="planner-add-select"]').setValue(String(BROADCAST_NODE))
+    await flushPromises()
+    const input = wrapper.get('[data-testid="planner-target-input"]')
+
+    await input.setValue('-3')
+    await flushPromises()
+
+    const alert = describedAlert(wrapper, input)
+    const row = wrapper.get('[data-testid="planner-production-planets"]').element.parentElement as HTMLElement
+    expect(row.contains(alert?.element as Node)).toBe(false)
+    expect(alert?.element.previousElementSibling).toBe(row)
+  })
+
+  it('lays the mining export tax out on its original single row', () => {
+    setActivePinia(createPinia())
+    const wrapper = mount(MiningValuationControls, {
+      props: { structure: { id: null, name: '' }, exportTax: 400 },
+      global: { plugins: [i18nPlugin()] },
+    })
+    const input = wrapper.get(EXPORT_TAX_INPUT)
+
+    expect((input.element.parentElement as HTMLElement).className).toBe('flex items-center gap-1')
+  })
+
   it('gives the mining export tax input a real label', () => {
     setActivePinia(createPinia())
     const wrapper = mount(MiningValuationControls, {
