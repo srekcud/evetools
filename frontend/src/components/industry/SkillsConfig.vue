@@ -5,6 +5,7 @@ import { useStructuresStore } from '@/stores/industry/structures'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import { useCharacterActiveProjects, type ActiveProjectCharacter } from '@/composables/useCharacterActiveProjects'
 import type { CharacterSkill, CharacterSyncFailure } from '@/stores/industry/types'
+import HudTooltip from '@/components/common/HudTooltip.vue'
 import CharacterSyncFailuresAlert from './CharacterSyncFailuresAlert.vue'
 import CharacterActiveProjectSelect from './CharacterActiveProjectSelect.vue'
 
@@ -77,12 +78,15 @@ function formatRelativeTime(dateStr: string | null): string {
         <h3 class="text-lg font-semibold text-slate-100">{{ t('industry.skills.title') }}</h3>
         <p class="text-sm text-slate-400 mt-1">
           {{ t('industry.skills.description') }}
-          <span class="group relative inline-block ml-1 cursor-help">
+          <HudTooltip
+            class="ml-1"
+            trigger-class="cursor-help"
+            :label="t('common.moreInformation')"
+            panel-class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-72 px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-xs text-slate-300 shadow-lg z-10"
+            :text="t('industry.skills.syncTooltip')"
+          >
             <svg class="w-3.5 h-3.5 inline-block text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="M12 16h.01M12 8v4"/></svg>
-            <span class="invisible group-hover:visible absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-72 px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-xs text-slate-300 shadow-lg z-10">
-              {{ t('industry.skills.syncTooltip') }}
-            </span>
-          </span>
+          </HudTooltip>
         </p>
       </div>
       <button

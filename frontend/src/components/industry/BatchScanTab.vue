@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onBeforeUnmount, useId } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount, useId, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useScannerStore } from '@/stores/industry/scanner'
 import { useIndustryStore } from '@/stores/industry'
@@ -388,14 +388,30 @@ const bpcPopoverTypeId = ref<number | null>(null)
 const bpcPriceInput = ref<number | null>(null)
 const bpcSaving = ref(false)
 
+const bpcTriggerButton = ref<HTMLElement | null>(null)
+
+function bpcPopoverId(typeId: number): string {
+  return `${uid}-bpc-popover-${typeId}`
+}
+
 function openBpcPopover(event: Event, item: BatchScanItem): void {
   event.stopPropagation()
   if (bpcPopoverTypeId.value === item.typeId) {
     closeBpcPopover()
     return
   }
+  bpcTriggerButton.value = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
   bpcPopoverTypeId.value = item.typeId
   bpcPriceInput.value = item.bpcCostPerRun
+  void nextTick(() => document.getElementById(`${uid}-bpc-price`)?.focus())
+}
+
+function onDocumentKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && bpcPopoverTypeId.value != null) {
+    const trigger = bpcTriggerButton.value
+    closeBpcPopover()
+    trigger?.focus()
+  }
 }
 
 function closeBpcPopover(): void {
@@ -448,6 +464,7 @@ function onDocumentClick(event: MouseEvent): void {
 
 onMounted(async () => {
   document.addEventListener('click', onDocumentClick)
+  document.addEventListener('keydown', onDocumentKeydown)
   try {
     const settings = await apiRequest<UserSettingsResponse>('/me/settings')
     if (settings.marketStructures?.length > 0) {
@@ -469,6 +486,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   document.removeEventListener('click', onDocumentClick)
+  document.removeEventListener('keydown', onDocumentKeydown)
 })
 </script>
 
@@ -879,6 +897,9 @@ onBeforeUnmount(() => {
                     <div v-if="item.isFactionBlueprint" class="relative shrink-0" data-bpc-popover>
                       <button
                         @click="openBpcPopover($event, item)"
+                        aria-haspopup="dialog"
+                        :aria-expanded="bpcPopoverTypeId === item.typeId ? 'true' : 'false'"
+                        :aria-controls="bpcPopoverTypeId === item.typeId ? bpcPopoverId(item.typeId) : undefined"
                         :class="[
                           'inline-flex items-center gap-1 text-xs font-semibold px-1.5 py-0.5 rounded cursor-pointer transition-colors whitespace-nowrap',
                           item.bpcCostPerRun != null
@@ -897,6 +918,9 @@ onBeforeUnmount(() => {
                       <!-- BPC price popover -->
                       <div
                         v-if="bpcPopoverTypeId === item.typeId"
+                        :id="bpcPopoverId(item.typeId)"
+                        role="dialog"
+                        :aria-label="t('industry.scanner.batch.bpcCostPerRun')"
                         class="absolute left-0 top-full mt-1 z-50 bg-slate-800 border border-slate-700 rounded-lg shadow-xl p-3 w-56"
                         @click.stop
                       >
