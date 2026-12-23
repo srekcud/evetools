@@ -149,11 +149,18 @@ const TAB_OF_REVIEW_ACTION: Partial<Record<PlacedActionCode, string>> = {
   review_join_requests: 'members',
 }
 
-export function actionRouteOf(action: PlacedAction): RouteLocationRaw {
+export type ActionTarget = { kind: 'card'; key: string } | { kind: 'tab'; tab: string }
+
+export function actionTargetOf(action: PlacedAction): ActionTarget {
   const tab = TAB_OF_REVIEW_ACTION[action.code]
+  return tab === undefined ? { kind: 'card', key: `action:${action.id}` } : { kind: 'tab', tab }
+}
+
+export function actionRouteOf(action: PlacedAction): RouteLocationRaw {
+  const target = actionTargetOf(action)
   return {
     name: 'industry-project',
     params: { id: action.projectId },
-    query: tab === undefined ? { card: `action:${action.id}` } : { tab },
+    query: target.kind === 'card' ? { card: target.key } : { tab: target.tab },
   }
 }

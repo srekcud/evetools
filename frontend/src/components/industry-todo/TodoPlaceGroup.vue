@@ -10,8 +10,15 @@ const COPIED_FEEDBACK_MS = 2000
 const KNOWN_UNKNOWN_REASONS = ['market_not_chosen', 'market_structure_unset', 'station_unresolved']
 const PLURAL_DETAIL_CODES: PlacedActionCode[] = ['launch_job', 'review_contributions', 'review_join_requests']
 
+const TYPED_ACTION_CODES: PlacedActionCode[] = ['launch_job', 'source_material']
+
 const props = defineProps<{
   group: PlaceGroup
+  projectScoped?: boolean
+}>()
+
+const emit = defineEmits<{
+  'select-action': [action: PlacedAction]
 }>()
 
 const { t, n } = useI18n()
@@ -55,6 +62,9 @@ const multibuyLabel = computed(() => {
   if (read === null) {
     return ''
   }
+  if (props.projectScoped === true) {
+    return t('industryTodo.multibuy.projectScopedButton', { lines: t('industryTodo.multibuy.lines', { n: n(read.lineCount) }, read.lineCount) })
+  }
   return t('industryTodo.multibuy.button', {
     lines: n(read.lineCount),
     projects: t('industryTodo.multibuy.projects', read.projectCount),
@@ -78,6 +88,17 @@ function detailOf(action: PlacedAction): string {
 
 function reservedByOthersText(action: PlacedAction): string {
   return t('industryTodo.reservedByOthers', { holders: reservedHoldersText(action.reservedByOthers, t('industryTodo.unknownMember'), n) })
+}
+
+function typeNameOf(action: PlacedAction): string | null {
+  if (action.typeName !== null && action.typeName !== '') {
+    return action.typeName
+  }
+  return props.projectScoped === true && TYPED_ACTION_CODES.includes(action.code) ? t('industryTodo.unnamedType') : null
+}
+
+function rowBinding(action: PlacedAction): Record<string, unknown> {
+  return props.projectScoped === true ? { type: 'button', onClick: () => emit('select-action', action) } : { to: actionRouteOf(action) }
 }
 
 function projectLabel(action: PlacedAction): string {
@@ -134,7 +155,7 @@ onBeforeUnmount(() => {
         @click="copyMultibuy"
       >{{ multibuyLabel }}</button>
       <button
-        v-for="projectBuy in projectBuys"
+        v-for="projectBuy in projectScoped === true ? [] : projectBuys"
         :key="projectBuy.projectId"
         type="button"
         data-testid="todo-multibuy-project"
@@ -145,12 +166,13 @@ onBeforeUnmount(() => {
       <p v-if="copyFailed" data-testid="todo-copy-error" class="mt-1 text-xs text-red-400">{{ t('industryTodo.multibuy.copyFailed') }}</p>
       <p v-if="multibuy.skippedCount > 0" data-testid="todo-multibuy-skipped" class="mt-1 text-xs text-slate-500">{{ t('industryTodo.multibuy.skipped', multibuy.skippedCount) }}</p>
     </div>
-    <router-link
+    <component
+      :is="projectScoped === true ? 'button' : 'router-link'"
       v-for="action in group.actions"
       :key="action.id"
-      :to="actionRouteOf(action)"
+      v-bind="rowBinding(action)"
       data-testid="todo-action"
-      class="flex items-center gap-2 px-3 py-1.5 transition-colors hover:bg-slate-800/60"
+      class="flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-slate-800/60"
     >
       <span class="w-16 shrink-0 font-display text-xs font-semibold uppercase tracking-wider text-amber-400">{{ t(`industryTodo.verbs.${action.code}`) }}</span>{{ ' ' }}
       <img
@@ -161,14 +183,14 @@ onBeforeUnmount(() => {
         @error="onImageError"
       >{{ ' ' }}
       <span class="min-w-0 flex-1">
-        <span v-if="action.typeName" class="block truncate text-sm text-slate-200" :title="action.typeName">{{ action.typeName }}</span>{{ ' ' }}
+        <span v-if="typeNameOf(action) !== null" class="block truncate text-sm text-slate-200" :title="typeNameOf(action) ?? undefined">{{ typeNameOf(action) }}</span>{{ ' ' }}
         <small v-if="detailOf(action)" class="block text-xs text-slate-400">{{ detailOf(action) }}</small>{{ ' ' }}
         <small
           v-if="action.reservedByOthers.length > 0"
           data-testid="todo-reserved-by-others"
           class="block text-xs text-cyan-400/80"
         >{{ reservedByOthersText(action) }}</small>{{ ' ' }}
-        <span class="mt-0.5 inline-block rounded-sm border border-slate-700 px-1 text-[10.5px] text-slate-400">{{ projectLabel(action) }}</span>{{ ' ' }}
+        <span v-if="projectScoped !== true" class="mt-0.5 inline-block rounded-sm border border-slate-700 px-1 text-[10.5px] text-slate-400">{{ projectLabel(action) }}</span>{{ ' ' }}
         <span
           v-if="action.access === 'unknown'"
           data-testid="todo-access-unknown"
@@ -178,6 +200,6 @@ onBeforeUnmount(() => {
       <svg class="h-4 w-4 shrink-0 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
       </svg>
-    </router-link>
+    </component>
   </section>
 </template>

@@ -81,7 +81,8 @@ import SaveProjectTemplateModal from '@/components/group-industry/SaveProjectTem
 import ProducerCharactersSelect from '@/components/group-industry/ProducerCharactersSelect.vue'
 import ProjectDedicatedCharacters from '@/components/group-industry/ProjectDedicatedCharacters.vue'
 import SellStructureSelect from '@/components/group-industry/SellStructureSelect.vue'
-import type { BomItem, GroupProject, GroupProjectStatus, ProjectCockpit } from '@/stores/group-industry/types'
+import type { BomItem, GroupProject, GroupProjectStatus, PlacedAction, ProjectCockpit } from '@/stores/group-industry/types'
+import { actionTargetOf } from '@/utils/todoPlaces'
 import { headerStatuses } from './nextProjectStatus'
 import { unfinishedLinesOf } from './sellingConfirmation'
 import { groupJoinUrl } from './groupJoinUrl'
@@ -391,6 +392,16 @@ const selectedCard = computed(() => {
 watch(selectedCard, (card) => {
   if (card === null) selectedCardKey.value = null
 })
+
+function openActionTarget(action: PlacedAction): void {
+  const target = actionTargetOf(action)
+  if (target.kind === 'card') {
+    selectedCardKey.value = target.key
+    return
+  }
+  const tab = DETAIL_TABS.find(candidate => candidate === target.tab)
+  if (tab !== undefined) activeTab.value = tab
+}
 
 const CARD_DETAIL_BESIDE_GRID_QUERY = '(min-width: 1280px)'
 
@@ -958,6 +969,12 @@ function applyShareLinkShortcut(): void {
           </template>
         </div>
         <div class="min-w-0 space-y-4">
+          <ProjectFlowActions
+            :actions="placeActionsStore.actions"
+            :loading="placeActionsStore.loading"
+            :error="placeActionsStore.error"
+            @select-action="openActionTarget"
+          />
           <ProjectFlowCardDetail
             v-if="selectedCard !== null"
             :key="selectedCard.key"
@@ -972,7 +989,6 @@ function applyShareLinkShortcut(): void {
             @close="selectedCardKey = null"
             @switched="onBuyOrBuildSwitched"
           />
-          <ProjectFlowActions :actions="placeActionsStore.actions" :loading="placeActionsStore.loading" :error="placeActionsStore.error" />
         </div>
       </div>
 
