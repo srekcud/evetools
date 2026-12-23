@@ -23,4 +23,14 @@ class CharacterStructureAccessRepository extends ServiceEntityRepository
     {
         return $this->findOneBy(['character' => $character, 'structureId' => $structureId]);
     }
+
+    /**
+     * @param list<Character> $characters
+     *
+     * @return list<CharacterStructureAccess>
+     */
+    public function findByCharacters(array $characters): array
+    {
+        throw new \LogicException('not implemented');
+    }
 }

@@ -20,6 +20,7 @@ use App\Service\Industry\Project\ProjectContainerScope;
 use App\Service\Industry\Project\ProjectContainerService;
 use App\Service\Industry\Project\StartedJobConsumption;
 use App\Service\Industry\Project\StartedJobConsumptionReader;
+use App\Service\Memory\ReadScopeMemory;
 use App\Tests\Unit\Service\ESI\BuildsCorporationDirectorAccess;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -1131,7 +1132,7 @@ final class ProjectContainerServiceTest extends TestCase
         }
 
         return new ProjectContainerService(
-            new VisibleCorporationAssetsFinder($cachedAssetRepository, $this->visibilityRepository),
+            new VisibleCorporationAssetsFinder($cachedAssetRepository, $this->visibilityRepository, new ReadScopeMemory()),
             $this->bomItemRepository,
             $cachedAssetRepository,
             $this->visibilityRepository,

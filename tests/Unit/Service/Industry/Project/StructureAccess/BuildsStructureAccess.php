@@ -16,7 +16,9 @@ use App\Repository\CharacterStructureAccessRepository;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\Service\Industry\Project\StructureAccess\CharacterStructureAccessReader;
+use App\Service\Industry\Project\StructureAccess\MemberStructureAccess;
 use App\Service\Industry\Project\StructureAccess\StructureAccessProbe;
+use App\Service\Memory\ReadScopeMemory;
 use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\Adapter\TagAwareAdapter;
@@ -38,6 +40,7 @@ trait BuildsStructureAccess
 
     private array $requestedUrls = [];
     private array $authorizations = [];
+    private int $accessQueryCount = 0;
 
     private function characterOf(bool $withScope = true, bool $withToken = true): Character
     {
@@ -77,7 +80,21 @@ trait BuildsStructureAccess
         }
         $repository = $this->createStub(CharacterStructureAccessRepository::class);
         $repository->method('findOneByCharacterAndStructure')->willReturnCallback(
-            fn (Character $character, int $structureId): ?CharacterStructureAccess => $rowsByKey[$this->proofKeyOf($character, $structureId)] ?? null,
+            function (Character $character, int $structureId) use ($rowsByKey): ?CharacterStructureAccess {
+                ++$this->accessQueryCount;
+
+                return $rowsByKey[$this->proofKeyOf($character, $structureId)] ?? null;
+            },
+        );
+        $repository->method('findByCharacters')->willReturnCallback(
+            function (array $characters) use ($rows): array {
+                ++$this->accessQueryCount;
+
+                return array_values(array_filter(
+                    $rows,
+                    static fn (CharacterStructureAccess $row): bool => \in_array($row->getCharacter(), $characters, true),
+                ));
+            },
         );
 
         return $repository;
@@ -90,7 +107,28 @@ trait BuildsStructureAccess
     {
         $repository = $this->createStub(CachedIndustryJobRepository::class);
         $repository->method('latestEndDateAtStructure')->willReturnCallback(
-            fn (Character $character, int $structureId): ?\DateTimeImmutable => $endDatesByProofKey[$this->proofKeyOf($character, $structureId)] ?? null,
+            function (Character $character, int $structureId) use ($endDatesByProofKey): ?\DateTimeImmutable {
+                ++$this->accessQueryCount;
+
+                return $endDatesByProofKey[$this->proofKeyOf($character, $structureId)] ?? null;
+            },
+        );
+        $repository->method('latestEndDatesByCharacterAndStructure')->willReturnCallback(
+            function (array $characters) use ($endDatesByProofKey): array {
+                ++$this->accessQueryCount;
+
+                $endDates = [];
+                foreach ($characters as $character) {
+                    foreach ($endDatesByProofKey as $proofKey => $endDate) {
+                        [$eveCharacterId, $structureId] = explode(':', $proofKey);
+                        if ((int) $eveCharacterId === $character->getEveCharacterId()) {
+                            $endDates[$character->getId()->toRfc4122()][(int) $structureId] = $endDate;
+                        }
+                    }
+                }
+
+                return $endDates;
+            },
         );
 
         return $repository;
@@ -102,6 +140,16 @@ trait BuildsStructureAccess
     private function readerHolding(array $rows = [], array $endDatesByProofKey = []): CharacterStructureAccessReader
     {
         return new CharacterStructureAccessReader($this->accessRepositoryHolding(...$rows), $this->jobRepositoryHolding($endDatesByProofKey));
+    }
+
+    private function memberAccessOver(CharacterStructureAccessRepository $accessRepository, CachedIndustryJobRepository $jobRepository, ReadScopeMemory $memory): MemberStructureAccess
+    {
+        return new MemberStructureAccess(new CharacterStructureAccessReader($accessRepository, $jobRepository), $memory);
+    }
+
+    private function memberAccessHolding(array $rows = [], array $endDatesByProofKey = [], ?ReadScopeMemory $memory = null): MemberStructureAccess
+    {
+        return $this->memberAccessOver($this->accessRepositoryHolding(...$rows), $this->jobRepositoryHolding($endDatesByProofKey), $memory ?? new ReadScopeMemory());
     }
 
     private function probeAnswering(\Closure $answer, bool $refusedToken = false, ?\Throwable $tokenFailure = null): StructureAccessProbe

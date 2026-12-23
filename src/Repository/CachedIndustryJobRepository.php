@@ -111,6 +111,16 @@ class CachedIndustryJobRepository extends ServiceEntityRepository
     }
 
     /**
+     * @param list<Character> $characters
+     *
+     * @return array<string, array<int, \DateTimeImmutable>> latest end date by character id (RFC 4122), by structure id
+     */
+    public function latestEndDatesByCharacterAndStructure(array $characters): array
+    {
+        throw new \LogicException('not implemented');
+    }
+
+    /**
      * @param list<int> $blueprintItemIds
      *
      * @return list<int>

@@ -21,6 +21,7 @@ use App\Service\Industry\Project\Action\PlacedActionCode;
 use App\Service\Industry\Project\Action\PlacedActionSorter;
 use App\Service\Industry\Project\Action\ProjectActionSource;
 use App\Service\Industry\Project\Action\UserActionReader;
+use App\Service\Memory\ReadScopeMemory;
 use App\Tests\Unit\State\Provider\Industry\Project\BuildsWorkshopProjects;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -109,7 +110,7 @@ final class UserActionReaderTest extends TestCase
         $memberRepository = $this->createMock(IndustryProjectParticipantRepository::class);
         $memberRepository->expects(self::never())->method('findAcceptedWithProjectsByUser');
 
-        $located = (new UserActionReader($memberRepository, [$source], new CharacterPositions($this->locationReader()), new PlacedActionSorter()))
+        $located = (new UserActionReader($memberRepository, [$source], new CharacterPositions($this->locationReader()), new PlacedActionSorter(), new ReadScopeMemory()))
             ->ofProject($this->reader, $this->hecateBatch);
 
         self::assertSame([['Hecate batch', $this->reader]], $calls);
@@ -143,7 +144,7 @@ final class UserActionReaderTest extends TestCase
             array_map(fn (IndustryProject $project) => $this->membershipOf($project, $this->reader, ParticipantRole::Owner, ParticipantStatus::Accepted), $projects),
         );
 
-        return new UserActionReader($memberRepository, $sources, new CharacterPositions($this->locationReader()), new PlacedActionSorter());
+        return new UserActionReader($memberRepository, $sources, new CharacterPositions($this->locationReader()), new PlacedActionSorter(), new ReadScopeMemory());
     }
 
     private function locationReader(): CharacterLocationReader

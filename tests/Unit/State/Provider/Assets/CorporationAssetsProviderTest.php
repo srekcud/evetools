@@ -16,6 +16,7 @@ use App\Repository\CachedAssetRepository;
 use App\Repository\CorpAssetVisibilityRepository;
 use App\Repository\OwnedBlueprintRepository;
 use App\Service\Assets\VisibleCorporationAssetsFinder;
+use App\Service\Memory\ReadScopeMemory;
 use App\Service\Sync\CorporationAssetsRefreshGate;
 use App\State\Provider\Assets\AssetBlueprintAnnotator;
 use App\State\Provider\Assets\CorporationAssetsProvider;
@@ -101,7 +102,7 @@ class CorporationAssetsProviderTest extends TestCase
 
         $this->provider = new CorporationAssetsProvider(
             $this->security,
-            new VisibleCorporationAssetsFinder($this->cachedAssetRepository, $this->visibilityRepository),
+            new VisibleCorporationAssetsFinder($this->cachedAssetRepository, $this->visibilityRepository, new ReadScopeMemory()),
             $invTypeRepository,
             new CorporationAssetsRefreshGate($this->cachedAssetRepository, new ArrayAdapter(clock: $clock), $clock),
             $this->requestStack,
@@ -335,7 +336,7 @@ class CorporationAssetsProviderTest extends TestCase
         ]);
         $provider = new CorporationAssetsProvider(
             $this->security,
-            new VisibleCorporationAssetsFinder($this->cachedAssetRepository, $this->visibilityRepository),
+            new VisibleCorporationAssetsFinder($this->cachedAssetRepository, $this->visibilityRepository, new ReadScopeMemory()),
             $this->createSdeClassification([
                 587 => self::shipClassification(),
                 691 => self::blueprintClassification(),

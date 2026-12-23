@@ -30,6 +30,7 @@ use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Memory\ReadScopeMemory;
 use App\State\Provider\Industry\Project\ProjectBomProvider;
 use App\Service\Industry\Project\ContainerStockState;
 use App\Service\Industry\Project\InventionLineExpectedCopies;
@@ -970,7 +971,7 @@ class ProjectBomProviderTest extends TestCase
         $consumptionReader = $this->createStub(StartedJobConsumptionReader::class);
         $consumptionReader->method('of')->willReturn(StartedJobConsumption::none());
 
-        return new ProjectContainerFulfillment($containerService, $consumptionReader);
+        return new ProjectContainerFulfillment($containerService, $consumptionReader, new ReadScopeMemory());
     }
 
     private function readSabreBatchBom(Uuid $projectId): string

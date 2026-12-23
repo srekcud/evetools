@@ -35,6 +35,7 @@ use App\Service\Industry\Project\StartedJobConsumptionReader;
 use App\Service\Industry\SellOrders\ProjectSellOrder;
 use App\Service\Industry\SellOrders\ProjectSellOrdersReader;
 use App\Enum\OrderPositionState;
+use App\Service\Memory\ReadScopeMemory;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectCockpitInputFactory;
 use App\State\Provider\Industry\Project\ProjectCockpitProvider;
@@ -301,7 +302,7 @@ final class ProjectCockpitProviderTest extends TestCase
             new ProjectCockpitInputFactory(),
             $this->priceAlertReader,
             $this->sellOrdersReader,
-            new ProjectContainerFulfillment($this->containerWithoutName(), $this->createStub(StartedJobConsumptionReader::class)),
+            new ProjectContainerFulfillment($this->containerWithoutName(), $this->createStub(StartedJobConsumptionReader::class), new ReadScopeMemory()),
             $this->settlementCalculatorThatMustNotRun(),
         );
     }

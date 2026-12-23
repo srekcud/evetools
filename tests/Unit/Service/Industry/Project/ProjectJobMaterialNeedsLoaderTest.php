@@ -16,6 +16,7 @@ use App\Industry\Domain\Runs;
 use App\Industry\Domain\TimeEfficiency;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
+use App\Service\Memory\ReadScopeMemory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -38,7 +39,7 @@ final class ProjectJobMaterialNeedsLoaderTest extends TestCase
         $service = $this->createMock(IndustryProjectService::class);
         $service->expects(self::once())->method('planOf')->with($project, $owner)->willReturn(new PlannedProduction(new Plan([$job], [], []), []));
 
-        $needs = (new ProjectJobMaterialNeedsLoader($service))->load($project, [$line]);
+        $needs = (new ProjectJobMaterialNeedsLoader($service, new ReadScopeMemory()))->load($project, [$line]);
 
         self::assertSame([self::lineId($line) => [self::TRITANIUM => 500]], $needs);
     }
@@ -49,7 +50,7 @@ final class ProjectJobMaterialNeedsLoaderTest extends TestCase
         $service = $this->createStub(IndustryProjectService::class);
         $service->method('planOf')->willThrowException(new \RuntimeException('No blueprint or reaction found for product type ID 449301'));
 
-        $needs = (new ProjectJobMaterialNeedsLoader($service))->load($project, [$this->jobLine(self::PRODUCT, 'Product', 'final', null)]);
+        $needs = (new ProjectJobMaterialNeedsLoader($service, new ReadScopeMemory()))->load($project, [$this->jobLine(self::PRODUCT, 'Product', 'final', null)]);
 
         self::assertNull($needs);
     }

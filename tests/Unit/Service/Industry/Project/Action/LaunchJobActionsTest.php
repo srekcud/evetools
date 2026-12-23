@@ -17,7 +17,9 @@ use App\Service\Industry\Project\Action\ActionPlace;
 use App\Service\Industry\Project\Action\LaunchJobActions;
 use App\Service\Industry\Project\Action\PlacedAction;
 use App\Service\Industry\Project\Action\PlacedActionCode;
+use App\Service\Industry\Project\Action\ProjectLineReservations;
 use App\Service\Industry\Project\StructureAccess\MemberStructureAccess;
+use App\Service\Memory\ReadScopeMemory;
 use App\Tests\Unit\Service\Industry\Project\StructureAccess\BuildsStructureAccess;
 use App\Tests\Unit\State\Provider\Industry\Project\BuildsWorkshopProjects;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -38,6 +40,7 @@ final class LaunchJobActionsTest extends TestCase
     private const int COMPONENT_TYPE_ID = 11_540;
     private const int RAM_TYPE_ID = 11_478;
     private const int ISHTAR_TYPE_ID = 12_005;
+    private const int DRAKE_TYPE_ID = 24_698;
     private const int TRITANIUM_TYPE_ID = 34;
 
     private ?IndustryProjectLineReservationRepository $reservations = null;
@@ -168,7 +171,7 @@ final class LaunchJobActionsTest extends TestCase
         $this->matchedRunsOn($component, 3);
         $rows = null === $storedStatus ? [] : [$this->accessRowOf($character, self::AZBEL_LOCATION_ID, $storedStatus, StructureAccessSource::Esi, '2026-11-21T10:00:00+00:00')];
 
-        $actions = $this->launchJobActions($reader, [$azbel], new MemberStructureAccess($this->readerHolding($rows)))->actionsOf($project, $reader);
+        $actions = $this->launchJobActions($reader, [$azbel], $this->memberAccessHolding($rows))->actionsOf($project, $reader);
 
         self::assertEquals(
             null === $expectedAccess ? [] : [
@@ -311,9 +314,61 @@ final class LaunchJobActionsTest extends TestCase
         self::assertSame([], $this->launchJobActions($viewer, [])->actionsOf($project, $viewer));
     }
 
+    #[Group('issue-1543')]
+    public function testEachParticipantOfTheSameProjectGetsItsOwnAccessAndItsOwnViewOfTheReservationsOfTheOthers(): void
+    {
+        $granted = $this->characterOf();
+        $denied = $this->characterOf();
+        $undecided = $this->characterOf();
+        $grantedPilot = $this->pilotOf($granted);
+        $deniedPilot = $this->pilotOf($denied);
+        $undecidedPilot = $this->pilotOf($undecided);
+        $azbel = $this->azbelConfig();
+        $fortizar = $this->azbelConfig(self::JITA_FORTIZAR_STATION_ID)->setName('Fortizar');
+        $project = $this->workshopProject('Ishtar batch', ProjectStatus::InProgress, $this->pilot());
+        $ram = $this->jobOf($project, self::RAM_TYPE_ID, 'R.A.M.- Starship Tech', 'component', 9, 9, 0)->setPlannedStructureId($azbel->getId()->toRfc4122());
+        $drake = $this->jobOf($project, self::DRAKE_TYPE_ID, 'Drake', 'final', 3, 3, 0)->setPlannedStructureId($azbel->getId()->toRfc4122());
+        $component = $this->jobOf($project, self::COMPONENT_TYPE_ID, 'Composant X', 'component', 6, 6, 0)->setPlannedStructureId($fortizar->getId()->toRfc4122());
+        $ishtar = $this->jobOf($project, self::ISHTAR_TYPE_ID, 'Ishtar', 'final', 2, 2, 0);
+        $this->matchedRunsOn($component, 1);
+        $reserver = $this->reserverNamed('Mira Kessel');
+        $this->reservations = $this->reservationsHolding(
+            $this->reservationOf($ram, $reserver, 4),
+            $this->reservationOf($ram, $grantedPilot, 2),
+        );
+        $rows = [
+            $this->accessRowOf($granted, self::AZBEL_LOCATION_ID, StructureAccessStatus::Granted, StructureAccessSource::Esi, '2026-11-21T10:00:00+00:00'),
+            $this->accessRowOf($denied, self::AZBEL_LOCATION_ID, StructureAccessStatus::Denied, StructureAccessSource::Esi, '2026-11-21T10:00:00+00:00'),
+        ];
+        $launchJobActions = $this->launchJobActions($grantedPilot, [$azbel, $fortizar], $this->memberAccessHolding($rows));
+        $azbelPlace = ActionPlace::station(self::AZBEL_LOCATION_ID, self::AZBEL_NAME, self::PERIMETER_SYSTEM_ID, self::PERIMETER_SYSTEM_NAME);
+        $fortizarPlace = ActionPlace::station(self::JITA_FORTIZAR_STATION_ID, 'Fortizar', self::PERIMETER_SYSTEM_ID, self::PERIMETER_SYSTEM_NAME);
+        $unresolvedPlace = ActionPlace::unknown(ActionPlace::UNKNOWN_STATION_UNRESOLVED);
+        $projectId = $project->getId()->toRfc4122();
+        $componentAction = new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::LaunchJob, $component->getId()->toRfc4122(), self::COMPONENT_TYPE_ID, 'Composant X', 5, $fortizarPlace, null);
+        $ishtarAction = new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::LaunchJob, $ishtar->getId()->toRfc4122(), self::ISHTAR_TYPE_ID, 'Ishtar', 2, $unresolvedPlace, null);
+        $drakeAction = static fn (StructureAccessStatus $access): PlacedAction => new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::LaunchJob, $drake->getId()->toRfc4122(), self::DRAKE_TYPE_ID, 'Drake', 3, $azbelPlace, $access);
+
+        $grantedActions = $launchJobActions->actionsOf($project, $grantedPilot);
+        $deniedActions = $launchJobActions->actionsOf($project, $deniedPilot);
+        $undecidedActions = $launchJobActions->actionsOf($project, $undecidedPilot);
+
+        self::assertEquals(
+            [
+                new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::LaunchJob, $ram->getId()->toRfc4122(), self::RAM_TYPE_ID, 'R.A.M.- Starship Tech', 9, $azbelPlace, StructureAccessStatus::Granted, [['characterName' => 'Mira Kessel', 'quantity' => 4]]),
+                $drakeAction(StructureAccessStatus::Granted),
+                $componentAction,
+                $ishtarAction,
+            ],
+            $grantedActions,
+        );
+        self::assertEquals([$componentAction, $ishtarAction], $deniedActions);
+        self::assertEquals([$drakeAction(StructureAccessStatus::Unknown), $componentAction, $ishtarAction], $undecidedActions);
+    }
+
     private function launchJobActions(User $owner, array $ownerConfigs, ?MemberStructureAccess $memberAccess = null): LaunchJobActions
     {
-        return new LaunchJobActions($this->placeResolver($ownerConfigs), $memberAccess ?? new MemberStructureAccess($this->readerHolding()), $this->reservations ?? $this->noReservations());
+        return new LaunchJobActions($this->placeResolver($ownerConfigs), $memberAccess ?? $this->memberAccessHolding(), new ProjectLineReservations($this->reservations ?? $this->noReservations(), new ReadScopeMemory()));
     }
 
     private function codesWithTypeIdsAndQuantities(array $actions): array

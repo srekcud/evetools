@@ -15,6 +15,7 @@ use App\Repository\IndustryStructureConfigRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Repository\Sde\StaStationRepository;
 use App\Service\Industry\Project\Action\ActionPlaceResolver;
+use App\Service\Memory\ReadScopeMemory;
 
 trait BuildsActionPlaces
 {
@@ -27,12 +28,18 @@ trait BuildsActionPlaces
     private const int MARKET_STRUCTURE_ID = 1_035_466_617_946;
     private const string MARKET_STRUCTURE_NAME = 'Perimeter - Tranquility Trading Tower';
 
-    private function placeResolver(array $ownerConfigs = [], array $cachedStructures = []): ActionPlaceResolver
+    private array $placeReads = ['structureConfigs' => 0, 'jitaStation' => 0, 'solarSystems' => 0];
+
+    private function placeResolver(array $ownerConfigs = [], array $cachedStructures = [], ?ReadScopeMemory $memory = null, ?IndustryStructureConfigRepository $configurations = null): ActionPlaceResolver
     {
         $jitaSystem = (new MapSolarSystem())->setSolarSystemId(EveConstants::JITA_SOLAR_SYSTEM_ID)->setSolarSystemName(self::JITA_SYSTEM_NAME);
         $jitaStation = (new StaStation())->setStationId(EveConstants::JITA_STATION_ID)->setStationName(self::JITA_STATION_NAME)->setSolarSystem($jitaSystem);
         $stations = $this->createStub(StaStationRepository::class);
-        $stations->method('findByStationId')->willReturnCallback(static fn (int $stationId): ?StaStation => EveConstants::JITA_STATION_ID === $stationId ? $jitaStation : null);
+        $stations->method('findByStationId')->willReturnCallback(function (int $stationId) use ($jitaStation): ?StaStation {
+            ++$this->placeReads['jitaStation'];
+
+            return EveConstants::JITA_STATION_ID === $stationId ? $jitaStation : null;
+        });
         $stations->method('findByStationIds')->willReturnCallback(static fn (array $stationIds): array => \in_array(EveConstants::JITA_STATION_ID, $stationIds, true) ? [EveConstants::JITA_STATION_ID => $jitaStation] : []);
         $stations->method('find')->willReturnCallback(static fn (mixed $stationId): ?StaStation => EveConstants::JITA_STATION_ID === $stationId ? $jitaStation : null);
 
@@ -45,13 +52,23 @@ trait BuildsActionPlaces
             EveConstants::JITA_SOLAR_SYSTEM_ID => $jitaSystem,
         ];
         $systems = $this->createStub(MapSolarSystemRepository::class);
-        $systems->method('findBySolarSystemId')->willReturnCallback(static fn (int $solarSystemId): ?MapSolarSystem => $solarSystems[$solarSystemId] ?? null);
+        $systems->method('findBySolarSystemId')->willReturnCallback(function (int $solarSystemId) use ($solarSystems): ?MapSolarSystem {
+            ++$this->placeReads['solarSystems'];
+
+            return $solarSystems[$solarSystemId] ?? null;
+        });
         $systems->method('find')->willReturnCallback(static fn (mixed $solarSystemId): ?MapSolarSystem => $solarSystems[$solarSystemId] ?? null);
 
-        $configs = $this->createStub(IndustryStructureConfigRepository::class);
-        $configs->method('findByUser')->willReturn($ownerConfigs);
+        $configs = $configurations ?? $this->createStub(IndustryStructureConfigRepository::class);
+        if (null === $configurations) {
+            $configs->method('findByUser')->willReturnCallback(function () use ($ownerConfigs): array {
+                ++$this->placeReads['structureConfigs'];
 
-        return new ActionPlaceResolver($stations, $structures, $configs, $systems);
+                return $ownerConfigs;
+            });
+        }
+
+        return new ActionPlaceResolver($stations, $structures, $configs, $systems, $memory ?? new ReadScopeMemory());
     }
 
     private function azbelConfig(?int $locationId = self::AZBEL_LOCATION_ID): IndustryStructureConfig

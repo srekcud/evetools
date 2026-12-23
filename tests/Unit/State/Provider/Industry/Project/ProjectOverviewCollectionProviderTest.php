@@ -25,6 +25,7 @@ use App\Service\Industry\Project\Overview\ProjectFlowCounter;
 use App\Service\Industry\Project\StationQuantitiesSource;
 use App\Service\Industry\Project\StationQuantity;
 use App\Service\Industry\Project\TypeStationQuantities;
+use App\Service\Memory\ReadScopeMemory;
 use App\State\Provider\Industry\Project\ProjectOverviewCollectionProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -171,6 +172,37 @@ final class ProjectOverviewCollectionProviderTest extends TestCase
         );
     }
 
+    #[Group('issue-1542')]
+    #[Group('issue-1543')]
+    public function testThreeProjectsOfSeveralParticipantsKeepTheirOwnFlowAndTheirOwnAwaitedParticipants(): void
+    {
+        $draft = $this->workshopProject('Draft batch', ProjectStatus::Draft, $this->viewer);
+        $completed = $this->workshopProject('Completed batch', ProjectStatus::Completed, $this->viewer);
+        foreach ([$draft, $this->ishtarBatch, $completed] as $project) {
+            $this->membershipOf($project, $this->viewer, ParticipantRole::Owner, ParticipantStatus::Accepted);
+            $this->membershipOf($project, $this->member, ParticipantRole::Member, ParticipantStatus::Accepted);
+            $this->membershipOf($project, $this->idleMember, ParticipantRole::Member, ParticipantStatus::Accepted);
+            $this->membershipOf($project, $this->pendingMember, ParticipantRole::Member, ParticipantStatus::Pending);
+        }
+        $this->actionCounts = ['Aria Solberg' => 3, 'Brann Holt' => 5, 'Corin Vale' => 0, 'Dorn Achar' => 9];
+
+        $overview = $this->provider($this->viewer, [$draft, $this->ishtarBatch, $completed])->provide(new GetCollection(uriTemplate: self::URI));
+
+        $busiestFirst = [['name' => 'Aria Solberg', 'mine' => true, 'count' => 3], ['name' => 'Brann Holt', 'mine' => false, 'count' => 5]];
+        self::assertSame(
+            [
+                [$draft->getId()->toRfc4122(), null, 'not_started', 0, $busiestFirst],
+                [$this->ishtarBatch->getId()->toRfc4122(), ['toBring' => 1, 'onSite' => 1, 'inProduction' => 0, 'out' => 0, 'done' => 0], null, 0, $busiestFirst],
+                [$completed->getId()->toRfc4122(), null, 'completed', 0, []],
+            ],
+            array_map(
+                static fn (ProjectOverviewResource $project): array => [$project->projectId, $project->flow, $project->flowReason, $project->flowUnknown, $project->awaited],
+                $overview,
+            ),
+        );
+        self::assertSame(['Ishtar batch'], $this->quantitiesReadFor);
+    }
+
     public function testNobodyAwaitedGivesAnEmptyList(): void
     {
         $this->membershipOf($this->ishtarBatch, $this->viewer, ParticipantRole::Owner, ParticipantStatus::Accepted);
@@ -270,7 +302,8 @@ final class ProjectOverviewCollectionProviderTest extends TestCase
             $memberRepository,
             $quantitiesSource,
             new ProjectFlowCounter(),
-            new UserActionReader($memberRepository, [$source], new CharacterPositions($this->createStub(CharacterLocationReader::class)), new PlacedActionSorter()),
+            new UserActionReader($memberRepository, [$source], new CharacterPositions($this->createStub(CharacterLocationReader::class)), new PlacedActionSorter(), new ReadScopeMemory()),
+            new ReadScopeMemory(),
         );
     }
 

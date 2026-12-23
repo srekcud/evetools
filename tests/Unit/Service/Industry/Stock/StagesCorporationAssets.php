@@ -19,6 +19,7 @@ use App\Service\Industry\Project\ProjectContainerService;
 use App\Service\Industry\Project\StartedJobConsumption;
 use App\Service\Industry\Project\StartedJobConsumptionReader;
 use App\Service\Industry\Stock\PersonalStockReader;
+use App\Service\Memory\ReadScopeMemory;
 use App\Tests\Unit\Service\ESI\BuildsCorporationDirectorAccess;
 
 trait StagesCorporationAssets
@@ -84,7 +85,7 @@ trait StagesCorporationAssets
         $consumptionReader = $this->createStub(StartedJobConsumptionReader::class);
         $consumptionReader->method('of')->willReturn(StartedJobConsumption::none());
 
-        $this->visibleAssetsFinder = new VisibleCorporationAssetsFinder($assetRepository, $visibilityRepository);
+        $this->visibleAssetsFinder = new VisibleCorporationAssetsFinder($assetRepository, $visibilityRepository, new ReadScopeMemory());
         $this->projectContainerService = new ProjectContainerService(
             $this->visibleAssetsFinder,
             $this->createStub(IndustryProjectBomLineRepository::class),
