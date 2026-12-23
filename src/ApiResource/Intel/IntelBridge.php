@@ -16,7 +16,13 @@ use App\State\Provider\Intel\IntelBridgeProvider;
         new Get(
             uriTemplate: '/intel/bridges',
             provider: IntelBridgeProvider::class,
-            openapi: new Model\Operation(summary: 'Ansiblex jump gates of the alliance of the main character', tags: ['Intel']),
+            openapi: new Model\Operation(
+                summary: 'Ansiblex jump gates of the alliance of the main character',
+                tags: ['Intel'],
+                parameters: [
+                    new Model\Parameter(name: 'originSolarSystemId', in: 'query', required: false, schema: ['type' => 'integer']),
+                ],
+            ),
         ),
     ],
     security: "is_granted('ROLE_USER')",
@@ -28,6 +34,6 @@ final class IntelBridge
 
     public ?int $allianceId = null;
 
-    /** @var list<array<string, mixed>> */
+    /** @var list<array{structureId: int, name: string, source: array{solarSystemId: int, solarSystemName: string, regionName: string|null}, destination: array{solarSystemId: int, solarSystemName: string, regionName: string|null}, lastSeenAt: string|null, stale: bool, jumpsFromOrigin: int|null}> */
     public array $bridges = [];
 }

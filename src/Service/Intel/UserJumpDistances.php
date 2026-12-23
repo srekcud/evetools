@@ -68,7 +68,12 @@ final class UserJumpDistances implements ResetInterface
      */
     public function adjacencyListFor(User $user, bool $withGates): array
     {
-        return [];
+        $allianceId = $user->getMainCharacter()?->getAllianceId();
+        if (!$withGates || null === $allianceId) {
+            return $this->stargateAdjacencyList();
+        }
+
+        return $this->adjacencyListWithGates($allianceId);
     }
 
     /**
