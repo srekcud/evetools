@@ -31,17 +31,20 @@ function periodButtonClass(selected: boolean): string[] {
       :key="option.value"
       type="button"
       :class="periodButtonClass(selectedDays === option.value)"
+      :aria-pressed="selectedDays === option.value"
       @click="selectedDays = option.value"
     >{{ option.label }}</button>
     <button
       type="button"
       :class="periodButtonClass(selectedDays === ytdDays)"
+      :aria-pressed="selectedDays === ytdDays"
       @click="selectedDays = ytdDays"
     >YTD</button>
     <button
       v-if="allDays !== null"
       type="button"
       :class="periodButtonClass(selectedDays === allDays)"
+      :aria-pressed="selectedDays === allDays"
       @click="selectedDays = allDays"
     >{{ t('ledger.period.all') }}</button>
   </div>
