@@ -2593,6 +2593,12 @@
       "loot": "Loot"
     },
     "mining": {
+      "structureColumn": {
+        "label": "Structure",
+        "price": "Price of the selected structure",
+        "change": "change",
+        "changeTitle": "Change the structure in Ore value"
+      },
       "subtitle": "Mining history and valuation",
       "lastSync": "Last sync:",
       "noSync": "Never synced",
@@ -6433,7 +6439,9 @@
       }
     },
     "oreValue": {
-      "valuationHint": "The structure and the export tax also value the lines of My mining."
+      "valuationHint": "The structure and the export tax also value the lines of My mining.",
+      "settingsHint": "The structure and the export tax are set in Ore value.",
+      "openSetting": "Open Ore value"
     },
     "valuationSource": {
       "unknown": "unknown source"
@@ -7128,7 +7136,7 @@
     "windowTitle": "EVE Tools · mining companion",
     "detach": "Detach",
     "detachTitle": "Detach the companion into a small window (key D)",
-    "detachFree": "Free mode",
+    "detachFree": "Companion only",
     "detachFreeTitle": "Detach the companion without site or operation: next moon chunk, operation creation, estimate of a single site",
     "sizes": {
       "bar": "Bar",

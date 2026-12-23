@@ -2593,6 +2593,12 @@
       "loot": "Loot"
     },
     "mining": {
+      "structureColumn": {
+        "label": "Structure",
+        "price": "Prix de la structure sélectionnée",
+        "change": "changer",
+        "changeTitle": "Changer la structure dans Valeur du minerai"
+      },
       "subtitle": "Historique de minage et valorisation",
       "lastSync": "Derniere sync :",
       "noSync": "Jamais synchronise",
@@ -6433,7 +6439,9 @@
       }
     },
     "oreValue": {
-      "valuationHint": "La structure et la taxe d'export valorisent aussi les lignes de Mon minage."
+      "valuationHint": "La structure et la taxe d'export valorisent aussi les lignes de Mon minage.",
+      "settingsHint": "La structure et la taxe d'export se règlent dans Valeur du minerai.",
+      "openSetting": "Ouvrir Valeur du minerai"
     },
     "valuationSource": {
       "unknown": "source inconnue"
@@ -7128,7 +7136,7 @@
     "windowTitle": "EVE Tools · compagnon de minage",
     "detach": "Détacher",
     "detachTitle": "Détacher le compagnon dans une petite fenêtre (touche D)",
-    "detachFree": "Hors opération",
+    "detachFree": "Compagnon seul",
     "detachFreeTitle": "Détacher le compagnon sans site ni opération : prochain chunk lunaire, création d'opération, estimation d'un site seul",
     "sizes": {
       "bar": "Barre",

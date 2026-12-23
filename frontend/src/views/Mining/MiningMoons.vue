@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import MainLayout from '@/layouts/MainLayout.vue'
@@ -8,7 +8,7 @@ import MoonTaxTab from '@/components/ledger/moon-tax/MoonTaxTab.vue'
 import MiningModuleTabs from '@/components/mining-module/MiningModuleTabs.vue'
 import SubTabs from '@/components/common/SubTabs.vue'
 import NewMiningOperationModal from '@/components/mining-operation/NewMiningOperationModal.vue'
-import { moonChunkStatusAt, useCorporationMiningExtractions, type CorporationMiningExtraction } from '@/composables/useCorporationMiningExtractions'
+import { moonChunkAnchorId, moonChunkStatusAt, useCorporationMiningExtractions, type CorporationMiningExtraction } from '@/composables/useCorporationMiningExtractions'
 import { useTabQuery } from '@/composables/useTabQuery'
 
 type MoonsTab = 'calendar' | 'tax'
@@ -52,9 +52,19 @@ function openCreatedOperation(operationId: string): void {
   void router.push({ name: 'mining-operation-detail', params: { id: operationId } })
 }
 
+async function scrollToRequestedExtraction(): Promise<void> {
+  const anchorId = route.hash.startsWith('#') ? route.hash.slice(1) : ''
+  if (anchorId === '') return
+  await extractions.load()
+  await nextTick()
+  const known = extractions.corporations.value.flatMap(corporation => corporation.extractions).some(extraction => moonChunkAnchorId(extraction.id) === anchorId)
+  if (known) document.getElementById(anchorId)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
+
 onMounted(async () => {
   const chunkId = chunkRequestedInUrl()
   if (chunkId !== null) await openRequestedChunk(chunkId)
+  await scrollToRequestedExtraction()
 })
 </script>
 

@@ -21,7 +21,7 @@ const { t } = useI18n()
 const ledgerStore = useLedgerStore()
 const { formatDateTime } = useFormatters()
 
-const { selectedStructureId } = useMiningValuationSettings()
+const { selectedStructure, selectedStructureId } = useMiningValuationSettings()
 
 // Store data
 const miningEntries = computed(() => ledgerStore.miningEntries)
@@ -162,6 +162,7 @@ defineExpose({
         ref="tableRef"
         :entries="miningEntries"
         :selected-structure-id="selectedStructureId"
+        :selected-structure-name="selectedStructure.name"
         @update-usage="handleUpdateUsage"
       />
     </div>
