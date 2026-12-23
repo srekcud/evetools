@@ -69,6 +69,20 @@ class AnsiblexJumpGateRepository extends ServiceEntityRepository
     }
 
     /**
+     * @return AnsiblexJumpGate[] active or not
+     */
+    public function findAllByAlliance(int $allianceId): array
+    {
+        return $this->createQueryBuilder('a')
+            ->where('a.ownerAllianceId = :allianceId')
+            ->setParameter('allianceId', $allianceId)
+            ->orderBy('a.sourceSolarSystemName', 'ASC')
+            ->addOrderBy('a.structureId', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * Get the adjacency list for pathfinding (active gates only, owned by the alliance when one is given, seen since the given date when one is given).
      *
      * @return array<int, int[]> Map of solarSystemId => [connectedSystemIds]

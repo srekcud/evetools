@@ -16,7 +16,14 @@ use App\State\Provider\Intel\IntelMapProvider;
         new Get(
             uriTemplate: '/intel/map',
             provider: IntelMapProvider::class,
-            openapi: new Model\Operation(summary: 'Solar systems and links around an origin system', tags: ['Intel']),
+            openapi: new Model\Operation(
+                summary: 'Solar systems and links around an origin system',
+                tags: ['Intel'],
+                parameters: [
+                    new Model\Parameter(name: 'originSolarSystemId', in: 'query', required: true, schema: ['type' => 'integer']),
+                    new Model\Parameter(name: 'range', in: 'query', required: true, schema: ['type' => 'integer', 'enum' => [2, 3, 5, 8]]),
+                ],
+            ),
         ),
     ],
     security: "is_granted('ROLE_USER')",
@@ -26,7 +33,7 @@ final class IntelMap
     #[ApiProperty(identifier: true)]
     public string $id = 'map';
 
-    /** @var list<array<string, mixed>> */
+    /** @var list<array{solarSystemId: int, solarSystemName: string, security: float, regionId: int, regionName: string, x: float|null, z: float|null, jumps: int}> */
     public array $systems = [];
 
     /** @var list<array{fromSolarSystemId: int, toSolarSystemId: int, viaAnsiblex: bool}> */
