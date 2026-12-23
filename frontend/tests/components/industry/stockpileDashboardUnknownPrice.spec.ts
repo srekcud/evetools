@@ -104,7 +104,7 @@ describe('StockpileDashboard with a target without a price', () => {
     const { wrapper, t } = await mountDashboard(locale)
 
     const totalInvested = kpiCard(wrapper, t('industry.stockpile.kpi.totalInvested'))
-    expect(totalInvested.get(`[title="${unknownValueTitle}"]`).text()).toBe('—')
+    expect(totalInvested.get(`[title="${unknownValueTitle}"]`).text()).toBe(`?${unknownValueTitle}`)
     expect(totalInvested.text()).not.toMatch(/\d/)
   })
 

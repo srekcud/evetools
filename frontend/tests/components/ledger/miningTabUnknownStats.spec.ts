@@ -47,14 +47,14 @@ describe('MiningTab stats cards while the mining stats are unknown', () => {
   it('shows the ISK per active day as unknown instead of 0', async () => {
     const wrapper = await mountTab()
 
-    expect(cardValue(wrapper, en.ledger.mining.iskPerActiveDay).textContent?.trim()).toBe('—')
+    expect(cardValue(wrapper, en.ledger.mining.iskPerActiveDay).textContent?.trim()).toBe('?Unknown value')
     expect(card(wrapper, en.ledger.mining.iskPerActiveDay).text()).toContain('2 active days')
   })
 
   it('shows the mined volume as unknown instead of 0', async () => {
     const wrapper = await mountTab()
 
-    expect(cardValue(wrapper, en.ledger.mining.minedVolume).textContent?.trim()).toBe('—')
+    expect(cardValue(wrapper, en.ledger.mining.minedVolume).textContent?.trim()).toBe('?Unknown value')
   })
 
   it('shows the main system share of volume as unknown instead of 0%', async () => {
@@ -63,7 +63,7 @@ describe('MiningTab stats cards while the mining stats are unknown', () => {
     const mainSystem = card(wrapper, en.ledger.mining.mainSystem)
     expect(mainSystem.text()).toContain('Jita')
     expect(mainSystem.text()).not.toContain('0% of volume')
-    expect(mainSystem.text()).toContain('—')
+    expect(mainSystem.text()).toContain('?Unknown value')
   })
 })
 

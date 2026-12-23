@@ -47,11 +47,11 @@ describe('OreValueTable unknown values', () => {
     const wrapper = mountTable([CLEAR_ICICLE_ROW, UNPRICED_CONCENTRATED_VELDSPAR_ROW])
 
     const unknownReprocessed = cell(wrapper, CLEAR_ICICLE_TYPE_ID, 'reprocessed')
-    expect(unknownReprocessed.text()).toBe('—')
+    expect(unknownReprocessed.text()).toBe('?Unknown value')
     expect(unknownReprocessed.get('[title]').attributes('title')).toBe(messageOf('en', 'common.unknownValue'))
     for (const column of ['raw', 'compressed', 'reprocessed'] as const) {
       const unknownValue = cell(wrapper, CONCENTRATED_VELDSPAR_TYPE_ID, column)
-      expect(unknownValue.text()).toBe('—')
+      expect(unknownValue.text()).toBe('?Unknown value')
       expect(unknownValue.get('[title]').attributes('title')).toBe('Unknown value')
     }
   })

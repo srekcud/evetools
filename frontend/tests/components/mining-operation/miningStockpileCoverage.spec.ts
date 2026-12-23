@@ -74,7 +74,7 @@ describe('MiningStockpileCoverage', () => {
     const wrapper = mountCoverage(stockpileCoverage())
 
     const isogen = mineralRow(wrapper, ISOGEN_TYPE_ID)
-    expect([found(isogen, '[data-coverage-percent]').text(), found(isogen, '[data-produced-quantity]').text()]).toEqual(['—', '—'])
+    expect([found(isogen, '[data-coverage-percent]').text(), found(isogen, '[data-produced-quantity]').text()]).toEqual(['?Unknown value', '?Unknown value'])
     expect(isogen.text()).not.toMatch(/\b0\s?%/)
   })
 

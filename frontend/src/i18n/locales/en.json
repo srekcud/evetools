@@ -6,6 +6,7 @@
     "unknownTypeName": "Unknown name (#{typeId})",
     "unknownName": "Unknown name",
     "unknownValue": "Unknown value",
+    "unknownValueWithReason": "Unknown value: {reason}",
     "iskInput": {
       "invalid": "Invalid value: a number, optionally with k, m or b (e.g. 1.5m)"
     },

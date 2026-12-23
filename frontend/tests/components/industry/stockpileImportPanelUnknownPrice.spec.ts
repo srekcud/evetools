@@ -101,7 +101,7 @@ describe('StockpileImportPanel preview with types without a price', () => {
     const { wrapper, t } = mountWithPreview(NITROGEN_FUEL_BLOCK_PREVIEW_WITH_SEVEN_UNPRICED_TYPES, locale)
 
     const estimatedCostLine = labelledAmount(wrapper, t('industry.stockpile.import.estTotalCost'))
-    expect(estimatedCostLine.get(`[title="${unknownValueTitle}"]`).text()).toBe('—')
+    expect(estimatedCostLine.get(`[title="${unknownValueTitle}"]`).text()).toBe(`?${unknownValueTitle}`)
     expect(estimatedCostLine.text()).not.toMatch(/\d/)
   })
 
@@ -120,6 +120,6 @@ describe('StockpileImportPanel preview with types without a price', () => {
     const { wrapper, t } = mountWithPreview(NITROGEN_FUEL_BLOCK_PREVIEW_WITHOUT_ROBOTICS_PRICE, 'en')
 
     expect(wrapper.text()).toContain(t('industry.inventionUnknown.missingPriceTypes', { types: 'Robotics' }))
-    expect(labelledAmount(wrapper, t('industry.stockpile.import.estTotalCost')).get('[title="Unknown value"]').text()).toBe('—')
+    expect(labelledAmount(wrapper, t('industry.stockpile.import.estTotalCost')).get('[title="Unknown value"]').text()).toBe('?Unknown value')
   })
 })

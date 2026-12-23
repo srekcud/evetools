@@ -68,6 +68,6 @@ describe('FinancialSummary forecast cost rows', () => {
   it('shows an unknown cost as unknown, never as a signed zero', () => {
     const wrapper = mountWith(profitableDistribution(), forecastOf({ remainingCost: null }))
 
-    expect(cell(wrapper, 'jita', 'remaining')).toBe('—')
+    expect(cell(wrapper, 'jita', 'remaining')).toBe('?Unknown value')
   })
 })

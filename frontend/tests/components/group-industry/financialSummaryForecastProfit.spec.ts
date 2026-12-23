@@ -74,9 +74,9 @@ describe('FinancialSummary forecast profit', () => {
     const wrapper = mountWith(profitableDistribution(), forecastOf({}, { remainingCost: null }))
 
     const profit = wrapper.get('[data-testid="forecast-jita-profit"]')
-    expect(profit.text()).toBe('—')
+    expect(profit.text()).toBe('?Unknown value')
     expect(profit.find('[title="Unknown value"]').exists()).toBe(true)
-    expect(wrapper.get('[data-testid="forecast-jita-margin"]').text()).toBe('—')
+    expect(wrapper.get('[data-testid="forecast-jita-margin"]').text()).toBe('?Unknown value')
   })
 
   it('shows the forecast while no sale is recorded yet', () => {

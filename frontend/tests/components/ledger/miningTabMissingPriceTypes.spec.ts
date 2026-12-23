@@ -48,7 +48,7 @@ describe('MiningTab while some mined ores have no price', () => {
   it('shows the ISK per active day as unknown instead of dividing an unknown total', async () => {
     const wrapper = await mountTab()
 
-    expect(cardValue(wrapper, en.ledger.mining.iskPerActiveDay).textContent?.trim()).toBe('—')
+    expect(cardValue(wrapper, en.ledger.mining.iskPerActiveDay).textContent?.trim()).toBe('?Unknown value')
     expect(card(wrapper, en.ledger.mining.iskPerActiveDay).text()).toContain('2 active days')
   })
 
@@ -56,6 +56,6 @@ describe('MiningTab while some mined ores have no price', () => {
     const wrapper = await mountTab()
 
     const mainSystemShare = cardShare(wrapper, en.ledger.mining.mainSystem)
-    expect(mainSystemShare.textContent?.trim()).toBe('—')
+    expect(mainSystemShare.textContent?.trim()).toBe('?Unknown value')
   })
 })

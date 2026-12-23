@@ -129,7 +129,7 @@ describe('BomTable footer', () => {
     )
 
     const totalEstCost = footerFigure(wrapper, bomLabels.totalEstCost)
-    expect(valueOf(totalEstCost, bomLabels.totalEstCost)).toBe('—')
+    expect(valueOf(totalEstCost, bomLabels.totalEstCost)).toBe('?Unknown value')
     expect(totalEstCost.find(`[title="${en.common.unknownValue}"]`).exists()).toBe(true)
   })
 

@@ -80,11 +80,11 @@ describe('IndustrySlotsSection with unknown skills and stale jobs', () => {
     const header = characterHeader(wrapper, 'Aurora')
     const unknownMaxSlots = Array.from(header.querySelectorAll('[title]'))
     expect(unknownMaxSlots.map(element => [element.getAttribute('title'), element.textContent?.trim()])).toEqual([
-      ['Unknown value', '—'],
-      ['Unknown value', '—'],
-      ['Unknown value', '—'],
+      ['Unknown value', '?Unknown value'],
+      ['Unknown value', '?Unknown value'],
+      ['Unknown value', '?Unknown value'],
     ])
-    expect(header.textContent).toContain('1/—')
+    expect(header.textContent).toContain('1/?Unknown value')
     expect(header.textContent).not.toMatch(/\d+\/\d+/)
   })
 

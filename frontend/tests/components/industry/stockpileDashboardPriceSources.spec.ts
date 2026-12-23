@@ -119,7 +119,7 @@ describe('StockpileDashboard price sources', () => {
     const wrapper = await mountDashboard({ ...STOCKPILE_WITH_UNKNOWN_AMOUNTS, priceSources: UNKNOWN_PRICE_SOURCES })
 
     const totalInvested = totalInvestedCard(wrapper)
-    expect(totalInvested.get('[title="Unknown value"]').text()).toBe('—')
+    expect(totalInvested.get('[title="Unknown value"]').text()).toBe('?Unknown value')
     expect(totalInvested.text()).not.toContain('·')
     expect(estimatedCostHeader(wrapper)).not.toContain('·')
   })
