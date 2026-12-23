@@ -17,6 +17,7 @@ const LINE_RESULT = '[data-testid="bulk-line-result"]'
 const FEROX = { typeId: 16227, typeName: 'Ferox', isT2: false }
 const SABRE = { typeId: 22456, typeName: 'Sabre', isT2: false }
 const OGRE_II = { typeId: 2446, typeName: 'Ogre II', isT2: true }
+const NOMAD = { typeId: 33474, typeName: 'Nomad', isT2: false }
 const CATALOG = [FEROX, SABRE, OGRE_II]
 
 function searchedName(endpoint: string): string {
@@ -249,5 +250,84 @@ describe('NewProjectModal bulk paste blueprint copies', () => {
     await clickButton(wrapper, 'Create Project')
     await flushPromises()
     expect((sentCreationBody().items as { typeName: string }[]).map(item => item.typeName)).toEqual(Array(4).fill('Ogre II'))
+  })
+})
+
+describe('NewProjectModal bulk paste format guidance', () => {
+  it('explains misspelled copies with the faulty piece and the corrected line', async () => {
+    const wrapper = mountModal()
+
+    await pasteAndParse(wrapper, 'Nomad 5 10 1 [3]')
+
+    const result = onlyLineResult(wrapper)
+    expect(result.status).toBe('invalid')
+    expect(result.text).toContain('"[3]" is not recognized: copies are written with a star, *3')
+    expect(result.text).toContain('Did you mean Nomad 5 10 1 *3?')
+    expect(wrapper.findAll('button').some(button => button.text() === 'Correct')).toBe(true)
+  })
+
+  it('analyses the corrected line, adds its items and removes it from the text area when Correct is clicked', async () => {
+    const wrapper = mountModal()
+    vi.mocked(apiRequest).mockImplementation(async endpoint => {
+      if (endpoint.startsWith(SEARCH_ENDPOINT)) return { results: [NOMAD] }
+      return { id: 'group-project-created' }
+    })
+    await pasteAndParse(wrapper, 'Nomad 5 10 1 [3]')
+
+    await clickButton(wrapper, 'Correct')
+    await flushPromises()
+
+    const result = onlyLineResult(wrapper)
+    expect(result.status).toBe('recognized')
+    expect(result.text).toContain('3 × Nomad')
+    expect((wrapper.get('textarea').element as HTMLTextAreaElement).value).toBe('')
+    await clickButton(wrapper, 'Create Project')
+    await flushPromises()
+    const nomadItem = { typeId: NOMAD.typeId, typeName: 'Nomad', meLevel: 5, teLevel: 10, runs: 1 }
+    expect(sentCreationBody().items).toEqual(Array(3).fill(nomadItem))
+  })
+
+  it('exposes the faulty field of a line rejected for its ME', async () => {
+    const wrapper = mountModal()
+
+    await pasteAndParse(wrapper, 'Ishtar 12 8 x50')
+
+    const faultyField = wrapper.get(`${LINE_RESULT} [data-faulty-field]`)
+    expect(faultyField.attributes('data-faulty-field')).toBe('materialEfficiency')
+    expect(faultyField.text()).toBe('12')
+  })
+
+  it('does not split a line that does not follow the format and gives the generic message', async () => {
+    const wrapper = mountModal()
+
+    await pasteAndParse(wrapper, 'Ferox lots of runs')
+
+    expect(wrapper.findAll(`${LINE_RESULT} [data-faulty-field]`)).toHaveLength(0)
+    expect(onlyLineResult(wrapper).text).toContain('Ferox lots of runs')
+  })
+
+  it('words the generic message without square brackets', async () => {
+    const wrapper = mountModal()
+
+    await pasteAndParse(wrapper, 'Ferox lots of runs')
+
+    const result = onlyLineResult(wrapper)
+    expect(result.text).toContain('Expected format: ItemName ME TE xRuns, then *Copies if needed')
+    expect(result.text.replace('Ferox lots of runs', '')).not.toContain('[')
+  })
+
+  it('shows the five fields of the format with their bounds and no square bracket when the mode opens', async () => {
+    const wrapper = mountModal()
+
+    await clickButton(wrapper, 'Bulk Paste')
+
+    const anatomy = wrapper.get('[data-testid="bulk-format-anatomy"]')
+    expect(anatomy.text()).toContain('Item')
+    expect(anatomy.text()).toContain('ME')
+    expect(anatomy.text()).toContain('TE')
+    expect(anatomy.text()).toContain('Runs')
+    expect(anatomy.text()).toContain('Copies')
+    for (const bound of ['10', '20', '100000', '100']) expect(anatomy.text()).toContain(bound)
+    expect(anatomy.text()).not.toContain('[')
   })
 })
