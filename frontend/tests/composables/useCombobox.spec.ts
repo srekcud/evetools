@@ -25,7 +25,7 @@ function mountCombobox(options: { items?: string[], isOpen?: boolean, showsNoRes
   const Host = defineComponent({
     setup() {
       const combobox = useCombobox({ items, isOpen, label: LISTBOX_LABEL, showsNoResults, onSelect: choose })
-      return () => h('div', { onKeydown: (event: KeyboardEvent) => parentKeydowns.push(event.key) }, [
+      return () => h('div', [
         h('input', { ...combobox.inputAttributes.value, onKeydown: combobox.onKeydown, onBlur: combobox.onBlur }),
         isOpen.value
           ? h('div', { ...combobox.listboxAttributes.value }, items.value.map((item, index) => h('div', {
@@ -42,6 +42,7 @@ function mountCombobox(options: { items?: string[], isOpen?: boolean, showsNoRes
 
   const i18n = createI18n({ legacy: false, locale: options.locale ?? 'en', messages: { en, fr } })
   const wrapper = mount(Host, { global: { plugins: [i18n] } })
+  wrapper.element.addEventListener('keydown', event => parentKeydowns.push((event as KeyboardEvent).key))
   return { wrapper, selected, parentKeydowns, items, isOpen, showsNoResults }
 }
 
