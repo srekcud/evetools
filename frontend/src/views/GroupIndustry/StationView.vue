@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.vue'
-import IndustryTodoPlaceGroup from '@/components/industry-todo/TodoPlaceGroup.vue'
 import ProjectFlowCard from '@/components/group-industry/ProjectFlowCard.vue'
-import { FLOW_COLUMNS, type FlowColumn } from '@/components/group-industry/projectFlow'
+import StationTodoSection from '@/components/group-industry/StationTodoSection.vue'
+import { FLOW_COLUMNS, type FlowCard, type FlowColumn } from '@/components/group-industry/projectFlow'
 import { buildStationView, type StationProjectRow } from '@/components/group-industry/stationView'
 import { useFlowReasonLabel } from '@/components/group-industry/useFlowReasonLabel'
 import { useNow } from '@/composables/useNow'
@@ -15,9 +15,11 @@ import { useSyncStore } from '@/stores/sync'
 
 const MS_PER_MINUTE = 60_000
 const NO_VALUE = '—'
+const PROJECT_PAGE_PATH = /^\/industry\/projects\/[^/?#]+$/
 
 const { t } = useI18n()
 const route = useRoute()
+const router = useRouter()
 const store = useGroupStationViewStore()
 const syncStore = useSyncStore()
 const reasonLabel = useFlowReasonLabel()
@@ -36,6 +38,11 @@ const station = computed(() => buildStationView({
 const title = computed(() => station.value.name ?? t('groupIndustry.station.unnamed'))
 const hasAccessToRead = computed(() => station.value.access.granted + station.value.access.unknown > 0)
 const accessValue = computed(() => (hasAccessToRead.value ? t('groupIndustry.station.accessValue', { granted: station.value.access.granted, unknown: station.value.access.unknown }) : NO_VALUE))
+const todoOnTop = computed(() => station.value.here === true && station.value.todo !== null)
+const cameFromProject = computed(() => {
+  const previous: unknown = window.history.state?.back
+  return typeof previous === 'string' && PROJECT_PAGE_PATH.test(previous)
+})
 const isEmpty = computed(() => store.loaded && store.error === null && station.value.rows.length === 0)
 
 const tiles = computed(() => [
@@ -47,6 +54,10 @@ const tiles = computed(() => [
 
 function columnLabel(column: FlowColumn): string {
   return t(`groupIndustry.flow.columns.${column}`)
+}
+
+function openCard(row: StationProjectRow, card: FlowCard): void {
+  void router.push({ name: 'industry-project', params: { id: row.projectId }, query: { card: card.expected?.cardKey ?? card.key } })
 }
 
 function roleLabel(row: StationProjectRow): string {
@@ -71,7 +82,8 @@ watch(() => syncStore.getSyncProgress('industry-project'), () => {
     <IndustryModuleTabs active="projects" />
     <div data-testid="station-page">
       <nav class="mb-3 text-xs text-slate-500">
-        <router-link :to="{ name: 'industry-projects' }" data-testid="station-back" class="text-cyan-400 hover:text-cyan-300">{{ t('groupIndustry.station.back') }}</router-link>
+        <button v-if="cameFromProject" type="button" data-testid="station-back" class="text-cyan-400 hover:text-cyan-300" @click="router.back()">{{ t('groupIndustry.station.backToProject') }}</button>
+        <router-link v-else :to="{ name: 'industry-projects' }" data-testid="station-back" class="text-cyan-400 hover:text-cyan-300">{{ t('groupIndustry.station.back') }}</router-link>
         <span class="mx-1">›</span>
         <span>{{ title }}</span>
       </nav>
@@ -95,6 +107,7 @@ watch(() => syncStore.getSyncProgress('industry-project'), () => {
       <p v-if="store.loading && !store.loaded" data-testid="station-loading" class="text-sm text-slate-400">{{ t('common.status.loading') }}</p>
 
       <template v-if="store.loaded">
+        <StationTodoSection v-if="todoOnTop && station.todo !== null" :group="station.todo" on-top />
         <div class="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
           <div
             v-for="tile in tiles"
@@ -150,7 +163,13 @@ watch(() => syncStore.getSyncProgress('industry-project'), () => {
                   :data-testid="`flow-cell-${column}`"
                   class="flex min-h-[70px] min-w-0 flex-col gap-1.5 border border-slate-800 bg-slate-950 p-1.5"
                 >
-                  <ProjectFlowCard v-for="card in row.cells[column]" :key="card.key" :card="card" />
+                  <ProjectFlowCard
+                    v-for="card in row.cells[column]"
+                    :key="card.key"
+                    :card="card"
+                    interactive
+                    @select="openCard(row, card)"
+                  />
                 </div>
               </div>
             </div>
@@ -158,10 +177,7 @@ watch(() => syncStore.getSyncProgress('industry-project'), () => {
           <p class="mt-2 text-xs text-slate-500">{{ t('groupIndustry.station.note') }}</p>
         </template>
 
-        <section v-if="station.todo !== null" data-testid="station-todo" class="mt-4 border border-slate-800 bg-slate-950">
-          <h2 data-testid="station-todo-title" class="border-b border-slate-800 px-3 py-2 font-display text-sm font-semibold tracking-wide text-slate-100">{{ t('groupIndustry.station.todoHere') }}</h2>
-          <IndustryTodoPlaceGroup :group="station.todo" />
-        </section>
+        <StationTodoSection v-if="!todoOnTop && station.todo !== null" :group="station.todo" :on-top="false" />
       </template>
     </div>
   </MainLayout>

@@ -3794,6 +3794,7 @@
   "groupIndustry": {
     "station": {
       "back": "Projects",
+      "backToProject": "Back to the project",
       "unnamed": "Unnamed station",
       "unnamedProject": "Unnamed project",
       "tiles": {
