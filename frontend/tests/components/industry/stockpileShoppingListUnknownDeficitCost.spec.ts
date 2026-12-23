@@ -75,7 +75,7 @@ describe('StockpileShoppingList with a deficit cost unknown', () => {
     const { wrapper } = mountShoppingList([MEXALLON_BELOW_TARGET, UNPRICED_COMPONENT_BELOW_TARGET], locale)
 
     const unpricedCost = estimatedCostCell(wrapper, 'Unpriced Component')
-    expect(unpricedCost.get(`[title="${unknownValueTitle}"]`).text()).toBe('—')
+    expect(unpricedCost.get(`[title="${unknownValueTitle}"]`).text()).toBe(`?${unknownValueTitle}`)
     expect(unpricedCost.text()).not.toMatch(/\d/)
     expect(estimatedCostCell(wrapper, 'Mexallon').text()).toBe('300')
   })
@@ -87,7 +87,7 @@ describe('StockpileShoppingList with a deficit cost unknown', () => {
     const { wrapper } = mountShoppingList([MEXALLON_BELOW_TARGET, UNPRICED_COMPONENT_BELOW_TARGET], locale)
 
     const totalDeficitCost = wrapper.get('tfoot')
-    expect(totalDeficitCost.get(`[title="${unknownValueTitle}"]`).text()).toBe('—')
+    expect(totalDeficitCost.get(`[title="${unknownValueTitle}"]`).text()).toBe(`?${unknownValueTitle}`)
     expect(totalDeficitCost.text()).not.toMatch(/\d/)
   })
 

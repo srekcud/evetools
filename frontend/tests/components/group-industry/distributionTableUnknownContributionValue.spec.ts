@@ -7,7 +7,8 @@ import DistributionTable from '@/components/group-industry/DistributionTable.vue
 import { useGroupDistributionStore } from '@/stores/group-industry/distribution'
 import type { Distribution, MemberDistribution } from '@/stores/group-industry/types'
 
-const UNKNOWN = '—'
+const UNKNOWN_COST = '—'
+const UNKNOWN_FIGURE = { en: `?${en.common.unknownValue}`, fr: `?${fr.common.unknownValue}` } as const
 
 function memberDistribution(overrides: Partial<MemberDistribution>): MemberDistribution {
   return {
@@ -63,7 +64,7 @@ describe('DistributionTable with an approved contribution without value', () => 
   it('shows an unknown share, profit part and payout for every member and an unknown cost only for the member carrying it', () => {
     const wrapper = mountDistribution(SALE_WITH_AN_UNKNOWN_CONTRIBUTION, 'en')
 
-    expect(memberRows(wrapper).map(row => figuresOfRow(row).map(figure => figure === UNKNOWN))).toEqual([
+    expect(memberRows(wrapper).map(row => figuresOfRow(row).map((figure, column) => figure === (column === 0 ? UNKNOWN_COST : UNKNOWN_FIGURE.en)))).toEqual([
       [false, true, true, true],
       [false, true, true, true],
       [true, true, true, true],
@@ -73,7 +74,7 @@ describe('DistributionTable with an approved contribution without value', () => 
   it('shows an unknown total cost, share, profit part and payout, never a partial sum nor NaN', () => {
     const wrapper = mountDistribution(SALE_WITH_AN_UNKNOWN_CONTRIBUTION, 'fr')
 
-    expect(figuresOfRow(wrapper.find('tbody tr.border-t-2'))).toEqual([UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN])
+    expect(figuresOfRow(wrapper.find('tbody tr.border-t-2'))).toEqual([UNKNOWN_COST, UNKNOWN_FIGURE.fr, UNKNOWN_FIGURE.fr, UNKNOWN_FIGURE.fr])
     expect(wrapper.text()).not.toContain('NaN')
     expect(wrapper.find(`[title="${fr.common.unknownValue}"]`).exists()).toBe(true)
   })

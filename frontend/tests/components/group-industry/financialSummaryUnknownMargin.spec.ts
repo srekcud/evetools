@@ -77,7 +77,7 @@ describe('FinancialSummary margin', () => {
     const wrapper = mountFinancialSummary(UNDISTRIBUTABLE_SALE, 'fr')
 
     const margin = marginLine(wrapper, fr.groupIndustry.financialSummary.marginLabel)
-    expect(margin.text()).toBe('Marge : —')
+    expect(margin.text()).toBe('Marge : ?Valeur inconnue')
     expect(margin.find(`[title="${fr.common.unknownValue}"]`).exists()).toBe(true)
     expect(wrapper.text()).not.toContain('0.0%')
     expect(wrapper.text()).not.toContain('0,0%')
@@ -93,7 +93,7 @@ describe('FinancialSummary margin', () => {
     const wrapper = mountFinancialSummary(UNDISTRIBUTABLE_SALE, 'en')
 
     const margin = marginLine(wrapper, en.groupIndustry.financialSummary.marginLabel)
-    expect(margin.text()).toBe('Margin: —')
+    expect(margin.text()).toBe('Margin: ?Unknown value')
     expect(margin.find(`[title="${en.common.unknownValue}"]`).exists()).toBe(true)
     expect(wrapper.text()).toContain('+928.00 K')
   })

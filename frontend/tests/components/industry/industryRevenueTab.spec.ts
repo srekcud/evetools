@@ -128,8 +128,8 @@ describe('IndustryRevenueTab', () => {
 
     expect(cellsOf(wrapper, PRODUCT_ROW, 0).map(cell => cell.text())).toEqual(['Sabre', '3 dont 1 à profit inconnu, non compté', '500,00 M', '150,00 M', '30%'])
     expect(cellsOf(wrapper, PRODUCT_ROW, 1).map(cell => cell.text()).slice(2)).toEqual(['100,00 M', '-20,00 M', '-20%'])
-    expect(cellsOf(wrapper, PRODUCT_ROW, 2).map(cell => cell.text()).slice(2)).toEqual(['—', '—', '—'])
-    expect(cellsOf(wrapper, PRODUCT_ROW, 3).map(cell => cell.text()).slice(2)).toEqual(['0', '5,00 M', '—'])
+    expect(cellsOf(wrapper, PRODUCT_ROW, 2).map(cell => cell.text()).slice(2)).toEqual(['?Valeur inconnue', '?Valeur inconnue', '?Valeur inconnue'])
+    expect(cellsOf(wrapper, PRODUCT_ROW, 3).map(cell => cell.text()).slice(2)).toEqual(['0', '5,00 M', '?Valeur inconnue'])
   })
 
   it('shows an unknown margin, slot hours and ISK per hour as the unknown value and never as zero', async () => {
@@ -141,7 +141,7 @@ describe('IndustryRevenueTab', () => {
     expect(wrapper.findAll(MONTH_ROW)).toHaveLength(1)
     for (const column of [3, 4, 5]) {
       const cell = cellsOf(wrapper, MONTH_ROW, 0)[column]
-      expect(cell.text()).toBe('—')
+      expect(cell.text()).toBe('?Valeur inconnue')
       expect(cell.get('[title]').attributes('title')).toBe(UNKNOWN_VALUE_TITLE_FR)
     }
   })

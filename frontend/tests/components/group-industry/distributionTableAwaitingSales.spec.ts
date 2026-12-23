@@ -227,7 +227,7 @@ describe('DistributionTable with partial sales', () => {
     expect(unsoldLines[1]).toContain('jamais vendu')
     const projectedMargin = wrapper.find('[data-testid="projected-margin"]')
     expect(projectedMargin.exists()).toBe(true)
-    expect(normalizedText(projectedMargin)).toContain('—')
+    expect(normalizedText(projectedMargin)).toContain('?Valeur inconnue')
     expect(normalizedText(projectedMargin)).not.toContain('%')
   })
 })

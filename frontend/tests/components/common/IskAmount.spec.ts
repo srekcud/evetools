@@ -17,10 +17,10 @@ describe('IskAmount', () => {
   it.each([
     ['en', 'Unknown value'],
     ['fr', 'Valeur inconnue'],
-  ] as const)('shows an unknown value as a dash with the unknown-value tooltip (%s)', (locale, label) => {
+  ] as const)('shows an unknown value as the unknown mark with the unknown-value tooltip (%s)', (locale, label) => {
     const wrapper = mountAmount({ value: null }, locale)
 
-    expect(wrapper.text()).toBe('—')
+    expect(wrapper.text()).toBe(`?${label}`)
     expect(wrapper.get('[title]').attributes('title')).toBe(label)
     expect(wrapper.text()).not.toContain('0')
   })

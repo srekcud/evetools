@@ -127,7 +127,7 @@ describe('PlanetaryInteraction KPI cards while the planetary stats are unknown',
     const wrapper = await mountView()
 
     const activeExtractors = kpiCard(wrapper, en.pi.kpi.activeExtractors)
-    expect(kpiValue(wrapper, en.pi.kpi.activeExtractors)).toBe('—')
+    expect(kpiValue(wrapper, en.pi.kpi.activeExtractors)).toBe('?Unknown value')
     expect(activeExtractors.get('[title]').attributes('title')).toBe('Unknown value')
   })
 
@@ -142,7 +142,7 @@ describe('PlanetaryInteraction KPI cards while the planetary stats are unknown',
   it('shows the expiring extractors as unknown instead of 0', async () => {
     const wrapper = await mountView()
 
-    expect(kpiValue(wrapper, en.pi.kpi.expiringSoon)).toBe('—')
+    expect(kpiValue(wrapper, en.pi.kpi.expiringSoon)).toBe('?Unknown value')
     expect(kpiCard(wrapper, en.pi.kpi.expiringSoon).get('[title]').attributes('title')).toBe('Unknown value')
   })
 

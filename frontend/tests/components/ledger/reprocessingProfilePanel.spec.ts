@@ -122,8 +122,8 @@ describe('ReprocessingProfilePanel computed yield', () => {
   it('shows an unknown yield, unknown levels and the reason when the skills were unreadable', () => {
     const wrapper = mountPanel(ESI_ERROR_PROFILE)
 
-    expect(wrapper.get('[data-reprocess-yield]').text()).toContain('—')
-    expect([skillLevel(wrapper, 'reprocessing'), skillLevel(wrapper, 'reprocessingEfficiency'), skillLevel(wrapper, 'oreProcessing')]).toEqual(['—', '—', '—'])
+    expect(wrapper.get('[data-reprocess-yield]').text()).toContain('?Unknown value')
+    expect([skillLevel(wrapper, 'reprocessing'), skillLevel(wrapper, 'reprocessingEfficiency'), skillLevel(wrapper, 'oreProcessing')]).toEqual(['?Unknown value', '?Unknown value', '?Unknown value'])
     expect(wrapper.get('[data-failure]').attributes('data-failure')).toBe('esi_error')
     expect(wrapper.get('[data-failure]').text()).not.toBe('')
   })
@@ -140,7 +140,7 @@ describe('ReprocessingProfilePanel computed yield', () => {
   it('shows an unknown yield without reason and disables the refresh before any profile is saved', () => {
     const wrapper = mountPanel(UNCONFIGURED_PROFILE)
 
-    expect(wrapper.get('[data-reprocess-yield]').text()).toContain('—')
+    expect(wrapper.get('[data-reprocess-yield]').text()).toContain('?Unknown value')
     expect(wrapper.find('[data-failure]').exists()).toBe(false)
     expect(wrapper.get('button[data-action="refresh"]').attributes('disabled')).toBeDefined()
   })

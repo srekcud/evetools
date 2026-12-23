@@ -57,7 +57,7 @@ describe('MiningEntriesTable total column', () => {
 
     expect(cell(wrapper, 0, 'Total').text()).toBe('90.00 K')
     const unknownTotal = cell(wrapper, 1, 'Total')
-    expect(unknownTotal.text()).toBe('—')
+    expect(unknownTotal.text()).toBe('?Unknown value')
     expect(unknownTotal.get('[title]').attributes('title')).toBe('Unknown value')
   })
 })
@@ -81,7 +81,7 @@ describe('MiningEntriesTable unit value column', () => {
 
     const cells = unitValueCells(wrapper)
     expect(cells).toHaveLength(1)
-    expect(cells[0].text()).toContain('—')
+    expect(cells[0].text()).toContain('?Unknown value')
     expect(cells[0].text()).not.toMatch(/\d/)
   })
 })

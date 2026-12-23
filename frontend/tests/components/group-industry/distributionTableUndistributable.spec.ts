@@ -110,20 +110,20 @@ describe('DistributionTable of an impossible distribution', () => {
   it('shows the known costs of the member and an unknown share, profit part and payout', () => {
     const wrapper = mountDistribution(undistributableSale([ARIA_FREE_LINE_RENTAL]), 'en')
 
-    expect(memberRows(wrapper).map(figuresOfRow)).toEqual([['0', '—', '—', '—']])
+    expect(memberRows(wrapper).map(figuresOfRow)).toEqual([['0', '?Unknown value', '?Unknown value', '?Unknown value']])
   })
 
   it('shows unknown totals of share, profit part and payout next to the known total cost', () => {
     const wrapper = mountDistribution(undistributableSale([ARIA_FREE_LINE_RENTAL]), 'en')
 
-    expect(figuresOfRow(totalRow(wrapper))).toEqual(['0', '—', '—', '—'])
-    expect(totalPayoutOfTheRing(wrapper)).toBe('—')
+    expect(figuresOfRow(totalRow(wrapper))).toEqual(['0', '?Unknown value', '?Unknown value', '?Unknown value'])
+    expect(totalPayoutOfTheRing(wrapper)).toBe('?Unknown value')
   })
 
   it('shows no payout of 0 ISK', () => {
     const wrapper = mountDistribution(undistributableSale([ARIA_FREE_LINE_RENTAL, BRANN_FREE_MATERIAL]), 'en')
 
-    expect(memberRows(wrapper).map(figuresOfRow)).toEqual([['0', '—', '—', '—'], ['0', '—', '—', '—']])
+    expect(memberRows(wrapper).map(figuresOfRow)).toEqual([['0', '?Unknown value', '?Unknown value', '?Unknown value'], ['0', '?Unknown value', '?Unknown value', '?Unknown value']])
     expect(wrapper.text()).not.toContain('0.0%')
     expect(wrapper.text()).not.toContain('+0')
   })
@@ -133,7 +133,7 @@ describe('DistributionTable of an impossible distribution', () => {
 
     expect(wrapper.findAll('svg circle[stroke-dasharray]')).toHaveLength(0)
     const legendShares = wrapper.findAll('div.space-y-2 > div').map(entry => present(entry.findAll('span').slice(-1)[0]).text())
-    expect(legendShares).toEqual(['—', '—'])
+    expect(legendShares).toEqual(['Unknown value', 'Unknown value'])
   })
 
   it('shows no loss warning', () => {

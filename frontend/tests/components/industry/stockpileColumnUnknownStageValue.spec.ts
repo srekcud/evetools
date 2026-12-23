@@ -50,7 +50,7 @@ describe('StockpileColumn with a target without a price', () => {
   ] as const)('shows the stage value as unknown, never as 0 (%s)', (locale, unknownValueTitle) => {
     const wrapper = mountComponentColumn(locale)
 
-    expect(wrapper.findAll(`[title="${unknownValueTitle}"]`).map(unknownValue => unknownValue.text())).toEqual(['—'])
+    expect(wrapper.findAll(`[title="${unknownValueTitle}"]`).map(unknownValue => unknownValue.text())).toEqual([`?${unknownValueTitle}`])
     expect(wrapper.text()).not.toContain('---')
   })
 })

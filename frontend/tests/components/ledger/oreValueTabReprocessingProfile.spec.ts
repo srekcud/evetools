@@ -118,7 +118,7 @@ describe('OreValueTab reprocess yield from the reprocessing profile', () => {
     expect(oreValueQueries().length).toBeGreaterThan(0)
     expect(oreValueQueries().map(query => query.has('reprocessYield'))).not.toContain(true)
     expect(wrapper.find('[data-reprocess-yield-missing]').exists()).toBe(true)
-    expect(wrapper.get(`tbody tr[data-type-id="${VELDSPAR_TYPE_ID}"]`).get('td[data-column="reprocessed"]').text()).toContain('—')
+    expect(wrapper.get(`tbody tr[data-type-id="${VELDSPAR_TYPE_ID}"]`).get('td[data-column="reprocessed"]').text()).toContain('?Unknown value')
   })
 
   it('sends no reprocess yield when the skills of the profile were unreadable', async () => {

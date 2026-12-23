@@ -47,7 +47,7 @@ describe('ProjectCard BOM value', () => {
 
     const unknownValue = wrapper.find(`[title="${en.common.unknownValue}"]`)
     expect(unknownValue.exists()).toBe(true)
-    expect(unknownValue.text()).toBe('—')
+    expect(unknownValue.text()).toBe('?Unknown value')
     expect(wrapper.text()).not.toContain('---')
   })
 

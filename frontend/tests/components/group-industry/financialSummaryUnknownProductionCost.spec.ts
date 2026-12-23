@@ -46,7 +46,7 @@ describe('FinancialSummary with an approved contribution without value', () => {
 
     const costLine = wrapper.findAll('div').find(line => line.text().startsWith(fr.groupIndustry.distribution.totalCost) && line.findAll('span').length === 2)
     expect(costLine?.find(`[title="${fr.common.unknownValue}"]`).exists()).toBe(true)
-    expect(wrapper.find('p.text-3xl').text()).toBe('—')
+    expect(wrapper.find('p.text-3xl').text()).toBe('?Valeur inconnue')
     expect(wrapper.text().replace(/[\u00a0\u202f]/g, ' ')).toContain('4,75 K')
     expect(wrapper.text()).not.toContain('NaN')
   })

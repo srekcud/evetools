@@ -60,7 +60,7 @@ function cell(wrapper: PanelWrapper, typeId: number, column: SaleColumn) {
 }
 
 function expectUnknown(element: ReturnType<typeof found>) {
-  expect(element.text()).toBe('—')
+  expect(element.text()).toBe('?Unknown value')
   expect(element.find('[title]').exists()).toBe(true)
   expect(element.get('[title]').attributes('title')).toBe(messageOf('en', 'common.unknownValue'))
 }
