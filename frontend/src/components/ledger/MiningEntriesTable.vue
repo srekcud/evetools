@@ -15,6 +15,7 @@ import MiningEntryMenu from './MiningEntryMenu.vue'
 const props = defineProps<{
   entries: MiningEntry[]
   selectedStructureId: number | null
+  selectedStructureName: string
 }>()
 
 const emit = defineEmits<{
@@ -35,6 +36,8 @@ const UNKNOWN_YIELD_TITLE = 'Rendement inconnu : profil de retraitement absent o
 function yieldPercentLabel(reprocessYield: number | null): string {
   return reprocessYield === null ? UNKNOWN_YIELD_LABEL : `${(reprocessYield * 100).toFixed(2)}%`
 }
+
+const structureHeaderName = computed(() => props.selectedStructureName === '' ? `#${props.selectedStructureId}` : props.selectedStructureName)
 
 const sharedReprocessYield = computed(() => props.entries.find(entry => entry.reprocessYield !== null)?.reprocessYield ?? null)
 const reprocessColumnTitle = computed(() => sharedReprocessYield.value === null ? UNKNOWN_YIELD_TITLE : `Valeur reprocess par unite (${yieldPercentLabel(sharedReprocessYield.value)} yield)`)
@@ -210,7 +213,11 @@ defineExpose({ resetPage: () => { currentPage.value = 1 } })
             <th class="px-3 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">{{ t('ledger.mining.qty') }}</th>
             <th class="px-3 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider" title="Prix equivalent compresse Jita (divise par 100)">Compress</th>
             <th class="px-3 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider" :title="reprocessColumnTitle">Reproc. {{ yieldPercentLabel(sharedReprocessYield) }}</th>
-            <th v-if="selectedStructureId" class="px-3 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider" title="Prix structure selectionnee">Structure</th>
+            <th v-if="selectedStructureId" data-column="structure" class="px-3 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider" :title="t('ledger.mining.structureColumn.price')">
+              <span class="block">{{ t('ledger.mining.structureColumn.label') }}</span>
+              <span class="block max-w-40 ml-auto truncate normal-case tracking-normal text-slate-300" :title="selectedStructureName">{{ structureHeaderName }}</span>
+              <router-link :to="{ name: 'mining-ore-value' }" :title="t('ledger.mining.structureColumn.changeTitle')" class="normal-case tracking-normal text-cyan-300 hover:text-cyan-200">{{ t('ledger.mining.structureColumn.change') }}</router-link>
+            </th>
             <th class="px-3 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">{{ t('ledger.mining.unitValue') }}</th>
             <th class="px-3 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">{{ t('common.status.total') }}</th>
             <th class="px-3 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">{{ t('ledger.mining.status') }}</th>

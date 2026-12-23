@@ -91,6 +91,12 @@ export async function recordMoonComposition(corporationId: number, moonId: numbe
   await apiRequest(COMPOSITIONS_ENDPOINT, { method: 'POST', body: JSON.stringify({ corporationId, moonId, scan }) })
 }
 
+const MOON_CHUNK_ANCHOR_PREFIX = 'extraction-'
+
+export function moonChunkAnchorId(extractionId: string): string {
+  return `${MOON_CHUNK_ANCHOR_PREFIX}${extractionId}`
+}
+
 export function moonChunkStatusAt(extraction: CorporationMiningExtraction, now: Date): MoonChunkStatus {
   const instant = now.getTime()
   if (instant < new Date(extraction.chunkArrivalTime).getTime()) return 'extracting'

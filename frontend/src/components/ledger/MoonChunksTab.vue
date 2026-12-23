@@ -10,6 +10,7 @@ import {
   chunkDay,
   chunkTimeZone,
   formatChunkTime,
+  moonChunkAnchorId,
   moonChunkStatusAt,
   useCorporationMiningExtractions,
   type ChunkTimeMode,
@@ -318,6 +319,7 @@ onUnmounted(() => {
           <tbody class="divide-y divide-slate-800">
             <template v-for="extraction in chunksByArrival(entry.extractions)" :key="extraction.id">
               <tr
+                :id="moonChunkAnchorId(extraction.id)"
                 :data-extraction-id="extraction.id"
                 class="hover:bg-slate-900/30 transition-colors"
               >

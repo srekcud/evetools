@@ -10,6 +10,7 @@ import MiningModuleTabs from '@/components/mining-module/MiningModuleTabs.vue'
 import SubTabs from '@/components/common/SubTabs.vue'
 import MiningStatusBadge from '@/components/mining-operation/MiningStatusBadge.vue'
 import NewMiningOperationModal from '@/components/mining-operation/NewMiningOperationModal.vue'
+import { moonChunkAnchorId } from '@/composables/useCorporationMiningExtractions'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import { useTabQuery } from '@/composables/useTabQuery'
 import { useKnownCorporation } from '@/composables/useKnownCorporation'
@@ -130,6 +131,10 @@ function detailTarget(operation: MiningOperation) {
   return { name: 'mining-operation-detail', params: { id: operation.id } }
 }
 
+function moonAnchorTarget(chunkId: string) {
+  return { name: 'mining-moons', hash: `#${moonChunkAnchorId(chunkId)}` }
+}
+
 function joinTarget(joinCode: string) {
   return { name: 'mining-operation-join', params: { code: joinCode } }
 }
@@ -221,7 +226,7 @@ onMounted(async () => {
                   </router-link>
                   <router-link
                     v-if="operation.chunk !== null"
-                    :to="{ name: 'mining-moons' }"
+                    :to="moonAnchorTarget(operation.chunk.id)"
                     data-linked-chunk
                     :title="operation.chunk.moonName ?? String(operation.chunk.moonId)"
                     class="block truncate text-xs text-cyan-300 hover:text-cyan-200"
@@ -267,7 +272,7 @@ onMounted(async () => {
           <div class="mt-auto flex items-center justify-between gap-3">
             <router-link
               v-if="operation.chunk !== null"
-              :to="{ name: 'mining-moons' }"
+              :to="moonAnchorTarget(operation.chunk.id)"
               data-linked-chunk
               :title="operation.chunk.moonName ?? String(operation.chunk.moonId)"
               class="min-w-0 truncate text-sm text-cyan-300 hover:text-cyan-200"
