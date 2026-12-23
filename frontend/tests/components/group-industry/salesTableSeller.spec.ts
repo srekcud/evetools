@@ -319,7 +319,7 @@ describe('SalesTable seller field', () => {
     await openRecordForm(wrapper)
     await wrapper.find('input[placeholder="e.g. Ishtar"]').setValue('Sabre')
     await wrapper.findAll('input[type="number"]')[0].setValue(3)
-    await wrapper.findAll('input[type="number"]')[1].setValue(61_250_000)
+    await wrapper.find('input[inputmode="decimal"]').setValue(61_250_000)
 
     await save(wrapper)
 
@@ -331,7 +331,7 @@ describe('SalesTable seller field', () => {
     await openRecordForm(wrapper)
     await wrapper.find('input[placeholder="e.g. Ishtar"]').setValue('Sabre')
     await wrapper.findAll('input[type="number"]')[0].setValue(3)
-    await wrapper.findAll('input[type="number"]')[1].setValue(61_250_000)
+    await wrapper.find('input[inputmode="decimal"]').setValue(61_250_000)
 
     await chooseSeller(wrapper, 'O-Alt')
     await save(wrapper)
@@ -369,7 +369,7 @@ describe('SalesTable seller field', () => {
   it('sends no sellerCharacterId when the seller of another user stays Unknown while the unit price changes', async () => {
     const wrapper = await mountSalesAs(OWNER_O, true)
     await startCorrectionOf(wrapper, 2)
-    await wrapper.findAll('input[type="number"]')[1].setValue(61_500_000)
+    await wrapper.find('input[inputmode="decimal"]').setValue(61_500_000)
 
     await save(wrapper)
 

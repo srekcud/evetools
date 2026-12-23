@@ -14,6 +14,7 @@ import { useFormatters } from '@/composables/useFormatters'
 import type { ProfitMarginRelic, ProjectPrefill, ProjectPrefillItem, SearchResult } from '@/stores/industry/types'
 import type { CreateGroupProjectInput, GroupProject, ProjectReferenceRow, ProjectTemplate } from '@/stores/group-industry/types'
 import BaseModal from '@/components/common/BaseModal.vue'
+import IskInput from '@/components/common/IskInput.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import ProjectTemplatesPanel from '@/components/group-industry/ProjectTemplatesPanel.vue'
 import ProducerCharactersSelect from '@/components/group-industry/ProducerCharactersSelect.vue'
@@ -254,9 +255,9 @@ const producerCharacterIds = ref<number[] | null>(null)
 const acceptsOutsideFavoriteSystem = ref(false)
 const excludesInvention = ref(false)
 const excludesInventionChosen = ref(false)
-const minimumOutsideSaving = ref<number | string>(DEFAULT_MINIMUM_OUTSIDE_SAVING)
+const minimumOutsideSaving = ref<number | null>(DEFAULT_MINIMUM_OUTSIDE_SAVING)
 const hasValidMinimumOutsideSaving = computed(() =>
-  typeof minimumOutsideSaving.value === 'number' && minimumOutsideSaving.value >= 0,
+  minimumOutsideSaving.value !== null && minimumOutsideSaving.value >= 0,
 )
 
 // Blacklist categories
@@ -589,7 +590,7 @@ const canCreate = computed(() => items.value.length > 0 || selectedItem.value !=
 async function handleCreate() {
   if (selectedItem.value !== null) addSelectedItem()
   if (items.value.length === 0) return
-  if (typeof minimumOutsideSaving.value !== 'number' || !hasValidMinimumOutsideSaving.value) return
+  if (minimumOutsideSaving.value === null || !hasValidMinimumOutsideSaving.value) return
   isCreating.value = true
   errorMsg.value = null
 
@@ -1114,13 +1115,10 @@ function handleClose() {
         </label>
         <div class="mt-2">
           <label :for="minimumOutsideSavingFieldId" class="block text-xs text-slate-500 mb-1.5">{{ t('groupIndustry.modals.newProject.minimumSavingLabel') }}</label>
-          <input
+          <IskInput
             :id="minimumOutsideSavingFieldId"
-            v-model.number="minimumOutsideSaving"
+            v-model="minimumOutsideSaving"
             data-testid="project-minimum-outside-saving"
-            type="number"
-            min="0"
-            step="1"
             :disabled="!acceptsOutsideFavoriteSystem"
             class="form-input w-40 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono disabled:opacity-50"
           />

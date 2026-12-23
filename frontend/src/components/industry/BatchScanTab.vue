@@ -12,6 +12,7 @@ import { apiRequest } from '@/services/api'
 import { diagnoseBatchScan } from '@/utils/batchScanDiagnosis'
 import { buildScanPrefillItems } from '@/utils/scanProjectPrefill'
 import type { BatchScanContractSales, BatchScanItem } from '@/stores/industry/types'
+import IskInput from '@/components/common/IskInput.vue'
 import PriceSourceBadge from './PriceSourceBadge.vue'
 import ProductionCalculator from './ProductionCalculator.vue'
 
@@ -900,12 +901,9 @@ onBeforeUnmount(() => {
                         @click.stop
                       >
                         <label :for="`${uid}-bpc-price`" class="block text-xs text-slate-400 mb-1.5">{{ t('industry.scanner.batch.bpcCostPerRun') }}</label>
-                        <input
-                          v-model.number="bpcPriceInput"
+                        <IskInput
+                          v-model="bpcPriceInput"
                           :id="`${uid}-bpc-price`"
-                          type="number"
-                          min="0"
-                          step="1000"
                           placeholder="ISK"
                           class="w-full bg-slate-900 border border-slate-600 rounded px-2.5 py-1.5 text-sm font-mono text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors mb-2"
                           @keyup.enter="saveBpcPrice(item.typeId)"

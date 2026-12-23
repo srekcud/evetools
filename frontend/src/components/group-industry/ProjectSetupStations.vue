@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import IskInput from '@/components/common/IskInput.vue'
 import { useFormatters } from '@/composables/useFormatters'
 import { ACTIVITY_STYLES } from './companionActivityStyles'
 import { selectedStructureId, stationBannerOf, stationsSummary, VISIBLE_STATIONS_LIMIT, visibleStationRowsOf, type StationBanner, type StationPicks, type StationPolicy } from './projectSetup'
@@ -25,7 +26,7 @@ const { t, te } = useI18n()
 const { formatIsk, formatNumber } = useFormatters()
 
 const thresholdFieldId = useId()
-const thresholdDraft = ref<number | string>(props.minimumOutsideSaving)
+const thresholdDraft = ref<number | null>(props.minimumOutsideSaving)
 
 const policy = computed<StationPolicy>(() => ({
   acceptsOutsideFavoriteSystem: props.acceptsOutsideFavoriteSystem,
@@ -33,7 +34,7 @@ const policy = computed<StationPolicy>(() => ({
 }))
 
 const canSaveThreshold = computed(() =>
-  typeof thresholdDraft.value === 'number'
+  thresholdDraft.value !== null
   && Number.isFinite(thresholdDraft.value)
   && thresholdDraft.value >= 0
   && thresholdDraft.value !== props.minimumOutsideSaving
@@ -55,7 +56,7 @@ function toggleOutside(event: Event): void {
 }
 
 function saveThreshold(): void {
-  if (!canSaveThreshold.value || typeof thresholdDraft.value !== 'number') return
+  if (!canSaveThreshold.value || thresholdDraft.value === null) return
   emit('update:policy', { minimumOutsideSaving: thresholdDraft.value })
 }
 
@@ -226,15 +227,12 @@ const gapLabel = computed(() => {
       <form v-if="acceptsOutsideFavoriteSystem" class="mt-3 flex flex-wrap items-end gap-3" @submit.prevent="saveThreshold">
         <div>
           <label :for="thresholdFieldId" class="mb-1.5 block text-xs text-slate-500">{{ t('groupIndustry.setup.stations.policy.thresholdLabel') }}</label>
-          <input
+          <IskInput
             :id="thresholdFieldId"
-            v-model.number="thresholdDraft"
+            v-model="thresholdDraft"
             data-testid="stations-policy-threshold-input"
-            type="number"
-            min="0"
-            step="any"
             class="form-input w-44 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 font-mono text-sm text-slate-200"
-          >
+          />
         </div>
         <button
           type="button"

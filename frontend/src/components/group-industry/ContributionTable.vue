@@ -6,6 +6,7 @@ import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
 import { usePilotName } from '@/composables/usePilotName'
 import type { GroupContribution, ContributionType, ContributionStatus, EditContributionInput } from '@/stores/group-industry/types'
+import IskInput from '@/components/common/IskInput.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import UnknownContributionValue from '@/components/group-industry/UnknownContributionValue.vue'
 import PriceSourceBadge from '@/components/industry/PriceSourceBadge.vue'
@@ -378,12 +379,10 @@ onMounted(() => {
                 :class="isPending(contrib.status) ? 'text-amber-400' : 'text-emerald-400'"
                 style="font-variant-numeric: tabular-nums;"
               >
-                <input
+                <IskInput
                   v-if="editingId === contrib.id && hasEnteredValue(contrib)"
-                  v-model.number="editValue"
+                  v-model="editValue"
                   data-testid="edit-value"
-                  type="number"
-                  min="0"
                   :aria-label="t('groupIndustry.contributions.own.value')"
                   class="w-32 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-right text-sm text-slate-300 focus:border-cyan-500 focus:outline-none"
                 />

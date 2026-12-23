@@ -8,6 +8,7 @@ import { useGroupProjectStore } from '@/stores/group-industry/project'
 import { buildProductSales } from '@/components/group-industry/productSales'
 import { useFormatters } from '@/composables/useFormatters'
 import type { GroupSale, RecordSaleInput, SaleChannel, UpdateSaleInput } from '@/stores/group-industry/types'
+import IskInput from '@/components/common/IskInput.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import UnknownValue from '@/components/common/UnknownValue.vue'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
@@ -36,13 +37,15 @@ const { formatNumber, formatDate } = useFormatters()
 
 const SALE_CHANNELS: readonly SaleChannel[] = ['market', 'contract']
 
+type SaleFormState = Omit<RecordSaleInput, 'unitPrice'> & { unitPrice: number | null }
+
 // Inline sale form state
 const showSaleForm = ref(false)
-const saleForm = ref<RecordSaleInput>({
+const saleForm = ref<SaleFormState>({
   typeId: 0,
   typeName: '',
   quantity: 1,
-  unitPrice: 0,
+  unitPrice: null,
   venue: '',
   channel: 'market',
 })
@@ -97,7 +100,7 @@ function toggleSaleForm(): void {
   correctedSale.value = null
   showSaleForm.value = !showSaleForm.value
   if (showSaleForm.value) {
-    saleForm.value = { typeId: 0, typeName: '', quantity: 1, unitPrice: 0, venue: '', channel: 'market' }
+    saleForm.value = { typeId: 0, typeName: '', quantity: 1, unitPrice: null, venue: '', channel: 'market' }
     pickedItemTypeId.value = null
     chosenSellerCharacterId.value = null
   }
@@ -133,13 +136,15 @@ function changesOf(sale: GroupSale, form: RecordSaleInput): UpdateSaleInput {
 }
 
 async function handleSaveSale(): Promise<void> {
-  if (!saleForm.value.typeName || saleForm.value.quantity <= 0 || saleForm.value.unitPrice <= 0) return
+  const unitPrice = saleForm.value.unitPrice
+  if (!saleForm.value.typeName || saleForm.value.quantity <= 0 || unitPrice === null || unitPrice <= 0) return
+  const form: RecordSaleInput = { ...saleForm.value, unitPrice }
   submittingSale.value = true
   try {
     if (correctedSale.value) {
-      await store.updateSale(props.projectId, correctedSale.value.id, changesOf(correctedSale.value, saleForm.value))
+      await store.updateSale(props.projectId, correctedSale.value.id, changesOf(correctedSale.value, form))
     } else {
-      const sale: RecordSaleInput = { ...saleForm.value }
+      const sale: RecordSaleInput = { ...form }
       if (chosenSellerCharacterId.value !== null) sale.sellerCharacterId = chosenSellerCharacterId.value
       await store.recordSale(props.projectId, sale)
     }
@@ -358,11 +363,9 @@ onMounted(() => {
           </div>
           <div>
             <label :for="saleUnitPriceFieldId" class="text-xs text-slate-500 mb-1 block">{{ t('groupIndustry.sales.form.unitPriceIsk') }}</label>
-            <input
+            <IskInput
               :id="saleUnitPriceFieldId"
-              v-model.number="saleForm.unitPrice"
-              type="number"
-              min="0"
+              v-model="saleForm.unitPrice"
               :disabled="correctedSaleIsLinked"
               class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:border-cyan-500 focus:outline-none disabled:opacity-50"
             />
@@ -401,7 +404,7 @@ onMounted(() => {
           </div>
           <div class="flex items-end">
             <button
-              :disabled="submittingSale || !saleForm.typeName || saleForm.quantity <= 0 || saleForm.unitPrice <= 0"
+              :disabled="submittingSale || !saleForm.typeName || saleForm.quantity <= 0 || saleForm.unitPrice === null || saleForm.unitPrice <= 0"
               class="w-full px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 rounded-lg text-white text-sm font-medium transition-colors flex items-center justify-center gap-2"
               @click="handleSaveSale"
             >

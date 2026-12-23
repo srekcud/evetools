@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DataTable from '@/components/common/DataTable.vue'
+import IskInput from '@/components/common/IskInput.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import SellMarketUnknownValue from '@/components/industry/SellMarketUnknownValue.vue'
 import { useFormatters } from '@/composables/useFormatters'
@@ -14,13 +15,14 @@ const SORTS: OpportunitySort[] = ['week', 'hour']
 const MARGIN_DECIMALS = 1
 
 const { t } = useI18n()
+const capitalFieldId = useId()
 const { formatIskFull, formatNumber } = useFormatters()
 const store = useOpportunitiesStore()
 
 const market = ref<OpportunityMarket>('all')
 const sort = ref<OpportunitySort>('week')
 const capital = ref<number | null>(readStoredCapital())
-const capitalInput = ref<number | string>(capital.value ?? '')
+const capitalInput = ref<number | null>(capital.value)
 
 function readStoredCapital(): number | null {
   try {
@@ -41,9 +43,9 @@ function storeCapital(value: number | null): void {
 }
 
 function applyCapital(): void {
-  const entered = Number(capitalInput.value)
-  const value = capitalInput.value !== '' && Number.isInteger(entered) && entered > 0 ? entered : null
-  capitalInput.value = value ?? ''
+  const entered = capitalInput.value
+  const value = entered !== null && Number.isInteger(entered) && entered > 0 ? entered : null
+  capitalInput.value = value
   capital.value = value
   storeCapital(value)
 }
@@ -103,14 +105,13 @@ function rowKey(opportunity: ProductionOpportunity): string {
     </header>
 
     <div class="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 border-b border-slate-800 text-xs text-slate-400">
-      <label class="flex items-center gap-2 uppercase tracking-wider">
+      <label :for="capitalFieldId" class="flex items-center gap-2 uppercase tracking-wider">
         {{ t('industry.opportunities.capital.label') }}
-        <input
+        <IskInput
+          :id="capitalFieldId"
           v-model="capitalInput"
+          :min="1"
           data-testid="opportunities-capital-input"
-          type="number"
-          min="1"
-          step="1"
           :placeholder="t('industry.opportunities.capital.placeholder')"
           class="w-36 px-2 py-1 bg-slate-900 border border-slate-700 rounded-sm text-right font-mono text-slate-100 normal-case tabular-nums focus:border-cyan-500 focus:outline-hidden"
           @change="applyCapital"

@@ -112,7 +112,7 @@ describe('SalesTable product picker and sold line', () => {
     const wrapper = await mountSales({ withItems: true, bom: [finalLine(ISHTAR_ID, 5)] })
     await buttonNamed(wrapper, 'Record Sale').trigger('click')
     await wrapper.get('[data-testid="sale-item-select"]').setValue(String(ISHTAR_ID))
-    await wrapper.find<HTMLInputElement>('input[type="number"][min="0"]').setValue(1_500_000)
+    await wrapper.find<HTMLInputElement>('input[inputmode="decimal"]').setValue(1_500_000)
 
     await buttonNamed(wrapper, 'Save').trigger('click')
     await flushPromises()
@@ -123,7 +123,7 @@ describe('SalesTable product picker and sold line', () => {
   it('does not save a sale before an item is chosen', async () => {
     const wrapper = await mountSales({ withItems: true })
     await buttonNamed(wrapper, 'Record Sale').trigger('click')
-    await wrapper.find<HTMLInputElement>('input[type="number"][min="0"]').setValue(1_500_000)
+    await wrapper.find<HTMLInputElement>('input[inputmode="decimal"]').setValue(1_500_000)
 
     expect(buttonNamed(wrapper, 'Save').attributes('disabled')).toBeDefined()
   })

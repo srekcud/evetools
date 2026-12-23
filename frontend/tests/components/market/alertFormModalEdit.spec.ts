@@ -72,7 +72,7 @@ describe('AlertFormModal in edit mode', () => {
   it('saves the edited direction and threshold as an update and not as a creation', async () => {
     const wrapper = await openModal(TRIGGERED_PYERITE_ALERT)
 
-    await wrapper.find('input[type="number"]').setValue(8)
+    await wrapper.find('input[inputmode="decimal"]').setValue(8)
     const aboveButton = wrapper.findAll('button[type="button"]').find(button => button.text() === 'Above')
     await aboveButton?.trigger('click')
     await wrapper.find('form').trigger('submit')
@@ -92,7 +92,7 @@ describe('AlertFormModal in edit mode', () => {
   it('refuses a threshold of zero', async () => {
     const wrapper = await openModal(TRIGGERED_PYERITE_ALERT)
 
-    await wrapper.find('input[type="number"]').setValue(0)
+    await wrapper.find('input[inputmode="decimal"]').setValue(0)
 
     expect(wrapper.find('button[type="submit"]').attributes('disabled')).toBeDefined()
   })
@@ -103,7 +103,7 @@ describe('AlertFormModal in creation mode', () => {
     const wrapper = await openModal(null)
 
     await wrapper.find('select').setValue('jita_buy')
-    await wrapper.find('input[type="number"]').setValue(46)
+    await wrapper.find('input[inputmode="decimal"]').setValue(46)
     await wrapper.find('form').trigger('submit')
 
     expect(wrapper.emitted('submit')).toEqual([[{ typeId: 37, direction: 'below', threshold: 46, priceSource: 'jita_buy' }]])

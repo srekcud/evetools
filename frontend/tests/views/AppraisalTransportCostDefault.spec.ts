@@ -76,7 +76,7 @@ async function mountAppraisal(): Promise<VueWrapper> {
 }
 
 function transportCostInput(wrapper: VueWrapper): HTMLInputElement {
-  return wrapper.get('input[type="number"]').element as HTMLInputElement
+  return wrapper.get('input[inputmode="decimal"]').element as HTMLInputElement
 }
 
 function parseRequestTransportCost(): number {
@@ -126,7 +126,7 @@ describe('Appraisal transport cost default', () => {
     stubSettings(SAVED_RATE_PER_M3)
     const wrapper = await mountAppraisal()
 
-    await wrapper.get('input[type="number"]').setValue('1500')
+    await wrapper.get('input[inputmode="decimal"]').setValue('1500')
 
     expect(transportCostInput(wrapper).value).toBe('1500')
   })

@@ -2,6 +2,7 @@
 import { ref, computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
+import IskInput from '@/components/common/IskInput.vue'
 
 defineProps<{
   visible: boolean
@@ -16,10 +17,10 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const formFieldIdPrefix = useId()
 
-const newExpense = ref({
+const newExpense = ref<{ type: string; description: string; amount: number | null; date: string }>({
   type: 'fuel',
   description: '',
-  amount: '',
+  amount: null,
   date: new Date().toISOString().split('T')[0],
 })
 const formErrors = ref<{ description?: string; amount?: string }>({})
@@ -37,16 +38,17 @@ function handleSubmit() {
   if (!newExpense.value.description.trim()) {
     formErrors.value.description = t('pve.validation.descriptionRequired')
   }
-  if (!newExpense.value.amount || parseFloat(newExpense.value.amount) <= 0) {
+  const amount = newExpense.value.amount
+  if (amount === null || amount <= 0) {
     formErrors.value.amount = t('pve.validation.amountRequired')
   }
 
-  if (Object.keys(formErrors.value).length > 0) return
+  if (Object.keys(formErrors.value).length > 0 || amount === null) return
 
   emit('submit', {
     type: newExpense.value.type,
     description: newExpense.value.description,
-    amount: parseFloat(newExpense.value.amount),
+    amount,
     date: newExpense.value.date,
   })
 }
@@ -55,7 +57,7 @@ function resetForm() {
   newExpense.value = {
     type: 'fuel',
     description: '',
-    amount: '',
+    amount: null,
     date: new Date().toISOString().split('T')[0],
   }
   formErrors.value = {}
@@ -107,10 +109,9 @@ defineExpose({ resetForm })
       <!-- Amount -->
       <div>
         <label :for="`${formFieldIdPrefix}-amount`" class="block text-sm text-slate-400 mb-1">{{ t('pve.amount') }} <span class="text-red-400">*</span></label>
-        <input
+        <IskInput
           :id="`${formFieldIdPrefix}-amount`"
           v-model="newExpense.amount"
-          type="number"
           placeholder="150000000"
           :class="[
             'w-full bg-slate-800 border rounded-lg px-4 py-2 text-sm focus:outline-hidden',

@@ -2,6 +2,7 @@
 import { ref, computed, watch, useId, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
+import IskInput from '@/components/common/IskInput.vue'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import { useGroupContributionStore } from '@/stores/group-industry/contribution'
 import { useGroupDistributionStore } from '@/stores/group-industry/distribution'
@@ -68,7 +69,7 @@ const emit = defineEmits<{
 const selectedType = ref<ContributionType>('material')
 const selectedBomItemId = ref<string>('')
 const quantity = ref<number>(0)
-const estimatedValue = ref<number | ''>(0)
+const estimatedValue = ref<number | null>(0)
 const lineRentalSuggestion = ref<LineRentalSuggestion | null>(null)
 const isSuggestionLoadFailed = ref(false)
 const note = ref('')
@@ -278,17 +279,17 @@ const requiresEnteredValue = computed(() =>
   selectedType.value === 'job_install' || selectedType.value === 'bpc' || selectedType.value === 'line_rental'
 )
 
-const enteredValue = computed(() => typeof estimatedValue.value === 'number' ? estimatedValue.value : 0)
+const enteredValue = computed(() => estimatedValue.value)
 
 const isEnteredValueMissing = computed(() =>
-  (selectedType.value === 'job_install' || selectedType.value === 'bpc') && enteredValue.value <= 0
+  (selectedType.value === 'job_install' || selectedType.value === 'bpc') && (enteredValue.value === null || enteredValue.value <= 0)
 )
 
 const isFormValid = computed(() => {
   if (!selectedBomItemId.value) return false
   if (quantity.value <= 0) return false
-  if (selectedType.value === 'line_rental' && estimatedValue.value === '') return false
-  if ((selectedType.value === 'job_install' || selectedType.value === 'bpc') && enteredValue.value <= 0) return false
+  if (selectedType.value === 'line_rental' && enteredValue.value === null) return false
+  if ((selectedType.value === 'job_install' || selectedType.value === 'bpc') && (enteredValue.value === null || enteredValue.value <= 0)) return false
   return true
 })
 
@@ -301,7 +302,7 @@ watch(selectedBomItemId, async (bomItemId) => {
   lineRentalSuggestion.value = null
   isSuggestionLoadFailed.value = false
   if (selectedType.value !== 'line_rental') return
-  estimatedValue.value = ''
+  estimatedValue.value = null
   if (!bomItemId) return
 
   try {
@@ -381,7 +382,7 @@ async function submit(): Promise<void> {
     input.bomItemId = selectedBomItemId.value
   }
 
-  if (requiresEnteredValue.value) {
+  if (requiresEnteredValue.value && enteredValue.value !== null) {
     input.estimatedValue = enteredValue.value
   }
 
@@ -596,11 +597,9 @@ async function submit(): Promise<void> {
           <label :for="estimatedValueFieldId" class="text-sm font-medium text-slate-300 mb-1.5 block">
             {{ t('groupIndustry.contribute.estimatedValueIsk') }}
           </label>
-          <input
+          <IskInput
             :id="estimatedValueFieldId"
-            v-model.number="estimatedValue"
-            type="number"
-            min="0"
+            v-model="estimatedValue"
             class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-200 font-mono focus:border-cyan-500 focus:outline-none transition-colors"
             style="font-variant-numeric: tabular-nums;"
           />
@@ -649,7 +648,7 @@ async function submit(): Promise<void> {
         </div>
 
         <!-- Total Valuation display -->
-        <div v-if="requiresEnteredValue && enteredValue > 0" class="bg-emerald-500/5 rounded-xl border border-emerald-500/30 p-5 text-center">
+        <div v-if="requiresEnteredValue && enteredValue !== null && enteredValue > 0" class="bg-emerald-500/5 rounded-xl border border-emerald-500/30 p-5 text-center">
           <p class="text-xs text-emerald-400/60 uppercase tracking-wider mb-1">{{ t('groupIndustry.contribute.totalValuation') }}</p>
           <p class="text-3xl font-mono font-bold text-emerald-400" style="font-variant-numeric: tabular-nums;">
             {{ formatIskFull(enteredValue) }}

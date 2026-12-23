@@ -3,6 +3,9 @@
     "unknownTypeName": "Nom inconnu (#{typeId})",
     "unknownName": "Nom inconnu",
     "unknownValue": "Valeur inconnue",
+    "iskInput": {
+      "invalid": "Valeur invalide : un nombre, avec k, m ou b (ex. 1,5m)"
+    },
     "actions": {
       "save": "Enregistrer",
       "cancel": "Annuler",
