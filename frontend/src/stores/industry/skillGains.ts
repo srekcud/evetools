@@ -49,7 +49,6 @@ export const useSkillGainsStore = defineStore('industry-skill-gains', () => {
 
   async function fetchSkillGains(characterId: string): Promise<void> {
     const request = ++latestRequest
-    skillGains.value = null
     isLoading.value = true
     error.value = null
 

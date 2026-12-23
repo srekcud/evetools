@@ -17,6 +17,7 @@ import MarketResultsTable from '@/components/market/MarketResultsTable.vue'
 import MarketTypeDetail from '@/components/market/MarketTypeDetail.vue'
 import AlertsPanel from '@/components/market/AlertsPanel.vue'
 import AlertFormModal from '@/components/market/AlertFormModal.vue'
+import LoadingOverlay from '@/components/common/LoadingOverlay.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 
 const { t } = useI18n()
@@ -324,13 +325,14 @@ const allButtonLabel = computed(() => {
           </button>
         </div>
 
-        <MarketResultsTable
-          v-if="filteredSearchResults.length > 0"
-          :items="filteredSearchResults"
-          :selected-type-id="marketStore.selectedTypeId"
-          :show-category="true"
-          @select="selectItem"
-        />
+        <LoadingOverlay v-if="filteredSearchResults.length > 0" :loading="marketStore.isLoading">
+          <MarketResultsTable
+            :items="filteredSearchResults"
+            :selected-type-id="marketStore.selectedTypeId"
+            :show-category="true"
+            @select="selectItem"
+          />
+        </LoadingOverlay>
 
         <!-- Empty state when no search results -->
         <div
@@ -345,9 +347,9 @@ const allButtonLabel = computed(() => {
           </div>
         </div>
 
-        <!-- Loading overlay for search -->
+        <!-- Loading spinner while nothing is shown yet -->
         <div
-          v-if="marketStore.isLoading"
+          v-if="marketStore.isLoading && filteredSearchResults.length === 0"
           class="flex items-center justify-center py-8"
         >
           <LoadingSpinner size="md+" class="text-cyan-400" />

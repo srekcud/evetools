@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type LocationQuery, type RouteLocationRaw } from 'vue-router'
 import { rememberModulePage } from '@/composables/useModuleLastPage'
+import { registerNavigationPending } from '@/composables/useNavigationPending'
 import { useAuthStore } from '@/stores/auth'
 import { DEFAULT_SETTINGS_SECTION, SETTINGS_PATH, SETTINGS_SECTIONS } from '@/constants/settingsSections'
 
@@ -425,6 +426,8 @@ const router = createRouter({
     },
   ],
 })
+
+registerNavigationPending(router)
 
 router.beforeEach(async (to, _from, next) => {
   const authStore = useAuthStore()

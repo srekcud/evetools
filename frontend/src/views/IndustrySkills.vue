@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
+import LoadingOverlay from '@/components/common/LoadingOverlay.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import SellMarketUnknownValue from '@/components/industry/SellMarketUnknownValue.vue'
 import SkillGainsTable from '@/components/industry/SkillGainsTable.vue'
@@ -78,24 +79,26 @@ function backToWorkshop() {
         <LoadingSpinner size="lg" class="text-cyan-500" />
       </div>
 
-      <section v-else class="bg-slate-900 rounded-xl border border-slate-800">
-        <header class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <h2 class="font-display text-base font-bold uppercase tracking-[0.14em] text-slate-100">{{ t('industry.skillGains.cardTitle') }}</h2>
-          <span data-testid="skills-isk-per-hour" class="text-xs font-mono px-2 py-0.5 rounded border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
-            <SellMarketUnknownValue v-if="skillGainsStore.skillGains.iskPerHour === null" :cause="t('industry.skillGains.causes.isk_per_hour_unknown')" />
-            <template v-else>{{ t('industry.skillGains.valuedAt', { isk: formatIsk(skillGainsStore.skillGains.iskPerHour) }) }}</template>
-          </span>
-        </header>
+      <LoadingOverlay v-else :loading="skillGainsStore.isLoading">
+        <section class="bg-slate-900 rounded-xl border border-slate-800">
+          <header class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <h2 class="font-display text-base font-bold uppercase tracking-[0.14em] text-slate-100">{{ t('industry.skillGains.cardTitle') }}</h2>
+            <span data-testid="skills-isk-per-hour" class="text-xs font-mono px-2 py-0.5 rounded border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
+              <SellMarketUnknownValue v-if="skillGainsStore.skillGains.iskPerHour === null" :cause="t('industry.skillGains.causes.isk_per_hour_unknown')" />
+              <template v-else>{{ t('industry.skillGains.valuedAt', { isk: formatIsk(skillGainsStore.skillGains.iskPerHour) }) }}</template>
+            </span>
+          </header>
 
-        <p
-          v-if="skillGainsStore.skillGains.lines.length === 0"
-          data-testid="skills-empty"
-          class="px-4 py-8 text-center text-sm text-slate-500"
-        >{{ t('industry.skillGains.empty') }}</p>
-        <SkillGainsTable v-else :lines="skillGainsStore.skillGains.lines" />
+          <p
+            v-if="skillGainsStore.skillGains.lines.length === 0"
+            data-testid="skills-empty"
+            class="px-4 py-8 text-center text-sm text-slate-500"
+          >{{ t('industry.skillGains.empty') }}</p>
+          <SkillGainsTable v-else :lines="skillGainsStore.skillGains.lines" />
 
-        <p class="px-4 py-3 text-xs text-slate-500">{{ t('industry.skillGains.hint') }}</p>
-      </section>
+          <p class="px-4 py-3 text-xs text-slate-500">{{ t('industry.skillGains.hint') }}</p>
+        </section>
+      </LoadingOverlay>
     </div>
   </MainLayout>
 </template>
