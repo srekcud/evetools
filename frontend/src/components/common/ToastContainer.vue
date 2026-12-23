@@ -1,14 +1,12 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
 import { useToast } from '@/composables/useToast'
 
-const { t } = useI18n()
-const { toasts, dismissToast } = useToast()
+const { toasts } = useToast()
 </script>
 
 <template>
   <Teleport to="body">
-    <div data-testid="toast-container" class="fixed top-16 md:top-6 right-6 z-100 flex flex-col gap-3 pointer-events-none">
+    <div data-testid="toast-container" class="fixed top-6 right-6 z-100 flex flex-col gap-3 pointer-events-none">
       <div
         v-for="toast in toasts"
         :key="toast.id"
@@ -30,14 +28,6 @@ const { toasts, dismissToast } = useToast()
           <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
         </span>
         <p class="text-sm font-medium">{{ toast.message }}</p>
-        <button
-          type="button"
-          class="shrink-0 -mr-1 p-1 rounded opacity-70 hover:opacity-100 transition-opacity cursor-pointer"
-          :aria-label="t('common.actions.close')"
-          @click="dismissToast(toast.id)"
-        >
-          <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
       </div>
     </div>
   </Teleport>

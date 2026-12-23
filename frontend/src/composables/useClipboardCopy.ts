@@ -1,17 +1,17 @@
 import { i18n } from '@/i18n'
-import { useToast } from '@/composables/useToast'
+import { useAnnouncer } from '@/composables/useAnnouncer'
 
 export function useClipboardCopy() {
-  const { showToast } = useToast()
+  const { announce } = useAnnouncer()
 
   async function copyText(text: string, successMessage: string): Promise<boolean> {
     try {
       await navigator.clipboard.writeText(text)
     } catch {
-      showToast(i18n.global.t('common.clipboard.copyFailed'), 'error')
+      announce(i18n.global.t('common.clipboard.copyFailed'), 'assertive')
       return false
     }
-    showToast(successMessage, 'success')
+    announce(successMessage)
     return true
   }
 

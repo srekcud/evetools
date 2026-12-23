@@ -40,9 +40,7 @@ export function useToast() {
     })
 
     // Auto dismiss
-    if (type !== 'error') {
-      setTimeout(() => dismissToast(id), AUTO_DISMISS_MS)
-    }
+    setTimeout(() => dismissToast(id), AUTO_DISMISS_MS)
   }
 
   return {

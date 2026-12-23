@@ -2,14 +2,14 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import { ApiError } from '@/services/api'
-import { useToast } from '@/composables/useToast'
+import { useAnnouncer } from '@/composables/useAnnouncer'
 import type { AvailableJob, BomItem, CharacterMatchFailure, LineMatchFailure } from '@/stores/group-industry/types'
 import { linkRefusalOf } from './jobLinking'
 
 export function useProjectJobActions() {
   const { t, te } = useI18n()
   const projectStore = useGroupProjectStore()
-  const { showToast } = useToast()
+  const { announce } = useAnnouncer()
 
   const isMatchingJobs = ref(false)
   const matchJobsError = ref<string | null>(null)
@@ -83,10 +83,10 @@ export function useProjectJobActions() {
     try {
       await projectStore.linkJob(projectId, line.id, esiJobId, runs)
       closeLinkScreen()
-      showToast(t('groupIndustry.toasts.jobLinked'), 'success')
+      announce(t('groupIndustry.toasts.jobLinked'))
     } catch (e) {
       jobLinkError.value = linkFailureMessage(e)
-      showToast(jobLinkError.value, 'error')
+      announce(jobLinkError.value, 'assertive')
     } finally {
       linkingEsiJobId.value = null
     }
@@ -96,10 +96,10 @@ export function useProjectJobActions() {
     jobLinkError.value = null
     try {
       await projectStore.unlinkJob(projectId, matchId)
-      showToast(t('groupIndustry.toasts.jobUnlinked'), 'success')
+      announce(t('groupIndustry.toasts.jobUnlinked'))
     } catch (e) {
       jobLinkError.value = failureMessage(e, 'groupIndustry.jobs.unlinkError')
-      showToast(jobLinkError.value, 'error')
+      announce(jobLinkError.value, 'assertive')
     }
   }
 

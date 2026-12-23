@@ -7,6 +7,7 @@ import ContributionTable from '@/components/group-industry/ContributionTable.vue
 import PendingRequestsTable from '@/components/group-industry/PendingRequestsTable.vue'
 import { useProjectJobActions } from '@/components/group-industry/useProjectJobActions'
 import { useToast } from '@/composables/useToast'
+import { useAnnouncer } from '@/composables/useAnnouncer'
 import { apiRequest } from '@/services/api'
 import { useGroupDistributionStore } from '@/stores/group-industry/distribution'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
@@ -59,8 +60,9 @@ function i18nPlugin() {
   return createI18n({ legacy: false, locale: 'en', messages: { en } })
 }
 
-function shownToasts() {
-  return useToast().toasts.value.map(({ message, type }) => ({ message, type }))
+function outcome() {
+  const { politeMessage, assertiveMessage } = useAnnouncer()
+  return { toasts: useToast().toasts.value.length, polite: politeMessage.value, assertive: assertiveMessage.value }
 }
 
 function buttonLabelled(wrapper: VueWrapper, label: string) {
@@ -85,83 +87,85 @@ beforeEach(() => {
   setActivePinia(createPinia())
   vi.mocked(apiRequest).mockReset()
   useToast().toasts.value = []
+  useAnnouncer().politeMessage.value = ''
+  useAnnouncer().assertiveMessage.value = ''
 })
 
 afterEach(() => {
   useToast().toasts.value = []
 })
 
-describe('group project contribution toasts', () => {
-  it('confirms an approval with a success toast', async () => {
+describe('group project contribution announcements', () => {
+  it('confirms an approval with a screen reader announcement and no toast', async () => {
     const wrapper = await mountContributionTable()
     vi.mocked(apiRequest).mockResolvedValueOnce({ ...PENDING_CONTRIBUTION, status: 'approved' })
 
     await buttonLabelled(wrapper, en.groupIndustry.contributions.table.approve).trigger('click')
     await flushPromises()
 
-    expect(shownToasts()).toEqual([{ message: 'Contribution approved', type: 'success' }])
+    expect(outcome()).toEqual({ toasts: 0, polite: 'Contribution approved', assertive: '' })
   })
 
-  it('confirms a refusal with a success toast', async () => {
+  it('confirms a refusal with a screen reader announcement and no toast', async () => {
     const wrapper = await mountContributionTable()
     vi.mocked(apiRequest).mockResolvedValueOnce({ ...PENDING_CONTRIBUTION, status: 'rejected' })
 
     await buttonLabelled(wrapper, en.groupIndustry.contributions.table.reject).trigger('click')
     await flushPromises()
 
-    expect(shownToasts()).toEqual([{ message: 'Contribution rejected', type: 'success' }])
+    expect(outcome()).toEqual({ toasts: 0, polite: 'Contribution rejected', assertive: '' })
   })
 
-  it('shows one summary toast after approve all', async () => {
+  it('announces one summary after approve all', async () => {
     const wrapper = await mountContributionTable()
     vi.mocked(apiRequest).mockResolvedValueOnce({ ...PENDING_CONTRIBUTION, status: 'approved' })
 
     await present(wrapper.findAll('button').find(button => button.text().startsWith('Approve all'))).trigger('click')
     await flushPromises()
 
-    expect(shownToasts()).toEqual([{ message: 'Contributions approved', type: 'success' }])
+    expect(outcome()).toEqual({ toasts: 0, polite: 'Contributions approved', assertive: '' })
   })
 
-  it('shows the failure as an error toast and no success toast when the approval fails', async () => {
+  it('announces the failure assertively and shows no toast when the approval fails', async () => {
     const wrapper = await mountContributionTable()
     vi.mocked(apiRequest).mockRejectedValueOnce(new Error('The wallet is not synced yet'))
 
     await buttonLabelled(wrapper, en.groupIndustry.contributions.table.approve).trigger('click')
     await flushPromises()
 
-    expect(shownToasts()).toEqual([{ message: 'The wallet is not synced yet', type: 'error' }])
+    expect(outcome()).toEqual({ toasts: 0, polite: '', assertive: 'The wallet is not synced yet' })
   })
 })
 
-describe('group project membership toasts', () => {
-  it('confirms an accepted request with a success toast', async () => {
+describe('group project membership announcements', () => {
+  it('confirms an accepted request with a screen reader announcement and no toast', async () => {
     const wrapper = mountPendingRequests()
     vi.mocked(apiRequest).mockResolvedValueOnce({ ...PENDING_MEMBER, status: 'accepted' })
 
     await buttonLabelled(wrapper, en.groupIndustry.members.acceptRequest).trigger('click')
     await flushPromises()
 
-    expect(shownToasts()).toEqual([{ message: 'Member accepted', type: 'success' }])
+    expect(outcome()).toEqual({ toasts: 0, polite: 'Member accepted', assertive: '' })
   })
 
-  it('confirms a rejected request with a success toast', async () => {
+  it('confirms a rejected request with a screen reader announcement and no toast', async () => {
     const wrapper = mountPendingRequests()
     vi.mocked(apiRequest).mockResolvedValueOnce(undefined)
 
     await buttonLabelled(wrapper, en.groupIndustry.members.rejectRequest).trigger('click')
     await flushPromises()
 
-    expect(shownToasts()).toEqual([{ message: 'Request rejected', type: 'success' }])
+    expect(outcome()).toEqual({ toasts: 0, polite: 'Request rejected', assertive: '' })
   })
 
-  it('shows the failure as an error toast when accepting a request fails', async () => {
+  it('announces the failure assertively when accepting a request fails', async () => {
     const wrapper = mountPendingRequests()
     vi.mocked(apiRequest).mockRejectedValueOnce(new Error('The project is full'))
 
     await buttonLabelled(wrapper, en.groupIndustry.members.acceptRequest).trigger('click')
     await flushPromises()
 
-    expect(shownToasts()).toEqual([{ message: 'The project is full', type: 'error' }])
+    expect(outcome()).toEqual({ toasts: 0, polite: '', assertive: 'The project is full' })
   })
 })
 
@@ -185,40 +189,40 @@ async function openedLinkScreen() {
   return actions
 }
 
-describe('group project job linking toasts', () => {
-  it('confirms a linked job with a success toast', async () => {
+describe('group project job linking announcements', () => {
+  it('confirms a linked job with a screen reader announcement and no toast', async () => {
     const actions = await openedLinkScreen()
     vi.spyOn(useGroupProjectStore(), 'linkJob').mockResolvedValue(undefined)
 
     await actions.linkJob(PROJECT_ID, 9_001)
 
-    expect(shownToasts()).toEqual([{ message: 'Job linked', type: 'success' }])
+    expect(outcome()).toEqual({ toasts: 0, polite: 'Job linked', assertive: '' })
   })
 
-  it('confirms an unlinked job with a success toast', async () => {
+  it('confirms an unlinked job with a screen reader announcement and no toast', async () => {
     const actions = mountJobActions()
     vi.spyOn(useGroupProjectStore(), 'unlinkJob').mockResolvedValue(undefined)
 
     await actions.unlinkJob(PROJECT_ID, 'match-1')
 
-    expect(shownToasts()).toEqual([{ message: 'Job unlinked', type: 'success' }])
+    expect(outcome()).toEqual({ toasts: 0, polite: 'Job unlinked', assertive: '' })
   })
 
-  it('shows an error toast carrying the failure message when linking fails', async () => {
+  it('announces the failure message assertively when linking fails', async () => {
     const actions = await openedLinkScreen()
     vi.spyOn(useGroupProjectStore(), 'linkJob').mockRejectedValue(new Error('ESI refused the job'))
 
     await actions.linkJob(PROJECT_ID, 9_001)
 
-    expect(shownToasts()).toEqual([{ message: 'ESI refused the job', type: 'error' }])
+    expect(outcome()).toEqual({ toasts: 0, polite: '', assertive: 'ESI refused the job' })
   })
 
-  it('shows an error toast carrying the failure message when unlinking fails', async () => {
+  it('announces the failure message assertively when unlinking fails', async () => {
     const actions = mountJobActions()
     vi.spyOn(useGroupProjectStore(), 'unlinkJob').mockRejectedValue(new Error('The match is already gone'))
 
     await actions.unlinkJob(PROJECT_ID, 'match-1')
 
-    expect(shownToasts()).toEqual([{ message: 'The match is already gone', type: 'error' }])
+    expect(outcome()).toEqual({ toasts: 0, polite: '', assertive: 'The match is already gone' })
   })
 })

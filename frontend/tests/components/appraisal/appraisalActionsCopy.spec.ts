@@ -4,6 +4,7 @@ import en from '@/i18n/locales/en.json'
 import AppraisalActions from '@/components/appraisal/AppraisalActions.vue'
 import type { MergedItem } from '@/components/appraisal/AppraisalResultsTable.vue'
 import { useToast } from '@/composables/useToast'
+import { useAnnouncer } from '@/composables/useAnnouncer'
 import { deferred } from '../../deferred'
 import { present } from '../../present'
 
@@ -59,10 +60,17 @@ function shownToasts() {
   return useToast().toasts.value.map(({ message, type }) => ({ message, type }))
 }
 
+function announcements() {
+  const { politeMessage, assertiveMessage } = useAnnouncer()
+  return { polite: politeMessage.value, assertive: assertiveMessage.value }
+}
+
 enableAutoUnmount(afterEach)
 
 beforeEach(() => {
   useToast().toasts.value = []
+  useAnnouncer().politeMessage.value = ''
+  useAnnouncer().assertiveMessage.value = ''
 })
 
 afterEach(() => {
@@ -70,7 +78,7 @@ afterEach(() => {
 })
 
 describe('AppraisalActions copy buttons', () => {
-  it('shows the copied state and a success toast once the clipboard write resolved', async () => {
+  it('shows the copied state and announces it without a toast once the clipboard write resolved', async () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn(async () => undefined) }, configurable: true })
     const wrapper = mountActions()
 
@@ -80,7 +88,8 @@ describe('AppraisalActions copy buttons', () => {
     expect({
       label: wrapper.findAll('button').map(button => button.text()).includes(en.shopping.copied),
       toasts: shownToasts(),
-    }).toEqual({ label: true, toasts: [{ message: en.shopping.copied, type: 'success' }] })
+      announced: announcements(),
+    }).toEqual({ label: true, toasts: [], announced: { polite: en.shopping.copied, assertive: '' } })
   })
 
   it('shows no copied state before the write resolved', async () => {
@@ -94,7 +103,7 @@ describe('AppraisalActions copy buttons', () => {
     write.resolve()
   })
 
-  it('shows an error toast and no copied state when the browser refuses the write', async () => {
+  it('announces the refusal without a toast and shows no copied state when the browser refuses the write', async () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn(() => Promise.reject(new DOMException('denied', 'NotAllowedError'))) }, configurable: true })
     const wrapper = mountActions()
 
@@ -104,6 +113,7 @@ describe('AppraisalActions copy buttons', () => {
     expect({
       label: wrapper.findAll('button').map(button => button.text()).includes(en.shopping.copied),
       toasts: shownToasts(),
-    }).toEqual({ label: false, toasts: [{ message: COPY_REFUSED, type: 'error' }] })
+      announced: announcements(),
+    }).toEqual({ label: false, toasts: [], announced: { polite: '', assertive: COPY_REFUSED } })
   })
 })
