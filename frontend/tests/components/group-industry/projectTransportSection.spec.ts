@@ -4,7 +4,7 @@ import ProjectTransportSection from '@/components/group-industry/ProjectTranspor
 import type { ProjectTransportLegs } from '@/stores/group-industry/types'
 import en from '@/i18n/locales/en.json'
 import fr from '@/i18n/locales/fr.json'
-import { amarrLegPlace, COMPANION_NOW, perimeterLegPlace, projectTransportLegs, transportLeg, transportLegLine } from './companionFixtures'
+import { amarrLegPlace, COMPANION_NOW, legPlace, perimeterLegPlace, projectTransportLegs, transportLeg, transportLegLine } from './companionFixtures'
 
 const NOW = Date.parse(COMPANION_NOW)
 const SECTION = '[data-testid="project-section-transport"]'
@@ -76,8 +76,8 @@ describe('transport section of the project page', () => {
 
   it('writes every absent origin, destination, volume and quantity as the UnknownValue marker, never as italic text', () => {
     const leg = transportLeg({
-      departure: null,
-      arrival: null,
+      departure: legPlace({ stationName: null, solarSystemName: null }),
+      arrival: perimeterLegPlace({ stationName: null, solarSystemName: null }),
       volume: null,
       lines: [transportLegLine({ typeId: 35, typeName: 'Pyerite', quantity: null, state: 'in_transit', source: 'transfer', volume: null, unknownReason: 'transfer_unreadable' })],
     })

@@ -37,7 +37,7 @@ const structures = computed<MarketStructure[]>(() => {
   const listed: MarketStructure[] = []
   const preferredId = settings.value.preferredMarketStructureId
   if (preferredId !== null) {
-    listed.push({ id: preferredId, name: settings.value.preferredMarketStructureName ?? `Structure ${preferredId}` })
+    listed.push({ id: preferredId, name: settings.value.preferredMarketStructureName ?? t('groupIndustry.sellStructure.unnamed') })
   }
   for (const structure of settings.value.marketStructures) {
     if (!listed.some(known => known.id === structure.id)) listed.push(structure)

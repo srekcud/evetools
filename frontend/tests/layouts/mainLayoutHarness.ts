@@ -88,10 +88,8 @@ export async function mountMainLayoutAt(
   setActivePinia(pinia)
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input)
-    if (url === ESI_STATUS_URL && esiStatusAnswer === 'network-error') {
-      throw new TypeError('network down')
-    }
     if (url === ESI_STATUS_URL && esiStatusAnswer !== undefined) {
+      if (esiStatusAnswer === 'network-error') throw new TypeError('network down')
       return new Response(JSON.stringify(esiStatusAnswer.body), { status: esiStatusAnswer.status })
     }
     if (url === INDUSTRY_ACTIONS_URL && industryActionsAnswer !== undefined) {

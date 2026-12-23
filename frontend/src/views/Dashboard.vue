@@ -12,6 +12,7 @@ import BridgeProgress from '@/components/dashboard/BridgeProgress.vue'
 import BridgeBalance from '@/components/dashboard/BridgeBalance.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 import { useUpdateFlash } from '@/composables/useUpdateFlash'
 
 const { t } = useI18n()
@@ -191,7 +192,7 @@ onMounted(() => {
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
               </svg>
             </p>
-            <p v-else class="text-4xl font-bold text-amber-400 mb-1">{{ totalBalance !== null ? formatIsk(totalBalance) : '\u2014' }}</p>
+            <p v-else class="text-4xl font-bold text-amber-400 mb-1"><template v-if="totalBalance !== null">{{ formatIsk(totalBalance) }}</template><UnknownValue v-else /></p>
             <p class="text-sm text-slate-500">{{ t('dashboard.kpi.iskTotal') }}</p>
             <p v-if="!isLoadingWallet && unknownBalanceCount > 0" class="text-xs text-amber-500/80 mt-1">
               {{ t('dashboard.kpi.partialTotal', unknownBalanceCount) }}

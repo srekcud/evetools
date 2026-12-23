@@ -8,9 +8,8 @@ import type { CourierCandidate, CourierQuoteStatus, CourierTransportState, Couri
 import { useSyncStore } from '@/stores/sync'
 import { useCoalescedGroupProjectEvents } from '@/composables/useCoalescedGroupProjectEvents'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
-import UnknownContributionValue from './UnknownContributionValue.vue'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 
-const DASH = '—'
 const COPIED_FEEDBACK_MS = 2000
 
 const STATE_CHIP_CLASSES: Record<CourierTransportState, string> = {
@@ -51,20 +50,20 @@ const unknownQuoteStatus = computed<CourierQuoteStatus | null>(() => {
   return status !== undefined && UNKNOWN_QUOTE_STATUSES.includes(status) ? status : null
 })
 
-function textOrDash(value: string | null): string {
-  return value === null ? DASH : value
+function textOrUnknown(value: string | null): string {
+  return value === null ? t('common.unknownValue') : value
 }
 
 function volumeText(volume: number | null): string {
-  return volume === null ? DASH : `${formatNumber(volume)} m³`
+  return volume === null ? t('common.unknownValue') : `${formatNumber(volume)} m³`
 }
 
 function iskText(amount: number | null): string {
-  return amount === null ? DASH : formatIskFull(amount)
+  return amount === null ? t('common.unknownValue') : formatIskFull(amount)
 }
 
 function locationText(locationId: number | null, locationName: string | null): string {
-  if (locationId === null) return DASH
+  if (locationId === null) return t('common.unknownValue')
   return locationName ?? `#${locationId}`
 }
 
@@ -72,8 +71,8 @@ const contractText = computed(() => {
   const read = courier.value
   if (read === null) return ''
   return [
-    `${t('groupIndustry.courier.contract.from')}: ${textOrDash(read.originSolarSystemName)}`,
-    `${t('groupIndustry.courier.contract.to')}: ${textOrDash(read.courierHubSolarSystemName)}`,
+    `${t('groupIndustry.courier.contract.from')}: ${textOrUnknown(read.originSolarSystemName)}`,
+    `${t('groupIndustry.courier.contract.to')}: ${textOrUnknown(read.courierHubSolarSystemName)}`,
     `${t('groupIndustry.courier.contract.volume')}: ${volumeText(read.volumeCubicMeters)}`,
     `${t('groupIndustry.courier.contract.collateral')}: ${iskText(read.collateral)}`,
     `${t('groupIndustry.courier.contract.reward')}: ${iskText(read.reward)}`,
@@ -184,30 +183,32 @@ onBeforeUnmount(() => {
             <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               <dt class="text-xs uppercase tracking-wider text-slate-500">{{ t('groupIndustry.courier.contract.route') }}</dt>
               <dd data-testid="courier-route" class="min-w-0 text-right text-slate-100 break-words">
-                {{ textOrDash(courier.originSolarSystemName) }} → {{ textOrDash(courier.courierHubSolarSystemName) }}
+                <UnknownValue v-if="courier.originSolarSystemName === null" /><template v-else>{{ courier.originSolarSystemName }}</template>
+                →
+                <UnknownValue v-if="courier.courierHubSolarSystemName === null" /><template v-else>{{ courier.courierHubSolarSystemName }}</template>
               </dd>
 
               <dt class="text-xs uppercase tracking-wider text-slate-500">{{ t('groupIndustry.courier.contract.volume') }}</dt>
               <dd data-testid="courier-volume" class="text-right font-mono tabular-nums text-slate-300">
-                <UnknownContributionValue v-if="courier.volumeCubicMeters === null" />
+                <UnknownValue v-if="courier.volumeCubicMeters === null" />
                 <template v-else>{{ volumeText(courier.volumeCubicMeters) }}</template>
               </dd>
 
               <dt class="text-xs uppercase tracking-wider text-slate-500">{{ t('groupIndustry.courier.contract.collateral') }}</dt>
               <dd data-testid="courier-collateral" class="text-right font-mono tabular-nums text-slate-300">
-                <UnknownContributionValue v-if="courier.collateral === null" />
+                <UnknownValue v-if="courier.collateral === null" />
                 <template v-else>{{ iskText(courier.collateral) }}</template>
               </dd>
 
               <dt class="text-xs uppercase tracking-wider text-slate-500">{{ t('groupIndustry.courier.contract.reward') }}</dt>
               <dd data-testid="courier-reward" class="text-right font-mono tabular-nums font-semibold text-slate-100">
-                <UnknownContributionValue v-if="courier.reward === null" />
+                <UnknownValue v-if="courier.reward === null" />
                 <template v-else>{{ iskText(courier.reward) }}</template>
               </dd>
 
               <dt class="text-xs uppercase tracking-wider text-slate-500">{{ t('groupIndustry.courier.contract.jumps') }}</dt>
               <dd data-testid="courier-jumps" class="text-right font-mono tabular-nums text-slate-300">
-                <UnknownContributionValue v-if="courier.jumps === null" />
+                <UnknownValue v-if="courier.jumps === null" />
                 <template v-else>{{ courier.jumps }}</template>
               </dd>
 
@@ -277,23 +278,23 @@ onBeforeUnmount(() => {
           <dl class="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-400">
             <div class="flex gap-1">
               <dt>{{ t('groupIndustry.courier.contract.route') }}</dt>
-              <dd data-testid="courier-linked-route" class="min-w-0 text-slate-300 break-words">{{ locationText(courier.contract.startLocationId, courier.contract.startLocationName) }} → {{ locationText(courier.contract.endLocationId, courier.contract.endLocationName) }}</dd>
+              <dd data-testid="courier-linked-route" class="min-w-0 text-slate-300 break-words"><UnknownValue v-if="courier.contract.startLocationId === null" /><template v-else>{{ locationText(courier.contract.startLocationId, courier.contract.startLocationName) }}</template> → <UnknownValue v-if="courier.contract.endLocationId === null" /><template v-else>{{ locationText(courier.contract.endLocationId, courier.contract.endLocationName) }}</template></dd>
             </div>
             <div class="flex gap-1">
               <dt>{{ t('groupIndustry.courier.contract.volume') }}</dt>
-              <dd class="font-mono tabular-nums text-slate-300"><UnknownContributionValue v-if="courier.contract.volume === null" /><template v-else>{{ volumeText(courier.contract.volume) }}</template></dd>
+              <dd class="font-mono tabular-nums text-slate-300"><UnknownValue v-if="courier.contract.volume === null" /><template v-else>{{ volumeText(courier.contract.volume) }}</template></dd>
             </div>
             <div class="flex gap-1">
               <dt>{{ t('groupIndustry.courier.contract.collateral') }}</dt>
-              <dd class="font-mono tabular-nums text-slate-300"><UnknownContributionValue v-if="courier.contract.collateral === null" /><template v-else>{{ iskText(courier.contract.collateral) }}</template></dd>
+              <dd class="font-mono tabular-nums text-slate-300"><UnknownValue v-if="courier.contract.collateral === null" /><template v-else>{{ iskText(courier.contract.collateral) }}</template></dd>
             </div>
             <div class="flex gap-1">
               <dt>{{ t('groupIndustry.courier.contract.reward') }}</dt>
-              <dd class="font-mono tabular-nums text-slate-300"><UnknownContributionValue v-if="courier.contract.reward === null" /><template v-else>{{ iskText(courier.contract.reward) }}</template></dd>
+              <dd class="font-mono tabular-nums text-slate-300"><UnknownValue v-if="courier.contract.reward === null" /><template v-else>{{ iskText(courier.contract.reward) }}</template></dd>
             </div>
             <div class="flex gap-1">
               <dt>{{ t('groupIndustry.courier.linked.issuedAt') }}</dt>
-              <dd class="text-slate-300"><UnknownContributionValue v-if="courier.contract.issuedAt === null" /><template v-else>{{ formatDateTime(courier.contract.issuedAt) }}</template></dd>
+              <dd class="text-slate-300"><UnknownValue v-if="courier.contract.issuedAt === null" /><template v-else>{{ formatDateTime(courier.contract.issuedAt) }}</template></dd>
             </div>
           </dl>
           <p
@@ -357,10 +358,10 @@ onBeforeUnmount(() => {
               class="inline-block px-2 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/10 text-xs uppercase tracking-wider text-emerald-300"
             >{{ t('groupIndustry.courier.candidates.matches') }}</span>
             <span class="min-w-0 text-xs text-slate-400 break-words">
-              {{ locationText(candidate.startLocationId, candidate.startLocationName) }} → {{ locationText(candidate.endLocationId, candidate.endLocationName) }}
-              &middot; {{ volumeText(candidate.volume) }}
-              &middot; {{ iskText(candidate.reward) }}
-              &middot; {{ iskText(candidate.collateral) }}
+              <UnknownValue v-if="candidate.startLocationId === null" /><template v-else>{{ locationText(candidate.startLocationId, candidate.startLocationName) }}</template> → <UnknownValue v-if="candidate.endLocationId === null" /><template v-else>{{ locationText(candidate.endLocationId, candidate.endLocationName) }}</template>
+              &middot; <UnknownValue v-if="candidate.volume === null" /><template v-else>{{ volumeText(candidate.volume) }}</template>
+              &middot; <UnknownValue v-if="candidate.reward === null" /><template v-else>{{ iskText(candidate.reward) }}</template>
+              &middot; <UnknownValue v-if="candidate.collateral === null" /><template v-else>{{ iskText(candidate.collateral) }}</template>
               &middot; {{ formatDateTime(candidate.issuedAt) }}
             </span>
             <button

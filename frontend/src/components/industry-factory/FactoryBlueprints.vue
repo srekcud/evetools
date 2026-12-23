@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useBlueprintsStore } from '@/stores/industry/blueprints'
 import type { BlueprintLibraryEntry } from '@/stores/industry/types'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 
 const NOT_APPLICABLE = '—'
 
@@ -14,10 +15,10 @@ const entries = computed<BlueprintLibraryEntry[]>(() => (store.library?.blueprin
 
 const corporationState = computed(() => store.library?.corporationState ?? 'known')
 
-function whereOf(entry: BlueprintLibraryEntry): string {
+function whereOf(entry: BlueprintLibraryEntry): string | null {
   if (entry.divisionName !== null) return entry.divisionName
   if (entry.divisionNumber !== null) return t('industry.blueprints.division', { number: entry.divisionNumber })
-  return entry.ownerName ?? NOT_APPLICABLE
+  return entry.ownerName
 }
 
 onMounted(() => store.fetchLibrary())
@@ -69,7 +70,7 @@ onMounted(() => store.fetchLibrary())
             <td class="px-3 py-2 text-slate-200">{{ entry.name }}<span v-if="entry.count > 1" class="ml-1 text-slate-500">× {{ entry.count }}</span></td>
             <td class="px-3 py-2 text-slate-300">{{ t(`industry.blueprints.kind.${entry.kind}`) }}</td>
             <td class="px-3 py-2 text-slate-300">{{ t('industry.blueprints.efficiency', { me: entry.me, te: entry.te }) }}</td>
-            <td class="px-3 py-2 text-slate-400">{{ whereOf(entry) }}</td>
+            <td class="px-3 py-2 text-slate-400"><UnknownValue v-if="whereOf(entry) === null" /><template v-else>{{ whereOf(entry) }}</template></td>
             <td class="px-3 py-2 text-slate-400">{{ entry.usedByRunningJob ? t('industry.blueprints.inUse') : NOT_APPLICABLE }}</td>
           </tr>
         </tbody>

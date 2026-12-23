@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { safeJsonParse } from '@/services/api'
+import { useEsiStatus } from '@/composables/useEsiStatus'
 import { internalRedirectTarget, LOGIN_REDIRECT_STORAGE_KEY, rememberRedirectTarget, takeRedirectTarget } from '@/utils/loginRedirect'
 import LegalFooter from '@/components/LegalFooter.vue'
 import { APP_VERSION } from '@/version'
@@ -17,36 +18,8 @@ const router = useRouter()
 const authStore = useAuthStore()
 const isLoading = ref(false)
 const error = ref('')
-const esiMaintenance = ref(false)
-const esiStatus = ref<string | null>(null)
+const { maintenance: esiMaintenance, maintenanceMessage: esiMessage, checkMaintenance: checkEsiStatus } = useEsiStatus()
 const DEFAULT_LANDING_PATH = '/dashboard'
-
-async function checkEsiStatus() {
-  try {
-    const response = await fetch('https://esi.evetech.net/status.json', {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-    })
-    if (!response.ok) {
-      if (response.status === 503) {
-        esiMaintenance.value = true
-        esiStatus.value = t('auth.esiMaintenanceMode')
-      }
-      return
-    }
-    const data = await safeJsonParse(response)
-    // ESI status.json returns an array of endpoint statuses
-    // If all endpoints have issues, we're in maintenance
-    if (Array.isArray(data) && data.every((s: { status: string }) => s.status !== 'green')) {
-      esiMaintenance.value = true
-      esiStatus.value = t('auth.esiDegraded')
-    }
-  } catch {
-    // Network error - ESI might be completely down
-    esiMaintenance.value = true
-    esiStatus.value = t('auth.cannotReachEsi')
-  }
-}
 
 onMounted(async () => {
   // Check ESI status
@@ -206,7 +179,7 @@ async function loginWithEve() {
           </svg>
           <div>
             <p class="text-amber-200 text-sm font-medium">{{ t('auth.eveMaintenanceTitle') }}</p>
-            <p class="text-amber-200/70 text-xs mt-1">{{ esiStatus }}</p>
+            <p class="text-amber-200/70 text-xs mt-1">{{ esiMessage }}</p>
           </div>
         </div>
       </div>

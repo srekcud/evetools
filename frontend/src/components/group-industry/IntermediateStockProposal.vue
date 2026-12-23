@@ -7,6 +7,7 @@ import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import { useGroupIntermediateStockProposalStore } from '@/stores/group-industry/intermediateStockProposal'
 import type { GroupProjectStatus, IntermediateStockProposalLine, IntermediateStockSelection } from '@/stores/group-industry/types'
 import { useSyncStore } from '@/stores/sync'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 
 const props = defineProps<{
   projectId: string
@@ -186,7 +187,7 @@ async function validate(): Promise<void> {
                 <td class="px-4 py-2 font-medium text-slate-100 max-w-[18rem] truncate" :title="line.typeName">{{ line.typeName }}</td>
                 <td class="px-4 py-2 text-right tabular-nums text-slate-400">{{ formatNumber(line.remainingQuantity, 0) }}</td>
                 <td class="px-4 py-2 text-right tabular-nums text-slate-400">{{ formatNumber(line.personalQuantity, 0) }}</td>
-                <td class="px-4 py-2 text-right tabular-nums text-slate-400">{{ line.containerQuantity === null ? '—' : formatNumber(line.containerQuantity, 0) }}</td>
+                <td class="px-4 py-2 text-right tabular-nums text-slate-400"><UnknownValue v-if="line.containerQuantity === null" /><template v-else>{{ formatNumber(line.containerQuantity, 0) }}</template></td>
                 <td class="px-4 py-2 text-right tabular-nums text-cyan-300">{{ formatNumber(line.stockQuantity, 0) }}</td>
                 <td class="px-4 py-2 text-right">
                   <input

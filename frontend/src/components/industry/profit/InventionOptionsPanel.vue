@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
 import type { InventionUnknownReason, ProfitMarginInventionOption, ProfitMarginRelic } from '@/stores/industry/types'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 
 const props = withDefaults(defineProps<{
   baseProbability: number | null
@@ -88,8 +89,7 @@ function formatAttempts(attempts: number | null): string {
   return attempts.toFixed(1)
 }
 
-function formatCostDelta(delta: number | null): string {
-  if (delta == null || delta === 0) return '—'
+function formatCostDelta(delta: number): string {
   return `${delta > 0 ? '+' : ''}${formatIsk(delta)}`
 }
 
@@ -268,7 +268,8 @@ function selectedDecryptorName(): string {
             </td>
 
             <td class="py-2.5 px-3 text-right font-mono" :class="deltaColor(option.costPerUnitDelta)">
-              {{ formatCostDelta(option.costPerUnitDelta) }}
+              <UnknownValue v-if="option.costPerUnitDelta == null" />
+              <template v-else>{{ formatCostDelta(option.costPerUnitDelta) }}</template>
             </td>
 
             <!-- Invention Cost -->

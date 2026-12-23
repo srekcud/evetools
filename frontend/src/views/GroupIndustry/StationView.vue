@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.vue'
 import ProjectFlowCard from '@/components/group-industry/ProjectFlowCard.vue'
 import StationTodoSection from '@/components/group-industry/StationTodoSection.vue'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 import { FLOW_COLUMNS, type FlowCard, type FlowColumn } from '@/components/group-industry/projectFlow'
 import { buildStationView, type StationProjectRow } from '@/components/group-industry/stationView'
 import { useFlowReasonLabel } from '@/components/group-industry/useFlowReasonLabel'
@@ -14,7 +15,6 @@ import { useGroupStationViewStore } from '@/stores/group-industry/stationView'
 import { useSyncStore } from '@/stores/sync'
 
 const MS_PER_MINUTE = 60_000
-const NO_VALUE = '—'
 const PROJECT_PAGE_PATH = /^\/industry\/projects\/[^/?#]+$/
 
 const { t } = useI18n()
@@ -37,7 +37,7 @@ const station = computed(() => buildStationView({
 
 const title = computed(() => station.value.name ?? t('groupIndustry.station.unnamed'))
 const hasAccessToRead = computed(() => station.value.access.granted + station.value.access.unknown > 0)
-const accessValue = computed(() => (hasAccessToRead.value ? t('groupIndustry.station.accessValue', { granted: station.value.access.granted, unknown: station.value.access.unknown }) : NO_VALUE))
+const accessValue = computed(() => (hasAccessToRead.value ? t('groupIndustry.station.accessValue', { granted: station.value.access.granted, unknown: station.value.access.unknown }) : null))
 const todoOnTop = computed(() => station.value.here === true && station.value.todo !== null)
 const cameFromProject = computed(() => {
   const previous: unknown = window.history.state?.back
@@ -116,7 +116,7 @@ watch(() => syncStore.getSyncProgress('industry-project'), () => {
             class="border border-slate-800 bg-slate-900 p-3"
           >
             <div data-testid="station-tile-label" class="font-display text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">{{ t(`groupIndustry.station.tiles.${tile.key}`) }}</div>
-            <div data-testid="station-tile-value" class="font-display text-lg font-bold text-slate-100">{{ tile.value }}</div>
+            <div data-testid="station-tile-value" class="font-display text-lg font-bold text-slate-100"><UnknownValue v-if="tile.value === null" /><template v-else>{{ tile.value }}</template></div>
             <div class="text-xs text-slate-500">{{ t(`groupIndustry.station.tileDetails.${tile.key}`) }}</div>
           </div>
         </div>

@@ -47,7 +47,7 @@ async function copyStructureMultibuy(): Promise<void> {
 
 function formatJitaWithImportForCopy(item: MergedItem): string {
   if (item.jitaWithImport !== null) return formatNumber(item.jitaWithImport)
-  return item.totalVolume === null ? t('shopping.unknown') : '-'
+  return t('shopping.unknown')
 }
 
 async function copyTable(): Promise<void> {
@@ -56,11 +56,11 @@ async function copyTable(): Promise<void> {
     i.typeName,
     i.quantity,
     i.totalVolume !== null ? formatVolume(i.totalVolume) : t('shopping.unknown'),
-    i.sellTotalWeighted != null ? formatNumber(i.sellTotalWeighted) : '-',
-    i.buyTotalWeighted != null ? formatNumber(i.buyTotalWeighted) : '-',
+    i.sellTotalWeighted != null ? formatNumber(i.sellTotalWeighted) : t('shopping.unknown'),
+    i.buyTotalWeighted != null ? formatNumber(i.buyTotalWeighted) : t('shopping.unknown'),
     formatJitaWithImportForCopy(i),
-    i.structureTotal != null ? formatNumber(i.structureTotal) : '-',
-    i.bestLocation ?? '-',
+    i.structureTotal != null ? formatNumber(i.structureTotal) : t('shopping.unknown'),
+    i.bestLocation ?? t('shopping.unknown'),
   ].join('\t'))
   const text = [header, ...rows].join('\n')
   if (!await copyText(text, t('shopping.copied'))) return

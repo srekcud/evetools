@@ -4,6 +4,8 @@ import { useEventListener, useMediaQuery } from '@vueuse/core'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
+import { useEsiStatus } from '@/composables/useEsiStatus'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRateLimitStore } from '@/stores/rateLimit'
 import { useAdminStore } from '@/stores/admin'
@@ -68,43 +70,29 @@ async function openReleaseNotes() {
   }
 }
 
-// ESI Status
-interface EsiStatus {
-  players: number
-  server_version: string
-  start_time: string
-  vip: boolean
-}
-const esiStatus = ref<EsiStatus | null>(null)
-const esiError = ref(false)
-const esiRateLimited = ref(false)
+const { serverStatus, refreshServerStatus } = useEsiStatus()
+const ESI_STATUS_REFRESH_MS = 300000
 let esiStatusInterval: ReturnType<typeof setInterval> | null = null
 
-async function fetchEsiStatus() {
-  try {
-    const response = await fetch('https://esi.evetech.net/latest/status/?datasource=tranquility')
-    if (response.ok) {
-      esiStatus.value = await response.json()
-      esiError.value = false
-      esiRateLimited.value = false
-    } else if (response.status === 420) {
-      // Rate limited - ESI is not down, just rate limited
-      esiError.value = false
-      esiRateLimited.value = true
-    } else {
-      esiError.value = true
-      esiRateLimited.value = false
-    }
-  } catch {
-    esiError.value = true
-    esiRateLimited.value = false
-  }
-}
+const esiStatusText = computed(() => {
+  const { kind, players } = serverStatus.value
+  if (kind === 'pending') return t('header.esiPendingTitle')
+  if (kind === 'down') return t('header.esiUnavailable')
+  if (kind === 'rate_limited') return t('header.esiRateLimitedTitle')
+  if (players === null) return t('header.esiOkTitleUnknownPlayers')
+  return t('header.esiOkTitle', { players: formatNumber(players) })
+})
 
-// Fetch ESI status on mount and every 5 minutes
+const esiDiamondClass = computed(() => {
+  const { kind } = serverStatus.value
+  if (kind === 'down') return 'bg-red-400'
+  if (kind === 'rate_limited') return 'bg-amber-400'
+  return kind === 'ok' ? 'bg-emerald-400' : 'bg-slate-500'
+})
+
 onMounted(() => {
-  fetchEsiStatus()
-  esiStatusInterval = setInterval(fetchEsiStatus, 300000)
+  refreshServerStatus()
+  esiStatusInterval = setInterval(refreshServerStatus, ESI_STATUS_REFRESH_MS)
 })
 
 onUnmounted(() => {
@@ -373,17 +361,25 @@ const logout = async () => {
             </button>
 
             <div
-              class="hidden xl:flex items-center gap-2 h-8 px-3 rounded-md border border-slate-800 bg-slate-900/60 text-xs"
-              :title="esiError ? t('header.esiUnavailable') : esiRateLimited ? t('header.esiRateLimitedTitle') : t('header.esiOkTitle', { players: esiStatus?.players ? formatNumber(esiStatus.players) : '0' })"
+              data-testid="esi-status"
+              class="flex items-center gap-2 h-8 px-2 xl:px-3 rounded-md border border-slate-800 bg-slate-900/60 text-xs"
+              :title="esiStatusText"
             >
               <span
-                :class="['w-2 h-2 rotate-45 shrink-0', esiError ? 'bg-red-400' : esiRateLimited ? 'bg-amber-400' : 'bg-emerald-400']"
-                aria-hidden="true"
+                data-testid="esi-status-diamond"
+                role="img"
+                :aria-label="esiStatusText"
+                :class="['w-2 h-2 rotate-45 shrink-0', esiDiamondClass]"
               ></span>
-              <span class="font-display font-semibold uppercase tracking-wider text-slate-200">Tranquility</span>
-              <span v-if="esiError" class="text-red-300">{{ t('header.esiUnavailable') }}</span>
-              <span v-else-if="esiRateLimited" class="text-amber-300">{{ t('header.esiRateLimitedTitle') }}</span>
-              <span v-else-if="esiStatus?.players" class="font-mono text-slate-400">{{ formatNumber(esiStatus.players) }}</span>
+              <span data-testid="esi-status-reader" class="sr-only">{{ esiStatusText }}</span>
+              <span data-testid="esi-status-label" class="hidden xl:inline font-display font-semibold uppercase tracking-wider text-slate-200">Tranquility</span>
+              <span v-if="serverStatus.kind === 'down'" class="hidden xl:inline text-red-300" aria-hidden="true">{{ t('header.esiUnavailable') }}</span>
+              <span v-else-if="serverStatus.kind === 'rate_limited'" class="hidden xl:inline text-amber-300" aria-hidden="true">{{ t('header.esiRateLimitedTitle') }}</span>
+              <template v-else-if="serverStatus.kind === 'ok'">
+                <span v-if="serverStatus.players !== null" data-testid="esi-players" class="hidden xl:inline font-mono text-slate-400" aria-hidden="true">{{ formatNumber(serverStatus.players) }}</span>
+                <UnknownValue v-else data-testid="esi-players-unknown" class="hidden xl:inline-flex" />
+                <span v-if="serverStatus.vip" data-testid="esi-vip" class="font-display font-semibold uppercase tracking-wider text-amber-300">{{ t('header.esiVip') }}</span>
+              </template>
             </div>
 
             <NotificationBell />

@@ -14,7 +14,7 @@ Source : issue #1593, `.claude/tasks/ux-audit-2026-12-23/shell-transverse.md` §
 8. **IntermediateStockProposal** : `containerQuantity === null` est un `UnknownValue`, `0` s'écrit `0`.
 9. **StationView** : la tuile « accès » sans information d'accès est un `UnknownValue`.
 10. **FactoryBlueprints** : un blueprint sans division ni propriétaire connu affiche un `UnknownValue` dans « Où ». La colonne « En cours » garde le tiret.
-11. **Structure sans nom** : `SellStructureSelect` et `GroupIndustryDetail` n'écrivent plus `Structure ${id}` ; la clé `groupIndustry.sellStructure.unnamed` (« Unnamed structure (access lost?) », FR équivalent) donne le libellé de l'option, repérable par un `?` initial.
+11. **Structure sans nom** : `SellStructureSelect` et `GroupIndustryDetail` n'écrivent plus `Structure ${id}` ; la clé `groupIndustry.sellStructure.unnamed` (« Unnamed structure (access lost?) », FR équivalent) donne le libellé de l'option (le `?` final du libellé la signale comme inconnue : une `<option>` ne peut pas contenir de composant).
 
 ## Exemples
 

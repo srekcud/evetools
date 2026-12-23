@@ -53,7 +53,7 @@ describe('SellStructureSelect', () => {
     })
 
     expect(optionsOf(wrapper)).toEqual([
-      ['60003760', 'Structure 60003760'],
+      ['60003760', en.groupIndustry.sellStructure.unnamed],
       ['1042000000001', 'Keepstar A'],
       ['1043000000002', 'Fortizar B'],
     ])

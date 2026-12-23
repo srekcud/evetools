@@ -6,6 +6,7 @@ import { useFormatters } from '@/composables/useFormatters'
 import { useAuthStore } from '@/stores/auth'
 import { useGroupInventionStore } from '@/stores/group-industry/invention'
 import type { ProjectInventionOption, ProjectInventionProduct } from '@/stores/group-industry/types'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 
 const props = defineProps<{
   projectId: string
@@ -50,8 +51,7 @@ function formatCost(cost: number | null): string {
   return cost === null ? t('industry.inventionUnknown.label') : formatIsk(cost)
 }
 
-function formatDelta(delta: number | null): string {
-  if (delta === null || delta === 0) return '—'
+function formatDelta(delta: number): string {
   return `${delta > 0 ? '+' : ''}${formatIsk(delta)}`
 }
 
@@ -210,7 +210,7 @@ watch([() => props.projectId, selectedInventorId], () => inventionStore.fetchInv
                 <td class="py-2.5 px-3 text-right font-mono text-slate-300">{{ formatCost(option.inventionCost) }}</td>
                 <td class="py-2.5 px-3 text-right font-mono text-slate-300">{{ formatCost(option.totalProductionCost) }}</td>
                 <td class="py-2.5 px-3 text-right font-mono text-slate-100 font-semibold">{{ formatCost(option.costPerUnit) }}</td>
-                <td class="py-2.5 px-3 text-right font-mono" :class="deltaColor(option.costPerUnitDelta)">{{ formatDelta(option.costPerUnitDelta) }}</td>
+                <td class="py-2.5 px-3 text-right font-mono" :class="deltaColor(option.costPerUnitDelta)"><UnknownValue v-if="option.costPerUnitDelta === null" /><template v-else>{{ formatDelta(option.costPerUnitDelta) }}</template></td>
                 <td class="py-2.5 px-3 text-right">
                   <button
                     v-if="props.canEdit && !isUsedInPlan(product, option)"

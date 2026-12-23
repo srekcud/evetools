@@ -71,7 +71,7 @@ afterEach(() => {
 
 describe('AppraisalActions copied table', () => {
   it('writes the unknown label, never a dash, for a price and a total that are unknown', async () => {
-    const writeText = vi.fn(async () => undefined)
+    const writeText = vi.fn(async (_text: string) => undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     const wrapper = mountActions()
 

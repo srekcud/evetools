@@ -308,6 +308,9 @@
     "esiUnavailable": "ESI unavailable",
     "esiRateLimitedTitle": "ESI rate limited",
     "esiOkTitle": "ESI OK - {players} players online",
+    "esiOkTitleUnknownPlayers": "ESI OK - players online unknown",
+    "esiPendingTitle": "ESI status loading",
+    "esiVip": "VIP",
     "rateLimitBanner": "ESI rate limit reached - ESI actions blocked for {seconds}s",
     "releaseNotes": "Release Notes",
     "releaseNotesLoadError": "Unable to load release notes.",
@@ -5651,6 +5654,7 @@
       "label": "Sell structure",
       "none": "No market structure configured",
       "notSet": "Not set",
+      "unnamed": "Unnamed structure (access lost?)",
       "loadFailed": "Market structures could not be loaded"
     },
     "modals": {

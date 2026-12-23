@@ -102,7 +102,7 @@ describe('AppraisalResultsTable with a type of unknown volume', () => {
 })
 
 describe('AppraisalActions table copy with a type of unknown volume', () => {
-  it('copies the volume and the Jita + import of the item as unknown and a dash for an unpriced item', async () => {
+  it('copies the volume and the Jita + import of the item as unknown, and the unknown label for an unpriced item', async () => {
     const writeText = vi.fn()
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     const wrapper = mount(AppraisalActions, {
@@ -124,6 +124,6 @@ describe('AppraisalActions table copy with a type of unknown volume', () => {
     expect(present(rows[1])[VOLUME_COLUMN]).toBe('Unknown')
     expect(present(rows[1])[JITA_WITH_IMPORT_COLUMN]).toBe('Unknown')
     expect(present(rows[2])[VOLUME_COLUMN]).toBe('20 m³')
-    expect(present(rows[3])[JITA_WITH_IMPORT_COLUMN]).toBe('-')
+    expect(present(rows[3])[JITA_WITH_IMPORT_COLUMN]).toBe('Unknown')
   })
 })

@@ -543,7 +543,7 @@ const producerCharactersChanged = computed(() => {
 const currentSellStructure = computed(() => {
   const current = project.value
   if (!current || current.sellStructureId === null) return null
-  return { id: current.sellStructureId, name: current.sellStructureName ?? `Structure ${current.sellStructureId}` }
+  return { id: current.sellStructureId, name: current.sellStructureName ?? t('groupIndustry.sellStructure.unnamed') }
 })
 
 function openEditModal(): void {

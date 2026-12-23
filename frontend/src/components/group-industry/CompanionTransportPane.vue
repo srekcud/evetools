@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { useCompanionCountdown } from '@/composables/useCompanionCountdown'
 import { useFormatters } from '@/composables/useFormatters'
 import type { ProjectTransportLegLine } from '@/stores/group-industry/types'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 import CompanionHereBadge from './CompanionHereBadge.vue'
 import type { CompanionCarry, CompanionLeg, CompanionTasks } from './companionTasks'
 
@@ -90,16 +91,16 @@ function carryEtaText(carry: CompanionCarry): string | null {
             <div class="min-w-0 flex-1">
               <p data-testid="companion-leg-route" class="flex items-center gap-1 text-sm font-semibold text-slate-100">
                 <span v-if="leg.from !== null" class="min-w-0 truncate" :title="leg.from">{{ leg.from }}</span>
-                <span v-else data-unknown="true" class="font-sans text-xs font-normal italic text-slate-500">{{ t('common.unknownValue') }}</span>
+                <UnknownValue v-else data-unknown="true" />
                 <span class="flex-shrink-0">&rarr;</span>
                 <span v-if="leg.to !== null" class="min-w-0 truncate" :title="leg.to">{{ leg.to }}</span>
-                <span v-else data-unknown="true" class="font-sans text-xs font-normal italic text-slate-500">{{ t('common.unknownValue') }}</span>
+                <UnknownValue v-else data-unknown="true" />
                 <CompanionHereBadge v-if="leg.here === true" />
               </p>
               <p v-if="systemsText(leg) !== null" class="truncate text-xs text-slate-400" :title="systemsText(leg) ?? undefined">{{ systemsText(leg) }}</p>
               <p class="flex items-center gap-1.5 truncate font-mono text-xs text-slate-400" style="font-variant-numeric: tabular-nums;">
                 <span v-if="leg.volume !== null">{{ formatNumber(leg.volume, VOLUME_DECIMALS) }} m&sup3;</span>
-                <span v-else data-unknown="true" class="font-sans italic text-slate-500">{{ t('common.unknownValue') }}</span>
+                <UnknownValue v-else data-unknown="true" />
                 <span v-if="leg.accessUnknown" data-testid="companion-leg-access-unknown" class="font-sans italic text-amber-300">{{ t('groupIndustry.companion.transport.accessUnknown') }}</span>
               </p>
             </div>
@@ -132,18 +133,18 @@ function carryEtaText(carry: CompanionCarry): string | null {
               <span class="min-w-0 flex-1 truncate font-semibold text-slate-100" :title="line.typeName">{{ line.typeName }}</span>
               <span class="flex-shrink-0 font-mono" style="font-variant-numeric: tabular-nums;">
                 <template v-if="line.quantity !== null">&times;{{ formatNumber(line.quantity, NUMBER_DECIMALS) }}</template>
-                <span v-else data-unknown="true" class="font-sans italic text-slate-500">{{ t('common.unknownValue') }}</span>
+                <UnknownValue v-else data-unknown="true" />
               </span>
               <span class="flex flex-shrink-0 items-center gap-1 uppercase tracking-wider text-slate-400">
                 {{ t(`groupIndustry.companion.transport.states.${line.state}`) }}
                 <template v-if="line.state === 'in_production'">
                   <span v-if="productionText(line) !== null" class="font-mono normal-case">&middot; {{ productionText(line) }}</span>
-                  <span v-else data-unknown="true" class="font-sans normal-case italic text-slate-500">{{ t('common.unknownValue') }}</span>
+                  <UnknownValue v-else data-unknown="true" />
                 </template>
               </span>
               <span class="flex-shrink-0 font-mono text-slate-400" style="font-variant-numeric: tabular-nums;">
                 <template v-if="line.volume !== null">{{ formatNumber(line.volume, VOLUME_DECIMALS) }} m&sup3;</template>
-                <span v-else data-unknown="true" class="font-sans italic text-slate-500">{{ t('common.unknownValue') }}</span>
+                <UnknownValue v-else data-unknown="true" />
               </span>
             </li>
           </ul>
@@ -177,14 +178,14 @@ function carryEtaText(carry: CompanionCarry): string | null {
             </p>
             <p data-testid="companion-carry-route" class="truncate text-xs text-slate-400">
               <span v-if="carry.from !== null" :title="carry.from">{{ carry.from }}</span>
-              <span v-else data-unknown="true" class="italic text-slate-500">{{ t('common.unknownValue') }}</span>
+              <UnknownValue v-else data-unknown="true" />
               &rarr;
               <span v-if="carry.to !== null" :title="carry.to">{{ carry.to }}</span>
-              <span v-else data-unknown="true" class="italic text-slate-500">{{ t('common.unknownValue') }}</span>
+              <UnknownValue v-else data-unknown="true" />
             </p>
             <p class="truncate font-mono text-xs text-slate-400" style="font-variant-numeric: tabular-nums;">
               <span v-if="carry.volume !== null">{{ formatNumber(carry.volume, NUMBER_DECIMALS) }} m&sup3;</span>
-              <span v-else data-unknown="true" class="font-sans italic text-slate-500">{{ t('common.unknownValue') }}</span>
+              <UnknownValue v-else data-unknown="true" />
               <span v-if="carryEtaText(carry) !== null"> &middot; {{ carryEtaText(carry) }}</span>
             </p>
           </div>
