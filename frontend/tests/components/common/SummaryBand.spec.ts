@@ -83,7 +83,7 @@ describe('SummaryBand', () => {
   it('shows the loading skeleton for a loading cell', () => {
     const wrapper = mountBand([cell({ key: 'wallet', value: null, loading: true })])
 
-    expect(wrapper.get('[data-testid="summary-band-cell-wallet"] [aria-busy="true"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="summary-band-cell-wallet"] [aria-busy="true"]').exists()).toBe(true)
     expect(wrapper.find('.sr-only').exists()).toBe(false)
   })
 
