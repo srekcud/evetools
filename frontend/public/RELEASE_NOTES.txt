@@ -8,7 +8,7 @@ Version 0.35.1 (2026-12-23)
 
 ### Industrie
 - Etape Stations d'un projet : dans chaque type de travail, la station de
-  votre systeme favori s'affiche en premier ; le badge Recommandee reste sur
+  votre systeme favori s'affiche en premier ; le badge Recommande reste sur
   la moins chere
 - Etape Stations d'un projet nettement plus rapide a charger
 
