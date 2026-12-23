@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Service\Industry\Project\Haul;
 
 use App\Entity\Character;
+use App\Entity\CharacterStructureAccess as CharacterStructureAccessRow;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectJobMatch;
@@ -12,6 +13,7 @@ use App\Entity\IndustryStructureConfig;
 use App\Entity\Sde\MapSolarSystem;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
+use App\Enum\StructureAccessSource;
 use App\Enum\StructureAccessStatus;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CachedStructureRepository;
@@ -35,6 +37,7 @@ use App\Service\Industry\Project\PurchasesToDeliverBuilder;
 use App\Service\Industry\Project\StationQuantitiesSource;
 use App\Service\Industry\Project\StationQuantity;
 use App\Service\Industry\Project\StructureAccess\CharacterStructureAccess;
+use App\Service\Industry\Project\StructureAccess\CharacterStructureProofs;
 use App\Service\Industry\Project\Transfer\ProjectStationTransfers;
 use App\Service\Industry\Project\Transfer\TransferLegStateCalculator;
 use App\Service\Industry\Project\TypeStationQuantities;
@@ -43,6 +46,7 @@ use App\Tests\Unit\Support\StubsPersonalStockReader;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Uid\Uuid;
 
 #[CoversClass(ProjectHaulLegs::class)]
 #[Group('issue-1364')]
@@ -62,7 +66,9 @@ final class ProjectHaulLegsTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->viewer = (new User())->addCharacter((new Character())->setEveCharacterId(self::CHARACTER_ONE));
+        $character = (new Character())->setEveCharacterId(self::CHARACTER_ONE);
+        (new \ReflectionProperty(Character::class, 'id'))->setValue($character, Uuid::v7());
+        $this->viewer = (new User())->addCharacter($character);
         $this->project = (new IndustryProject())->setOwner($this->viewer)->setName('Ishtar')->setStatus(ProjectStatus::InProgress);
         $this->structureA = (new IndustryStructureConfig())->setName('Azbel A')->setLocationId(self::STATION_A)->setSolarSystemId(30_000_001);
         $this->structureB = (new IndustryStructureConfig())->setName('Sotiyo B')->setLocationId(self::STATION_B)->setSolarSystemId(30_000_002);
@@ -209,6 +215,7 @@ final class ProjectHaulLegsTest extends TestCase
 
         $structureAccess = $this->createStub(CharacterStructureAccess::class);
         $structureAccess->method('statusOf')->willReturn(StructureAccessStatus::Granted);
+        $structureAccess->method('proofsOf')->willReturn($this->grantedProofsOfTheViewer());
 
         return new ProjectHaulLegs(
             $stationQuantities,
@@ -225,6 +232,18 @@ final class ProjectHaulLegsTest extends TestCase
             $structureRepository,
             new HaulLegsBuilder(),
         );
+    }
+
+    private function grantedProofsOfTheViewer(): CharacterStructureProofs
+    {
+        $rows = [];
+        foreach ($this->viewer->getCharacters() as $character) {
+            foreach ([self::STATION_A, self::STATION_B] as $locationId) {
+                $rows[CharacterStructureProofs::keyOf($character)][$locationId] = new CharacterStructureAccessRow($character, $locationId, StructureAccessStatus::Granted, StructureAccessSource::Esi, new \DateTimeImmutable('2026-11-20T08:00:00+00:00'));
+            }
+        }
+
+        return new CharacterStructureProofs($rows, []);
     }
 
     private function legsOf(HaulLegs $result): array
