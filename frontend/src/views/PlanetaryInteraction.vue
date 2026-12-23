@@ -10,6 +10,7 @@ import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import PiKpiCards from '@/components/planetary/PiKpiCards.vue'
 import PiAlertsBanner from '@/components/planetary/PiAlertsBanner.vue'
 import PiProductionTable from '@/components/planetary/PiProductionTable.vue'
+import PiSection from '@/components/planetary/PiSection.vue'
 import PiColonyCard from '@/components/planetary/PiColonyCard.vue'
 import PiSlotsBadge from '@/components/planetary/PiSlotsBadge.vue'
 import { useColonyNextActionText } from '@/composables/useColonyNextActionText'
@@ -377,23 +378,21 @@ async function toggleColony(colonyId: string): Promise<void> {
       <!-- ============ MAIN CONTENT ============ -->
       <template v-else-if="planetaryStore.colonies.length > 0">
 
-        <PiKpiCards
-          :total-colonies="statsData?.totalColonies ?? planetaryStore.colonies.length"
-          :total-characters="totalCharacterCount"
-          :active-extractors="statsData?.activeExtractors ?? null"
-          :expired-extractors="statsData?.expiredExtractors ?? null"
-          :total-extractors="statsData?.totalExtractors ?? null"
-          :expiring-extractors="statsData?.expiringExtractors ?? null"
-          :estimated-daily-isk="statsData?.estimatedDailyIsk ?? planetaryStore.totalDailyIsk"
-          :threshold-minutes="statsData?.expiryThresholdMinutes ?? null"
-          :updated="coloniesUpdated"
-        />
-
         <PiAlertsBanner
           :expired-colonies="planetaryStore.expiredColonies"
           :expiring-colonies="planetaryStore.expiringColonies"
           :threshold-minutes="statsData?.expiryThresholdMinutes ?? null"
         />
+
+        <div class="flex justify-end px-2">
+          <RouterLink
+            :to="{ name: 'settings', params: { section: 'notifications' } }"
+            class="text-xs text-slate-400 hover:text-cyan-300 hover:underline"
+            data-testid="pi-alert-settings-link"
+          >
+            {{ t('pi.alerts.settingsLink') }}
+          </RouterLink>
+        </div>
 
         <div
           v-if="hasUnknownColonyMaximum"
@@ -420,21 +419,6 @@ async function toggleColony(colonyId: string): Promise<void> {
           :title="t('industry.syncFailures.skillsTitle', skillsSyncFailures.length)"
           :failures="skillsSyncFailures"
           @dismiss="skillsSyncFailures = []"
-        />
-
-        <div class="flex justify-end px-2">
-          <RouterLink
-            :to="{ name: 'settings', params: { section: 'notifications' } }"
-            class="text-xs text-slate-400 hover:text-cyan-300 hover:underline"
-            data-testid="pi-alert-settings-link"
-          >
-            {{ t('pi.alerts.settingsLink') }}
-          </RouterLink>
-        </div>
-
-        <PiProductionTable
-          :production="planetaryStore.production"
-          :total-daily-isk="planetaryStore.totalDailyIsk"
         />
 
         <!-- ============ COLONIES GROUPS ============ -->
@@ -481,8 +465,9 @@ async function toggleColony(colonyId: string): Promise<void> {
             :title="chipCounts[filterId] === null ? t('pi.filters.refillUnknown') : undefined"
             :class="[
               'flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors',
-              colonyFilter === filterId ? 'bg-cyan-600 border-cyan-500 text-white' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white',
-              chipCounts[filterId] === 0 && colonyFilter !== filterId ? 'opacity-40' : '',
+              colonyFilter === filterId
+                ? 'bg-cyan-600 border-cyan-500 text-white'
+                : ['bg-slate-900 text-slate-400 hover:text-white', chipCounts[filterId] === 0 ? 'border-slate-800/50' : 'border-slate-800'],
             ]"
             @click="colonyFilter = filterId"
           >
@@ -497,8 +482,9 @@ async function toggleColony(colonyId: string): Promise<void> {
             :aria-pressed="colonyFilter === 'plan'"
             :class="[
               'flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors',
-              colonyFilter === 'plan' ? 'bg-emerald-600 border-emerald-500 text-white' : 'bg-slate-900 border-emerald-500/30 text-emerald-400 hover:text-white',
-              planChipCount === 0 && colonyFilter !== 'plan' ? 'opacity-40' : '',
+              colonyFilter === 'plan'
+                ? 'bg-emerald-600 border-emerald-500 text-white'
+                : ['bg-slate-900 text-emerald-400 hover:text-white', planChipCount === 0 ? 'border-emerald-500/15' : 'border-emerald-500/30'],
             ]"
             @click="colonyFilter = 'plan'"
           >
@@ -595,6 +581,33 @@ async function toggleColony(colonyId: string): Promise<void> {
             />
           </div>
         </div>
+
+        <PiKpiCards
+          :total-colonies="statsData?.totalColonies ?? planetaryStore.colonies.length"
+          :total-characters="totalCharacterCount"
+          :active-extractors="statsData?.activeExtractors ?? null"
+          :expired-extractors="statsData?.expiredExtractors ?? null"
+          :total-extractors="statsData?.totalExtractors ?? null"
+          :expiring-extractors="statsData?.expiringExtractors ?? null"
+          :estimated-daily-isk="statsData?.estimatedDailyIsk ?? planetaryStore.totalDailyIsk"
+          :threshold-minutes="statsData?.expiryThresholdMinutes ?? null"
+          :updated="coloniesUpdated"
+        />
+
+        <PiSection
+          v-if="planetaryStore.production.length > 0"
+          tab="colonies"
+          section-key="production"
+          :auto-collapse="true"
+          data-testid="pi-production-section"
+        >
+          <template #title>{{ t('pi.production.title') }}</template>
+          <PiProductionTable
+            :production="planetaryStore.production"
+            :total-daily-isk="planetaryStore.totalDailyIsk"
+            :embedded="true"
+          />
+        </PiSection>
 
         <PiTierLegend />
 

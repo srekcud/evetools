@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
 import { DEFAULT_PI_EXPIRY_THRESHOLD_MINUTES, usePlanetaryTimers } from '@/composables/usePlanetaryTimers'
 import { useTypeNames } from '@/composables/useTypeNames'
+import PiTimerSoonMark from '@/components/planetary/PiTimerSoonMark.vue'
 import type { FactoryProgress } from '@/stores/planetary'
 
 const props = withDefaults(defineProps<{
@@ -36,6 +37,7 @@ const colors = computed(() => getTimerColorClasses(timer.value.status))
       >
         {{ timer.formatted }}
       </span>
+      <PiTimerSoonMark :label="timer.statusLabel" />
     </div>
     <span class="text-slate-400 text-xs">
       {{ t('pi.colony.factoryProgress', {

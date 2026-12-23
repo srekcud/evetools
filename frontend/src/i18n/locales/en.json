@@ -1110,7 +1110,8 @@
       "piTiers": "PI Tiers",
       "moreThan24h": "> 24h",
       "lessThan24h": "< 24h",
-      "expired": "Expired"
+      "expired": "Expired",
+      "soon": "Soon"
     },
     "supply": {
       "inputs": "Inputs",
