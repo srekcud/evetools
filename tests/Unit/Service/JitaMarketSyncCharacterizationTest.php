@@ -83,6 +83,20 @@ final class JitaMarketSyncCharacterizationTest extends TestCase
         ], $this->esiUrlsWithoutPage($this->requestedEsiUrls));
     }
 
+    #[Group('issue-1534')]
+    public function testSyncShowsTheFreshOrderBooksToAServiceThatReadAnAbsentOrderBookBefore(): void
+    {
+        $service = $this->createSyncService([self::TRITANIUM], [
+            $this->theForgeOrdersRoute(self::TRITANIUM) => [$this->tritaniumOrders()],
+        ]);
+        $this->assertNull($service->getPrice(self::TRITANIUM));
+
+        $service->syncJitaMarket();
+
+        $this->assertSame(3.875, $service->getPrice(self::TRITANIUM));
+        $this->assertSame([['price' => 3.375, 'volume' => 5300], ['price' => 3.25, 'volume' => 800]], $service->getBuyOrders(self::TRITANIUM));
+    }
+
     public function testSyncReadsTheUnionOfIndustryMaterialsOresReprocessOutputsPlanetaryCommoditiesAndManufacturableProductsOnce(): void
     {
         $connection = $this->createStub(Connection::class);
