@@ -8,6 +8,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\User;
 use App\Repository\IndustryProjectParticipantRepository;
+use App\Service\Memory\ReadScopeMemory;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
 final readonly class UserActionReader
@@ -21,6 +22,7 @@ final readonly class UserActionReader
         private iterable $sources,
         private CharacterPositions $positions,
         private PlacedActionSorter $sorter,
+        private ReadScopeMemory $memory,
     ) {
     }
 
@@ -29,12 +31,14 @@ final readonly class UserActionReader
      */
     public function ofUser(User $user): array
     {
-        $projects = array_values(array_map(
-            static fn (IndustryProjectParticipant $membership): IndustryProject => $membership->getProject(),
-            $this->memberRepository->findAcceptedWithProjectsByUser($user),
-        ));
+        return $this->memory->within(function () use ($user): array {
+            $projects = array_values(array_map(
+                static fn (IndustryProjectParticipant $membership): IndustryProject => $membership->getProject(),
+                $this->memberRepository->findAcceptedWithProjectsByUser($user),
+            ));
 
-        return $this->locate($projects, $user);
+            return $this->locate($projects, $user);
+        });
     }
 
     /**
@@ -42,7 +46,7 @@ final readonly class UserActionReader
      */
     public function ofProject(User $user, IndustryProject $project): array
     {
-        return $this->locate([$project], $user);
+        return $this->memory->within(fn (): array => $this->locate([$project], $user));
     }
 
     /**
@@ -52,16 +56,18 @@ final readonly class UserActionReader
      */
     public function countsOfProject(IndustryProject $project, array $users): array
     {
-        $counts = [];
-        foreach ($users as $user) {
-            $count = 0;
-            foreach ($this->sources as $source) {
-                $count += \count($source->actionsOf($project, $user));
+        return $this->memory->within(function () use ($project, $users): array {
+            $counts = [];
+            foreach ($users as $user) {
+                $count = 0;
+                foreach ($this->sources as $source) {
+                    $count += \count($source->actionsOf($project, $user));
+                }
+                $counts[] = $count;
             }
-            $counts[] = $count;
-        }
 
-        return $counts;
+            return $counts;
+        });
     }
 
     /**
