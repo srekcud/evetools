@@ -16,11 +16,13 @@ export type BulkLineRequest = {
   copies: number
 }
 
-export type BulkLineRejection = 'format' | 'materialEfficiency' | 'timeEfficiency' | 'runs' | 'copies'
+export type BulkLineRejection = 'format' | 'materialEfficiency' | 'timeEfficiency' | 'runs' | 'copies' | 'copiesSyntax'
+
+export type BulkFaultyField = 'materialEfficiency' | 'timeEfficiency' | 'runs' | 'copies' | 'copiesSyntax'
 
 export type ParsedBulkLine =
   | { request: BulkLineRequest }
-  | { rejection: BulkLineRejection }
+  | { rejection: BulkLineRejection; faultyField?: BulkFaultyField; faultyToken?: string; correctedLine?: string }
 
 export function splitBulkLines(text: string): string[] {
   return text

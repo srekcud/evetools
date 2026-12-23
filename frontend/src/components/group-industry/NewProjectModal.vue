@@ -504,6 +504,7 @@ function acceptSuggestion(index: number) {
 function bulkRejectionMessage(rejection: BulkLineRejection): string {
   switch (rejection) {
     case 'format':
+    case 'copiesSyntax':
       return t('groupIndustry.modals.newProject.bulkInvalidFormat')
     case 'materialEfficiency':
       return t('groupIndustry.modals.newProject.bulkInvalidMaterialEfficiency', { max: MAXIMUM_MATERIAL_EFFICIENCY })

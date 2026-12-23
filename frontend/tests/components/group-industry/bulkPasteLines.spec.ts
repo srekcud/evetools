@@ -27,7 +27,7 @@ describe('parseBulkLine blueprint copies', () => {
     ['zero copies', 'Ogre II 2 4 x10 *0'],
     ['more copies than the maximum', `Ogre II 2 4 x10 *${MAXIMUM_BLUEPRINT_COPIES + 1}`],
   ])('rejects %s with the copies reason', (_label, line) => {
-    expect(parseBulkLine(line)).toEqual({ rejection: 'copies' })
+    expect(parseBulkLine(line)).toEqual({ rejection: 'copies', faultyField: 'copies' })
   })
 
   it.each([
@@ -39,6 +39,35 @@ describe('parseBulkLine blueprint copies', () => {
   })
 
   it('keeps the other rejections ahead of the copies when several fields are wrong', () => {
-    expect(parseBulkLine('Ogre II 11 4 x10 *0')).toEqual({ rejection: 'materialEfficiency' })
+    expect(parseBulkLine('Ogre II 11 4 x10 *0')).toEqual({ rejection: 'materialEfficiency', faultyField: 'materialEfficiency' })
+  })
+})
+
+describe('parseBulkLine misspelled blueprint copies', () => {
+  it.each([
+    ['square brackets', 'Nomad 5 10 1 [3]', '[3]', 'Nomad 5 10 1 *3'],
+    ['parentheses, keeping the x of the runs', 'Nomad 5 10 x1 (3)', '(3)', 'Nomad 5 10 x1 *3'],
+    ['spaces inside the brackets, on an item name with digits', 'Ogre II 2 4 x10 [ 5 ]', '[ 5 ]', 'Ogre II 2 4 x10 *5'],
+  ])('rejects copies written with %s and proposes the line with a star', (_label, line, faultyToken, correctedLine) => {
+    expect(parseBulkLine(line)).toEqual({ rejection: 'copiesSyntax', faultyField: 'copiesSyntax', faultyToken, correctedLine })
+  })
+
+  it('rejects the efficiency before the copies syntax when both are wrong', () => {
+    expect(parseBulkLine('Ishtar 12 8 x50 [3]')).toEqual({ rejection: 'materialEfficiency', faultyField: 'materialEfficiency' })
+  })
+})
+
+describe('parseBulkLine faulty field', () => {
+  it.each([
+    ['Ishtar 12 8 x50', 'materialEfficiency'],
+    ['Ferox 2 21 x100', 'timeEfficiency'],
+    ['Ferox 2 4 x0', 'runs'],
+    ['Ferox 2 4 x10 *101', 'copies'],
+  ])('points the field of the rejected line %s', (line, faultyField) => {
+    expect(parseBulkLine(line)).toEqual({ rejection: faultyField, faultyField })
+  })
+
+  it('points no field for a line that does not follow the format', () => {
+    expect(parseBulkLine('Ferox lots of runs')).toEqual({ rejection: 'format' })
   })
 })
