@@ -57,6 +57,22 @@ final class ProjectWorkStationChoicesTest extends TestCase
         self::assertSame($stored, $this->project->getWorkStations());
     }
 
+    public function testApplyOfTheStationAlreadyStoredReadsNoPlanAndAdvisesNothing(): void
+    {
+        $this->storeTheStation(self::WORKSHOP_STRUCTURE_ID);
+        $this->projectService->expects($this->never())->method('planOf');
+        $this->projectService->expects($this->never())->method('structuresOf');
+
+        self::assertFalse($this->choices->apply($this->project, [self::COMPONENTS_WORK => self::WORKSHOP_STRUCTURE_ID]));
+    }
+
+    public function testApplyOfNullForAWorkTypeWithoutStoredStationReadsNoPlan(): void
+    {
+        $this->projectService->expects($this->never())->method('planOf');
+
+        self::assertFalse($this->choices->apply($this->project, [self::COMPONENTS_WORK => null]));
+    }
+
     public function testApplyOfNoRequestAtAllChangesNothingAndReadsNoPlan(): void
     {
         $this->projectService->expects($this->never())->method('planOf');
