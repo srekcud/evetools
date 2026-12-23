@@ -114,9 +114,7 @@ describe('ProjectSetupStations', () => {
       isChecked(wrapper, `station-radio-components-${COMPONENTS_RECOMMENDED_ID}`),
       isChecked(wrapper, `station-radio-components-${COMPONENTS_ALTERNATIVE_ID}`),
     ]
-    await click(wrapper, `station-radio-reaction-${REACTION_RECOMMENDED_ID}`)
-
-    expect({
+    const shown = {
       rows: [byTestId(wrapper, 'station-row-reaction').exists(), byTestId(wrapper, 'station-row-components').exists()],
       cards: [
         textOf(wrapper, `station-card-reaction-${REACTION_RECOMMENDED_ID}`).includes(STATION_NAMES[REACTION_RECOMMENDED_ID]),
@@ -130,6 +128,11 @@ describe('ProjectSetupStations', () => {
         byTestId(wrapper, `station-recommended-components-${COMPONENTS_RECOMMENDED_ID}`).exists(),
         byTestId(wrapper, `station-recommended-components-${COMPONENTS_ALTERNATIVE_ID}`).exists(),
       ],
+    }
+    await click(wrapper, `station-radio-reaction-${REACTION_RECOMMENDED_ID}`)
+
+    expect({
+      shown,
       checked,
       totalShows165: digitsOf(textOf(wrapper, 'stations-total')).includes('165'),
       stationsListed: [
@@ -139,9 +142,7 @@ describe('ProjectSetupStations', () => {
       emitted: wrapper.emitted('update:picks'),
       rawKey: RAW_TRANSLATION_KEY.test(wrapper.text()),
     }).toEqual({
-      rows: [true, true],
-      cards: [true, true, true, true],
-      recommendedBadges: [true, false, true, false],
+      shown: { rows: [true, true], cards: [true, true, true, true], recommendedBadges: [true, false, true, false] },
       checked: [false, true, false, true],
       totalShows165: true,
       stationsListed: [true, true],
@@ -744,6 +745,26 @@ describe('ProjectSetupStations six stations per work type and collapse on the ch
       opened: { cards: FIRST_SIX, changeExists: false, toggle: 'Show 3 more stations' },
       expandedToggle: 'Show less',
       change: 'Change (9 stations)',
+    })
+  })
+
+  it('collapses a type of two stations on the chosen card with a change button counting both, reopens it, and never collapses a type of one station', async () => {
+    const wrapper = mountStations(projectWorkStations([reactionType(), manyStationsReactionType(1, { workType: 'components' })]), {})
+    const cardIdsOf = (workType: string) => wrapper.findAll(`[data-testid^="station-card-${workType}-"]`).map(card => card.attributes('data-testid'))
+
+    await click(wrapper, `station-radio-reaction-${REACTION_ALTERNATIVE_ID}`)
+    await wrapper.setProps({ picks: { reaction: REACTION_ALTERNATIVE_ID } })
+    const collapsed = { cards: cardIdsOf('reaction'), change: textOf(wrapper, 'station-change-reaction') }
+    await click(wrapper, 'station-radio-components-5001')
+    await wrapper.setProps({ picks: { reaction: REACTION_ALTERNATIVE_ID, components: '5001' } })
+    const single = { cards: cardIdsOf('components'), changeExists: byTestId(wrapper, 'station-change-components').exists() }
+    await click(wrapper, 'station-change-reaction')
+
+    expect({ collapsed, single, reopened: cardIdsOf('reaction'), changeAfterReopen: byTestId(wrapper, 'station-change-reaction').exists() }).toEqual({
+      collapsed: { cards: [`station-card-reaction-${REACTION_ALTERNATIVE_ID}`], change: 'Changer (2 stations)' },
+      single: { cards: ['station-card-components-5001'], changeExists: false },
+      reopened: [`station-card-reaction-${REACTION_RECOMMENDED_ID}`, `station-card-reaction-${REACTION_ALTERNATIVE_ID}`],
+      changeAfterReopen: false,
     })
   })
 })
