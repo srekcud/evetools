@@ -1,6 +1,6 @@
 export type PriceFreshnessSource = 'market-jita' | 'cost-indices' | 'adjusted-prices'
 
-export type ModuleFreshnessSource = 'pi-colonies' | 'mining' | 'pve' | 'assets'
+export type ModuleFreshnessSource = 'pi-colonies' | 'mining' | 'pve' | 'assets' | 'character'
 
 export type DataFreshnessSource = PriceFreshnessSource | ModuleFreshnessSource
 
