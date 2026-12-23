@@ -51,7 +51,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 512M
+          memory: 768M
 
   worker:
     image: ghcr.io/srekcud/evetools-app:${APP_VERSION:?set APP_VERSION, e.g. V0.14}
