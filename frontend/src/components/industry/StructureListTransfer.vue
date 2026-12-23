@@ -187,7 +187,7 @@ async function applyImport() {
             class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-200 text-xs font-mono"
           />
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" class="px-3 py-1.5 btn-primary text-sm" @click="copyExport">
+            <button type="button" class="px-3 py-1.5 btn-primary text-sm font-normal" @click="copyExport">
               {{ t('common.actions.copy') }}
             </button>
             <button type="button" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-slate-100 text-sm" @click="downloadExport">
@@ -274,7 +274,7 @@ async function applyImport() {
             type="button"
             data-testid="structure-import-apply"
             :disabled="busy || !hasSelection"
-            class="px-3 py-1.5 btn-primary text-sm"
+            class="px-3 py-1.5 btn-primary disabled:opacity-50 text-sm"
             @click="applyImport"
           >
             {{ t('industry.structures.transfer.apply', { count: selectedIndexes.size }) }}

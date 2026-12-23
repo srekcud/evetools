@@ -219,7 +219,7 @@ watch(characterOptions, options => {
           type="button"
           data-testid="pi-supply-copy"
           :disabled="copyLines.length === 0"
-          class="btn-primary px-4 py-2 text-sm"
+          class="btn-primary px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50"
           @click="copyTotals"
         >
           {{ copied ? t('pi.supply.copied') : t('pi.supply.copy') }}

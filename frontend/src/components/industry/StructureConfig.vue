@@ -910,7 +910,7 @@ watch(
           <button
             @click="saveStructure"
             :disabled="!formName.trim() || isFacilityTaxRateOutOfRange"
-            class="px-4 py-2 btn-primary text-sm"
+            class="px-4 py-2 btn-primary disabled:bg-slate-600 disabled:cursor-not-allowed text-sm"
           >
             {{ editingStructure ? t('common.actions.save') : t('common.actions.add') }}
           </button>

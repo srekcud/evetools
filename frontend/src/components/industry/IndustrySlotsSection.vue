@@ -311,7 +311,7 @@ onMounted(() => {
           <span v-if="nextJobsSyncAt !== null" data-testid="jobs-sync-next" class="text-slate-400">&middot; {{ t('industry.slots.jobsSyncNext', { time: formatTime(nextJobsSyncAt) }) }}</span>
         </span>
         <button
-          class="flex items-center gap-2 px-4 py-2 btn-primary text-sm"
+          class="flex items-center gap-2 px-4 py-2 btn-primary text-sm transition-colors"
           :disabled="slotsStore.loading"
           @click="slotsStore.fetchSlots()"
         >
@@ -338,7 +338,7 @@ onMounted(() => {
         </span>
       </div>
       <button
-        class="px-3 py-1.5 btn-warning text-xs"
+        class="px-3 py-1.5 btn-warning text-xs transition-colors"
         @click="navigateToSettings"
       >
         {{ t('industry.slots.syncSkills') }}

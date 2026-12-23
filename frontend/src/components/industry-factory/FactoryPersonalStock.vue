@@ -84,7 +84,7 @@ onMounted(() => store.fetchPersonalContainers())
       <button
         type="button"
         data-testid="factory-container-declare"
-        class="px-3 py-1.5 btn-primary text-sm"
+        class="px-3 py-1.5 btn-primary disabled:opacity-50 text-sm transition-colors"
         :disabled="itemId === null"
         @click="declare"
       >{{ t('industryFactory.personalStock.declare') }}</button>

@@ -123,7 +123,7 @@ async function submit(): Promise<void> {
           type="button"
           data-testid="allocation-submit"
           :disabled="!isFormValid || isSubmitting"
-          class="btn-primary px-4 py-2 text-sm"
+          class="btn-primary px-4 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50"
           @click="submit"
         >{{ t('groupIndustry.bom.allocation.submit') }}</button>
       </div>

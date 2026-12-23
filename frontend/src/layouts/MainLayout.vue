@@ -332,7 +332,7 @@ const logout = async () => {
         <template #footer>
           <button
             @click="showReleaseNotes = false"
-            class="px-4 py-2 btn-primary text-sm"
+            class="px-4 py-2 btn-primary text-sm transition-colors"
           >
             {{ t('common.actions.close') }}
           </button>

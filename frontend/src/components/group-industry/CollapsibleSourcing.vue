@@ -29,7 +29,7 @@ const { t } = useI18n()
       <button
         type="button"
         data-testid="sourcing-open-chain"
-        class="btn-primary px-3 py-1.5 text-sm"
+        class="btn-primary px-3 py-1.5 text-sm hover:-translate-y-px"
         @click="$emit('openChain')"
       >
         {{ t('groupIndustry.sourcingDone.openChain') }}

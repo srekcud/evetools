@@ -82,7 +82,7 @@ const sitesCompression = computed<MiningCompression | null>(() => {
         <button
           type="button"
           data-testid="operation-site-create"
-          class="btn-primary px-3 py-1.5 text-sm"
+          class="rounded-md btn-primary px-3 py-1.5 text-sm"
           @click="openCreate(false)"
         >{{ t('miningOperationSites.create') }}</button>
       </div>

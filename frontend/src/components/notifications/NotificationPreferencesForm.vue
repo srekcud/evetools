@@ -217,7 +217,7 @@ onMounted(async () => {
     <button
       @click="save"
       :disabled="isSaving"
-      class="px-4 py-2 btn-primary text-sm flex items-center gap-2"
+      class="px-4 py-2 btn-primary disabled:bg-slate-700 disabled:text-slate-500 text-sm transition-colors flex items-center gap-2"
     >
       <LoadingSpinner v-if="isSaving" size="sm" />
       {{ t('notificationHub.settingsModal.save') }}

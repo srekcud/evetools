@@ -147,7 +147,7 @@ function handleShareDiscord(): void {
       <!-- Add button -->
       <button
         @click="emit('add')"
-        class="px-4 py-2 btn-primary text-sm flex items-center gap-2"
+        class="px-4 py-2 btn-primary text-sm flex items-center gap-2 transition-colors"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>

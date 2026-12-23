@@ -211,45 +211,33 @@
 }
 
 @utility btn-primary {
-  @apply rounded-sm border border-cyan-500 bg-cyan-600 font-display font-semibold uppercase tracking-wider text-white transition-colors
-    not-disabled:hover:bg-cyan-800 not-disabled:hover:shadow-[0_0_12px_rgb(6_182_212/0.5)]
-    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300
-    disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+  @apply rounded-lg bg-cyan-600 font-medium text-white transition-all hover:bg-cyan-500
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300;
 }
 
 @utility btn-secondary {
-  @apply rounded-sm border border-slate-600 bg-transparent font-display font-semibold uppercase tracking-wider text-slate-200 transition-colors
-    not-disabled:hover:border-slate-500 not-disabled:hover:bg-slate-800
-    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300
-    disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+  @apply rounded-lg bg-slate-700 font-medium text-slate-200 transition-all hover:bg-slate-600
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300;
 }
 
 @utility btn-danger {
-  @apply rounded-sm border border-red-500 bg-red-600 font-display font-semibold uppercase tracking-wider text-white transition-colors
-    not-disabled:hover:bg-red-700 not-disabled:hover:shadow-[0_0_12px_rgb(239_68_68/0.5)]
-    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-300
-    disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+  @apply rounded-lg bg-red-600 font-medium text-white transition-all hover:bg-red-500
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-300;
 }
 
 @utility btn-ghost {
-  @apply rounded-sm border border-transparent bg-transparent font-display font-semibold uppercase tracking-wider text-slate-300 transition-colors
-    not-disabled:hover:bg-slate-800 not-disabled:hover:text-slate-100
-    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300
-    disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+  @apply rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-200
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300;
 }
 
 @utility btn-success {
-  @apply rounded-sm border border-emerald-400 bg-emerald-500 font-display font-semibold uppercase tracking-wider text-slate-950 transition-colors
-    not-disabled:hover:bg-emerald-400 not-disabled:hover:shadow-[0_0_12px_rgb(16_185_129/0.5)]
-    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300
-    disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+  @apply rounded-lg bg-emerald-600 font-medium text-white transition-all hover:bg-emerald-500
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300;
 }
 
 @utility btn-warning {
-  @apply rounded-sm border border-amber-400 bg-amber-500 font-display font-semibold uppercase tracking-wider text-slate-950 transition-colors
-    not-disabled:hover:bg-amber-400 not-disabled:hover:shadow-[0_0_12px_rgb(245_158_11/0.5)]
-    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300
-    disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+  @apply rounded-lg bg-amber-600 font-medium text-white transition-all hover:bg-amber-500
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300;
 }
 
 @utility hud-hex {
