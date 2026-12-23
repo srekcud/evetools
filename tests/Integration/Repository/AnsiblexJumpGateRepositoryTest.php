@@ -92,8 +92,37 @@ final class AnsiblexJumpGateRepositoryTest extends IntegrationTestCase
         self::assertArrayNotHasKey(91000015, $graph);
     }
 
-    private function createGate(int $ownerAllianceId, int $sourceSystemId, int $destinationSystemId, bool $active = true): void
+    public function testAdjacencyListSeenSinceDropsTheGatesNotSeenSinceThatDateAndKeepsTheRecentOnes(): void
     {
+        $this->createGate(self::OWN_ALLIANCE_ID, 91000021, 91000022, true, new \DateTimeImmutable('-1 day'));
+        $this->createGate(self::OWN_ALLIANCE_ID, 91000023, 91000024, true, new \DateTimeImmutable('-10 days'));
+        $this->flushAndClear();
+
+        $graph = $this->repository->getAdjacencyList(self::OWN_ALLIANCE_ID, new \DateTimeImmutable('-7 days'));
+
+        self::assertSame([
+            91000021 => [91000022],
+            91000022 => [91000021],
+        ], $graph);
+    }
+
+    public function testAdjacencyListWithoutSeenSinceKeepsGatesWhateverTheirLastSeenDate(): void
+    {
+        $this->createGate(self::OWN_ALLIANCE_ID, 91000031, 91000032, true, new \DateTimeImmutable('-30 days'));
+        $this->flushAndClear();
+
+        $graph = $this->repository->getAdjacencyList(self::OWN_ALLIANCE_ID);
+
+        self::assertSame([91000032], $graph[91000031]);
+    }
+
+    private function createGate(
+        int $ownerAllianceId,
+        int $sourceSystemId,
+        int $destinationSystemId,
+        bool $active = true,
+        ?\DateTimeImmutable $lastSeenAt = null,
+    ): void {
         $gate = (new AnsiblexJumpGate())
             ->setStructureId(self::$nextStructureId++)
             ->setName('Scoped Bridge')
@@ -103,7 +132,7 @@ final class AnsiblexJumpGateRepositoryTest extends IntegrationTestCase
             ->setDestinationSolarSystemName('Destination')
             ->setOwnerAllianceId($ownerAllianceId)
             ->setIsActive($active)
-            ->setLastSeenAt(new \DateTimeImmutable('-1 hour'));
+            ->setLastSeenAt($lastSeenAt ?? new \DateTimeImmutable('-1 hour'));
         $this->em->persist($gate);
     }
 

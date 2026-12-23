@@ -6,6 +6,7 @@ namespace App\Industry\Infrastructure\Sde;
 
 use App\Industry\Application\JumpDistances;
 use App\Repository\Sde\MapSolarSystemJumpRepository;
+use App\Service\Intel\ShortestJumps;
 use Symfony\Contracts\Service\ResetInterface;
 
 final class SdeJumpDistances implements JumpDistances, ResetInterface
@@ -47,22 +48,6 @@ final class SdeJumpDistances implements JumpDistances, ResetInterface
             return [];
         }
 
-        $jumpsTo = [$fromSolarSystemId => self::JUMPS_WITHIN_A_SYSTEM];
-        $frontier = [$fromSolarSystemId];
-        while ([] !== $frontier) {
-            $nextFrontier = [];
-            foreach ($frontier as $solarSystemId) {
-                foreach ($this->adjacencyList[$solarSystemId] ?? [] as $neighborId) {
-                    if (\array_key_exists($neighborId, $jumpsTo)) {
-                        continue;
-                    }
-                    $jumpsTo[$neighborId] = $jumpsTo[$solarSystemId] + 1;
-                    $nextFrontier[] = $neighborId;
-                }
-            }
-            $frontier = $nextFrontier;
-        }
-
-        return $jumpsTo;
+        return ShortestJumps::from($this->adjacencyList, $fromSolarSystemId);
     }
 }

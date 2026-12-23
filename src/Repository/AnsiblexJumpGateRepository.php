@@ -69,11 +69,11 @@ class AnsiblexJumpGateRepository extends ServiceEntityRepository
     }
 
     /**
-     * Get the adjacency list for pathfinding (active gates only, owned by the alliance when one is given).
+     * Get the adjacency list for pathfinding (active gates only, owned by the alliance when one is given, seen since the given date when one is given).
      *
      * @return array<int, int[]> Map of solarSystemId => [connectedSystemIds]
      */
-    public function getAdjacencyList(?int $allianceId = null): array
+    public function getAdjacencyList(?int $allianceId = null, ?\DateTimeImmutable $seenSince = null): array
     {
         $queryBuilder = $this->createQueryBuilder('a')
             ->select('a.sourceSolarSystemId, a.destinationSolarSystemId')
@@ -84,6 +84,12 @@ class AnsiblexJumpGateRepository extends ServiceEntityRepository
             $queryBuilder
                 ->andWhere('a.ownerAllianceId = :allianceId')
                 ->setParameter('allianceId', $allianceId);
+        }
+
+        if (null !== $seenSince) {
+            $queryBuilder
+                ->andWhere('a.lastSeenAt >= :seenSince')
+                ->setParameter('seenSince', $seenSince);
         }
 
         $gates = $queryBuilder->getQuery()->getArrayResult();
