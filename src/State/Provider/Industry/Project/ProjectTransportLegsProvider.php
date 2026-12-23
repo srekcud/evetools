@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\Project\ProjectTransportLegsResource;
 use App\Entity\User;
+use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Industry\Project\Haul\HaulLeg;
 use App\Service\Industry\Project\Haul\HaulLine;
@@ -29,6 +30,7 @@ final readonly class ProjectTransportLegsProvider implements ProviderInterface
         private IndustryProjectRepository $projectRepository,
         private ProjectAccessChecker $accessChecker,
         private ProjectHaulLegs $haulLegs,
+        private IndustryProjectParticipantRepository $participantRepository,
     ) {
     }
 
@@ -46,6 +48,7 @@ final readonly class ProjectTransportLegsProvider implements ProviderInterface
 
         $this->accessChecker->assertAcceptedMember($user, $project);
 
+        $this->participantRepository->loadBomLineCollections([$project], ['jobMatches', 'purchases']);
         $haulLegs = $this->haulLegs->of($project, $user);
         $resource = new ProjectTransportLegsResource();
         $resource->id = $project->getId()->toRfc4122();

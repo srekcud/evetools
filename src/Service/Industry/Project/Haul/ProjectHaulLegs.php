@@ -20,6 +20,7 @@ use App\Service\Industry\Project\ProjectContainerStations;
 use App\Service\Industry\Project\PurchasesToDeliverBuilder;
 use App\Service\Industry\Project\StationQuantitiesSource;
 use App\Service\Industry\Project\StructureAccess\CharacterStructureAccess;
+use App\Service\Industry\Project\StructureAccess\StructureIds;
 use App\Service\Industry\Project\Transfer\ProjectStationTransfers;
 use App\Service\Industry\Project\Transfer\StationTransferReading;
 use App\Service\Industry\Project\Transfer\TransferLegState;
@@ -250,10 +251,17 @@ final readonly class ProjectHaulLegs
      */
     private function accessOf(array $characters, array $places): array
     {
+        if ([] === $characters) {
+            return [];
+        }
+
+        $proofs = $this->structureAccess->proofsOf($characters);
         $access = [];
         foreach ($characters as $character) {
             foreach (array_keys($places) as $locationId) {
-                $access[$character->getEveCharacterId()][$locationId] = $this->structureAccess->statusOf($character, $locationId);
+                $access[$character->getEveCharacterId()][$locationId] = StructureIds::isStructure($locationId)
+                    ? $proofs->statusOf($character, $locationId)
+                    : StructureAccessStatus::Granted;
             }
         }
 

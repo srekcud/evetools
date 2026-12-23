@@ -12,6 +12,7 @@ use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\PersistentCollection;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -251,23 +252,34 @@ class IndustryProjectParticipantRepository extends ServiceEntityRepository
 
     /**
      * @param IndustryProject[] $projects
+     * @param list<string>      $collections
      */
-    public function loadBomLineCollections(array $projects): void
+    public function loadBomLineCollections(array $projects, array $collections = ['jobMatches', 'marks']): void
     {
-        if ($projects === []) {
-            return;
-        }
+        $lines = array_merge(...array_map(static fn (IndustryProject $project): array => $project->getBomItems()->toArray(), array_values($projects)));
 
-        foreach (['jobMatches', 'marks'] as $collection) {
+        foreach ($collections as $collection) {
+            $unread = array_values(array_filter($lines, fn (IndustryProjectBomLine $line): bool => !$this->isCollectionInitialized($line, $collection)));
+            if ([] === $unread) {
+                continue;
+            }
+
             $this->getEntityManager()->createQueryBuilder()
                 ->select('line', 'c')
                 ->from(IndustryProjectBomLine::class, 'line')
                 ->leftJoin('line.'.$collection, 'c')
-                ->andWhere('line.project IN (:projects)')
-                ->setParameter('projects', $projects)
+                ->andWhere('line IN (:lines)')
+                ->setParameter('lines', $unread)
                 ->getQuery()
                 ->getResult();
         }
+    }
+
+    private function isCollectionInitialized(IndustryProjectBomLine $line, string $collection): bool
+    {
+        $value = $this->getEntityManager()->getClassMetadata(IndustryProjectBomLine::class)->getFieldValue($line, $collection);
+
+        return !$value instanceof PersistentCollection || $value->isInitialized();
     }
 
     /**
