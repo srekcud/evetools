@@ -7205,7 +7205,70 @@
     "replaced": {
       "mining": "The mining companion was closed: the browser allows only one detached window per tab.",
       "group": "The group companion was closed: the browser allows only one detached window per tab.",
-      "pi": "The PI companion was closed: the browser allows only one detached window per tab."
+      "pi": "The PI companion was closed: the browser allows only one detached window per tab.",
+      "intel": "The Intel companion was closed: the browser allows only one detached window per tab."
+    }
+  },
+  "intelCompanion": {
+    "windowTitle": "EVE Tools · Intel companion",
+    "openTitle": "Open the Intel companion in a detached window (key D)",
+    "detach": "Detach",
+    "sizeGroup": "Window size",
+    "sizes": {
+      "bar": "Bar",
+      "compact": "Compact",
+      "detail": "Detail"
+    },
+    "sizesShort": {
+      "bar": "B",
+      "compact": "C",
+      "detail": "D"
+    },
+    "jumps": "{count} jumps | {count} jump | {count} jumps",
+    "header": {
+      "positionUnknown": "position unknown",
+      "character": "Character",
+      "noCharacter": "No character: add one in the Characters page."
+    },
+    "reader": {
+      "live": "live",
+      "permission": "permission required",
+      "stopped": "reading stopped"
+    },
+    "threat": {
+      "none": "No threat reported",
+      "route": "Route",
+      "routeTitle": "Set the route to {system} in game"
+    },
+    "bar": {
+      "headlineTitle": "Jumps · system · hostiles · age"
+    },
+    "map": {
+      "hidden": "Map hidden: the position of the character is unknown.",
+      "focusedOn": "Map centered on {system}",
+      "recenter": "My system"
+    },
+    "reports": {
+      "focus": "Center the map on {system}"
+    },
+    "bridges": {
+      "title": "Bridges within {count} jumps",
+      "empty": "No bridge within {count} jumps.",
+      "routeTo": "Set the route to the bridge at {system} in game"
+    },
+    "characters": {
+      "routeFailed": "The distance to the threat could not be computed: {cause}"
+    },
+    "folder": {
+      "none": "No Chatlogs folder chosen yet.",
+      "mainWindow": "The folder is chosen from the main window, in Intel > Sources.",
+      "choose": "Open Intel > Sources"
+    },
+    "alerts": {
+      "soundOff": "sound alerts off",
+      "mute": "Mute",
+      "muted": "Muted",
+      "muteTitle": "Mute the alert sound until this session ends"
     }
   },
   "piCompanion": {

@@ -1,0 +1,147 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import IntelCompanionBar from '@/components/intel/IntelCompanionBar.vue'
+import IntelCompanionBridges from '@/components/intel/IntelCompanionBridges.vue'
+import IntelCompanionCharacters from '@/components/intel/IntelCompanionCharacters.vue'
+import IntelCompanionFolderPanel, { type IntelCompanionFolderReason } from '@/components/intel/IntelCompanionFolderPanel.vue'
+import IntelCompanionFooter from '@/components/intel/IntelCompanionFooter.vue'
+import IntelCompanionHeader, { type IntelCompanionReaderStatus } from '@/components/intel/IntelCompanionHeader.vue'
+import IntelCompanionReports from '@/components/intel/IntelCompanionReports.vue'
+import IntelCompanionThreat from '@/components/intel/IntelCompanionThreat.vue'
+import IntelMapSvg from '@/components/intel/IntelMapSvg.vue'
+import IntelOriginStats from '@/components/intel/IntelOriginStats.vue'
+import { BUTTON_ACCENT_CLASS, BUTTON_SMALL_CLASS } from '@/components/intel/intelStyles'
+import { useIntelAlertSettings } from '@/composables/useIntelAlertSettings'
+import { useIntelCompanionDetail } from '@/composables/useIntelCompanionDetail'
+import { useIntelCompanionView } from '@/composables/useIntelCompanionView'
+import { useIntelReader } from '@/composables/useIntelReader'
+import { useOpenWindow } from '@/composables/useOpenWindow'
+import type { IntelCompanionSizeKey } from '@/intel/intelCompanionSize'
+import { useIntelCompanionStore } from '@/stores/intelCompanion'
+import type { IntelSystemStat } from '@/types/intel'
+
+const props = withDefaults(defineProps<{ size: IntelCompanionSizeKey; notice?: string | null }>(), { notice: null })
+const emit = defineEmits<{ 'set-size': [size: IntelCompanionSizeKey]; 'open-sources': [] }>()
+
+const { t } = useI18n()
+const companion = useIntelCompanionStore()
+const view = useIntelCompanionView()
+const { supported, state, errorCause } = useIntelReader()
+const { alertSettings } = useIntelAlertSettings()
+const { openWaypoint } = useOpenWindow()
+
+const routeFeedback = ref<string | null>(null)
+const noStats = new Map<number, IntelSystemStat>()
+const noAvoided: number[] = []
+
+const isBar = computed(() => props.size === 'bar')
+const isDetail = computed(() => props.size === 'detail')
+const threatSolarSystemId = computed(() => (view.threat.value === null ? null : view.threat.value.report.system.id))
+const detail = useIntelCompanionDetail({
+  enabled: isDetail,
+  characterSolarSystemId: view.characterSolarSystemId,
+  threatSolarSystemId,
+  ownCharacters: view.ownCharacters,
+})
+
+const readerStatus = computed<IntelCompanionReaderStatus>(() => {
+  if (state.value === 'reading') return 'live'
+  return state.value === 'needs-permission' ? 'permission' : 'stopped'
+})
+
+const folderReason = computed<IntelCompanionFolderReason | null>(() => {
+  if (!supported) return 'unsupported'
+  if (state.value === 'idle') return 'none'
+  if (state.value === 'needs-permission') return 'permission'
+  return state.value === 'error' ? 'error' : null
+})
+
+const systemName = computed(() => (view.activeCharacter.value === null ? null : view.activeCharacter.value.solarSystemName))
+const security = computed(() => (view.characterSystem.value === null ? null : view.characterSystem.value.security))
+const regionName = computed(() => (view.characterSystem.value === null ? null : view.characterSystem.value.regionName))
+const showsNoCharacter = computed(() => view.ownCharacters.value.length === 0 && !view.charactersLoading.value && view.charactersError.value === null)
+
+async function routeTo(solarSystemId: number, solarSystemName: string): Promise<void> {
+  const posted = await openWaypoint(solarSystemId)
+  routeFeedback.value = posted ? t('intel.route.posted', { system: solarSystemName }) : t('intel.route.postFailed')
+}
+</script>
+
+<template>
+  <div
+    data-testid="intel-companion"
+    class="flex h-full w-full overflow-hidden border border-cyan-500/30 bg-slate-950 text-slate-200"
+    :class="isBar ? 'items-center' : 'flex-col'"
+  >
+    <IntelCompanionBar
+      v-if="isBar"
+      :size="size"
+      :system-name="systemName"
+      :security="security"
+      :threat="view.threat.value"
+      :now-ms="view.now.value"
+      :reader-status="readerStatus"
+      :sound-threshold-jumps="alertSettings.soundThresholdJumps"
+      @set-size="emit('set-size', $event)"
+      @route="routeTo"
+    />
+    <template v-else>
+      <IntelCompanionHeader
+        :size="size"
+        :system-name="systemName"
+        :security="security"
+        :region-name="regionName"
+        :characters="view.ownCharacters.value"
+        :active-character="view.activeCharacter.value"
+        :reader-status="readerStatus"
+        @set-size="emit('set-size', $event)"
+        @select-character="companion.selectedCharacterId = $event"
+      />
+      <div class="min-h-0 flex-1 overflow-y-auto pb-2 [scrollbar-color:#273445_transparent] [scrollbar-width:thin]">
+        <p v-if="notice !== null" class="mx-3 mt-2 border-l-2 border-slate-700 bg-white/[0.03] px-2 py-1.5 text-xs italic text-slate-400" role="status">{{ notice }}</p>
+        <IntelCompanionFolderPanel v-if="folderReason !== null" :reason="folderReason" :cause="errorCause" @open-sources="emit('open-sources')" />
+        <p v-if="view.charactersError.value !== null" role="alert" class="mx-3 mt-2 border-l-2 border-red-500 bg-red-500/10 px-2 py-1.5 text-xs text-red-300">{{ t('intel.map.charactersFailed', { cause: view.charactersError.value }) }}</p>
+        <p v-else-if="showsNoCharacter" class="mx-3 mt-2 text-xs text-slate-400" role="status" data-testid="intel-companion-no-character">{{ t('intelCompanion.header.noCharacter') }}</p>
+        <IntelCompanionThreat :threat="view.threat.value" :now-ms="view.now.value" :feedback="routeFeedback" @route="routeTo" />
+
+        <div class="mx-3 mt-2" data-testid="intel-companion-map">
+          <p v-if="view.characterSolarSystemId.value === null" class="border border-slate-800 px-3 py-4 text-center text-xs text-slate-400" role="status">{{ t('intelCompanion.map.hidden') }}</p>
+          <p v-else-if="view.mapError.value !== null" role="alert" class="border-l-2 border-red-500 bg-red-500/10 px-2 py-1.5 text-xs text-red-300">{{ t('intel.map.failed', { cause: view.mapError.value }) }}</p>
+          <p v-else-if="view.displayedSystems.value.length === 0" class="border border-slate-800 px-3 py-4 text-center text-xs text-slate-400" role="status">{{ t('intel.map.loading') }}</p>
+          <template v-else>
+            <div v-if="view.focusedSolarSystemId.value !== null" class="mb-1 flex items-center gap-2 text-xs text-slate-400">
+              <span class="min-w-0 flex-1 truncate">{{ t('intelCompanion.map.focusedOn', { system: view.focusedSystemName.value === null ? t('intel.unknown') : view.focusedSystemName.value }) }}</span>
+              <button type="button" :class="[BUTTON_ACCENT_CLASS, BUTTON_SMALL_CLASS, 'flex-shrink-0']" data-testid="intel-companion-recenter" @click="view.recenter">{{ t('intelCompanion.map.recenter') }}</button>
+            </div>
+            <IntelMapSvg
+              compact
+              :systems="view.displayedSystems.value"
+              :links="view.displayedLinks.value"
+              :latest-report-by-system="view.latestBySystem.value"
+              :stats-by-system="noStats"
+              :own-character-names-by-system="view.ownCharacterNamesBySystem.value"
+              :now-ms="view.now.value"
+              :origin-id="view.displayedSolarSystemId.value"
+              :selected-id="view.focusedSolarSystemId.value"
+              :avoided-ids="noAvoided"
+              :show-bridges="true"
+              :show-own-characters="true"
+              :show-kills="false"
+              :show-jumps="false"
+              @select="view.focusOn"
+            />
+          </template>
+        </div>
+
+        <div v-if="isDetail && systemName !== null" class="mx-3" data-testid="intel-companion-stats">
+          <IntelOriginStats :system-name="systemName" :stat="detail.stat.value" :error="detail.statError.value" />
+        </div>
+        <IntelCompanionBridges v-if="isDetail" :bridges="detail.bridgesWithinRange.value" :error="detail.bridgesError.value" :range-jumps="companion.rangeJumps" @route="routeTo" />
+        <IntelCompanionReports :reports="view.recentReports.value" :jumps-by-solar-system-id="view.jumpsBySolarSystemId.value" :focused-solar-system-id="view.focusedSolarSystemId.value" :now-ms="view.now.value" @focus="view.focusOn" />
+        <IntelCompanionCharacters v-if="isDetail" :distances="detail.characterDistances.value" :has-threat="view.threat.value !== null" :error="detail.routeError.value" />
+      </div>
+      <IntelCompanionFooter />
+    </template>
+  </div>
+</template>

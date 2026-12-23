@@ -6,9 +6,8 @@ import { layoutSystems } from '@/intel/mapLayout'
 import { reportAgeBand, reportAgeSeconds, type ReportAgeBand } from '@/intel/reportAge'
 import type { IntelMapLink, IntelMapSystem, IntelSystemStat } from '@/types/intel'
 
-const MAP_WIDTH = 840
-const MAP_HEIGHT = 480
-const MAP_PADDING = 60
+const REGULAR_DIMENSIONS = { width: 840, height: 480, padding: 60 }
+const COMPACT_DIMENSIONS = { width: 380, height: 300, padding: 52 }
 const NODE_RADIUS = 5
 const REPORTED_NODE_RADIUS = 7
 const KILL_RING_BASE_RADIUS = 10
@@ -26,7 +25,8 @@ const BAND_COLOR: Record<ReportAgeBand, string> = {
   old: '#475569',
 }
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
+  compact?: boolean
   systems: IntelMapSystem[]
   links: IntelMapLink[]
   latestReportBySystem: Map<number, ChannelReport>
@@ -40,7 +40,7 @@ const props = defineProps<{
   showOwnCharacters: boolean
   showKills: boolean
   showJumps: boolean
-}>()
+}>(), { compact: false })
 
 const emit = defineEmits<{
   select: [solarSystemId: number]
@@ -48,7 +48,8 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
-const layout = computed(() => layoutSystems(props.systems, { width: MAP_WIDTH, height: MAP_HEIGHT, padding: MAP_PADDING }))
+const dimensions = computed(() => (props.compact ? COMPACT_DIMENSIONS : REGULAR_DIMENSIONS))
+const layout = computed(() => layoutSystems(props.systems, dimensions.value))
 const placedById = computed(() => new Map(layout.value.placed.map(system => [system.solarSystemId, system])))
 const nodes = computed(() => layout.value.placed.map(system => ({ system, stat: props.statsBySystem.get(system.solarSystemId) ?? null })))
 const drawnLinks = computed(() =>
@@ -97,7 +98,7 @@ function nodeLabel(system: IntelMapSystem): string {
 <template>
   <div>
     <div class="relative overflow-hidden rounded-lg border border-slate-800 bg-gray-950">
-      <svg :viewBox="`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`" role="group" :aria-label="t('intel.map.svgLabel')" class="block h-auto w-full">
+      <svg :viewBox="`0 0 ${dimensions.width} ${dimensions.height}`" role="group" :aria-label="t('intel.map.svgLabel')" class="block h-auto w-full">
         <template v-for="entry in drawnLinks" :key="`${entry.link.fromSolarSystemId}-${entry.link.toSolarSystemId}`">
           <path
             v-if="entry.link.viaAnsiblex && entry.from !== undefined && entry.to !== undefined"

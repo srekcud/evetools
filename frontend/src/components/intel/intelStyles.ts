@@ -1,3 +1,5 @@
+import type { ReportAgeBand } from '@/intel/reportAge'
+
 export const BUTTON_BASE_CLASS = 'rounded border px-3 py-1 font-display text-[13px] font-semibold uppercase tracking-wider transition-colors disabled:cursor-not-allowed disabled:opacity-50'
 export const BUTTON_DEFAULT_CLASS = `${BUTTON_BASE_CLASS} border-slate-600 bg-slate-900 text-slate-300 hover:border-slate-500 hover:text-slate-100`
 export const BUTTON_PRIMARY_CLASS = `${BUTTON_BASE_CLASS} border-cyan-600 bg-cyan-600 text-white hover:bg-cyan-500`
@@ -9,3 +11,11 @@ export const LABEL_CLASS = 'font-display text-[11px] font-semibold uppercase tra
 export const CHECKBOX_CLASS = 'h-3.5 w-3.5 rounded border-slate-600 bg-slate-800 accent-cyan-500'
 export const TABLE_HEAD_CLASS = 'whitespace-nowrap border-b border-slate-800 px-3 py-2 text-left font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500'
 export const TABLE_CELL_CLASS = 'border-b border-slate-800/50 px-3 py-2 align-middle text-[13px]'
+
+export const REPORT_BAND_CLASS = {
+  fresh: 'text-red-400 border-red-400',
+  recent: 'text-orange-400 border-orange-400',
+  aging: 'text-amber-400 border-amber-400',
+  clear: 'text-emerald-400 border-emerald-400',
+  old: 'text-slate-500 border-slate-500',
+} as const satisfies Record<ReportAgeBand, string>

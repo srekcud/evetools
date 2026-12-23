@@ -3,17 +3,10 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import IntelCard from '@/components/intel/IntelCard.vue'
 import IntelCheckbox from '@/components/intel/IntelCheckbox.vue'
+import { REPORT_BAND_CLASS } from '@/components/intel/intelStyles'
 import { useFormatters } from '@/composables/useFormatters'
 import type { ChannelReport } from '@/intel/chatLogWatcher'
-import { formatReportAge, reportAgeBand, reportAgeSeconds, type ReportAgeBand } from '@/intel/reportAge'
-
-const BAND_TEXT_CLASS: Record<ReportAgeBand, string> = {
-  fresh: 'text-red-400 border-red-400',
-  recent: 'text-orange-400 border-orange-400',
-  aging: 'text-amber-400 border-amber-400',
-  clear: 'text-emerald-400 border-emerald-400',
-  old: 'text-slate-500 border-slate-500',
-}
+import { formatReportAge, reportAgeBand, reportAgeSeconds } from '@/intel/reportAge'
 
 const props = defineProps<{
   reports: ChannelReport[]
@@ -45,7 +38,7 @@ function ageOf(report: ChannelReport): string | null {
 }
 
 function bandClassOf(report: ChannelReport): string {
-  return BAND_TEXT_CLASS[reportAgeBand(reportAgeSeconds(report.at, props.nowMs), report.status)]
+  return REPORT_BAND_CLASS[reportAgeBand(reportAgeSeconds(report.at, props.nowMs), report.status)]
 }
 
 function rawLineOf(report: ChannelReport): string {

@@ -12,19 +12,24 @@ import IntelReportFeed from '@/components/intel/IntelReportFeed.vue'
 import IntelRoutePlanner from '@/components/intel/IntelRoutePlanner.vue'
 import IntelSystemDetail from '@/components/intel/IntelSystemDetail.vue'
 import IntelThreatBanner from '@/components/intel/IntelThreatBanner.vue'
+import { useCompanionDetachShortcut } from '@/composables/useCompanionDetachShortcut'
 import { useIntelMapView } from '@/composables/useIntelMapView'
 import { useIntelReader } from '@/composables/useIntelReader'
 import MainLayout from '@/layouts/MainLayout.vue'
+import { useIntelCompanionStore } from '@/stores/intelCompanion'
 import { useIntelMapStore } from '@/stores/intelMap'
 import type { SolarSystemChoice } from '@/types/intel'
 
 const { t } = useI18n()
 const intelStore = useIntelMapStore()
 const { ownCharacters, selectedCharacterId, originSystem, range, avoidedSolarSystemIds, loading, errors } = storeToRefs(intelStore)
+const companion = useIntelCompanionStore()
 const view = useIntelMapView()
 const { ensureStarted } = useIntelReader()
 
 onMounted(() => void ensureStarted())
+
+useCompanionDetachShortcut(companion.open)
 
 function chooseSystem(system: SolarSystemChoice): void {
   intelStore.chooseOrigin({ id: system.solarSystemId, name: system.solarSystemName })
@@ -47,6 +52,7 @@ function chooseSystem(system: SolarSystemChoice): void {
         :origin-name="originSystem === null ? null : originSystem.name"
         @select-character="intelStore.selectCharacter"
         @choose-system="chooseSystem"
+        @detach="companion.open"
       />
       <IntelThreatBanner :threat="view.threat.value" :now-ms="view.now.value" @avoid="view.avoidThreat" />
       <p v-if="errors.characters !== null" role="alert" class="mb-3 text-sm text-red-400">{{ t('intel.map.charactersFailed', { cause: errors.characters }) }}</p>

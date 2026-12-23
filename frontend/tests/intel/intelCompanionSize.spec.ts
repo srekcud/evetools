@@ -23,7 +23,24 @@ describe('intel companion window sizes', () => {
     })
   })
 
-  it('recalls the compact size by default, falls back to it for an unknown value or a storage that throws, and recalls a remembered size', () => {
+  it('falls back to the compact size when the storage throws and does not throw when remembering', () => {
+    const refusedRead = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('storage denied')
+    })
+    const refusedWrite = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('storage denied')
+    })
+
+    try {
+      expect(recallIntelCompanionSize()).toBe('compact')
+      expect(() => rememberIntelCompanionSize('bar')).not.toThrow()
+    } finally {
+      refusedRead.mockRestore()
+      refusedWrite.mockRestore()
+    }
+  })
+
+  it('recalls the compact size by default, falls back to it for an unknown value, and recalls a remembered size', () => {
     expect(recallIntelCompanionSize()).toBe('compact')
 
     localStorage.setItem(STORAGE_KEY, 'column')
@@ -32,15 +49,5 @@ describe('intel companion window sizes', () => {
     rememberIntelCompanionSize('detail')
     expect(localStorage.getItem(STORAGE_KEY)).toBe('detail')
     expect(recallIntelCompanionSize()).toBe('detail')
-
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('storage denied')
-    })
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('storage denied')
-    })
-
-    expect(recallIntelCompanionSize()).toBe('compact')
-    expect(() => rememberIntelCompanionSize('bar')).not.toThrow()
   })
 })
