@@ -174,6 +174,17 @@ describe.each(TEST_LOCALES)('station view (%s)', locale => {
     ])
   })
 
+  it('keeps the project cell stuck to the left with an opaque background and writes the headers at 13 px', async () => {
+    const wrapper = await mountStation(twoProjectsAtAzbel(), locale)
+
+    const cells = wrapper.findAll('[data-testid="station-project-cell"]')
+    const headers = wrapper.findAll('[data-testid="station-column-header"]')
+    expect(cells).toHaveLength(2)
+    expect(cells.every(cell => ['sticky', 'left-0', 'bg-slate-900'].every(name => cell.classes().includes(name)))).toBe(true)
+    expect(headers).toHaveLength(5)
+    expect(headers.every(header => header.classes().includes('text-[13px]') && !header.classes().includes('text-[11.5px]'))).toBe(true)
+  })
+
   it('says so when no project of the user does anything here', async () => {
     const wrapper = await mountStation({ projects: [projectRead('p1')], overviews: [overviewRead('p1', 'owner')], quantities: { p1: [] } }, locale)
 
