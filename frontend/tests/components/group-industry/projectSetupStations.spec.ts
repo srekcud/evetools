@@ -650,13 +650,15 @@ describe('ProjectSetupStations card order', () => {
   })
 })
 
-describe('ProjectSetupStations top five stations per work type', () => {
+describe('ProjectSetupStations six stations per work type and collapse on the chosen station', () => {
+  const FIRST_SIX = ['5001', '5002', '5003', '5004', '5005', '5006']
+
   function cardIds(wrapper: VueWrapper, workType: string): string[] {
     return wrapper.findAll(`[data-testid^="station-card-${workType}-"]`).map(card => (card.attributes('data-testid') ?? '').replace(`station-card-${workType}-`, ''))
   }
 
-  it('shows the first five stations and a button counting the hidden ones, then all stations and a collapse button once expanded, for that type only', async () => {
-    const wrapper = mountStations(projectWorkStations([manyStationsReactionType(8), componentsType()]), {})
+  it('shows the first six stations and a button counting the hidden ones, then all stations and a collapse button once expanded, for that type only', async () => {
+    const wrapper = mountStations(projectWorkStations([manyStationsReactionType(9), componentsType()]), {})
 
     const collapsed = { cards: cardIds(wrapper, 'reaction'), toggle: textOf(wrapper, 'station-toggle-reaction') }
     await click(wrapper, 'station-toggle-reaction')
@@ -669,43 +671,79 @@ describe('ProjectSetupStations top five stations per work type', () => {
       collapsedAgain: cardIds(wrapper, 'reaction'),
       componentsToggleExists: byTestId(wrapper, 'station-toggle-components').exists(),
     }).toEqual({
-      collapsed: { cards: ['5001', '5002', '5003', '5004', '5005'], toggle: 'Voir les 3 autres stations' },
+      collapsed: { cards: FIRST_SIX, toggle: 'Voir les 3 autres stations' },
       expanded: {
-        cards: ['5001', '5002', '5003', '5004', '5005', '5006', '5007', '5008'],
+        cards: [...FIRST_SIX, '5007', '5008', '5009'],
         toggle: 'Voir moins',
         componentsCards: [COMPONENTS_RECOMMENDED_ID, COMPONENTS_ALTERNATIVE_ID],
       },
-      collapsedAgain: ['5001', '5002', '5003', '5004', '5005'],
+      collapsedAgain: FIRST_SIX,
       componentsToggleExists: false,
     })
   })
 
-  it('keeps a selected station beyond the fifth visible and counts only the stations still hidden', () => {
-    const wrapper = mountStations(projectWorkStations([manyStationsReactionType(8)]), { reaction: '5007' })
+  it('keeps a selected station beyond the sixth visible and counts only the stations still hidden', () => {
+    const wrapper = mountStations(projectWorkStations([manyStationsReactionType(9)]), { reaction: '5008' })
 
     expect({
       cards: cardIds(wrapper, 'reaction'),
       toggle: textOf(wrapper, 'station-toggle-reaction'),
-      selected: isChecked(wrapper, 'station-radio-reaction-5007'),
+      selected: isChecked(wrapper, 'station-radio-reaction-5008'),
     }).toEqual({
-      cards: ['5001', '5002', '5003', '5004', '5005', '5007'],
+      cards: [...FIRST_SIX, '5008'],
       toggle: 'Voir les 2 autres stations',
       selected: true,
     })
   })
 
-  it('has no button for a type with exactly five stations', () => {
-    const wrapper = mountStations(projectWorkStations([manyStationsReactionType(5)]), {})
+  it('has no button for a type with exactly six stations', () => {
+    const wrapper = mountStations(projectWorkStations([manyStationsReactionType(6)]), {})
 
-    expect({ cards: cardIds(wrapper, 'reaction').length, toggleExists: byTestId(wrapper, 'station-toggle-reaction').exists() }).toEqual({ cards: 5, toggleExists: false })
+    expect({ cards: cardIds(wrapper, 'reaction'), toggleExists: byTestId(wrapper, 'station-toggle-reaction').exists() }).toEqual({ cards: FIRST_SIX, toggleExists: false })
   })
 
-  it('labels the buttons in English', async () => {
-    const wrapper = mountStations(projectWorkStations([manyStationsReactionType(9)]), {}, {}, 'en')
+  it('collapses a type on the chosen card when its radio is clicked, keeps the other types, and expands again with the change button', async () => {
+    const wrapper = mountStations(projectWorkStations([manyStationsReactionType(9), componentsType()]), {})
 
-    const collapsed = textOf(wrapper, 'station-toggle-reaction')
+    await click(wrapper, 'station-radio-reaction-5004')
+    await wrapper.setProps({ picks: { reaction: '5004' } })
+    const collapsed = {
+      cards: cardIds(wrapper, 'reaction'),
+      change: textOf(wrapper, 'station-change-reaction'),
+      toggleExists: byTestId(wrapper, 'station-toggle-reaction').exists(),
+      componentsCards: cardIds(wrapper, 'components'),
+      componentsChangeExists: byTestId(wrapper, 'station-change-components').exists(),
+    }
+    await click(wrapper, 'station-change-reaction')
+
+    expect({
+      collapsed,
+      expanded: { cards: cardIds(wrapper, 'reaction'), toggle: textOf(wrapper, 'station-toggle-reaction'), changeExists: byTestId(wrapper, 'station-change-reaction').exists() },
+    }).toEqual({
+      collapsed: {
+        cards: ['5004'],
+        change: 'Changer (9 stations)',
+        toggleExists: false,
+        componentsCards: [COMPONENTS_RECOMMENDED_ID, COMPONENTS_ALTERNATIVE_ID],
+        componentsChangeExists: false,
+      },
+      expanded: { cards: [...FIRST_SIX], toggle: 'Voir les 3 autres stations', changeExists: false },
+    })
+  })
+
+  it('opens with no type collapsed even when picks and a stored choice exist, and labels the buttons in English', async () => {
+    const wrapper = mountStations(projectWorkStations([manyStationsReactionType(9, { chosenStructureId: '5002' })]), { reaction: '5003' }, {}, 'en')
+
+    const opened = { cards: cardIds(wrapper, 'reaction'), changeExists: byTestId(wrapper, 'station-change-reaction').exists(), toggle: textOf(wrapper, 'station-toggle-reaction') }
     await click(wrapper, 'station-toggle-reaction')
+    const expandedToggle = textOf(wrapper, 'station-toggle-reaction')
+    await click(wrapper, 'station-radio-reaction-5005')
+    await wrapper.setProps({ picks: { reaction: '5005' } })
 
-    expect({ collapsed, expanded: textOf(wrapper, 'station-toggle-reaction') }).toEqual({ collapsed: 'Show 4 more stations', expanded: 'Show less' })
+    expect({ opened, expandedToggle, change: textOf(wrapper, 'station-change-reaction') }).toEqual({
+      opened: { cards: FIRST_SIX, changeExists: false, toggle: 'Show 3 more stations' },
+      expandedToggle: 'Show less',
+      change: 'Change (9 stations)',
+    })
   })
 })
