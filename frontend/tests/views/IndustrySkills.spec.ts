@@ -74,7 +74,7 @@ async function mountView(characters: Character[] = [character(ALT_ID, 'Alt Pilot
   const wrapper = mount(IndustrySkills, {
     global: {
       plugins: [pinia, createI18n({ legacy: false, locale: 'fr', messages: { fr } })],
-      stubs: { MainLayout: { template: '<div><slot /></div>' } },
+      stubs: { MainLayout: { template: '<div><slot /></div>' }, IndustryModuleTabs: true, IndustryPageBreadcrumb: true },
     },
   })
   await flushPromises()

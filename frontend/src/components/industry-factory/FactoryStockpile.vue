@@ -15,7 +15,11 @@ const router = useRouter()
 const industryStore = useIndustryStore()
 const stockpileStore = useStockpileStore()
 
-const items = computed<StockpileItemStatus[]>(() => stockpileStore.stockpileStatus?.stages.final_product.items ?? [])
+const MET_STATUS: StockpileItemStatus['status'] = 'met'
+const PRODUCTION_STOCKPILE_LOCATION = { name: 'industry-production', query: { tab: 'stockpile' } }
+
+const targets = computed<StockpileItemStatus[]>(() => stockpileStore.stockpileStatus?.stages.final_product.items ?? [])
+const items = computed<StockpileItemStatus[]>(() => targets.value.filter(item => item.status !== MET_STATUS))
 
 function bestSuppliedStation(item: StockpileItemStatus): StockpileLocation | null {
   return item.locations.reduce<StockpileLocation | null>(
@@ -45,11 +49,17 @@ onMounted(() => stockpileStore.fetchStockpileStatus())
     <div class="flex items-baseline gap-3 mb-3">
       <h2 class="text-lg font-semibold text-slate-100">{{ t('industryFactory.stockpile.title') }}</h2>
       <span class="text-sm text-slate-400">{{ t('industryFactory.stockpile.subtitle') }}</span>
+      <router-link
+        data-testid="factory-stockpile-see-all"
+        :to="PRODUCTION_STOCKPILE_LOCATION"
+        class="ml-auto text-sm text-cyan-400 hover:text-cyan-300"
+      >{{ t('industryFactory.stockpile.seeAll') }}</router-link>
     </div>
 
     <p v-if="stockpileStore.stockpileStatus === null && stockpileStore.error" class="text-sm text-red-400">{{ stockpileStore.error }}</p>
     <p v-else-if="stockpileStore.stockpileStatus === null" class="text-sm text-slate-400">{{ t('common.actions.loading') }}</p>
-    <p v-else-if="items.length === 0" data-testid="factory-stockpile-empty" class="text-sm text-slate-400">{{ t('industryFactory.stockpile.empty') }}</p>
+    <p v-else-if="targets.length === 0" data-testid="factory-stockpile-empty" class="text-sm text-slate-400">{{ t('industryFactory.stockpile.empty') }}</p>
+    <p v-else-if="items.length === 0" data-testid="factory-stockpile-all-met" class="text-sm text-slate-400">{{ t('industryFactory.stockpile.allMet') }}</p>
 
     <div v-else class="overflow-x-auto bg-slate-900 rounded-xl border border-slate-800">
       <table class="w-full text-sm">

@@ -5,6 +5,8 @@ import { useRouter } from 'vue-router'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import LoadingOverlay from '@/components/common/LoadingOverlay.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.vue'
+import IndustryPageBreadcrumb from '@/components/industry-module/IndustryPageBreadcrumb.vue'
 import SellMarketUnknownValue from '@/components/industry/SellMarketUnknownValue.vue'
 import SkillGainsTable from '@/components/industry/SkillGainsTable.vue'
 import { useFormatters } from '@/composables/useFormatters'
@@ -40,6 +42,8 @@ function backToWorkshop() {
 
 <template>
   <MainLayout>
+    <IndustryModuleTabs active="workshop" />
+    <IndustryPageBreadcrumb :current="t('industry.workshop.skillsLink')" />
     <div class="space-y-6">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>

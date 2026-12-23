@@ -1627,16 +1627,15 @@
       "missing_daily_volume": "Le produit n'a aucun volume journalier dans l'historique du marche : volume journalier et ISK par jour inconnus.",
       "missingPriceTypes": "Materiaux sans prix : {types}"
     },
-    "subtitle": "Projets de fabrication et reactions",
     "tabs": {
       "workshop": "Atelier",
       "dashboard": "Tableau de bord",
       "slots": "Slots",
       "config": "Configuration",
       "margins": "Marges",
-      "batch": "Scan",
-      "buyVsBuild": "Achat vs Prod",
-      "pivot": "Pivot",
+      "batch": "Scan de rentabilité",
+      "buyVsBuild": "Acheter ou fabriquer",
+      "pivot": "Reconversion",
       "stockpile": "Stockpile",
       "blueprints": "Blueprints"
     },
@@ -1761,7 +1760,7 @@
         "missingSkills": "{count} competence(s) manquante(s)"
       },
       "buyVsBuild": {
-        "title": "Conseiller Achat vs Production",
+        "title": "Acheter ou fabriquer",
         "subtitle": "Chaque etape de production devrait etre rentable individuellement",
         "product": "Produit",
         "runs": "Runs",
@@ -2053,7 +2052,7 @@
     },
     "bridges": {
       "createProject": "Créer le projet",
-      "buyVsBuild": "Achat vs Prod",
+      "buyVsBuild": "Acheter ou fabriquer",
       "viewMarket": "Voir au marché",
       "copyMultibuy": "Copier le multibuy",
       "copied": "Copié",
@@ -4052,11 +4051,11 @@
           "useMyStock": "Approvisionnement › Utiliser mon stock",
           "depositToCheck": "Contributions › Apports à vérifier",
           "blueprints": "Approvisionnement › BPC possédés",
-          "research": "Production › Recherche",
-          "jobs": "Production › Chaîne, Lier un job",
-          "reservation": "Production › Réservation, location de lignes",
+          "research": "Chaîne et jobs › Recherche",
+          "jobs": "Chaîne et jobs › Chaîne, Lier un job",
+          "reservation": "Chaîne et jobs › Réservation, location de lignes",
           "planning": "Planning",
-          "structure": "Production › Structures, Santé des structures",
+          "structure": "Chaîne et jobs › Structures, Santé des structures",
           "decryptors": "Invention › Choix du décrypteur",
           "whereToSell": "Finances › Prévision de vente",
           "sellOrders": "Ventes › Mes ordres",
@@ -5751,6 +5750,7 @@
         "fromTemplate": "Depuis un modèle"
       },
       "lineRental": {
+        "openButton": "Location de lignes",
         "title": "Tarifs location de ligne par defaut",
         "description": "Ces tarifs sont utilises par defaut lors de la creation de nouveaux projets de groupe. Chaque projet peut les surcharger.",
         "category": "Categorie",
@@ -5800,7 +5800,7 @@
       "finances": "Finances",
       "sales": "Ventes",
       "team": "Équipe",
-      "chain": "Production",
+      "chain": "Chaîne et jobs",
       "invention": "Invention",
       "journal": "Journal",
       "comingSoon": "À venir"
@@ -6265,6 +6265,7 @@
     }
   },
   "industryModule": {
+    "breadcrumb": "Fil d'Ariane",
     "tabs": {
       "workshop": "Atelier",
       "todo": "À faire",
@@ -6307,7 +6308,7 @@
     },
     "stockpile": {
       "title": "Stockpile",
-      "subtitle": "cibles de stock de la corpo",
+      "subtitle": "produits finis sous leur cible",
       "empty": "Aucune cible de produit fini dans le stockpile.",
       "columns": {
         "item": "Article",
@@ -6316,7 +6317,9 @@
       },
       "noStation": "Aucune station",
       "belowTarget": "sous la cible : {count} à refaire",
-      "createProject": "Créer un projet"
+      "createProject": "Créer un projet",
+      "allMet": "Tous les produits finis sont à leur cible.",
+      "seeAll": "Voir tout le stockpile"
     },
     "projectStock": {
       "title": "Stock utilisé ou rendu par les projets",
@@ -6345,10 +6348,12 @@
     },
     "blueprints": {
       "title": "Blueprints",
-      "subtitle": "originaux, copies et où ils sont rangés",
+      "subtitle": "blueprints dans un job en cours",
       "columns": {
         "usedBy": "Utilisé par"
-      }
+      },
+      "noneInJob": "Aucun blueprint dans un job en cours.",
+      "seeAll": "Voir tous les blueprints"
     },
     "personalStock": {
       "title": "Mon stock perso",
@@ -6362,6 +6367,7 @@
       "items": "{count} article | {count} articles",
       "remove": "Retirer",
       "itemIdLabel": "Item id du container",
+      "itemIdHelp": "Le numéro qui identifie ce container précis, pas son type : l'item_id du container dans vos assets. Exemple : 1132401000099.",
       "declare": "Déclarer",
       "unknownReason": {
         "owner_without_corporation": "Inconnu : pas de corporation",

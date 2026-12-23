@@ -9,6 +9,7 @@ import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.
 import BatchScanTab from '@/components/industry/BatchScanTab.vue'
 import BlueprintLibraryTab from '@/components/industry/BlueprintLibraryTab.vue'
 import IndustryDashboard from '@/components/industry/IndustryDashboard.vue'
+import IndustrySettings from '@/components/industry/IndustrySettings.vue'
 import IndustrySlotsSection from '@/components/industry/IndustrySlotsSection.vue'
 import IndustryWorkshop from '@/components/industry/IndustryWorkshop.vue'
 import ProfitMarginTab from '@/components/industry/ProfitMarginTab.vue'
@@ -88,7 +89,7 @@ describe('Industry pages and their sub-tabs', () => {
   it('lists the four analysis sub-tabs and opens the margins one by default', async () => {
     const wrapper = await mountPage('analysis', {})
 
-    expect(subTabLabels(wrapper)).toEqual(['Margins', 'Batch Scan', 'Buy vs Build', 'Pivot'])
+    expect(subTabLabels(wrapper)).toEqual(['Margins', 'Profitability scan', 'Buy or build', 'Repurposing'])
     expect(selectedSubTabLabels(wrapper)).toEqual(['Margins'])
     expect(wrapper.findComponent(ProfitMarginTab).exists()).toBe(true)
   })
@@ -115,7 +116,7 @@ describe('Industry pages and their sub-tabs', () => {
     const analysis = await mountPage('analysis', { tab: 'batch' })
 
     expect(analysis.findComponent(BatchScanTab).exists()).toBe(true)
-    expect(selectedSubTabLabels(analysis)).toEqual(['Batch Scan'])
+    expect(selectedSubTabLabels(analysis)).toEqual(['Profitability scan'])
     analysis.unmount()
 
     const production = await mountPage('production', { tab: 'blueprints' })
@@ -128,7 +129,7 @@ describe('Industry pages and their sub-tabs', () => {
   it('writes the pivot sub-tab in the query when it is clicked', async () => {
     const wrapper = await mountPage('analysis', { tab: 'batch' })
 
-    await subTabs(wrapper).find(subTab => subTab.text().trim() === 'Pivot')?.trigger('click')
+    await subTabs(wrapper).find(subTab => subTab.text().trim() === 'Repurposing')?.trigger('click')
     await flushPromises()
 
     expect(routerReplace).toHaveBeenCalledTimes(1)
@@ -156,11 +157,26 @@ describe('Industry pages and their sub-tabs', () => {
     expect(subTabs(wrapper)).toHaveLength(0)
   })
 
-  it.each(['workshop', 'analysis', 'production'] as const)('keeps the configuration panel reachable on the %s page', async (page) => {
+  it.each(['workshop', 'analysis', 'production'] as const)('shows no configuration gear on the %s page', async (page) => {
     const wrapper = await mountPage(page, {})
 
-    await wrapper.get(`button[aria-label="${en.industry.tabs.config}"]`).trigger('click')
+    expect(wrapper.find(`button[aria-label="${en.industry.tabs.config}"]`).exists()).toBe(false)
+  })
 
-    expect(wrapper.text()).toContain(en.industry.config.maxJobDuration)
+  it.each(['workshop', 'analysis', 'production'] as const)('shows no shared subtitle on the %s page', async (page) => {
+    const wrapper = await mountPage(page, {})
+
+    expect(wrapper.text()).not.toContain('Manufacturing and reaction projects')
+    expect(wrapper.text()).not.toContain('industry.subtitle')
+  })
+
+  it('opens the configuration panel on the section asked for by the slots section', async () => {
+    const wrapper = await mountPage('production', {})
+
+    wrapper.findComponent(IndustrySlotsSection).vm.$emit('open-config', 'structures')
+    await flushPromises()
+
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
+    expect(wrapper.findComponent(IndustrySettings).props('expandedSection')).toBe('structures')
   })
 })

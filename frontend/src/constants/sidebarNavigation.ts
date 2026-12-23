@@ -9,6 +9,8 @@ export interface NavItem {
 export interface NavPage {
   route: string
   labelKey: string
+  id?: string
+  secondary?: boolean
 }
 
 export interface NavModule extends NavItem {
@@ -24,11 +26,15 @@ export const allNavEntries: NavModule[] = [
     activePathPrefixes: ['/industry/', '/join/'],
     icon: 'M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z',
     pages: [
-      { route: '/industry', labelKey: 'industryModule.tabs.workshop' },
-      { route: '/industry/projects', labelKey: 'industryModule.tabs.projects' },
-      { route: '/industry/analysis', labelKey: 'industryModule.tabs.analysis' },
-      { route: '/industry/production', labelKey: 'industryModule.tabs.production' },
-      { route: '/industry/revenue', labelKey: 'industryModule.tabs.revenue' },
+      { id: 'workshop', route: '/industry', labelKey: 'industryModule.tabs.workshop' },
+      { id: 'todo', route: '/industry/todo', labelKey: 'industryModule.tabs.todo' },
+      { id: 'projects', route: '/industry/projects', labelKey: 'industryModule.tabs.projects' },
+      { id: 'analysis', route: '/industry/analysis', labelKey: 'industryModule.tabs.analysis' },
+      { id: 'production', route: '/industry/production', labelKey: 'industryModule.tabs.production' },
+      { id: 'factory', route: '/industry/factory', labelKey: 'industryModule.tabs.factory' },
+      { id: 'revenue', route: '/industry/revenue', labelKey: 'industryModule.tabs.revenue' },
+      { route: '/industry/skills', labelKey: 'industry.workshop.skillsLink', secondary: true },
+      { route: '/industry/hangars', labelKey: 'industry.workshop.header.hangars', secondary: true },
     ],
   },
   {

@@ -1,10 +1,17 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { createI18n } from 'vue-i18n'
+import { createPinia } from 'pinia'
 import en from '@/i18n/locales/en.json'
 import fr from '@/i18n/locales/fr.json'
 import IndustryModuleTabs, { type IndustryModulePage } from '@/components/industry-module/IndustryModuleTabs.vue'
 import appRouter from '@/router'
+import { allNavEntries } from '@/constants/sidebarNavigation'
+import { EXAMPLE_ACTIONS } from '../../todoPlaceFixtures'
+import { FailedAnswer, stubBackend, type BackendAnswer } from '../../backendStub'
+
+const PLACE_ACTIONS_ENDPOINT = 'GET /api/industry/place-actions'
+const TODO_TAB = 'a[href="/industry/todo"]'
 
 const FACTORY_PATH = '/industry/factory'
 
@@ -20,7 +27,8 @@ const PAGES: Array<[IndustryModulePage, string]> = [
 
 enableAutoUnmount(afterEach)
 
-async function mountTabs(active: IndustryModulePage, locale: 'en' | 'fr' = 'en') {
+async function mountTabs(active: IndustryModulePage, locale: 'en' | 'fr' = 'en', answers: Record<string, BackendAnswer> = {}) {
+  stubBackend(answers)
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -37,7 +45,7 @@ async function mountTabs(active: IndustryModulePage, locale: 'en' | 'fr' = 'en')
   await router.isReady()
   const wrapper = mount(IndustryModuleTabs, {
     props: { active },
-    global: { plugins: [router, createI18n({ legacy: false, locale, messages: { en, fr } })] },
+    global: { plugins: [createPinia(), router, createI18n({ legacy: false, locale, messages: { en, fr } })] },
   })
   await flushPromises()
   return wrapper
@@ -71,5 +79,41 @@ describe('IndustryModuleTabs', () => {
 
     expect(route?.path).toBe(FACTORY_PATH)
     expect(route?.meta.requiresAuth).toBe(true)
+  })
+
+  it('builds its tabs from the module pages of the navigation map, leaving out the secondary pages', async () => {
+    const wrapper = await mountTabs('workshop')
+
+    const industry = allNavEntries.find(module => module.id === 'industry')
+    const tabRoutes = (industry?.pages ?? []).filter(page => page.secondary !== true).map(page => page.route)
+    expect(wrapper.findAll('a[title]').map(link => link.attributes('href'))).toEqual(tabRoutes)
+    expect(wrapper.findAll('a').map(link => link.attributes('href'))).not.toContain('/industry/skills')
+    expect(wrapper.findAll('a').map(link => link.attributes('href'))).not.toContain('/industry/hangars')
+  })
+
+  it('shows the number of actions waiting on the To do tab only', async () => {
+    const wrapper = await mountTabs('workshop', 'en', { [PLACE_ACTIONS_ENDPOINT]: EXAMPLE_ACTIONS })
+
+    expect(wrapper.get(TODO_TAB).text()).toBe(`To do${EXAMPLE_ACTIONS.length}`)
+    expect(wrapper.findAll('a[title]').filter(link => link.attributes('href') !== '/industry/todo').map(link => link.text().trim()))
+      .toEqual(['Workshop', 'Projects', 'Analysis', 'Production', 'Factory and stock', 'Revenue'])
+  })
+
+  it('hides the count when no action is waiting', async () => {
+    const wrapper = await mountTabs('workshop', 'en', { [PLACE_ACTIONS_ENDPOINT]: [] })
+
+    expect(wrapper.get(TODO_TAB).text()).toBe('To do')
+  })
+
+  it('shows a question mark on the To do tab when the actions cannot be read', async () => {
+    const wrapper = await mountTabs('workshop', 'en', { [PLACE_ACTIONS_ENDPOINT]: new FailedAnswer(500) })
+
+    expect(wrapper.get(TODO_TAB).text()).toBe('To do?')
+  })
+
+  it('shows no count while the actions are still loading', async () => {
+    const wrapper = await mountTabs('workshop')
+
+    expect(wrapper.get(TODO_TAB).text()).toBe('To do')
   })
 })

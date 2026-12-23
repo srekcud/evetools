@@ -46,7 +46,7 @@ const TEAM_OF_TWO = 2
 
 const JOBS_SECTION = '[data-testid="project-jobs-section"]'
 const SOURCING_TAB_LABELS: Record<TestLocale, string> = { en: 'Sourcing', fr: 'Approvisionnement' }
-const PRODUCTION_TAB_LABELS: Record<TestLocale, string> = { en: 'Production', fr: 'Production' }
+const PRODUCTION_TAB_LABELS: Record<TestLocale, string> = { en: 'Chain and jobs', fr: 'Chaîne et jobs' }
 
 enableAutoUnmount(afterEach)
 
@@ -134,7 +134,7 @@ describe('project cockpit sections', () => {
 })
 
 describe('project cockpit sourcing and production sections', () => {
-  it.each(TEST_LOCALES)('names the first section Sourcing without jobs and keeps Production on the chain section in %s', async (locale) => {
+  it.each(TEST_LOCALES)('names the first section Sourcing without jobs and names the chain section after its jobs in %s', async (locale) => {
     const wrapper = await mountSellingNyxOn(undefined, locale)
 
     expect(wrapper.find(sectionToggleSelector('bom')).exists()).toBe(true)

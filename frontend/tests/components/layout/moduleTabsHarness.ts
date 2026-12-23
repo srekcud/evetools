@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import type { Component } from 'vue'
+import { createPinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import en from '@/i18n/locales/en.json'
@@ -38,7 +39,7 @@ export async function mountModuleTabs(component: Component, props: Record<string
   await router.isReady()
   const wrapper = mount(component, {
     props,
-    global: { plugins: [router, createI18n({ legacy: false, locale: 'en', messages: { en } })] },
+    global: { plugins: [createPinia(), router, createI18n({ legacy: false, locale: 'en', messages: { en } })] },
   })
   await flushPromises()
   return wrapper

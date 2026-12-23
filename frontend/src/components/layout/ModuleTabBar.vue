@@ -7,7 +7,7 @@ export interface ModuleTab {
   id: string
   label: string
   to: RouteLocationRaw
-  count?: number
+  count?: number | string
 }
 
 defineProps<{

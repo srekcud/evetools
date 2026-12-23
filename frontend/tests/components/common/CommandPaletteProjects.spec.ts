@@ -145,14 +145,14 @@ describe('CommandPalette projects', () => {
 
     it('places the projects group after the navigation group and reaches it with the arrows', async () => {
       stubPaletteApi({
-        projects: [groupIndustryProject('b1', 'Batch of Ravens', 'in_progress', [groupProjectItem(638, 'Raven', 4)])],
+        projects: [groupIndustryProject('b1', 'Scan of Ravens', 'in_progress', [groupProjectItem(638, 'Raven', 4)])],
       })
       const { router } = await mountOpenPalette()
-      await typeQueryAndWaitForTypes('batch')
+      await typeQueryAndWaitForTypes('scan')
       expect(groupNames()).toEqual(['Navigation', 'Projects'])
 
       await pressArrowDown(1)
-      expect(activeOptionText()).toBe('Batch of Ravens')
+      expect(activeOptionText()).toBe('Scan of Ravens')
       await pressKey('Enter')
 
       expect(router.currentRoute.value.fullPath).toBe('/industry/projects/b1')

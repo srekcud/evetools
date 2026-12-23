@@ -6,6 +6,8 @@ import CorpVisibilityPanel from '@/components/assets/CorpVisibilityPanel.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import LoadingOverlay from '@/components/common/LoadingOverlay.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.vue'
+import IndustryPageBreadcrumb from '@/components/industry-module/IndustryPageBreadcrumb.vue'
 import SellMarketUnknownValue from '@/components/industry/SellMarketUnknownValue.vue'
 import { useCorporationAssetVisibility } from '@/composables/useCorporationAssetVisibility'
 import { usePilotName } from '@/composables/usePilotName'
@@ -55,6 +57,8 @@ function backToWorkshop() {
 
 <template>
   <MainLayout>
+    <IndustryModuleTabs active="workshop" />
+    <IndustryPageBreadcrumb :current="t('industry.workshop.header.hangars')" />
     <div class="space-y-6">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>

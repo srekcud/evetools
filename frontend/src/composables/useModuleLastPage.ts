@@ -5,7 +5,7 @@ export const MODULE_LAST_PAGE_STORAGE_KEY = 'evetools_module_last_page'
 const MODULE_PAGES: Record<string, readonly string[]> = Object.fromEntries(
   allNavEntries
     .filter(module => module.pages.length > 0)
-    .map(module => [module.id, module.pages.map(page => page.route)]),
+    .map(module => [module.id, module.pages.filter(page => page.secondary !== true).map(page => page.route)]),
 )
 
 function readStoredPages(): Record<string, unknown> {

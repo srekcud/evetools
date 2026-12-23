@@ -75,6 +75,7 @@ onMounted(() => store.fetchPersonalContainers())
       <input
         id="factory-container-item-id"
         v-model="typedItemId"
+        aria-describedby="factory-container-item-id-help"
         data-testid="factory-container-declare-input"
         type="text"
         inputmode="numeric"
@@ -88,6 +89,7 @@ onMounted(() => store.fetchPersonalContainers())
         @click="declare"
       >{{ t('industryFactory.personalStock.declare') }}</button>
     </form>
+    <p id="factory-container-item-id-help" class="mt-2 text-xs text-slate-400">{{ t('industryFactory.personalStock.itemIdHelp') }}</p>
     <p v-if="store.declareError" data-testid="factory-container-error" role="alert" class="mt-2 text-sm text-red-400">{{ store.declareError }}</p>
   </section>
 </template>

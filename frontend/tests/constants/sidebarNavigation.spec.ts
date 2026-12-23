@@ -1,7 +1,7 @@
 import en from '@/i18n/locales/en.json'
 import fr from '@/i18n/locales/fr.json'
 import * as sidebarNavigation from '@/constants/sidebarNavigation'
-import { adminNavItem, allNavEntries, isModuleHidden, isNavItemActive, moduleIdsToUnhide, settableModules } from '@/constants/sidebarNavigation'
+import { adminNavItem, allNavEntries, isModuleHidden, isNavItemActive, moduleIdsToUnhide, pageOfPath, settableModules } from '@/constants/sidebarNavigation'
 import { present } from '../present'
 
 interface PageEntry {
@@ -22,7 +22,7 @@ describe('sidebar navigation registry', () => {
   it('declares the eight modules in order with their route and their pages, and no collapsible group', () => {
     expect(allNavEntries.map(module => [module.id, module.route, pagesOf(module).map(page => page.route)])).toEqual([
       ['dashboard', '/dashboard', []],
-      ['industry', '/industry', ['/industry', '/industry/projects', '/industry/analysis', '/industry/production', '/industry/revenue']],
+      ['industry', '/industry', ['/industry', '/industry/todo', '/industry/projects', '/industry/analysis', '/industry/production', '/industry/factory', '/industry/revenue', '/industry/skills', '/industry/hangars']],
       ['mining', '/mining/operations', ['/mining/operations', '/mining/moons', '/mining/sites', '/mining/ore-value', '/mining/my-mining']],
       ['pve', '/pve/revenue', ['/pve/revenue', '/pve/escalations']],
       ['planetary', '/planetary', []],
@@ -89,5 +89,33 @@ describe('sidebar navigation registry', () => {
     expect(moduleIdsToUnhide('commerce')).toEqual(['commerce', 'market', 'appraisal'])
     expect(moduleIdsToUnhide('patrimoine')).toEqual(['patrimoine', 'ledger', 'assets'])
     expect(moduleIdsToUnhide('mining')).toEqual(['mining', 'mining-operations'])
+  })
+
+  it.each([
+    ['the to do page', '/industry/todo', 'industryModule.tabs.todo'],
+    ['the factory page', '/industry/factory', 'industryModule.tabs.factory'],
+    ['the skills page', '/industry/skills', 'industry.workshop.skillsLink'],
+    ['the corporation hangars page', '/industry/hangars', 'industry.workshop.header.hangars'],
+    ['a project page', '/industry/projects/6c1d90a4', 'industryModule.tabs.projects'],
+  ])('finds the industry page of %s for the breadcrumb', (_case, path, labelKey) => {
+    const industry = present(allNavEntries.find(module => module.id === 'industry'))
+
+    expect(pageOfPath(industry, path)?.labelKey).toBe(labelKey)
+  })
+
+  it('flags the skills and hangars pages as secondary and every other industry page as a tab with an id', () => {
+    const industry = present(allNavEntries.find(module => module.id === 'industry'))
+
+    expect(industry.pages.map(page => [page.route, page.secondary === true, page.id ?? null])).toEqual([
+      ['/industry', false, 'workshop'],
+      ['/industry/todo', false, 'todo'],
+      ['/industry/projects', false, 'projects'],
+      ['/industry/analysis', false, 'analysis'],
+      ['/industry/production', false, 'production'],
+      ['/industry/factory', false, 'factory'],
+      ['/industry/revenue', false, 'revenue'],
+      ['/industry/skills', true, null],
+      ['/industry/hangars', true, null],
+    ])
   })
 })
