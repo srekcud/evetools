@@ -33,4 +33,25 @@ final class ShortestJumps
 
         return $jumpsTo;
     }
+
+    /**
+     * @param array<int, array<int>> $adjacencyList
+     * @param array<int> $avoidedSolarSystemIds
+     *
+     * @return list<int>|null
+     */
+    public static function pathBetween(array $adjacencyList, int $fromSolarSystemId, int $toSolarSystemId, array $avoidedSolarSystemIds = []): ?array
+    {
+        return null;
+    }
+
+    /**
+     * @param array<int, array<int>> $adjacencyList
+     *
+     * @return array<int, int>
+     */
+    public static function within(array $adjacencyList, int $originSolarSystemId, int $range): array
+    {
+        return [];
+    }
 }
