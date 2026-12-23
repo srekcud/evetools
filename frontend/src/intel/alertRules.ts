@@ -11,12 +11,29 @@ export type AlertSettings = {
 
 export type AlertDecision = { sound: boolean; notification: boolean }
 
+const NO_ALERT: AlertDecision = { sound: false, notification: false }
+
 export function shouldAlert(
-  _report: ChannelReport,
-  _ownCharacterJumps: readonly (number | null)[],
-  _settings: AlertSettings,
-  _lastAlertAtBySystem: ReadonlyMap<number, number>,
-  _nowMs: number,
+  report: ChannelReport,
+  ownCharacterJumps: readonly (number | null)[],
+  settings: AlertSettings,
+  lastAlertAtBySystem: ReadonlyMap<number, number>,
+  nowMs: number,
 ): AlertDecision {
-  return { sound: false, notification: false }
+  if (report.status !== 'hostile') {
+    return NO_ALERT
+  }
+  const lastAlertAt = lastAlertAtBySystem.get(report.system.id)
+  if (lastAlertAt !== undefined && nowMs - lastAlertAt < ALERT_COOLDOWN_MS) {
+    return NO_ALERT
+  }
+  const knownJumps = ownCharacterJumps.filter((jumps): jumps is number => jumps !== null)
+  if (knownJumps.length === 0) {
+    return NO_ALERT
+  }
+  const nearest = Math.min(...knownJumps)
+  return {
+    sound: settings.soundEnabled && nearest <= settings.soundThresholdJumps,
+    notification: settings.notificationEnabled && nearest <= settings.notificationThresholdJumps,
+  }
 }

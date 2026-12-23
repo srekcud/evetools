@@ -1,5 +1,5 @@
 import { storeToRefs } from 'pinia'
-import { onMounted, onScopeDispose, ref } from 'vue'
+import { onScopeDispose, ref } from 'vue'
 import {
   chatLogPermissionOf,
   isChatLogReadingSupported,
@@ -53,6 +53,7 @@ export function useChatLogReader(systems: () => SolarSystemRef[], ships: () => s
   const errorCause = ref<string | null>(null)
   const channels = ref<ChatChannel[]>([])
   const preview = ref<PreviewLine[]>([])
+  const folderName = ref<string | null>(null)
   const chosenChannels = ref<string[]>(readChosenChannels())
   let worker: Worker | null = null
   let folder: ChatLogDirectoryHandle | null = null
@@ -104,6 +105,7 @@ export function useChatLogReader(systems: () => SolarSystemRef[], ships: () => s
 
   function applyPermission(handle: ChatLogDirectoryHandle, permission: ChatLogPermission): void {
     folder = handle
+    folderName.value = handle.name
     if (permission === 'granted') {
       startReading(handle)
     } else if (permission === 'prompt') {
@@ -154,8 +156,7 @@ export function useChatLogReader(systems: () => SolarSystemRef[], ships: () => s
     if (worker !== null) send({ type: 'setChannels', channels: [...chosenChannels.value] })
   }
 
-  onMounted(() => void restoreFolder())
   onScopeDispose(() => worker?.terminate())
 
-  return { supported, state, errorCause, channels, chosenChannels, preview, reports, chooseFolder, resume, stop, setChannelChosen }
+  return { supported, state, errorCause, folderName, channels, chosenChannels, preview, reports, restoreFolder, chooseFolder, resume, stop, setChannelChosen }
 }

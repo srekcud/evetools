@@ -23,6 +23,10 @@ const INDUSTRY_PRODUCTION_TABS: readonly string[] = ['slots', 'stockpile', 'blue
 const INDUSTRY_WORKSHOP_TABS: readonly string[] = ['workshop', 'dashboard']
 const PVE_REVENUE_PATH = '/pve/revenue'
 const PVE_ESCALATIONS_PATH = '/pve/escalations'
+const INTEL_MAP_PATH = '/intel'
+const INTEL_PILOTS_PATH = '/intel/pilots'
+const INTEL_BRIDGES_PATH = '/intel/bridges'
+const INTEL_SOURCES_PATH = '/intel/sources'
 const BALANCE_PATH = '/balance'
 interface QueriedLocation {
   query: LocationQuery
@@ -176,6 +180,30 @@ const router = createRouter({
       path: PVE_ESCALATIONS_PATH,
       name: 'pve-escalations',
       component: () => import('@/views/Pve/PveEscalations.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: INTEL_MAP_PATH,
+      name: 'intel-map',
+      component: () => import('@/views/Intel/IntelMap.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: INTEL_PILOTS_PATH,
+      name: 'intel-pilots',
+      component: () => import('@/views/Intel/IntelPilots.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: INTEL_BRIDGES_PATH,
+      name: 'intel-bridges',
+      component: () => import('@/views/Intel/IntelBridges.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: INTEL_SOURCES_PATH,
+      name: 'intel-sources',
+      component: () => import('@/views/Intel/IntelSources.vue'),
       meta: { requiresAuth: true },
     },
     {
