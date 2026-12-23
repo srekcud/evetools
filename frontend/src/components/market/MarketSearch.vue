@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, onUnmounted } from 'vue'
+import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMarketStore, type MarketSearchItem } from '@/stores/market'
 import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
+import { useCombobox } from '@/composables/useCombobox'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 
 const emit = defineEmits<{
@@ -46,15 +47,24 @@ function selectItem(item: MarketSearchItem): void {
   showDropdown.value = false
 }
 
-function handleBlur(): void {
-  // Delay to allow click events on dropdown items
-  setTimeout(() => {
-    showDropdown.value = false
-  }, 200)
-}
+const searchResults = computed(() => marketStore.searchResults)
+const showsNoResults = computed(() =>
+  showDropdown.value && query.value.length >= 2 && !marketStore.isSearching && searchResults.value.length === 0,
+)
 
-function handleSubmit(): void {
-  showDropdown.value = false
+const { inputAttributes, listboxAttributes, statusMessage, optionAttributes, isActive, onKeydown, onBlur } = useCombobox({
+  items: searchResults,
+  isOpen: showDropdown,
+  label: () => t('market.search.placeholder'),
+  showsNoResults,
+  onSelect: selectItem,
+})
+
+function handleInputKeydown(event: KeyboardEvent): void {
+  onKeydown(event)
+  if (event.key === 'Enter' && !event.defaultPrevented) {
+    showDropdown.value = false
+  }
 }
 
 function handleFocus(): void {
@@ -95,13 +105,14 @@ onUnmounted(() => {
         <input
           ref="inputRef"
           v-model="query"
+          v-bind="inputAttributes"
           type="text"
           :aria-label="t('market.search.placeholder')"
           :placeholder="t('market.search.placeholder')"
           class="w-full bg-transparent px-4 py-3.5 text-sm text-slate-200 placeholder-slate-500 outline-none"
           @focus="handleFocus"
-          @blur="handleBlur"
-          @keydown.enter="handleSubmit"
+          @blur="onBlur"
+          @keydown="handleInputKeydown"
         />
         <LoadingSpinner
           v-if="marketStore.isSearching"
@@ -118,13 +129,20 @@ onUnmounted(() => {
     <!-- Dropdown results -->
     <div
       v-if="showDropdown && marketStore.searchResults.length > 0"
+      v-bind="listboxAttributes"
       class="absolute z-40 w-full mt-1 bg-slate-900 border border-slate-700/50 rounded-xl shadow-2xl shadow-black/50 max-h-80 overflow-y-auto"
+      @mousedown.prevent
     >
-      <button
-        v-for="item in marketStore.searchResults"
+      <div
+        v-for="(item, index) in marketStore.searchResults"
         :key="item.typeId"
-        class="autocomplete-item w-full flex items-center gap-3 px-4 py-3 hover:bg-cyan-500/10 cursor-pointer transition-colors text-left border-b border-slate-800/50 last:border-b-0"
-        @mousedown.prevent="selectItem(item)"
+        v-bind="optionAttributes(index)"
+        role="option"
+        tabindex="-1"
+        :aria-selected="isActive(index)"
+        @keydown.enter.self.stop.prevent="selectItem(item)"
+        :class="['autocomplete-item w-full flex items-center gap-3 px-4 py-3 hover:bg-cyan-500/10 cursor-pointer transition-colors text-left border-b border-slate-800/50 last:border-b-0', { 'bg-cyan-500/10 active-item': isActive(index) }]"
+        @click="selectItem(item)"
       >
         <img
           :src="getTypeIconUrl(item.typeId, 32)"
@@ -141,7 +159,7 @@ onUnmounted(() => {
           <div class="text-sm font-mono text-cyan-400">{{ formatIsk(item.jitaSell) }}</div>
           <div class="text-xs text-slate-500">{{ t('market.jitaSell') }}</div>
         </div>
-      </button>
+      </div>
     </div>
 
     <!-- No results -->
@@ -151,11 +169,13 @@ onUnmounted(() => {
     >
       <p class="text-sm text-slate-500">{{ t('market.search.noResults') }}</p>
     </div>
+    <p role="status" class="sr-only">{{ statusMessage }}</p>
   </div>
 </template>
 
 <style scoped>
-.autocomplete-item:hover .item-icon {
+.autocomplete-item:hover .item-icon,
+.autocomplete-item.active-item .item-icon {
   transform: scale(1.1);
   filter: drop-shadow(0 0 4px rgba(6,182,212,0.5));
 }

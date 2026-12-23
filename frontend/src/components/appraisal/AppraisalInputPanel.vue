@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, useId, watch } from 'vue'
+import { useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { authFetch, safeJsonParse } from '@/services/api'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import StructureSearch from '@/components/common/StructureSearch.vue'
 
 const pasteTextareaId = useId()
 
@@ -52,12 +53,6 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
-// Structure search state (local to this component)
-const structureSearchQuery = ref('')
-const structureSearchResults = ref<StructureSearchResult[]>([])
-const isSearchingStructures = ref(false)
-const showStructureDropdown = ref(false)
-
 function selectFormat(format: FormatType): void {
   emit('update:selectedFormat', format)
   if (format !== 'auto') {
@@ -70,52 +65,22 @@ function formatLabelForDetection(format: FormatType): string {
   return option ? t(option.labelKey) : format
 }
 
-// Debounced structure search
-let searchTimeout: ReturnType<typeof setTimeout> | null = null
-watch(structureSearchQuery, (query) => {
-  if (searchTimeout) clearTimeout(searchTimeout)
-  if (query.length < 3) {
-    structureSearchResults.value = []
-    return
-  }
-  searchTimeout = setTimeout(() => {
-    searchStructures(query)
-  }, 300)
-})
+const STRUCTURE_SEARCH_MIN_LENGTH = 3
 
-async function searchStructures(query: string): Promise<void> {
-  isSearchingStructures.value = true
-  try {
-    const response = await authFetch(`/api/shopping-list/search-structures?q=${encodeURIComponent(query)}`)
-    if (response.ok) {
-      const data = await safeJsonParse<{ results: StructureSearchResult[] }>(response)
-      structureSearchResults.value = data.results
-      showStructureDropdown.value = true
-    }
-  } catch (e) {
-    console.error('Structure search failed:', e)
-  } finally {
-    isSearchingStructures.value = false
+async function searchStructures(query: string): Promise<StructureSearchResult[]> {
+  const response = await authFetch(`/api/shopping-list/search-structures?q=${encodeURIComponent(query)}`)
+  if (!response.ok) {
+    throw new Error(`Structure search failed with status ${response.status}`)
   }
+  return (await safeJsonParse<{ results: StructureSearchResult[] }>(response)).results
 }
 
 function selectStructure(structure: StructureSearchResult): void {
   emit('update:selectedStructure', { id: structure.id, name: structure.name })
-  structureSearchQuery.value = ''
-  structureSearchResults.value = []
-  showStructureDropdown.value = false
 }
 
 function clearStructure(): void {
   emit('update:selectedStructure', { id: null, name: '' })
-  structureSearchQuery.value = ''
-  structureSearchResults.value = []
-}
-
-function onStructureInputBlur(): void {
-  setTimeout(() => {
-    showStructureDropdown.value = false
-  }, 200)
 }
 </script>
 
@@ -173,58 +138,47 @@ function onStructureInputBlur(): void {
       <div class="flex items-center gap-3 flex-wrap">
 
         <!-- Structure selector -->
-        <div class="relative min-w-[300px] max-w-[420px]">
-          <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input
-            v-model="structureSearchQuery"
-            type="text"
-            :aria-label="t('shopping.searchStructure')"
-            :placeholder="props.selectedStructure.id ? props.selectedStructure.name : t('shopping.searchStructure')"
-            @focus="showStructureDropdown = true"
-            @blur="onStructureInputBlur"
-            class="w-full bg-slate-800 border border-slate-700 rounded-lg pl-8 pr-8 py-2 text-slate-200 text-[13px] focus:outline-hidden focus:border-cyan-500/50 placeholder-slate-400"
-            :class="{ 'border-cyan-500/50 text-cyan-400 placeholder-cyan-400': props.selectedStructure.id }"
-          />
-          <button
-            v-if="props.selectedStructure.id || structureSearchQuery"
-            @mousedown.prevent="clearStructure"
-            class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200 p-0.5"
-            :title="t('shopping.clearStructure')"
-            :aria-label="t('shopping.clearStructure')"
-          >
-            <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        <StructureSearch
+          class="min-w-[300px] max-w-[420px]"
+          :search="searchStructures"
+          :item-key="structure => structure.id"
+          :item-label="structure => structure.name"
+          :label="t('shopping.searchStructure')"
+          :placeholder="props.selectedStructure.id ? props.selectedStructure.name : t('shopping.searchStructure')"
+          :min-length="STRUCTURE_SEARCH_MIN_LENGTH"
+          :no-results-text="t('shopping.noStructureFound')"
+          :input-class="['w-full bg-slate-800 border border-slate-700 rounded-lg pl-8 pr-8 py-2 text-slate-200 text-[13px] focus:outline-hidden focus:border-cyan-500/50 placeholder-slate-400', { 'border-cyan-500/50 text-cyan-400 placeholder-cyan-400': props.selectedStructure.id }]"
+          list-class="absolute z-50 w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg shadow-xl max-h-60 overflow-y-auto"
+          option-class="w-full px-3 py-2 text-left text-slate-200 hover:bg-slate-700/50 transition-colors border-b border-slate-800 last:border-0 cursor-pointer"
+          no-results-class="absolute z-50 w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg shadow-xl px-3 py-2 text-slate-400 text-sm"
+          @select="selectStructure"
+        >
+          <template #option="{ item }">
+            <div class="font-medium truncate" :title="item.name">{{ item.name }}</div>
+          </template>
+          <template #adornments="{ query, isSearching, reset }">
+            <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
-          </button>
-          <LoadingSpinner
-            v-else-if="isSearchingStructures"
-            size="sm"
-            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-cyan-400"
-          />
-
-          <!-- Dropdown -->
-          <div
-            v-if="showStructureDropdown && (structureSearchResults.length > 0 || (structureSearchQuery.length >= 3 && !isSearchingStructures))"
-            class="absolute z-50 w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg shadow-xl max-h-60 overflow-y-auto"
-          >
             <button
-              v-for="struct in structureSearchResults"
-              :key="struct.id"
-              @mousedown.prevent="selectStructure(struct)"
-              class="w-full px-3 py-2 text-left text-slate-200 hover:bg-slate-700/50 transition-colors border-b border-slate-800 last:border-0"
+              v-if="props.selectedStructure.id || query"
+              type="button"
+              class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200 p-0.5"
+              :title="t('shopping.clearStructure')"
+              :aria-label="t('shopping.clearStructure')"
+              @click="clearStructure(); reset()"
             >
-              <div class="font-medium truncate">{{ struct.name }}</div>
+              <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
             </button>
-            <div
-              v-if="structureSearchQuery.length >= 3 && structureSearchResults.length === 0 && !isSearchingStructures"
-              class="px-3 py-2 text-slate-400 text-sm"
-            >
-              {{ t('shopping.noStructureFound') }}
-            </div>
-          </div>
-        </div>
+            <LoadingSpinner
+              v-else-if="isSearching"
+              size="sm"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-cyan-400"
+            />
+          </template>
+        </StructureSearch>
 
         <div class="flex-1"></div>
 

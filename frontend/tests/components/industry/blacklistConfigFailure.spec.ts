@@ -202,7 +202,7 @@ describe('BlacklistConfig change failure (issue 189)', () => {
     expect({
       saveError: alertText(wrapper, 'blacklist-save-error'),
       searchQuery: (search.element as HTMLInputElement).value,
-      searchResultShown: wrapper.findAll('button').some(button => button.text() === 'Helium Fuel Block'),
+      searchResultShown: wrapper.findAll('[role="option"]').some(option => option.text() === 'Helium Fuel Block'),
     }).toEqual({ saveError: SAVE_ERROR_EN, searchQuery: 'Heli', searchResultShown: true })
   })
 })

@@ -42,7 +42,7 @@ function mountCombobox(options: { items?: string[], isOpen?: boolean, showsNoRes
 
   const i18n = createI18n({ legacy: false, locale: options.locale ?? 'en', messages: { en, fr } })
   const wrapper = mount(Host, { global: { plugins: [i18n] } })
-  wrapper.element.addEventListener('keydown', event => parentKeydowns.push((event as KeyboardEvent).key))
+  wrapper.element.addEventListener('keydown', (event: Event) => parentKeydowns.push((event as KeyboardEvent).key))
   return { wrapper, selected, parentKeydowns, items, isOpen, showsNoResults }
 }
 

@@ -31,13 +31,13 @@ function i18nPlugin() {
 }
 
 async function type(wrapper: VueWrapper, text: string, delay = SEARCH_DEBOUNCE_MS): Promise<void> {
-  await wrapper.get('input').setValue(text)
+  await wrapper.get('input[role="combobox"]').setValue(text)
   await vi.advanceTimersByTimeAsync(delay)
   await flushPromises()
 }
 
 async function press(wrapper: VueWrapper, key: string): Promise<void> {
-  await wrapper.get('input').trigger('keydown', { key })
+  await wrapper.get('input[role="combobox"]').trigger('keydown', { key })
 }
 
 beforeEach(() => {
@@ -170,6 +170,21 @@ describe('MiningValuationControls structure search', () => {
     await type(wrapper, 'jita')
 
     expect(wrapper.get('[role="alert"]').text()).toBe('The structure search failed. Try again.')
+  })
+})
+
+describe('MiningValuationControls structure sync', () => {
+  it('shows an error when the structure market sync fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('boom', { status: 500 })))
+    const wrapper = mount(MiningValuationControls, {
+      props: { structure: { id: KEEPSTAR.id, name: KEEPSTAR.name }, exportTax: 0 },
+      global: { plugins: [i18nPlugin()] },
+    })
+
+    await wrapper.get('button[aria-label="Sync structure prices"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[role="alert"]').text()).toBe('The structure market sync failed. Try again.')
   })
 })
 
