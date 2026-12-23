@@ -89,6 +89,20 @@ class IndustryBlacklistService
     }
 
     /**
+     * @param array<int> $first
+     * @param array<int> $second
+     */
+    public static function isSameSet(array $first, array $second): bool
+    {
+        $firstSet = array_values(array_unique($first));
+        $secondSet = array_values(array_unique($second));
+        sort($firstSet);
+        sort($secondSet);
+
+        return $firstSet === $secondSet;
+    }
+
+    /**
      * Resolve the user's blacklist (groups + individual types) into a flat array of type IDs.
      */
     /** @return list<int> */

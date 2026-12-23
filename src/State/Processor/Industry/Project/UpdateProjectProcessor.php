@@ -348,8 +348,18 @@ class UpdateProjectProcessor implements ProcessorInterface
         $previousGroupIds = $project->getBlacklistGroupIds();
         $previousTypeIds = $project->getBlacklistTypeIds();
 
+        $resolvedGroupIds = $groupsAreSent
+            ? IndustryBlacklistService::resolveGroupIds($data->blacklistGroupIds ?? [], $data->blacklistCategoryKeys ?? [])
+            : $previousGroupIds;
+        $sentTypeIds = $data->blacklistTypeIds ?? $previousTypeIds;
+
+        if (IndustryBlacklistService::isSameSet($resolvedGroupIds, $previousGroupIds)
+            && IndustryBlacklistService::isSameSet($sentTypeIds, $previousTypeIds)) {
+            return;
+        }
+
         if ($groupsAreSent) {
-            $project->setBlacklistGroupIds(IndustryBlacklistService::resolveGroupIds($data->blacklistGroupIds ?? [], $data->blacklistCategoryKeys ?? []));
+            $project->setBlacklistGroupIds($resolvedGroupIds);
         }
 
         if ($data->blacklistTypeIds !== null) {
