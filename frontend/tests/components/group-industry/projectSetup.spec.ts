@@ -3,6 +3,7 @@ import {
   marketsToWrite,
   sourcingQuery,
   sourcingSummary,
+  stationRowsOf,
   stationsPayload,
   stationsSummary,
 } from '@/components/group-industry/projectSetup'
@@ -109,5 +110,51 @@ describe('project setup sourcing summary', () => {
       jita: { amount: 80, types: 1, importCost: 5 },
       structure: { amount: 150, types: 1 },
     })
+  })
+})
+
+describe('project setup station rows order', () => {
+  it('puts the cheapest favorite system row first and keeps the others in their received order without mutating the type', () => {
+    const type = reactionType({
+      rows: [
+        stationRow('1201', { totalCost: 900, inFavoriteSystem: false }),
+        stationRow('1202', { totalCost: 1000, inFavoriteSystem: true }),
+        stationRow('1203', { totalCost: 1100, inFavoriteSystem: false }),
+        stationRow('1204', { totalCost: 1200, inFavoriteSystem: true }),
+      ],
+    })
+    const receivedOrder = type.rows.map(row => row.structureId)
+
+    const rows = stationRowsOf(type)
+
+    expect({
+      ordered: rows.map(row => row.structureId),
+      typeRows: type.rows.map(row => row.structureId),
+      newList: rows !== type.rows,
+    }).toEqual({
+      ordered: ['1202', '1201', '1203', '1204'],
+      typeRows: receivedOrder,
+      newList: true,
+    })
+  })
+
+  it('returns the rows in the received order when none is in the favorite system or the first one already is', () => {
+    const outside = reactionType({
+      rows: [stationRow('1301', { totalCost: 900 }), stationRow('1302', { totalCost: 1000 })],
+    })
+    const alreadyFirst = reactionType({
+      rows: [
+        stationRow('1401', { totalCost: 900, inFavoriteSystem: true }),
+        stationRow('1402', { totalCost: 1000, inFavoriteSystem: false }),
+        stationRow('1403', { totalCost: 1100, inFavoriteSystem: true }),
+      ],
+    })
+    const empty = reactionType({ rows: [] })
+
+    expect({
+      outside: stationRowsOf(outside).map(row => row.structureId),
+      alreadyFirst: stationRowsOf(alreadyFirst).map(row => row.structureId),
+      empty: stationRowsOf(empty),
+    }).toEqual({ outside: ['1301', '1302'], alreadyFirst: ['1401', '1402', '1403'], empty: [] })
   })
 })
