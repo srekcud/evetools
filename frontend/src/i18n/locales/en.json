@@ -4224,6 +4224,7 @@
     },
     "setup": {
       "crumbProjects": "Projects",
+      "stepBarLabel": "Setup steps",
       "stepProducts": "Products and BPCs",
       "stepStations": "Stations",
       "stepSourcing": "Buy or build, where to buy",

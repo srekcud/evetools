@@ -117,9 +117,7 @@ function awaitedOf(project: GroupProject): ProjectOverview['awaited'] | null {
           :key="project.id"
           :data-project="project.id"
           class="cursor-pointer border-b border-slate-800/60 last:border-b-0 hover:bg-slate-800/40"
-          tabindex="0"
           @click="emit('open', project)"
-          @keydown.enter="emit('open', project)"
         >
           <td data-column="project" class="px-4 py-3">
             <div class="flex items-center gap-3">
@@ -131,7 +129,12 @@ function awaitedOf(project: GroupProject): ProjectOverview['awaited'] | null {
                 @error="onImageError"
               />
               <div class="min-w-0">
-                <div class="truncate font-medium text-slate-100" :title="groupProjectLabel(project)">{{ groupProjectLabel(project) }}</div>
+                <RouterLink
+                  :to="{ name: 'industry-project', params: { id: project.id } }"
+                  class="block truncate font-medium text-slate-100"
+                  :title="groupProjectLabel(project)"
+                  @click.stop
+                >{{ groupProjectLabel(project) }}</RouterLink>
                 <div class="text-xs text-slate-500">{{ summaryOf(project) }}</div>
                 <span
                   data-testid="project-status"
