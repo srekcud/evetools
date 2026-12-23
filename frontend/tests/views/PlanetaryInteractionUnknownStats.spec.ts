@@ -71,13 +71,13 @@ const KNOWN_STATS: PlanetaryStats = {
   nearestExpiry: '2026-10-24T09:00:00+00:00',
 }
 
-function respondWith(stats: () => Promise<unknown>) {
+function respondWith(stats: () => Promise<unknown>, inputNeeds: () => Promise<unknown> = () => Promise.resolve(EMPTY_INPUT_NEEDS)) {
   vi.mocked(apiRequest).mockImplementation((endpoint: string) => {
     if (endpoint === '/planetary') return Promise.resolve([BARREN_COLONY, GAS_COLONY])
     if (endpoint === '/planetary/stats') return stats()
     if (endpoint === '/planetary/production') return Promise.resolve({ tiers: PRODUCTION_TIERS })
     if (endpoint === '/planetary/slots') return Promise.resolve({ characters: [], totalUsed: 0, totalMax: 0 })
-    if (endpoint === '/planetary/input-needs') return Promise.resolve(EMPTY_INPUT_NEEDS)
+    if (endpoint === '/planetary/input-needs') return inputNeeds()
     return new Promise(() => {})
   })
 }
@@ -168,5 +168,23 @@ describe('PlanetaryInteraction KPI cards once the planetary stats are known', ()
     expect(activeExtractors.text()).toContain('9 extractors total')
     expect(kpiValue(wrapper, en.pi.kpi.expiringSoon)).toBe('0')
     expect(kpiValue(wrapper, en.pi.kpi.theoreticalProduction)).toBe('4.10 M')
+  })
+})
+
+describe('PlanetaryInteraction filter chips while the input needs are unknown', () => {
+  it('shows the count of the refill chip as unknown, never a bare question mark', async () => {
+    respondWith(() => Promise.resolve(KNOWN_STATS), () => Promise.reject(new Error('input needs unavailable')))
+    const wrapper = await mountView()
+
+    const refillChip = wrapper.get('[data-testid="filter-chip-refill"]')
+    expect(refillChip.text()).toContain('?Unknown value')
+    expect(refillChip.find('span.font-mono-tech [title="Unknown value"]').exists()).toBe(true)
+  })
+
+  it('keeps a known zero count as 0', async () => {
+    respondWith(() => Promise.resolve(KNOWN_STATS))
+    const wrapper = await mountView()
+
+    expect(wrapper.get('[data-testid="filter-chip-refill"] span.font-mono-tech').text()).toBe('0')
   })
 })
