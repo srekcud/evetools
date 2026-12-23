@@ -13,7 +13,7 @@ describe('generated data pages', () => {
   })
 
   it.each(HELP_LANGUAGES)('renders a markdown table with one row per entry in %s', (language) => {
-    expect(helpCatalog[language].data).toHaveLength(2)
+    expect(helpCatalog[language].data).toHaveLength(3)
     for (const page of helpCatalog[language].data) {
       const tableRows = page.source.split('\n').filter(line => line.startsWith('| '))
 
