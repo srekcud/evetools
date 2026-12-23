@@ -107,6 +107,18 @@ final class IntelModuleApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
     }
 
+    public function testMapRejectsAnOriginBeyondTheIntegerRangeWith422(): void
+    {
+        $user = $this->persistPilotInAlliance(self::USER_ALLIANCE_ID);
+        $this->seedSolarSystems();
+        $this->em->flush();
+        $this->client->loginUser($user, 'api');
+
+        $this->client->request('GET', self::MAP_ENDPOINT.'?originSolarSystemId=99999999999&range=3', server: ['HTTP_ACCEPT' => 'application/json']);
+
+        self::assertResponseStatusCodeSame(422);
+    }
+
     public function testUserWithoutAllianceSeesNoBridgeLinkOnTheMap(): void
     {
         $user = $this->persistPilotInAlliance(null);

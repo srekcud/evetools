@@ -32,6 +32,14 @@ describe('intel report parser', () => {
     })
   })
 
+  it('never returns a pilot name longer than the pilot resolution limit', () => {
+    const overlongName = 'Aaaa '.repeat(30).trim()
+
+    const report = parseIntelText(`K7-MDS ${overlongName}, Vex Arden`, TEST_SYSTEMS, TEST_SHIPS)
+
+    expect(report?.pilots).toEqual(['Vex Arden'])
+  })
+
   it('ignores lines without a known system and splits pilots on commas while skipping noise words', () => {
     expect(parseIntelText('anyone up for roams later?', TEST_SYSTEMS, TEST_SHIPS)).toBeNull()
     expect(parseIntelText('K7-MDSX Vex Arden', TEST_SYSTEMS, TEST_SHIPS)).toBeNull()
