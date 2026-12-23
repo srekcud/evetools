@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import MainLayout from '@/layouts/MainLayout.vue'
+import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import MiningOperationRecurrencesPanel from '@/components/mining-operation/MiningOperationRecurrencesPanel.vue'
 import MiningModuleTabs from '@/components/mining-module/MiningModuleTabs.vue'
@@ -34,6 +35,7 @@ const companion = useMiningCompanionStore()
 const activeTab = useTabQuery<ListTab>(LIST_TABS, 'mine')
 const loading = ref(true)
 const showCreation = ref(false)
+const listError = ref<string | null>(null)
 
 const hasKnownCorporation = useKnownCorporation()
 const operationDeleted = computed(() => route.query.notice === 'deleted')
@@ -88,11 +90,13 @@ function rememberCurrentEvents(): void {
 
 async function loadLists(): Promise<void> {
   await Promise.all([store.fetchMine(), store.fetchAvailable(), store.fetchArchive()])
+  listError.value = store.error
   rememberCurrentEvents()
 }
 
 async function reloadMineAndArchive(): Promise<void> {
   await Promise.all([store.fetchMine(), store.fetchArchive()])
+  listError.value = store.error
   rememberCurrentEvents()
 }
 
@@ -182,11 +186,11 @@ onMounted(async () => {
 
       <SubTabs v-model="activeTab" :tabs="subTabs" />
 
+      <ErrorBanner v-if="listError !== null" class="mb-6" :message="listError" @dismiss="listError = null" />
+
       <div v-if="loading" class="flex justify-center py-16">
         <LoadingSpinner size="xl" class="text-cyan-400" />
       </div>
-
-      <p v-else-if="store.error !== null && shownOperations.length === 0" class="eve-card p-6 text-sm text-red-400" role="alert">{{ store.error }}</p>
 
       <p v-else-if="activeTab === 'available' && !hasKnownCorporation" class="eve-card p-6 text-sm text-slate-300">{{ t('miningOperation.list.noCorporation') }}</p>
 
