@@ -23,6 +23,16 @@ final readonly class ProjectWorkStationChoices
      *
      * @throws \InvalidArgumentException when a choice is refused: nothing is changed
      */
+    public function apply(IndustryProject $project, array $requested): bool
+    {
+        throw new \LogicException('not implemented');
+    }
+
+    /**
+     * @param array<int|string, string|null> $requested structure id by WorkType value, null removes the choice
+     *
+     * @throws \InvalidArgumentException when a choice is refused: nothing is changed
+     */
     public function change(IndustryProject $project, array $requested): void
     {
         if ([] === $requested) {

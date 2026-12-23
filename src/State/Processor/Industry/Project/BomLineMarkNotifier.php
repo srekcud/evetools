@@ -13,6 +13,10 @@ final class BomLineMarkNotifier
 {
     private const string SYNC_TYPE = 'industry-project';
 
+    public static function notifyProjectChanged(MercurePublisherService $mercurePublisher, IndustryProject $project): void
+    {
+    }
+
     public static function notifyLineChanged(MercurePublisherService $mercurePublisher, IndustryProject $project, IndustryProjectBomLine $line): void
     {
         $data = ['projectId' => $project->getId()->toRfc4122(), 'lineId' => $line->getId()->toRfc4122()];
