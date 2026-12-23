@@ -4,7 +4,6 @@ const openModalStack: symbol[] = []
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId, useSlots, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -37,7 +36,6 @@ const emit = defineEmits<{
   close: []
 }>()
 
-const { t } = useI18n()
 const slots = useSlots()
 const titleId = useId()
 const descriptionId = useId()
@@ -47,8 +45,9 @@ const isDrawer = computed(() => props.variant === 'drawer')
 const hasDescription = computed(() => Boolean(props.description) || Boolean(slots.description))
 const showsDescriptionBlock = computed(() => Boolean(slots.description) || (Boolean(props.description) && !slots.title))
 const panelClasses = computed(() => [
-  'relative bg-slate-900 shadow-2xl w-full flex flex-col focus:outline-none',
-  isDrawer.value ? 'h-full border-l border-slate-700 drawer-panel' : 'rounded-2xl mx-4 border max-h-[calc(100dvh-2rem)]',
+  isDrawer.value
+    ? 'absolute top-0 right-0 bottom-0 w-full bg-slate-900 border-l border-slate-700 shadow-2xl overflow-y-auto drawer-panel focus:outline-none'
+    : 'relative bg-slate-900 rounded-2xl shadow-2xl w-full mx-4 border focus:outline-none',
   props.panelClass ?? (isDrawer.value ? DEFAULT_DRAWER_WIDTH_CLASS : DEFAULT_MODAL_WIDTH_CLASS),
 ])
 
@@ -150,13 +149,13 @@ onBeforeUnmount(() => {
   <Teleport to="body">
     <div
       v-if="show"
-      class="fixed inset-0 z-50 flex"
-      :class="isDrawer ? 'justify-end' : 'items-center justify-center'"
+      class="fixed inset-0 z-50"
+      :class="{ 'flex items-center justify-center': !isDrawer }"
     >
       <div
         role="presentation"
-        class="absolute inset-0 bg-slate-950/80"
-        :class="{ 'backdrop-blur-sm': isDrawer }"
+        class="absolute inset-0"
+        :class="isDrawer ? 'bg-slate-950/60 backdrop-blur-sm' : 'bg-slate-950/80'"
         @click="emit('close')"
       ></div>
       <div
@@ -169,28 +168,13 @@ onBeforeUnmount(() => {
         :class="panelClasses"
       >
         <slot name="title" :title-id="titleId" :description-id="descriptionId">
-          <div class="flex shrink-0 items-center justify-between gap-4 border-b border-slate-800 px-6 py-4">
-            <h2 :id="titleId" class="font-display text-lg font-bold uppercase tracking-[0.14em] text-slate-100">{{ title }}</h2>
-            <button
-              type="button"
-              data-modal-close
-              :aria-label="t('common.actions.close')"
-              class="btn-ghost p-1.5"
-              @click="emit('close')"
-            >
-              <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
+          <h2 :id="titleId">{{ title }}</h2>
         </slot>
         <div v-if="showsDescriptionBlock" :id="descriptionId" class="shrink-0 px-6 pt-4 text-sm text-slate-400">
           <slot name="description">{{ description }}</slot>
         </div>
-        <div class="min-h-0 flex-1 overflow-y-auto">
-          <slot />
-        </div>
-        <div v-if="$slots.footer" class="flex shrink-0 items-center justify-end gap-3 border-t border-slate-800 px-6 py-4">
+        <slot />
+        <div v-if="$slots.footer" class="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-800">
           <slot name="footer" />
         </div>
       </div>

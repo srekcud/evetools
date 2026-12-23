@@ -76,7 +76,7 @@ describe('Industry configuration drawer', () => {
     const heading = wrapper.get(`#${dialog.attributes('aria-labelledby')}`)
     expect(heading.text()).toBe(en.industry.tabs.config)
     expect(dialog.classes()).toContain('border-l')
-    expect(dialog.classes()).toContain('h-full')
+    expect(dialog.classes()).toContain('right-0')
   })
 
   it('moves the focus into the drawer and locks the page scroll', async () => {
@@ -115,11 +115,15 @@ describe('Industry configuration drawer', () => {
     expect(configDialog(wrapper).exists()).toBe(false)
   })
 
-  it('no longer carries its own slide animation', async () => {
+  it('slides in from the right with the original sticky header', async () => {
     const wrapper = await mountIndustry()
     await openConfigButton(wrapper).trigger('click')
 
-    expect(configDialog(wrapper).classes()).not.toContain('animate-slide-in-right')
-    expect(wrapper.html()).not.toContain('animate-slide-in-right')
+    const dialog = configDialog(wrapper)
+    expect(dialog.classes()).toContain('drawer-panel')
+    const heading = wrapper.get(`#${dialog.attributes('aria-labelledby')}`)
+    expect(heading.element.tagName).toBe('H3')
+    expect(heading.classes()).toEqual(expect.arrayContaining(['text-lg', 'font-semibold', 'text-white']))
+    expect(heading.element.parentElement?.className.split(' ')).toEqual(expect.arrayContaining(['sticky', 'top-0', 'bg-slate-900', 'border-b']))
   })
 })

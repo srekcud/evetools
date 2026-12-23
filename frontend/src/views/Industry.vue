@@ -157,6 +157,21 @@ watch(() => store.navigationIntent, (intent) => {
         variant="drawer"
         @close="showConfigPanel = false"
       >
+        <template #title="{ titleId }">
+          <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between sticky top-0 bg-slate-900 z-10">
+            <h3 :id="titleId" class="text-lg font-semibold text-white">{{ t('industry.tabs.config') }}</h3>
+            <button
+              data-modal-close
+              @click="showConfigPanel = false"
+              class="p-1.5 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-slate-200 transition-colors"
+              :aria-label="t('common.actions.close')"
+            >
+              <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </template>
         <IndustrySettings v-model:expanded-section="expandedConfigSection" />
       </BaseModal>
   </MainLayout>
