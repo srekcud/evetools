@@ -10,4 +10,6 @@ use App\Enum\StructureAccessStatus;
 interface CharacterStructureAccess
 {
     public function statusOf(Character $character, int $structureId): StructureAccessStatus;
+
+    public function proofsOf(array $characters): CharacterStructureProofs;
 }
