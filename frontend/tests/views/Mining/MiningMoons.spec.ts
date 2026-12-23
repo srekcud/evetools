@@ -12,7 +12,7 @@ import MiningMoons from '@/views/Mining/MiningMoons.vue'
 import { CHUNK_A, CHUNK_B, CHUNK_C_EXPLODED, EXTRACTIONS_PATH, FREE_NOW, corporationsOf } from '../../components/mining-site/companionFreeFixtures'
 import { response } from '../../components/ledger/moonChunksHarness'
 
-const route = reactive<{ params: Record<string, string>; query: Record<string, string> }>({ params: {}, query: {} })
+const route = reactive<{ params: Record<string, string>; query: Record<string, string>; hash: string }>({ params: {}, query: {}, hash: '' })
 const { router } = vi.hoisted(() => ({ router: { push: vi.fn(), replace: vi.fn() } }))
 
 vi.mock(import('vue-router'), async importOriginal => ({
@@ -35,9 +35,10 @@ const ARIA_OF_C1 = {
   corporationName: 'Corporation 98262101',
 } as User
 
-async function mountMoons(): Promise<VueWrapper> {
+async function mountMoons(attachToDocument = false): Promise<VueWrapper> {
   useAuthStore().user = ARIA_OF_C1
   const wrapper = mount(MiningMoons, {
+    attachTo: attachToDocument ? document.body : undefined,
     global: {
       plugins: [createI18n({ legacy: false, locale: 'en', messages: { en, fr } })],
       stubs: { MainLayout: { template: '<div><slot /></div>' }, LoadingSpinner: true, teleport: true, RouterLink: RouterLinkStub },
@@ -47,6 +48,8 @@ async function mountMoons(): Promise<VueWrapper> {
   await flushPromises()
   return wrapper
 }
+
+const scrollIntoView = vi.fn()
 
 const ALL_CHUNK_IDS = [CHUNK_A.id, CHUNK_C_EXPLODED.id, CHUNK_B.id].sort()
 
@@ -67,6 +70,9 @@ beforeEach(() => {
   router.push.mockReset()
   router.replace.mockReset()
   route.query = {}
+  route.hash = ''
+  scrollIntoView.mockReset()
+  Element.prototype.scrollIntoView = scrollIntoView
   vi.mocked(apiRequest).mockReset()
   vi.mocked(apiRequest).mockImplementation(async (endpoint: string) => {
     if (endpoint === EXTRACTIONS_PATH) return response(...corporationsOf([CHUNK_A, CHUNK_C_EXPLODED], [CHUNK_B])) as never
@@ -121,5 +127,38 @@ describe('MiningMoons', () => {
       explodedModal: { system: null, label: null },
       explodedListedChunks: ALL_CHUNK_IDS,
     })
+  })
+})
+
+describe('MiningMoons anchor on an extraction row', () => {
+  function scrolledRowIds(): string[] {
+    return scrollIntoView.mock.contexts.map(context => (context as HTMLElement).id)
+  }
+
+  it('gives each listed extraction an anchor id', async () => {
+    const wrapper = await mountMoons(true)
+
+    expect(wrapper.findAll('tr[data-extraction-id]').map(row => row.attributes('id')).sort()).toEqual(ALL_CHUNK_IDS.map(id => `extraction-${id}`))
+  })
+
+  it('scrolls the row of the hash into view once the extractions are loaded', async () => {
+    route.hash = `#extraction-${CHUNK_B.id}`
+
+    await mountMoons(true)
+
+    expect(scrolledRowIds()).toEqual([`extraction-${CHUNK_B.id}`])
+  })
+
+  it('scrolls nothing without hash, with an unknown extraction or with an unrelated hash', async () => {
+    const withoutHash = await mountMoons(true)
+    withoutHash.unmount()
+    route.hash = '#extraction-unknown-chunk'
+    const unknown = await mountMoons(true)
+    unknown.unmount()
+    route.hash = '#somewhere-else'
+
+    await mountMoons(true)
+
+    expect(scrolledRowIds()).toEqual([])
   })
 })

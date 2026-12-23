@@ -131,7 +131,7 @@ describe('Settings industry section', () => {
 })
 
 describe('Settings mining section', () => {
-  it('shows the valuation controls and the reprocessing profile, and writes the market and side to the server profile', async () => {
+  it('links to Ore value for the structure, shows the reprocessing profile, and writes the market and side to the server profile', async () => {
     const calls = stubBackend({
       [`GET ${VALUATION_PROFILE_URL}`]: miningProfile,
       [`PATCH ${VALUATION_PROFILE_URL}`]: (call: BackendCall) => ({ ...miningProfile, ...(call.body as Record<string, unknown>) }),
@@ -141,7 +141,8 @@ describe('Settings mining section', () => {
     await buttonWithText(wrapper, 'Jita sell').trigger('click')
     await flushPromises()
 
-    expect(wrapper.findComponent(MiningValuationControls).exists()).toBe(true)
+    expect(wrapper.findComponent(MiningValuationControls).exists()).toBe(false)
+    expect(wrapper.find('a[href="/mining/ore-value"]').exists()).toBe(true)
     expect(wrapper.findComponent(ReprocessingProfilePanel).exists()).toBe(true)
     expect(callsTo(calls, 'PATCH', VALUATION_PROFILE_URL).map(call => call.body)).toEqual([{ market: 'jita', side: 'sell' }])
   })
