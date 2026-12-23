@@ -3813,6 +3813,8 @@
     "projectProgressMessage": "Project progress"
   },
   "notificationHub": {
+    "titleWithCount": "Notifications, {count} unread",
+    "unread": "Unread",
     "title": "Notifications",
     "markAllRead": "Mark all as read",
     "clearRead": "Clear Read",

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useNotificationsStore } from '@/stores/notifications'
@@ -16,6 +16,7 @@ const listUpdated = useUpdateFlash(() => store.notifications.map(notification =>
 
 const emit = defineEmits<{
   close: []
+  escape: []
   openSettings: []
 }>()
 
@@ -48,6 +49,10 @@ function handleClickOutside(event: MouseEvent): void {
     if (bellButton?.contains(event.target as Node)) return
     emit('close')
   }
+}
+
+function handleEscape(event: KeyboardEvent): void {
+  if (event.key === 'Escape') emit('escape')
 }
 
 async function handleNotificationClick(notification: AppNotification): Promise<void> {
@@ -83,17 +88,23 @@ function loadMore(): void {
 onMounted(() => {
   store.fetchNotifications(1, activeCategory.value)
   document.addEventListener('mousedown', handleClickOutside)
+  document.addEventListener('keydown', handleEscape)
+  nextTick(() => dropdownRef.value?.querySelector<HTMLElement>('button')?.focus())
 })
 
 onUnmounted(() => {
   document.removeEventListener('mousedown', handleClickOutside)
+  document.removeEventListener('keydown', handleEscape)
 })
 </script>
 
 <template>
   <div
     ref="dropdownRef"
-    class="absolute right-0 top-full mt-2 w-96 bg-slate-900 rounded-xl border border-cyan-500/20 shadow-2xl shadow-black/50 z-50 flex flex-col max-h-[32rem] overflow-hidden"
+    role="dialog"
+    tabindex="-1"
+    :aria-label="t('notificationHub.title')"
+    class="max-sm:fixed max-sm:inset-x-3 max-sm:top-14 max-sm:w-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 w-[min(24rem,calc(100vw-1.5rem))] bg-slate-900 rounded-xl border border-cyan-500/20 shadow-2xl shadow-black/50 z-50 flex flex-col max-h-[32rem] overflow-hidden"
     :class="{ 'hud-updated': listUpdated }"
   >
     <!-- Header -->
@@ -137,6 +148,7 @@ onUnmounted(() => {
       <button
         v-for="cat in categories"
         :key="cat.key ?? 'all'"
+        :aria-pressed="activeCategory === cat.key"
         @click="setCategory(cat.key)"
         :class="[
           'px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap',

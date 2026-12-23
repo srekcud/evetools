@@ -72,6 +72,7 @@ onClickOutside(root, close)
       ref="toggleButton"
       type="button"
       aria-haspopup="menu"
+      :aria-label="t('header.accountMenu')"
       :aria-expanded="isOpen"
       :aria-controls="isOpen ? MENU_ID : undefined"
       class="flex items-center gap-2.5 min-w-0 max-w-60 h-10 pl-1 pr-2 rounded-md border border-transparent hover:border-slate-700 hover:bg-slate-900/70 transition-colors"
