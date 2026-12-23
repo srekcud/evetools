@@ -1,4 +1,5 @@
-import type { ActionPlace, PlacedAction, PlacedActionReservation } from '@/stores/group-industry/types'
+import type { RouteLocationRaw } from 'vue-router'
+import type { ActionPlace, PlacedAction, PlacedActionCode, PlacedActionReservation } from '@/stores/group-industry/types'
 
 export interface PlaceGroup {
   key: string
@@ -141,4 +142,18 @@ export function reservedHoldersText(
   formatQuantity: (quantity: number) => string,
 ): string {
   return reservations.map((reservation) => `${reservation.characterName ?? unknownMemberLabel} ${formatQuantity(reservation.quantity)}`).join(', ')
+}
+
+const TAB_OF_REVIEW_ACTION: Partial<Record<PlacedActionCode, string>> = {
+  review_contributions: 'contributions',
+  review_join_requests: 'members',
+}
+
+export function actionRouteOf(action: PlacedAction): RouteLocationRaw {
+  const tab = TAB_OF_REVIEW_ACTION[action.code]
+  return {
+    name: 'industry-project',
+    params: { id: action.projectId },
+    query: tab === undefined ? { card: `action:${action.id}` } : { tab },
+  }
 }

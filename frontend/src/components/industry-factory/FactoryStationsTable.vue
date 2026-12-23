@@ -58,7 +58,13 @@ onMounted(() => store.fetchStations())
         <tbody>
           <tr v-for="station in stations" :key="station.id" data-testid="factory-station-row" class="border-t border-slate-800 align-top">
             <td class="px-3 py-2">
-              <div class="font-medium text-cyan-300">{{ station.name }}</div>
+              <router-link
+                v-if="station.locationId !== null"
+                :to="{ name: 'industry-station', params: { locationId: station.locationId } }"
+                data-testid="factory-station-link"
+                class="font-medium text-cyan-300 hover:text-cyan-200 hover:underline"
+              >{{ station.name }}</router-link>
+              <div v-else class="font-medium text-cyan-300">{{ station.name }}</div>
               <div class="text-xs text-slate-400">{{ station.solarSystemName ?? t('industryFactory.stations.systemUnknown') }} · {{ station.structureType }}</div>
             </td>
             <td class="px-3 py-2 text-slate-300">

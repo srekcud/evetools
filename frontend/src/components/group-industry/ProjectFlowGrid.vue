@@ -145,6 +145,7 @@ function foldLabel(row: FlowRow, column: FlowColumn): string {
                 v-for="card in foldedCell(row, column).shown"
                 :key="card.key"
                 :card="card"
+                interactive
                 :highlighted="hoveredLinkKey !== null && hoveredLinkKey === linkKeyOf(card)"
                 :selected="isSelected(card)"
                 @highlight="hoverCard(card, $event)"

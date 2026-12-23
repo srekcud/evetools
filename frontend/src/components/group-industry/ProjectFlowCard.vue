@@ -40,7 +40,8 @@ const props = withDefaults(defineProps<{
   card: FlowCard
   highlighted?: boolean
   selected?: boolean
-}>(), { highlighted: false, selected: false })
+  interactive?: boolean
+}>(), { highlighted: false, selected: false, interactive: false })
 
 const emit = defineEmits<{
   highlight: [entered: boolean]
@@ -84,6 +85,10 @@ function selectFromKey(event: KeyboardEvent): void {
   emit('select')
 }
 
+const interactiveBindings = computed(() => (props.interactive
+  ? { role: 'button', tabindex: 0, 'aria-pressed': props.selected, onClick: selectFromClick, onKeydown: selectFromKey }
+  : {}))
+
 const isExpected = computed(() => props.card.state === 'expected')
 const cardKey = computed(() => props.card.expected?.cardKey ?? props.card.key)
 const stripeClass = computed(() => (props.card.ready && !isExpected.value ? READY_STRIPE : activityStyle.value.stripe))
@@ -117,18 +122,14 @@ const remaining = computed(() => {
     data-testid="flow-card"
     :data-state="card.state"
     :data-activity="card.activity"
-    role="button"
-    tabindex="0"
+    v-bind="interactiveBindings"
     :aria-label="name"
-    :aria-pressed="selected"
     :data-selected="String(selected)"
     :data-card-key="cardKey"
     :data-highlighted="String(highlighted)"
     :data-expected-origin="card.expected?.origin"
-    class="min-w-0 cursor-pointer border border-l-[3px] px-2 py-1.5"
-    :class="[baseClass, stripeClass, tintClass, STATE_SURFACE_CLASSES[card.state], highlighted ? HIGHLIGHT_CLASS : '', selected ? SELECTED_CLASS : '']"
-    @click="selectFromClick"
-    @keydown="selectFromKey"
+    class="min-w-0 border border-l-[3px] px-2 py-1.5"
+    :class="[interactive ? 'cursor-pointer' : '', baseClass, stripeClass, tintClass, STATE_SURFACE_CLASSES[card.state], highlighted ? HIGHLIGHT_CLASS : '', selected ? SELECTED_CLASS : '']"
   >
     <div class="flex min-w-0 items-center gap-2">
       <span v-if="card.typeId !== null" class="relative h-[26px] w-[26px] flex-none bg-black">

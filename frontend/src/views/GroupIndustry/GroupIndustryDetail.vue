@@ -293,7 +293,12 @@ const flowLoaded = ref(false)
 const clock = useNow()
 const flowNow = computed(() => Math.floor(clock.value / MS_PER_MINUTE) * MS_PER_MINUTE)
 
-const selectedCardKey = ref<string | null>(null)
+const CARD_QUERY_KEY = 'card'
+const SELECTED_CARD_SELECTOR = '[data-selected="true"]'
+const arrivalCardKey = typeof route.query[CARD_QUERY_KEY] === 'string' && route.query[CARD_QUERY_KEY] !== '' ? route.query[CARD_QUERY_KEY] : null
+const selectedCardKey = ref<string | null>(arrivalCardKey)
+const flowGridRoot = useTemplateRef<InstanceType<typeof ProjectFlowGrid>>('flowGridRoot')
+let arrivalCardPending = arrivalCardKey !== null
 const cardDetail = useTemplateRef<InstanceType<typeof ProjectFlowCardDetail>>('cardDetail')
 
 const transportShown = computed(() => (
@@ -394,6 +399,12 @@ watch(selectedCardKey, (key) => {
   if (window.matchMedia?.(CARD_DETAIL_BESIDE_GRID_QUERY).matches === true) return
   const detailElement = cardDetail.value?.$el as HTMLElement | undefined
   detailElement?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+}, { flush: 'post' })
+
+watch([selectedCard, flowGridRoot], ([card, grid]) => {
+  if (card === null || grid === null || !arrivalCardPending) return
+  arrivalCardPending = false
+  grid.$el.querySelector(SELECTED_CARD_SELECTOR)?.scrollIntoView?.({ block: 'center' })
 }, { flush: 'post' })
 
 onMounted(async () => {
@@ -936,6 +947,7 @@ function applyShareLinkShortcut(): void {
             </div>
             <ProjectFlowGrid
               v-if="flowView === 'flux'"
+              ref="flowGridRoot"
               :grid="flowGrid"
               :personal-use="project.personalUse === true"
               :selected-key="selectedCardKey"

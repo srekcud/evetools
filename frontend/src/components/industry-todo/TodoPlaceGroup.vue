@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useEveImages } from '@/composables/useEveImages'
 import type { PlacedAction, PlacedActionCode } from '@/stores/group-industry/types'
 import { multibuyText } from '@/utils/multibuy'
-import { placeMultibuy, projectMultibuys, reservedHoldersText, type MultibuyLine, type PlaceGroup, type ProjectMultibuy } from '@/utils/todoPlaces'
+import { actionRouteOf, placeMultibuy, projectMultibuys, reservedHoldersText, type MultibuyLine, type PlaceGroup, type ProjectMultibuy } from '@/utils/todoPlaces'
 
 const COPIED_FEEDBACK_MS = 2000
 const KNOWN_UNKNOWN_REASONS = ['market_not_chosen', 'market_structure_unset', 'station_unresolved']
@@ -148,7 +148,7 @@ onBeforeUnmount(() => {
     <router-link
       v-for="action in group.actions"
       :key="action.id"
-      :to="{ name: 'industry-project', params: { id: action.projectId } }"
+      :to="actionRouteOf(action)"
       data-testid="todo-action"
       class="flex items-center gap-2 px-3 py-1.5 transition-colors hover:bg-slate-800/60"
     >
