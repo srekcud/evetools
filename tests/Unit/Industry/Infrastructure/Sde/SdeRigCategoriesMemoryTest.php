@@ -22,6 +22,8 @@ use Symfony\Contracts\Service\ResetInterface;
 final class SdeRigCategoriesMemoryTest extends TestCase
 {
     private const int HAIL_L = 12779;
+    private const int RAM_AMMUNITION_TECH = 11476;
+    private const int TOOL_GROUP_ID = 332;
     private const int AMMO_GROUP_ID = 372;
     private const int FERNITE_CARBIDE = 16673;
     private const int COMPOSITE_GROUP_ID = 429;
@@ -79,6 +81,19 @@ final class SdeRigCategoriesMemoryTest extends TestCase
         self::assertSame(['ammunition', 'composite_reaction', 'equipment', 'ammunition', 'composite_reaction', 'equipment'], $categories);
     }
 
+    public function testAProductWithoutCategoryIsReadOnce(): void
+    {
+        $rigCategories = new SdeRigCategories($this->categoryRepository(1), $this->formulaRepository(0), $this->typeRepository(1));
+
+        self::assertSame(
+            [null, null],
+            [
+                $rigCategories->categoryOf(self::RAM_AMMUNITION_TECH, ActivityKind::Manufacturing),
+                $rigCategories->categoryOf(self::RAM_AMMUNITION_TECH, ActivityKind::Manufacturing),
+            ],
+        );
+    }
+
     public function testReactionWithoutFormulaThrowsAtEveryCallAndIsNeverRemembered(): void
     {
         $formulaRepository = $this->createMock(IndustryActivityProductRepository::class);
@@ -126,6 +141,7 @@ final class SdeRigCategoriesMemoryTest extends TestCase
         $types = [];
         foreach ([
             self::HAIL_L => self::AMMO_GROUP_ID,
+            self::RAM_AMMUNITION_TECH => self::TOOL_GROUP_ID,
             self::FERNITE_CARBIDE => self::COMPOSITE_GROUP_ID,
             self::FERNITE_CARBIDE_REACTION_FORMULA => self::REACTION_FORMULAS_GROUP_ID,
         ] as $typeId => $groupId) {

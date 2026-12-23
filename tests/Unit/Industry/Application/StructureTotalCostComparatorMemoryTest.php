@@ -7,14 +7,20 @@ namespace App\Tests\Unit\Industry\Application;
 use App\Industry\Application\ProductionStructure;
 use App\Industry\Application\StructureCostBreakdown;
 use App\Industry\Application\StructureCostMemory;
+use App\Industry\Application\StructureRig;
 use App\Industry\Application\StructureTotalCostComparator;
+use App\Industry\Application\StructureType;
 use App\Industry\Domain\ActivityKind;
 use App\Industry\Domain\MissingData;
+use App\Industry\Domain\Multiplier;
 use App\Industry\Domain\OutputPerRun;
 use App\Industry\Domain\Quantity;
 use App\Industry\Domain\Recipe;
 use App\Industry\Domain\RecipeMaterial;
+use App\Industry\Domain\RigBonus;
+use App\Industry\Domain\RigSecurityModifiers;
 use App\Industry\Domain\Runs;
+use App\Industry\Domain\SecurityClass;
 use App\Tests\Unit\Industry\Application\Double\InMemoryAdjustedPrices;
 use App\Tests\Unit\Industry\Application\Double\InMemoryItemVolumes;
 use App\Tests\Unit\Industry\Application\Double\InMemoryMarketPrices;
@@ -90,6 +96,33 @@ final class StructureTotalCostComparatorMemoryTest extends TestCase
         self::assertFalse($second->materials->isKnown());
         self::assertEquals([MissingData::marketPrice(Example::MATERIAL_TYPE_ID)], $second->materials->missingData);
         self::assertCount(1, $this->marketPrices->requests);
+    }
+
+    public function testMultipliersDifferingAtTheThirdDecimalAreValuedSeparately(): void
+    {
+        $comparator = $this->comparator();
+        $memory = new StructureCostMemory();
+
+        $first = $this->breakdownOf($comparator, Example::recipe(), 10, $this->structureWithRigReduction('J', 10.0), $memory);
+        $second = $this->breakdownOf($comparator, Example::recipe(), 10, $this->structureWithRigReduction('K', 10.1), $memory);
+
+        self::assertSame([9_000_000.0, 8_990_000.0], [$first->materials->amount()->amount, $second->materials->amount()->amount]);
+        self::assertCount(2, $this->marketPrices->requests);
+    }
+
+    private function structureWithRigReduction(string $id, float $reductionPercent): ProductionStructure
+    {
+        return new ProductionStructure(
+            $id,
+            StructureType::EngineeringComplex,
+            SecurityClass::HighSec,
+            Example::WORKSHOP_SYSTEM_ID,
+            new \DateTimeImmutable('2026-01-01 00:00:00'),
+            Multiplier::one(),
+            [new StructureRig(new RigBonus($reductionPercent, new RigSecurityModifiers(1.0, 1.9, 2.1)), [Example::PRODUCT_CATEGORY])],
+            Multiplier::one(),
+            Example::RIGGED_FACILITY_TAX_RATE,
+        );
     }
 
     private function breakdownOf(StructureTotalCostComparator $comparator, Recipe $recipe, int $runs, ProductionStructure $structure, ?StructureCostMemory $memory = null): StructureCostBreakdown
