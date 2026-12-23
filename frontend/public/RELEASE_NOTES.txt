@@ -3,6 +3,37 @@
 ================================================================================
 
 --------------------------------------------------------------------------------
+Version 0.35 (2026-12-23)
+--------------------------------------------------------------------------------
+
+### Industrie
+- Les sections d'un projet s'affichent dans l'ordre de sa phase : achats et
+  contributions au demarrage, chaine en production, ventes et repartition
+  a la vente
+- Onglet Projets plus rapide a charger
+
+### Planetaire - planificateur
+- Bouton Production journaliere maximale : regle toutes les productions au
+  maximum que vos emplacements de planetes peuvent tenir
+- Bouton Voir l'installation sous chaque ligne de planete : schema simplifie
+  des launchpads, usines et extracteur
+- Bouton Creer le layout sur une ligne d'usines : genere un template de
+  colonie pour le type de planete choisi, a retrouver dans l'onglet Layouts
+  (a tester en jeu)
+
+### Planetaire - approvisionnement
+- Nouvelle fenetre Compagnon : transferts entre personnages et chargement
+  des launchpads planete par planete, avec une case a cocher par ligne
+- Option Optimiser : remplit chaque launchpad au plus pres de sa capacite,
+  dans la limite de la duree saisie
+- Nouvelle ligne Capacite du launchpad (en jours) sous la grille, avec une
+  aide quand le remplissage n'atteint pas la capacite
+- Du stock au personnage : produits tries par nom, comme en jeu
+
+### Planetaire
+- Les sections des onglets se replient, l'etat est garde par section
+
+--------------------------------------------------------------------------------
 Version 0.34 (2026-12-21)
 --------------------------------------------------------------------------------
 
