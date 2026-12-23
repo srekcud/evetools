@@ -49,10 +49,12 @@ function colors() {
   <BaseModal
     :show="show"
     :title="title"
+    :description="message"
+    role="alertdialog"
     :panel-class="`${colors().border} ${colors().shadow} ${size === 'md' ? 'max-w-lg' : 'max-w-sm'}`"
     @close="emit('cancel')"
   >
-    <template #title="{ titleId }">
+    <template #title="{ titleId, descriptionId }">
       <div class="p-6 text-center">
         <div
           class="w-12 h-12 rounded-full border flex items-center justify-center mx-auto mb-4"
@@ -69,7 +71,7 @@ function colors() {
         </div>
         <h3 :id="titleId" class="text-lg font-semibold text-slate-100 mb-2">{{ title }}</h3>
         <p v-if="subtitle" class="text-sm text-slate-400 mb-1">{{ subtitle }}</p>
-        <p v-if="message" class="text-xs text-slate-500">{{ message }}</p>
+        <p v-if="message" :id="descriptionId" class="text-xs text-slate-500">{{ message }}</p>
         <slot />
       </div>
     </template>
