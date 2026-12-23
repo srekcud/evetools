@@ -6,6 +6,7 @@
     "unknownTypeName": "Unknown name (#{typeId})",
     "unknownName": "Unknown name",
     "unknownValue": "Unknown value",
+    "moreInformation": "More information",
     "unknownValueWithReason": "Unknown value: {reason}",
     "summaryBand": {
       "partial": "partial: {count} without value"
@@ -6246,6 +6247,7 @@
   "market": {
     "title": "Market Browser",
     "subtitle": "Real-time prices, history, and alerts",
+    "categoryHideHint": "Right click or press Delete to hide this category",
     "recentSearches": "Recent Searches",
     "favorites": "Favorites",
     "showingResults": "Showing {count} results",

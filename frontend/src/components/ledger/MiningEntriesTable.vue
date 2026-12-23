@@ -111,7 +111,7 @@ function openEntryMenu(entry: MiningEntry, event: MouseEvent) {
 function handleSetUsage(usage: MiningEntry['usage']) {
   if (activeMenuEntryId.value) {
     emit('update-usage', activeMenuEntryId.value, usage)
-    closeMenu()
+    closeMenu({ restoreFocus: true })
   }
 }
 
@@ -369,7 +369,7 @@ defineExpose({ resetPage: () => { currentPage.value = 1 } })
       :entry-id="activeMenuEntryId"
       :position="menuPosition"
       @set-usage="handleSetUsage"
-      @close="closeMenu"
+      @close="closeMenu({ restoreFocus: $event })"
     />
   </div>
 </template>

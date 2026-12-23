@@ -6,6 +6,7 @@
     "unknownTypeName": "Nom inconnu (#{typeId})",
     "unknownName": "Nom inconnu",
     "unknownValue": "Valeur inconnue",
+    "moreInformation": "Plus d'informations",
     "unknownValueWithReason": "Valeur inconnue : {reason}",
     "summaryBand": {
       "partial": "partiel : {count} sans valeur"
@@ -6246,6 +6247,7 @@
   "market": {
     "title": "Navigateur Marche",
     "subtitle": "Prix temps reel, historique et alertes",
+    "categoryHideHint": "Clic droit ou touche Suppr pour masquer cette categorie",
     "recentSearches": "Recherches recentes",
     "favorites": "Favoris",
     "showingResults": "{count} resultats affiches",
