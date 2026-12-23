@@ -40,10 +40,11 @@ describe('NotFound view', () => {
     const page = wrapper.get('[data-testid="not-found-page"]')
     expect({
       insideMainLayout: wrapper.find('[data-testid="main-layout"] [data-testid="not-found-page"]').exists(),
-      heading: page.get('h1').text(),
+      pageHeadingLevel: page.get('h2').element.tagName,
+      heading: page.get('h2').text(),
       dashboardLink: page.get('a[href="/dashboard"]').text(),
       paletteHint: page.text().includes('Ctrl K'),
-    }).toEqual({ insideMainLayout: true, heading: 'Page not found', dashboardLink: 'Go to the dashboard', paletteHint: true })
+    }).toEqual({ insideMainLayout: true, pageHeadingLevel: 'H2', heading: 'Page not found', dashboardLink: 'Go to the dashboard', paletteHint: true })
   })
 
   it('shows the same message without the main layout for a visitor, with a link to the sign-in page', async () => {

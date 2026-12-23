@@ -31,7 +31,8 @@ describe('Settings page', () => {
 
     const sectionLinks = wrapper.findAll('a[href^="/settings/"]')
 
-    expect(wrapper.get('h1').text()).toBe('Settings')
+    expect(wrapper.find('h1').exists()).toBe(false)
+    expect(wrapper.get('h2').text()).toBe('Settings')
     expect(wrapper.findAll('nav[aria-label="Account"] a[aria-current="page"]').map(link => link.text())).toEqual(['Settings'])
     expect(sectionLinks.map(link => link.attributes('href'))).toEqual(SETTINGS_SECTIONS.map(section => `/settings/${section}`))
     expect(sectionLinks.filter(link => link.attributes('aria-current') === 'page').map(link => link.attributes('href'))).toEqual(['/settings/industry'])

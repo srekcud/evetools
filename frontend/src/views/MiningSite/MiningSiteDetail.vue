@@ -185,7 +185,7 @@ onBeforeUnmount(() => {
         <header class="eve-card p-5">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
-              <h1 class="truncate font-display text-2xl font-bold text-slate-100" data-testid="site-label" :title="site.label">{{ site.label }}</h1>
+              <h2 class="truncate font-display text-2xl font-bold text-slate-100" data-testid="site-label" :title="site.label">{{ site.label }}</h2>
               <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-400">
                 <span class="max-w-full truncate" data-testid="site-system" :title="site.solarSystemName ?? ''">{{ site.solarSystemName ?? t('miningSite.create.systemNone') }}</span>
                 <span class="font-mono text-xs" data-testid="site-scan-count">{{ t('miningSite.detail.scans', { count: orderedScans.length }) }}</span>

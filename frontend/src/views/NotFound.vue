@@ -20,7 +20,7 @@ const signedIn = computed(() => authStore.isAuthenticated)
   >
     <section data-testid="not-found-page" class="max-w-xl w-full mx-auto eve-card p-8 text-center" :class="{ 'mt-12': signedIn }">
       <p class="font-mono text-sm text-cyan-400 mb-2">404</p>
-      <h1 class="text-3xl font-bold text-eve-text-bright mb-3">{{ t('notFound.title') }}</h1>
+      <component :is="signedIn ? 'h2' : 'h1'" class="text-3xl font-bold text-eve-text-bright mb-3">{{ t('notFound.title') }}</component>
       <p class="text-slate-300 mb-4">{{ t('notFound.message') }}</p>
       <p class="text-xs text-slate-400 mb-6">
         {{ t('notFound.requestedPath') }} :

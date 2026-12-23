@@ -523,7 +523,7 @@ onBeforeUnmount(() => {
       <div v-else class="space-y-5">
         <header class="flex flex-wrap items-start justify-between gap-3">
           <div class="min-w-0">
-            <h1 class="truncate font-display text-2xl font-bold text-slate-100" :title="operation.label">{{ operation.label }}</h1>
+            <h2 class="truncate font-display text-2xl font-bold text-slate-100" :title="operation.label">{{ operation.label }}</h2>
             <p class="mt-1 truncate text-sm text-slate-400" :title="ownerName">{{ ownerName }}</p>
             <p v-if="runningMeta !== null" class="mt-1 truncate font-mono text-xs text-cyan-200" :title="runningMeta">{{ runningMeta }}</p>
           </div>

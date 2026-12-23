@@ -39,7 +39,7 @@ watch(() => syncStore.getSyncProgress('industry-project'), () => {
       <ErrorBanner v-if="placeActionsStore.error" :message="placeActionsStore.error" />
       <div class="border border-slate-800 bg-slate-950">
         <div class="flex items-center gap-2 border-b border-slate-800 px-3 py-2.5">
-          <h1 class="font-display text-base font-semibold tracking-wide text-slate-100">{{ t('industryTodo.title') }}</h1>
+          <h2 class="font-display text-base font-semibold tracking-wide text-slate-100">{{ t('industryTodo.title') }}</h2>
           <span v-if="hasActions" class="text-xs text-slate-400">{{ summary }}</span>
         </div>
         <p v-if="isLoadingFirstRead" data-testid="todo-loading" class="px-3 py-6 text-sm text-slate-400">{{ t('industryTodo.loading') }}</p>

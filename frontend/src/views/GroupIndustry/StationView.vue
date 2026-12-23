@@ -89,7 +89,7 @@ watch(() => syncStore.getSyncProgress('industry-project'), () => {
       </nav>
 
       <div class="mb-4 flex flex-wrap items-center gap-3">
-        <h1 data-testid="station-title" class="font-display text-xl font-bold tracking-wide text-cyan-400">{{ title }}</h1>
+        <h2 data-testid="station-title" class="font-display text-xl font-bold tracking-wide text-cyan-400">{{ title }}</h2>
         <span v-if="station.solarSystemName !== null" data-testid="station-system" class="text-sm text-slate-400">{{ station.solarSystemName }}</span>
         <span
           v-if="station.here === true"

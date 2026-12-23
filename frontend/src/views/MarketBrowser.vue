@@ -169,7 +169,7 @@ const allButtonLabel = computed(() => {
       <!-- Page Header -->
       <div class="flex items-center justify-between mb-6">
         <div>
-          <h1 class="text-2xl font-bold text-slate-100">{{ t('market.title') }}</h1>
+          <h2 class="text-2xl font-bold text-slate-100">{{ t('market.title') }}</h2>
           <p class="text-sm text-slate-500 mt-1">{{ t('market.subtitle') }}</p>
         </div>
         <div class="flex items-center gap-3">

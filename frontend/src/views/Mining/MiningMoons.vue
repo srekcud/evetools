@@ -73,7 +73,6 @@ onMounted(async () => {
     <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <MiningModuleTabs active="moons" />
 
-      <h1 class="sr-only">{{ t('miningModule.pages.moons') }}</h1>
 
       <SubTabs v-model="activeTab" :tabs="subTabs" />
 

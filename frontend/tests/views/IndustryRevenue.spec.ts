@@ -60,13 +60,10 @@ describe('IndustryRevenue view', () => {
     expect(wrapper.getComponent(IndustryRevenueTab).props('selectedDays')).toBe(STORED_PERIOD_DAYS)
   })
 
-  it.each([
-    ['en', 'Revenue'],
-    ['fr', 'Revenus'],
-  ] as const)('gives the page a screen reader title in %s', async (locale, title) => {
+  it.each(['en', 'fr'] as const)('leaves the only page heading to the layout header in %s', async (locale) => {
     const wrapper = await mountView(locale)
 
-    expect(wrapper.get('h1').text()).toBe(title)
+    expect(wrapper.findAll('h1')).toHaveLength(0)
   })
 
   it('reads the dashboard once to know how far back the whole period goes', async () => {

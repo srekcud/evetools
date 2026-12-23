@@ -15,7 +15,6 @@ const { selectedStructure, exportTax, selectStructure, clearStructure, setExport
     <div class="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
       <MiningModuleTabs active="ore-value" />
 
-      <h1 class="sr-only">{{ t('miningModule.pages.oreValue') }}</h1>
 
       <div class="space-y-1">
         <MiningValuationControls
