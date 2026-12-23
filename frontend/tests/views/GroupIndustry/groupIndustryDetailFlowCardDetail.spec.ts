@@ -6,6 +6,7 @@ import { useSyncStore, type GroupProjectEvent } from '@/stores/sync'
 import { bomLineOf, COMPONENT_X, stationQuantity, STATION_A_ID, typeQuantities, ZYDRINE } from '../../components/group-industry/projectFlowFixtures'
 import type { GroupMemberRole, GroupProjectStatus } from '@/stores/group-industry/types'
 import { sourcingDecisions, sourcingOption, sourcingRow } from '../../projectSetupFixtures'
+import { ANYWHERE_PLACE, AZBEL_PLACE, JITA_PLACE, placedAction } from '../../todoPlaceFixtures'
 import {
   answerApi,
   callsTo,
@@ -36,6 +37,28 @@ const DETAIL = '[data-testid="flow-card-detail"]'
 const ACTIONS = '[data-testid="project-flow-actions"]'
 const CARD = '[data-testid="flow-card"]'
 const ZYDRINE_TO_BRING = 40
+
+const ACTION_ROW = '[data-testid="todo-action"]'
+
+async function mountWithActions(): Promise<VueWrapper> {
+  route.query = {}
+  return mountCockpitDetail({
+    project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
+    cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+    stationQuantities: zydrineQuantities(),
+    placeActions: [
+      placedAction({ id: 'launch-1', code: 'launch_job', place: AZBEL_PLACE, typeId: 11_540, typeName: 'Capital Armor Plates', quantity: 5, here: false }),
+      placedAction({ id: 'buy-1', code: 'source_material', place: JITA_PLACE, typeId: 34, typeName: 'Tritanium', quantity: 400, here: false }),
+      placedAction({ id: 'review-1', code: 'review_contributions', place: ANYWHERE_PLACE, quantity: 2 }),
+    ],
+  })
+}
+
+function actionRow(wrapper: VueWrapper, text: string) {
+  const row = wrapper.get(ACTIONS).findAll(ACTION_ROW).find(candidate => candidate.text().includes(text))
+  if (row === undefined) throw new Error(`no action row with ${text}`)
+  return row
+}
 
 const syncEvent = ref<GroupProjectEvent | null>(null)
 
@@ -108,7 +131,7 @@ afterEach(() => {
 })
 
 describe('group project detail card detail', () => {
-  it('opens the card detail in the right column, above the project to do, when a card is clicked', async () => {
+  it('opens the card detail in the right column, below the project to do, when a card is clicked', async () => {
     const wrapper = await mountWithZydrineCard()
     expect(wrapper.find(DETAIL).exists()).toBe(false)
 
@@ -118,8 +141,43 @@ describe('group project detail card detail', () => {
     const actions = wrapper.get(ACTIONS)
     expect(detail.text()).toContain('Zydrine')
     expect(detail.element.parentElement).toBe(actions.element.parentElement)
-    expect(detail.element.compareDocumentPosition(actions.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(actions.element.compareDocumentPosition(detail.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(zydrineCard(wrapper)?.attributes('data-selected')).toBe('true')
+  })
+
+  it('keeps the project to do above the card detail while no card is open', async () => {
+    const wrapper = await mountWithActions()
+
+    expect(wrapper.find(DETAIL).exists()).toBe(false)
+    expect(wrapper.get(ACTIONS).findAll(ACTION_ROW)).toHaveLength(3)
+  })
+
+  it('selects the matching card when a launch or a purchase row of the project to do is clicked', async () => {
+    const wrapper = await mountWithActions()
+
+    await actionRow(wrapper, 'Tritanium').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get(DETAIL).text()).toContain('Tritanium')
+    const selected = wrapper.findAll(CARD).filter(card => card.attributes('data-selected') === 'true')
+    expect(selected).toHaveLength(1)
+    expect(selected[0].text()).toContain('Tritanium')
+
+    await actionRow(wrapper, 'Capital Armor Plates').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get(DETAIL).text()).toContain('Capital Armor Plates')
+    expect(wrapper.findAll(CARD).filter(card => card.attributes('data-selected') === 'true')).toHaveLength(1)
+  })
+
+  it('opens the section of its tab when a review row of the project to do is clicked, and selects no card', async () => {
+    const wrapper = await mountWithActions()
+
+    await actionRow(wrapper, 'Review').trigger('click')
+    await flushPromises()
+
+    expect(replace).toHaveBeenCalledWith({ query: { tab: 'contributions' } })
+    expect(wrapper.find(DETAIL).exists()).toBe(false)
   })
 
   it('removes the card detail from its close button and from a second click on the selected card', async () => {
