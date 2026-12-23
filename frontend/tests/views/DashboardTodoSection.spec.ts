@@ -114,16 +114,16 @@ afterEach(() => {
 })
 
 describe('Dashboard to-do section', () => {
-  it('is the first block, above the KPI cards and the activity feed, outside their columns', async () => {
+  it('is the first block, above the character grid and the activity feed, outside their columns', async () => {
     const wrapper = await mountDashboard({ planetaryStats: [planetaryStats({ expiringExtractors: 2 })] })
 
     const section = todoSection(wrapper).element
-    const charactersKpi = elementWithText(wrapper, 'span', 'Characters')
+    const characterGrid = wrapper.get('[data-testid="character-grid"]').element
     const activityHeading = elementWithText(wrapper, 'h3', 'Activity')
 
-    expect(section.compareDocumentPosition(charactersKpi) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(section.compareDocumentPosition(characterGrid) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(section.compareDocumentPosition(activityHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(section.parentElement?.contains(charactersKpi)).toBe(true)
+    expect(section.parentElement?.contains(characterGrid)).toBe(true)
     expect(section.parentElement?.contains(activityHeading)).toBe(true)
   })
 

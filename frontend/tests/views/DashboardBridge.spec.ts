@@ -368,19 +368,19 @@ describe('Dashboard Bridge balance of the last 30 days', () => {
 })
 
 describe('Dashboard Bridge place in the page', () => {
-  it('shows the three Bridge blocks before the existing KPI, character cards and activity feed, which are all still rendered', async () => {
+  it('shows the three Bridge blocks before the existing character grid and activity feed, which are all still rendered', async () => {
     const wrapper = await mountBridge(healthyBackend(), 'en')
 
     const todo = wrapper.get('[data-testid="dashboard-todo"]').element
     const progress = card(wrapper, 'jobs').element
     const balance = wrapper.get('[data-testid="dashboard-balance"]').element
-    const charactersKpi = wrapper.findAll('span').find(span => span.text() === 'Characters')?.element
+    const characterGrid = wrapper.find('[data-testid="character-grid"]').element
     const yourCharacters = wrapper.findAll('h3').find(heading => heading.text() === 'Your characters')?.element
     const activity = wrapper.findAll('h3').find(heading => heading.text() === 'Activity')?.element
 
-    expect([charactersKpi, yourCharacters, activity].map(element => element !== undefined)).toEqual([true, true, true])
+    expect([characterGrid, yourCharacters, activity].map(element => element !== undefined)).toEqual([true, true, true])
     expect(todo.compareDocumentPosition(progress) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(progress.compareDocumentPosition(balance) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect([charactersKpi, yourCharacters, activity].map(later => balance.compareDocumentPosition(later as Element) & Node.DOCUMENT_POSITION_FOLLOWING)).toEqual([4, 4, 4])
+    expect([characterGrid, yourCharacters, activity].map(later => balance.compareDocumentPosition(later as Element) & Node.DOCUMENT_POSITION_FOLLOWING)).toEqual([4, 4, 4])
   })
 })

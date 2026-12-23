@@ -49,8 +49,8 @@ function mountWithData(scope: KpiScope): VueWrapper {
 
 function valueOf(wrapper: VueWrapper, label: string): string {
   const cell = wrapper.findAll('[data-testid^="summary-band-cell-"]').find(candidate => candidate.find('[data-testid="summary-band-label"]').text() === label)
-  expect(cell).toBeDefined()
-  return cell!.find('[data-testid="summary-band-value"]').text().replace(/\s+/g, ' ')
+  if (cell === undefined) throw new Error(`No summary band cell labelled ${label}`)
+  return cell.find('[data-testid="summary-band-value"]').text().replace(/\s+/g, ' ')
 }
 
 describe('AdminKpiGrid scopes', () => {
