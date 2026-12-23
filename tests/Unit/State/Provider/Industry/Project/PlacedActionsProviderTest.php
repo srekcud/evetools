@@ -23,6 +23,7 @@ use App\Service\Industry\Project\Action\PlacedActionCode;
 use App\Service\Industry\Project\Action\PlacedActionSorter;
 use App\Service\Industry\Project\Action\ProjectActionSource;
 use App\Service\Industry\Project\Action\UserActionReader;
+use App\Service\Memory\ReadScopeMemory;
 use App\State\Provider\Industry\Project\PlacedActionsProvider;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -193,7 +194,7 @@ final class PlacedActionsProviderTest extends TestCase
         };
         $locationReader = $this->createStub(CharacterLocationReader::class);
         $locationReader->method('read')->willReturnCallback(fn (Character $character): ?CharacterLocation => $this->location);
-        $reader = new UserActionReader($this->memberRepository, [$source], new CharacterPositions($locationReader), new PlacedActionSorter());
+        $reader = new UserActionReader($this->memberRepository, [$source], new CharacterPositions($locationReader), new PlacedActionSorter(), new ReadScopeMemory());
 
         return new PlacedActionsProvider($security, $this->projectRepository, new ProjectAccessChecker($this->memberRepository), $reader);
     }

@@ -10,6 +10,7 @@ use App\Entity\User;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CorpAssetVisibilityRepository;
 use App\Service\Assets\VisibleCorporationAssetsFinder;
+use App\Service\Memory\ReadScopeMemory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -50,7 +51,7 @@ final class VisibleCorporationAssetsFinderTest extends TestCase
         );
         $cachedAssetRepository->method('findContentsOfContainers')->willReturn([]);
 
-        $this->finder = new VisibleCorporationAssetsFinder($cachedAssetRepository, $visibilityRepository);
+        $this->finder = new VisibleCorporationAssetsFinder($cachedAssetRepository, $visibilityRepository, new ReadScopeMemory());
     }
 
     public function testViewerListedForADivisionSeesItsAssetsAlongsideTheDivisionsOfAllMembers(): void

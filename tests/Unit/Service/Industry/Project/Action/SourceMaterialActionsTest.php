@@ -5,16 +5,19 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Service\Industry\Project\Action;
 
 use App\Entity\IndustryProject;
+use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Enum\SourcingMarket;
 use App\Repository\IndustryProjectLineReservationRepository;
 use App\Service\Industry\Project\Action\ActionPlace;
 use App\Service\Industry\Project\Action\PlacedAction;
 use App\Service\Industry\Project\Action\PlacedActionCode;
+use App\Service\Industry\Project\Action\ProjectLineReservations;
 use App\Service\Industry\Project\Action\SourceMaterialActions;
 use App\Service\Industry\Project\ContainerStockState;
 use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\ProjectLineFulfillments;
+use App\Service\Memory\ReadScopeMemory;
 use App\Tests\Unit\State\Provider\Industry\Project\BuildsWorkshopProjects;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -276,12 +279,59 @@ final class SourceMaterialActionsTest extends TestCase
         self::assertSame([], $this->sourceMaterialActions()->actionsOf($project, $viewer));
     }
 
+    #[Group('issue-1543')]
+    public function testEachParticipantOfTheSameProjectGetsItsOwnMarketAndItsOwnViewOfTheReservationsOfTheOthers(): void
+    {
+        $holder = $this->viewerFollowingTheMarketStructure();
+        $other = $this->reserverNamed('Torin Vael');
+        $bystander = new User();
+        $project = $this->workshopProject('Ishtar batch', ProjectStatus::InProgress, $this->pilot());
+        $inJita = $this->materialOf($project, self::TRITANIUM_TYPE_ID, 'Tritanium', 500, 100)->setSourcingMarket(SourcingMarket::Jita);
+        $inStructure = $this->materialOf($project, self::PYERITE_TYPE_ID, 'Pyerite', 900, 0)->setSourcingMarket(SourcingMarket::Structure);
+        $this->reservations = $this->reservationsHolding(
+            $this->reservationOf($inJita, $other, 120),
+            $this->reservationOf($inJita, $holder, 30),
+            $this->reservationOf($inStructure, $other, 200),
+        );
+        $sourceMaterialActions = $this->sourceMaterialActions();
+        $projectId = $project->getId()->toRfc4122();
+        $jitaPlace = ActionPlace::station(60_003_760, self::JITA_STATION_NAME, 30_000_142, self::JITA_SYSTEM_NAME);
+        $structurePlace = ActionPlace::station(self::MARKET_STRUCTURE_ID, self::MARKET_STRUCTURE_NAME, null, null);
+        $jitaAction = static fn (int $quantity, array $reservedByOthers): PlacedAction => new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::SourceMaterial, $inJita->getId()->toRfc4122(), self::TRITANIUM_TYPE_ID, 'Tritanium', $quantity, $jitaPlace, null, $reservedByOthers);
+
+        $holderActions = $sourceMaterialActions->actionsOf($project, $holder);
+        $otherActions = $sourceMaterialActions->actionsOf($project, $other);
+        $bystanderActions = $sourceMaterialActions->actionsOf($project, $bystander);
+
+        self::assertEquals(
+            [
+                $jitaAction(280, [['characterName' => 'Torin Vael', 'quantity' => 120]]),
+                new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::SourceMaterial, $inStructure->getId()->toRfc4122(), self::PYERITE_TYPE_ID, 'Pyerite', 700, $structurePlace, null, [['characterName' => 'Torin Vael', 'quantity' => 200]]),
+            ],
+            $holderActions,
+        );
+        self::assertEquals(
+            [
+                $jitaAction(370, [['characterName' => 'Unknown', 'quantity' => 30]]),
+                new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::SourceMaterial, $inStructure->getId()->toRfc4122(), self::PYERITE_TYPE_ID, 'Pyerite', 900, ActionPlace::unknown(ActionPlace::UNKNOWN_MARKET_STRUCTURE_UNSET), null, []),
+            ],
+            $otherActions,
+        );
+        self::assertEquals(
+            [
+                $jitaAction(250, [['characterName' => 'Torin Vael', 'quantity' => 120], ['characterName' => 'Unknown', 'quantity' => 30]]),
+                new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::SourceMaterial, $inStructure->getId()->toRfc4122(), self::PYERITE_TYPE_ID, 'Pyerite', 700, ActionPlace::unknown(ActionPlace::UNKNOWN_MARKET_STRUCTURE_UNSET), null, [['characterName' => 'Torin Vael', 'quantity' => 200]]),
+            ],
+            $bystanderActions,
+        );
+    }
+
     private function sourceMaterialActions(): SourceMaterialActions
     {
         $containerFulfillment = $this->createStub(ProjectContainerFulfillment::class);
         $containerFulfillment->method('of')->willReturnCallback(fn (IndustryProject $project): ProjectLineFulfillments => $this->fulfillments);
 
-        return new SourceMaterialActions($containerFulfillment, $this->placeResolver(), $this->reservations ?? $this->noReservations());
+        return new SourceMaterialActions($containerFulfillment, $this->placeResolver(), new ProjectLineReservations($this->reservations ?? $this->noReservations(), new ReadScopeMemory()));
     }
 
     private function sortedByTypeId(array $actions): array

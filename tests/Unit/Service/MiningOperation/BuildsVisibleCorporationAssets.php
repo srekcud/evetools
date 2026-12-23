@@ -13,6 +13,7 @@ use App\Enum\MiningFleetStorageDelivery;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CorpAssetVisibilityRepository;
 use App\Service\Assets\VisibleCorporationAssetsFinder;
+use App\Service\Memory\ReadScopeMemory;
 use App\Service\MiningOperation\MinedQuantityCalculator;
 use App\Service\MiningOperation\MiningFleetStorageVerifier;
 use App\Service\OreValueService;
@@ -108,7 +109,7 @@ trait BuildsVisibleCorporationAssets
     private function verifier(?OreValueService $oreValueService = null): MiningFleetStorageVerifier
     {
         return new MiningFleetStorageVerifier(
-            new VisibleCorporationAssetsFinder($this->cachedAssetRepository, $this->visibilityRepository),
+            new VisibleCorporationAssetsFinder($this->cachedAssetRepository, $this->visibilityRepository, new ReadScopeMemory()),
             $this->cachedAssetRepository,
             $this->visibilityRepository,
             $oreValueService ?? $this->oreValueServiceOn($this->jitaMarketSyncedAt($this->jitaSellPrices())),

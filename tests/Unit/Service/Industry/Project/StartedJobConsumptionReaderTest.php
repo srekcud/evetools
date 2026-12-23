@@ -21,6 +21,7 @@ use App\Repository\IndustryProjectBomLineRepository;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
 use App\Service\Industry\Project\StartedJobConsumptionReader;
+use App\Service\Memory\ReadScopeMemory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -85,7 +86,7 @@ final class StartedJobConsumptionReaderTest extends TestCase
         $repository = $this->createStub(IndustryProjectBomLineRepository::class);
         $repository->method('findJobLinesWithMatchesByProject')->willReturn($jobLines);
 
-        return new StartedJobConsumptionReader($repository, new ProjectJobMaterialNeedsLoader($service));
+        return new StartedJobConsumptionReader($repository, new ProjectJobMaterialNeedsLoader($service, new ReadScopeMemory()));
     }
 
     private function project(): IndustryProject

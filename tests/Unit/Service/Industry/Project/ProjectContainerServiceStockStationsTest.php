@@ -18,6 +18,7 @@ use App\Service\Assets\VisibleCorporationAssetsFinder;
 use App\Service\Industry\Project\ProjectContainerService;
 use App\Service\Industry\Project\StartedJobConsumption;
 use App\Service\Industry\Project\StartedJobConsumptionReader;
+use App\Service\Memory\ReadScopeMemory;
 use App\Tests\Unit\Service\ESI\BuildsCorporationDirectorAccess;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -89,7 +90,7 @@ final class ProjectContainerServiceStockStationsTest extends TestCase
         $this->officeAtStationB = $this->cacheOffice(self::STATION_B, self::STATION_B_NAME);
 
         $this->service = new ProjectContainerService(
-            new VisibleCorporationAssetsFinder($cachedAssetRepository, $visibilityRepository),
+            new VisibleCorporationAssetsFinder($cachedAssetRepository, $visibilityRepository, new ReadScopeMemory()),
             $bomLineRepository,
             $cachedAssetRepository,
             $visibilityRepository,

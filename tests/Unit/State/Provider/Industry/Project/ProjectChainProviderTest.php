@@ -52,6 +52,7 @@ use App\Service\Industry\Project\StartedJobConsumptionReader;
 use App\Service\Industry\Project\ProjectChainNode;
 use App\Service\Industry\Project\ProjectJobLocationResolver;
 use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
+use App\Service\Memory\ReadScopeMemory;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectChainProvider;
 use App\Tests\Unit\Industry\Application\Double\InMemoryCharacterSkillLevels;
@@ -241,7 +242,7 @@ final class ProjectChainProviderTest extends TestCase
             $this->projectRepository,
             $this->bomLineRepository,
             new ProjectAccessChecker($this->participantRepository),
-            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
+            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
         );
@@ -269,7 +270,7 @@ final class ProjectChainProviderTest extends TestCase
             $this->projectRepository,
             $this->bomLineRepository,
             new ProjectAccessChecker($this->participantRepository),
-            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService), $this->containerFulfillmentOf(new ProjectContainerStock(null, [34 => 1_000]))),
+            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(null, [34 => 1_000]))),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
         );
@@ -306,7 +307,7 @@ final class ProjectChainProviderTest extends TestCase
             $this->projectRepository,
             $this->bomLineRepository,
             new ProjectAccessChecker($this->participantRepository),
-            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService), $containerFulfillment),
+            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory()), $containerFulfillment),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
         );
@@ -337,7 +338,7 @@ final class ProjectChainProviderTest extends TestCase
                 $this->projectRepository,
                 $this->bomLineRepository,
                 new ProjectAccessChecker($this->participantRepository),
-                $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
+                $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
                 $this->blueprintNames(),
                 $this->createStub(ProjectJobLocationResolver::class),
             );
@@ -368,7 +369,7 @@ final class ProjectChainProviderTest extends TestCase
                 $this->projectRepository,
                 $this->bomLineRepository,
                 new ProjectAccessChecker($this->participantRepository),
-                $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
+                $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
                 $this->blueprintNames(),
                 $this->createStub(ProjectJobLocationResolver::class),
             );
@@ -548,7 +549,7 @@ final class ProjectChainProviderTest extends TestCase
         $consumptionReader = $this->createStub(StartedJobConsumptionReader::class);
         $consumptionReader->method('of')->willReturn(StartedJobConsumption::none());
 
-        return new ProjectContainerFulfillment($containerService, $consumptionReader);
+        return new ProjectContainerFulfillment($containerService, $consumptionReader, new ReadScopeMemory());
     }
 
     private function chainBuilder(): ProjectChainBuilder
@@ -604,7 +605,7 @@ final class ProjectChainProviderTest extends TestCase
             $this->projectRepository,
             $this->bomLineRepository,
             new ProjectAccessChecker($this->participantRepository),
-            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
+            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
         );
@@ -625,7 +626,7 @@ final class ProjectChainProviderTest extends TestCase
             $this->projectRepository,
             $this->bomLineRepository,
             new ProjectAccessChecker($participants),
-            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
+            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
             $this->blueprintNames(),
             $resolver,
         );

@@ -19,6 +19,7 @@ use App\Service\Industry\Project\ProjectContainerReadings;
 use App\Service\Industry\Project\ProjectContainerService;
 use App\Service\Industry\Project\StartedJobConsumption;
 use App\Service\Industry\Project\StartedJobConsumptionReader;
+use App\Service\Memory\ReadScopeMemory;
 use App\Tests\Unit\Service\ESI\BuildsCorporationDirectorAccess;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -98,7 +99,7 @@ final class ProjectContainerReadingsTest extends TestCase
         $this->officeAtStationA = $this->cacheOffice(self::STATION_A);
         $this->officeAtStationB = $this->cacheOffice(self::STATION_B);
 
-        $visibleAssetsFinder = new VisibleCorporationAssetsFinder($cachedAssetRepository, $visibilityRepository);
+        $visibleAssetsFinder = new VisibleCorporationAssetsFinder($cachedAssetRepository, $visibilityRepository, new ReadScopeMemory());
         $this->readings = new ProjectContainerReadings(
             new ProjectContainerService(
                 $visibleAssetsFinder,

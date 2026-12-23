@@ -10,7 +10,6 @@ use App\Enum\ProjectStatus;
 use App\Enum\StructureAccessSource;
 use App\Enum\StructureAccessStatus;
 use App\Service\Industry\Project\Action\ActionPlace;
-use App\Service\Industry\Project\StructureAccess\MemberStructureAccess;
 use App\Service\Industry\Project\StructureAccess\PlanStations;
 use App\Service\Industry\Project\StructureAccess\ProjectStationAccess;
 use App\Service\Industry\Project\StructureAccess\StationAccessCount;
@@ -59,7 +58,7 @@ final class ProjectStationAccessTest extends TestCase
 
         $counts = (new ProjectStationAccess(
             new PlanStations($this->placeResolver([$azbel, $fortizar])),
-            new MemberStructureAccess($this->readerHolding($rows)),
+            $this->memberAccessHolding($rows),
         ))->of($project);
 
         self::assertEquals(

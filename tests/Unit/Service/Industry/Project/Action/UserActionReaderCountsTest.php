@@ -17,6 +17,7 @@ use App\Service\Industry\Project\Action\PlacedActionCode;
 use App\Service\Industry\Project\Action\PlacedActionSorter;
 use App\Service\Industry\Project\Action\ProjectActionSource;
 use App\Service\Industry\Project\Action\UserActionReader;
+use App\Service\Memory\ReadScopeMemory;
 use App\Tests\Unit\State\Provider\Industry\Project\BuildsWorkshopProjects;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -104,6 +105,7 @@ final class UserActionReaderCountsTest extends TestCase
             $sources,
             new CharacterPositions($this->createStub(CharacterLocationReader::class)),
             new PlacedActionSorter(),
+            new ReadScopeMemory(),
         );
     }
 

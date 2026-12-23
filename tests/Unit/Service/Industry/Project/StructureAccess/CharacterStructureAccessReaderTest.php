@@ -58,6 +58,7 @@ final class CharacterStructureAccessReaderTest extends TestCase
         yield 'a denied row alone' => [StructureAccessStatus::Denied, '2026-11-20T12:00:00+00:00', null, StructureAccessStatus::Denied];
         yield 'a denied row newer than the job' => [StructureAccessStatus::Denied, '2026-11-20T12:00:00+00:00', '2026-11-20T10:00:00+00:00', StructureAccessStatus::Denied];
         yield 'a denied row older than the job' => [StructureAccessStatus::Denied, '2026-11-20T08:00:00+00:00', '2026-11-20T10:00:00+00:00', StructureAccessStatus::Granted];
+        yield 'a denied row checked at the end of the job' => [StructureAccessStatus::Denied, '2026-11-20T10:00:00+00:00', '2026-11-20T10:00:00+00:00', StructureAccessStatus::Granted];
         yield 'a granted row' => [StructureAccessStatus::Granted, '2026-11-20T08:00:00+00:00', null, StructureAccessStatus::Granted];
     }
 }
