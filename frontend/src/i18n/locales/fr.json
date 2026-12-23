@@ -4013,13 +4013,7 @@
         "anywhere": "N'importe où",
         "unknownPlace": "Lieu inconnu",
         "reservedByOthers": "Déjà pris : {holders}",
-        "unknownMember": "Membre inconnu",
-        "verbs": {
-          "launch_job": "Lancer",
-          "source_material": "Acheter",
-          "review_contributions": "Relire les dépôts",
-          "review_join_requests": "Accepter les demandes"
-        }
+        "unknownMember": "Membre inconnu"
       },
       "detail": {
         "unknown": "Inconnu",
@@ -6387,6 +6381,7 @@
     "loading": "Chargement des actions…",
     "empty": "Rien à faire",
     "unnamedProject": "Projet sans nom",
+    "unnamedType": "Type sans nom",
     "unnamedStation": "Station sans nom",
     "anywhere": "Partout",
     "hereBadge": "vous y êtes",
@@ -6416,6 +6411,7 @@
       "button": "Multibuy · {lines} lignes, {projects}",
       "projects": "{n} projet | {n} projets",
       "projectButton": "Multibuy · {project} · {lines}",
+      "projectScopedButton": "Multibuy · {lines}",
       "lines": "{n} ligne | {n} lignes",
       "copied": "Copié. La synchro du wallet rattachera la transaction aux projets quand elle le pourra",
       "copyFailed": "Le navigateur a refusé la copie",

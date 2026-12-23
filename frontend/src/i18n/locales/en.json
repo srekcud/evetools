@@ -4013,13 +4013,7 @@
         "anywhere": "Anywhere",
         "unknownPlace": "Unknown place",
         "reservedByOthers": "Already taken: {holders}",
-        "unknownMember": "Unknown member",
-        "verbs": {
-          "launch_job": "Launch",
-          "source_material": "Buy",
-          "review_contributions": "Review the deposits",
-          "review_join_requests": "Accept the requests"
-        }
+        "unknownMember": "Unknown member"
       },
       "detail": {
         "unknown": "Unknown",
@@ -6387,6 +6381,7 @@
     "loading": "Loading the actions…",
     "empty": "Nothing to do",
     "unnamedProject": "Unnamed project",
+    "unnamedType": "Unnamed type",
     "unnamedStation": "Unnamed station",
     "anywhere": "Anywhere",
     "hereBadge": "you are here",
@@ -6416,6 +6411,7 @@
       "button": "Multibuy · {lines} lines, {projects}",
       "projects": "{n} project | {n} projects",
       "projectButton": "Multibuy · {project} · {lines}",
+      "projectScopedButton": "Multibuy · {lines}",
       "lines": "{n} line | {n} lines",
       "copied": "Copied. The wallet sync will link the transaction to the projects when it can",
       "copyFailed": "The browser refused the copy",
