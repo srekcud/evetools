@@ -82,7 +82,6 @@ async function mountDetailOf(project: GroupProject): Promise<VueWrapper> {
         PendingRequestsTable: true,
         ShareLinkCard: true,
         LoadingSpinner: true,
-        ConfirmModal: true,
       },
     },
   })

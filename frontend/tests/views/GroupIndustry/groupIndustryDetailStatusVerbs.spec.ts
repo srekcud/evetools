@@ -25,7 +25,7 @@ vi.mock(import('@/services/api'), async importOriginal => ({
 
 const HEADER = '[data-testid="project-header"]'
 const PUBLISH_HELP = '[data-testid="publish-help"]'
-const MODAL_TITLE = 'h2'
+const MODAL_TITLE = '[role="alertdialog"] h3'
 
 const VERBS: Record<TestLocale, { publish: string; start: string; sell: string; close: string }> = {
   en: { publish: 'Publish', start: 'Start the project', sell: 'Move to selling', close: 'Close the project' },

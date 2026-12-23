@@ -285,7 +285,6 @@ export async function mountCockpitDetail(answers: CockpitAnswers, locale: TestLo
         PendingRequestsTable: true,
         ShareLinkCard: true,
         LoadingSpinner: true,
-        ConfirmModal: true,
       },
     },
   })
