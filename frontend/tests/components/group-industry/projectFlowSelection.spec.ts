@@ -15,7 +15,7 @@ enableAutoUnmount(afterEach)
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, fr } })
 
 function mountCard(card: FlowCard, selected?: boolean): VueWrapper {
-  return mount(ProjectFlowCard, { props: { card, ...(selected === undefined ? {} : { selected }) }, global: { plugins: [i18n] } })
+  return mount(ProjectFlowCard, { props: { card, interactive: true, ...(selected === undefined ? {} : { selected }) }, global: { plugins: [i18n] } })
 }
 
 function mountGrid(grid: FlowGrid, selectedKey?: string | null): VueWrapper {

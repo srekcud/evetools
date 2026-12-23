@@ -53,4 +53,15 @@ describe('FactoryStationsTable', () => {
       '/industry/projects/0192f5c2-7c3e-7d4a-9b1e-3f6a2c8d4f02',
     ])
   })
+
+  it('links the name of a located station to its station page and leaves an unlocated one as plain text', async () => {
+    const { wrapper } = await mountStations()
+
+    const [raitaru, unlocated] = stationRows(wrapper)
+    const link = raitaru.get('[data-testid="factory-station-link"]')
+    expect(link.text()).toBe('Raitaru Alpha')
+    expect(link.attributes('href')).toBe('/industry/stations/1031400000100')
+    expect(unlocated.find('[data-testid="factory-station-link"]').exists()).toBe(false)
+    expect(unlocated.text()).toContain('Unlocated Beta')
+  })
 })

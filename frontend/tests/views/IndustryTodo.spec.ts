@@ -200,11 +200,11 @@ describe('IndustryTodo view', () => {
     expect(wrapper.findAllComponents(RouterLinkStub)
       .filter(link => link.attributes('data-testid') === 'todo-action')
       .map(link => link.props('to'))).toEqual([
-      { name: 'industry-project', params: { id: ISHTAR_PROJECT_ID } },
-      { name: 'industry-project', params: { id: IBIS_PROJECT_ID } },
-      { name: 'industry-project', params: { id: ISHTAR_PROJECT_ID } },
-      { name: 'industry-project', params: { id: ISHTAR_PROJECT_ID } },
-      { name: 'industry-project', params: { id: ISHTAR_PROJECT_ID } },
+      { name: 'industry-project', params: { id: ISHTAR_PROJECT_ID }, query: { card: 'action:a1' } },
+      { name: 'industry-project', params: { id: IBIS_PROJECT_ID }, query: { card: 'action:v1' } },
+      { name: 'industry-project', params: { id: ISHTAR_PROJECT_ID }, query: { card: 'action:a2' } },
+      { name: 'industry-project', params: { id: ISHTAR_PROJECT_ID }, query: { tab: 'contributions' } },
+      { name: 'industry-project', params: { id: ISHTAR_PROJECT_ID }, query: { tab: 'members' } },
     ])
   })
 
