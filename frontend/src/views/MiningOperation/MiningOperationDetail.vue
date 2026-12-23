@@ -143,6 +143,10 @@ const showsFleetStorage = computed(() => participates.value && fleetStorage.valu
 const checksFleetStorageContainer = computed(() => operation.value?.status === 'closing' || operation.value?.status === 'shares')
 const rulesFleetStorageRecipientName = computed(() => (fleetStorage.value === null ? (operation.value?.fleetStorageRecipientName ?? null) : fleetStorage.value.recipientName))
 const eachForThemselves = computed(() => operation.value?.splitMode === 'each_for_themselves')
+const showsFreezeAction = computed(() => operation.value?.status === 'closing' && canAdminister.value && !eachForThemselves.value)
+const showsCompleteAction = computed(() => operation.value?.status === 'closing' && canAdminister.value && eachForThemselves.value)
+const showsSettleAction = computed(() => operation.value?.status === 'shares' && canAdminister.value && valuation.value !== null)
+const showsStepAction = computed(() => canStart.value || canEnd.value || ((showsFreezeAction.value || showsCompleteAction.value) && valuation.value !== null) || showsSettleAction.value)
 const showsMinersEstimate = computed(() => operation.value?.status === 'planned' && participates.value)
 const showsHaulerPlan = computed(() => participates.value && operation.value?.status === 'in_progress' && !eachForThemselves.value)
 const haulerPlan = computed(() => (showsHaulerPlan.value && store.haulerPlan?.operationId === operationId.value ? store.haulerPlan : null))
@@ -532,6 +536,14 @@ onBeforeUnmount(() => {
 
         <MiningOperationStepper :status="operation.status" :split-mode="operation.splitMode" />
 
+        <div v-if="showsStepAction" class="space-y-3" data-testid="operation-step-action">
+          <button v-if="canStart" type="button" class="btn-primary px-4 py-2 text-sm" @click="startModalOpen = true">{{ t('miningOperation.start.action') }}</button>
+          <button v-if="canEnd" type="button" class="btn-primary px-4 py-2 text-sm" @click="confirmation = 'end'">{{ t('miningOperation.end.action') }}</button>
+          <MiningFreezeShares v-if="showsFreezeAction && valuation !== null" :valuation="valuation" @freeze="confirmation = 'freeze'" />
+          <MiningCompleteOperation v-if="showsCompleteAction && valuation !== null" :valuation="valuation" @complete="confirmation = 'complete'" />
+          <MiningSettleOperation v-if="showsSettleAction" :payments="store.payments" @settle="confirmation = 'settle'" />
+        </div>
+
         <MiningOperationLinkedChunk v-if="operation.chunk !== null" :chunk="operation.chunk" />
 
         <p v-if="actionFailure !== null" class="text-sm text-red-400" role="alert">{{ actionFailure }}</p>
@@ -650,8 +662,6 @@ onBeforeUnmount(() => {
               @declare="declareFleetStorage"
               @refresh="refreshCorporationAssets"
             />
-            <MiningFreezeShares v-if="valuation !== null && canAdminister && !eachForThemselves" :valuation="valuation" @freeze="confirmation = 'freeze'" />
-            <MiningCompleteOperation v-if="valuation !== null && canAdminister && eachForThemselves" :valuation="valuation" @complete="confirmation = 'complete'" />
             <MiningUnitPrices v-if="valuation !== null" :title="t('miningOperation.shares.unitPricesRead')" :unit-prices="valuation.unitPrices" />
             <template v-if="operationLedger !== null">
               <section class="eve-card p-5">
@@ -704,7 +714,6 @@ onBeforeUnmount(() => {
               />
             </div>
             <div class="space-y-5">
-              <MiningSettleOperation v-if="operation.status === 'shares' && canAdminister" :payments="store.payments" @settle="confirmation = 'settle'" />
               <MiningOperationRecap v-if="operation.status === 'settled'" :operation="operation" :valuation="valuation" :payments="store.payments" :market-label="marketLabel" />
               <MiningFleetStorage
                 v-if="showsFleetStorage && fleetStorage !== null"
@@ -778,9 +787,7 @@ onBeforeUnmount(() => {
           </section>
         </div>
 
-        <div class="flex flex-wrap gap-3">
-          <button v-if="canStart" type="button" class="btn-primary px-4 py-2 text-sm" @click="startModalOpen = true">{{ t('miningOperation.start.action') }}</button>
-          <button v-if="canEnd" type="button" class="rounded-md border border-amber-500/40 px-4 py-2 text-sm text-amber-200 hover:bg-amber-500/10" @click="confirmation = 'end'">{{ t('miningOperation.end.action') }}</button>
+        <div v-if="canDepart || canLeave || canDelete" class="flex flex-wrap gap-3" data-testid="operation-secondary-actions">
           <button v-if="canDepart" type="button" class="rounded-md border border-slate-600 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800" @click="confirmation = 'depart'">{{ t('miningOperation.depart.action') }}</button>
           <button v-if="canLeave" type="button" class="rounded-md border border-slate-600 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800" @click="leaveOperation">{{ t('miningOperation.detail.leave') }}</button>
           <button v-if="canDelete" type="button" class="rounded-md border border-red-500/40 px-4 py-2 text-sm text-red-300 hover:bg-red-500/10" @click="confirmation = 'delete'">{{ t('miningOperation.detail.delete') }}</button>
