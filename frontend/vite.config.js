@@ -11,6 +11,9 @@ export default defineConfig({
     },
     test: {
         environment: 'happy-dom',
+        environmentOptions: {
+            happyDOM: { settings: { enableIframePageLoading: true } },
+        },
         globals: true,
         include: ['tests/**/*.spec.ts'],
         setupFiles: ['tests/setup/clearBrowserStorage.ts'],
