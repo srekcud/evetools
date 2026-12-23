@@ -42,7 +42,7 @@ function rowClass(node: TreeNode): string[] {
 
 function choiceButtonClass(node: TreeNode, choice: BuildChoice): string[] {
   const isPressed = node.choice === choice
-  const activeColor = choice === 'produce' ? 'bg-cyan-600 text-white' : 'bg-amber-500 text-slate-950'
+  const activeColor = choice === 'produce' ? 'bg-cyan-600 text-white' : 'bg-amber-600 text-white'
   return ['px-2 py-0.5 rounded-sm text-xs font-medium transition-colors', isPressed ? activeColor : 'text-slate-400 hover:text-white hover:bg-slate-700/50']
 }
 

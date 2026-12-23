@@ -47,8 +47,8 @@ async function copyToClipboard(): Promise<void> {
         style="font-variant-numeric: tabular-nums;"
       />
       <button
-        class="px-4 py-2.5 text-sm flex items-center gap-2"
-        :class="copied ? 'btn-success' : 'btn-secondary'"
+        class="px-4 py-2.5 text-sm flex items-center gap-2 hover:-translate-y-px"
+        :class="copied ? 'btn-success hover:bg-emerald-600' : 'btn-secondary'"
         @click="copyToClipboard"
       >
         <!-- Copy icon -->

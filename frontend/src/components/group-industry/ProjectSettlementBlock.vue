@@ -114,7 +114,7 @@ watch(() => props.projectId, loadSettlementData, { immediate: true })
           v-else-if="canClose"
           type="button"
           data-testid="settlement-close"
-          class="btn-primary px-3 py-1.5 text-xs"
+          class="btn-primary px-3 py-1.5 text-xs transition-colors rounded-none"
           @click="$emit('close')"
         >{{ t('groupIndustry.settlementBlock.close') }}</button>
       </span>
@@ -245,7 +245,7 @@ watch(() => props.projectId, loadSettlementData, { immediate: true })
           v-if="canManage && !surplusStore.stored"
           type="button"
           data-testid="settlement-store-surplus"
-          class="btn-primary px-3 py-1 text-xs"
+          class="btn-primary px-3 py-1 text-xs transition-colors rounded-none"
           @click="storeSurplus"
         >{{ t('groupIndustry.settlementBlock.surplus.store') }}</button>
         <span v-else-if="surplusStore.stored" data-testid="settlement-surplus-stored" class="text-xs text-emerald-400">

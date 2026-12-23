@@ -848,7 +848,7 @@ function applyShareLinkShortcut(): void {
               <button
                 v-for="target in nextStatuses"
                 :key="target"
-                class="px-3 py-2 btn-primary text-sm"
+                class="px-3 py-2 btn-primary text-sm hover:-translate-y-px disabled:opacity-50"
                 :disabled="isAdvancingStatus"
                 @click="requestNextStatus(target)"
               >
@@ -1126,7 +1126,7 @@ function applyShareLinkShortcut(): void {
                   <button
                     v-if="!isCompleted"
                     @click="openContributeModal()"
-                    class="px-4 py-2.5 btn-primary text-sm flex items-center gap-2"
+                    class="px-4 py-2.5 btn-primary text-sm flex items-center gap-2 hover:-translate-y-px"
                   >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -1404,7 +1404,7 @@ function applyShareLinkShortcut(): void {
           {{ t('common.actions.cancel') }}
         </button>
         <button
-          class="px-6 py-2.5 btn-primary text-sm flex items-center gap-2"
+          class="px-6 py-2.5 btn-primary text-sm flex items-center gap-2 transition-all disabled:opacity-50"
           :disabled="isEditSaving"
           @click="handleEditSave"
         >

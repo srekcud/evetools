@@ -141,7 +141,7 @@ async function confirmDelete(): Promise<void> {
                 <button
                   type="button"
                   data-testid="project-template-use"
-                  class="px-3 py-1.5 btn-primary text-xs"
+                  class="px-3 py-1.5 btn-primary text-xs transition-colors"
                   @click="$emit('use', template)"
                 >{{ t('groupIndustry.templates.use') }}</button>
               </div>

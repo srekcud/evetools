@@ -781,7 +781,7 @@ function handleClose() {
               </template>
             </FormField>
             <button
-              class="btn-action px-3 py-2.5 btn-primary text-sm flex-shrink-0 whitespace-nowrap"
+              class="btn-action px-3 py-2.5 btn-primary text-sm flex-shrink-0 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
               :disabled="!selectedItem"
               @click="addSelectedItem"
             >
@@ -1234,7 +1234,7 @@ function handleClose() {
           {{ t('common.actions.cancel') }}
         </button>
         <button
-          class="btn-action px-6 py-2.5 btn-primary text-sm flex items-center gap-2"
+          class="btn-action px-6 py-2.5 btn-primary text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           :disabled="!canCreate || isCreating || hasInvalidLineRentalRate"
           @click="handleCreate"
         >

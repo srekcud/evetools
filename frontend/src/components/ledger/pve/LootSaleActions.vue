@@ -37,7 +37,7 @@ const sale = computed(() => reactive(props.detectedSale))
       <button
         @click="emit('importSale')"
         :disabled="isImporting || sale.price === null || ((sale.source === 'contract' || sale.source === 'corp_project') && sale.price <= 0)"
-        class="px-3 py-1 text-xs btn-success"
+        class="px-3 py-1 text-xs btn-success disabled:bg-slate-600 disabled:cursor-not-allowed rounded-sm"
       >
         {{ t('common.actions.add') }}
       </button>

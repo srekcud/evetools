@@ -299,7 +299,7 @@ watch(structureQuery, (query) => {
     <button
       v-if="editable"
       type="button"
-      class="btn-primary px-4 py-2 text-sm"
+      class="rounded-md btn-primary px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50"
       :disabled="!canSave"
       @click="emit('save', patch)"
     >{{ t('miningOperation.valuation.save') }}</button>

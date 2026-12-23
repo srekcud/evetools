@@ -106,7 +106,7 @@ onMounted(async () => {
         <button
           type="button"
           data-testid="site-estimate"
-          class="btn-primary px-4 py-2 text-sm"
+          class="rounded-md btn-primary px-4 py-2 text-sm transition-colors"
           @click="showCreation = true"
         >{{ t('miningSite.history.estimate') }}</button>
       </div>

@@ -461,7 +461,7 @@ defineExpose({
               <button
                 @click="scanning.scanLootSales(selectedDays)"
                 :disabled="scanning.isScanningLoot.value"
-                class="p-1.5 btn-warning"
+                class="p-1.5 btn-warning rounded-sm disabled:opacity-50 font-normal"
                 :title="t('pve.scanSales')"
                 :aria-label="t('pve.scanSales')"
               >

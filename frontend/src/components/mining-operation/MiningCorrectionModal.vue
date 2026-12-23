@@ -103,7 +103,7 @@ watch(() => props.show, (show) => {
 
       <div class="flex justify-end gap-3">
         <button type="button" class="rounded-md border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800" @click="emit('close')">{{ t('common.actions.cancel') }}</button>
-        <button type="button" :disabled="!canSubmit" class="flex items-center gap-2 btn-primary px-4 py-2 text-sm" @click="submit">
+        <button type="button" :disabled="!canSubmit" class="flex items-center gap-2 rounded-md btn-primary px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50" @click="submit">
           <LoadingSpinner v-if="submitting" size="sm" />
           {{ t('miningOperation.correction.submit') }}
         </button>
