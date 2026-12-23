@@ -23,7 +23,7 @@ vi.mock(import('@/services/api'), async importOriginal => ({
   apiRequest: vi.fn(),
 }))
 
-const PENDING_PROJECT = { id: 'project-219', myStatus: 'pending' } as GroupProject
+const PENDING_PROJECT = { id: 'project-219', myStatus: 'pending', items: [] } as GroupProject
 
 const FORMER_HARDCODED_TEXTS = [
   'Joining Project...',
@@ -47,7 +47,7 @@ function mountJoin(locale: TestLocale): VueWrapper {
   return mount(GroupIndustryJoin, {
     global: {
       plugins: [i18n],
-      stubs: { MainLayout: { template: '<div><slot /></div>' }, LoadingSpinner: true, 'router-link': { template: '<a><slot /></a>' } },
+      stubs: { MainLayout: { template: '<div><slot /></div>' }, LoadingSpinner: true, IndustryModuleTabs: true, 'router-link': { template: '<a><slot /></a>' } },
     },
   })
 }

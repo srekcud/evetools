@@ -95,7 +95,7 @@ describe('GroupIndustryJoin module label', () => {
   })
 
   it.each(TEST_LOCALES)('keeps the %s module label once the request waits for approval', async (locale) => {
-    vi.mocked(apiRequest).mockResolvedValue({ id: 'project-219', myStatus: 'pending' } as GroupProject)
+    vi.mocked(apiRequest).mockResolvedValue({ id: 'project-219', myStatus: 'pending', items: [] } as GroupProject)
 
     const wrapper = mountJoin(locale)
     await flushPromises()

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useEveImages } from '@/composables/useEveImages'
 import { groupProjectLabel } from '@/utils/groupProjectLabel'
+import { GROUP_PROJECT_STATUS_STYLES } from '@/utils/groupProjectStatusStyle'
 import type { GroupMemberRole, GroupProject, ProjectOverview, ProjectOverviewFlow } from '@/stores/group-industry/types'
 
 type FlowColumn = keyof ProjectOverviewFlow
@@ -79,6 +80,15 @@ function flowCellOf(project: GroupProject, column: FlowColumn): FlowCell {
   return { text: `${count}${unknownCards}`, title: null, active: count > 0 }
 }
 
+function statusLabelOf(project: GroupProject): string {
+  return t(`groupIndustry.status.${project.status}`)
+}
+
+function statusClassesOf(project: GroupProject): string[] {
+  const style = GROUP_PROJECT_STATUS_STYLES[project.status]
+  return [style.bg, style.text, style.border]
+}
+
 function isClosed(project: GroupProject): boolean {
   return project.status === 'completed'
 }
@@ -123,6 +133,11 @@ function awaitedOf(project: GroupProject): ProjectOverview['awaited'] | null {
               <div class="min-w-0">
                 <div class="truncate font-medium text-slate-100" :title="groupProjectLabel(project)">{{ groupProjectLabel(project) }}</div>
                 <div class="text-xs text-slate-500">{{ summaryOf(project) }}</div>
+                <span
+                  data-testid="project-status"
+                  class="mt-1 inline-block rounded border px-1.5 text-xs font-medium"
+                  :class="statusClassesOf(project)"
+                >{{ statusLabelOf(project) }}</span>
               </div>
             </div>
           </td>
