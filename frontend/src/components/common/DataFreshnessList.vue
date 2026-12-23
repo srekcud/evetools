@@ -16,7 +16,7 @@ const store = useDataFreshnessStore()
       v-for="source in sources"
       :key="source"
       :source="source"
-      :freshness="store.states[source]"
+      :freshness="store.states[source] ?? null"
     />
   </div>
 </template>

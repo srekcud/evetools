@@ -53,7 +53,11 @@
       "sources": {
         "market-jita": "Jita prices",
         "cost-indices": "Cost indices",
-        "adjusted-prices": "Adjusted prices"
+        "adjusted-prices": "Adjusted prices",
+        "pi-colonies": "Planetary colonies",
+        "mining": "Mining",
+        "pve": "PVE",
+        "assets": "Assets"
       },
       "unknownDate": "unknown date",
       "lastSyncFailed": "last sync failed"
