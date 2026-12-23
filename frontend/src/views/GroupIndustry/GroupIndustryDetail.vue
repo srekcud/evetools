@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import MainLayout from '@/layouts/MainLayout.vue'
 import BaseModal from '@/components/common/BaseModal.vue'
+import ConfirmModal from '@/components/common/ConfirmModal.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import { useGroupContributionStore } from '@/stores/group-industry/contribution'
@@ -1415,187 +1416,96 @@ function applyShareLinkShortcut(): void {
       </div>
     </BaseModal>
 
-    <!-- Delete Confirm Modal -->
-    <BaseModal
+    <ConfirmModal
       :show="showDeleteConfirm"
       :title="t('groupIndustry.detail.deleteConfirm.title')"
-      panel-class="border-slate-700 max-w-sm"
-      @close="showDeleteConfirm = false"
+      :message="t('groupIndustry.detail.deleteConfirm.message', { name: project?.name })"
+      :confirm-label="t('common.actions.delete')"
+      :is-loading="isDeleting"
+      @confirm="handleDeleteProject"
+      @cancel="showDeleteConfirm = false"
     >
-      <!-- Header -->
-      <template #title="{ titleId }">
-        <div class="px-6 py-5 border-b border-slate-800">
-          <h2 :id="titleId" class="text-lg font-bold text-slate-100">{{ t('groupIndustry.detail.deleteConfirm.title') }}</h2>
-        </div>
-      </template>
+      <p v-if="projectStore.error" class="mt-3 text-sm text-red-400">{{ projectStore.error }}</p>
+    </ConfirmModal>
 
-      <!-- Body -->
-      <div class="px-6 py-5">
-        <p class="text-sm text-slate-400">{{ t('groupIndustry.detail.deleteConfirm.message') }}</p>
-        <p v-if="projectStore.error" class="mt-3 text-sm text-red-400">{{ projectStore.error }}</p>
-      </div>
-
-      <!-- Footer -->
-      <div class="px-6 py-4 border-t border-slate-800 flex items-center justify-end gap-3">
-        <button
-          class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300 text-sm font-medium transition-colors"
-          @click="showDeleteConfirm = false"
-        >
-          {{ t('common.actions.cancel') }}
-        </button>
-        <button
-          class="px-6 py-2.5 bg-red-600 hover:bg-red-500 rounded-lg text-white text-sm font-medium flex items-center gap-2 transition-all disabled:opacity-50"
-          :disabled="isDeleting"
-          @click="handleDeleteProject"
-        >
-          <svg v-if="isDeleting" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          {{ t('common.actions.delete') }}
-        </button>
-      </div>
-    </BaseModal>
-
-    <BaseModal
+    <ConfirmModal
       :show="showCompleteConfirm"
       :title="t('groupIndustry.detail.completeConfirm.title')"
-      panel-class="border-slate-700 max-w-lg"
-      @close="showCompleteConfirm = false"
+      :message="t('groupIndustry.detail.completeConfirm.message')"
+      :confirm-label="t('groupIndustry.detail.completeConfirm.confirm')"
+      confirm-color="emerald"
+      icon="check"
+      size="md"
+      :is-loading="isAdvancingStatus"
+      @confirm="advanceStatus"
+      @cancel="showCompleteConfirm = false"
     >
-      <template #title="{ titleId }">
-        <div class="px-6 py-5 border-b border-slate-800">
-          <h2 :id="titleId" class="text-lg font-bold text-slate-100">{{ t('groupIndustry.detail.completeConfirm.title') }}</h2>
-        </div>
+      <template v-if="settlementStore.settlement">
+        <h3 class="mt-4 mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('groupIndustry.detail.completeConfirm.checksTitle') }}</h3>
+        <ClosingChecksList :checks="settlementStore.settlement.checks" :personal-use="project?.personalUse" @open-tab="openTabFromClosingChecks" />
       </template>
+      <p v-if="statusError" class="mt-3 text-sm text-red-400">{{ statusError }}</p>
+    </ConfirmModal>
 
-      <div class="px-6 py-5">
-        <p class="text-sm text-slate-400">{{ t('groupIndustry.detail.completeConfirm.message') }}</p>
-        <template v-if="settlementStore.settlement">
-          <h3 class="mt-4 mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('groupIndustry.detail.completeConfirm.checksTitle') }}</h3>
-          <ClosingChecksList :checks="settlementStore.settlement.checks" :personal-use="project?.personalUse" @open-tab="openTabFromClosingChecks" />
-        </template>
-        <p v-if="statusError" class="mt-3 text-sm text-red-400">{{ statusError }}</p>
-      </div>
-
-      <div class="px-6 py-4 border-t border-slate-800 flex items-center justify-end gap-3">
-        <button
-          class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300 text-sm font-medium transition-colors"
-          @click="showCompleteConfirm = false"
-        >
-          {{ t('common.actions.cancel') }}
-        </button>
-        <button
-          class="px-6 py-2.5 btn-success text-sm flex items-center gap-2"
-          :disabled="isAdvancingStatus"
-          @click="advanceStatus"
-        >
-          <svg v-if="isAdvancingStatus" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          {{ t('groupIndustry.detail.completeConfirm.confirm') }}
-        </button>
-      </div>
-    </BaseModal>
-    <BaseModal
+    <ConfirmModal
       :show="showSellingConfirm"
       :title="t('groupIndustry.detail.sellingConfirm.title')"
-      panel-class="border-slate-700 max-w-lg"
-      @close="showSellingConfirm = false"
+      :message="t('groupIndustry.detail.sellingConfirm.message')"
+      :confirm-label="t('groupIndustry.detail.sellingConfirm.confirm')"
+      confirm-color="emerald"
+      icon="check"
+      size="md"
+      test-id="selling-confirm"
+      confirm-test-id="selling-confirm-button"
+      cancel-test-id="selling-confirm-cancel"
+      :is-loading="isAdvancingStatus"
+      @confirm="advanceStatus"
+      @cancel="showSellingConfirm = false"
     >
-      <template #title="{ titleId }">
-        <div class="px-6 py-5 border-b border-slate-800">
-          <h2 :id="titleId" class="text-lg font-bold text-slate-100">{{ t('groupIndustry.detail.sellingConfirm.title') }}</h2>
-        </div>
-      </template>
+      <section v-if="unfinishedLines.uncoveredMaterials.length > 0" class="mt-4" data-testid="selling-confirm-uncovered">
+        <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('groupIndustry.detail.sellingConfirm.uncoveredTitle') }}</h3>
+        <ul class="max-h-40 space-y-1 overflow-y-auto rounded-sm border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-amber-200">
+          <li v-for="line in unfinishedLines.uncoveredMaterials" :key="line.id" class="flex justify-between gap-3 font-mono text-xs">
+            <span class="min-w-0 truncate" :title="line.typeName">{{ line.typeName }}</span>
+            <span>× {{ formatNumber(line.remainingQuantity, 0) }}</span>
+          </li>
+        </ul>
+      </section>
+      <section v-if="unfinishedLines.undeliveredJobs.length > 0" class="mt-4" data-testid="selling-confirm-undelivered">
+        <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('groupIndustry.detail.sellingConfirm.undeliveredTitle') }}</h3>
+        <ul class="max-h-40 space-y-1 overflow-y-auto rounded-sm border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-amber-200">
+          <li v-for="line in unfinishedLines.undeliveredJobs" :key="line.id" class="flex justify-between gap-3 font-mono text-xs">
+            <span class="min-w-0 truncate" :title="line.typeName">{{ line.typeName }}</span>
+            <span>× {{ formatNumber(line.remainingQuantity, 0) }}</span>
+          </li>
+        </ul>
+      </section>
+      <p v-if="statusError" class="mt-3 text-sm text-red-400">{{ statusError }}</p>
+    </ConfirmModal>
 
-      <div class="px-6 py-5" data-testid="selling-confirm">
-        <p class="text-sm text-slate-400">{{ t('groupIndustry.detail.sellingConfirm.message') }}</p>
-        <section v-if="unfinishedLines.uncoveredMaterials.length > 0" class="mt-4" data-testid="selling-confirm-uncovered">
-          <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('groupIndustry.detail.sellingConfirm.uncoveredTitle') }}</h3>
-          <ul class="max-h-40 space-y-1 overflow-y-auto rounded-sm border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-amber-200">
-            <li v-for="line in unfinishedLines.uncoveredMaterials" :key="line.id" class="flex justify-between gap-3 font-mono text-xs">
-              <span class="min-w-0 truncate">{{ line.typeName }}</span>
-              <span>× {{ formatNumber(line.remainingQuantity, 0) }}</span>
-            </li>
-          </ul>
-        </section>
-        <section v-if="unfinishedLines.undeliveredJobs.length > 0" class="mt-4" data-testid="selling-confirm-undelivered">
-          <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('groupIndustry.detail.sellingConfirm.undeliveredTitle') }}</h3>
-          <ul class="max-h-40 space-y-1 overflow-y-auto rounded-sm border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-amber-200">
-            <li v-for="line in unfinishedLines.undeliveredJobs" :key="line.id" class="flex justify-between gap-3 font-mono text-xs">
-              <span class="min-w-0 truncate">{{ line.typeName }}</span>
-              <span>× {{ formatNumber(line.remainingQuantity, 0) }}</span>
-            </li>
-          </ul>
-        </section>
-        <p v-if="statusError" class="mt-3 text-sm text-red-400">{{ statusError }}</p>
-      </div>
-
-      <div class="px-6 py-4 border-t border-slate-800 flex items-center justify-end gap-3">
-        <button
-          class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300 text-sm font-medium transition-colors"
-          data-testid="selling-confirm-cancel"
-          @click="showSellingConfirm = false"
-        >
-          {{ t('common.actions.cancel') }}
-        </button>
-        <button
-          class="px-6 py-2.5 btn-success text-sm flex items-center gap-2"
-          data-testid="selling-confirm-button"
-          :disabled="isAdvancingStatus"
-          @click="advanceStatus"
-        >
-          <svg v-if="isAdvancingStatus" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          {{ t('groupIndustry.detail.sellingConfirm.confirm') }}
-        </button>
-      </div>
-    </BaseModal>
-    <BaseModal
+    <ConfirmModal
       :show="showStartConfirm"
       :title="nextStatusLabel('in_progress')"
-      panel-class="border-slate-700 max-w-lg"
-      @close="showStartConfirm = false"
+      :message="t('groupIndustry.detail.startConfirm.message')"
+      :confirm-label="nextStatusLabel('in_progress')"
+      confirm-color="cyan"
+      icon="check"
+      size="md"
+      test-id="start-confirm"
+      confirm-test-id="start-confirm-button"
+      cancel-test-id="start-confirm-cancel"
+      :is-loading="isAdvancingStatus"
+      @confirm="advanceStatus"
+      @cancel="showStartConfirm = false"
     >
-      <template #title="{ titleId }">
-        <div class="px-6 py-5 border-b border-slate-800">
-          <h2 :id="titleId" class="text-lg font-bold text-slate-100">{{ nextStatusLabel('in_progress') }}</h2>
-        </div>
-      </template>
-
-      <div class="px-6 py-5" data-testid="start-confirm">
-        <p class="text-sm text-slate-400">{{ t('groupIndustry.detail.startConfirm.message') }}</p>
-        <section v-if="startLocks" class="mt-4" data-testid="start-confirm-locks">
-          <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('groupIndustry.detail.startConfirm.locksTitle') }}</h3>
-          <ul class="space-y-1 rounded-sm border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-amber-200">
-            <li class="text-xs">{{ startLocks.blacklist }}</li>
-            <li class="text-xs">{{ startLocks.invention }}</li>
-          </ul>
-        </section>
-        <p v-if="statusError" class="mt-3 text-sm text-red-400">{{ statusError }}</p>
-      </div>
-
-      <div class="px-6 py-4 border-t border-slate-800 flex items-center justify-end gap-3">
-        <button
-          class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300 text-sm font-medium transition-colors"
-          data-testid="start-confirm-cancel"
-          @click="showStartConfirm = false"
-        >
-          {{ t('common.actions.cancel') }}
-        </button>
-        <button
-          class="px-6 py-2.5 btn-primary text-sm flex items-center gap-2"
-          data-testid="start-confirm-button"
-          :disabled="isAdvancingStatus"
-          @click="advanceStatus"
-        >
-          <svg v-if="isAdvancingStatus" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          {{ nextStatusLabel('in_progress') }}
-        </button>
-      </div>
-    </BaseModal>
+      <section v-if="startLocks" class="mt-4" data-testid="start-confirm-locks">
+        <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('groupIndustry.detail.startConfirm.locksTitle') }}</h3>
+        <ul class="space-y-1 rounded-sm border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-amber-200">
+          <li class="text-xs">{{ startLocks.blacklist }}</li>
+          <li class="text-xs">{{ startLocks.invention }}</li>
+        </ul>
+      </section>
+      <p v-if="statusError" class="mt-3 text-sm text-red-400">{{ statusError }}</p>
+    </ConfirmModal>
   </MainLayout>
 </template>

@@ -16,6 +16,9 @@ interface Props {
   confirmDisabled?: boolean
   size?: 'sm' | 'md'
   icon?: 'delete' | 'check'
+  testId?: string
+  confirmTestId?: string
+  cancelTestId?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -27,6 +30,9 @@ const props = withDefaults(defineProps<Props>(), {
   confirmDisabled: false,
   size: 'sm',
   icon: 'delete',
+  testId: undefined,
+  confirmTestId: undefined,
+  cancelTestId: undefined,
 })
 
 const emit = defineEmits<{
@@ -55,7 +61,7 @@ function colors() {
     @close="emit('cancel')"
   >
     <template #title="{ titleId, descriptionId }">
-      <div class="p-6 text-center">
+      <div class="p-6 text-center" :data-testid="testId">
         <div
           class="w-12 h-12 rounded-full border flex items-center justify-center mx-auto mb-4"
           :class="colors().iconBg"
@@ -72,15 +78,19 @@ function colors() {
         <h3 :id="titleId" class="text-lg font-semibold text-slate-100 mb-2">{{ title }}</h3>
         <p v-if="subtitle" class="text-sm text-slate-400 mb-1">{{ subtitle }}</p>
         <p v-if="message" :id="descriptionId" class="text-xs text-slate-500">{{ message }}</p>
-        <slot />
+        <div v-if="$slots.default" class="text-left">
+          <slot />
+        </div>
       </div>
     </template>
     <div class="px-6 pb-6 flex items-center gap-3">
       <button
+        :data-testid="cancelTestId"
         @click="emit('cancel')"
         class="btn-secondary flex-1 px-4 py-2.5 text-sm"
       >{{ t('common.actions.cancel') }}</button>
       <button
+        :data-testid="confirmTestId"
         @click="emit('confirm')"
         :disabled="isLoading || confirmDisabled"
         class="flex-1 px-4 py-2.5 text-sm flex items-center justify-center gap-2"

@@ -13,6 +13,9 @@ import {
 
 type PendingAction = 'load' | 'delete'
 
+const DELETE_CONFIRM_CLASSES = 'border-red-500/30 bg-red-500/5 text-red-200'
+const LOAD_CONFIRM_CLASSES = 'border-amber-500/30 bg-amber-500/5 text-amber-200'
+
 const COMMUNITY_TEMPLATES_URL = 'https://github.com/DalShooth/EVE_PI_Templates/tree/main/PlanetaryInteractionTemplates'
 const GRID_COLUMNS = 'grid min-w-[87rem] grid-cols-[minmax(10rem,1fr)_minmax(16rem,1.8fr)_5rem_6.5rem_6.5rem_6.5rem_6.5rem_6rem_21rem] items-center gap-3'
 const FIGURES = [
@@ -253,7 +256,8 @@ async function onAccept(): Promise<void> {
 
         <div
           v-if="pending !== null && pendingTemplate !== null && pendingTemplate.id === entry.template.id"
-          class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-amber-200"
+          :class="pending.action === 'delete' ? DELETE_CONFIRM_CLASSES : LOAD_CONFIRM_CLASSES"
+          class="flex flex-wrap items-center justify-between gap-3 border-b px-3 py-2 text-sm"
           role="alert"
           data-testid="template-confirm"
           :data-action="pending.action"
@@ -264,13 +268,14 @@ async function onAccept(): Promise<void> {
             <button
               type="button"
               data-testid="template-confirm-accept"
-              class="rounded-md border border-amber-500/50 px-3 py-1 text-xs text-amber-200 transition-colors hover:bg-amber-500/10"
+              :class="pending.action === 'delete' ? 'btn-danger' : 'btn-primary'"
+              class="px-3 py-1 text-xs"
               @click="onAccept"
             >{{ t('pi.planner.templates.confirm.accept') }}</button>
             <button
               type="button"
               data-testid="template-confirm-cancel"
-              class="rounded-md border border-slate-700 px-3 py-1 text-xs text-slate-300 transition-colors hover:border-slate-500"
+              class="btn-secondary px-3 py-1 text-xs"
               @click="pending = null"
             >{{ t('pi.planner.templates.confirm.cancel') }}</button>
           </span>
