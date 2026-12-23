@@ -4,6 +4,8 @@ import {
   sourcingQuery,
   sourcingSummary,
   stationRowsOf,
+  VISIBLE_STATIONS_LIMIT,
+  visibleStationRowsOf,
   stationsPayload,
   stationsSummary,
 } from '@/components/group-industry/projectSetup'
@@ -15,6 +17,7 @@ import {
   COMPONENTS_ALTERNATIVE_ID,
   componentsType,
   copyType,
+  manyStationsReactionType,
   COPY_CHOSEN_ID,
   projectWorkStations,
   REACTION_ALTERNATIVE_ID,
@@ -177,5 +180,37 @@ describe('project setup station rows order with unknown amounts', () => {
       favoriteTotal: rows[0].totalCost,
       newList: rows !== type.rows,
     }).toEqual({ ordered: ['1503', '1501', '1502'], favoriteTotal: null, newList: true })
+  })
+})
+
+describe('visible station rows', () => {
+  const idsOf = (rows: Array<{ structureId: string }>) => rows.map(row => row.structureId)
+
+  it('keeps the first five stations in order when collapsed, with the selected station added at the end when beyond the fifth, and all of them when expanded', () => {
+    const type = manyStationsReactionType(8)
+
+    expect({
+      limit: VISIBLE_STATIONS_LIMIT,
+      collapsed: idsOf(visibleStationRowsOf(type, {}, false)),
+      selectedBeyond: idsOf(visibleStationRowsOf(type, { reaction: '5007' }, false)),
+      selectedWithin: idsOf(visibleStationRowsOf(type, { reaction: '5003' }, false)),
+      expanded: idsOf(visibleStationRowsOf(type, { reaction: '5007' }, true)),
+    }).toEqual({
+      limit: 5,
+      collapsed: ['5001', '5002', '5003', '5004', '5005'],
+      selectedBeyond: ['5001', '5002', '5003', '5004', '5005', '5007'],
+      selectedWithin: ['5001', '5002', '5003', '5004', '5005'],
+      expanded: ['5001', '5002', '5003', '5004', '5005', '5006', '5007', '5008'],
+    })
+  })
+
+  it('shows every station of a type with five stations or fewer', () => {
+    expect({
+      five: idsOf(visibleStationRowsOf(manyStationsReactionType(5), {}, false)),
+      two: idsOf(visibleStationRowsOf(reactionType(), {}, false)),
+    }).toEqual({
+      five: ['5001', '5002', '5003', '5004', '5005'],
+      two: ['1001', '1002'],
+    })
   })
 })
