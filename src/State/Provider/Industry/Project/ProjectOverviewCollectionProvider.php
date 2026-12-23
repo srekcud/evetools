@@ -18,6 +18,7 @@ use App\Service\Industry\Project\Overview\ProjectFlow;
 use App\Service\Industry\Project\Overview\ProjectFlowCounter;
 use App\Service\Industry\Project\PilotName;
 use App\Service\Industry\Project\StationQuantitiesSource;
+use App\Service\Memory\ReadScopeMemory;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
@@ -32,6 +33,7 @@ final readonly class ProjectOverviewCollectionProvider implements ProviderInterf
         private StationQuantitiesSource $stationQuantities,
         private ProjectFlowCounter $flowCounter,
         private UserActionReader $actionReader,
+        private ReadScopeMemory $memory,
     ) {
     }
 
@@ -39,6 +41,14 @@ final readonly class ProjectOverviewCollectionProvider implements ProviderInterf
      * @return list<ProjectOverviewResource>
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
+    {
+        return $this->memory->within(fn (): array => $this->overviews());
+    }
+
+    /**
+     * @return list<ProjectOverviewResource>
+     */
+    private function overviews(): array
     {
         $user = $this->security->getUser();
         if (!$user instanceof User) {

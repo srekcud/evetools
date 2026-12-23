@@ -6,14 +6,17 @@ namespace App\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Service\Memory\ReadScopeMemory;
 
 class ProjectContainerFulfillment
 {
     private const array JOB_GROUPS_CONSUMING_MATERIALS = ['component', 'final'];
+    private const string PROJECT_FULFILLMENTS = 'project-container-fulfillments';
 
     public function __construct(
         private readonly ProjectContainerService $containerService,
         private readonly StartedJobConsumptionReader $consumptionReader,
+        private readonly ReadScopeMemory $memory,
     ) {
     }
 
@@ -33,7 +36,11 @@ class ProjectContainerFulfillment
 
     public function of(IndustryProject $project): ProjectLineFulfillments
     {
-        return $this->fulfillmentsOf($project, fn (): StartedJobConsumption => $this->consumptionReader->of($project));
+        return $this->memory->remember(
+            self::PROJECT_FULFILLMENTS,
+            $project->getId()->toRfc4122(),
+            fn (): ProjectLineFulfillments => $this->fulfillmentsOf($project, fn (): StartedJobConsumption => $this->consumptionReader->of($project)),
+        );
     }
 
     /**

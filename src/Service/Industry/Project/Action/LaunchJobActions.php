@@ -8,7 +8,6 @@ use App\Entity\IndustryProject;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Enum\StructureAccessStatus;
-use App\Repository\IndustryProjectLineReservationRepository;
 use App\Service\Industry\Project\StructureAccess\MemberStructureAccess;
 use App\Service\Industry\Project\StructureAccess\StructureIds;
 
@@ -17,7 +16,7 @@ final readonly class LaunchJobActions implements ProjectActionSource
     public function __construct(
         private ActionPlaceResolver $placeResolver,
         private MemberStructureAccess $memberAccess,
-        private IndustryProjectLineReservationRepository $reservations,
+        private ProjectLineReservations $reservations,
     )
     {
     }
@@ -28,7 +27,7 @@ final readonly class LaunchJobActions implements ProjectActionSource
             return [];
         }
 
-        $reservations = ReservationsSeenByMember::of($this->reservations->findByProject($project), $user);
+        $reservations = ReservationsSeenByMember::of($this->reservations->of($project), $user);
         $actions = [];
         foreach ($project->getBomItems() as $line) {
             $runs = $line->getRuns();
