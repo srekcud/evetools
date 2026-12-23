@@ -5,7 +5,6 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
 import PlanetaryInteraction from '@/views/PlanetaryInteraction.vue'
-import PiKpiCards from '@/components/planetary/PiKpiCards.vue'
 import type { Colony, PlanetaryStats, ProductionTier } from '@/stores/planetary'
 import { apiRequest } from '@/services/api'
 
@@ -102,14 +101,8 @@ async function mountView() {
   return wrapper
 }
 
-function kpiCard(wrapper: Awaited<ReturnType<typeof mountView>>, label: string) {
-  const card = wrapper.findComponent(PiKpiCards).findAll('div.rounded-xl').find(div => div.get('span').text() === label)
-  if (!card) throw new Error(`No KPI card labelled ${label}`)
-  return card
-}
-
-function kpiValue(wrapper: Awaited<ReturnType<typeof mountView>>, label: string) {
-  return (kpiCard(wrapper, label).element.children[1] as HTMLElement).textContent?.trim()
+function stat(wrapper: Awaited<ReturnType<typeof mountView>>, key: string) {
+  return wrapper.get(`[data-testid="pi-stat-${key}"]`)
 }
 
 enableAutoUnmount(afterEach)
@@ -118,44 +111,36 @@ beforeEach(() => {
   vi.mocked(apiRequest).mockReset()
 })
 
-describe('PlanetaryInteraction KPI cards while the planetary stats are unknown', () => {
+describe('PlanetaryInteraction stats line while the planetary stats are unknown', () => {
   beforeEach(() => {
     respondWith(() => Promise.reject(new Error('stats unavailable')))
   })
 
-  it('shows the active extractors as unknown instead of 0', async () => {
+  it('shows the extractor counts as unknown instead of 0', async () => {
     const wrapper = await mountView()
 
-    const activeExtractors = kpiCard(wrapper, en.pi.kpi.activeExtractors)
-    expect(kpiValue(wrapper, en.pi.kpi.activeExtractors)).toBe('?Unknown value')
-    expect(activeExtractors.get('[title]').attributes('title')).toBe('Unknown value')
+    for (const key of ['active-extractors', 'expired-extractors', 'expiring']) {
+      expect(stat(wrapper, key).find('[title="Unknown value"]').exists()).toBe(true)
+      expect(stat(wrapper, key).text()).not.toMatch(/\d/)
+    }
   })
 
-  it('shows the total extractors as unknown instead of 0', async () => {
+  it('keeps the daily ISK from the production list', async () => {
     const wrapper = await mountView()
 
-    const activeExtractors = kpiCard(wrapper, en.pi.kpi.activeExtractors)
-    expect(activeExtractors.text()).not.toMatch(/\d/)
-    expect(activeExtractors.text()).not.toContain('0 extractors total')
+    expect(stat(wrapper, 'daily-isk').text()).toContain('3.25 M')
   })
 
-  it('shows the expiring extractors as unknown instead of 0', async () => {
+  it('sits above the colony groups, no longer after them', async () => {
     const wrapper = await mountView()
 
-    expect(kpiValue(wrapper, en.pi.kpi.expiringSoon)).toBe('?Unknown value')
-    expect(kpiCard(wrapper, en.pi.kpi.expiringSoon).get('[title]').attributes('title')).toBe('Unknown value')
-  })
-
-  it('keeps the colonies count and the daily ISK from the colonies and production lists', async () => {
-    const wrapper = await mountView()
-
-    expect(kpiValue(wrapper, en.pi.kpi.colonies)).toBe('2')
-    expect(kpiCard(wrapper, en.pi.kpi.colonies).text()).toContain('across 2 characters')
-    expect(kpiValue(wrapper, en.pi.kpi.theoreticalProduction)).toBe('3.25 M')
+    const line = wrapper.get('[data-testid="pi-stats-line"]').element
+    const firstGroup = wrapper.get('[data-testid="colony-group-section"]').element
+    expect(line.compareDocumentPosition(firstGroup) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })
 
-describe('PlanetaryInteraction KPI cards once the planetary stats are known', () => {
+describe('PlanetaryInteraction stats line once the planetary stats are known', () => {
   beforeEach(() => {
     respondWith(() => Promise.resolve(KNOWN_STATS))
   })
@@ -163,11 +148,17 @@ describe('PlanetaryInteraction KPI cards once the planetary stats are known', ()
   it('shows the known extractor counts, a known zero included', async () => {
     const wrapper = await mountView()
 
-    const activeExtractors = kpiCard(wrapper, en.pi.kpi.activeExtractors)
-    expect(kpiValue(wrapper, en.pi.kpi.activeExtractors)).toMatch(/^7\s*expired$/)
-    expect(activeExtractors.text()).toContain('9 extractors total')
-    expect(kpiValue(wrapper, en.pi.kpi.expiringSoon)).toBe('0')
-    expect(kpiValue(wrapper, en.pi.kpi.theoreticalProduction)).toBe('4.10 M')
+    expect({
+      active: stat(wrapper, 'active-extractors').text(),
+      expired: stat(wrapper, 'expired-extractors').text(),
+      expiring: stat(wrapper, 'expiring').text(),
+      dailyIsk: stat(wrapper, 'daily-isk').text(),
+    }).toEqual({
+      active: expect.stringMatching(/7.*9 extractors total/),
+      expired: expect.stringMatching(/Expired\s*2/),
+      expiring: expect.stringMatching(/Expiring soon\s*0/),
+      dailyIsk: expect.stringContaining('4.10 M'),
+    })
   })
 })
 
