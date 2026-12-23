@@ -69,7 +69,14 @@
       "deleteFailed": "Erreur lors de la suppression",
       "syncFailed": "Erreur de synchronisation"
     },
-    "deletedPilot": "Pilote supprimé"
+    "deletedPilot": "Pilote supprimé",
+    "announcements": {
+      "syncCompleted": "Synchronisation {sync} terminée.",
+      "syncError": "Échec de la synchronisation {sync}."
+    },
+    "clipboard": {
+      "copyFailed": "Le presse-papiers a refusé la copie : sélectionnez le texte et copiez-le à la main."
+    }
   },
   "a11y": {
     "remove": "Retirer",
@@ -3799,6 +3806,17 @@
     }
   },
   "groupIndustry": {
+    "toasts": {
+      "projectSaved": "Projet enregistré",
+      "projectDeleted": "Projet supprimé",
+      "contributionApproved": "Contribution approuvée",
+      "contributionsApproved": "Contributions approuvées",
+      "contributionRejected": "Contribution refusée",
+      "memberAccepted": "Membre accepté",
+      "requestRejected": "Demande refusée",
+      "jobLinked": "Job lié",
+      "jobUnlinked": "Job délié"
+    },
     "station": {
       "back": "Projets",
       "backToProject": "Retour au projet",

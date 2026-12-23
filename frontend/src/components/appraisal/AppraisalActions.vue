@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
+import { useClipboardCopy } from '@/composables/useClipboardCopy'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import type { MergedItem } from '@/components/appraisal/AppraisalResultsTable.vue'
 
@@ -21,24 +22,25 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const { formatNumber } = useFormatters()
+const { copyText } = useClipboardCopy()
 
 const copiedJita = ref(false)
 const copiedStructure = ref(false)
 const copiedTable = ref(false)
 const copiedShare = ref(false)
 
-function copyJitaMultibuy(): void {
+async function copyJitaMultibuy(): Promise<void> {
   const items = props.mergedItems.filter(i => i.bestLocation === 'jita' || i.bestLocation === null)
   const text = items.map(i => `${i.typeName}\t${i.quantity}`).join('\n')
-  navigator.clipboard.writeText(text)
+  if (!await copyText(text, t('shopping.copied'))) return
   copiedJita.value = true
   setTimeout(() => copiedJita.value = false, 2000)
 }
 
-function copyStructureMultibuy(): void {
+async function copyStructureMultibuy(): Promise<void> {
   const items = props.mergedItems.filter(i => i.bestLocation === 'structure')
   const text = items.map(i => `${i.typeName}\t${i.quantity}`).join('\n')
-  navigator.clipboard.writeText(text)
+  if (!await copyText(text, t('shopping.copied'))) return
   copiedStructure.value = true
   setTimeout(() => copiedStructure.value = false, 2000)
 }
@@ -48,7 +50,7 @@ function formatJitaWithImportForCopy(item: MergedItem): string {
   return item.totalVolume === null ? t('shopping.unknown') : '-'
 }
 
-function copyTable(): void {
+async function copyTable(): Promise<void> {
   const header = ['Item', 'Qty', 'Volume', 'Jita Sell', 'Jita Buy', 'Jita+Import', 'Structure', 'Buy at'].join('\t')
   const rows = props.mergedItems.map(i => [
     i.typeName,
@@ -61,7 +63,7 @@ function copyTable(): void {
     i.bestLocation ?? '-',
   ].join('\t'))
   const text = [header, ...rows].join('\n')
-  navigator.clipboard.writeText(text)
+  if (!await copyText(text, t('shopping.copied'))) return
   copiedTable.value = true
   setTimeout(() => copiedTable.value = false, 2000)
 }

@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useGroupDistributionStore } from '@/stores/group-industry/distribution'
 import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
+import { useToast } from '@/composables/useToast'
 import { usePilotName } from '@/composables/usePilotName'
 import type { GroupMember } from '@/stores/group-industry/types'
 
@@ -15,6 +16,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const store = useGroupDistributionStore()
+const { showToast } = useToast()
 const { formatDate } = useFormatters()
 const { getCharacterPortraitUrl, onImageError } = useEveImages()
 const { pilotName } = usePilotName()
@@ -31,12 +33,22 @@ function corporationLabel(member: GroupMember): string {
   return member.corporationId ? t('groupIndustry.members.corporationNumber', { id: member.corporationId }) : '--'
 }
 
+function toastOutcome(successMessage: string): void {
+  if (store.error !== null) {
+    showToast(store.error, 'error')
+    return
+  }
+  showToast(successMessage, 'success')
+}
+
 async function handleAccept(member: GroupMember): Promise<void> {
   await store.updateMember(props.projectId, member.id, { status: 'accepted' })
+  toastOutcome(t('groupIndustry.toasts.memberAccepted'))
 }
 
 async function handleReject(member: GroupMember): Promise<void> {
   await store.kickMember(props.projectId, member.id)
+  toastOutcome(t('groupIndustry.toasts.requestRejected'))
 }
 </script>
 

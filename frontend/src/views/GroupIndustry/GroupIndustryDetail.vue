@@ -571,8 +571,10 @@ async function handleEditSave(): Promise<void> {
       ...(producerCharactersChanged.value ? { producerCharacterIds: editForm.value.producerCharacterIds } : {}),
     } as Partial<GroupProject>)
     showEditModal.value = false
+    showToast(t('groupIndustry.toasts.projectSaved'), 'success')
   } catch (e) {
     editError.value = e instanceof Error ? e.message : t('groupIndustry.detail.editError')
+    showToast(editError.value, 'error')
     isEditSaving.value = false
   }
 }
@@ -625,7 +627,10 @@ async function advanceStatus(): Promise<void> {
 async function handleDeleteProject(): Promise<void> {
   isDeleting.value = true
   await projectStore.deleteProject(projectId.value)
-  if (!projectStore.error) {
+  if (projectStore.error) {
+    showToast(projectStore.error, 'error')
+  } else {
+    showToast(t('groupIndustry.toasts.projectDeleted'), 'success')
     router.push(PROJECTS_HOME)
   }
   isDeleting.value = false
