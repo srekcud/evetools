@@ -77,6 +77,9 @@ class AuthenticationService
         'esi-planets.manage_planets.v1',
 
         'esi-characters.read_standings.v1',
+
+        'esi-corporations.read_contacts.v1',
+        'esi-alliances.read_contacts.v1',
     ];
 
     /**

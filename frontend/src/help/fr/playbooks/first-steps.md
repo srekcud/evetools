@@ -7,7 +7,7 @@ Ce guide va de la connexion EVE SSO à un tableau de bord utilisable. Les noms d
 ## Étape 1 : se connecter avec EVE SSO
 
 1. Sur la page de connexion, cliquez sur le bouton **Log in with EVE Online** (image officielle de CCP, en anglais quelle que soit la langue de l'application).
-2. Vous passez sur le site de CCP : choisissez le personnage et validez les autorisations demandées (les scopes ESI). EVE Tools demande les 31 scopes de sa liste en une seule autorisation. Le détail est dans la page [Scopes ESI](/help?page=data/esi-scopes) et la [FAQ compte et personnages](/help?page=faq/account-and-characters).
+2. Vous passez sur le site de CCP : choisissez le personnage et validez les autorisations demandées (les scopes ESI). EVE Tools demande les 33 scopes de sa liste en une seule autorisation. Le détail est dans la page [Scopes ESI](/help?page=data/esi-scopes) et la [FAQ compte et personnages](/help?page=faq/account-and-characters).
 3. Vous revenez dans l'application, sur l'écran **Accueil**.
 
 Le premier personnage connecté devient votre **Personnage principal**. Il compte à plusieurs endroits (recherche de structures, frais de vente, visibilité dans les projets de groupe).
