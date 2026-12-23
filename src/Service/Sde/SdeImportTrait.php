@@ -9,7 +9,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * Shared utilities for SDE importers: JSONL reading, localized string extraction, table truncation.
+ * Shared utilities for SDE importers: JSONL reading, localized string extraction, table clearing.
  */
 trait SdeImportTrait
 {
@@ -107,14 +107,13 @@ trait SdeImportTrait
         return null;
     }
 
-    private function truncateTable(string $tableName): void
+    private function clearTable(string $tableName): void
     {
         $connection = $this->getEntityManager()->getConnection();
-        $platform = $connection->getDatabasePlatform();
 
-        $connection->executeStatement('SET session_replication_role = replica');
-        $connection->executeStatement($platform->getTruncateTableSQL($tableName, true));
-        $connection->executeStatement('SET session_replication_role = DEFAULT');
+        $connection->executeStatement('SET LOCAL session_replication_role = replica');
+        $connection->executeStatement('DELETE FROM ' . $connection->quoteSingleIdentifier($tableName));
+        $connection->executeStatement('SET LOCAL session_replication_role = DEFAULT');
     }
 
     private function notify(?callable $callback, string $message): void

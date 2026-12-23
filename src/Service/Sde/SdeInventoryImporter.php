@@ -42,7 +42,7 @@ class SdeInventoryImporter
 
     public function importCategories(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_inv_categories');
+        $this->clearTable('sde_inv_categories');
 
         $count = 0;
         $connection = $this->getConnection();
@@ -65,7 +65,7 @@ class SdeInventoryImporter
 
     public function importGroups(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_inv_groups');
+        $this->clearTable('sde_inv_groups');
 
         $validCategoryIds = [];
         $result = $this->getConnection()->executeQuery('SELECT category_id FROM sde_inv_categories');
@@ -128,7 +128,7 @@ class SdeInventoryImporter
 
     public function importMarketGroups(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_inv_market_groups');
+        $this->clearTable('sde_inv_market_groups');
 
         $connection = $this->getConnection();
         $count = 0;
@@ -171,7 +171,7 @@ class SdeInventoryImporter
 
     public function importTypes(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_inv_types');
+        $this->clearTable('sde_inv_types');
 
         $validGroupIds = [];
         $result = $this->getConnection()->executeQuery('SELECT group_id FROM sde_inv_groups');
@@ -248,7 +248,7 @@ class SdeInventoryImporter
 
     public function importTypeMaterials(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_inv_type_materials');
+        $this->clearTable('sde_inv_type_materials');
 
         $count = 0;
         $batchSize = 5000;

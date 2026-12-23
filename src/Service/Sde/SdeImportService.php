@@ -57,87 +57,141 @@ class SdeImportService
 
         $this->configureTempDir();
 
+        $this->importInTransaction($build, $progressCallback, $onlySections);
+
+        $this->notify($progressCallback, 'Import completed successfully!');
+    }
+
+    /**
+     * @param string[]|null $onlySections
+     */
+    private function importInTransaction(SdeBuild $build, ?callable $progressCallback, ?array $onlySections): void
+    {
         $importAll = $onlySections === null;
+        $connection = $this->entityManager->getConnection();
 
-        if ($importAll || in_array('inventory', $onlySections, true)) {
-            $this->notify($progressCallback, 'Importing categories...');
-            $this->inventoryImporter->importCategories($progressCallback);
+        $connection->beginTransaction();
 
-            $this->notify($progressCallback, 'Importing groups...');
-            $this->inventoryImporter->importGroups($progressCallback);
+        try {
+            $this->importSections($progressCallback, $onlySections);
 
-            $this->notify($progressCallback, 'Importing market groups...');
-            $this->inventoryImporter->importMarketGroups($progressCallback);
+            if ($importAll) {
+                $this->recordImportedBuild($build);
+            }
 
-            $this->notify($progressCallback, 'Importing types...');
-            $this->inventoryImporter->importTypes($progressCallback);
+            $connection->commit();
+        } catch (\Throwable $e) {
+            $connection->rollBack();
+            $this->logger->error('SDE import failed, the previous SDE is kept', ['exception' => $e]);
 
-            $this->notify($progressCallback, 'Importing type materials (reprocessing)...');
-            $this->inventoryImporter->importTypeMaterials($progressCallback);
+            throw $e;
         }
 
-        if ($importAll || in_array('map', $onlySections, true)) {
-            $this->notify($progressCallback, 'Importing regions...');
-            $this->mapImporter->importRegions($progressCallback);
-
-            $this->notify($progressCallback, 'Importing constellations...');
-            $this->mapImporter->importConstellations($progressCallback);
-
-            $this->notify($progressCallback, 'Importing solar systems...');
-            $this->mapImporter->importSolarSystems($progressCallback);
-
-            $this->notify($progressCallback, 'Importing stations...');
-            $this->mapImporter->importStations($progressCallback);
-
-            $this->notify($progressCallback, 'Importing stargates (solar system jumps)...');
-            $this->mapImporter->importStargates($progressCallback);
-        }
-
-        if ($importAll || in_array('industry', $onlySections, true)) {
-            $this->notify($progressCallback, 'Importing blueprints and industry activities...');
-            $this->blueprintImporter->importBlueprints($progressCallback);
-        }
-
-        if ($importAll || in_array('dogma', $onlySections, true)) {
-            $this->notify($progressCallback, 'Importing attribute types...');
-            $this->dogmaImporter->importAttributeTypes($progressCallback);
-
-            $this->notify($progressCallback, 'Importing type attributes...');
-            $this->dogmaImporter->importTypeAttributes($progressCallback);
-
-            $this->notify($progressCallback, 'Importing effects...');
-            $this->dogmaImporter->importEffects($progressCallback);
-
-            $this->notify($progressCallback, 'Importing type effects...');
-            $this->dogmaImporter->importTypeEffects($progressCallback);
-        }
-
-        if ($importAll || in_array('reference', $onlySections, true)) {
-            $this->notify($progressCallback, 'Importing races...');
-            $this->referenceImporter->importRaces($progressCallback);
-
-            $this->notify($progressCallback, 'Importing factions...');
-            $this->referenceImporter->importFactions($progressCallback);
-
-            $this->notify($progressCallback, 'Importing flags...');
-            $this->referenceImporter->importFlags($progressCallback);
-
-            $this->notify($progressCallback, 'Importing icons...');
-            $this->referenceImporter->importIcons($progressCallback);
-        }
-
-        if ($importAll || in_array('planetary', $onlySections, true)) {
-            $this->notify($progressCallback, 'Importing planet schematics...');
-            $this->planetaryImporter->importPlanetSchematics($progressCallback);
-        }
+        $this->entityManager->clear();
 
         if ($importAll) {
-            $this->recordImportedBuild($build);
             $this->notify($progressCallback, 'Cleaning up...');
             $this->cleanup();
         }
+    }
 
-        $this->notify($progressCallback, 'Import completed successfully!');
+    /**
+     * @param string[]|null $onlySections
+     */
+    private function importSections(?callable $progressCallback, ?array $onlySections): void
+    {
+        $sectionImports = [
+            'inventory' => $this->importInventory(...),
+            'map' => $this->importMap(...),
+            'industry' => $this->importIndustry(...),
+            'dogma' => $this->importDogma(...),
+            'reference' => $this->importReference(...),
+            'planetary' => $this->importPlanetary(...),
+        ];
+
+        foreach ($sectionImports as $section => $importSection) {
+            if ($onlySections === null || in_array($section, $onlySections, true)) {
+                $importSection($progressCallback);
+            }
+        }
+    }
+
+    private function importInventory(?callable $progressCallback): void
+    {
+        $this->notify($progressCallback, 'Importing categories...');
+        $this->inventoryImporter->importCategories($progressCallback);
+
+        $this->notify($progressCallback, 'Importing groups...');
+        $this->inventoryImporter->importGroups($progressCallback);
+
+        $this->notify($progressCallback, 'Importing market groups...');
+        $this->inventoryImporter->importMarketGroups($progressCallback);
+
+        $this->notify($progressCallback, 'Importing types...');
+        $this->inventoryImporter->importTypes($progressCallback);
+
+        $this->notify($progressCallback, 'Importing type materials (reprocessing)...');
+        $this->inventoryImporter->importTypeMaterials($progressCallback);
+    }
+
+    private function importMap(?callable $progressCallback): void
+    {
+        $this->notify($progressCallback, 'Importing regions...');
+        $this->mapImporter->importRegions($progressCallback);
+
+        $this->notify($progressCallback, 'Importing constellations...');
+        $this->mapImporter->importConstellations($progressCallback);
+
+        $this->notify($progressCallback, 'Importing solar systems...');
+        $this->mapImporter->importSolarSystems($progressCallback);
+
+        $this->notify($progressCallback, 'Importing stations...');
+        $this->mapImporter->importStations($progressCallback);
+
+        $this->notify($progressCallback, 'Importing stargates (solar system jumps)...');
+        $this->mapImporter->importStargates($progressCallback);
+    }
+
+    private function importIndustry(?callable $progressCallback): void
+    {
+        $this->notify($progressCallback, 'Importing blueprints and industry activities...');
+        $this->blueprintImporter->importBlueprints($progressCallback);
+    }
+
+    private function importDogma(?callable $progressCallback): void
+    {
+        $this->notify($progressCallback, 'Importing attribute types...');
+        $this->dogmaImporter->importAttributeTypes($progressCallback);
+
+        $this->notify($progressCallback, 'Importing type attributes...');
+        $this->dogmaImporter->importTypeAttributes($progressCallback);
+
+        $this->notify($progressCallback, 'Importing effects...');
+        $this->dogmaImporter->importEffects($progressCallback);
+
+        $this->notify($progressCallback, 'Importing type effects...');
+        $this->dogmaImporter->importTypeEffects($progressCallback);
+    }
+
+    private function importReference(?callable $progressCallback): void
+    {
+        $this->notify($progressCallback, 'Importing races...');
+        $this->referenceImporter->importRaces($progressCallback);
+
+        $this->notify($progressCallback, 'Importing factions...');
+        $this->referenceImporter->importFactions($progressCallback);
+
+        $this->notify($progressCallback, 'Importing flags...');
+        $this->referenceImporter->importFlags($progressCallback);
+
+        $this->notify($progressCallback, 'Importing icons...');
+        $this->referenceImporter->importIcons($progressCallback);
+    }
+
+    private function importPlanetary(?callable $progressCallback): void
+    {
+        $this->notify($progressCallback, 'Importing planet schematics...');
+        $this->planetaryImporter->importPlanetSchematics($progressCallback);
     }
 
     private function configureTempDir(): void

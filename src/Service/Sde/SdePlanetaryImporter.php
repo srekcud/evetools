@@ -42,8 +42,8 @@ class SdePlanetaryImporter
 
     public function importPlanetSchematics(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_planet_schematic_types');
-        $this->truncateTable('sde_planet_schematics');
+        $this->clearTable('sde_planet_schematic_types');
+        $this->clearTable('sde_planet_schematics');
 
         $count = 0;
         $connection = $this->getConnection();
