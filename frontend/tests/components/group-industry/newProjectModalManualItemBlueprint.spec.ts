@@ -64,8 +64,8 @@ async function select(wrapper: VueWrapper, product: SearchedProduct) {
   await flushPromises()
 }
 
-function levelInput(wrapper: VueWrapper, title: 'ME' | 'TE'): HTMLInputElement {
-  return present(wrapper.find(`input[title="${title}"]`).element as HTMLInputElement | null)
+function levelInput(wrapper: VueWrapper, level: 'ME' | 'TE'): HTMLInputElement {
+  return present(wrapper.find(`[data-testid="new-project-item-${level.toLowerCase()}"]`).element as HTMLInputElement | null)
 }
 
 async function clickButton(wrapper: VueWrapper, label: string) {
@@ -169,7 +169,7 @@ describe('NewProjectModal ME/TE of an item added by hand (issue 1188)', () => {
     const wrapper = mountModal()
 
     await select(wrapper, DRAKE)
-    await wrapper.find('input[title="ME"]').setValue('5')
+    await wrapper.find('[data-testid="new-project-item-me"]').setValue('5')
     await clickButton(wrapper, 'Add to list')
 
     expect(wrapper.find(sourceBadge(DRAKE.typeId)).exists()).toBe(false)
@@ -185,7 +185,7 @@ describe('NewProjectModal ME/TE of an item added by hand (issue 1188)', () => {
     const wrapper = mountModal()
 
     await select(wrapper, DRAKE)
-    await wrapper.find('input[title="ME"]').setValue('6')
+    await wrapper.find('[data-testid="new-project-item-me"]').setValue('6')
     releaseLibrary({ corporationState: 'ready', blueprints: [ownedBlueprint({ me: 8, te: 16 })] })
     await flushPromises()
 

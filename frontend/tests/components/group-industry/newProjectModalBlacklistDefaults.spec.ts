@@ -43,16 +43,6 @@ function mountModal(categories = SETTINGS_CATEGORIES, items: unknown[] = []) {
   })
 }
 
-function categoryLabel(wrapper: VueWrapper, label: string) {
-  const category = wrapper.findAll('label').find(candidate => candidate.text() === label)
-  expect(category, `category ${label}`).toBeDefined()
-  return present(category)
-}
-
-function isChecked(wrapper: VueWrapper, label: string): boolean {
-  return (categoryLabel(wrapper, label).get('input[type="checkbox"]').element as HTMLInputElement).checked
-}
-
 async function createWithFerox(wrapper: VueWrapper): Promise<Record<string, unknown>> {
   const bulkButton = wrapper.findAll('button').find(candidate => candidate.text() === 'Bulk Paste')
   await present(bulkButton).trigger('click')
@@ -67,28 +57,17 @@ async function createWithFerox(wrapper: VueWrapper): Promise<Record<string, unkn
 }
 
 describe('NewProjectModal blacklist defaults from the industry settings', () => {
-  it('pre-checks the categories blacklisted in the industry settings and leaves the others unchecked', async () => {
-    const wrapper = mountModal()
-    await flushPromises()
-
-    expect(isChecked(wrapper, 'Fuel Blocks')).toBe(true)
-    expect(isChecked(wrapper, 'Composite Reactions')).toBe(true)
-    expect(isChecked(wrapper, 'Advanced Components')).toBe(false)
-    expect(isChecked(wrapper, 'Tools (R.A.M.)')).toBe(false)
-  })
-
-  it('leaves unchecked a category only partly blacklisted in the industry settings (issue 139)', async () => {
+  it('does not send a category only partly blacklisted in the industry settings (issue 139)', async () => {
     const partiallyBlacklistedBiochemical = { key: 'biochem_reactions', label: 'Biochemical Reactions', groupIds: [661, 662], blacklisted: false, partiallyBlacklisted: true }
     const wrapper = mountModal([...SETTINGS_CATEGORIES, partiallyBlacklistedBiochemical])
     await flushPromises()
 
     const body = await createWithFerox(wrapper)
 
-    expect(isChecked(wrapper, 'Biochemical Reactions')).toBe(false)
     expect(body.blacklistCategoryKeys).toEqual(['fuel_blocks', 'complex_reactions'])
   })
 
-  it('creates the project with the pre-checked categories', async () => {
+  it('creates the project with the categories blacklisted in the industry settings', async () => {
     const wrapper = mountModal()
     await flushPromises()
 
@@ -97,58 +76,20 @@ describe('NewProjectModal blacklist defaults from the industry settings', () => 
     expect(body.blacklistCategoryKeys).toEqual(['fuel_blocks', 'complex_reactions'])
   })
 
-  it('locks the categories blacklisted in the industry settings and keeps them in the creation request', async () => {
-    const wrapper = mountModal()
-    await flushPromises()
-    const fuelBlocks = categoryLabel(wrapper, 'Fuel Blocks').get('input[type="checkbox"]')
-
-    await fuelBlocks.setValue(false)
-    const body = await createWithFerox(wrapper)
-
-    expect(fuelBlocks.attributes('disabled')).toBeDefined()
-    expect(body.blacklistCategoryKeys).toEqual(['fuel_blocks', 'complex_reactions'])
-  })
-
-  it('checks and disables only the categories of the industry settings', async () => {
-    const wrapper = mountModal()
-    await flushPromises()
-    const lockedStates = ['Fuel Blocks', 'Composite Reactions', 'Advanced Components', 'Tools (R.A.M.)']
-      .map(label => (categoryLabel(wrapper, label).get('input[type="checkbox"]').element as HTMLInputElement).disabled)
-
-    expect(lockedStates).toEqual([true, true, false, false])
-  })
-
-  it('mentions that the locked categories come from the settings', async () => {
-    const wrapper = mountModal()
-    await flushPromises()
-
-    const blacklistSection = present(present(wrapper.text().split('Corp Container')[0]).split('Blacklist')[1])
-
-    expect(blacklistSection).toContain('from your settings')
-  })
-
-  it('shows the count of single items excluded by the settings', async () => {
+  it('shows no blacklist checkbox, lock label nor count of excluded items in the modal', async () => {
     const wrapper = mountModal(SETTINGS_CATEGORIES, SETTINGS_ITEMS)
     await flushPromises()
 
-    expect(wrapper.text()).toContain('3 items excluded by your settings')
-  })
-
-  it('shows no count of excluded items when the settings hold no single item', async () => {
-    const wrapper = mountModal()
-    await flushPromises()
-
+    expect(wrapper.findAll('label').map(label => label.text())).not.toContain('Fuel Blocks')
+    expect(wrapper.findAll('span').filter(span => span.text() === 'from your settings')).toHaveLength(0)
     expect(wrapper.text()).not.toMatch(/items? excluded by your settings/)
   })
 
-  it('keeps the choice of the user when the settings arrive after it', async () => {
-    let releaseSettings: (value: unknown) => void = () => undefined
+  it('warns when the blacklist defaults of the settings cannot be read', async () => {
     setActivePinia(createPinia())
     vi.mocked(apiRequest).mockReset()
     vi.mocked(apiRequest).mockImplementation(async endpoint => {
-      if (endpoint === BLACKLIST_ENDPOINT) {
-        return new Promise(resolve => { releaseSettings = resolve })
-      }
+      if (endpoint === BLACKLIST_ENDPOINT) throw new Error('settings unavailable')
       return { id: 'group-project-created' }
     })
     const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
@@ -157,23 +98,8 @@ describe('NewProjectModal blacklist defaults from the industry settings', () => 
       props: { show: true },
     })
     await flushPromises()
-    await categoryLabel(wrapper, 'Tools (R.A.M.)').get('input[type="checkbox"]').setValue(true)
 
-    releaseSettings({ categories: SETTINGS_CATEGORIES, items: [] })
-    await flushPromises()
-
-    expect(isChecked(wrapper, 'Tools (R.A.M.)')).toBe(true)
-    expect(isChecked(wrapper, 'Fuel Blocks')).toBe(false)
-  })
-
-  it('names the reactions category like the server does', async () => {
-    const wrapper = mountModal()
-    await flushPromises()
-
-    const labels = wrapper.findAll('label').map(label => label.text())
-
-    expect(labels).toContain('Composite Reactions')
-    expect(labels).not.toContain('Complex Reactions')
+    expect(wrapper.find('[role="alert"]').text()).toContain(en.groupIndustry.modals.newProject.blacklistDefaultsUnavailable)
   })
 
   it('offers no broker fee nor sales tax field at creation', async () => {

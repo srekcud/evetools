@@ -14,7 +14,6 @@ vi.mock(import('@/services/api'), async importOriginal => ({
 const OUTSIDE_FAVORITE_CHECKBOX = '[data-testid="project-outside-favorite"]'
 const MINIMUM_SAVING_INPUT = '[data-testid="project-minimum-outside-saving"]'
 const DEFAULT_MINIMUM_OUTSIDE_SAVING = 500_000
-const ENTERED_MINIMUM_OUTSIDE_SAVING = 750_000
 
 function mountNewProjectModal() {
   setActivePinia(createPinia())
@@ -55,24 +54,17 @@ beforeEach(() => {
 })
 
 describe('NewProjectModal outside favorite systems', () => {
-  it('sends the checked outside favorite systems option with the entered minimum saving', async () => {
+  it('offers neither the outside favorite systems option nor the minimum saving, which live in the setup', async () => {
     const wrapper = mountNewProjectModal()
-    await addSabreByBulkPaste(wrapper)
 
-    await wrapper.get(OUTSIDE_FAVORITE_CHECKBOX).setValue(true)
-    expect((wrapper.get(MINIMUM_SAVING_INPUT).element as HTMLInputElement).disabled).toBe(false)
-    await wrapper.get(MINIMUM_SAVING_INPUT).setValue(String(ENTERED_MINIMUM_OUTSIDE_SAVING))
-    const body = await createProject(wrapper)
-
-    expect(body).toMatchObject({ acceptsOutsideFavoriteSystem: true, minimumOutsideSaving: ENTERED_MINIMUM_OUTSIDE_SAVING })
+    expect(wrapper.find(OUTSIDE_FAVORITE_CHECKBOX).exists()).toBe(false)
+    expect(wrapper.find(MINIMUM_SAVING_INPUT).exists()).toBe(false)
   })
 
-  it('disables the minimum saving while the option is unchecked and sends false with the default minimum saving', async () => {
+  it('still sends the option as false with the default minimum saving', async () => {
     const wrapper = mountNewProjectModal()
     await addSabreByBulkPaste(wrapper)
 
-    expect((wrapper.get(OUTSIDE_FAVORITE_CHECKBOX).element as HTMLInputElement).checked).toBe(false)
-    expect((wrapper.get(MINIMUM_SAVING_INPUT).element as HTMLInputElement).disabled).toBe(true)
     const body = await createProject(wrapper)
 
     expect(body).toMatchObject({ acceptsOutsideFavoriteSystem: false, minimumOutsideSaving: DEFAULT_MINIMUM_OUTSIDE_SAVING })

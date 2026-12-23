@@ -46,33 +46,29 @@ async function createSabreProject(wrapper: VueWrapper): Promise<Record<string, u
   return JSON.parse(String(present(present(creationCall)[1]).body))
 }
 
-function isChecked(wrapper: VueWrapper): boolean | 'absent' {
-  const box = wrapper.find(EXCLUDE_INVENTION_CHECKBOX)
-  return box.exists() ? (box.element as HTMLInputElement).checked : 'absent'
-}
-
 describe('NewProjectModal invention exclusion (issue 806)', () => {
-  it('checks the option when the industry settings exclude the invention and sends true', async () => {
+  it('offers no invention exclusion checkbox, which lives on the project page', async () => {
+    const wrapper = mountNewProjectModal(false)
+    await flushPromises()
+
+    expect(wrapper.find(EXCLUDE_INVENTION_CHECKBOX).exists()).toBe(false)
+  })
+
+  it('sends true when the industry settings exclude the invention', async () => {
     const wrapper = mountNewProjectModal(true)
     await flushPromises()
 
-    expect(isChecked(wrapper)).toBe(true)
     const body = await createSabreProject(wrapper)
 
     expect(body.excludesInvention).toBe(true)
   })
 
-  it('leaves the option unchecked otherwise, sends false explicitly, and sends true once the user checks it', async () => {
-    const unchecked = mountNewProjectModal(false)
+  it('sends false explicitly when the industry settings do not exclude the invention', async () => {
+    const wrapper = mountNewProjectModal(false)
     await flushPromises()
-    expect(isChecked(unchecked)).toBe(false)
-    const explicitFalse = await createSabreProject(unchecked)
 
-    const checked = mountNewProjectModal(false)
-    await flushPromises()
-    if (checked.find(EXCLUDE_INVENTION_CHECKBOX).exists()) await checked.get(EXCLUDE_INVENTION_CHECKBOX).setValue(true)
-    const explicitTrue = await createSabreProject(checked)
+    const body = await createSabreProject(wrapper)
 
-    expect([explicitFalse.excludesInvention, explicitTrue.excludesInvention]).toEqual([false, true])
+    expect(body.excludesInvention).toBe(false)
   })
 })
