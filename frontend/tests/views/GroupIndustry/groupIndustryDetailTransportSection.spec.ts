@@ -31,8 +31,8 @@ vi.mock(import('@/services/api'), async importOriginal => ({
   apiRequest: vi.fn(),
 }))
 
-const SECTION = '[data-testid="transport-section"]'
-const TOGGLE = '[data-testid="transport-section-toggle"]'
+const SECTION = '[data-testid="project-section-transport"]'
+const TOGGLE = '[data-testid="project-section-toggle-transport"]'
 const LEG = '[data-testid="transport-leg"]'
 const FLOW_TOGGLE = '[data-testid="flow-section-toggle"]'
 
@@ -118,7 +118,7 @@ describe('transport section on the project page', () => {
   it('places the section below the flow block and remembers its collapse per project', async () => {
     const first = await mountProject('in_progress', TWO_STATIONS)
     const html = first.html()
-    const order = ['data-testid="flow-section-toggle"', 'data-testid="transport-section-toggle"'].map(marker => html.indexOf(marker))
+    const order = ['data-testid="flow-section-toggle"', 'data-testid="project-section-toggle-transport"'].map(marker => html.indexOf(marker))
 
     await first.get(TOGGLE).trigger('click')
     await flushPromises()
