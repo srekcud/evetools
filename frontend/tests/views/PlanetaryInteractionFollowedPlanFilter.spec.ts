@@ -105,7 +105,7 @@ enableAutoUnmount(afterEach)
 
 describe('PlanetaryInteraction followed plan colony links', () => {
   it('shows every colony and no plan chip while no plan is followed', async () => {
-    const wrapper = await mountView({ followed: false })
+    const wrapper = await mountView({ followed: false, tab: 'colonies' })
 
     expect(wrapper.find('[data-testid="filter-chip-plan"]').exists()).toBe(false)
     expect([...planetNames(wrapper)].sort()).toEqual(['Amamake III', 'Jita IV', 'Jita VII', 'Perimeter II'])

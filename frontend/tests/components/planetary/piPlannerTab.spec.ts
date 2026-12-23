@@ -391,15 +391,22 @@ describe('PiPlannerTab', () => {
     expect([cell(wrapper, COOLANT, 'tree-price'), cell(wrapper, WATER, 'tree-price')]).toEqual(['900', '50'])
   })
 
-  it('shows the ranking of what to produce below the planets table', async () => {
+  it('shows the ranking of what to produce, ordered by margin, while the plan is empty', async () => {
+    const wrapper = await mountTab()
+
+    const rankingRows = wrapper.findAll('[data-testid="ranking-row"]')
+
+    expect(rankingRows.map(row => Number(row.attributes('data-type-id')))).toEqual([ROBOTICS, MECHANICAL_PARTS, COOLANT, BROADCAST_NODE])
+  })
+
+  it('shows the ranking of what to produce above the planets table once a production is added', async () => {
     const wrapper = await mountTab()
     await addProduction(wrapper, ROBOTICS)
 
-    const rankingRows = wrapper.findAll('[data-testid="ranking-row"]')
+    const ranking = wrapper.get('[data-testid="planner-ranking"]')
     const planetsRow = wrapper.get('[data-testid="planets-row"]')
 
-    expect(rankingRows.map(row => Number(row.attributes('data-type-id')))).toEqual([ROBOTICS, MECHANICAL_PARTS, COOLANT, BROADCAST_NODE])
-    expect(planetsRow.element.compareDocumentPosition(rankingRows[0].element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(ranking.element.compareDocumentPosition(planetsRow.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('reports a failing market in the banner while the planner and the ranking stay usable with an unknown volume', async () => {
@@ -430,5 +437,64 @@ describe('PiPlannerTab', () => {
     expect(wrapper.find('[data-testid="templates-empty"]').exists()).toBe(true)
     await addProduction(wrapper, ROBOTICS)
     expect(rows(wrapper)).toHaveLength(11)
+  })
+
+  it('puts the ranking first and full width, before the productions, the settings and the tree', async () => {
+    const wrapper = await mountTab()
+    const root = wrapper.get('[data-testid="pi-planner-tab"]')
+    const order = ['planner-ranking', 'planner-productions', 'planner-settings', 'planner-tree'].map(testId => root.html().indexOf(`data-testid="${testId}"`))
+    const ranking = root.get('[data-testid="planner-ranking"]')
+
+    expect(order.every(position => position >= 0)).toBe(true)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+    expect(ranking.element.parentElement).toBe(root.element)
+    expect(ranking.find('[data-testid="ranking-row"]').exists()).toBe(true)
+  })
+
+  it('keeps the summary, the planets, the factory gap and the templates after the productions once a plan exists', async () => {
+    const wrapper = await mountTab()
+    await addProduction(wrapper, ROBOTICS)
+    const html = wrapper.html()
+    const positions = ['planner-productions', 'planner-summary', 'planner-tree', 'planner-planets', 'factory-gap', 'planner-templates'].map(testId => html.indexOf(`data-testid="${testId}"`))
+
+    expect(positions.every(position => position >= 0)).toBe(true)
+    expect(positions).toEqual([...positions].sort((a, b) => a - b))
+  })
+
+  it('folds the ranking once a production is added and reopens it when the plan is empty again', async () => {
+    const wrapper = await mountTab()
+    const openAtStart = wrapper.findAll('[data-testid="ranking-row"]').length > 0
+
+    await addProduction(wrapper, ROBOTICS)
+    const foldedAfterAdd = wrapper.findAll('[data-testid="ranking-row"]').length === 0
+    const sectionStillThere = wrapper.find('[data-testid="planner-ranking"]').exists()
+    await wrapper.get('[aria-label="Remove Robotics"]').trigger('click')
+    await flushPromises()
+
+    expect(openAtStart).toBe(true)
+    expect(foldedAfterAdd).toBe(true)
+    expect(sectionStillThere).toBe(true)
+    expect(wrapper.findAll('[data-testid="ranking-row"]').length).toBeGreaterThan(0)
+  })
+
+  it('lets the player unfold the ranking by hand while a production is in the plan', async () => {
+    const wrapper = await mountTab()
+    await addProduction(wrapper, ROBOTICS)
+
+    await wrapper.get('[data-testid="project-section-toggle-planner-ranking"]').trigger('click')
+
+    expect(wrapper.findAll('[data-testid="ranking-row"]').length).toBeGreaterThan(0)
+    expect(localStorage.getItem('pi-section-planner-ranking')).toBe('open')
+  })
+
+  it('does not remember the automatic fold: the ranking is open again on a fresh mount with an empty plan', async () => {
+    const first = await mountTab()
+    await addProduction(first, ROBOTICS)
+    first.unmount()
+
+    const second = await mountTab()
+
+    expect(localStorage.getItem('pi-section-planner-ranking')).toBeNull()
+    expect(second.findAll('[data-testid="ranking-row"]').length).toBeGreaterThan(0)
   })
 })

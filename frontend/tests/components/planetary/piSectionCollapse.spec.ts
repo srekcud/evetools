@@ -16,6 +16,13 @@ function mountSection(tab: string, sectionKey: string) {
   })
 }
 
+function mountAutoCollapsing(autoCollapse: boolean | undefined) {
+  return mount(PiSection, {
+    props: { tab: TAB, sectionKey: SECTION, autoCollapse },
+    slots: { title: 'Refill', default: '<p data-testid="body">Content</p>' },
+  })
+}
+
 function toggleOf(wrapper: ReturnType<typeof mountSection>, tab: string, sectionKey: string) {
   return wrapper.get(`[data-testid="project-section-toggle-${tab}-${sectionKey}"]`)
 }
@@ -84,5 +91,48 @@ describe('PiSection', () => {
     expect(transfer.find('[data-testid="body"]').exists()).toBe(false)
     expect(pickup.find('[data-testid="body"]').exists()).toBe(true)
     expect(localStorage.getItem(piSectionStorageKey(TAB, 'pickup'))).toBeNull()
+  })
+
+  it('stays open without the auto-collapse prop', () => {
+    const wrapper = mountAutoCollapsing(undefined)
+
+    expect(toggleOf(wrapper, TAB, SECTION).attributes('aria-expanded')).toBe('true')
+  })
+
+  it('opens closed when auto-collapse is on at mount, without writing the choice to the storage', () => {
+    const wrapper = mountAutoCollapsing(true)
+
+    expect(toggleOf(wrapper, TAB, SECTION).attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('[data-testid="body"]').exists()).toBe(false)
+    expect(localStorage.getItem(piSectionStorageKey(TAB, SECTION))).toBeNull()
+  })
+
+  it('closes when auto-collapse turns on and reopens when it turns off, never writing the storage', async () => {
+    const wrapper = mountAutoCollapsing(false)
+
+    await wrapper.setProps({ autoCollapse: true })
+    const folded = wrapper.find('[data-testid="body"]').exists()
+    await wrapper.setProps({ autoCollapse: false })
+
+    expect(folded).toBe(false)
+    expect(wrapper.find('[data-testid="body"]').exists()).toBe(true)
+    expect(localStorage.getItem(piSectionStorageKey(TAB, SECTION))).toBeNull()
+  })
+
+  it('reopens on the stored closed preference when auto-collapse turns off', async () => {
+    localStorage.setItem(piSectionStorageKey(TAB, SECTION), 'closed')
+    const wrapper = mountAutoCollapsing(true)
+
+    await wrapper.setProps({ autoCollapse: false })
+
+    expect(wrapper.find('[data-testid="body"]').exists()).toBe(false)
+  })
+
+  it('lets the player open a section that auto-collapse folded', async () => {
+    const wrapper = mountAutoCollapsing(true)
+
+    await toggleOf(wrapper, TAB, SECTION).trigger('click')
+
+    expect(wrapper.find('[data-testid="body"]').exists()).toBe(true)
   })
 })
