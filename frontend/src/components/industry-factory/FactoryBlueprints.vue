@@ -1,21 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useBlueprintsStore } from '@/stores/industry/blueprints'
 import type { BlueprintLibraryEntry } from '@/stores/industry/types'
-import { normalizeSearchText } from '@/utils/commandPaletteSearch'
 
 const NOT_APPLICABLE = '—'
 
 const { t } = useI18n()
 const store = useBlueprintsStore()
-const search = ref('')
+const PRODUCTION_BLUEPRINTS_LOCATION = { name: 'industry-production', query: { tab: 'blueprints' } }
 
-const entries = computed<BlueprintLibraryEntry[]>(() => {
-  const blueprints = store.library?.blueprints ?? []
-  const wanted = normalizeSearchText(search.value)
-  return wanted === '' ? blueprints : blueprints.filter(entry => normalizeSearchText(entry.name).includes(wanted))
-})
+const entries = computed<BlueprintLibraryEntry[]>(() => (store.library?.blueprints ?? []).filter(entry => entry.usedByRunningJob))
 
 const corporationState = computed(() => store.library?.corporationState ?? 'known')
 
@@ -33,14 +28,11 @@ onMounted(() => store.fetchLibrary())
     <div class="flex flex-wrap items-baseline gap-3 mb-3">
       <h2 class="text-lg font-semibold text-slate-100">{{ t('industryFactory.blueprints.title') }}</h2>
       <span class="text-sm text-slate-400">{{ t('industryFactory.blueprints.subtitle') }}</span>
-      <input
-        v-model="search"
-        data-testid="factory-blueprint-search"
-        type="search"
-        :placeholder="t('industry.blueprints.searchPlaceholder')"
-        :aria-label="t('industry.blueprints.searchLabel')"
-        class="ml-auto min-w-40 max-w-xs px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-sm text-slate-200 placeholder-slate-500 focus:outline-hidden focus:border-cyan-500"
-      />
+      <router-link
+        data-testid="factory-blueprints-see-all"
+        :to="PRODUCTION_BLUEPRINTS_LOCATION"
+        class="ml-auto text-sm text-cyan-400 hover:text-cyan-300"
+      >{{ t('industryFactory.blueprints.seeAll') }}</router-link>
     </div>
 
     <p
@@ -53,7 +45,7 @@ onMounted(() => store.fetchLibrary())
 
     <p v-if="store.library === null && store.error" class="text-sm text-red-400">{{ store.error }}</p>
     <p v-else-if="store.library === null" class="text-sm text-slate-400">{{ t('common.actions.loading') }}</p>
-    <p v-else-if="entries.length === 0" data-testid="factory-blueprint-empty" class="text-sm text-slate-400">{{ t('industry.blueprints.empty') }}</p>
+    <p v-else-if="entries.length === 0" data-testid="factory-blueprint-empty" class="text-sm text-slate-400">{{ t('industryFactory.blueprints.noneInJob') }}</p>
 
     <div v-else class="overflow-x-auto bg-slate-900 rounded-xl border border-slate-800">
       <table class="w-full text-sm">

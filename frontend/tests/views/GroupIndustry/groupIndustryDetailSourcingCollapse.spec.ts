@@ -126,7 +126,7 @@ describe('project materials section sourcing blocks', () => {
       chain: wrapper.get(sectionToggleSelector('chain')).text(),
     }).toEqual({
       materials: expect.stringMatching(/^Sourcing(?! & jobs)/),
-      chain: 'Production',
+      chain: 'Chain and jobs',
     })
   })
 })

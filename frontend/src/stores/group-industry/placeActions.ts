@@ -13,24 +13,58 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
   const actions = ref<PlacedAction[]>([])
   const loading = ref(false)
   const error = ref<string | null>(null)
+  const openActionCount = ref<number | null>(null)
+  const openActionCountFailed = ref(false)
   let latestRequest = 0
+  let latestCountRequest = 0
+
+  async function readActions(path: string): Promise<PlacedAction[]> {
+    const read = await apiRequest<PlacedAction[]>(path)
+    if (!Array.isArray(read)) {
+      throw new Error('Unexpected place actions response')
+    }
+    return read
+  }
+
+  async function fetchOpenActionCount(): Promise<void> {
+    const request = ++latestCountRequest
+    try {
+      const read = await readActions(ALL_PROJECTS_PATH)
+      if (request === latestCountRequest) {
+        openActionCount.value = read.length
+        openActionCountFailed.value = false
+      }
+    } catch {
+      if (request === latestCountRequest) {
+        openActionCount.value = null
+        openActionCountFailed.value = true
+      }
+    }
+  }
 
   async function load(path: string): Promise<void> {
     const request = ++latestRequest
     loading.value = true
     error.value = null
     try {
-      const read = await apiRequest<PlacedAction[]>(path)
-      if (!Array.isArray(read)) {
-        throw new Error('Unexpected place actions response')
-      }
+      const read = await readActions(path)
       if (request === latestRequest) {
         actions.value = read
+        if (path === ALL_PROJECTS_PATH) {
+          latestCountRequest++
+          openActionCount.value = read.length
+          openActionCountFailed.value = false
+        }
       }
     } catch (e) {
       if (request === latestRequest) {
         actions.value = []
         error.value = e instanceof Error ? e.message : 'Failed to fetch the actions'
+        if (path === ALL_PROJECTS_PATH) {
+          latestCountRequest++
+          openActionCount.value = null
+          openActionCountFailed.value = true
+        }
       }
     } finally {
       if (request === latestRequest) {
@@ -47,5 +81,5 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
     await load(projectPath(projectId))
   }
 
-  return { actions, loading, error, fetchAll, fetchOfProject }
+  return { actions, loading, error, openActionCount, openActionCountFailed, fetchAll, fetchOfProject, fetchOpenActionCount }
 })

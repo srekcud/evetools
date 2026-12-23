@@ -438,9 +438,9 @@ describe('CommandPalette', () => {
     it('navigates to a clicked row and closes', async () => {
       const { wrapper, router } = await mountOpenPalette()
       await typeQuery('ind')
-      expect(optionLabels()[4]).toBe('Industry › Analysis › Margins')
+      expect(optionLabels()[5]).toBe('Industry › Analysis › Margins')
 
-      optionElements()[4].click()
+      optionElements()[5].click()
       await flushPromises()
 
       expect(router.currentRoute.value.fullPath).toBe('/industry/analysis?tab=margins')
@@ -455,7 +455,7 @@ describe('CommandPalette', () => {
 
       await pressArrowDown(1)
 
-      expect(activeOptionLabel()).toBe('Industry › Projects')
+      expect(activeOptionLabel()).toBe('Industry › To do')
       expect(searchInput()?.getAttribute('aria-activedescendant')).toBe(optionElements()[1].id)
     })
 
@@ -465,14 +465,14 @@ describe('CommandPalette', () => {
 
       await pressKey('ArrowUp')
 
-      expect(activeOptionLabel()).toBe('Industry › Production › Slots')
+      expect(activeOptionLabel()).toBe('Industry › Production')
     })
 
     it('wraps ArrowDown from the last row to the first', async () => {
       await mountOpenPalette()
       await typeQuery('ind')
       await pressArrowDown(9)
-      expect(activeOptionLabel()).toBe('Industry › Production › Slots')
+      expect(activeOptionLabel()).toBe('Industry › Production')
 
       await pressKey('ArrowDown')
 

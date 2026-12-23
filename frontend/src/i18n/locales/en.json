@@ -1616,16 +1616,15 @@
       "missing_daily_volume": "The product has no daily volume in the market history: the daily volume and the ISK per day are unknown.",
       "missingPriceTypes": "Materials without a price: {types}"
     },
-    "subtitle": "Manufacturing and reaction projects",
     "tabs": {
       "workshop": "Workshop",
       "dashboard": "Dashboard",
       "slots": "Slots",
       "config": "Configuration",
       "margins": "Margins",
-      "batch": "Batch Scan",
-      "buyVsBuild": "Buy vs Build",
-      "pivot": "Pivot",
+      "batch": "Profitability scan",
+      "buyVsBuild": "Buy or build",
+      "pivot": "Repurposing",
       "stockpile": "Stockpile",
       "blueprints": "Blueprints"
     },
@@ -1750,7 +1749,7 @@
         "missingSkills": "Missing {count} skill(s)"
       },
       "buyVsBuild": {
-        "title": "Buy vs Build Advisor",
+        "title": "Buy or build",
         "subtitle": "Each production stage should be profitable on its own",
         "product": "Product",
         "runs": "Runs",
@@ -2042,7 +2041,7 @@
     },
     "bridges": {
       "createProject": "Create project",
-      "buyVsBuild": "Buy vs Build",
+      "buyVsBuild": "Buy or build",
       "viewMarket": "View on market",
       "copyMultibuy": "Copy multibuy",
       "copied": "Copied",
@@ -4036,11 +4035,11 @@
           "useMyStock": "Sourcing › Use my stock",
           "depositToCheck": "Contributions › Deposits to check",
           "blueprints": "Sourcing › Owned BPCs",
-          "research": "Production › Research",
-          "jobs": "Production › Chain, Link a job",
-          "reservation": "Production › Reservation, line rental",
+          "research": "Chain and jobs › Research",
+          "jobs": "Chain and jobs › Chain, Link a job",
+          "reservation": "Chain and jobs › Reservation, line rental",
           "planning": "Planning",
-          "structure": "Production › Structures, Structure health",
+          "structure": "Chain and jobs › Structures, Structure health",
           "decryptors": "Invention › Decryptor choice",
           "whereToSell": "Finances › Sell forecast",
           "sellOrders": "Sales › My orders",
@@ -5735,6 +5734,7 @@
         "fromTemplate": "From a template"
       },
       "lineRental": {
+        "openButton": "Line rental",
         "title": "Default Line Rental Rates",
         "description": "These rates are used as defaults when creating new group projects. Each project can override them.",
         "category": "Category",
@@ -5781,7 +5781,7 @@
       "finances": "Finances",
       "sales": "Sales",
       "team": "Team",
-      "chain": "Production",
+      "chain": "Chain and jobs",
       "invention": "Invention",
       "journal": "Journal",
       "comingSoon": "Coming soon"
@@ -6246,6 +6246,7 @@
     }
   },
   "industryModule": {
+    "breadcrumb": "Breadcrumb",
     "tabs": {
       "workshop": "Workshop",
       "todo": "To do",
@@ -6288,7 +6289,7 @@
     },
     "stockpile": {
       "title": "Stockpile",
-      "subtitle": "corporation stock targets",
+      "subtitle": "final products under their target",
       "empty": "No finished product target in the stockpile.",
       "columns": {
         "item": "Item",
@@ -6297,7 +6298,9 @@
       },
       "noStation": "No station",
       "belowTarget": "below target: {count} to rebuild",
-      "createProject": "Create a project"
+      "createProject": "Create a project",
+      "allMet": "Every final product is on target.",
+      "seeAll": "See the full stockpile"
     },
     "projectStock": {
       "title": "Stock used or returned by projects",
@@ -6326,10 +6329,12 @@
     },
     "blueprints": {
       "title": "Blueprints",
-      "subtitle": "originals, copies and where they sit",
+      "subtitle": "blueprints in a running job",
       "columns": {
         "usedBy": "Used by"
-      }
+      },
+      "noneInJob": "No blueprint is in a running job.",
+      "seeAll": "See all blueprints"
     },
     "personalStock": {
       "title": "My personal stock",
@@ -6343,6 +6348,7 @@
       "items": "{count} item | {count} items",
       "remove": "Remove",
       "itemIdLabel": "Container item id",
+      "itemIdHelp": "The number that identifies this one container, not its type: the item_id of the container in your assets. Example: 1132401000099.",
       "declare": "Declare",
       "unknownReason": {
         "owner_without_corporation": "Unknown: no corporation",
