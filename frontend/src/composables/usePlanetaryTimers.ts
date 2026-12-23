@@ -7,6 +7,7 @@ export interface TimerInfo {
   remaining: number
   formatted: string
   status: 'active' | 'expiring' | 'expired'
+  statusLabel: string | null
 }
 
 export interface TimerColors {
@@ -46,13 +47,13 @@ export function usePlanetaryTimers(thresholdMinutes: Ref<number>) {
   })
 
   function getTimerInfo(expiryTime: string | null): TimerInfo {
-    if (!expiryTime) return { remaining: -1, formatted: 'N/A', status: 'expired' }
+    if (!expiryTime) return { remaining: -1, formatted: 'N/A', status: 'expired', statusLabel: null }
 
     const expiry = new Date(expiryTime)
     const diff = expiry.getTime() - now.value.getTime()
 
     if (diff <= 0) {
-      return { remaining: 0, formatted: t('pi.legend.expired').toUpperCase(), status: 'expired' }
+      return { remaining: 0, formatted: t('pi.legend.expired').toUpperCase(), status: 'expired', statusLabel: null }
     }
 
     const totalSeconds = Math.floor(diff / 1000)
@@ -63,7 +64,7 @@ export function usePlanetaryTimers(thresholdMinutes: Ref<number>) {
     const formatted = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
     const status = diff < thresholdMinutes.value * 60_000 ? 'expiring' : 'active'
 
-    return { remaining: totalSeconds, formatted, status }
+    return { remaining: totalSeconds, formatted, status, statusLabel: status === 'expiring' ? t('pi.legend.soon') : null }
   }
 
   function getTimerColorClasses(status: 'active' | 'expiring' | 'expired'): TimerColors {

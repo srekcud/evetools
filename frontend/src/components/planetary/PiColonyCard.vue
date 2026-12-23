@@ -14,6 +14,7 @@ import PiLaunchpadStockCurve from '@/components/planetary/PiLaunchpadStockCurve.
 import PiFactoryProgress from '@/components/planetary/PiFactoryProgress.vue'
 import PiPowerGauge from '@/components/planetary/PiPowerGauge.vue'
 import PiTierBadge from '@/components/planetary/PiTierBadge.vue'
+import PiTimerSoonMark from '@/components/planetary/PiTimerSoonMark.vue'
 import { useColonyNextActionText } from '@/composables/useColonyNextActionText'
 import type { NextAction } from '@/utils/colonyNextAction'
 
@@ -173,6 +174,7 @@ defineEmits<{
                 <span :class="['font-mono-tech text-sm', getTimerColorClasses(getTimerInfo(pin.expiryTime).status).text, getTimerInfo(pin.expiryTime).status === 'expired' ? 'font-bold' : '']">
                   {{ getTimerInfo(pin.expiryTime).formatted }}
                 </span>
+                <PiTimerSoonMark :label="getTimerInfo(pin.expiryTime).statusLabel" />
               </div>
             </template>
             <template v-if="getExtractorPins(colony).length === 0">
@@ -189,6 +191,7 @@ defineEmits<{
               <span :class="['font-mono-tech text-sm', getTimerColorClasses(getTimerInfo(colony.nearestExpiry).status).text, getTimerInfo(colony.nearestExpiry).status === 'expired' ? 'font-bold' : '']">
                 {{ getTimerInfo(colony.nearestExpiry).formatted }}
               </span>
+              <PiTimerSoonMark :label="getTimerInfo(colony.nearestExpiry).statusLabel" />
             </div>
             <span class="text-slate-500 text-xs">
               &middot; {{ t('common.units.extractor', colony.extractorCount) }}
@@ -288,8 +291,9 @@ defineEmits<{
                   </div>
                 </div>
                 <div class="text-right">
-                  <div :class="['font-mono-tech text-lg font-bold', getTimerColorClasses(getTimerInfo(pin.expiryTime).status).text]">
+                  <div :class="['flex items-center justify-end gap-1.5 font-mono-tech text-lg font-bold', getTimerColorClasses(getTimerInfo(pin.expiryTime).status).text]">
                     {{ getTimerInfo(pin.expiryTime).formatted }}
+                    <PiTimerSoonMark :label="getTimerInfo(pin.expiryTime).statusLabel" />
                   </div>
                   <div class="text-xs text-slate-500">{{ t('common.time.remaining') }}</div>
                 </div>

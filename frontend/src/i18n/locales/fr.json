@@ -1117,7 +1117,8 @@
       "piTiers": "Tiers PI",
       "moreThan24h": "> 24h",
       "lessThan24h": "< 24h",
-      "expired": "Expire"
+      "expired": "Expire",
+      "soon": "Bientôt"
     },
     "supply": {
       "inputs": "Entrees",
