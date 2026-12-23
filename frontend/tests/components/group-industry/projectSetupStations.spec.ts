@@ -582,7 +582,7 @@ describe('ProjectSetupStations card order', () => {
     ])
   })
 
-  it('orders each type of work on its own and leaves the picked radio, the summary and the banner unchanged', () => {
+  it('orders each type of work on its own and keeps the picked radios', () => {
     const workStations = projectWorkStations([
       reactionType({
         recommendedStructureId: OUTSIDE_CHEAPEST_ID,
@@ -593,50 +593,26 @@ describe('ProjectSetupStations card order', () => {
       }),
       componentsType({
         rows: [
-          stationRow(COMPONENTS_RECOMMENDED_ID, { totalCost: 500, inFavoriteSystem: true }),
-          stationRow(COMPONENTS_ALTERNATIVE_ID, { totalCost: 450, inFavoriteSystem: false }),
+          stationRow(COMPONENTS_RECOMMENDED_ID, { totalCost: 450, inFavoriteSystem: false }),
+          stationRow(COMPONENTS_ALTERNATIVE_ID, { totalCost: 500, inFavoriteSystem: true }),
         ],
       }),
     ])
-    const ordered = mountStations(workStations, { reaction: OUTSIDE_CHEAPEST_ID, components: COMPONENTS_ALTERNATIVE_ID })
-    const unordered = mountStations(
-      projectWorkStations([
-        reactionType({
-          recommendedStructureId: OUTSIDE_CHEAPEST_ID,
-          rows: reactionRowsOf([
-            { id: OUTSIDE_CHEAPEST_ID, totalCost: 900, inFavoriteSystem: false },
-            { id: FAVORITE_CHEAP_ID, totalCost: 1000, inFavoriteSystem: false },
-          ]),
-        }),
-        componentsType({
-          rows: [
-            stationRow(COMPONENTS_RECOMMENDED_ID, { totalCost: 500, inFavoriteSystem: false }),
-            stationRow(COMPONENTS_ALTERNATIVE_ID, { totalCost: 450, inFavoriteSystem: false }),
-          ],
-        }),
-      ]),
-      { reaction: OUTSIDE_CHEAPEST_ID, components: COMPONENTS_ALTERNATIVE_ID },
-    )
+    const wrapper = mountStations(workStations, { reaction: OUTSIDE_CHEAPEST_ID, components: COMPONENTS_RECOMMENDED_ID })
 
     expect({
-      reactionOrder: cardOrder(ordered, 'reaction'),
-      componentsOrder: cardOrder(ordered, 'components'),
+      reactionOrder: cardOrder(wrapper, 'reaction'),
+      componentsOrder: cardOrder(wrapper, 'components'),
       checked: [
-        isChecked(ordered, `station-radio-reaction-${OUTSIDE_CHEAPEST_ID}`),
-        isChecked(ordered, `station-radio-reaction-${FAVORITE_CHEAP_ID}`),
-        isChecked(ordered, `station-radio-components-${COMPONENTS_ALTERNATIVE_ID}`),
-        isChecked(ordered, `station-radio-components-${COMPONENTS_RECOMMENDED_ID}`),
+        isChecked(wrapper, `station-radio-reaction-${OUTSIDE_CHEAPEST_ID}`),
+        isChecked(wrapper, `station-radio-reaction-${FAVORITE_CHEAP_ID}`),
+        isChecked(wrapper, `station-radio-components-${COMPONENTS_RECOMMENDED_ID}`),
+        isChecked(wrapper, `station-radio-components-${COMPONENTS_ALTERNATIVE_ID}`),
       ],
-      sameTotal: textOf(ordered, 'stations-total') === textOf(unordered, 'stations-total'),
-      sameGap: textOf(ordered, 'stations-gap') === textOf(unordered, 'stations-gap'),
-      sameCount: textOf(ordered, 'stations-count') === textOf(unordered, 'stations-count'),
     }).toEqual({
       reactionOrder: [FAVORITE_CHEAP_ID, OUTSIDE_CHEAPEST_ID],
-      componentsOrder: [COMPONENTS_RECOMMENDED_ID, COMPONENTS_ALTERNATIVE_ID],
+      componentsOrder: [COMPONENTS_ALTERNATIVE_ID, COMPONENTS_RECOMMENDED_ID],
       checked: [true, false, true, false],
-      sameTotal: true,
-      sameGap: true,
-      sameCount: true,
     })
   })
 

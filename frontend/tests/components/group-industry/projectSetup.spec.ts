@@ -155,6 +155,27 @@ describe('project setup station rows order', () => {
       outside: stationRowsOf(outside).map(row => row.structureId),
       alreadyFirst: stationRowsOf(alreadyFirst).map(row => row.structureId),
       empty: stationRowsOf(empty),
-    }).toEqual({ outside: ['1301', '1302'], alreadyFirst: ['1401', '1402', '1403'], empty: [] })
+      newLists: [stationRowsOf(outside) !== outside.rows, stationRowsOf(alreadyFirst) !== alreadyFirst.rows, stationRowsOf(empty) !== empty.rows],
+    }).toEqual({ outside: ['1301', '1302'], alreadyFirst: ['1401', '1402', '1403'], empty: [], newLists: [true, true, true] })
+  })
+})
+
+describe('project setup station rows order with unknown amounts', () => {
+  it('puts a favorite system row with an unknown total first, even after priced rows outside, and keeps the others in order', () => {
+    const type = reactionType({
+      rows: [
+        stationRow('1501', { totalCost: 900, inFavoriteSystem: false }),
+        stationRow('1502', { totalCost: 1000, inFavoriteSystem: false }),
+        unknownAmountsRow('1503', { inFavoriteSystem: true }),
+      ],
+    })
+
+    const rows = stationRowsOf(type)
+
+    expect({
+      ordered: rows.map(row => row.structureId),
+      favoriteTotal: rows[0].totalCost,
+      newList: rows !== type.rows,
+    }).toEqual({ ordered: ['1503', '1501', '1502'], favoriteTotal: null, newList: true })
   })
 })
