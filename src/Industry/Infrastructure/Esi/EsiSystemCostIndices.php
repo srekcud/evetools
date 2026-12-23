@@ -7,16 +7,30 @@ namespace App\Industry\Infrastructure\Esi;
 use App\Industry\Application\SystemCostIndices;
 use App\Industry\Domain\ActivityKind;
 use App\Service\Industry\EsiCostIndexService;
+use Symfony\Contracts\Service\ResetInterface;
 
-final readonly class EsiSystemCostIndices implements SystemCostIndices
+final class EsiSystemCostIndices implements SystemCostIndices, ResetInterface
 {
-    public function __construct(private EsiCostIndexService $esiCostIndexService)
+    /** @var array<string, float|null> by solar system and activity */
+    private array $costIndices = [];
+
+    public function __construct(private readonly EsiCostIndexService $esiCostIndexService)
     {
+    }
+
+    public function reset(): void
+    {
+        $this->costIndices = [];
     }
 
     public function costIndexOf(int $solarSystemId, ActivityKind $activity): ?float
     {
-        return $this->esiCostIndexService->getCostIndex($solarSystemId, self::esiActivityOf($activity));
+        $memoryKey = $solarSystemId.'_'.$activity->name;
+        if (!\array_key_exists($memoryKey, $this->costIndices)) {
+            $this->costIndices[$memoryKey] = $this->esiCostIndexService->getCostIndex($solarSystemId, self::esiActivityOf($activity));
+        }
+
+        return $this->costIndices[$memoryKey];
     }
 
     private static function esiActivityOf(ActivityKind $activity): string

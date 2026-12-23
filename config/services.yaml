@@ -95,7 +95,10 @@ services:
     App\Service\MiningOperation\MountableCompressorCatalog: '@App\Service\MiningOperation\SdeMountableCompressorCatalog'
 
     # Industry engine: SDE adapters of the Domain ports (ADR-0009)
-    App\Industry\Domain\BlueprintCatalog: '@App\Industry\Infrastructure\Sde\SdeBlueprintCatalog'
+    App\Industry\Domain\BlueprintCatalog: '@App\Industry\Infrastructure\Sde\MemorizedBlueprintCatalog'
+    App\Industry\Infrastructure\Sde\MemorizedBlueprintCatalog:
+        arguments:
+            $catalog: '@App\Industry\Infrastructure\Sde\SdeBlueprintCatalog'
     App\Industry\Application\InventionCatalog: '@App\Industry\Infrastructure\Sde\SdeInventionCatalog'
     App\Industry\Application\MarketPrices: '@App\Industry\Infrastructure\Market\JitaMarketPrices'
     App\Industry\Application\StructureMarketPrices: '@App\Industry\Infrastructure\Market\StructureMarketCachePrices'
@@ -120,6 +123,7 @@ when@test:
 
         # Fetched by the integration tests, which the test container cannot reach once unused private services are removed
         App\Industry\Infrastructure\Sde\SdeBlueprintCatalog: ~
+        App\Industry\Infrastructure\Sde\MemorizedBlueprintCatalog: ~
         App\Industry\Infrastructure\Sde\SdeRigBonusReader: ~
         App\Industry\Infrastructure\Sde\SdeStructureBonusReader: ~
         App\Industry\Infrastructure\Sde\SdeInventionCatalog: ~

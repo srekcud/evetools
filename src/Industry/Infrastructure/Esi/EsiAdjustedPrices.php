@@ -7,14 +7,32 @@ namespace App\Industry\Infrastructure\Esi;
 use App\Industry\Application\AdjustedPrices;
 use App\Industry\Domain\Isk;
 use App\Service\Industry\EsiCostIndexService;
+use Symfony\Contracts\Service\ResetInterface;
 
-final readonly class EsiAdjustedPrices implements AdjustedPrices
+final class EsiAdjustedPrices implements AdjustedPrices, ResetInterface
 {
-    public function __construct(private EsiCostIndexService $esiCostIndexService)
+    /** @var array<int, Isk|null> by typeId */
+    private array $adjustedPricesByTypeId = [];
+
+    public function __construct(private readonly EsiCostIndexService $esiCostIndexService)
     {
     }
 
+    public function reset(): void
+    {
+        $this->adjustedPricesByTypeId = [];
+    }
+
     public function adjustedPriceOf(int $typeId): ?Isk
+    {
+        if (!\array_key_exists($typeId, $this->adjustedPricesByTypeId)) {
+            $this->adjustedPricesByTypeId[$typeId] = $this->readAdjustedPrice($typeId);
+        }
+
+        return $this->adjustedPricesByTypeId[$typeId];
+    }
+
+    private function readAdjustedPrice(int $typeId): ?Isk
     {
         $adjustedPrice = $this->esiCostIndexService->getAdjustedPrice($typeId);
         if (null === $adjustedPrice || $adjustedPrice <= 0.0) {
