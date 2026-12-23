@@ -3,6 +3,23 @@
 ================================================================================
 
 --------------------------------------------------------------------------------
+Version 0.35.2 (2026-12-23)
+--------------------------------------------------------------------------------
+
+### Industrie
+- Etape Stations d'un projet : 6 stations au plus par type de travail, avec
+  un bouton Voir plus ; une fois une station choisie, le type de travail se
+  replie sur elle
+- Bouton Valider et demarrer de l'assistant de projet plus rapide
+- Collage en masse d'un nouveau projet : le format attendu est explique
+  champ par champ et une ligne invalide indique le champ en cause
+- Vue d'ensemble de la chaine : les etapes identiques sont regroupees en une
+  seule carte au lieu d'etre repetees
+- Page d'un projet : la section Transport a le meme cadre que les autres
+  sections
+- Onglet Projets plus rapide a charger
+
+--------------------------------------------------------------------------------
 Version 0.35.1 (2026-12-23)
 --------------------------------------------------------------------------------
 
