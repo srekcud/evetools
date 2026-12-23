@@ -7,6 +7,7 @@ import { usePlannerDisplay } from '@/composables/usePlannerDisplay'
 import { usePlanetaryPlannerStore } from '@/stores/planetaryPlanner'
 import { indexCatalog, parseDecimalInput, type PlanetaryTier, type PlannerType } from '@/utils/planetaryPlanner'
 import type { MaximumProductionStatus } from '@/utils/planetaryPlanets'
+import FormField from '@/components/common/FormField.vue'
 import PiSection from '@/components/planetary/PiSection.vue'
 
 const SELECTABLE_TIERS: readonly PlanetaryTier[] = ['P4', 'P3', 'P2', 'P1']
@@ -167,20 +168,27 @@ function rowClass(index: number): string[] {
         </div>
 
         <div class="mt-2 flex flex-wrap items-end gap-3">
-          <label class="min-w-0 flex-1">
-            <span class="mb-1 block text-xs text-slate-500">{{ t('pi.planner.productions.targetLabel') }}</span>
-            <input
-              type="number"
-              inputmode="decimal"
-              min="0"
-              step="any"
-              data-testid="planner-target-input"
-              :value="row.production.targetPerDay"
-              :aria-invalid="invalidTargets[row.index] === true"
-              :class="['w-full rounded-md border bg-slate-800 px-2 py-1 font-mono-tech text-sm text-white focus:outline-hidden', invalidTargets[row.index] === true ? 'border-red-500/60' : 'border-slate-700 focus:border-cyan-500']"
-              @input="onTargetInput(row.index, $event)"
-            />
-          </label>
+          <FormField
+            class="min-w-0 flex-1"
+            :label="t('pi.planner.productions.targetLabel')"
+            :error="invalidTargets[row.index] === true ? t('pi.planner.productions.targetInvalid') : null"
+          >
+            <template #default="{ id, describedBy, invalid }">
+              <input
+                :id="id"
+                :aria-describedby="describedBy"
+                :aria-invalid="invalid"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="any"
+                data-testid="planner-target-input"
+                :value="row.production.targetPerDay"
+                :class="['w-full rounded-md border bg-slate-800 px-2 py-1 font-mono-tech text-sm text-white focus:outline-hidden', invalidTargets[row.index] === true ? 'border-red-500/60' : 'border-slate-700 focus:border-cyan-500']"
+                @input="onTargetInput(row.index, $event)"
+              />
+            </template>
+          </FormField>
           <div class="text-right" data-testid="planner-production-planets" :data-added="row.addedPlanets === null ? undefined : row.addedPlanets">
             <span class="block text-xs text-slate-500">{{ t('pi.planner.productions.planetsAdded') }}</span>
             <span v-if="row.addedPlanets !== null" class="font-mono-tech text-sm text-slate-200">+{{ formatNumber(row.addedPlanets, 0) }}</span>
@@ -192,7 +200,6 @@ function rowClass(index: number): string[] {
             <span v-else class="font-mono-tech text-sm text-slate-500">{{ t('pi.planner.unknown') }}</span>
           </div>
         </div>
-        <p v-if="invalidTargets[row.index] === true" class="mt-1 text-xs text-red-400">{{ t('pi.planner.productions.targetInvalid') }}</p>
         <ul v-if="row.allocations.length > 0" class="mt-2 space-y-1 border-t border-slate-800 pt-2">
           <li
             v-for="allocation in row.allocations"

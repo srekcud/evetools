@@ -11,6 +11,7 @@ import { usePlanetaryPlannerStore } from '@/stores/planetaryPlanner'
 import { parseDecimalInput } from '@/utils/planetaryPlanner'
 import { planetSetupOf, summarizeSetup, type SetupSummary } from '@/utils/planetarySetup'
 import { PLANETS_PER_CHARACTER, type ChainLayout, type ChainPlanetRow, type ExtractionPlanetRow, type FactoryTier, type PlanetMode, type PlanetRow } from '@/utils/planetaryPlanets'
+import FormField from '@/components/common/FormField.vue'
 import PiSection from '@/components/planetary/PiSection.vue'
 
 const ICON_SIZE = 32
@@ -258,23 +259,33 @@ function chainVolumeHeld(layout: ChainLayout, planets: number): number {
               <span v-else class="text-amber-400" data-testid="planets-layout">{{ t('pi.planner.planets.chain.unknown') }}</span>
             </template>
             <template v-else>
-              <label class="flex items-center gap-2">
-                <input
-                  type="text"
-                  inputmode="decimal"
-                  data-testid="planets-yield-input"
-                  :data-source="entry.row.yieldSource === null ? 'none' : entry.row.yieldSource"
-                  :value="yieldValue(entry.row)"
-                  :aria-label="t('pi.planner.planets.yield.label')"
-                  :aria-invalid="isYieldInvalid(entry.row.typeId)"
-                  :class="['w-28 rounded-md border bg-slate-800 px-2 py-1 font-mono-tech text-sm text-white focus:outline-hidden', isYieldInvalid(entry.row.typeId) ? 'border-red-500/60' : 'border-slate-700 focus:border-cyan-500']"
-                  @input="onYieldInput(entry.row.typeId, $event)"
-                />
-                <span class="text-xs text-slate-500">{{ t('pi.planner.planets.yield.unit') }}</span>
-              </label>
-              <p v-if="isYieldInvalid(entry.row.typeId)" class="mt-1 text-xs text-red-400">{{ t('pi.planner.planets.yield.invalid') }}</p>
-              <p v-else-if="entry.row.yieldSource === null" class="mt-1 text-xs text-amber-400">{{ t('pi.planner.planets.yield.unknown') }}</p>
-              <p v-else class="mt-1 text-xs text-slate-500">{{ t(`pi.planner.planets.yield.${entry.row.yieldSource}`) }}</p>
+              <FormField
+                :label="t('pi.planner.planets.yield.label')"
+                label-hidden
+                :error="isYieldInvalid(entry.row.typeId) ? t('pi.planner.planets.yield.invalid') : null"
+              >
+                <template #default="{ id, describedBy, invalid }">
+                  <span class="flex items-center gap-2">
+                    <input
+                      :id="id"
+                      :aria-describedby="describedBy"
+                      :aria-invalid="invalid"
+                      type="text"
+                      inputmode="decimal"
+                      data-testid="planets-yield-input"
+                      :data-source="entry.row.yieldSource === null ? 'none' : entry.row.yieldSource"
+                      :value="yieldValue(entry.row)"
+                      :class="['w-28 rounded-md border bg-slate-800 px-2 py-1 font-mono-tech text-sm text-white focus:outline-hidden', isYieldInvalid(entry.row.typeId) ? 'border-red-500/60' : 'border-slate-700 focus:border-cyan-500']"
+                      @input="onYieldInput(entry.row.typeId, $event)"
+                    />
+                    <span class="text-xs text-slate-500">{{ t('pi.planner.planets.yield.unit') }}</span>
+                  </span>
+                </template>
+              </FormField>
+              <template v-if="!isYieldInvalid(entry.row.typeId)">
+                <p v-if="entry.row.yieldSource === null" class="mt-1 text-xs text-amber-400">{{ t('pi.planner.planets.yield.unknown') }}</p>
+                <p v-else class="mt-1 text-xs text-slate-500">{{ t(`pi.planner.planets.yield.${entry.row.yieldSource}`) }}</p>
+              </template>
             </template>
             <PiPlannerLayoutCreate
               v-if="entry.row.role !== 'extraction' && entry.row.status === 'ok'"

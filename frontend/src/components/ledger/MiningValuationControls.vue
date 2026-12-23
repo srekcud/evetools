@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import FormField from '@/components/common/FormField.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import { useAuthStore } from '@/stores/auth'
 import type { SelectedStructure } from '@/composables/useMiningValuationSettings'
@@ -116,20 +117,24 @@ function onExportTaxBlur(event: Event) {
 
 <template>
   <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-    <div class="flex items-center gap-1">
-      <span class="text-xs text-slate-500">{{ t('ledger.mining.exportTax') }} :</span>
-      <input
-        type="number"
-        :value="exportTax.toFixed(0)"
-        min="0"
-        step="100"
-        class="w-20 bg-slate-800/50 border border-slate-600 rounded-lg px-2 py-2 text-sm text-slate-200 text-right focus:outline-hidden focus:border-cyan-500/50"
-        :title="t('ledger.mining.exportTaxTooltip')"
-        @change="onExportTaxInput"
-        @blur="onExportTaxBlur"
-      />
-      <span class="text-xs text-slate-500">ISK/m3</span>
-    </div>
+    <FormField :label="`${t('ledger.mining.exportTax')} :`" inline>
+      <template #default="{ id, describedBy, invalid }">
+        <input
+          :id="id"
+          :aria-describedby="describedBy"
+          :aria-invalid="invalid"
+          type="number"
+          :value="exportTax.toFixed(0)"
+          min="0"
+          step="100"
+          class="w-20 bg-slate-800/50 border border-slate-600 rounded-lg px-2 py-2 text-sm text-slate-200 text-right focus:outline-hidden focus:border-cyan-500/50"
+          :title="t('ledger.mining.exportTaxTooltip')"
+          @change="onExportTaxInput"
+          @blur="onExportTaxBlur"
+        />
+        <span class="text-xs text-slate-500">ISK/m3</span>
+      </template>
+    </FormField>
 
     <div class="flex min-w-0 items-center gap-2">
       <span class="text-xs text-slate-500">{{ t('ledger.mining.structureLabel') }} :</span>

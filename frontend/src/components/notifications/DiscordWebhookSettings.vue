@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import FormField from '@/components/common/FormField.vue'
 import { useDiscordWebhookStore } from '@/stores/discordWebhook'
 
 type TestOutcome = 'success' | 'failure'
@@ -65,31 +66,39 @@ onMounted(async () => {
       {{ store.error }}
     </p>
 
-    <label class="block text-xs text-slate-400 mb-1" for="discord-webhook-url">{{ t('notificationHub.discord.urlLabel') }}</label>
-    <div class="flex flex-col sm:flex-row gap-2">
-      <input
-        id="discord-webhook-url"
-        v-model="url"
-        type="password"
-        autocomplete="off"
-        spellcheck="false"
-        data-testid="discord-webhook-url-input"
-        :class="[
-          'flex-1 min-w-0 px-3 py-2 text-sm bg-slate-800 border rounded-lg text-slate-200 focus:outline-none',
-          store.fieldError ? 'border-red-500/50 focus:border-red-500/70' : 'border-slate-700 focus:border-cyan-500/50'
-        ]"
-      />
-      <button
-        type="button"
-        data-testid="discord-webhook-save"
-        :disabled="!canSave"
-        class="px-4 py-2 btn-primary text-sm"
-        @click="saveWebhook"
-      >
-        {{ t('notificationHub.discord.save') }}
-      </button>
-    </div>
-    <p v-if="store.fieldError" class="mt-1 text-xs text-red-400" data-testid="discord-webhook-field-error">{{ store.fieldError }}</p>
+    <FormField
+      :label="t('notificationHub.discord.urlLabel')"
+      :error="store.fieldError"
+      error-test-id="discord-webhook-field-error"
+    >
+      <template #default="{ id, describedBy, invalid }">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            :id="id"
+            :aria-describedby="describedBy"
+            :aria-invalid="invalid"
+            v-model="url"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            data-testid="discord-webhook-url-input"
+            :class="[
+              'flex-1 min-w-0 px-3 py-2 text-sm bg-slate-800 border rounded-lg text-slate-200 focus:outline-none',
+              store.fieldError ? 'border-red-500/50 focus:border-red-500/70' : 'border-slate-700 focus:border-cyan-500/50'
+            ]"
+          />
+          <button
+            type="button"
+            data-testid="discord-webhook-save"
+            :disabled="!canSave"
+            class="px-4 py-2 btn-primary text-sm"
+            @click="saveWebhook"
+          >
+            {{ t('notificationHub.discord.save') }}
+          </button>
+        </div>
+      </template>
+    </FormField>
 
     <div v-if="isConfigured" class="mt-3 flex flex-wrap items-center gap-2">
       <button
