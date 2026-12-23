@@ -93,7 +93,7 @@ describe('Settings market section', () => {
 
     await wrapper.get('input[aria-label="Search a structure..."]').setValue('Keepstar')
     await vi.waitFor(() => expect(wrapper.text()).toContain(KEEPSTAR_RESULT.locationName), { timeout: 3000 })
-    await wrapper.findAll('button').find(button => button.text().includes(KEEPSTAR_RESULT.locationName))?.trigger('mousedown')
+    await wrapper.findAll('[role="option"]').find(option => option.text().includes(KEEPSTAR_RESULT.locationName))?.trigger('click')
     await flushPromises()
 
     expect(callsTo(calls, 'PATCH', SETTINGS_URL).map(call => call.body)).toEqual([
