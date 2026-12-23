@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 
 const props = defineProps<{
   jitaSell: number | null
@@ -18,18 +19,18 @@ const jitaSpread = computed(() => {
   if (props.jitaSell && props.jitaBuy) {
     return ((1 - props.jitaBuy / props.jitaSell) * 100).toFixed(1) + '%'
   }
-  return '---'
+  return null
 })
 
 const structureSpread = computed(() => {
   if (props.structureSell && props.structureBuy) {
     return ((1 - props.structureBuy / props.structureSell) * 100).toFixed(1) + '%'
   }
-  return '--'
+  return null
 })
 
-function formatDifference(structurePrice: number | null, jitaPrice: number | null): string {
-  if (structurePrice === null || jitaPrice === null || jitaPrice === 0) return 'N/A'
+function formatDifference(structurePrice: number | null, jitaPrice: number | null): string | null {
+  if (structurePrice === null || jitaPrice === null || jitaPrice === 0) return null
   const diff = structurePrice - jitaPrice
   const pct = ((diff / jitaPrice) * 100).toFixed(1)
   const sign = diff >= 0 ? '+' : ''
@@ -74,13 +75,16 @@ const displayStructureName = computed(() => {
             </td>
             <td class="px-4 py-3 text-right font-mono text-sm text-cyan-400">
               <template v-if="jitaSell !== null">{{ formatIsk(jitaSell) }}</template>
-              <template v-else><span class="text-slate-500">--</span></template>
+              <UnknownValue v-else />
             </td>
             <td class="px-4 py-3 text-right font-mono text-sm text-amber-400">
               <template v-if="jitaBuy !== null">{{ formatIsk(jitaBuy) }}</template>
-              <template v-else><span class="text-slate-500">--</span></template>
+              <UnknownValue v-else />
             </td>
-            <td class="px-4 py-3 text-right font-mono text-sm text-slate-400">{{ jitaSpread }}</td>
+            <td class="px-4 py-3 text-right font-mono text-sm text-slate-400">
+              <template v-if="jitaSpread !== null">{{ jitaSpread }}</template>
+              <UnknownValue v-else />
+            </td>
           </tr>
           <!-- Structure row -->
           <tr class="hover:bg-cyan-500/5 transition-colors">
@@ -102,7 +106,10 @@ const displayStructureName = computed(() => {
               </template>
               <template v-else><span class="text-slate-500 text-xs italic">{{ t('market.detail.noOrders') }}</span></template>
             </td>
-            <td class="px-4 py-3 text-right font-mono text-sm text-slate-400">{{ structureSpread }}</td>
+            <td class="px-4 py-3 text-right font-mono text-sm text-slate-400">
+              <template v-if="structureSpread !== null">{{ structureSpread }}</template>
+              <UnknownValue v-else />
+            </td>
           </tr>
           <!-- Difference row -->
           <tr class="border-t border-slate-700/30">
@@ -110,10 +117,12 @@ const displayStructureName = computed(() => {
               <span class="text-xs text-slate-500 italic">{{ t('market.detail.difference') }}</span>
             </td>
             <td class="px-4 py-3 text-right font-mono text-sm" :class="diffSellColor">
-              {{ formatDifference(structureSell, jitaSell) }}
+              <template v-if="formatDifference(structureSell, jitaSell) !== null">{{ formatDifference(structureSell, jitaSell) }}</template>
+              <UnknownValue v-else />
             </td>
             <td class="px-4 py-3 text-right font-mono text-sm" :class="diffBuyColor">
-              {{ formatDifference(structureBuy, jitaBuy) }}
+              <template v-if="formatDifference(structureBuy, jitaBuy) !== null">{{ formatDifference(structureBuy, jitaBuy) }}</template>
+              <UnknownValue v-else />
             </td>
             <td class="px-4 py-3 text-right font-mono text-sm text-slate-500"></td>
           </tr>

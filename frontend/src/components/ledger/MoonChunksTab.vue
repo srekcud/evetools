@@ -23,6 +23,7 @@ import { useMoonChunkMiners } from '@/composables/useMoonChunkMiners'
 import { isBlocked, useCorporationRoleAccess, type CorporationRoleAccess } from '@/composables/useCorporationRoleAccess'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 import NewMiningOperationModal from '@/components/mining-operation/NewMiningOperationModal.vue'
 import MoonChunkAccessState from './MoonChunkAccessState.vue'
 import MoonChunkMinersButton from './MoonChunkMinersButton.vue'
@@ -339,7 +340,8 @@ onUnmounted(() => {
                   {{ formatChunkTime(extraction.naturalDecayTime, timeZone) }}
                 </td>
                 <td data-cell="countdown" class="px-3 py-2 text-sm text-slate-300 whitespace-nowrap">
-                  {{ chunkCountdown(extraction, now) ?? '—' }}
+                  <UnknownValue v-if="chunkCountdown(extraction, now) === null" :reason="t('ledger.mining.moonChunks.noCountdown')" />
+                  <template v-else>{{ chunkCountdown(extraction, now) }}</template>
                 </td>
                 <td data-cell="status" :data-status="statusOf(extraction)" class="px-3 py-2 whitespace-nowrap">
                   <span :class="['rounded-sm border px-2 py-0.5 text-xs font-medium uppercase tracking-wider', statusClasses[statusOf(extraction)]]">

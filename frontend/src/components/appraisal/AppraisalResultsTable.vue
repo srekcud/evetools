@@ -6,6 +6,7 @@ import { useEveImages } from '@/composables/useEveImages'
 import OpenInGameButton from '@/components/common/OpenInGameButton.vue'
 import PartialPriceMarker from '@/components/industry/PartialPriceMarker.vue'
 import PriceSourceBadge from '@/components/industry/PriceSourceBadge.vue'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 import type { AppraisalPriceSources, PriceSource } from '@/stores/industry/types'
 
 export type MergedItem = {
@@ -388,7 +389,7 @@ function displayBuyTotalWeighted(item: MergedItem): number | null {
         <tfoot>
           <tr class="bg-slate-800/40 border-t border-slate-700/40">
             <td class="px-4 py-3 font-semibold text-slate-200 text-[13px]">Total</td>
-            <td class="px-4 py-3 text-right text-slate-400 font-mono">--</td>
+            <td class="px-4 py-3 text-right text-slate-400 font-mono"><UnknownValue /></td>
             <td class="px-4 py-3 text-right text-slate-400 font-mono text-[13px]">
               <template v-if="props.totalVolume !== null">{{ formatVolume(props.totalVolume) }}</template>
               <span v-else class="text-amber-400">{{ t('shopping.unknown') }}</span>
@@ -397,7 +398,7 @@ function displayBuyTotalWeighted(item: MergedItem): number | null {
             <td
               class="px-4 py-3 text-right text-slate-500"
               :class="props.hasStructureResults ? 'border-l-2 border-cyan-500/8 bg-cyan-500/3' : ''"
-            >--</td>
+            ><UnknownValue /></td>
             <!-- Weighted Total (stacked) -->
             <td
               class="px-4 py-3 text-right font-mono"

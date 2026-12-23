@@ -59,14 +59,14 @@ const mainSystem = computed(() => {
     systemCounts[entry.solarSystemId].value += entry.totalValue || 0
   }
 
-  let maxSystem = { name: '-', value: 0 }
+  let maxSystem: { name: string | null; value: number } = { name: null, value: 0 }
   for (const sys of Object.values(systemCounts)) {
     if (sys.value > maxSystem.value) {
       maxSystem = { ...sys }
     }
   }
 
-  if (miningStats.value === null) return { ...maxSystem, percent: null }
+  if (maxSystem.name === null || miningStats.value === null) return { ...maxSystem, percent: null }
   const backendTotal = miningStats.value.totals.totalValue
   if (backendTotal === null) return { ...maxSystem, percent: null }
   return { ...maxSystem, percent: backendTotal > 0 ? (maxSystem.value / backendTotal) * 100 : 0 }

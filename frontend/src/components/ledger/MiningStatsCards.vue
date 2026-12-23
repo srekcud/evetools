@@ -10,7 +10,7 @@ defineProps<{
   activeDays: number
   miningStats: MiningStats | null
   loading: boolean
-  mainSystem: { name: string; value: number; percent: number | null }
+  mainSystem: { name: string | null; value: number; percent: number | null }
 }>()
 
 const { t } = useI18n()
@@ -35,7 +35,10 @@ const { formatNumber } = useFormatters()
     </div>
     <div class="bg-slate-900 rounded-xl p-4 border border-slate-800">
       <span class="text-slate-400 text-xs uppercase tracking-wider">{{ t('ledger.mining.mainSystem') }}</span>
-      <div class="mt-1 text-xl font-bold text-white truncate">{{ mainSystem.name }}</div>
+      <div class="mt-1 text-xl font-bold text-white truncate">
+        <UnknownValue v-if="mainSystem.name === null" />
+        <template v-else>{{ mainSystem.name }}</template>
+      </div>
       <div class="text-xs text-slate-500">
         <UnknownValue v-if="mainSystem.percent === null" />
         <template v-else>{{ t('ledger.mining.percentOfVolume', { percent: mainSystem.percent.toFixed(0) }) }}</template>

@@ -40,6 +40,7 @@ import { usePlanetaryPlannerStore } from '@/stores/planetaryPlanner'
 import { useStructuresStore } from '@/stores/industry/structures'
 import DataFreshness from '@/components/common/DataFreshness.vue'
 import SyncButton from '@/components/common/SyncButton.vue'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 import { PI_SYNC_INTERVAL_SECONDS, syncedAtFreshness } from '@/utils/dataFreshness'
 import CharacterSyncFailuresAlert from '@/components/industry/CharacterSyncFailuresAlert.vue'
 import type { CharacterSyncFailure } from '@/stores/industry/types'
@@ -464,7 +465,10 @@ async function toggleColony(colonyId: string): Promise<void> {
             @click="colonyFilter = filterId"
           >
             <span>{{ t(`pi.filters.${filterId}`) }}</span>
-            <span class="font-mono-tech">{{ chipCounts[filterId] ?? '?' }}</span>
+            <span class="font-mono-tech">
+              <UnknownValue v-if="chipCounts[filterId] === null" />
+              <template v-else>{{ chipCounts[filterId] }}</template>
+            </span>
           </button>
           <button
             v-if="plannerStore.followedPlanTiers !== null"

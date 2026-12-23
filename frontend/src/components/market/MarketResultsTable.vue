@@ -4,6 +4,7 @@ import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
 import { useMarketStore } from '@/stores/market'
 import OpenInGameButton from '@/components/common/OpenInGameButton.vue'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 
 const { getTypeIconUrl, onImageError } = useEveImages()
 
@@ -87,13 +88,16 @@ async function toggleFavorite(typeId: number): Promise<void> {
               </div>
             </td>
             <td class="px-4 py-3 text-right font-mono text-sm text-cyan-400">
-              {{ formatIsk(item.jitaSell) }}
+              <UnknownValue v-if="item.jitaSell === null" />
+              <template v-else>{{ formatIsk(item.jitaSell) }}</template>
             </td>
             <td class="px-4 py-3 text-right font-mono text-sm text-amber-400 hidden md:table-cell">
-              {{ formatIsk(item.jitaBuy) }}
+              <UnknownValue v-if="item.jitaBuy === null" />
+              <template v-else>{{ formatIsk(item.jitaBuy) }}</template>
             </td>
             <td class="px-4 py-3 text-right font-mono text-sm text-slate-400 hidden lg:table-cell">
-              {{ item.spread !== null && item.spread !== undefined ? item.spread.toFixed(1) + '%' : '---' }}
+              <UnknownValue v-if="item.spread === null || item.spread === undefined" />
+              <template v-else>{{ item.spread.toFixed(1) + '%' }}</template>
             </td>
             <td class="px-4 py-3 text-right font-mono text-sm text-slate-300 hidden lg:table-cell">
               {{ formatCompact(item.avgDailyVolume) }}

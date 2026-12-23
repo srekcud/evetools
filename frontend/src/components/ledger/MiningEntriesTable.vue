@@ -258,25 +258,25 @@ defineExpose({ resetPage: () => { currentPage.value = 1 } })
             </td>
             <td class="px-3 py-3 text-sm text-right text-slate-300">{{ formatNumber(entry.quantity, 0) }}</td>
             <td class="px-3 py-3 text-sm text-right">
-              <span v-if="entry.compressedEquivalentPrice" class="text-cyan-400" :title="`${entry.compressedTypeName}: ${formatNumber(entry.compressedUnitPrice || 0, 0)} ISK/u`">
+              <span v-if="entry.compressedEquivalentPrice !== null" class="text-cyan-400" :title="`${entry.compressedTypeName}: ${formatNumber(entry.compressedUnitPrice || 0, 0)} ISK/u`">
                 {{ formatNumber(entry.compressedEquivalentPrice, 1) }}
               </span>
-              <span v-else class="text-slate-500">-</span>
+              <UnknownValue v-else />
             </td>
             <td class="px-3 py-3 text-sm text-right">
-              <span v-if="entry.reprocessValue" class="text-purple-400" :title="`Valeur reprocess par unite (${yieldPercentLabel(entry.reprocessYield)} yield)`">
+              <span v-if="entry.reprocessValue !== null" class="text-purple-400" :title="`Valeur reprocess par unite (${yieldPercentLabel(entry.reprocessYield)} yield)`">
                 {{ formatNumber(entry.reprocessValue, 2) }}
               </span>
-              <span v-else class="text-slate-500" :title="entry.reprocessYield === null ? UNKNOWN_YIELD_TITLE : undefined">-</span>
+              <UnknownValue v-else :reason="entry.reprocessYield === null ? UNKNOWN_YIELD_TITLE : undefined" />
             </td>
             <td v-if="selectedStructureId" class="px-3 py-3 text-sm text-right">
-              <span v-if="entry.structureCompressedEquivalentPrice" class="text-emerald-400" :title="`Compresse: ${formatNumber(entry.structureCompressedUnitPrice, 0)} ISK/u`">
+              <span v-if="entry.structureCompressedEquivalentPrice !== null" class="text-emerald-400" :title="`Compresse: ${formatNumber(entry.structureCompressedUnitPrice, 0)} ISK/u`">
                 {{ formatNumber(entry.structureCompressedEquivalentPrice, 1) }}
               </span>
-              <span v-else-if="entry.structureUnitPrice" class="text-slate-400">
+              <span v-else-if="entry.structureUnitPrice !== null" class="text-slate-400">
                 {{ formatNumber(entry.structureUnitPrice, 0) }}
               </span>
-              <span v-else class="text-slate-500">-</span>
+              <UnknownValue v-else />
             </td>
             <td data-column="unit-value" class="px-3 py-3 text-sm text-right">
               <div class="flex flex-col items-end gap-0.5">

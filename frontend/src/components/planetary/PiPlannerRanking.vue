@@ -15,6 +15,7 @@ import {
   type RankingTierFilter,
 } from '@/utils/planetaryRanking'
 import PiSection from '@/components/planetary/PiSection.vue'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 
 const ICON_SIZE = 32
 const PERCENT = 100
@@ -193,7 +194,7 @@ function addToPlan(row: RankingRow): void {
           </template>
           <template v-else-if="entry.row.fit === 'doesNotFit' && entry.row.doesNotFitDays !== null">{{ t('pi.planner.ranking.status.doesNotFit', { days: formatNumber(entry.row.doesNotFitDays, 1) }) }}</template>
           <template v-else-if="entry.row.fit === 'unknownVolume'"><span class="text-amber-400">{{ t('pi.planner.ranking.status.sdeVolumeUnknown') }}</span></template>
-          <template v-else>—</template>
+          <UnknownValue v-else />
         </span>
 
         <span
@@ -201,7 +202,10 @@ function addToPlan(row: RankingRow): void {
           :class="entry.row.planetsUsed === null || entry.row.baseCount === null ? 'text-slate-500' : 'text-slate-100'"
           data-testid="ranking-planets"
           :data-state="entry.row.planetsUsed === null || entry.row.baseCount === null ? 'unknown' : 'known'"
-        >{{ entry.row.planetsUsed === null || entry.row.baseCount === null ? '—' : `${formatNumber(entry.row.planetsUsed, 0)} / ${formatNumber(entry.row.baseCount, 0)}` }}</span>
+        >
+          <UnknownValue v-if="entry.row.planetsUsed === null || entry.row.baseCount === null" />
+          <template v-else>{{ `${formatNumber(entry.row.planetsUsed, 0)} / ${formatNumber(entry.row.baseCount, 0)}` }}</template>
+        </span>
 
         <span
           class="text-right font-mono-tech"
@@ -217,15 +221,20 @@ function addToPlan(row: RankingRow): void {
           :class="trendClass(entry.row.priceChange)"
           data-testid="ranking-trend"
           :data-state="stateOf(entry.row.priceChange)"
-        >{{ entry.row.priceChange === null ? '—' : trendText(entry.row.priceChange) }}</span>
+        >
+          <UnknownValue v-if="entry.row.priceChange === null" />
+          <template v-else>{{ trendText(entry.row.priceChange) }}</template>
+        </span>
 
         <span
           class="text-right font-mono-tech"
           :class="entry.row.margin === null ? 'text-slate-500' : 'text-slate-100'"
           data-testid="ranking-margin"
           :data-state="stateOf(entry.row.margin)"
-          :title="entry.row.margin === null ? t('pi.planner.ranking.status.costUnknown') : undefined"
-        >{{ entry.row.margin === null ? '—' : `${formatNumber(entry.row.margin * PERCENT, MARGIN_DECIMALS)} %` }}</span>
+        >
+          <UnknownValue v-if="entry.row.margin === null" :reason="t('pi.planner.ranking.status.costUnknown')" />
+          <template v-else>{{ `${formatNumber(entry.row.margin * PERCENT, MARGIN_DECIMALS)} %` }}</template>
+        </span>
 
         <span
           v-for="figure in [
@@ -245,7 +254,10 @@ function addToPlan(row: RankingRow): void {
           :class="entry.row.weeklyPurchasesIsk === null ? 'text-slate-500' : 'text-slate-300'"
           data-testid="ranking-purchases"
           :data-state="stateOf(entry.row.weeklyPurchasesIsk)"
-        >{{ entry.row.weeklyPurchasesIsk === null ? '—' : formatPlannerIsk(entry.row.weeklyPurchasesIsk) }}</span>
+        >
+          <UnknownValue v-if="entry.row.weeklyPurchasesIsk === null" />
+          <template v-else>{{ formatPlannerIsk(entry.row.weeklyPurchasesIsk) }}</template>
+        </span>
 
         <button
           type="button"
