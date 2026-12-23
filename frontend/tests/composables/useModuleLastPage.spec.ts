@@ -96,6 +96,8 @@ describe('useModuleLastPage', () => {
 
   it.each([
     ['the workshop', '/industry', '/industry'],
+    ['the to do page', '/industry/todo', '/industry/todo'],
+    ['the factory page', '/industry/factory', '/industry/factory'],
     ['the projects page', '/industry/projects', '/industry/projects'],
     ['a project detail', '/industry/projects/6c1d90a4', '/industry/projects'],
     ['the analysis page', '/industry/analysis', '/industry/analysis'],

@@ -239,12 +239,12 @@ describe('CommandPalette', () => {
       ['buy'],
       ['  BUY  '],
       ['ind buy'],
-    ])('finds the Buy vs Build tab for the query %j', async (query) => {
+    ])('finds the Buy or build tab for the query %j', async (query) => {
       await mountOpenPalette()
 
       await typeQuery(query)
 
-      expect(optionLabels()).toEqual(['Industry › Analysis › Buy vs Build'])
+      expect(optionLabels()).toEqual(['Industry › Analysis › Buy or build'])
     })
 
     it('lists Industry, its pages and their tabs for ind, ten rows at most', async () => {
@@ -254,15 +254,15 @@ describe('CommandPalette', () => {
 
       expect(optionLabels()).toEqual([
         'Industry',
+        'Industry › To do',
         'Industry › Projects',
         'Industry › Projects › Available',
         'Industry › Analysis',
         'Industry › Analysis › Margins',
-        'Industry › Analysis › Batch Scan',
-        'Industry › Analysis › Buy vs Build',
-        'Industry › Analysis › Pivot',
+        'Industry › Analysis › Profitability scan',
+        'Industry › Analysis › Buy or build',
+        'Industry › Analysis › Repurposing',
         'Industry › Production',
-        'Industry › Production › Slots',
       ])
     })
 
@@ -310,7 +310,7 @@ describe('CommandPalette', () => {
       await mountOpenPalette({ locale: 'fr' })
 
       await typeQuery('buy')
-      expect(optionLabels()).toEqual(['Industrie › Analyse › Achat vs Prod'])
+      expect(optionLabels()).toEqual(['Industrie › Analyse › Acheter ou fabriquer'])
 
       await typeQuery('contracts')
       expect(optionLabels()).toEqual(['Commerce › Contrats'])
@@ -349,7 +349,7 @@ describe('CommandPalette', () => {
 
       await typeQuery('buy')
 
-      expect(optionLabels()).toEqual(['Industry › Analysis › Buy vs Build'])
+      expect(optionLabels()).toEqual(['Industry › Analysis › Buy or build'])
     })
 
     it('reads the hidden modules again at the next opening', async () => {

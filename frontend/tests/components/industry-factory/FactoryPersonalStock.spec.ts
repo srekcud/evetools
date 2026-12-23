@@ -69,4 +69,15 @@ describe('FactoryPersonalStock', () => {
     expect(posted).toEqual([{ itemId: NEW_ITEM_ID }])
     expect(wrapper.get(ERROR).text()).toContain(REFUSAL)
   })
+
+  it('explains under the item id field what the id is, with an example', async () => {
+    const { wrapper } = await mountContainers()
+
+    const input = wrapper.get(DECLARE_INPUT)
+    const helpId = input.attributes('aria-describedby')
+    expect(helpId).toBeTruthy()
+    const help = wrapper.get(`[id="${helpId}"]`)
+    expect(help.text()).toContain('item_id')
+    expect(help.text()).toMatch(/\d{10,}/)
+  })
 })

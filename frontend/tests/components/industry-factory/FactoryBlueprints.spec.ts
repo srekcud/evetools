@@ -9,6 +9,8 @@ enableAutoUnmount(afterEach)
 const BLUEPRINTS_URL = '/api/industry/blueprints'
 const ROWS = '[data-testid="factory-blueprint-row"]'
 const SEARCH = '[data-testid="factory-blueprint-search"]'
+const SEE_ALL = '[data-testid="factory-blueprints-see-all"]'
+const EMPTY = '[data-testid="factory-blueprint-empty"]'
 
 function blueprint(overrides: Partial<BlueprintLibraryEntry>): BlueprintLibraryEntry {
   return {
@@ -49,21 +51,30 @@ async function mountBlueprints(library: BlueprintLibrary = LIBRARY) {
 }
 
 describe('FactoryBlueprints', () => {
-  it('lists one row per blueprint with its kind, ME and TE, flags the one in a running job and filters by name', async () => {
+  it('lists only the blueprints in a running job, with their kind, ME and TE, and no search field', async () => {
     const { wrapper } = await mountBlueprints()
 
     const rows = wrapper.findAll(ROWS)
-    expect(rows).toHaveLength(2)
+    expect(rows).toHaveLength(1)
     expect(rows[0].text()).toContain('Ishtar Blueprint')
+    expect(rows[0].text()).toContain('ME 10')
     expect(rows[0].attributes('data-in-job')).toBe('true')
-    expect(rows[1].text()).toContain('Vexor Blueprint')
-    expect(rows[1].attributes('data-in-job')).toBe('false')
+    expect(wrapper.text()).not.toContain('Vexor Blueprint')
+    expect(wrapper.find(SEARCH).exists()).toBe(false)
+  })
 
-    await wrapper.get(SEARCH).setValue('vexor')
+  it('links to the full blueprint library of the Production page', async () => {
+    const { wrapper } = await mountBlueprints()
 
-    const filtered = wrapper.findAll(ROWS)
-    expect(filtered).toHaveLength(1)
-    expect(filtered[0].text()).toContain('Vexor Blueprint')
+    expect(wrapper.get(SEE_ALL).attributes('href')).toBe('/industry/production?tab=blueprints')
+  })
+
+  it('says no blueprint is in a running job when none is', async () => {
+    const { wrapper } = await mountBlueprints({ ...LIBRARY, blueprints: [LIBRARY.blueprints[1]] })
+
+    expect(wrapper.findAll(ROWS)).toHaveLength(0)
+    expect(wrapper.find(EMPTY).exists()).toBe(true)
+    expect(wrapper.find(SEE_ALL).exists()).toBe(true)
   })
 
   it('says the corporation blueprints are not readable when the corporation state is not known', async () => {

@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
 import IndustrySettings from '@/components/industry/IndustrySettings.vue'
+import IndustrySlotsSection from '@/components/industry/IndustrySlotsSection.vue'
 import Industry from '@/views/Industry.vue'
 import { useAdminStore } from '@/stores/admin'
 import { useProjectsStore } from '@/stores/industry/projects'
@@ -43,9 +44,10 @@ const stubbedChildren = {
 
 async function mountWithConfigPanelOpen(): Promise<VueWrapper> {
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
-  const wrapper = mount(Industry, { props: { page: 'workshop' }, global: { plugins: [i18n], stubs: stubbedChildren } })
+  const wrapper = mount(Industry, { props: { page: 'production' }, global: { plugins: [i18n], stubs: stubbedChildren } })
   await flushPromises()
-  await wrapper.get(`button[aria-label="${en.industry.tabs.config}"]`).trigger('click')
+  wrapper.findComponent(IndustrySlotsSection).vm.$emit('open-config', 'fees')
+  await flushPromises()
   return wrapper
 }
 

@@ -34,6 +34,7 @@ export async function mountFactory(
       { path: '/industry/projects/:id', name: 'industry-project', component: { template: '<div />' } },
       { path: '/industry/stations/:locationId(\\d+)', name: 'industry-station', component: { template: '<div />' } },
       { path: '/industry/factory', name: 'industry-factory', component: { template: '<div />' } },
+      { path: '/industry/production', name: 'industry-production', component: { template: '<div />' } },
     ],
   })
   await router.push('/industry/factory')

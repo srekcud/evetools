@@ -183,4 +183,52 @@ describe('group place actions store', () => {
     expect(afterFailure).toEqual({ error: 'You do not have access to this project', actions: [] })
     expect({ error: store.error, actions: store.actions }).toEqual({ error: null, actions: [REVIEW_JOIN_REQUESTS_ANYWHERE] })
   })
+
+  it('counts the open actions of every project without touching the actions held for a project page', async () => {
+    vi.mocked(apiRequest).mockResolvedValueOnce([LAUNCH_RAM_AT_AZBEL])
+    vi.mocked(apiRequest).mockResolvedValueOnce(PLACED_ACTIONS)
+    const store = useGroupPlaceActionsStore()
+
+    await store.fetchOfProject(ISHTAR_PROJECT_ID)
+    const beforeCount = { count: store.openActionCount, failed: store.openActionCountFailed }
+    await store.fetchOpenActionCount()
+
+    expect(beforeCount).toEqual({ count: null, failed: false })
+    expect(apiRequest).toHaveBeenLastCalledWith('/industry/place-actions')
+    expect({ count: store.openActionCount, failed: store.openActionCountFailed }).toEqual({ count: PLACED_ACTIONS.length, failed: false })
+    expect(store.actions).toEqual([LAUNCH_RAM_AT_AZBEL])
+  })
+
+  it('does not change the count when one project is read', async () => {
+    vi.mocked(apiRequest).mockResolvedValueOnce(PLACED_ACTIONS)
+    vi.mocked(apiRequest).mockResolvedValueOnce([LAUNCH_RAM_AT_AZBEL])
+    const store = useGroupPlaceActionsStore()
+
+    await store.fetchOpenActionCount()
+    await store.fetchOfProject(ISHTAR_PROJECT_ID)
+
+    expect(store.openActionCount).toBe(PLACED_ACTIONS.length)
+  })
+
+  it('updates the count when the actions of every project are read', async () => {
+    vi.mocked(apiRequest).mockResolvedValue(PLACED_ACTIONS)
+    const store = useGroupPlaceActionsStore()
+
+    await store.fetchAll()
+
+    expect(store.openActionCount).toBe(PLACED_ACTIONS.length)
+  })
+
+  it('flags the count as failed, keeps no number, and recovers on the next read', async () => {
+    vi.mocked(apiRequest).mockRejectedValueOnce(new Error('boom'))
+    vi.mocked(apiRequest).mockResolvedValueOnce([])
+    const store = useGroupPlaceActionsStore()
+
+    await store.fetchOpenActionCount()
+    const afterFailure = { count: store.openActionCount, failed: store.openActionCountFailed }
+    await store.fetchOpenActionCount()
+
+    expect(afterFailure).toEqual({ count: null, failed: true })
+    expect({ count: store.openActionCount, failed: store.openActionCountFailed }).toEqual({ count: 0, failed: false })
+  })
 })

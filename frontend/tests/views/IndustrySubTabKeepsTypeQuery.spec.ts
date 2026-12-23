@@ -21,9 +21,9 @@ vi.mock(import('vue-router'), async importOriginal => ({
 }))
 
 const RAVEN_TYPE_ID = 638
-const SCAN_SUB_TAB = 'Batch Scan'
+const SCAN_SUB_TAB = 'Profitability scan'
 const MARGINS_SUB_TAB = 'Margins'
-const PIVOT_SUB_TAB = 'Pivot'
+const PIVOT_SUB_TAB = 'Repurposing'
 
 const stubbedChildren = {
   MainLayout: { template: '<div><slot /></div>' },
