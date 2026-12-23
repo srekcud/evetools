@@ -11,6 +11,8 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 final class IntelQueryParameters
 {
+    private const int MAX_IDENTIFIER = 2147483647;
+
     private const string LIST_SEPARATOR = ',';
 
     /**
@@ -91,7 +93,7 @@ final class IntelQueryParameters
 
     private static function positiveInt(string $value, string $name): int
     {
-        $integer = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $integer = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => self::MAX_IDENTIFIER]]);
         if (false === $integer) {
             throw new UnprocessableEntityHttpException(\sprintf('The "%s" parameter must be a positive integer', $name));
         }

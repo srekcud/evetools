@@ -34,7 +34,7 @@ final readonly class ResolveIntelPilotsProcessor implements ProcessorInterface
         try {
             $resolution->pilots = $this->pilotResolver->resolve(array_map(trim(...), $data->names ?? throw new \LogicException('The names are validated before the processor runs')));
         } catch (EsiApiException|\UnexpectedValueException $exception) {
-            throw new HttpException(self::BAD_GATEWAY, 'The EVE API could not resolve the pilot names: '.$exception->getMessage(), $exception);
+            throw new HttpException(self::BAD_GATEWAY, 'The EVE API could not resolve the pilot names', $exception);
         }
 
         return $resolution;

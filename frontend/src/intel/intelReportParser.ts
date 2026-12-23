@@ -40,6 +40,7 @@ const PILOT_START_PATTERN = /^[\p{Lu}\d]/u
 const SEGMENT_SEPARATOR_PATTERN = /[,;]+$/
 const LEADING_SEPARATOR_PATTERN = /^[,;]+/
 const SURROUNDING_PUNCTUATION_PATTERN = /^[,;:]+|[,;:]+$/g
+const MAX_PILOT_NAME_LENGTH = 100
 const MIN_ISOLATED_COUNT = 1
 const PILOT_NAME_WORD_COUNT = 2
 
@@ -132,7 +133,7 @@ export function parseIntelText(text: string, systems: SystemLookup, ships?: Ship
     }
   }
 
-  const pilots = pilotRuns.filter(run => run.length > 0).flatMap(run => chunkRun(run, hasExplicitSeparator))
+  const pilots = pilotRuns.filter(run => run.length > 0).flatMap(run => chunkRun(run, hasExplicitSeparator)).filter(name => name.length <= MAX_PILOT_NAME_LENGTH)
   const hasCountEvidence = isolatedCount !== null || pilots.length > 0 || extraCount > 0
   const baseCount: number = isolatedCount ?? pilots.length
 

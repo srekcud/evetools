@@ -39,7 +39,7 @@ final readonly class IntelSystemStatsProvider implements ProviderInterface
         try {
             $stats->systems = $this->statsReader->read($solarSystemIds);
         } catch (EsiApiException|\UnexpectedValueException $exception) {
-            throw new HttpException(self::BAD_GATEWAY, 'The EVE API could not provide the system statistics: '.$exception->getMessage(), $exception);
+            throw new HttpException(self::BAD_GATEWAY, 'The EVE API could not provide the system statistics', $exception);
         }
 
         return $stats;
