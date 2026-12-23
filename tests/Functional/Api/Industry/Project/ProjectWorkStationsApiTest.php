@@ -232,18 +232,18 @@ final class ProjectWorkStationsApiTest extends WebTestCase
         self::assertSame([$annexId, $workshopId], array_column($final['rows'], 'structureId'));
         $annexRow = $final['rows'][0];
         self::assertSame(
-            [self::ANNEX_NAME, 'raitaru', EveConstants::JITA_SOLAR_SYSTEM_ID, true, 0.0, self::ANNEX_FACILITY_TAX_PERCENT, [], 360_000.0],
+            [self::ANNEX_NAME, 'raitaru', EveConstants::JITA_SOLAR_SYSTEM_ID, true, 0.0, self::ANNEX_FACILITY_TAX_PERCENT, [], 50_000.0],
             $this->fieldsOf($annexRow, ['name', 'kind', 'solarSystemId', 'inFavoriteSystem', 'materialBonusPercent', 'facilityTaxPercent', 'missingData', 'materialsCost']),
         );
         self::assertArrayHasKey('jumps', $annexRow);
         self::assertSame(0, $annexRow['jumps']);
         self::assertEqualsWithDelta(30_305.0, $annexRow['installationCost'], self::CENTS);
         self::assertEqualsWithDelta(5_000_000.0, $annexRow['transportCost'], self::CENTS);
-        self::assertEqualsWithDelta(5_390_305.0, $annexRow['totalCost'], self::CENTS);
+        self::assertEqualsWithDelta(5_080_305.0, $annexRow['totalCost'], self::CENTS);
         self::assertEqualsWithDelta(0.0, $annexRow['delta'], self::CENTS);
         $workshopRow = $final['rows'][1];
         self::assertEqualsWithDelta(31_900.0, $workshopRow['installationCost'], self::CENTS);
-        self::assertEqualsWithDelta(5_391_900.0, $workshopRow['totalCost'], self::CENTS);
+        self::assertEqualsWithDelta(5_081_900.0, $workshopRow['totalCost'], self::CENTS);
         self::assertEqualsWithDelta(1_595.0, $workshopRow['delta'], self::CENTS);
         $toHub = $this->legOfKind($annexRow, 'to_hub');
         self::assertSame([$annexId, null], [$toHub['fromStructureId'], $toHub['toStructureId']]);

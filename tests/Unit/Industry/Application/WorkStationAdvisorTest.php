@@ -273,13 +273,13 @@ final class WorkStationAdvisorTest extends TestCase
         $this->assertEqualsWithDelta(297_500.0, $reaction->transportCost, self::ISK_TOLERANCE);
         $this->assertEqualsWithDelta(485_100.0, $reaction->totalCost, self::ISK_TOLERANCE);
         $components = $this->adviceFor(WorkType::Components, $advices);
-        $this->assertEqualsWithDelta(480_200.0, $this->rowOf($components, 'A')->totalCost, self::ISK_TOLERANCE);
-        $this->assertEqualsWithDelta(513_800.0, $this->rowOf($components, 'C')->totalCost, self::ISK_TOLERANCE);
+        $this->assertEqualsWithDelta(160_200.0, $this->rowOf($components, 'A')->totalCost, self::ISK_TOLERANCE);
+        $this->assertEqualsWithDelta(193_800.0, $this->rowOf($components, 'C')->totalCost, self::ISK_TOLERANCE);
         $this->assertEqualsWithDelta(33_600.0, $this->rowOf($components, 'C')->delta, self::ISK_TOLERANCE);
         $this->assertSame('A', $components->recommendedStructureId);
         $final = $this->adviceFor(WorkType::FinalProducts, $advices);
-        $this->assertEqualsWithDelta(438_500.0, $this->rowOf($final, 'A')->totalCost, self::ISK_TOLERANCE);
-        $this->assertEqualsWithDelta(396_900.0, $this->rowOf($final, 'C')->totalCost, self::ISK_TOLERANCE);
+        $this->assertEqualsWithDelta(138_500.0, $this->rowOf($final, 'A')->totalCost, self::ISK_TOLERANCE);
+        $this->assertEqualsWithDelta(96_900.0, $this->rowOf($final, 'C')->totalCost, self::ISK_TOLERANCE);
         $this->assertSame('C', $final->recommendedStructureId);
     }
 
@@ -290,8 +290,8 @@ final class WorkStationAdvisorTest extends TestCase
         $final = $this->adviceFor(WorkType::FinalProducts, $advices);
         $this->assertLeg($this->legOfKind($this->rowOf($final, 'A'), WorkTransportKind::JumpBridge), WorkTransportKind::JumpBridge, 'C', 'A', 200.0, 10_000.0);
         $this->assertLeg($this->legOfKind($this->rowOf($final, 'C'), WorkTransportKind::JumpBridge), WorkTransportKind::JumpBridge, 'C', 'C', 200.0, 0.0);
-        $this->assertEqualsWithDelta(448_500.0, $this->rowOf($final, 'A')->totalCost, self::ISK_TOLERANCE);
-        $this->assertEqualsWithDelta(386_900.0, $this->rowOf($final, 'C')->totalCost, self::ISK_TOLERANCE);
+        $this->assertEqualsWithDelta(148_500.0, $this->rowOf($final, 'A')->totalCost, self::ISK_TOLERANCE);
+        $this->assertEqualsWithDelta(86_900.0, $this->rowOf($final, 'C')->totalCost, self::ISK_TOLERANCE);
     }
 
     public function testStoredChoiceDifferentFromTheRecommendedIsKeptWithTheSavingIfTheRecommendedIsUsed(): void

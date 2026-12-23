@@ -47,7 +47,7 @@ final readonly class WorkStationAdvisor
         foreach ($structures as $structure) {
             $structuresById[$structure->id] = $structure;
         }
-        $costsByType = $this->installationAndMaterialCostsOf($jobsByType, $structures, $favoriteSystems);
+        $costsByType = $this->installationAndMaterialCostsOf($jobsByType, $structures, $favoriteSystems, self::producedTypeIdsOf($jobsByType));
         $cargoByType = $this->cargoByWorkType($jobsByType, $planned->plan);
 
         $stations = array_map(static fn (array $costsByStructure): ?string => self::cheapestStationOf($costsByStructure), $costsByType);
@@ -93,18 +93,37 @@ final readonly class WorkStationAdvisor
 
     /**
      * @param array<string, non-empty-list<Job>> $jobsByType
+     *
+     * @return list<int>
+     */
+    private static function producedTypeIdsOf(array $jobsByType): array
+    {
+        $producedTypeIds = [];
+        foreach ($jobsByType as $jobs) {
+            foreach ($jobs as $job) {
+                $producedTypeIds[$job->productTypeId] = $job->productTypeId;
+            }
+        }
+        sort($producedTypeIds);
+
+        return $producedTypeIds;
+    }
+
+    /**
+     * @param array<string, non-empty-list<Job>> $jobsByType
      * @param list<ProductionStructure>          $structures
+     * @param list<int>                          $producedTypeIds
      *
      * @return array<string, array<string, array{materials: Cost, installation: Cost}>> by WorkType value, then structure id
      */
-    private function installationAndMaterialCostsOf(array $jobsByType, array $structures, FavoriteSystems $favoriteSystems): array
+    private function installationAndMaterialCostsOf(array $jobsByType, array $structures, FavoriteSystems $favoriteSystems, array $producedTypeIds): array
     {
         $memory = new StructureCostMemory();
         $costs = [];
         foreach ($jobsByType as $type => $jobs) {
             foreach ($structures as $structure) {
                 if ($structure->canRun($jobs[0]->activity)) {
-                    $costs[$type][$structure->id] = $this->installationAndMaterialCostOf($jobs, $structure, $favoriteSystems, $memory);
+                    $costs[$type][$structure->id] = $this->installationAndMaterialCostOf($jobs, $structure, $favoriteSystems, $memory, $producedTypeIds);
                 }
             }
             $costs[$type] ??= [];
@@ -115,10 +134,11 @@ final readonly class WorkStationAdvisor
 
     /**
      * @param non-empty-list<Job> $jobs
+     * @param list<int>           $producedTypeIds
      *
      * @return array{materials: Cost, installation: Cost}
      */
-    private function installationAndMaterialCostOf(array $jobs, ProductionStructure $structure, FavoriteSystems $favoriteSystems, StructureCostMemory $memory): array
+    private function installationAndMaterialCostOf(array $jobs, ProductionStructure $structure, FavoriteSystems $favoriteSystems, StructureCostMemory $memory, array $producedTypeIds): array
     {
         $breakdown = null;
         foreach ($jobs as $job) {
@@ -132,6 +152,7 @@ final readonly class WorkStationAdvisor
                 $favoriteSystems->forActivity($job->activity),
                 false,
                 $memory,
+                $producedTypeIds,
             );
             $breakdown = null === $breakdown ? $jobBreakdown : $breakdown->plus($jobBreakdown);
         }
