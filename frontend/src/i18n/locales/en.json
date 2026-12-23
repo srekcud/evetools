@@ -4355,7 +4355,7 @@
       "runs": "Runs",
       "members": "members",
       "joinProject": "Join Project",
-      "infoBanner": "Projects published by members of your corporation. Join instantly -- no approval needed.",
+      "infoBanner": "Projects published by members of your corporation. Members of your corporation join directly; a request from another corporation waits for the owner's approval.",
       "empty": "No available projects",
       "emptyHint": "No open projects from your corporation at the moment."
     },
@@ -5758,6 +5758,9 @@
       "joiningWait": "Please wait while we process your request",
       "requestSent": "Request Sent",
       "requestSentDescription": "Your join request has been sent and is waiting for approval from a project admin. You will be notified once your request is accepted.",
+      "projectLabel": "Project",
+      "ownerLabel": "Owner",
+      "productsLabel": "Products",
       "unableToJoin": "Unable to Join",
       "backToGroupIndustry": "Back to Projects",
       "notAvailable": "This invitation link is not available. Ask the project owner for a working link.",

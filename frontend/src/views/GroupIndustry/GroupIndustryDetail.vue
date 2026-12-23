@@ -34,6 +34,7 @@ import ContributionTable from '@/components/group-industry/ContributionTable.vue
 import ProjectSellOrdersSection from '@/components/group-industry/ProjectSellOrdersSection.vue'
 import SalesTable from '@/components/group-industry/SalesTable.vue'
 import { containerNamesFromText, containerNamesToText } from '@/utils/containerNames'
+import { GROUP_PROJECT_STATUS_STYLES } from '@/utils/groupProjectStatusStyle'
 import SaleSuggestionsPanel from '@/components/group-industry/SaleSuggestionsPanel.vue'
 import ContractSaleSuggestions from '@/components/group-industry/ContractSaleSuggestions.vue'
 import FinancialCascade from '@/components/group-industry/FinancialCascade.vue'
@@ -258,13 +259,7 @@ const nextStatuses = computed(() => (project.value
   : []))
 const pendingStatus = ref<GroupProjectStatus | null>(null)
 
-const statusConfig: Record<GroupProjectStatus, { bg: string; text: string; border: string }> = {
-  draft: { bg: 'bg-slate-700', text: 'text-slate-400', border: 'border-slate-600' },
-  published: { bg: 'bg-violet-500/15', text: 'text-violet-400', border: 'border-violet-500/20' },
-  in_progress: { bg: 'bg-cyan-500/15', text: 'text-cyan-400', border: 'border-cyan-500/20' },
-  selling: { bg: 'bg-violet-500/15', text: 'text-violet-400', border: 'border-violet-500/20' },
-  completed: { bg: 'bg-emerald-500/15', text: 'text-emerald-400', border: 'border-emerald-500/20' },
-}
+const statusConfig = GROUP_PROJECT_STATUS_STYLES
 
 function statusLabel(status: GroupProjectStatus): string {
   return t(`groupIndustry.status.${status}`)

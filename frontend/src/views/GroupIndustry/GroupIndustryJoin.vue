@@ -5,8 +5,11 @@ import { useI18n } from 'vue-i18n'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import MainLayout from '@/layouts/MainLayout.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.vue'
+import { groupProjectLabel } from '@/utils/groupProjectLabel'
+import type { GroupProject } from '@/stores/group-industry/types'
 import { joinOutcome } from '@/views/GroupIndustry/joinOutcome'
-import { joinRefusalMessageKey } from '@/views/GroupIndustry/joinRefusal'
+import { isAlreadyMember, joinRefusalMessageKey } from '@/views/GroupIndustry/joinRefusal'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -17,6 +20,7 @@ type JoinState = 'loading' | 'pending' | 'error'
 
 const state = ref<JoinState>('loading')
 const errorMessage = ref('')
+const requestedProject = ref<GroupProject | null>(null)
 
 onMounted(async () => {
   const code = route.params.code as string
@@ -36,12 +40,13 @@ onMounted(async () => {
     }
 
     // Request is pending approval
+    requestedProject.value = project
     state.value = 'pending'
   } catch (e) {
     const msg = e instanceof Error ? e.message : t('groupIndustry.join.joinFailed')
 
     // If already a member, try to find the project and redirect
-    if (msg.toLowerCase().includes('already')) {
+    if (isAlreadyMember(e)) {
       await store.fetchMyProjects()
       const memberProject = store.myProjects.find(candidate => candidate.shortLinkCode === code)
       router.replace(memberProject === undefined
@@ -59,6 +64,7 @@ onMounted(async () => {
 
 <template>
   <MainLayout>
+    <IndustryModuleTabs v-if="state !== 'loading'" active="projects" />
     <div class="max-w-lg mx-auto px-6 py-16">
       <p class="mb-3 text-center text-xs font-semibold uppercase tracking-widest text-cyan-400">{{ t('groupIndustry.join.moduleLabel') }}</p>
       <!-- Loading -->
@@ -82,6 +88,14 @@ onMounted(async () => {
           <p class="text-sm text-slate-400 mb-6">
             {{ t('groupIndustry.join.requestSentDescription') }}
           </p>
+          <dl v-if="requestedProject" data-testid="join-project-summary" class="mb-6 rounded-lg border border-slate-800 bg-slate-950/60 p-4 text-left text-sm">
+            <dt class="text-xs uppercase tracking-wider text-slate-500">{{ t('groupIndustry.join.projectLabel') }}</dt>
+            <dd class="mb-2 font-medium text-slate-100">{{ groupProjectLabel(requestedProject) }}</dd>
+            <dt class="text-xs uppercase tracking-wider text-slate-500">{{ t('groupIndustry.join.ownerLabel') }}</dt>
+            <dd class="mb-2 text-slate-300">{{ requestedProject.ownerCharacterName }}</dd>
+            <dt class="text-xs uppercase tracking-wider text-slate-500">{{ t('groupIndustry.join.productsLabel') }}</dt>
+            <dd class="text-slate-300">{{ requestedProject.items.map(item => item.typeName).join(', ') }}</dd>
+          </dl>
           <router-link
             :to="{ name: 'industry-projects' }"
             class="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-slate-200 text-sm font-medium transition-colors"

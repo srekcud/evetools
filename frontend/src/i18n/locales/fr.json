@@ -4355,7 +4355,7 @@
       "runs": "Runs",
       "members": "membres",
       "joinProject": "Rejoindre le projet",
-      "infoBanner": "Projets publies par les membres de votre corporation. Rejoignez instantanement, sans approbation.",
+      "infoBanner": "Projets publiés par les membres de votre corporation. Les membres de votre corporation rejoignent directement ; une demande venue d'une autre corporation attend l'approbation du responsable.",
       "empty": "Aucun projet disponible",
       "emptyHint": "Pas de projets ouverts dans votre corporation pour le moment."
     },
@@ -5758,6 +5758,9 @@
       "joiningWait": "Veuillez patienter pendant le traitement de votre demande",
       "requestSent": "Demande envoyée",
       "requestSentDescription": "Votre demande d'adhésion a été envoyée et attend l'approbation d'un admin du projet. Vous serez notifié dès qu'elle sera acceptée.",
+      "projectLabel": "Projet",
+      "ownerLabel": "Responsable",
+      "productsLabel": "Produits",
       "unableToJoin": "Adhésion impossible",
       "backToGroupIndustry": "Retour aux projets",
       "notAvailable": "Ce lien d'invitation n'est pas disponible. Demandez un lien valide au responsable du projet.",

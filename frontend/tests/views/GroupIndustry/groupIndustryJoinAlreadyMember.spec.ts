@@ -31,7 +31,7 @@ const ALREADY_MEMBER_ERROR = new ApiError('You are already a member of this proj
 const REWORDED_ALREADY_MEMBER_ERROR = new ApiError('This membership exists', ALREADY_MEMBER_STATUS)
 
 const OTHER_PROJECT = { id: 'project-104', shortLinkCode: 'P4R9ZD', myStatus: 'accepted' } as GroupProject
-const MEMBER_PROJECT = { id: 'project-219', shortLinkCode: SHORT_LINK_CODE, myStatus: 'accepted' } as GroupProject
+const MEMBER_PROJECT = { id: 'project-219', shortLinkCode: SHORT_LINK_CODE, myStatus: 'accepted', items: [] } as GroupProject
 
 function answerJoin(joined: GroupProject | Error, myProjects: GroupProject[]): void {
   vi.mocked(apiRequest).mockImplementation((async (endpoint: string) => {
@@ -51,6 +51,7 @@ async function mountJoin(locale: 'en' | 'fr' = 'en'): Promise<VueWrapper> {
       stubs: {
         MainLayout: { template: '<div><slot /></div>' },
         LoadingSpinner: true,
+        IndustryModuleTabs: true,
         'router-link': { props: ['to'], template: '<a :data-to="JSON.stringify(to)"><slot /></a>' },
       },
     },
