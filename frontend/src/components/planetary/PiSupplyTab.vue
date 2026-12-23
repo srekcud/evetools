@@ -170,7 +170,7 @@ watch(characterOptions, options => {
 
 <template>
   <div class="space-y-4" data-testid="pi-supply-tab">
-    <ErrorBanner v-if="supplyStore.error" :message="supplyStore.error" @dismiss="supplyStore.clearError()" />
+    <ErrorBanner v-if="supplyStore.error" :message="supplyStore.error" dismissible @dismiss="supplyStore.clearError()" />
 
     <PiSection tab="supply" section-key="refill">
       <template #title>{{ t('pi.supply.title') }}</template>

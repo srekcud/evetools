@@ -344,7 +344,7 @@ defineExpose({
     </div>
 
     <!-- Error -->
-    <ErrorBanner v-if="error" :message="error" @dismiss="error = ''" />
+    <ErrorBanner v-if="error" :message="error" dismissible @dismiss="error = ''" />
 
     <!-- Partial sync warning -->
     <div v-if="syncWarning" class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 flex items-center gap-3">

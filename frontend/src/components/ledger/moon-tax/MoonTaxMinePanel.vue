@@ -63,7 +63,7 @@ onUnmounted(() => {
     </div>
 
     <ErrorBanner v-if="hasError" :message="t('ledger.mining.moonTax.mineLoadError')" />
-    <ErrorBanner v-if="hasCopyFailed" :message="t('ledger.mining.moonTax.copyFailed')" @dismiss="hasCopyFailed = false" />
+    <ErrorBanner v-if="hasCopyFailed" :message="t('ledger.mining.moonTax.copyFailed')" dismissible @dismiss="hasCopyFailed = false" />
 
     <div v-if="isLoading && statements.length === 0" class="flex justify-center py-12">
       <LoadingSpinner size="lg" class="text-cyan-500" />

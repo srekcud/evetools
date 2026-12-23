@@ -339,7 +339,7 @@ async function toggleColony(colonyId: string): Promise<void> {
       <template v-else>
 
       <!-- ============ ERROR BANNER ============ -->
-      <ErrorBanner v-if="planetaryStore.error" :message="planetaryStore.error" @dismiss="planetaryStore.clearError()" />
+      <ErrorBanner v-if="planetaryStore.error" :message="planetaryStore.error" dismissible @dismiss="planetaryStore.clearError()" />
 
       <p v-if="plannerStore.error !== null && plannerStore.followedTemplate !== null" class="text-sm text-amber-400" data-testid="followed-plan-error">{{ plannerStore.error }}</p>
 

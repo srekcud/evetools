@@ -29,7 +29,7 @@ onMounted(() => {
   <div class="space-y-6" data-testid="pi-planner-tab">
     <p class="max-w-3xl text-sm text-slate-400">{{ t('pi.planner.subtitle') }}</p>
 
-    <ErrorBanner v-if="store.error" :message="store.error" @dismiss="store.clearError()" />
+    <ErrorBanner v-if="store.error" :message="store.error" dismissible @dismiss="store.clearError()" />
 
     <div v-if="store.isLoading && store.catalog === null" class="flex justify-center py-12">
       <LoadingSpinner size="lg" class="text-cyan-500" />

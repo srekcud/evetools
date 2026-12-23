@@ -236,7 +236,7 @@ function onAvailabilityChange() {
   </div>
 
   <!-- Error -->
-  <ErrorBanner v-if="error" :message="error" class="mb-6" @dismiss="error = ''" />
+  <ErrorBanner v-if="error" :message="error" class="mb-6" dismissible @dismiss="error = ''" />
 
   <!-- Loading -->
   <div v-if="isLoading && contracts.length === 0" class="flex flex-col items-center justify-center py-20">

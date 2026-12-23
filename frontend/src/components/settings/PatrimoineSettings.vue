@@ -25,6 +25,6 @@ onMounted(() => {
   <div class="space-y-6">
     <LedgerSettingsTab :settings="settings" @update-setting="updateSetting" />
 
-    <ErrorBanner v-if="ledgerStore.error" :message="ledgerStore.error" @dismiss="ledgerStore.clearError()" />
+    <ErrorBanner v-if="ledgerStore.error" :message="ledgerStore.error" dismissible @dismiss="ledgerStore.clearError()" />
   </div>
 </template>

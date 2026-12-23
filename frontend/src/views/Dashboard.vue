@@ -11,6 +11,7 @@ import MainLayout from '@/layouts/MainLayout.vue'
 import BridgeProgress from '@/components/dashboard/BridgeProgress.vue'
 import BridgeBalance from '@/components/dashboard/BridgeBalance.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import { useUpdateFlash } from '@/composables/useUpdateFlash'
 
 const { t } = useI18n()
@@ -199,10 +200,7 @@ onMounted(() => {
         </div>
 
         <!-- Mercure Connection Status -->
-        <div v-if="syncStore.connectionError" class="flex items-center gap-2 px-3 py-2 bg-red-500/10 border border-red-500/30 rounded-lg text-sm">
-          <div class="w-2 h-2 rounded-full bg-red-500"></div>
-          <span class="text-red-400">{{ syncStore.connectionError }}</span>
-        </div>
+        <ErrorBanner v-if="syncStore.connectionError" :message="syncStore.connectionError" />
 
         <!-- Character Cards -->
         <div>

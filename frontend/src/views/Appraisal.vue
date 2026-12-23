@@ -427,7 +427,7 @@ async function shareAppraisal(): Promise<void> {
       />
 
       <!-- Error -->
-      <ErrorBanner v-if="error" :message="error" @dismiss="error = ''" />
+      <ErrorBanner v-if="error" :message="error" dismissible @dismiss="error = ''" />
 
       <!-- Not Found Items -->
       <div

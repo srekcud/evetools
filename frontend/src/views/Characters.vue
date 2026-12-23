@@ -279,7 +279,7 @@ async function reauthorize(character: Character) {
       </div>
 
       <!-- Error message -->
-      <ErrorBanner v-if="error" :message="error" class="mb-6" @dismiss="error = ''" />
+      <ErrorBanner v-if="error" :message="error" class="mb-6" dismissible @dismiss="error = ''" />
 
       <!-- Loading state -->
       <div v-if="isPageLoading" class="flex flex-col items-center justify-center py-24">

@@ -228,7 +228,7 @@ const allButtonLabel = computed(() => {
       </div>
 
       <!-- Error banner -->
-      <ErrorBanner v-if="marketStore.error" :message="marketStore.error" class="mb-6" @dismiss="marketStore.clearError()" />
+      <ErrorBanner v-if="marketStore.error" :message="marketStore.error" class="mb-6" dismissible @dismiss="marketStore.clearError()" />
 
       <!-- Browse Tab -->
       <div v-if="activeTab === 'browse'">

@@ -37,7 +37,7 @@ onMounted(async () => {
 
       <BalanceRevenueGrid :days="selectedDays" />
 
-      <ErrorBanner v-if="ledgerStore.error" :message="ledgerStore.error" @dismiss="ledgerStore.clearError()" />
+      <ErrorBanner v-if="ledgerStore.error" :message="ledgerStore.error" dismissible @dismiss="ledgerStore.clearError()" />
     </div>
   </MainLayout>
 </template>
