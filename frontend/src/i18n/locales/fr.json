@@ -7641,5 +7641,17 @@
     "todo": {
       "title": "À traiter · fausse les chiffres"
     }
+  },
+  "intel": {
+    "chatLogs": {
+      "unsupported": "La lecture des logs de chat EVE demande un navigateur basé sur Chromium (Chrome, Edge). Ce navigateur ne peut pas ouvrir le dossier Chatlogs.",
+      "permissionNeeded": "Autorisez la lecture du dossier Chatlogs pour reprendre la lecture des canaux d'intel.",
+      "reading": "Lecture des logs de chat en cours",
+      "stopped": "Lecture arrêtée",
+      "error": "La lecture des logs de chat a échoué : {cause}",
+      "chooseFolder": "Choisir le dossier Chatlogs",
+      "resume": "Autoriser et reprendre",
+      "stop": "Arrêter la lecture"
+    }
   }
 }

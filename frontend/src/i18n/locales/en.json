@@ -7641,5 +7641,17 @@
     "todo": {
       "title": "To fix · skews the figures"
     }
+  },
+  "intel": {
+    "chatLogs": {
+      "unsupported": "Reading EVE chat logs needs a Chromium-based browser (Chrome, Edge). This browser cannot open the Chatlogs folder.",
+      "permissionNeeded": "Allow read access to the Chatlogs folder to resume reading intel channels.",
+      "reading": "Reading the chat logs",
+      "stopped": "Reading stopped",
+      "error": "Chat log reading failed: {cause}",
+      "chooseFolder": "Choose the Chatlogs folder",
+      "resume": "Allow and resume",
+      "stop": "Stop reading"
+    }
   }
 }
