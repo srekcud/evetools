@@ -3,7 +3,7 @@ import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
 import { ACTIVITY_STYLES } from './companionActivityStyles'
-import { selectedStructureId, stationBannerOf, stationRowsOf, stationsSummary, type StationBanner, type StationPicks, type StationPolicy } from './projectSetup'
+import { selectedStructureId, stationBannerOf, stationsSummary, VISIBLE_STATIONS_LIMIT, visibleStationRowsOf, type StationBanner, type StationPicks, type StationPolicy } from './projectSetup'
 import type { ProjectWorkStations, WorkStationRig, WorkStationRow, WorkStationType } from '@/stores/group-industry/types'
 
 const STRUCTURE_SETTINGS_LOCATION = { name: 'settings', params: { section: 'industry' } }
@@ -112,7 +112,43 @@ function styleOf(type: WorkStationType) {
   return ACTIVITY_STYLES[type.activity]
 }
 
+const expandedTypes = ref<Set<string>>(new Set())
+const collapsedTypes = ref<Set<string>>(new Set())
+
+function withMember(set: Set<string>, member: string, present: boolean): Set<string> {
+  const next = new Set(set)
+  if (present) next.add(member)
+  else next.delete(member)
+  return next
+}
+
+function isCollapsedOnChoice(type: WorkStationType): boolean {
+  return collapsedTypes.value.has(type.workType) && type.rows.length > VISIBLE_STATIONS_LIMIT
+}
+
+function shownRowsOf(type: WorkStationType): WorkStationRow[] {
+  if (isCollapsedOnChoice(type)) {
+    const chosen = type.rows.filter(row => row.structureId === selectedStructureId(type, props.picks))
+    if (chosen.length > 0) return chosen
+  }
+  return visibleStationRowsOf(type, props.picks, expandedTypes.value.has(type.workType))
+}
+
+function hiddenCountOf(type: WorkStationType): number {
+  return type.rows.length - shownRowsOf(type).length
+}
+
+function toggleExpanded(type: WorkStationType): void {
+  expandedTypes.value = withMember(expandedTypes.value, type.workType, !expandedTypes.value.has(type.workType))
+}
+
+function reopen(type: WorkStationType): void {
+  collapsedTypes.value = withMember(collapsedTypes.value, type.workType, false)
+  expandedTypes.value = withMember(expandedTypes.value, type.workType, false)
+}
+
 function choose(type: WorkStationType, row: WorkStationRow): void {
+  collapsedTypes.value = withMember(collapsedTypes.value, type.workType, true)
   emit('update:picks', { ...props.picks, [type.workType]: row.structureId })
 }
 
@@ -267,7 +303,7 @@ const gapLabel = computed(() => {
           </template>
           <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             <label
-              v-for="row in stationRowsOf(type)"
+              v-for="row in shownRowsOf(type)"
               :key="row.structureId"
               :data-testid="`station-card-${type.workType}-${row.structureId}`"
               class="block rounded-lg border p-3 text-sm transition-colors"
@@ -357,6 +393,20 @@ const gapLabel = computed(() => {
               <p v-else class="mt-2 text-xs text-slate-500">{{ t('groupIndustry.setup.stations.notCompared') }}</p>
             </label>
           </div>
+          <button
+            v-if="isCollapsedOnChoice(type)"
+            type="button"
+            :data-testid="`station-change-${type.workType}`"
+            class="mt-3 rounded border border-cyan-500/40 px-3 py-2 text-xs text-cyan-300 hover:bg-cyan-500/10"
+            @click="reopen(type)"
+          >{{ t('groupIndustry.setup.stations.change', { count: type.rows.length }) }}</button>
+          <button
+            v-else-if="type.rows.length > VISIBLE_STATIONS_LIMIT"
+            type="button"
+            :data-testid="`station-toggle-${type.workType}`"
+            class="mt-3 rounded border border-cyan-500/40 px-3 py-2 text-xs text-cyan-300 hover:bg-cyan-500/10"
+            @click="toggleExpanded(type)"
+          >{{ expandedTypes.has(type.workType) ? t('groupIndustry.setup.stations.showLess') : t('groupIndustry.setup.stations.showMore', { count: hiddenCountOf(type) }) }}</button>
         </div>
       </article>
     </div>

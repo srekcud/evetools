@@ -50,6 +50,16 @@ export function stationRowsOf(type: WorkStationType): WorkStationRow[] {
   return [type.rows[favoriteIndex], ...type.rows.slice(0, favoriteIndex), ...type.rows.slice(favoriteIndex + 1)]
 }
 
+export const VISIBLE_STATIONS_LIMIT = 6
+
+export function visibleStationRowsOf(type: WorkStationType, picks: StationPicks, expanded: boolean): WorkStationRow[] {
+  const rows = stationRowsOf(type)
+  if (expanded) return rows
+  const visible = rows.slice(0, VISIBLE_STATIONS_LIMIT)
+  const selected = rows.slice(VISIBLE_STATIONS_LIMIT).find(row => row.structureId === selectedStructureId(type, picks))
+  return selected === undefined ? visible : [...visible, selected]
+}
+
 export type StationPolicy = { acceptsOutsideFavoriteSystem: boolean; minimumOutsideSaving: number }
 
 export type StationBanner = {
