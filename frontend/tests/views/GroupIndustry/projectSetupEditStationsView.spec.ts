@@ -98,7 +98,7 @@ describe('ProjectSetup view, edit stations', () => {
     await flushPromises()
 
     expect({ writes: writesOf(), navigations: navigations() }).toEqual({
-      writes: [{ method: 'PATCH', path: PROJECT_PATH, body: { workStations: { reaction: REACTION_RECOMMENDED_ID, components: COMPONENTS_RECOMMENDED_ID } } }],
+      writes: [{ method: 'POST', path: `${PROJECT_PATH}/setup`, body: { workStations: { reaction: REACTION_RECOMMENDED_ID, components: COMPONENTS_RECOMMENDED_ID }, markets: {} } }],
       navigations: [PROJECT_PAGE],
     })
   })

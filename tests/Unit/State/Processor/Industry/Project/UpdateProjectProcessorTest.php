@@ -943,6 +943,74 @@ class UpdateProjectProcessorTest extends TestCase
         self::assertSame([[334], [34]], [$this->project->getBlacklistGroupIds(), $this->project->getBlacklistTypeIds()]);
     }
 
+    #[Group('issue-1540')]
+    public function testBlacklistTypesSentInAnotherOrderWithDuplicatesDoNotRebuildTheBomNorWriteAnything(): void
+    {
+        $this->project->setStatus(ProjectStatus::Draft);
+        $this->project->setBlacklistTypeIds([20, 10]);
+        $input = new UpdateProjectInput();
+        $input->blacklistTypeIds = [10, 20, 10];
+
+        $this->projectService->expects($this->never())->method('buildBom');
+
+        $resource = $this->update($input);
+
+        self::assertSame([20, 10], $this->project->getBlacklistTypeIds());
+        self::assertSame([20, 10], $resource->blacklistTypeIds);
+    }
+
+    #[Group('issue-1540')]
+    public function testBlacklistTypesMissingOneTypeOfTheProjectAreWrittenAndRebuildTheBomOnce(): void
+    {
+        $this->project->setStatus(ProjectStatus::Draft);
+        $this->project->setBlacklistTypeIds([20]);
+        $input = new UpdateProjectInput();
+        $input->blacklistTypeIds = [10, 20];
+
+        $this->projectService->expects($this->once())->method('buildBom')->with($this->project, $this->owner, false);
+
+        $this->update($input);
+
+        self::assertSame([10, 20], $this->project->getBlacklistTypeIds());
+    }
+
+    #[Group('issue-1540')]
+    public function testBlacklistGroupsResolvingToThoseOfTheProjectInAnotherOrderDoNotRebuildTheBom(): void
+    {
+        $this->project->setStatus(ProjectStatus::Draft);
+        $this->project->setBlacklistGroupIds([1136, 999]);
+        $this->project->setBlacklistTypeIds([34]);
+        $input = new UpdateProjectInput();
+        $input->blacklistGroupIds = [999];
+        $input->blacklistCategoryKeys = ['fuel_blocks'];
+
+        $this->projectService->expects($this->never())->method('buildBom');
+
+        $this->update($input);
+
+        self::assertSame([[1136, 999], [34]], [$this->project->getBlacklistGroupIds(), $this->project->getBlacklistTypeIds()]);
+    }
+
+    #[Group('issue-1540')]
+    public function testBlacklistTypesIdenticalToThoseOfACompletedProjectAreStillRefusedWithABadRequest(): void
+    {
+        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->setBlacklistTypeIds([34]);
+        $input = new UpdateProjectInput();
+        $input->blacklistTypeIds = [34];
+
+        $this->projectService->expects($this->never())->method('buildBom');
+
+        $refusal = null;
+        try {
+            $this->update($input);
+        } catch (BadRequestHttpException $e) {
+            $refusal = $e;
+        }
+
+        self::assertSame('The blacklist of a completed project cannot be changed', $refusal?->getMessage());
+    }
+
     #[Group('issue-445')]
     public function testABomThatCannotBeRebuiltIsRefusedAsABadRequestWithItsMessage(): void
     {

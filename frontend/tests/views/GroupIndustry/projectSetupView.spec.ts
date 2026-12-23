@@ -128,7 +128,7 @@ describe('ProjectSetup view', () => {
     }).toEqual({ navigations: [PROJECT_PAGE], writes: [], assistantShown: false })
   })
 
-  it('writes the stations, the blacklist and the capital market of the changed line on validate, then opens the project page', async () => {
+  it('writes the stations, the blacklist and the capital market of the changed line with one setup call on validate, then opens the project page', async () => {
     answerSetup('owner')
     const wrapper = await mountSetup()
 
@@ -141,13 +141,14 @@ describe('ProjectSetup view', () => {
 
     expect(writesOf()).toEqual([
       {
-        method: 'PATCH',
-        path: PROJECT_PATH,
-        body: { workStations: { reaction: REACTION_RECOMMENDED_ID, components: COMPONENTS_RECOMMENDED_ID } },
+        method: 'POST',
+        path: `${PROJECT_PATH}/setup`,
+        body: {
+          workStations: { reaction: REACTION_RECOMMENDED_ID, components: COMPONENTS_RECOMMENDED_ID },
+          blacklistTypeIds: [REACTION_TYPE_ID],
+          markets: { [REACTION_TYPE_ID]: 'structure' },
+        },
       },
-      { method: 'PATCH', path: PROJECT_PATH, body: { blacklistTypeIds: [REACTION_TYPE_ID] } },
-      { method: 'GET', path: BOM_PATH, body: undefined },
-      { method: 'POST', path: `${BOM_PATH}/bom-line-reaction-purchase/sourcing-market`, body: { market: 'structure' } },
     ])
     expect(navigations()).toEqual([PROJECT_PAGE])
   })

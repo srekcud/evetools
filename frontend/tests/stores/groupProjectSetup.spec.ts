@@ -1,8 +1,7 @@
 import { flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { apiRequest } from '@/services/api'
+import { ApiError, apiRequest } from '@/services/api'
 import { useProjectSetupStore } from '@/stores/group-industry/projectSetup'
-import { bomLine } from '../views/GroupIndustry/projectCockpitFixtures'
 import { deferred } from '../deferred'
 import {
   BASE_TYPE_ID,
@@ -20,24 +19,7 @@ vi.mock(import('@/services/api'), async importOriginal => ({
 const PROJECT_ID = 'project-setup-batch'
 const PROJECT_PATH = `/industry/projects/${PROJECT_ID}`
 const SOURCING_PATH = `${PROJECT_PATH}/sourcing-decisions`
-const BOM_PATH = `${PROJECT_PATH}/bom`
-const REACTION_LINE_ID = 'bom-line-reaction-purchase'
-const BASE_LINE_ID = 'bom-line-base-purchase'
-
-function bomOfTheProject() {
-  return [
-    bomLine({ id: 'bom-line-reaction-job', typeId: REACTION_TYPE_ID, typeName: 'Fernite Carbide', isJob: true }),
-    bomLine({ id: REACTION_LINE_ID, typeId: REACTION_TYPE_ID, typeName: 'Fernite Carbide' }),
-    bomLine({ id: BASE_LINE_ID, typeId: BASE_TYPE_ID, typeName: 'Tritanium' }),
-  ]
-}
-
-function answerWithBom(): void {
-  vi.mocked(apiRequest).mockImplementation((async (path: string, options?: { method?: string }) => {
-    if (path === BOM_PATH && options?.method === undefined) return bomOfTheProject()
-    return {}
-  }) as never)
-}
+const SETUP_PATH = `${PROJECT_PATH}/setup`
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -82,8 +64,8 @@ describe('project setup store reads', () => {
 })
 
 describe('project setup store save', () => {
-  it('writes the stations, then the blacklist, then the market of each bought line found in the bill of materials', async () => {
-    answerWithBom()
+  it('saves the stations, the blacklist and the markets with one POST of the setup', async () => {
+    vi.mocked(apiRequest).mockResolvedValue({ id: PROJECT_ID, bomRebuilt: true, marketsApplied: 2 })
     const store = useProjectSetupStore()
 
     const saved = await store.saveSetup(PROJECT_ID, {
@@ -96,35 +78,43 @@ describe('project setup store save', () => {
     })
 
     expect(requestsOf(vi.mocked(apiRequest))).toEqual([
-      { method: 'PATCH', path: PROJECT_PATH, body: { workStations: { reaction: '1002' } } },
-      { method: 'PATCH', path: PROJECT_PATH, body: { blacklistTypeIds: [REACTION_TYPE_ID] } },
-      { method: 'GET', path: BOM_PATH, body: undefined },
-      { method: 'POST', path: `${BOM_PATH}/${REACTION_LINE_ID}/sourcing-market`, body: { market: 'structure' } },
-      { method: 'POST', path: `${BOM_PATH}/${BASE_LINE_ID}/sourcing-market`, body: { market: 'jita' } },
+      {
+        method: 'POST',
+        path: SETUP_PATH,
+        body: {
+          workStations: { reaction: '1002' },
+          blacklistTypeIds: [REACTION_TYPE_ID],
+          markets: { [REACTION_TYPE_ID]: 'structure', [BASE_TYPE_ID]: 'jita' },
+        },
+      },
     ])
     expect({ saved, saveError: store.saveError, saving: store.saving }).toEqual({ saved: true, saveError: null, saving: false })
   })
 
-  it('skips the blacklist when it is null and stops with an error at a line missing from the bill of materials', async () => {
-    answerWithBom()
+  it('omits the blacklist when it is null and sends an empty object of markets when there is none', async () => {
+    vi.mocked(apiRequest).mockResolvedValue({ id: PROJECT_ID, bomRebuilt: false, marketsApplied: 0 })
     const store = useProjectSetupStore()
-    const MISSING_TYPE_ID = 99
+
+    const saved = await store.saveSetup(PROJECT_ID, { workStations: {}, blacklistTypeIds: null, markets: [] })
+
+    expect(requestsOf(vi.mocked(apiRequest))).toEqual([
+      { method: 'POST', path: SETUP_PATH, body: { workStations: {}, markets: {} } },
+    ])
+    expect(saved).toBe(true)
+  })
+
+  it('returns false with the message of the server and stops saving when the POST is refused', async () => {
+    const refusal = 'No material line of the project buys the type 99'
+    vi.mocked(apiRequest).mockRejectedValue(new ApiError(refusal, 422))
+    const store = useProjectSetupStore()
 
     const saved = await store.saveSetup(PROJECT_ID, {
-      workStations: {},
-      blacklistTypeIds: null,
-      markets: [
-        { typeId: REACTION_TYPE_ID, market: 'structure' },
-        { typeId: MISSING_TYPE_ID, market: 'jita' },
-        { typeId: BASE_TYPE_ID, market: 'jita' },
-      ],
+      workStations: { reaction: '1002' },
+      blacklistTypeIds: [REACTION_TYPE_ID],
+      markets: [{ typeId: 99, market: 'jita' }],
     })
 
-    expect(requestsOf(vi.mocked(apiRequest)).map(request => `${request.method} ${request.path}`)).toEqual([
-      `PATCH ${PROJECT_PATH}`,
-      `GET ${BOM_PATH}`,
-      `POST ${BOM_PATH}/${REACTION_LINE_ID}/sourcing-market`,
-    ])
-    expect({ saved, hasError: store.saveError !== null && store.saveError !== '', saving: store.saving }).toEqual({ saved: false, hasError: true, saving: false })
+    expect(requestsOf(vi.mocked(apiRequest)).map(request => `${request.method} ${request.path}`)).toEqual([`POST ${SETUP_PATH}`])
+    expect({ saved, saveError: store.saveError, saving: store.saving }).toEqual({ saved: false, saveError: refusal, saving: false })
   })
 })
