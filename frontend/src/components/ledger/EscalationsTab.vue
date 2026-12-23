@@ -6,10 +6,12 @@ import { useAuthStore } from '@/stores/auth'
 import { useEscalationTimers } from '@/composables/useEscalationTimers'
 import { useEscalationHelpers } from '@/composables/useEscalationHelpers'
 import { useToast } from '@/composables/useToast'
+import { useFormatters } from '@/composables/useFormatters'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
-import EscalationKpiCards from '@/components/escalation/EscalationKpiCards.vue'
+import SummaryBand from '@/components/common/SummaryBand.vue'
+import type { SummaryBandCell } from '@/components/common/summaryBand'
 import EscalationFilters from '@/components/escalation/EscalationFilters.vue'
 import EscalationRow from '@/components/escalation/EscalationRow.vue'
 import EscalationFormModal from '@/components/escalation/EscalationFormModal.vue'
@@ -17,6 +19,7 @@ import EscalationFormModal from '@/components/escalation/EscalationFormModal.vue
 const { t } = useI18n()
 const escalationStore = useEscalationStore()
 const authStore = useAuthStore()
+const { formatIsk } = useFormatters()
 
 // ========== Composables ==========
 
@@ -39,6 +42,7 @@ const {
 // ========== Filter State ==========
 
 const statusFilter = ref<'active' | 'all'>('active')
+const saleFilter = ref<'all' | 'envente' | 'vendu'>('all')
 const visibilityFilter = ref<'all' | 'perso' | 'corp' | 'alliance' | 'public'>('all')
 const characterFilter = ref<number | null>(null)
 const currentPage = ref(1)
@@ -69,18 +73,13 @@ const allEscalations = computed(() => {
   return [...escalationStore.escalations, ...escalationStore.corpEscalations]
 })
 
-const filteredEscalations = computed(() => {
+function isActive(escalation: Escalation): boolean {
+  return escalation.saleStatus !== 'vendu' && new Date(escalation.expiresAt).getTime() > now.value
+}
+
+const scopedEscalations = computed(() => {
   let list = [...allEscalations.value]
 
-  // Status filter
-  if (statusFilter.value === 'active') {
-    list = list.filter(e => {
-      const expired = new Date(e.expiresAt).getTime() <= now.value
-      return e.saleStatus !== 'vendu' && !expired
-    })
-  }
-
-  // Visibility filter
   const userCorpId = authStore.user?.corporationId
   if (visibilityFilter.value !== 'all') {
     if (visibilityFilter.value === 'corp') {
@@ -93,12 +92,24 @@ const filteredEscalations = computed(() => {
     }
   }
 
-  // Character filter
   if (characterFilter.value !== null) {
     list = list.filter(e => e.characterId === characterFilter.value)
   }
 
-  // Sort: expired at bottom, then by expiry ascending
+  return list
+})
+
+const filteredEscalations = computed(() => {
+  let list = [...scopedEscalations.value]
+
+  if (statusFilter.value === 'active') {
+    list = list.filter(isActive)
+  }
+
+  if (saleFilter.value !== 'all') {
+    list = list.filter(e => e.saleStatus === saleFilter.value)
+  }
+
   list.sort((a, b) => {
     const aExpired = new Date(a.expiresAt).getTime() <= now.value || a.saleStatus === 'vendu'
     const bExpired = new Date(b.expiresAt).getTime() <= now.value || b.saleStatus === 'vendu'
@@ -118,29 +129,65 @@ const paginatedEscalations = computed(() => {
   return filteredEscalations.value.slice(start, start + perPage)
 })
 
-watch([statusFilter, visibilityFilter, characterFilter], () => {
+watch([statusFilter, saleFilter, visibilityFilter, characterFilter], () => {
   currentPage.value = 1
 })
 
-// ========== KPI Computed ==========
+// ========== Counter row ==========
 
-const kpiTotal = computed(() => filteredEscalations.value.length)
+const MILLION_ISK = 1_000_000
 
-const kpiNewBm = computed(() => {
-  const nouveau = filteredEscalations.value.filter(e => e.bmStatus === 'nouveau').length
-  const bm = filteredEscalations.value.filter(e => e.bmStatus === 'bm').length
-  return `${nouveau} / ${bm}`
-})
+function saleCell(key: 'forSale' | 'sold', saleStatus: 'envente' | 'vendu'): SummaryBandCell {
+  const sales = scopedEscalations.value.filter(e => e.saleStatus === saleStatus)
+  const totalPrice = sales.reduce((sum, e) => sum + e.price, 0)
+  return {
+    key,
+    label: t(`escalations.kpi.${key}`),
+    value: sales.length,
+    unit: 'count',
+    note: totalPrice > 0 ? formatIsk(totalPrice * MILLION_ISK) : undefined,
+    pressed: saleFilter.value === saleStatus,
+  }
+}
 
-const kpiEnvente = computed(() => {
-  const list = filteredEscalations.value.filter(e => e.saleStatus === 'envente')
-  return { count: list.length, total: list.reduce((sum, e) => sum + e.price, 0) }
-})
+const summaryCells = computed<SummaryBandCell[]>(() => [
+  {
+    key: 'active',
+    label: t('escalations.filters.active'),
+    value: scopedEscalations.value.filter(isActive).length,
+    unit: 'count',
+    pressed: statusFilter.value === 'active' && saleFilter.value === 'all',
+  },
+  saleCell('forSale', 'envente'),
+  saleCell('sold', 'vendu'),
+  { key: 'withoutBm', label: t('escalations.kpi.withoutBm'), value: scopedEscalations.value.filter(e => e.bmStatus === 'nouveau').length, unit: 'count' },
+  { key: 'withBm', label: t('escalations.kpi.withBm'), value: scopedEscalations.value.filter(e => e.bmStatus === 'bm').length, unit: 'count' },
+])
 
-const kpiVendu = computed(() => {
-  const list = filteredEscalations.value.filter(e => e.saleStatus === 'vendu')
-  return { count: list.length, total: list.reduce((sum, e) => sum + e.price, 0) }
-})
+function showActive(): void {
+  statusFilter.value = 'active'
+  saleFilter.value = 'all'
+}
+
+function showSaleStatus(saleStatus: 'envente' | 'vendu'): void {
+  if (saleFilter.value === saleStatus) {
+    showActive()
+    return
+  }
+  statusFilter.value = 'all'
+  saleFilter.value = saleStatus
+}
+
+function onSummarySelect(key: string): void {
+  if (key === 'active') showActive()
+  else if (key === 'forSale') showSaleStatus('envente')
+  else if (key === 'sold') showSaleStatus('vendu')
+}
+
+function onStatusFilterChange(value: 'active' | 'all'): void {
+  statusFilter.value = value
+  saleFilter.value = 'all'
+}
 
 // ========== Shareable Escalations ==========
 
@@ -336,7 +383,7 @@ onUnmounted(() => {
       :character-filter="characterFilter"
       :characters="characters"
       :shareable-count="shareableEscalations.length"
-      @update:status-filter="statusFilter = $event"
+      @update:status-filter="onStatusFilterChange($event)"
       @update:visibility-filter="visibilityFilter = $event"
       @update:character-filter="characterFilter = $event"
       @share-wts="handleShareAllWts"
@@ -344,13 +391,7 @@ onUnmounted(() => {
       @add="openModal"
     />
 
-    <!-- KPI Cards -->
-    <EscalationKpiCards
-      :total="kpiTotal"
-      :new-bm="kpiNewBm"
-      :en-vente="kpiEnvente"
-      :vendu="kpiVendu"
-    />
+    <SummaryBand :cells="summaryCells" :label="t('escalations.kpi.label')" @select="onSummarySelect" />
 
     <!-- Loading State -->
     <div v-if="escalationStore.isLoading" class="flex items-center justify-center py-16">

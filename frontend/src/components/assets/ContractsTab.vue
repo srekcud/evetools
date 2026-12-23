@@ -8,6 +8,8 @@ import { useEveImages } from '@/composables/useEveImages'
 import { useTypeNames } from '@/composables/useTypeNames'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import SyncButton from '@/components/common/SyncButton.vue'
+import SummaryBand from '@/components/common/SummaryBand.vue'
+import type { SummaryBandCell } from '@/components/common/summaryBand'
 
 const { t } = useI18n()
 const authStore = useAuthStore()
@@ -71,6 +73,7 @@ const error = ref('')
 const selectedStatus = ref('outstanding')
 const selectedAvailability = ref('all')
 const expandedContract = ref<number | null>(null)
+const onlyNotCompetitive = ref(false)
 
 const statusOptions = computed(() => [
   { value: 'outstanding', label: t('contracts.filters.outstanding') },
@@ -183,6 +186,30 @@ const sellContracts = computed(() => contracts.value.filter(c => c.isSeller))
 const competitiveCount = computed(() => contracts.value.filter(c => c.isCompetitive === true).length)
 const nonCompetitiveCount = computed(() => contracts.value.filter(c => c.isCompetitive === false).length)
 
+const COMPETITIVENESS_RANK = { notCompetitive: 0, notAssessed: 1, competitive: 2 } as const
+
+function competitivenessRank(contract: Contract): number {
+  if (contract.isCompetitive === false) return COMPETITIVENESS_RANK.notCompetitive
+  if (contract.isCompetitive === null) return COMPETITIVENESS_RANK.notAssessed
+  return COMPETITIVENESS_RANK.competitive
+}
+
+const displayedContracts = computed(() => {
+  const listed = onlyNotCompetitive.value ? contracts.value.filter(c => c.isCompetitive === false) : contracts.value
+  return [...listed].sort((a, b) => competitivenessRank(a) - competitivenessRank(b))
+})
+
+const summaryCells = computed<SummaryBandCell[]>(() => [
+  { key: 'total', label: t('contracts.kpi.totalContracts'), value: contracts.value.length, unit: 'count' },
+  { key: 'sales', label: t('contracts.kpi.sales'), value: sellContracts.value.length, unit: 'count' },
+  { key: 'competitive', label: t('contracts.competitive'), value: competitiveCount.value, unit: 'count' },
+  { key: 'notCompetitive', label: t('contracts.notCompetitive'), value: nonCompetitiveCount.value, unit: 'count', pressed: onlyNotCompetitive.value },
+])
+
+function onSummarySelect(key: string): void {
+  if (key === 'notCompetitive') onlyNotCompetitive.value = !onlyNotCompetitive.value
+}
+
 onMounted(() => {
   fetchContracts()
 })
@@ -239,44 +266,7 @@ function onAvailabilityChange() {
   </div>
 
   <template v-else>
-    <!-- Summary cards -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-      <!-- Total contracts -->
-      <div class="group relative bg-slate-900 rounded-2xl p-5 border border-slate-800 overflow-hidden transition-all duration-300 hover:border-cyan-500/40 hover:shadow-lg hover:shadow-cyan-500/10 hover:-translate-y-1">
-        <div class="absolute inset-0 bg-linear-to-r from-transparent via-cyan-500/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out"></div>
-        <div class="relative">
-          <p class="text-slate-500 text-sm uppercase tracking-wider mb-1">{{ t('contracts.kpi.totalContracts') }}</p>
-          <p class="text-3xl font-bold text-cyan-400">{{ contracts.length }}</p>
-        </div>
-      </div>
-
-      <!-- Sell contracts -->
-      <div class="group relative bg-slate-900 rounded-2xl p-5 border border-slate-800 overflow-hidden transition-all duration-300 hover:border-amber-500/40 hover:shadow-lg hover:shadow-amber-500/10 hover:-translate-y-1">
-        <div class="absolute inset-0 bg-linear-to-r from-transparent via-amber-500/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out"></div>
-        <div class="relative">
-          <p class="text-slate-500 text-sm uppercase tracking-wider mb-1">{{ t('contracts.kpi.sales') }}</p>
-          <p class="text-3xl font-bold text-amber-400">{{ sellContracts.length }}</p>
-        </div>
-      </div>
-
-      <!-- Competitive -->
-      <div class="group relative bg-slate-900 rounded-2xl p-5 border border-slate-800 overflow-hidden transition-all duration-300 hover:border-emerald-500/40 hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1">
-        <div class="absolute inset-0 bg-linear-to-r from-transparent via-emerald-500/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out"></div>
-        <div class="relative">
-          <p class="text-slate-500 text-sm uppercase tracking-wider mb-1">{{ t('contracts.competitive') }}</p>
-          <p class="text-3xl font-bold text-emerald-400">{{ competitiveCount }}</p>
-        </div>
-      </div>
-
-      <!-- Non competitive -->
-      <div class="group relative bg-slate-900 rounded-2xl p-5 border border-slate-800 overflow-hidden transition-all duration-300 hover:border-red-500/40 hover:shadow-lg hover:shadow-red-500/10 hover:-translate-y-1">
-        <div class="absolute inset-0 bg-linear-to-r from-transparent via-red-500/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out"></div>
-        <div class="relative">
-          <p class="text-slate-500 text-sm uppercase tracking-wider mb-1">{{ t('contracts.notCompetitive') }}</p>
-          <p class="text-3xl font-bold text-red-400">{{ nonCompetitiveCount }}</p>
-        </div>
-      </div>
-    </div>
+    <SummaryBand :cells="summaryCells" :label="t('contracts.kpi.label')" @select="onSummarySelect" />
 
     <!-- Public contracts comparison unavailable -->
     <div
@@ -305,7 +295,7 @@ function onAvailabilityChange() {
 
       <div class="divide-y divide-slate-800">
         <div
-          v-for="contract in contracts"
+          v-for="contract in displayedContracts"
           :key="contract.contractId"
           class="transition-colors hover:bg-slate-800/30"
         >

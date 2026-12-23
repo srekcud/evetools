@@ -25,7 +25,7 @@ const ALERTS = 'pi-alerts-banner-stub'
 const SETTINGS_LINK = 'data-testid="pi-alert-settings-link"'
 const FILTER_CHIPS = 'data-testid="filter-chip-all"'
 const COLONY_CARD = 'pi-colony-card-stub'
-const KPI_CARDS = 'pi-kpi-cards-stub'
+const STATS_LINE = 'pi-stats-line-stub'
 const PRODUCTION_SECTION = 'data-testid="project-section-colonies-production"'
 const PRODUCTION_TOGGLE = '[data-testid="project-section-toggle-colonies-production"]'
 const PRODUCTION_TABLE = 'pi-production-table-stub'
@@ -80,7 +80,7 @@ async function mountView(tiers: typeof PRODUCTION_TIERS) {
         PiProductionTable: true,
         PiColonyCard: true,
         PiTierLegend: true,
-        PiKpiCards: true,
+        PiStatsLine: true,
         PiPlannerTab: true,
         RouterLink: RouterLinkStub,
       },
@@ -93,9 +93,9 @@ async function mountView(tiers: typeof PRODUCTION_TIERS) {
 enableAutoUnmount(afterEach)
 
 describe('PlanetaryInteraction Colonies tab order', () => {
-  it('leads with the alerts, then the filters and the colonies, then the summary cards and the production', async () => {
+  it('leads with the alerts, then the filters and the colonies, then the stats line and the production', async () => {
     const html = (await mountView(PRODUCTION_TIERS)).html()
-    const positions = [ALERTS, SETTINGS_LINK, FILTER_CHIPS, COLONY_CARD, KPI_CARDS, PRODUCTION_SECTION].map(marker => html.indexOf(marker))
+    const positions = [ALERTS, SETTINGS_LINK, FILTER_CHIPS, COLONY_CARD, STATS_LINE, PRODUCTION_SECTION].map(marker => html.indexOf(marker))
 
     expect(positions.every(position => position >= 0)).toBe(true)
     expect(positions).toEqual([...positions].sort((left, right) => left - right))

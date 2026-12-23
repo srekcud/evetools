@@ -49,7 +49,7 @@ describe('PiStatsLine', () => {
     }).toEqual({
       active: expect.stringMatching(/Active extractors\s*5.*6 extractors total/),
       expired: expect.stringMatching(/Expired\s*1/),
-      expiring: expect.stringMatching(/Expiring soon\s*2.*within next 24 h/),
+      expiring: expect.stringMatching(/Expiring soon\s*2.*within next 24h/),
       dailyIsk: expect.stringMatching(/12\.50 M.*ISK \/ day/),
     })
   })

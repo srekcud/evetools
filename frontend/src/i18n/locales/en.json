@@ -468,6 +468,10 @@
     }
   },
   "pi": {
+    "stats": {
+      "label": "Colony statistics",
+      "expired": "Expired"
+    },
     "title": "Planetary Interaction",
     "subtitle": "PI colony management",
     "lastSync": "Last sync:",
@@ -1536,6 +1540,9 @@
       "visibleByAll": "Visible by all"
     },
     "kpi": {
+      "label": "Escalation counters",
+      "withoutBm": "Without BM",
+      "withBm": "With BM",
       "total": "Total",
       "noBmSlashBm": "BM",
       "forSale": "For sale",
@@ -3344,6 +3351,7 @@
     "contractContents": "Contract contents",
     "similar": "Similar",
     "kpi": {
+      "label": "Contract counters",
       "totalContracts": "Total contracts",
       "sales": "Sales"
     },

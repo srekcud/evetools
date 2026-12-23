@@ -131,12 +131,12 @@ describe('PlanetaryInteraction stats line while the planetary stats are unknown'
     expect(stat(wrapper, 'daily-isk').text()).toContain('3.25 M')
   })
 
-  it('sits above the colony groups, no longer after them', async () => {
+  it('stays after the colony groups, as a single line', async () => {
     const wrapper = await mountView()
 
     const line = wrapper.get('[data-testid="pi-stats-line"]').element
-    const firstGroup = wrapper.get('[data-testid="colony-group-section"]').element
-    expect(line.compareDocumentPosition(firstGroup) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const lastGroup = wrapper.findAll('[data-testid="colony-group-section"]').at(-1)!.element
+    expect(lastGroup.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })
 

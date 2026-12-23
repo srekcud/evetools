@@ -468,6 +468,10 @@
     }
   },
   "pi": {
+    "stats": {
+      "label": "Statistiques des colonies",
+      "expired": "Expirés"
+    },
     "title": "Interaction Planetaire",
     "subtitle": "Gestion des colonies PI",
     "lastSync": "Derniere sync :",
@@ -1536,6 +1540,9 @@
       "visibleByAll": "Visibles par tous"
     },
     "kpi": {
+      "label": "Compteurs d'escalades",
+      "withoutBm": "Sans BM",
+      "withBm": "Avec BM",
       "total": "Total",
       "noBmSlashBm": "BM",
       "forSale": "En vente",
@@ -3344,6 +3351,7 @@
     "contractContents": "Contenu du contrat",
     "similar": "Similaires",
     "kpi": {
+      "label": "Compteurs de contrats",
       "totalContracts": "Contrats totaux",
       "sales": "Ventes"
     },

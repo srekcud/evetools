@@ -6,7 +6,7 @@ import { usePlanetaryStore, type Colony, type PlanetaryInputNeedsLaunchpad, type
 import { useSyncStore } from '@/stores/sync'
 import MainLayout from '@/layouts/MainLayout.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
-import PiKpiCards from '@/components/planetary/PiKpiCards.vue'
+import PiStatsLine from '@/components/planetary/PiStatsLine.vue'
 import PiAlertsBanner from '@/components/planetary/PiAlertsBanner.vue'
 import PiProductionTable from '@/components/planetary/PiProductionTable.vue'
 import PiSection from '@/components/planetary/PiSection.vue'
@@ -27,7 +27,6 @@ import {
 } from '@/utils/colonyNextAction'
 import PiTierLegend from '@/components/planetary/PiTierLegend.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
-import { useUpdateFlash } from '@/composables/useUpdateFlash'
 import { useTabQuery } from '@/composables/useTabQuery'
 import SubTabs from '@/components/common/SubTabs.vue'
 import PiRevenueTab from '@/components/planetary/PiRevenueTab.vue'
@@ -71,7 +70,6 @@ const route = useRoute()
 const planetaryStore = usePlanetaryStore()
 const plannerStore = usePlanetaryPlannerStore()
 const structuresStore = useStructuresStore()
-const coloniesUpdated = useUpdateFlash(() => planetaryStore.colonies)
 const syncStore = useSyncStore()
 const { labelOf: nextActionLabelOf, isOverdue: isNextActionOverdue, whenOf: nextActionWhenOf } = useColonyNextActionText()
 const activeTab = useTabQuery<PlanetaryTab>(PLANETARY_TABS, 'colonies')
@@ -160,10 +158,6 @@ onUnmounted(() => {
 // ========== Computed Stats ==========
 
 const statsData = computed(() => planetaryStore.stats)
-
-const totalCharacterCount = computed(() => {
-  return planetaryStore.coloniesByCharacter.length
-})
 
 // ========== Colony groups ==========
 
@@ -578,16 +572,13 @@ async function toggleColony(colonyId: string): Promise<void> {
           </div>
         </div>
 
-        <PiKpiCards
-          :total-colonies="statsData?.totalColonies ?? planetaryStore.colonies.length"
-          :total-characters="totalCharacterCount"
+        <PiStatsLine
           :active-extractors="statsData?.activeExtractors ?? null"
           :expired-extractors="statsData?.expiredExtractors ?? null"
           :total-extractors="statsData?.totalExtractors ?? null"
           :expiring-extractors="statsData?.expiringExtractors ?? null"
-          :estimated-daily-isk="statsData?.estimatedDailyIsk ?? planetaryStore.totalDailyIsk"
           :threshold-minutes="statsData?.expiryThresholdMinutes ?? null"
-          :updated="coloniesUpdated"
+          :estimated-daily-isk="statsData?.estimatedDailyIsk ?? planetaryStore.totalDailyIsk"
         />
 
         <PiSection
