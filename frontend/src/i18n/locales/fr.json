@@ -1402,6 +1402,11 @@
     "resetFilter": "Reinitialiser les filtres ({count} ignores)",
     "addManually": "Ajouter manuellement",
     "project": "Projet",
+    "deleteConfirm": {
+      "lootSaleTitle": "Supprimer cette vente de loot ?",
+      "expenseTitle": "Supprimer cette dépense ?",
+      "message": "Le net PVE est recalculé sans elle."
+    },
     "noSales": "Aucune vente de loot",
     "soldEscalations": "Escalations vendues",
     "soldEscalationsDescription": "Escalations marquees vendues, comptees a leur date de vente",
@@ -6314,7 +6319,11 @@
         "expired": "Expiree"
       },
       "delete": "Supprimer",
-      "currentPrice": "Prix actuel"
+      "currentPrice": "Prix actuel",
+      "deleteConfirm": {
+        "title": "Supprimer cette alerte de prix ?",
+        "message": "Son seuil et sa source de prix sont perdus."
+      }
     },
     "period": {
       "30d": "30j",
@@ -6675,6 +6684,18 @@
       "leave": "Quitter l'opération",
       "delete": "Supprimer l'opération",
       "deleteConfirm": "Les inscrits et leurs personnages seront retirés.",
+      "removeConfirm": {
+        "title": "Retirer {name} ?",
+        "message": "Le membre quitte la répartition de cette opération."
+      },
+      "refuseConfirm": {
+        "title": "Refuser {name} ?",
+        "message": "La demande d'inscription est rejetée."
+      },
+      "leaveConfirm": {
+        "title": "Quitter cette opération ?",
+        "message": "Vous retournez à la liste des opérations et quittez sa répartition."
+      },
       "deleted": "Cette opération a été supprimée."
     },
     "role": {
