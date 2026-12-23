@@ -99,11 +99,12 @@ final readonly class WorkStationAdvisor
      */
     private function installationAndMaterialCostsOf(array $jobsByType, array $structures, FavoriteSystems $favoriteSystems): array
     {
+        $memory = new StructureCostMemory();
         $costs = [];
         foreach ($jobsByType as $type => $jobs) {
             foreach ($structures as $structure) {
                 if ($structure->canRun($jobs[0]->activity)) {
-                    $costs[$type][$structure->id] = $this->installationAndMaterialCostOf($jobs, $structure, $favoriteSystems);
+                    $costs[$type][$structure->id] = $this->installationAndMaterialCostOf($jobs, $structure, $favoriteSystems, $memory);
                 }
             }
             $costs[$type] ??= [];
@@ -117,7 +118,7 @@ final readonly class WorkStationAdvisor
      *
      * @return array{materials: Cost, installation: Cost}
      */
-    private function installationAndMaterialCostOf(array $jobs, ProductionStructure $structure, FavoriteSystems $favoriteSystems): array
+    private function installationAndMaterialCostOf(array $jobs, ProductionStructure $structure, FavoriteSystems $favoriteSystems, StructureCostMemory $memory): array
     {
         $breakdown = null;
         foreach ($jobs as $job) {
@@ -130,6 +131,7 @@ final readonly class WorkStationAdvisor
                 $structure,
                 $favoriteSystems->forActivity($job->activity),
                 false,
+                $memory,
             );
             $breakdown = null === $breakdown ? $jobBreakdown : $breakdown->plus($jobBreakdown);
         }

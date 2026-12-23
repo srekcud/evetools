@@ -9,6 +9,7 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\Project\ProjectWorkStationsResource;
 use App\Entity\User;
 use App\Industry\Application\WorkTypeAdvice;
+use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Service\Industry\Project\IndustryProjectService;
@@ -34,6 +35,7 @@ final readonly class ProjectWorkStationsProvider implements ProviderInterface
         private ProjectWorkStations $workStations,
         private OwnerStructureLabels $structureLabels,
         private MapSolarSystemRepository $solarSystemRepository,
+        private IndustryProjectParticipantRepository $participantRepository,
     ) {
     }
 
@@ -63,6 +65,7 @@ final readonly class ProjectWorkStationsProvider implements ProviderInterface
             throw new UnprocessableEntityHttpException($e->getMessage(), $e);
         }
 
+        $this->participantRepository->loadBomLineCollections([$project], ['jobMatches', 'purchases']);
         $advices = $this->workStations->adviceOf($project, $planned);
         $structureLabels = $this->structureLabels->of($owner);
         $solarSystemNames = $this->structureLabels->solarSystemNamesOf($this->projectService->structuresOf($owner));

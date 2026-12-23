@@ -13,6 +13,7 @@ use App\Industry\Domain\Isk;
 use App\Industry\Domain\MaterialEfficiency;
 use App\Industry\Domain\MaterialQuantity;
 use App\Industry\Domain\MissingData;
+use App\Industry\Domain\Multiplier;
 use App\Industry\Domain\Recipe;
 use App\Industry\Domain\RecipeMaterial;
 use App\Industry\Domain\Runs;
@@ -50,14 +51,20 @@ final readonly class StructureTotalCostComparator
         ProductionStructure $structure,
         ?int $favoriteSolarSystemId,
         bool $alphaClone,
+        ?StructureCostMemory $memory = null,
     ): StructureCostBreakdown {
+        $memory ??= new StructureCostMemory();
         $structureSolarSystemId = $structure->solarSystemId;
-        $materials = $this->materialCost($recipe, $referenceRuns, $productCategory, $structure);
+        $multiplier = $structure->materialMultiplierFor($recipe->activity, $productCategory);
+        $materials = $memory->materialCostOf(
+            \sprintf('%s:%.17g', self::jobKeyOf($recipe, $referenceRuns), $multiplier->value),
+            fn (): Cost => $this->materialCost($recipe, $referenceRuns, $multiplier),
+        );
         if (null === $structureSolarSystemId) {
             return new StructureCostBreakdown($materials, Cost::unknown(MissingData::costIndex()), Cost::unknown(MissingData::jumpRoute()), null, null);
         }
 
-        $installation = $this->installCost($recipe, $referenceRuns, $structure, $structureSolarSystemId, $alphaClone);
+        $installation = $this->installCost($recipe, $referenceRuns, $structure, $structureSolarSystemId, $alphaClone, $memory);
         if (null === $favoriteSolarSystemId) {
             return new StructureCostBreakdown($materials, $installation, Cost::unknown(MissingData::jumpRoute()), null, null);
         }
@@ -87,12 +94,16 @@ final readonly class StructureTotalCostComparator
             return Cost::unknown(MissingData::costIndex());
         }
 
-        return $this->installCost($recipe, $referenceRuns, $structure, $structure->solarSystemId, $alphaClone);
+        return $this->installCost($recipe, $referenceRuns, $structure, $structure->solarSystemId, $alphaClone, new StructureCostMemory());
     }
 
-    private function materialCost(Recipe $recipe, Runs $referenceRuns, ?string $productCategory, ProductionStructure $structure): Cost
+    private static function jobKeyOf(Recipe $recipe, Runs $referenceRuns): string
     {
-        $multiplier = $structure->materialMultiplierFor($recipe->activity, $productCategory);
+        return \sprintf('%d:%s:%d', $recipe->productTypeId, $recipe->activity->name, $referenceRuns->value);
+    }
+
+    private function materialCost(Recipe $recipe, Runs $referenceRuns, Multiplier $multiplier): Cost
+    {
         $quantities = [];
         foreach ($recipe->materials as $material) {
             $quantities[$material->typeId] = (float) match ($recipe->activity) {
@@ -113,16 +124,19 @@ final readonly class StructureTotalCostComparator
         return $cost;
     }
 
-    private function installCost(Recipe $recipe, Runs $referenceRuns, ProductionStructure $structure, int $structureSolarSystemId, bool $alphaClone): Cost
+    private function installCost(Recipe $recipe, Runs $referenceRuns, ProductionStructure $structure, int $structureSolarSystemId, bool $alphaClone, StructureCostMemory $memory): Cost
     {
-        $estimatedItemValue = EstimatedItemValue::of($referenceRuns, array_map(
-            fn (RecipeMaterial $material): EivMaterial => new EivMaterial(
-                $material->typeId,
-                $material->baseQuantityPerRun,
-                $this->adjustedPrices->adjustedPriceOf($material->typeId),
-            ),
-            $recipe->materials,
-        ));
+        $estimatedItemValue = $memory->estimatedItemValueOf(
+            self::jobKeyOf($recipe, $referenceRuns),
+            fn (): Cost => EstimatedItemValue::of($referenceRuns, array_map(
+                fn (RecipeMaterial $material): EivMaterial => new EivMaterial(
+                    $material->typeId,
+                    $material->baseQuantityPerRun,
+                    $this->adjustedPrices->adjustedPriceOf($material->typeId),
+                ),
+                $recipe->materials,
+            )),
+        );
 
         return InstallCost::forJob(
             $recipe->activity,

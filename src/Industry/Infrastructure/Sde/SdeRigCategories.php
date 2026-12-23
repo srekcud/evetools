@@ -9,13 +9,17 @@ use App\Industry\Domain\ActivityKind;
 use App\Repository\IndustryRigCategoryRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\InvTypeRepository;
+use Symfony\Contracts\Service\ResetInterface;
 
-final class SdeRigCategories implements RigCategories
+final class SdeRigCategories implements RigCategories, ResetInterface
 {
     private const int ACTIVITY_REACTION = 11;
 
     /** @var array<int, string>|null */
     private ?array $categoriesByGroup = null;
+
+    /** @var array<string, string|null> */
+    private array $categoriesByTypeAndActivity = [];
 
     public function __construct(
         private readonly IndustryRigCategoryRepository $rigCategoryRepository,
@@ -26,10 +30,21 @@ final class SdeRigCategories implements RigCategories
 
     public function categoryOf(int $productTypeId, ActivityKind $activity): ?string
     {
+        $key = $activity->name.':'.$productTypeId;
+        if (\array_key_exists($key, $this->categoriesByTypeAndActivity)) {
+            return $this->categoriesByTypeAndActivity[$key];
+        }
+
         $groupId = $this->groupOf(ActivityKind::Reaction === $activity ? $this->formulaOf($productTypeId) : $productTypeId);
         $this->categoriesByGroup ??= $this->rigCategoryRepository->buildGroupCategoryMap();
 
-        return $this->categoriesByGroup[$groupId] ?? null;
+        return $this->categoriesByTypeAndActivity[$key] = $this->categoriesByGroup[$groupId] ?? null;
+    }
+
+    public function reset(): void
+    {
+        $this->categoriesByTypeAndActivity = [];
+        $this->categoriesByGroup = null;
     }
 
     private function formulaOf(int $productTypeId): int

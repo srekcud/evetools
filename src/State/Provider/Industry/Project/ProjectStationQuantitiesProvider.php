@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\Project\ProjectStationQuantitiesResource;
 use App\Entity\User;
+use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Industry\Project\ProjectStationQuantities;
 use App\Service\Industry\Project\StationQuantity;
@@ -27,6 +28,7 @@ final readonly class ProjectStationQuantitiesProvider implements ProviderInterfa
         private IndustryProjectRepository $projectRepository,
         private ProjectAccessChecker $accessChecker,
         private ProjectStationQuantities $stationQuantities,
+        private IndustryProjectParticipantRepository $participantRepository,
     ) {
     }
 
@@ -47,6 +49,7 @@ final readonly class ProjectStationQuantitiesProvider implements ProviderInterfa
 
         $this->accessChecker->assertAcceptedMember($user, $project);
 
+        $this->participantRepository->loadBomLineCollections([$project], ['jobMatches']);
         return array_map(
             fn (TypeStationQuantities $quantities): ProjectStationQuantitiesResource => $this->resourceOf($quantities),
             $this->stationQuantities->of($project),

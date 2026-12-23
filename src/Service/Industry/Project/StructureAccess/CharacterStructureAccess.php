@@ -11,5 +11,8 @@ interface CharacterStructureAccess
 {
     public function statusOf(Character $character, int $structureId): StructureAccessStatus;
 
+    /**
+     * @param list<Character> $characters
+     */
     public function proofsOf(array $characters): CharacterStructureProofs;
 }
