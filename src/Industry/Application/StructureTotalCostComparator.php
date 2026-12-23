@@ -44,6 +44,9 @@ final readonly class StructureTotalCostComparator
         return $this->breakdownOf($recipe, $referenceRuns, $productCategory, $structure, $favoriteSolarSystemId, $alphaClone)->total();
     }
 
+    /**
+     * @param list<int> $producedMaterialTypeIds
+     */
     public function breakdownOf(
         Recipe $recipe,
         Runs $referenceRuns,
@@ -52,13 +55,14 @@ final readonly class StructureTotalCostComparator
         ?int $favoriteSolarSystemId,
         bool $alphaClone,
         ?StructureCostMemory $memory = null,
+        array $producedMaterialTypeIds = [],
     ): StructureCostBreakdown {
         $memory ??= new StructureCostMemory();
         $structureSolarSystemId = $structure->solarSystemId;
         $multiplier = $structure->materialMultiplierFor($recipe->activity, $productCategory);
         $materials = $memory->materialCostOf(
-            \sprintf('%s:%.17g', self::jobKeyOf($recipe, $referenceRuns), $multiplier->value),
-            fn (): Cost => $this->materialCost($recipe, $referenceRuns, $multiplier),
+            \sprintf('%s:%.17g:%s', self::jobKeyOf($recipe, $referenceRuns), $multiplier->value, implode(',', $producedMaterialTypeIds)),
+            fn (): Cost => $this->materialCost($recipe, $referenceRuns, $multiplier, $producedMaterialTypeIds),
         );
         if (null === $structureSolarSystemId) {
             return new StructureCostBreakdown($materials, Cost::unknown(MissingData::costIndex()), Cost::unknown(MissingData::jumpRoute()), null, null);
@@ -102,10 +106,16 @@ final readonly class StructureTotalCostComparator
         return \sprintf('%d:%s:%d', $recipe->productTypeId, $recipe->activity->name, $referenceRuns->value);
     }
 
-    private function materialCost(Recipe $recipe, Runs $referenceRuns, Multiplier $multiplier): Cost
+    /**
+     * @param list<int> $producedMaterialTypeIds
+     */
+    private function materialCost(Recipe $recipe, Runs $referenceRuns, Multiplier $multiplier, array $producedMaterialTypeIds): Cost
     {
         $quantities = [];
         foreach ($recipe->materials as $material) {
+            if (\in_array($material->typeId, $producedMaterialTypeIds, true)) {
+                continue;
+            }
             $quantities[$material->typeId] = (float) match ($recipe->activity) {
                 ActivityKind::Manufacturing => MaterialQuantity::forManufacturingJob($material->baseQuantityPerRun, $referenceRuns, new MaterialEfficiency(self::NO_MATERIAL_EFFICIENCY), $multiplier)->value,
                 ActivityKind::Reaction => MaterialQuantity::forReactionJob($material->baseQuantityPerRun, $referenceRuns, $multiplier)->value,
