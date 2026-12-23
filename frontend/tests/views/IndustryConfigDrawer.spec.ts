@@ -23,7 +23,10 @@ const stubbedChildren = {
   FeesConfig: true,
   IndustryDashboard: true,
   IndustryWorkshop: true,
-  IndustrySlotsSection: true,
+  IndustrySlotsSection: {
+    emits: ['open-config'],
+    template: '<button type="button" data-testid="open-skills-config" @click="$emit(\'open-config\', \'skills\')">skills</button>',
+  },
   ProfitMarginTab: true,
   BatchScanTab: true,
   BuyVsBuildTab: true,
@@ -33,7 +36,7 @@ const stubbedChildren = {
 async function mountIndustry(): Promise<VueWrapper> {
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
   const wrapper = mount(Industry, {
-    props: { page: 'workshop' },
+    props: { page: 'production' },
     global: { plugins: [i18n], stubs: stubbedChildren },
     attachTo: document.body,
   })
@@ -41,8 +44,8 @@ async function mountIndustry(): Promise<VueWrapper> {
   return wrapper
 }
 
-function gearButton(wrapper: VueWrapper) {
-  return wrapper.get(`button[aria-label="${en.industry.tabs.config}"]`)
+function openConfigButton(wrapper: VueWrapper) {
+  return wrapper.get('[data-testid="open-skills-config"]')
 }
 
 function configDialog(wrapper: VueWrapper) {
@@ -65,7 +68,7 @@ describe('Industry configuration drawer', () => {
     const wrapper = await mountIndustry()
     expect(configDialog(wrapper).exists()).toBe(false)
 
-    await gearButton(wrapper).trigger('click')
+    await openConfigButton(wrapper).trigger('click')
 
     const dialog = configDialog(wrapper)
     expect(dialog.exists()).toBe(true)
@@ -79,7 +82,7 @@ describe('Industry configuration drawer', () => {
   it('moves the focus into the drawer and locks the page scroll', async () => {
     const wrapper = await mountIndustry()
 
-    await gearButton(wrapper).trigger('click')
+    await openConfigButton(wrapper).trigger('click')
     await flushPromises()
 
     const dialog = configDialog(wrapper).element
@@ -87,23 +90,23 @@ describe('Industry configuration drawer', () => {
     expect(document.body.style.overflow).toBe('hidden')
   })
 
-  it('closes on Escape wherever the focus is, and gives the focus back to the gear button', async () => {
+  it('closes on Escape wherever the focus is, and gives the focus back to the button that opened it', async () => {
     const wrapper = await mountIndustry()
-    const gear = gearButton(wrapper)
-    ;(gear.element as HTMLElement).focus()
-    await gear.trigger('click')
+    const opener = openConfigButton(wrapper)
+    ;(opener.element as HTMLElement).focus()
+    await opener.trigger('click')
     await flushPromises()
 
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
     await flushPromises()
 
     expect(configDialog(wrapper).exists()).toBe(false)
-    expect(document.activeElement).toBe(gear.element)
+    expect(document.activeElement).toBe(opener.element)
   })
 
   it('closes from its single labelled close button', async () => {
     const wrapper = await mountIndustry()
-    await gearButton(wrapper).trigger('click')
+    await openConfigButton(wrapper).trigger('click')
 
     const closeButtons = configDialog(wrapper).findAll(`button[aria-label="${en.common.actions.close}"]`)
     expect(closeButtons).toHaveLength(1)
@@ -114,7 +117,7 @@ describe('Industry configuration drawer', () => {
 
   it('no longer carries its own slide animation', async () => {
     const wrapper = await mountIndustry()
-    await gearButton(wrapper).trigger('click')
+    await openConfigButton(wrapper).trigger('click')
 
     expect(configDialog(wrapper).classes()).not.toContain('animate-slide-in-right')
     expect(wrapper.html()).not.toContain('animate-slide-in-right')
