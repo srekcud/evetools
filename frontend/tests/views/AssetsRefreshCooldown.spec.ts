@@ -91,7 +91,7 @@ async function mountCorporationAssets(options: { summaryAnswer?: Record<string, 
 }
 
 function refreshButton(wrapper: ReturnType<typeof mount>) {
-  return wrapper.findAll('button').find(candidate => /^Refresh/.test(candidate.text().trim()))
+  return wrapper.findAll('button').find(candidate => /^(Sync|Refresh available)/.test(candidate.text().trim()))
 }
 
 async function clickRefresh(wrapper: ReturnType<typeof mount>) {
@@ -115,7 +115,7 @@ describe('Corporation assets refresh button during the cooldown', () => {
     await flushPromises()
 
     const button = refreshButton(wrapper)
-    expect([button?.text().trim(), button?.attributes('disabled')]).toEqual(['Refresh', undefined])
+    expect([button?.text().trim(), button?.attributes('disabled')]).toEqual(['Sync', undefined])
   })
 
   it('stays enabled when the server gives no next refresh time', async () => {
@@ -123,7 +123,7 @@ describe('Corporation assets refresh button during the cooldown', () => {
 
     const button = refreshButton(wrapper)
 
-    expect([button?.text().trim(), button?.attributes('disabled')]).toEqual(['Refresh', undefined])
+    expect([button?.text().trim(), button?.attributes('disabled')]).toEqual(['Sync', undefined])
   })
 
   it('has French labels distinct from the English ones', () => {
@@ -157,6 +157,6 @@ describe('Corporation assets refresh answered with in_progress', () => {
     const button = refreshButton(wrapper)
     expect(wrapper.text()).toContain(ALREADY_RUNNING_TEXT)
     expect(wrapper.text()).not.toContain(FALLBACK_REFRESH_ERROR)
-    expect([button?.text().trim(), button?.attributes('disabled')]).toEqual(['Refresh', undefined])
+    expect([button?.text().trim(), button?.attributes('disabled')]).toEqual(['Sync', undefined])
   })
 })
