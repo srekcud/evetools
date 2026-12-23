@@ -51,11 +51,11 @@ class SdeBlueprintImporter
 
     public function importBlueprints(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_industry_activity_skills');
-        $this->truncateTable('sde_industry_activity_products');
-        $this->truncateTable('sde_industry_activity_materials');
-        $this->truncateTable('sde_industry_activities');
-        $this->truncateTable('sde_industry_blueprints');
+        $this->clearTable('sde_industry_activity_skills');
+        $this->clearTable('sde_industry_activity_products');
+        $this->clearTable('sde_industry_activity_materials');
+        $this->clearTable('sde_industry_activities');
+        $this->clearTable('sde_industry_blueprints');
 
         $blueprintCount = 0;
         $activityCount = 0;

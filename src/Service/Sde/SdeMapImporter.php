@@ -44,7 +44,7 @@ class SdeMapImporter
 
     public function importRegions(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_map_regions');
+        $this->clearTable('sde_map_regions');
 
         $count = 0;
         $connection = $this->getConnection();
@@ -79,7 +79,7 @@ class SdeMapImporter
 
     public function importConstellations(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_map_constellations');
+        $this->clearTable('sde_map_constellations');
 
         $validRegionIds = [];
         $result = $this->getConnection()->executeQuery('SELECT region_id FROM sde_map_regions');
@@ -141,7 +141,7 @@ class SdeMapImporter
 
     public function importSolarSystems(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_map_solar_systems');
+        $this->clearTable('sde_map_solar_systems');
 
         $constellationToRegion = [];
         $result = $this->getConnection()->executeQuery('SELECT constellation_id, region_id FROM sde_map_constellations');
@@ -216,7 +216,7 @@ class SdeMapImporter
 
     public function importPlanets(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_map_planets');
+        $this->clearTable('sde_map_planets');
 
         $validSolarSystemIds = $this->knownSolarSystemIds();
         $count = 0;
@@ -244,7 +244,7 @@ class SdeMapImporter
 
     public function importMoons(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_map_moons');
+        $this->clearTable('sde_map_moons');
 
         $validSolarSystemIds = $this->knownSolarSystemIds();
         $count = 0;
@@ -321,7 +321,7 @@ class SdeMapImporter
 
     public function importStations(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_sta_stations');
+        $this->clearTable('sde_sta_stations');
 
         $validSolarSystemIds = [];
         $result = $this->getConnection()->executeQuery('SELECT solar_system_id, constellation_id, region_id FROM sde_map_solar_systems');
@@ -396,7 +396,7 @@ class SdeMapImporter
 
     public function importStargates(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_map_solar_system_jumps');
+        $this->clearTable('sde_map_solar_system_jumps');
 
         $solarSystemInfo = [];
         $result = $this->getConnection()->executeQuery(

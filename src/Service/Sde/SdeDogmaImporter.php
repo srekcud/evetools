@@ -42,7 +42,7 @@ class SdeDogmaImporter
 
     public function importAttributeTypes(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_dgm_attribute_types');
+        $this->clearTable('sde_dgm_attribute_types');
 
         $count = 0;
         $batchSize = 500;
@@ -99,7 +99,7 @@ class SdeDogmaImporter
 
     public function importTypeAttributes(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_dgm_type_attributes');
+        $this->clearTable('sde_dgm_type_attributes');
 
         $count = 0;
         $batchSize = 5000;
@@ -159,7 +159,7 @@ class SdeDogmaImporter
 
     public function importEffects(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_dgm_effects');
+        $this->clearTable('sde_dgm_effects');
 
         $count = 0;
         $connection = $this->getConnection();
@@ -213,7 +213,7 @@ class SdeDogmaImporter
 
     public function importTypeEffects(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_dgm_type_effects');
+        $this->clearTable('sde_dgm_type_effects');
 
         $count = 0;
         $batchSize = 5000;

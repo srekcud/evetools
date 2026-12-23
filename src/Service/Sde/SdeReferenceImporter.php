@@ -41,7 +41,7 @@ class SdeReferenceImporter
 
     public function importRaces(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_chr_races');
+        $this->clearTable('sde_chr_races');
 
         $count = 0;
         $connection = $this->getConnection();
@@ -63,7 +63,7 @@ class SdeReferenceImporter
 
     public function importFactions(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_chr_factions');
+        $this->clearTable('sde_chr_factions');
 
         $count = 0;
         $connection = $this->getConnection();
@@ -91,7 +91,7 @@ class SdeReferenceImporter
 
     public function importFlags(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_inv_flags');
+        $this->clearTable('sde_inv_flags');
 
         $flags = [
             ['flag_id' => 0, 'flag_name' => 'None', 'flag_text' => 'None', 'order_id' => 0],
@@ -196,7 +196,7 @@ class SdeReferenceImporter
 
     public function importIcons(?callable $progressCallback = null): void
     {
-        $this->truncateTable('sde_eve_icons');
+        $this->clearTable('sde_eve_icons');
 
         $count = 0;
         $batchSize = 1000;
