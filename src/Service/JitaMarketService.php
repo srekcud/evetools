@@ -40,7 +40,7 @@ class JitaMarketService implements ResetInterface
     private const ON_DEMAND_CACHE_PREFIX = 'jita_ondemand_';
     private const ON_DEMAND_CACHE_TTL = 300; // 5 minutes
 
-    /** @var array<string, array<int, list<array{price: float, volume: int}>>> */
+    /** @var array<string, array<int, list<array{price: float, volume: int}>>|null> */
     private array $orderBooks = [];
 
     public function __construct(
@@ -940,14 +940,14 @@ class JitaMarketService implements ResetInterface
      */
     public function getOrderBook(string $cacheKey): ?array
     {
-        if (isset($this->orderBooks[$cacheKey])) {
+        if (\array_key_exists($cacheKey, $this->orderBooks)) {
             return $this->orderBooks[$cacheKey];
         }
 
         $cacheItem = $this->cache->getItem($cacheKey);
 
         if (!$cacheItem->isHit()) {
-            return null;
+            return $this->orderBooks[$cacheKey] = null;
         }
 
         /** @var array<int, list<array{price: float, volume: int}>> $data */

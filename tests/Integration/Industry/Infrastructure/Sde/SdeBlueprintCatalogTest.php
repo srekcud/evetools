@@ -7,6 +7,7 @@ namespace App\Tests\Integration\Industry\Infrastructure\Sde;
 use App\Industry\Domain\ActivityKind;
 use App\Industry\Domain\BlueprintCatalog;
 use App\Industry\Domain\Recipe;
+use App\Industry\Infrastructure\Sde\MemorizedBlueprintCatalog;
 use App\Industry\Infrastructure\Sde\SdeBlueprintCatalog;
 use App\Tests\Integration\IntegrationTestCase;
 use Doctrine\DBAL\Connection;
@@ -65,6 +66,16 @@ final class SdeBlueprintCatalogTest extends IntegrationTestCase
     public function testSdeBlueprintCatalogIsTheBlueprintCatalogOfTheApplication(): void
     {
         $this->assertInstanceOf(SdeBlueprintCatalog::class, self::getContainer()->get(BlueprintCatalog::class));
+    }
+
+    #[Group('issue-1534')]
+    public function testMemorizedBlueprintCatalogOfTheApplicationServesTheRecipesOfTheSdeCatalog(): void
+    {
+        $this->insertNitrogenFuelBlockBlueprint();
+        $memorized = self::getContainer()->get(MemorizedBlueprintCatalog::class);
+
+        $this->assertEquals($this->catalog()->recipeFor(self::NITROGEN_FUEL_BLOCK), $memorized->recipeFor(self::NITROGEN_FUEL_BLOCK));
+        $this->assertNull($memorized->recipeFor(self::SYNTHETIC_PRODUCT));
     }
 
     public function testManufacturingRecipeOfNitrogenFuelBlockIsReadFromTheSde(): void

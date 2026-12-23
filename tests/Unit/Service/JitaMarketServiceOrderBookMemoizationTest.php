@@ -85,7 +85,7 @@ final class JitaMarketServiceOrderBookMemoizationTest extends TestCase
         $this->assertSame([], $this->service->getBuyOrders(self::PYERITE));
     }
 
-    public function testSeesAnOrderBookStoredAfterAnEmptyRead(): void
+    public function testSeesAnOrderBookStoredAfterAnEmptyReadOnceTheMemoryIsReset(): void
     {
         $emptyCache = new ReadCountingCachePool();
         $service = $this->createJitaMarketService(
@@ -98,6 +98,7 @@ final class JitaMarketServiceOrderBookMemoizationTest extends TestCase
         $item = $emptyCache->getItem(self::SELL_ORDER_BOOK_KEY);
         $item->set([self::TRITANIUM => [['price' => 5.5, 'volume' => 10]]]);
         $emptyCache->save($item);
+        $service->reset();
 
         $this->assertSame(5.5, $service->getPrice(self::TRITANIUM));
     }
