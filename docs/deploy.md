@@ -101,6 +101,16 @@ Prérequis : Docker Compose ≥ 2.17 (`up --wait-timeout`), `flock` (util-linux)
    ```
    Cette clé ne peut rien faire d'autre que lancer `bin/deploy` avec une version validée.
 4. Récupérer l'empreinte d'hôte : `ssh-keyscan -t ed25519 <host>`.
+5. Swap de 2 Go (sans swap, un pic mémoire tue un conteneur au lieu de ralentir) :
+   ```
+   sudo fallocate -l 2G /swapfile
+   sudo chmod 600 /swapfile
+   sudo mkswap /swapfile
+   sudo swapon /swapfile
+   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+   free -h
+   ```
+   `free -h` doit afficher 2,0Gi sur la ligne `Swap`.
 
 ### GitHub
 
