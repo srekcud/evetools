@@ -302,7 +302,6 @@ export const useSyncStore = defineStore('sync', () => {
     if (tokenData === null || !tokenData.topics.includes(topic)) return false
 
     disconnect()
-    connectionDropped = true
     return openEventSource(tokenData)
   }
 
