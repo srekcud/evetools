@@ -172,7 +172,7 @@ watch(() => props.projectId, projectId => inventionStore.fetchInvention(projectI
             <span class="absolute inset-0 border border-violet-400" />
           </span>
           <b class="font-display text-[12.5px] text-slate-100">{{ bpcTitleOf(step) }}</b>
-          <small class="text-[10.5px] text-slate-400">{{ copyYieldOf(step) ?? '' }}</small>
+          <small class="text-[10.5px] text-slate-400">{{ copyYieldOf(step) ?? '\u00A0' }}</small>
         </div>
 
         <template v-if="step.manufacturing !== null">

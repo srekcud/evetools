@@ -904,8 +904,6 @@ function applyShareLinkShortcut(): void {
         {{ t('groupIndustry.cockpit.unavailable') }}
       </p>
 
-      <ProjectInventionView :project-id="projectId" :bom-items="projectStore.bomItems" :now="flowNow" />
-
       <ProjectIskBand v-if="flowLoaded" :band="iskBand" />
 
       <div data-testid="flow-section-header" class="flex flex-wrap items-center gap-x-4 gap-y-1" :class="flowCollapsed ? 'mb-6' : 'mb-3'">
@@ -994,6 +992,8 @@ function applyShareLinkShortcut(): void {
           />
         </div>
       </div>
+
+      <ProjectInventionView :project-id="projectId" :bom-items="projectStore.bomItems" :now="flowNow" />
 
       <ProjectTransportSection
         v-if="transportShown"
