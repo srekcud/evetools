@@ -281,6 +281,14 @@ describe('Project invention view', () => {
     expect(notes).toContain(locale === 'fr' ? 'décrypteur' : 'decryptor')
   })
 
+  it('keeps the height of the copy yield line while the invention details are still unread', async () => {
+    vi.mocked(apiRequest).mockReturnValue(new Promise(() => undefined))
+    const wrapper = await mountView([inventionLine(), manufacturingLine()])
+
+    const yieldLine = wrapper.find('[data-testid="invention-view-stage-bpc"] small')
+    expect(yieldLine.element.textContent).toBe('\u00A0')
+  })
+
   it('keeps the squares and reports the failure when the invention comparison cannot be read', async () => {
     vi.mocked(apiRequest).mockRejectedValue(new Error('boom'))
     const wrapper = await mountView([inventionLine(), manufacturingLine()])
