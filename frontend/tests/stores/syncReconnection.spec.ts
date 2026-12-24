@@ -64,6 +64,16 @@ async function connectedSyncStore() {
   return syncStore
 }
 
+function grantTheProjectTopicFromTheSecondToken(projectTopic: string): void {
+  const userTopic = '/user/00000000-0000-4000-8000-000000000787/sync/corporation-assets'
+  let tokenRequests = 0
+  vi.stubGlobal('fetch', vi.fn(async () => {
+    tokenRequests += 1
+    const topics = tokenRequests === 1 ? [userTopic] : [userTopic, projectTopic]
+    return new Response(JSON.stringify({ token: 'mercure-jwt', topics, hubUrl: '/.well-known/mercure' }), { status: 200 })
+  }))
+}
+
 beforeEach(() => {
   setActivePinia(createPinia())
   FakeEventSource.instances = []
@@ -163,6 +173,31 @@ describe('sync store, reconnection catch-up', () => {
     dropAndBrowserRetry()
 
     expect(syncStore.reconnectedAt).toBeGreaterThan(firstReconnection as number)
+  })
+
+  it('does not flag the open that follows a project topic subscription as a reconnection', async () => {
+    const projectTopic = '/group-project/project-1567/events'
+    grantTheProjectTopicFromTheSecondToken(projectTopic)
+    const syncStore = await connectedSyncStore()
+    const sourcesBeforeSubscription = FakeEventSource.instances.length
+
+    await syncStore.ensureGroupProjectSubscribed('project-1567')
+    expect(FakeEventSource.instances.length).toBe(sourcesBeforeSubscription + 1)
+    lastEventSource().onopen?.()
+
+    expect(syncStore.reconnectedAt).toBeNull()
+  })
+
+  it('still flags a reconnection when the connection opened for a project topic is lost', async () => {
+    const projectTopic = '/group-project/project-1567/events'
+    grantTheProjectTopicFromTheSecondToken(projectTopic)
+    const syncStore = await connectedSyncStore()
+    await syncStore.ensureGroupProjectSubscribed('project-1567')
+    lastEventSource().onopen?.()
+
+    dropAndBrowserRetry()
+
+    expect(syncStore.reconnectedAt).not.toBeNull()
   })
 
   it('does not flag a reconnection when no drop happened between two opens', async () => {

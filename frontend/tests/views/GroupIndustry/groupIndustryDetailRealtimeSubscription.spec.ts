@@ -152,6 +152,36 @@ describe('project page realtime subscription', () => {
     expect(callsTo(BOM_PATH)).toBeGreaterThan(bomLoadsAfterMount)
   })
 
+  it('does not reload the flow when the connection opened for the project comes up', async () => {
+    answerTokenRequests({ topics: [OTHER_PROJECT_TOPIC] }, { topics: [OTHER_PROJECT_TOPIC, PROJECT_TOPIC] })
+    await connectBeforeTheProjectExists()
+    await openProjectPage()
+    const loadsBeforeTheConnectionOpens = vi.mocked(apiRequest).mock.calls.length
+
+    currentEventSource().onopen?.()
+    await flushPromises()
+
+    expect(vi.mocked(apiRequest).mock.calls).toHaveLength(loadsBeforeTheConnectionOpens)
+  })
+
+  it('reloads the flow once the connection of the project is lost and comes back', async () => {
+    answerTokenRequests({ topics: [OTHER_PROJECT_TOPIC] }, { topics: [OTHER_PROJECT_TOPIC, PROJECT_TOPIC] })
+    await connectBeforeTheProjectExists()
+    await openProjectPage()
+    currentEventSource().onopen?.()
+    await flushPromises()
+    const bomLoadsBeforeTheDrop = callsTo(BOM_PATH)
+
+    const projectConnection = currentEventSource()
+    projectConnection.readyState = 0
+    projectConnection.onerror?.(new Event('error'))
+    projectConnection.readyState = 1
+    projectConnection.onopen?.()
+    await flushPromises()
+
+    expect(callsTo(BOM_PATH)).toBeGreaterThan(bomLoadsBeforeTheDrop)
+  })
+
   it('keeps the connection and asks for no new token when the project topic is already subscribed', async () => {
     answerTokenRequests({ topics: [OTHER_PROJECT_TOPIC, PROJECT_TOPIC] })
     await connectBeforeTheProjectExists()
