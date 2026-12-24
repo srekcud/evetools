@@ -5,7 +5,7 @@ import type { MiningEntry } from '@/stores/ledger'
 import { ASTRAHUS_STRUCTURE_ID, MYSTERY_ORE_TYPE_ID, SCORDITE_TYPE_ID, i18nPlugin, miningEntry } from './miningLedgerHarness'
 
 const UNKNOWN_TEXT = '?Unknown value'
-const UNKNOWN_YIELD_REASON = 'Rendement inconnu : profil de retraitement absent ou illisible'
+const UNKNOWN_YIELD_REASON = 'Unknown yield: reprocessing profile missing or unreadable'
 const ZERO_PATTERN = /^0([.,]0+)?$/
 
 const UNPRICED_ORE = miningEntry({ id: 'unpriced', typeId: MYSTERY_ORE_TYPE_ID, typeName: 'Mystery Ore', quantity: 3_150, usage: 'industry' })
@@ -32,13 +32,13 @@ describe('MiningEntriesTable absent prices', () => {
   it('shows the compressed price as unknown when the entry has none', () => {
     const wrapper = mountTable([UNPRICED_ORE])
 
-    expect(cell(wrapper, 0, 'Compress').text()).toBe(UNKNOWN_TEXT)
+    expect(cell(wrapper, 0, 'Compressed').text()).toBe(UNKNOWN_TEXT)
   })
 
   it('shows the reprocess value as unknown with the unknown yield as reason when the yield is unknown', () => {
     const wrapper = mountTable([UNPRICED_ORE])
 
-    const reprocess = cell(wrapper, 0, 'Reproc.')
+    const reprocess = cell(wrapper, 0, 'Reprocessed')
     expect(reprocess.text()).toContain('?')
     expect(reprocess.get('[title]').attributes('title')).toBe(UNKNOWN_YIELD_REASON)
   })
@@ -52,8 +52,8 @@ describe('MiningEntriesTable absent prices', () => {
   it('shows an explicit zero, not unknown, for prices that are really zero', () => {
     const wrapper = mountTable([WORTHLESS_ORE])
 
-    expect(cell(wrapper, 0, 'Compress').text()).toMatch(ZERO_PATTERN)
-    expect(cell(wrapper, 0, 'Reproc.').text()).toMatch(ZERO_PATTERN)
+    expect(cell(wrapper, 0, 'Compressed').text()).toMatch(ZERO_PATTERN)
+    expect(cell(wrapper, 0, 'Reprocessed').text()).toMatch(ZERO_PATTERN)
     expect(cell(wrapper, 0, 'Structure').text()).toMatch(ZERO_PATTERN)
   })
 })
