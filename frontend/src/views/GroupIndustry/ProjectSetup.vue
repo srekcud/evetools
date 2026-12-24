@@ -19,7 +19,7 @@ import {
 } from '@/components/group-industry/projectSetup'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import { useProjectSetupStore } from '@/stores/group-industry/projectSetup'
-import type { UpdateGroupProjectInput } from '@/stores/group-industry/types'
+import type { GroupProject, UpdateGroupProjectInput } from '@/stores/group-industry/types'
 import { projectRefusalMessage } from '@/utils/projectRefusal'
 
 const { t } = useI18n()
@@ -53,24 +53,30 @@ function openProjectPage(): void {
   void router.push({ name: 'industry-project', params: { id: projectId.value } })
 }
 
-function canRunSetup(): boolean {
-  const current = project.value
-  if (current === null) return false
-  if (current.myRole !== 'owner' && current.myRole !== 'admin') return false
-  return current.status === 'draft' || (stationsOnly.value && current.status !== 'completed')
+function canRunSetup(candidate: GroupProject | null | undefined = project.value): boolean {
+  if (candidate === null || candidate === undefined) return false
+  if (candidate.myRole !== 'owner' && candidate.myRole !== 'admin') return false
+  return candidate.status === 'draft' || (stationsOnly.value && candidate.status !== 'completed')
+}
+
+function readSetupData(): Promise<unknown> {
+  return Promise.all([
+    setupStore.fetchWorkStations(projectId.value),
+    stationsOnly.value ? Promise.resolve() : setupStore.fetchSourcingDecisions(projectId.value),
+  ])
 }
 
 onMounted(async () => {
-  await projectStore.fetchProjectDetail(projectId.value)
+  const knownRunnable = canRunSetup(projectStore.myProjects.find(known => known.id === projectId.value))
+  const projectDetail = projectStore.fetchProjectDetail(projectId.value)
+  const earlyReads = knownRunnable ? readSetupData() : null
+  await projectDetail
   if (!canRunSetup()) {
     void router.replace({ name: 'industry-project', params: { id: projectId.value } })
     return
   }
   isReady.value = true
-  await Promise.all([
-    setupStore.fetchWorkStations(projectId.value),
-    stationsOnly.value ? Promise.resolve() : setupStore.fetchSourcingDecisions(projectId.value),
-  ])
+  await (earlyReads ?? readSetupData())
 })
 
 async function updateSourcingPicks(picks: SourcingPicks): Promise<void> {
