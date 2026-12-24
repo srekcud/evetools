@@ -8,6 +8,7 @@ import { apiRequest } from '@/services/api'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem } from '@/stores/group-industry/types'
 import { present } from '../../present'
+import { answerWithNoPurchaseSuggestion } from './contributeModalApiAnswers'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -85,7 +86,7 @@ const ISOGEN_AT_ZERO_PRICE = materialBomItem({
 })
 
 async function openModalFor(bomItem: BomItem): Promise<VueWrapper> {
-  vi.mocked(apiRequest).mockResolvedValue({})
+  vi.mocked(apiRequest).mockImplementation(answerWithNoPurchaseSuggestion as typeof apiRequest)
   useGroupProjectStore().bomItems = [MORPHITE_WITHOUT_PRICE, TRITANIUM_WITH_PRICE, ISOGEN_AT_ZERO_PRICE]
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, fr } })
   const wrapper = mount(ContributeModal, {
