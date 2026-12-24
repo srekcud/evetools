@@ -2,6 +2,7 @@
 import { computed, reactive, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import StructureSearch from '@/components/common/StructureSearch.vue'
 import MiningBoostFitField, { type MiningBoostFit } from '@/components/mining-operation/MiningBoostFitField.vue'
 import { useReprocessingProfile } from '@/composables/useReprocessingProfile'
 import { authFetch, safeJsonParse } from '@/services/api'
@@ -25,8 +26,6 @@ const MARKETS: MiningValuationMarket[] = ['jita', 'structure']
 const SIDES: MiningValuationSide[] = ['buy', 'sell']
 const FULL_PERCENT = 100
 const STRUCTURE_SEARCH_MIN_LENGTH = 3
-const STRUCTURE_SEARCH_DELAY_MILLISECONDS = 300
-const DROPDOWN_CLOSE_DELAY_MILLISECONDS = 200
 const YIELD_DISPLAY_DIGITS = 2
 
 const props = defineProps<{
@@ -60,11 +59,6 @@ const form = reactive({
 })
 const yieldText = ref('')
 const yieldEdited = ref(false)
-const structureQuery = ref('')
-const structureResults = ref<StructureSearchResult[]>([])
-const searchingStructures = ref(false)
-const structureDropdownOpen = ref(false)
-let searchTimeout: ReturnType<typeof setTimeout> | null = null
 
 const eachForThemselves = computed(() => props.splitMode === 'each_for_themselves')
 const cutsDisabled = computed(() => !props.editable || eachForThemselves.value)
@@ -139,31 +133,17 @@ function resetFromSettings(): void {
   yieldEdited.value = false
 }
 
-async function searchStructures(query: string): Promise<void> {
-  searchingStructures.value = true
-  try {
-    const response = await authFetch(`/api/shopping-list/search-structures?q=${encodeURIComponent(query)}`)
-    if (response.ok) {
-      structureResults.value = (await safeJsonParse<{ results: StructureSearchResult[] }>(response)).results
-      structureDropdownOpen.value = true
-    }
-  } catch (cause) {
-    console.error('Structure search failed:', cause)
-  } finally {
-    searchingStructures.value = false
+async function searchStructures(query: string): Promise<StructureSearchResult[]> {
+  const response = await authFetch(`/api/shopping-list/search-structures?q=${encodeURIComponent(query)}`)
+  if (!response.ok) {
+    throw new Error(`Structure search failed with status ${response.status}`)
   }
+  return (await safeJsonParse<{ results: StructureSearchResult[] }>(response)).results
 }
 
 function selectStructure(structure: StructureSearchResult): void {
   form.structureId = structure.id
   form.structureName = structure.name
-  structureQuery.value = ''
-  structureResults.value = []
-  structureDropdownOpen.value = false
-}
-
-function closeStructureDropdownSoon(): void {
-  setTimeout(() => { structureDropdownOpen.value = false }, DROPDOWN_CLOSE_DELAY_MILLISECONDS)
 }
 
 watch(() => JSON.stringify(props.settings), resetFromSettings)
@@ -178,14 +158,6 @@ watch(
   { immediate: true },
 )
 
-watch(structureQuery, (query) => {
-  if (searchTimeout !== null) clearTimeout(searchTimeout)
-  if (query.length < STRUCTURE_SEARCH_MIN_LENGTH) {
-    structureResults.value = []
-    return
-  }
-  searchTimeout = setTimeout(() => searchStructures(query), STRUCTURE_SEARCH_DELAY_MILLISECONDS)
-})
 </script>
 
 <template>
@@ -214,21 +186,24 @@ watch(structureQuery, (query) => {
         <p v-if="form.structureName !== null" class="mb-1 truncate font-mono text-xs text-cyan-200" :title="form.structureName">{{ form.structureName }}</p>
         <template v-if="editable">
           <label :for="ids.structure" class="sr-only">{{ t('ledger.mining.structureLabel') }}</label>
-          <input
-            :id="ids.structure"
-            v-model="structureQuery"
-            type="text"
-            class="w-full rounded-sm border border-slate-700 bg-slate-950 px-2 py-1 text-sm text-slate-100"
+          <StructureSearch
+            :search="searchStructures"
+            :item-key="structure => structure.id"
+            :item-label="structure => structure.name"
+            :input-id="ids.structure"
+            :label="t('ledger.mining.structureLabel')"
             :placeholder="t('miningOperation.valuation.structureSearch')"
-            @focus="structureDropdownOpen = true"
-            @blur="closeStructureDropdownSoon"
+            :min-length="STRUCTURE_SEARCH_MIN_LENGTH"
+            input-class="w-full rounded-sm border border-slate-700 bg-slate-950 px-2 py-1 text-sm text-slate-100"
+            list-class="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-sm border border-slate-700 bg-slate-900"
+            option-class="block w-full truncate px-2 py-1 text-left text-sm text-slate-200 hover:bg-slate-800 cursor-pointer"
+            active-option-class="bg-slate-800"
+            @select="selectStructure"
           >
-          <LoadingSpinner v-if="searchingStructures" size="sm" class="absolute right-2 top-3 text-cyan-400" />
-          <ul v-if="structureDropdownOpen && structureResults.length > 0" class="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-sm border border-slate-700 bg-slate-900">
-            <li v-for="structure in structureResults" :key="structure.id">
-              <button type="button" class="block w-full truncate px-2 py-1 text-left text-sm text-slate-200 hover:bg-slate-800" :title="structure.name" @mousedown.prevent="selectStructure(structure)">{{ structure.name }}</button>
-            </li>
-          </ul>
+            <template #adornments="{ isSearching }">
+              <LoadingSpinner v-if="isSearching" size="sm" class="absolute right-2 top-1/2 -translate-y-1/2 text-cyan-400" />
+            </template>
+          </StructureSearch>
         </template>
       </div>
     </fieldset>
