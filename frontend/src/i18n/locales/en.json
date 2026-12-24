@@ -11,6 +11,11 @@
     "summaryBand": {
       "partial": "partial: {count} without value"
     },
+    "combobox": {
+      "results": "{count} result | {count} results",
+      "noResults": "No results",
+      "structureSearchFailed": "The structure search failed. Try again."
+    },
     "iskInput": {
       "invalid": "Invalid value: a number, optionally with k, m or b (e.g. 1.5m)"
     },
@@ -2696,6 +2701,7 @@
       "yield": "Yield",
       "structureLabel": "Structure",
       "syncStructure": "Sync structure prices",
+      "syncStructureFailed": "The structure market sync failed. Try again.",
       "usage": {
         "sold": "Sold",
         "corpProject": "Corp project",
@@ -4224,6 +4230,7 @@
     },
     "setup": {
       "crumbProjects": "Projects",
+      "stepBarLabel": "Setup steps",
       "stepProducts": "Products and BPCs",
       "stepStations": "Stations",
       "stepSourcing": "Buy or build, where to buy",

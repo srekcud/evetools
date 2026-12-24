@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<!--
+  Maquette compagnon Intel, 2026-12-23 (v2 : ponts disponibles et danger des pilotes signalés).
+  Cadre des compagnons existants : fenêtre Document Picture-in-Picture avec repli en popup (useDetachedWindow.ts),
+  tailles et libellés du compagnon de minage (miningCompanion.sizes.* : Barre / Compact / Détail, touche D).
+  Ponts : champs de AnsiblexJumpGate (source, destination, alliance propriétaire, isActive, lastSeenAt). Pas de carburant : non connu.
+  « Route » : scope esi-ui.write_waypoint.v1 déjà demandé (OpenInGameButton.vue).
+  Danger : note calculée par evetools depuis les champs documentés de /api/stats de zKillboard (shipsDestroyed, shipsLost, topLists, activepvp). Noms, systèmes et chiffres fictifs ; topologie inventée.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compagnon Intel · maquette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05070a; --panel:#0b0f15; --panel2:#101620; --line:#1c2633; --line2:#273445;
+  --text:#c5cdd8; --dim:#8796a6; --faint:#5b6878; --accent:#00d4ff;
+  --ok:#34d399; --warn:#f59e0b; --hot:#f87171; --hot2:#fb923c; --ansi:#a78bfa; --new:#e879f9;
+  --mono:'Share Tech Mono',ui-monospace,monospace; --display:Rajdhani,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 20% 10%,#0e1a2b 0%,#05070a 55%);color:var(--text);font-family:var(--display);padding:28px 16px 48px}
+.page{max-width:1560px;margin:0 auto}
+.page-title{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.page-title h1{font-size:22px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e2e8f0}
+.page-title span{color:var(--dim);font-size:14px}
+.stage{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.stage-label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+.stage-label b{color:var(--accent);font-weight:600}
+.v2{font:700 9px var(--display);letter-spacing:.08em;background:var(--new);color:#3b0764;padding:1px 4px;margin-left:5px;vertical-align:1px;text-transform:uppercase}
+
+.win{background:var(--panel);position:relative;display:flex;flex-direction:column;overflow:hidden;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  box-shadow:0 0 0 1px #00d4ff40 inset,0 20px 60px #000c}
+.win::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff03 0 1px,transparent 1px 3px);z-index:2}
+.w-bar{width:320px;height:110px}
+.w-compact{width:340px;height:520px}
+.w-detail{width:380px;height:1000px}
+.w-card{width:340px}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:#273445 transparent}
+
+.hdr{padding:10px 12px 8px;display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#0f1b28 0%,var(--panel) 100%);border-bottom:1px solid var(--line)}
+.sys{min-width:0;flex:1}
+.sys p{font-size:17px;font-weight:700;color:#eef2f7;line-height:1.05;display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+.sec{font-family:var(--mono);font-size:12px;font-weight:400}
+.sec.null{color:var(--hot)}
+.sys small{display:block;font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.live{display:inline-flex;align-items:center;gap:5px;color:var(--ok);text-transform:uppercase;letter-spacing:.12em;font-size:10px;font-weight:600}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.sizes{display:flex;gap:2px}
+.sizes button{font-family:var(--display);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:none;border:1px solid var(--line2);padding:1px 5px;cursor:pointer}
+.sizes button.on{color:var(--accent);border-color:#00d4ff80}
+
+.threat{margin:8px 10px 0;display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;padding:7px 8px;
+  background:linear-gradient(90deg,#f8717130,#f871710a);border-left:2px solid var(--hot);color:#fecaca;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%);animation:pulse 2.4s ease-in-out 3}
+.threat .j{font-family:var(--mono);font-size:22px;color:var(--hot);line-height:1;text-align:center}
+.threat .j small{display:block;font-family:var(--display);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#fca5a5}
+.threat .t{min-width:0;font-size:13px;line-height:1.25}
+.threat .t b{color:#fff}
+.threat .t span{display:block;font-size:11.5px;color:#fca5a5cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.threat .side{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.btn{font-family:var(--display);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;cursor:pointer;background:transparent;white-space:nowrap}
+.btn.hot{color:var(--hot);border:1px solid #f8717180}
+.btn.acc{color:var(--accent);border:1px solid #00d4ff66}
+.btn.solid{color:#00141a;background:var(--accent);border:1px solid var(--accent)}
+.btn.sm{font-size:10px;padding:1px 6px}
+@keyframes pulse{50%{box-shadow:0 0 18px #f8717155 inset}}
+
+.dg{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:11px;padding:0 5px;border:1px solid color-mix(in srgb,var(--d) 60%,transparent);color:var(--d);background:color-mix(in srgb,var(--d) 12%,transparent);white-space:nowrap}
+.dg b{font-family:var(--display);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.d-high{--d:var(--hot)}.d-mid{--d:var(--warn)}.d-low{--d:var(--dim)}.d-unk{--d:var(--faint)}
+
+.map{margin:8px 10px 0;background:#070a0f;border:1px solid var(--line);position:relative}
+.map svg{display:block;width:100%;height:auto}
+.map .legend{position:absolute;left:6px;bottom:4px;display:flex;gap:8px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.map .legend i{display:inline-block;width:7px;height:7px;margin-right:3px;vertical-align:0}
+.map .range{position:absolute;right:6px;top:4px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.map .range b{font-family:var(--mono);color:var(--accent);font-weight:400}
+.sysline{margin:4px 10px 0;font-size:11px;color:var(--dim);display:flex;gap:8px;flex-wrap:wrap}
+.sysline b{font-family:var(--mono);font-weight:400;color:var(--text)}
+.sysline b.hot{color:var(--hot)}
+
+.sect{display:flex;align-items:center;gap:6px;margin:10px 10px 4px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+.sect::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#00d4ff60,transparent)}
+.sect .n{font-family:var(--mono);font-weight:400;color:var(--dim);letter-spacing:0}
+
+.feed{padding:0 10px;display:flex;flex-direction:column;gap:3px}
+.w-compact .feed{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#273445 transparent}
+.rep{flex-shrink:0;display:grid;grid-template-columns:38px 1fr auto;gap:8px;align-items:center;padding:4px 6px;border-left:2px solid var(--c);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 12%,transparent),#ffffff03 45%)}
+.rep .age{font-family:var(--mono);font-size:11.5px;color:var(--c)}
+.rep .m{min-width:0}
+.rep .m p{font-size:13px;font-weight:600;color:#e6ebf1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.rep .m p .jmp{font-family:var(--mono);font-weight:400;font-size:11px;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);padding:0 4px;margin-left:4px}
+.rep .m small{display:block;font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rep .m small u{text-decoration:none;border-bottom:1px dotted var(--dim);color:var(--text)}
+.rep .r{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.rep .ch{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.rep.clr{--c:var(--ok)}
+.rep.clr .m p{color:#bbf7d0}
+.rep.old{opacity:.55}
+
+.pilots{padding:0 10px;display:flex;flex-direction:column;gap:3px}
+.pilot{display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;padding:4px 6px 4px 0;border-left:2px solid var(--d);background:linear-gradient(90deg,color-mix(in srgb,var(--d) 10%,transparent),#ffffff03 50%)}
+.pilot img{width:30px;height:30px;display:block;background:#000;margin-left:2px}
+.pilot .who{min-width:0}
+.pilot .who p{font-size:13px;font-weight:600;color:#e6ebf1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.pilot .who p span{font-family:var(--mono);font-weight:400;font-size:11px;color:var(--dim);margin-left:4px}
+.pilot .who small{display:block;font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score{text-align:right;line-height:1}
+.score b{font-family:var(--mono);font-weight:400;font-size:20px;color:var(--d)}
+.score small{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--d);margin-top:2px}
+.meter{grid-column:2/4;height:3px;background:#ffffff10;position:relative;margin-top:2px}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--d)}
+
+.bridges{padding:0 10px;display:flex;flex-direction:column;gap:3px}
+.bridge{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:4px 6px;border-left:2px solid var(--ansi);background:linear-gradient(90deg,#a78bfa18,#ffffff03 50%)}
+.bridge p{font-size:13px;font-weight:600;color:#e6ebf1;white-space:nowrap}
+.bridge p .arrow{color:var(--ansi);margin:0 4px}
+.bridge small{display:block;font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bridge .dist{font-family:var(--mono);font-size:12px;color:var(--ansi);text-align:right}
+.bridge .dist small{font-family:var(--display);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.bridge.warn{border-left-color:var(--hot)}
+.bridge.warn .dist{color:var(--hot)}
+.bridge.stale{border-left-color:var(--faint);opacity:.55}
+
+.chars{padding:0 10px;display:flex;flex-direction:column;gap:3px}
+.char{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:3px 6px 3px 0;background:#ffffff05}
+.char img{width:28px;height:28px;display:block;background:#000}
+.char p{font-size:13px;font-weight:600;color:#e6ebf1}
+.char small{font-size:11.5px;color:var(--dim);font-family:var(--mono)}
+.char .d{font-family:var(--mono);font-size:12px;text-align:right}
+
+.foot{margin-top:auto;border-top:1px solid var(--line);padding:6px 10px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--dim);background:#080b10}
+.foot b{font-family:var(--mono);font-weight:400;color:var(--text)}
+.foot .ok{color:var(--ok)}
+
+.bar-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:6px 12px;gap:4px}
+.bar-top{display:flex;align-items:center;gap:8px}
+.bar-top p{font-size:15px;font-weight:700;color:#eef2f7}
+.bar-threat{display:flex;align-items:center;gap:8px;color:#fecaca;font-size:13.5px;white-space:nowrap;overflow:hidden}
+.bar-threat .j{font-family:var(--mono);font-size:20px;color:var(--hot)}
+.bar-threat b{color:#fff}
+.bar-sub{font-size:11px;color:var(--dim);display:flex;gap:10px}
+
+.card-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px}
+.card-top{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center}
+.card-top img{width:64px;height:64px;display:block;background:#000;clip-path:polygon(0 0,100% 0,100% 78%,78% 100%,0 100%)}
+.card-top p{font-size:17px;font-weight:700;color:#eef2f7;line-height:1.1}
+.card-top small{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.card-top .score b{font-size:30px}
+.kv{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line)}
+.kv div{background:var(--panel2);padding:6px 7px}
+.kv .k{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.kv .v{font-family:var(--mono);font-size:16px;color:#eef2f7}
+.kv .v small{font-size:11px;color:var(--dim)}
+.ships{display:flex;gap:6px;flex-wrap:wrap}
+.ship{display:flex;align-items:center;gap:6px;font-size:12.5px;background:#ffffff06;border:1px solid var(--line2);padding:2px 6px 2px 2px}
+.ship img{width:24px;height:24px;display:block;background:#000}
+.ship span{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border:1px solid var(--line2);color:var(--text)}
+.tag.hot{border-color:#f8717180;color:var(--hot)}
+.src{font-size:11px;color:var(--faint);line-height:1.4}
+
+.notes{max-width:620px;flex:1 1 420px}
+.notes h2{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+.notes ol{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:10px}
+.notes li{counter-increment:n;display:grid;grid-template-columns:24px 1fr;gap:10px;font-size:14.5px;line-height:1.4}
+.notes li::before{content:counter(n);width:22px;height:22px;display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:#000;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%)}
+.notes li b{color:#eef2f7}
+.notes li em{font-style:normal;color:var(--warn)}
+.notes .keep{margin-top:14px;padding:10px 12px;border:1px dashed var(--line2);font-size:13.5px;color:var(--dim);line-height:1.45}
+.notes .keep b{color:var(--text)}
+.col{display:flex;flex-direction:column;gap:28px}
+@media (prefers-reduced-motion:reduce){.threat{animation:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="page-title">
+    <h1>Compagnon Intel</h1>
+    <span>Maquette v2 · ponts disponibles et danger des pilotes signalés <span class="v2">v2</span> = ajouté dans cette version · données fictives</span>
+  </div>
+
+  <div class="stage">
+    <div class="col">
+      <div>
+        <div class="stage-label"><b>Barre</b> · 320 × 110</div>
+        <div class="win w-bar">
+          <div class="bar-body">
+            <div class="bar-top">
+              <p>Q2F-9X</p><span class="sec null">-0.4</span>
+              <span class="live" style="margin-left:auto"><i></i>direct</span>
+              <div class="sizes"><button class="on">B</button><button>C</button><button>D</button></div>
+            </div>
+            <div class="bar-threat"><span class="j">2</span><span>sauts · <b>K7-MDS</b> · 3</span><span class="dg d-high"><b>élevé</b>92</span></div>
+            <div class="bar-sub"><span>il y a <b style="font-family:var(--mono);color:var(--text);font-weight:400">0:42</b></span><span>via 4M-HGL</span><span style="margin-left:auto">🔊 ≤ 3 sauts</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="stage-label"><b>Fiche pilote</b> <span class="v2">v2</span> · clic sur un nom</div>
+        <div class="win w-card">
+          <div class="hdr">
+            <div class="sys"><p>Vex Arden</p><small>Black Talon [BTLN] · Nightfall Coalition [NFC]</small></div>
+            <button class="btn sm acc">Ouvrir en jeu</button>
+          </div>
+          <div class="card-body">
+            <div class="card-top">
+              <img alt="" src="https://images.evetech.net/characters/1/portrait?size=128">
+              <div><p>Danger élevé</p><small>Vu à K7-MDS il y a 0:42 · aldarin.intel</small><small>Standing : <span style="color:var(--hot)">rouge</span></small></div>
+              <div class="score d-high"><b>92</b><small>danger</small></div>
+            </div>
+            <div class="kv">
+              <div><div class="k">Détruits</div><div class="v">412</div></div>
+              <div><div class="k">Perdus</div><div class="v">37</div></div>
+              <div><div class="k">Actif récent</div><div class="v">38 <small>kills</small></div></div>
+            </div>
+            <div>
+              <div class="stage-label" style="margin-bottom:5px">Vaisseaux les plus utilisés</div>
+              <div class="ships">
+                <div class="ship"><img alt="" src="https://images.evetech.net/types/22456/icon?size=32">Sabre <span>21</span></div>
+                <div class="ship"><img alt="" src="https://images.evetech.net/types/29990/icon?size=32">Loki <span>11</span></div>
+                <div class="ship"><img alt="" src="https://images.evetech.net/types/11182/icon?size=32">Cheetah <span>4</span></div>
+              </div>
+            </div>
+            <div class="tags"><span class="tag hot">Interdicteur</span><span class="tag hot">Camp de porte</span></div>
+            <div class="src">Statistiques zKillboard, mises en cache 1 h. « Actif récent » : champ activepvp, à vérifier sur une vraie réponse. Standing tiré des contacts de l'alliance.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="stage-label"><b>Compact</b> · 340 × 520 · taille par défaut</div>
+      <div class="win w-compact">
+        <div class="hdr">
+          <div class="sys"><p>Q2F-9X <span class="sec null">-0.4</span></p><small>Aldarin · Q-ZK2 · Kael Morrow</small></div>
+          <span class="live"><i></i>direct</span>
+          <div class="sizes"><button>B</button><button class="on">C</button><button>D</button></div>
+        </div>
+
+        <div class="threat">
+          <div class="j">2<small>sauts</small></div>
+          <div class="t"><b>3 hostiles · K7-MDS</b><span>Sabre, Loki · via 4M-HGL · il y a 0:42</span></div>
+          <div class="side"><span class="dg d-high"><b>élevé</b>92</span><button class="btn sm hot">Route</button></div>
+        </div>
+
+        <div class="map">
+          <svg viewBox="0 0 320 200" role="img" aria-label="Carte locale, 3 sauts autour de Q2F-9X">
+            <g stroke="#273445" stroke-width="1.2">
+              <line x1="160" y1="100" x2="100" y2="68"/><line x1="160" y1="100" x2="220" y2="70"/><line x1="160" y1="100" x2="150" y2="150"/>
+              <line x1="100" y1="68" x2="42" y2="104"/><line x1="220" y1="70" x2="270" y2="36"/><line x1="220" y1="70" x2="272" y2="120"/>
+              <line x1="150" y1="150" x2="108" y2="182"/><line x1="272" y1="120" x2="302" y2="176"/><line x1="58" y1="30" x2="18" y2="62"/><line x1="42" y1="104" x2="18" y2="62"/>
+            </g>
+            <line x1="160" y1="100" x2="100" y2="68" stroke="#f87171" stroke-width="2"/><line x1="100" y1="68" x2="58" y2="30" stroke="#f87171" stroke-width="2"/>
+            <path d="M160 100 Q 250 170 302 176" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="M220 70 L 314 64" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="M108 182 L 30 168" fill="none" stroke="#5b6878" stroke-width="1.2" stroke-dasharray="2 3"/>
+            <g font-family="Share Tech Mono, monospace" font-size="9" fill="#8796a6">
+              <circle cx="160" cy="100" r="9" fill="none" stroke="#00d4ff" stroke-width="1.5"/><circle cx="160" cy="100" r="4" fill="#00d4ff"/>
+              <text x="172" y="104" fill="#e2e8f0">Q2F-9X</text>
+              <circle cx="100" cy="68" r="4" fill="#5b6878"/><text x="104" y="60">4M-HGL</text>
+              <circle cx="220" cy="70" r="4" fill="#5b6878"/><text x="228" y="80">ZXB-VC</text>
+              <circle cx="150" cy="150" r="4" fill="#34d399"/><text x="158" y="154">0P-F3K</text>
+              <circle cx="58" cy="30" r="10" fill="#f8717133"/><circle cx="58" cy="30" r="5" fill="#f87171"/><text x="70" y="24" fill="#fecaca">K7-MDS 3</text>
+              <circle cx="42" cy="104" r="4" fill="#5b6878"/><text x="6" y="120">9-GBPD</text>
+              <circle cx="270" cy="36" r="5" fill="#f59e0b"/><text x="228" y="30" fill="#fde68a">YZ-LQL 1</text>
+              <circle cx="272" cy="120" r="4" fill="#5b6878"/><text x="270" y="138">X-7OMU</text>
+              <circle cx="108" cy="182" r="4" fill="#5b6878"/><text x="96" y="174">MJ-5F9</text>
+              <circle cx="302" cy="176" r="5" fill="#fb923c"/><text x="262" y="196" fill="#fed7aa">5BTK-M 2</text>
+              <circle cx="18" cy="62" r="4" fill="#5b6878"/>
+              <text x="276" y="58" fill="#c4b5fd">→RF-K9W</text>
+              <text x="8" y="162" fill="#5b6878">→T-IPZB ?</text>
+            </g>
+          </svg>
+          <div class="range">Portée <b>3</b> sauts</div>
+          <div class="legend"><span><i style="background:#f87171"></i>&lt;2 min</span><span><i style="background:#fb923c"></i>&lt;5</span><span><i style="background:#f59e0b"></i>&lt;15</span><span><i style="background:#34d399"></i>clr</span><span><i style="background:#a78bfa"></i>pont</span></div>
+        </div>
+
+        <div class="sect">Rapports <span class="n">5</span></div>
+        <div class="feed">
+          <div class="rep" style="--c:var(--hot)"><span class="age">0:42</span><div class="m"><p>K7-MDS<span class="jmp">2</span></p><small><u>Vex Arden</u>, <u>Moru Tal</u> +1 · Sabre, Loki</small></div><div class="r"><span class="dg d-high"><b>élevé</b>92</span><span class="ch">aldarin.intel</span></div></div>
+          <div class="rep" style="--c:var(--hot2)"><span class="age">3:10</span><div class="m"><p>5BTK-M<span class="jmp">1 pont</span></p><small>2 non identifiés · gate X-7OMU · Stratios</small></div><div class="r"><span class="dg d-unk"><b>inconnu</b>?</span><span class="ch">corp</span></div></div>
+          <div class="rep clr"><span class="age">4:05</span><div class="m"><p>0P-F3K<span class="jmp">1</span></p><small>clr</small></div><div class="r"><span class="ch">aldarin.intel</span></div></div>
+          <div class="rep" style="--c:var(--warn)"><span class="age">9:30</span><div class="m"><p>YZ-LQL<span class="jmp">2</span></p><small><u>Ilse Korvane</u> · Heron</small></div><div class="r"><span class="dg d-low"><b>faible</b>8</span><span class="ch">relais</span></div></div>
+          <div class="rep old" style="--c:var(--faint)"><span class="age">21:00</span><div class="m"><p>MJ-5F9<span class="jmp">2</span></p><small>4 · bulle sur gate</small></div><div class="r"><span class="dg d-mid"><b>moyen</b>55</span><span class="ch">aldarin.intel</span></div></div>
+        </div>
+
+        <div class="foot"><span class="ok">● Chatlogs : <b>2</b> canaux</span><span>Relais : <b>6</b> membres</span><span style="color:var(--ansi)">Ponts : <b>2</b> à 0 saut</span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="stage-label"><b>Détail</b> · 380 × 1000</div>
+      <div class="win w-detail">
+        <div class="hdr">
+          <div class="sys"><p>Q2F-9X <span class="sec null">-0.4</span></p><small>Aldarin · Q-ZK2 · Kael Morrow</small></div>
+          <span class="live"><i></i>direct</span>
+          <div class="sizes"><button>B</button><button>C</button><button class="on">D</button></div>
+        </div>
+        <div class="threat">
+          <div class="j">2<small>sauts</small></div>
+          <div class="t"><b>3 hostiles · K7-MDS</b><span>Sabre, Loki · via 4M-HGL · il y a 0:42</span></div>
+          <div class="side"><span class="dg d-high"><b>élevé</b>92</span><button class="btn sm hot">Route</button></div>
+        </div>
+        <div class="map">
+          <svg viewBox="0 0 320 200" role="img" aria-label="Carte locale, 3 sauts autour de Q2F-9X">
+            <g stroke="#273445" stroke-width="1.2">
+              <line x1="160" y1="100" x2="100" y2="68"/><line x1="160" y1="100" x2="220" y2="70"/><line x1="160" y1="100" x2="150" y2="150"/>
+              <line x1="100" y1="68" x2="42" y2="104"/><line x1="220" y1="70" x2="270" y2="36"/><line x1="220" y1="70" x2="272" y2="120"/>
+              <line x1="150" y1="150" x2="108" y2="182"/><line x1="272" y1="120" x2="302" y2="176"/><line x1="58" y1="30" x2="18" y2="62"/><line x1="42" y1="104" x2="18" y2="62"/>
+            </g>
+            <line x1="160" y1="100" x2="100" y2="68" stroke="#f87171" stroke-width="2"/><line x1="100" y1="68" x2="58" y2="30" stroke="#f87171" stroke-width="2"/>
+            <path d="M160 100 Q 250 170 302 176" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="M220 70 L 314 64" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="M108 182 L 30 168" fill="none" stroke="#5b6878" stroke-width="1.2" stroke-dasharray="2 3"/>
+            <g font-family="Share Tech Mono, monospace" font-size="9" fill="#8796a6">
+              <circle cx="160" cy="100" r="9" fill="none" stroke="#00d4ff" stroke-width="1.5"/><circle cx="160" cy="100" r="4" fill="#00d4ff"/>
+              <text x="172" y="104" fill="#e2e8f0">Q2F-9X</text>
+              <circle cx="100" cy="68" r="4" fill="#5b6878"/><text x="104" y="60">4M-HGL</text>
+              <circle cx="220" cy="70" r="4" fill="#5b6878"/><text x="228" y="80">ZXB-VC</text>
+              <circle cx="150" cy="150" r="4" fill="#34d399"/><text x="158" y="154">0P-F3K</text>
+              <circle cx="58" cy="30" r="10" fill="#f8717133"/><circle cx="58" cy="30" r="5" fill="#f87171"/><text x="70" y="24" fill="#fecaca">K7-MDS 3</text>
+              <circle cx="42" cy="104" r="4" fill="#5b6878"/><text x="6" y="120">9-GBPD</text>
+              <circle cx="270" cy="36" r="5" fill="#f59e0b"/><text x="228" y="30" fill="#fde68a">YZ-LQL 1</text>
+              <circle cx="272" cy="120" r="4" fill="#5b6878"/><text x="270" y="138">X-7OMU</text>
+              <circle cx="108" cy="182" r="4" fill="#5b6878"/><text x="96" y="174">MJ-5F9</text>
+              <circle cx="302" cy="176" r="5" fill="#fb923c"/><text x="262" y="196" fill="#fed7aa">5BTK-M 2</text>
+              <circle cx="18" cy="62" r="4" fill="#5b6878"/>
+              <text x="276" y="58" fill="#c4b5fd">→RF-K9W</text>
+              <text x="8" y="162" fill="#5b6878">→T-IPZB ?</text>
+            </g>
+          </svg>
+          <div class="range">Portée <b>3</b> sauts</div>
+          <div class="legend"><span><i style="background:#f87171"></i>&lt;2 min</span><span><i style="background:#fb923c"></i>&lt;5</span><span><i style="background:#f59e0b"></i>&lt;15</span><span><i style="background:#34d399"></i>clr</span><span><i style="background:#a78bfa"></i>pont</span></div>
+        </div>
+        <div class="sysline">Q2F-9X, dernière heure : <b>42</b> sauts · <b class="hot">3</b> vaisseaux · <b>1</b> capsule · <b>118</b> PNJ</div>
+
+        <div class="scroll">
+        <div class="sect">Hostiles signalés <span class="n">4</span> <span class="v2">v2</span></div>
+        <div class="pilots">
+          <div class="pilot d-high"><img alt="" src="https://images.evetech.net/characters/1/portrait?size=64"><div class="who"><p>Vex Arden<span>[BTLN]</span></p><small>K7-MDS · Sabre · 412 détruits · 37 perdus</small></div><div class="score"><b>92</b><small>élevé</small></div></div>
+          <div class="pilot d-mid"><img alt="" src="https://images.evetech.net/characters/1/portrait?size=64"><div class="who"><p>Moru Tal<span>[BTLN]</span></p><small>K7-MDS · Loki · 96 détruits · 41 perdus</small></div><div class="score"><b>63</b><small>moyen</small></div></div>
+          <div class="pilot d-low"><img alt="" src="https://images.evetech.net/characters/1/portrait?size=64"><div class="who"><p>Ilse Korvane<span>[KRVN]</span></p><small>YZ-LQL · Heron · 3 détruits · 19 perdus</small></div><div class="score"><b>8</b><small>faible</small></div></div>
+          <div class="pilot d-unk"><img alt="" src="https://images.evetech.net/characters/1/portrait?size=64"><div class="who"><p>Sable Quorne<span>[?]</span></p><small>K7-MDS · aucune donnée zKillboard</small></div><div class="score"><b>?</b><small>inconnu</small></div></div>
+        </div>
+
+        <div class="sect">Ponts disponibles · portée 3 <span class="n">3</span> <span class="v2">v2</span></div>
+        <div class="bridges">
+          <div class="bridge"><div><p>Q2F-9X<span class="arrow">⇄</span>5BTK-M</p><small>Aldarin Holdings · vu il y a 2 j · arrivée à 1 rapport</small></div><div class="dist">0<small> saut</small></div></div>
+          <div class="bridge"><div><p>ZXB-VC<span class="arrow">⇄</span>RF-K9W</p><small>Aldarin Holdings · vu il y a 2 j · arrivée calme</small></div><div class="dist">1<small> saut</small></div></div>
+          <div class="bridge stale"><div><p>MJ-5F9<span class="arrow">⇄</span>T-IPZB</p><small>plus vu depuis 9 j · peut-être détruit</small></div><div class="dist">2<small> sauts</small></div></div>
+        </div>
+
+        <div class="sect">Rapports <span class="n">5</span></div>
+        <div class="feed">
+          <div class="rep" style="--c:var(--hot)"><span class="age">0:42</span><div class="m"><p>K7-MDS<span class="jmp">2</span></p><small><u>Vex Arden</u>, <u>Moru Tal</u> +1 · Sabre, Loki</small></div><div class="r"><span class="dg d-high"><b>élevé</b>92</span><span class="ch">aldarin.intel</span></div></div>
+          <div class="rep" style="--c:var(--hot2)"><span class="age">3:10</span><div class="m"><p>5BTK-M<span class="jmp">1 pont</span></p><small>2 non identifiés · gate X-7OMU · Stratios</small></div><div class="r"><span class="dg d-unk"><b>inconnu</b>?</span><span class="ch">corp</span></div></div>
+          <div class="rep clr"><span class="age">4:05</span><div class="m"><p>0P-F3K<span class="jmp">1</span></p><small>clr</small></div><div class="r"><span class="ch">aldarin.intel</span></div></div>
+        </div>
+
+        <div class="sect">Mes personnages <span class="n">3</span></div>
+        <div class="chars">
+          <div class="char"><img alt="" src="https://images.evetech.net/characters/1/portrait?size=64"><div><p>Kael Morrow</p><small>Q2F-9X · en vol</small></div><span class="d" style="color:var(--hot)">2 sauts</span></div>
+          <div class="char"><img alt="" src="https://images.evetech.net/characters/1/portrait?size=64"><div><p>Kael Morrow II</p><small>ZXB-VC · docké</small></div><span class="d" style="color:var(--warn)">1 saut</span></div>
+          <div class="char"><img alt="" src="https://images.evetech.net/characters/1/portrait?size=64"><div><p>Kael Industries</p><small>MJ-5F9 · docké</small></div><span class="d" style="color:var(--dim)">calme</span></div>
+        </div>
+
+        </div>
+        <div class="foot"><span class="ok">● Chatlogs : <b>2</b> canaux</span><span>Relais : <b>6</b> membres</span><span>🔊 ≤ 3 sauts · push ≤ 1</span></div>
+      </div>
+    </div>
+
+    <div class="notes">
+      <h2>Lecture</h2>
+      <ol>
+        <li><div><b>Même fenêtre que les autres compagnons.</b> « Détacher » (touche D), Picture-in-Picture au premier plan, popup en repli, tailles Barre / Compact / Détail.</div></li>
+        <li><div><b>Ponts disponibles</b> <span class="v2">v2</span>. Tracés en violet sur la carte, listés en Détail avec la distance depuis le perso. Le nombre de sauts d'un rapport compte les ponts (« 1 pont »). Un pont dont l'arrivée a un rapport récent est signalé. Un pont plus vu depuis plusieurs jours est grisé et sorti du calcul. Le carburant n'est pas affiché : l'ESI ne le donne qu'à la corpo propriétaire.</div></li>
+        <li><div><b>Danger des pilotes</b> <span class="v2">v2</span>. Note de 0 à 100 calculée par evetools (part des vaisseaux détruits, activité récente, type de vaisseaux) par pilote nommé dans un rapport, et la plus haute sur la menace en tête. Élevé, moyen ou faible ; « inconnu » quand zKillboard n'a rien ou que le pilote n'est pas nommé, jamais 0 par défaut.</div></li>
+        <li><div><b>Fiche pilote</b> <span class="v2">v2</span>. Clic sur un nom : corpo et alliance, vaisseaux détruits et perdus, activité récente, vaisseaux les plus utilisés et repères tirés de ces vaisseaux (interdicteur, camp de porte). Pas de part en solo ni d'heures d'activité : il faudrait lire les killmails un par un.</div></li>
+        <li><div><b>Deux sources d'intel.</b> Logs de chat lus dans ce navigateur, et relais des rapports des membres de la corpo. Les fichiers restent sur le PC.</div></li>
+        <li><div><b>Route</b> pose l'itinéraire en jeu avec le scope de waypoint déjà demandé (même mécanique que « Ouvrir en jeu »).</div></li>
+      </ol>
+      <div class="keep"><b>À trancher ou vérifier avant les issues :</b><br>
+        · <em>zKillboard</em> : conditions lues (User-Agent identifiant, cache, Retry-After, pas de scraping). Le contenu d'activepvp reste à vérifier sur une vraie réponse.<br>
+        · <em>Standing rouge / neutre / bleu</em> : il faut les contacts de l'alliance ou de la corpo, scope pas encore demandé (à cocher aussi sur l'application CCP). Sans lui, la fiche affiche seulement corpo et alliance.<br>
+        · <em>Calcul des sauts</em> : SdeJumpDistances ignore aujourd'hui les ponts.<br>
+        · <em>Relecture des logs</em> quand l'onglet principal est caché et que seule la fenêtre PiP est visible.</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

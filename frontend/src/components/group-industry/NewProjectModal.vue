@@ -3,6 +3,7 @@ import DataTable from '@/components/common/DataTable.vue'
 import { ref, computed, watch, useId, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useEveImages } from '@/composables/useEveImages'
+import { useCombobox } from '@/composables/useCombobox'
 import { DEFAULT_MINIMUM_OUTSIDE_SAVING, useProjectsStore } from '@/stores/industry/projects'
 import { useBlacklistStore } from '@/stores/industry/blacklist'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
@@ -136,12 +137,22 @@ function onItemLevelInput() {
   selectedItemBlueprintSource.value = null
 }
 
-function onSearchBlur() {
-  // Delay to allow mousedown on dropdown items to register first
-  setTimeout(() => {
-    showDropdown.value = false
-  }, 200)
-}
+const productSearchResults = computed(() => projectsStore.searchResults)
+
+const {
+  inputAttributes: searchInputAttributes,
+  listboxAttributes: searchListboxAttributes,
+  statusMessage: searchStatusMessage,
+  optionAttributes: searchOptionAttributes,
+  isActive: isSearchOptionActive,
+  onKeydown: onSearchKeydown,
+  onBlur: onSearchBlur,
+} = useCombobox({
+  items: productSearchResults,
+  isOpen: showDropdown,
+  label: () => t('groupIndustry.modals.newProject.searchPlaceholder'),
+  onSelect: selectSearchResult,
+})
 
 function onSearchFocus() {
   if (projectsStore.searchResults.length > 0 && !selectedItem.value) {
@@ -704,6 +715,7 @@ function handleClose() {
             <div class="flex-1 relative">
               <input
                 v-model="searchQuery"
+                v-bind="searchInputAttributes"
                 type="text"
                 :aria-label="t('groupIndustry.modals.newProject.searchPlaceholder')"
                 :placeholder="t('groupIndustry.modals.newProject.searchPlaceholder')"
@@ -711,6 +723,7 @@ function handleClose() {
                 @input="onSearchInput"
                 @focus="onSearchFocus"
                 @blur="onSearchBlur"
+                @keydown="onSearchKeydown"
               />
               <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -718,13 +731,20 @@ function handleClose() {
               <!-- Search results dropdown -->
               <div
                 v-if="showDropdown && projectsStore.searchResults.length > 0"
+                v-bind="searchListboxAttributes"
                 class="absolute z-20 w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg shadow-xl max-h-60 overflow-y-auto"
+                @mousedown.prevent
               >
-                <button
-                  v-for="result in projectsStore.searchResults"
+                <div
+                  v-for="(result, index) in projectsStore.searchResults"
                   :key="result.typeId"
-                  class="w-full px-4 py-2.5 text-left hover:bg-slate-700 text-sm flex items-center gap-3 transition-colors"
-                  @mousedown.prevent="selectSearchResult(result)"
+                  v-bind="searchOptionAttributes(index)"
+                  role="option"
+                  tabindex="-1"
+                  :aria-selected="isSearchOptionActive(index)"
+                  @keydown.enter.self.stop.prevent="selectSearchResult(result)"
+                  :class="['w-full px-4 py-2.5 text-left hover:bg-slate-700 text-sm flex items-center gap-3 transition-colors cursor-pointer', { 'bg-slate-700': isSearchOptionActive(index) }]"
+                  @click="selectSearchResult(result)"
                 >
                   <img
                     :src="getTypeIconUrl(result.typeId, 32)"
@@ -737,8 +757,9 @@ function handleClose() {
                     v-if="result.isT2"
                     class="text-xs font-semibold uppercase tracking-wider px-1.5 py-0.5 bg-blue-500/20 text-blue-400 rounded-sm"
                   >T2</span>
-                </button>
+                </div>
               </div>
+              <p role="status" class="sr-only">{{ searchStatusMessage }}</p>
             </div>
             <FormField :label="t('groupIndustry.modals.newProject.meLabel')" class="w-20 flex-shrink-0">
               <template #default="{ id }">

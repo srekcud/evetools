@@ -82,7 +82,7 @@ describe('FavoriteSystemsConfig courier hub', () => {
     await flushPromises()
     const result = wrapper.find(`[data-testid="courier-hub-result-${AMARR_SOLAR_SYSTEM_ID}"]`)
     expect(result.exists()).toBe(true)
-    if (result.exists()) await result.trigger('mousedown')
+    if (result.exists()) await result.trigger('click')
     await flushPromises()
 
     expect(savedBodies).toEqual([{ courierHubSolarSystemId: AMARR_SOLAR_SYSTEM_ID }])
