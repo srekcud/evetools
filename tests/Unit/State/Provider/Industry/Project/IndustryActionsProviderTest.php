@@ -20,9 +20,9 @@ use App\Industry\Domain\OrderBookCoverage;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Service\Industry\Project\ActionAssessor;
 use App\Service\Industry\Project\ActionQueueSorter;
+use App\Service\Industry\Project\CachedProjectPriceAlertReader;
 use App\Service\Industry\Project\ProjectCockpitCalculator;
 use App\Service\Industry\Project\ProjectPriceAlert;
-use App\Service\Industry\Project\ProjectPriceAlertReader;
 use App\Service\Industry\SellOrders\ProjectSellOrder;
 use App\Service\Industry\SellOrders\ProjectSellOrdersReader;
 use App\Enum\OrderPositionState;
@@ -51,7 +51,7 @@ final class IndustryActionsProviderTest extends TestCase
     private Security&Stub $security;
     private IndustryProjectParticipantRepository&Stub $memberRepository;
     private MarketPrices&Stub $marketPrices;
-    private ProjectPriceAlertReader&Stub $priceAlertReader;
+    private CachedProjectPriceAlertReader&Stub $priceAlertReader;
     private ProjectSellOrdersReader&Stub $sellOrdersReader;
     private User $viewer;
 
@@ -60,7 +60,7 @@ final class IndustryActionsProviderTest extends TestCase
         $this->security = $this->createStub(Security::class);
         $this->memberRepository = $this->createStub(IndustryProjectParticipantRepository::class);
         $this->marketPrices = $this->createStub(MarketPrices::class);
-        $this->priceAlertReader = $this->createStub(ProjectPriceAlertReader::class);
+        $this->priceAlertReader = $this->createStub(CachedProjectPriceAlertReader::class);
         $this->sellOrdersReader = $this->createStub(ProjectSellOrdersReader::class);
         $this->viewer = $this->pilot();
         $this->security->method('getUser')->willReturn($this->viewer);

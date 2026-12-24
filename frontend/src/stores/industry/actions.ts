@@ -39,7 +39,9 @@ export const useIndustryActionsStore = defineStore('industry-actions', () => {
   const error = ref<string | null>(null)
   const count = computed<number | null>(() => (isLoaded.value && error.value === null ? actions.value.length : null))
 
-  async function fetchActions(): Promise<void> {
+  let pendingRead: Promise<void> | null = null
+
+  async function readActions(): Promise<void> {
     try {
       actions.value = await apiRequest<IndustryAction[]>('/industry/actions')
       isLoaded.value = true
@@ -49,6 +51,13 @@ export const useIndustryActionsStore = defineStore('industry-actions', () => {
       isLoaded.value = false
       error.value = e instanceof Error ? e.message : 'Failed to fetch the action queue'
     }
+  }
+
+  function fetchActions(): Promise<void> {
+    pendingRead ??= readActions().finally(() => {
+      pendingRead = null
+    })
+    return pendingRead
   }
 
   watch(() => syncStore.getSyncProgress('industry-project'), () => {
