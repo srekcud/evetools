@@ -2,6 +2,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import type { ChannelReport } from '@/intel/chatLogWatcher'
 import { useIntelReportsStore } from '@/stores/intelReports'
 import { K7_MDS, MJ_5F9 } from './chatLogFixtures'
+import { MINUTE_MS, NOW_MS } from './intelFixtures'
 
 function reportAt(system: ChannelReport['system'], at: number): ChannelReport {
   return {
@@ -57,5 +58,36 @@ describe('intel reports store', () => {
 
     expect(store.reports).toEqual([])
     expect(store.latestForSystem(K7_MDS.id)).toBeNull()
+  })
+
+  it('marks a report as local unless relayed and drops a report whose key is already present, so a relayed copy never replaces a local one', () => {
+    const store = useIntelReportsStore()
+    const local = { ...reportAt(K7_MDS, BASE_TIME), pilots: ['Dras Okoye', 'Ilsa Verhoeven'], hostileCount: 2 }
+    const relayedCopy = { ...local, pilots: ['Ilsa Verhoeven', 'Dras Okoye'], text: '', reporter: '' }
+    const relayedElsewhere = { ...reportAt(MJ_5F9, BASE_TIME + 1000), text: '', reporter: '' }
+
+    store.addReports([local])
+    store.addReports([relayedCopy], 'relay')
+    store.addReports([relayedElsewhere], 'relay')
+    store.addReports([{ ...relayedElsewhere }], 'relay')
+
+    expect(store.reports.map(report => [report.system.id, report.source, report.reporter])).toEqual([
+      [MJ_5F9.id, 'relay', ''],
+      [K7_MDS.id, 'local', 'Dras Okoye'],
+    ])
+  })
+
+  it('prunes only the relayed reports older than the relay lifetime and keeps the local ones', () => {
+    const store = useIntelReportsStore()
+    store.addReports([reportAt(K7_MDS, NOW_MS - 45 * MINUTE_MS)])
+    store.addReports([reportAt(MJ_5F9, NOW_MS - 31 * MINUTE_MS)], 'relay')
+    store.addReports([reportAt(K7_MDS, NOW_MS - 29 * MINUTE_MS)], 'relay')
+
+    store.pruneExpiredRelayed(NOW_MS)
+
+    expect(store.reports.map(report => [report.at, report.source])).toEqual([
+      [NOW_MS - 29 * MINUTE_MS, 'relay'],
+      [NOW_MS - 45 * MINUTE_MS, 'local'],
+    ])
   })
 })

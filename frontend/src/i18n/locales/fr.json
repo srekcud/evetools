@@ -8012,6 +8012,19 @@
       "notificationTitle": "Hostile à {system}",
       "notificationBody": "Signalé dans {channel}"
     },
+    "relay": {
+      "title": "Relais de la corpo",
+      "share": "Partager mes rapports",
+      "shareHint": "Les rapports analysés depuis mes logs de chat partent vers les membres de ma corporation.",
+      "receive": "Recevoir les rapports des membres",
+      "receiveHint": "Les rapports partagés par les membres de ma corporation rejoignent le fil, la carte et les alertes.",
+      "lifetime": "Durée de vie d'un rapport relayé : {minutes} min",
+      "source": "relais",
+      "unsupported": "Le partage demande un navigateur basé sur Chromium (Chrome, Edge) pour lire les logs de chat. Ce navigateur peut tout de même recevoir les rapports.",
+      "sendError": "L'envoi des rapports a échoué : {cause}",
+      "loadError": "La lecture des rapports de la corporation a échoué : {cause}",
+      "privacy": "Seuls les rapports analysés quittent ce PC : système, statut, nombre, pilotes, vaisseaux, canal et heure. Jamais les fichiers, les lignes de texte ni le nom de l'émetteur."
+    },
     "chatLogs": {
       "unsupported": "La lecture des logs de chat EVE demande un navigateur basé sur Chromium (Chrome, Edge). Ce navigateur ne peut pas ouvrir le dossier Chatlogs.",
       "permissionNeeded": "Autorisez la lecture du dossier Chatlogs pour reprendre la lecture des canaux d'intel.",

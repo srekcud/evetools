@@ -33,6 +33,10 @@ function jumpsOf(report: ChannelReport): string {
   return jumps === undefined ? t('intel.unknown') : String(jumps)
 }
 
+function sourceLabelOf(report: ChannelReport): string {
+  return report.source === 'relay' ? t('intel.relay.source') : report.channel
+}
+
 function summaryOf(report: ChannelReport): string {
   if (report.status === 'clear') return t('intel.report.clear')
   const named = report.pilots.join(', ')
@@ -66,7 +70,7 @@ function summaryOf(report: ChannelReport): string {
             </span>
             <span class="block truncate text-xs text-slate-400" :title="summaryOf(report)">{{ summaryOf(report) }}</span>
           </span>
-          <span class="max-w-20 truncate font-display text-xs font-semibold uppercase tracking-wider text-slate-500" :title="report.channel">{{ report.channel }}</span>
+          <span class="max-w-20 truncate font-display text-xs font-semibold uppercase tracking-wider text-slate-500" :title="sourceLabelOf(report)">{{ sourceLabelOf(report) }}</span>
         </button>
       </li>
     </ul>

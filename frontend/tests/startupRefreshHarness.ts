@@ -78,6 +78,11 @@ export async function receiveSyncEvent(syncType: string, status: 'started' | 'in
   await nextTick()
 }
 
+export async function receiveRawMercureMessage(message: object): Promise<void> {
+  FakeEventSource.instances[FakeEventSource.instances.length - 1].onmessage?.(new MessageEvent('message', { data: JSON.stringify(message) }))
+  await nextTick()
+}
+
 export function answerStartupRefresh(syncs: StartupSyncAnswer[], applies = true): void {
   vi.mocked(apiRequest).mockResolvedValue({ applies, syncs })
 }
