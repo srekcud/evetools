@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Api\Industry;
 
 use App\Entity\IndustryProject;
+use App\Entity\IndustryProjectContribution;
+use App\Entity\IndustryProjectSale;
+use App\Enum\ContributionStatus;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
@@ -178,16 +181,45 @@ final class ProjectLifecycleApiTest extends WebTestCase
         self::assertSame([404, 'Project not found'], $this->errorDetail());
     }
 
-    public function testOwnerCannotDeleteAProjectWithAnApprovedContributionOrASale(): void
+    public function testOwnerDeletesAProjectWithAnApprovedContributionAndASale(): void
     {
+        $projectId = $this->ishtarBatch->getId();
+        $this->em->clear();
+
         $this->actAs($this->owner);
+        $this->request('DELETE', '/api/industry/projects/'.$projectId->toRfc4122());
+
+        self::assertResponseStatusCodeSame(204);
+        self::assertSame(0, $this->em->getRepository(IndustryProject::class)->count(['name' => 'Ishtar batch']));
+        self::assertSame(0, $this->em->getRepository(IndustryProjectSale::class)->count(['typeName' => 'Ishtar']));
+        self::assertSame(0, $this->em->getRepository(IndustryProjectContribution::class)->count(['status' => ContributionStatus::Approved]));
+        self::assertSame(1, $this->em->getRepository(IndustryProject::class)->count(['name' => 'Hecate batch']));
+    }
+
+    public function testOwnerDeletesACompletedProject(): void
+    {
+        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->em->flush();
+        $projectId = $this->ishtarBatch->getId();
+        $this->em->clear();
+
+        $this->actAs($this->owner);
+        $this->request('DELETE', '/api/industry/projects/'.$projectId->toRfc4122());
+
+        self::assertResponseStatusCodeSame(204);
+        self::assertSame(0, $this->em->getRepository(IndustryProject::class)->count(['name' => 'Ishtar batch']));
+    }
+
+    public function testAcceptedMemberCannotDeleteACompletedProject(): void
+    {
+        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->em->flush();
+
+        $this->actAs($this->member);
         $this->request('DELETE', $this->projectUri($this->ishtarBatch));
 
-        self::assertResponseStatusCodeSame(400);
-        self::assertSame(
-            [400, 'A completed project, or one with an approved contribution or a sale, cannot be deleted'],
-            $this->errorDetail(),
-        );
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame([403, 'Only the project owner can delete this project'], $this->errorDetail());
         self::assertSame(1, $this->em->getRepository(IndustryProject::class)->count(['name' => 'Ishtar batch']));
     }
 

@@ -58,7 +58,7 @@ Le tableau donne, par ligne : le type, la quantité, la « Valuation », la « M
 - **Vous approuvez une quantité, pas un prix.** La valeur d'un matériau déclaré est le prix Jita du jour d'apport, lu au dépôt et conservé tel quel à la revue. Les autres types portent une valeur saisie, ou le coût réel ESI. Détail : [contributions de groupe](/help?page=calculations/group-contributions).
 - **Certaines contributions n'ont rien à relire.** Un job lié arrive déjà « Approved » avec les badges « Auto-detected » et « ESI ✓ ». Un achat que vous avez lié aussi, tant que vous êtes le seul relecteur ; dès qu'un autre propriétaire ou admin peut relire, il arrive « Pending » comme proposition d'apport, et le bouton se lit « Confirm delivery » : il compte quand le container du projet couvre la quantité, ou quand un autre relecteur confirme à la main (badge « Delivery confirmed by hand », apport non vérifié). Détail : [contributions de groupe](/help?page=calculations/group-contribution-and-distribution).
 - **Doublon.** Si une contribution déclarée et approuvée double une contribution détectée par EVE Tools, la ligne porte « Doublon avec un apport ESI » et « Reject » reste disponible, même approuvée. C'est la seule exception.
-- **Approuvé = verrouillé.** Une contribution approuvée ne se rejette plus : elle entre dans le coût réel et dans les payouts, et le projet ne peut plus être supprimé. Voir [Pourquoi je ne peux plus toucher à une contribution approuvée ?](/help?page=faq/faq).
+- **Approuvé = verrouillé.** Une contribution approuvée ne se rejette plus : elle entre dans le coût réel et dans les payouts. Voir [Pourquoi je ne peux plus toucher à une contribution approuvée ?](/help?page=faq/faq).
 - **Vos propres contributions.** Tant que vous êtes le seul relecteur (aucun autre admin accepté), elles sont approuvées au dépôt. Dès que vous nommez un admin, les suivantes restent « Pending » et seul cet admin peut les relire : on ne relit pas sa propre contribution.
 - **Valeur inconnue.** Une contribution sans prix connu rend inconnus les totaux qui l'incluent, jamais partiels. Le pied de tableau (« Total Engaged Costs », « Approved Value », « Pending Value ») le dit.
 
@@ -106,7 +106,7 @@ Le plan se recalcule à la lecture. Une coche ne compte que tant que le montant 
 Quand tout est vendu, la carte propose « Clôturer le projet » ; l'en-tête propose « Clôturer le projet » tant que la carte porte une autre action. La fenêtre « Clôturer le projet » affiche « Avant de clôturer » : contributions en attente, produits invendus, « Marge finale : … % » (ou « Marge finale inconnue : un coût ou un frais manque ») et « Virements cochés comme reçus : x / y ».
 
 - **Ces vérifications n'empêchent rien.** « Clôturer le projet » reste cliquable, même avec des contributions en attente ou des invendus.
-- **Irréversible.** Plus de contribution, de revue, de vente ni de changement de frais, et le projet ne peut plus être supprimé.
+- **Irréversible.** Plus de contribution, de revue, de vente ni de changement de frais.
 - Les destinataires peuvent encore cocher « Reçu » après la fin du projet.
 - Une fois terminé, « Copier pour Discord » (dans « Récapitulatif Discord ») copie un texte prêt à coller. Rien n'est posté à votre place.
 

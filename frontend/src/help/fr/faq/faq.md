@@ -164,7 +164,7 @@ Une contribution passe de « en attente » à « approuvée » ou « rejetée »
 
 Une fois approuvée, elle ne peut plus être rejetée. Une seule exception : un apport déclaré qui double un apport détecté par EVE Tools (« Doublon avec un apport ESI »), que les relecteurs peuvent rejeter.
 
-Une contribution approuvée entre dans le coût réel et dans les payouts, et verrouille aussi le projet : il ne peut plus être supprimé, et une ligne de BOM qui en porte une n'est jamais supprimée par un recalcul. Un projet Terminé fige tout : plus de contribution, de revue, de vente ni de changement de frais.
+Une contribution approuvée entre dans le coût réel et dans les payouts, et une ligne de BOM qui en porte une n'est jamais supprimée par un recalcul. Un projet Terminé fige tout : plus de contribution, de revue, de vente ni de changement de frais.
 
 ### Comment un apport est-il valorisé ?
 

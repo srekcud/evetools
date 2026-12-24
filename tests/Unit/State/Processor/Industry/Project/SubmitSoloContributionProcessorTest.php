@@ -41,7 +41,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -199,7 +198,7 @@ class SubmitSoloContributionProcessorTest extends TestCase
         yield 'removed' => [ParticipantStatus::Removed];
     }
 
-    public function testSoloProjectIsDeletableUntilTheOwnerContributionIsApprovedThenDeletionIsABadRequest(): void
+    public function testSoloProjectStaysDeletableAfterTheOwnerContributionIsApproved(): void
     {
         $deleteProvider = $this->deleteProvider();
         $deletionVariables = ['id' => $this->project->getId()->toRfc4122()];
@@ -209,9 +208,8 @@ class SubmitSoloContributionProcessorTest extends TestCase
 
         $this->submitZydrine(10);
 
-        $this->expectException(BadRequestHttpException::class);
-
-        $deleteProvider->provide(new Delete(), $deletionVariables);
+        $afterContribution = $deleteProvider->provide(new Delete(), $deletionVariables);
+        self::assertSame($this->project->getId()->toString(), $afterContribution->id);
     }
 
     private function submitZydrine(int $quantity): ProjectContributionResource

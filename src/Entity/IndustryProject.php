@@ -352,17 +352,6 @@ class IndustryProject
         return $this->status === ProjectStatus::Completed;
     }
 
-    public function isDeletable(): bool
-    {
-        if ($this->isCompleted() || !$this->sales->isEmpty()) {
-            return false;
-        }
-
-        return !$this->contributions->exists(
-            static fn (int $key, IndustryProjectContribution $contribution): bool => $contribution->getStatus() === ContributionStatus::Approved,
-        );
-    }
-
     public function isPrivate(): bool
     {
         return $this->private;

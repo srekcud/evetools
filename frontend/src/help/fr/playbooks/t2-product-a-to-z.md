@@ -97,4 +97,4 @@ La **Marge** réelle est `(revenu net − coût total du projet) ÷ coût total 
 
 Quand tout est vendu, cliquez sur **Clôturer le projet**, dans l'en-tête ou sur la carte. La fenêtre **Clôturer le projet** liste **Avant de clôturer** : produits invendus (« Tout est vendu » quand il n'en reste pas) et marge finale (« Marge finale : … % », ou « Marge finale inconnue : un coût ou un frais manque »). Confirmez avec **Clôturer le projet**.
 
-Clôturer fige les comptes : plus de contribution, de vente ni de changement de frais, et le projet ne peut plus être supprimé. Cette action est irréversible. S'il ne contient que ce produit, il servira de **Référence** à la création d'un projet du même produit pendant un mois.
+Clôturer fige les comptes : plus de contribution, de vente ni de changement de frais. Cette action est irréversible. S'il ne contient que ce produit, il servira de **Référence** à la création d'un projet du même produit pendant un mois.

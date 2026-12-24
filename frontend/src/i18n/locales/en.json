@@ -6063,7 +6063,7 @@
       "publishHelp": "Publishing opens the invite link: until then nobody can join this draft.",
       "completeConfirm": {
         "title": "Close the project",
-        "message": "Closing the project freezes its accounts: no more contributions, reviews, sales or fee changes, and it can no longer be deleted. This action cannot be undone.",
+        "message": "Closing the project freezes its accounts: no more contributions, reviews, sales or fee changes. This action cannot be undone.",
         "checksTitle": "Before closing",
         "confirm": "Close the project"
       },

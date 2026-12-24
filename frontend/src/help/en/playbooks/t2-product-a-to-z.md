@@ -97,4 +97,4 @@ The real **Margin** is `(net revenue − total project cost) ÷ total project co
 
 When everything is sold, click **Close the project**, in the header or on the card. The **Close the project** window lists **Before closing**: unsold products ("Everything is sold" when none is left) and the final margin ("Final margin: …%", or "Final margin unknown: a cost or a fee is missing"). Confirm with **Close the project**.
 
-Completing freezes the accounts: no more contribution, sale or fee change, and the project can no longer be deleted. This cannot be undone. If it holds only this product, it will serve as the **Reference** when you create a project for the same product, for one month.
+Completing freezes the accounts: no more contribution, sale or fee change. This cannot be undone. If it holds only this product, it will serve as the **Reference** when you create a project for the same product, for one month.
