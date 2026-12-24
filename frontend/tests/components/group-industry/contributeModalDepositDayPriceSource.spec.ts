@@ -7,6 +7,7 @@ import ContributeModal from '@/components/group-industry/ContributeModal.vue'
 import { apiRequest } from '@/services/api'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, GroupProject } from '@/stores/group-industry/types'
+import { answerWithNoPurchaseSuggestion } from './contributeModalApiAnswers'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -118,7 +119,7 @@ type ModalOptions = {
 }
 
 async function openModalFor(bomItem: BomItem, options: ModalOptions = {}): Promise<VueWrapper> {
-  vi.mocked(apiRequest).mockResolvedValue({})
+  vi.mocked(apiRequest).mockImplementation(answerWithNoPurchaseSuggestion as typeof apiRequest)
   const projectStore = useGroupProjectStore()
   projectStore.currentProject = hullRunProject('2026-10-01T12:00:00+00:00')
   projectStore.bomItems = [TRITANIUM_AT_BOM_PRICE, ISOGEN_AT_ZERO_BOM_PRICE, MORPHITE_WITHOUT_BOM_PRICE]

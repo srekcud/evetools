@@ -8,6 +8,7 @@ import { apiRequest } from '@/services/api'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, GroupProject } from '@/stores/group-industry/types'
 import { present } from '../../present'
+import { answerWithNoPurchaseSuggestion } from './contributeModalApiAnswers'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -55,7 +56,7 @@ const COMPONENT_LINE = bomItem({ id: 'bom-component', typeId: 11_399, typeName: 
 const PYERITE_LINE = bomItem({ id: 'bom-pyerite', typeId: 35, typeName: 'Pyerite', requiredQuantity: 300, remainingQuantity: 300 })
 
 async function openModalFor(prefilledBomItem: BomItem, solo: boolean): Promise<VueWrapper> {
-  vi.mocked(apiRequest).mockResolvedValue({})
+  vi.mocked(apiRequest).mockImplementation(answerWithNoPurchaseSuggestion as typeof apiRequest)
   const store = useGroupProjectStore()
   store.bomItems = [INVENTION_LINE, COPY_LINE, REACTION_LINE, COMPONENT_LINE, PYERITE_LINE]
   store.currentProject = { id: PROJECT_ID, name: 'Ishtar batch', solo } as GroupProject

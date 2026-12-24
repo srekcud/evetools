@@ -15,7 +15,7 @@ import MiningOperationList from '@/views/MiningOperation/MiningOperationList.vue
 import MiningMoons from '@/views/Mining/MiningMoons.vue'
 import MiningMyMining from '@/views/Mining/MiningMyMining.vue'
 
-const route = reactive<{ path: string; params: Record<string, string>; query: LocationQuery }>({ path: '/', params: {}, query: {} })
+const route = reactive<{ path: string; params: Record<string, string>; query: LocationQuery; hash: string }>({ path: '/', params: {}, query: {}, hash: '' })
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),

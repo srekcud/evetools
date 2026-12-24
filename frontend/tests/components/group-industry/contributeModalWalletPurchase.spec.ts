@@ -8,6 +8,7 @@ import { apiRequest } from '@/services/api'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem } from '@/stores/group-industry/types'
 import { present } from '../../present'
+import { answerWithNoPurchaseSuggestion } from './contributeModalApiAnswers'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -71,7 +72,7 @@ async function waitForThePreview(): Promise<void> {
 
 function answerPreviewWith(preview: { matchedQuantity: number, matchedValue: number | null, unmatchedQuantity: number }): void {
   vi.mocked(apiRequest).mockImplementation(((endpoint: string) =>
-    Promise.resolve(endpoint === PREVIEW_ENDPOINT ? preview : {})) as typeof apiRequest)
+    endpoint === PREVIEW_ENDPOINT ? Promise.resolve(preview) : answerWithNoPurchaseSuggestion(endpoint)) as typeof apiRequest)
 }
 
 function submittedBody(): Record<string, unknown> {
@@ -177,7 +178,7 @@ describe('ContributeModal wallet preview', () => {
 
   it('shows a message when the preview cannot be read and keeps the submit possible', async () => {
     vi.mocked(apiRequest).mockImplementation(((endpoint: string) =>
-      endpoint === PREVIEW_ENDPOINT ? Promise.reject(new Error('boom')) : Promise.resolve({})) as typeof apiRequest)
+      endpoint === PREVIEW_ENDPOINT ? Promise.reject(new Error('boom')) : answerWithNoPurchaseSuggestion(endpoint)) as typeof apiRequest)
     const wrapper = await openModal(TRITANIUM)
     await waitForThePreview()
 

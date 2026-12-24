@@ -12,7 +12,7 @@ import { bomLine } from './companionFixtures'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
-  apiRequest: vi.fn().mockResolvedValue({}),
+  apiRequest: vi.fn(async (endpoint: string) => (await import('./contributeModalApiAnswers')).answerWithNoPurchaseSuggestion(endpoint)) as never,
 }))
 
 const PROJECT_ID = 'project-1224'

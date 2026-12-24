@@ -8,6 +8,7 @@ import { apiRequest } from '@/services/api'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem } from '@/stores/group-industry/types'
 import { present } from '../../present'
+import { answerWithNoPurchaseSuggestion } from './contributeModalApiAnswers'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -76,7 +77,7 @@ async function submit(wrapper: VueWrapper): Promise<void> {
 beforeEach(() => {
   setActivePinia(createPinia())
   vi.mocked(apiRequest).mockReset()
-  vi.mocked(apiRequest).mockResolvedValue({} as never)
+  vi.mocked(apiRequest).mockImplementation(answerWithNoPurchaseSuggestion as typeof apiRequest)
 })
 
 describe('ContributeModal claim of the unclaimed stock at the launch price', () => {
