@@ -77,7 +77,7 @@ function excludeType(typeId: number): void {
             <th class="pb-3 text-right font-medium">{{ t('pi.stock.grid.corp') }}</th>
             <th class="pb-3 text-right font-medium" data-testid="stock-header-elsewhere">
               {{ t('pi.stock.grid.elsewhere') }}
-              <span class="block text-[10px] font-normal normal-case tracking-normal text-amber-400/80">{{ t('pi.stock.grid.notAtHub') }}</span>
+              <span class="block text-xs font-normal normal-case tracking-normal text-amber-400/80">{{ t('pi.stock.grid.notAtHub') }}</span>
             </th>
             <th class="pb-3 text-right font-medium">{{ t('pi.stock.grid.weeklyConsumption') }}</th>
             <th class="pb-3 text-left font-medium">{{ t('pi.stock.grid.coverage') }}</th>
