@@ -30,7 +30,9 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.setItem('jwt_token', newToken)
   }
 
-  async function fetchUser() {
+  let pendingUserFetch: Promise<void> | null = null
+
+  async function readUser(): Promise<void> {
     loading.value = true
     try {
       user.value = await apiRequest<User>('/me')
@@ -39,6 +41,13 @@ export const useAuthStore = defineStore('auth', () => {
     } finally {
       loading.value = false
     }
+  }
+
+  function fetchUser(): Promise<void> {
+    pendingUserFetch ??= readUser().finally(() => {
+      pendingUserFetch = null
+    })
+    return pendingUserFetch
   }
 
   function logout() {

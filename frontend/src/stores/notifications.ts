@@ -90,13 +90,22 @@ export const useNotificationsStore = defineStore('notifications', () => {
     }
   }
 
-  async function fetchUnreadCount(): Promise<void> {
+  let pendingUnreadCountFetch: Promise<void> | null = null
+
+  async function readUnreadCount(): Promise<void> {
     try {
       const data = await apiRequest<{ count: number }>('/me/notifications/unread-count')
       unreadCount.value = data.count
     } catch (e) {
       console.error('Failed to fetch unread count:', e)
     }
+  }
+
+  function fetchUnreadCount(): Promise<void> {
+    pendingUnreadCountFetch ??= readUnreadCount().finally(() => {
+      pendingUnreadCountFetch = null
+    })
+    return pendingUnreadCountFetch
   }
 
   useRefetchOnReconnect(() => Promise.all([fetchNotifications(1, lastCategory, lastIsRead), fetchUnreadCount()]))

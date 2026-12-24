@@ -295,6 +295,7 @@ export const useSyncStore = defineStore('sync', () => {
 
   async function subscribeToGroupProject(projectId: string): Promise<boolean> {
     const topic = groupProjectTopic(projectId)
+    if (pendingConnection !== null) await pendingConnection
     if (subscribedTopics.includes(topic)) return true
     if (!authStore.isAuthenticated) return false
 
