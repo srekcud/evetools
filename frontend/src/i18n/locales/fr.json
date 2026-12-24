@@ -6063,7 +6063,7 @@
       "publishHelp": "Publier ouvre le lien d'invitation : tant que le brouillon n'est pas publié, personne ne peut le rejoindre.",
       "completeConfirm": {
         "title": "Clôturer le projet",
-        "message": "Clôturer le projet fige ses comptes : plus de contribution, de revue, de vente ni de changement de frais, et il ne pourra plus être supprimé. Cette action est irréversible.",
+        "message": "Clôturer le projet fige ses comptes : plus de contribution, de revue, de vente ni de changement de frais. Cette action est irréversible.",
         "checksTitle": "Avant de clôturer",
         "confirm": "Clôturer le projet"
       },

@@ -58,7 +58,7 @@ The table gives, per row: the type, the quantity, the "Valuation", the "Method" 
 - **You approve a quantity, not a price.** The value of a declared material is the Jita price of the deposit day, read when the contribution is submitted and kept as is at review. The other types carry an entered value, or the real ESI cost. Details: [group contributions](/help?page=calculations/group-contributions).
 - **Some contributions have nothing to review.** A linked job arrives already "Approved" with the "Auto-detected" and "ESI ✓" badges. So does a purchase you linked, as long as you are the only reviewer; as soon as another owner or admin can review, it arrives "Pending" as a contribution proposal, and the button reads "Confirm delivery": it counts when the project container covers the quantity, or when another reviewer confirms by hand ("Delivery confirmed by hand" badge, unverified contribution). Details: [group contributions](/help?page=calculations/group-contribution-and-distribution).
 - **Duplicate.** If a declared, approved contribution doubles one detected by EVE Tools, the row carries "Duplicate of an ESI contribution" and "Reject" stays available, even once approved. This is the only exception.
-- **Approved = locked.** An approved contribution can no longer be rejected: it enters the real cost and the payouts, and the project can no longer be deleted. See [Why can't I touch an approved contribution anymore?](/help?page=faq/faq).
+- **Approved = locked.** An approved contribution can no longer be rejected: it enters the real cost and the payouts. See [Why can't I touch an approved contribution anymore?](/help?page=faq/faq).
 - **Your own contributions.** While you are the only reviewer (no other accepted admin), they are approved when submitted. As soon as you appoint an admin, the following ones stay "Pending" and only that admin can review them: nobody reviews their own contribution.
 - **Unknown value.** A contribution with no known price makes the totals that include it unknown, never partial. The table footer ("Total Engaged Costs", "Approved Value", "Pending Value") says so.
 
@@ -106,7 +106,7 @@ The plan is recomputed when read. A tick only counts while the transfer amount i
 When everything is sold, the card offers "Close the project"; the header offers "Close the project" as long as the card carries another action. The "Close the project" window shows "Before closing": pending contributions, unsold products, "Final margin: …%" (or "Final margin unknown: a cost or a fee is missing") and "Transfers ticked as received: x / y".
 
 - **These checks block nothing.** "Close the project" stays clickable, even with pending contributions or unsold products.
-- **Irreversible.** No more contributions, reviews, sales or fee changes, and the project can no longer be deleted.
+- **Irreversible.** No more contributions, reviews, sales or fee changes.
 - Recipients can still tick "Received" after the project is completed.
 - Once completed, "Copy for Discord" (in "Discord recap") copies a text ready to paste. Nothing is posted for you.
 

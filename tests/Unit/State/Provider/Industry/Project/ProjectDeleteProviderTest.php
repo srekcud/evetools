@@ -23,7 +23,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Uid\Uuid;
@@ -66,14 +65,14 @@ class ProjectDeleteProviderTest extends TestCase
         self::assertSame($this->project->getId()->toString(), $resource->id);
     }
 
-    public function testOwnerCannotDeleteAnInProgressProjectWithAnApprovedContribution(): void
+    public function testOwnerCanDeleteAnInProgressProjectWithAnApprovedContribution(): void
     {
         $this->project->setStatus(ProjectStatus::InProgress);
         $this->addContribution(ContributionStatus::Approved, 800);
 
-        $this->expectException(BadRequestHttpException::class);
+        $resource = $this->provideFor($this->owner);
 
-        $this->provideFor($this->owner);
+        self::assertSame($this->project->getId()->toString(), $resource->id);
     }
 
     public function testOwnerCanDeleteAnInProgressProjectWhoseContributionsArePendingOrRejected(): void
@@ -87,23 +86,34 @@ class ProjectDeleteProviderTest extends TestCase
         self::assertSame($this->project->getId()->toString(), $resource->id);
     }
 
-    public function testOwnerCannotDeleteASellingProjectWithASale(): void
+    public function testOwnerCanDeleteASellingProjectWithASale(): void
     {
         $this->project->setStatus(ProjectStatus::Selling);
         $this->addSale();
 
-        $this->expectException(BadRequestHttpException::class);
+        $resource = $this->provideFor($this->owner);
 
-        $this->provideFor($this->owner);
+        self::assertSame($this->project->getId()->toString(), $resource->id);
     }
 
-    public function testOwnerCannotDeleteACompletedProjectWithoutContributionNorSale(): void
+    public function testOwnerCanDeleteACompletedProjectWithAnApprovedContributionAndASale(): void
+    {
+        $this->project->setStatus(ProjectStatus::Completed);
+        $this->addContribution(ContributionStatus::Approved, 800);
+        $this->addSale();
+
+        $resource = $this->provideFor($this->owner);
+
+        self::assertSame($this->project->getId()->toString(), $resource->id);
+    }
+
+    public function testMemberCannotDeleteACompletedProject(): void
     {
         $this->project->setStatus(ProjectStatus::Completed);
 
-        $this->expectException(BadRequestHttpException::class);
+        $this->expectException(AccessDeniedHttpException::class);
 
-        $this->provideFor($this->owner);
+        $this->provideFor($this->contributor->getUser());
     }
 
     public function testAdminWhoIsNotTheOwnerCannotDeleteAPublishedProject(): void

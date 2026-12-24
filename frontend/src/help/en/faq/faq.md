@@ -164,7 +164,7 @@ A contribution goes from pending to approved or rejected, reviewed by the owner 
 
 Once approved, it can no longer be rejected. One exception: a declared contribution that duplicates one EVE Tools detected ("Duplicate of an ESI contribution"), which reviewers can reject.
 
-An approved contribution enters the real cost and the payouts, and it also locks the project: it can no longer be deleted, and a BOM line that carries one is never removed by a recompute. A Completed project freezes everything: no more contributions, reviews, sales or fee changes.
+An approved contribution enters the real cost and the payouts, and a BOM line that carries one is never removed by a recompute. A Completed project freezes everything: no more contributions, reviews, sales or fee changes.
 
 ### How is a contribution valued?
 

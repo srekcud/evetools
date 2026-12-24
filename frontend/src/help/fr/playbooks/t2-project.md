@@ -44,7 +44,7 @@ Au-dessus des résultats, cliquez sur « Créer le projet ». Vous arrivez sur �
 
 Le projet s'ouvre au statut « Brouillon ». Trois points à retenir :
 
-- **Produits, runs, ME et TE ne se modifient plus après la création.** Pour les changer, supprimez le projet (possible tant qu'il n'a ni apport approuvé ni vente) et recréez-le.
+- **Produits, runs, ME et TE ne se modifient plus après la création.** Pour les changer, supprimez le projet (le propriétaire peut toujours le faire) et recréez-le.
 - **Créez le projet avant d'acheter et de lancer les jobs.** Les achats du wallet et les jobs ESI antérieurs à la création du projet ne sont ni rattachés ni proposés au rattachement (un achat manuel reste possible).
 - **Frais de vente.** « Frais courtier % » et « Taxe de vente % » sont lus à la création depuis les compétences et standings de votre personnage principal. S'ils étaient inconnus à ce moment-là, ils le restent, même si vous synchronisez ensuite : saisissez-les avec le bouton « Modifier » de l'en-tête. Détail : [frais de marché](/help?page=calculations/market-fees).
 
@@ -107,7 +107,7 @@ Onglet « Finances ». « Résumé financier » donne le « Revenu total », les
 - **Frais inconnus : pas de marge.** Si « Frais courtier % » ou « Taxe de vente % » du projet est vide et qu'une vente passe par le marché, le revenu net, le profit et la marge sont inconnus. Une vente par contrat n'en a pas besoin.
 - « Seuil de rentabilité par unité » (dans « Du revenu au profit ») est inconnu tant que les jobs finaux ne sont pas tous livrés, ou qu'un apport ou les frais sont inconnus.
 
-Pour clore, cliquez sur « Clôturer le projet ». La fenêtre « Clôturer le projet » liste « Avant de clôturer » : contributions en attente, produits invendus et « Marge finale : … % » (ou « Marge finale inconnue : un coût ou un frais manque »). Clôturer fige les comptes : plus de vente, d'apport ni de changement de frais, et le projet ne peut plus être supprimé. Cette action est irréversible.
+Pour clore, cliquez sur « Clôturer le projet ». La fenêtre « Clôturer le projet » liste « Avant de clôturer » : contributions en attente, produits invendus et « Marge finale : … % » (ou « Marge finale inconnue : un coût ou un frais manque »). Clôturer fige les comptes : plus de vente, d'apport ni de changement de frais, Cette action est irréversible.
 
 ## Ce que vous avez lu, et d'où ça vient
 

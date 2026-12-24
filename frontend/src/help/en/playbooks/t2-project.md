@@ -44,7 +44,7 @@ Above the results, click "Create project". You land on "Projects" with the "New 
 
 The project opens with the "Draft" status. Three points to remember:
 
-- **Products, runs, ME and TE cannot be changed after creation.** To change them, delete the project (possible as long as it has no approved contribution and no sale) and create it again.
+- **Products, runs, ME and TE cannot be changed after creation.** To change them, delete the project (the owner can always do it) and create it again.
 - **Create the project before buying and launching jobs.** Wallet purchases and ESI jobs older than the project are neither linked nor offered for linking (a manual purchase is still possible).
 - **Sales fees.** "Broker Fee %" and "Sales Tax %" are read at creation from the skills and standings of your main character. If they were unknown at that moment, they stay unknown, even if you sync afterwards: enter them with the "Edit" button in the header. Details: [market fees](/help?page=calculations/market-fees).
 
@@ -107,7 +107,7 @@ The channel matters. A "Contract" sale pays neither the broker fee nor the sales
 - **Unknown fees: no margin.** If the project's "Broker Fee %" or "Sales Tax %" is empty and a sale goes through the market, the net revenue, the profit and the margin are unknown. A contract sale does not need them.
 - "Break-even price per unit" (in "From revenue to profit") is unknown until all the final jobs are delivered, or while a contribution or the fees are unknown.
 
-To close, click "Close the project". The "Close the project" window lists "Before closing": contributions awaiting review, unsold products and "Final margin: …%" (or "Final margin unknown: a cost or a fee is missing"). Closing freezes the accounts: no more sales, contributions or fee changes, and the project can no longer be deleted. This action cannot be undone.
+To close, click "Close the project". The "Close the project" window lists "Before closing": contributions awaiting review, unsold products and "Final margin: …%" (or "Final margin unknown: a cost or a fee is missing"). Closing freezes the accounts: no more sales, contributions or fee changes, This action cannot be undone.
 
 ## What you read, and where it comes from
 
