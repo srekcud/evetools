@@ -3,6 +3,83 @@
 ================================================================================
 
 --------------------------------------------------------------------------------
+Version 0.36 (2026-12-24)
+--------------------------------------------------------------------------------
+
+### A lire avant tout
+- Deux nouvelles autorisations EVE (contacts de corporation et d'alliance)
+  sont demandees : reconnectez vos personnages pour les accorder
+
+### Intel (nouveau module)
+- Nouvelle page Intel dans le menu, apres PVE : carte, itineraire, pilotes
+  signales, ponts Ansiblex et sources
+- Lecture des canaux d'intel EVE directement depuis le navigateur, avec
+  alertes quand un hostile est signale pres de vous
+- Fenetre Compagnon detachable : menace la plus proche, carte locale,
+  signalements et ponts a portee, en trois tailles
+- Comptage des sauts par les portes et par vos Ansiblex d'alliance
+- Fiche pilote : score de danger, standing et activite tiree de zKillboard
+- Partage optionnel des signalements avec votre corporation, en direct
+  (desactive par defaut)
+
+### Industrie
+- Le proprietaire peut toujours supprimer son projet, meme termine
+- Nouveau panneau A faire au-dessus du detail d'une carte : lignes
+  cliquables, achat groupe (multibuy) et actions communes
+- Kanban plus lisible : en-tetes de colonne cliquables, colonne des stations
+  fixe et etat de chaque carte visible
+- Liens directs vers la carte du kanban depuis A faire, la page de station
+  et l'usine
+- Navigation du module unifiee : compteur A faire, Competences et Hangars
+  dans le module, resumes des usines
+- Fenetre Nouveau projet simplifiee : ME, TE et runs nommes, taux de
+  location verifies, raison affichee quand Creer est grise
+- Liste des projets : statut de chaque projet affiche ; la page pour
+  rejoindre un projet donne son nom
+- Les produits intermediaires fabriques par le plan ne figurent plus dans
+  les materiaux de la carte de station
+- Onglet Invention : reste affiche pendant le chargement ou en cas d'erreur,
+  sous le flux, ligne de rendement des copies a hauteur fixe
+- Detail d'une carte : defile jusqu'a lui sur les ecrans etroits
+- Pages de projet, invention et file d'actions nettement plus rapides
+
+### Minage
+- Operation : l'action de l'etape est le bouton principal, juste sous les
+  etapes
+- Ledger : source de structure nommee, lune liee mise en avant et bouton
+  Compagnon libelle
+- Le ledger se met a jour pour la periode affichee et affiche ses erreurs
+- Un seul selecteur de periode sur Mon minage et sur les revenus PI
+
+### Planetaire
+- Planificateur : le classement passe en premier, et le planificateur
+  s'ouvre par defaut tant qu'aucun plan n'est suivi
+- Onglet Colonies : alertes et colonies en tete, minuteurs proches de
+  l'expiration marques d'un libelle
+
+### Ansiblex
+- La carte des ponts se limite a votre alliance, comme la liste
+
+### Partout
+- Saisie des montants ISK avec les raccourcis k, m et b (ex. 1.5b)
+- Boutons de synchronisation et fraicheur des donnees harmonises sur PI,
+  Minage, PVE, Contrats et Assets
+- Indicateur de chargement pendant la navigation et les rechargements
+- Une valeur inconnue est signalee par un marqueur distinct de "non
+  applicable" ; les erreurs de chargement et les listes vides se
+  distinguent
+- Confirmation demandee avant une suppression en PVE, alertes de prix et
+  operations de minage
+- Apres connexion EVE, retour a la page demandee ; page 404 pour une adresse
+  inconnue
+- Page de connexion et textes restants traduits, accents corriges en
+  francais
+- Utilisable au clavier : menus de l'en-tete (aussi sur mobile),
+  autocompletion, lignes cliquables, info-bulles et menus contextuels ;
+  annonces pour lecteurs d'ecran
+- Demarrage de l'application plus rapide
+
+--------------------------------------------------------------------------------
 Version 0.35.2 (2026-12-23)
 --------------------------------------------------------------------------------
 
