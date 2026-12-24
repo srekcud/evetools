@@ -41,7 +41,7 @@ const details = computed(() => {
     <div class="text-center font-mono text-3xl leading-none text-red-400">
       <span v-if="threat.jumps !== null">{{ threat.jumps }}</span>
       <span v-else class="text-base">{{ t('intel.unknown') }}</span>
-      <small class="block font-display text-[10px] font-bold uppercase tracking-[0.14em] text-red-300">{{ t('intel.map.threat.jumps', threat.jumps === null ? 0 : threat.jumps) }}</small>
+      <small class="block font-display text-xs font-bold uppercase tracking-[0.14em] text-red-300">{{ t('intel.map.threat.jumps', threat.jumps === null ? 0 : threat.jumps) }}</small>
     </div>
     <div class="min-w-0">
       <p class="truncate font-display text-lg font-bold text-white">{{ headline }}</p>

@@ -20,7 +20,7 @@ function pathOf(bridge: IntelBridge): string {
 
 <template>
   <section class="mt-2.5" :aria-label="t('intelCompanion.bridges.title', { count: rangeJumps })">
-    <h3 class="mx-3 mb-1 flex items-center gap-1.5 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-cyan-400">
+    <h3 class="mx-3 mb-1 flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.14em] text-cyan-400">
       {{ t('intelCompanion.bridges.title', { count: rangeJumps }) }}
       <span class="font-mono font-normal tracking-normal text-slate-400">{{ bridges.length }}</span>
     </h3>

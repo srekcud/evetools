@@ -43,7 +43,7 @@ function summaryOf(report: ChannelReport): string {
 
 <template>
   <section class="mt-2.5 flex-shrink-0" :aria-label="t('intel.feed.title')">
-    <h3 class="mx-3 mb-1 flex items-center gap-1.5 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-cyan-400">
+    <h3 class="mx-3 mb-1 flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.14em] text-cyan-400">
       {{ t('intel.feed.title') }}
       <span class="font-mono font-normal tracking-normal text-slate-400">{{ reports.length }}</span>
     </h3>
@@ -62,11 +62,11 @@ function summaryOf(report: ChannelReport): string {
           <span class="min-w-0">
             <span class="flex items-center gap-1 text-[13px] font-semibold text-slate-100">
               <span class="truncate">{{ report.system.name }}</span>
-              <span class="flex-shrink-0 rounded border border-current px-1 font-mono text-[11px] font-normal">{{ jumpsOf(report) }}</span>
+              <span class="flex-shrink-0 rounded border border-current px-1 font-mono text-xs font-normal">{{ jumpsOf(report) }}</span>
             </span>
             <span class="block truncate text-xs text-slate-400" :title="summaryOf(report)">{{ summaryOf(report) }}</span>
           </span>
-          <span class="max-w-20 truncate font-display text-[10px] font-semibold uppercase tracking-wider text-slate-500" :title="report.channel">{{ report.channel }}</span>
+          <span class="max-w-20 truncate font-display text-xs font-semibold uppercase tracking-wider text-slate-500" :title="report.channel">{{ report.channel }}</span>
         </button>
       </li>
     </ul>

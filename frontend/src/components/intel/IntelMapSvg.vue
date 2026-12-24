@@ -150,7 +150,7 @@ function nodeLabel(system: IntelMapSystem): string {
           </text>
         </g>
       </svg>
-      <ul class="absolute bottom-2 left-2.5 flex flex-wrap gap-3 rounded bg-gray-950/80 px-1.5 py-0.5 font-display text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+      <ul class="absolute bottom-2 left-2.5 flex flex-wrap gap-3 rounded bg-gray-950/80 px-1.5 py-0.5 font-display text-xs font-semibold uppercase tracking-wider text-slate-500">
         <li><span class="mr-1 inline-block h-2 w-2 bg-red-400"></span>{{ t('intel.map.legend.fresh') }}</li>
         <li><span class="mr-1 inline-block h-2 w-2 bg-orange-400"></span>{{ t('intel.map.legend.recent') }}</li>
         <li><span class="mr-1 inline-block h-2 w-2 bg-amber-400"></span>{{ t('intel.map.legend.aging') }}</li>

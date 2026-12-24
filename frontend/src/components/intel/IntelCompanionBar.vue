@@ -32,7 +32,7 @@ const headline = computed(() => compactHeadline(props.threat, props.nowMs))
       <h2 class="truncate text-sm font-bold text-slate-100" :title="systemName ?? undefined">{{ systemName === null ? t('intelCompanion.header.positionUnknown') : systemName }}</h2>
       <IntelCompanionSecurity v-if="security !== null" :security="security" />
     </div>
-    <span class="flex-shrink-0 text-[11px] font-semibold uppercase tracking-wider" :class="readerStatus === 'live' ? 'text-emerald-400' : 'text-amber-400'" data-testid="intel-companion-reader">
+    <span class="flex-shrink-0 text-xs font-semibold uppercase tracking-wider" :class="readerStatus === 'live' ? 'text-emerald-400' : 'text-amber-400'" data-testid="intel-companion-reader">
       {{ t(`intelCompanion.reader.${readerStatus}`) }}
     </span>
     <p v-if="headline === null" class="min-w-0 flex-1 truncate text-sm text-emerald-300" role="status">{{ t('intelCompanion.threat.none') }}</p>

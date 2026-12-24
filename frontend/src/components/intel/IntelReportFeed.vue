@@ -62,7 +62,7 @@ function rawLineOf(report: ChannelReport): string {
           <div class="min-w-0">
             <p class="flex items-center gap-1.5 font-display text-[15px] font-bold text-slate-100">
               <span class="truncate">{{ report.system.name }}</span>
-              <span class="shrink-0 rounded border border-current px-1 font-mono text-[11px] font-normal">
+              <span class="shrink-0 rounded border border-current px-1 font-mono text-xs font-normal">
                 <template v-if="jumpsBySolarSystemId.has(report.system.id)">{{ jumpsBySolarSystemId.get(report.system.id) }}</template>
                 <template v-else>{{ t('intel.unknown') }}</template>
               </span>
@@ -77,13 +77,13 @@ function rawLineOf(report: ChannelReport): string {
             </p>
           </div>
           <div class="flex min-w-0 flex-col items-end gap-0.5">
-            <span class="max-w-28 truncate font-display text-[10px] font-semibold uppercase tracking-wider text-slate-500" :title="report.channel">{{ report.channel }}</span>
-            <button type="button" class="text-[11px] text-slate-400 underline decoration-dotted hover:text-slate-200" :aria-expanded="expandedKeys.includes(keyOf(report))" @click="toggleRaw(report)">
+            <span class="max-w-28 truncate font-display text-xs font-semibold uppercase tracking-wider text-slate-500" :title="report.channel">{{ report.channel }}</span>
+            <button type="button" class="text-xs text-slate-400 underline decoration-dotted hover:text-slate-200" :aria-expanded="expandedKeys.includes(keyOf(report))" @click="toggleRaw(report)">
               {{ t('intel.feed.rawLine') }}
             </button>
           </div>
         </div>
-        <p v-if="expandedKeys.includes(keyOf(report))" class="break-all bg-slate-950/60 px-3 py-1.5 font-mono text-[11px] text-slate-500">{{ rawLineOf(report) }}</p>
+        <p v-if="expandedKeys.includes(keyOf(report))" class="break-all bg-slate-950/60 px-3 py-1.5 font-mono text-xs text-slate-500">{{ rawLineOf(report) }}</p>
       </li>
     </ul>
   </IntelCard>

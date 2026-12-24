@@ -65,14 +65,14 @@ function regionOf(bridge: IntelBridge): string {
             <td :class="TABLE_CELL_CLASS">
               <span v-if="bridge.stale" class="text-slate-500">—</span>
               <template v-else>
-                <span v-if="intel.kind === 'hostile'" class="rounded bg-red-400/10 px-1.5 py-px font-display text-[11px] font-semibold uppercase tracking-wide text-red-400">{{ hostileText(intel) }}</span>
+                <span v-if="intel.kind === 'hostile'" class="rounded bg-red-400/10 px-1.5 py-px font-display text-xs font-semibold uppercase tracking-wide text-red-400">{{ hostileText(intel) }}</span>
                 <span v-else-if="intel.kind === 'calm'" class="text-slate-400">{{ t('intel.bridges.intelCalm') }}</span>
                 <span v-else class="text-slate-400">{{ t('intel.bridges.intelNone') }}</span>
               </template>
             </td>
             <td :class="[TABLE_CELL_CLASS, 'font-mono text-slate-400']">{{ bridge.lastSeenAt === null ? t('intel.unknown') : formatTimeSince(bridge.lastSeenAt) }}</td>
             <td :class="TABLE_CELL_CLASS">
-              <span class="rounded px-1.5 py-px font-display text-[11px] font-semibold uppercase tracking-wide" :class="bridge.stale ? 'bg-slate-500/15 text-slate-500' : 'bg-emerald-400/10 text-emerald-400'">
+              <span class="rounded px-1.5 py-px font-display text-xs font-semibold uppercase tracking-wide" :class="bridge.stale ? 'bg-slate-500/15 text-slate-500' : 'bg-emerald-400/10 text-emerald-400'">
                 {{ bridge.stale ? t('intel.bridges.stale') : t('intel.bridges.active') }}
               </span>
             </td>
