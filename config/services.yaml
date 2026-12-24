@@ -101,6 +101,9 @@ services:
             $catalog: '@App\Industry\Infrastructure\Sde\SdeBlueprintCatalog'
     App\Industry\Application\InventionCatalog: '@App\Industry\Infrastructure\Sde\SdeInventionCatalog'
     App\Industry\Application\MarketPrices: '@App\Industry\Infrastructure\Market\JitaMarketPrices'
+    App\Industry\Application\ProductionCostCalculator:
+        arguments:
+            $cachedMarketPrices: '@App\Industry\Infrastructure\Market\CachedJitaMarketPrices'
     App\Industry\Application\StructureMarketPrices: '@App\Industry\Infrastructure\Market\StructureMarketCachePrices'
     App\Industry\Application\AdjustedPrices: '@App\Industry\Infrastructure\Esi\EsiAdjustedPrices'
     App\Industry\Application\SystemCostIndices: '@App\Industry\Infrastructure\Esi\EsiSystemCostIndices'

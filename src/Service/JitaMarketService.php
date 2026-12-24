@@ -1015,7 +1015,30 @@ class JitaMarketService implements ResetInterface
         $piTypeIds = $this->getPiCommodityTypeIds();
         $typeIds = array_unique(array_merge($typeIds, $piTypeIds));
 
+        $typeIds = array_unique(array_merge($typeIds, $this->getInventionConsumableTypeIds()));
+
         return array_unique(array_merge($typeIds, $this->getManufacturableProductTypeIds()));
+    }
+
+    /**
+     * Decryptors and relics, consumed by invention attempts but absent from the SDE materials of the activity.
+     *
+     * @return int[]
+     */
+    private function getInventionConsumableTypeIds(): array
+    {
+        $decryptorSql = 'SELECT type_id FROM sde_inv_types WHERE group_id = 1304 AND published = true';
+        $relicSql = <<<SQL
+            SELECT DISTINCT type_id
+            FROM sde_industry_activity_products
+            WHERE activity_id = 8
+              AND type_id NOT IN (SELECT type_id FROM sde_industry_activity_products WHERE activity_id = 1)
+        SQL;
+
+        return array_map('intval', array_merge(
+            $this->connection->fetchFirstColumn($decryptorSql),
+            $this->connection->fetchFirstColumn($relicSql),
+        ));
     }
 
     /**

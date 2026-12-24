@@ -101,6 +101,8 @@ final class JitaMarketSyncCharacterizationTest extends TestCase
     {
         $connection = $this->createStub(Connection::class);
         $connection->method('fetchFirstColumn')->willReturnCallback(static fn (string $sql): array => match (true) {
+            str_contains($sql, 'group_id = 1304') => [],
+            str_contains($sql, 'NOT IN (SELECT type_id FROM sde_industry_activity_products') => [],
             str_contains($sql, 'sde_industry_activity_materials') => [(string) self::TRITANIUM, (string) self::PYERITE],
             str_contains($sql, 'c.category_id = 25') => [(string) self::VELDSPAR, (string) self::PYERITE],
             str_contains($sql, 'sde_inv_type_materials') => [(string) self::TRITANIUM, (string) self::MEXALLON],
@@ -139,6 +141,8 @@ final class JitaMarketSyncCharacterizationTest extends TestCase
         $lastFirstBatchTypeId = self::TRITANIUM + 19;
         $connection = $this->createStub(Connection::class);
         $connection->method('fetchFirstColumn')->willReturnCallback(static fn (string $sql): array => match (true) {
+            str_contains($sql, 'group_id = 1304') => [],
+            str_contains($sql, 'NOT IN (SELECT type_id FROM sde_industry_activity_products') => [],
             str_contains($sql, 'sde_industry_activity_materials') => array_map('strval', $firstBatchTypeIds),
             str_contains($sql, 'c.category_id = 25') => [(string) $lastFirstBatchTypeId, (string) self::VELDSPAR],
             str_contains($sql, 'sde_inv_type_materials') => [(string) self::VELDSPAR],
