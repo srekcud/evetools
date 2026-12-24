@@ -8066,6 +8066,19 @@
       "notificationTitle": "Hostile at {system}",
       "notificationBody": "Reported in {channel}"
     },
+    "relay": {
+      "title": "Corporation relay",
+      "share": "Share my reports",
+      "shareHint": "The reports analysed from my chat logs go to the members of my corporation.",
+      "receive": "Receive the reports of the members",
+      "receiveHint": "The reports shared by the members of my corporation join the feed, the map and the alerts.",
+      "lifetime": "Lifetime of a relayed report: {minutes} min",
+      "source": "relay",
+      "unsupported": "Sharing needs a Chromium-based browser (Chrome, Edge) to read the chat logs. This browser can still receive the reports.",
+      "sendError": "Sending the reports failed: {cause}",
+      "loadError": "Reading the reports of the corporation failed: {cause}",
+      "privacy": "Only the analysed reports leave this PC: system, status, count, pilots, ships, channel and time. Never the files, the lines of text or the name of the sender."
+    },
     "chatLogs": {
       "unsupported": "Reading EVE chat logs needs a Chromium-based browser (Chrome, Edge). This browser cannot open the Chatlogs folder.",
       "permissionNeeded": "Allow read access to the Chatlogs folder to resume reading intel channels.",

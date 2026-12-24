@@ -4,7 +4,8 @@ But : trouver la bonne classe sans relire des fichiers entiers. Specs : `docs/sp
 
 ## Principe
 
-Les logs de chat EVE sont lus dans le navigateur (File System Access, Chrome/Edge/Brave), dans un Dedicated Worker, sans envoi des lignes au serveur. Le serveur ne reçoit que des noms de pilotes (`POST /api/intel/pilots/resolve`) pour les rattacher à leur corporation et alliance par l'ESI publique. Danger et fiche d'un pilote (#1671) : chaque requête fait un travail synchrone borné (au plus 5 lectures zKillboard), sans tâche de fond, message Messenger ni topic Mercure. Pas de relais corporatif en V1 (#1670).
+Les logs de chat EVE sont lus dans le navigateur (File System Access, Chrome/Edge/Brave), dans un Dedicated Worker, sans envoi des lignes au serveur. Le serveur ne reçoit que des noms de pilotes (`POST /api/intel/pilots/resolve`) pour les rattacher à leur corporation et alliance par l'ESI publique. Les rapports analysés peuvent être relayés à la corporation par Mercure (#1670) pour les navigateurs sans lecture de logs. Danger et fiche d'un pilote (#1671) : chaque requête fait un travail synchrone borné (au plus 5 lectures zKillboard), sans tâche de fond, message Messenger ni topic Mercure.
+
 
 ## Back
 
@@ -15,14 +16,15 @@ Les logs de chat EVE sont lus dans le navigateur (File System Access, Chrome/Edg
 | Péremption d'un pont (7 jours) | `IntelBridgeStaleness` |
 | Stats ESI de la dernière heure (kills, sauts) | `IntelSystemStatsReader` |
 | Pilotes : noms vers corporation et alliance | `IntelPilotResolver` (cache 1 h par nom) |
+| Relais corporatif : tampon de 30 min par corporation (200 rapports au plus) | `IntelRelayBuffer` (cache), publication `MercurePublisherService::publishIntelRelay` |
 | Pilotes : identité par identifiant (cache 1 h) et affiliations | `IntelPilotResolver::resolveById`, `affiliationsOf` |
 | Statistiques publiques zKillboard d'un pilote (cache 1 h, pause partagée sur 429 ou 503) | `Service/Intel/Zkillboard/{ZkillboardClient,PilotKillboardStats,ZkillboardUnavailableException}` |
 | Note de danger (0 à 100) et repères (Interdicteur, Camp de porte), fonctions pures | `PilotDangerScore`, `PilotHints` |
-| Standing d'un pilote par les contacts de la corporation et de l'alliance du personnage principal (cache 15 min par propriétaire) | `IntelPilotStandingReader` |
+| Standing d'un pilote par les contacts de la corporation et de l'alliance du personnage principal (cache 15 min par personnage lecteur et propriétaire) | `IntelPilotStandingReader` |
 | Danger de 1 à 20 pilotes, fiche d'un pilote | `IntelPilotDangerReader`, `IntelPilotCardReader` |
 | Ressources | `ApiResource/Intel/Intel{SolarSystem,Ship,Map,Route,SystemStats,Bridge,PilotResolution,PilotDanger,PilotCard}`, providers `State/Provider/Intel/`, processor `State/Processor/Intel/ResolveIntelPilotsProcessor` |
 
-Routes (`/api`, ROLE_USER) : `GET /intel/solar-systems`, `/intel/ships`, `/intel/map`, `/intel/route`, `/intel/system-stats`, `/intel/bridges`, `/intel/pilots/danger?ids=` (1 à 20 identifiants), `/intel/pilots/card?characterId=`, `POST /intel/pilots/resolve`. Aucune migration, aucun nouveau scope, aucune sync planifiée, aucun topic Mercure. Paramètre `zkillboard_base_url` (`config/services.yaml`) pour la source zKillboard, User-Agent constant `ZkillboardClient::USER_AGENT`.
+Routes (`/api`, ROLE_USER) : `GET /intel/solar-systems`, `/intel/ships`, `/intel/map`, `/intel/route`, `/intel/system-stats`, `/intel/bridges`, `/intel/pilots/danger?ids=` (1 à 20 identifiants), `/intel/pilots/card?characterId=`, `POST /intel/pilots/resolve`, `POST|GET /intel/relay/reports` (409 sans corporation connue). Aucune migration, aucun nouveau scope, aucune sync planifiée. Topic Mercure privé `/corp/{corporationId}/intel` (rapports relayés, 30 min) ; danger et fiche sans topic (travail synchrone borné). Paramètre `zkillboard_base_url` (`config/services.yaml`) pour la source zKillboard, User-Agent constant `ZkillboardClient::USER_AGENT`.
 
 ## Front
 
@@ -31,7 +33,8 @@ Routes (`/api`, ROLE_USER) : `GET /intel/solar-systems`, `/intel/ships`, `/intel
 | Lecture des logs | `frontend/src/intel/chat*.ts` (décodage UTF-16LE, lecture de la fin ajoutée, `ChatLogWatcher`, Worker), `composables/useChatLogReader.ts`, instance unique `useIntelReader.ts` |
 | Parseur de rapports | `intel/intelReportParser.ts` (système connu, statut, pilotes, vaisseaux) ; noms de pilotes = heuristique |
 | Règles pures | `intel/{reportAge,mapLayout,threats,routeAdvice,alertRules,pilotRows,bridgeIntel,intelCompanion}.ts` |
-| Stores | `stores/intelReports.ts` (500 derniers rapports), `intelMap.ts`, `intelCompanion.ts` |
+| Stores | `stores/intelReports.ts` (500 derniers rapports, `source` local ou relais), `intelMap.ts`, `intelCompanion.ts`, `intelRelay.ts` (réglages `intel.relay`, réception, lecture du tampon) |
+| Relais | `intel/relay.ts` (clé de doublon, charge utile, péremption), `intel/relaySettings.ts`, `composables/useIntelRelay.ts` (envoi par lots, élagage), carte `components/intel/IntelRelayCard.vue` ; message Mercure routé par `stores/sync.ts` |
 | Page | `views/Intel/{IntelMap,IntelPilots,IntelBridges,IntelSources}.vue`, `components/intel/` |
 | Compagnon | `components/intel/IntelCompanion*.vue`, hôte monté dans `App.vue`, tailles Barre / Compact / Détail |
 | Alertes locales | `composables/useIntelAlerts.ts`, réglages `localStorage` `intel.alerts` |

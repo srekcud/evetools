@@ -51,6 +51,23 @@ final class MercureTokenApiTest extends WebTestCase
         self::assertSame($this->hubPublicUrl(), $body['hubUrl']);
     }
 
+    #[Group('issue-1670')]
+    public function testTheTokenEndpointGrantsTheIntelTopicOfTheCorporationOfTheMemberAndNoOther(): void
+    {
+        $this->client->loginUser($this->persistedUser(), 'api');
+
+        $this->requestToken();
+
+        $body = json_decode($this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertContains('/corp/98613001/escalations', $body['topics']);
+        self::assertContains('/corp/98613001/intel', $body['topics']);
+        self::assertNotContains('/corp/98613002/intel', $body['topics']);
+        self::assertSame(
+            array_search('/corp/98613001/escalations', $body['topics'], true) + 1,
+            array_search('/corp/98613001/intel', $body['topics'], true),
+        );
+    }
+
     public function testTheTokenEndpointRefusesAnAnonymousVisitorWithoutSettingACookie(): void
     {
         $this->requestToken();

@@ -41,6 +41,10 @@ function bandClassOf(report: ChannelReport): string {
   return REPORT_BAND_CLASS[reportAgeBand(reportAgeSeconds(report.at, props.nowMs), report.status)]
 }
 
+function sourceLabelOf(report: ChannelReport): string {
+  return report.source === 'relay' ? t('intel.relay.source') : report.channel
+}
+
 function rawLineOf(report: ChannelReport): string {
   return `[ ${formatDateTime(new Date(report.at).toISOString())} ] ${report.reporter} > ${report.text}`
 }
@@ -77,13 +81,13 @@ function rawLineOf(report: ChannelReport): string {
             </p>
           </div>
           <div class="flex min-w-0 flex-col items-end gap-0.5">
-            <span class="max-w-28 truncate font-display text-xs font-semibold uppercase tracking-wider text-slate-500" :title="report.channel">{{ report.channel }}</span>
-            <button type="button" class="text-xs text-slate-400 underline decoration-dotted hover:text-slate-200" :aria-expanded="expandedKeys.includes(keyOf(report))" @click="toggleRaw(report)">
+            <span class="max-w-28 truncate font-display text-xs font-semibold uppercase tracking-wider text-slate-500" :title="sourceLabelOf(report)">{{ sourceLabelOf(report) }}</span>
+            <button v-if="report.source !== 'relay'" type="button" class="text-xs text-slate-400 underline decoration-dotted hover:text-slate-200" :aria-expanded="expandedKeys.includes(keyOf(report))" @click="toggleRaw(report)">
               {{ t('intel.feed.rawLine') }}
             </button>
           </div>
         </div>
-        <p v-if="expandedKeys.includes(keyOf(report))" class="break-all bg-slate-950/60 px-3 py-1.5 font-mono text-xs text-slate-500">{{ rawLineOf(report) }}</p>
+        <p v-if="report.source !== 'relay' && expandedKeys.includes(keyOf(report))" class="break-all bg-slate-950/60 px-3 py-1.5 font-mono text-xs text-slate-500">{{ rawLineOf(report) }}</p>
       </li>
     </ul>
   </IntelCard>

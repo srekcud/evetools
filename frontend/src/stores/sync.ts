@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { useAuthStore } from './auth'
+import { useIntelRelayStore } from './intelRelay'
 import { safeJsonParse } from '@/services/api'
 import { i18n } from '@/i18n'
 import { SILENT_SYNC_TYPES, SYNC_TITLE_KEYS } from '@/constants/syncTitles'
@@ -227,6 +228,11 @@ export const useSyncStore = defineStore('sync', () => {
               ...miningOperationEvents.value,
               [data.operationId]: { action: data.action, data: data.data, timestamp: data.timestamp },
             }
+            return
+          }
+
+          if (data.intelRelay && !data.syncType) {
+            useIntelRelayStore().receive(data.reports)
             return
           }
 

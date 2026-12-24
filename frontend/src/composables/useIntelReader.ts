@@ -1,7 +1,9 @@
 import { effectScope } from 'vue'
 import { useChatLogReader } from '@/composables/useChatLogReader'
 import { useIntelAlerts } from '@/composables/useIntelAlerts'
+import { useIntelRelay } from '@/composables/useIntelRelay'
 import { useIntelMapStore } from '@/stores/intelMap'
+import { useIntelRelayStore } from '@/stores/intelRelay'
 
 type SharedIntelReader = {
   reader: ReturnType<typeof useChatLogReader>
@@ -15,8 +17,10 @@ let shared: SharedIntelReader | null = null
 function createSharedReader(): SharedIntelReader {
   const scope = effectScope(true)
   const intelStore = useIntelMapStore()
+  const relayStore = useIntelRelayStore()
   const created = scope.run(() => {
     useIntelAlerts()
+    useIntelRelay()
     return useChatLogReader(() => intelStore.solarSystems, () => intelStore.ships)
   })
   if (created === undefined) throw new Error('The intel reader scope did not start')
@@ -25,6 +29,7 @@ function createSharedReader(): SharedIntelReader {
   let startPromise: Promise<void> | null = null
 
   async function start(): Promise<void> {
+    void relayStore.loadRecent()
     await intelStore.ensureOwnCharacters()
     if (!reader.supported) return
     if (!(await intelStore.loadSolarSystems())) {

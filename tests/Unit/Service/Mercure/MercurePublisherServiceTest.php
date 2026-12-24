@@ -714,13 +714,16 @@ class MercurePublisherServiceTest extends TestCase
         $this->assertSame(['/public/escalations'], $topics);
     }
 
+    #[Group('issue-1670')]
     public function testGetGroupTopicsIncludesCorpTopicWhenCorporationIdProvided(): void
     {
         $topics = MercurePublisherService::getGroupTopics(98000001, null);
 
-        $this->assertContains('/public/escalations', $topics);
-        $this->assertContains('/corp/98000001/escalations', $topics);
-        $this->assertCount(2, $topics);
+        $this->assertSame([
+            '/public/escalations',
+            '/corp/98000001/escalations',
+            '/corp/98000001/intel',
+        ], $topics);
     }
 
     public function testGetGroupTopicsIncludesAllianceTopicWhenAllianceIdProvided(): void
@@ -732,6 +735,7 @@ class MercurePublisherServiceTest extends TestCase
         $this->assertCount(2, $topics);
     }
 
+    #[Group('issue-1670')]
     public function testGetGroupTopicsGrantsOwnCorpAllianceAndApprovedGroupProjectTopicsOnly(): void
     {
         $topics = MercurePublisherService::getGroupTopics(98000001, 99000001, ['project-uuid-1', 'project-uuid-2']);
@@ -739,22 +743,67 @@ class MercurePublisherServiceTest extends TestCase
         $this->assertSame([
             '/public/escalations',
             '/corp/98000001/escalations',
+            '/corp/98000001/intel',
             '/alliance/99000001/escalations',
             '/group-project/project-uuid-1/events',
             '/group-project/project-uuid-2/events',
         ], $topics);
         $this->assertNotContains('/corp/98000002/escalations', $topics);
+        $this->assertNotContains('/corp/98000002/intel', $topics);
         $this->assertNotContains('/alliance/99000002/escalations', $topics);
     }
 
+    #[Group('issue-1670')]
     public function testGetGroupTopicsIncludesBothCorpAndAllianceTopics(): void
     {
         $topics = MercurePublisherService::getGroupTopics(98000001, 99000001);
 
-        $this->assertContains('/public/escalations', $topics);
-        $this->assertContains('/corp/98000001/escalations', $topics);
-        $this->assertContains('/alliance/99000001/escalations', $topics);
-        $this->assertCount(3, $topics);
+        $this->assertSame([
+            '/public/escalations',
+            '/corp/98000001/escalations',
+            '/corp/98000001/intel',
+            '/alliance/99000001/escalations',
+        ], $topics);
+    }
+
+    #[Group('issue-1670')]
+    public function testGetGroupTopicsGrantsNoIntelTopicWithoutACorporation(): void
+    {
+        $topics = MercurePublisherService::getGroupTopics(null, 99000001);
+
+        $this->assertSame(['/public/escalations', '/alliance/99000001/escalations'], $topics);
+    }
+
+    #[Group('issue-1670')]
+    public function testPublishIntelRelaySendsAPrivateUpdateOnTheCorporationIntelTopicWithTheReportsAndATimestamp(): void
+    {
+        $publishedUpdates = $this->capturePublishedUpdates();
+        $reports = [
+            ['solarSystemId' => 31685001, 'solarSystemName' => 'K7-MDS', 'status' => 'hostile', 'hostileCount' => 2, 'pilots' => ['Dras Okoye', 'Ilsa Verhoeven'], 'ships' => ['Loki'], 'channel' => 'aldarin.intel', 'at' => 1766577600000],
+            ['solarSystemId' => 31685002, 'solarSystemName' => 'MJ-5F9', 'status' => 'clear', 'hostileCount' => null, 'pilots' => [], 'ships' => [], 'channel' => 'aldarin.intel', 'at' => 1766577660000],
+        ];
+
+        $this->service->publishIntelRelay(98000001, $reports);
+
+        $this->assertCount(1, $publishedUpdates);
+        $update = $publishedUpdates[0];
+        $this->assertSame(['/corp/98000001/intel'], $update->getTopics());
+        $this->assertTrue($update->isPrivate());
+        $payload = json_decode($update->getData(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame(['intelRelay', 'reports', 'timestamp'], array_keys($payload));
+        $this->assertTrue($payload['intelRelay']);
+        $this->assertSame($reports, $payload['reports']);
+        $this->assertNotFalse(\DateTimeImmutable::createFromFormat(\DateTimeInterface::ATOM, $payload['timestamp']));
+    }
+
+    #[Group('issue-1670')]
+    public function testPublishIntelRelayLogsAWarningWhenTheHubIsDownAndNeverRaises(): void
+    {
+        $this->hub->method('publish')->willThrowException(new \RuntimeException('Hub down'));
+
+        $this->logger->expects($this->once())->method('warning');
+
+        $this->service->publishIntelRelay(98000001, []);
     }
 
     #[Group('issue-813')]
