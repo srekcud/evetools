@@ -31,6 +31,17 @@ class NetWorthProvider implements ProviderInterface
             throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
         }
 
-        return new NetWorthResource();
+        $breakdown = $this->calculator->calculate($user);
+
+        $resource = new NetWorthResource();
+        $resource->characterCount = $breakdown->characterCount;
+        $resource->inventoryCharactersSynced = $breakdown->inventoryCharactersSynced;
+        $resource->inventoryCharactersNeverSynced = $breakdown->inventoryCharactersNeverSynced;
+        $resource->inventoryValue = $breakdown->inventoryValue;
+        $resource->inventoryUnpricedTypeCount = $breakdown->inventoryUnpricedTypeCount;
+        $resource->sellOrdersValue = $breakdown->sellOrdersValue;
+        $resource->buyOrdersValue = $breakdown->buyOrdersValue;
+
+        return $resource;
     }
 }

@@ -331,14 +331,26 @@
     "accountMenu": "Menu du compte"
   },
   "dashboard": {
+    "netWorthLoadError": "La valeur nette n'a pas pu être chargée",
     "walletLoadError": "Le portefeuille n'a pas pu être chargé",
     "addCharacterError": "Le personnage n'a pas pu être ajouté",
     "kpi": {
       "characters": "Personnages",
       "linkedAccounts": "comptes liés",
+      "netWorth": "Valeur nette",
+      "netWorthSubtitle": "ISK, tous personnages",
+      "lineWallets": "Portefeuilles",
+      "lineInventory": "Inventaire (Jita vente)",
+      "lineSellOrders": "Ordres de vente",
+      "lineBuyOrders": "Ordres d'achat",
+      "syncInventory": "Synchroniser",
+      "inventoryUnpriced": "{count} type sans prix de vente Jita | {count} type sans prix de vente Jita | {count} types sans prix de vente Jita",
       "wallet": "Portefeuille",
       "iskTotal": "ISK total",
-      "partialTotal": "Total partiel : {count} solde inconnu | Total partiel : {count} solde inconnu | Total partiel : {count} soldes inconnus"
+      "partialTotal": "Total partiel : {count} solde inconnu | Total partiel : {count} solde inconnu | Total partiel : {count} soldes inconnus",
+      "partialInventoryNeverSynced": "Total partiel : inventaire jamais synchronisé pour {count} personnage | Total partiel : inventaire jamais synchronisé pour {count} personnage | Total partiel : inventaire jamais synchronisé pour {count} personnages",
+      "partialUnpricedTypes": "Total partiel : des types de l'inventaire n'ont pas de prix de vente Jita",
+      "partialSourceUnavailable": "Total partiel : une source n'a pas pu être chargée"
     },
     "addCharacter": "Ajouter un personnage",
     "yourCharacters": "Vos personnages",

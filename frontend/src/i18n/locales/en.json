@@ -331,14 +331,26 @@
     "accountMenu": "Account menu"
   },
   "dashboard": {
+    "netWorthLoadError": "The net worth could not be loaded",
     "walletLoadError": "The wallet could not be loaded",
     "addCharacterError": "The character could not be added",
     "kpi": {
       "characters": "Characters",
       "linkedAccounts": "linked accounts",
+      "netWorth": "Net worth",
+      "netWorthSubtitle": "ISK across all characters",
+      "lineWallets": "Wallets",
+      "lineInventory": "Inventory (Jita sell)",
+      "lineSellOrders": "Sell orders",
+      "lineBuyOrders": "Buy orders",
+      "syncInventory": "Sync",
+      "inventoryUnpriced": "{count} type without a Jita sell price | {count} type without a Jita sell price | {count} types without a Jita sell price",
       "wallet": "Wallet",
       "iskTotal": "total ISK",
-      "partialTotal": "Partial total: {count} unknown balance | Partial total: {count} unknown balance | Partial total: {count} unknown balances"
+      "partialTotal": "Partial total: {count} unknown balance | Partial total: {count} unknown balance | Partial total: {count} unknown balances",
+      "partialInventoryNeverSynced": "Partial total: inventory never synced for {count} character | Partial total: inventory never synced for {count} character | Partial total: inventory never synced for {count} characters",
+      "partialUnpricedTypes": "Partial total: some inventory types have no Jita sell price",
+      "partialSourceUnavailable": "Partial total: a source could not be loaded"
     },
     "addCharacter": "Add character",
     "yourCharacters": "Your characters",

@@ -4,12 +4,12 @@ import { useI18n } from 'vue-i18n'
 import { authFetch, safeJsonParse } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 import { useSyncStore } from '@/stores/sync'
-import { useFormatters } from '@/composables/useFormatters'
 import { useNotificationFeed } from '@/composables/useNotificationFeed'
 import { useTodoItems, type TodoItem, type TodoLevel } from '@/composables/useTodoItems'
 import MainLayout from '@/layouts/MainLayout.vue'
 import BridgeProgress from '@/components/dashboard/BridgeProgress.vue'
 import BridgeBalance from '@/components/dashboard/BridgeBalance.vue'
+import NetWorthCard, { type NetWorthFigures } from '@/components/dashboard/NetWorthCard.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import { useUpdateFlash } from '@/composables/useUpdateFlash'
@@ -17,7 +17,6 @@ import { useUpdateFlash } from '@/composables/useUpdateFlash'
 const { t } = useI18n()
 const authStore = useAuthStore()
 const syncStore = useSyncStore()
-const { formatIsk } = useFormatters()
 const { notifications, unreadCount, clearAll, removeNotification } = useNotificationFeed()
 const activityUpdated = useUpdateFlash(() => notifications.value.map(notification => notification.id).join())
 
@@ -30,6 +29,9 @@ const user = computed(() => authStore.user)
 const totalBalance = ref<number | null>(null)
 const unknownBalanceCount = ref(0)
 const isLoadingWallet = ref(false)
+const netWorth = ref<NetWorthFigures | null>(null)
+const isLoadingNetWorth = ref(false)
+const netWorthLoadFailed = ref(false)
 const isAddingCharacter = ref(false)
 const walletLoadFailed = ref(false)
 const addCharacterFailed = ref(false)
@@ -55,6 +57,28 @@ async function fetchWallets() {
     console.error('Failed to fetch wallets:', e)
   } finally {
     isLoadingWallet.value = false
+  }
+}
+
+async function fetchNetWorth() {
+  isLoadingNetWorth.value = true
+  netWorthLoadFailed.value = false
+  try {
+    const response = await authFetch('/api/me/net-worth', {
+      headers: { 'Authorization': `Bearer ${authStore.token}` }
+    })
+    if (response.ok) {
+      netWorth.value = await safeJsonParse<NetWorthFigures>(response)
+    } else {
+      netWorth.value = null
+      netWorthLoadFailed.value = true
+    }
+  } catch (e) {
+    netWorth.value = null
+    netWorthLoadFailed.value = true
+    console.error('Failed to fetch net worth:', e)
+  } finally {
+    isLoadingNetWorth.value = false
   }
 }
 
@@ -115,6 +139,7 @@ function getLevelDot(level: string): string {
 
 onMounted(() => {
   fetchWallets()
+  fetchNetWorth()
 })
 </script>
 
@@ -186,32 +211,17 @@ onMounted(() => {
             <p class="text-sm text-slate-500">{{ t('dashboard.kpi.linkedAccounts') }}</p>
           </div>
 
-          <!-- Wallet -->
-          <div class="bg-slate-900 rounded-2xl p-6 border border-slate-800 hover:border-amber-500/30 transition-colors group">
-            <div class="flex items-center justify-between mb-4">
-              <div class="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center">
-                <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-              </div>
-              <span class="text-xs text-slate-500 uppercase tracking-wider">{{ t('dashboard.kpi.wallet') }}</span>
-            </div>
-            <p v-if="isLoadingWallet" class="text-4xl font-bold text-slate-100 mb-1">
-              <svg class="w-8 h-8 animate-spin text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-              </svg>
-            </p>
-            <ErrorBanner v-else-if="walletLoadFailed" data-testid="dashboard-wallet-error" class="mb-2" :message="t('dashboard.walletLoadError')">
-              <template #action>
-                <button type="button" class="btn-secondary px-3 py-1 text-xs" @click="fetchWallets">{{ t('common.actions.retry') }}</button>
-              </template>
-            </ErrorBanner>
-            <p v-else class="text-4xl font-bold text-amber-400 mb-1">{{ totalBalance !== null ? formatIsk(totalBalance) : '\u2014' }}</p>
-            <p class="text-sm text-slate-500">{{ t('dashboard.kpi.iskTotal') }}</p>
-            <p v-if="!isLoadingWallet && unknownBalanceCount > 0" class="text-xs text-amber-500/80 mt-1">
-              {{ t('dashboard.kpi.partialTotal', unknownBalanceCount) }}
-            </p>
-          </div>
+          <NetWorthCard
+            :wallet-total="totalBalance"
+            :unknown-balance-count="unknownBalanceCount"
+            :wallets-loading="isLoadingWallet"
+            :wallets-failed="walletLoadFailed"
+            :net-worth="netWorth"
+            :net-worth-loading="isLoadingNetWorth"
+            :net-worth-failed="netWorthLoadFailed"
+            @retry-wallets="fetchWallets"
+            @retry-net-worth="fetchNetWorth"
+          />
         </div>
 
         <!-- Mercure Connection Status -->

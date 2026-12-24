@@ -52,6 +52,11 @@ class CachedCharacterBuyOrderRepository extends ServiceEntityRepository
 
     public function sumRemainingValueByUser(User $user): float
     {
-        return 0.0;
+        $sum = $this->getEntityManager()->getConnection()->fetchOne(
+            'SELECT COALESCE(SUM(o.price * o.volume_remain), 0) FROM cached_character_buy_orders o JOIN characters c ON c.id = o.character_id WHERE c.user_id = :userId',
+            ['userId' => $user->getId()],
+        );
+
+        return (float) $sum;
     }
 }
