@@ -34,7 +34,7 @@ function mountTable(entries: MiningEntry[]) {
 }
 
 function reprocessHeader(wrapper: ReturnType<typeof mountTable>) {
-  const header = wrapper.findAll('thead th').find(th => th.text().startsWith('Reproc.'))
+  const header = wrapper.findAll('thead th').find(th => th.text().startsWith('Reprocessed'))
   if (!header) throw new Error('No reprocess column')
   return header
 }
@@ -51,13 +51,13 @@ describe('MiningEntriesTable reprocess column', () => {
   it('shows the yield of the profile carried by the entries in the column header', () => {
     const wrapper = mountTable([REPROCESSED_VELDSPAR, SCORDITE_WITHOUT_YIELD])
 
-    expect(reprocessHeader(wrapper).text()).toBe('Reproc. 72.36%')
+    expect(reprocessHeader(wrapper).text()).toBe('Reprocessed 72.36%')
   })
 
   it('shows an unknown yield in the column header when no entry carries one', () => {
     const wrapper = mountTable([SCORDITE_WITHOUT_YIELD])
 
-    expect(reprocessHeader(wrapper).text()).toBe('Reproc. ?')
+    expect(reprocessHeader(wrapper).text()).toBe('Reprocessed ?')
   })
 })
 
