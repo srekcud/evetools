@@ -15,6 +15,8 @@ use App\Tests\Integration\IntegrationTestCase;
 final class AnsiblexJumpGateRepositoryTest extends IntegrationTestCase
 {
     private const STALE_GATE_THRESHOLD = '-7 days';
+    private const int OWN_ALLIANCE_ID = 99001664;
+    private const int OTHER_ALLIANCE_ID = 99001665;
 
     private static int $nextStructureId = 1_990_000_000_000;
 
@@ -59,6 +61,79 @@ final class AnsiblexJumpGateRepositoryTest extends IntegrationTestCase
             [$inactiveLastSeenTenDaysAgo => false],
             $this->activeFlagsByStructureId([$inactiveLastSeenTenDaysAgo]),
         );
+    }
+
+    public function testAdjacencyListScopedToAnAllianceKeepsOnlyItsActiveGatesAndOmitsOtherAlliancesGates(): void
+    {
+        $this->createGate(self::OWN_ALLIANCE_ID, 91000001, 91000002);
+        $this->createGate(self::OTHER_ALLIANCE_ID, 91000003, 91000004);
+        $this->createGate(self::OWN_ALLIANCE_ID, 91000005, 91000006, false);
+        $this->flushAndClear();
+
+        $graph = $this->repository->getAdjacencyList(self::OWN_ALLIANCE_ID);
+
+        self::assertSame([
+            91000001 => [91000002],
+            91000002 => [91000001],
+        ], $graph);
+    }
+
+    public function testAdjacencyListWithoutAllianceKeepsEveryActiveGateLikeTheListWithoutAlliance(): void
+    {
+        $this->createGate(self::OWN_ALLIANCE_ID, 91000011, 91000012);
+        $this->createGate(self::OTHER_ALLIANCE_ID, 91000013, 91000014);
+        $this->createGate(self::OTHER_ALLIANCE_ID, 91000015, 91000016, false);
+        $this->flushAndClear();
+
+        $graph = $this->repository->getAdjacencyList();
+
+        self::assertSame([91000012], $graph[91000011]);
+        self::assertSame([91000014], $graph[91000013]);
+        self::assertArrayNotHasKey(91000015, $graph);
+    }
+
+    public function testAdjacencyListSeenSinceDropsTheGatesNotSeenSinceThatDateAndKeepsTheRecentOnes(): void
+    {
+        $this->createGate(self::OWN_ALLIANCE_ID, 91000021, 91000022, true, new \DateTimeImmutable('-1 day'));
+        $this->createGate(self::OWN_ALLIANCE_ID, 91000023, 91000024, true, new \DateTimeImmutable('-10 days'));
+        $this->flushAndClear();
+
+        $graph = $this->repository->getAdjacencyList(self::OWN_ALLIANCE_ID, new \DateTimeImmutable('-7 days'));
+
+        self::assertSame([
+            91000021 => [91000022],
+            91000022 => [91000021],
+        ], $graph);
+    }
+
+    public function testAdjacencyListWithoutSeenSinceKeepsGatesWhateverTheirLastSeenDate(): void
+    {
+        $this->createGate(self::OWN_ALLIANCE_ID, 91000031, 91000032, true, new \DateTimeImmutable('-30 days'));
+        $this->flushAndClear();
+
+        $graph = $this->repository->getAdjacencyList(self::OWN_ALLIANCE_ID);
+
+        self::assertSame([91000032], $graph[91000031]);
+    }
+
+    private function createGate(
+        int $ownerAllianceId,
+        int $sourceSystemId,
+        int $destinationSystemId,
+        bool $active = true,
+        ?\DateTimeImmutable $lastSeenAt = null,
+    ): void {
+        $gate = (new AnsiblexJumpGate())
+            ->setStructureId(self::$nextStructureId++)
+            ->setName('Scoped Bridge')
+            ->setSourceSolarSystemId($sourceSystemId)
+            ->setSourceSolarSystemName('Source')
+            ->setDestinationSolarSystemId($destinationSystemId)
+            ->setDestinationSolarSystemName('Destination')
+            ->setOwnerAllianceId($ownerAllianceId)
+            ->setIsActive($active)
+            ->setLastSeenAt($lastSeenAt ?? new \DateTimeImmutable('-1 hour'));
+        $this->em->persist($gate);
     }
 
     private function createActiveGate(\DateTimeImmutable $lastSeenAt): int

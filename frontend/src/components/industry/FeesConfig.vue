@@ -80,7 +80,7 @@ async function save(): Promise<void> {
         <button
           @click="save"
           :disabled="saving || !hasBothCosts"
-          class="px-4 py-2 btn-primary text-sm"
+          class="px-4 py-2 btn-primary disabled:bg-cyan-600/50 text-sm transition-colors disabled:cursor-not-allowed"
         >
           {{ saving ? t('common.actions.loading') : t('common.actions.save') }}
         </button>

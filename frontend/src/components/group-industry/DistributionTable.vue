@@ -248,10 +248,16 @@ const BREAKDOWN_COLORS: Record<string, string> = {
                         class="w-8 h-8 rounded-full border border-slate-700"
                         @error="onImageError"
                       />
-                      <div>
-                        <span class="text-slate-200 font-medium">{{ pilotName(member.characterName) }}</span>
-                        <div class="flex items-center gap-1 mt-0.5">
+                      <button
+                        type="button"
+                        class="text-left"
+                        :aria-expanded="isExpanded(member.memberId)"
+                        @click.stop="toggleExpand(member.memberId)"
+                      >
+                        <span class="block text-slate-200 font-medium">{{ pilotName(member.characterName) }}</span>
+                        <span class="mt-0.5 flex items-center gap-1">
                           <svg
+                            aria-hidden="true"
                             class="w-3 h-3 text-cyan-400 transition-transform"
                             :class="{ 'rotate-180': isExpanded(member.memberId) }"
                             fill="none"
@@ -263,8 +269,8 @@ const BREAKDOWN_COLORS: Record<string, string> = {
                           <span class="text-xs text-cyan-400">
                             {{ t(isExpanded(member.memberId) ? 'groupIndustry.distribution.table.hideBreakdown' : 'groupIndustry.distribution.table.showBreakdown') }}
                           </span>
-                        </div>
-                      </div>
+                        </span>
+                      </button>
                     </div>
                   </td>
                   <td class="py-3.5 px-3 text-right font-mono text-slate-300" style="font-variant-numeric: tabular-nums;">

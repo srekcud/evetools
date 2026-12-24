@@ -179,8 +179,8 @@ const gapLabel = computed(() => {
                       :checked="isChosen(row, option)"
                       :aria-label="t('groupIndustry.setup.sourcing.optionLabel', { type: row.typeName ?? row.typeId, option: t(`groupIndustry.setup.sourcing.${option}`) })"
                       class="accent-cyan-500"
-                      tabindex="-1"
-                      @click.stop="choose(row, option)"
+                      @click.stop
+                      @change="choose(row, option)"
                     >
                     <b>{{ perUnitOf(row.options[option]!) }}</b><PartialPriceMarker v-if="option === 'jita'" :percent="row.options[option]!.coveragePercent" />
                     <span v-if="row.recommended === option" class="rounded bg-emerald-500/15 px-1.5 py-0.5 text-xs text-emerald-300">{{ t('groupIndustry.setup.sourcing.recommended') }}</span>

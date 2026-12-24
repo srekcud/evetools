@@ -87,13 +87,13 @@ function colors() {
       <button
         :data-testid="cancelTestId"
         @click="emit('cancel')"
-        class="btn-secondary flex-1 px-4 py-2.5 text-sm"
+        class="flex-1 px-4 py-2.5 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-700 transition-colors"
       >{{ t('common.actions.cancel') }}</button>
       <button
         :data-testid="confirmTestId"
         @click="emit('confirm')"
         :disabled="isLoading || confirmDisabled"
-        class="flex-1 px-4 py-2.5 text-sm flex items-center justify-center gap-2"
+        class="flex-1 px-4 py-2.5 disabled:bg-slate-700 disabled:text-slate-500 text-sm transition-colors flex items-center justify-center gap-2"
         :class="colors().btn"
       >
         <LoadingSpinner v-if="isLoading" size="sm" />

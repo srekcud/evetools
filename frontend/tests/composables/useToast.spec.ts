@@ -3,7 +3,6 @@ import { useToast } from '@/composables/useToast'
 
 const AUTO_CLOSE_MS = 3500
 const FADE_OUT_MS = 300
-const LONG_WAIT_MS = 60_000
 
 function clearToasts(): void {
   const { toasts, dismissToast } = useToast()
@@ -52,16 +51,23 @@ describe('useToast', () => {
     expect(toasts.value).toEqual([])
   })
 
-  it('keeps an error toast until it is dismissed', () => {
+  it('closes an error toast by itself after the auto-close delay, as before', () => {
+    const { showToast, toasts } = useToast()
+
+    showToast('Save failed', 'error')
+    vi.advanceTimersByTime(AUTO_CLOSE_MS + FADE_OUT_MS)
+
+    expect(toasts.value).toEqual([])
+  })
+
+  it('removes a toast once dismissed', () => {
     const { showToast, toasts, dismissToast } = useToast()
 
     showToast('Save failed', 'error')
-    vi.advanceTimersByTime(LONG_WAIT_MS)
-    const stillThere = toasts.value.map(toast => toast.message)
     dismissToast(toasts.value[0].id)
     vi.advanceTimersByTime(FADE_OUT_MS)
 
-    expect({ stillThere, afterDismiss: toasts.value }).toEqual({ stillThere: ['Save failed'], afterDismiss: [] })
+    expect(toasts.value).toEqual([])
   })
 
   it('ignores the dismissal of an unknown toast', () => {

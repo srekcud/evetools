@@ -43,10 +43,22 @@ describe('ConfirmModal confirm button colours', () => {
     expect(buttonLabelled(CONFIRM_LABEL).classList.contains('btn-danger')).toBe(true)
   })
 
-  it('draws the cancel button with the secondary utility', async () => {
+  it('draws the cancel button as the original outlined slate button', async () => {
     await mountWithColor('red')
 
-    expect(buttonLabelled('Cancel').classList.contains('btn-secondary')).toBe(true)
+    const classes = buttonLabelled('Cancel').classList
+    for (const original of ['rounded-lg', 'border', 'border-slate-700', 'text-slate-400', 'hover:text-white', 'hover:bg-slate-800']) {
+      expect(classes.contains(original)).toBe(true)
+    }
+    expect(classes.contains('btn-secondary')).toBe(false)
+  })
+
+  it('greys the disabled confirm button as before', async () => {
+    await mountWithColor('red', { confirmDisabled: true })
+
+    const classes = buttonLabelled(CONFIRM_LABEL).classList
+    expect(classes.contains('disabled:bg-slate-700')).toBe(true)
+    expect(classes.contains('disabled:text-slate-500')).toBe(true)
   })
 
   it('still disables the confirm button while loading', async () => {

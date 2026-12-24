@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
@@ -47,6 +47,7 @@ const { menuPosition, activeMenuId: activeMenuEntryId, openMenu, closeMenu } = u
 
 // Multi-select state
 const selectedEntryIds = ref<Set<string>>(new Set())
+const firstBulkAction = ref<HTMLButtonElement | null>(null)
 const isMultiSelectMode = computed(() => selectedEntryIds.value.size > 0)
 
 // Pagination
@@ -108,10 +109,18 @@ function openEntryMenu(entry: MiningEntry, event: MouseEvent) {
   openMenu(entry.id, event)
 }
 
+function openEntryMenuFromStatus(entry: MiningEntry, event: MouseEvent) {
+  const openedFromKeyboard = event.detail === 0
+  openEntryMenu(entry, event)
+  if (openedFromKeyboard) {
+    nextTick(() => firstBulkAction.value?.focus())
+  }
+}
+
 function handleSetUsage(usage: MiningEntry['usage']) {
   if (activeMenuEntryId.value) {
     emit('update-usage', activeMenuEntryId.value, usage)
-    closeMenu()
+    closeMenu({ restoreFocus: true })
   }
 }
 
@@ -168,6 +177,8 @@ defineExpose({ resetPage: () => { currentPage.value = 1 } })
     <div class="flex items-center gap-2">
       <span class="text-sm text-slate-400 mr-2">{{ t('ledger.mining.setAs') }} :</span>
       <button
+        ref="firstBulkAction"
+        data-testid="mining-bulk-sold"
         @click="setSelectedEntriesUsage('sold')"
         class="px-3 py-1.5 btn-success text-sm"
       >
@@ -296,9 +307,16 @@ defineExpose({ resetPage: () => { currentPage.value = 1 } })
               <span v-else class="text-slate-500">-</span>
             </td>
             <td class="px-3 py-3 text-sm">
-              <span :class="getUsageColor(entry.usage)" class="text-xs font-medium">
+              <button
+                type="button"
+                data-testid="mining-entry-status"
+                :aria-label="`${t('ledger.mining.changeStatus')}: ${getUsageLabel(entry.usage)}`"
+                :class="getUsageColor(entry.usage)"
+                class="text-xs font-medium"
+                @click.stop="openEntryMenuFromStatus(entry, $event)"
+              >
                 {{ getUsageLabel(entry.usage) }}
-              </span>
+              </button>
             </td>
           </tr>
         </tbody>
@@ -369,7 +387,7 @@ defineExpose({ resetPage: () => { currentPage.value = 1 } })
       :entry-id="activeMenuEntryId"
       :position="menuPosition"
       @set-usage="handleSetUsage"
-      @close="closeMenu"
+      @close="closeMenu({ restoreFocus: $event })"
     />
   </div>
 </template>

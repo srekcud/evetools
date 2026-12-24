@@ -31,7 +31,7 @@ class AnsiblexGraphProvider implements ProviderInterface
             throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
         }
 
-        $graph = $this->ansiblexRepository->getAdjacencyList();
+        $graph = $this->ansiblexRepository->getAdjacencyList($user->getMainCharacter()?->getAllianceId());
 
         $resource = new AnsiblexGraphResource();
         $resource->totalSystems = count($graph);

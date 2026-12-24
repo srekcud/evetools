@@ -55,7 +55,7 @@ const BOTH_BONUSES_RIG: RigOption = {
 }
 
 function bonusLabelsOfRig(wrapper: VueWrapper, rigName: string): string[] {
-  const entry = wrapper.findAll('button').find(candidate => candidate.text().includes(rigName.replace('Standup M-Set ', '')))
+  const entry = wrapper.findAll('[role="option"]').find(candidate => candidate.text().includes(rigName.replace('Standup M-Set ', '')))
   expect(entry, `rig ${rigName}`).toBeDefined()
   return present(entry).findAll('span.text-table-cell > span').map(label => label.text())
 }

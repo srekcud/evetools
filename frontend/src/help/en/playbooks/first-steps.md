@@ -7,7 +7,7 @@ At the end you will have your account and alts connected, your production struct
 ## Step 1: log in with EVE SSO
 
 1. On the login page, click the **Log in with EVE Online** button (CCP's official image).
-2. You land on CCP's site: pick the character and approve the requested permissions (the ESI scopes). EVE Tools asks for the 31 scopes of its list in a single authorization. The details are in the [ESI scopes](/help?page=data/esi-scopes) page and the [FAQ on account and characters](/help?page=faq/account-and-characters).
+2. You land on CCP's site: pick the character and approve the requested permissions (the ESI scopes). EVE Tools asks for the 33 scopes of its list in a single authorization. The details are in the [ESI scopes](/help?page=data/esi-scopes) page and the [FAQ on account and characters](/help?page=faq/account-and-characters).
 3. You come back to the app, on the **Home** screen.
 
 The first character you connect becomes your **Main character**. It matters in several places (structure search, sales fees, visibility in group projects).

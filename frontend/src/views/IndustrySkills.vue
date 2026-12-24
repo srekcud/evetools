@@ -50,7 +50,7 @@ function backToWorkshop() {
           <p v-if="selectedCharacter" class="text-xs font-mono uppercase tracking-[0.14em] text-cyan-400">
             {{ t('industry.skillGains.kicker', { name: selectedCharacter.name }) }}
           </p>
-          <h1 class="font-display text-2xl font-bold uppercase tracking-[0.14em] text-slate-100">{{ t('industry.skillGains.title') }}</h1>
+          <h2 class="font-display text-2xl font-bold uppercase tracking-[0.14em] text-slate-100">{{ t('industry.skillGains.title') }}</h2>
           <p class="text-sm text-slate-400">{{ t('industry.skillGains.subtitle') }}</p>
         </div>
         <div class="flex items-center gap-3">

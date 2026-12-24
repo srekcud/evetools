@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onBeforeUnmount, useId } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount, useId, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useScannerStore } from '@/stores/industry/scanner'
 import { useIndustryStore } from '@/stores/industry'
@@ -266,6 +266,11 @@ const visiblePages = computed(() => {
   return pages
 })
 
+function sortAriaOf(key: SortKey): 'ascending' | 'descending' | 'none' {
+  if (sortKey.value !== key) return 'none'
+  return sortAsc.value ? 'ascending' : 'descending'
+}
+
 function toggleSort(key: SortKey): void {
   if (sortKey.value === key) {
     sortAsc.value = !sortAsc.value
@@ -388,14 +393,30 @@ const bpcPopoverTypeId = ref<number | null>(null)
 const bpcPriceInput = ref<number | null>(null)
 const bpcSaving = ref(false)
 
+const bpcTriggerButton = ref<HTMLElement | null>(null)
+
+function bpcPopoverId(typeId: number): string {
+  return `${uid}-bpc-popover-${typeId}`
+}
+
 function openBpcPopover(event: Event, item: BatchScanItem): void {
   event.stopPropagation()
   if (bpcPopoverTypeId.value === item.typeId) {
     closeBpcPopover()
     return
   }
+  bpcTriggerButton.value = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
   bpcPopoverTypeId.value = item.typeId
   bpcPriceInput.value = item.bpcCostPerRun
+  void nextTick(() => document.getElementById(`${uid}-bpc-price`)?.focus())
+}
+
+function onDocumentKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && bpcPopoverTypeId.value != null) {
+    const trigger = bpcTriggerButton.value
+    closeBpcPopover()
+    trigger?.focus()
+  }
 }
 
 function closeBpcPopover(): void {
@@ -448,6 +469,7 @@ function onDocumentClick(event: MouseEvent): void {
 
 onMounted(async () => {
   document.addEventListener('click', onDocumentClick)
+  document.addEventListener('keydown', onDocumentKeydown)
   try {
     const settings = await apiRequest<UserSettingsResponse>('/me/settings')
     if (settings.marketStructures?.length > 0) {
@@ -469,6 +491,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   document.removeEventListener('click', onDocumentClick)
+  document.removeEventListener('keydown', onDocumentKeydown)
 })
 </script>
 
@@ -493,7 +516,7 @@ onBeforeUnmount(() => {
         <button
           @click="onScan"
           :disabled="scannerStore.scanLoading"
-          class="px-5 py-2.5 btn-primary text-sm flex items-center gap-2 shadow-lg shadow-cyan-600/20"
+          class="px-5 py-2.5 btn-primary text-sm font-semibold flex items-center gap-2 transition-colors shadow-lg shadow-cyan-600/20 disabled:opacity-50"
         >
           <svg v-if="scannerStore.scanLoading" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -610,7 +633,7 @@ onBeforeUnmount(() => {
         type="button"
         data-test="rescan-stale-filters"
         @click="onScan"
-        class="px-3 py-1.5 btn-warning text-xs"
+        class="px-3 py-1.5 btn-warning text-xs font-semibold transition-colors"
       >
         {{ t('industry.scanner.batch.rescanStaleFilters') }}
       </button>
@@ -747,7 +770,7 @@ onBeforeUnmount(() => {
             <span v-if="startProjectError" class="text-xs text-red-400" data-testid="scan-start-project-error">{{ startProjectError }}</span>
             <button
               type="button"
-              class="px-3 py-1.5 btn-primary text-table-cell"
+              class="px-3 py-1.5 btn-primary text-table-cell font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               :disabled="selectedProducts.length === 0 || blueprintsStore.loading"
               data-testid="scan-start-project"
               @click="startProjectFromSelection"
@@ -784,27 +807,61 @@ onBeforeUnmount(() => {
                 </th>
                 <th class="text-center py-2.5 px-2 w-8">{{ t('industry.scanner.batch.rank') }}</th>
                 <th class="text-left py-2.5 px-3 w-10"></th>
-                <th class="text-left py-2.5 px-3 cursor-pointer select-none hover:text-slate-200" @click="toggleSort('typeName')">
-                  {{ t('industry.scanner.batch.itemName') }}
-                  <svg class="w-3 h-3 inline ml-0.5 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" /></svg>
+                <th class="text-left py-2.5 px-3" :aria-sort="sortAriaOf('typeName')">
+                  <button type="button" class="select-none uppercase tracking-wider hover:text-slate-200" @click="toggleSort('typeName')">
+                    {{ t('industry.scanner.batch.itemName') }}
+                    <svg class="w-3 h-3 inline ml-0.5 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" /></svg>
+                  </button>
                 </th>
-                <th class="text-center py-2.5 px-2 cursor-pointer select-none hover:text-slate-200" @click="toggleSort('categoryLabel')">{{ t('industry.scanner.batch.category') }}</th>
-                <th class="text-right py-2.5 px-3 cursor-pointer select-none hover:text-slate-200" @click="toggleSort('marginPercent')">
-                  {{ t('industry.scanner.batch.marginPercent') }}
-                  <svg class="w-3 h-3 inline ml-0.5 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" /></svg>
+                <th class="text-center py-2.5 px-2" :aria-sort="sortAriaOf('categoryLabel')">
+                  <button type="button" class="select-none uppercase tracking-wider hover:text-slate-200" @click="toggleSort('categoryLabel')">
+                    {{ t('industry.scanner.batch.category') }}
+                  </button>
                 </th>
-                <th class="text-right py-2.5 px-3 cursor-pointer select-none hover:text-slate-200" @click="toggleSort('profitPerUnit')">{{ t('industry.scanner.batch.profitUnit') }}</th>
-                <th class="text-right py-2.5 px-3 cursor-pointer select-none hover:text-slate-200" @click="toggleSort('dailyVolume')">{{ t('industry.scanner.batch.dailyVol') }}</th>
-                <th class="text-right py-2.5 px-3 cursor-pointer select-none hover:text-slate-200" @click="toggleSort('iskPerDay')">
-                  <span class="text-cyan-400">{{ t('industry.scanner.batch.estIskDay') }}</span>
-                  <svg v-if="sortKey === 'iskPerDay'" class="w-3 h-3 inline ml-0.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="sortAsc ? 'M5 10l7-7m0 0l7 7m-7-7v18' : 'M19 14l-7 7m0 0l-7-7m7 7V3'" />
-                  </svg>
+                <th class="text-right py-2.5 px-3" :aria-sort="sortAriaOf('marginPercent')">
+                  <button type="button" class="select-none uppercase tracking-wider hover:text-slate-200" @click="toggleSort('marginPercent')">
+                    {{ t('industry.scanner.batch.marginPercent') }}
+                    <svg class="w-3 h-3 inline ml-0.5 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" /></svg>
+                  </button>
                 </th>
-                <th class="text-right py-2.5 px-3 cursor-pointer select-none hover:text-slate-200" @click="toggleSort('materialCost')">{{ t('industry.scanner.batch.matCost') }}</th>
-                <th class="text-right py-2.5 px-3 cursor-pointer select-none hover:text-slate-200" @click="toggleSort('exportCost')">{{ t('industry.scanner.batch.exportCost') }}</th>
-                <th class="text-right py-2.5 px-3 cursor-pointer select-none hover:text-slate-200" @click="toggleSort('importCost')">{{ t('industry.scanner.batch.importCost') }}</th>
-                <th class="text-right py-2.5 px-3 cursor-pointer select-none hover:text-slate-200" @click="toggleSort('sellPrice')">{{ t('industry.scanner.batch.sellPrice') }}</th>
+                <th class="text-right py-2.5 px-3" :aria-sort="sortAriaOf('profitPerUnit')">
+                  <button type="button" class="select-none uppercase tracking-wider hover:text-slate-200" @click="toggleSort('profitPerUnit')">
+                    {{ t('industry.scanner.batch.profitUnit') }}
+                  </button>
+                </th>
+                <th class="text-right py-2.5 px-3" :aria-sort="sortAriaOf('dailyVolume')">
+                  <button type="button" class="select-none uppercase tracking-wider hover:text-slate-200" @click="toggleSort('dailyVolume')">
+                    {{ t('industry.scanner.batch.dailyVol') }}
+                  </button>
+                </th>
+                <th class="text-right py-2.5 px-3" :aria-sort="sortAriaOf('iskPerDay')">
+                  <button type="button" class="select-none uppercase tracking-wider hover:text-slate-200" @click="toggleSort('iskPerDay')">
+                    <span class="text-cyan-400">{{ t('industry.scanner.batch.estIskDay') }}</span>
+                    <svg v-if="sortKey === 'iskPerDay'" class="w-3 h-3 inline ml-0.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="sortAsc ? 'M5 10l7-7m0 0l7 7m-7-7v18' : 'M19 14l-7 7m0 0l-7-7m7 7V3'" />
+                    </svg>
+                  </button>
+                </th>
+                <th class="text-right py-2.5 px-3" :aria-sort="sortAriaOf('materialCost')">
+                  <button type="button" class="select-none uppercase tracking-wider hover:text-slate-200" @click="toggleSort('materialCost')">
+                    {{ t('industry.scanner.batch.matCost') }}
+                  </button>
+                </th>
+                <th class="text-right py-2.5 px-3" :aria-sort="sortAriaOf('exportCost')">
+                  <button type="button" class="select-none uppercase tracking-wider hover:text-slate-200" @click="toggleSort('exportCost')">
+                    {{ t('industry.scanner.batch.exportCost') }}
+                  </button>
+                </th>
+                <th class="text-right py-2.5 px-3" :aria-sort="sortAriaOf('importCost')">
+                  <button type="button" class="select-none uppercase tracking-wider hover:text-slate-200" @click="toggleSort('importCost')">
+                    {{ t('industry.scanner.batch.importCost') }}
+                  </button>
+                </th>
+                <th class="text-right py-2.5 px-3" :aria-sort="sortAriaOf('sellPrice')">
+                  <button type="button" class="select-none uppercase tracking-wider hover:text-slate-200" @click="toggleSort('sellPrice')">
+                    {{ t('industry.scanner.batch.sellPrice') }}
+                  </button>
+                </th>
                 <th class="text-center py-2.5 px-2">{{ t('industry.scanner.batch.me') }}</th>
                 <th class="text-center py-2.5 px-3">{{ t('industry.scanner.batch.activity') }}</th>
               </tr>
@@ -858,10 +915,15 @@ onBeforeUnmount(() => {
                       </svg>
                     </button>
                     <div class="min-w-0 flex-1">
-                      <div :title="typeNameLabel(item.typeName, item.typeId)" :class="[
-                        'font-semibold truncate',
-                        idx === 0 && currentPage === 1 ? 'text-slate-100' : item.marginPercent != null && item.marginPercent < 0 ? 'text-slate-300' : 'text-slate-200',
-                      ]">{{ typeNameLabel(item.typeName, item.typeId) }}</div>
+                      <button
+                        type="button"
+                        :title="typeNameLabel(item.typeName, item.typeId)"
+                        :class="[
+                          'block max-w-full text-left font-semibold truncate',
+                          idx === 0 && currentPage === 1 ? 'text-slate-100' : item.marginPercent != null && item.marginPercent < 0 ? 'text-slate-300' : 'text-slate-200',
+                        ]"
+                        @click.stop="onRowClick(item)"
+                      >{{ typeNameLabel(item.typeName, item.typeId) }}</button>
                       <div class="text-xs text-slate-500">{{ item.groupName }}</div>
                     </div>
                     <!-- Skills warning -->
@@ -879,6 +941,9 @@ onBeforeUnmount(() => {
                     <div v-if="item.isFactionBlueprint" class="relative shrink-0" data-bpc-popover>
                       <button
                         @click="openBpcPopover($event, item)"
+                        aria-haspopup="dialog"
+                        :aria-expanded="bpcPopoverTypeId === item.typeId ? 'true' : 'false'"
+                        :aria-controls="bpcPopoverTypeId === item.typeId ? bpcPopoverId(item.typeId) : undefined"
                         :class="[
                           'inline-flex items-center gap-1 text-xs font-semibold px-1.5 py-0.5 rounded cursor-pointer transition-colors whitespace-nowrap',
                           item.bpcCostPerRun != null
@@ -897,6 +962,9 @@ onBeforeUnmount(() => {
                       <!-- BPC price popover -->
                       <div
                         v-if="bpcPopoverTypeId === item.typeId"
+                        :id="bpcPopoverId(item.typeId)"
+                        role="dialog"
+                        :aria-label="t('industry.scanner.batch.bpcCostPerRun')"
                         class="absolute left-0 top-full mt-1 z-50 bg-slate-800 border border-slate-700 rounded-lg shadow-xl p-3 w-56"
                         @click.stop
                       >
@@ -912,7 +980,7 @@ onBeforeUnmount(() => {
                           <button
                             @click="saveBpcPrice(item.typeId)"
                             :disabled="bpcSaving || bpcPriceInput == null || bpcPriceInput <= 0"
-                            class="flex-1 px-2.5 py-1.5 btn-primary text-table-cell"
+                            class="flex-1 px-2.5 py-1.5 btn-primary disabled:opacity-40 disabled:cursor-not-allowed rounded text-table-cell font-semibold transition-colors"
                           >{{ t('industry.scanner.batch.saveBpcPrice') }}</button>
                           <button
                             v-if="item.bpcCostPerRun != null"

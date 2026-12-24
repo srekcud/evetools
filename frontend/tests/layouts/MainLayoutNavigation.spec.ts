@@ -84,7 +84,7 @@ describe('MainLayout sidebar navigation', () => {
   ])('titles the header with the module then the page on %s', async (_case, path, expectedTitle) => {
     const { wrapper } = await mountMainLayoutAt(path)
 
-    expect(wrapper.get('header h2').text()).toBe(expectedTitle)
+    expect(wrapper.get('header h1').text()).toBe(expectedTitle)
   })
 
   it('neither reads nor writes the former collapsed groups key', async () => {

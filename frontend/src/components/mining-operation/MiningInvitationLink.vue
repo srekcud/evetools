@@ -53,8 +53,8 @@ onBeforeUnmount(() => {
       />
       <button
         type="button"
-        class="shrink-0 px-4 py-2 text-sm"
-        :class="copied ? 'btn-success' : 'btn-secondary'"
+        class="shrink-0 rounded-md px-4 py-2 text-sm transition-colors"
+        :class="copied ? 'btn-success hover:bg-emerald-600' : 'btn-secondary text-slate-100'"
         @click="copyToClipboard"
       >{{ copied ? t('miningOperation.invite.copied') : t('common.actions.copy') }}</button>
     </div>

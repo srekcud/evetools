@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, nextTick, ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useNotificationsStore } from '@/stores/notifications'
 import NotificationDropdown from './NotificationDropdown.vue'
@@ -7,6 +7,8 @@ import NotificationSettings from './NotificationSettings.vue'
 
 const { t } = useI18n()
 const store = useNotificationsStore()
+
+const DROPDOWN_ID = 'notification-dropdown'
 
 const isOpen = ref(false)
 const showSettings = ref(false)
@@ -18,6 +20,18 @@ function toggleDropdown(): void {
 function closeDropdown(): void {
   isOpen.value = false
 }
+
+async function closeDropdownAndFocusBell(): Promise<void> {
+  isOpen.value = false
+  await nextTick()
+  document.getElementById('notification-bell-btn')?.focus()
+}
+
+const bellLabel = computed(() =>
+  store.unreadCount > 0
+    ? t('notificationHub.titleWithCount', { count: store.unreadCount }, store.unreadCount)
+    : t('notificationHub.title'),
+)
 
 function openSettings(): void {
   isOpen.value = false
@@ -38,8 +52,10 @@ onMounted(() => {
     <!-- Bell button -->
     <button
       id="notification-bell-btn"
-      :aria-label="t('notificationHub.title')"
+      :aria-label="bellLabel"
+      aria-haspopup="dialog"
       :aria-expanded="isOpen"
+      :aria-controls="isOpen ? DROPDOWN_ID : undefined"
       @click="toggleDropdown"
       class="relative p-2 rounded-lg hover:bg-slate-800/50 transition-colors group"
       :class="isOpen ? 'bg-slate-800/50' : ''"
@@ -62,6 +78,7 @@ onMounted(() => {
       <!-- Unread badge -->
       <span
         v-if="store.unreadCount > 0"
+        aria-hidden="true"
         class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center px-1 text-xs font-bold text-white bg-red-500 rounded-full leading-none"
       >
         {{ store.unreadCount > 99 ? '99+' : store.unreadCount }}
@@ -71,7 +88,9 @@ onMounted(() => {
     <!-- Dropdown -->
     <NotificationDropdown
       v-if="isOpen"
+      :id="DROPDOWN_ID"
       @close="closeDropdown"
+      @escape="closeDropdownAndFocusBell"
       @open-settings="openSettings"
     />
 

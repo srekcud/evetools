@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { TIER_CONFIG } from '@/composables/usePlanetaryHelpers'
 import { useEveImages } from '@/composables/useEveImages'
@@ -14,6 +14,15 @@ const SELECTABLE_TIERS: readonly PlanetaryTier[] = ['P4', 'P3', 'P2', 'P1']
 const ICON_SIZE = 32
 
 const { t } = useI18n()
+const targetFieldIdPrefix = useId()
+
+function targetInputId(rowIndex: number): string {
+  return `${targetFieldIdPrefix}-target-${rowIndex}`
+}
+
+function targetErrorId(rowIndex: number): string {
+  return `${targetInputId(rowIndex)}-error`
+}
 const store = usePlanetaryPlannerStore()
 const { getTypeIconUrl, onImageError } = useEveImages()
 const { typeOf, formatPlannerIsk, formatNumber } = usePlannerDisplay()
@@ -169,15 +178,15 @@ function rowClass(index: number): string[] {
 
         <div class="mt-2 flex flex-wrap items-end gap-3">
           <FormField
+            :id="targetInputId(row.index)"
             class="min-w-0 flex-1"
             :label="t('pi.planner.productions.targetLabel')"
-            :error="invalidTargets[row.index] === true ? t('pi.planner.productions.targetInvalid') : null"
           >
-            <template #default="{ id, describedBy, invalid }">
+            <template #default="{ id }">
               <input
                 :id="id"
-                :aria-describedby="describedBy"
-                :aria-invalid="invalid"
+                :aria-describedby="invalidTargets[row.index] === true ? targetErrorId(row.index) : undefined"
+                :aria-invalid="invalidTargets[row.index] === true"
                 type="number"
                 inputmode="decimal"
                 min="0"
@@ -200,6 +209,7 @@ function rowClass(index: number): string[] {
             <span v-else class="font-mono-tech text-sm text-slate-500">{{ t('pi.planner.unknown') }}</span>
           </div>
         </div>
+        <p v-if="invalidTargets[row.index] === true" :id="targetErrorId(row.index)" role="alert" class="mt-1 text-xs text-red-400">{{ t('pi.planner.productions.targetInvalid') }}</p>
         <ul v-if="row.allocations.length > 0" class="mt-2 space-y-1 border-t border-slate-800 pt-2">
           <li
             v-for="allocation in row.allocations"

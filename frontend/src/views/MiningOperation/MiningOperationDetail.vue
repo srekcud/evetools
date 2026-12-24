@@ -523,7 +523,7 @@ onBeforeUnmount(() => {
       <div v-else class="space-y-5">
         <header class="flex flex-wrap items-start justify-between gap-3">
           <div class="min-w-0">
-            <h1 class="truncate font-display text-2xl font-bold text-slate-100" :title="operation.label">{{ operation.label }}</h1>
+            <h2 class="truncate font-display text-2xl font-bold text-slate-100" :title="operation.label">{{ operation.label }}</h2>
             <p class="mt-1 truncate text-sm text-slate-400" :title="ownerName">{{ ownerName }}</p>
             <p v-if="runningMeta !== null" class="mt-1 truncate font-mono text-xs text-cyan-200" :title="runningMeta">{{ runningMeta }}</p>
           </div>
@@ -544,7 +544,7 @@ onBeforeUnmount(() => {
         <MiningOperationStepper :status="operation.status" :split-mode="operation.splitMode" />
 
         <div v-if="showsStepAction" class="space-y-3" data-testid="operation-step-action">
-          <button v-if="canStart" type="button" class="btn-primary px-4 py-2 text-sm" @click="startModalOpen = true">{{ t('miningOperation.start.action') }}</button>
+          <button v-if="canStart" type="button" class="rounded-md btn-primary px-4 py-2 text-sm" @click="startModalOpen = true">{{ t('miningOperation.start.action') }}</button>
           <button v-if="canEnd" type="button" class="btn-primary px-4 py-2 text-sm" @click="confirmation = 'end'">{{ t('miningOperation.end.action') }}</button>
           <MiningFreezeShares v-if="showsFreezeAction && valuation !== null" :valuation="valuation" @freeze="confirmation = 'freeze'" />
           <MiningCompleteOperation v-if="showsCompleteAction && valuation !== null" :valuation="valuation" @complete="confirmation = 'complete'" />

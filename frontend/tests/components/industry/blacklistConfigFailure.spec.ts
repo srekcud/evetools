@@ -193,16 +193,16 @@ describe('BlacklistConfig change failure (issue 189)', () => {
     await search.setValue('Heli')
     vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS)
     await flushPromises()
-    const searchResult = wrapper.findAll('button').find(button => button.text() === 'Helium Fuel Block')
+    const searchResult = wrapper.findAll('[role="option"]').find(option => option.text() === 'Helium Fuel Block')
     expect(searchResult, 'Helium Fuel Block search result').toBeDefined()
 
-    await present(searchResult).trigger('mousedown')
+    await present(searchResult).trigger('click')
     await flushPromises()
 
     expect({
       saveError: alertText(wrapper, 'blacklist-save-error'),
       searchQuery: (search.element as HTMLInputElement).value,
-      searchResultShown: wrapper.findAll('button').some(button => button.text() === 'Helium Fuel Block'),
+      searchResultShown: wrapper.findAll('[role="option"]').some(option => option.text() === 'Helium Fuel Block'),
     }).toEqual({ saveError: SAVE_ERROR_EN, searchQuery: 'Heli', searchResultShown: true })
   })
 })

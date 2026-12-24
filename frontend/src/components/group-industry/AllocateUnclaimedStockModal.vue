@@ -79,7 +79,7 @@ async function submit(): Promise<void> {
     panel-class="border-slate-700 max-w-md"
     @close="emit('close')"
   >
-    <div class="space-y-4 px-6 py-4">
+    <div class="space-y-4 px-6 pb-6">
       <p class="text-xs text-slate-400">
         {{ item.typeName }} — {{ t(isAssignment ? 'groupIndustry.bom.allocation.assignHint' : 'groupIndustry.bom.allocation.donateHint') }}
       </p>
@@ -123,7 +123,7 @@ async function submit(): Promise<void> {
           type="button"
           data-testid="allocation-submit"
           :disabled="!isFormValid || isSubmitting"
-          class="btn-primary px-4 py-2 text-sm"
+          class="btn-primary px-4 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50"
           @click="submit"
         >{{ t('groupIndustry.bom.allocation.submit') }}</button>
       </div>

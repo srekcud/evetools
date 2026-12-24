@@ -5,6 +5,7 @@ import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
 import GroupIndustryDetail from '@/views/GroupIndustry/GroupIndustryDetail.vue'
 import { useToast } from '@/composables/useToast'
+import { useAnnouncer } from '@/composables/useAnnouncer'
 import { apiRequest } from '@/services/api'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { GroupProject } from '@/stores/group-industry/types'
@@ -92,8 +93,9 @@ function buttonLabelled(wrapper: VueWrapper, label: string) {
   return present(wrapper.findAll('button').find(button => button.text() === label), `button ${label}`)
 }
 
-function shownToasts() {
-  return useToast().toasts.value.map(({ message, type }) => ({ message, type }))
+function outcome() {
+  const { politeMessage, assertiveMessage } = useAnnouncer()
+  return { toasts: useToast().toasts.value.length, polite: politeMessage.value, assertive: assertiveMessage.value }
 }
 
 async function confirmDeletion(wrapper: VueWrapper): Promise<void> {
@@ -111,14 +113,16 @@ beforeEach(() => {
   vi.mocked(apiRequest).mockReset()
   vi.mocked(apiRequest).mockImplementation(async () => ({}))
   useToast().toasts.value = []
+  useAnnouncer().politeMessage.value = ''
+  useAnnouncer().assertiveMessage.value = ''
 })
 
 afterEach(() => {
   useToast().toasts.value = []
 })
 
-describe('group project detail action toasts', () => {
-  it('confirms a saved edit with a success toast', async () => {
+describe('group project detail action announcements', () => {
+  it('confirms a saved edit with a screen reader announcement and no toast', async () => {
     const wrapper = await mountDetail()
     await wrapper.get(`button[aria-label="${en.groupIndustry.detail.edit}"]`).trigger('click')
     await flushPromises()
@@ -126,10 +130,10 @@ describe('group project detail action toasts', () => {
     await buttonLabelled(wrapper, en.common.actions.save).trigger('click')
     await flushPromises()
 
-    expect(shownToasts()).toEqual([{ message: 'Project saved', type: 'success' }])
+    expect(outcome()).toEqual({ toasts: 0, polite: 'Project saved', assertive: '' })
   })
 
-  it('shows no success toast when the edit fails', async () => {
+  it('announces the failure assertively and shows no toast when the edit fails', async () => {
     const wrapper = await mountDetail()
     await wrapper.get(`button[aria-label="${en.groupIndustry.detail.edit}"]`).trigger('click')
     await flushPromises()
@@ -138,21 +142,21 @@ describe('group project detail action toasts', () => {
     await buttonLabelled(wrapper, en.common.actions.save).trigger('click')
     await flushPromises()
 
-    expect(shownToasts()).toEqual([{ message: 'The name is already taken', type: 'error' }])
+    expect(outcome()).toEqual({ toasts: 0, polite: '', assertive: 'The name is already taken' })
   })
 
-  it('confirms a deletion with a success toast and goes back to the project list', async () => {
+  it('confirms a deletion with a screen reader announcement, no toast, and goes back to the project list', async () => {
     const wrapper = await mountDetail()
 
     await confirmDeletion(wrapper)
 
-    expect({ toasts: shownToasts(), navigated: routerPush.mock.calls.length }).toEqual({
-      toasts: [{ message: 'Project deleted', type: 'success' }],
+    expect({ announced: outcome(), navigated: routerPush.mock.calls.length }).toEqual({
+      announced: { toasts: 0, polite: 'Project deleted', assertive: '' },
       navigated: 1,
     })
   })
 
-  it('shows the failure as an error toast and stays on the page when the deletion fails', async () => {
+  it('announces the failure assertively and stays on the page when the deletion fails', async () => {
     const wrapper = await mountDetail()
     vi.mocked(apiRequest).mockImplementation(async (_endpoint, options) => {
       if (options?.method === 'DELETE') throw new Error('Only an empty project can be deleted')
@@ -161,8 +165,8 @@ describe('group project detail action toasts', () => {
 
     await confirmDeletion(wrapper)
 
-    expect({ toasts: shownToasts(), navigated: routerPush.mock.calls.length }).toEqual({
-      toasts: [{ message: 'Only an empty project can be deleted', type: 'error' }],
+    expect({ announced: outcome(), navigated: routerPush.mock.calls.length }).toEqual({
+      announced: { toasts: 0, polite: '', assertive: 'Only an empty project can be deleted' },
       navigated: 0,
     })
   })

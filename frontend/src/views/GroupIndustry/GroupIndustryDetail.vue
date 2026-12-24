@@ -22,6 +22,7 @@ import { useGroupSellForecastStore } from '@/stores/group-industry/sellForecast'
 import { useSyncStore } from '@/stores/sync'
 import { useEveImages } from '@/composables/useEveImages'
 import { useToast } from '@/composables/useToast'
+import { useAnnouncer } from '@/composables/useAnnouncer'
 import { useFormatters } from '@/composables/useFormatters'
 import { useNow } from '@/composables/useNow'
 import { useOptionalTabQuery } from '@/composables/useOptionalTabQuery'
@@ -139,6 +140,7 @@ const companionStore = useGroupCompanionStore()
 const syncStore = useSyncStore()
 const { getTypeIconUrl, onImageError } = useEveImages()
 const { showToast } = useToast()
+const { announce } = useAnnouncer()
 
 const projectId = computed(() => route.params.id as string)
 
@@ -583,10 +585,10 @@ async function handleEditSave(): Promise<void> {
       ...(producerCharactersChanged.value ? { producerCharacterIds: editForm.value.producerCharacterIds } : {}),
     } as Partial<GroupProject>)
     showEditModal.value = false
-    showToast(t('groupIndustry.toasts.projectSaved'), 'success')
+    announce(t('groupIndustry.toasts.projectSaved'))
   } catch (e) {
     editError.value = e instanceof Error ? e.message : t('groupIndustry.detail.editError')
-    showToast(editError.value, 'error')
+    announce(editError.value, 'assertive')
     isEditSaving.value = false
   }
 }
@@ -640,9 +642,9 @@ async function handleDeleteProject(): Promise<void> {
   isDeleting.value = true
   await projectStore.deleteProject(projectId.value)
   if (projectStore.error) {
-    showToast(projectStore.error, 'error')
+    announce(projectStore.error, 'assertive')
   } else {
-    showToast(t('groupIndustry.toasts.projectDeleted'), 'success')
+    announce(t('groupIndustry.toasts.projectDeleted'))
     router.push(PROJECTS_HOME)
   }
   isDeleting.value = false
@@ -785,7 +787,7 @@ function applyShareLinkShortcut(): void {
           <!-- Project info -->
           <div class="flex-1 min-w-[16rem]">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-1">
-              <h1 data-testid="project-header-title" class="text-xl font-bold text-slate-100 break-words min-w-0">{{ projectDisplayName }}</h1>
+              <h2 data-testid="project-header-title" class="text-xl font-bold text-slate-100 break-words min-w-0">{{ projectDisplayName }}</h2>
               <span
                 class="text-xs px-2.5 py-1 rounded-lg font-medium border"
                 :class="[statusConfig[project.status].bg, statusConfig[project.status].text, statusConfig[project.status].border]"
@@ -848,7 +850,7 @@ function applyShareLinkShortcut(): void {
               <button
                 v-for="target in nextStatuses"
                 :key="target"
-                class="px-3 py-2 btn-primary text-sm"
+                class="px-3 py-2 btn-primary text-sm hover:-translate-y-px disabled:opacity-50"
                 :disabled="isAdvancingStatus"
                 @click="requestNextStatus(target)"
               >
@@ -1126,7 +1128,7 @@ function applyShareLinkShortcut(): void {
                   <button
                     v-if="!isCompleted"
                     @click="openContributeModal()"
-                    class="px-4 py-2.5 btn-primary text-sm flex items-center gap-2"
+                    class="px-4 py-2.5 btn-primary text-sm flex items-center gap-2 hover:-translate-y-px"
                   >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -1404,7 +1406,7 @@ function applyShareLinkShortcut(): void {
           {{ t('common.actions.cancel') }}
         </button>
         <button
-          class="px-6 py-2.5 btn-primary text-sm flex items-center gap-2"
+          class="px-6 py-2.5 btn-primary text-sm flex items-center gap-2 transition-all disabled:opacity-50"
           :disabled="isEditSaving"
           @click="handleEditSave"
         >

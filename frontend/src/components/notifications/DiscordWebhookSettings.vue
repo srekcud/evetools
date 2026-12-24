@@ -68,6 +68,7 @@ onMounted(async () => {
 
     <FormField
       :label="t('notificationHub.discord.urlLabel')"
+      label-class="block text-xs text-slate-400 mb-1"
       :error="store.fieldError"
       error-test-id="discord-webhook-field-error"
     >
@@ -91,7 +92,7 @@ onMounted(async () => {
             type="button"
             data-testid="discord-webhook-save"
             :disabled="!canSave"
-            class="px-4 py-2 btn-primary text-sm"
+            class="px-4 py-2 btn-primary disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed text-sm transition-colors"
             @click="saveWebhook"
           >
             {{ t('notificationHub.discord.save') }}

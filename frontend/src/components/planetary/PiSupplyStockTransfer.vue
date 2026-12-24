@@ -175,7 +175,7 @@ onMounted(() => {
               type="button"
               data-testid="pi-transfer-copy"
               :disabled="copyLinesOf(recipient).length === 0"
-              class="btn-primary px-3 py-1.5 text-xs"
+              class="btn-primary px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50"
               @click="copyRecipient(recipient)"
             >
               {{ copied && copiedCharacterId === recipient.characterId ? t('pi.supply.copied') : t('pi.supply.transfer.copy') }}

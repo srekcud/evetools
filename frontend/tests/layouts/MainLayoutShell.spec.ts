@@ -56,7 +56,7 @@ describe('MainLayout shell', () => {
       const wrapper = await mountWithMainCharacter()
       const header = wrapper.get('header')
 
-      expect(header.get('h2').text()).toBe('Home')
+      expect(header.get('h1').text()).toBe('Home')
       expect(header.text()).not.toContain(en.header.welcomeBack)
       expect(header.text()).not.toContain(MAIN_CHARACTER.allianceName)
       expect(header.find('img[src*="/alliances/"]').exists()).toBe(false)

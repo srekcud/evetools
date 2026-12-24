@@ -68,6 +68,8 @@ final readonly class HelpDescriptions
         'esi-corporations.read_projects.v1' => ['fr' => 'Projets de corporation, pour les contributions PVE.', 'en' => 'Corporation projects, for PVE contributions.'],
         'esi-planets.manage_planets.v1' => ['fr' => 'Colonies planétaires : extracteurs, alertes d\'arrêt.', 'en' => 'Planetary colonies: extractors, expiry alerts.'],
         'esi-characters.read_standings.v1' => ['fr' => 'Standings du personnage, pour les frais de vente et de courtage.', 'en' => 'Character standings, for sales tax and brokerage fees.'],
+        'esi-corporations.read_contacts.v1' => ['fr' => 'Demandé à l\'avance : aucune fonction ne lit encore les contacts de la corporation (réservé à Intel, pour distinguer un pilote rouge, neutre ou bleu).', 'en' => 'Requested in advance: no feature reads corporation contacts yet (reserved for Intel, to tell a red, neutral or blue pilot apart).'],
+        'esi-alliances.read_contacts.v1' => ['fr' => 'Demandé à l\'avance : aucune fonction ne lit encore les contacts de l\'alliance (réservé à Intel, pour distinguer un pilote rouge, neutre ou bleu).', 'en' => 'Requested in advance: no feature reads alliance contacts yet (reserved for Intel, to tell a red, neutral or blue pilot apart).'],
     ];
 
     private const array SYNC_LABELS = [

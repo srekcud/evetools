@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
 import type { InventionUnknownReason, ProfitMarginInventionOption, ProfitMarginRelic } from '@/stores/industry/types'
@@ -31,6 +32,11 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const { formatIsk } = useFormatters()
+const decryptorGroupName = `decryptor-${useId()}`
+
+function decryptorLabelOf(option: ProfitMarginInventionOption): string {
+  return option.decryptorTypeId == null ? t('industry.bpcKitTab.none') : option.decryptorName
+}
 
 function isInventionBest(index: number): boolean {
   return index === props.bestDecryptorIndex
@@ -201,17 +207,28 @@ function selectedDecryptorName(): string {
             @click="emit('select-decryptor', option)"
           >
             <!-- Radio -->
-            <td class="py-2.5 px-2 text-center">
+            <td class="relative py-2.5 px-2 text-center">
+              <input
+                type="radio"
+                :name="decryptorGroupName"
+                :checked="isInventionSelected(option)"
+                :aria-label="decryptorLabelOf(option)"
+                class="peer sr-only"
+                @click.stop
+                @change="emit('select-decryptor', option)"
+              >
               <div
                 v-if="isInventionSelected(option)"
-                class="w-3.5 h-3.5 rounded-full border-2 border-cyan-500 mx-auto flex items-center justify-center"
+                aria-hidden="true"
+                class="w-3.5 h-3.5 rounded-full border-2 border-cyan-500 mx-auto flex items-center justify-center peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-300"
                 style="box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.3)"
               >
                 <div class="w-1.5 h-1.5 rounded-full bg-cyan-400"></div>
               </div>
               <div
                 v-else
-                class="w-3.5 h-3.5 rounded-full border border-slate-600 mx-auto"
+                aria-hidden="true"
+                class="w-3.5 h-3.5 rounded-full border border-slate-600 mx-auto peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-300"
               ></div>
             </td>
 

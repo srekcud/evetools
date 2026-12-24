@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useIndustryStore, type SearchResult } from '@/stores/industry'
+import { useCombobox } from '@/composables/useCombobox'
 
 const { t } = useI18n()
 
@@ -38,12 +39,14 @@ function selectResult(result: SearchResult) {
   store.searchResults = []
 }
 
-function onBlur() {
-  // Delay to allow click to register
-  setTimeout(() => {
-    showDropdown.value = false
-  }, 200)
-}
+const searchResults = computed(() => store.searchResults)
+
+const { inputAttributes, listboxAttributes, statusMessage, optionAttributes, isActive, onKeydown, onBlur } = useCombobox({
+  items: searchResults,
+  isOpen: showDropdown,
+  label: () => t('industry.createProject.searchPlaceholder'),
+  onSelect: selectResult,
+})
 
 // Exposed method to clear the search
 function clear() {
@@ -59,11 +62,13 @@ defineExpose({ clear })
   <div class="relative">
     <input
       v-model="query"
+      v-bind="inputAttributes"
       :id="props.inputId"
       :aria-label="t('industry.createProject.searchPlaceholder')"
       @input="onInput"
       @focus="showDropdown = store.searchResults.length > 0"
       @blur="onBlur"
+      @keydown="onKeydown"
       type="text"
       :placeholder="t('industry.createProject.searchPlaceholder')"
       class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-sm focus:outline-hidden focus:border-cyan-500 pr-10"
@@ -83,13 +88,20 @@ defineExpose({ clear })
     </svg>
     <div
       v-if="showDropdown && store.searchResults.length > 0"
+      v-bind="listboxAttributes"
       class="absolute z-20 w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg shadow-xl max-h-60 overflow-y-auto"
+      @mousedown.prevent
     >
-      <button
-        v-for="result in store.searchResults"
+      <div
+        v-for="(result, index) in store.searchResults"
         :key="result.typeId"
-        @mousedown.prevent="selectResult(result)"
-        class="w-full px-4 py-2.5 text-left hover:bg-slate-700 text-sm flex items-center gap-3 transition-colors"
+        v-bind="optionAttributes(index)"
+        role="option"
+        tabindex="-1"
+        :aria-selected="isActive(index)"
+        @keydown.enter.self.stop.prevent="selectResult(result)"
+        :class="['w-full px-4 py-2.5 text-left hover:bg-slate-700 text-sm flex items-center gap-3 transition-colors cursor-pointer', { 'bg-slate-700': isActive(index) }]"
+        @click="selectResult(result)"
       >
         <img
           :src="`https://images.evetech.net/types/${result.typeId}/icon?size=32`"
@@ -99,7 +111,8 @@ defineExpose({ clear })
         />
         <span>{{ result.typeName }}</span>
         <span v-if="result.isT2" class="text-xs font-semibold uppercase tracking-wider px-1.5 py-0.5 bg-blue-500/20 text-blue-400 rounded-sm">T2</span>
-      </button>
+      </div>
     </div>
+    <p role="status" class="sr-only">{{ statusMessage }}</p>
   </div>
 </template>

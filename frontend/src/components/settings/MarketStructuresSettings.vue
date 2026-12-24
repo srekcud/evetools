@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { apiRequest } from '@/services/api'
 import { useStructuresStore } from '@/stores/industry/structures'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import StructureSearch from '@/components/common/StructureSearch.vue'
 
 interface MarketStructure {
   id: number
@@ -25,30 +26,19 @@ const savingStructure = ref(false)
 const structureSaveSuccess = ref(false)
 const loadFailed = ref(false)
 
-const structureSearchQuery = ref('')
-const structureSearchResults = ref<StructureSearchResult[]>([])
-const isSearchingStructures = ref(false)
-const showStructureSearchDropdown = ref(false)
-let structureSearchTimeout: number | undefined
+const STRUCTURE_SEARCH_MIN_LENGTH = 3
+const STRUCTURE_SEARCH_DEBOUNCE_MS = 500
 
-function onStructureSearchInput(): void {
-  clearTimeout(structureSearchTimeout)
-  if (structureSearchQuery.value.length < 3) {
-    structureSearchResults.value = []
-    showStructureSearchDropdown.value = false
-    return
+async function searchStructures(query: string): Promise<StructureSearchResult[]> {
+  const outcome = await industryStructuresStore.searchStructures(query)
+  if (outcome.error !== undefined) {
+    throw new Error(outcome.error)
   }
-  structureSearchTimeout = window.setTimeout(async () => {
-    isSearchingStructures.value = true
-    const result = await industryStructuresStore.searchStructures(structureSearchQuery.value)
-    structureSearchResults.value = result.structures.map(s => ({
-      locationId: s.locationId,
-      locationName: s.locationName,
-      solarSystemName: s.solarSystemName,
-    }))
-    showStructureSearchDropdown.value = result.structures.length > 0
-    isSearchingStructures.value = false
-  }, 500)
+  return outcome.structures.map(structure => ({
+    locationId: structure.locationId,
+    locationName: structure.locationName,
+    solarSystemName: structure.solarSystemName,
+  }))
 }
 
 function selectStructureSearchResult(result: StructureSearchResult): void {
@@ -56,15 +46,6 @@ function selectStructureSearchResult(result: StructureSearchResult): void {
     marketStructures.value.push({ id: result.locationId, name: result.locationName })
     saveMarketStructures()
   }
-  structureSearchQuery.value = ''
-  structureSearchResults.value = []
-  showStructureSearchDropdown.value = false
-}
-
-function hideStructureDropdownDelayed(): void {
-  window.setTimeout(() => {
-    showStructureSearchDropdown.value = false
-  }, 200)
 }
 
 function removeMarketStructure(id: number): void {
@@ -111,10 +92,6 @@ async function saveMarketStructures(): Promise<void> {
 }
 
 onMounted(loadMarketSettings)
-
-onUnmounted(() => {
-  clearTimeout(structureSearchTimeout)
-})
 </script>
 
 <template>
@@ -152,37 +129,31 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <div class="relative">
-        <input
-          v-model="structureSearchQuery"
-          type="text"
-          :aria-label="t('industry.structures.searchStructure')"
-          :placeholder="t('industry.structures.searchStructure')"
-          @input="onStructureSearchInput"
-          @focus="showStructureSearchDropdown = structureSearchResults.length > 0"
-          @blur="hideStructureDropdownDelayed"
-          class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 text-sm focus:outline-none focus:border-cyan-500/50 disabled:opacity-50"
-          :disabled="savingStructure"
-        />
-        <div v-if="isSearchingStructures" class="absolute right-3 top-1/2 -translate-y-1/2">
-          <LoadingSpinner size="sm" class="text-slate-400" />
-        </div>
-
-        <div
-          v-if="showStructureSearchDropdown && structureSearchResults.length > 0"
-          class="absolute z-10 mt-1 w-full bg-slate-800 border border-slate-600 rounded-lg shadow-lg max-h-48 overflow-y-auto"
-        >
-          <button
-            v-for="result in structureSearchResults"
-            :key="result.locationId"
-            @mousedown.prevent="selectStructureSearchResult(result)"
-            class="w-full px-3 py-2 hover:bg-slate-700 text-left"
-          >
-            <div class="text-sm text-slate-200">{{ result.locationName }}</div>
-            <div v-if="result.solarSystemName" class="text-xs text-slate-500">{{ result.solarSystemName }}</div>
-          </button>
-        </div>
-      </div>
+      <StructureSearch
+        :search="searchStructures"
+        :item-key="result => result.locationId"
+        :item-label="result => result.locationName"
+        :label="t('industry.structures.searchStructure')"
+        :placeholder="t('industry.structures.searchStructure')"
+        :min-length="STRUCTURE_SEARCH_MIN_LENGTH"
+        :debounce-ms="STRUCTURE_SEARCH_DEBOUNCE_MS"
+        :disabled="savingStructure"
+        input-class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 text-sm focus:outline-none focus:border-cyan-500/50 disabled:opacity-50"
+        list-class="absolute z-10 mt-1 w-full bg-slate-800 border border-slate-600 rounded-lg shadow-lg max-h-48 overflow-y-auto"
+        option-class="w-full px-3 py-2 hover:bg-slate-700 text-left cursor-pointer"
+        active-option-class="bg-slate-700"
+        @select="selectStructureSearchResult"
+      >
+        <template #option="{ item }">
+          <div class="text-sm text-slate-200" :title="item.locationName">{{ item.locationName }}</div>
+          <div v-if="item.solarSystemName" class="text-xs text-slate-500">{{ item.solarSystemName }}</div>
+        </template>
+        <template #adornments="{ isSearching }">
+          <div v-if="isSearching" class="absolute right-3 top-1/2 -translate-y-1/2">
+            <LoadingSpinner size="sm" class="text-slate-400" />
+          </div>
+        </template>
+      </StructureSearch>
     </div>
     <Transition name="fade">
       <p v-if="structureSaveSuccess" class="mt-2 text-xs text-emerald-400">

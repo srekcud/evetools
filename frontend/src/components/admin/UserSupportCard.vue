@@ -93,7 +93,7 @@ watch(() => props.selectedUserId, (userId) => {
         :aria-label="t('admin.userSupport.searchPlaceholder')"
         class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500"
       >
-      <button type="submit" class="px-4 py-2 btn-primary text-sm">
+      <button type="submit" class="px-4 py-2 btn-primary text-sm font-normal">
         {{ t('admin.userSupport.search') }}
       </button>
     </form>

@@ -261,7 +261,7 @@ const logout = async () => {
       >
         <div class="h-14 px-4 flex items-center gap-3 border-b border-slate-800 shrink-0">
           <div class="hud-hex w-8 h-8 shrink-0 grid place-items-center bg-linear-to-br from-cyan-300 to-blue-600 text-slate-950 font-display font-bold text-sm" aria-hidden="true">ET</div>
-          <h1 class="font-display font-bold text-lg uppercase tracking-[0.14em] text-slate-100">EVE <span class="text-cyan-400">Tools</span></h1>
+          <RouterLink to="/dashboard" data-testid="brand-link" class="font-display font-bold text-lg uppercase tracking-[0.14em] text-slate-100">EVE <span class="text-cyan-400">Tools</span></RouterLink>
           <button
             v-if="!isWideScreen"
             ref="drawerCloseButton"
@@ -319,10 +319,26 @@ const logout = async () => {
       <BaseModal
         :show="showReleaseNotes"
         :title="t('header.releaseNotes')"
-        panel-class="border-cyan-500/30 shadow-cyan-500/10 max-w-2xl"
+        panel-class="border-cyan-500/30 shadow-cyan-500/10 max-w-2xl max-h-[80vh] flex flex-col"
         @close="showReleaseNotes = false"
       >
-        <div class="p-6">
+        <template #title="{ titleId }">
+          <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800">
+            <h3 :id="titleId" class="text-lg font-semibold text-slate-100">{{ t('header.releaseNotes') }}</h3>
+            <button
+              data-modal-close
+              @click="showReleaseNotes = false"
+              :aria-label="t('common.actions.close')"
+              class="p-1 hover:bg-slate-800 rounded-lg transition-colors"
+            >
+              <svg aria-hidden="true" class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+        </template>
+
+        <div class="flex-1 overflow-y-auto p-6">
           <div v-if="loadingReleaseNotes" class="flex items-center justify-center py-8">
             <LoadingSpinner size="lg" class="text-cyan-500" />
           </div>
@@ -332,7 +348,7 @@ const logout = async () => {
         <template #footer>
           <button
             @click="showReleaseNotes = false"
-            class="px-4 py-2 btn-primary text-sm"
+            class="px-4 py-2 btn-primary text-sm transition-colors"
           >
             {{ t('common.actions.close') }}
           </button>
@@ -355,7 +371,7 @@ const logout = async () => {
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
             </svg>
           </button>
-          <h2 class="min-w-24 truncate font-display font-bold uppercase tracking-[0.08em] text-lg text-slate-100">{{ currentPageTitle }}</h2>
+          <h1 class="min-w-24 truncate font-display font-bold uppercase tracking-[0.08em] text-lg text-slate-100">{{ currentPageTitle }}</h1>
 
           <div class="ml-auto flex items-center gap-1.5 md:gap-3 min-w-0">
             <button

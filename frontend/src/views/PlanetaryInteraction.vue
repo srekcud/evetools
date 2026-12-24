@@ -308,7 +308,7 @@ async function toggleColony(colonyId: string): Promise<void> {
             <div class="absolute inset-[-4px] border border-cyan-500/20 rounded-full orbit-ring"></div>
           </div>
           <div>
-            <h1 class="text-2xl font-bold text-white tracking-wide">{{ t('pi.title') }}</h1>
+            <h2 class="text-2xl font-bold text-white tracking-wide">{{ t('pi.title') }}</h2>
             <p class="text-sm text-slate-500 -mt-0.5">{{ t('pi.subtitle') }}</p>
           </div>
         </div>
@@ -397,7 +397,7 @@ async function toggleColony(colonyId: string): Promise<void> {
             type="button"
             data-testid="slots-skills-sync-button"
             :disabled="isSkillsSyncing"
-            class="px-3 py-1.5 btn-warning text-xs whitespace-nowrap"
+            class="px-3 py-1.5 btn-warning text-xs transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
             @click="syncSkills"
           >
             {{ isSkillsSyncing ? t('common.actions.syncing') : t('pi.slots.syncSkills') }}

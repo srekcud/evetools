@@ -312,7 +312,7 @@ async function deletePurchase(purchaseId: string): Promise<void> {
                 <div class="flex gap-2">
                   <button
                     data-testid="purchases-link-all-confirm"
-                    class="px-3 py-1 btn-primary text-xs"
+                    class="px-3 py-1 btn-primary text-xs transition-colors disabled:opacity-50"
                     :disabled="isSubmitting"
                     @click="linkAllSelected"
                   >{{ t('groupIndustry.purchases.linkAllConfirm') }}</button>
@@ -413,7 +413,7 @@ async function deletePurchase(purchaseId: string): Promise<void> {
             </label>
             <button
               data-testid="manual-purchase-submit"
-              class="px-3 py-2 btn-primary text-sm"
+              class="px-3 py-2 btn-primary text-sm transition-colors disabled:opacity-50"
               :disabled="!canSubmitManualPurchase"
               @click="addManualPurchase"
             >{{ t('groupIndustry.purchases.add') }}</button>

@@ -377,7 +377,7 @@ onUnmounted(() => {
       </svg>
       <p class="text-slate-400 mb-2">{{ t('escalations.noEscalations') }}</p>
       <p class="text-sm text-slate-500 mb-4">{{ t('escalations.noEscalationsHint') }}</p>
-      <button @click="openModal" class="px-4 py-2 btn-primary text-sm">
+      <button @click="openModal" class="px-4 py-2 btn-primary text-sm transition-colors">
         {{ t('escalations.addEscalation') }}
       </button>
     </div>

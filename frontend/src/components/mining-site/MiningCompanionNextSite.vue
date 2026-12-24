@@ -51,7 +51,7 @@ function submit(): void {
         type="submit"
         data-testid="companion-next-site-submit"
         :disabled="submitting"
-        class="flex items-center gap-1 btn-primary px-2 py-1"
+        class="flex items-center gap-1 rounded-sm btn-primary px-2 py-1 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <LoadingSpinner v-if="submitting" size="sm" />
         {{ t('miningSite.create.submit') }}

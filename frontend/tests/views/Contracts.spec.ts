@@ -30,7 +30,8 @@ describe('Contracts page', () => {
   it('titles the page Contracts', async () => {
     const wrapper = await mountContracts()
 
-    expect(wrapper.findAll('h1').map(heading => heading.text())).toEqual(['Contracts'])
+    expect(wrapper.findAll('h1')).toHaveLength(0)
+    expect(wrapper.findAll('h2').map(heading => heading.text())).toEqual(['Contracts'])
   })
 
   it('mounts the contracts list once', async () => {

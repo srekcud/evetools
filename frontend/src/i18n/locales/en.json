@@ -6,9 +6,15 @@
     "unknownTypeName": "Unknown name (#{typeId})",
     "unknownName": "Unknown name",
     "unknownValue": "Unknown value",
+    "moreInformation": "More information",
     "unknownValueWithReason": "Unknown value: {reason}",
     "summaryBand": {
       "partial": "partial: {count} without value"
+    },
+    "combobox": {
+      "results": "{count} result | {count} results",
+      "noResults": "No results",
+      "structureSearchFailed": "The structure search failed. Try again."
     },
     "iskInput": {
       "invalid": "Invalid value: a number, optionally with k, m or b (e.g. 1.5m)"
@@ -2696,6 +2702,7 @@
       "yield": "Yield",
       "structureLabel": "Structure",
       "syncStructure": "Sync structure prices",
+      "syncStructureFailed": "The structure market sync failed. Try again.",
       "usage": {
         "sold": "Sold",
         "corpProject": "Corp project",
@@ -3814,6 +3821,8 @@
     "projectProgressMessage": "Project progress"
   },
   "notificationHub": {
+    "titleWithCount": "Notifications, {count} unread",
+    "unread": "Unread",
     "title": "Notifications",
     "markAllRead": "Mark all as read",
     "clearRead": "Clear Read",
@@ -4222,6 +4231,7 @@
     },
     "setup": {
       "crumbProjects": "Projects",
+      "stepBarLabel": "Setup steps",
       "stepProducts": "Products and BPCs",
       "stepStations": "Stations",
       "stepSourcing": "Buy or build, where to buy",
@@ -6245,6 +6255,7 @@
   "market": {
     "title": "Market Browser",
     "subtitle": "Real-time prices, history, and alerts",
+    "categoryHideHint": "Right click or press Delete to hide this category",
     "recentSearches": "Recent Searches",
     "favorites": "Favorites",
     "showingResults": "Showing {count} results",

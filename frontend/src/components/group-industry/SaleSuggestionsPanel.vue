@@ -229,7 +229,7 @@ onMounted(() => {
         <div class="flex gap-2">
           <button
             data-testid="sales-record-all-confirm"
-            class="px-3 py-1 btn-primary text-xs"
+            class="px-3 py-1 btn-primary text-xs transition-colors disabled:opacity-50"
             :disabled="recordingDisabled || recordingTransactionId !== null || isRecordingAll"
             @click="recordAllPlanned"
           >{{ t('groupIndustry.saleSuggestions.recordAllConfirm') }}</button>
@@ -308,7 +308,7 @@ onMounted(() => {
                   />
                   <button
                     :disabled="recordingDisabled || recordingTransactionId !== null || isRecordingAll"
-                    class="px-3 py-1.5 btn-success text-xs"
+                    class="px-3 py-1.5 btn-success disabled:bg-slate-700 disabled:text-slate-500 text-xs transition-colors"
                     @click="recordAsSale(suggestion)"
                   >{{ t('groupIndustry.saleSuggestions.record') }}</button>
                 </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { useMarketStore, type MarketAlert, type MarketSearchItem, type UpdateAlertInput } from '@/stores/market'
@@ -134,6 +134,8 @@ async function saveEditedAlert(payload: UpdateAlertInput & { id: string }): Prom
     .catch(() => undefined)
 }
 
+const categoryHintId = useId()
+
 const categoryPillClasses = (groupId: number): string => {
   if (marketStore.includedGroupId === groupId) {
     return 'bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-500/40'
@@ -169,7 +171,7 @@ const allButtonLabel = computed(() => {
       <!-- Page Header -->
       <div class="flex items-center justify-between mb-6">
         <div>
-          <h1 class="text-2xl font-bold text-slate-100">{{ t('market.title') }}</h1>
+          <h2 class="text-2xl font-bold text-slate-100">{{ t('market.title') }}</h2>
           <p class="text-sm text-slate-500 mt-1">{{ t('market.subtitle') }}</p>
         </div>
         <div class="flex items-center gap-3">
@@ -306,6 +308,7 @@ const allButtonLabel = computed(() => {
 
         <!-- Category Filter Pills -->
         <div v-if="marketStore.rootGroups.length > 0" class="flex flex-wrap items-center gap-1.5 mb-5">
+          <span :id="categoryHintId" class="sr-only">{{ t('market.categoryHideHint') }}</span>
           <button
             class="shrink-0 px-2 py-1 rounded-md text-xs font-medium transition-colors"
             :class="allButtonClasses"
@@ -318,8 +321,11 @@ const allButtonLabel = computed(() => {
             :key="group.id"
             class="shrink-0 px-2 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap"
             :class="categoryPillClasses(group.id)"
+            aria-keyshortcuts="Delete"
+            :aria-describedby="categoryHintId"
             @click="marketStore.includedGroupId === group.id ? marketStore.setIncludedGroup(null) : marketStore.setIncludedGroup(group.id)"
             @contextmenu.prevent="marketStore.toggleGroupExclusion(group.id)"
+            @keydown.delete.prevent="marketStore.toggleGroupExclusion(group.id)"
           >
             {{ group.name }}
           </button>

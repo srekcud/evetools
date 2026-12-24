@@ -70,6 +70,7 @@ function toggleTier(tier: string): void {
             >
               <td class="py-2.5 pr-1">
                 <svg
+                  aria-hidden="true"
                   :class="['w-4 h-4 transition-transform duration-200', tier.items.length === 0 ? 'text-slate-500' : 'text-slate-500']"
                   :style="expandedTiers.has(tier.tier) ? 'transform: rotate(90deg)' : ''"
                   fill="none" stroke="currentColor" viewBox="0 0 24 24"
@@ -78,12 +79,17 @@ function toggleTier(tier: string): void {
                 </svg>
               </td>
               <td class="py-2.5">
-                <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  class="flex items-center gap-2 text-left"
+                  :aria-expanded="expandedTiers.has(tier.tier)"
+                  @click.stop="toggleTier(tier.tier)"
+                >
                   <span :class="['text-xs px-1.5 py-0.5 rounded-sm border', TIER_CONFIG[tier.tier]?.badgeBg, TIER_CONFIG[tier.tier]?.badgeText, TIER_CONFIG[tier.tier]?.badgeBorder]">
                     {{ tier.tier }}
                   </span>
                   <span class="text-slate-400">{{ TIER_CONFIG[tier.tier]?.labelKey ? t(TIER_CONFIG[tier.tier].labelKey) : tier.tier }}</span>
-                </div>
+                </button>
               </td>
               <td class="py-2.5 text-right" :class="tier.items.length > 0 ? 'text-white font-medium' : 'text-slate-500'">
                 {{ tier.items.length }}

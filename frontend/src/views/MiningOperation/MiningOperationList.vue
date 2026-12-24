@@ -170,7 +170,7 @@ onMounted(async () => {
       <MiningModuleTabs active="operations" />
 
       <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="font-display text-2xl font-bold text-slate-100">{{ t('miningOperation.title') }}</h1>
+        <h2 class="font-display text-2xl font-bold text-slate-100">{{ t('miningOperation.title') }}</h2>
         <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -181,7 +181,7 @@ onMounted(async () => {
           >{{ t('miningCompanion.detachFree') }}</button>
           <button
             type="button"
-            class="flex items-center gap-2 btn-primary px-4 py-2 text-sm"
+            class="flex items-center gap-2 rounded-md btn-primary px-4 py-2 text-sm transition-colors"
             @click="openCreation"
           >{{ t('miningOperation.list.new') }}</button>
         </div>
@@ -286,7 +286,7 @@ onMounted(async () => {
             <router-link
               v-else-if="operation.joinCode !== null"
               :to="joinTarget(operation.joinCode)"
-              class="btn-primary px-4 py-1.5 text-sm"
+              class="rounded-md btn-primary px-4 py-1.5 text-sm"
             >{{ t('miningOperation.list.join') }}</router-link>
           </div>
         </li>

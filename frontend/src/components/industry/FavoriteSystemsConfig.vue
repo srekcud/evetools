@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, onMounted, watch, useId } from 'vue'
+import { ref, onMounted, reactive, watch, useId, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useStructuresStore } from '@/stores/industry/structures'
 import { apiRequest } from '@/services/api'
+import { useCombobox } from '@/composables/useCombobox'
 
 const { t } = useI18n()
 const uid = useId()
@@ -124,13 +125,22 @@ async function clearRxnSystem() {
   })
 }
 
-function onBlur(target: 'mfg' | 'rxn' | 'hub') {
-  setTimeout(() => {
-    if (target === 'mfg') mfgDropdown.value = false
-    else if (target === 'rxn') rxnDropdown.value = false
-    else hubDropdown.value = false
-  }, 200)
+function systemCombobox(
+  items: Ref<SolarSystemResult[]>,
+  isOpen: Ref<boolean>,
+  onSelect: (system: SolarSystemResult) => void,
+) {
+  return reactive(useCombobox({
+    items,
+    isOpen,
+    label: () => t('industry.favoriteSystems.searchSystem'),
+    onSelect,
+  }))
 }
+
+const mfgCombobox = systemCombobox(mfgResults, mfgDropdown, selectMfgSystem)
+const rxnCombobox = systemCombobox(rxnResults, rxnDropdown, selectRxnSystem)
+const hubCombobox = systemCombobox(hubResults, hubDropdown, selectHubSystem)
 </script>
 
 <template>
@@ -158,25 +168,33 @@ function onBlur(target: 'mfg' | 'rxn' | 'hub') {
           <div v-else>
             <input
               v-model="mfgQuery"
+              v-bind="mfgCombobox.inputAttributes"
               :id="`${uid}-mfg`"
               type="text"
               :placeholder="t('industry.favoriteSystems.searchSystem')"
               class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:border-cyan-500 placeholder-slate-500"
-              @blur="onBlur('mfg')"
+              @blur="mfgCombobox.onBlur"
+              @keydown="mfgCombobox.onKeydown"
             />
-            <div v-if="mfgDropdown && mfgResults.length > 0" class="absolute z-20 mt-1 w-full bg-slate-800 border border-slate-700 rounded-lg shadow-xl max-h-48 overflow-y-auto">
-              <button
-                v-for="sys in mfgResults"
+            <p role="status" class="sr-only">{{ mfgCombobox.statusMessage }}</p>
+            <div v-if="mfgDropdown && mfgResults.length > 0" v-bind="mfgCombobox.listboxAttributes" class="absolute z-20 mt-1 w-full bg-slate-800 border border-slate-700 rounded-lg shadow-xl max-h-48 overflow-y-auto" @mousedown.prevent>
+              <div
+                v-for="(sys, index) in mfgResults"
                 :key="sys.solarSystemId"
-                @mousedown.prevent="selectMfgSystem(sys)"
-                class="w-full px-3 py-2 text-left hover:bg-slate-700 text-sm flex items-center justify-between"
+                v-bind="mfgCombobox.optionAttributes(index)"
+                role="option"
+                tabindex="-1"
+                :aria-selected="mfgCombobox.isActive(index)"
+                @keydown.enter.self.stop.prevent="selectMfgSystem(sys)"
+                :class="['w-full px-3 py-2 text-left hover:bg-slate-700 text-sm flex items-center justify-between cursor-pointer', { 'bg-slate-700': mfgCombobox.isActive(index) }]"
+                @click="selectMfgSystem(sys)"
               >
                 <span class="text-slate-200">{{ sys.solarSystemName }}</span>
                 <span class="text-xs flex items-center gap-2">
                   <span :class="securityColor(sys.security)">{{ sys.security.toFixed(1) }}</span>
                   <span class="text-slate-500">{{ sys.regionName }}</span>
                 </span>
-              </button>
+              </div>
             </div>
           </div>
         </div>
@@ -199,25 +217,33 @@ function onBlur(target: 'mfg' | 'rxn' | 'hub') {
           <div v-else>
             <input
               v-model="rxnQuery"
+              v-bind="rxnCombobox.inputAttributes"
               :id="`${uid}-rxn`"
               type="text"
               :placeholder="t('industry.favoriteSystems.searchSystem')"
               class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:border-cyan-500 placeholder-slate-500"
-              @blur="onBlur('rxn')"
+              @blur="rxnCombobox.onBlur"
+              @keydown="rxnCombobox.onKeydown"
             />
-            <div v-if="rxnDropdown && rxnResults.length > 0" class="absolute z-20 mt-1 w-full bg-slate-800 border border-slate-700 rounded-lg shadow-xl max-h-48 overflow-y-auto">
-              <button
-                v-for="sys in rxnResults"
+            <p role="status" class="sr-only">{{ rxnCombobox.statusMessage }}</p>
+            <div v-if="rxnDropdown && rxnResults.length > 0" v-bind="rxnCombobox.listboxAttributes" class="absolute z-20 mt-1 w-full bg-slate-800 border border-slate-700 rounded-lg shadow-xl max-h-48 overflow-y-auto" @mousedown.prevent>
+              <div
+                v-for="(sys, index) in rxnResults"
                 :key="sys.solarSystemId"
-                @mousedown.prevent="selectRxnSystem(sys)"
-                class="w-full px-3 py-2 text-left hover:bg-slate-700 text-sm flex items-center justify-between"
+                v-bind="rxnCombobox.optionAttributes(index)"
+                role="option"
+                tabindex="-1"
+                :aria-selected="rxnCombobox.isActive(index)"
+                @keydown.enter.self.stop.prevent="selectRxnSystem(sys)"
+                :class="['w-full px-3 py-2 text-left hover:bg-slate-700 text-sm flex items-center justify-between cursor-pointer', { 'bg-slate-700': rxnCombobox.isActive(index) }]"
+                @click="selectRxnSystem(sys)"
               >
                 <span class="text-slate-200">{{ sys.solarSystemName }}</span>
                 <span class="text-xs flex items-center gap-2">
                   <span :class="securityColor(sys.security)">{{ sys.security.toFixed(1) }}</span>
                   <span class="text-slate-500">{{ sys.regionName }}</span>
                 </span>
-              </button>
+              </div>
             </div>
           </div>
         </div>
@@ -234,27 +260,35 @@ function onBlur(target: 'mfg' | 'rxn' | 'hub') {
           </div>
           <input
             v-model="hubQuery"
+            v-bind="hubCombobox.inputAttributes"
             :id="`${uid}-hub`"
             data-testid="courier-hub-search"
             type="text"
             :placeholder="t('industry.favoriteSystems.searchSystem')"
             class="mt-2 w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:border-cyan-500 placeholder-slate-500"
-            @blur="onBlur('hub')"
+            @blur="hubCombobox.onBlur"
+            @keydown="hubCombobox.onKeydown"
           />
-          <div v-if="hubDropdown && hubResults.length > 0" class="absolute z-20 mt-1 w-full bg-slate-800 border border-slate-700 rounded-lg shadow-xl max-h-48 overflow-y-auto">
-            <button
-              v-for="sys in hubResults"
+          <p role="status" class="sr-only">{{ hubCombobox.statusMessage }}</p>
+          <div v-if="hubDropdown && hubResults.length > 0" v-bind="hubCombobox.listboxAttributes" class="absolute z-20 mt-1 w-full bg-slate-800 border border-slate-700 rounded-lg shadow-xl max-h-48 overflow-y-auto" @mousedown.prevent>
+            <div
+              v-for="(sys, index) in hubResults"
               :key="sys.solarSystemId"
+              v-bind="hubCombobox.optionAttributes(index)"
+              role="option"
+              tabindex="-1"
+              :aria-selected="hubCombobox.isActive(index)"
+              @keydown.enter.self.stop.prevent="selectHubSystem(sys)"
               :data-testid="`courier-hub-result-${sys.solarSystemId}`"
-              @mousedown.prevent="selectHubSystem(sys)"
-              class="w-full px-3 py-2 text-left hover:bg-slate-700 text-sm flex items-center justify-between"
+              :class="['w-full px-3 py-2 text-left hover:bg-slate-700 text-sm flex items-center justify-between cursor-pointer', { 'bg-slate-700': hubCombobox.isActive(index) }]"
+              @click="selectHubSystem(sys)"
             >
               <span class="text-slate-200">{{ sys.solarSystemName }}</span>
               <span class="text-xs flex items-center gap-2">
                 <span :class="securityColor(sys.security)">{{ sys.security.toFixed(1) }}</span>
                 <span class="text-slate-500">{{ sys.regionName }}</span>
               </span>
-            </button>
+            </div>
           </div>
         </div>
       </div>

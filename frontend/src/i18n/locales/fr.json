@@ -6,9 +6,15 @@
     "unknownTypeName": "Nom inconnu (#{typeId})",
     "unknownName": "Nom inconnu",
     "unknownValue": "Valeur inconnue",
+    "moreInformation": "Plus d'informations",
     "unknownValueWithReason": "Valeur inconnue : {reason}",
     "summaryBand": {
       "partial": "partiel : {count} sans valeur"
+    },
+    "combobox": {
+      "results": "{count} résultat | {count} résultats",
+      "noResults": "Aucun résultat",
+      "structureSearchFailed": "La recherche de structure a échoué. Réessayez."
     },
     "iskInput": {
       "invalid": "Valeur invalide : un nombre, avec k, m ou b (ex. 1,5m)"
@@ -2696,6 +2702,7 @@
       "yield": "Rendement",
       "structureLabel": "Structure",
       "syncStructure": "Sync prix structure",
+      "syncStructureFailed": "La synchronisation du marché de la structure a échoué. Réessayez.",
       "usage": {
         "sold": "Vendu",
         "corpProject": "Projet corp",
@@ -3814,6 +3821,8 @@
     "projectProgressMessage": "Progression projet"
   },
   "notificationHub": {
+    "titleWithCount": "Notifications, {count} non lue | Notifications, {count} non lues",
+    "unread": "Non lue",
     "title": "Notifications",
     "markAllRead": "Tout marquer comme lu",
     "clearRead": "Supprimer lues",
@@ -4222,6 +4231,7 @@
     },
     "setup": {
       "crumbProjects": "Projets",
+      "stepBarLabel": "Étapes de la configuration",
       "stepProducts": "Produits et BPC",
       "stepStations": "Stations",
       "stepSourcing": "Acheter ou fabriquer, où acheter",
@@ -6245,6 +6255,7 @@
   "market": {
     "title": "Navigateur Marché",
     "subtitle": "Prix temps réel, historique et alertes",
+    "categoryHideHint": "Clic droit ou touche Suppr pour masquer cette catégorie",
     "recentSearches": "Recherches récentes",
     "favorites": "Favoris",
     "showingResults": "{count} résultats affichés",
