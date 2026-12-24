@@ -103,7 +103,17 @@ final readonly class IntelPilotResolver
             return [];
         }
 
-        return $this->affiliations($this->esiClient->post(self::AFFILIATION_ENDPOINT, $characterIds, null));
+        try {
+            $response = $this->esiClient->post(self::AFFILIATION_ENDPOINT, $characterIds, null);
+        } catch (EsiApiException $exception) {
+            if (self::HTTP_NOT_FOUND === $exception->statusCode) {
+                return [];
+            }
+
+            throw $exception;
+        }
+
+        return $this->affiliations($response);
     }
 
     /**

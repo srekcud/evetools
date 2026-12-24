@@ -29,7 +29,7 @@ final readonly class IntelPilotStandingReader
     private const string CORPORATION_SCOPE = 'esi-corporations.read_contacts.v1';
     private const string ALLIANCE_SCOPE = 'esi-alliances.read_contacts.v1';
     private const string CONTACTS_ENDPOINT = '/%ss/%d/contacts/';
-    private const string CACHE_KEY_PATTERN = 'intel_contacts_%s_%d';
+    private const string CACHE_KEY_PATTERN = 'intel_contacts_%d_%s_%d';
     private const int CACHE_LIFETIME_SECONDS = 900;
     private const int HTTP_FORBIDDEN = 403;
     private const array PROPAGATED_STATUS_CODES = [420, 429];
@@ -93,7 +93,7 @@ final readonly class IntelPilotStandingReader
         $lists = [];
         foreach ($owners as [$ownerType, $ownerId]) {
             try {
-                $lists[] = $this->contactsOf($ownerType, $ownerId, $token);
+                $lists[] = $this->contactsOf($mainCharacter->getEveCharacterId(), $ownerType, $ownerId, $token);
             } catch (EsiApiException $exception) {
                 if (\in_array($exception->statusCode, self::PROPAGATED_STATUS_CODES, true)) {
                     throw $exception;
@@ -109,9 +109,9 @@ final readonly class IntelPilotStandingReader
     /**
      * @return list<array{contactId: int, contactType: string, standing: ?float}>
      */
-    private function contactsOf(string $ownerType, int $ownerId, EveToken $token): array
+    private function contactsOf(int $readerCharacterId, string $ownerType, int $ownerId, EveToken $token): array
     {
-        $item = $this->cache->getItem(\sprintf(self::CACHE_KEY_PATTERN, $ownerType, $ownerId));
+        $item = $this->cache->getItem(\sprintf(self::CACHE_KEY_PATTERN, $readerCharacterId, $ownerType, $ownerId));
         if ($item->isHit()) {
             return $item->get();
         }

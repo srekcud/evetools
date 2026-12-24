@@ -19,6 +19,7 @@ final readonly class ZkillboardClient
     private const string CACHE_KEY_PREFIX = 'intel_zkill_';
     private const string BLOCKED_UNTIL_CACHE_KEY = 'intel_zkill_blocked_until';
     private const int CACHE_LIFETIME_SECONDS = 3600;
+    private const int REQUEST_TIMEOUT_SECONDS = 5;
     private const int STATUS_OK = 200;
     private const array LIMIT_STATUS_CODES = [429, 503];
     private const int RECENT_KILLS_WHEN_INACTIVE = 0;
@@ -80,7 +81,7 @@ final readonly class ZkillboardClient
         $url = $this->baseUrl.\sprintf(self::STATS_PATH, $characterId);
 
         try {
-            $response = $this->httpClient->request('GET', $url, ['headers' => ['User-Agent' => self::USER_AGENT]]);
+            $response = $this->httpClient->request('GET', $url, ['headers' => ['User-Agent' => self::USER_AGENT], 'max_redirects' => 0, 'timeout' => self::REQUEST_TIMEOUT_SECONDS]);
             $statusCode = $response->getStatusCode();
             if (\in_array($statusCode, self::LIMIT_STATUS_CODES, true)) {
                 $retryAfterSeconds = $this->retryAfterSeconds($response);
