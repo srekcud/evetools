@@ -4,10 +4,16 @@ import pluginVue from 'eslint-plugin-vue'
 import tseslint from 'typescript-eslint'
 import eslintConfigPrettier from 'eslint-config-prettier'
 import pluginVueA11y from 'eslint-plugin-vuejs-accessibility'
+import pluginVueI18n from '@intlify/eslint-plugin-vue-i18n'
 
 const a11yRulesAsErrors = Object.fromEntries(
   Object.keys(pluginVueA11y.configs['flat/recommended'].at(-1).rules).map((ruleName) => [ruleName, 'error']),
 )
+
+const RAW_TEXT_SYMBOLS_ONLY = '^[\\s\\d\\-#:;,.!?()&+×/|<>~·←→↑↓★…%«»\\[\\]=*]+$'
+const RAW_TEXT_GAME_TERMS = ['ISK', 'ESI', 'Jita', 'Jita 4-4', 'Discord', 'EVE', 'SDE']
+
+const RAW_TEXT_ATTRIBUTES = { '/.+/': ['title', 'aria-label', 'placeholder', 'alt', 'label'] }
 
 export default tseslint.config(
   {
@@ -21,6 +27,8 @@ export default tseslint.config(
   ...pluginVue.configs['flat/essential'],
 
   ...pluginVueA11y.configs['flat/recommended'],
+
+  ...pluginVueI18n.configs['flat/base'],
 
   // Browser globals for all source files
   {
@@ -75,6 +83,14 @@ export default tseslint.config(
       'vue/multi-word-component-names': 'off',
       // Allow non-null assertions in existing code
       '@typescript-eslint/no-non-null-assertion': 'warn',
+      '@intlify/vue-i18n/no-raw-text': [
+        'warn',
+        {
+          ignorePattern: RAW_TEXT_SYMBOLS_ONLY,
+          ignoreText: RAW_TEXT_GAME_TERMS,
+          attributes: RAW_TEXT_ATTRIBUTES,
+        },
+      ],
     },
   },
 )
