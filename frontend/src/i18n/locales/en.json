@@ -7347,7 +7347,14 @@
       "routeTitle": "Set the route to {system} in game"
     },
     "bar": {
-      "headlineTitle": "Jumps · system · hostiles · age"
+      "headlineTitle": "Jumps · system · hostiles · age",
+      "dangerTitle": "Highest danger score among the named pilots"
+    },
+    "pilots": {
+      "title": "Reported hostiles",
+      "select": "Show the card of {name}",
+      "killsAndLosses": "{destroyed} destroyed · {lost} lost",
+      "closeCard": "Close the card"
     },
     "map": {
       "hidden": "Map hidden: the position of the character is unknown.",
@@ -7812,6 +7819,35 @@
       "sources": "Sources"
     },
     "unknown": "unknown",
+    "danger": {
+      "levels": {
+        "high": "high",
+        "medium": "medium",
+        "low": "low"
+      },
+      "pending": "…",
+      "unavailable": "zKillboard unavailable, retrying in {seconds} s",
+      "unavailableNoDelay": "zKillboard unavailable",
+      "standing": {
+        "label": "Standing",
+        "red": "red",
+        "neutral": "neutral",
+        "blue": "blue",
+        "unknown": "unknown",
+        "sources": {
+          "character": "pilot contact",
+          "corporation": "corporation contacts",
+          "alliance": "alliance contacts"
+        },
+        "reasons": {
+          "no_main_character": "standing unknown: no main character",
+          "scope_missing": "standing unknown: sign in again with your main character to grant the contacts scopes",
+          "forbidden": "standing unknown: the main character may not read the contacts",
+          "unavailable": "standing unknown: the contacts could not be read",
+          "no_standing": "standing unknown: the contact has no standing value"
+        }
+      }
+    },
     "openInGame": "Open in game",
     "picker": {
       "placeholder": "Search a system",
@@ -7926,8 +7962,13 @@
         "pilot": "Pilot",
         "lastSeen": "Last seen",
         "jumps": "Jumps",
-        "ships": "Ships seen"
+        "ships": "Ships seen",
+        "standing": "Standing",
+        "killsAndLosses": "Destroyed / lost",
+        "danger": "Danger"
       },
+      "dangerFailed": "Danger scores could not be loaded: {cause}",
+      "sortedByDanger": "Sorted by danger",
       "empty": "No named pilot in the reports of this period.",
       "unresolved": "unresolved",
       "noAlliance": "no alliance",
@@ -7938,7 +7979,20 @@
       "card": {
         "title": "Pilot",
         "pick": "Pick a pilot in the list.",
-        "seenByIntel": "Seen by the intel"
+        "seenByIntel": "Seen by the intel",
+        "loading": "Loading the pilot card...",
+        "failed": "The pilot card could not be loaded: {cause}",
+        "destroyed": "Destroyed",
+        "lost": "Lost",
+        "recentActivity": "Recently active",
+        "recentKills": "{count} kills | {count} kill | {count} kills",
+        "topShips": "Most used ships",
+        "hints": {
+          "interdictor": "Interdictor",
+          "gate_camp": "Gate camp"
+        },
+        "zkillboard": "zKillboard ↗",
+        "sourceNote": "zKillboard statistics, cached for 1 h. Danger score computed by evetools."
       }
     },
     "bridges": {

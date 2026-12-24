@@ -7,13 +7,16 @@ import IntelCompanionCharacters from '@/components/intel/IntelCompanionCharacter
 import IntelCompanionFolderPanel, { type IntelCompanionFolderReason } from '@/components/intel/IntelCompanionFolderPanel.vue'
 import IntelCompanionFooter from '@/components/intel/IntelCompanionFooter.vue'
 import IntelCompanionHeader, { type IntelCompanionReaderStatus } from '@/components/intel/IntelCompanionHeader.vue'
+import IntelCompanionPilots from '@/components/intel/IntelCompanionPilots.vue'
 import IntelCompanionReports from '@/components/intel/IntelCompanionReports.vue'
 import IntelCompanionThreat from '@/components/intel/IntelCompanionThreat.vue'
 import IntelMapSvg from '@/components/intel/IntelMapSvg.vue'
 import IntelOriginStats from '@/components/intel/IntelOriginStats.vue'
+import IntelPilotCard from '@/components/intel/IntelPilotCard.vue'
 import { BUTTON_ACCENT_CLASS, BUTTON_SMALL_CLASS } from '@/components/intel/intelStyles'
 import { useIntelAlertSettings } from '@/composables/useIntelAlertSettings'
 import { useIntelCompanionDetail } from '@/composables/useIntelCompanionDetail'
+import { useIntelCompanionPilots } from '@/composables/useIntelCompanionPilots'
 import { useIntelCompanionView } from '@/composables/useIntelCompanionView'
 import { useIntelReader } from '@/composables/useIntelReader'
 import { useOpenWindow } from '@/composables/useOpenWindow'
@@ -38,6 +41,7 @@ const noAvoided: number[] = []
 const isBar = computed(() => props.size === 'bar')
 const isDetail = computed(() => props.size === 'detail')
 const threatSolarSystemId = computed(() => (view.threat.value === null ? null : view.threat.value.report.system.id))
+const pilots = useIntelCompanionPilots(view.threat, view.now)
 const detail = useIntelCompanionDetail({
   enabled: isDetail,
   characterSolarSystemId: view.characterSolarSystemId,
@@ -80,6 +84,7 @@ async function routeTo(solarSystemId: number, solarSystemName: string): Promise<
       :system-name="systemName"
       :security="security"
       :threat="view.threat.value"
+      :top-danger="pilots.topDanger.value"
       :now-ms="view.now.value"
       :reader-status="readerStatus"
       :sound-threshold-jumps="alertSettings.soundThresholdJumps"
@@ -138,6 +143,25 @@ async function routeTo(solarSystemId: number, solarSystemName: string): Promise<
           <IntelOriginStats :system-name="systemName" :stat="detail.stat.value" :error="detail.statError.value" />
         </div>
         <IntelCompanionBridges v-if="isDetail" :bridges="detail.bridgesWithinRange.value" :error="detail.bridgesError.value" :range-jumps="companion.rangeJumps" @route="routeTo" />
+        <IntelCompanionPilots
+          :rows="pilots.rows.value"
+          :dangers="pilots.dangers.value"
+          :retry-after-seconds="pilots.retryAfterSeconds.value"
+          :selected-id="pilots.selectedCharacterId.value"
+          @select="pilots.select"
+        />
+        <div v-if="pilots.selectedRow.value !== null" class="mx-3 mt-2 flex-shrink-0" data-testid="intel-companion-pilot-card">
+          <IntelPilotCard
+            :row="pilots.selectedRow.value"
+            :now-ms="view.now.value"
+            :summary="pilots.selectedSummary.value"
+            :card="pilots.selectedCard.value"
+            :card-error="pilots.cardError.value"
+            :retry-after-seconds="pilots.retryAfterSeconds.value"
+            closable
+            @close="pilots.closeCard"
+          />
+        </div>
         <IntelCompanionReports :reports="view.recentReports.value" :jumps-by-solar-system-id="view.jumpsBySolarSystemId.value" :focused-solar-system-id="view.focusedSolarSystemId.value" :now-ms="view.now.value" @focus="view.focusOn" />
         <IntelCompanionCharacters v-if="isDetail" :distances="detail.characterDistances.value" :has-threat="view.threat.value !== null" :error="detail.routeError.value" />
       </div>

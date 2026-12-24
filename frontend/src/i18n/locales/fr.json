@@ -7347,7 +7347,14 @@
       "routeTitle": "Poser l'itinéraire vers {system} en jeu"
     },
     "bar": {
-      "headlineTitle": "Sauts · système · hostiles · âge"
+      "headlineTitle": "Sauts · système · hostiles · âge",
+      "dangerTitle": "Note de danger la plus haute des pilotes nommés"
+    },
+    "pilots": {
+      "title": "Hostiles signalés",
+      "select": "Voir la fiche de {name}",
+      "killsAndLosses": "{destroyed} détruits · {lost} perdus",
+      "closeCard": "Fermer la fiche"
     },
     "map": {
       "hidden": "Carte masquée : la position du personnage est inconnue.",
@@ -7812,6 +7819,35 @@
       "sources": "Sources"
     },
     "unknown": "inconnu",
+    "danger": {
+      "levels": {
+        "high": "élevé",
+        "medium": "moyen",
+        "low": "faible"
+      },
+      "pending": "…",
+      "unavailable": "zKillboard indisponible, réessai dans {seconds} s",
+      "unavailableNoDelay": "zKillboard indisponible",
+      "standing": {
+        "label": "Standing",
+        "red": "rouge",
+        "neutral": "neutre",
+        "blue": "bleu",
+        "unknown": "inconnu",
+        "sources": {
+          "character": "contact du pilote",
+          "corporation": "contacts de la corpo",
+          "alliance": "contacts de l'alliance"
+        },
+        "reasons": {
+          "no_main_character": "standing inconnu : aucun personnage principal",
+          "scope_missing": "standing inconnu : reconnectez votre personnage principal pour accorder la lecture des contacts",
+          "forbidden": "standing inconnu : le personnage principal n'a pas le droit de lire les contacts",
+          "unavailable": "standing inconnu : les contacts n'ont pas pu être lus",
+          "no_standing": "standing inconnu : le contact n'a pas de valeur de standing"
+        }
+      }
+    },
     "openInGame": "Ouvrir en jeu",
     "picker": {
       "placeholder": "Rechercher un système",
@@ -7926,8 +7962,13 @@
         "pilot": "Pilote",
         "lastSeen": "Dernier vu",
         "jumps": "Sauts",
-        "ships": "Vaisseaux vus"
+        "ships": "Vaisseaux vus",
+        "standing": "Standing",
+        "killsAndLosses": "Détruits / perdus",
+        "danger": "Danger"
       },
+      "dangerFailed": "Les notes de danger n'ont pas pu être chargées : {cause}",
+      "sortedByDanger": "Trié par danger",
       "empty": "Aucun pilote nommé dans les rapports de cette période.",
       "unresolved": "non résolu",
       "noAlliance": "sans alliance",
@@ -7938,7 +7979,20 @@
       "card": {
         "title": "Fiche pilote",
         "pick": "Choisissez un pilote dans la liste.",
-        "seenByIntel": "Vu par l'intel"
+        "seenByIntel": "Vu par l'intel",
+        "loading": "Chargement de la fiche...",
+        "failed": "La fiche n'a pas pu être chargée : {cause}",
+        "destroyed": "Détruits",
+        "lost": "Perdus",
+        "recentActivity": "Actif récent",
+        "recentKills": "{count} kills | {count} kill | {count} kills",
+        "topShips": "Vaisseaux les plus utilisés",
+        "hints": {
+          "interdictor": "Interdicteur",
+          "gate_camp": "Camp de porte"
+        },
+        "zkillboard": "zKillboard ↗",
+        "sourceNote": "Statistiques zKillboard, mises en cache 1 h. Note de danger calculée par evetools."
       }
     },
     "bridges": {
