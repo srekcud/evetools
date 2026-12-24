@@ -48,7 +48,7 @@ afterEach(() => {
 
 describe('DataFreshness', () => {
   it.each([
-    ['E1', 'market-jita', '2026-10-26T11:59:30Z', JITA_PRICES_INTERVAL, false, 'Jita prices · just now', "Prix Jita · a l'instant", 'fresh'],
+    ['E1', 'market-jita', '2026-10-26T11:59:30Z', JITA_PRICES_INTERVAL, false, 'Jita prices · just now', "Prix Jita · à l'instant", 'fresh'],
     ['E2', 'market-jita', '2026-10-26T11:18:00Z', JITA_PRICES_INTERVAL, false, 'Jita prices · 42min ago', 'Prix Jita · il y a 42min', 'fresh'],
     ['E3', 'market-jita', '2026-10-26T10:30:00Z', JITA_PRICES_INTERVAL, false, 'Jita prices · 1h ago', 'Prix Jita · il y a 1h', 'fresh'],
     ['E4', 'market-jita', '2026-10-26T10:29:00Z', JITA_PRICES_INTERVAL, false, 'Jita prices · 1h ago', 'Prix Jita · il y a 1h', 'aging'],
@@ -62,7 +62,7 @@ describe('DataFreshness', () => {
     ['E12', 'adjusted-prices', '2026-10-22T12:00:00Z', ADJUSTED_PRICES_INTERVAL, false, 'Adjusted prices · 4d ago', 'Prix ajustés · il y a 4j', 'stale'],
     ['E13', 'market-jita', '2026-10-26T11:18:00Z', JITA_PRICES_INTERVAL, true, 'Jita prices · 42min ago · last sync failed', 'Prix Jita · il y a 42min · dernière sync en échec', 'aging'],
     ['E14', 'market-jita', '2026-10-26T08:00:00Z', JITA_PRICES_INTERVAL, true, 'Jita prices · 4h ago · last sync failed', 'Prix Jita · il y a 4h · dernière sync en échec', 'stale'],
-    ['E17', 'market-jita', '2026-10-26T12:02:00Z', JITA_PRICES_INTERVAL, false, 'Jita prices · just now', "Prix Jita · a l'instant", 'fresh'],
+    ['E17', 'market-jita', '2026-10-26T12:02:00Z', JITA_PRICES_INTERVAL, false, 'Jita prices · just now', "Prix Jita · à l'instant", 'fresh'],
   ] as const)('%s: shows the %s age of the last successful sync at %s', (_example, source, lastSuccessAt, expectedInterval, lastRunFailed, englishLabel, frenchLabel, level: DataFreshnessLevel) => {
     const freshness = { lastSuccessAt, expectedInterval, lastRunFailed }
 

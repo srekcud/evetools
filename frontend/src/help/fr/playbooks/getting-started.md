@@ -62,7 +62,7 @@ Les compétences ne sont jamais synchronisées automatiquement. Sans elles, les 
 
 1. Menu « Industrie », puis l'icône d'engrenage (infobulle « Configuration »). Autre chemin : « Compte », « Parametres », section « Industrie ».
 2. Dépliez la section « Competences » et cliquez sur « Sync toutes ».
-3. Contrôlez la table : une ligne par personnage, avec Industry, Adv. Industry, Reactions, la colonne « Source » (« ESI » après une synchro) et « Derniere sync ». Les personnages qui n'ont pas pu être lus sont listés sous « Compétences non synchronisées pour N personnage(s) », avec la raison.
+3. Contrôlez la table : une ligne par personnage, avec Industry, Adv. Industry, Reactions, la colonne « Source » (« ESI » après une synchro) et « Dernière sync ». Les personnages qui n'ont pas pu être lus sont listés sous « Compétences non synchronisées pour N personnage(s) », avec la raison.
 
 Le même bouton lit aussi les standings du personnage.
 

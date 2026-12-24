@@ -81,11 +81,11 @@ describe('Settings account section', () => {
 })
 
 describe('Settings display section', () => {
-  it('lists the seven hideable modules without Account, and hides and shows them under the identifiers already stored', async () => {
+  it('lists the eight hideable modules without Account, and hides and shows them under the identifiers already stored', async () => {
     localStorage.setItem(HIDDEN_MODULES_STORAGE_KEY, JSON.stringify(['mining-operations', 'market', 'appraisal']))
     stubBackend({})
     const { wrapper } = await mountSettingsAt('/settings/display')
-    const initiallyChecked = ['Home', 'Industry', 'Mining', 'PVE', 'Planetary', 'Commerce', 'Wealth'].map(label => moduleCheckbox(wrapper, label).element.checked)
+    const initiallyChecked = ['Home', 'Industry', 'Mining', 'PVE', 'Intel', 'Planetary', 'Commerce', 'Wealth'].map(label => moduleCheckbox(wrapper, label).element.checked)
 
     await moduleCheckbox(wrapper, 'Mining').trigger('change')
     const afterShowingMining = localStorage.getItem(HIDDEN_MODULES_STORAGE_KEY)
@@ -93,8 +93,8 @@ describe('Settings display section', () => {
     const afterShowingCommerce = localStorage.getItem(HIDDEN_MODULES_STORAGE_KEY)
     await moduleCheckbox(wrapper, 'Industry').trigger('change')
 
-    expect(moduleLabels(wrapper)).toEqual(['Home', 'Industry', 'Mining', 'PVE', 'Planetary', 'Commerce', 'Wealth'])
-    expect(initiallyChecked).toEqual([true, true, false, true, true, false, true])
+    expect(moduleLabels(wrapper)).toEqual(['Home', 'Industry', 'Mining', 'PVE', 'Intel', 'Planetary', 'Commerce', 'Wealth'])
+    expect(initiallyChecked).toEqual([true, true, false, true, true, true, false, true])
     expect(afterShowingMining).toBe('["market","appraisal"]')
     expect(afterShowingCommerce).toBe('[]')
     expect(localStorage.getItem(HIDDEN_MODULES_STORAGE_KEY)).toBe('["industry"]')

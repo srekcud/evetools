@@ -13,8 +13,8 @@ Deux règles de prix coexistent :
 |---|---|
 | Menu « Minage », onglet « Valeur du minerai », tableau « Valeur au m³ extrait » | Par minerai : « Brut », « Compressé », « Retraité », « Meilleur » et « Écart au meilleur », en ISK/m³ |
 | Même page, panneau « Rendement de retraitement » | Le rendement utilisé pour la colonne « Retraité » |
-| Onglet « Revenus » | Colonnes « Vendu », « Projet corpo » et « Non classé » : valeur du minerai miné sur la période, avec sa source de valorisation |
-| Onglet « Lunes », sous-onglet « Chunks », colonne « Valeur » | « Valeur estimée » d'un chunk et sa part « À 4 », « À 6 », « À 8 participants » |
+| Onglet « Mon minage » | Colonnes « Vendu », « Projet corpo » et « Non classé » : valeur du minerai miné sur la période, avec sa source de valorisation |
+| Onglet « Lunes », sous-onglet « Extractions », colonne « Valeur » | « Valeur estimée » d'un chunk et sa part « À 4 », « À 6 », « À 8 participants » |
 | Onglet « Lunes », sous-onglet « Taxe lunaire » | « Dû », « Payé », « Reste » et « Statut » de chaque relevé |
 
 Les réglages en haut de la page « Valeur du minerai » (« Taxe export », « Structure », « Marché », « Base de valorisation ») sont enregistrés sur votre compte : ils valorisent aussi « Revenus » et les chunks (« La structure et la taxe d'export valorisent aussi les lignes de Mon minage. »).
@@ -64,7 +64,7 @@ rendement = base × (1 + 0,03 × Reprocessing) × (1 + 0,02 × Reprocessing Effi
 
 Le rig et la sécurité ne comptent qu'en structure. Le résultat n'est pas plafonné par EVE Tools. Le rendement est recalculé quand vous enregistrez le panneau ou cliquez sur « Recalculer ».
 
-### Valeur du minerai miné (« Revenus »)
+### Valeur du minerai miné (« Mon minage »)
 
 Valeur d'une colonne = Σ (quantité minée du type × prix unitaire du type selon votre profil)
 
@@ -115,7 +115,7 @@ Statut d'un relevé non annulé et non marqué payé : « Payé » si le reste e
 | Volume, taille de lot, minéraux de retraitement, groupe (rareté, famille) | SDE | À chaque import du SDE |
 | Niveaux de compétences | ESI, compétences du personnage du panneau | À l'enregistrement ou à « Recalculer » |
 | Lieu, rig, sécurité, implant, taxe d'export, marché, base, structure | Vos réglages | Enregistrés sur votre compte |
-| Quantités de « Revenus » | ESI, ledger de minage de vos personnages | Voir [fraîcheur et confidentialité](/help?page=data/freshness-privacy) |
+| Quantités de « Mon minage » | ESI, ledger de minage de vos personnages | Voir [fraîcheur et confidentialité](/help?page=data/freshness-privacy) |
 | Début d'extraction et arrivée du chunk | ESI, extractions de la corporation | Toutes les 30 minutes |
 | Parts du minerai d'une lune | Scan collé par un joueur | Jusqu'au collage suivant |
 | Ledger de la raffinerie | ESI `/corporation/{id}/mining/observers/{observer_id}/`, une ligne par personnage, type et jour, remplacée à chaque lecture | Toutes les heures, ou « Synchroniser » |
@@ -192,7 +192,7 @@ L'inconnu s'affiche « — » (infobulle « Valeur inconnue ») ou « inconnue �
 
 ## Pièges
 
-- **Deux prix différents pour le même minerai lunaire.** La valeur d'un chunk et « Revenus » suivent votre profil ; la taxe lunaire prend toujours Jita achat compressé. Avec un profil « Jita vente » ou « Retraité », la taxe ne se déduit pas de la valeur affichée.
+- **Deux prix différents pour le même minerai lunaire.** La valeur d'un chunk et « Mon minage » suivent votre profil ; la taxe lunaire prend toujours Jita achat compressé. Avec un profil « Jita vente » ou « Retraité », la taxe ne se déduit pas de la valeur affichée.
 - **Le message d'un chunk sans prix est trompeur.** Le détail dit « Au moins un minerai du scan n'a pas de prix d'achat Jita compressé. » alors que le prix manquant est celui de votre profil.
 - **La taxe d'export est partielle.** Elle n'est retirée qu'aux prix Jita bruts et compressés. Le retraité et les prix de structure sont bruts de toute taxe d'export, ce qui avantage la colonne « Retraité » face au compressé quand vous saisissez une taxe.
 - **Un prix ramené à 0 n'est pas inconnu.** Si la taxe d'export dépasse le prix, le brut ou le compressé affiche 0 au lieu d'un « — ».

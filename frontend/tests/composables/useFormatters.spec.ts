@@ -240,7 +240,7 @@ describe('useFormatters', () => {
 
     it.each([
       ['2026-10-26T11:59:30Z', 'en', 'just now'],
-      ['2026-10-26T11:59:30Z', 'fr', "a l'instant"],
+      ['2026-10-26T11:59:30Z', 'fr', "à l'instant"],
       ['2026-10-26T11:55:00Z', 'en', '5min ago'],
       ['2026-10-26T11:55:00Z', 'fr', 'il y a 5min'],
       ['2026-10-26T11:00:01Z', 'en', '59min ago'],

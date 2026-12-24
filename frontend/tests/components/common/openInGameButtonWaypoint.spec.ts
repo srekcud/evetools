@@ -26,7 +26,7 @@ describe('OpenInGameButton waypoint', () => {
   })
 
   it('is titled in French', () => {
-    expect(mountButton('fr').attributes('title')).toBe('Definir comme destination')
+    expect(mountButton('fr').attributes('title')).toBe('Définir comme destination')
   })
 
   it('posts the destination and confirms it', async () => {

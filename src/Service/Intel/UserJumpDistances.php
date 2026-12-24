@@ -64,6 +64,19 @@ final class UserJumpDistances implements ResetInterface
     }
 
     /**
+     * @return array<int, array<int>>
+     */
+    public function adjacencyListFor(User $user, bool $withGates): array
+    {
+        $allianceId = $user->getMainCharacter()?->getAllianceId();
+        if (!$withGates || null === $allianceId) {
+            return $this->stargateAdjacencyList();
+        }
+
+        return $this->adjacencyListWithGates($allianceId);
+    }
+
+    /**
      * @return array<int, int>
      */
     private function stargateJumpsFrom(int $originSolarSystemId): array

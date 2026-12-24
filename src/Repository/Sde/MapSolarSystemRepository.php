@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository\Sde;
 
+use App\Entity\Sde\MapRegion;
 use App\Entity\Sde\MapSolarSystem;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -60,5 +61,45 @@ class MapSolarSystemRepository extends ServiceEntityRepository
         ], [
             'lim' => \Doctrine\DBAL\ParameterType::INTEGER,
         ]);
+    }
+
+    /**
+     * @param array<int> $solarSystemIds
+     *
+     * @return array<int, array{solarSystemId: int, solarSystemName: string, security: float, regionId: int, regionName: string, x: float|null, z: float|null}> keyed by solar system id
+     */
+    public function findWithRegionBySolarSystemIds(array $solarSystemIds): array
+    {
+        if ([] === $solarSystemIds) {
+            return [];
+        }
+
+        $rows = $this->getEntityManager()->createQueryBuilder()
+            ->select('s.solarSystemId', 's.solarSystemName', 's.security', 's.regionId', 'r.regionName', 's.x', 's.z')
+            ->from(MapSolarSystem::class, 's')
+            ->innerJoin(MapRegion::class, 'r', 'WITH', 'r.regionId = s.regionId')
+            ->where('s.solarSystemId IN (:solarSystemIds)')
+            ->setParameter('solarSystemIds', $solarSystemIds)
+            ->getQuery()
+            ->getArrayResult();
+
+        $systemsById = [];
+        foreach ($rows as $row) {
+            $systemsById[$row['solarSystemId']] = $row;
+        }
+
+        return $systemsById;
+    }
+
+    /**
+     * @return list<array{solarSystemId: int, solarSystemName: string}>
+     */
+    public function findAllNames(): array
+    {
+        return array_values($this->createQueryBuilder('s')
+            ->select('s.solarSystemId', 's.solarSystemName')
+            ->orderBy('s.solarSystemId', 'ASC')
+            ->getQuery()
+            ->getArrayResult());
     }
 }

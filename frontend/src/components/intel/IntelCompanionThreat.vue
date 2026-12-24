@@ -1,0 +1,63 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { BUTTON_DANGER_CLASS, BUTTON_SMALL_CLASS } from '@/components/intel/intelStyles'
+import { formatReportAge, reportAgeSeconds } from '@/intel/reportAge'
+import type { NearestThreat } from '@/intel/threats'
+
+const props = defineProps<{
+  threat: NearestThreat | null
+  nowMs: number
+  feedback: string | null
+}>()
+
+const emit = defineEmits<{ route: [solarSystemId: number, solarSystemName: string] }>()
+
+const { t } = useI18n()
+
+const headline = computed(() => {
+  if (props.threat === null) return ''
+  const { report } = props.threat
+  return report.hostileCount === null
+    ? t('intel.map.threat.hostilesUnknownCount', { system: report.system.name })
+    : t('intel.map.threat.hostiles', { count: report.hostileCount, system: report.system.name }, report.hostileCount)
+})
+
+const details = computed(() => {
+  if (props.threat === null) return ''
+  const { report } = props.threat
+  const age = formatReportAge(reportAgeSeconds(report.at, props.nowMs))
+  const ageText = age === null ? t('intel.unknown') : t('intel.pilots.ago', { age })
+  return [report.pilots.join(', '), report.ships.join(', '), ageText, report.channel].filter(part => part !== '').join(' · ')
+})
+</script>
+
+<template>
+  <div class="mx-3 mt-2 flex-shrink-0">
+    <div
+      v-if="threat !== null"
+      role="status"
+      class="grid grid-cols-[auto_1fr_auto] items-center gap-2.5 border-l-2 border-red-400 bg-gradient-to-r from-red-400/20 to-red-400/5 px-2 py-1.5"
+      data-testid="intel-companion-threat"
+    >
+      <div class="min-w-8 text-center font-mono text-2xl leading-none text-red-400">
+        <span v-if="threat.jumps !== null">{{ threat.jumps }}</span>
+        <span v-else class="text-sm">{{ t('intel.unknown') }}</span>
+        <small class="block font-display text-[9px] font-bold uppercase tracking-[0.14em] text-red-300">{{ t('intel.map.threat.jumps', threat.jumps === null ? 0 : threat.jumps) }}</small>
+      </div>
+      <div class="min-w-0">
+        <p class="truncate text-[13px] font-bold text-white" :title="headline">{{ headline }}</p>
+        <span class="block truncate text-xs text-red-300" :title="details">{{ details }}</span>
+      </div>
+      <button
+        type="button"
+        :class="[BUTTON_DANGER_CLASS, BUTTON_SMALL_CLASS]"
+        :title="t('intelCompanion.threat.routeTitle', { system: threat.report.system.name })"
+        data-testid="intel-companion-route"
+        @click="emit('route', threat.report.system.id, threat.report.system.name)"
+      >{{ t('intelCompanion.threat.route') }}</button>
+    </div>
+    <p v-else role="status" class="border-l-2 border-emerald-400 bg-emerald-400/5 px-2 py-1.5 text-[13px] text-emerald-300" data-testid="intel-companion-no-threat">{{ t('intelCompanion.threat.none') }}</p>
+    <p v-if="feedback !== null" role="status" class="mt-1 text-xs text-slate-400" data-testid="intel-companion-feedback">{{ feedback }}</p>
+  </div>
+</template>

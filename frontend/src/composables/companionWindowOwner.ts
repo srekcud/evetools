@@ -1,11 +1,11 @@
 import { i18n } from '@/i18n'
 import { useToast } from '@/composables/useToast'
 
-export type CompanionOwner = 'mining' | 'group' | 'pi'
+export type CompanionOwner = 'mining' | 'group' | 'pi' | 'intel'
 
 export type CompanionWindowKind = 'pip' | 'popup'
 
-const OWNERS: readonly CompanionOwner[] = ['mining', 'group', 'pi']
+const OWNERS: readonly CompanionOwner[] = ['mining', 'group', 'pi', 'intel']
 
 const holders = new Map<CompanionOwner, () => void>()
 

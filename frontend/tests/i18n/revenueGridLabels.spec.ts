@@ -25,8 +25,8 @@ describe('PVE revenue tab labels', () => {
 })
 
 describe('Mining revenue tab labels', () => {
-  it('names the tab and the page Revenue in English and Revenus in French', () => {
+  it('names the tab and the page Revenue in English and Mon minage in French', () => {
     expect([en.miningModule.tabs.myMining, en.miningModule.pages.myMining]).toEqual(['Revenue', 'Revenue'])
-    expect([fr.miningModule.tabs.myMining, fr.miningModule.pages.myMining]).toEqual(['Revenus', 'Revenus'])
+    expect([fr.miningModule.tabs.myMining, fr.miningModule.pages.myMining]).toEqual(['Mon minage', 'Mon minage'])
   })
 })

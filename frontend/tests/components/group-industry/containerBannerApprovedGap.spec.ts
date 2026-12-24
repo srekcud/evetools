@@ -103,7 +103,7 @@ function normalized(wrapper: VueWrapper): string {
 }
 
 function verifyButton(wrapper: VueWrapper) {
-  return wrapper.findAll('button').find(candidate => /Verify All|Tout verifier/.test(candidate.text()))
+  return wrapper.findAll('button').find(candidate => /Verify All|Tout vérifier/.test(candidate.text()))
 }
 
 const APPROVED_BUT_PARTIAL_OR_ABSENT = [

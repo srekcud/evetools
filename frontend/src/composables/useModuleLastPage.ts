@@ -18,7 +18,7 @@ function readStoredPages(): Record<string, unknown> {
   }
 }
 
-const EXACT_MATCH_PAGES: readonly string[] = ['/industry']
+const EXACT_MATCH_PAGES: readonly string[] = ['/industry', '/intel']
 
 function listPageOf(path: string, pages: readonly string[]): string | undefined {
   return pages.find(page => path === page || (!EXACT_MATCH_PAGES.includes(page) && path.startsWith(`${page}/`)))

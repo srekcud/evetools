@@ -7,6 +7,7 @@ const MODULE_LINKS = [
   ['Industry', '/industry'],
   ['Mining', '/mining/operations'],
   ['PVE', '/pve/revenue'],
+  ['Intel', '/intel'],
   ['Planetary', '/planetary'],
   ['Commerce', '/market'],
   ['Wealth', '/balance'],
@@ -34,7 +35,7 @@ describe('MainLayout sidebar navigation', () => {
     vi.unstubAllGlobals()
   })
 
-  it('lists the eight modules in order as plain links, with no collapsible group, no account block and no settings button', async () => {
+  it('lists the nine modules in order as plain links, with no collapsible group, no account block and no settings button', async () => {
     const { wrapper } = await mountMainLayoutAt('/dashboard')
 
     expect(sidebarLinks(wrapper)).toEqual(MODULE_LINKS)
@@ -42,16 +43,16 @@ describe('MainLayout sidebar navigation', () => {
     expect(wrapper.find('[title="Open settings"]').exists()).toBe(false)
   })
 
-  it('adds the administration entry as the ninth link for an administrator only', async () => {
+  it('adds the administration entry as the tenth link for an administrator only', async () => {
     const administrator = await mountMainLayoutAt('/dashboard', { isAdministrator: true })
     const administratorLinks = sidebarLinks(administrator.wrapper)
     administrator.wrapper.unmount()
 
     const member = await mountMainLayoutAt('/dashboard')
 
-    expect(administratorLinks).toHaveLength(9)
-    expect(administratorLinks[8]).toEqual(['Administration', '/admin'])
-    expect(sidebarLinks(member.wrapper)).toHaveLength(8)
+    expect(administratorLinks).toHaveLength(10)
+    expect(administratorLinks[9]).toEqual(['Administration', '/admin'])
+    expect(sidebarLinks(member.wrapper)).toHaveLength(9)
   })
 
   it('points each module at its last visited page and falls back to the module route', async () => {
@@ -97,6 +98,6 @@ describe('MainLayout sidebar navigation', () => {
   it('hides a module from the sidebar when the legacy ids of its pages are stored as hidden', async () => {
     const { wrapper } = await mountMainLayoutAt('/dashboard', { storedHiddenModules: ['market', 'appraisal', 'ledger', 'assets'] })
 
-    expect(sidebarLinks(wrapper).map(([label]) => label)).toEqual(['Home', 'Industry', 'Mining', 'PVE', 'Planetary', 'Account'])
+    expect(sidebarLinks(wrapper).map(([label]) => label)).toEqual(['Home', 'Industry', 'Mining', 'PVE', 'Intel', 'Planetary', 'Account'])
   })
 })

@@ -39,6 +39,7 @@ beforeEach(() => {
   releaseCompanionWindow('mining')
   releaseCompanionWindow('group')
   releaseCompanionWindow('pi')
+  releaseCompanionWindow('intel')
   Reflect.deleteProperty(window, 'documentPictureInPicture')
   vi.mocked(openCompanionWindow).mockReset()
 })

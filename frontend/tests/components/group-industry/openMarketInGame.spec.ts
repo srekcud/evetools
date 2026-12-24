@@ -16,7 +16,7 @@ vi.mock('@/services/api', () => ({ apiRequest: vi.fn() }))
 
 const EmptyView = { render: () => null }
 const OPEN_MARKET_BUTTON = 'button[aria-label="Open market in-game"]'
-const OPEN_MARKET_BUTTON_FR = 'button[aria-label="Ouvrir le marche en jeu"]'
+const OPEN_MARKET_BUTTON_FR = 'button[aria-label="Ouvrir le marché en jeu"]'
 const MATERIAL_ROW = 'tbody tr'
 const MINE_LINE = '[data-testid="companion-mine-line"]'
 const FREE_LINE = '[data-testid="companion-free-line"]'

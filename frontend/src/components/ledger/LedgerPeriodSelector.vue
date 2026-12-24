@@ -39,7 +39,7 @@ function periodButtonClass(selected: boolean): string[] {
       :class="periodButtonClass(selectedDays === ytdDays)"
       :aria-pressed="selectedDays === ytdDays"
       @click="selectedDays = ytdDays"
-    >YTD</button>
+    >{{ t('ledger.period.ytd') }}</button>
     <button
       v-if="allDays !== null"
       type="button"
