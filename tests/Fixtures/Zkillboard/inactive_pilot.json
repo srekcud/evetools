@@ -1,0 +1,30 @@
+{
+    "id": 2112171003,
+    "type": "characterID",
+    "dangerRatio": 14,
+    "gangRatio": 60,
+    "soloKills": 0,
+    "shipsDestroyed": 3,
+    "shipsLost": 19,
+    "info": {
+        "id": 2112171003,
+        "name": "Lowen Falk"
+    },
+    "activepvp": {},
+    "topLists": [
+        {
+            "type": "shipType",
+            "title": "Top Ships",
+            "values": [
+                {"kills": 3, "shipTypeID": 9171004, "shipName": "Mallard Scout", "groupID": 9172, "groupName": "Frigate"}
+            ]
+        },
+        {
+            "type": "location",
+            "title": "Top Locations",
+            "values": [
+                {"kills": 3, "locationID": 40171003, "locationName": "Quiet Haven Station"}
+            ]
+        }
+    ]
+}

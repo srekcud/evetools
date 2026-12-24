@@ -1,18 +1,25 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import IntelCard from '@/components/intel/IntelCard.vue'
+import IntelDangerScore from '@/components/intel/IntelDangerScore.vue'
+import IntelStandingPill from '@/components/intel/IntelStandingPill.vue'
 import { TABLE_CELL_CLASS, TABLE_HEAD_CLASS } from '@/components/intel/intelStyles'
 import { useEveImages } from '@/composables/useEveImages'
+import { useFormatters } from '@/composables/useFormatters'
+import { rowsByDanger, type PilotSummary } from '@/intel/pilotDanger'
 import { formatReportAge } from '@/intel/reportAge'
 import type { PilotRow } from '@/intel/pilotRows'
 
 const PORTRAIT_SIZE = 64
 
-defineProps<{
+const props = withDefaults(defineProps<{
   rows: PilotRow[]
+  dangers: ReadonlyMap<number, PilotSummary>
+  retryAfterSeconds?: number | null
   selectedName: string | null
   unnamedCount: number
-}>()
+}>(), { retryAfterSeconds: null })
 
 const emit = defineEmits<{
   select: [name: string]
@@ -20,6 +27,21 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const { getCharacterPortraitUrl, onImageError } = useEveImages()
+const { formatNumber } = useFormatters()
+
+const orderedRows = computed(() => rowsByDanger(props.rows, props.dangers))
+
+function summaryOf(row: PilotRow): PilotSummary | null {
+  return row.characterId === null ? null : (props.dangers.get(row.characterId) ?? null)
+}
+
+function killsAndLossesOf(row: PilotRow): string {
+  const summary = summaryOf(row)
+  if (summary === null) return t('intel.unknown')
+  if (summary.state === 'pending') return t('intel.danger.pending')
+  if (summary.state !== 'ready' || summary.shipsDestroyed === null || summary.shipsLost === null) return t('intel.unknown')
+  return `${formatNumber(summary.shipsDestroyed, 0)} / ${formatNumber(summary.shipsLost, 0)}`
+}
 
 function affiliationOf(row: PilotRow): string {
   if (row.unresolved || row.corporationName === null) return t('intel.pilots.unresolved')
@@ -35,13 +57,16 @@ function affiliationOf(row: PilotRow): string {
         <thead>
           <tr>
             <th scope="col" :class="TABLE_HEAD_CLASS">{{ t('intel.pilots.columns.pilot') }}</th>
+            <th scope="col" :class="TABLE_HEAD_CLASS">{{ t('intel.pilots.columns.standing') }}</th>
             <th scope="col" :class="TABLE_HEAD_CLASS">{{ t('intel.pilots.columns.lastSeen') }}</th>
             <th scope="col" :class="[TABLE_HEAD_CLASS, 'text-right']">{{ t('intel.pilots.columns.jumps') }}</th>
             <th scope="col" :class="TABLE_HEAD_CLASS">{{ t('intel.pilots.columns.ships') }}</th>
+            <th scope="col" :class="[TABLE_HEAD_CLASS, 'text-right']">{{ t('intel.pilots.columns.killsAndLosses') }}</th>
+            <th scope="col" :class="[TABLE_HEAD_CLASS, 'text-right']">{{ t('intel.pilots.columns.danger') }}</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="row in rows" :key="row.name" :class="row.name === selectedName ? 'bg-cyan-400/5' : ''">
+          <tr v-for="row in orderedRows" :key="row.name" :class="row.name === selectedName ? 'bg-cyan-400/5' : ''">
             <td :class="TABLE_CELL_CLASS">
               <button type="button" class="flex w-full min-w-0 items-center gap-2.5 text-left" :aria-pressed="row.name === selectedName" @click="emit('select', row.name)">
                 <img :src="getCharacterPortraitUrl(row.characterId, PORTRAIT_SIZE)" alt="" class="h-8 w-8 shrink-0 rounded" @error="onImageError" />
@@ -51,6 +76,7 @@ function affiliationOf(row: PilotRow): string {
                 </span>
               </button>
             </td>
+            <td :class="TABLE_CELL_CLASS"><IntelStandingPill :standing="summaryOf(row)?.standing ?? null" /></td>
             <td :class="TABLE_CELL_CLASS">
               <span class="block max-w-40 truncate">{{ row.lastSeenSystem.name }}</span>
               <span class="font-mono text-xs text-slate-400">{{ formatReportAge(row.lastSeenAgeSeconds) ?? t('intel.unknown') }}</span>
@@ -60,6 +86,8 @@ function affiliationOf(row: PilotRow): string {
               <span v-if="row.ships.length > 0" class="block max-w-52 truncate" :title="row.ships.join(', ')">{{ row.ships.join(', ') }}</span>
               <span v-else class="text-slate-400">{{ t('intel.pilots.shipsUnspecified') }}</span>
             </td>
+            <td :class="[TABLE_CELL_CLASS, 'text-right font-mono text-slate-300']">{{ killsAndLossesOf(row) }}</td>
+            <td :class="[TABLE_CELL_CLASS, 'text-right']"><IntelDangerScore :danger="summaryOf(row)" :retry-after-seconds="retryAfterSeconds" meter /></td>
           </tr>
         </tbody>
       </table>

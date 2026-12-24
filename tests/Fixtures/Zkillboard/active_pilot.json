@@ -1,0 +1,54 @@
+{
+    "id": 2112171001,
+    "type": "characterID",
+    "dangerRatio": 91,
+    "gangRatio": 80,
+    "soloKills": 12,
+    "shipsDestroyed": 412,
+    "shipsLost": 37,
+    "pointsDestroyed": 5120,
+    "pointsLost": 410,
+    "iskDestroyed": 98123456789.5,
+    "iskLost": 4123456789.25,
+    "topShips": [],
+    "info": {
+        "id": 2112171001,
+        "name": "Thessaly Orrin",
+        "corporationID": 98171001,
+        "allianceID": 99171001,
+        "secStatus": -4.2
+    },
+    "activepvp": {
+        "systems": {"type": "Systems", "count": 6},
+        "regions": {"type": "Regions", "count": 2},
+        "kills": {"type": "Total Kills", "count": 12}
+    },
+    "topLists": [
+        {
+            "type": "shipType",
+            "title": "Top Ships",
+            "values": [
+                {"kills": 140, "shipTypeID": 9171001, "shipName": "Harrier Mk II", "groupID": 9171, "groupName": "Assault Frigate"},
+                {"kills": 90, "shipTypeID": 9171002, "shipName": "Sable Warden", "groupID": 541, "groupName": "Interdictor"},
+                {"kills": 33, "shipTypeID": 9171003, "shipName": "Ironclad Pike", "groupID": 894, "groupName": "Heavy Interdiction Cruiser"}
+            ]
+        },
+        {
+            "type": "solarSystem",
+            "title": "Top Systems",
+            "values": [
+                {"kills": 77, "solarSystemID": 31171001, "solarSystemName": "Orvane"}
+            ]
+        },
+        {
+            "type": "location",
+            "title": "Top Locations",
+            "values": [
+                {"kills": 60, "locationID": 50171001, "locationName": "Stargate (Orvane)"},
+                {"kills": 30, "locationID": 40171001, "locationName": "Tarnis VII - Moon 4"},
+                {"kills": 20, "locationID": 50171002, "locationName": "Stargate (Kessel Reach)"},
+                {"kills": 10, "locationID": 40171002, "locationName": "Zenith Spire"}
+            ]
+        }
+    ]
+}

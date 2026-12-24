@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Intel;
 
+use App\Exception\EsiApiException;
 use App\Service\ESI\EsiClient;
 use Psr\Cache\CacheItemPoolInterface;
 
@@ -15,6 +16,9 @@ final readonly class IntelPilotResolver
     private const string AFFILIATION_ENDPOINT = '/characters/affiliation/';
     private const string NAMES_ENDPOINT = '/universe/names/';
     private const string CACHE_KEY_PREFIX = 'intel_pilot_';
+    private const string ID_CACHE_KEY_PREFIX = 'intel_pilot_id_';
+    private const string CHARACTER_CATEGORY = 'character';
+    private const int HTTP_NOT_FOUND = 404;
     private const int CACHE_LIFETIME_SECONDS = 3600;
 
     public function __construct(
@@ -67,6 +71,52 @@ final readonly class IntelPilotResolver
     }
 
     /**
+     * @return array{name: string, characterId: int, corporationId: int, corporationName: string, allianceId: int|null, allianceName: string|null}|null
+     */
+    public function resolveById(int $characterId): ?array
+    {
+        $item = $this->cache->getItem(self::ID_CACHE_KEY_PREFIX.$characterId);
+        if ($item->isHit()) {
+            return $item->get();
+        }
+
+        $characterName = $this->characterName($characterId);
+        if (null === $characterName) {
+            return null;
+        }
+
+        $pilot = $this->describe([$characterId => $characterName])[0];
+        $item->set($pilot)->expiresAfter(self::CACHE_LIFETIME_SECONDS);
+        $this->cache->save($item);
+
+        return $pilot;
+    }
+
+    /**
+     * @param list<int> $characterIds
+     *
+     * @return array<int, array{corporationId: int, allianceId: int|null}>
+     */
+    public function affiliationsOf(array $characterIds): array
+    {
+        if ([] === $characterIds) {
+            return [];
+        }
+
+        try {
+            $response = $this->esiClient->post(self::AFFILIATION_ENDPOINT, $characterIds, null);
+        } catch (EsiApiException $exception) {
+            if (self::HTTP_NOT_FOUND === $exception->statusCode) {
+                return [];
+            }
+
+            throw $exception;
+        }
+
+        return $this->affiliations($response);
+    }
+
+    /**
      * @param list<string> $names
      *
      * @return list<array{name: string, characterId: int, corporationId: int, corporationName: string, allianceId: int|null, allianceName: string|null}>
@@ -78,11 +128,43 @@ final readonly class IntelPilotResolver
         }
 
         $characterNamesById = $this->recognisedCharacters($this->esiClient->post(self::IDS_ENDPOINT, $names, null));
+
+        return $this->describe($characterNamesById);
+    }
+
+    private function characterName(int $characterId): ?string
+    {
+        try {
+            $response = $this->esiClient->post(self::NAMES_ENDPOINT, [$characterId], null);
+        } catch (EsiApiException $exception) {
+            if (self::HTTP_NOT_FOUND === $exception->statusCode) {
+                return null;
+            }
+
+            throw $exception;
+        }
+
+        foreach ($response as $entry) {
+            if (self::integerField($entry, 'id', self::NAMES_ENDPOINT) === $characterId && self::CHARACTER_CATEGORY === self::stringField($entry, 'category', self::NAMES_ENDPOINT)) {
+                return self::stringField($entry, 'name', self::NAMES_ENDPOINT);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param array<int, string> $characterNamesById
+     *
+     * @return list<array{name: string, characterId: int, corporationId: int, corporationName: string, allianceId: int|null, allianceName: string|null}>
+     */
+    private function describe(array $characterNamesById): array
+    {
         if ([] === $characterNamesById) {
             return [];
         }
 
-        $affiliationsByCharacterId = $this->affiliations($this->esiClient->post(self::AFFILIATION_ENDPOINT, array_keys($characterNamesById), null));
+        $affiliationsByCharacterId = $this->affiliationsOf(array_keys($characterNamesById));
         $entityIds = [];
         foreach ($affiliationsByCharacterId as $affiliation) {
             $entityIds[$affiliation['corporationId']] = true;

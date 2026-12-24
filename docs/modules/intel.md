@@ -1,10 +1,11 @@
 # Module Intel — carte du code
 
-But : trouver la bonne classe sans relire des fichiers entiers. Specs : `docs/specs/1668-intel-chat-log-reader.md`, `1685-intel-module-page.md`, `1669-intel-companion.md`, `1667-intel-jumps-through-ansiblex.md`. Maquettes : `docs/design/mockups/intel-module.html`, `intel-companion.html`. Termes : Rapport d'intel, Canal d'intel, Pont Ansiblex (`docs/glossary.md`).
+But : trouver la bonne classe sans relire des fichiers entiers. Specs : `docs/specs/1668-intel-chat-log-reader.md`, `1685-intel-module-page.md`, `1669-intel-companion.md`, `1667-intel-jumps-through-ansiblex.md`, `1671-intel-pilot-danger.md`. Maquettes : `docs/design/mockups/intel-module.html`, `intel-companion.html`. Termes : Rapport d'intel, Canal d'intel, Pont Ansiblex, Danger d'un pilote, Standing (`docs/glossary.md`).
 
 ## Principe
 
-Les logs de chat EVE sont lus dans le navigateur (File System Access, Chrome/Edge/Brave), dans un Dedicated Worker, sans envoi des lignes au serveur. Le serveur ne reçoit que des noms de pilotes (`POST /api/intel/pilots/resolve`) pour les rattacher à leur corporation et alliance par l'ESI publique. Les rapports analysés peuvent être relayés à la corporation par Mercure (#1670) pour les navigateurs sans lecture de logs ; pas de danger zKillboard en V1 (#1671).
+Les logs de chat EVE sont lus dans le navigateur (File System Access, Chrome/Edge/Brave), dans un Dedicated Worker, sans envoi des lignes au serveur. Le serveur ne reçoit que des noms de pilotes (`POST /api/intel/pilots/resolve`) pour les rattacher à leur corporation et alliance par l'ESI publique. Les rapports analysés peuvent être relayés à la corporation par Mercure (#1670) pour les navigateurs sans lecture de logs. Danger et fiche d'un pilote (#1671) : chaque requête fait un travail synchrone borné (au plus 5 lectures zKillboard), sans tâche de fond, message Messenger ni topic Mercure.
+
 
 ## Back
 
@@ -16,9 +17,14 @@ Les logs de chat EVE sont lus dans le navigateur (File System Access, Chrome/Edg
 | Stats ESI de la dernière heure (kills, sauts) | `IntelSystemStatsReader` |
 | Pilotes : noms vers corporation et alliance | `IntelPilotResolver` (cache 1 h par nom) |
 | Relais corporatif : tampon de 30 min par corporation (200 rapports au plus) | `IntelRelayBuffer` (cache), publication `MercurePublisherService::publishIntelRelay` |
-| Ressources | `ApiResource/Intel/Intel{SolarSystem,Ship,Map,Route,SystemStats,Bridge,PilotResolution}`, providers `State/Provider/Intel/`, processor `State/Processor/Intel/ResolveIntelPilotsProcessor` |
+| Pilotes : identité par identifiant (cache 1 h) et affiliations | `IntelPilotResolver::resolveById`, `affiliationsOf` |
+| Statistiques publiques zKillboard d'un pilote (cache 1 h, pause partagée sur 429 ou 503) | `Service/Intel/Zkillboard/{ZkillboardClient,PilotKillboardStats,ZkillboardUnavailableException}` |
+| Note de danger (0 à 100) et repères (Interdicteur, Camp de porte), fonctions pures | `PilotDangerScore`, `PilotHints` |
+| Standing d'un pilote par les contacts de la corporation et de l'alliance du personnage principal (cache 15 min par personnage lecteur et propriétaire) | `IntelPilotStandingReader` |
+| Danger de 1 à 20 pilotes, fiche d'un pilote | `IntelPilotDangerReader`, `IntelPilotCardReader` |
+| Ressources | `ApiResource/Intel/Intel{SolarSystem,Ship,Map,Route,SystemStats,Bridge,PilotResolution,PilotDanger,PilotCard}`, providers `State/Provider/Intel/`, processor `State/Processor/Intel/ResolveIntelPilotsProcessor` |
 
-Routes (`/api`, ROLE_USER) : `GET /intel/solar-systems`, `/intel/ships`, `/intel/map`, `/intel/route`, `/intel/system-stats`, `/intel/bridges`, `POST /intel/pilots/resolve`, `POST|GET /intel/relay/reports` (409 sans corporation connue). Aucune migration, aucun scope, aucune sync planifiée. Topic Mercure privé `/corp/{corporationId}/intel` (rapports relayés, 30 min).
+Routes (`/api`, ROLE_USER) : `GET /intel/solar-systems`, `/intel/ships`, `/intel/map`, `/intel/route`, `/intel/system-stats`, `/intel/bridges`, `/intel/pilots/danger?ids=` (1 à 20 identifiants), `/intel/pilots/card?characterId=`, `POST /intel/pilots/resolve`, `POST|GET /intel/relay/reports` (409 sans corporation connue). Aucune migration, aucun nouveau scope, aucune sync planifiée. Topic Mercure privé `/corp/{corporationId}/intel` (rapports relayés, 30 min) ; danger et fiche sans topic (travail synchrone borné). Paramètre `zkillboard_base_url` (`config/services.yaml`) pour la source zKillboard, User-Agent constant `ZkillboardClient::USER_AGENT`.
 
 ## Front
 
@@ -34,5 +40,7 @@ Routes (`/api`, ROLE_USER) : `GET /intel/solar-systems`, `/intel/ships`, `/intel
 | Alertes locales | `composables/useIntelAlerts.ts`, réglages `localStorage` `intel.alerts` |
 
 ## Limites connues (V1)
+
+Danger : seuils 70 et 30, poids 40 / 30 / 30, choisis par evetools, à ajuster sur l'usage. Un pilote absent de zKillboard est `unknown`, jamais une note 0. Au plus 5 lectures zKillboard par requête (les autres pilotes `pending`, le front relance) ; sur 429 ou 503 tous les pilotes non cachés sont `unavailable` jusqu'à l'échéance `Retry-After` (60 s par défaut). Standing `unknown` avec une raison (`no_main_character`, `scope_missing`, `forbidden`, `unavailable`, `no_standing`) quand les contacts ne peuvent pas être lus, `neutral` quand les listes sont lues sans contact visant le pilote ; un personnage principal connecté avant #1666 n'a pas les scopes de contacts (`scope_missing`). Hors périmètre : relais corpo (#1670), part en solo, heures d'activité, repère « cloaky », flux killmails.
 
 « Poser la route en jeu » ne pose que la destination (`OpenWindowService` efface les autres points). Les vaisseaux d'un rapport sont reconnus mot à mot d'après `GET /intel/ships` (un vaisseau à deux mots n'est pas reconnu). Lecture des logs impossible sous Firefox et Safari (message clair). Délai de lecture avec l'onglet principal caché : à mesurer (protocole dans le journal de nuit du 2026-12-23).

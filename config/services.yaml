@@ -1,5 +1,6 @@
 # config/services.yaml
 parameters:
+    zkillboard_base_url: 'https://zkillboard.com'
     esi_base_url: '%env(ESI_BASE_URL)%'
     esi_token_encryption_key: '%env(ESI_TOKEN_ENCRYPTION_KEY)%'
     eve_client_id: '%env(EVE_CLIENT_ID)%'
@@ -63,6 +64,10 @@ services:
         arguments:
             $esiCache: '@esi.cache'
             $baseUrl: '%esi_base_url%'
+
+    App\Service\Intel\Zkillboard\ZkillboardClient:
+        arguments:
+            $baseUrl: '%zkillboard_base_url%'
 
     App\Service\Sync\IndustryJobSyncService:
         arguments:

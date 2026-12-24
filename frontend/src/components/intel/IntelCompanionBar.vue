@@ -1,23 +1,26 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import IntelDangerScore from '@/components/intel/IntelDangerScore.vue'
 import IntelCompanionSecurity from '@/components/intel/IntelCompanionSecurity.vue'
 import IntelCompanionSizes from '@/components/intel/IntelCompanionSizes.vue'
 import type { IntelCompanionReaderStatus } from '@/components/intel/IntelCompanionHeader.vue'
 import { BUTTON_DANGER_CLASS, BUTTON_SMALL_CLASS } from '@/components/intel/intelStyles'
 import { compactHeadline } from '@/intel/intelCompanion'
 import type { IntelCompanionSizeKey } from '@/intel/intelCompanionSize'
+import type { PilotSummary } from '@/intel/pilotDanger'
 import type { NearestThreat } from '@/intel/threats'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   size: IntelCompanionSizeKey
   systemName: string | null
   security: number | null
   threat: NearestThreat | null
+  topDanger?: PilotSummary | null
   nowMs: number
   readerStatus: IntelCompanionReaderStatus
   soundThresholdJumps: number
-}>()
+}>(), { topDanger: null })
 
 const emit = defineEmits<{ 'set-size': [size: IntelCompanionSizeKey]; route: [solarSystemId: number, solarSystemName: string] }>()
 
@@ -37,6 +40,7 @@ const headline = computed(() => compactHeadline(props.threat, props.nowMs))
     </span>
     <p v-if="headline === null" class="min-w-0 flex-1 truncate text-sm text-emerald-300" role="status">{{ t('intelCompanion.threat.none') }}</p>
     <p v-else class="min-w-0 flex-1 truncate font-mono text-lg text-red-300" role="status" :title="t('intelCompanion.bar.headlineTitle')" data-testid="intel-companion-headline">{{ headline }}</p>
+    <IntelDangerScore v-if="threat !== null && topDanger !== null" :danger="topDanger" level class="flex-shrink-0" :title="t('intelCompanion.bar.dangerTitle')" />
     <button
       v-if="threat !== null"
       type="button"

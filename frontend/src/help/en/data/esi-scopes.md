@@ -35,5 +35,5 @@ This table is generated from the code by `app:help:generate-tables`: do not edit
 | `esi-corporations.read_projects.v1` | Corporation projects, for PVE contributions. |
 | `esi-planets.manage_planets.v1` | Planetary colonies: extractors, expiry alerts. |
 | `esi-characters.read_standings.v1` | Character standings, for sales tax and brokerage fees. |
-| `esi-corporations.read_contacts.v1` | Requested in advance: no feature reads corporation contacts yet (reserved for Intel, to tell a red, neutral or blue pilot apart). |
-| `esi-alliances.read_contacts.v1` | Requested in advance: no feature reads alliance contacts yet (reserved for Intel, to tell a red, neutral or blue pilot apart). |
+| `esi-corporations.read_contacts.v1` | Corporation contacts, to show the standing of a pilot (red, neutral or blue) in Intel. |
+| `esi-alliances.read_contacts.v1` | Alliance contacts, to show the standing of a pilot (red, neutral or blue) in Intel. |

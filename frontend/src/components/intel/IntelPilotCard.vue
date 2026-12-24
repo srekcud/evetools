@@ -1,24 +1,56 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import IntelCard from '@/components/intel/IntelCard.vue'
-import { BUTTON_ACCENT_CLASS, BUTTON_SMALL_CLASS, LABEL_CLASS } from '@/components/intel/intelStyles'
+import IntelDangerScore from '@/components/intel/IntelDangerScore.vue'
+import IntelStandingPill from '@/components/intel/IntelStandingPill.vue'
+import { BUTTON_ACCENT_CLASS, BUTTON_DEFAULT_CLASS, BUTTON_SMALL_CLASS, LABEL_CLASS } from '@/components/intel/intelStyles'
 import { useEveImages } from '@/composables/useEveImages'
 import { useFormatters } from '@/composables/useFormatters'
 import { useOpenWindow } from '@/composables/useOpenWindow'
+import { readyDanger, type PilotCard, type PilotStanding, type PilotSummary } from '@/intel/pilotDanger'
 import type { PilotRow } from '@/intel/pilotRows'
 import { formatReportAge, reportAgeSeconds } from '@/intel/reportAge'
 
 const PORTRAIT_SIZE = 128
+const SHIP_ICON_SIZE = 32
+const FULL_BAR_PERCENT = 100
 const SECONDS_PER_HOUR = 3600
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   row: PilotRow | null
   nowMs: number
-}>()
+  summary?: PilotSummary | null
+  card?: PilotCard | null
+  cardError?: string | null
+  retryAfterSeconds?: number | null
+  closable?: boolean
+}>(), { summary: null, card: null, cardError: null, retryAfterSeconds: null, closable: false })
+
+const emit = defineEmits<{ close: [] }>()
 
 const { t } = useI18n()
-const { getCharacterPortraitUrl, onImageError } = useEveImages()
-const { formatDateTime } = useFormatters()
+const { getCharacterPortraitUrl, getTypeIconUrl, onImageError } = useEveImages()
+const { formatDateTime, formatNumber } = useFormatters()
+
+const zkillboard = computed(() => (props.card === null ? null : props.card.zkillboard))
+const danger = computed(() => {
+  if (zkillboard.value !== null) return zkillboard.value
+  return props.summary
+})
+const figures = computed(() => {
+  const source = zkillboard.value ?? props.summary
+  if (source === null || source.state !== 'ready' || source.shipsDestroyed === null || source.shipsLost === null) return null
+  return { destroyed: source.shipsDestroyed, lost: source.shipsLost }
+})
+const standing = computed<PilotStanding | null>(() => {
+  if (props.card !== null) return props.card.standing
+  return props.summary === null ? null : props.summary.standing
+})
+const retryAfter = computed(() => (zkillboard.value === null ? props.retryAfterSeconds : zkillboard.value.retryAfterSeconds))
+const topShips = computed(() => (zkillboard.value === null ? [] : zkillboard.value.topShips))
+const mostKills = computed(() => Math.max(...topShips.value.map(ship => ship.kills)))
+const showsShips = computed(() => zkillboard.value !== null && danger.value !== null && readyDanger(danger.value) !== null)
 const { openInfo } = useOpenWindow()
 
 function openPilot(): void {
@@ -36,7 +68,9 @@ function seenAt(at: number): string {
 <template>
   <IntelCard :title="t('intel.pilots.card.title')">
     <template v-if="row !== null && row.characterId !== null" #actions>
+      <a v-if="zkillboard !== null" :href="zkillboard.url" target="_blank" rel="noopener noreferrer" :class="[BUTTON_DEFAULT_CLASS, BUTTON_SMALL_CLASS]">{{ t('intel.pilots.card.zkillboard') }}</a>
       <button type="button" :class="[BUTTON_ACCENT_CLASS, BUTTON_SMALL_CLASS]" @click="openPilot">{{ t('intel.openInGame') }}</button>
+      <button v-if="closable" type="button" :class="[BUTTON_DEFAULT_CLASS, BUTTON_SMALL_CLASS]" @click="emit('close')">{{ t('common.actions.close') }}</button>
     </template>
     <p v-if="row === null" class="px-3.5 py-6 text-[13px] text-slate-400">{{ t('intel.pilots.card.pick') }}</p>
     <div v-else class="flex flex-col gap-3 p-3.5">
@@ -49,8 +83,49 @@ function seenAt(at: number): string {
             <p class="truncate text-[12.5px] text-slate-400" :title="row.corporationName ?? undefined">{{ row.corporationName }}</p>
             <p class="truncate text-[12.5px] text-slate-400" :title="row.allianceName ?? undefined">{{ row.allianceName === null ? t('intel.pilots.noAlliance') : row.allianceName }}</p>
           </template>
+          <p class="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-slate-400">
+            {{ t('intel.danger.standing.label') }}
+            <IntelStandingPill :standing="standing" />
+            <span v-if="standing !== null && standing.source !== null" class="truncate">{{ t(`intel.danger.standing.sources.${standing.source}`) }}</span>
+          </p>
         </div>
       </div>
+      <div class="flex items-center justify-between gap-3">
+        <span :class="LABEL_CLASS">{{ t('intel.pilots.columns.danger') }}</span>
+        <IntelDangerScore :danger="danger" :retry-after-seconds="retryAfter" level large />
+      </div>
+      <div v-if="figures !== null" class="grid grid-cols-3 gap-px overflow-hidden rounded-md bg-slate-800">
+        <div class="bg-slate-900 px-2.5 py-2">
+          <p :class="LABEL_CLASS">{{ t('intel.pilots.card.destroyed') }}</p>
+          <p class="font-mono text-lg text-slate-100">{{ formatNumber(figures.destroyed, 0) }}</p>
+        </div>
+        <div class="bg-slate-900 px-2.5 py-2">
+          <p :class="LABEL_CLASS">{{ t('intel.pilots.card.lost') }}</p>
+          <p class="font-mono text-lg text-slate-100">{{ formatNumber(figures.lost, 0) }}</p>
+        </div>
+        <div v-if="zkillboard !== null" class="bg-slate-900 px-2.5 py-2">
+          <p :class="LABEL_CLASS">{{ t('intel.pilots.card.recentActivity') }}</p>
+          <p class="font-mono text-lg text-slate-100">{{ t('intel.pilots.card.recentKills', { count: zkillboard.recentKills }, zkillboard.recentKills) }}</p>
+        </div>
+      </div>
+      <div v-if="showsShips && topShips.length > 0">
+        <p :class="[LABEL_CLASS, 'mb-1.5']">{{ t('intel.pilots.card.topShips') }}</p>
+        <ul class="flex flex-col gap-1.5">
+          <li v-for="ship in topShips" :key="ship.shipTypeId" class="flex items-center gap-2 text-[13px] text-slate-200">
+            <img :src="getTypeIconUrl(ship.shipTypeId, SHIP_ICON_SIZE)" alt="" class="h-[26px] w-[26px] shrink-0 rounded-sm" @error="onImageError" />
+            <span class="w-24 shrink-0 truncate" :title="`${ship.shipName} · ${ship.groupName}`">{{ ship.shipName }}</span>
+            <span class="relative h-1 min-w-0 flex-1 bg-white/10" aria-hidden="true">
+              <i class="absolute inset-y-0 left-0 bg-slate-400" :style="{ width: `${(ship.kills / mostKills) * FULL_BAR_PERCENT}%` }"></i>
+            </span>
+            <span class="w-8 shrink-0 text-right font-mono text-xs text-slate-400">{{ ship.kills }}</span>
+          </li>
+        </ul>
+      </div>
+      <ul v-if="showsShips && zkillboard !== null && zkillboard.hints.length > 0" class="flex flex-wrap gap-1.5">
+        <li v-for="hint in zkillboard.hints" :key="hint" class="rounded-sm border border-red-400/50 px-2 py-px font-display text-xs font-bold uppercase tracking-wider text-red-400">{{ t(`intel.pilots.card.hints.${hint}`) }}</li>
+      </ul>
+      <p v-if="cardError !== null" role="alert" class="text-xs text-red-400">{{ t('intel.pilots.card.failed', { cause: cardError }) }}</p>
+      <p v-else-if="card === null && row.characterId !== null" class="text-xs text-slate-400" role="status">{{ t('intel.pilots.card.loading') }}</p>
       <div>
         <p :class="[LABEL_CLASS, 'mb-1.5']">{{ t('intel.pilots.card.seenByIntel') }}</p>
         <ul class="flex flex-col gap-1 text-[12.5px] text-slate-300">
@@ -60,6 +135,7 @@ function seenAt(at: number): string {
           </li>
         </ul>
       </div>
+      <p class="text-[12.5px] leading-snug text-slate-500">{{ t('intel.pilots.card.sourceNote') }}</p>
     </div>
   </IntelCard>
 </template>
