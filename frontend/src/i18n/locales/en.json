@@ -2647,6 +2647,7 @@
     "period": {
       "nDays": "{n} days",
       "all": "All",
+      "ytd": "YTD",
       "label": "Period"
     },
     "dashboard": {

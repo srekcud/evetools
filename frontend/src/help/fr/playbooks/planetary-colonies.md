@@ -10,7 +10,7 @@ Chaque personnage doit avoir l'autorisation de lire ses colonies (scope ESI de l
 
 ## 2. Ouvrir « Planétaire » et lancer une synchro
 
-Menu « Planétaire ». L'écran s'intitule « Interaction Planetaire ». En haut à droite, « Derniere sync : » donne l'âge de la lecture la plus récente, ou « jamais ».
+Menu « Planétaire ». L'écran s'intitule « Interaction planétaire ». En haut à droite, « Dernière sync : » donne l'âge de la lecture la plus récente, ou « jamais ».
 
 - Les colonies sont relues **toutes les 30 minutes** pour les comptes actifs. Le bouton « Synchroniser » lance la même synchro à la demande. Il passe à « Sync... » pendant le travail, puis l'écran se recharge.
 - Une synchro relit toutes les colonies de chaque personnage, en laissant une demi-seconde entre deux colonies : plus vous avez de colonies, plus elle prend de temps.
@@ -118,7 +118,7 @@ Piège : « 24 h » est écrit en dur dans cette ligne, mais le nombre suit **vo
 ## Contrôle final
 
 - Chaque personnage qui a des colonies est lu : aucune ligne « personnage à reconnecter » sur l'Accueil, aucun badge « OBSOLETE » sur l'écran.
-- « Derniere sync : » date de moins de 30 minutes.
+- « Dernière sync : » date de moins de 30 minutes.
 - La ligne « Planetaire » est « Active » avec le seuil voulu, et le push est activé si vous voulez être prévenu hors de l'application.
 - Le total de production est un minimum : un produit sans prix y vaut 0.
 

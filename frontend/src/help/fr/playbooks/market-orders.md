@@ -75,7 +75,7 @@ EVE Tools n'envoie aucune notification pour un ordre sous-coté. Deux endroits l
 - **« Atelier »** (menu « Industrie », onglet « Atelier »), « File d'actions » : une ligne par ordre sous-coté, « Ordre sous-coté : <produit> ×<quantité>, meilleur prix <prix> contre <votre prix>. », sévérité « Avertissement ». Le bouton « Voir mes ordres » ouvre l'onglet « Ventes » du projet. Ces lignes passent après les alertes de prix et avant les actions habituelles des projets. La file est chargée à l'ouverture de la page : rechargez-la pour voir une lecture récente.
 - **« Compagnon »** (bouton de l'en-tête du projet) : une alerte « Sous-coté : <produit> ×<quantité> à <marché>, meilleur prix <prix> contre <votre prix> », qui montre l'ordre le plus urgent. Elle se met à jour à la fin de chaque lecture.
 
-Les alertes de prix de l'onglet « Alertes » du « Navigateur Marche » sont autre chose : un seuil sur le prix d'un objet, sans lien avec vos ordres.
+Les alertes de prix de l'onglet « Alertes » du « Navigateur Marché » sont autre chose : un seuil sur le prix d'un objet, sans lien avec vos ordres.
 
 ## Contrôle
 
