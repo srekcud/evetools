@@ -112,9 +112,21 @@ const EXTRACTORS = { ...planetaryStats({ expiredExtractors: 2 }), expiringExtrac
 
 const WALLETS = { id: 'current', totalBalance: 2_480_000.25, incomplete: false, wallets: [] }
 
+const NET_WORTH = {
+  id: 'current',
+  characterCount: 2,
+  inventoryCharactersSynced: 2,
+  inventoryCharactersNeverSynced: 0,
+  inventoryValue: 3000,
+  inventoryUnpricedTypeCount: 0,
+  sellOrdersValue: 500,
+  buyOrdersValue: 250,
+}
+
 function healthyBackend(): Record<string, BackendAnswer> {
   return {
     'GET /api/me/wallets': WALLETS,
+    'GET /api/me/net-worth': NET_WORTH,
     'GET /api/market/alerts': [],
     'GET /api/me/bridge/acknowledgements': [],
     [`GET ${PLANETARY_STATS_URL}`]: EXTRACTORS,

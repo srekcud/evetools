@@ -6,6 +6,7 @@ namespace App\Repository;
 
 use App\Entity\CachedCharacterBuyOrder;
 use App\Entity\Character;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -47,5 +48,10 @@ class CachedCharacterBuyOrderRepository extends ServiceEntityRepository
             ->orderBy('o.orderId', 'ASC')
             ->getQuery()
             ->getResult());
+    }
+
+    public function sumRemainingValueByUser(User $user): float
+    {
+        return 0.0;
     }
 }

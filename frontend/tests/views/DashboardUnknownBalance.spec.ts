@@ -19,6 +19,17 @@ const walletsWithOneUnknownBalance = {
   ],
 }
 
+const completeNetWorth = {
+  id: 'current',
+  characterCount: 2,
+  inventoryCharactersSynced: 2,
+  inventoryCharactersNeverSynced: 0,
+  inventoryValue: 3000,
+  inventoryUnpricedTypeCount: 0,
+  sellOrdersValue: 500,
+  buyOrdersValue: 250,
+}
+
 const knownPlanetaryStats = {
   totalColonies: 2,
   totalExtractors: 5,
@@ -37,6 +48,7 @@ async function mountDashboard() {
     if (url === '/api/planetary/stats') return new Response(JSON.stringify(knownPlanetaryStats), { status: 200 })
     if (url === '/api/market/alerts') return new Response(JSON.stringify([]), { status: 200 })
     if (url === '/api/me/bridge/acknowledgements') return new Response(JSON.stringify([]), { status: 200 })
+    if (url === '/api/me/net-worth') return new Response(JSON.stringify(completeNetWorth), { status: 200 })
     return new Response(JSON.stringify(walletsWithOneUnknownBalance), { status: 200 })
   }))
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })

@@ -8,6 +8,16 @@ import Dashboard from '@/views/Dashboard.vue'
 const WALLET_ERROR = 'The wallet could not be loaded'
 const ADD_CHARACTER_ERROR = 'The character could not be added'
 const WALLET_TOTAL = 1500000.5
+const COMPLETE_NET_WORTH = {
+  id: 'current',
+  characterCount: 2,
+  inventoryCharactersSynced: 2,
+  inventoryCharactersNeverSynced: 0,
+  inventoryValue: 3000,
+  inventoryUnpricedTypeCount: 0,
+  sellOrdersValue: 500,
+  buyOrdersValue: 250,
+}
 
 type Answers = { wallets: () => Response | Promise<Response>; redirect?: () => Response | Promise<Response> }
 
@@ -16,6 +26,7 @@ async function mountDashboard(answers: Answers): Promise<VueWrapper> {
   setActivePinia(pinia)
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
     if (url === '/api/me/wallets') return answers.wallets()
+    if (url === '/api/me/net-worth') return new Response(JSON.stringify(COMPLETE_NET_WORTH), { status: 200 })
     if (url === '/auth/eve/redirect' && answers.redirect) return answers.redirect()
     return new Response(JSON.stringify([]), { status: 200 })
   }))

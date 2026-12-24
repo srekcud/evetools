@@ -40,6 +40,17 @@ const COMPLETE_WALLETS = {
   ],
 }
 
+const COMPLETE_NET_WORTH = {
+  id: 'current',
+  characterCount: 2,
+  inventoryCharactersSynced: 2,
+  inventoryCharactersNeverSynced: 0,
+  inventoryValue: 3000,
+  inventoryUnpricedTypeCount: 0,
+  sellOrdersValue: 500,
+  buyOrdersValue: 250,
+}
+
 async function mountDashboard(sources: { locale?: 'en' | 'fr'; user?: User; planetaryStats?: SourceAnswer[]; marketAlerts?: SourceAnswer[]; acknowledgements?: SourceAnswer[] }): Promise<VueWrapper> {
   const user = sources.user ?? todoUser()
   vi.mocked(apiRequest).mockImplementation(sourcesAnswering({
@@ -48,7 +59,7 @@ async function mountDashboard(sources: { locale?: 'en' | 'fr'; user?: User; plan
     marketAlerts: sources.marketAlerts ?? [[ACTIVE_TRITANIUM_ALERT]],
     acknowledgements: sources.acknowledgements,
   }))
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(COMPLETE_WALLETS), { status: 200 })))
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(JSON.stringify(url === '/api/me/net-worth' ? COMPLETE_NET_WORTH : COMPLETE_WALLETS), { status: 200 })))
 
   const pinia = createPinia()
   setActivePinia(pinia)
