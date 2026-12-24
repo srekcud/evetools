@@ -507,7 +507,7 @@ defineExpose({
                   class="text-xs px-2 py-1 rounded-sm"
                   :class="sale.type === 'corp_project' ? 'bg-cyan-500/20 text-cyan-400' : 'bg-amber-500/20 text-amber-400'"
                 >
-                  {{ sale.type === 'corp_project' ? t('pve.project') : 'Loot' }}
+                  {{ sale.type === 'corp_project' ? t('pve.project') : t('pve.lootSaleBadge') }}
                 </span>
                 <div>
                   <p class="text-sm text-slate-200">{{ sale.description }}</p>

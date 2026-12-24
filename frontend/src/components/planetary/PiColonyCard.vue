@@ -134,7 +134,7 @@ defineEmits<{
 
         <!-- Upgrade level -->
         <div class="flex items-center gap-1.5 min-w-[90px]">
-          <span class="text-xs text-slate-500 mr-1">CC Lv</span>
+          <span class="text-xs text-slate-500 mr-1">{{ t('pi.colony.commandCenterLevel') }}</span>
           <div class="flex gap-0.5">
             <div
               v-for="level in 5"
@@ -161,7 +161,7 @@ defineEmits<{
         <!-- Installations -->
         <div class="min-w-[60px] text-center">
           <span class="text-white font-medium">{{ colony.numPins }}</span>
-          <span class="text-slate-500 text-xs ml-1">inst.</span>
+          <span class="text-slate-500 text-xs ml-1">{{ t('pi.colony.installationUnit', colony.numPins) }}</span>
         </div>
 
         <!-- Extractor timers -->
@@ -221,7 +221,7 @@ defineEmits<{
 
         <!-- Last update -->
         <div class="text-right min-w-[100px]">
-          <div class="text-table-cell text-slate-500">MAJ {{ formatTimeSince(colony.cachedAt) }}</div>
+          <div class="text-table-cell text-slate-500">{{ t('pi.colony.updatedSince', { since: formatTimeSince(colony.cachedAt) }) }}</div>
           <div v-if="isStaleData(colony.cachedAt)" class="mt-0.5">
             <span class="stale-badge text-xs text-slate-900 px-1.5 py-0.5 rounded-full font-medium">{{ t('pi.colony.stale') }}</span>
           </div>
@@ -415,7 +415,7 @@ defineEmits<{
                     </span>
                   </div>
                   <div class="text-right flex items-center gap-3">
-                    <span class="text-slate-500 text-table-cell font-mono-tech">{{ formatNumber(prod.dailyQuantity, 0) }}/j</span>
+                    <span class="text-slate-500 text-table-cell font-mono-tech">{{ t('pi.colony.quantityPerDay', { quantity: formatNumber(prod.dailyQuantity, 0) }) }}</span>
                     <span class="text-cyan-400 text-sm font-medium font-mono-tech min-w-[70px] text-right">
                       {{ prod.dailyIskValue > 0 ? formatIsk(prod.dailyIskValue) : '-' }}
                     </span>
@@ -473,9 +473,9 @@ defineEmits<{
                         >
                           <span class="text-emerald-400">{{ typeNameLabel(flow.contentTypeName, flow.contentTypeId) }}</span>
                           <div class="flex items-center gap-3 text-slate-400 font-mono-tech">
-                            <span>{{ formatNumber(flow.quantityPerCycle, 0) }}/cycle</span>
+                            <span>{{ t('pi.colony.quantityPerCycle', { quantity: formatNumber(flow.quantityPerCycle, 0) }) }}</span>
                             <span v-if="flow.dailyQuantity !== null" class="text-emerald-400/80">
-                              ~{{ formatNumber(flow.dailyQuantity, 0) }}/jour
+                              {{ t('pi.colony.approxQuantityPerDay', { quantity: formatNumber(flow.dailyQuantity, 0) }) }}
                             </span>
                           </div>
                         </div>
@@ -496,9 +496,9 @@ defineEmits<{
                         >
                           <span class="text-amber-400">{{ typeNameLabel(flow.contentTypeName, flow.contentTypeId) }}</span>
                           <div class="flex items-center gap-3 text-slate-400 font-mono-tech">
-                            <span>{{ formatNumber(flow.quantityPerCycle, 0) }}/cycle</span>
+                            <span>{{ t('pi.colony.quantityPerCycle', { quantity: formatNumber(flow.quantityPerCycle, 0) }) }}</span>
                             <span v-if="flow.dailyQuantity !== null" class="text-amber-400/80">
-                              ~{{ formatNumber(flow.dailyQuantity, 0) }}/jour
+                              {{ t('pi.colony.approxQuantityPerDay', { quantity: formatNumber(flow.dailyQuantity, 0) }) }}
                             </span>
                           </div>
                         </div>

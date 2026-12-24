@@ -17,12 +17,6 @@ const props = defineProps<{
   editingAlert?: MarketAlert | null
 }>()
 
-function extractSystemName(name: string | null | undefined): string {
-  if (!name) return 'Structure'
-  const dash = name.indexOf(' - ')
-  return dash > 0 ? name.substring(0, dash) : name
-}
-
 const emit = defineEmits<{
   close: []
   submit: [payload: { typeId: number; direction: 'above' | 'below'; threshold: number; priceSource: string; structureId?: number }]
@@ -60,12 +54,18 @@ const submitLabel = computed(() => {
   return props.editingAlert.status === 'triggered' ? t('market.alert.rearm') : t('common.actions.save')
 })
 
+function extractSystemName(name: string | null | undefined): string {
+  if (!name) return t('market.detail.sourceStructure')
+  const dash = name.indexOf(' - ')
+  return dash > 0 ? name.substring(0, dash) : name
+}
+
 const priceSourceLabel = computed(() => {
   switch (props.editingAlert?.priceSource) {
-    case 'jita_sell': return 'Jita Sell'
-    case 'jita_buy': return 'Jita Buy'
-    case 'structure_sell': return extractSystemName(props.editingAlert?.structureName) + ' Sell'
-    case 'structure_buy': return extractSystemName(props.editingAlert?.structureName) + ' Buy'
+    case 'jita_sell': return t('market.alert.source.jitaSell')
+    case 'jita_buy': return t('market.alert.source.jitaBuy')
+    case 'structure_sell': return t('market.alert.source.structureSell', { system: extractSystemName(props.editingAlert?.structureName) })
+    case 'structure_buy': return t('market.alert.source.structureBuy', { system: extractSystemName(props.editingAlert?.structureName) })
     default: return props.editingAlert?.priceSource ?? ''
   }
 })
@@ -143,7 +143,7 @@ async function handleSubmit(): Promise<void> {
     <form @submit.prevent="handleSubmit" class="p-6 space-y-4">
       <!-- Item name (read-only) -->
       <div>
-        <span class="block text-sm font-medium text-slate-400 mb-1">Item</span>
+        <span class="block text-sm font-medium text-slate-400 mb-1">{{ t('market.alert.item') }}</span>
         <div class="flex items-center gap-2 px-3 py-2 bg-slate-800/50 rounded-lg border border-slate-700">
           <img
             :src="getTypeIconUrl(typeId, 32)"
@@ -162,20 +162,20 @@ async function handleSubmit(): Promise<void> {
       </div>
       <div v-else class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
         <div>
-          <span class="text-slate-500">Jita Sell:</span>
+          <span class="text-slate-500">{{ t('market.alert.source.jitaSell') }}:</span>
           <span class="ml-1 text-cyan-400 font-mono">{{ formatIsk(currentSellPrice) }}</span>
         </div>
         <div>
-          <span class="text-slate-500">Jita Buy:</span>
+          <span class="text-slate-500">{{ t('market.alert.source.jitaBuy') }}:</span>
           <span class="ml-1 text-emerald-400 font-mono">{{ formatIsk(currentBuyPrice) }}</span>
         </div>
         <template v-if="selectedStructure">
           <div>
-            <span class="text-slate-500">{{ selectedSystemName }} Sell:</span>
+            <span class="text-slate-500">{{ t('market.alert.source.structureSell', { system: selectedSystemName }) }}:</span>
             <span class="ml-1 text-cyan-400 font-mono">{{ formatIsk(selectedStructure.sell) }}</span>
           </div>
           <div>
-            <span class="text-slate-500">{{ selectedSystemName }} Buy:</span>
+            <span class="text-slate-500">{{ t('market.alert.source.structureBuy', { system: selectedSystemName }) }}:</span>
             <span class="ml-1 text-emerald-400 font-mono">{{ formatIsk(selectedStructure.buy) }}</span>
           </div>
         </template>
@@ -195,10 +195,10 @@ async function handleSubmit(): Promise<void> {
           v-model="priceSource"
           class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-cyan-500/50"
         >
-          <option value="jita_sell">Jita Sell</option>
-          <option value="jita_buy">Jita Buy</option>
-          <option v-if="hasStructure" value="structure_sell">{{ selectedSystemName }} Sell</option>
-          <option v-if="hasStructure" value="structure_buy">{{ selectedSystemName }} Buy</option>
+          <option value="jita_sell">{{ t('market.alert.source.jitaSell') }}</option>
+          <option value="jita_buy">{{ t('market.alert.source.jitaBuy') }}</option>
+          <option v-if="hasStructure" value="structure_sell">{{ t('market.alert.source.structureSell', { system: selectedSystemName }) }}</option>
+          <option v-if="hasStructure" value="structure_buy">{{ t('market.alert.source.structureBuy', { system: selectedSystemName }) }}</option>
         </select>
       </div>
 
@@ -242,7 +242,7 @@ async function handleSubmit(): Promise<void> {
 
       <!-- Threshold -->
       <div>
-        <label :for="thresholdId" class="block text-sm font-medium text-slate-400 mb-1">{{ t('market.alert.threshold') }} (ISK)</label>
+        <label :for="thresholdId" class="block text-sm font-medium text-slate-400 mb-1">{{ t('market.alert.thresholdIsk') }}</label>
         <IskInput
           :id="thresholdId"
           v-model="threshold"

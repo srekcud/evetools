@@ -1101,7 +1101,8 @@
       "stopped": "Stopped: no input available",
       "consumedInternally": "{consumed}/d used in-house, {sellable}/d sellable",
       "jitaTooltip": "Jita 4-4 sell prices, refreshed every 2h",
-      "jitaSellPriceTooltip": "Valuation based on sell orders at Jita 4-4, updated every 2h"
+      "jitaSellPriceTooltip": "Valuation based on sell orders at Jita 4-4, updated every 2h",
+      "quantityPerDay": "{quantity}/day"
     },
     "tiers": {
       "P0": "Raw",
@@ -1161,7 +1162,13 @@
       "noFlowConfigured": "No flow configured",
       "netFlow": "Net flow",
       "fillDays": "fill ~{days} days",
-      "loadingRoutes": "Loading routes..."
+      "loadingRoutes": "Loading routes...",
+      "commandCenterLevel": "CC Lv",
+      "installationUnit": "installation | installation | installations",
+      "updatedSince": "updated {since}",
+      "quantityPerDay": "{quantity}/day",
+      "quantityPerCycle": "{quantity}/cycle",
+      "approxQuantityPerDay": "~{quantity}/day"
     },
     "tierFilter": {
       "label": "Filter by tier",
@@ -1515,7 +1522,8 @@
     "validation": {
       "descriptionRequired": "Description is required",
       "amountRequired": "Amount is required"
-    }
+    },
+    "lootSaleBadge": "Loot"
   },
   "escalations": {
     "filters": {
@@ -1619,7 +1627,8 @@
     },
     "pagination": {
       "showing": "{from}-{to} of {total}"
-    }
+    },
+    "shareWtsInGame": "WTS (in-game)"
   },
   "industry": {
       "activeProject": {
@@ -2250,7 +2259,10 @@
       "source": "Source",
       "lastSync": "Last sync",
       "manual": "Manual",
-      "daysAgo": "{days}d ago"
+      "daysAgo": "{days}d ago",
+      "industry": "Industry",
+      "advancedIndustry": "Advanced Industry",
+      "reactions": "Reactions"
     },
     "favoriteSystems": {
       "title": "Favorite systems",
@@ -2418,7 +2430,64 @@
       "deleteConfirm": "Are you sure you want to delete {name}?",
       "editCorpTitle": "Edit corp structure",
       "editCorpWarning1": "This structure is shared with your corporation.",
-      "editCorpWarning2": "Changes (rigs, type, security, facility tax) will be offered to corp members who import this structure. Copies already imported by other members are not changed. Continue?"
+      "editCorpWarning2": "Changes (rigs, type, security, facility tax) will be offered to corp members who import this structure. Copies already imported by other members are not changed. Continue?",
+      "genericType": "Structure",
+      "corpBadge": "CORP",
+      "categoryBonusMe": "ME {bonuses}",
+      "typeGroup": {
+        "npc": "NPC",
+        "engineeringComplex": "Engineering Complex",
+        "refinery": "Refinery"
+      },
+      "typeOption": {
+        "raitaru": "Raitaru (Medium) - 1% ME, 15% TE",
+        "azbel": "Azbel (Large) - 1% ME, 20% TE",
+        "sotiyo": "Sotiyo (X-Large) - 1% ME, 30% TE",
+        "athanor": "Athanor (Medium) - 25% TE reactions",
+        "tatara": "Tatara (Large) - 25% TE reactions"
+      },
+      "typeLabel": {
+        "raitaru": "Raitaru (EC Medium)",
+        "azbel": "Azbel (EC Large)",
+        "sotiyo": "Sotiyo (EC X-Large)",
+        "athanor": "Athanor (Refinery Medium)",
+        "tatara": "Tatara (Refinery Large)",
+        "engineeringComplexLegacy": "Engineering Complex (legacy)",
+        "refineryLegacy": "Refinery (legacy)"
+      },
+      "previewBonus": {
+        "meManufacturing": "ME Manufacturing:",
+        "teManufacturing": "TE Manufacturing:",
+        "meReactions": "ME Reactions:",
+        "teReactions": "TE Reactions:"
+      },
+      "cardBonus": {
+        "meManufacturing": "ME Manuf:",
+        "teManufacturing": "TE Manuf:",
+        "meReactions": "ME Reactions:",
+        "teReactions": "TE Reactions:"
+      },
+      "categories": {
+        "basic_small_ship": "T1 Small Ships",
+        "basic_medium_ship": "T1 Medium Ships",
+        "basic_large_ship": "T1 Large Ships",
+        "advanced_small_ship": "T2 Small Ships",
+        "advanced_medium_ship": "T2 Medium Ships",
+        "advanced_large_ship": "T2 Large Ships",
+        "capital_ship": "Capitals",
+        "basic_capital_component": "Capital Components",
+        "advanced_component": "T2/T3 Components",
+        "structure_component": "Structure Components",
+        "equipment": "Modules",
+        "ammunition": "Ammo",
+        "drone": "Drones",
+        "fighter": "Fighters",
+        "structure": "Structures",
+        "composite_reaction": "Composites",
+        "biochemical_reaction": "Biochem",
+        "hybrid_reaction": "Hybrid",
+        "research": "Research/Invention/Copy"
+      }
     },
     "shoppingTab": {
       "resetToDefault": "Reset to default"
@@ -3098,7 +3167,15 @@
         "operationEmpty": "No compressed ore from this operation.",
         "notKnownYet": "Your mined quantities are not known yet: the ledger snapshots are still being read or could not be read. Correct them in the operation to get a sale.",
         "unconverted": "Not valued, no compressed variant or batch size known: {types}."
-      }
+      },
+      "compressedColumn": "Compressed",
+      "compressedColumnTitle": "Jita compressed-equivalent price (divided by 100)",
+      "reprocessedColumn": "Reprocessed {yield}",
+      "reprocessedColumnTitle": "Reprocess value per unit ({yield} yield)",
+      "unknownYieldReason": "Unknown yield: reprocessing profile missing or unreadable",
+      "compressedUnitTitle": "{name}: {price} ISK/unit",
+      "structureCompressedUnitTitle": "Compressed: {price} ISK/unit",
+      "pageRange": "{from}-{to} of {total}"
     },
     "pve": {
       "missionRewards": "Mission rewards",
@@ -3475,7 +3552,13 @@
     "pricesUpdated": "prices updated",
     "importTooltip": "Jita sell + transport cost per m3",
     "weightedSellTooltip": "Weighted sell price based on available sell orders",
-    "missingVolumeWarning": "Unknown volume in the SDE for: {types}. Their volume and the total volume are unknown."
+    "missingVolumeWarning": "Unknown volume in the SDE for: {types}. Their volume and the total volume are unknown.",
+    "itemsHeading": "Items ({count})",
+    "locationCount": "{name} ({count})",
+    "importColumn": "+ Import",
+    "sellLabel": "Sell",
+    "buyLabel": "Buy",
+    "totalLabel": "Total"
   },
   "admin": {
     "tabs": {
@@ -6308,7 +6391,8 @@
       "structureBuy": "Structure Buy",
       "averagePrice": "Average",
       "volume": "Volume",
-      "listedVolume": "Listed units (sell + buy orders)"
+      "listedVolume": "Listed units (sell + buy orders)",
+      "price": "Price"
     },
     "favorite": {
       "add": "Add to favorites",
@@ -6337,6 +6421,20 @@
       "deleteConfirm": {
         "title": "Delete this price alert?",
         "message": "Its threshold and price source are lost."
+      },
+      "item": "Item",
+      "panelTitle": "Active price alerts",
+      "count": "{count} alerts | {count} alert | {count} alerts",
+      "thresholdIsk": "Threshold (ISK)",
+      "columns": {
+        "status": "Status",
+        "created": "Created"
+      },
+      "source": {
+        "jitaSell": "Jita Sell",
+        "jitaBuy": "Jita Buy",
+        "structureSell": "{system} Sell",
+        "structureBuy": "{system} Buy"
       }
     },
     "period": {

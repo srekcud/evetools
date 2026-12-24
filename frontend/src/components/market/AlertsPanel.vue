@@ -48,17 +48,17 @@ function statusLabel(status: string): string {
 }
 
 function extractSystemName(name: string | null | undefined): string {
-  if (!name) return 'Structure'
+  if (!name) return t('market.detail.sourceStructure')
   const dash = name.indexOf(' - ')
   return dash > 0 ? name.substring(0, dash) : name
 }
 
 function priceSourceLabel(alert: MarketAlert): string {
   switch (alert.priceSource) {
-    case 'jita_sell': return 'Jita Sell'
-    case 'jita_buy': return 'Jita Buy'
-    case 'structure_sell': return extractSystemName(alert.structureName) + ' Sell'
-    case 'structure_buy': return extractSystemName(alert.structureName) + ' Buy'
+    case 'jita_sell': return t('market.alert.source.jitaSell')
+    case 'jita_buy': return t('market.alert.source.jitaBuy')
+    case 'structure_sell': return t('market.alert.source.structureSell', { system: extractSystemName(alert.structureName) })
+    case 'structure_buy': return t('market.alert.source.structureBuy', { system: extractSystemName(alert.structureName) })
     default: return alert.priceSource
   }
 }
@@ -68,20 +68,19 @@ function priceSourceLabel(alert: MarketAlert): string {
 <template>
   <div class="bg-slate-900/50 border border-slate-800/50 rounded-xl overflow-hidden">
     <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800/50">
-      <h3 class="text-sm font-medium text-slate-300">{{ t('market.alert.status.active') }} Price Alerts</h3>
-      <span class="text-xs text-slate-500">{{ alerts.length }} alerts</span>
+      <h3 class="text-sm font-medium text-slate-300">{{ t('market.alert.panelTitle') }}</h3> <span class="text-xs text-slate-500">{{ t('market.alert.count', alerts.length) + ' ' }}</span>
     </div>
 
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-slate-800/50">
-            <th class="text-left px-4 py-3 text-xs font-medium text-slate-500 uppercase tracking-wider">Item</th>
+            <th class="text-left px-4 py-3 text-xs font-medium text-slate-500 uppercase tracking-wider">{{ t('market.alert.item') }}</th>
             <th class="text-center px-4 py-3 text-xs font-medium text-slate-500 uppercase tracking-wider hidden md:table-cell">{{ t('market.alert.direction') }}</th>
             <th class="text-right px-4 py-3 text-xs font-medium text-slate-500 uppercase tracking-wider">{{ t('market.alert.threshold') }}</th>
             <th class="text-right px-4 py-3 text-xs font-medium text-slate-500 uppercase tracking-wider hidden md:table-cell">{{ t('market.alert.currentPrice') }}</th>
-            <th class="text-center px-4 py-3 text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
-            <th class="text-right px-4 py-3 text-xs font-medium text-slate-500 uppercase tracking-wider hidden lg:table-cell">Created</th>
+            <th class="text-center px-4 py-3 text-xs font-medium text-slate-500 uppercase tracking-wider">{{ t('market.alert.columns.status') }}</th>
+            <th class="text-right px-4 py-3 text-xs font-medium text-slate-500 uppercase tracking-wider hidden lg:table-cell">{{ t('market.alert.columns.created') }}</th>
             <th class="text-center px-4 py-3 text-xs font-medium text-slate-500 uppercase tracking-wider w-20"></th>
           </tr>
         </thead>

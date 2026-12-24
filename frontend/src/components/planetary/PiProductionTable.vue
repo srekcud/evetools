@@ -155,7 +155,7 @@ function toggleTier(tier: string): void {
                       <span v-if="tier.tier !== 'P0'" class="w-28 text-right text-slate-500 font-mono-tech">
                         {{ formatNumber(item.inputs.reduce((s, i) => s + i.dailyConsumed, 0), 0) }}
                       </span>
-                      <span class="w-14 text-right text-slate-400 font-mono-tech">{{ formatNumber(item.dailyQuantity, 0) }}/j</span>
+                      <span class="w-14 text-right text-slate-400 font-mono-tech">{{ t('pi.production.quantityPerDay', { quantity: formatNumber(item.dailyQuantity, 0) }) }}</span>
                       <span class="w-20 text-right font-mono-tech" :class="item.dailyIskValue > 0 ? 'text-cyan-400' : 'text-slate-500'">
                         {{ formatIsk(item.dailyIskValue) }}
                       </span>

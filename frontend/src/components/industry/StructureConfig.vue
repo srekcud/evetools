@@ -71,6 +71,20 @@ function isAlreadyImported(locationId: number): boolean {
   return importedLocationIds.value.has(locationId)
 }
 
+function corporationStructureOptionLabel(struct: CorporationStructure): string {
+  const parts = [
+    struct.locationName,
+    `(${struct.solarSystemName || t('industry.structures.unknownSystem')})`,
+  ]
+  if (struct.sharedConfig) parts.push(`- ${t('industry.structures.rigsConfigured')}`)
+  if (isAlreadyImported(struct.locationId)) parts.push(`- ${t('industry.structures.alreadyImportedTag')}`)
+  return parts.join(' ')
+}
+
+function corporationOwnerSuffix(result: StructureSearchResult): string {
+  return result.isCorporationOwned ? ` - ${t('industry.structures.corpStructure')}` : ''
+}
+
 onMounted(async () => {
   store.fetchStructures().catch(() => {
     loadFailed.value = true
@@ -183,14 +197,14 @@ const securityLabels = {
 
 const structureTypeLabels = computed<Record<string, string>>(() => ({
   station: t('industry.structures.npcStationOption'),
-  raitaru: 'Raitaru (EC Medium)',
-  azbel: 'Azbel (EC Large)',
-  sotiyo: 'Sotiyo (EC X-Large)',
-  athanor: 'Athanor (Refinery Medium)',
-  tatara: 'Tatara (Refinery Large)',
+  raitaru: t('industry.structures.typeLabel.raitaru'),
+  azbel: t('industry.structures.typeLabel.azbel'),
+  sotiyo: t('industry.structures.typeLabel.sotiyo'),
+  athanor: t('industry.structures.typeLabel.athanor'),
+  tatara: t('industry.structures.typeLabel.tatara'),
   // Legacy support
-  engineering_complex: 'Engineering Complex (legacy)',
-  refinery: 'Refinery (legacy)',
+  engineering_complex: t('industry.structures.typeLabel.engineeringComplexLegacy'),
+  refinery: t('industry.structures.typeLabel.refineryLegacy'),
 }))
 
 // Map structure type to rig size
@@ -511,36 +525,40 @@ function formatRigName(name: string): string {
     .replace('Standup XL-Set ', '')
 }
 
-const categoryLabels: Record<string, string> = {
-  basic_small_ship: 'T1 Small Ships',
-  basic_medium_ship: 'T1 Medium Ships',
-  basic_large_ship: 'T1 Large Ships',
-  advanced_small_ship: 'T2 Small Ships',
-  advanced_medium_ship: 'T2 Medium Ships',
-  advanced_large_ship: 'T2 Large Ships',
-  capital_ship: 'Capitals',
-  basic_capital_component: 'Capital Components',
-  advanced_component: 'T2/T3 Components',
-  structure_component: 'Structure Components',
-  equipment: 'Modules',
-  ammunition: 'Ammo',
-  drone: 'Drones',
-  fighter: 'Fighters',
-  structure: 'Structures',
-  composite_reaction: 'Composites',
-  biochemical_reaction: 'Biochem',
-  hybrid_reaction: 'Hybrid',
-  research: 'Research/Invention/Copy',
-}
+const CATEGORY_LABEL_KEYS = [
+  'basic_small_ship',
+  'basic_medium_ship',
+  'basic_large_ship',
+  'advanced_small_ship',
+  'advanced_medium_ship',
+  'advanced_large_ship',
+  'capital_ship',
+  'basic_capital_component',
+  'advanced_component',
+  'structure_component',
+  'equipment',
+  'ammunition',
+  'drone',
+  'fighter',
+  'structure',
+  'composite_reaction',
+  'biochemical_reaction',
+  'hybrid_reaction',
+  'research',
+] as const
+
+const categoryLabels = computed<Record<string, string>>(() => Object.fromEntries(
+  CATEGORY_LABEL_KEYS.map(category => [category, t(`industry.structures.categories.${category}`)]),
+))
 
 function formatTargetCategories(categories: string[]): string {
   if (!categories || categories.length === 0) return ''
-  return categories.map(c => categoryLabels[c] || c).join(', ')
+  return categories.map(c => categoryLabels.value[c] || c).join(', ')
 }
 
 function formatCategoryBonuses(categoryBonuses: Record<string, number>): string {
   return Object.entries(categoryBonuses)
-    .map(([category, bonus]) => `${categoryLabels[category] || category}: -${bonus}%`)
+    .map(([category, bonus]) => `${categoryLabels.value[category] || category}: -${bonus}%`)
     .join(', ')
 }
 
@@ -640,10 +658,7 @@ watch(
                 :value="struct"
                 :class="{ 'text-slate-500': isAlreadyImported(struct.locationId) }"
               >
-                {{ struct.locationName }}
-                ({{ struct.solarSystemName || t('industry.structures.unknownSystem') }})
-                {{ struct.sharedConfig ? ` - ${t('industry.structures.rigsConfigured')}` : '' }}
-                {{ isAlreadyImported(struct.locationId) ? ` - ${t('industry.structures.alreadyImportedTag')}` : '' }}
+                {{ corporationStructureOptionLabel(struct) }}
               </option>
             </select>
             <p class="text-xs text-slate-500 mt-1">
@@ -690,13 +705,13 @@ watch(
                 @click="selectEsiSearchResult(result)"
               >
                 <div class="text-sm text-slate-200">
-                  {{ result.isCorporationOwned ? '★ ' : '' }}{{ result.locationName }}
+                  {{ result.isCorporationOwned ? `★ ${result.locationName}` : result.locationName }}
                   <span v-if="result.solarSystemName" class="text-slate-400">({{ result.solarSystemName }})</span>
                   <span v-if="isAlreadyImported(result.locationId)" class="text-table-cell text-slate-400">- {{ t('industry.structures.alreadyImportedTag') }}</span>
                 </div>
                 <div class="text-xs text-slate-500">
-                  {{ result.structureType ? result.structureType.charAt(0).toUpperCase() + result.structureType.slice(1) : 'Structure' }}
-                  {{ result.isCorporationOwned ? ` - ${t('industry.structures.corpStructure')}` : '' }}
+                  {{ result.structureType ? result.structureType.charAt(0).toUpperCase() + result.structureType.slice(1) : t('industry.structures.genericType') }}
+                  {{ corporationOwnerSuffix(result) }}
                 </div>
               </div>
             </div>
@@ -753,17 +768,17 @@ watch(
             :id="`${uid}-structure-type`"
             class="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-slate-200 text-sm focus:outline-hidden focus:border-cyan-500"
           >
-            <optgroup label="NPC">
+            <optgroup :label="t('industry.structures.typeGroup.npc')">
               <option value="station">{{ t('industry.structures.npcStationOption') }}</option>
             </optgroup>
-            <optgroup label="Engineering Complex">
-              <option value="raitaru">Raitaru (Medium) - 1% ME, 15% TE</option>
-              <option value="azbel">Azbel (Large) - 1% ME, 20% TE</option>
-              <option value="sotiyo">Sotiyo (X-Large) - 1% ME, 30% TE</option>
+            <optgroup :label="t('industry.structures.typeGroup.engineeringComplex')">
+              <option value="raitaru">{{ t('industry.structures.typeOption.raitaru') }}</option>
+              <option value="azbel">{{ t('industry.structures.typeOption.azbel') }}</option>
+              <option value="sotiyo">{{ t('industry.structures.typeOption.sotiyo') }}</option>
             </optgroup>
-            <optgroup label="Refinery">
-              <option value="athanor">Athanor (Medium) - 25% TE reactions</option>
-              <option value="tatara">Tatara (Large) - 25% TE reactions</option>
+            <optgroup :label="t('industry.structures.typeGroup.refinery')">
+              <option value="athanor">{{ t('industry.structures.typeOption.athanor') }}</option>
+              <option value="tatara">{{ t('industry.structures.typeOption.tatara') }}</option>
             </optgroup>
           </select>
         </div>
@@ -866,7 +881,7 @@ watch(
                   <RigBonusLabels :rig="rig" class="ml-2" />
                 </div>
                 <div class="text-table-cell text-slate-500 mt-0.5">{{ formatTargetCategories(rig.targetCategories) }}</div>
-                <div v-if="rig.categoryBonuses" class="text-table-cell text-emerald-400/80 mt-0.5">ME {{ formatCategoryBonuses(rig.categoryBonuses) }}</div>
+                <div v-if="rig.categoryBonuses" class="text-table-cell text-emerald-400/80 mt-0.5">{{ t('industry.structures.categoryBonusMe', { bonuses: formatCategoryBonuses(rig.categoryBonuses) }) }}</div>
               </div>
             </div>
             <p role="status" class="sr-only">{{ rigStatusMessage }}</p>
@@ -904,7 +919,7 @@ watch(
                 </button>
               </div>
               <div class="text-table-cell text-slate-500 mt-0.5">{{ formatTargetCategories(rigInfo.targetCategories) }}</div>
-                <div v-if="rigInfo.categoryBonuses" class="text-table-cell text-emerald-400/80 mt-0.5">ME {{ formatCategoryBonuses(rigInfo.categoryBonuses) }}</div>
+                <div v-if="rigInfo.categoryBonuses" class="text-table-cell text-emerald-400/80 mt-0.5">{{ t('industry.structures.categoryBonusMe', { bonuses: formatCategoryBonuses(rigInfo.categoryBonuses) }) }}</div>
             </div>
           </div>
 
@@ -919,21 +934,21 @@ watch(
           <div class="space-y-2">
             <div v-if="isEngineeringComplex" class="flex flex-wrap gap-4">
               <div>
-                <span class="text-xs text-slate-500">ME Manufacturing:</span>
+                <span class="text-xs text-slate-500">{{ t('industry.structures.previewBonus.meManufacturing') }}</span>
                 <span class="text-sm text-emerald-400 ml-1">{{ bonusPreview ? `-${bonusPreview.manufacturingMaterialBonus}%` : '…' }}</span>
               </div>
               <div>
-                <span class="text-xs text-slate-500">TE Manufacturing:</span>
+                <span class="text-xs text-slate-500">{{ t('industry.structures.previewBonus.teManufacturing') }}</span>
                 <span class="text-sm text-amber-400 ml-1">{{ previewTimeBonus('manufacturingTimeBonus') }}</span>
               </div>
             </div>
             <div v-if="isRefinery" class="flex flex-wrap gap-4">
               <div>
-                <span class="text-xs text-slate-500">ME Reactions:</span>
+                <span class="text-xs text-slate-500">{{ t('industry.structures.previewBonus.meReactions') }}</span>
                 <span class="text-sm text-emerald-400 ml-1">{{ bonusPreview ? `-${bonusPreview.reactionMaterialBonus}%` : '…' }}</span>
               </div>
               <div>
-                <span class="text-xs text-slate-500">TE Reactions:</span>
+                <span class="text-xs text-slate-500">{{ t('industry.structures.previewBonus.teReactions') }}</span>
                 <span class="text-sm text-amber-400 ml-1">{{ previewTimeBonus('reactionTimeBonus') }}</span>
               </div>
             </div>
@@ -986,7 +1001,7 @@ watch(
                 v-if="structure.isCorporationStructure"
                 class="px-1.5 py-0.5 bg-cyan-900/50 text-cyan-400 text-xs rounded-sm border border-cyan-700/50"
               >
-                CORPO
+                {{ t('industry.structures.corpBadge') }}
               </span>
             </div>
             <p class="text-xs text-slate-500 mt-1">
@@ -1006,21 +1021,21 @@ watch(
             <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2">
               <template v-if="structure.manufacturingMaterialBonus > 0 || isPositive(structure.manufacturingTimeBonus)">
                 <div>
-                  <span class="text-xs text-slate-500">ME Manuf:</span>
+                  <span class="text-xs text-slate-500">{{ t('industry.structures.cardBonus.meManufacturing') }}</span>
                   <span class="text-sm text-emerald-400 ml-1">-{{ structure.manufacturingMaterialBonus }}%</span>
                 </div>
                 <div v-if="structure.manufacturingTimeBonus !== null">
-                  <span class="text-xs text-slate-500">TE Manuf:</span>
+                  <span class="text-xs text-slate-500">{{ t('industry.structures.cardBonus.teManufacturing') }}</span>
                   <span class="text-sm text-amber-400 ml-1">-{{ structure.manufacturingTimeBonus }}%</span>
                 </div>
               </template>
               <template v-if="structure.reactionMaterialBonus > 0 || isPositive(structure.reactionTimeBonus)">
                 <div>
-                  <span class="text-xs text-slate-500">ME Reactions:</span>
+                  <span class="text-xs text-slate-500">{{ t('industry.structures.cardBonus.meReactions') }}</span>
                   <span class="text-sm text-emerald-400 ml-1">-{{ structure.reactionMaterialBonus }}%</span>
                 </div>
                 <div v-if="structure.reactionTimeBonus !== null">
-                  <span class="text-xs text-slate-500">TE Reactions:</span>
+                  <span class="text-xs text-slate-500">{{ t('industry.structures.cardBonus.teReactions') }}</span>
                   <span class="text-sm text-amber-400 ml-1">-{{ structure.reactionTimeBonus }}%</span>
                 </div>
               </template>
