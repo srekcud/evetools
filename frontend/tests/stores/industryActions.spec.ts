@@ -54,6 +54,25 @@ describe('industry actions store', () => {
     })
   })
 
+  it('shares one request between the components that read the queue at the same time', async () => {
+    const store = useIndustryActionsStore()
+    vi.mocked(apiRequest).mockResolvedValue(QUEUE)
+
+    await Promise.all([store.fetchActions(), store.fetchActions(), store.fetchActions()])
+
+    expect({ requests: vi.mocked(apiRequest).mock.calls.length, count: store.count }).toEqual({ requests: 1, count: 3 })
+  })
+
+  it('reads the queue again when it is asked for once the previous read is over', async () => {
+    const store = useIndustryActionsStore()
+    vi.mocked(apiRequest).mockResolvedValue(QUEUE)
+
+    await store.fetchActions()
+    await store.fetchActions()
+
+    expect(vi.mocked(apiRequest).mock.calls.length).toBe(2)
+  })
+
   it('exposes the failure and no count, not even the previous one, when a refresh fails', async () => {
     const store = useIndustryActionsStore()
     vi.mocked(apiRequest).mockResolvedValueOnce(QUEUE)

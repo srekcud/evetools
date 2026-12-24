@@ -143,6 +143,23 @@ class IndustryProjectParticipantRepository extends ServiceEntityRepository
     }
 
     /**
+     * Initializes what the action queue reads on every project: the sales, the contributions, and the job matches and marks of the BOM lines,
+     * one query per collection whatever the number of projects.
+     *
+     * @param IndustryProject[] $projects
+     */
+    public function loadActionCollections(array $projects): void
+    {
+        if ($projects === []) {
+            return;
+        }
+
+        $this->loadProjectCollection($projects, 'sales');
+        $this->loadProjectCollection($projects, 'contributions');
+        $this->loadBomLineCollections($projects);
+    }
+
+    /**
      * @param IndustryProject[] $projects
      *
      * @return array<string, list<IndustryProjectParticipant>>

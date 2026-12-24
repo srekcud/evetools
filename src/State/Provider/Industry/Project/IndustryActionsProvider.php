@@ -15,9 +15,9 @@ use App\Service\Industry\Project\ActionAssessor;
 use App\Service\Industry\Project\ActionQueueEntry;
 use App\Service\Industry\Project\ActionQueueSorter;
 use App\Service\Industry\Project\ActionSeverity;
+use App\Service\Industry\Project\CachedProjectPriceAlertReader;
 use App\Service\Industry\Project\ProjectCockpitCalculator;
 use App\Service\Industry\Project\ProjectPriceAlert;
-use App\Service\Industry\Project\ProjectPriceAlertReader;
 use App\Service\Industry\SellOrders\ProjectSellOrder;
 use App\Service\Industry\SellOrders\ProjectSellOrdersReader;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -40,7 +40,7 @@ class IndustryActionsProvider implements ProviderInterface
         private readonly ProjectCockpitCalculator $calculator,
         private readonly ActionQueueSorter $sorter,
         private readonly ActionAssessor $assessor,
-        private readonly ProjectPriceAlertReader $priceAlertReader,
+        private readonly CachedProjectPriceAlertReader $priceAlertReader,
         private readonly ProjectSellOrdersReader $sellOrdersReader,
     ) {
     }
@@ -57,7 +57,9 @@ class IndustryActionsProvider implements ProviderInterface
         $entries = [];
         $priceAlerts = [];
         $undercutOrders = [];
-        foreach ($this->memberRepository->findAcceptedWithProjectsByUser($user) as $membership) {
+        $memberships = $this->memberRepository->findAcceptedWithProjectsByUser($user);
+        $this->memberRepository->loadActionCollections(array_map(static fn (IndustryProjectParticipant $membership): IndustryProject => $membership->getProject(), $memberships));
+        foreach ($memberships as $membership) {
             $entry = $this->entryOf($membership, $user);
             if ($entry !== null) {
                 $entries[] = $entry;
