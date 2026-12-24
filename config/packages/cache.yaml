@@ -38,6 +38,9 @@ framework:
             corporation_structures.cache:
                 adapter: cache.adapter.redis
                 default_lifetime: 300
+            intel_relay.cache:
+                adapter: cache.adapter.redis
+                default_lifetime: 1800
 
 when@test:
     framework:
@@ -65,3 +68,5 @@ when@test:
                     adapter: cache.adapter.array
                 corporation_structures.cache:
                     adapter: cache.adapter.array
+                intel_relay.cache:
+                    adapter: cache.adapter.filesystem

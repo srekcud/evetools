@@ -15,6 +15,7 @@ use Symfony\Component\Mercure\Update;
 final readonly class MercurePublisherService
 {
     public const string ADMIN_HEALTH_TOPIC = '/admin/health';
+    private const string INTEL_RELAY_TOPIC_FORMAT = '/corp/%d/intel';
 
     public function __construct(
         private HubInterface $hub,
@@ -139,6 +140,33 @@ final readonly class MercurePublisherService
             ]);
         } catch (\Throwable $e) {
             $this->logger->warning('Failed to publish alert', [
+                'topic' => $topic,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    /**
+     * @param list<array<string, mixed>> $reports
+     */
+    public function publishIntelRelay(int $corporationId, array $reports): void
+    {
+        $topic = sprintf(self::INTEL_RELAY_TOPIC_FORMAT, $corporationId);
+
+        $payload = [
+            'intelRelay' => true,
+            'reports' => $reports,
+            'timestamp' => (new \DateTimeImmutable())->format(\DateTimeInterface::ATOM),
+        ];
+
+        try {
+            $this->hub->publish(new Update(
+                $topic,
+                json_encode($payload, JSON_THROW_ON_ERROR),
+                private: true,
+            ));
+        } catch (\Throwable $e) {
+            $this->logger->warning('Failed to publish intel relay', [
                 'topic' => $topic,
                 'error' => $e->getMessage(),
             ]);
@@ -423,6 +451,7 @@ final readonly class MercurePublisherService
 
         if ($corporationId !== null) {
             $topics[] = sprintf('/corp/%d/escalations', $corporationId);
+            $topics[] = sprintf(self::INTEL_RELAY_TOPIC_FORMAT, $corporationId);
         }
         if ($allianceId !== null) {
             $topics[] = sprintf('/alliance/%d/escalations', $allianceId);

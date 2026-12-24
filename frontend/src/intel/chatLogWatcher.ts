@@ -8,7 +8,9 @@ export type ChatLogDirectoryLike = { values: () => AsyncIterable<ChatLogEntryLik
 
 export type ChatChannel = { name: string; lastModified: number; linesRead: number }
 
-export type ChannelReport = IntelReport & { channel: string; reporter: string; at: number }
+export type ReportSource = 'local' | 'relay'
+
+export type ChannelReport = IntelReport & { channel: string; reporter: string; at: number; source?: ReportSource }
 
 export type PreviewLine = { channel: string; at: number; text: string; report: IntelReport | null }
 
