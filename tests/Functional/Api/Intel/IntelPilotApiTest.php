@@ -175,7 +175,9 @@ final class IntelPilotApiTest extends WebTestCase
      */
     private function stubZkillboard(array $answers): void
     {
-        $httpClient = new MockHttpClient(static fn (): MockResponse => array_shift($answers) ?? new MockResponse('', ['http_code' => 429, 'response_headers' => ['Retry-After: 30']]));
+        $httpClient = new MockHttpClient(static function () use (&$answers): MockResponse {
+            return array_shift($answers) ?? new MockResponse('', ['http_code' => 429, 'response_headers' => ['Retry-After: 30']]);
+        });
         self::getContainer()->set(ZkillboardClient::class, new ZkillboardClient($httpClient, new ArrayAdapter(), new MockClock('2026-12-24 12:00:00'), 'https://zkillboard.test'));
     }
 
