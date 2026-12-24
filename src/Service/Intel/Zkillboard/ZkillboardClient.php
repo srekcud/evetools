@@ -1,0 +1,243 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Service\Intel\Zkillboard;
+
+use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\Clock\ClockInterface;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Contracts\HttpClient\ResponseInterface;
+
+final readonly class ZkillboardClient
+{
+    public const string USER_AGENT = 'evetools (https://github.com/srekcud/evetools)';
+    public const int DEFAULT_RETRY_AFTER_SECONDS = 60;
+
+    private const string STATS_PATH = '/api/stats/characterID/%d/kills/';
+    private const string CACHE_KEY_PREFIX = 'intel_zkill_';
+    private const string BLOCKED_UNTIL_CACHE_KEY = 'intel_zkill_blocked_until';
+    private const int CACHE_LIFETIME_SECONDS = 3600;
+    private const int STATUS_OK = 200;
+    private const array LIMIT_STATUS_CODES = [429, 503];
+    private const int RECENT_KILLS_WHEN_INACTIVE = 0;
+    private const string SHIP_LIST_TYPE = 'shipType';
+    private const string LOCATION_LIST_TYPE = 'location';
+    private const string STARGATE_LOCATION_PREFIX = 'Stargate (';
+
+    public function __construct(
+        private HttpClientInterface $httpClient,
+        private CacheItemPoolInterface $cache,
+        private ClockInterface $clock,
+        private string $baseUrl,
+    ) {
+    }
+
+    public function isCached(int $characterId): bool
+    {
+        return $this->cache->getItem(self::cacheKey($characterId))->isHit();
+    }
+
+    public function fetchStats(int $characterId): ?PilotKillboardStats
+    {
+        $item = $this->cache->getItem(self::cacheKey($characterId));
+        if ($item->isHit()) {
+            return $item->get()['stats'];
+        }
+
+        $this->assertNotBlocked();
+        $stats = $this->parse($this->download($characterId));
+        $item->set(['stats' => $stats])->expiresAfter(self::CACHE_LIFETIME_SECONDS);
+        $this->cache->save($item);
+
+        return $stats;
+    }
+
+    private function assertNotBlocked(): void
+    {
+        $blockedUntil = $this->cache->getItem(self::BLOCKED_UNTIL_CACHE_KEY);
+        if (!$blockedUntil->isHit()) {
+            return;
+        }
+
+        $deadline = $blockedUntil->get();
+        if (!\is_int($deadline)) {
+            throw new \UnexpectedValueException('The zKillboard pause deadline in the cache is not a timestamp');
+        }
+
+        $remainingSeconds = $deadline - $this->clock->now()->getTimestamp();
+        if (0 < $remainingSeconds) {
+            throw new ZkillboardUnavailableException('zKillboard asked for a pause', $remainingSeconds);
+        }
+    }
+
+    /**
+     * @return array<mixed>
+     */
+    private function download(int $characterId): array
+    {
+        $url = $this->baseUrl.\sprintf(self::STATS_PATH, $characterId);
+
+        try {
+            $response = $this->httpClient->request('GET', $url, ['headers' => ['User-Agent' => self::USER_AGENT]]);
+            $statusCode = $response->getStatusCode();
+            if (\in_array($statusCode, self::LIMIT_STATUS_CODES, true)) {
+                $retryAfterSeconds = $this->retryAfterSeconds($response);
+                $this->blockFor($retryAfterSeconds);
+
+                throw new ZkillboardUnavailableException(\sprintf('zKillboard answered %d', $statusCode), $retryAfterSeconds);
+            }
+            if (self::STATUS_OK !== $statusCode) {
+                throw new ZkillboardUnavailableException(\sprintf('zKillboard answered %d', $statusCode), self::DEFAULT_RETRY_AFTER_SECONDS);
+            }
+            $content = $response->getContent();
+        } catch (TransportExceptionInterface $exception) {
+            throw new ZkillboardUnavailableException('zKillboard could not be reached', self::DEFAULT_RETRY_AFTER_SECONDS, $exception);
+        }
+
+        try {
+            $payload = json_decode($content, true, flags: JSON_THROW_ON_ERROR);
+        } catch (\JsonException $exception) {
+            throw new \UnexpectedValueException('zKillboard answered something that is not JSON', 0, $exception);
+        }
+        if (!\is_array($payload)) {
+            throw new \UnexpectedValueException('zKillboard answered something that is not an object');
+        }
+
+        return $payload;
+    }
+
+    private function retryAfterSeconds(ResponseInterface $response): int
+    {
+        $header = $response->getHeaders(false)['retry-after'][0] ?? null;
+
+        return null !== $header && ctype_digit($header) ? (int) $header : self::DEFAULT_RETRY_AFTER_SECONDS;
+    }
+
+    private function blockFor(int $retryAfterSeconds): void
+    {
+        $item = $this->cache->getItem(self::BLOCKED_UNTIL_CACHE_KEY);
+        $item->set($this->clock->now()->getTimestamp() + $retryAfterSeconds)->expiresAfter($retryAfterSeconds);
+        $this->cache->save($item);
+    }
+
+    /**
+     * @param array<mixed> $payload
+     */
+    private function parse(array $payload): ?PilotKillboardStats
+    {
+        $hasDestroyed = \array_key_exists('shipsDestroyed', $payload);
+        $hasLost = \array_key_exists('shipsLost', $payload);
+        $shipsDestroyed = $hasDestroyed ? self::integer($payload['shipsDestroyed'], 'shipsDestroyed') : null;
+        $shipsLost = $hasLost ? self::integer($payload['shipsLost'], 'shipsLost') : null;
+        if (null === $shipsDestroyed || null === $shipsLost || 0 === $shipsDestroyed + $shipsLost) {
+            return null;
+        }
+
+        $topLists = $this->topLists($payload);
+
+        return new PilotKillboardStats(
+            shipsDestroyed: $shipsDestroyed,
+            shipsLost: $shipsLost,
+            recentKills: $this->recentKills($payload),
+            topShips: $topLists['ships'],
+            stargateKills: $topLists['stargateKills'],
+            locationKills: $topLists['locationKills'],
+        );
+    }
+
+    /**
+     * @param array<mixed> $payload
+     */
+    private function recentKills(array $payload): int
+    {
+        $activePvp = $payload['activepvp'] ?? null;
+        if (!\is_array($activePvp)) {
+            throw new \UnexpectedValueException('zKillboard returned an "activepvp" that is not an object');
+        }
+        if (!\array_key_exists('kills', $activePvp)) {
+            return self::RECENT_KILLS_WHEN_INACTIVE;
+        }
+        if (!\is_array($activePvp['kills'])) {
+            throw new \UnexpectedValueException('zKillboard returned an "activepvp.kills" that is not an object');
+        }
+
+        return self::integer($activePvp['kills']['count'] ?? null, 'activepvp.kills.count');
+    }
+
+    /**
+     * @param array<mixed> $payload
+     *
+     * @return array{ships: list<array{shipTypeId: int, shipName: string, groupId: int, groupName: string, kills: int}>, stargateKills: int, locationKills: int}
+     */
+    private function topLists(array $payload): array
+    {
+        $topLists = $payload['topLists'] ?? null;
+        if (!\is_array($topLists)) {
+            throw new \UnexpectedValueException('zKillboard returned "topLists" that is not a list');
+        }
+
+        $ships = [];
+        $stargateKills = 0;
+        $locationKills = 0;
+        foreach ($topLists as $list) {
+            if (!\is_array($list) || !isset($list['type']) || !\is_string($list['type'])) {
+                throw new \UnexpectedValueException('zKillboard returned a "topLists" entry without a type');
+            }
+            if (self::SHIP_LIST_TYPE !== $list['type'] && self::LOCATION_LIST_TYPE !== $list['type']) {
+                continue;
+            }
+            $values = $list['values'] ?? null;
+            if (!\is_array($values)) {
+                throw new \UnexpectedValueException(\sprintf('zKillboard returned a "%s" list without values', $list['type']));
+            }
+            foreach ($values as $value) {
+                if (!\is_array($value)) {
+                    throw new \UnexpectedValueException(\sprintf('zKillboard returned a "%s" value that is not an object', $list['type']));
+                }
+                if (self::SHIP_LIST_TYPE === $list['type']) {
+                    $ships[] = [
+                        'shipTypeId' => self::integer($value['shipTypeID'] ?? null, 'shipTypeID'),
+                        'shipName' => self::string($value['shipName'] ?? null, 'shipName'),
+                        'groupId' => self::integer($value['groupID'] ?? null, 'groupID'),
+                        'groupName' => self::string($value['groupName'] ?? null, 'groupName'),
+                        'kills' => self::integer($value['kills'] ?? null, 'kills'),
+                    ];
+
+                    continue;
+                }
+                $kills = self::integer($value['kills'] ?? null, 'kills');
+                $locationKills += $kills;
+                if (str_starts_with(self::string($value['locationName'] ?? null, 'locationName'), self::STARGATE_LOCATION_PREFIX)) {
+                    $stargateKills += $kills;
+                }
+            }
+        }
+
+        return ['ships' => $ships, 'stargateKills' => $stargateKills, 'locationKills' => $locationKills];
+    }
+
+    private static function integer(mixed $value, string $field): int
+    {
+        if (!\is_int($value)) {
+            throw new \UnexpectedValueException(\sprintf('zKillboard returned a "%s" that is not an integer', $field));
+        }
+
+        return $value;
+    }
+
+    private static function string(mixed $value, string $field): string
+    {
+        if (!\is_string($value)) {
+            throw new \UnexpectedValueException(\sprintf('zKillboard returned a "%s" that is not a string', $field));
+        }
+
+        return $value;
+    }
+
+    private static function cacheKey(int $characterId): string
+    {
+        return self::CACHE_KEY_PREFIX.$characterId;
+    }
+}
