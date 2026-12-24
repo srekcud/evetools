@@ -15,7 +15,7 @@ const sizeKeys = Object.keys(INTEL_COMPANION_WINDOW_SIZES) as IntelCompanionSize
       v-for="key in sizeKeys"
       :key="key"
       type="button"
-      class="border px-1.5 py-px font-display text-[11px] uppercase tracking-wider"
+      class="border px-1.5 py-px font-display text-xs uppercase tracking-wider"
       :class="key === size ? 'border-cyan-400/60 text-cyan-400' : 'border-slate-700 text-slate-400 hover:bg-slate-800'"
       :aria-pressed="key === size"
       :aria-label="t(`intelCompanion.sizes.${key}`)"

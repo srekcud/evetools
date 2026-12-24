@@ -7,9 +7,9 @@ export const BUTTON_ACCENT_CLASS = `${BUTTON_BASE_CLASS} border-cyan-400/40 bg-t
 export const BUTTON_DANGER_CLASS = `${BUTTON_BASE_CLASS} border-red-400/50 bg-transparent text-red-400 hover:bg-red-400/10`
 export const BUTTON_SMALL_CLASS = '!px-2 !py-0.5 !text-[11.5px]'
 export const FIELD_CLASS = 'h-8 rounded border border-slate-600 bg-slate-900 px-2.5 text-[13px] text-slate-300 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none'
-export const LABEL_CLASS = 'font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500'
+export const LABEL_CLASS = 'font-display text-xs font-semibold uppercase tracking-[0.12em] text-slate-500'
 export const CHECKBOX_CLASS = 'h-3.5 w-3.5 rounded border-slate-600 bg-slate-800 accent-cyan-500'
-export const TABLE_HEAD_CLASS = 'whitespace-nowrap border-b border-slate-800 px-3 py-2 text-left font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500'
+export const TABLE_HEAD_CLASS = 'whitespace-nowrap border-b border-slate-800 px-3 py-2 text-left font-display text-xs font-semibold uppercase tracking-[0.12em] text-slate-500'
 export const TABLE_CELL_CLASS = 'border-b border-slate-800/50 px-3 py-2 align-middle text-[13px]'
 
 export const REPORT_BAND_CLASS = {

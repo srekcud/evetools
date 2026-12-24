@@ -22,7 +22,7 @@ const thresholdText = computed(() => t('intel.alerts.withinJumps', { count: aler
     <button
       v-if="alertSettings.soundEnabled"
       type="button"
-      class="ml-auto border px-1.5 py-px font-display text-[11px] uppercase tracking-wider"
+      class="ml-auto border px-1.5 py-px font-display text-xs uppercase tracking-wider"
       :class="soundMutedForSession ? 'border-amber-400/60 text-amber-300' : 'border-slate-700 text-slate-300 hover:bg-slate-800'"
       :aria-pressed="soundMutedForSession"
       :title="t('intelCompanion.alerts.muteTitle')"

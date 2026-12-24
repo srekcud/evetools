@@ -56,7 +56,7 @@ function onCharacterChange(event: Event): void {
         </select>
       </label>
     </div>
-    <span class="flex flex-shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-wider" :class="READER_TONE_CLASS[readerStatus]" data-testid="intel-companion-reader">
+    <span class="flex flex-shrink-0 items-center gap-1 text-xs font-semibold uppercase tracking-wider" :class="READER_TONE_CLASS[readerStatus]" data-testid="intel-companion-reader">
       <span v-if="readerStatus === 'live'" class="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgb(52_211_153)]" />
       {{ t(`intelCompanion.reader.${readerStatus}`) }}
     </span>
