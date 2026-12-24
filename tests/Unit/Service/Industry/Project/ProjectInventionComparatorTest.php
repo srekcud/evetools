@@ -10,6 +10,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryUserSettings;
 use App\Entity\User;
+use App\Industry\Application\Decryptors;
 use App\Industry\Application\InventionCatalog;
 use App\Industry\Application\InventionRecipe;
 use App\Industry\Domain\Runs;
@@ -41,7 +42,7 @@ final class ProjectInventionComparatorTest extends TestCase
     public function testProductThatIsNotInventedIsSkippedAndNeverAnalyzed(): void
     {
         $project = $this->projectOf([[self::VEXOR, 'Vexor', 3, 10, 20]]);
-        $this->profitMargin->expects(self::never())->method('analyze');
+        $this->profitMargin->expects(self::never())->method('analyzeInvention');
 
         self::assertSame([], $this->comparator([])->compare($project, null));
     }
@@ -52,7 +53,7 @@ final class ProjectInventionComparatorTest extends TestCase
         $inventor = new Character();
         $this->settings->method('findOneBy')->with(['user' => $this->owner])->willReturn(null);
         $received = [];
-        $this->profitMargin->expects(self::once())->method('analyze')->willReturnCallback(
+        $this->profitMargin->expects(self::once())->method('analyzeInvention')->willReturnCallback(
             function (...$arguments) use (&$received): array {
                 $received = $arguments;
 
@@ -63,7 +64,7 @@ final class ProjectInventionComparatorTest extends TestCase
         $this->comparator([self::HAMMERHEAD_II])->compare($project, $inventor);
 
         self::assertSame(
-            [self::HAMMERHEAD_II, 50, 2, 4, EveConstants::JITA_STATION_ID, EveConstants::JITA_SOLAR_SYSTEM_ID, null, null, $this->owner, EveConstants::JITA_SOLAR_SYSTEM_ID, $inventor, null],
+            [self::HAMMERHEAD_II, 50, 2, 4, EveConstants::JITA_SOLAR_SYSTEM_ID, EveConstants::JITA_SOLAR_SYSTEM_ID, $this->owner, $inventor, null, []],
             $received,
         );
     }
@@ -75,9 +76,9 @@ final class ProjectInventionComparatorTest extends TestCase
         $project->getItems()->first()->setInventionSourceTypeId(990_009);
         $this->settings->method('findOneBy')->willReturn(null);
         $relicTypeId = 'not analyzed';
-        $this->profitMargin->method('analyze')->willReturnCallback(
+        $this->profitMargin->method('analyzeInvention')->willReturnCallback(
             function (...$arguments) use (&$relicTypeId): array {
-                $relicTypeId = $arguments[11];
+                $relicTypeId = $arguments[8];
 
                 return $this->analysisOf(self::HAMMERHEAD_II, []);
             },
@@ -88,29 +89,6 @@ final class ProjectInventionComparatorTest extends TestCase
         self::assertSame(990_009, $relicTypeId);
     }
 
-    #[Group('issue-880')]
-    public function testFirstMarketStructureOfTheOwnerListIsTheSellStructureOfTheAnalysisWhenNoPreferredStructureIsSet(): void
-    {
-        $this->owner->setMarketStructures([
-            ['id' => 1_049_588_174_021, 'name' => 'C-J6MT'],
-            ['id' => 1_035_466_617_946, 'name' => '4-HWWF'],
-        ]);
-        $project = $this->projectOf([[self::HAMMERHEAD_II, 'Hammerhead II', 50, 2, 4]]);
-        $this->settings->method('findOneBy')->willReturn(null);
-        $sellStructureId = null;
-        $this->profitMargin->method('analyze')->willReturnCallback(
-            function (...$arguments) use (&$sellStructureId): array {
-                $sellStructureId = $arguments[4];
-
-                return $this->analysisOf(self::HAMMERHEAD_II, []);
-            },
-        );
-
-        $this->comparator([self::HAMMERHEAD_II])->compare($project, null);
-
-        self::assertSame(1_049_588_174_021, $sellStructureId);
-    }
-
     public function testFavoriteSystemsOfTheOwnerAndNoInventorAreForwardedToTheAnalysis(): void
     {
         $project = $this->projectOf([[self::HAMMERHEAD_II, 'Hammerhead II', 50, 2, 4]]);
@@ -118,7 +96,7 @@ final class ProjectInventionComparatorTest extends TestCase
             (new IndustryUserSettings())->setFavoriteManufacturingSystemId(30_002_187)->setFavoriteReactionSystemId(30_000_144),
         );
         $received = [];
-        $this->profitMargin->method('analyze')->willReturnCallback(
+        $this->profitMargin->method('analyzeInvention')->willReturnCallback(
             function (...$arguments) use (&$received): array {
                 $received = $arguments;
 
@@ -128,14 +106,14 @@ final class ProjectInventionComparatorTest extends TestCase
 
         $this->comparator([self::HAMMERHEAD_II])->compare($project, null);
 
-        self::assertSame([30_002_187, 30_000_144, null], [$received[5], $received[9], $received[10]]);
+        self::assertSame([30_002_187, 30_000_144, null], [$received[4], $received[5], $received[7]]);
     }
 
-    public function testEntryCarriesTheProjectProductAndKeepsTheOptionsOfTheAnalysisWithoutTheMargin(): void
+    public function testEntryCarriesTheProjectProductAndKeepsTheOptionsOfTheAnalysis(): void
     {
         $project = $this->projectOf([[self::HAMMERHEAD_II, 'Hammerhead II', 50, 2, 4]]);
         $this->settings->method('findOneBy')->willReturn(null);
-        $this->profitMargin->method('analyze')->willReturn($this->analysisOf(self::HAMMERHEAD_II, [
+        $this->profitMargin->method('analyzeInvention')->willReturn($this->analysisOf(self::HAMMERHEAD_II, [
             $this->optionOf(null, 'No decryptor', 0.34, 10, 8.5, 5, 1_245_000.0, 0.0, 1_100_000.0, 0.0),
             $this->optionOf(34_201, 'Accelerant Decryptor', 0.51, 11, 5.0, 5, 980_000.0, 900_000.0, 1_050_000.0, -50_000.0),
         ]));
@@ -174,8 +152,8 @@ final class ProjectInventionComparatorTest extends TestCase
         $this->settings->method('findOneBy')->willReturn(null);
         $unknownOption = $this->optionOf(null, 'No decryptor', null, 10, null, 5, null, null, null, null);
         $analysis = $this->analysisOf(self::HAMMERHEAD_II, [$unknownOption]);
-        $analysis['invention']['unknownReason'] = 'missing_inventor_skills';
-        $this->profitMargin->method('analyze')->willReturn($analysis);
+        $analysis['unknownReason'] = 'missing_inventor_skills';
+        $this->profitMargin->method('analyzeInvention')->willReturn($analysis);
 
         $entry = $this->comparator([self::HAMMERHEAD_II])->compare($project, new Character())[0]['invention'];
 
@@ -193,7 +171,7 @@ final class ProjectInventionComparatorTest extends TestCase
             [self::HAMMERHEAD_II, 'Hammerhead II', 50, 2, 4],
         ]);
         $this->settings->method('findOneBy')->willReturn(null);
-        $this->profitMargin->method('analyze')->willReturnCallback(
+        $this->profitMargin->method('analyzeInvention')->willReturnCallback(
             fn (int $typeId): array => $this->analysisOf($typeId, []),
         );
 
@@ -211,7 +189,7 @@ final class ProjectInventionComparatorTest extends TestCase
         ]);
         $project->getItems()->last()->setInventionDecryptorTypeId(34_202);
         $this->settings->method('findOneBy')->willReturn(null);
-        $this->profitMargin->method('analyze')->willReturnCallback(
+        $this->profitMargin->method('analyzeInvention')->willReturnCallback(
             fn (int $typeId): array => $this->analysisOf($typeId, []),
         );
 
@@ -232,7 +210,10 @@ final class ProjectInventionComparatorTest extends TestCase
                 : null,
         );
 
-        return new ProjectInventionComparator($this->profitMargin, $inventions, $this->settings);
+        $decryptors = $this->createStub(Decryptors::class);
+        $decryptors->method('all')->willReturn([]);
+
+        return new ProjectInventionComparator($this->profitMargin, $inventions, $this->settings, $decryptors);
     }
 
     /**
@@ -258,18 +239,14 @@ final class ProjectInventionComparatorTest extends TestCase
     private function analysisOf(int $typeId, array $options): array
     {
         return [
-            'typeId' => $typeId,
-            'typeName' => 'Analysis name',
-            'invention' => [
-                'baseProbability' => 0.34,
-                'unknownReason' => null,
-                'datacores' => ['Datacore - Electronic Engineering', 'Datacore - Graviton Physics'],
-                'datacoresCostPerAttempt' => 74_000.0,
-                'inventor' => null,
-                'selectedDecryptorTypeId' => null,
-                'selectedDecryptorName' => 'No decryptor',
-                'options' => $options,
-            ],
+            'baseProbability' => 0.34,
+            'unknownReason' => null,
+            'datacores' => ['Datacore - Electronic Engineering', 'Datacore - Graviton Physics'],
+            'datacoresCostPerAttempt' => 74_000.0,
+            'inventor' => null,
+            'selectedDecryptorTypeId' => null,
+            'selectedDecryptorName' => 'No decryptor',
+            'options' => $options,
         ];
     }
 
@@ -278,7 +255,7 @@ final class ProjectInventionComparatorTest extends TestCase
      */
     private function optionOf(?int $decryptorTypeId, string $name, ?float $probability, int $runs, ?float $attempts, int $jobs, ?float $inventionCost, ?float $decryptorCost, ?float $costPerUnit, ?float $delta): array
     {
-        return [...$this->publicOptionOf($decryptorTypeId, $name, $probability, $runs, $attempts, $jobs, $inventionCost, $decryptorCost, $costPerUnit, $delta), 'bestMargin' => 12.5];
+        return $this->publicOptionOf($decryptorTypeId, $name, $probability, $runs, $attempts, $jobs, $inventionCost, $decryptorCost, $costPerUnit, $delta);
     }
 
     /**

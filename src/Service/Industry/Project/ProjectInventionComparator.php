@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Service\Industry\Project;
 
-use App\Constant\EveConstants;
 use App\Entity\Character;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
+use App\Industry\Application\Decryptors;
 use App\Industry\Application\InventionCatalog;
 use App\Repository\IndustryUserSettingsRepository;
 use App\Service\Industry\AnalysisSolarSystems;
@@ -15,12 +15,11 @@ use App\Service\Industry\ProfitMarginService;
 
 final readonly class ProjectInventionComparator
 {
-    private const string UNUSED_OPTION_FIELD = 'bestMargin';
-
     public function __construct(
         private ProfitMarginService $profitMargin,
         private InventionCatalog $inventions,
         private IndustryUserSettingsRepository $settings,
+        private Decryptors $decryptors,
     ) {
     }
 
@@ -31,29 +30,27 @@ final readonly class ProjectInventionComparator
     {
         $owner = $project->getOwner();
         $solarSystems = AnalysisSolarSystems::resolve(null, $this->settings->findOneBy(['user' => $owner]));
-        $sellStructureId = $owner->getEffectiveMarketStructureId() ?? EveConstants::JITA_STATION_ID;
 
+        $decryptors = null;
         $entries = [];
         foreach ($project->getItems() as $product) {
             if (null === $this->inventions->inventionOf($product->getTypeId())) {
                 continue;
             }
 
-            $analysis = $this->profitMargin->analyze(
+            $invention = $this->profitMargin->analyzeInvention(
                 $product->getTypeId(),
                 $product->getRuns(),
                 $product->getMeLevel(),
                 $product->getTeLevel(),
-                $sellStructureId,
                 $solarSystems->manufacturingSolarSystemId,
-                null,
-                null,
-                $owner,
                 $solarSystems->reactionSolarSystemId,
+                $owner,
                 $inventor,
                 $product->getInventionSourceTypeId(),
+                $decryptors ??= $this->decryptors->all(),
             );
-            $entries[] = $this->entryOf($product, $analysis['invention'] ?? throw new \LogicException('An invented product has an invention analysis.'));
+            $entries[] = $this->entryOf($product, $invention);
         }
 
         return $entries;
@@ -79,10 +76,7 @@ final readonly class ProjectInventionComparator
                 'datacores' => $invention['datacores'],
                 'datacoresCostPerAttempt' => $invention['datacoresCostPerAttempt'],
                 'inventor' => $invention['inventor'],
-                'options' => array_map(
-                    static fn (array $option): array => array_diff_key($option, [self::UNUSED_OPTION_FIELD => true]),
-                    $invention['options'],
-                ),
+                'options' => $invention['options'],
             ],
         ];
     }

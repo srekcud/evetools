@@ -52,6 +52,7 @@ final readonly class ProductionCostCalculator
         private SystemCostIndices $costIndices,
         private RigCategories $rigCategories,
         private ?StructureTotalCostComparator $structureTotalCostComparator = null,
+        private ?MarketPrices $cachedMarketPrices = null,
     ) {
         $this->planner = new ProductionPlanner($blueprints);
     }
@@ -64,12 +65,17 @@ final readonly class ProductionCostCalculator
         return $this->inventions->relicsOf($productTypeId);
     }
 
+    public function inventionRecipeOf(int $productTypeId, ?int $sourceBlueprintTypeId = null): ?InventionRecipe
+    {
+        return $this->inventions->inventionOf($productTypeId, $sourceBlueprintTypeId);
+    }
+
     public function costOf(ProductionCostRequest $request): ProductionCost
     {
         $recipes = new RecipeMemory($this->blueprints);
         $recipe = self::recipeOf($request->productTypeId, $recipes);
         $selector = new StructureSelector($request->structures, $request->favoriteSystems, $this->costIndices, $this->structureTotalCostComparator, $request->selectionPolicy);
-        $inventionRecipe = $this->inventions->inventionOf($request->productTypeId, $request->inventionSourceTypeId);
+        $inventionRecipe = $request->inventionRecipe ?? $this->inventions->inventionOf($request->productTypeId, $request->inventionSourceTypeId);
         $invention = null === $inventionRecipe ? null : $this->inventionCost($inventionRecipe, $request, $selector, $recipes);
         $targetEfficiency = null === $invention
             ? $request->efficiency
@@ -87,7 +93,7 @@ final readonly class ProductionCostCalculator
             CostMode::MarginalCost => $this->marginal($planRequest, $recipe, $materialModifiers, $request, $recipes),
         };
 
-        $leaves = $this->leafCosts($leafQuantities);
+        $leaves = $this->leafCosts($leafQuantities, $request);
         $materialCost = self::sum(array_map(static fn (LeafCost $leaf): Cost => $leaf->cost, $leaves));
         $installCost = self::sum(array_map(static fn (JobCost $job): Cost => $job->installCost->total, $jobs));
 
@@ -186,10 +192,10 @@ final readonly class ProductionCostCalculator
             ?? throw new \DomainException(\sprintf('Product %d is invented: its invention settings are required.', $request->productTypeId));
         $outcome = InventionOutcome::of($inventionRecipe->baseRuns, $settings->decryptor);
 
-        $datacoresCost = self::sum($this->bought(self::quantitiesOf($inventionRecipe->datacores)));
+        $datacoresCost = self::sum($this->bought(self::quantitiesOf($inventionRecipe->datacores), $request));
         $decryptorCost = null === $settings->decryptor
             ? Cost::known(new Isk(0.0))
-            : self::sum($this->bought([$settings->decryptor->typeId => self::DECRYPTORS_PER_ATTEMPT]));
+            : self::sum($this->bought([$settings->decryptor->typeId => self::DECRYPTORS_PER_ATTEMPT], $request));
 
         // Copying and invention pay on the manufacturing EIV of the copied, or invented, blueprint (R5).
         $inventionInstallCost = $this->installCostOutsidePlan(
@@ -265,9 +271,9 @@ final readonly class ProductionCostCalculator
      *
      * @return array<int, LeafCost> by typeId
      */
-    private function leafCosts(array $quantities): array
+    private function leafCosts(array $quantities, ProductionCostRequest $request): array
     {
-        $unitPrices = $this->marketPrices->unitPricesFor($quantities);
+        $unitPrices = $this->marketPricesFor($request)->unitPricesFor($quantities);
 
         $leaves = [];
         foreach ($quantities as $typeId => $quantity) {
@@ -277,6 +283,15 @@ final readonly class ProductionCostCalculator
         }
 
         return $leaves;
+    }
+
+    private function marketPricesFor(ProductionCostRequest $request): MarketPrices
+    {
+        if (!$request->cachedPricesOnly) {
+            return $this->marketPrices;
+        }
+
+        return $this->cachedMarketPrices ?? throw new \LogicException('Pricing on the synced order book only needs a cached market prices port.');
     }
 
     private static function boughtCost(int $typeId, float $quantity, WeightedPrice $weightedPrice): Cost
@@ -293,9 +308,9 @@ final readonly class ProductionCostCalculator
      *
      * @return array<int, Cost> by typeId
      */
-    private function bought(array $quantities): array
+    private function bought(array $quantities, ProductionCostRequest $request): array
     {
-        return array_map(static fn (LeafCost $leaf): Cost => $leaf->cost, $this->leafCosts($quantities));
+        return array_map(static fn (LeafCost $leaf): Cost => $leaf->cost, $this->leafCosts($quantities, $request));
     }
 
     /**

@@ -19,6 +19,8 @@ final readonly class ProductionCostRequest
      * @param ?InventionSettings              $invention            required when the product is invented
      * @param array<int, Runs>                $blueprintCopyMaxRuns maxRuns of the BPC by product typeId
      * @param array<int, ProductionStructure> $assignedStructures   structure assigned to the step by product typeId
+     * @param bool                            $cachedPricesOnly     bought items priced on the synced order book only, an absent type is an unknown price
+     * @param ?InventionRecipe                $inventionRecipe      recipe already read for the product, spares one catalog read per cost
      */
     public function __construct(
         public int $productTypeId,
@@ -34,6 +36,8 @@ final readonly class ProductionCostRequest
         public array $assignedStructures = [],
         public StructureSelectionPolicy $selectionPolicy = new StructureSelectionPolicy(false, new Isk(0.0)),
         public ?int $inventionSourceTypeId = null,
+        public bool $cachedPricesOnly = false,
+        public ?InventionRecipe $inventionRecipe = null,
     ) {
     }
 }

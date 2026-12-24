@@ -125,6 +125,46 @@ class ProfitMarginService
     }
 
     /**
+     * Invention block of the analysis for the invention read of a project: options priced on the synced order book only,
+     * without sale prices, volume, margins, materials nor install steps.
+     *
+     * @param list<Decryptor> $decryptors
+     *
+     * @return array<string, mixed>
+     */
+    public function analyzeInvention(
+        int $typeId,
+        int $runs,
+        int $meLevel,
+        int $teLevel,
+        int $solarSystemId,
+        int $reactionSolarSystemId,
+        ?User $user,
+        ?Character $inventor,
+        ?int $relicTypeId,
+        array $decryptors,
+    ): array {
+        $skillLevels = $this->inventorSkills->levelsFor($typeId, $inventor, $relicTypeId);
+        $costOf = $this->costFunction(
+            $typeId,
+            $runs,
+            new BlueprintEfficiency(new MaterialEfficiency($meLevel), new TimeEfficiency($teLevel)),
+            $solarSystemId,
+            $reactionSolarSystemId,
+            $user,
+            $skillLevels,
+            $relicTypeId,
+            cachedPricesOnly: true,
+            inventionRecipe: $this->productionCosts->inventionRecipeOf($typeId, $relicTypeId),
+        );
+
+        $productionCost = $costOf(null);
+        $invention = $productionCost->invention ?? throw new \LogicException('An invented product has an invention analysis.');
+
+        return $this->inventionDetails($invention, $typeId, $runs, null, $decryptors, $productionCost, $costOf, null, $inventor, $skillLevels);
+    }
+
+    /**
      * @param list<array{reason: string, typeId: int, coveragePercent: float}> $warnings
      *
      * @return array{materials: array{market: string, side: string, method: string, coveragePercent: ?float}, sale: array<string, array{market: string, side: string, method: string, coveragePercent: ?float}>}
@@ -147,7 +187,7 @@ class ProfitMarginService
     /**
      * @return \Closure(?Decryptor): ProductionCost
      */
-    private function costFunction(int $typeId, int $runs, BlueprintEfficiency $efficiency, int $solarSystemId, int $reactionSolarSystemId, ?User $user, InventionSkillLevels $skillLevels, ?int $relicTypeId): \Closure
+    private function costFunction(int $typeId, int $runs, BlueprintEfficiency $efficiency, int $solarSystemId, int $reactionSolarSystemId, ?User $user, InventionSkillLevels $skillLevels, ?int $relicTypeId, bool $cachedPricesOnly = false, ?InventionRecipe $inventionRecipe = null): \Closure
     {
         $structures = null === $user ? [] : $this->productionStructures->configuredBy(self::idOf($user));
         $blacklist = null === $user ? [] : $this->blacklistService->resolveBlacklistedTypeIds($user);
@@ -163,6 +203,8 @@ class ProfitMarginService
             $blacklist,
             $skillLevels->settingsWith($decryptor),
             inventionSourceTypeId: $relicTypeId,
+            cachedPricesOnly: $cachedPricesOnly,
+            inventionRecipe: $inventionRecipe,
         ));
     }
 
@@ -237,7 +279,7 @@ class ProfitMarginService
     /**
      * @param list<Decryptor>                                                                                   $decryptors
      * @param \Closure(?Decryptor): ProductionCost                                                              $costOf
-     * @param \Closure(Cost): array<string, array{revenue: float, fees: ?float, profit: ?float, margin: ?float}|null> $marginsOf
+     * @param ?\Closure(Cost): array<string, array{revenue: float, fees: ?float, profit: ?float, margin: ?float}|null> $marginsOf
      *
      * @return array<string, mixed>
      */
@@ -249,7 +291,7 @@ class ProfitMarginService
         array $decryptors,
         ProductionCost $selectedProductionCost,
         \Closure $costOf,
-        \Closure $marginsOf,
+        ?\Closure $marginsOf,
         ?Character $inventor,
         InventionSkillLevels $skillLevels,
     ): array {
@@ -271,7 +313,7 @@ class ProfitMarginService
                 'probability' => $optionInvention->chance?->value,
                 'inventionCost' => self::amountOf($optionInvention->total),
                 'totalProductionCost' => self::amountOf($optionCost->totalCost),
-                'bestMargin' => self::bestMarginOf($marginsOf($optionCost->totalCost)),
+                ...(null === $marginsOf ? [] : ['bestMargin' => self::bestMarginOf($marginsOf($optionCost->totalCost))]),
                 'expectedAttempts' => $optionInvention->expectedAttempts,
                 'manufacturingJobs' => (int) ceil($requestedRuns / $optionInvention->outcome->runs->value),
                 'decryptorCost' => self::amountOf($optionInvention->decryptorCost),
