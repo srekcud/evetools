@@ -1101,7 +1101,8 @@
       "stopped": "Arrêtée : aucune entrée disponible",
       "consumedInternally": "{consumed}/j consommés sur place, {sellable}/j vendables",
       "jitaTooltip": "Prix sell Jita 4-4, rafraîchis toutes les 2h",
-      "jitaSellPriceTooltip": "Valorisation basée sur les ordres de vente (sell) à Jita 4-4, mises à jour toutes les 2h"
+      "jitaSellPriceTooltip": "Valorisation basée sur les ordres de vente (sell) à Jita 4-4, mises à jour toutes les 2h",
+      "quantityPerDay": "{quantity}/jour"
     },
     "tiers": {
       "P0": "Brut",
@@ -1161,7 +1162,13 @@
       "noFlowConfigured": "Aucun flux configuré",
       "netFlow": "Flux net",
       "fillDays": "remplissage ~{days} jours",
-      "loadingRoutes": "Chargement des routes..."
+      "loadingRoutes": "Chargement des routes...",
+      "commandCenterLevel": "CC niv.",
+      "installationUnit": "installation | installation | installations",
+      "updatedSince": "mis à jour {since}",
+      "quantityPerDay": "{quantity}/jour",
+      "quantityPerCycle": "{quantity}/cycle",
+      "approxQuantityPerDay": "~{quantity}/jour"
     },
     "tierFilter": {
       "label": "Filtrer par tier",
@@ -1515,7 +1522,8 @@
     "validation": {
       "descriptionRequired": "La description est requise",
       "amountRequired": "Le montant est requis"
-    }
+    },
+    "lootSaleBadge": "Loot"
   },
   "escalations": {
     "filters": {
@@ -1619,7 +1627,8 @@
     },
     "pagination": {
       "showing": "{from}-{to} sur {total}"
-    }
+    },
+    "shareWtsInGame": "WTS (en jeu)"
   },
   "industry": {
       "activeProject": {
@@ -2250,7 +2259,10 @@
       "source": "Source",
       "lastSync": "Dernière sync",
       "manual": "Manuel",
-      "daysAgo": "il y a {days}j"
+      "daysAgo": "il y a {days}j",
+      "industry": "Industry (Fabrication)",
+      "advancedIndustry": "Advanced Industry (Fabrication avancée)",
+      "reactions": "Reactions (Réactions)"
     },
     "favoriteSystems": {
       "title": "Systèmes favoris",
@@ -2418,7 +2430,64 @@
       "deleteConfirm": "Voulez-vous vraiment supprimer {name} ?",
       "editCorpTitle": "Modifier une structure corpo",
       "editCorpWarning1": "Cette structure est partagée avec votre corporation.",
-      "editCorpWarning2": "Les modifications (rigs, type, sécurité, taxe d'installation) seront proposées aux membres de la corpo qui importeront cette structure. Les copies déjà importées par les autres membres ne changent pas. Voulez-vous continuer ?"
+      "editCorpWarning2": "Les modifications (rigs, type, sécurité, taxe d'installation) seront proposées aux membres de la corpo qui importeront cette structure. Les copies déjà importées par les autres membres ne changent pas. Voulez-vous continuer ?",
+      "genericType": "Structure",
+      "corpBadge": "CORPO",
+      "categoryBonusMe": "ME {bonuses}",
+      "typeGroup": {
+        "npc": "NPC",
+        "engineeringComplex": "Complexe d'ingénierie",
+        "refinery": "Raffinerie"
+      },
+      "typeOption": {
+        "raitaru": "Raitaru (moyenne) - 1 % ME, 15 % TE",
+        "azbel": "Azbel (grande) - 1 % ME, 20 % TE",
+        "sotiyo": "Sotiyo (très grande) - 1 % ME, 30 % TE",
+        "athanor": "Athanor (moyenne) - 25 % TE réactions",
+        "tatara": "Tatara (grande) - 25 % TE réactions"
+      },
+      "typeLabel": {
+        "raitaru": "Raitaru (complexe moyen)",
+        "azbel": "Azbel (complexe grand)",
+        "sotiyo": "Sotiyo (complexe très grand)",
+        "athanor": "Athanor (raffinerie moyenne)",
+        "tatara": "Tatara (raffinerie grande)",
+        "engineeringComplexLegacy": "Complexe d'ingénierie (ancien)",
+        "refineryLegacy": "Raffinerie (ancienne)"
+      },
+      "previewBonus": {
+        "meManufacturing": "ME fabrication :",
+        "teManufacturing": "TE fabrication :",
+        "meReactions": "ME réactions :",
+        "teReactions": "TE réactions :"
+      },
+      "cardBonus": {
+        "meManufacturing": "ME fabrication :",
+        "teManufacturing": "TE fabrication :",
+        "meReactions": "ME réactions :",
+        "teReactions": "TE réactions :"
+      },
+      "categories": {
+        "basic_small_ship": "Petits vaisseaux T1",
+        "basic_medium_ship": "Vaisseaux moyens T1",
+        "basic_large_ship": "Grands vaisseaux T1",
+        "advanced_small_ship": "Petits vaisseaux T2",
+        "advanced_medium_ship": "Vaisseaux moyens T2",
+        "advanced_large_ship": "Grands vaisseaux T2",
+        "capital_ship": "Vaisseaux capitaux",
+        "basic_capital_component": "Composants capitaux",
+        "advanced_component": "Composants T2/T3",
+        "structure_component": "Composants de structure",
+        "equipment": "Modules",
+        "ammunition": "Munitions",
+        "drone": "Drones",
+        "fighter": "Chasseurs",
+        "structure": "Structures",
+        "composite_reaction": "Composites",
+        "biochemical_reaction": "Biochimie",
+        "hybrid_reaction": "Hybrides",
+        "research": "Recherche/Invention/Copie"
+      }
     },
     "shoppingTab": {
       "resetToDefault": "Revenir au défaut"
@@ -3098,7 +3167,15 @@
         "operationEmpty": "Aucun minerai compressé issu de cette opération.",
         "notKnownYet": "Vos quantités minées ne sont pas encore connues : les instantanés du ledger sont en cours de lecture ou n'ont pas pu être lus. Corrigez-les dans l'opération pour obtenir une vente.",
         "unconverted": "Non valorisé, variante compressée ou taille de lot inconnue : {types}."
-      }
+      },
+      "compressedColumn": "Comprimé",
+      "compressedColumnTitle": "Prix équivalent comprimé Jita (divisé par 100)",
+      "reprocessedColumn": "Retraité {yield}",
+      "reprocessedColumnTitle": "Valeur de retraitement par unité (rendement {yield})",
+      "unknownYieldReason": "Rendement inconnu : profil de retraitement absent ou illisible",
+      "compressedUnitTitle": "{name} : {price} ISK/unité",
+      "structureCompressedUnitTitle": "Comprimé : {price} ISK/unité",
+      "pageRange": "{from}-{to} sur {total}"
     },
     "pve": {
       "missionRewards": "Récompenses de mission",
@@ -3475,7 +3552,13 @@
     "pricesUpdated": "prix mis à jour",
     "importTooltip": "Jita sell + coût de transport par m3",
     "weightedSellTooltip": "Prix sell pondéré base sur les ordres disponibles",
-    "missingVolumeWarning": "Volume inconnu dans le SDE pour : {types}. Leur volume et le volume total sont inconnus."
+    "missingVolumeWarning": "Volume inconnu dans le SDE pour : {types}. Leur volume et le volume total sont inconnus.",
+    "itemsHeading": "Objets ({count})",
+    "locationCount": "{name} ({count})",
+    "importColumn": "+ Import",
+    "sellLabel": "Vente",
+    "buyLabel": "Achat",
+    "totalLabel": "Total"
   },
   "admin": {
     "tabs": {
@@ -6308,7 +6391,8 @@
       "structureBuy": "Structure Buy",
       "averagePrice": "Moyenne",
       "volume": "Volume",
-      "listedVolume": "Unités listées (ordres de vente + achat)"
+      "listedVolume": "Unités listées (ordres de vente + achat)",
+      "price": "Prix"
     },
     "favorite": {
       "add": "Ajouter aux favoris",
@@ -6337,6 +6421,20 @@
       "deleteConfirm": {
         "title": "Supprimer cette alerte de prix ?",
         "message": "Son seuil et sa source de prix sont perdus."
+      },
+      "item": "Objet",
+      "panelTitle": "Alertes de prix actives",
+      "count": "{count} alerte | {count} alerte | {count} alertes",
+      "thresholdIsk": "Seuil (ISK)",
+      "columns": {
+        "status": "Statut",
+        "created": "Créée"
+      },
+      "source": {
+        "jitaSell": "Jita vente",
+        "jitaBuy": "Jita achat",
+        "structureSell": "{system} vente",
+        "structureBuy": "{system} achat"
       }
     },
     "period": {

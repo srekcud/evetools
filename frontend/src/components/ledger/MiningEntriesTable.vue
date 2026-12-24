@@ -31,7 +31,6 @@ const entriesRef = computed(() => props.entries)
 const { getEntryValue } = useMiningPricing(entriesRef)
 
 const UNKNOWN_YIELD_LABEL = '?'
-const UNKNOWN_YIELD_TITLE = 'Rendement inconnu : profil de retraitement absent ou illisible'
 
 function yieldPercentLabel(reprocessYield: number | null): string {
   return reprocessYield === null ? UNKNOWN_YIELD_LABEL : `${(reprocessYield * 100).toFixed(2)}%`
@@ -40,7 +39,8 @@ function yieldPercentLabel(reprocessYield: number | null): string {
 const structureHeaderName = computed(() => props.selectedStructureName === '' ? `#${props.selectedStructureId}` : props.selectedStructureName)
 
 const sharedReprocessYield = computed(() => props.entries.find(entry => entry.reprocessYield !== null)?.reprocessYield ?? null)
-const reprocessColumnTitle = computed(() => sharedReprocessYield.value === null ? UNKNOWN_YIELD_TITLE : `Valeur reprocess par unite (${yieldPercentLabel(sharedReprocessYield.value)} yield)`)
+const unknownYieldTitle = computed(() => t('ledger.mining.unknownYieldReason'))
+const reprocessColumnTitle = computed(() => sharedReprocessYield.value === null ? unknownYieldTitle.value : t('ledger.mining.reprocessedColumnTitle', { yield: yieldPercentLabel(sharedReprocessYield.value) }))
 
 // Context menu
 const { menuPosition, activeMenuId: activeMenuEntryId, openMenu, closeMenu } = useContextMenu()
@@ -222,8 +222,8 @@ defineExpose({ resetPage: () => { currentPage.value = 1 } })
             <th class="px-3 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">{{ t('ledger.mining.date') }}</th>
             <th class="px-3 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">{{ t('ledger.mining.type') }}</th>
             <th class="px-3 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">{{ t('ledger.mining.qty') }}</th>
-            <th class="px-3 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider" title="Prix equivalent compresse Jita (divise par 100)">Compress</th>
-            <th class="px-3 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider" :title="reprocessColumnTitle">Reproc. {{ yieldPercentLabel(sharedReprocessYield) }}</th>
+            <th class="px-3 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider" :title="t('ledger.mining.compressedColumnTitle')">{{ t('ledger.mining.compressedColumn') }}</th>
+            <th class="px-3 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider" :title="reprocessColumnTitle">{{ t('ledger.mining.reprocessedColumn', { yield: yieldPercentLabel(sharedReprocessYield) }) }}</th>
             <th v-if="selectedStructureId" data-column="structure" class="px-3 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider" :title="t('ledger.mining.structureColumn.price')">
               <span class="block">{{ t('ledger.mining.structureColumn.label') }}</span>
               <span class="block max-w-40 ml-auto truncate normal-case tracking-normal text-slate-300" :title="selectedStructureName">{{ structureHeaderName }}</span>
@@ -269,19 +269,19 @@ defineExpose({ resetPage: () => { currentPage.value = 1 } })
             </td>
             <td class="px-3 py-3 text-sm text-right text-slate-300">{{ formatNumber(entry.quantity, 0) }}</td>
             <td class="px-3 py-3 text-sm text-right">
-              <span v-if="entry.compressedEquivalentPrice !== null" class="text-cyan-400" :title="`${entry.compressedTypeName}: ${formatNumber(entry.compressedUnitPrice || 0, 0)} ISK/u`">
+              <span v-if="entry.compressedEquivalentPrice !== null" class="text-cyan-400" :title="t('ledger.mining.compressedUnitTitle', { name: entry.compressedTypeName, price: formatNumber(entry.compressedUnitPrice || 0, 0) })">
                 {{ formatNumber(entry.compressedEquivalentPrice, 1) }}
               </span>
               <UnknownValue v-else />
             </td>
             <td class="px-3 py-3 text-sm text-right">
-              <span v-if="entry.reprocessValue !== null" class="text-purple-400" :title="`Valeur reprocess par unite (${yieldPercentLabel(entry.reprocessYield)} yield)`">
+              <span v-if="entry.reprocessValue !== null" class="text-purple-400" :title="t('ledger.mining.reprocessedColumnTitle', { yield: yieldPercentLabel(entry.reprocessYield) })">
                 {{ formatNumber(entry.reprocessValue, 2) }}
               </span>
-              <UnknownValue v-else :reason="entry.reprocessYield === null ? UNKNOWN_YIELD_TITLE : undefined" />
+              <UnknownValue v-else :reason="entry.reprocessYield === null ? unknownYieldTitle : undefined" />
             </td>
             <td v-if="selectedStructureId" class="px-3 py-3 text-sm text-right">
-              <span v-if="entry.structureCompressedEquivalentPrice !== null" class="text-emerald-400" :title="`Compresse: ${formatNumber(entry.structureCompressedUnitPrice, 0)} ISK/u`">
+              <span v-if="entry.structureCompressedEquivalentPrice !== null" class="text-emerald-400" :title="t('ledger.mining.structureCompressedUnitTitle', { price: formatNumber(entry.structureCompressedUnitPrice, 0) })">
                 {{ formatNumber(entry.structureCompressedEquivalentPrice, 1) }}
               </span>
               <span v-else-if="entry.structureUnitPrice !== null" class="text-slate-400">
@@ -329,7 +329,7 @@ defineExpose({ resetPage: () => { currentPage.value = 1 } })
     <!-- Pagination -->
     <div v-if="totalPages > 1" class="px-6 py-4 border-t border-slate-800 flex items-center justify-between">
       <div class="text-sm text-slate-400">
-        {{ (currentPage - 1) * itemsPerPage + 1 }}-{{ Math.min(currentPage * itemsPerPage, entries.length) }} sur {{ entries.length }}
+        {{ t('ledger.mining.pageRange', { from: (currentPage - 1) * itemsPerPage + 1, to: Math.min(currentPage * itemsPerPage, entries.length), total: entries.length }) }}
       </div>
       <div class="flex items-center gap-1">
         <button

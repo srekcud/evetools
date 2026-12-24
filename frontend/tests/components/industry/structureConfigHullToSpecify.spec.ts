@@ -7,6 +7,7 @@ import StructureConfig from '@/components/industry/StructureConfig.vue'
 import { ApiError, apiRequest } from '@/services/api'
 import type { StructureConfig as StructureConfigRecord } from '@/stores/industry/types'
 import { apiOutcomesByPath, rejectWith, respondWith } from '../../deferred'
+import { messageOf } from '../../localeTexts'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -268,8 +269,8 @@ describe('StructureConfig form preview for a hull to specify (issue 1343)', () =
     const text = wrapper.text()
     expect({
       nullShown: text.includes('null'),
-      timeValue: new RegExp(`TE Manufacturing:\\s*${expectedValue}`).test(text),
-      materialValue: /ME Manufacturing:\s*-5\.04%/.test(text),
+      timeValue: new RegExp(`${messageOf(locale, 'industry.structures.previewBonus.teManufacturing')}\\s*${expectedValue}`).test(text),
+      materialValue: new RegExp(`${messageOf(locale, 'industry.structures.previewBonus.meManufacturing')}\\s*-5\\.04%`).test(text),
     }).toEqual({ nullShown: false, timeValue: true, materialValue: true })
   })
 })

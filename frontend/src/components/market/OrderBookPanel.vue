@@ -19,7 +19,7 @@ const { formatIsk, formatNumber } = useFormatters()
 const maxOrders = 10
 
 function extractSystemName(name?: string): string {
-  if (!name) return 'Structure'
+  if (!name) return t('market.detail.sourceStructure')
   const dash = name.indexOf(' - ')
   return dash > 0 ? name.substring(0, dash) : name
 }
@@ -42,8 +42,8 @@ function extractSystemName(name?: string): string {
         <table class="w-full">
           <thead>
             <tr class="border-b border-slate-800/30">
-              <th class="text-right px-3 py-1.5 text-xs text-slate-500">Price</th>
-              <th class="text-right px-3 py-1.5 text-xs text-slate-500">Volume</th>
+              <th class="text-right px-3 py-1.5 text-xs text-slate-500">{{ t('market.detail.price') }}</th>
+              <th class="text-right px-3 py-1.5 text-xs text-slate-500">{{ t('market.detail.volume') }}</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-800/20">
@@ -77,8 +77,8 @@ function extractSystemName(name?: string): string {
         <table class="w-full">
           <thead>
             <tr class="border-b border-slate-800/30">
-              <th class="text-right px-3 py-1.5 text-xs text-slate-500">Price</th>
-              <th class="text-right px-3 py-1.5 text-xs text-slate-500">Volume</th>
+              <th class="text-right px-3 py-1.5 text-xs text-slate-500">{{ t('market.detail.price') }}</th>
+              <th class="text-right px-3 py-1.5 text-xs text-slate-500">{{ t('market.detail.volume') }}</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-800/20">
@@ -111,8 +111,8 @@ function extractSystemName(name?: string): string {
         <table class="w-full">
           <thead>
             <tr class="border-b border-slate-800/30">
-              <th class="text-right px-3 py-1.5 text-xs text-slate-500">Price</th>
-              <th class="text-right px-3 py-1.5 text-xs text-slate-500">Volume</th>
+              <th class="text-right px-3 py-1.5 text-xs text-slate-500">{{ t('market.detail.price') }}</th>
+              <th class="text-right px-3 py-1.5 text-xs text-slate-500">{{ t('market.detail.volume') }}</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-800/20">
@@ -145,8 +145,8 @@ function extractSystemName(name?: string): string {
         <table class="w-full">
           <thead>
             <tr class="border-b border-slate-800/30">
-              <th class="text-right px-3 py-1.5 text-xs text-slate-500">Price</th>
-              <th class="text-right px-3 py-1.5 text-xs text-slate-500">Volume</th>
+              <th class="text-right px-3 py-1.5 text-xs text-slate-500">{{ t('market.detail.price') }}</th>
+              <th class="text-right px-3 py-1.5 text-xs text-slate-500">{{ t('market.detail.volume') }}</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-800/20">

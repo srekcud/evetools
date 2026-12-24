@@ -127,9 +127,9 @@ function formatRelativeTime(dateStr: string | null): string {
           <thead>
             <tr class="border-b border-slate-800 text-slate-400 text-xs uppercase">
               <th class="text-left py-3 px-3">{{ t('industry.skills.character') }}</th>
-              <th class="text-center py-3 px-3">Industry</th>
-              <th class="text-center py-3 px-3">Adv. Industry</th>
-              <th class="text-center py-3 px-3">Reactions</th>
+              <th class="text-center py-3 px-3">{{ t('industry.skills.industry') }}</th>
+              <th class="text-center py-3 px-3">{{ t('industry.skills.advancedIndustry') }}</th>
+              <th class="text-center py-3 px-3">{{ t('industry.skills.reactions') }}</th>
               <th class="text-center py-3 px-3">{{ t('industry.activeProject.column') }}</th>
               <th class="text-center py-3 px-3">{{ t('industry.skills.source') }}</th>
               <th class="text-center py-3 px-3">{{ t('industry.skills.lastSync') }}</th>
@@ -155,7 +155,7 @@ function formatRelativeTime(dateStr: string | null): string {
               <td class="py-3 px-3 text-center">
                 <select
                   :value="char.industry"
-                  :aria-label="t('a11y.industry.skillLevel', { skill: 'Industry', character: char.characterName })"
+                  :aria-label="t('a11y.industry.skillLevel', { skill: t('industry.skills.industry'), character: char.characterName })"
                   @change="(e) => saveSkill(char, 'industry', parseInt((e.target as HTMLSelectElement).value))"
                   class="bg-slate-800 border border-slate-700 rounded-sm px-2 py-1 text-sm text-center text-cyan-400 font-mono focus:outline-hidden focus:border-cyan-500"
                 >
@@ -167,7 +167,7 @@ function formatRelativeTime(dateStr: string | null): string {
               <td class="py-3 px-3 text-center">
                 <select
                   :value="char.advancedIndustry"
-                  :aria-label="t('a11y.industry.skillLevel', { skill: 'Adv. Industry', character: char.characterName })"
+                  :aria-label="t('a11y.industry.skillLevel', { skill: t('industry.skills.advancedIndustry'), character: char.characterName })"
                   @change="(e) => saveSkill(char, 'advancedIndustry', parseInt((e.target as HTMLSelectElement).value))"
                   class="bg-slate-800 border border-slate-700 rounded-sm px-2 py-1 text-sm text-center text-cyan-400 font-mono focus:outline-hidden focus:border-cyan-500"
                 >
@@ -179,7 +179,7 @@ function formatRelativeTime(dateStr: string | null): string {
               <td class="py-3 px-3 text-center">
                 <select
                   :value="char.reactions"
-                  :aria-label="t('a11y.industry.skillLevel', { skill: 'Reactions', character: char.characterName })"
+                  :aria-label="t('a11y.industry.skillLevel', { skill: t('industry.skills.reactions'), character: char.characterName })"
                   @change="(e) => saveSkill(char, 'reactions', parseInt((e.target as HTMLSelectElement).value))"
                   class="bg-slate-800 border border-slate-700 rounded-sm px-2 py-1 text-sm text-center text-cyan-400 font-mono focus:outline-hidden focus:border-cyan-500"
                 >

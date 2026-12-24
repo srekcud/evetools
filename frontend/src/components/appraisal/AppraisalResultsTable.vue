@@ -119,16 +119,16 @@ function displayBuyTotalWeighted(item: MergedItem): number | null {
     <!-- Table header bar -->
     <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
       <h3 class="text-[15px] font-semibold text-slate-200">
-        Items ({{ props.itemCount }})
+        {{ t('appraisal.itemsHeading', { count: props.itemCount }) }}
       </h3>
       <div v-if="props.hasStructureResults" class="flex items-center gap-4 text-[13px]">
         <span class="flex items-center gap-1.5">
           <span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span>
-          <span class="text-slate-400">Jita ({{ props.jitaItemCount }})</span>
+          <span class="text-slate-400">{{ t('appraisal.locationCount', { name: 'Jita', count: props.jitaItemCount }) }}</span>
         </span>
         <span class="flex items-center gap-1.5">
           <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span>
-          <span class="text-slate-400">{{ props.shortStructureName }} ({{ props.structureItemCount }})</span>
+          <span class="text-slate-400">{{ t('appraisal.locationCount', { name: props.shortStructureName, count: props.structureItemCount }) }}</span>
         </span>
       </div>
     </div>
@@ -195,7 +195,7 @@ function displayBuyTotalWeighted(item: MergedItem): number | null {
               class="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider text-cyan-300 border-r-2 border-cyan-500/15 bg-cyan-500/3"
               :title="t('appraisal.importTooltip')"
             >
-              + Import
+              {{ t('appraisal.importColumn') }}
             </th>
             <!-- Structure column -->
             <th
@@ -256,7 +256,7 @@ function displayBuyTotalWeighted(item: MergedItem): number | null {
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                     </svg>
                   </span>
-                  <span class="text-[9px] font-semibold text-cyan-700 uppercase tracking-wider">Sell</span>
+                  <span class="text-[9px] font-semibold text-cyan-700 uppercase tracking-wider">{{ t('appraisal.sellLabel') }}</span>
                   <span class="text-cyan-300">{{ formatNumber(displaySellWeighted(item)!) }}</span>
                 </div>
                 <div v-if="item.sellPriceWeighted != null && item.sellPrice != null" class="text-xs text-slate-500 mt-0.5 text-right">
@@ -264,7 +264,7 @@ function displayBuyTotalWeighted(item: MergedItem): number | null {
                 </div>
                 <!-- Buy row -->
                 <div class="flex items-center justify-end gap-1.5 mt-1.5">
-                  <span class="text-[9px] font-semibold text-amber-700 uppercase tracking-wider">Buy</span>
+                  <span class="text-[9px] font-semibold text-amber-700 uppercase tracking-wider">{{ t('appraisal.buyLabel') }}</span>
                   <span class="text-amber-300">{{ displayBuyWeighted(item) != null ? formatNumber(displayBuyWeighted(item)!) : '-' }}</span>
                 </div>
                 <div v-if="item.buyPriceWeighted != null && item.buyPrice != null" class="text-xs text-slate-500 mt-0.5 text-right">
@@ -290,7 +290,7 @@ function displayBuyTotalWeighted(item: MergedItem): number | null {
               <div v-if="displaySellTotalWeighted(item) != null">
                 <!-- Sell total -->
                 <div class="flex items-center justify-end gap-1.5">
-                  <span class="text-[9px] font-semibold text-cyan-700 uppercase tracking-wider">Sell</span>
+                  <span class="text-[9px] font-semibold text-cyan-700 uppercase tracking-wider">{{ t('appraisal.sellLabel') }}</span>
                   <span class="text-cyan-400 font-semibold">{{ formatNumber(displaySellTotalWeighted(item)!) }}</span>
                   <PartialPriceMarker :percent="item.priceSources?.sellWeighted?.coveragePercent" />
                 </div>
@@ -299,7 +299,7 @@ function displayBuyTotalWeighted(item: MergedItem): number | null {
                 </div>
                 <!-- Buy total -->
                 <div class="flex items-center justify-end gap-1.5 mt-1.5">
-                  <span class="text-[9px] font-semibold text-amber-700 uppercase tracking-wider">Buy</span>
+                  <span class="text-[9px] font-semibold text-amber-700 uppercase tracking-wider">{{ t('appraisal.buyLabel') }}</span>
                   <span class="text-amber-500 font-semibold">{{ displayBuyTotalWeighted(item) != null ? formatNumber(displayBuyTotalWeighted(item)!) : '-' }}</span>
                   <PartialPriceMarker :percent="item.priceSources?.buyWeighted?.coveragePercent" />
                 </div>
@@ -388,7 +388,7 @@ function displayBuyTotalWeighted(item: MergedItem): number | null {
         <!-- Footer -->
         <tfoot>
           <tr class="bg-slate-800/40 border-t border-slate-700/40">
-            <td class="px-4 py-3 font-semibold text-slate-200 text-[13px]">Total</td>
+            <td class="px-4 py-3 font-semibold text-slate-200 text-[13px]">{{ t('appraisal.totalLabel') }}</td>
             <td class="px-4 py-3 text-right text-slate-400 font-mono"><UnknownValue /></td>
             <td class="px-4 py-3 text-right text-slate-400 font-mono text-[13px]">
               <template v-if="props.totalVolume !== null">{{ formatVolume(props.totalVolume) }}</template>
@@ -405,14 +405,14 @@ function displayBuyTotalWeighted(item: MergedItem): number | null {
               :class="props.hasStructureResults ? 'bg-cyan-500/3' : ''"
             >
               <div class="flex items-center justify-end gap-1.5">
-                <span class="text-[9px] font-semibold text-cyan-700 uppercase tracking-wider">Sell</span>
+                <span class="text-[9px] font-semibold text-cyan-700 uppercase tracking-wider">{{ t('appraisal.sellLabel') }}</span>
                 <span class="text-cyan-400 font-bold text-sm">{{ formatIsk(props.sellValue) }}</span>
               </div>
               <div v-if="props.hasSellTotalWeighted" class="text-xs text-slate-500 mt-0.5 text-right">
                 {{ formatIsk(props.sellValueBest) }}
               </div>
               <div class="flex items-center justify-end gap-1.5 mt-1.5">
-                <span class="text-[9px] font-semibold text-amber-700 uppercase tracking-wider">Buy</span>
+                <span class="text-[9px] font-semibold text-amber-700 uppercase tracking-wider">{{ t('appraisal.buyLabel') }}</span>
                 <span class="text-amber-500 font-bold text-sm">{{ formatIsk(props.buyValue) }}</span>
               </div>
               <div v-if="props.hasBuyTotalWeighted" class="text-xs text-slate-500 mt-0.5 text-right">
