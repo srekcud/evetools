@@ -1509,6 +1509,7 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
         $result = $this->analyzeHailL(runs: 25);
 
         $this->assertEqualsWithDelta(3 / 0.34, $result['invention']['options'][0]['expectedAttempts'], 1e-9);
+        $this->assertEqualsWithDelta(3 * self::HAIL_L_ONE_RUN_INVENTION_COST, $result['invention']['options'][0]['inventionCost'], 1e-6);
         $this->assertEqualsWithDelta(2 / 0.612, $this->decryptorOption($result, 34202)['expectedAttempts'], 1e-9);
         $this->assertEqualsWithDelta(2 / 0.306, $this->decryptorOption($result, 34208)['expectedAttempts'], 1e-9);
     }

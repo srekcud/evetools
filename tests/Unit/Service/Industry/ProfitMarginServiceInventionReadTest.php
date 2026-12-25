@@ -34,6 +34,7 @@ use App\Tests\Unit\Industry\Application\Double\InMemorySystemCostIndices;
 use App\Tests\Unit\Industry\Application\Double\InMemoryUserProductionStructures;
 use App\Tests\Unit\Industry\Domain\Double\InMemoryBlueprintCatalog;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ProfitMarginService::class)]
@@ -70,6 +71,17 @@ final class ProfitMarginServiceInventionReadTest extends TestCase
         foreach ($invention['options'] as $option) {
             $this->assertArrayNotHasKey('bestMargin', $option);
         }
+    }
+
+    #[Group('issue-1710')]
+    public function testWantedRunsBelowTheRunsOfTheDecryptorBlueprintCopyExpectOneWholeCopyOfAttempts(): void
+    {
+        $invention = $this->analyzeInvention(self::PRICES);
+
+        $this->assertEqualsWithDelta(36 / 7, $invention['options'][0]['expectedAttempts'], 1e-9);
+        $this->assertSame(3, $invention['options'][0]['manufacturingJobs']);
+        $this->assertEqualsWithDelta(120 / 77, $invention['options'][1]['expectedAttempts'], 1e-9);
+        $this->assertSame(1, $invention['options'][1]['manufacturingJobs']);
     }
 
     public function testDecryptorWithoutPriceInTheCachedBookIsAnUnknownCostNeverZero(): void
