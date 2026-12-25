@@ -221,7 +221,7 @@ final class ProjectHaulLegsTest extends TestCase
             $stationQuantities,
             new PurchasesToDeliverBuilder($containerFulfillment, $originResolver, $solarSystemRepository),
             new ProjectStationTransfers($transferRepository, new TransferLegStateCalculator(), new InMemoryItemVolumes([self::COMPONENT_X => 10.0])),
-            new ProjectContainerReadings($this->createStub(ProjectContainerService::class), $this->createStub(VisibleCorporationAssetsFinder::class), $assetRepository),
+            new ProjectContainerReadings($this->createStub(ProjectContainerService::class), $this->createStub(VisibleCorporationAssetsFinder::class), $assetRepository, new ProjectContainerStations($structureRepository, $bomLineRepository)),
             new ProjectContainerStations($structureRepository, $bomLineRepository),
             $this->personalStockReaderOn($assetRepository),
             $assetRepository,

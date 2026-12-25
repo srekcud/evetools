@@ -19,7 +19,16 @@ final readonly class ProjectContainerReadings
         private ProjectContainerService $containerService,
         private VisibleCorporationAssetsFinder $visibleAssetsFinder,
         private CachedAssetRepository $cachedAssetRepository,
+        private ProjectContainerStations $containerStations,
     ) {
+    }
+
+    /**
+     * @return list<ProjectContainerReading>
+     */
+    public function byStation(IndustryProject $project): array
+    {
+        return $this->of($project);
     }
 
     /**

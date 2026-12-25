@@ -388,7 +388,7 @@ trait BuildsOverviewReadGraph
         $transfers->method('findByProject')->willReturn([]);
         $stationQuantities = new ProjectStationQuantities(
             $this->needsLoader,
-            new ProjectContainerReadings($containerService, $this->assetsFinder, $cachedAssets),
+            new ProjectContainerReadings($containerService, $this->assetsFinder, $cachedAssets, new ProjectContainerStations($planConfigurations, $bomLines)),
             new ProjectContainerStations($planConfigurations, $bomLines),
             $planConfigurations,
             new StationQuantityCalculator(),
