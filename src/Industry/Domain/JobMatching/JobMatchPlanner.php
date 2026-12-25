@@ -60,6 +60,10 @@ final class JobMatchPlanner
             );
         }
 
+        foreach (self::spreadCopyJobs($candidates, $jobsById, $handledJobIds, $remainingRunsByLineId) as $spreadAssignment) {
+            $assignments[] = $spreadAssignment;
+        }
+
         $oversizedByJobId = [];
         foreach ($candidates as $candidate) {
             if (isset($handledJobIds[$candidate['job']->jobId]) || $remainingRunsByLineId[$candidate['line']->id] <= 0) {
@@ -75,6 +79,72 @@ final class JobMatchPlanner
         usort($unassignedJobs, static fn (JobToAssign $left, JobToAssign $right): int => $left->jobId <=> $right->jobId);
 
         return new JobMatchPlan($assignments, $unassignedJobs);
+    }
+
+    /**
+     * @param list<array{job: CandidateJob, line: CandidateLine, project: CandidateProject, staticSignals: list<MatchSignal>, staticScore: int, exactFit: bool, score: int}> $candidates
+     * @param array<int, CandidateJob>                                                                                                                                      $jobsById
+     * @param array<int, true>                                                                                                                                              $handledJobIds
+     * @param array<string, int>                                                                                                                                            $remainingRunsByLineId
+     *
+     * @return list<JobAssignment>
+     */
+    private static function spreadCopyJobs(array $candidates, array $jobsById, array &$handledJobIds, array &$remainingRunsByLineId): array
+    {
+        $spreadableJobIds = [];
+        foreach ($jobsById as $jobId => $job) {
+            if ($job->spreadable && !isset($handledJobIds[$jobId])) {
+                $spreadableJobIds[] = $jobId;
+            }
+        }
+        sort($spreadableJobIds);
+
+        $assignments = [];
+        foreach ($spreadableJobIds as $jobId) {
+            $ofJob = array_values(array_filter(
+                $candidates,
+                static fn (array $candidate): bool => $candidate['job']->jobId === $jobId && $remainingRunsByLineId[$candidate['line']->id] > 0,
+            ));
+            if ($ofJob === [] || !self::oneProjectClearlyWins($ofJob)) {
+                continue;
+            }
+
+            $handledJobIds[$jobId] = true;
+            $winningProjectId = self::bestOfStaticScore($ofJob)['project']->id;
+            $ofWinner = array_values(array_filter($ofJob, static fn (array $candidate): bool => $candidate['project']->id === $winningProjectId));
+            usort($ofWinner, static fn (array $left, array $right): int => [$right['staticScore'], $left['line']->id] <=> [$left['staticScore'], $right['line']->id]);
+
+            $unspreadRuns = $jobsById[$jobId]->runs;
+            foreach ($ofWinner as $candidate) {
+                if ($unspreadRuns <= 0) {
+                    break;
+                }
+
+                $part = min($remainingRunsByLineId[$candidate['line']->id], $unspreadRuns);
+                $remainingRunsByLineId[$candidate['line']->id] -= $part;
+                $unspreadRuns -= $part;
+                $assignments[] = new JobAssignment($jobId, $candidate['line']->id, $candidate['staticSignals'], $part);
+            }
+        }
+
+        return $assignments;
+    }
+
+    /**
+     * @param non-empty-list<array{project: CandidateProject, staticScore: int}> $candidates
+     *
+     * @return array{project: CandidateProject, staticScore: int}
+     */
+    private static function bestOfStaticScore(array $candidates): array
+    {
+        $best = $candidates[0];
+        foreach ($candidates as $candidate) {
+            if ($candidate['staticScore'] > $best['staticScore']) {
+                $best = $candidate;
+            }
+        }
+
+        return $best;
     }
 
     /**
