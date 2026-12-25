@@ -58,8 +58,8 @@ class ProjectStockNetting
      */
     private static function holdsStock(int $typeId, array $containerQuantitiesByTypeId, array $consumedQuantitiesByTypeId): bool
     {
-        return (\array_key_exists($typeId, $containerQuantitiesByTypeId) && $containerQuantitiesByTypeId[$typeId] > 0)
-            || (\array_key_exists($typeId, $consumedQuantitiesByTypeId) && $consumedQuantitiesByTypeId[$typeId] > 0);
+        return QuantitiesByTypeId::quantityOf($containerQuantitiesByTypeId, $typeId) > 0
+            || QuantitiesByTypeId::quantityOf($consumedQuantitiesByTypeId, $typeId) > 0;
     }
 
     /**
@@ -79,10 +79,8 @@ class ProjectStockNetting
             }
 
             $deliveredRuns = array_sum(array_map(static fn (IndustryProjectBomLine $line): int => $line->getDeliveredRuns(), $lines));
-            $deliveredQuantity = $deliveredRuns * intdiv($grossIntermediate->quantityProduced->value, $grossIntermediate->totalRuns());
-            $containerQuantity = \array_key_exists($typeId, $containerQuantitiesByTypeId) ? $containerQuantitiesByTypeId[$typeId] : 0;
-            $consumedQuantity = \array_key_exists($typeId, $consumedQuantitiesByTypeId) ? $consumedQuantitiesByTypeId[$typeId] : 0;
-            $externalStock = max(0, $containerQuantity + $consumedQuantity - $deliveredQuantity);
+            $deliveredQuantity = $deliveredRuns * $grossIntermediate->unitsPerRun();
+            $externalStock = max(0, QuantitiesByTypeId::quantityOf($containerQuantitiesByTypeId, $typeId) + QuantitiesByTypeId::quantityOf($consumedQuantitiesByTypeId, $typeId) - $deliveredQuantity);
             if ($externalStock > $grossIntermediate->consumedStock->value) {
                 $externalStockByTypeId[$typeId] = $externalStock;
             }

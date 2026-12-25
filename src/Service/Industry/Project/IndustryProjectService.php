@@ -366,12 +366,7 @@ class IndustryProjectService
 
     public function planOf(IndustryProject $project, User $owner): PlannedProduction
     {
-        return $this->plannedProductionOf(
-            $project,
-            $owner,
-            $this->contributionRepository->findIntermediateStockByTypeId($project),
-            $this->ownedBlueprintsOf($owner),
-        );
+        return $this->planWithIntermediateStockOf($project, $owner, []);
     }
 
     /**

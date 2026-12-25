@@ -19,8 +19,7 @@ final readonly class LaunchJobActions implements ProjectActionSource
         private MemberStructureAccess $memberAccess,
         private ProjectLineReservations $reservations,
         private ProjectContainerFulfillment $containerFulfillment,
-    )
-    {
+    ) {
     }
 
     public function actionsOf(IndustryProject $project, User $user): array
@@ -33,8 +32,12 @@ final readonly class LaunchJobActions implements ProjectActionSource
         $fulfillments = $this->containerFulfillment->of($project);
         $actions = [];
         foreach ($project->getBomItems() as $line) {
+            if (!$line->isJob()) {
+                continue;
+            }
+
             $runs = $fulfillments->runsOf($line);
-            if (!$line->isJob() || (null !== $runs && ($runs <= $line->getCountedRuns() || $line->getDeliveredRuns() >= $runs))) {
+            if (null !== $runs && ($runs <= $line->getCountedRuns() || $line->getDeliveredRuns() >= $runs)) {
                 continue;
             }
 

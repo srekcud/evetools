@@ -25,4 +25,11 @@ final readonly class Intermediate
     {
         return array_sum(array_map(static fn (Job $job): int => $job->runs->value, $this->jobs));
     }
+
+    public function unitsPerRun(): int
+    {
+        $totalRuns = $this->totalRuns();
+
+        return 0 === $totalRuns ? 0 : intdiv($this->quantityProduced->value, $totalRuns);
+    }
 }

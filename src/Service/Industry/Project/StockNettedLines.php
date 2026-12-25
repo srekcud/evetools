@@ -11,19 +11,20 @@ use App\Industry\Domain\Plan;
 
 final readonly class StockNettedLines
 {
-    private const int NO_DEMAND = 0;
+    private const int NO_RUNS = 0;
+    private const int NO_QUANTITY = 0;
 
     /**
-     * @param array<int, int> $runsByLineObjectId
-     * @param array<int, int> $requiredQuantityByLineObjectId
+     * @param array<string, int> $runsByLineId
+     * @param array<string, int> $requiredQuantityByLineId
      */
-    private function __construct(private array $runsByLineObjectId, private array $requiredQuantityByLineObjectId)
+    public function __construct(private array $runsByLineId = [], private array $requiredQuantityByLineId = [])
     {
     }
 
     public static function none(): self
     {
-        return new self([], []);
+        return new self();
     }
 
     /**
@@ -31,8 +32,8 @@ final readonly class StockNettedLines
      */
     public static function of(array $bomLines, Plan $grossPlan, Plan $nettedPlan): self
     {
-        $runsByLineObjectId = [];
-        $requiredQuantityByLineObjectId = [];
+        $runsByLineId = [];
+        $requiredQuantityByLineId = [];
 
         $componentLinesByTypeId = [];
         foreach ($bomLines as $line) {
@@ -42,14 +43,15 @@ final readonly class StockNettedLines
         }
 
         foreach ($componentLinesByTypeId as $typeId => $lines) {
-            if (!isset($grossPlan->intermediates[$typeId])) {
+            $persistedRunsByLineId = self::persistedRunsByLineId($lines);
+            if (!isset($grossPlan->intermediates[$typeId]) || null === $persistedRunsByLineId) {
                 continue;
             }
 
-            $nettedLines = self::nettedComponentLines($lines, $grossPlan->intermediates[$typeId], $nettedPlan->intermediates[$typeId] ?? null);
-            foreach ($nettedLines as $lineObjectId => [$runs, $requiredQuantity]) {
-                $runsByLineObjectId[$lineObjectId] = $runs;
-                $requiredQuantityByLineObjectId[$lineObjectId] = $requiredQuantity;
+            $nettedLines = self::nettedComponentLines($lines, $persistedRunsByLineId, $grossPlan->intermediates[$typeId], $nettedPlan->intermediates[$typeId] ?? null);
+            foreach ($nettedLines as $lineId => [$runs, $requiredQuantity]) {
+                $runsByLineId[$lineId] = $runs;
+                $requiredQuantityByLineId[$lineId] = $requiredQuantity;
             }
         }
 
@@ -58,76 +60,103 @@ final readonly class StockNettedLines
                 continue;
             }
 
-            $reduction = $grossPlan->leaves[$line->getTypeId()]->value - (isset($nettedPlan->leaves[$line->getTypeId()]) ? $nettedPlan->leaves[$line->getTypeId()]->value : self::NO_DEMAND);
+            $reduction = $grossPlan->leaves[$line->getTypeId()]->value - (isset($nettedPlan->leaves[$line->getTypeId()]) ? $nettedPlan->leaves[$line->getTypeId()]->value : self::NO_QUANTITY);
             if ($reduction > 0) {
-                $requiredQuantityByLineObjectId[spl_object_id($line)] = max(0, $line->getRequiredQuantity() - $reduction);
+                $requiredQuantityByLineId[self::idOf($line)] = max(0, $line->getRequiredQuantity() - $reduction);
             }
         }
 
-        return new self($runsByLineObjectId, $requiredQuantityByLineObjectId);
+        return new self($runsByLineId, $requiredQuantityByLineId);
     }
 
     public function runsOf(IndustryProjectBomLine $line): ?int
     {
-        $lineObjectId = spl_object_id($line);
+        $lineId = self::idOf($line);
 
-        return \array_key_exists($lineObjectId, $this->runsByLineObjectId) ? $this->runsByLineObjectId[$lineObjectId] : $line->getRuns();
+        return \array_key_exists($lineId, $this->runsByLineId) ? $this->runsByLineId[$lineId] : $line->getRuns();
     }
 
     public function requiredOf(IndustryProjectBomLine $line): int
     {
-        $lineObjectId = spl_object_id($line);
+        $lineId = self::idOf($line);
 
-        return \array_key_exists($lineObjectId, $this->requiredQuantityByLineObjectId) ? $this->requiredQuantityByLineObjectId[$lineObjectId] : $line->getRequiredQuantity();
+        return \array_key_exists($lineId, $this->requiredQuantityByLineId) ? $this->requiredQuantityByLineId[$lineId] : $line->getRequiredQuantity();
     }
 
     /**
      * @param list<IndustryProjectBomLine> $lines
      *
-     * @return array<int, array{int, int}> runs and required quantity by line object id, empty when nothing changes
+     * @return array<string, int>|null
      */
-    private static function nettedComponentLines(array $lines, Intermediate $gross, ?Intermediate $netted): array
+    private static function persistedRunsByLineId(array $lines): ?array
+    {
+        $persistedRunsByLineId = [];
+        foreach ($lines as $line) {
+            $runs = $line->getRuns();
+            if (null === $runs) {
+                return null;
+            }
+            $persistedRunsByLineId[self::idOf($line)] = $runs;
+        }
+
+        return $persistedRunsByLineId;
+    }
+
+    /**
+     * @param list<IndustryProjectBomLine> $lines
+     * @param array<string, int>           $persistedRunsByLineId
+     *
+     * @return array<string, array{int, int}>
+     */
+    private static function nettedComponentLines(array $lines, array $persistedRunsByLineId, Intermediate $gross, ?Intermediate $netted): array
     {
         $grossRuns = $gross->totalRuns();
-        $nettedRuns = null === $netted ? self::NO_DEMAND : $netted->totalRuns();
-        $nettedConsumedStock = null === $netted ? self::NO_DEMAND : $netted->consumedStock->value;
+        $nettedRuns = null === $netted ? self::NO_RUNS : $netted->totalRuns();
+        $nettedConsumedStock = null === $netted ? self::NO_QUANTITY : $netted->consumedStock->value;
         $reduction = max(0, $grossRuns - $nettedRuns);
         if (0 === $reduction && $nettedConsumedStock === $gross->consumedStock->value) {
             return [];
         }
 
-        usort($lines, static fn (IndustryProjectBomLine $left, IndustryProjectBomLine $right): int => [self::runsOfPersisted($left), $left->getId()->toRfc4122()] <=> [self::runsOfPersisted($right), $right->getId()->toRfc4122()]);
+        usort($lines, static fn (IndustryProjectBomLine $left, IndustryProjectBomLine $right): int => [$persistedRunsByLineId[self::idOf($left)], self::idOf($left)] <=> [$persistedRunsByLineId[self::idOf($right)], self::idOf($right)]);
 
-        $nettedRunsByLineObjectId = [];
-        $largestLine = null;
+        $nettedRunsByLineId = [];
+        $largestLineId = null;
         foreach ($lines as $line) {
-            $persistedRuns = self::runsOfPersisted($line);
-            $takenFromLine = min($reduction, max(0, $persistedRuns - self::launchedRunsOf($line)));
+            $lineId = self::idOf($line);
+            $takenFromLine = min($reduction, max(0, $persistedRunsByLineId[$lineId] - self::launchedRunsOf($line)));
             $reduction -= $takenFromLine;
-            $nettedRunsByLineObjectId[spl_object_id($line)] = $persistedRuns - $takenFromLine;
-            if (null === $largestLine || $nettedRunsByLineObjectId[spl_object_id($line)] > $nettedRunsByLineObjectId[spl_object_id($largestLine)]) {
-                $largestLine = $line;
+            $nettedRunsByLineId[$lineId] = $persistedRunsByLineId[$lineId] - $takenFromLine;
+            if (null === $largestLineId || $nettedRunsByLineId[$lineId] > $nettedRunsByLineId[$largestLineId]) {
+                $largestLineId = $lineId;
             }
         }
 
-        if (0 === $grossRuns && [] !== array_filter($nettedRunsByLineObjectId)) {
+        if (self::persistedRunsContradictAnEmptyGrossPlan($grossRuns, $nettedRunsByLineId)) {
             return [];
         }
 
-        $unitsPerRun = 0 === $grossRuns ? 0 : intdiv($gross->quantityProduced->value, $grossRuns);
+        $unitsPerRun = $gross->unitsPerRun();
         $nettedLines = [];
-        foreach ($lines as $line) {
-            $lineObjectId = spl_object_id($line);
-            $consumedStock = $line === $largestLine ? $nettedConsumedStock : 0;
-            $nettedLines[$lineObjectId] = [$nettedRunsByLineObjectId[$lineObjectId], $nettedRunsByLineObjectId[$lineObjectId] * $unitsPerRun + $consumedStock];
+        foreach ($nettedRunsByLineId as $lineId => $lineNettedRuns) {
+            $consumedStock = $lineId === $largestLineId ? $nettedConsumedStock : self::NO_QUANTITY;
+            $nettedLines[$lineId] = [$lineNettedRuns, $lineNettedRuns * $unitsPerRun + $consumedStock];
         }
 
         return $nettedLines;
     }
 
-    private static function runsOfPersisted(IndustryProjectBomLine $line): int
+    /**
+     * @param array<string, int> $nettedRunsByLineId
+     */
+    private static function persistedRunsContradictAnEmptyGrossPlan(int $grossRuns, array $nettedRunsByLineId): bool
     {
-        return $line->getRuns() ?? throw new \UnexpectedValueException(\sprintf('Job line %s has no runs.', $line->getId()->toRfc4122()));
+        return self::NO_RUNS === $grossRuns && [] !== array_filter($nettedRunsByLineId);
+    }
+
+    private static function idOf(IndustryProjectBomLine $line): string
+    {
+        return $line->getId()->toRfc4122();
     }
 
     private static function launchedRunsOf(IndustryProjectBomLine $line): int

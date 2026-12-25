@@ -18,7 +18,7 @@ final readonly class ProjectLineFulfillments
         private ContainerStockState $state,
         private array $containerQuantitiesByTypeId = [],
         private array $consumedQuantitiesByTypeId = [],
-        private ?StockNettedLines $nettedLines = null,
+        private StockNettedLines $nettedLines = new StockNettedLines(),
     ) {
     }
 
@@ -29,12 +29,12 @@ final readonly class ProjectLineFulfillments
 
     public function requiredOf(IndustryProjectBomLine $line): int
     {
-        return null === $this->nettedLines ? $line->getRequiredQuantity() : $this->nettedLines->requiredOf($line);
+        return $this->nettedLines->requiredOf($line);
     }
 
     public function runsOf(IndustryProjectBomLine $line): ?int
     {
-        return null === $this->nettedLines ? $line->getRuns() : $this->nettedLines->runsOf($line);
+        return $this->nettedLines->runsOf($line);
     }
 
     public function fulfilledOf(IndustryProjectBomLine $line): int
@@ -44,7 +44,7 @@ final readonly class ProjectLineFulfillments
             return $line->getFulfilledQuantity();
         }
 
-        $consumedQuantity = \array_key_exists($line->getTypeId(), $this->consumedQuantitiesByTypeId) ? $this->consumedQuantitiesByTypeId[$line->getTypeId()] : 0;
+        $consumedQuantity = QuantitiesByTypeId::quantityOf($this->consumedQuantitiesByTypeId, $line->getTypeId());
 
         return max($line->getFulfilledQuantity(), min($containerQuantity + $consumedQuantity, $this->requiredOf($line)));
     }
@@ -92,7 +92,7 @@ final readonly class ProjectLineFulfillments
             return null;
         }
 
-        return \array_key_exists($line->getTypeId(), $this->containerQuantitiesByTypeId) ? $this->containerQuantitiesByTypeId[$line->getTypeId()] : 0;
+        return QuantitiesByTypeId::quantityOf($this->containerQuantitiesByTypeId, $line->getTypeId());
     }
 
     public function state(): ContainerStockState

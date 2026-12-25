@@ -31,7 +31,7 @@ R6. **Requis net** d'une ligne `component` = runs nets × unités par run, plus 
 
 R7. **Fourni, reste, couverture.** `fulfilledOf`, `remainingOf`, `percentOf`, `isFulfilled`, le stock non réclamé et `freeQuantity` se calculent sur le requis net. Le stock au-delà est non alloué : ni fourni, ni non réclamé.
 
-R8. **Pas de réduction** (chiffres persistés, comportement actuel) si le container est `unknown` ou `none`, si le plan brut ou net ne peut pas être calculé, ou si aucun T n'a un stock externe supérieur à ses apports. Dans ce dernier cas, le plan net n'est pas calculé (D7).
+R8. **Pas de réduction** (chiffres persistés, comportement actuel) si le container est `unknown` ou `none`, si le plan brut ou net ne peut pas être calculé, ou si aucun T n'a un stock externe supérieur au stock déjà consommé par le plan brut (D11). Dans ce dernier cas, le plan net n'est pas calculé (D7).
 
 R9. **Surfaces** (une seule source, `ProjectContainerFulfillment`, une fois par requête) :
 - `GET /industry/projects/{id}/bom` : `requiredQuantity`, `runs`, `estimatedTotal`, `fulfilledQuantity`, `remainingQuantity`, `fulfillmentPercent`, `isFulfilled`, `freeQuantity`, `unclaimedQuantity`, `unclaimedValue`. Aucun champ ajouté, front inchangé (D6).
@@ -87,6 +87,8 @@ Quantités par station et étapes de transport (`StationQuantityCalculator`, mod
 - D5. Réduction = plan brut − plan net, calculée par type et retirée du persisté, plutôt qu'un remplacement par le plan net (robuste si la BOM persistée date d'un autre plan).
 - D6. Valeurs nettes dans les champs existants, sans champ « prévu » : le front suit sans changement.
 - D7. Le second plan ne se calcule que s'il y a quelque chose à réduire (coût d'un plan par requête).
+- D10. Un job lancé au-delà du besoin net garde ses runs (R5) et le stock externe reste dans le requis net : limite connue, assertée.
+- D11. Garde R8 : le plan net n'est calculé que si le stock externe dépasse le stock déjà consommé par le plan brut (plutôt que les apports seuls : même résultat, plan calculé en moins).
 - D8. Stations hors lot : issue de suite à créer après #1721 (sinon BOM et Transport divergent).
 
 ## Glossaire
