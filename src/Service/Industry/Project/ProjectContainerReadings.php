@@ -26,23 +26,31 @@ final readonly class ProjectContainerReadings
     /**
      * @return list<ProjectContainerReading>
      */
-    public function byStation(IndustryProject $project): array
-    {
-        return $this->read($project, true);
-    }
-
-    /**
-     * @return list<ProjectContainerReading>
-     */
     public function of(IndustryProject $project): array
     {
-        return $this->read($project, false);
+        return $this->readAvailable(
+            $project,
+            fn (ProjectContainerReadingContext $context): array => array_map(
+                fn (IndustryProjectContainer $container): ProjectContainerReading => $this->readingOf($context, $container),
+                $context->containers,
+            ),
+        );
     }
 
     /**
      * @return list<ProjectContainerReading>
      */
-    private function read(IndustryProject $project, bool $byStation): array
+    public function byStation(IndustryProject $project): array
+    {
+        return $this->readAvailable($project, fn (ProjectContainerReadingContext $context): array => $this->byStationOf($context));
+    }
+
+    /**
+     * @param \Closure(ProjectContainerReadingContext): list<ProjectContainerReading> $readAvailable
+     *
+     * @return list<ProjectContainerReading>
+     */
+    private function readAvailable(IndustryProject $project, \Closure $readAvailable): array
     {
         $containers = $project->getContainers()->toArray();
         if ($containers === []) {
@@ -80,20 +88,33 @@ final readonly class ProjectContainerReadings
             }
         }
 
-        $stations = new AssetStations($visibleAssets, $this->cachedAssetRepository, $corporationId);
+        return $readAvailable(new ProjectContainerReadingContext(
+            $project,
+            $containers,
+            $visibleAssets,
+            $assetsByNameKey,
+            new AssetStations($visibleAssets, $this->cachedAssetRepository, $corporationId),
+            $assetsSyncedAt,
+        ));
+    }
 
+    /**
+     * @return list<ProjectContainerReading>
+     */
+    private function byStationOf(ProjectContainerReadingContext $context): array
+    {
         $readings = [];
-        $unlocatedParts = [];
+        $unlocatedContainerShares = [];
         $foundUnlocated = null;
-        foreach ($containers as $container) {
-            $namedAssets = $assetsByNameKey[IndustryProjectContainer::keyOf($container->getName())] ?? [];
-            if (!$byStation || null !== $container->getLocationId()) {
-                $readings[] = $this->readingOf($project, $container, $namedAssets, $visibleAssets, $stations, $assetsSyncedAt);
+        foreach ($context->containers as $container) {
+            if (null !== $container->getLocationId()) {
+                $readings[] = $this->readingOf($context, $container);
                 continue;
             }
 
+            $namedAssets = $context->namedAssetsOf($container);
             if ([] === $namedAssets) {
-                $reading = $this->readingOf($project, $container, $namedAssets, $visibleAssets, $stations, $assetsSyncedAt);
+                $reading = $this->readingOf($context, $container);
                 if (ProjectContainerService::STATUS_CONTAINER_NOT_FOUND !== $reading->unknownReason) {
                     $readings[] = $reading;
                 }
@@ -102,76 +123,71 @@ final readonly class ProjectContainerReadings
 
             $foundUnlocated ??= $container;
             $rootsByStation = [];
-            $unresolvedRoots = [];
+            $hasUnresolvedRoot = false;
             foreach ($namedAssets as $asset) {
-                $station = $stations->of($asset);
+                $station = $context->stations->of($asset);
                 if (null === $station) {
-                    $unresolvedRoots[] = $asset;
+                    $hasUnresolvedRoot = true;
                 } else {
                     $rootsByStation[$station][] = $asset;
                 }
             }
 
             foreach ($rootsByStation as $station => $roots) {
-                $unlocatedParts[$station][] = ProjectContainerReading::known(
+                $unlocatedContainerShares[$station][] = ProjectContainerReading::known(
                     $container->getId()->toRfc4122(),
                     $container->getName(),
                     $station,
-                    $this->contentsOf($visibleAssets, $roots),
-                    $assetsSyncedAt,
+                    $this->contentsOf($context->visibleAssets, $roots),
+                    $context->assetsSyncedAt,
                 );
             }
 
-            if ([] !== $unresolvedRoots) {
-                $readings[] = ProjectContainerReading::unknown($container->getId()->toRfc4122(), $container->getName(), null, self::REASON_STATION_UNRESOLVED, $assetsSyncedAt);
+            if ($hasUnresolvedRoot) {
+                $readings[] = ProjectContainerReading::unknown($container->getId()->toRfc4122(), $container->getName(), null, self::REASON_STATION_UNRESOLVED, $context->assetsSyncedAt);
             }
         }
 
-        if (!$byStation || null === $foundUnlocated) {
-            return $readings;
-        }
-
-        return $this->withStationParts($project, $readings, $unlocatedParts, $foundUnlocated, $assetsSyncedAt);
+        return $this->withUnlocatedContainerShares($context, $readings, $unlocatedContainerShares, $foundUnlocated);
     }
 
     /**
      * @param list<ProjectContainerReading> $readings
-     * @param array<int, list<ProjectContainerReading>> $unlocatedParts
+     * @param array<int, list<ProjectContainerReading>> $unlocatedContainerShares
      *
      * @return list<ProjectContainerReading>
      */
-    private function withStationParts(
-        IndustryProject $project,
+    private function withUnlocatedContainerShares(
+        ProjectContainerReadingContext $context,
         array $readings,
-        array $unlocatedParts,
-        IndustryProjectContainer $foundUnlocated,
-        ?\DateTimeImmutable $assetsSyncedAt,
+        array $unlocatedContainerShares,
+        ?IndustryProjectContainer $foundUnlocated,
     ): array {
         $withoutLocation = [];
         $byLocation = [];
         foreach ($readings as $reading) {
-            if (null === $reading->locationId) {
-                $withoutLocation[] = $reading;
-            } else {
+            if (null !== $reading->locationId) {
                 $byLocation[$reading->locationId] = $reading;
+            } elseif ([] === $withoutLocation) {
+                $withoutLocation[] = $reading;
             }
         }
 
-        foreach ($unlocatedParts as $locationId => $parts) {
+        foreach ($unlocatedContainerShares as $locationId => $shares) {
             $merged = $byLocation[$locationId] ?? null;
-            foreach ($parts as $part) {
-                $merged = null === $merged ? $part : $this->added($merged, $part);
+            foreach ($shares as $share) {
+                $merged = null === $merged ? $share : $this->mergedReading($merged, $share);
             }
             if (null !== $merged) {
                 $byLocation[$locationId] = $merged;
             }
         }
 
-        if ([] === $withoutLocation) {
-            foreach ($this->containerStations->of($project) as $station) {
+        if ([] === $withoutLocation && null !== $foundUnlocated) {
+            foreach ($this->containerStations->of($context->project) as $station) {
                 $locationId = $station->locationId;
                 if (null !== $locationId && !isset($byLocation[$locationId])) {
-                    $byLocation[$locationId] = ProjectContainerReading::known($foundUnlocated->getId()->toRfc4122(), $foundUnlocated->getName(), $locationId, [], $assetsSyncedAt);
+                    $byLocation[$locationId] = ProjectContainerReading::known($foundUnlocated->getId()->toRfc4122(), $foundUnlocated->getName(), $locationId, [], $context->assetsSyncedAt);
                 }
             }
         }
@@ -181,7 +197,7 @@ final readonly class ProjectContainerReadings
         return [...array_values($byLocation), ...$withoutLocation];
     }
 
-    private function added(ProjectContainerReading $base, ProjectContainerReading $share): ProjectContainerReading
+    private function mergedReading(ProjectContainerReading $base, ProjectContainerReading $share): ProjectContainerReading
     {
         if (ProjectContainerReading::STATUS_KNOWN !== $base->status) {
             return $base;
@@ -203,23 +219,15 @@ final readonly class ProjectContainerReadings
         return ProjectContainerReading::known($base->containerId, $base->containerName, $base->locationId, $contents, $base->assetsSyncedAt);
     }
 
-    /**
-     * @param list<CachedAsset> $namedAssets
-     * @param CachedAsset[] $visibleAssets
-     */
-    private function readingOf(
-        IndustryProject $project,
-        IndustryProjectContainer $container,
-        array $namedAssets,
-        array $visibleAssets,
-        AssetStations $stations,
-        ?\DateTimeImmutable $assetsSyncedAt,
-    ): ProjectContainerReading {
+    private function readingOf(ProjectContainerReadingContext $context, IndustryProjectContainer $container): ProjectContainerReading
+    {
+        $namedAssets = $context->namedAssetsOf($container);
+        $assetsSyncedAt = $context->assetsSyncedAt;
         $containerId = $container->getId()->toRfc4122();
         $locationId = $container->getLocationId();
 
         if ([] === $namedAssets) {
-            return ProjectContainerReading::unknown($containerId, $container->getName(), $locationId, $this->containerService->notFoundReasonOf($project, $container->getName()), $assetsSyncedAt);
+            return ProjectContainerReading::unknown($containerId, $container->getName(), $locationId, $this->containerService->notFoundReasonOf($context->project, $container->getName()), $assetsSyncedAt);
         }
 
         $roots = $namedAssets;
@@ -227,7 +235,7 @@ final readonly class ProjectContainerReadings
             $roots = [];
             $unresolved = false;
             foreach ($namedAssets as $asset) {
-                $station = $stations->of($asset);
+                $station = $context->stations->of($asset);
                 if (null === $station) {
                     $unresolved = true;
                 } elseif ($station === $locationId) {
@@ -250,7 +258,7 @@ final readonly class ProjectContainerReadings
             $containerId,
             $container->getName(),
             $locationId,
-            $this->contentsOf($visibleAssets, $roots),
+            $this->contentsOf($context->visibleAssets, $roots),
             $assetsSyncedAt,
         );
     }
