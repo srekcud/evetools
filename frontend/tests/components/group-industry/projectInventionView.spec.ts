@@ -7,6 +7,7 @@ import ProjectInventionView from '@/components/group-industry/ProjectInventionVi
 import { apiRequest } from '@/services/api'
 import type { BomItem, JobMatch, ProjectInvention } from '@/stores/group-industry/types'
 import { TEST_LOCALES, type TestLocale } from '../../localeTexts'
+import { buildInventionSteps } from '@/components/group-industry/projectInventionView'
 import { bomLine, jobMatch } from './companionFixtures'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
@@ -23,6 +24,11 @@ const PRODUCT_TYPE_ID = 2_205
 const INVENTION_LINE_ID = 'line-invention'
 const ATTEMPTS = 59
 const EXPECTED_COPIES = 20.06
+const NEEDED_COPIES = 20
+const ENOUGH_CHANCE = 0.64
+const ATTEMPTS_FOR_80 = 21
+const ATTEMPTS_FOR_90 = 26
+const ENOUGH_CHANCE_TEST_ID = 'invention-view-enough-chance'
 
 const TITLE: Record<TestLocale, string> = { fr: 'Comprendre l\'invention', en: 'Understand invention' }
 const EXPECTED_BPC: Record<TestLocale, string> = { fr: '≈ 20,1 BPC T2', en: '≈ 20.1 T2 BPCs' }
@@ -35,6 +41,14 @@ const IDLE_CAPTION: Record<TestLocale, string> = {
 const RUNNING_CAPTION: Record<TestLocale, string> = {
   fr: 'en cours : le résultat tombe à la fin du job',
   en: 'running: the result comes when the job ends',
+}
+const ENOUGH_CHANCE_LINE: Record<TestLocale, string> = {
+  fr: 'Chance d\'obtenir les 20 BPC nécessaires avec ces tentatives : 64 % · 80 % demande 21 tentatives, 90 % en demande 26',
+  en: 'Chance of getting the 20 BPCs needed with these attempts: 64 % · 80 % takes 21 attempts, 90 % takes 26',
+}
+const ENOUGH_CHANCE_SINGLE_LINE: Record<TestLocale, string> = {
+  fr: 'Chance d\'obtenir le BPC nécessaire avec ces tentatives : 64 % · 80 % demande 21 tentatives, 90 % en demande 26',
+  en: 'Chance of getting the 1 BPC needed with these attempts: 64 % · 80 % takes 21 attempts, 90 % takes 26',
 }
 const INVENTION_ARROW: Record<TestLocale, string> = {
   fr: 'invention · 59 tentatives · 34 %',
@@ -83,6 +97,10 @@ function runningJob(id: string, esiJobId: number, runs: number): JobMatch {
     startDate: new Date(NOW - THREE_HOURS_MS).toISOString(),
     endDate: new Date(NOW + THREE_HOURS_MS).toISOString(),
   })
+}
+
+function confidence(neededCopies = NEEDED_COPIES): BomItem['inventionConfidence'] {
+  return { neededCopies, chance: ENOUGH_CHANCE, attemptsFor80: ATTEMPTS_FOR_80, attemptsFor90: ATTEMPTS_FOR_90 }
 }
 
 function inventionPayload(): ProjectInvention {
@@ -255,6 +273,55 @@ describe('Project invention view', () => {
     const wrapper = await mountView([inventionLine(), manufacturingLine()], locale)
 
     expect(textOf(wrapper, 'invention-view-arrow-invention')).toContain(INVENTION_ARROW[locale])
+  })
+
+  it('reads the chance of enough blueprint copies from the line confidence', () => {
+    const [step] = buildInventionSteps([inventionLine({ inventionConfidence: confidence() })], NOW)
+
+    expect(step?.enoughChance).toEqual({ neededCopies: NEEDED_COPIES, chancePercent: 64, attemptsFor80: ATTEMPTS_FOR_80, attemptsFor90: ATTEMPTS_FOR_90 })
+  })
+
+  it.each([[0.996, 99], [0.999_9, 99], [1, 100], [0.004, 1], [0.995, 99]])('never rounds an uncertain chance of %s up to a certain 100 percent', (chance, expectedPercent) => {
+    const [step] = buildInventionSteps([inventionLine({ inventionConfidence: { neededCopies: NEEDED_COPIES, chance, attemptsFor80: ATTEMPTS_FOR_80, attemptsFor90: ATTEMPTS_FOR_90 } })], NOW)
+
+    expect(step?.enoughChance?.chancePercent).toBe(expectedPercent)
+  })
+
+  it.each([undefined, null])('has no chance of enough blueprint copies when the line confidence is %s', confidenceValue => {
+    const [step] = buildInventionSteps([inventionLine({ inventionConfidence: confidenceValue })], NOW)
+
+    expect(step?.enoughChance).toBeNull()
+  })
+
+  it.each(TEST_LOCALES)('tells the chance of enough blueprint copies under the dots legend before any job in %s', async locale => {
+    const wrapper = await mountView([inventionLine({ inventionConfidence: confidence() }), manufacturingLine()], locale)
+
+    expect(textOf(wrapper, ENOUGH_CHANCE_TEST_ID)).toBe(ENOUGH_CHANCE_LINE[locale])
+    expect(textOf(wrapper, 'invention-view-dots-caption')).toBe(IDLE_CAPTION[locale])
+  })
+
+  it.each(TEST_LOCALES)('uses the singular for a single blueprint copy needed in %s', async locale => {
+    const wrapper = await mountView([inventionLine({ inventionConfidence: confidence(1) }), manufacturingLine()], locale)
+
+    expect(textOf(wrapper, ENOUGH_CHANCE_TEST_ID)).toBe(ENOUGH_CHANCE_SINGLE_LINE[locale])
+  })
+
+  it('keeps the chance of enough blueprint copies while a job is running', async () => {
+    const wrapper = await mountView([inventionLine({ inventionConfidence: confidence(), jobMatches: [runningJob('job-a', 1, 20)] }), manufacturingLine()], 'en')
+
+    expect(textOf(wrapper, ENOUGH_CHANCE_TEST_ID)).toBe(ENOUGH_CHANCE_LINE.en)
+  })
+
+  it('hides the chance of enough blueprint copies once the result is known', async () => {
+    const wrapper = await mountView([inventionLine({ inventionConfidence: confidence(), jobMatches: [deliveredJob('job-a', 1, ATTEMPTS, 21)] }), manufacturingLine()])
+
+    expect(textOf(wrapper, ENOUGH_CHANCE_TEST_ID)).toBe('absent')
+  })
+
+  it.each([undefined, null])('shows no chance line when the line confidence is %s', async confidenceValue => {
+    const wrapper = await mountView([inventionLine({ inventionConfidence: confidenceValue }), manufacturingLine()])
+
+    expect(textOf(wrapper, ENOUGH_CHANCE_TEST_ID)).toBe('absent')
   })
 
   it('names the datacores and the blueprint copy yield read from the invention comparison', async () => {

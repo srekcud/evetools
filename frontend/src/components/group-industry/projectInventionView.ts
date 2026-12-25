@@ -12,12 +12,20 @@ export type InventionManufacturing = {
   state: InventionStageState
 }
 
+export type InventionEnoughChance = {
+  neededCopies: number
+  chancePercent: number
+  attemptsFor80: number
+  attemptsFor90: number
+}
+
 export type InventionStep = {
   productTypeId: number
   productName: string
   attempts: number | null
   expectedCopies: number | null
   chancePercent: number | null
+  enoughChance: InventionEnoughChance | null
   dots: InventionDotState[]
   caption: InventionCaption
   successes: number | null
@@ -64,6 +72,23 @@ function chancePercentOf(expectedCopies: number | null, attempts: number | null)
   return Math.round(expectedCopies / attempts * PERCENT_BASE * TENTHS) / TENTHS
 }
 
+function uncertainPercentOf(chance: number): number {
+  if (chance <= 0) return 0
+  if (chance >= 1) return PERCENT_BASE
+  return Math.min(PERCENT_BASE - 1, Math.max(1, Math.round(chance * PERCENT_BASE)))
+}
+
+function enoughChanceOf(line: BomItem): InventionEnoughChance | null {
+  const confidence = line.inventionConfidence ?? null
+  if (confidence === null) return null
+  return {
+    neededCopies: confidence.neededCopies,
+    chancePercent: uncertainPercentOf(confidence.chance),
+    attemptsFor80: confidence.attemptsFor80,
+    attemptsFor90: confidence.attemptsFor90,
+  }
+}
+
 function captionOf(jobs: JobView[]): InventionCaption {
   if (jobs.some(job => job.display.state !== 'delivered')) return 'running'
   if (jobs.length > 0 && jobs.every(job => job.successfulRuns !== null)) return 'result'
@@ -108,6 +133,7 @@ function stepOf(line: BomItem, bomItems: BomItem[], now: number): InventionStep 
     attempts,
     expectedCopies,
     chancePercent: chancePercentOf(expectedCopies, attempts),
+    enoughChance: enoughChanceOf(line),
     dots: [...jobDots, ...emptyDots],
     caption,
     successes,
