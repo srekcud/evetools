@@ -43,14 +43,13 @@ final readonly class ProjectWorkStationsProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): ProjectWorkStationsResource
     {
-        return $this->memory->within(fn (): ProjectWorkStationsResource => $this->read($uriVariables, $context));
+        return $this->memory->within(fn (): ProjectWorkStationsResource => $this->read($uriVariables));
     }
 
     /**
      * @param array<string, mixed> $uriVariables
-     * @param array<string, mixed> $context
      */
-    private function read(array $uriVariables, array $context): ProjectWorkStationsResource
+    private function read(array $uriVariables): ProjectWorkStationsResource
     {
         $user = $this->security->getUser();
         if (!$user instanceof User) {

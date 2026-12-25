@@ -38,14 +38,13 @@ final readonly class ProjectTransportLegsProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): ProjectTransportLegsResource
     {
-        return $this->memory->within(fn (): ProjectTransportLegsResource => $this->read($uriVariables, $context));
+        return $this->memory->within(fn (): ProjectTransportLegsResource => $this->read($uriVariables));
     }
 
     /**
      * @param array<string, mixed> $uriVariables
-     * @param array<string, mixed> $context
      */
-    private function read(array $uriVariables, array $context): ProjectTransportLegsResource
+    private function read(array $uriVariables): ProjectTransportLegsResource
     {
         $user = $this->security->getUser();
         if (!$user instanceof User) {
