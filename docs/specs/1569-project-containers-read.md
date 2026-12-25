@@ -25,7 +25,7 @@ Mesure de la requête ciblée (base jetable, 52 623 actifs de corporation, suppr
 5. **Contrôles avant lecture inchangés** : propriétaire sans corporation, pas de directeur (`CorporationDirectorAccess`), actifs jamais synchronisés, aucune division visible : même raison, aucune lecture d'actif nommé.
 6. **Division masquée ciblée** : `isNamedInAHiddenDivision` cherche le nom avec la même lecture ciblée sur les divisions masquées au lieu du hangar de ces divisions ; même statut `container_in_hidden_division`.
 7. **Lecture retenue dans le scope** : la lecture ciblée est retenue par (corporation, ensemble trié des clés de nom, lecteur des divisions). Dans `transport-legs`, les deux `byStation` et `containerStockOf` d'un même projet partagent une lecture.
-8. **Index** : une migration crée l'index partiel `idx_cached_assets_corporation_item_name_key` sur `(corporation_id, lower(btrim(item_name, ' \t\n\r\v')))` `WHERE item_name IS NOT NULL` ; la requête emploie la même expression, et la clé est revérifiée en PHP par `keyOf`.
+8. **Index** : une migration crée l'index d'expression `idx_cached_assets_corporation_item_name_key` sur `lower(btrim(item_name, ' \t\n\r\v'))` (sans colonne ni `WHERE` : DBAL introspecte un index mêlant colonne et expression et le ferait supprimer par `schema:validate`) ; la requête emploie la même expression, filtre la corporation ensuite, et la clé est revérifiée en PHP par `keyOf`.
 9. Les autres lecteurs du hangar entier gardent `findVisibleAssets` (voir hors périmètre).
 
 ## Exemples chiffrés

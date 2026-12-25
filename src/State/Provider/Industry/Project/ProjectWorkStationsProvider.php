@@ -16,6 +16,7 @@ use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\OwnerStructureLabels;
 use App\Service\Industry\Project\ProjectWorkStations;
 use App\Service\Industry\Project\WorkStationPresenter;
+use App\Service\Memory\ReadScopeMemory;
 use App\Service\UuidOrNotFound;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -36,10 +37,20 @@ final readonly class ProjectWorkStationsProvider implements ProviderInterface
         private OwnerStructureLabels $structureLabels,
         private MapSolarSystemRepository $solarSystemRepository,
         private IndustryProjectParticipantRepository $participantRepository,
+        private ReadScopeMemory $memory,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): ProjectWorkStationsResource
+    {
+        return $this->memory->within(fn (): ProjectWorkStationsResource => $this->read($uriVariables, $context));
+    }
+
+    /**
+     * @param array<string, mixed> $uriVariables
+     * @param array<string, mixed> $context
+     */
+    private function read(array $uriVariables, array $context): ProjectWorkStationsResource
     {
         $user = $this->security->getUser();
         if (!$user instanceof User) {

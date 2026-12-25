@@ -13,6 +13,7 @@ use App\Repository\IndustryProjectRepository;
 use App\Service\Industry\Project\ProjectStationQuantities;
 use App\Service\Industry\Project\StationQuantity;
 use App\Service\Industry\Project\TypeStationQuantities;
+use App\Service\Memory\ReadScopeMemory;
 use App\Service\UuidOrNotFound;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -29,6 +30,7 @@ final readonly class ProjectStationQuantitiesProvider implements ProviderInterfa
         private ProjectAccessChecker $accessChecker,
         private ProjectStationQuantities $stationQuantities,
         private IndustryProjectParticipantRepository $participantRepository,
+        private ReadScopeMemory $memory,
     ) {
     }
 
@@ -36,6 +38,16 @@ final readonly class ProjectStationQuantitiesProvider implements ProviderInterfa
      * @return list<ProjectStationQuantitiesResource>
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
+    {
+        return $this->memory->within(fn (): array => $this->read($uriVariables, $context));
+    }
+
+    /**
+     * @param array<string, mixed> $uriVariables
+     * @param array<string, mixed> $context
+     * @return list<ProjectStationQuantitiesResource>
+     */
+    private function read(array $uriVariables, array $context): array
     {
         $user = $this->security->getUser();
         if (!$user instanceof User) {

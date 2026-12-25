@@ -15,6 +15,7 @@ use App\Service\Industry\Project\Haul\HaulLine;
 use App\Service\Industry\Project\Haul\HaulPlace;
 use App\Service\Industry\Project\Haul\HaulUnreadable;
 use App\Service\Industry\Project\Haul\ProjectHaulLegs;
+use App\Service\Memory\ReadScopeMemory;
 use App\Service\UuidOrNotFound;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -31,10 +32,20 @@ final readonly class ProjectTransportLegsProvider implements ProviderInterface
         private ProjectAccessChecker $accessChecker,
         private ProjectHaulLegs $haulLegs,
         private IndustryProjectParticipantRepository $participantRepository,
+        private ReadScopeMemory $memory,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): ProjectTransportLegsResource
+    {
+        return $this->memory->within(fn (): ProjectTransportLegsResource => $this->read($uriVariables, $context));
+    }
+
+    /**
+     * @param array<string, mixed> $uriVariables
+     * @param array<string, mixed> $context
+     */
+    private function read(array $uriVariables, array $context): ProjectTransportLegsResource
     {
         $user = $this->security->getUser();
         if (!$user instanceof User) {

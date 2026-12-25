@@ -13,7 +13,7 @@ Spec : `docs/specs/1569-project-containers-read.md`. Code de référence : `49fc
 | R2 | `ProjectContainerReadings::readAvailable` (`:83`) | `findVisibleNamedContainers($corporationId, array_map(fn ($c) => $c->getName(), $containers), $owner)` au lieu de `findVisibleAssets` ; le reste (`assetsByNameKey`, `AssetStations`, `contentsOf`) inchangé |
 | R2 | `ProjectContainerService::containerStockOf` (`:208`), `verifyContainer` (`:86`) | `findVisibleNamedContainers($corporationId, $containerNames, $owner)` ; `walkNamedContainers` et `stockStationsByType` inchangés |
 | R6 | `ProjectContainerService::isNamedInAHiddenDivision` (`:344`) | `findNamedContainersInDivisions($corporationId, $containerNames, $hiddenDivisions)` puis même test de clé ; plus de `findByCorporationAndDivisions` ni de `findContentsOfContainers` ici. Le service garde ses dépendances (constructeur inchangé) |
-| R8 | `migrations/Version2026122...php` | `CREATE INDEX idx_cached_assets_corporation_item_name_key ON cached_assets (corporation_id, LOWER(BTRIM(item_name, E' \t\n\r\x0B'))) WHERE item_name IS NOT NULL` ; `down` : `DROP INDEX` ; rien dans le mapping (précédent `Version20261008090000`) |
+| R8 | `migrations/Version2026122...php` | `CREATE INDEX idx_cached_assets_corporation_item_name_key ON cached_assets ((LOWER(BTRIM(item_name, E' \t\n\r\x0B'))))` ; `down` : `DROP INDEX` ; rien dans le mapping (précédent `Version20261008090000`) |
 
 `containerScopeOf` (`:166`) garde `findVisibleAssets` (hors périmètre, D1).
 

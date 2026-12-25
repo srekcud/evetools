@@ -83,7 +83,7 @@ class ProjectContainerService
             return $this->buildAllUnknown($materialItems, $unavailabilityReason, $assetsSyncedAt);
         }
 
-        $visibleAssets = $this->visibleAssetsFinder->findVisibleAssets($corporationId, null, $owner);
+        $visibleAssets = $this->visibleAssetsFinder->findVisibleNamedContainers($corporationId, $containerNames, $owner);
         $named = $this->walkNamedContainers($visibleAssets, $containerNames);
 
         if ($named === null) {
@@ -205,7 +205,7 @@ class ProjectContainerService
             return new ProjectContainerStock($unavailabilityReason);
         }
 
-        $named = $this->walkNamedContainers($this->visibleAssetsFinder->findVisibleAssets($corporationId, null, $owner), $containerNames);
+        $named = $this->walkNamedContainers($this->visibleAssetsFinder->findVisibleNamedContainers($corporationId, $containerNames, $owner), $containerNames);
         if ($named === null) {
             return new ProjectContainerStock(self::STATUS_CONTAINER_NOT_FOUND, [], [], $containerNames);
         }
@@ -341,14 +341,8 @@ class ProjectContainerService
             return false;
         }
 
-        $hangarAssets = $this->cachedAssetRepository->findByCorporationAndDivisions($corporationId, $hiddenDivisions);
-        $containerContents = $this->cachedAssetRepository->findContentsOfContainers(
-            $corporationId,
-            array_map(static fn (CachedAsset $asset): int => $asset->getItemId(), $hangarAssets),
-        );
-
         $wantedKeys = array_map(IndustryProjectContainer::keyOf(...), $containerNames);
-        foreach ([...$hangarAssets, ...$containerContents] as $asset) {
+        foreach ($this->visibleAssetsFinder->findNamedContainersInDivisions($corporationId, $containerNames, $hiddenDivisions) as $asset) {
             $itemName = $asset->getItemName();
             if ($itemName !== null && \in_array(IndustryProjectContainer::keyOf($itemName), $wantedKeys, true)) {
                 return true;
