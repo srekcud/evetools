@@ -25,7 +25,7 @@ R3. **Ligne d'invention** (runs = tentatives, recette `InventionCatalog::inventi
 
 R4. **BPC copiés.** Les lignes de copie d'un produit T1 source d'une ligne d'invention du projet alimentent l'invention : leur nombre (un BPC par ligne) est demandé, au `typeId` du blueprint T1, à la station de la ligne d'invention de ce T1 qui a le plus de tentatives (égalité : plus petit id). Les autres lignes de copie d'un produit alimentent sa fabrication : leur nombre est demandé, au `typeId` du blueprint du produit, à la station de la ligne de fabrication de ce produit qui a le plus de runs (égalité : plus petit id).
 
-R5. **BPC inventés.** Pour chaque ligne d'invention de produit P : `⌈runs à inventer / runs d'un BPC inventé⌉` BPC, au `typeId` du blueprint T2 de P, demandés à la station de la ligne de fabrication de P qui a le plus de runs (égalité : plus petit id). Runs à inventer = runs de fabrication de P − `min(runs de BPC T2 déclarés, runs de fabrication)` ; runs d'un BPC inventé = runs de base de la recette modifiés par le décrypteur (`InventionOutcome`).
+R5. **BPC inventés.** Pour chaque produit P inventé (une seule demande par produit, quel que soit le nombre de ses lignes d'invention, pour ne pas compter deux fois) : `⌈runs à inventer / runs d'un BPC inventé⌉` BPC, au `typeId` du blueprint T2 de P, demandés à la station de la ligne de fabrication de P qui a le plus de runs (égalité : plus petit id). Runs à inventer = runs de fabrication de P − `min(runs de BPC T2 déclarés, runs de fabrication)` ; runs d'un BPC inventé = runs de base de la recette modifiés par le décrypteur (`InventionOutcome`).
 
 R6. **Consommé.** Datacores, décrypteur, relique et BPC T1 : formule de #1294 R4 appliquée aux runs démarrées de la ligne d'invention. BPC consommés par une fabrication (R4 dernière phrase, R5) : même formule sur les runs démarrées de la ligne de fabrication qui porte la demande. BPO : jamais (R2).
 
@@ -84,7 +84,7 @@ Inchangés (#1294) : membre accepté, configurations de structure et assets du p
 
 ## Glossaire
 
-Aucun terme ajouté : « Quantité par station », « Ligne de copie », « Relique », « BPC T2 déclaré » couvrent la spec.
+Ajouté : « Ligne d'invention ». « Quantité par station » (symboles `BlueprintLineDemand`, `BlueprintStationNeeds`), « Ligne de copie », « Relique », « BPC T2 déclaré » couvrent le reste.
 
 ## Décisions
 
@@ -94,3 +94,4 @@ D3. BPO demandé (comme le dit l'issue), 1 par station, jamais consommé.
 D4. Blueprints comptés en objets (un BPC par ligne de copie, BPC inventés au nombre nécessaire), pas en runs : c'est ce que lit un container.
 D5. BPC de copie de fabrication routé vers la fabrication, par symétrie avec les BPC inventés.
 D6. Station unique par demande de BPC (plus grande ligne consommatrice) plutôt qu'une répartition.
+D7. Une seule demande de BPC inventés par produit P, pas une par ligne d'invention : plusieurs lignes d'invention du même produit (tentatives découpées) comptaient deux fois les mêmes BPC.

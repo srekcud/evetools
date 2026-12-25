@@ -12,7 +12,7 @@ R1. **Une entrée par type de la BOM.** `ProjectStationQuantities::of(IndustryPr
 
 R2. **Station d'une ligne de job.** Station de l'étape = `locationId` de la configuration de structure (du propriétaire) désignée par `plannedStructureId`. Pas de `plannedStructureId`, configuration absente ou sans `locationId` : station `null` (non résolue), jamais une station inventée. Un job lancé ailleurs que prévu compte à la station du plan (le vrai lieu reste dans `jobMatches`).
 
-R3. **Besoin.** Pour chaque ligne de job `component` ou `final` dont les besoins sont connus, chaque `typeId => quantité` de ses besoins matières s'ajoute au `needed` de ce type à la station de la ligne (R2). Les lignes de job `blueprint` (copie, invention) n'apportent pas de besoin.
+R3. **Besoin.** Pour chaque ligne de job `component` ou `final` dont les besoins sont connus, chaque `typeId => quantité` de ses besoins matières s'ajoute au `needed` de ce type à la station de la ligne (R2). Les lignes de job `blueprint` (copie, invention) n'apportent pas de besoin. *(Remplacé par #1721 : `docs/specs/1721-blueprint-lines-station-demand.md`, ces lignes apportent leur demande.)*
 
 R4. **Consommé.** Pour chaque ligne de job, les quantités consommées par ses runs démarrées (matches dont le statut n'est pas `cancelled` ni `reverted`, plafond aux runs de la ligne, `intdiv(besoin × runs démarrées / runs de la ligne)`) s'ajoutent au `consumed` du type à la station de la ligne. Même formule que `StartedJobConsumption` (extraite en méthode de ligne, sortie identique).
 
