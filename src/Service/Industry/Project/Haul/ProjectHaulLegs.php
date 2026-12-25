@@ -59,7 +59,7 @@ final readonly class ProjectHaulLegs
         }
 
         $typeStationQuantities = $this->stationQuantities->of($project);
-        $transferReadings = $this->stationTransfers->of($project, $this->containerReadings->of($project));
+        $transferReadings = $this->stationTransfers->of($project, $this->containerReadings->byStation($project));
         $transferLegStates = array_map(static fn (StationTransferReading $reading) => $reading->state, $transferReadings);
         $routeDepartureLocationIds = $this->routeDepartureLocationIdsOf($transferReadings);
 

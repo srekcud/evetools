@@ -143,7 +143,7 @@ final readonly class StationTransferDeclarer
     private function quantityByLocationAndTypeOf(IndustryProject $project): array
     {
         $quantities = [];
-        foreach ($this->containerReadings->of($project) as $reading) {
+        foreach ($this->containerReadings->byStation($project) as $reading) {
             if (null === $reading->locationId || null === $reading->contents) {
                 continue;
             }
