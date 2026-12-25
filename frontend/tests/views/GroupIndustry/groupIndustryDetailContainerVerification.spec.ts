@@ -7,6 +7,7 @@ import fr from '@/i18n/locales/fr.json'
 import ContainerBanner from '@/components/group-industry/ContainerBanner.vue'
 import GroupIndustryDetail from '@/views/GroupIndustry/GroupIndustryDetail.vue'
 import { apiRequest } from '@/services/api'
+import { sectionToggleSelector } from './projectCockpitFixtures'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { ContainerVerification, GroupProject } from '@/stores/group-industry/types'
 
@@ -122,18 +123,30 @@ beforeEach(() => {
   })
 })
 
-describe('container verification loaded when the detail view opens', () => {
-  it('loads the verification for an accepted plain member and shows the result without a click', async () => {
-    const wrapper = await mountDetailOf(ISHTAR_BATCH)
+const BOM_TOGGLE = sectionToggleSelector('bom')
 
-    expect([verificationRequests(), useGroupProjectStore().containerVerification, wrapper.findComponent(ContainerBanner).exists()])
-      .toEqual([1, [TRITANIUM_VERIFICATION], true])
+describe('container verification loaded when the BOM section opens', () => {
+  it('reads nothing when the detail view opens, then loads the verification for an accepted plain member and shows the result once the BOM section is opened', async () => {
+    route.query = {}
+    const wrapper = await mountDetailOf(ISHTAR_BATCH)
+    const atMount = [verificationRequests(), useGroupProjectStore().containerVerification]
+
+    await wrapper.get(BOM_TOGGLE).trigger('click')
+    await flushPromises()
+
+    expect([atMount, verificationRequests(), useGroupProjectStore().containerVerification, wrapper.findComponent(ContainerBanner).exists()])
+      .toEqual([[0, []], 1, [TRITANIUM_VERIFICATION], true])
   })
 
-  it('loads the verification for an admin as well', async () => {
-    await mountDetailOf({ ...ISHTAR_BATCH, myRole: 'admin' })
+  it('loads the verification for an admin as well once the BOM section is opened', async () => {
+    route.query = {}
+    const wrapper = await mountDetailOf({ ...ISHTAR_BATCH, myRole: 'admin' })
+    const atMount = verificationRequests()
 
-    expect(verificationRequests()).toBe(1)
+    await wrapper.get(BOM_TOGGLE).trigger('click')
+    await flushPromises()
+
+    expect([atMount, verificationRequests()]).toEqual([0, 1])
   })
 
   it('does not ask for a verification when the project has no container', async () => {
