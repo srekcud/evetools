@@ -22,7 +22,7 @@ class CreateProjectInput
     #[Assert\Length(max: 255)]
     public ?string $name = null;
 
-    /** @var list<array{typeId: int, typeName: string, meLevel: int, teLevel: int, runs: int, inventionSourceTypeId?: ?int}> */
+    /** @var list<array{typeId: int, typeName: string, meLevel: int, teLevel: int, runs: int, inventionSourceTypeId?: ?int, inventionDecryptorTypeId?: ?int}> */
     #[Assert\NotBlank]
     #[Assert\Count(min: 1, max: self::MAXIMUM_ITEMS)]
     #[Assert\All([
@@ -36,6 +36,7 @@ class CreateProjectInput
                 'teLevel' => new Assert\Required([new Assert\NotNull(), new Assert\Type('int'), new Assert\Range(min: 0, max: self::MAXIMUM_TIME_EFFICIENCY)]),
                 'runs' => new Assert\Required([new Assert\NotNull(), new Assert\Type('int'), new Assert\Range(min: 1, max: self::MAXIMUM_RUNS)]),
                 'inventionSourceTypeId' => new Assert\Optional([new Assert\Type('int'), new Assert\Positive()]),
+                'inventionDecryptorTypeId' => new Assert\Optional([new Assert\Type('int'), new Assert\Positive()]),
             ]),
         ]),
     ])]

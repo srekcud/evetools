@@ -303,6 +303,14 @@ const bestDecryptorIndex = computed(() => {
   return bestIdx
 })
 
+const decryptorForTheProject = computed((): ProfitMarginInventionOption | null => {
+  const chosenTypeId = selectedDecryptorTypeId.value
+  const option = chosenTypeId === undefined
+    ? inventionOptions.value[bestDecryptorIndex.value]
+    : inventionOptions.value.find(candidate => candidate.decryptorTypeId === chosenTypeId)
+  return option?.decryptorTypeId == null ? null : option
+})
+
 // Actions
 function applyDefaultLevels(isProductT2: boolean) {
   meLevel.value = isProductT2 ? T2_ME_LEVEL : STANDARD_ME_LEVEL
@@ -562,7 +570,7 @@ store.fetchUserSettings()
         {{ t('common.status.loading') }}
       </div>
 
-      <MarginBridgeActions :result="result" :me-level="meLevel" />
+      <MarginBridgeActions :result="result" :me-level="meLevel" :decryptor="decryptorForTheProject" />
 
       <!-- SECTION B: Summary Cards -->
       <CostSummaryCards

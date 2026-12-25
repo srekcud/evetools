@@ -31,6 +31,7 @@ use App\Industry\Domain\BlueprintEfficiency;
 use App\Industry\Domain\Decryptor;
 use App\Industry\Domain\Intermediate;
 use App\Industry\Domain\InventionAttempts;
+use App\Industry\Domain\InventionOutcome;
 use App\Industry\Domain\Isk;
 use App\Industry\Domain\Job;
 use App\Industry\Domain\MaterialEfficiency;
@@ -112,6 +113,10 @@ class IndustryProjectService
             if (null !== $inventionSourceTypeId) {
                 $this->assertIsARelicOf($itemData['typeId'], $inventionSourceTypeId);
                 $item->setInventionSourceTypeId($inventionSourceTypeId);
+            }
+            $inventionDecryptorTypeId = $itemData['inventionDecryptorTypeId'] ?? null;
+            if (null !== $inventionDecryptorTypeId) {
+                $this->chooseInventionDecryptor($item, $inventionDecryptorTypeId, $data->excludesInvention);
             }
             $project->addItem($item);
         }
@@ -1047,6 +1052,23 @@ class IndustryProjectService
         $ownerId = $owner->getId() ?? throw new \LogicException('A user without id has no configured structure.');
 
         return $ownerId->toRfc4122();
+    }
+
+    private function chooseInventionDecryptor(IndustryProjectProduct $item, int $decryptorTypeId, bool $excludesInvention): void
+    {
+        if ($excludesInvention) {
+            throw new \InvalidArgumentException(\sprintf('%s has no invention to decrypt: the invention is excluded.', $item->getTypeName()));
+        }
+
+        $invention = $this->inventionService->getInventionData($item->getTypeId(), $item->getInventionSourceTypeId())
+            ?? throw new \InvalidArgumentException(\sprintf('%s has no invention: it has no decryptor.', $item->getTypeName()));
+        $decryptor = $this->decryptors->ofType($decryptorTypeId)
+            ?? throw new \InvalidArgumentException(\sprintf('Type %d is not a decryptor.', $decryptorTypeId));
+        $outcome = InventionOutcome::of(new Runs($invention['baseRuns']), $decryptor);
+
+        $item->setInventionDecryptorTypeId($decryptorTypeId);
+        $item->setMeLevel($outcome->materialEfficiency->value);
+        $item->setTeLevel($outcome->timeEfficiency->value);
     }
 
     private function assertIsARelicOf(int $productTypeId, int $relicTypeId): void

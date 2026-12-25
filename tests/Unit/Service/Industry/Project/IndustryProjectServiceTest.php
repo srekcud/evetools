@@ -1798,6 +1798,122 @@ final class IndustryProjectServiceTest extends TestCase
         $this->service()->buildBom($project, $this->createUser());
     }
 
+    #[Group('issue-1705')]
+    public function testCreatingAProjectWithADecryptorStoresItAndGivesTheProductTheEfficienciesOfTheInventedBlueprint(): void
+    {
+        $this->givenInventionOfHailLAndPrototypeAmmunitionLForDecryptors();
+        $this->givenDecryptorsOfTheSde();
+        $this->typeNames[InMemoryDecryptors::OPTIMIZED_ATTAINMENT] = 'Optimized Attainment Decryptor';
+        $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 40);
+
+        $project = $this->service()->createProject($this->createUser(), new CreateProjectData(
+            name: 'Hail L with a decryptor',
+            items: [['typeId' => self::HAIL_L, 'typeName' => 'Hail L', 'meLevel' => 5, 'teLevel' => 10, 'runs' => 200, 'inventionDecryptorTypeId' => InMemoryDecryptors::OPTIMIZED_ATTAINMENT]],
+        ));
+
+        $item = $project->getItems()->first();
+        $this->assertSame(InMemoryDecryptors::OPTIMIZED_ATTAINMENT, $item->getInventionDecryptorTypeId());
+        $this->assertSame([3, 2], [$item->getMeLevel(), $item->getTeLevel()]);
+    }
+
+    #[Group('issue-1705')]
+    public function testCreatingAProjectWithAttainmentPlansTheDecryptorsAndManufacturesWithTheEfficienciesOfTheObtainedBlueprint(): void
+    {
+        $this->givenInventionOfHailLAndPrototypeAmmunitionLForDecryptors();
+        $this->givenDecryptorsOfTheSde();
+        $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 40);
+
+        $project = $this->service()->createProject($this->createUser(), new CreateProjectData(
+            name: 'Hail L with Attainment',
+            items: [['typeId' => self::HAIL_L, 'typeName' => 'Hail L', 'meLevel' => 5, 'teLevel' => 10, 'runs' => 200, 'inventionDecryptorTypeId' => InMemoryDecryptors::ATTAINMENT]],
+        ));
+
+        $materialQuantities = $this->materialQuantities($project);
+        $this->assertSame([24], $this->runsOf($project, self::HAIL_L, 'invention'));
+        $this->assertSame(24, $materialQuantities[InMemoryDecryptors::ATTAINMENT] ?? null);
+        $this->assertSame([[1, 8, 40], [1, 8, 40], [1, 8, 40], [1, 8, 40], [1, 8, 40]], $this->efficienciesAndRunsOfTheManufacturingOf($project, self::HAIL_L));
+        $this->assertSame(2_970, $materialQuantities[self::MORPHITE]);
+    }
+
+    #[Group('issue-1705')]
+    public function testCreatingAProjectWithoutDecryptorKeepsTheEfficienciesSentAndStoresNoDecryptor(): void
+    {
+        $this->givenInventionOfHailLAndPrototypeAmmunitionLForDecryptors();
+        $this->givenDecryptorsOfTheSde();
+        $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 40);
+
+        $project = $this->service()->createProject($this->createUser(), new CreateProjectData(
+            name: 'Hail L without decryptor',
+            items: [['typeId' => self::HAIL_L, 'typeName' => 'Hail L', 'meLevel' => 5, 'teLevel' => 10, 'runs' => 200]],
+        ));
+
+        $item = $project->getItems()->first();
+        $this->assertNull($item->getInventionDecryptorTypeId());
+        $this->assertSame([5, 10], [$item->getMeLevel(), $item->getTeLevel()]);
+        $this->assertSame([[5, 10, 40], [5, 10, 40], [5, 10, 40], [5, 10, 40], [5, 10, 40]], $this->efficienciesAndRunsOfTheManufacturingOf($project, self::HAIL_L));
+        $this->assertSame(2_850, $this->materialQuantities($project)[self::MORPHITE]);
+    }
+
+    #[Group('issue-1705')]
+    public function testCreatingAProjectWithADecryptorOnAProductWithoutInventionIsRefusedAndPersistsNothing(): void
+    {
+        $this->givenInventionOfHailLAndPrototypeAmmunitionLForDecryptors();
+        $this->givenDecryptorsOfTheSde();
+        $this->givenRifter();
+        $this->entityManager->expects($this->never())->method('persist');
+        $this->entityManager->expects($this->never())->method('flush');
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->service()->createProject($this->createUser(), new CreateProjectData(
+            name: 'Rifter with a decryptor',
+            items: [['typeId' => self::RIFTER, 'typeName' => 'Rifter', 'meLevel' => 10, 'teLevel' => 20, 'runs' => 3, 'inventionDecryptorTypeId' => InMemoryDecryptors::ATTAINMENT]],
+        ));
+    }
+
+    #[Group('issue-1705')]
+    public function testCreatingAProjectWithATypeThatIsNotADecryptorIsRefusedAndPersistsNothing(): void
+    {
+        $this->givenInventionOfHailLAndPrototypeAmmunitionLForDecryptors();
+        $this->givenDecryptorsOfTheSde();
+        $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 40);
+        $this->entityManager->expects($this->never())->method('persist');
+        $this->entityManager->expects($this->never())->method('flush');
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->service()->createProject($this->createUser(), new CreateProjectData(
+            name: 'Hail L with a mineral as decryptor',
+            items: [['typeId' => self::HAIL_L, 'typeName' => 'Hail L', 'meLevel' => 5, 'teLevel' => 10, 'runs' => 200, 'inventionDecryptorTypeId' => self::TRITANIUM]],
+        ));
+    }
+
+    #[Group('issue-1705')]
+    public function testCreatingAProjectThatExcludesTheInventionWithADecryptorIsRefusedAndPersistsNothing(): void
+    {
+        $this->givenInventionOfHailLAndPrototypeAmmunitionLForDecryptors();
+        $this->givenDecryptorsOfTheSde();
+        $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 40);
+        $this->entityManager->expects($this->never())->method('persist');
+        $this->entityManager->expects($this->never())->method('flush');
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->service()->createProject($this->createUser(), new CreateProjectData(
+            name: 'Hail L without invention but with a decryptor',
+            items: [['typeId' => self::HAIL_L, 'typeName' => 'Hail L', 'meLevel' => 5, 'teLevel' => 10, 'runs' => 200, 'inventionDecryptorTypeId' => InMemoryDecryptors::ATTAINMENT]],
+            excludesInvention: true,
+        ));
+    }
+
+    private function efficienciesAndRunsOfTheManufacturingOf(IndustryProject $project, int $typeId): array
+    {
+        return array_values(array_map(
+            static fn (IndustryProjectBomLine $job): array => [$job->getMeLevel(), $job->getTeLevel(), $job->getRuns()],
+            array_filter($this->jobBomItemsOfActivity($project, 'manufacturing'), static fn (IndustryProjectBomLine $job): bool => $job->getTypeId() === $typeId),
+        ));
+    }
+
     private function projectOfSabreManufacturedInSeparateLinesOfRuns(array $runsOfEachLine): IndustryProject
     {
         $this->givenRecipe(self::SABRE, 'Sabre', [self::TRITANIUM => 4_200], maxProductionLimit: 10, hasCopyActivity: true);

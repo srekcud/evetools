@@ -57,6 +57,27 @@ final class CreateProjectInputValidationTest extends TestCase
         );
     }
 
+    #[Group('issue-1705')]
+    public function testInventionDecryptorOfAnItemIsAPositiveIntegerOrAbsent(): void
+    {
+        $violatedPathsByInventionDecryptor = [];
+        foreach ([34_202, null, 0, -3, '34202', 1.5] as $inventionDecryptorTypeId) {
+            $violatedPathsByInventionDecryptor[var_export($inventionDecryptorTypeId, true)] = $this->violatedPathsOf([$this->ishtarItem(['inventionDecryptorTypeId' => $inventionDecryptorTypeId])]);
+        }
+
+        self::assertSame(
+            [
+                '34202' => [],
+                'NULL' => [],
+                '0' => ['items[0][inventionDecryptorTypeId]'],
+                '-3' => ['items[0][inventionDecryptorTypeId]'],
+                "'34202'" => ['items[0][inventionDecryptorTypeId]'],
+                '1.5' => ['items[0][inventionDecryptorTypeId]'],
+            ],
+            $violatedPathsByInventionDecryptor,
+        );
+    }
+
     #[Group('issue-50')]
     public function testSellStructureSentIsStrictlyPositiveAndAbsentIsAccepted(): void
     {

@@ -1,4 +1,4 @@
-import { enableAutoUnmount, mount, type VueWrapper } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -8,7 +8,7 @@ import ProfitMarginTab from '@/components/industry/ProfitMarginTab.vue'
 import { apiRequest } from '@/services/api'
 import { useIndustryStore } from '@/stores/industry'
 import { useProjectsStore } from '@/stores/industry/projects'
-import type { ProfitMarginResult } from '@/stores/industry/types'
+import type { ProfitMarginInventionOption, ProfitMarginResult } from '@/stores/industry/types'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -54,6 +54,52 @@ const HERON_MARGIN: ProfitMarginResult = {
   warnings: [],
 }
 
+const SABRE_TYPE_ID = 22456
+const SABRE_RUNS = 4
+const ATTAINMENT_TYPE_ID = 34202
+const AUGMENTATION_TYPE_ID = 34203
+
+function inventionOption(decryptorTypeId: number | null, decryptorName: string, me: number, te: number, bestMargin: number): ProfitMarginInventionOption {
+  return {
+    manufacturingJobs: 1,
+    decryptorTypeId,
+    decryptorName,
+    me,
+    te,
+    runs: 10,
+    probability: 0.34,
+    inventionCost: 26_000,
+    totalProductionCost: 131_000,
+    bestMargin,
+    expectedAttempts: null,
+    decryptorCost: null,
+    costPerUnit: null,
+    costPerUnitDelta: null,
+  }
+}
+
+const SABRE_MARGIN: ProfitMarginResult = {
+  ...HERON_MARGIN,
+  typeId: SABRE_TYPE_ID,
+  typeName: 'Sabre',
+  isT2: true,
+  runs: SABRE_RUNS,
+  invention: {
+    baseProbability: 0.34,
+    unknownReason: null,
+    datacores: ['Datacore - Mechanical Engineering'],
+    datacoresCostPerAttempt: null,
+    inventor: null,
+    selectedDecryptorTypeId: null,
+    selectedDecryptorName: 'No Decryptor',
+    options: [
+      inventionOption(null, 'No Decryptor', 2, 4, 8.5),
+      inventionOption(ATTAINMENT_TYPE_ID, 'Attainment Decryptor', 1, 8, 19.69),
+      inventionOption(AUGMENTATION_TYPE_ID, 'Augmentation Decryptor', 0, 6, 11.2),
+    ],
+  },
+}
+
 const CONTAINER = '[data-testid="margin-bridge-actions"]'
 const CREATE_PROJECT = '[data-testid="margin-create-project"]'
 const BUY_VS_BUILD = '[data-testid="margin-buy-vs-build"]'
@@ -72,6 +118,13 @@ function mountActions(result: ProfitMarginResult, meLevel: number) {
     global: { plugins: [i18n, router] },
     props: { result, meLevel },
   })
+}
+
+async function chooseDecryptor(wrapper: VueWrapper, rowLabel: string) {
+  const row = wrapper.findAll('tbody tr').find(candidate => candidate.findAll('td').length === 14 && candidate.text().includes(rowLabel))
+  if (!row) throw new Error(`No decryptor row ${rowLabel}`)
+  await row.trigger('click')
+  await flushPromises()
 }
 
 function mountTab(result: ProfitMarginResult | null, loading = false) {
@@ -130,6 +183,43 @@ describe('Margins bridges', () => {
     }).toEqual({
       intent: { target: 'buy-vs-build', typeId: HERON_TYPE_ID },
       marketHref: `/market?tab=detail&typeId=${HERON_TYPE_ID}`,
+    })
+  })
+
+  it('hands the best decryptor of the analysis to the project when none was chosen', async () => {
+    const wrapper = mountTab(SABRE_MARGIN)
+
+    await control(wrapper, CREATE_PROJECT).trigger('click')
+
+    expect(useIndustryStore().navigationIntent).toMatchObject({
+      target: 'projects',
+      prefill: { typeId: SABRE_TYPE_ID, decryptorTypeId: ATTAINMENT_TYPE_ID, decryptorName: 'Attainment Decryptor' },
+    })
+  })
+
+  it('hands the decryptor chosen in the invention table to the project rather than the best one', async () => {
+    vi.mocked(apiRequest).mockImplementation(endpoint => Promise.resolve(endpoint.startsWith(`/industry/profit-margin/${SABRE_TYPE_ID}`) ? SABRE_MARGIN : null))
+    const wrapper = mountTab(SABRE_MARGIN)
+    await chooseDecryptor(wrapper, 'Augmentation Decryptor')
+
+    await control(wrapper, CREATE_PROJECT).trigger('click')
+
+    expect(useIndustryStore().navigationIntent).toMatchObject({
+      target: 'projects',
+      prefill: { typeId: SABRE_TYPE_ID, decryptorTypeId: AUGMENTATION_TYPE_ID, decryptorName: 'Augmentation Decryptor' },
+    })
+  })
+
+  it('hands no decryptor to the project when No Decryptor was chosen explicitly', async () => {
+    vi.mocked(apiRequest).mockImplementation(endpoint => Promise.resolve(endpoint.startsWith(`/industry/profit-margin/${SABRE_TYPE_ID}`) ? SABRE_MARGIN : null))
+    const wrapper = mountTab(SABRE_MARGIN)
+    await chooseDecryptor(wrapper, en.industry.bpcKitTab.none)
+
+    await control(wrapper, CREATE_PROJECT).trigger('click')
+
+    expect(useIndustryStore().navigationIntent).toEqual({
+      target: 'projects',
+      prefill: { typeId: SABRE_TYPE_ID, typeName: 'Sabre', runs: SABRE_RUNS, me: 2, isT2: true },
     })
   })
 })
