@@ -111,7 +111,7 @@ final class InventionAttemptsTest extends TestCase
         yield '30 runs on 10-run copies: exactly 3' => [30, 10, null, 3];
         yield '1 run on 10-run copies: 1' => [1, 10, null, 1];
         yield '30 runs on 9-run copies: ceil(30 / 9) = 4' => [30, 9, null, 4];
-        yield '30 runs on 9+1-run copies with the decryptor: exactly 3' => [30, 9, self::slightlyImprovingDecryptor(), 3];
+        yield '30 runs on 9+1-run copies with the decryptor: exactly 3' => [30, 9, self::oneExtraRunDecryptor(), 3];
     }
 
     #[Group('issue-1718')]
@@ -191,6 +191,11 @@ final class InventionAttemptsTest extends TestCase
     private static function slightlyImprovingDecryptor(): Decryptor
     {
         return new Decryptor(34204, new Multiplier(1.1), 1, 2, 3);
+    }
+
+    private static function oneExtraRunDecryptor(): Decryptor
+    {
+        return new Decryptor(34205, new Multiplier(1.1), 1, 2, 2);
     }
 
     private static function attainment(): Decryptor

@@ -204,7 +204,7 @@ final class InventionLineExpectedCopiesTest extends TestCase
     #[Group('issue-1718')]
     public function testConfidenceKeepsTheDefaultRelicWhenNoneIsChosen(): void
     {
-        $project = $this->projectManufacturing(self::HAIL_L, 20);
+        $project = $this->projectManufacturing(self::HAIL_L, 40);
         $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 10);
 
         $confidence = $this->expectedCopiesOnRelics()->confidenceOf($project, $line);

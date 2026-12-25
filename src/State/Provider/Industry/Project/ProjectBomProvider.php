@@ -200,6 +200,13 @@ class ProjectBomProvider implements ProviderInterface
         $resource->teLevel = $item->getTeLevel();
         $resource->runs = $item->getRuns();
         $resource->expectedBlueprintCopies = $this->expectedCopies->of($project, $item);
+        $inventionConfidence = $this->expectedCopies->confidenceOf($project, $item);
+        $resource->inventionConfidence = null === $inventionConfidence ? null : [
+            'neededCopies' => $inventionConfidence->neededCopies,
+            'chance' => $inventionConfidence->chance,
+            'attemptsFor80' => $inventionConfidence->attemptsForEightyPercent,
+            'attemptsFor90' => $inventionConfidence->attemptsForNinetyPercent,
+        ];
         $resource->isFulfilled = $fulfillments->isFulfilled($item);
         $resource->jobMatches = array_values($item->getJobMatches()->map(
             static function (IndustryProjectJobMatch $match) use ($project, $viewer, $locationsByJobId): array {
