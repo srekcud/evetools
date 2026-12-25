@@ -33,11 +33,7 @@ final readonly class ProjectInventionComparator
 
         $decryptors = null;
         $entries = [];
-        foreach ($project->getItems() as $product) {
-            if (null === $this->inventions->inventionOf($product->getTypeId())) {
-                continue;
-            }
-
+        foreach ($this->inventedProductsOf($project) as $product) {
             $invention = $this->profitMargin->analyzeInvention(
                 $product->getTypeId(),
                 $product->getRuns(),
@@ -54,6 +50,36 @@ final readonly class ProjectInventionComparator
         }
 
         return $entries;
+    }
+
+    /**
+     * @return list<IndustryProjectProduct> one per invented product type, at the total runs of its lines, in the order of its first line
+     */
+    private function inventedProductsOf(IndustryProject $project): array
+    {
+        $productsByTypeId = [];
+        foreach ($project->getItems() as $line) {
+            if (null === $this->inventions->inventionOf($line->getTypeId())) {
+                continue;
+            }
+
+            $first = $productsByTypeId[$line->getTypeId()] ?? null;
+            if (null === $first) {
+                $productsByTypeId[$line->getTypeId()] = (new IndustryProjectProduct())
+                    ->setTypeId($line->getTypeId())
+                    ->setTypeName($line->getTypeName())
+                    ->setRuns($line->getRuns())
+                    ->setMeLevel($line->getMeLevel())
+                    ->setTeLevel($line->getTeLevel())
+                    ->setInventionSourceTypeId($line->getInventionSourceTypeId())
+                    ->setInventionDecryptorTypeId($line->getInventionDecryptorTypeId());
+                continue;
+            }
+
+            $first->setRuns($first->getRuns() + $line->getRuns());
+        }
+
+        return array_values($productsByTypeId);
     }
 
     /**
