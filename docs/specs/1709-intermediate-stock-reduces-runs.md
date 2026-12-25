@@ -36,7 +36,7 @@ R8. **Pas de réduction** (chiffres persistés, comportement actuel) si le conta
 R9. **Surfaces** (une seule source, `ProjectContainerFulfillment`, une fois par requête) :
 - `GET /industry/projects/{id}/bom` : `requiredQuantity`, `runs`, `estimatedTotal`, `fulfilledQuantity`, `remainingQuantity`, `fulfillmentPercent`, `isFulfilled`, `freeQuantity`, `unclaimedQuantity`, `unclaimedValue`. Aucun champ ajouté, front inchangé (D6).
 - Cockpit du projet (`ProjectCockpitInputFactory`) : `CockpitBomLine` reçoit requis et runs nets, runs comptés plafonnés aux runs nets. Les compteurs de phase et la prochaine action suivent.
-- `GET /material-sourcing`, nœuds de la chaîne (reste), actions placées `SourceMaterialActions`, et `LaunchJobActions` (runs à lancer = runs nets − runs comptés).
+- `GET /material-sourcing`, actions placées `SourceMaterialActions`, et `LaunchJobActions` (runs à lancer = runs nets − runs comptés).
 
 ## Exemples (golden SDE, `BuildsProjectServiceOnGoldenSde`)
 
@@ -76,7 +76,7 @@ Aucune assertion contredite attendue. Constructeurs à adapter (harnais) : `Proj
 
 ## Hors périmètre
 
-Quantités par station et étapes de transport (`StationQuantityCalculator`, modifié en parallèle par #1721), Atelier (`GET /industry/actions`), `RemainingBomCost` et prévision de vente, runs affichés par la chaîne, lignes de copie et d'invention d'un intermédiaire couvert (#1719, #1720), stock d'un produit final, gardes d'écriture (`UnclaimedStockGuard`, `ProjectContributionService::submit`), persistance de la réduction.
+Quantités par station et étapes de transport (`StationQuantityCalculator`, modifié en parallèle par #1721), Atelier (`GET /industry/actions`), `RemainingBomCost` et prévision de vente, runs et requis affichés par les nœuds de la chaîne (`ProjectChainBuilder` lit encore le requis persisté, issue de suite), lignes de copie et d'invention d'un intermédiaire couvert (#1719, #1720), stock d'un produit final, gardes d'écriture (`UnclaimedStockGuard`, `ProjectContributionService::submit`), persistance de la réduction.
 
 ## Décisions (mode nuit)
 
@@ -89,7 +89,7 @@ Quantités par station et étapes de transport (`StationQuantityCalculator`, mod
 - D7. Le second plan ne se calcule que s'il y a quelque chose à réduire (coût d'un plan par requête).
 - D8. Stations hors lot : issue de suite à créer après #1721 (sinon BOM et Transport divergent).
 
-## Glossaire (proposé, non appliqué)
+## Glossaire
 
 - **Stock externe d'un intermédiaire** (External intermediate stock) : R2. `ProjectStockNetting`.
 - **Plan net** (Netted plan) : plan du projet dont le stock de départ de chaque intermédiaire est `max(apports d'intermédiaire, stock externe)` (R3), calculé à la lecture.

@@ -22,6 +22,10 @@ Mode nuit (2026-11-11) : spec rédigée sans gate, décisions D1 à D3 de `.clau
 12. **Valorisation** : inchangée (`resolveMaterialValue`, prix Jita du jour d'apport, `DEPOSIT_DAY_PERCENTILE`). Le coût du projet compte l'apport à cette valeur.
 13. **Brouillon et statuts** : projet terminé = pas de recalcul (`buildBom` lève déjà). Autres statuts : recalcul identique.
 
+## Complété par #1709
+
+Le stock de départ de la règle 2 ne vient que des apports d'intermédiaire approuvés et reste persisté dans la BOM. `docs/specs/1709-intermediate-stock-reduces-runs.md` ajoute, à la lecture seulement, un plan net dont le stock de départ d'un intermédiaire est `max(apports, stock externe du container)` : le champ `runs` de `GET /bom` (et `requiredQuantity`) affiche alors les valeurs nettes, les runs et requis persistés (règles 4 à 7) ne changent pas.
+
 ## Exemples chiffrés (golden SDE, `tests/Fixtures/Golden/sde-blueprint-recipes.json`)
 
 Projet solo : 1 run de Fernite Carbide (réaction, 10 000 unités par run, ME/TE 0) ; son composant Hydrogen Fuel Block (manufacturing, ME 10 TE 20) est la demande `D` du plan de base (lue sur le plan sans stock, à fixer par le test-writer depuis le harnais `GroupIndustryBomGoldenCharacterizationTest`, constantes `FERNITE_CARBIDE`, `HYDROGEN_FUEL_BLOCK`).
