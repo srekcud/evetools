@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiRequest } from '@/services/api'
-import { createSharedInFlightReads } from './sharedInFlightReads'
+import { createSharedInFlightReads, type SharedReadOptions } from './sharedInFlightReads'
 import type {
   AllocateUnclaimedStockInput,
   GroupMember,
@@ -21,8 +21,18 @@ import type {
   WalletRefreshResult,
 } from './types'
 
+function createLatestRequest(): { begin: () => number, isLatest: (request: number) => boolean } {
+  let latest = 0
+  return { begin: () => ++latest, isLatest: request => request === latest }
+}
+
 export const useGroupProjectStore = defineStore('group-project', () => {
   const shareRead = createSharedInFlightReads()
+  const latestProjectDetailRequest = createLatestRequest()
+  const latestBomRequest = createLatestRequest()
+  const latestCockpitRequest = createLatestRequest()
+  const latestContainerVerificationRequest = createLatestRequest()
+  let containerVerificationProjectId: string | null = null
   const myProjects = ref<GroupProject[]>([])
   const availableProjects = ref<GroupProject[]>([])
   const projectOverviews = ref<ProjectOverview[]>([])
@@ -84,60 +94,76 @@ export const useGroupProjectStore = defineStore('group-project', () => {
     return failure
   }
 
-  function fetchProjectDetail(id: string): Promise<void> {
-    return shareRead('fetchProjectDetail:' + id, () => readProjectDetail(id))
+  function fetchProjectDetail(id: string, options?: SharedReadOptions): Promise<void> {
+    return shareRead('fetchProjectDetail:' + id, () => readProjectDetail(id), options)
   }
 
   async function readProjectDetail(id: string): Promise<void> {
+    const request = latestProjectDetailRequest.begin()
     loading.value = true
     error.value = null
     try {
-      currentProject.value = await apiRequest<GroupProject>(`/industry/projects/${id}`)
+      const detail = await apiRequest<GroupProject>(`/industry/projects/${id}`)
+      if (latestProjectDetailRequest.isLatest(request)) currentProject.value = detail
     } catch (e) {
-      error.value = e instanceof Error ? e.message : 'Failed to fetch project'
+      if (latestProjectDetailRequest.isLatest(request)) error.value = e instanceof Error ? e.message : 'Failed to fetch project'
     } finally {
-      loading.value = false
+      if (latestProjectDetailRequest.isLatest(request)) loading.value = false
     }
   }
 
-  function fetchBom(projectId: string): Promise<void> {
-    return shareRead('fetchBom:' + projectId, () => readBom(projectId))
+  function fetchBom(projectId: string, options?: SharedReadOptions): Promise<void> {
+    return shareRead('fetchBom:' + projectId, () => readBom(projectId), options)
   }
 
   async function readBom(projectId: string): Promise<void> {
+    const request = latestBomRequest.begin()
     bomLoading.value = true
     try {
-      bomItems.value = await apiRequest<BomItem[]>(`/industry/projects/${projectId}/bom`)
+      const lines = await apiRequest<BomItem[]>(`/industry/projects/${projectId}/bom`)
+      if (latestBomRequest.isLatest(request)) bomItems.value = lines
     } catch (e) {
-      error.value = e instanceof Error ? e.message : 'Failed to fetch BOM'
+      if (latestBomRequest.isLatest(request)) error.value = e instanceof Error ? e.message : 'Failed to fetch BOM'
     } finally {
-      bomLoading.value = false
+      if (latestBomRequest.isLatest(request)) bomLoading.value = false
     }
   }
 
-  function fetchCockpit(projectId: string): Promise<void> {
-    return shareRead('fetchCockpit:' + projectId, () => readCockpit(projectId))
+  function fetchCockpit(projectId: string, options?: SharedReadOptions): Promise<void> {
+    return shareRead('fetchCockpit:' + projectId, () => readCockpit(projectId), options)
   }
 
   async function readCockpit(projectId: string): Promise<void> {
+    const request = latestCockpitRequest.begin()
     cockpitError.value = null
     try {
-      cockpit.value = await apiRequest<ProjectCockpit>(`/industry/projects/${projectId}/cockpit`)
+      const read = await apiRequest<ProjectCockpit>(`/industry/projects/${projectId}/cockpit`)
+      if (latestCockpitRequest.isLatest(request)) cockpit.value = read
     } catch (e) {
-      cockpit.value = null
-      cockpitError.value = e instanceof Error ? e.message : 'Failed to fetch cockpit'
+      if (latestCockpitRequest.isLatest(request)) {
+        cockpit.value = null
+        cockpitError.value = e instanceof Error ? e.message : 'Failed to fetch cockpit'
+      }
     }
   }
 
   async function fetchContainerVerification(projectId: string): Promise<void> {
+    const request = latestContainerVerificationRequest.begin()
+    if (containerVerificationProjectId !== projectId) {
+      containerVerificationProjectId = projectId
+      containerVerification.value = []
+    }
     containerVerificationFailed.value = false
     try {
-      containerVerification.value = await apiRequest<ContainerVerification[]>(
+      const verification = await apiRequest<ContainerVerification[]>(
         `/industry/projects/${projectId}/container-verification`,
       )
+      if (latestContainerVerificationRequest.isLatest(request)) containerVerification.value = verification
     } catch (e) {
-      containerVerificationFailed.value = true
-      error.value = e instanceof Error ? e.message : 'Failed to verify container'
+      if (latestContainerVerificationRequest.isLatest(request)) {
+        containerVerificationFailed.value = true
+        error.value = e instanceof Error ? e.message : 'Failed to verify container'
+      }
     }
   }
 
