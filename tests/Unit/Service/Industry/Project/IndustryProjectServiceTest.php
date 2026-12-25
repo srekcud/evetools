@@ -1017,7 +1017,7 @@ final class IndustryProjectServiceTest extends TestCase
 
     #[Group('issue-337')]
     #[Group('issue-524')]
-    public function testCopyForTheInventionOfAnInventedProductIsPlannedInTheCopyStructureWhileTheInventionHasNone(): void
+    public function testCopyForTheInventionOfAnInventedProductAndTheInventionAreBothPlannedInTheCopyStructure(): void
     {
         $this->givenOwnerStructuresInHisFavoriteManufacturingSystemAndAnotherSystem();
         $this->givenInventedProducts();
@@ -1029,8 +1029,28 @@ final class IndustryProjectServiceTest extends TestCase
         $this->assertSame(
             [
                 [self::DEPLETED_URANIUM_L, 'copy', 'blueprint', self::RAITARU_ID, 'best_in_favorite_system'],
-                [self::HAIL_L, 'invention', 'blueprint', null, null],
+                [self::HAIL_L, 'invention', 'blueprint', self::RAITARU_ID, 'best_in_favorite_system'],
                 [self::HAIL_L, 'manufacturing', 'final', self::RAITARU_ID, 'best_in_favorite_system'],
+            ],
+            $this->plannedStructuresOfJobLines($project),
+        );
+    }
+
+    #[Group('issue-1720')]
+    public function testInventionOfAnOwnerWhoseOnlyStructureIsARefineryIsPlannedWithoutStructureLikeItsCopy(): void
+    {
+        $this->ownerStructures = [ProductionStructures::tatara(self::TATARA_ID, SecurityClass::NullSec, self::REFINERY_SYSTEM_ID)];
+        $this->givenInventedProducts();
+        $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 40);
+        $project = $this->projectWithItems([[self::HAIL_L, 'Hail L', 3]]);
+
+        $this->service()->buildBom($project, $this->createUser());
+
+        $this->assertSame(
+            [
+                [self::DEPLETED_URANIUM_L, 'copy', 'blueprint', null, 'not_configured'],
+                [self::HAIL_L, 'invention', 'blueprint', null, 'not_configured'],
+                [self::HAIL_L, 'manufacturing', 'final', null, 'not_configured'],
             ],
             $this->plannedStructuresOfJobLines($project),
         );
@@ -1094,7 +1114,7 @@ final class IndustryProjectServiceTest extends TestCase
                 [self::DEPLETED_URANIUM_L, 'copy', 'blueprint', self::RAITARU_ID, 'best_configured'],
                 [self::THRASHER, 'copy', 'blueprint', self::RAITARU_ID, 'best_configured'],
                 [self::THRASHER, 'manufacturing', 'final', self::RAITARU_ID, 'best_configured'],
-                [self::HAIL_L, 'invention', 'blueprint', null, null],
+                [self::HAIL_L, 'invention', 'blueprint', self::RAITARU_ID, 'best_configured'],
                 [self::HAIL_L, 'manufacturing', 'final', self::RAITARU_ID, 'best_configured'],
             ],
             $this->plannedStructuresOfJobLines($project),

@@ -17,7 +17,7 @@ Preuves vérifiées (`git log -S JOB_GROUPS` : seul 7c045ce5c, #1294, exclusion 
 
 ## Règles
 
-R1. **Station d'une ligne blueprint.** Même règle que #1294 R2 : `plannedStructureId` → `locationId` de la configuration du propriétaire ; sinon station non résolue (`station_unresolved`). Une ligne d'invention tombe donc aujourd'hui en station non résolue (D1).
+R1. **Station d'une ligne blueprint.** Même règle que #1294 R2 : `plannedStructureId` → `locationId` de la configuration du propriétaire ; sinon station non résolue (`station_unresolved`). Une ligne d'invention tombait donc en station non résolue (D1) ; depuis #1720 elle reçoit la structure prévue des copies.
 
 R2. **Ligne de copie.** Demande à sa station 1 BPO du blueprint copié (`typeId` du blueprint qui fabrique le produit de la ligne). Un BPO par type de blueprint et par station, quel que soit le nombre de lignes de copie. Le BPO n'est jamais consommé (`consumed = 0`, job démarré ou non).
 

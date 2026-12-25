@@ -590,6 +590,30 @@ final class ProjectChainBuilderTest extends TestCase
         );
     }
 
+    #[Group('issue-1720')]
+    public function testInventionNodeShowsTheStructurePlannedForItsLine(): void
+    {
+        $this->invention->setPlannedStructureId(self::OSTINGELE_RAITARU_ID)->setPlannedStructureStatus('best_in_favorite_system');
+
+        $chain = $this->chainOfHammerheads(structureNamesById: [self::OSTINGELE_RAITARU_ID => self::OSTINGELE_RAITARU_NAME]);
+
+        self::assertSame(['name' => self::OSTINGELE_RAITARU_NAME, 'status' => 'best_in_favorite_system'], $this->node($chain, self::INVENTION_LINE_ID)->plannedStructure);
+    }
+
+    #[Group('issue-1720')]
+    public function testInventionNodeWithoutPlannedStatusHasNoPlannedStructure(): void
+    {
+        self::assertNull($this->node($this->chainOfHammerheads(), self::INVENTION_LINE_ID)->plannedStructure);
+    }
+
+    #[Group('issue-1720')]
+    public function testInventionNodePlannedWithoutConfiguredStructureHasNoPlannedStructure(): void
+    {
+        $this->invention->setPlannedStructureId(null)->setPlannedStructureStatus('not_configured');
+
+        self::assertNull($this->node($this->chainOfHammerheads(), self::INVENTION_LINE_ID)->plannedStructure);
+    }
+
     public function testLinePlannedWithoutConfiguredStructureHasNoPlannedStructure(): void
     {
         $this->product->setPlannedStructureId(null)->setPlannedStructureStatus('not_configured');

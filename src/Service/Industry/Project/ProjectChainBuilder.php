@@ -20,6 +20,7 @@ use App\Industry\Domain\Runs;
 final readonly class ProjectChainBuilder
 {
     private const string ACTIVITY_COPY = 'copy';
+
     private const string STAGE_BLUEPRINT = 'blueprint';
     private const string STAGE_MATERIAL = 'material';
     private const string STAGE_COMPONENT = 'component';
@@ -297,7 +298,7 @@ final readonly class ProjectChainBuilder
             $this->suppliersOf($approvedContributions),
             $jobs,
             $this->structuresOf($jobs),
-            \in_array($stage, [self::STAGE_COMPONENT, self::STAGE_PRODUCT], true) || null !== $plannedCopyDuration ? $this->plannedStructureOf($line, $structureNamesById) : null,
+            \in_array($stage, [self::STAGE_COMPONENT, self::STAGE_PRODUCT], true) || null !== $plannedCopyDuration || IndustryProjectBomLine::ACTIVITY_INVENTION === $line->getActivityType() ? $this->plannedStructureOf($line, $structureNamesById) : null,
             null,
             null,
             match ($stage) {
