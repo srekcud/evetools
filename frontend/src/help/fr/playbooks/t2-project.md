@@ -23,7 +23,7 @@ Ce que vous lisez :
 - Quatre cartes : « Cout total » (avec « par unite »), « Meilleur prix de vente », « Profit » et « Marge ». Les trois dernières portent sur le meilleur lieu de vente, nommé sous la carte « Marge ».
 - Le tableau « Comparaison prix de vente » : une ligne par lieu qui a un prix (Jita, votre structure de marché en « sous-enchere » puis en « vente instantanee », The Forge en « contrat »), avec « Prix unitaire », « Revenu », « Frais », « Profit », « Marge » et « Volume quotidien ».
 - « Où vendre » compare Jita et votre structure : prix, volume, frais, « Net / u » et « Pour tout vendre ».
-- Pour un T2, le panneau d'invention (« Impact du decrypteur sur le profit ») : choix de l'« Inventeur » (votre personnage principal au départ, ou « Sans competences »), puis une ligne par décrypteur (« Aucun » compris) avec probabilité, « Tentatives », « Jobs », « Cout / unite » et « Meilleure marge ». Cliquer sur une ligne choisit ce décrypteur et relance l'analyse. Ce choix ne sert qu'à comparer : il n'est pas enregistré dans le projet.
+- Pour un T2, le panneau d'invention (« Impact du decrypteur sur le profit ») : choix de l'« Inventeur » (votre personnage principal au départ, ou « Sans competences »), puis une ligne par décrypteur (« Aucun » compris) avec probabilité, « Tentatives », « Jobs », « Cout / unite » et « Meilleure marge ». Cliquer sur une ligne choisit ce décrypteur et relance l'analyse. « Créer un projet » transmet au projet le décrypteur choisi dans le tableau (le meilleur si vous n'en avez choisi aucun), qui l'enregistre sur la ligne d'invention.
 - En dessous : « Detail des couts materiaux » (prix « Prix moyens ponderes Jita »), « Cout d'installation » par job, et « Resume des couts ».
 
 Si un prix, un cost index, une taxe d'installation ou les compétences de l'inventeur manquent, le coût total s'affiche « Inconnu » avec sa cause, et le tableau de comparaison est remplacé par cette cause. Si les frais de vente sont inconnus, l'en-tête du tableau affiche « Frais inconnus », un bandeau en donne la cause, et « Frais », « Profit » et « Marge » valent « Inconnu ». Aucune de ces valeurs n'est un zéro.
@@ -34,7 +34,7 @@ D'où viennent les chiffres : [coût d'un job](/help?page=calculations/job-cost)
 
 Au-dessus des résultats, cliquez sur « Créer le projet ». Vous arrivez sur « Projets » avec la fenêtre « Nouveau projet de groupe » déjà remplie (le titre dit « de groupe » même pour un projet seul). Vous pouvez aussi ouvrir « Projets » et cliquer sur « Nouveau projet ».
 
-1. Dans le tableau des items, contrôlez le produit, « ME », « TE » et « Runs ». Le ME vient de l'analyse. Le TE est à 4 pour un T2, quel que soit le décrypteur : corrigez-le si votre BPC T2 est différent.
+1. Dans le tableau des items, contrôlez le produit, « ME », « TE » et « Runs ». Le ME vient de l'analyse. Avec un décrypteur, le ME et le TE sont ceux du BPC obtenu (2 et 4 plus ses modificateurs) et le serveur les applique ; sans décrypteur, corrigez-les si votre BPC T2 est différent.
 2. « Nom » est facultatif.
 3. « Projet privé » est coché par défaut : le projet n'apparaît pas dans la découverte de la corporation. Laissez-le ainsi si vous travaillez seul.
 4. « Usage personnel (pas de vente) » : ne le cochez que si vous ne vendez pas. Le projet montre alors un coût par unité à la place du profit, et ce choix ne se change plus après la création.

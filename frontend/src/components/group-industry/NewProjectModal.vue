@@ -221,6 +221,8 @@ type ProjectItem = {
   runs: number
   blueprintSource?: 'owned' | 'assumed'
   inventionSourceTypeId?: number
+  inventionDecryptorTypeId?: number
+  inventionDecryptorName?: string
 }
 const items = ref<ProjectItem[]>([])
 
@@ -390,6 +392,9 @@ function applyPrefill() {
     meLevel: props.prefill.me ?? DEFAULT_PREFILL_LEVEL,
     teLevel: props.prefill.te ?? (props.prefill.isT2 ? INVENTED_BLUEPRINT_TIME_EFFICIENCY : DEFAULT_PREFILL_LEVEL),
     runs: props.prefill.runs ?? DEFAULT_PREFILL_RUNS,
+    ...(props.prefill.decryptorTypeId == null
+      ? {}
+      : { inventionDecryptorTypeId: props.prefill.decryptorTypeId, inventionDecryptorName: props.prefill.decryptorName }),
   }]
   blacklistTypeIds.value = props.prefill.excludedTypeIds ?? []
 }
@@ -617,6 +622,7 @@ async function handleCreate() {
       teLevel: i.teLevel,
       runs: i.runs,
       inventionSourceTypeId: i.inventionSourceTypeId,
+      inventionDecryptorTypeId: excludesInvention.value ? undefined : i.inventionDecryptorTypeId,
     })),
     containerNames: containerNamesInForm.value.length > 0 ? containerNamesInForm.value : undefined,
     blacklistCategoryKeys: blacklistCategories.value
@@ -995,6 +1001,11 @@ function handleClose() {
                         ]"
                       >{{ t(`groupIndustry.modals.newProject.blueprintSource.${item.blueprintSource}`) }}</span>
                     </div>
+                    <p
+                      v-if="item.inventionDecryptorTypeId !== undefined"
+                      :data-testid="`item-decryptor-${item.typeId}`"
+                      class="mt-1 text-xs text-slate-500"
+                    >{{ t('groupIndustry.modals.newProject.inventionDecryptor', { name: item.inventionDecryptorName ?? item.inventionDecryptorTypeId }) }}</p>
                     <label v-if="relicsOf(item.typeId).length > 0" class="mt-1 flex items-center gap-1 text-xs text-slate-500">{{ t('industry.margins.relicLabel') }}:
                       <select
                         :data-testid="`item-relic-select-${item.typeId}`"

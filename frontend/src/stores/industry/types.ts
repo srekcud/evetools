@@ -641,7 +641,7 @@ export type SlotTrackerData = {
 }
 
 // Cross-tab navigation intent for the Industry cockpit
-export type ProjectPrefill = { typeId: number; typeName: string; runs?: number; me?: number; te?: number; isT2?: boolean; excludedTypeIds?: number[] }
+export type ProjectPrefill = { typeId: number; typeName: string; runs?: number; me?: number; te?: number; isT2?: boolean; excludedTypeIds?: number[]; decryptorTypeId?: number | null; decryptorName?: string }
 
 export type ProjectPrefillItem = { typeId: number; typeName: string; meLevel: number; teLevel: number; runs: number; blueprintSource?: 'owned' | 'assumed' }
 

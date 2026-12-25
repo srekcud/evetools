@@ -23,7 +23,7 @@ What you read:
 - Four cards: "Total Cost" (with "Per unit"), "Best Sell Price", "Profit" and "Margin". The last three are for the best sell venue, named under the "Margin" card.
 - The "Sell Price Comparison" table: one row per venue that has a price (Jita, your market structure as "undercut" then "instant sell", The Forge as "contract"), with "Unit Price", "Revenue", "Fees", "Profit", "Margin" and "Daily Volume".
 - "Where to sell" compares Jita and your structure: price, volume, fees, "Net / unit" and "To sell everything".
-- For a T2, the invention panel ("Decryptor Impact on Profit"): pick the "Inventor" (your main character by default, or "Without skills"), then one row per decryptor ("None" included) with probability, "Attempts", "Jobs", "Cost / unit" and "Best Margin". Clicking a row picks that decryptor and reruns the analysis. That choice is only for comparing: it is not saved in the project.
+- For a T2, the invention panel ("Decryptor Impact on Profit"): pick the "Inventor" (your main character by default, or "Without skills"), then one row per decryptor ("None" included) with probability, "Attempts", "Jobs", "Cost / unit" and "Best Margin". Clicking a row picks that decryptor and reruns the analysis. "Create project" hands the decryptor picked in the table (the best one if you picked none) to the project, which saves it on the invention line.
 - Below: "Material Cost Breakdown" (prices "Prices from Jita weighted average"), "Job Install Cost" per job, and "Cost Summary".
 
 If a price, a cost index, a facility tax or the inventor's skills are missing, the total cost shows "Unknown" with its cause, and the comparison table is replaced by that cause. If the sales fees are unknown, the table header shows "Unknown fees", a banner gives the cause, and "Fees", "Profit" and "Margin" read "Unknown". None of these values is a zero.
@@ -34,7 +34,7 @@ Where the numbers come from: [job cost](/help?page=calculations/job-cost), [weig
 
 Above the results, click "Create project". You land on "Projects" with the "New Group Project" window already filled in (the title says "Group" even for a project you run alone). You can also open "Projects" and click "New Project".
 
-1. In the items table, check the product, "ME", "TE" and "Runs". The ME comes from the analysis. The TE is 4 for a T2, whatever the decryptor: fix it if your T2 BPC is different.
+1. In the items table, check the product, "ME", "TE" and "Runs". The ME comes from the analysis. With a decryptor, ME and TE are those of the BPC it gives (2 and 4 plus its modifiers) and the server applies them; without one, fix them if your T2 BPC is different.
 2. "Name" is optional.
 3. "Private project" is ticked by default: the project does not appear in the corporation's discovery list. Leave it that way if you work alone.
 4. "Personal use (not sold)": tick it only if you will not sell. The project then shows a cost per unit instead of the profit, and this choice cannot be changed after creation.

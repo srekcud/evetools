@@ -5898,6 +5898,7 @@
         "personalUseLabel": "Personal use (not sold)",
         "personalUseHint": "No sale: the finances show the cost per unit instead of the profit.",
         "outsideFavoriteLabel": "Accept structures outside favorite systems",
+        "inventionDecryptor": "Decryptor: {name}",
         "excludeInventionLabel": "Exclude the invention",
         "excludeInventionHint": "The T2 BPCs are to be provided: no invention, T1 copy or datacores in the plan.",
         "minimumSavingLabel": "Minimum saving",

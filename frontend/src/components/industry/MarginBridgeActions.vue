@@ -2,11 +2,12 @@
 import { useI18n } from 'vue-i18n'
 import { useTypeNames } from '@/composables/useTypeNames'
 import { useIndustryStore } from '@/stores/industry'
-import type { ProfitMarginResult } from '@/stores/industry/types'
+import type { ProfitMarginInventionOption, ProfitMarginResult } from '@/stores/industry/types'
 
 const props = defineProps<{
   result: ProfitMarginResult
   meLevel: number
+  decryptor?: ProfitMarginInventionOption | null
 }>()
 
 const { t } = useI18n()
@@ -22,6 +23,13 @@ function createProject(): void {
       runs: props.result.runs,
       me: props.meLevel,
       isT2: props.result.isT2,
+      ...(props.decryptor?.decryptorTypeId == null
+        ? {}
+        : {
+            te: props.decryptor.te,
+            decryptorTypeId: props.decryptor.decryptorTypeId,
+            decryptorName: props.decryptor.decryptorName,
+          }),
     },
   }
 }
