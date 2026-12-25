@@ -8,8 +8,10 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Industry\Application\Decryptors;
 use App\Industry\Application\InventionCatalog;
+use App\Industry\Domain\Decryptor;
 use App\Industry\Domain\InventionAttempts;
 use App\Industry\Domain\InventionCopiesConfidence;
+use App\Industry\Domain\Runs;
 
 final readonly class InventionLineExpectedCopies
 {
@@ -22,13 +24,70 @@ final readonly class InventionLineExpectedCopies
     public function of(IndustryProject $project, IndustryProjectBomLine $line): ?float
     {
         $attempts = $line->getRuns();
-        if (IndustryProjectBomLine::ACTIVITY_INVENTION !== $line->getActivityType() || null === $attempts) {
+        if (null === $attempts) {
+            return null;
+        }
+        $resolved = $this->resolve($project, $line);
+        if (null === $resolved) {
+            return null;
+        }
+
+        return InventionAttempts::expectedBlueprintCopies($attempts, $resolved['baseProbability'], $resolved['decryptor']);
+    }
+
+    public function confidenceOf(IndustryProject $project, IndustryProjectBomLine $line): ?InventionCopiesConfidence
+    {
+        $attempts = $line->getRuns();
+        if (null === $attempts) {
+            return null;
+        }
+        $resolved = $this->resolve($project, $line);
+        if (null === $resolved) {
+            return null;
+        }
+
+        $runsToInvent = $this->runsToInvent($project, $line->getTypeId());
+        if (0 === $runsToInvent) {
+            return null;
+        }
+
+        return InventionAttempts::copiesConfidence(
+            $attempts,
+            new Runs($runsToInvent),
+            $resolved['baseRuns'],
+            $resolved['baseProbability'],
+            $resolved['decryptor'],
+        );
+    }
+
+    private function runsToInvent(IndustryProject $project, int $productTypeId): int
+    {
+        $manufacturingRuns = 0;
+        foreach ($project->getBomItems() as $bomLine) {
+            $lineRuns = $bomLine->getRuns();
+            if (null !== $lineRuns && IndustryProjectBomLine::ACTIVITY_MANUFACTURING === $bomLine->getActivityType() && $bomLine->getTypeId() === $productTypeId) {
+                $manufacturingRuns += $lineRuns;
+            }
+        }
+
+        $declaredRunsByProductTypeId = $project->declaredRunsByProductTypeId();
+        $declaredRuns = \array_key_exists($productTypeId, $declaredRunsByProductTypeId) ? $declaredRunsByProductTypeId[$productTypeId] : 0;
+
+        return $manufacturingRuns - min($declaredRuns, $manufacturingRuns);
+    }
+
+    /**
+     * @return array{baseProbability: float, baseRuns: int, decryptor: ?Decryptor}|null
+     */
+    private function resolve(IndustryProject $project, IndustryProjectBomLine $line): ?array
+    {
+        if (IndustryProjectBomLine::ACTIVITY_INVENTION !== $line->getActivityType()) {
             return null;
         }
 
         $relicTypeId = $project->inventionSourcesByProductTypeId()[$line->getTypeId()] ?? null;
-        $baseProbability = $this->inventions->inventionOf($line->getTypeId(), $relicTypeId)?->baseProbability;
-        if (null === $baseProbability || $baseProbability <= 0.0) {
+        $recipe = $this->inventions->inventionOf($line->getTypeId(), $relicTypeId);
+        if (null === $recipe || null === $recipe->baseProbability || $recipe->baseProbability <= 0.0) {
             return null;
         }
 
@@ -38,11 +97,6 @@ final readonly class InventionLineExpectedCopies
             return null;
         }
 
-        return InventionAttempts::expectedBlueprintCopies($attempts, $baseProbability, $decryptor);
-    }
-
-    public function confidenceOf(IndustryProject $project, IndustryProjectBomLine $line): ?InventionCopiesConfidence
-    {
-        return new InventionCopiesConfidence(0, -1.0, 0, 0);
+        return ['baseProbability' => $recipe->baseProbability, 'baseRuns' => $recipe->baseRuns->value, 'decryptor' => $decryptor];
     }
 }
