@@ -27,6 +27,8 @@ R4. **Station d'un asset.** Remonter la chaîne `locationId` parmi les assets vi
 
 R5. **Container sans lieu.** Lu par son nom seul, toutes stations confondues (comportement de #1292 R1 et de #801), sans résolution de station : `known` si trouvé, sinon `container_not_found`, `container_in_hidden_division` ou `corporation_assets_stale` ; `locationId = null` dans la lecture. Disparaît avec la migration #1320.
 
+> Modifié par #1713 (`docs/specs/1713-unlocated-container-read-by-station.md`) : R5 reste la règle de `of()` et de `container-readings`. `byStation()` lit un container sans lieu par station (une lecture par station où se trouve un asset de ce nom, `station_unresolved` sans lieu pour un asset non résolu, aucune lecture si introuvable).
+
 R6. **Lecture seule, sans effet de bord.** Une lecture ne modifie rien, n'appelle pas l'ESI (cache d'assets seulement), ne publie rien sur Mercure (aucune action asynchrone) et ne touche pas aux appelants existants : `containerStockOf`, `containerScopeOf`, `verifyContainer`, `ContainerDeliveryConfirmer`, `IntermediateStockProposer`, `T2BlueprintCopyProposer`, `ProjectJobLocationResolver` gardent leur comportement et leurs tests (leur bascule sur la lecture par station est #1294 et #1166/#1167/#1168).
 
 R7. **Ressource.** `GET /industry/projects/{projectId}/container-readings` (`ProjectContainerReadingResource`, `Link` vers `IndustryProjectResource`, `paginationEnabled: false`, `skip_null_values: false`) : une entrée par lecture (R1), `contents` sérialisé en `items: [{typeId, typeName, quantity}]` ou `null`. Calculée à chaque lecture, rien de persisté.
