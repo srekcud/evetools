@@ -337,7 +337,7 @@ const router = createRouter({
     {
       path: '/industry/projects/:id',
       name: 'industry-project',
-      component: () => import('@/views/GroupIndustry/GroupIndustryDetail.vue'),
+      component: () => import('@/views/GroupIndustry/GroupIndustryProjectPage.vue'),
       meta: { requiresAuth: true },
     },
     {

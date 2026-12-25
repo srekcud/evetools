@@ -5,7 +5,7 @@ import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import { useSyncStore } from '@/stores/sync'
 import { useAuthStore } from '@/stores/auth'
 import { legsViewOf } from '@/components/group-industry/companionLegs'
-import { projectDisplayNameOf } from '@/components/group-industry/projectDisplayName'
+import { ongoingProjectChoices, type ProjectChoice } from '@/components/group-industry/projectChoices'
 import { useUnassignedJobsStore } from './unassignedJobs'
 import { useProjectPreloadStore, type ProjectSnapshot } from './projectPreload'
 import type { BomItem, CharacterLocationRead, ChainNode, GroupMember, GroupProject, IntermediateStockProposal, PlacedAction, ProjectChain, ProjectCockpit, ProjectPriceAlert, ProjectSellOrder, ProjectStationTransfer, ProjectTransportLegs } from './types'
@@ -17,7 +17,7 @@ const TRANSFER_EVENT = 'station_transfer_changed'
 const MATERIAL_CONTRIBUTION = 'material'
 const COMPLETED_PROJECT_STATUS = 'completed'
 
-export type ProjectChoice = { id: string; name: string }
+export type { ProjectChoice }
 
 export const useGroupCompanionStore = defineStore('group-companion', () => {
   const projectId = ref<string | null>(null)
@@ -33,9 +33,7 @@ export const useGroupCompanionStore = defineStore('group-companion', () => {
   const stockProposal = ref<IntermediateStockProposal | null>(null)
   const transportLegs = ref<ProjectTransportLegs | null>(null)
   const myProjects = ref<GroupProject[] | null>(null)
-  const projectChoices = computed<ProjectChoice[]>(() => (myProjects.value ?? [])
-    .filter(candidate => candidate.status !== COMPLETED_PROJECT_STATUS)
-    .map(candidate => ({ id: candidate.id, name: projectDisplayNameOf(candidate) })))
+  const projectChoices = computed<ProjectChoice[]>(() => ongoingProjectChoices(myProjects.value ?? []))
   const error = ref<string | null>(null)
   const unassignedJobs = useUnassignedJobsStore()
   const projectPreload = useProjectPreloadStore()
@@ -56,7 +54,7 @@ export const useGroupCompanionStore = defineStore('group-companion', () => {
       const loaded = await apiRequest<GroupProject>(`/industry/projects/${id}`)
       if (!isStillOpen(id)) return
       project.value = loaded
-      if (loaded.status === 'completed') close()
+      if (loaded.status === COMPLETED_PROJECT_STATUS) close()
     } catch (failure) {
       if (isStillOpen(id)) reportFailure(failure, 'Failed to fetch project')
     }
