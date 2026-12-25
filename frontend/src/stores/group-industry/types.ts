@@ -186,6 +186,13 @@ export type PendingContribution = {
   isMine: boolean
 }
 
+export type InventionConfidence = {
+  neededCopies: number
+  chance: number
+  attemptsFor80: number
+  attemptsFor90: number
+}
+
 export type BomItem = {
   id: string
   typeId: number
@@ -209,6 +216,7 @@ export type BomItem = {
   teLevel: number | null
   runs: number | null
   expectedBlueprintCopies?: number | null
+  inventionConfidence?: InventionConfidence | null
   isFulfilled: boolean
   jobMatches: JobMatch[]
   matchedRuns: number

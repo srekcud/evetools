@@ -91,6 +91,21 @@ function captionOf(step: InventionStep): string {
     : t('groupIndustry.inventionView.caption.idle', { count: formatNumber(step.expectedCopies, 1) })
 }
 
+function showsEnoughChance(step: InventionStep): boolean {
+  return step.enoughChance !== null && (step.caption === 'idle' || step.caption === 'running')
+}
+
+function enoughChanceOf(step: InventionStep): string {
+  if (step.enoughChance === null) return ''
+  const needed = t('groupIndustry.inventionView.enoughChance.needed', { count: formatNumber(step.enoughChance.neededCopies, 0) }, step.enoughChance.neededCopies)
+  return t('groupIndustry.inventionView.enoughChance.line', {
+    needed,
+    chance: formatNumber(step.enoughChance.chancePercent, 0),
+    attemptsFor80: formatNumber(step.enoughChance.attemptsFor80, 0),
+    attemptsFor90: formatNumber(step.enoughChance.attemptsFor90, 0),
+  })
+}
+
 function dotTitleOf(state: InventionDotState, index: number): string {
   return t(`groupIndustry.inventionView.dot.${state}`, { number: index + 1 })
 }
@@ -188,6 +203,8 @@ watch(() => props.projectId, projectId => inventionStore.fetchInvention(projectI
           </div>
         </template>
       </div>
+
+      <p v-if="showsEnoughChance(step)" data-testid="invention-view-enough-chance" class="mt-1.5 text-[11.5px] text-cyan-300">{{ enoughChanceOf(step) }}</p>
 
       <div data-testid="invention-view-notes" class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-slate-400">
         <span>{{ t('groupIndustry.inventionView.notes.consumption') }}</span>

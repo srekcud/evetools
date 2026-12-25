@@ -4022,6 +4022,10 @@
       "bpcRuns": "{runs} runs",
       "bpcEfficiency": "ME {me} / TE {te}",
       "manufacturingArrow": "fabrication",
+      "enoughChance": {
+        "needed": "le BPC nécessaire | les {count} BPC nécessaires",
+        "line": "Chance d'obtenir {needed} avec ces tentatives : {chance} % · 80 % demande {attemptsFor80} tentatives, 90 % en demande {attemptsFor90}"
+      },
       "caption": {
         "idle": "1 point = 1 tentative · ≈ {count} réussies attendues",
         "idleUnknown": "1 point = 1 tentative",
