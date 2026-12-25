@@ -928,8 +928,7 @@ class IndustryProjectService
                 'jobGroup' => 'blueprint',
                 'parentTypeId' => $firstManufacturingJob['parentTypeId'],
                 'outputPerRun' => 1,
-                'plannedStructureId' => null,
-                'plannedStructureStatus' => null,
+                ...$this->plannedStructureOf($copyStructureChoice),
                 'surplusQuantity' => null,
             ];
 
