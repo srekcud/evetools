@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiRequest } from '@/services/api'
+import { createSharedInFlightReads } from './sharedInFlightReads'
 import type {
   AllocateUnclaimedStockInput,
   GroupMember,
@@ -21,6 +22,7 @@ import type {
 } from './types'
 
 export const useGroupProjectStore = defineStore('group-project', () => {
+  const shareRead = createSharedInFlightReads()
   const myProjects = ref<GroupProject[]>([])
   const availableProjects = ref<GroupProject[]>([])
   const projectOverviews = ref<ProjectOverview[]>([])
@@ -82,7 +84,11 @@ export const useGroupProjectStore = defineStore('group-project', () => {
     return failure
   }
 
-  async function fetchProjectDetail(id: string): Promise<void> {
+  function fetchProjectDetail(id: string): Promise<void> {
+    return shareRead('fetchProjectDetail:' + id, () => readProjectDetail(id))
+  }
+
+  async function readProjectDetail(id: string): Promise<void> {
     loading.value = true
     error.value = null
     try {
@@ -94,7 +100,11 @@ export const useGroupProjectStore = defineStore('group-project', () => {
     }
   }
 
-  async function fetchBom(projectId: string): Promise<void> {
+  function fetchBom(projectId: string): Promise<void> {
+    return shareRead('fetchBom:' + projectId, () => readBom(projectId))
+  }
+
+  async function readBom(projectId: string): Promise<void> {
     bomLoading.value = true
     try {
       bomItems.value = await apiRequest<BomItem[]>(`/industry/projects/${projectId}/bom`)
@@ -105,7 +115,11 @@ export const useGroupProjectStore = defineStore('group-project', () => {
     }
   }
 
-  async function fetchCockpit(projectId: string): Promise<void> {
+  function fetchCockpit(projectId: string): Promise<void> {
+    return shareRead('fetchCockpit:' + projectId, () => readCockpit(projectId))
+  }
+
+  async function readCockpit(projectId: string): Promise<void> {
     cockpitError.value = null
     try {
       cockpit.value = await apiRequest<ProjectCockpit>(`/industry/projects/${projectId}/cockpit`)

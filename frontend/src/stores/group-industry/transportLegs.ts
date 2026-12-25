@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiRequest } from '@/services/api'
+import { createSharedInFlightReads } from './sharedInFlightReads'
 import type { ProjectTransportLegs } from './types'
 
 export const useGroupTransportLegsStore = defineStore('group-transport-legs', () => {
@@ -9,8 +10,13 @@ export const useGroupTransportLegsStore = defineStore('group-transport-legs', ()
   const error = ref<string | null>(null)
   const openedProjectId = ref<string | null>(null)
   let latestRequest = 0
+  const shareRead = createSharedInFlightReads()
 
-  async function fetchForProject(projectId: string): Promise<void> {
+  function fetchForProject(projectId: string): Promise<void> {
+    return shareRead(projectId, () => readForProject(projectId))
+  }
+
+  async function readForProject(projectId: string): Promise<void> {
     if (openedProjectId.value !== projectId) {
       openedProjectId.value = projectId
       legs.value = null
