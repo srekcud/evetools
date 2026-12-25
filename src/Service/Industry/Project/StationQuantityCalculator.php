@@ -7,9 +7,6 @@ namespace App\Service\Industry\Project;
 use App\Entity\CachedIndustryJob;
 use App\Entity\IndustryProjectBomLine;
 use App\Exception\TypeMissingFromSdeException;
-use App\Industry\Application\Decryptors;
-use App\Industry\Application\InventionCatalog;
-use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Service\TypeNameResolver;
 
 final readonly class StationQuantityCalculator
@@ -25,15 +22,10 @@ final readonly class StationQuantityCalculator
     private const array STATUSES_IN_PRODUCTION = [CachedIndustryJob::STATUS_ACTIVE, CachedIndustryJob::STATUS_PAUSED, CachedIndustryJob::STATUS_READY];
     private const int UNRESOLVED_STATION_KEY = StationKey::UNRESOLVED;
 
-    private BlueprintLineDemand $blueprintLineDemand;
-
     public function __construct(
-        InventionCatalog $inventionCatalog,
-        Decryptors $decryptors,
-        IndustryActivityProductRepository $activityProductRepository,
+        private BlueprintLineDemand $blueprintLineDemand,
         private TypeNameResolver $typeNameResolver,
     ) {
-        $this->blueprintLineDemand = new BlueprintLineDemand($inventionCatalog, $decryptors, $activityProductRepository);
     }
 
     /**
@@ -122,7 +114,7 @@ final readonly class StationQuantityCalculator
      *
      * @return list<array{int, string, list<IndustryProjectBomLine>}>
      */
-    private function blueprintEntriesOf(BlueprintDemand $blueprintDemand, array $typeIdsWithLines): array
+    private function blueprintEntriesOf(BlueprintStationNeeds $blueprintDemand, array $typeIdsWithLines): array
     {
         $typeIds = array_values(array_diff(array_keys($blueprintDemand->figures()), $typeIdsWithLines));
         if ([] === $typeIds) {
@@ -173,7 +165,7 @@ final readonly class StationQuantityCalculator
      *
      * @return array<int, array<int, array{needed: int, consumed: int, inProduction: int}>> by type id, by station key
      */
-    private function demandOf(array $bomLines, array $jobMaterialNeeds, array $locationIdByStructureId, BlueprintDemand $blueprintDemand): array
+    private function demandOf(array $bomLines, array $jobMaterialNeeds, array $locationIdByStructureId, BlueprintStationNeeds $blueprintDemand): array
     {
         $demand = [];
         foreach ($this->jobLinesOf($bomLines) as $line) {

@@ -31,9 +31,9 @@ final readonly class BlueprintLineDemand
      * @param array<int, int> $inventionSourceTypeIdByProductTypeId
      * @param array<int, int> $declaredRunsByProductTypeId
      */
-    public function of(array $bomLines, array $locationIdByStructureId, array $decryptorTypeIdByProductTypeId, array $inventionSourceTypeIdByProductTypeId, array $declaredRunsByProductTypeId): BlueprintDemand
+    public function of(array $bomLines, array $locationIdByStructureId, array $decryptorTypeIdByProductTypeId, array $inventionSourceTypeIdByProductTypeId, array $declaredRunsByProductTypeId): BlueprintStationNeeds
     {
-        $demand = new BlueprintDemand();
+        $demand = new BlueprintStationNeeds();
         $inventionLinesByProduct = $this->linesByProduct($bomLines, IndustryProjectBomLine::ACTIVITY_INVENTION);
         $copyLinesByProduct = $this->linesByProduct($bomLines, IndustryProjectBomLine::ACTIVITY_COPY);
         $manufacturingLinesByProduct = $this->manufacturingLinesByProduct($bomLines);
@@ -172,7 +172,7 @@ final readonly class BlueprintLineDemand
      * @param array<int, int> $declaredRunsByProductTypeId
      * @param array<string, int|null> $locationIdByStructureId
      */
-    private function addInventedCopies(BlueprintDemand $demand, int $productTypeId, InventionRecipe $recipe, ?Decryptor $decryptor, array $inventionLines, array $manufacturingLines, array $declaredRunsByProductTypeId, array $locationIdByStructureId): void
+    private function addInventedCopies(BlueprintStationNeeds $demand, int $productTypeId, InventionRecipe $recipe, ?Decryptor $decryptor, array $inventionLines, array $manufacturingLines, array $declaredRunsByProductTypeId, array $locationIdByStructureId): void
     {
         if ([] === $manufacturingLines) {
             return;
@@ -201,7 +201,7 @@ final readonly class BlueprintLineDemand
      * @param list<IndustryProjectBomLine> $manufacturingLines
      * @param array<string, int|null> $locationIdByStructureId
      */
-    private function addCopies(BlueprintDemand $demand, int $productTypeId, array $copyLines, array $manufacturingLines, bool $feedsInvention, array $locationIdByStructureId): void
+    private function addCopies(BlueprintStationNeeds $demand, int $productTypeId, array $copyLines, array $manufacturingLines, bool $feedsInvention, array $locationIdByStructureId): void
     {
         $blueprintTypeId = $this->blueprintTypeIdOf($productTypeId);
         if (null === $blueprintTypeId) {
@@ -228,7 +228,7 @@ final readonly class BlueprintLineDemand
      * @param array<int, int> $needs
      * @param array<string, int|null> $locationIdByStructureId
      */
-    private function addLineNeeds(BlueprintDemand $demand, IndustryProjectBomLine $line, array $needs, array $locationIdByStructureId): void
+    private function addLineNeeds(BlueprintStationNeeds $demand, IndustryProjectBomLine $line, array $needs, array $locationIdByStructureId): void
     {
         $consumption = StartedJobConsumption::ofLine($line, $needs) ?? throw new \LogicException(\sprintf('The consumption of line %s is unknown although its needs are known.', $line->getId()->toRfc4122()));
         $stationKey = StationKey::of($line, $locationIdByStructureId);
@@ -240,7 +240,7 @@ final readonly class BlueprintLineDemand
     /**
      * @param list<IndustryProjectBomLine> $lines
      */
-    private function markUnknownWhenStarted(BlueprintDemand $demand, array $lines): void
+    private function markUnknownWhenStarted(BlueprintStationNeeds $demand, array $lines): void
     {
         foreach ($lines as $line) {
             if (null === StartedJobConsumption::ofLine($line, null)) {
