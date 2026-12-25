@@ -74,6 +74,7 @@ beforeEach(() => {
   syncEvent.value = null
   window.HTMLElement.prototype.scrollIntoView = vi.fn()
   vi.spyOn(useSyncStore(), 'getGroupProjectEvent').mockImplementation(() => syncEvent.value)
+  useSyncStore().isConnected = true
   vi.mocked(apiRequest).mockReset()
 })
 
