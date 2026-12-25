@@ -13,6 +13,7 @@ final readonly class JobAssignment
         public int $jobId,
         public string $lineId,
         public array $signals,
+        public ?int $runs = null,
     ) {
     }
 }

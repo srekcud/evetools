@@ -23,6 +23,7 @@ final class ProjectRunningJobsReaderTest extends TestCase
 {
     private const int ISHTAR_TYPE_ID = 12005;
     private const int RAM_TYPE_ID = 11478;
+    private const int ISHTAR_BLUEPRINT_TYPE_ID = 12006;
     private const string OWNER_PILOT = 'Aria Solberg';
     private const string MEMBER_PILOT = 'Brann Holt';
     private const string MEMBER_ALT = 'Holt Industries';
@@ -132,6 +133,29 @@ final class ProjectRunningJobsReaderTest extends TestCase
                 array_column($this->runningJobsSeenBy($this->member), 'characterName'),
                 array_column($this->runningJobsSeenBy($this->owner), 'characterName'),
             ],
+        );
+    }
+
+    #[Group('issue-1719')]
+    public function testTheTenPartsOfACopyJobSpreadOverTenCopyLinesFormOneGroupCountedAsOneJob(): void
+    {
+        foreach (range(1, 10) as $ignored) {
+            $copyLine = $this->jobLine(self::ISHTAR_BLUEPRINT_TYPE_ID, 'Ishtar Blueprint');
+            $this->link($copyLine, 7_719_201, 1, 'active', 100_000.0, '2026-11-09T18:00:00+00:00', '2026-11-10T06:30:00+00:00', self::OWNER_PILOT);
+        }
+
+        self::assertSame(
+            [[
+                'characterName' => self::OWNER_PILOT,
+                'cost' => 1_000_000.0,
+                'endsAt' => '2026-11-10T06:30:00+00:00',
+                'jobCount' => 1,
+                'runs' => 10,
+                'startedAt' => '2026-11-09T18:00:00+00:00',
+                'typeId' => self::ISHTAR_BLUEPRINT_TYPE_ID,
+                'typeName' => 'Ishtar Blueprint',
+            ]],
+            $this->runningJobsSeenBy($this->owner),
         );
     }
 

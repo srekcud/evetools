@@ -29,6 +29,7 @@ final class ProjectJobActivityRecorderTest extends TestCase
 {
     private const int ISHTAR_TYPE_ID = 12005;
     private const int RAM_TYPE_ID = 11478;
+    private const int ISHTAR_BLUEPRINT_TYPE_ID = 12006;
     private const string OWNER_PILOT = 'Aria Solberg';
     private const string MEMBER_PILOT = 'Brann Holt';
     private const string MEMBER_ALT = 'Holt Industries';
@@ -225,6 +226,44 @@ final class ProjectJobActivityRecorderTest extends TestCase
 
         self::assertSame(['jobs_detected'], array_column($this->published, 1));
         self::assertSame([7_362_505], $this->published[0][2]['jobIds']);
+    }
+
+    #[Group('issue-1719')]
+    public function testADeliveredCopyJobSpreadOverTenCopyLinesIsDetectedOnceAndFinishedOnceAsOneJob(): void
+    {
+        foreach (range(1, 10) as $ignored) {
+            $copyLine = $this->jobLine(self::ISHTAR_BLUEPRINT_TYPE_ID, 'Ishtar Blueprint');
+            $this->link($copyLine, 7_719_301, 1, 'delivered', 100_000.0, '2026-11-09T18:00:00+00:00', '2026-11-10T06:30:00+00:00', self::OWNER_PILOT);
+        }
+
+        $this->recorder->recordJobsOf($this->project);
+
+        $projectId = $this->project->getId()->toRfc4122();
+        self::assertSame(
+            [
+                [$projectId, 'jobs_detected', [
+                    'characterName' => self::OWNER_PILOT,
+                    'cost' => 1_000_000.0,
+                    'endsAt' => '2026-11-10T06:30:00+00:00',
+                    'jobCount' => 1,
+                    'jobIds' => [7_719_301],
+                    'runs' => 10,
+                    'startedAt' => '2026-11-09T18:00:00+00:00',
+                    'typeId' => self::ISHTAR_BLUEPRINT_TYPE_ID,
+                    'typeName' => 'Ishtar Blueprint',
+                ]],
+                [$projectId, 'jobs_finished', [
+                    'characterName' => self::OWNER_PILOT,
+                    'endedAt' => '2026-11-10T06:30:00+00:00',
+                    'jobCount' => 1,
+                    'jobIds' => [7_719_301],
+                    'runs' => 10,
+                    'typeId' => self::ISHTAR_BLUEPRINT_TYPE_ID,
+                    'typeName' => 'Ishtar Blueprint',
+                ]],
+            ],
+            $this->published,
+        );
     }
 
     public function testAProjectWithoutJobLinkPublishesNothing(): void
