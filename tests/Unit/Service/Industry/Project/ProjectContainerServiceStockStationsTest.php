@@ -19,6 +19,7 @@ use App\Service\Industry\Project\ProjectContainerService;
 use App\Service\Industry\Project\StartedJobConsumption;
 use App\Service\Industry\Project\StartedJobConsumptionReader;
 use App\Service\Memory\ReadScopeMemory;
+use App\Tests\Unit\Service\Assets\ReadsNamedCorporationAssets;
 use App\Tests\Unit\Service\ESI\BuildsCorporationDirectorAccess;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -30,6 +31,7 @@ use Symfony\Component\Uid\Uuid;
 final class ProjectContainerServiceStockStationsTest extends TestCase
 {
     use BuildsCorporationDirectorAccess;
+    use ReadsNamedCorporationAssets;
 
     private const int CORPORATION_ID = 98_147_600;
     private const int STATION_A = 100;
@@ -58,6 +60,9 @@ final class ProjectContainerServiceStockStationsTest extends TestCase
                 $this->cachedAssets,
                 static fn (CachedAsset $asset): bool => \in_array($asset->getLocationFlag(), array_map(static fn (int $division): string => 'CorpSAG'.$division, $divisionNumbers), true),
             )),
+        );
+        $cachedAssetRepository->method('findCorporationAssetsNamed')->willReturnCallback(
+            fn (int $corporationId, array $nameKeys): array => self::namedAmong($this->cachedAssets, $corporationId, $nameKeys),
         );
         $cachedAssetRepository->method('findContentsOfContainers')->willReturnCallback(
             fn (int $corporationId, array $containerItemIds): array => $this->contentsOf($containerItemIds),

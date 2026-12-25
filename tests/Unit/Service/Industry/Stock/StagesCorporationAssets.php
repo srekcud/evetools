@@ -20,11 +20,13 @@ use App\Service\Industry\Project\StartedJobConsumption;
 use App\Service\Industry\Project\StartedJobConsumptionReader;
 use App\Service\Industry\Stock\PersonalStockReader;
 use App\Service\Memory\ReadScopeMemory;
+use App\Tests\Unit\Service\Assets\ReadsNamedCorporationAssets;
 use App\Tests\Unit\Service\ESI\BuildsCorporationDirectorAccess;
 
 trait StagesCorporationAssets
 {
     use BuildsCorporationDirectorAccess;
+    use ReadsNamedCorporationAssets;
 
     private const int STAGED_CORPORATION_ID = 98_132_400;
     private const int STAGED_CONTAINER_TYPE_ID = 17_366;
@@ -57,6 +59,9 @@ trait StagesCorporationAssets
                     true,
                 ),
             )),
+        );
+        $assetRepository->method('findCorporationAssetsNamed')->willReturnCallback(
+            fn (int $corporationId, array $nameKeys): array => self::namedAmong($this->cachedAssets, $corporationId, $nameKeys),
         );
         $assetRepository->method('findContentsOfContainers')->willReturnCallback(
             fn (int $corporationId, array $containerItemIds): array => $this->contentsOf($containerItemIds),

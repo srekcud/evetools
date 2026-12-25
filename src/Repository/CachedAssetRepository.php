@@ -16,7 +16,7 @@ use Doctrine\Persistence\ManagerRegistry;
 class CachedAssetRepository extends ServiceEntityRepository
 {
     /** EVE nesting is shallow (hangar > ship > container); the bound also stops on cycles in cached data. */
-    private const int MAX_CONTAINER_DEPTH = 5;
+    public const int MAX_CONTAINER_DEPTH = 5;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -272,7 +272,7 @@ class CachedAssetRepository extends ServiceEntityRepository
      * @param int[] $containerItemIds
      * @return CachedAsset[]
      */
-    public function findContentsOfContainers(int $corporationId, array $containerItemIds): array
+    public function findContentsOfContainers(int $corporationId, array $containerItemIds, int $maxDepth = self::MAX_CONTAINER_DEPTH): array
     {
         $contents = [];
 
@@ -295,6 +295,15 @@ class CachedAssetRepository extends ServiceEntityRepository
         }
 
         return $contents;
+    }
+
+    /**
+     * @param list<string> $nameKeys
+     * @return list<CachedAsset>
+     */
+    public function findCorporationAssetsNamed(int $corporationId, array $nameKeys): array
+    {
+        return [];
     }
 
     /**

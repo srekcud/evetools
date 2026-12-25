@@ -59,6 +59,25 @@ class VisibleCorporationAssetsFinder
     }
 
     /**
+     * @param list<string> $containerNames
+     * @return list<CachedAsset>
+     */
+    public function findVisibleNamedContainers(int $corporationId, array $containerNames, User $viewer): array
+    {
+        return [];
+    }
+
+    /**
+     * @param list<string> $containerNames
+     * @param list<int> $divisionNumbers
+     * @return list<CachedAsset>
+     */
+    public function findNamedContainersInDivisions(int $corporationId, array $containerNames, array $divisionNumbers): array
+    {
+        return [];
+    }
+
+    /**
      * @return list<string>
      */
     public function visibleDivisionNames(int $corporationId, ?User $viewer): array

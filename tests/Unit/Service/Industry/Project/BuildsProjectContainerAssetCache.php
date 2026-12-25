@@ -22,12 +22,14 @@ use App\Service\Industry\Project\ProjectContainerStations;
 use App\Service\Industry\Project\StartedJobConsumption;
 use App\Service\Industry\Project\StartedJobConsumptionReader;
 use App\Service\Memory\ReadScopeMemory;
+use App\Tests\Unit\Service\Assets\ReadsNamedCorporationAssets;
 use App\Tests\Unit\Service\ESI\BuildsCorporationDirectorAccess;
 
 trait BuildsProjectContainerAssetCache
 {
     use BuildsCorporationDirectorAccess;
     use BuildsProjectContainerStations;
+    use ReadsNamedCorporationAssets;
 
     private const int CORPORATION_ID = 98_129_300;
     private const int STATION_A = 100;
@@ -57,6 +59,8 @@ trait BuildsProjectContainerAssetCache
     private int $officeAtStationA;
     private int $officeAtStationB;
     private int $itemIdLookups = 0;
+    private int $hangarReads = 0;
+    private int $namedReads = 0;
     private ProjectContainerReadings $readings;
     private CachedAssetRepository $assetRepository;
     private ProjectContainerService $containerService;
@@ -73,17 +77,28 @@ trait BuildsProjectContainerAssetCache
         $cachedAssetRepository->method('hasCorporationAssets')->willReturnCallback(fn (): bool => $this->cachedAssets !== []);
         $cachedAssetRepository->method('lastCachedAtOfCorporationAssets')->willReturnCallback(fn (): ?\DateTimeImmutable => $this->assetsSyncedAt);
         $cachedAssetRepository->method('findByCorporationAndDivisions')->willReturnCallback(
-            fn (int $corporationId, array $divisionNumbers): array => array_values(array_filter(
-                $this->cachedAssets,
-                static fn (CachedAsset $asset): bool => \in_array(
-                    $asset->getLocationFlag(),
-                    array_map(static fn (int $divisionNumber): string => 'CorpSAG'.$divisionNumber, $divisionNumbers),
-                    true,
-                ),
-            )),
+            function (int $corporationId, array $divisionNumbers): array {
+                ++$this->hangarReads;
+
+                return array_values(array_filter(
+                    $this->cachedAssets,
+                    static fn (CachedAsset $asset): bool => \in_array(
+                        $asset->getLocationFlag(),
+                        array_map(static fn (int $divisionNumber): string => 'CorpSAG'.$divisionNumber, $divisionNumbers),
+                        true,
+                    ),
+                ));
+            },
+        );
+        $cachedAssetRepository->method('findCorporationAssetsNamed')->willReturnCallback(
+            function (int $corporationId, array $nameKeys): array {
+                ++$this->namedReads;
+
+                return self::namedAmong($this->cachedAssets, $corporationId, $nameKeys);
+            },
         );
         $cachedAssetRepository->method('findContentsOfContainers')->willReturnCallback(
-            fn (int $corporationId, array $containerItemIds): array => $this->contentsOf($containerItemIds),
+            fn (int $corporationId, array $containerItemIds, int $maxDepth = CachedAssetRepository::MAX_CONTAINER_DEPTH): array => $this->contentsOf($containerItemIds, $maxDepth),
         );
         $cachedAssetRepository->method('findCorporationByItemIds')->willReturnCallback(
             function (int $corporationId, array $itemIds): array {
@@ -271,22 +286,8 @@ trait BuildsProjectContainerAssetCache
             ->setIsCorporationAsset(true);
     }
 
-    private function contentsOf(array $containerItemIds): array
+    private function contentsOf(array $containerItemIds, int $maxDepth = CachedAssetRepository::MAX_CONTAINER_DEPTH): array
     {
-        $contents = [];
-        $seenItemIds = [];
-        while ($containerItemIds !== []) {
-            $level = array_values(array_filter(
-                $this->cachedAssets,
-                static fn (CachedAsset $asset): bool => \in_array($asset->getLocationId(), $containerItemIds, true) && !isset($seenItemIds[$asset->getItemId()]),
-            ));
-            foreach ($level as $asset) {
-                $seenItemIds[$asset->getItemId()] = true;
-            }
-            $contents = [...$contents, ...$level];
-            $containerItemIds = array_map(static fn (CachedAsset $asset): int => $asset->getItemId(), $level);
-        }
-
-        return $contents;
+        return self::contentsWithin($this->cachedAssets, $containerItemIds, $maxDepth);
     }
 }
