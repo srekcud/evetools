@@ -137,7 +137,7 @@ class IndustryJobMatcher
                             $job->getBlueprintLocationId(),
                             $job->getOutputLocationId(),
                             $job->getStationId(),
-                            $job->getActivityId() === IndustryActivityType::Copying->value,
+                            spreadable: $job->getActivityId() === IndustryActivityType::Copying->value,
                         );
                     }
 

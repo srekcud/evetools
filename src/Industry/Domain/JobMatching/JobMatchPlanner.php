@@ -112,7 +112,7 @@ final class JobMatchPlanner
             $handledJobIds[$jobId] = true;
             $winningProjectId = self::bestOfStaticScore($ofJob)['project']->id;
             $ofWinner = array_values(array_filter($ofJob, static fn (array $candidate): bool => $candidate['project']->id === $winningProjectId));
-            usort($ofWinner, static fn (array $left, array $right): int => [$right['staticScore'], $left['line']->id] <=> [$left['staticScore'], $right['line']->id]);
+            usort($ofWinner, static fn (array $left, array $right): int => ($right['staticScore'] <=> $left['staticScore']) ?: strcmp($left['line']->id, $right['line']->id));
 
             $unspreadRuns = $jobsById[$jobId]->runs;
             foreach ($ofWinner as $candidate) {
