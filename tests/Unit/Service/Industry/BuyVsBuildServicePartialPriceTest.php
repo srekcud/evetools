@@ -163,8 +163,8 @@ final class BuyVsBuildServicePartialPriceTest extends TestCase
         $this->assertSame(15.22, $fullerides['savingsPercent']);
         $this->assertSame([], $fullerides['missingData']);
         $this->assertSame(383252.5, $result['optimalMixCost']);
-        $this->assertSame(582567.84, $result['totalProductionCost']);
-        $this->assertSame(296.95, $result['marginPercent']);
+        $this->assertSame(625973.38, $result['totalProductionCost']);
+        $this->assertSame(269.42, $result['marginPercent']);
         $this->assertSame(
             [
                 'buyCostJitaCoveragePercent' => 30.0,
@@ -188,7 +188,7 @@ final class BuyVsBuildServicePartialPriceTest extends TestCase
         $this->assertSame(175092.5, $ferniteCarbide['buildCost']);
         $this->assertSame(176400.0, $ferniteCarbide['buyCostJita']);
         $this->assertSame(1307.5, $ferniteCarbide['savings']);
-        $this->assertSame(582567.84, $result['totalProductionCost']);
+        $this->assertSame(625973.38, $result['totalProductionCost']);
         $this->assertSame([], $result['warnings']);
         $this->assertSame(
             [
@@ -259,7 +259,7 @@ final class BuyVsBuildServicePartialPriceTest extends TestCase
             self::STUB_DATACORE_A => self::STUB_DATACORE_A_COVERAGE,
         ]);
 
-        $this->assertSame(582567.84, $result['totalProductionCost']);
+        $this->assertSame(625973.38, $result['totalProductionCost']);
         $this->assertSame([], $result['missingData']);
         $this->assertSame(
             [

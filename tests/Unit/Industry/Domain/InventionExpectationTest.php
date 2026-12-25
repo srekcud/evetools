@@ -17,6 +17,8 @@ use App\Industry\Domain\MissingData;
 use App\Industry\Domain\Multiplier;
 use App\Industry\Domain\Runs;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -24,7 +26,7 @@ use PHPUnit\Framework\TestCase;
  *
  * attempt cost                = datacores + decryptor + invention install cost (job cost base = 2 % × EIV)
  * cost per successful copy    = attempt cost / P                       (expectation, no ceil)
- * expected attempts for N runs = N / (P × runs of the T2 BPC)
+ * expected attempts for N runs = ceil(N / runs of the T2 BPC) / P
  * cost for N runs             = expected attempts × attempt cost
  *
  * Example: Hobgoblin I Blueprint (typeId 2455) -> Hobgoblin II Blueprint, base probability 0.34, 10 base runs.
@@ -38,6 +40,8 @@ final class InventionExpectationTest extends TestCase
     private const int HOBGOBLIN_I_BLUEPRINT_TYPE_ID = 2455;
     private const float HOBGOBLIN_II_BASE_PROBABILITY = 0.34;
     private const int HOBGOBLIN_II_BASE_RUNS = 10;
+
+    private const float BASE_PROBABILITY_OF_A_ONE_RUN_BLUEPRINT = 0.18;
 
     private const float DATACORES_COST_PER_ATTEMPT = 150000.0;
     private const float ATTAINMENT_DECRYPTOR_PRICE = 900000.0;
@@ -83,10 +87,9 @@ final class InventionExpectationTest extends TestCase
         $this->assertKnownCost(395982.78, $expectation->costPerSuccessfulCopy());
     }
 
+    #[Group('issue-1710')]
     public function testExpectedAttemptsAndCostForWantedT2RunsUseTheRunsOfEachT2BlueprintCopy(): void
     {
-        // 25 T2 runs / (0.464666… × 10 runs per BPC) = 5.3802 attempts; × 184 000 = 989 956.96.
-        // Today ProfitMarginService counts a single success whatever the runs (#18).
         $expectation = InventionExpectation::of(
             self::HOBGOBLIN_I_BLUEPRINT_TYPE_ID,
             InventionChance::of(self::HOBGOBLIN_II_BASE_PROBABILITY, 4, 4, 4, null),
@@ -94,15 +97,13 @@ final class InventionExpectationTest extends TestCase
             Cost::known(new Isk(184000.0)),
         );
 
-        $this->assertEqualsWithDelta(5.3802008608, $expectation->expectedAttempts(new Runs(25)), self::ATTEMPTS_DELTA);
-        $this->assertKnownCost(989956.96, $expectation->costForRuns(new Runs(25)));
+        $this->assertEqualsWithDelta(6.456241032, $expectation->expectedAttempts(new Runs(25)), self::ATTEMPTS_DELTA);
+        $this->assertKnownCost(1187948.35, $expectation->costForRuns(new Runs(25)));
     }
 
+    #[Group('issue-1710')]
     public function testDecryptorChangesTheProbabilityTheRunsPerCopyAndTheAttemptCost(): void
     {
-        // Attainment: P = 0.464666… × 1.8 = 0.8364, 10 + 4 = 14 runs per BPC, attempt 1 084 000.
-        // Per successful copy: 1 084 000 / 0.8364 = 1 296 030.61.
-        // 25 T2 runs: 25 / (0.8364 × 14) = 2.1350003416 attempts, × 1 084 000 = 2 314 340.37.
         $attainment = new Decryptor(34202, new Multiplier(1.8), 4, -1, 4);
         $expectation = InventionExpectation::of(
             self::HOBGOBLIN_I_BLUEPRINT_TYPE_ID,
@@ -112,13 +113,13 @@ final class InventionExpectationTest extends TestCase
         );
 
         $this->assertKnownCost(1296030.61, $expectation->costPerSuccessfulCopy());
-        $this->assertEqualsWithDelta(2.1350003416, $expectation->expectedAttempts(new Runs(25)), self::ATTEMPTS_DELTA);
-        $this->assertKnownCost(2314340.37, $expectation->costForRuns(new Runs(25)));
+        $this->assertEqualsWithDelta(2.391200383, $expectation->expectedAttempts(new Runs(25)), self::ATTEMPTS_DELTA);
+        $this->assertKnownCost(2592061.21, $expectation->costForRuns(new Runs(25)));
     }
 
+    #[Group('issue-1710')]
     public function testCertainInventionCostsOneAttemptPerCopy(): void
     {
-        // P capped at 1: one attempt per BPC, 25 T2 runs / 10 runs per BPC = 2.5 attempts.
         $optimizedAttainment = new Decryptor(34207, new Multiplier(1.9), 2, 1, -2);
         $expectation = InventionExpectation::of(
             self::HOBGOBLIN_I_BLUEPRINT_TYPE_ID,
@@ -128,8 +129,77 @@ final class InventionExpectationTest extends TestCase
         );
 
         $this->assertKnownCost(184000.0, $expectation->costPerSuccessfulCopy());
-        $this->assertEqualsWithDelta(2.5, $expectation->expectedAttempts(new Runs(25)), self::ATTEMPTS_DELTA);
-        $this->assertKnownCost(460000.0, $expectation->costForRuns(new Runs(25)));
+        $this->assertEqualsWithDelta(3.0, $expectation->expectedAttempts(new Runs(25)), self::ATTEMPTS_DELTA);
+        $this->assertKnownCost(552000.0, $expectation->costForRuns(new Runs(25)));
+    }
+
+    #[DataProvider('wantedRunsUnderTheRunsOfOneBlueprintCopy')]
+    #[Group('issue-1710')]
+    public function testWantedRunsUnderTheRunsOfOneBlueprintCopyExpectTheAttemptsOfOneWholeCopy(Decryptor $decryptor, float $attemptCostAmount, float $expectedAttempts, float $expectedCostAmount): void
+    {
+        $expectation = InventionExpectation::of(
+            self::HOBGOBLIN_I_BLUEPRINT_TYPE_ID,
+            InventionChance::of(self::BASE_PROBABILITY_OF_A_ONE_RUN_BLUEPRINT, 0, 0, 0, $decryptor),
+            InventionOutcome::of(new Runs(1), $decryptor),
+            Cost::known(new Isk($attemptCostAmount)),
+        );
+
+        $this->assertEqualsWithDelta($expectedAttempts, $expectation->expectedAttempts(new Runs(1)), self::ATTEMPTS_DELTA);
+        $this->assertKnownCost($expectedCostAmount, $expectation->costForRuns(new Runs(1)));
+    }
+
+    /**
+     * @return iterable<string, array{Decryptor, float, float, float}>
+     */
+    public static function wantedRunsUnderTheRunsOfOneBlueprintCopy(): iterable
+    {
+        yield 'optimized augmentation, copy of 8 runs at 0.162' => [new Decryptor(34208, new Multiplier(0.9), 7, 2, 0), 210000.0, 6.172839506, 1296296.30];
+        yield 'attainment, copy of 5 runs at 0.324' => [new Decryptor(34202, new Multiplier(1.8), 4, -1, 4), 1090000.0, 3.086419753, 3364197.53];
+        yield 'augmentation, copy of 10 runs at 0.108' => [new Decryptor(34203, new Multiplier(0.6), 9, -2, 2), 305000.0, 9.259259259, 2824074.07];
+    }
+
+    #[Group('issue-1710')]
+    public function testWantedRunsAboveTheRunsOfOneBlueprintCopyExpectTheAttemptsOfEachWholeCopy(): void
+    {
+        $optimizedAugmentation = new Decryptor(34208, new Multiplier(0.9), 7, 2, 0);
+        $expectation = InventionExpectation::of(
+            self::HOBGOBLIN_I_BLUEPRINT_TYPE_ID,
+            InventionChance::of(self::BASE_PROBABILITY_OF_A_ONE_RUN_BLUEPRINT, 0, 0, 0, $optimizedAugmentation),
+            InventionOutcome::of(new Runs(1), $optimizedAugmentation),
+            Cost::known(new Isk(210000.0)),
+        );
+
+        $this->assertEqualsWithDelta(12.345679012, $expectation->expectedAttempts(new Runs(16)), self::ATTEMPTS_DELTA);
+        $this->assertKnownCost(2592592.59, $expectation->costForRuns(new Runs(16)));
+    }
+
+    #[Group('issue-1710')]
+    public function testWantedRunsEqualToTheRunsOfOneBlueprintCopyExpectTheAttemptsOfOneWholeCopy(): void
+    {
+        $expectation = InventionExpectation::of(
+            self::HOBGOBLIN_I_BLUEPRINT_TYPE_ID,
+            InventionChance::of(self::HOBGOBLIN_II_BASE_PROBABILITY, 4, 4, 4, null),
+            InventionOutcome::of(new Runs(self::HOBGOBLIN_II_BASE_RUNS), null),
+            Cost::known(new Isk(184000.0)),
+        );
+
+        $this->assertEqualsWithDelta(2.152080344, $expectation->expectedAttempts(new Runs(10)), self::ATTEMPTS_DELTA);
+        $this->assertKnownCost(395982.78, $expectation->costForRuns(new Runs(10)));
+    }
+
+    #[Group('issue-1710')]
+    public function testABlueprintCopyOfOneRunExpectsTheAttemptsOfOneCopyPerWantedRun(): void
+    {
+        $expectation = InventionExpectation::of(
+            self::HOBGOBLIN_I_BLUEPRINT_TYPE_ID,
+            InventionChance::of(self::HOBGOBLIN_II_BASE_PROBABILITY, 0, 0, 0, null),
+            InventionOutcome::of(new Runs(1), null),
+            Cost::known(new Isk(184000.0)),
+        );
+
+        $this->assertEqualsWithDelta(2.941176471, $expectation->expectedAttempts(new Runs(1)), self::ATTEMPTS_DELTA);
+        $this->assertKnownCost(541176.47, $expectation->costForRuns(new Runs(1)));
+        $this->assertEqualsWithDelta(5.882352941, $expectation->expectedAttempts(new Runs(2)), self::ATTEMPTS_DELTA);
     }
 
     public function testMissingProbabilityMakesTheCostsUnknownNeverZero(): void
@@ -163,6 +233,7 @@ final class InventionExpectationTest extends TestCase
         $this->assertNotEquals(MissingData::adjustedPrice(2455), $missingProbability);
     }
 
+    #[Group('issue-1710')]
     public function testUnknownAttemptCostKeepsTheExpectedAttemptsKnown(): void
     {
         // R10: quantities never depend on a price. A missing cost index makes the costs unknown, not the attempts.
@@ -182,7 +253,7 @@ final class InventionExpectationTest extends TestCase
         $this->assertFalse($expectation->costPerSuccessfulCopy()->isKnown());
         $this->assertEquals([MissingData::costIndex()], $expectation->costPerSuccessfulCopy()->missingData);
         $this->assertEquals([MissingData::costIndex()], $expectation->costForRuns(new Runs(25))->missingData);
-        $this->assertEqualsWithDelta(5.3802008608, $expectation->expectedAttempts(new Runs(25)), self::ATTEMPTS_DELTA);
+        $this->assertEqualsWithDelta(6.456241032, $expectation->expectedAttempts(new Runs(25)), self::ATTEMPTS_DELTA);
     }
 
     public function testMissingProbabilityAndUnknownAttemptCostAreBothListed(): void

@@ -44,7 +44,9 @@ final readonly class InventionExpectation
             return null;
         }
 
-        return $wantedT2Runs->value / ($this->chance->value * $this->outcome->runs->value);
+        $wantedBlueprintCopies = ceil($wantedT2Runs->value / $this->outcome->runs->value);
+
+        return $wantedBlueprintCopies / $this->chance->value;
     }
 
     public function costForRuns(Runs $wantedT2Runs): Cost

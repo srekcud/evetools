@@ -149,8 +149,8 @@ final class BuyVsBuildServiceUnknownPriceTest extends TestCase
         $this->assertSame(451711.83, $result['buildAllCost']);
         $this->assertSame(384560.0, $result['buyAllCost']);
         $this->assertSame(383252.5, $result['optimalMixCost']);
-        $this->assertSame(582567.84, $result['totalProductionCost']);
-        $this->assertSame(296.95, $result['marginPercent']);
+        $this->assertSame(625973.38, $result['totalProductionCost']);
+        $this->assertSame(269.42, $result['marginPercent']);
         $this->assertSame([], $result['missingData']);
     }
 
@@ -169,8 +169,8 @@ final class BuyVsBuildServiceUnknownPriceTest extends TestCase
         $this->assertSame(451711.83, $result['buildAllCost']);
         $this->assertNull($result['buyAllCost']);
         $this->assertSame(417926.83, $result['optimalMixCost']);
-        $this->assertSame(617242.17, $result['totalProductionCost']);
-        $this->assertSame(274.65, $result['marginPercent']);
+        $this->assertSame(660647.71, $result['totalProductionCost']);
+        $this->assertSame(250.04, $result['marginPercent']);
         $this->assertSame([self::RAM_AMMUNITION_TECH, self::FERNITE_CARBIDE], $result['buildTypeIds']);
         $this->assertSame([self::FULLERIDES], $result['buyTypeIds']);
         $this->assertSame([self::marketPriceMissing(self::RAM_AMMUNITION_TECH)], $result['missingData']);
@@ -198,8 +198,8 @@ final class BuyVsBuildServiceUnknownPriceTest extends TestCase
         $this->assertNull($result['buildAllCost']);
         $this->assertSame(384560.0, $result['buyAllCost']);
         $this->assertSame(383252.5, $result['optimalMixCost']);
-        $this->assertSame(582567.84, $result['totalProductionCost']);
-        $this->assertSame(296.95, $result['marginPercent']);
+        $this->assertSame(625973.38, $result['totalProductionCost']);
+        $this->assertSame(269.42, $result['marginPercent']);
         $this->assertSame([self::FERNITE_CARBIDE], $result['buildTypeIds']);
         $this->assertSame([self::RAM_AMMUNITION_TECH, self::FULLERIDES], $result['buyTypeIds']);
         $this->assertSame([self::marketPriceMissing(self::MEXALLON)], $result['missingData']);
@@ -249,9 +249,9 @@ final class BuyVsBuildServiceUnknownPriceTest extends TestCase
             'typeName' => 'Hail L',
             'isT2' => true,
             'runs' => self::RUNS,
-            'totalProductionCost' => 582567.84,
+            'totalProductionCost' => 625973.38,
             'sellPrice' => 500.0,
-            'marginPercent' => 296.95,
+            'marginPercent' => 269.42,
             'components' => [
                 [
                     'typeId' => self::FERNITE_CARBIDE,
@@ -350,8 +350,8 @@ final class BuyVsBuildServiceUnknownPriceTest extends TestCase
         $this->assertSame(54.27, $ram['savingsPercent']);
         $this->assertSame([], $ram['missingData']);
         $this->assertSame(389560.0, $result['buyAllCost']);
-        $this->assertSame(587567.84, $result['totalProductionCost']);
-        $this->assertSame(293.57, $result['marginPercent']);
+        $this->assertSame(630973.38, $result['totalProductionCost']);
+        $this->assertSame(266.5, $result['marginPercent']);
         $this->assertSame([], $result['missingData']);
     }
 
@@ -366,8 +366,8 @@ final class BuyVsBuildServiceUnknownPriceTest extends TestCase
         $this->assertNull($result['buildAllCost']);
         $this->assertSame(384560.0, $result['buyAllCost']);
         $this->assertSame(383252.5, $result['optimalMixCost']);
-        $this->assertSame(582567.84, $result['totalProductionCost']);
-        $this->assertSame(296.95, $result['marginPercent']);
+        $this->assertSame(625973.38, $result['totalProductionCost']);
+        $this->assertSame(269.42, $result['marginPercent']);
         $this->assertSame([self::marketPriceMissing(self::PLATINUM_TECHNITE)], $result['missingData']);
     }
 
@@ -382,8 +382,8 @@ final class BuyVsBuildServiceUnknownPriceTest extends TestCase
         $this->assertSame(451711.83, $result['buildAllCost']);
         $this->assertNull($result['buyAllCost']);
         $this->assertSame(383252.5, $result['optimalMixCost']);
-        $this->assertSame(582567.84, $result['totalProductionCost']);
-        $this->assertSame(296.95, $result['marginPercent']);
+        $this->assertSame(625973.38, $result['totalProductionCost']);
+        $this->assertSame(269.42, $result['marginPercent']);
         $this->assertSame([self::marketPriceMissing(self::FERNITE_CARBIDE)], $result['missingData']);
     }
 
@@ -459,8 +459,8 @@ final class BuyVsBuildServiceUnknownPriceTest extends TestCase
         $this->assertSame(-24674.33, $ram['savings']);
         $this->assertSame(55.23, $ram['savingsPercent']);
         $this->assertSame(441711.83, $result['buildAllCost']);
-        $this->assertSame(432567.84, $result['totalProductionCost']);
-        $this->assertSame(434.6, $result['marginPercent']);
+        $this->assertSame(475973.38, $result['totalProductionCost']);
+        $this->assertSame(385.85, $result['marginPercent']);
         $this->assertSame([], $result['missingData']);
     }
 
@@ -475,8 +475,8 @@ final class BuyVsBuildServiceUnknownPriceTest extends TestCase
         $this->assertSame(100.0, $ram['savingsPercent']);
         $this->assertSame(364560.0, $result['buyAllCost']);
         $this->assertSame(363252.5, $result['optimalMixCost']);
-        $this->assertSame(562567.84, $result['totalProductionCost']);
-        $this->assertSame(311.06, $result['marginPercent']);
+        $this->assertSame(605973.38, $result['totalProductionCost']);
+        $this->assertSame(281.62, $result['marginPercent']);
         $this->assertSame([], $result['missingData']);
     }
 

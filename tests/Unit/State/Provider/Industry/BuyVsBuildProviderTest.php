@@ -56,7 +56,7 @@ final class BuyVsBuildProviderTest extends TestCase
         $this->assertSame(2940, $this->componentOf($resource, self::FERNITE_CARBIDE)['quantity']);
         $this->assertSame(500.0, $resource->sellPrice);
         $this->assertSame(11632.5, $this->componentOf($resource, self::FERNITE_CARBIDE)['buildJobInstallCost']);
-        $this->assertSame(559297.9, $resource->totalProductionCost);
+        $this->assertSame(599283.97, $resource->totalProductionCost);
         $this->assertResourceIsTheAnalysisOf(
             $resource,
             self::HAIL_L, 1, 10, EveConstants::JITA_SOLAR_SYSTEM_ID, null,
@@ -188,7 +188,7 @@ final class BuyVsBuildProviderTest extends TestCase
         $this->assertSame(4369.33, $this->componentOf($resource, self::RAM_AMMUNITION_TECH)['buildJobInstallCost']);
         $this->assertSame(11632.5, $this->componentOf($resource, self::FERNITE_CARBIDE)['buildJobInstallCost']);
         $this->assertSame(374792.5, $resource->optimalMixCost);
-        $this->assertSame(573813.72, $resource->totalProductionCost);
+        $this->assertSame(614572.21, $resource->totalProductionCost);
     }
 
     #[Group('issue-99')]
@@ -521,7 +521,7 @@ final class BuyVsBuildProviderTest extends TestCase
     {
         $resource = $this->provide(self::HAIL_L, [], $this->goldenUser(), null, [self::MORPHITE => 0.00004]);
 
-        $this->assertSame(559297.9, $resource->totalProductionCost);
+        $this->assertSame(599283.97, $resource->totalProductionCost);
         $this->assertSame([['reason' => 'partial_market_depth', 'typeId' => self::MORPHITE, 'coveragePercent' => 0.1]], $resource->warnings);
     }
 

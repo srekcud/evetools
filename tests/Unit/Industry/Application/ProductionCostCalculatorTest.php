@@ -384,6 +384,20 @@ final class ProductionCostCalculatorTest extends TestCase
         $this->assertEqualsWithDelta(163433.531205, $productionCost->costPerUnit->amount()->amount, self::FLOAT_TOLERANCE);
     }
 
+    #[Group('issue-1710')]
+    public function testOneWantedRunOnATenRunBlueprintCopyStillExpectsAWholeCopyOfAttempts(): void
+    {
+        $productionCost = self::hobgoblinIICalculator(self::HOBGOBLIN_II_BASE_PROBABILITY)->costOf(self::hobgoblinIIRequest(runs: 1));
+
+        $invention = $productionCost->invention;
+        $this->assertNotNull($invention);
+        $this->assertKnownCost(280187.175, $invention->attemptCost);
+        $this->assertNotNull($invention->expectedAttempts);
+        $this->assertEqualsWithDelta(1 / (0.34 * (1 + 8 / 30 + 4 / 40)), $invention->expectedAttempts, self::FLOAT_TOLERANCE);
+        $this->assertEqualsWithDelta(2.152080344, $invention->expectedAttempts, self::FLOAT_TOLERANCE);
+        $this->assertKnownCost(602985.31, $invention->total);
+    }
+
     #[Group('issue-1473')]
     public function testInventionFromARelicHasNoCopyInstallCostAndBuysTheRelicWithItsDatacoresInEachAttempt(): void
     {
