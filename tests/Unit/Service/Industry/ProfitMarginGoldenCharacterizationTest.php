@@ -152,14 +152,14 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
     ];
     /** One run without structure: materials 688 011.024112 + install 6 495.046601 + expected invention. */
     private const float HAIL_L_ONE_RUN_MATERIAL_COST = 688011.024112;
-    private const float HAIL_L_ONE_RUN_INVENTION_COST = 42.493532368;
-    private const float HAIL_L_ONE_RUN_ENGINE_TOTAL_COST = 694548.564245115;
+    private const float HAIL_L_ONE_RUN_INVENTION_COST = 424.935323676;
+    private const float HAIL_L_ONE_RUN_ENGINE_TOTAL_COST = 694931.006036423;
     /** One run with a Process Decryptor: materials at ME 5 666 949.462149 + install 6 495.045301 + expected invention. */
     private const float HAIL_L_ONE_RUN_PROCESS_MATERIAL_COST = 666949.462149;
     /** Hail L 70 216.261 x 0.0925 + R.A.M. 0.0095 run x 46.838 x 0.0925. */
     private const float HAIL_L_ONE_RUN_PROCESS_INSTALL_COST = 6495.0453013925;
-    private const float HAIL_L_ONE_RUN_PROCESS_INVENTION_COST = 130.087703222;
-    private const float HAIL_L_ONE_RUN_PROCESS_TOTAL_COST = 673574.595153614;
+    private const float HAIL_L_ONE_RUN_PROCESS_INVENTION_COST = 1300.877032219;
+    private const float HAIL_L_ONE_RUN_PROCESS_TOTAL_COST = 674745.384482611;
     /**
      * One run with a Parity Decryptor, BPC ME 2 + 1 = 3:
      * Morphite 15 x 0.97 x 113.99 + Fernite Carbide 3 000 x 0.97 x 166.73 + Fullerides 1 200 x 0.97 x 166.79
@@ -170,17 +170,17 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
     private const float HAIL_L_ONE_RUN_PARITY_INSTALL_COST = 6495.0461678955;
     /** Expected invention cost of one run per option: no decryptor, then decryptors by typeId (see testHailLListsTheNoDecryptorOption...). */
     private const array HAIL_L_ONE_RUN_INVENTION_COST_BY_OPTION = [
-        42.493532368,
-        108.397506696,
-        56.780813498,
-        125.518062448,
-        73.38129865,
-        130.087703222,
-        119.249512267,
-        62.764191183,
-        93.532873904,
+        424.935323676,
+        1192.372573652,
+        794.931388971,
+        2384.84318652,
+        953.956882451,
+        1300.877032219,
+        1430.994147206,
+        753.170294195,
+        1590.058856373,
     ];
-    private const float HAIL_L_ONE_RUN_ACCELERANT_TOTAL_COST = 680573.42604454;
+    private const float HAIL_L_ONE_RUN_ACCELERANT_TOTAL_COST = 681657.401111496;
 
     /** Fernite Carbide 10 runs: Hydrogen Fuel Block demand 100 units = 2.5 runs x EIV(ME 0) 17 031.634 x 0.0925. */
     private const float FERNITE_CARBIDE_HYDROGEN_FUEL_BLOCK_INSTALL_COST = 3938.5653625;
@@ -547,7 +547,6 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
     {
         $result = $this->analyzeHailL(runs: 1);
 
-        // R8, skills at 0: P = 0.34, 1 run / (0.34 x 10 runs per BPC) = 0.294 attempt, not ceil(1 / 0.34) = 3.
         // Per attempt (R5, R6, NPC station): datacores 2 x 0.11 + 2 x 0.12
         // + invention 2 % x EIV(Hail L, ME 0) 70 216.261 x (0.06 + 0.25 % + 4 %) = 143.94333505
         // + 1-run T1 copy 2 % x EIV(T1, ME 0) 51.5 x (0.03 + 0.25 % + 4 %) = 0.074675.
@@ -608,15 +607,15 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
 
         $this->assertDecryptorOptions(
             [
-                [null, 'No Decryptor', 2, 4, 10, 0.34, 42.493532368, 694548.564245115],
-                [34201, 'Accelerant Decryptor', 4, 14, 11, 0.408, 108.397506696, 680573.42604454],
-                [34202, 'Attainment Decryptor', 1, 8, 14, 0.612, 56.780813498, 701583.372613696],
-                [34203, 'Augmentation Decryptor', 0, 6, 19, 0.204, 125.518062448, 708672.630950098],
-                [34204, 'Parity Decryptor', 3, 2, 13, 0.51, 73.38129865, 687558.930923946],
-                [self::PROCESS_DECRYPTOR, 'Process Decryptor', 5, 10, 10, 0.374, 130.087703222, 673574.595153614],
-                [34206, 'Symmetry Decryptor', 3, 12, 12, 0.34, 119.249512267, 687604.799137563],
-                [34207, 'Optimized Attainment Decryptor', 3, 2, 12, 0.646, 62.764191183, 687548.313816478],
-                [34208, 'Optimized Augmentation Decryptor', 4, 4, 17, 0.306, 93.532873904, 680558.561411748],
+                [null, 'No Decryptor', 2, 4, 10, 0.34, 424.935323676, 694931.006036423],
+                [34201, 'Accelerant Decryptor', 4, 14, 11, 0.408, 1192.372573652, 681657.401111496],
+                [34202, 'Attainment Decryptor', 1, 8, 14, 0.612, 794.931388971, 702321.523189169],
+                [34203, 'Augmentation Decryptor', 0, 6, 19, 0.204, 2384.84318652, 710931.95607417],
+                [34204, 'Parity Decryptor', 3, 2, 13, 0.51, 953.956882451, 688439.506507747],
+                [self::PROCESS_DECRYPTOR, 'Process Decryptor', 5, 10, 10, 0.374, 1300.877032219, 674745.384482611],
+                [34206, 'Symmetry Decryptor', 3, 12, 12, 0.34, 1430.994147206, 688916.543772502],
+                [34207, 'Optimized Attainment Decryptor', 3, 2, 12, 0.646, 753.170294195, 688238.71991949],
+                [34208, 'Optimized Augmentation Decryptor', 4, 4, 17, 0.306, 1590.058856373, 682055.087394217],
             ],
             $result['invention']['options'],
         );
@@ -660,12 +659,12 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
         $noDecryptorOption = $result['invention']['options'][0];
         $this->assertEqualsWithDelta(self::HAIL_L_ONE_RUN_ENGINE_TOTAL_COST, $noDecryptorOption['totalProductionCost'], 1e-6);
         $this->assertEqualsWithDelta($result['totalCost'], $noDecryptorOption['totalProductionCost'], 1e-6);
-        $this->assertEqualsWithDelta(-0.654895, $noDecryptorOption['bestMargin'], 1e-6);
+        $this->assertEqualsWithDelta(-0.709568, $noDecryptorOption['bestMargin'], 1e-6);
         $this->assertEqualsWithDelta($result['margins']['contractSell']['margin'], $noDecryptorOption['bestMargin'], 1e-9);
 
         $processOption = $this->decryptorOption($result, self::PROCESS_DECRYPTOR);
         $this->assertEqualsWithDelta(self::HAIL_L_ONE_RUN_PROCESS_TOTAL_COST, $processOption['totalProductionCost'], 1e-6);
-        $this->assertEqualsWithDelta(2.438543, $processOption['bestMargin'], 1e-6);
+        $this->assertEqualsWithDelta(2.260796, $processOption['bestMargin'], 1e-6);
     }
 
     public function testDecryptorOptionBestMarginIsTheBestMarketVenueWhenContractsSellLower(): void
@@ -679,9 +678,9 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
 
         // Jita: 710 000 - 7.2 % = 658 880, ahead of the structure sell order (626 400), the buy order (556 800) and the contract (625 000).
         $noDecryptorOption = $result['invention']['options'][0];
-        $this->assertEqualsWithDelta(-5.135503, $noDecryptorOption['bestMargin'], 1e-6);
+        $this->assertEqualsWithDelta(-5.187710, $noDecryptorOption['bestMargin'], 1e-6);
         $this->assertEqualsWithDelta($result['margins']['jitaSell']['margin'], $noDecryptorOption['bestMargin'], 1e-9);
-        $this->assertEqualsWithDelta(-2.181584, $this->decryptorOption($result, self::PROCESS_DECRYPTOR)['bestMargin'], 1e-6);
+        $this->assertEqualsWithDelta(-2.351314, $this->decryptorOption($result, self::PROCESS_DECRYPTOR)['bestMargin'], 1e-6);
     }
 
     #[Group('issue-8')]
@@ -1452,11 +1451,11 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
         $result = $this->analyzeHailL(runs: 1);
 
         $noDecryptorOption = $result['invention']['options'][0];
-        $this->assertEqualsWithDelta(1 / (0.34 * 10), $noDecryptorOption['expectedAttempts'], 1e-9);
+        $this->assertEqualsWithDelta(1 / 0.34, $noDecryptorOption['expectedAttempts'], 1e-9);
         $processOption = $this->decryptorOption($result, self::PROCESS_DECRYPTOR);
-        $this->assertEqualsWithDelta(1 / (0.374 * 10), $processOption['expectedAttempts'], 1e-9);
+        $this->assertEqualsWithDelta(1 / 0.374, $processOption['expectedAttempts'], 1e-9);
         $parityOption = $this->decryptorOption($result, self::PARITY_DECRYPTOR);
-        $this->assertEqualsWithDelta(1 / ($parityOption['probability'] * $parityOption['runs']), $parityOption['expectedAttempts'], 1e-9);
+        $this->assertEqualsWithDelta(1 / $parityOption['probability'], $parityOption['expectedAttempts'], 1e-9);
     }
 
     public function testDecryptorOptionsCarryTheManufacturingJobsNeededByTheRunsOfTheirBlueprintCopy(): void
@@ -1486,6 +1485,32 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
         $this->assertSame(2, $result['invention']['options'][0]['manufacturingJobs']);
         $this->assertSame(1, $this->decryptorOption($result, self::ACCELERANT_DECRYPTOR)['manufacturingJobs']);
         $this->assertSame(2, $this->decryptorOption($result, self::PROCESS_DECRYPTOR)['manufacturingJobs']);
+    }
+
+    #[Group('issue-1710')]
+    public function testOneMoreRunThanTheBlueprintCopyHoldsExpectsAnotherWholeCopyOfAttempts(): void
+    {
+        $result = $this->analyzeHailL(runs: 11);
+
+        $noDecryptorOption = $result['invention']['options'][0];
+        $this->assertEqualsWithDelta(2 / 0.34, $noDecryptorOption['expectedAttempts'], 1e-9);
+        $this->assertEqualsWithDelta(849.870647353, $noDecryptorOption['inventionCost'], 1e-6);
+        $accelerantOption = $this->decryptorOption($result, self::ACCELERANT_DECRYPTOR);
+        $this->assertEqualsWithDelta(1 / 0.408, $accelerantOption['expectedAttempts'], 1e-9);
+        $this->assertEqualsWithDelta(1192.372573652, $accelerantOption['inventionCost'], 1e-6);
+        $processOption = $this->decryptorOption($result, self::PROCESS_DECRYPTOR);
+        $this->assertEqualsWithDelta(2 / 0.374, $processOption['expectedAttempts'], 1e-9);
+        $this->assertEqualsWithDelta(2601.754064439, $processOption['inventionCost'], 1e-6);
+    }
+
+    #[Group('issue-1710')]
+    public function testAWantedQuantityBetweenTwoAndThreeBlueprintCopiesExpectsThreeWholeCopiesOfAttempts(): void
+    {
+        $result = $this->analyzeHailL(runs: 25);
+
+        $this->assertEqualsWithDelta(3 / 0.34, $result['invention']['options'][0]['expectedAttempts'], 1e-9);
+        $this->assertEqualsWithDelta(2 / 0.612, $this->decryptorOption($result, 34202)['expectedAttempts'], 1e-9);
+        $this->assertEqualsWithDelta(2 / 0.306, $this->decryptorOption($result, 34208)['expectedAttempts'], 1e-9);
     }
 
     public function testManufacturingJobsStayKnownWhenAMaterialPriceIsMissing(): void
@@ -1546,7 +1571,7 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
         $skillBonus = 1 + 10 / 30 + 5 / 40;
         $noDecryptorOption = $result['invention']['options'][0];
         $this->assertEqualsWithDelta(0.34 * $skillBonus, $noDecryptorOption['probability'], 1e-9);
-        $this->assertEqualsWithDelta(1 / (0.34 * $skillBonus * 10), $noDecryptorOption['expectedAttempts'], 1e-9);
+        $this->assertEqualsWithDelta(1 / (0.34 * $skillBonus), $noDecryptorOption['expectedAttempts'], 1e-9);
         $this->assertEqualsWithDelta(0.34 * $skillBonus * 1.1, $this->decryptorOption($result, self::PROCESS_DECRYPTOR)['probability'], 1e-9);
         $this->assertSame(self::HAIL_L_INVENTION_PROBABILITY, $result['invention']['baseProbability']);
         $this->assertNull($result['invention']['unknownReason']);
