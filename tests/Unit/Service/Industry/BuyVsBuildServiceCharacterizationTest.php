@@ -81,7 +81,7 @@ final class BuyVsBuildServiceCharacterizationTest extends TestCase
         self::FACTORY_SYSTEM_ID => ['manufacturing' => 0.05, 'reaction' => 0.1, 'copying' => 0.03, 'invention' => 0.06],
     ];
 
-    private const float HAIL_L_ONE_RUN_TOTAL_PRODUCTION_COST = 587567.84;
+    private const float HAIL_L_ONE_RUN_TOTAL_PRODUCTION_COST = 630973.38;
     private const float HAIL_L_ONE_RUN_OPTIMAL_MIX_COST = 388252.5;
     private const float FERNITE_CARBIDE_ONE_RUN_BUILD_COST = 175092.5;
     private const int FERNITE_CARBIDE_ONE_RUN_QUANTITY = 2940;
@@ -247,7 +247,7 @@ final class BuyVsBuildServiceCharacterizationTest extends TestCase
         $this->assertSame([self::FERNITE_CARBIDE, self::RAM_AMMUNITION_TECH, self::FULLERIDES], array_column($result['components'], 'typeId'));
         $this->assertSame(self::HAIL_L_ONE_RUN_OPTIMAL_MIX_COST, $result['optimalMixCost']);
         $this->assertSame(self::HAIL_L_ONE_RUN_TOTAL_PRODUCTION_COST, $result['totalProductionCost']);
-        $this->assertSame(293.57, $result['marginPercent']);
+        $this->assertSame(266.5, $result['marginPercent']);
         $this->assertTrue($result['isT2']);
     }
 
@@ -454,11 +454,11 @@ final class BuyVsBuildServiceCharacterizationTest extends TestCase
         $this->assertSame(176397.94, $ferniteCarbide['buyCostStructure']);
         $this->assertSame(1305.44, $ferniteCarbide['savings']);
         $this->assertSame(500.12, $result['sellPrice']);
-        $this->assertSame(592567.85, $result['totalProductionCost']);
+        $this->assertSame(635973.4, $result['totalProductionCost']);
         $this->assertSame(452051.56, $result['buildAllCost']);
         $this->assertSame(394557.96, $result['buyAllCost']);
         $this->assertSame(393252.52, $result['optimalMixCost']);
-        $this->assertSame(290.35, $result['marginPercent']);
+        $this->assertSame(263.71, $result['marginPercent']);
     }
 
     #[Group('issue-115')]
@@ -535,7 +535,7 @@ final class BuyVsBuildServiceCharacterizationTest extends TestCase
         $withDearerMorphite = $this->analyzeHailL([self::MORPHITE => 10400.0] + $this->hailLJitaPrices());
 
         $this->assertSame(self::HAIL_L_ONE_RUN_TOTAL_PRODUCTION_COST, $withMorphiteAtJita['totalProductionCost']);
-        $this->assertSame(593567.84, $withDearerMorphite['totalProductionCost']);
+        $this->assertSame(636973.38, $withDearerMorphite['totalProductionCost']);
         $this->assertSame(self::HAIL_L_ONE_RUN_OPTIMAL_MIX_COST, $withDearerMorphite['optimalMixCost']);
     }
 
