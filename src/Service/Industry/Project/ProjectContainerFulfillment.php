@@ -17,6 +17,7 @@ class ProjectContainerFulfillment
         private readonly ProjectContainerService $containerService,
         private readonly StartedJobConsumptionReader $consumptionReader,
         private readonly ReadScopeMemory $memory,
+        private readonly ProjectStockNetting $stockNetting,
     ) {
     }
 

@@ -38,11 +38,15 @@ use App\Service\Industry\Project\PlanningBlueprintNames;
 use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\ProjectContainerService;
 use App\Service\Industry\Project\ProjectContainerStock;
+use App\Service\Industry\Project\ProjectStockNetting;
+use App\Service\Industry\Project\StockNettedLines;
 use App\Service\Industry\Project\StartedJobConsumption;
 use App\Service\Industry\Project\StartedJobConsumptionReader;
 use App\Service\Industry\Project\ProjectJobLocationResolver;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\Tests\Unit\Industry\Application\Double\InMemoryDecryptors;
+use App\Tests\Unit\Service\Industry\Project\BuildsStockNettingPlans;
+use App\Tests\Unit\Service\Industry\Project\Double\NoStockNetting;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -57,6 +61,7 @@ use Symfony\Component\Uid\Uuid;
 #[CoversClass(ProjectBomProvider::class)]
 class ProjectBomProviderTest extends TestCase
 {
+    use BuildsStockNettingPlans;
     use GroupProjectAccessProfiles;
 
     private const int FEROX = 16227;
@@ -65,6 +70,8 @@ class ProjectBomProviderTest extends TestCase
     private const int HAIL_L = 12779;
     private const int HAIL_L_BLUEPRINT = 12780;
     private const int T1_PRODUCT_OF_HAIL_L = 12778;
+    private const int CRYSTALLITE_ALLOY = 16_670;
+    private const int COBALT = 16_640;
 
     private Security&Stub $security;
     private IndustryProjectRepository&Stub $projectRepository;
@@ -963,7 +970,48 @@ class ProjectBomProviderTest extends TestCase
         return new PlanningBlueprintNames($products, $types);
     }
 
-    private function containerFulfillmentOf(ProjectContainerStock $stock): ProjectContainerFulfillment
+    #[Group('issue-1709')]
+    public function testLinesReducedByTheContainerStockOfAnIntermediateCarryTheirNetFiguresInTheExistingFields(): void
+    {
+        $user = $this->createUserStub();
+        $this->security->method('getUser')->willReturn($user);
+        $project = (new IndustryProject())->setOwner($user)->setStatus(ProjectStatus::InProgress);
+        $this->projectRepository->method('find')->willReturn($project);
+        $crystalliteAlloy = $this->createBomItem(self::CRYSTALLITE_ALLOY, 'Crystallite Alloy', 1_000, 0, 120.0, true, 'component', 'reaction', null, 0, 0, 5);
+        $cobalt = $this->createBomItem(self::COBALT, 'Cobalt', 500, 0, 4.5, false, null, null, null, null, null, null);
+        $cobalt->setLaunchPrice(5.0);
+        $this->bomItemRepository->method('findBy')->willReturn([$crystalliteAlloy, $cobalt]);
+        $grossPlan = self::planOf([self::CRYSTALLITE_ALLOY => self::intermediateOf(1_000, 0, 200, [self::reactionJobOf(self::CRYSTALLITE_ALLOY, 5)])], [self::COBALT => 500]);
+        $nettedPlan = self::planOf([self::CRYSTALLITE_ALLOY => self::intermediateOf(1_000, 300, 200, [self::reactionJobOf(self::CRYSTALLITE_ALLOY, 4)])], [self::COBALT => 400]);
+        $provider = new ProjectBomProvider(
+            $this->security,
+            $this->projectRepository,
+            $this->bomItemRepository,
+            new ProjectAccessChecker($this->memberRepository),
+            $this->createStub(IndustryProjectLineReservationRepository::class),
+            $this->createStub(IndustryProjectContributionRepository::class),
+            $this->createStub(ProjectJobLocationResolver::class),
+            $this->containerFulfillmentOf(
+                new ProjectContainerStock(null, [self::CRYSTALLITE_ALLOY => 300, self::COBALT => 450]),
+                StockNettedLines::of([$crystalliteAlloy, $cobalt], $grossPlan, $nettedPlan),
+            ),
+            $this->blueprintNames(),
+            $this->withoutInventionRecipes(),
+        );
+
+        [$crystalliteAlloyLine, $cobaltLine] = $provider->provide(new GetCollection(), ['projectId' => Uuid::v4()->toString()]);
+
+        self::assertSame(
+            [4, 1_100, 132_000.0, 300, 800, false, 800],
+            [$crystalliteAlloyLine->runs, $crystalliteAlloyLine->requiredQuantity, $crystalliteAlloyLine->estimatedTotal, $crystalliteAlloyLine->fulfilledQuantity, $crystalliteAlloyLine->remainingQuantity, $crystalliteAlloyLine->isFulfilled, $crystalliteAlloyLine->freeQuantity],
+        );
+        self::assertSame(
+            [400, 1_800.0, 400, 0, 100.0, true, 0, 400, 2_000.0],
+            [$cobaltLine->requiredQuantity, $cobaltLine->estimatedTotal, $cobaltLine->fulfilledQuantity, $cobaltLine->remainingQuantity, $cobaltLine->fulfillmentPercent, $cobaltLine->isFulfilled, $cobaltLine->freeQuantity, $cobaltLine->unclaimedQuantity, $cobaltLine->unclaimedValue],
+        );
+    }
+
+    private function containerFulfillmentOf(ProjectContainerStock $stock, ?StockNettedLines $nettedLines = null): ProjectContainerFulfillment
     {
         $containerService = $this->createStub(ProjectContainerService::class);
         $containerService->method('containerStockOf')->willReturn($stock);
@@ -971,7 +1019,14 @@ class ProjectBomProviderTest extends TestCase
         $consumptionReader = $this->createStub(StartedJobConsumptionReader::class);
         $consumptionReader->method('of')->willReturn(StartedJobConsumption::none());
 
-        return new ProjectContainerFulfillment($containerService, $consumptionReader, new ReadScopeMemory());
+        if (null === $nettedLines) {
+            return new ProjectContainerFulfillment($containerService, $consumptionReader, new ReadScopeMemory(), new NoStockNetting());
+        }
+
+        $stockNetting = $this->createStub(ProjectStockNetting::class);
+        $stockNetting->method('of')->willReturn($nettedLines);
+
+        return new ProjectContainerFulfillment($containerService, $consumptionReader, new ReadScopeMemory(), $stockNetting);
     }
 
     private function readSabreBatchBom(Uuid $projectId): string

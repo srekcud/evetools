@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\State\Provider\Industry\Project;
 
+use App\Tests\Unit\Service\Industry\Project\Double\NoStockNetting;
 use ApiPlatform\Metadata\Get;
 use App\ApiResource\Industry\Project\ProjectChainResource;
 use App\Entity\Character;
@@ -549,7 +550,7 @@ final class ProjectChainProviderTest extends TestCase
         $consumptionReader = $this->createStub(StartedJobConsumptionReader::class);
         $consumptionReader->method('of')->willReturn(StartedJobConsumption::none());
 
-        return new ProjectContainerFulfillment($containerService, $consumptionReader, new ReadScopeMemory());
+        return new ProjectContainerFulfillment($containerService, $consumptionReader, new ReadScopeMemory(), new NoStockNetting());
     }
 
     private function chainBuilder(): ProjectChainBuilder

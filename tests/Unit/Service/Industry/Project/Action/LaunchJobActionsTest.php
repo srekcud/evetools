@@ -18,8 +18,16 @@ use App\Service\Industry\Project\Action\LaunchJobActions;
 use App\Service\Industry\Project\Action\PlacedAction;
 use App\Service\Industry\Project\Action\PlacedActionCode;
 use App\Service\Industry\Project\Action\ProjectLineReservations;
+use App\Service\Industry\Project\ProjectContainerFulfillment;
+use App\Service\Industry\Project\ProjectContainerService;
+use App\Service\Industry\Project\ProjectContainerStock;
+use App\Service\Industry\Project\ProjectStockNetting;
+use App\Service\Industry\Project\StartedJobConsumption;
+use App\Service\Industry\Project\StartedJobConsumptionReader;
+use App\Service\Industry\Project\StockNettedLines;
 use App\Service\Industry\Project\StructureAccess\MemberStructureAccess;
 use App\Service\Memory\ReadScopeMemory;
+use App\Tests\Unit\Service\Industry\Project\BuildsStockNettingPlans;
 use App\Tests\Unit\Service\Industry\Project\StructureAccess\BuildsStructureAccess;
 use App\Tests\Unit\State\Provider\Industry\Project\BuildsWorkshopProjects;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -34,6 +42,7 @@ final class LaunchJobActionsTest extends TestCase
 {
     use BuildsActionPlaces;
     use BuildsLineReservations;
+    use BuildsStockNettingPlans;
     use BuildsStructureAccess;
     use BuildsWorkshopProjects;
 
@@ -42,6 +51,8 @@ final class LaunchJobActionsTest extends TestCase
     private const int ISHTAR_TYPE_ID = 12_005;
     private const int DRAKE_TYPE_ID = 24_698;
     private const int TRITANIUM_TYPE_ID = 34;
+    private const int CRYSTALLITE_ALLOY_TYPE_ID = 16_670;
+    private const int SYLRAMIC_FIBERS_TYPE_ID = 16_678;
 
     private ?IndustryProjectLineReservationRepository $reservations = null;
 
@@ -366,9 +377,52 @@ final class LaunchJobActionsTest extends TestCase
         self::assertEquals([$drakeAction(StructureAccessStatus::Unknown), $componentAction, $ishtarAction], $undecidedActions);
     }
 
-    private function launchJobActions(User $owner, array $ownerConfigs, ?MemberStructureAccess $memberAccess = null): LaunchJobActions
+    #[Group('issue-1709')]
+    public function testIntermediateCoveredByTheContainerIsNotToLaunchAndAPartlyCoveredOneLaunchesItsNetRunsLeft(): void
     {
-        return new LaunchJobActions($this->placeResolver($ownerConfigs), $memberAccess ?? $this->memberAccessHolding(), new ProjectLineReservations($this->reservations ?? $this->noReservations(), new ReadScopeMemory()));
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Ishtar batch', ProjectStatus::InProgress, $owner);
+        $covered = $this->jobOf($project, self::CRYSTALLITE_ALLOY_TYPE_ID, 'Crystallite Alloy', 'component', 5, 1_000, 0)->setActivityType('reaction');
+        $partlyCovered = $this->jobOf($project, self::SYLRAMIC_FIBERS_TYPE_ID, 'Sylramic Fibers', 'component', 4, 200, 0)->setActivityType('reaction');
+        $this->matchedRunsOn($partlyCovered, 1);
+        $grossPlan = self::planOf([
+            self::CRYSTALLITE_ALLOY_TYPE_ID => self::intermediateOf(1_000, 0, 200, [self::reactionJobOf(self::CRYSTALLITE_ALLOY_TYPE_ID, 5)]),
+            self::SYLRAMIC_FIBERS_TYPE_ID => self::intermediateOf(200, 0, 50, [self::reactionJobOf(self::SYLRAMIC_FIBERS_TYPE_ID, 4)]),
+        ], []);
+        $nettedPlan = self::planOf([
+            self::CRYSTALLITE_ALLOY_TYPE_ID => self::intermediateOf(1_000, 1_000, 200, []),
+            self::SYLRAMIC_FIBERS_TYPE_ID => self::intermediateOf(200, 60, 50, [self::reactionJobOf(self::SYLRAMIC_FIBERS_TYPE_ID, 3)]),
+        ], []);
+        $containerFulfillment = $this->containerFulfillmentOf(
+            new ProjectContainerStock(null, [self::CRYSTALLITE_ALLOY_TYPE_ID => 1_000, self::SYLRAMIC_FIBERS_TYPE_ID => 60]),
+            StockNettedLines::of([$covered, $partlyCovered], $grossPlan, $nettedPlan),
+        );
+
+        $actions = $this->launchJobActions($owner, [], null, $containerFulfillment)->actionsOf($project, $owner);
+
+        self::assertSame([[PlacedActionCode::LaunchJob, self::SYLRAMIC_FIBERS_TYPE_ID, 2]], $this->codesWithTypeIdsAndQuantities($actions));
+    }
+
+    private function launchJobActions(User $owner, array $ownerConfigs, ?MemberStructureAccess $memberAccess = null, ?ProjectContainerFulfillment $containerFulfillment = null): LaunchJobActions
+    {
+        return new LaunchJobActions(
+            $this->placeResolver($ownerConfigs),
+            $memberAccess ?? $this->memberAccessHolding(),
+            new ProjectLineReservations($this->reservations ?? $this->noReservations(), new ReadScopeMemory()),
+            $containerFulfillment ?? $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME), StockNettedLines::none()),
+        );
+    }
+
+    private function containerFulfillmentOf(ProjectContainerStock $stock, StockNettedLines $nettedLines): ProjectContainerFulfillment
+    {
+        $containerService = $this->createStub(ProjectContainerService::class);
+        $containerService->method('containerStockOf')->willReturn($stock);
+        $consumptionReader = $this->createStub(StartedJobConsumptionReader::class);
+        $consumptionReader->method('of')->willReturn(StartedJobConsumption::none());
+        $stockNetting = $this->createStub(ProjectStockNetting::class);
+        $stockNetting->method('of')->willReturn($nettedLines);
+
+        return new ProjectContainerFulfillment($containerService, $consumptionReader, new ReadScopeMemory(), $stockNetting);
     }
 
     private function codesWithTypeIdsAndQuantities(array $actions): array

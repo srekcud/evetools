@@ -20,8 +20,10 @@ use App\Service\Industry\Project\ProjectCockpitInput;
 use App\Service\Industry\Project\ProjectLineFulfillments;
 use App\Service\Industry\Project\ProjectSettlement;
 use App\Service\Industry\Project\SettlementTransfer;
+use App\Service\Industry\Project\StockNettedLines;
 use App\Service\Industry\Project\TransfersUnavailableReason;
 use App\State\Provider\Industry\Project\ProjectCockpitInputFactory;
+use App\Tests\Unit\Service\Industry\Project\BuildsStockNettingPlans;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -30,12 +32,15 @@ use PHPUnit\Framework\TestCase;
 #[Group('issue-335')]
 final class ProjectCockpitInputFactoryTest extends TestCase
 {
+    use BuildsStockNettingPlans;
     use BuildsWorkshopProjects;
 
     private const int TRITANIUM_TYPE_ID = 34;
     private const int ISOGEN_TYPE_ID = 37;
     private const int SABRE_TYPE_ID = 22456;
     private const int GILA_TYPE_ID = 17715;
+    private const int CRYSTALLITE_ALLOY_TYPE_ID = 16_670;
+    private const int COBALT_TYPE_ID = 16_640;
 
     public function testJobLineCarriesTheRunsOfItsDeliveredEsiJobsOnly(): void
     {
@@ -255,6 +260,35 @@ final class ProjectCockpitInputFactoryTest extends TestCase
         self::assertSame(
             [$tritanium->getId()->toRfc4122() => 25_000, $sabreJob->getId()->toRfc4122() => 0],
             array_column(array_map(static fn (CockpitBomLine $line): array => [$line->id, $line->fulfilledQuantity], $input->bomLines), 1, 0),
+        );
+    }
+
+    #[Group('issue-1709')]
+    public function testLinesCarryTheNetRequiredQuantityAndNetRunsAndCountedRunsCappedToTheNetRuns(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Sabre batch', ProjectStatus::InProgress, $owner);
+        $this->productOf($project, self::SABRE_TYPE_ID, 'Sabre', 5);
+        $crystalliteAlloy = $this->jobOf($project, self::CRYSTALLITE_ALLOY_TYPE_ID, 'Crystallite Alloy', 'component', 5, 1_000, 0)->setActivityType('reaction');
+        $crystalliteAlloy->setMark(new IndustryProjectBomLineMark(BomLineMarkState::Launched, 4, new \DateTimeImmutable('2026-12-24T21:00:00+00:00')));
+        $cobalt = $this->materialOf($project, self::COBALT_TYPE_ID, 'Cobalt', 500, 0);
+        $grossPlan = self::planOf([self::CRYSTALLITE_ALLOY_TYPE_ID => self::intermediateOf(1_000, 0, 200, [self::reactionJobOf(self::CRYSTALLITE_ALLOY_TYPE_ID, 5)])], [self::COBALT_TYPE_ID => 500]);
+        $nettedPlan = self::planOf([self::CRYSTALLITE_ALLOY_TYPE_ID => self::intermediateOf(1_000, 700, 200, [self::reactionJobOf(self::CRYSTALLITE_ALLOY_TYPE_ID, 2)])], [self::COBALT_TYPE_ID => 200]);
+        $fulfillments = new ProjectLineFulfillments(
+            ContainerStockState::Known,
+            [self::CRYSTALLITE_ALLOY_TYPE_ID => 700, self::COBALT_TYPE_ID => 150],
+            [],
+            StockNettedLines::of([$crystalliteAlloy, $cobalt], $grossPlan, $nettedPlan),
+        );
+
+        $input = (new ProjectCockpitInputFactory())->create($project, $owner, $fulfillments);
+
+        self::assertSame(
+            [
+                $crystalliteAlloy->getId()->toRfc4122() => [1_100, 700, 2, 2],
+                $cobalt->getId()->toRfc4122() => [200, 150, null, 0],
+            ],
+            array_column(array_map(static fn (CockpitBomLine $line): array => [$line->id, [$line->requiredQuantity, $line->fulfilledQuantity, $line->runs, $line->matchedRuns]], $input->bomLines), 1, 0),
         );
     }
 

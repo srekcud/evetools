@@ -375,6 +375,14 @@ class IndustryProjectService
     }
 
     /**
+     * @param array<int, int> $stockByTypeId
+     */
+    public function planWithIntermediateStockOf(IndustryProject $project, User $owner, array $stockByTypeId): PlannedProduction
+    {
+        return $this->planOf($project, $owner);
+    }
+
+    /**
      * @param array<int, int>               $stockByTypeId
      * @param array<int, OwnedBlueprintUse> $ownedBlueprints by product typeId
      */

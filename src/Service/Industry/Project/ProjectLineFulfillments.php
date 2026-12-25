@@ -18,12 +18,23 @@ final readonly class ProjectLineFulfillments
         private ContainerStockState $state,
         private array $containerQuantitiesByTypeId = [],
         private array $consumedQuantitiesByTypeId = [],
+        private ?StockNettedLines $nettedLines = null,
     ) {
     }
 
     public static function none(): self
     {
         return new self(ContainerStockState::None);
+    }
+
+    public function requiredOf(IndustryProjectBomLine $line): int
+    {
+        return $line->getRequiredQuantity();
+    }
+
+    public function runsOf(IndustryProjectBomLine $line): ?int
+    {
+        return $line->getRuns();
     }
 
     public function fulfilledOf(IndustryProjectBomLine $line): int

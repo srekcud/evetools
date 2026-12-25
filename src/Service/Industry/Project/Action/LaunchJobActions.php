@@ -8,6 +8,7 @@ use App\Entity\IndustryProject;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Enum\StructureAccessStatus;
+use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\StructureAccess\MemberStructureAccess;
 use App\Service\Industry\Project\StructureAccess\StructureIds;
 
@@ -17,6 +18,7 @@ final readonly class LaunchJobActions implements ProjectActionSource
         private ActionPlaceResolver $placeResolver,
         private MemberStructureAccess $memberAccess,
         private ProjectLineReservations $reservations,
+        private ProjectContainerFulfillment $containerFulfillment,
     )
     {
     }

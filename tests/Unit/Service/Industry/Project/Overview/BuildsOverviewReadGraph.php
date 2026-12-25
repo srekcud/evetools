@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Industry\Project\Overview;
 
+use App\Service\Industry\Project\ProjectStockNetting;
 use ApiPlatform\Metadata\GetCollection;
 use App\ApiResource\Industry\Project\ProjectOverviewResource;
 use App\Entity\CachedAsset;
@@ -314,7 +315,7 @@ trait BuildsOverviewReadGraph
         $this->needsLoader = new ProjectJobMaterialNeedsLoader($projectService, $this->memory);
         $consumptionReader = new StartedJobConsumptionReader($bomLines, $this->needsLoader);
         $containerService = new ProjectContainerService($this->assetsFinder, $bomLines, $cachedAssets, $visibility, $this->corporationDirectorAccess(), $consumptionReader);
-        $containerFulfillment = new ProjectContainerFulfillment($containerService, $consumptionReader, $this->memory);
+        $containerFulfillment = new ProjectContainerFulfillment($containerService, $consumptionReader, $this->memory, new ProjectStockNetting($projectService, $this->needsLoader));
 
         $planConfigurations = $this->createStub(IndustryStructureConfigRepository::class);
         $planConfigurations->method('findByUser')->willReturnCallback(function (User $owner): array {
@@ -377,7 +378,7 @@ trait BuildsOverviewReadGraph
             $memberRepository,
             [
                 new SourceMaterialActions($containerFulfillment, $placeResolver, $reservations),
-                new LaunchJobActions($placeResolver, $this->memberAccess, $reservations),
+                new LaunchJobActions($placeResolver, $this->memberAccess, $reservations, $containerFulfillment),
             ],
             new CharacterPositions($this->createStub(CharacterLocationReader::class)),
             new PlacedActionSorter(),
