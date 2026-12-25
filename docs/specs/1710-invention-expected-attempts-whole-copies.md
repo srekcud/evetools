@@ -13,7 +13,7 @@ Le coût d'invention (`attemptCost × attempts`), le coût par unité et le clas
 
 Un seul point de calcul : `InventionExpectation::expectedAttempts()` (appelé par
 `ProductionCostCalculator::inventionCost()`, lu par `ProfitMarginService::inventionDetails()` et
-`ProjectInventionComparator`). Aucune autre formule à corriger pour cette issue.
+`ProjectInventionComparator`). Les formules voisines sont hors périmètre (voir plus bas).
 
 ## Preuves de l'issue (vérifiées)
 
@@ -80,6 +80,7 @@ Ces modifications d'assertion rendent le lot de niveau 3 (déjà acquis : code I
 ## Hors périmètre
 
 - `InventionAttempts::needed()` (tentatives entières planifiées dans la BOM du projet) : même défaut possible (1 run, BPC de 8 runs à 16,2 % : `⌈0,77⌉ = 1` tentative planifiée), mais c'est un nombre à lancer, pas une espérance. À traiter avec #1717 (lignes de copie) ; noté au journal.
+- `InventionService::expectedCostPerRun()` (coût moyen par run, `coût d'une tentative / (probabilité × runs du BPC)`, lu par `PivotAdvisorService` et `BatchProfitScannerService`) : moyenne amortie sur un BPC entièrement consommé pour classer des produits, pas une espérance pour un besoin donné ; laissée telle quelle, notée au journal.
 - `InventionService::getInventionData()` historique (`⌈désiré / probabilité⌉`, Hail marge Hobgoblin) : formule différente, déjà arrondie au supérieur.
 - Chance d'obtenir assez de BPC (#1718), inventeur et compétences du plan (#1711).
 - Front : aucun changement, le champ `expectedAttempts` garde son type (`?float`).
