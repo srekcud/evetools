@@ -44,7 +44,7 @@ final readonly class InventionExpectation
             return null;
         }
 
-        $wantedBlueprintCopies = (int) ceil($wantedT2Runs->value / $this->outcome->runs->value);
+        $wantedBlueprintCopies = ceil($wantedT2Runs->value / $this->outcome->runs->value);
 
         return $wantedBlueprintCopies / $this->chance->value;
     }
