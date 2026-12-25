@@ -6,6 +6,7 @@ namespace App\Service\Industry\Project;
 
 use App\Entity\CachedIndustryJob;
 use App\Entity\IndustryProjectBomLine;
+use App\Exception\TypeMissingFromSdeException;
 use App\Industry\Application\Decryptors;
 use App\Industry\Application\InventionCatalog;
 use App\Repository\Sde\IndustryActivityProductRepository;
@@ -22,14 +23,17 @@ final readonly class StationQuantityCalculator
 
     private const array JOB_GROUPS = ['component', 'final'];
     private const array STATUSES_IN_PRODUCTION = [CachedIndustryJob::STATUS_ACTIVE, CachedIndustryJob::STATUS_PAUSED, CachedIndustryJob::STATUS_READY];
-    private const int UNRESOLVED_STATION_KEY = 0;
+    private const int UNRESOLVED_STATION_KEY = StationKey::UNRESOLVED;
+
+    private BlueprintLineDemand $blueprintLineDemand;
 
     public function __construct(
-        private InventionCatalog $inventionCatalog,
-        private Decryptors $decryptors,
-        private IndustryActivityProductRepository $activityProductRepository,
+        InventionCatalog $inventionCatalog,
+        Decryptors $decryptors,
+        IndustryActivityProductRepository $activityProductRepository,
         private TypeNameResolver $typeNameResolver,
     ) {
+        $this->blueprintLineDemand = new BlueprintLineDemand($inventionCatalog, $decryptors, $activityProductRepository);
     }
 
     /**
@@ -52,22 +56,26 @@ final readonly class StationQuantityCalculator
             $linesByTypeId[$line->getTypeId()][] = $line;
         }
 
-        $unavailableReason = $this->unavailableReasonOf($bomLines, $jobMaterialNeeds);
         $entries = [];
         foreach ($linesByTypeId as $typeId => $lines) {
             usort($lines, static fn (IndustryProjectBomLine $left, IndustryProjectBomLine $right): int => $left->getId()->toRfc4122() <=> $right->getId()->toRfc4122());
-            $entries[] = [$typeId, $lines];
+            $entries[] = [$typeId, $lines[0]->getTypeName(), $lines];
         }
-        usort($entries, static fn (array $left, array $right): int => [$left[1][0]->getTypeName(), $left[0]] <=> [$right[1][0]->getTypeName(), $right[0]]);
 
+        if (null === $jobMaterialNeeds) {
+            return $this->unavailableEntries($entries, self::REASON_PLAN_UNAVAILABLE);
+        }
+
+        $blueprintDemand = $this->blueprintLineDemand->of($bomLines, $locationIdByStructureId, $decryptorTypeIdByProductTypeId, $inventionSourceTypeIdByProductTypeId, $declaredRunsByProductTypeId);
+        $unavailableReason = $this->unavailableReasonOf($bomLines, $jobMaterialNeeds) ?? ($blueprintDemand->isConsumptionUnknown() ? self::REASON_CONSUMPTION_UNKNOWN : null);
         if (null !== $unavailableReason) {
-            return array_map(
-                static fn (array $entry): TypeStationQuantities => new TypeStationQuantities($entry[0], $entry[1][0]->getTypeName(), self::lineIdsOf($entry[1]), null, $unavailableReason),
-                $entries,
-            );
+            return $this->unavailableEntries($entries, $unavailableReason);
         }
 
-        $demand = $this->demandOf($bomLines, $jobMaterialNeeds ?? [], $locationIdByStructureId);
+        $entries = [...$entries, ...$this->blueprintEntriesOf($blueprintDemand, array_keys($linesByTypeId))];
+        usort($entries, static fn (array $left, array $right): int => [$left[1], $left[0]] <=> [$right[1], $right[0]]);
+
+        $demand = $this->demandOf($bomLines, $jobMaterialNeeds, $locationIdByStructureId, $blueprintDemand);
         $readingsByLocationId = [];
         $hasUnlocatedContainer = false;
         foreach ($readings as $reading) {
@@ -85,8 +93,8 @@ final readonly class StationQuantityCalculator
         return array_map(
             fn (array $entry): TypeStationQuantities => new TypeStationQuantities(
                 $entry[0],
-                $entry[1][0]->getTypeName(),
-                self::lineIdsOf($entry[1]),
+                $entry[1],
+                self::lineIdsOf($entry[2]),
                 $this->stationsOf($entry[0], $demand, $readingsByLocationId, $stationNameByLocationId, $inTransitByLocationAndType, $missingContainerReason),
                 null,
             ),
@@ -95,15 +103,47 @@ final readonly class StationQuantityCalculator
     }
 
     /**
-     * @param list<IndustryProjectBomLine> $bomLines
-     * @param array<string, array<int, int>>|null $jobMaterialNeeds
+     * @param list<array{int, string, list<IndustryProjectBomLine>}> $entries
+     *
+     * @return list<TypeStationQuantities>
      */
-    private function unavailableReasonOf(array $bomLines, ?array $jobMaterialNeeds): ?string
+    private function unavailableEntries(array $entries, string $reason): array
     {
-        if (null === $jobMaterialNeeds) {
-            return self::REASON_PLAN_UNAVAILABLE;
+        usort($entries, static fn (array $left, array $right): int => [$left[1], $left[0]] <=> [$right[1], $right[0]]);
+
+        return array_map(
+            static fn (array $entry): TypeStationQuantities => new TypeStationQuantities($entry[0], $entry[1], self::lineIdsOf($entry[2]), null, $reason),
+            $entries,
+        );
+    }
+
+    /**
+     * @param list<int> $typeIdsWithLines
+     *
+     * @return list<array{int, string, list<IndustryProjectBomLine>}>
+     */
+    private function blueprintEntriesOf(BlueprintDemand $blueprintDemand, array $typeIdsWithLines): array
+    {
+        $typeIds = array_values(array_diff(array_keys($blueprintDemand->figures()), $typeIdsWithLines));
+        if ([] === $typeIds) {
+            return [];
         }
 
+        $names = $this->typeNameResolver->findNames($typeIds);
+        $missingTypeIds = array_values(array_filter($typeIds, static fn (int $typeId): bool => !\array_key_exists($typeId, $names)));
+        if ([] !== $missingTypeIds) {
+            throw new TypeMissingFromSdeException($missingTypeIds);
+        }
+
+        return array_map(static fn (int $typeId): array => [$typeId, $names[$typeId], []], $typeIds);
+    }
+
+    /**
+     * @param list<IndustryProjectBomLine> $bomLines
+     * @param array<string, array<int, int>> $jobMaterialNeeds
+     */
+    private function unavailableReasonOf(array $bomLines, array $jobMaterialNeeds): ?string
+    {
         foreach ($this->jobLinesOf($bomLines) as $line) {
             if (null === StartedJobConsumption::ofLine($line, $jobMaterialNeeds[$line->getId()->toRfc4122()] ?? null)) {
                 return self::REASON_CONSUMPTION_UNKNOWN;
@@ -133,13 +173,12 @@ final readonly class StationQuantityCalculator
      *
      * @return array<int, array<int, array{needed: int, consumed: int, inProduction: int}>> by type id, by station key
      */
-    private function demandOf(array $bomLines, array $jobMaterialNeeds, array $locationIdByStructureId): array
+    private function demandOf(array $bomLines, array $jobMaterialNeeds, array $locationIdByStructureId, BlueprintDemand $blueprintDemand): array
     {
         $demand = [];
         foreach ($this->jobLinesOf($bomLines) as $line) {
             $lineId = $line->getId()->toRfc4122();
-            $plannedStructureId = $line->getPlannedStructureId();
-            $stationKey = null === $plannedStructureId ? self::UNRESOLVED_STATION_KEY : ($locationIdByStructureId[$plannedStructureId] ?? self::UNRESOLVED_STATION_KEY);
+            $stationKey = StationKey::of($line, $locationIdByStructureId);
             $lineNeeds = $jobMaterialNeeds[$lineId] ?? [];
             $lineConsumption = StartedJobConsumption::ofLine($line, $lineNeeds) ?? [];
 
@@ -153,6 +192,14 @@ final readonly class StationQuantityCalculator
             if ($producedInProduction > 0) {
                 $demand[$line->getTypeId()][$stationKey] ??= ['needed' => 0, 'consumed' => 0, 'inProduction' => 0];
                 $demand[$line->getTypeId()][$stationKey]['inProduction'] += $producedInProduction;
+            }
+        }
+
+        foreach ($blueprintDemand->figures() as $typeId => $figuresByStationKey) {
+            foreach ($figuresByStationKey as $stationKey => $figures) {
+                $demand[$typeId][$stationKey] ??= ['needed' => 0, 'consumed' => 0, 'inProduction' => 0];
+                $demand[$typeId][$stationKey]['needed'] += $figures['needed'];
+                $demand[$typeId][$stationKey]['consumed'] += $figures['consumed'];
             }
         }
 
