@@ -9,6 +9,7 @@ use App\Enum\IndustryActivityType;
 use App\Industry\Application\InventionRecipe;
 use App\Industry\Domain\Decryptor;
 use App\Repository\Sde\IndustryActivityProductRepository;
+use App\Service\Industry\Project\BlueprintLineDemand;
 use App\Service\Industry\Project\StationQuantityCalculator;
 use App\Service\TypeNameResolver;
 use App\Tests\Unit\Industry\Application\Double\InMemoryDecryptors;
@@ -46,9 +47,11 @@ trait BuildsStationQuantityCalculator
         );
 
         return new StationQuantityCalculator(
-            new InMemoryInventionCatalog($inventionsByT2Product, $relicsByT2Product),
-            new InMemoryDecryptors($decryptors),
-            $activityProductRepository,
+            new BlueprintLineDemand(
+                new InMemoryInventionCatalog($inventionsByT2Product, $relicsByT2Product),
+                new InMemoryDecryptors($decryptors),
+                $activityProductRepository,
+            ),
             $typeNameResolver,
         );
     }

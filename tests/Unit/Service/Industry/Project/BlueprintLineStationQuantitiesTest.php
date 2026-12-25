@@ -38,16 +38,20 @@ final class BlueprintLineStationQuantitiesTest extends TestCase
     private const int STATION_A = 100;
     private const int STATION_B = 200;
     private const int STATION_C = 300;
+    private const int STATION_D = 400;
     private const string STRUCTURE_A = '01970000-0000-7000-8000-000000a01721';
     private const string STRUCTURE_B = '01970000-0000-7000-8000-000000b01721';
     private const string STRUCTURE_C = '01970000-0000-7000-8000-000000c01721';
+    private const string STRUCTURE_D = '01970000-0000-7000-8000-000000d01721';
     private const int TRITANIUM = 34;
     private const int PRODUCT_P = 1_721_001;
     private const int SOURCE_S = 1_721_002;
     private const int PRODUCT_X = 1_721_003;
+    private const int PRODUCT_Q = 1_721_004;
     private const int BLUEPRINT_P = 1_721_011;
     private const int BLUEPRINT_S = 1_721_012;
     private const int BLUEPRINT_X = 1_721_013;
+    private const int BLUEPRINT_Q = 1_721_014;
     private const int DATACORE_D1 = 1_721_021;
     private const int DATACORE_D2 = 1_721_022;
     private const int DECRYPTOR_K = 1_721_031;
@@ -77,7 +81,7 @@ final class BlueprintLineStationQuantitiesTest extends TestCase
         $entries = $this->computeT2();
 
         self::assertSame([[self::STATION_A, 128, 0, 0, 0, 0, 128, 0, null]], $this->rowsOf($entries, self::DATACORE_D1));
-        self::assertSame([[self::STATION_A, 128, 0, 0, 0, 0, 128, 0, null]], $this->rowsOf($entries, self::DATACORE_D2));
+        self::assertSame([[self::STATION_A, 64, 0, 0, 0, 0, 64, 0, null]], $this->rowsOf($entries, self::DATACORE_D2));
         self::assertSame([[self::STATION_A, 16, 0, 0, 0, 0, 16, 0, null]], $this->rowsOf($entries, self::DECRYPTOR_K));
         self::assertSame(
             [
@@ -199,6 +203,8 @@ final class BlueprintLineStationQuantitiesTest extends TestCase
         $entries = $this->compute($lines, [self::lineId($this->manufacturingP) => [self::TRITANIUM => 2_000]], inventionSources: [self::PRODUCT_P => self::RELIC_R]);
 
         self::assertSame([[self::STATION_A, 16, 0, 0, 0, 0, 16, 0, null]], $this->rowsOf($entries, self::RELIC_R));
+        self::assertSame([[self::STATION_A, 48, 0, 0, 0, 0, 48, 0, null]], $this->rowsOf($entries, self::DATACORE_D1));
+        self::assertSame([[self::STATION_A, 80, 0, 0, 0, 0, 80, 0, null]], $this->rowsOf($entries, self::DATACORE_D2));
         self::assertNotContains(self::BLUEPRINT_S, $this->typeIdsOf($entries));
     }
 
@@ -300,6 +306,175 @@ final class BlueprintLineStationQuantitiesTest extends TestCase
         $this->computeT2(calculator: $calculator);
     }
 
+    public function testTwoInventionLinesOfTheSameProductInventItsCopiesOnce(): void
+    {
+        $this->inventionP->setRuns(8)->setRequiredQuantity(8);
+        $secondInventionP = $this->jobLine(self::PRODUCT_P, 'Ishtar', 'blueprint', null, 8, 'invention', 0, 0)
+            ->setPlannedStructureId(self::STRUCTURE_A);
+
+        $entries = $this->compute([...$this->t2Lines(), $secondInventionP], [self::lineId($this->manufacturingP) => [self::TRITANIUM => 2_000]]);
+
+        self::assertSame([[self::STATION_B, 4, 0, 0, 0, 0, 4, 0, null]], $this->rowsOf($entries, self::BLUEPRINT_P));
+        self::assertSame([[self::STATION_A, 128, 0, 0, 0, 0, 128, 0, null]], $this->rowsOf($entries, self::DATACORE_D1));
+    }
+
+    public function testInventedCopiesRoundTheRunsToInventUpToWholeCopies(): void
+    {
+        $this->manufacturingP->setRuns(21)->setRequiredQuantity(21);
+
+        $entries = $this->compute(
+            $this->t2Lines(),
+            [self::lineId($this->manufacturingP) => [self::TRITANIUM => 2_100]],
+            decryptors: [],
+            calculator: $this->calculatorWith($this->inventionOfPWithBaseRuns(5), [], $this->blueprints()),
+        );
+
+        self::assertSame([[self::STATION_B, 5, 0, 0, 0, 0, 5, 0, null]], $this->rowsOf($entries, self::BLUEPRINT_P));
+    }
+
+    public function testRunsModifierOfTheDecryptorEnlargesEachInventedCopy(): void
+    {
+        $this->manufacturingP->setRuns(21)->setRequiredQuantity(21);
+        $decryptorOfTwoMoreRuns = new Decryptor(self::DECRYPTOR_K, new Multiplier(0.9), 2, 1, 4);
+
+        $entries = $this->compute(
+            $this->t2Lines(),
+            [self::lineId($this->manufacturingP) => [self::TRITANIUM => 2_100]],
+            calculator: $this->calculatorWith($this->inventionOfPWithBaseRuns(5), [$decryptorOfTwoMoreRuns], $this->blueprints()),
+        );
+
+        self::assertSame([[self::STATION_B, 3, 0, 0, 0, 0, 3, 0, null]], $this->rowsOf($entries, self::BLUEPRINT_P));
+    }
+
+    public function testStartedManufacturingConsumesItsShareOfTheInventedCopies(): void
+    {
+        $this->withMatch($this->manufacturingP, CachedIndustryJob::STATUS_ACTIVE, 10);
+
+        $entries = $this->computeT2();
+
+        self::assertSame([[self::STATION_B, 4, 2, 0, 0, 0, 2, 0, null]], $this->rowsOf($entries, self::BLUEPRINT_P));
+    }
+
+    public function testStartedManufacturingConsumesItsShareOfTheCopiesOfItsProduct(): void
+    {
+        $manufacturingX = $this->manufacturingX();
+        $this->withMatch($manufacturingX, CachedIndustryJob::STATUS_ACTIVE, 14);
+
+        $entries = $this->computeX($manufacturingX, [$this->copyX(10, self::STRUCTURE_C), $this->copyX(9, self::STRUCTURE_C), $this->copyX(9, self::STRUCTURE_C)]);
+
+        self::assertSame(
+            [
+                [self::STATION_B, 3, 1, 0, 0, 0, 2, 0, null],
+                [self::STATION_C, 1, 0, 0, 0, 0, 1, 0, null],
+            ],
+            $this->rowsOf($entries, self::BLUEPRINT_X),
+        );
+    }
+
+    public function testStartedInventionWithADecryptorMissingFromTheSdeMakesEveryEntryConsumptionUnknown(): void
+    {
+        $this->withMatch($this->inventionP, CachedIndustryJob::STATUS_ACTIVE, 8);
+
+        $entries = $this->computeT2(calculator: $this->calculatorWith($this->inventionFromS(), [], $this->blueprints()));
+
+        self::assertSame($this->consumptionUnknownForEachOf($entries), $this->unavailabilityOf($entries));
+    }
+
+    public function testStartedInventionWithoutTheT2BlueprintInTheSdeMakesEveryEntryConsumptionUnknown(): void
+    {
+        $this->withMatch($this->inventionP, CachedIndustryJob::STATUS_ACTIVE, 8);
+
+        $entries = $this->computeT2(calculator: $this->calculatorWith($this->inventionFromS(), [$this->decryptorK()], [self::SOURCE_S => self::BLUEPRINT_S]));
+
+        self::assertSame($this->consumptionUnknownForEachOf($entries), $this->unavailabilityOf($entries));
+    }
+
+    public function testStartedCopyWithoutTheCopiedBlueprintInTheSdeMakesEveryEntryConsumptionUnknown(): void
+    {
+        $copy = $this->copyX(10, self::STRUCTURE_C);
+        $this->withMatch($copy, CachedIndustryJob::STATUS_ACTIVE, 10);
+
+        $entries = $this->computeX($this->manufacturingX(), [$copy], $this->calculatorWith($this->inventionFromS(), [], [self::PRODUCT_P => self::BLUEPRINT_P]));
+
+        self::assertSame($this->consumptionUnknownForEachOf($entries), $this->unavailabilityOf($entries));
+    }
+
+    public function testInventionWithoutManufacturingLineBringsNoInventedCopy(): void
+    {
+        $lines = array_values(array_filter($this->t2Lines(), fn (IndustryProjectBomLine $line): bool => $line !== $this->manufacturingP));
+
+        $entries = $this->compute($lines, []);
+
+        self::assertNotContains(self::BLUEPRINT_P, $this->typeIdsOf($entries));
+        self::assertSame([[self::STATION_A, 128, 0, 0, 0, 0, 128, 0, null]], $this->rowsOf($entries, self::DATACORE_D1));
+    }
+
+    public function testInventedCopiesGoToTheManufacturingLineOfTheSmallestIdWhenRunsAreEqual(): void
+    {
+        $this->manufacturingP->setRuns(10)->setRequiredQuantity(10);
+        $laterManufacturingP = $this->jobLine(self::PRODUCT_P, 'Ishtar', 'final', null, 10)
+            ->setPlannedStructureId(self::STRUCTURE_A);
+        $needs = [
+            self::lineId($laterManufacturingP) => [self::TRITANIUM => 1_000],
+            self::lineId($this->manufacturingP) => [self::TRITANIUM => 1_000],
+        ];
+
+        $entries = $this->compute([$laterManufacturingP, ...$this->t2Lines()], $needs);
+
+        self::assertSame([[self::STATION_B, 4, 0, 0, 0, 0, 4, 0, null]], $this->rowsOf($entries, self::BLUEPRINT_P));
+    }
+
+    public function testCopiesOfASourceSharedByTwoInventionsGoToTheInventionWithTheMostAttempts(): void
+    {
+        $this->inventionP->setRuns(8)->setRequiredQuantity(8);
+        $manufacturingQ = $this->jobLine(self::PRODUCT_Q, 'Eos', 'final', null, 10)
+            ->setPlannedStructureId(self::STRUCTURE_B);
+        $inventionQ = $this->jobLine(self::PRODUCT_Q, 'Eos', 'blueprint', null, 16, 'invention', 0, 0)
+            ->setPlannedStructureId(self::STRUCTURE_B);
+        $needs = [
+            self::lineId($this->manufacturingP) => [self::TRITANIUM => 2_000],
+            self::lineId($manufacturingQ) => [self::TRITANIUM => 900],
+        ];
+
+        $entries = $this->compute([...$this->t2Lines(), $manufacturingQ, $inventionQ], $needs);
+
+        self::assertSame(
+            [
+                [self::STATION_B, 2, 0, 0, 0, 0, 2, 0, null],
+                [self::STATION_C, 1, 0, 0, 0, 0, 1, 0, null],
+            ],
+            $this->rowsOf($entries, self::BLUEPRINT_S),
+        );
+    }
+
+    public function testCopiesOfTheSameProductAtTwoStationsBringOneOriginalToEach(): void
+    {
+        $entries = $this->computeX($this->manufacturingX(), [$this->copyX(10, self::STRUCTURE_C), $this->copyX(9, self::STRUCTURE_D), $this->copyX(9, self::STRUCTURE_C)]);
+
+        self::assertSame(
+            [
+                [self::STATION_B, 3, 0, 0, 0, 0, 3, 0, null],
+                [self::STATION_C, 1, 0, 0, 0, 0, 1, 0, null],
+                [self::STATION_D, 1, 0, 0, 0, 0, 1, 0, null],
+            ],
+            $this->rowsOf($entries, self::BLUEPRINT_X),
+        );
+    }
+
+    public function testCopyLineOfZeroRunsBringsNoDemand(): void
+    {
+        $entries = $this->computeX($this->manufacturingX(), [$this->copyX(0, self::STRUCTURE_C)]);
+
+        self::assertNotContains(self::BLUEPRINT_X, $this->typeIdsOf($entries));
+    }
+
+    public function testDeclaredT2BlueprintCopiesCoveringTheWholeManufacturingBringNoInventedCopy(): void
+    {
+        $entries = $this->computeT2(declaredRuns: [self::PRODUCT_P => 25]);
+
+        self::assertNotContains(self::BLUEPRINT_P, $this->typeIdsOf($entries));
+    }
+
     private function computeT2(?array $readings = null, array $declaredRuns = [], ?StationQuantityCalculator $calculator = null): array
     {
         return $this->compute(
@@ -318,7 +493,7 @@ final class BlueprintLineStationQuantitiesTest extends TestCase
         return [
             $this->materialLine(self::TRITANIUM, 'Tritanium', 2_000, 0),
             $this->materialLine(self::DATACORE_D1, 'Datacore - Mechanical Engineering', 128, 0),
-            $this->materialLine(self::DATACORE_D2, 'Datacore - Gallentean Starship Engineering', 128, 0),
+            $this->materialLine(self::DATACORE_D2, 'Datacore - Gallentean Starship Engineering', 64, 0),
             $this->materialLine(self::DECRYPTOR_K, 'Accelerant Decryptor', 16, 0),
             $this->manufacturingP,
             $this->inventionP,
@@ -340,8 +515,8 @@ final class BlueprintLineStationQuantitiesTest extends TestCase
             $bomLines,
             $needs,
             $readings ?? $this->containers(),
-            [self::STRUCTURE_A => self::STATION_A, self::STRUCTURE_B => self::STATION_B, self::STRUCTURE_C => self::STATION_C],
-            [self::STATION_A => 'Structure A', self::STATION_B => 'Structure B', self::STATION_C => 'Structure C'],
+            [self::STRUCTURE_A => self::STATION_A, self::STRUCTURE_B => self::STATION_B, self::STRUCTURE_C => self::STATION_C, self::STRUCTURE_D => self::STATION_D],
+            [self::STATION_A => 'Structure A', self::STATION_B => 'Structure B', self::STATION_C => 'Structure C', self::STATION_D => 'Structure D'],
             [],
             decryptorTypeIdByProductTypeId: $decryptors,
             inventionSourceTypeIdByProductTypeId: $inventionSources,
@@ -352,7 +527,7 @@ final class BlueprintLineStationQuantitiesTest extends TestCase
     private function calculator(): StationQuantityCalculator
     {
         return $this->stationQuantityCalculator(
-            inventionsByT2Product: [self::PRODUCT_P => $this->inventionFromS()],
+            inventionsByT2Product: [self::PRODUCT_P => $this->inventionFromS(), self::PRODUCT_Q => $this->inventionOfQFromS()],
             relicsByT2Product: [self::PRODUCT_P => [$this->inventionFromRelic()]],
             decryptors: [$this->decryptorK()],
             blueprintTypeIdByProductTypeId: $this->blueprints(),
@@ -371,12 +546,12 @@ final class BlueprintLineStationQuantitiesTest extends TestCase
 
     private function blueprints(): array
     {
-        return [self::PRODUCT_P => self::BLUEPRINT_P, self::SOURCE_S => self::BLUEPRINT_S, self::PRODUCT_X => self::BLUEPRINT_X];
+        return [self::PRODUCT_P => self::BLUEPRINT_P, self::SOURCE_S => self::BLUEPRINT_S, self::PRODUCT_X => self::BLUEPRINT_X, self::PRODUCT_Q => self::BLUEPRINT_Q];
     }
 
     private function blueprintNames(): array
     {
-        return [self::BLUEPRINT_P => 'Ishtar Blueprint', self::BLUEPRINT_S => 'Vexor Blueprint', self::BLUEPRINT_X => 'Hobgoblin I Blueprint'];
+        return [self::BLUEPRINT_P => 'Ishtar Blueprint', self::BLUEPRINT_S => 'Vexor Blueprint', self::BLUEPRINT_X => 'Hobgoblin I Blueprint', self::BLUEPRINT_Q => 'Eos Blueprint'];
     }
 
     private function inventionFromS(): InventionRecipe
@@ -386,8 +561,60 @@ final class BlueprintLineStationQuantitiesTest extends TestCase
             self::SOURCE_S,
             0.3,
             new Runs(4),
-            [new RecipeMaterial(self::DATACORE_D1, new Quantity(8)), new RecipeMaterial(self::DATACORE_D2, new Quantity(8))],
+            [new RecipeMaterial(self::DATACORE_D1, new Quantity(8)), new RecipeMaterial(self::DATACORE_D2, new Quantity(4))],
         );
+    }
+
+    private function calculatorWith(InventionRecipe $inventionOfP, array $decryptors, array $blueprints): StationQuantityCalculator
+    {
+        return $this->stationQuantityCalculator(
+            inventionsByT2Product: [self::PRODUCT_P => $inventionOfP],
+            decryptors: $decryptors,
+            blueprintTypeIdByProductTypeId: $blueprints,
+            typeNameByTypeId: $this->blueprintNames(),
+        );
+    }
+
+    private function inventionOfPWithBaseRuns(int $baseRuns): InventionRecipe
+    {
+        return new InventionRecipe(
+            self::BLUEPRINT_S,
+            self::SOURCE_S,
+            0.3,
+            new Runs($baseRuns),
+            [new RecipeMaterial(self::DATACORE_D1, new Quantity(8)), new RecipeMaterial(self::DATACORE_D2, new Quantity(4))],
+        );
+    }
+
+    private function inventionOfQFromS(): InventionRecipe
+    {
+        return new InventionRecipe(self::BLUEPRINT_S, self::SOURCE_S, 0.34, new Runs(10), [new RecipeMaterial(self::DATACORE_D1, new Quantity(2))]);
+    }
+
+    private function computeX(IndustryProjectBomLine $manufacturingX, array $copies, ?StationQuantityCalculator $calculator = null): array
+    {
+        return $this->compute(
+            [$this->materialLine(self::TRITANIUM, 'Tritanium', 700, 0), $manufacturingX, ...$copies],
+            [self::lineId($manufacturingX) => [self::TRITANIUM => 700]],
+            calculator: $calculator,
+        );
+    }
+
+    private function manufacturingX(): IndustryProjectBomLine
+    {
+        return $this->jobLine(self::PRODUCT_X, 'Hobgoblin I', 'final', null, 28)->setPlannedStructureId(self::STRUCTURE_B);
+    }
+
+    private function copyX(int $runs, string $structureId): IndustryProjectBomLine
+    {
+        return $this->jobLine(self::PRODUCT_X, 'Hobgoblin I', 'blueprint', null, $runs, 'copy', 0, 0)->setPlannedStructureId($structureId);
+    }
+
+    private function consumptionUnknownForEachOf(array $entries): array
+    {
+        self::assertNotSame([], $entries);
+
+        return array_fill_keys($this->typeIdsOf($entries), [null, 'consumption_unknown']);
     }
 
     private function inventionFromRelic(): InventionRecipe
@@ -410,7 +637,7 @@ final class BlueprintLineStationQuantitiesTest extends TestCase
     {
         return array_map(
             static fn (int $locationId): ProjectContainerReading => ProjectContainerReading::known('c-'.$locationId, 'Ishtar '.$locationId, $locationId, $contentsByLocationId[$locationId] ?? [], null),
-            [self::STATION_A, self::STATION_B, self::STATION_C],
+            [self::STATION_A, self::STATION_B, self::STATION_C, self::STATION_D],
         );
     }
 
