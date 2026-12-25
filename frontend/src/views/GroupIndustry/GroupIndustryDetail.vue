@@ -20,6 +20,7 @@ import { useGroupTransportLegsStore } from '@/stores/group-industry/transportLeg
 import { useGroupStationQuantitiesStore } from '@/stores/group-industry/stationQuantities'
 import { useGroupSellForecastStore } from '@/stores/group-industry/sellForecast'
 import { useSyncStore } from '@/stores/sync'
+import type { SharedReadOptions } from '@/stores/group-industry/sharedInFlightReads'
 import { useEveImages } from '@/composables/useEveImages'
 import { useToast } from '@/composables/useToast'
 import { useAnnouncer } from '@/composables/useAnnouncer'
@@ -273,8 +274,8 @@ function statusLabel(status: GroupProjectStatus): string {
 
 const cockpit = ref<ProjectCockpit | null>(null)
 
-async function loadCockpit(id: string): Promise<void> {
-  await projectStore.fetchCockpit(id)
+async function loadCockpit(id: string, options?: SharedReadOptions): Promise<void> {
+  await projectStore.fetchCockpit(id, options)
   cockpit.value = projectStore.cockpit
 }
 
@@ -418,14 +419,14 @@ watch([selectedCard, flowGridRoot], ([card, grid]) => {
   grid.$el.querySelector(SELECTED_CARD_SELECTOR)?.scrollIntoView?.({ block: 'center' })
 }, { flush: 'post' })
 
-let containerVerificationRequested = false
+let containerVerificationRequestedFor: string | null = null
 
 watch(
-  () => [activeTab.value, projectStore.currentProject?.containerNames.length ?? 0] as const,
-  ([tab, containerCount]) => {
-    if (tab !== 'bom' || containerCount === 0 || containerVerificationRequested) return
-    containerVerificationRequested = true
-    void projectStore.fetchContainerVerification(projectId.value)
+  () => [activeTab.value, projectId.value, projectStore.currentProject?.containerNames.length ?? 0] as const,
+  ([tab, id, containerCount]) => {
+    if (tab !== 'bom' || containerCount === 0 || containerVerificationRequestedFor === id) return
+    containerVerificationRequestedFor = id
+    void projectStore.fetchContainerVerification(id)
   },
   { immediate: true },
 )
@@ -447,7 +448,7 @@ onMounted(async () => {
   openContributionOfQuery()
 })
 
-const refreshGroupProject: Record<GroupProjectRefresh, (id: string) => Promise<void>> = {
+const refreshGroupProject: Record<GroupProjectRefresh, (id: string, options?: SharedReadOptions) => Promise<void>> = {
   bom: projectStore.fetchBom,
   contributions: contributionStore.fetchContributions,
   members: loadMembers,
@@ -461,13 +462,15 @@ const refreshGroupProject: Record<GroupProjectRefresh, (id: string) => Promise<v
   activity: activityStore.fetchActivity,
 }
 
+const EVENT_READ: SharedReadOptions = { fresh: true }
+
 const { isFlashing: projectUpdated, flash: flashProject } = useFlash()
 
 useCoalescedGroupProjectEvents(
   () => projectId.value,
   (actions) => {
     const refreshes = refreshesWithSettlementBlock(actions, activeTab.value, showSettlementBlock.value)
-    const reads = refreshes.map(refresh => refreshGroupProject[refresh](projectId.value))
+    const reads = refreshes.map(refresh => refreshGroupProject[refresh](projectId.value, EVENT_READ))
     return Promise.all([...reads, ...refreshFlow(projectId.value, { sales: refreshes.includes('sales'), distribution: refreshes.includes('distribution') })]).then(flashProject)
   },
 )
@@ -649,7 +652,7 @@ async function advanceStatus(): Promise<void> {
     showSellingConfirm.value = false
     showStartConfirm.value = false
     if (pendingStatus.value === 'completed') activeTab.value = 'distribution'
-    await loadCockpit(projectId.value)
+    if (!syncStore.isConnected) await loadCockpit(projectId.value)
   } catch (e) {
     statusError.value = e instanceof Error ? e.message : t('groupIndustry.detail.editError')
   }
@@ -677,8 +680,14 @@ const startupChoicesRevision = ref(0)
 
 function onBlacklistSaved(): void {
   startupChoicesRevision.value++
+  if (syncStore.isConnected) return
   projectStore.fetchBom(projectId.value)
   loadCockpit(projectId.value)
+}
+
+function onMarked(): void {
+  if (syncStore.isConnected) return
+  void refreshGroupProject.cockpit(projectId.value)
 }
 
 function onInventionExclusionSaved(): void {
@@ -693,6 +702,7 @@ function onBuyOrBuildSwitched(): void {
 
 function onContributionSubmitted(): void {
   showContributeModal.value = false
+  if (syncStore.isConnected) return
   projectStore.fetchBom(projectId.value)
   projectStore.fetchProjectDetail(projectId.value)
   loadCockpit(projectId.value)
@@ -1215,7 +1225,7 @@ function applyShareLinkShortcut(): void {
                   :markable-node-ids="markableNodeIds"
                   :can-match-jobs="isOwner"
                       :can-link-jobs="isAcceptedMember"
-                  @marked="refreshGroupProject.cockpit(projectId)"
+                  @marked="onMarked"
                   @contribute="openContributeModal"
                   @open-sourcing="activeTab = 'bom'"
                 />
