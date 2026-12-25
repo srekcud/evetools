@@ -25,14 +25,19 @@ final readonly class ProjectJobMaterialNeedsLoader
      */
     public function load(IndustryProject $project, array $bomLines): ?array
     {
-        $plannedProduction = $this->memory->remember(self::PROJECT_PLANS, $project->getId()->toRfc4122(), function () use ($project): ?PlannedProduction {
+        $plannedProduction = $this->planOf($project);
+
+        return null === $plannedProduction ? null : JobMaterialNeedsMapper::map($bomLines, $plannedProduction->plan);
+    }
+
+    public function planOf(IndustryProject $project): ?PlannedProduction
+    {
+        return $this->memory->remember(self::PROJECT_PLANS, $project->getId()->toRfc4122(), function () use ($project): ?PlannedProduction {
             try {
                 return $this->projectService->planOf($project, $project->getOwner());
             } catch (\RuntimeException) {
                 return null;
             }
         });
-
-        return null === $plannedProduction ? null : JobMaterialNeedsMapper::map($bomLines, $plannedProduction->plan);
     }
 }

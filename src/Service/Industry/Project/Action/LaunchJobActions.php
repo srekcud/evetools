@@ -30,9 +30,10 @@ final readonly class LaunchJobActions implements ProjectActionSource
         }
 
         $reservations = ReservationsSeenByMember::of($this->reservations->of($project), $user);
+        $fulfillments = $this->containerFulfillment->of($project);
         $actions = [];
         foreach ($project->getBomItems() as $line) {
-            $runs = $line->getRuns();
+            $runs = $fulfillments->runsOf($line);
             if (!$line->isJob() || (null !== $runs && ($runs <= $line->getCountedRuns() || $line->getDeliveredRuns() >= $runs))) {
                 continue;
             }

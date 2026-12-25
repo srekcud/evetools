@@ -56,16 +56,19 @@ final readonly class ProjectCockpitInputFactory
 
     private function toCockpitBomLine(IndustryProjectBomLine $line, ProjectLineFulfillments $fulfillments): CockpitBomLine
     {
+        $runs = $fulfillments->runsOf($line);
+        $countedRuns = null === $runs || $runs === $line->getRuns() ? $line->getCountedRuns() : min($line->getCountedRuns(), $runs);
+
         return new CockpitBomLine(
             $line->getId()->toRfc4122(),
             $line->getTypeId(),
             $line->getTypeName(),
-            $line->getRequiredQuantity(),
+            $fulfillments->requiredOf($line),
             $fulfillments->fulfilledOf($line),
             $line->isJob(),
             $line->getJobGroup(),
-            $line->getRuns(),
-            $line->getCountedRuns(),
+            $runs,
+            $countedRuns,
             $line->getDeliveredRuns(),
             $this->latestRunningJobEndDate($line),
             $line->getEstimatedPrice(),

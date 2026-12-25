@@ -25,7 +25,7 @@ final readonly class UnclaimedStock
             return null;
         }
 
-        return self::quantityOf($fulfillments->containerQuantityOf($line), $line->getRequiredQuantity(), $claimedQuantity);
+        return self::quantityOf($fulfillments->containerQuantityOf($line), $fulfillments->requiredOf($line), $claimedQuantity);
     }
 
     public static function valueOf(?int $unclaimedQuantity, ?float $launchPrice): ?float

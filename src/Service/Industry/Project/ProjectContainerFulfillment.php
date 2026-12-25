@@ -32,7 +32,7 @@ class ProjectContainerFulfillment
             static fn (IndustryProjectBomLine $line): bool => $line->isJob() && \in_array($line->getJobGroup(), self::JOB_GROUPS_CONSUMING_MATERIALS, true),
         );
 
-        return $this->fulfillmentsOf($project, static fn (): StartedJobConsumption => StartedJobConsumption::of($jobLines, $jobMaterialNeeds));
+        return $this->fulfillmentsOf($project, array_values($bomLines), static fn (): StartedJobConsumption => StartedJobConsumption::of($jobLines, $jobMaterialNeeds));
     }
 
     public function of(IndustryProject $project): ProjectLineFulfillments
@@ -40,14 +40,15 @@ class ProjectContainerFulfillment
         return $this->memory->remember(
             self::PROJECT_FULFILLMENTS,
             $project->getId()->toRfc4122(),
-            fn (): ProjectLineFulfillments => $this->fulfillmentsOf($project, fn (): StartedJobConsumption => $this->consumptionReader->of($project)),
+            fn (): ProjectLineFulfillments => $this->fulfillmentsOf($project, array_values($project->getBomItems()->toArray()), fn (): StartedJobConsumption => $this->consumptionReader->of($project)),
         );
     }
 
     /**
+     * @param list<IndustryProjectBomLine>       $bomLines
      * @param \Closure(): StartedJobConsumption $consumptionOfStartedJobs
      */
-    private function fulfillmentsOf(IndustryProject $project, \Closure $consumptionOfStartedJobs): ProjectLineFulfillments
+    private function fulfillmentsOf(IndustryProject $project, array $bomLines, \Closure $consumptionOfStartedJobs): ProjectLineFulfillments
     {
         $stock = $this->containerService->containerStockOf($project);
 
@@ -62,6 +63,13 @@ class ProjectContainerFulfillment
             return new ProjectLineFulfillments(ContainerStockState::Unknown);
         }
 
-        return new ProjectLineFulfillments(ContainerStockState::Known, $stock->quantitiesByTypeId, $consumption->quantitiesByTypeId());
+        $consumedQuantitiesByTypeId = $consumption->quantitiesByTypeId();
+
+        return new ProjectLineFulfillments(
+            ContainerStockState::Known,
+            $stock->quantitiesByTypeId,
+            $consumedQuantitiesByTypeId,
+            $this->stockNetting->of($project, $bomLines, $stock->quantitiesByTypeId, $consumedQuantitiesByTypeId),
+        );
     }
 }
