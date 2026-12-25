@@ -55,6 +55,9 @@ final readonly class ProjectStationQuantities implements StationQuantitiesSource
                 static fn (StationTransferReading $reading): TransferLegState => $reading->state,
                 $this->transfers->of($project, $readings),
             )),
+            [],
+            [],
+            [],
         );
     }
 }

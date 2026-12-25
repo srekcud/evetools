@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 final class StationQuantityCalculatorTest extends TestCase
 {
     use BuildsChainBomLines;
+    use BuildsStationQuantityCalculator;
 
     private const int STATION_A = 100;
     private const int STATION_B = 200;
@@ -32,8 +33,7 @@ final class StationQuantityCalculatorTest extends TestCase
     private const int COMPONENT_X = 1_294_001;
     private const int ISHTAR = 12_005;
     private const int CAPITAL_HULL = 1_294_002;
-    private const int DATACORE = 1_294_003;
-    private const int BLUEPRINT_COPY = 1_294_004;
+    private const int ISHTAR_BLUEPRINT = 1_294_004;
     private const int REACTION_PRODUCT = 1_294_005;
 
     private int $nextEsiJobId = 1_294_100;
@@ -393,17 +393,23 @@ final class StationQuantityCalculatorTest extends TestCase
         self::assertSame([[self::STATION_A, 0, 0, 500, 0, 0, 0, 0, null]], $this->rowsOf($this->entryOf($entries, self::REACTION_PRODUCT)));
     }
 
-    public function testBlueprintJobLineBringsNoNeedAndIsNotInProduction(): void
+    #[Group('issue-1721')]
+    public function testCopyLineBringsOneOriginalBlueprintToItsStationAndIsNotInProduction(): void
     {
-        $copy = $this->jobLine(self::BLUEPRINT_COPY, 'Ishtar Blueprint Copy', 'blueprint', self::ISHTAR, 5, 'copy')
+        $copy = $this->jobLine(self::ISHTAR, 'Ishtar', 'blueprint', null, 5, 'copy')
             ->setPlannedStructureId(self::STRUCTURE_A);
-        $datacoreLine = $this->materialLine(self::DATACORE, 'Datacore', 25, 0);
         $this->withMatch($copy, CachedIndustryJob::STATUS_ACTIVE, 5);
 
-        $entries = $this->compute([$datacoreLine, $copy], [self::lineId($copy) => [self::DATACORE => 25]], $this->emptyContainers());
+        $entries = $this->compute([$this->zydrineLine, $this->finalJob, $copy], [self::lineId($this->finalJob) => [self::ZYDRINE => 100]], $this->emptyContainers());
 
-        self::assertSame([], $this->rowsOf($this->entryOf($entries, self::BLUEPRINT_COPY)));
-        self::assertSame([], $this->rowsOf($this->entryOf($entries, self::DATACORE)));
+        self::assertSame(
+            [
+                [self::STATION_A, 1, 0, 0, 0, 0, 1, 0, null],
+                [self::STATION_B, 1, 0, 0, 0, 0, 1, 0, null],
+            ],
+            $this->rowsOf($this->entryOf($entries, self::ISHTAR_BLUEPRINT)),
+        );
+        self::assertSame([], $this->rowsOf($this->entryOf($entries, self::ISHTAR)));
     }
 
     public function testTransferInTransitToTheStationIsDeductedFromWhatIsToBring(): void
@@ -462,7 +468,10 @@ final class StationQuantityCalculatorTest extends TestCase
         array $stationNameByLocationId = [self::STATION_A => 'Structure A', self::STATION_B => 'Structure B'],
         array $inTransitByLocationAndType = [],
     ): array {
-        return (new StationQuantityCalculator())->compute($bomLines, $needs, $readings, $locationIdByStructureId, $stationNameByLocationId, $inTransitByLocationAndType);
+        return $this->stationQuantityCalculator(
+            blueprintTypeIdByProductTypeId: [self::ISHTAR => self::ISHTAR_BLUEPRINT],
+            typeNameByTypeId: [self::ISHTAR_BLUEPRINT => 'Ishtar Blueprint'],
+        )->compute($bomLines, $needs, $readings, $locationIdByStructureId, $stationNameByLocationId, $inTransitByLocationAndType, [], [], []);
     }
 
     private function emptyContainers(): array
