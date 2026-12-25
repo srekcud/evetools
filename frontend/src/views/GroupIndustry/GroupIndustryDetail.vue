@@ -91,6 +91,8 @@ import { unfinishedLinesOf } from './sellingConfirmation'
 import { groupJoinUrl } from './groupJoinUrl'
 import { DETAIL_TABS, detailTabOfFlowColumn, sectionOrderOfStatus, type ProjectDetailTab } from './projectDetailTabs'
 import { PROJECTS_HOME } from './projectsHome'
+import ProjectQuickSwitch from '@/components/group-industry/ProjectQuickSwitch.vue'
+import { useOngoingProjectChoices } from '@/composables/useOngoingProjectChoices'
 import { flowStateSummary, readFlowCollapsed, writeFlowCollapsed } from './flowCollapse'
 import { isMultiStation, showsTransportSection } from './transportSection'
 import { readTransportCollapsed, writeTransportCollapsed } from './transportCollapse'
@@ -417,6 +419,7 @@ watch([selectedCard, flowGridRoot], ([card, grid]) => {
 }, { flush: 'post' })
 
 onMounted(async () => {
+  void loadOngoingProjects()
   void syncStore.ensureGroupProjectSubscribed(projectId.value)
   void Promise.all(refreshFlow(projectId.value, { distribution: openTab.value === 'distribution' })).then(() => { flowLoaded.value = true })
   await Promise.all([
@@ -495,6 +498,12 @@ watch(activeTab, (tab) => {
 
 function goBack(): void {
   router.push(PROJECTS_HOME)
+}
+
+const { choices: ongoingProjects, load: loadOngoingProjects } = useOngoingProjectChoices()
+
+function openProject(id: string): void {
+  router.push({ name: 'industry-project', params: { id } })
 }
 
 async function copyShareLink(): Promise<void> {
@@ -754,6 +763,7 @@ function applyShareLinkShortcut(): void {
           </button>
           <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
           <span class="text-slate-300">{{ projectDisplayName }}</span>
+          <ProjectQuickSwitch :projects="ongoingProjects" :current-project-id="projectId" @select="openProject" />
         </div>
       </div>
 
