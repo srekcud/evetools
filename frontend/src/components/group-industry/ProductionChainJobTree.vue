@@ -13,6 +13,7 @@ import { showsBlueprintEfficiency } from './blueprintEfficiency'
 import BlueprintNameCopyButton from './BlueprintNameCopyButton.vue'
 import { chainStatusChipClass, chainStatusDotClass } from './chainStatus'
 import { filterChainNodes } from './chainStatusFilter'
+import { collapseIdenticalCopyNodes } from './copyNodeGroups'
 import ChainJobLocations from './ChainJobLocations.vue'
 import ContainerLineStatus from './ContainerLineStatus.vue'
 import { containerLineOf, isPartlyCoveredByTheContainer } from './jobContainerCoverage'
@@ -37,6 +38,8 @@ type JobRow = {
   key: string
   node: ChainNode
   endDate: string | null
+  copyCount: number
+  totalCopySeconds: number | null
 }
 
 type CharacterEntry = {
@@ -140,13 +143,14 @@ function compareJobs(left: ChainNode, right: ChainNode): number {
 const listItems = computed<(LevelHeader | JobRow)[]>(() => {
   const items: (LevelHeader | JobRow)[] = []
   let currentHeader: LevelHeader | null = null
-  for (const node of [...filterChainNodes(jobNodes.value, props.statusFilter ?? [])].sort(compareJobs)) {
+  const visibleNodes = [...filterChainNodes(jobNodes.value, props.statusFilter ?? [])].sort(compareJobs)
+  for (const { node, copyCount, totalCopySeconds } of collapseIdenticalCopyNodes(visibleNodes)) {
     if (currentHeader === null || currentHeader.level !== node.level) {
       currentHeader = { kind: 'header', key: `level-${levelKeyOf(node.level)}`, levelKey: levelKeyOf(node.level), level: node.level, jobCount: 0 }
       items.push(currentHeader)
     }
     currentHeader.jobCount += 1
-    items.push({ kind: 'row', key: `row-${node.id}`, node, endDate: latestEndDate(node.jobs) })
+    items.push({ kind: 'row', key: `row-${node.id}`, node, endDate: latestEndDate(node.jobs), copyCount, totalCopySeconds })
   }
   return items
 })
@@ -245,6 +249,12 @@ function plansStructure(node: ChainNode): boolean {
               />
               <span v-else data-testid="chain-icon-placeholder" class="w-6 h-6 shrink-0" aria-hidden="true"></span>
               <span class="block truncate min-w-0 font-medium text-slate-200" :title="item.node.typeName ?? undefined">{{ item.node.typeName }}</span>
+              <span
+                v-if="item.copyCount > 1"
+                data-testid="chain-copy-count"
+                class="shrink-0 px-1 rounded-sm bg-cyan-500/10 font-mono text-xs text-cyan-300"
+                :title="t('groupIndustry.chain.copyCount.title', { count: item.copyCount })"
+              >{{ t('groupIndustry.chain.copyCount.label', { count: item.copyCount }) }}</span>
               <BlueprintNameCopyButton :blueprint-name="item.node.blueprintName" />
             </div>
             <p
@@ -352,7 +362,9 @@ function plansStructure(node: ChainNode): boolean {
                   data-testid="chain-planned-copy-duration"
                   class="font-mono tabular-nums text-cyan-300"
                   :title="item.node.plannedCopyDuration.characterName ?? undefined"
-                >{{ t('groupIndustry.chain.plannedCopyDuration.planned', { duration: formatDuration(item.node.plannedCopyDuration.seconds) }) }}</span>
+                >{{ item.totalCopySeconds === null
+                  ? t('groupIndustry.chain.plannedCopyDuration.planned', { duration: formatDuration(item.node.plannedCopyDuration.seconds) })
+                  : t('groupIndustry.chain.plannedCopyDuration.plannedTotal', { duration: formatDuration(item.totalCopySeconds), count: item.copyCount }) }}</span>
                 <template v-else>
                   <span data-testid="chain-planned-copy-duration-unknown" class="block text-violet-300">{{ t('groupIndustry.chain.plannedCopyDuration.unknown') }}</span>
                   <span v-for="missing in item.node.plannedCopyDuration.missingData" :key="missing.reason" class="block text-xs text-violet-300 whitespace-normal">{{ t(`groupIndustry.chain.plannedCopyDuration.reason.${missing.reason}`) }}</span>

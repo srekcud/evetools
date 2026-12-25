@@ -4655,7 +4655,12 @@
       "meTeValue": "ME {me} · TE {te}",
       "characterUnknown": "Personnage inconnu",
       "unknownCostCause": "un apport n'a pas de prix connu : le coût reste inconnu, jamais partiel",
+      "copyCount": {
+        "label": "× {count}",
+        "title": "{count} copies identiques regroupées en une ligne"
+      },
       "plannedCopyDuration": {
+        "plannedTotal": "Prévue : {duration} pour {count} copies",
         "planned": "Prévue : {duration}",
         "unknown": "Durée prévue inconnue",
         "reason": {

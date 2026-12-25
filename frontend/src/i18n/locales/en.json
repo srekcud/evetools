@@ -4655,7 +4655,12 @@
       "meTeValue": "ME {me} · TE {te}",
       "characterUnknown": "Character unknown",
       "unknownCostCause": "a contribution has no known price: the cost stays unknown, never partial",
+      "copyCount": {
+        "label": "× {count}",
+        "title": "{count} identical copies grouped in one row"
+      },
       "plannedCopyDuration": {
+        "plannedTotal": "Planned: {duration} for {count} copies",
         "planned": "Planned: {duration}",
         "unknown": "Planned duration unknown",
         "reason": {
