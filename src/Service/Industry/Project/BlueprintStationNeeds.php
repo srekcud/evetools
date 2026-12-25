@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Industry\Project;
 
-final class BlueprintDemand
+final class BlueprintStationNeeds
 {
     /** @var array<int, array<int, array{needed: int, consumed: int}>> */
     private array $figures = [];
