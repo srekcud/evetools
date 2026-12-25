@@ -43,7 +43,7 @@ final readonly class ProjectStationQuantities implements StationQuantitiesSource
             }
         }
 
-        $readings = $this->readings->of($project);
+        $readings = $this->readings->byStation($project);
 
         return $this->calculator->compute(
             $bomLines,

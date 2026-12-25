@@ -28,13 +28,21 @@ final readonly class ProjectContainerReadings
      */
     public function byStation(IndustryProject $project): array
     {
-        return $this->of($project);
+        return $this->read($project, true);
     }
 
     /**
      * @return list<ProjectContainerReading>
      */
     public function of(IndustryProject $project): array
+    {
+        return $this->read($project, false);
+    }
+
+    /**
+     * @return list<ProjectContainerReading>
+     */
+    private function read(IndustryProject $project, bool $byStation): array
     {
         $containers = $project->getContainers()->toArray();
         if ($containers === []) {
@@ -74,17 +82,125 @@ final readonly class ProjectContainerReadings
 
         $stations = new AssetStations($visibleAssets, $this->cachedAssetRepository, $corporationId);
 
-        return array_map(
-            fn (IndustryProjectContainer $container): ProjectContainerReading => $this->readingOf(
-                $project,
-                $container,
-                $assetsByNameKey[IndustryProjectContainer::keyOf($container->getName())] ?? [],
-                $visibleAssets,
-                $stations,
-                $assetsSyncedAt,
-            ),
-            $containers,
-        );
+        $readings = [];
+        $unlocatedParts = [];
+        $foundUnlocated = null;
+        foreach ($containers as $container) {
+            $namedAssets = $assetsByNameKey[IndustryProjectContainer::keyOf($container->getName())] ?? [];
+            if (!$byStation || null !== $container->getLocationId()) {
+                $readings[] = $this->readingOf($project, $container, $namedAssets, $visibleAssets, $stations, $assetsSyncedAt);
+                continue;
+            }
+
+            if ([] === $namedAssets) {
+                $reading = $this->readingOf($project, $container, $namedAssets, $visibleAssets, $stations, $assetsSyncedAt);
+                if (ProjectContainerService::STATUS_CONTAINER_NOT_FOUND !== $reading->unknownReason) {
+                    $readings[] = $reading;
+                }
+                continue;
+            }
+
+            $foundUnlocated ??= $container;
+            $rootsByStation = [];
+            $unresolvedRoots = [];
+            foreach ($namedAssets as $asset) {
+                $station = $stations->of($asset);
+                if (null === $station) {
+                    $unresolvedRoots[] = $asset;
+                } else {
+                    $rootsByStation[$station][] = $asset;
+                }
+            }
+
+            foreach ($rootsByStation as $station => $roots) {
+                $unlocatedParts[$station][] = ProjectContainerReading::known(
+                    $container->getId()->toRfc4122(),
+                    $container->getName(),
+                    $station,
+                    $this->contentsOf($visibleAssets, $roots),
+                    $assetsSyncedAt,
+                );
+            }
+
+            if ([] !== $unresolvedRoots) {
+                $readings[] = ProjectContainerReading::unknown($container->getId()->toRfc4122(), $container->getName(), null, self::REASON_STATION_UNRESOLVED, $assetsSyncedAt);
+            }
+        }
+
+        if (!$byStation || null === $foundUnlocated) {
+            return $readings;
+        }
+
+        return $this->withStationParts($project, $readings, $unlocatedParts, $foundUnlocated, $assetsSyncedAt);
+    }
+
+    /**
+     * @param list<ProjectContainerReading> $readings
+     * @param array<int, list<ProjectContainerReading>> $unlocatedParts
+     *
+     * @return list<ProjectContainerReading>
+     */
+    private function withStationParts(
+        IndustryProject $project,
+        array $readings,
+        array $unlocatedParts,
+        IndustryProjectContainer $foundUnlocated,
+        ?\DateTimeImmutable $assetsSyncedAt,
+    ): array {
+        $withoutLocation = [];
+        $byLocation = [];
+        foreach ($readings as $reading) {
+            if (null === $reading->locationId) {
+                $withoutLocation[] = $reading;
+            } else {
+                $byLocation[$reading->locationId] = $reading;
+            }
+        }
+
+        foreach ($unlocatedParts as $locationId => $parts) {
+            $merged = $byLocation[$locationId] ?? null;
+            foreach ($parts as $part) {
+                $merged = null === $merged ? $part : $this->added($merged, $part);
+            }
+            if (null !== $merged) {
+                $byLocation[$locationId] = $merged;
+            }
+        }
+
+        if ([] === $withoutLocation) {
+            foreach ($this->containerStations->of($project) as $station) {
+                $locationId = $station->locationId;
+                if (null !== $locationId && !isset($byLocation[$locationId])) {
+                    $byLocation[$locationId] = ProjectContainerReading::known($foundUnlocated->getId()->toRfc4122(), $foundUnlocated->getName(), $locationId, [], $assetsSyncedAt);
+                }
+            }
+        }
+
+        ksort($byLocation);
+
+        return [...array_values($byLocation), ...$withoutLocation];
+    }
+
+    private function added(ProjectContainerReading $base, ProjectContainerReading $share): ProjectContainerReading
+    {
+        if (ProjectContainerReading::STATUS_KNOWN !== $base->status) {
+            return $base;
+        }
+
+        $quantitiesByTypeId = [];
+        $typeNamesByTypeId = [];
+        foreach ([...($base->contents ?? []), ...($share->contents ?? [])] as $content) {
+            $quantitiesByTypeId[$content->typeId] = ($quantitiesByTypeId[$content->typeId] ?? 0) + $content->quantity;
+            $typeNamesByTypeId[$content->typeId] ??= $content->typeName;
+        }
+        ksort($quantitiesByTypeId);
+
+        $contents = [];
+        foreach ($quantitiesByTypeId as $typeId => $quantity) {
+            $contents[] = new ProjectContainerContent($typeId, $typeNamesByTypeId[$typeId], $quantity);
+        }
+
+        return ProjectContainerReading::known($base->containerId, $base->containerName, $base->locationId, $contents, $base->assetsSyncedAt);
     }
 
     /**

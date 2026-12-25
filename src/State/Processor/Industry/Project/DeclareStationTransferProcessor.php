@@ -82,7 +82,7 @@ final readonly class DeclareStationTransferProcessor implements ProcessorInterfa
         );
 
         $readings = array_values(array_filter(
-            $this->transfers->of($project, $this->containerReadings->of($project)),
+            $this->transfers->of($project, $this->containerReadings->byStation($project)),
             static fn (StationTransferReading $reading): bool => $reading->leg === $firstLeg,
         ));
 

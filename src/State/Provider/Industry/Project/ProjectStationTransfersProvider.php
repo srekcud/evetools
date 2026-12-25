@@ -48,6 +48,6 @@ final readonly class ProjectStationTransfersProvider implements ProviderInterfac
 
         $this->accessChecker->assertAcceptedMember($user, $project);
 
-        return $this->mapper->toResources($project, $this->transfers->of($project, $this->containerReadings->of($project)));
+        return $this->mapper->toResources($project, $this->transfers->of($project, $this->containerReadings->byStation($project)));
     }
 }

@@ -52,7 +52,7 @@ final readonly class ProjectStationTransferItemProvider implements ProviderInter
             ?? throw new NotFoundHttpException('Transfer not found');
 
         $readings = array_values(array_filter(
-            $this->transfers->of($project, $this->containerReadings->of($project)),
+            $this->transfers->of($project, $this->containerReadings->byStation($project)),
             static fn (StationTransferReading $reading): bool => $reading->leg === $leg,
         ));
 
