@@ -914,6 +914,87 @@ class ProjectBomProviderTest extends TestCase
         self::assertEqualsWithDelta(20.06, $resource->expectedBlueprintCopies, 0.000001);
     }
 
+    #[Group('issue-1718')]
+    public function testInventionLineCarriesTheChanceToGetEnoughBlueprintCopiesWithItsAttempts(): void
+    {
+        $user = $this->createUserStub();
+        $this->security->method('getUser')->willReturn($user);
+        $project = (new IndustryProject())->setOwner($user);
+        $manufacturing = $this->createBomItem(self::HAIL_L, 'Hail L', 30, 0, null, true, 'component', 'manufacturing', null, 0, 0, 30);
+        $invention = $this->createBomItem(self::HAIL_L, 'Hail L', 8, 0, null, true, 'blueprint', 'invention', null, 0, 0, 8);
+        $project->addBomItem($manufacturing);
+        $project->addBomItem($invention);
+        $this->projectRepository->method('find')->willReturn($project);
+        $this->bomItemRepository->method('findBy')->willReturn([$manufacturing, $invention]);
+        $provider = $this->providerExpectingCopiesFrom($this->expectedCopiesOfHailL());
+
+        $resources = $provider->provide(new GetCollection(), ['projectId' => Uuid::v4()->toString()]);
+
+        $inventionResource = $this->resourceOfActivity($resources, 'invention');
+        self::assertIsArray($inventionResource->inventionConfidence);
+        self::assertSame(['neededCopies', 'chance', 'attemptsFor80', 'attemptsFor90'], array_keys($inventionResource->inventionConfidence));
+        self::assertSame(3, $inventionResource->inventionConfidence['neededCopies']);
+        self::assertEqualsWithDelta(0.548081262893, $inventionResource->inventionConfidence['chance'], 0.000_000_001);
+        self::assertSame(12, $inventionResource->inventionConfidence['attemptsFor80']);
+        self::assertSame(14, $inventionResource->inventionConfidence['attemptsFor90']);
+    }
+
+    #[Group('issue-1718')]
+    public function testLineThatIsNoInventionCarriesNoInventionConfidence(): void
+    {
+        $user = $this->createUserStub();
+        $this->security->method('getUser')->willReturn($user);
+        $project = (new IndustryProject())->setOwner($user);
+        $manufacturing = $this->createBomItem(self::HAIL_L, 'Hail L', 30, 0, null, true, 'component', 'manufacturing', null, 0, 0, 30);
+        $invention = $this->createBomItem(self::HAIL_L, 'Hail L', 8, 0, null, true, 'blueprint', 'invention', null, 0, 0, 8);
+        $project->addBomItem($manufacturing);
+        $project->addBomItem($invention);
+        $this->projectRepository->method('find')->willReturn($project);
+        $this->bomItemRepository->method('findBy')->willReturn([$manufacturing, $invention]);
+        $provider = $this->providerExpectingCopiesFrom($this->expectedCopiesOfHailL());
+
+        $resources = $provider->provide(new GetCollection(), ['projectId' => Uuid::v4()->toString()]);
+
+        $manufacturingResource = $this->resourceOfActivity($resources, 'manufacturing');
+        self::assertNull($manufacturingResource->inventionConfidence);
+    }
+
+    #[Group('issue-1718')]
+    public function testInventionLineWithoutRecipeCarriesNoInventionConfidence(): void
+    {
+        $line = $this->createBomItem(self::HAIL_L, 'Hail L', 8, 0, null, true, 'blueprint', 'invention', null, 0, 0, 8);
+
+        $resource = $this->readSingleLine($line);
+
+        self::assertNull($resource->inventionConfidence);
+    }
+
+    /**
+     * @param list<ProjectBomLineResource> $resources
+     */
+    private function resourceOfActivity(array $resources, string $activityType): ProjectBomLineResource
+    {
+        foreach ($resources as $resource) {
+            if ($activityType === $resource->activityType) {
+                return $resource;
+            }
+        }
+
+        self::fail('No resource of activity ' . $activityType);
+    }
+
+    private function expectedCopiesOfHailL(): InventionLineExpectedCopies
+    {
+        $catalog = $this->createStub(InventionCatalog::class);
+        $catalog->method('inventionOf')->willReturnCallback(
+            static fn (int $productTypeId): ?InventionRecipe => self::HAIL_L === $productTypeId
+                ? new InventionRecipe(self::HAIL_L_BLUEPRINT, self::T1_PRODUCT_OF_HAIL_L, 0.34, new Runs(10), [])
+                : null,
+        );
+
+        return new InventionLineExpectedCopies($catalog, InMemoryDecryptors::none());
+    }
+
     private function readSingleLine(IndustryProjectBomLine $line): ProjectBomLineResource
     {
         $user = $this->createUserStub();

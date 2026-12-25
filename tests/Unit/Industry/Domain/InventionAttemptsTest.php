@@ -20,6 +20,7 @@ final class InventionAttemptsTest extends TestCase
     private const int RUNS_TO_INVENT = 200;
     private const int BASE_RUNS = 10;
     private const float BASE_PROBABILITY = 0.34;
+    private const float EXACT_PROBABILITY_DELTA = 0.000_000_001;
 
     #[DataProvider('attemptsProvider')]
     public function testAttemptsAreTheRunsToInventOverTheChanceTimesTheRunsOfTheInventedBlueprintCopyRoundedUp(
@@ -68,6 +69,123 @@ final class InventionAttemptsTest extends TestCase
         $expectedCopies = InventionAttempts::expectedBlueprintCopies(10, self::BASE_PROBABILITY, self::slightlyImprovingDecryptor());
 
         $this->assertEqualsWithDelta(3.74, $expectedCopies, 0.000_000_001);
+    }
+
+    #[Group('issue-1718')]
+    public function testSixteenAttemptsAtNinetyEightPerMilleGiveSixtyFourPercentToGetThreeBlueprintCopies(): void
+    {
+        $confidence = InventionAttempts::copiesConfidence(16, new Runs(30), 10, 0.198, null);
+
+        $this->assertSame(3, $confidence->neededCopies);
+        $this->assertEqualsWithDelta(0.640721539187, $confidence->chance, self::EXACT_PROBABILITY_DELTA);
+        $this->assertSame(21, $confidence->attemptsForEightyPercent);
+        $this->assertSame(26, $confidence->attemptsForNinetyPercent);
+    }
+
+    #[Group('issue-1718')]
+    public function testPlanningChanceOfTheConfidenceIsTheBaseProbabilityTimesTheDecryptorMultiplier(): void
+    {
+        $confidence = InventionAttempts::copiesConfidence(16, new Runs(30), 10, 0.18, new Decryptor(34210, new Multiplier(1.1), 0, 0, 0));
+
+        $this->assertSame(3, $confidence->neededCopies);
+        $this->assertEqualsWithDelta(0.640721539187, $confidence->chance, self::EXACT_PROBABILITY_DELTA);
+        $this->assertSame(21, $confidence->attemptsForEightyPercent);
+        $this->assertSame(26, $confidence->attemptsForNinetyPercent);
+    }
+
+    #[Group('issue-1718')]
+    #[DataProvider('neededCopiesProvider')]
+    public function testNeededCopiesAreTheRunsToInventOverTheRunsOfTheBlueprintCopyRoundedUp(int $runsToInvent, int $baseRuns, ?Decryptor $decryptor, int $expectedCopies): void
+    {
+        $confidence = InventionAttempts::copiesConfidence(40, new Runs($runsToInvent), $baseRuns, 0.198, $decryptor);
+
+        $this->assertSame($expectedCopies, $confidence->neededCopies);
+    }
+
+    /**
+     * @return iterable<string, array{int, int, ?Decryptor, int}>
+     */
+    public static function neededCopiesProvider(): iterable
+    {
+        yield '31 runs on 10-run copies: ceil(31 / 10) = 4' => [31, 10, null, 4];
+        yield '30 runs on 10-run copies: exactly 3' => [30, 10, null, 3];
+        yield '1 run on 10-run copies: 1' => [1, 10, null, 1];
+        yield '30 runs on 9-run copies: ceil(30 / 9) = 4' => [30, 9, null, 4];
+        yield '30 runs on 9+1-run copies with the decryptor: exactly 3' => [30, 9, self::slightlyImprovingDecryptor(), 3];
+    }
+
+    #[Group('issue-1718')]
+    public function testMoreAttemptsThanPlannedGiveAHigherChanceToGetTheBlueprintCopies(): void
+    {
+        $confidence = InventionAttempts::copiesConfidence(25, new Runs(30), 10, 0.198, null);
+
+        $this->assertEqualsWithDelta(0.897629854717, $confidence->chance, self::EXACT_PROBABILITY_DELTA);
+        $this->assertSame(21, $confidence->attemptsForEightyPercent);
+        $this->assertSame(26, $confidence->attemptsForNinetyPercent);
+    }
+
+    #[Group('issue-1718')]
+    public function testFewerAttemptsThanBlueprintCopiesWantedGiveNoChanceAtAll(): void
+    {
+        $confidence = InventionAttempts::copiesConfidence(2, new Runs(30), 10, 0.198, null);
+
+        $this->assertSame(3, $confidence->neededCopies);
+        $this->assertSame(0.0, $confidence->chance);
+        $this->assertSame(21, $confidence->attemptsForEightyPercent);
+        $this->assertSame(26, $confidence->attemptsForNinetyPercent);
+    }
+
+    #[Group('issue-1718')]
+    public function testAsManyAttemptsAsBlueprintCopiesWantedNeedEveryAttemptToSucceed(): void
+    {
+        $confidence = InventionAttempts::copiesConfidence(3, new Runs(30), 10, 0.198, null);
+
+        $this->assertEqualsWithDelta(0.007762392, $confidence->chance, self::EXACT_PROBABILITY_DELTA);
+    }
+
+    #[Group('issue-1718')]
+    public function testCertainSuccessGivesCertaintyWithAsManyAttemptsAsBlueprintCopiesWanted(): void
+    {
+        $confidence = InventionAttempts::copiesConfidence(3, new Runs(30), 10, 0.6, self::optimizedAttainment());
+
+        $this->assertSame(1.0, $confidence->chance);
+        $this->assertSame(3, $confidence->neededCopies);
+        $this->assertSame(3, $confidence->attemptsForEightyPercent);
+        $this->assertSame(3, $confidence->attemptsForNinetyPercent);
+    }
+
+    #[Group('issue-1718')]
+    public function testAttemptsForEightyAndNinetyPercentAreCountedFromTheBlueprintCopiesWantedWhateverTheAttemptsPlanned(): void
+    {
+        $confidence = InventionAttempts::copiesConfidence(1, new Runs(31), 10, 0.198, null);
+
+        $this->assertSame(4, $confidence->neededCopies);
+        $this->assertSame(27, $confidence->attemptsForEightyPercent);
+        $this->assertSame(32, $confidence->attemptsForNinetyPercent);
+    }
+
+    #[Group('issue-1718')]
+    public function testChanceReachesEightyPercentWithTheAttemptsForEightyPercentAndNotWithOneLess(): void
+    {
+        $confidence = InventionAttempts::copiesConfidence(16, new Runs(30), 10, 0.198, null);
+
+        $atBoundary = InventionAttempts::copiesConfidence($confidence->attemptsForEightyPercent, new Runs(30), 10, 0.198, null);
+        $oneBelow = InventionAttempts::copiesConfidence($confidence->attemptsForEightyPercent - 1, new Runs(30), 10, 0.198, null);
+
+        $this->assertEqualsWithDelta(0.815474796584, $atBoundary->chance, self::EXACT_PROBABILITY_DELTA);
+        $this->assertEqualsWithDelta(0.787684844315, $oneBelow->chance, self::EXACT_PROBABILITY_DELTA);
+    }
+
+    #[Group('issue-1718')]
+    public function testChanceReachesNinetyPercentWithTheAttemptsForNinetyPercentAndNotWithOneLess(): void
+    {
+        $confidence = InventionAttempts::copiesConfidence(16, new Runs(30), 10, 0.198, null);
+
+        $atBoundary = InventionAttempts::copiesConfidence($confidence->attemptsForNinetyPercent, new Runs(30), 10, 0.198, null);
+        $oneBelow = InventionAttempts::copiesConfidence($confidence->attemptsForNinetyPercent - 1, new Runs(30), 10, 0.198, null);
+
+        $this->assertEqualsWithDelta(0.912188712244, $atBoundary->chance, self::EXACT_PROBABILITY_DELTA);
+        $this->assertEqualsWithDelta(0.897629854717, $oneBelow->chance, self::EXACT_PROBABILITY_DELTA);
     }
 
     private static function slightlyImprovingDecryptor(): Decryptor

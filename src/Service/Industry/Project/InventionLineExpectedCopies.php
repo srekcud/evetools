@@ -9,6 +9,7 @@ use App\Entity\IndustryProjectBomLine;
 use App\Industry\Application\Decryptors;
 use App\Industry\Application\InventionCatalog;
 use App\Industry\Domain\InventionAttempts;
+use App\Industry\Domain\InventionCopiesConfidence;
 
 final readonly class InventionLineExpectedCopies
 {
@@ -38,5 +39,10 @@ final readonly class InventionLineExpectedCopies
         }
 
         return InventionAttempts::expectedBlueprintCopies($attempts, $baseProbability, $decryptor);
+    }
+
+    public function confidenceOf(IndustryProject $project, IndustryProjectBomLine $line): ?InventionCopiesConfidence
+    {
+        return new InventionCopiesConfidence(0, -1.0, 0, 0);
     }
 }

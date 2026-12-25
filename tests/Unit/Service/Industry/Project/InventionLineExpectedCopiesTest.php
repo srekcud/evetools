@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\IndustryProjectDeclaredBlueprintCopy;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\User;
 use App\Industry\Application\InventionCatalog;
@@ -95,6 +96,156 @@ final class InventionLineExpectedCopiesTest extends TestCase
         yield 'invention whose recipe has no base probability' => [self::PRODUCT_WITHOUT_BASE_PROBABILITY, IndustryProjectBomLine::ACTIVITY_INVENTION, 12];
         yield 'invention of a product without recipe' => [self::RIFTER, IndustryProjectBomLine::ACTIVITY_INVENTION, 12];
         yield 'invention line without runs' => [self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, null];
+    }
+
+    #[Group('issue-1718')]
+    public function testConfidenceCountsTheCopiesWantedFromTheManufacturingRunsOfTheProduct(): void
+    {
+        $project = $this->projectManufacturing(self::HAIL_L, 30);
+        $project->addBomItem($this->line(self::RIFTER, IndustryProjectBomLine::ACTIVITY_MANUFACTURING, 500));
+        $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 8);
+
+        $confidence = $this->expectedCopies()->confidenceOf($project, $line);
+
+        self::assertSame(3, $confidence->neededCopies);
+        self::assertEqualsWithDelta(0.548081262893, $confidence->chance, self::EXACT_PROBABILITY_DELTA);
+        self::assertSame(12, $confidence->attemptsForEightyPercent);
+        self::assertSame(14, $confidence->attemptsForNinetyPercent);
+    }
+
+    #[Group('issue-1718')]
+    public function testConfidenceAddsUpTheRunsOfEveryManufacturingLineOfTheProduct(): void
+    {
+        $project = $this->projectManufacturing(self::HAIL_L, 20);
+        $project->addBomItem($this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_MANUFACTURING, 10));
+        $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 8);
+
+        $confidence = $this->expectedCopies()->confidenceOf($project, $line);
+
+        self::assertSame(3, $confidence->neededCopies);
+        self::assertEqualsWithDelta(0.548081262893, $confidence->chance, self::EXACT_PROBABILITY_DELTA);
+    }
+
+    #[Group('issue-1718')]
+    public function testConfidenceLeavesOutTheRunsCoveredByTheDeclaredBlueprintCopies(): void
+    {
+        $project = $this->projectManufacturing(self::HAIL_L, 30);
+        $project->replaceDeclaredBlueprintCopies([new IndustryProjectDeclaredBlueprintCopy(self::HAIL_L, 10)]);
+        $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 8);
+
+        $confidence = $this->expectedCopies()->confidenceOf($project, $line);
+
+        self::assertSame(2, $confidence->neededCopies);
+        self::assertEqualsWithDelta(0.815615568304, $confidence->chance, self::EXACT_PROBABILITY_DELTA);
+        self::assertSame(8, $confidence->attemptsForEightyPercent);
+        self::assertSame(10, $confidence->attemptsForNinetyPercent);
+    }
+
+    #[Group('issue-1718')]
+    #[DataProvider('declaredRunsCoveringTheManufacturingProvider')]
+    public function testConfidenceIsUnknownWhenTheDeclaredBlueprintCopiesCoverEveryManufacturingRun(int $declaredRuns): void
+    {
+        $project = $this->projectManufacturing(self::HAIL_L, 30);
+        $project->replaceDeclaredBlueprintCopies([new IndustryProjectDeclaredBlueprintCopy(self::HAIL_L, $declaredRuns)]);
+        $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 8);
+
+        $confidence = $this->expectedCopies()->confidenceOf($project, $line);
+
+        self::assertNull($confidence);
+    }
+
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function declaredRunsCoveringTheManufacturingProvider(): iterable
+    {
+        yield 'declared runs equal to the manufacturing runs' => [30];
+        yield 'declared runs above the manufacturing runs' => [45];
+    }
+
+    #[Group('issue-1718')]
+    public function testConfidenceIsUnknownWithoutManufacturingLineOfTheProduct(): void
+    {
+        $project = $this->projectManufacturing(self::RIFTER, 30);
+        $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 8);
+
+        $confidence = $this->expectedCopies()->confidenceOf($project, $line);
+
+        self::assertNull($confidence);
+    }
+
+    #[Group('issue-1718')]
+    #[DataProvider('linesWithoutExpectedBlueprintCopiesProvider')]
+    public function testConfidenceIsUnknownForALineThatIsNoInventionOrCannotBePriced(int $typeId, string $activityType, ?int $runs): void
+    {
+        $project = $this->projectManufacturing($typeId, 30);
+        $line = $this->line($typeId, $activityType, $runs);
+
+        $confidence = $this->expectedCopies()->confidenceOf($project, $line);
+
+        self::assertNull($confidence);
+    }
+
+    #[Group('issue-1718')]
+    public function testConfidenceUsesTheRelicChosenOnTheProduct(): void
+    {
+        $project = $this->projectManufacturing(self::HAIL_L, 20);
+        $project->getItems()->first()->setInventionSourceTypeId(self::MALFUNCTIONING_RELIC);
+        $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 10);
+
+        $confidence = $this->expectedCopiesOnRelics()->confidenceOf($project, $line);
+
+        self::assertSame(2, $confidence->neededCopies);
+        self::assertEqualsWithDelta(0.653628887610, $confidence->chance, self::EXACT_PROBABILITY_DELTA);
+        self::assertSame(14, $confidence->attemptsForEightyPercent);
+        self::assertSame(18, $confidence->attemptsForNinetyPercent);
+    }
+
+    #[Group('issue-1718')]
+    public function testConfidenceKeepsTheDefaultRelicWhenNoneIsChosen(): void
+    {
+        $project = $this->projectManufacturing(self::HAIL_L, 20);
+        $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 10);
+
+        $confidence = $this->expectedCopiesOnRelics()->confidenceOf($project, $line);
+
+        self::assertSame(2, $confidence->neededCopies);
+        self::assertEqualsWithDelta(0.777755028011, $confidence->chance, self::EXACT_PROBABILITY_DELTA);
+        self::assertSame(11, $confidence->attemptsForEightyPercent);
+        self::assertSame(14, $confidence->attemptsForNinetyPercent);
+    }
+
+    #[Group('issue-1718')]
+    public function testConfidenceUsesTheProbabilityAndTheBlueprintCopyRunsOfTheDecryptorChosenOnTheProduct(): void
+    {
+        $project = $this->projectManufacturing(self::HAIL_L, 31, InMemoryDecryptors::ATTAINMENT);
+        $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 8);
+
+        $confidence = $this->expectedCopies()->confidenceOf($project, $line);
+
+        self::assertSame(3, $confidence->neededCopies);
+        self::assertEqualsWithDelta(0.957224148149, $confidence->chance, self::EXACT_PROBABILITY_DELTA);
+        self::assertSame(6, $confidence->attemptsForEightyPercent);
+        self::assertSame(7, $confidence->attemptsForNinetyPercent);
+    }
+
+    #[Group('issue-1718')]
+    public function testConfidenceIsUnknownWhenTheDecryptorChosenOnTheProductIsUnknown(): void
+    {
+        $project = $this->projectManufacturing(self::HAIL_L, 30, 990_011);
+        $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 8);
+
+        $confidence = $this->expectedCopies()->confidenceOf($project, $line);
+
+        self::assertNull($confidence);
+    }
+
+    private function projectManufacturing(int $typeId, int $runs, ?int $decryptorTypeIdOfHailL = null): IndustryProject
+    {
+        $project = $this->projectOf($decryptorTypeIdOfHailL);
+        $project->addBomItem($this->line($typeId, IndustryProjectBomLine::ACTIVITY_MANUFACTURING, $runs));
+
+        return $project;
     }
 
     private function expectedCopies(): InventionLineExpectedCopies
