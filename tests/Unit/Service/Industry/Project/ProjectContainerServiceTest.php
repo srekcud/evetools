@@ -123,6 +123,18 @@ final class ProjectContainerServiceTest extends TestCase
         $this->cachedAssetRepository->method('findContentsOfContainers')->willReturnCallback(
             fn (int $corporationId, array $containerItemIds, int $maxDepth = CachedAssetRepository::MAX_CONTAINER_DEPTH): array => self::contentsWithin($this->cachedAssetsOf($corporationId), $containerItemIds, $maxDepth),
         );
+        $this->cachedAssetRepository->method('findCorporationByItemIds')->willReturnCallback(
+            function (int $corporationId, array $itemIds): array {
+                $found = [];
+                foreach ($this->cachedAssetsOf($corporationId) as $asset) {
+                    if (\in_array($asset->getItemId(), $itemIds, true)) {
+                        $found[$asset->getItemId()] = $asset;
+                    }
+                }
+
+                return $found;
+            },
+        );
 
         $this->visibilityRepository = $this->createStub(CorpAssetVisibilityRepository::class);
         $this->visibilityRepository->method('findByCorporationId')->willReturnCallback(
