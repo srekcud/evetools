@@ -80,7 +80,11 @@ final readonly class ProjectContainerReadings
             );
         }
 
-        $visibleAssets = $this->visibleAssetsFinder->findVisibleAssets($corporationId ?? throw new \LogicException('An available project has an owner corporation.'), null, $owner);
+        $visibleAssets = $this->visibleAssetsFinder->findVisibleNamedContainers(
+            $corporationId ?? throw new \LogicException('An available project has an owner corporation.'),
+            array_map(static fn (IndustryProjectContainer $container): string => $container->getName(), $containers),
+            $owner,
+        );
         $assetsByNameKey = [];
         foreach ($visibleAssets as $asset) {
             if (null !== $asset->getItemName()) {

@@ -59,6 +59,7 @@ use App\Service\Industry\Project\Transfer\ProjectStationTransfers;
 use App\Service\Industry\Project\Transfer\TransferLegStateCalculator;
 use App\Service\Memory\ReadScopeMemory;
 use App\State\Provider\Industry\Project\ProjectOverviewCollectionProvider;
+use App\Tests\Unit\Service\Assets\ReadsNamedCorporationAssets;
 use App\Tests\Unit\Service\ESI\BuildsCorporationDirectorAccess;
 use App\Tests\Unit\Service\Industry\Project\Action\BuildsActionPlaces;
 use App\Tests\Unit\Service\Industry\Project\Action\BuildsLineReservations;
@@ -75,6 +76,7 @@ trait BuildsOverviewReadGraph
     use BuildsLineReservations;
     use BuildsStationQuantityCalculator;
     use BuildsStructureAccess;
+    use ReadsNamedCorporationAssets;
     use BuildsWorkshopProjects;
 
     private const int CORPORATION_ID = 98_154_201;
@@ -251,6 +253,11 @@ trait BuildsOverviewReadGraph
                 $this->corporationAssets[$corporationId] ?? [],
                 static fn (CachedAsset $asset): bool => \in_array($asset->getLocationFlag(), $flags, true),
             ));
+        });
+        $cachedAssets->method('findCorporationAssetsNamed')->willReturnCallback(function (int $corporationId, array $nameKeys): array {
+            ++$this->reads['assets'];
+
+            return self::namedAmong($this->corporationAssets[$corporationId] ?? [], $corporationId, $nameKeys);
         });
         $cachedAssets->method('findContentsOfContainers')->willReturnCallback(function (int $corporationId, array $containerItemIds): array {
             $contents = [];

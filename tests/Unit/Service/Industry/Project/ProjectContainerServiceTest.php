@@ -21,6 +21,7 @@ use App\Service\Industry\Project\ProjectContainerService;
 use App\Service\Industry\Project\StartedJobConsumption;
 use App\Service\Industry\Project\StartedJobConsumptionReader;
 use App\Service\Memory\ReadScopeMemory;
+use App\Tests\Unit\Service\Assets\ReadsNamedCorporationAssets;
 use App\Tests\Unit\Service\ESI\BuildsCorporationDirectorAccess;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -37,6 +38,7 @@ use Symfony\Component\Uid\Uuid;
 final class ProjectContainerServiceTest extends TestCase
 {
     use BuildsCorporationDirectorAccess;
+    use ReadsNamedCorporationAssets;
 
     private const int CORPORATION_ID = 98_000_001;
     private const int OTHER_CORPORATION_ID = 98_000_002;
@@ -66,6 +68,8 @@ final class ProjectContainerServiceTest extends TestCase
     ];
 
     private array $cachedAssets = [];
+
+    private int $hangarReads = 0;
 
     private ?CorpAssetVisibility $visibility = null;
 
@@ -100,17 +104,36 @@ final class ProjectContainerServiceTest extends TestCase
             },
         );
         $this->cachedAssetRepository->method('findByCorporationAndDivisions')->willReturnCallback(
-            fn (int $corporationId, array $divisionNumbers): array => array_values(array_filter(
-                $this->cachedAssetsOf($corporationId),
-                static fn (CachedAsset $asset): bool => \in_array(
-                    $asset->getLocationFlag(),
-                    array_map(static fn (int $divisionNumber): string => 'CorpSAG'.$divisionNumber, $divisionNumbers),
-                    true,
-                ),
-            )),
+            function (int $corporationId, array $divisionNumbers): array {
+                ++$this->hangarReads;
+
+                return array_values(array_filter(
+                    $this->cachedAssetsOf($corporationId),
+                    static fn (CachedAsset $asset): bool => \in_array(
+                        $asset->getLocationFlag(),
+                        array_map(static fn (int $divisionNumber): string => 'CorpSAG'.$divisionNumber, $divisionNumbers),
+                        true,
+                    ),
+                ));
+            },
+        );
+        $this->cachedAssetRepository->method('findCorporationAssetsNamed')->willReturnCallback(
+            fn (int $corporationId, array $nameKeys): array => self::namedAmong($this->cachedAssetsOf($corporationId), $corporationId, $nameKeys),
         );
         $this->cachedAssetRepository->method('findContentsOfContainers')->willReturnCallback(
-            fn (int $corporationId, array $containerItemIds): array => $this->contentsOf($corporationId, $containerItemIds),
+            fn (int $corporationId, array $containerItemIds, int $maxDepth = CachedAssetRepository::MAX_CONTAINER_DEPTH): array => self::contentsWithin($this->cachedAssetsOf($corporationId), $containerItemIds, $maxDepth),
+        );
+        $this->cachedAssetRepository->method('findCorporationByItemIds')->willReturnCallback(
+            function (int $corporationId, array $itemIds): array {
+                $found = [];
+                foreach ($this->cachedAssetsOf($corporationId) as $asset) {
+                    if (\in_array($asset->getItemId(), $itemIds, true)) {
+                        $found[$asset->getItemId()] = $asset;
+                    }
+                }
+
+                return $found;
+            },
         );
 
         $this->visibilityRepository = $this->createStub(CorpAssetVisibilityRepository::class);
@@ -135,6 +158,33 @@ final class ProjectContainerServiceTest extends TestCase
         $this->allowDivisions(2);
 
         self::assertSame([], $this->verificationOf($this->projectUsingContainer(self::CONTAINER_NAME)));
+    }
+
+    public function testVerificationOfAVisibleContainerReadsNoHangarAndKeepsItsQuantities(): void
+    {
+        $build = $this->containerInHangar(self::CONTAINER_NAME);
+        $this->storeInside($build, self::TRITANIUM, 500);
+        $this->storeInside($this->containerInside($build, 'Minerals'), self::PYERITE, 300);
+        $this->storeInside($this->containerInHangar('Another box'), self::MEXALLON, 9_999);
+        $this->allowDivisions(2);
+
+        self::assertSame(
+            [
+                [self::TRITANIUM, 500, 500, 'verified', null],
+                [self::PYERITE, 800, 300, 'partial', null],
+            ],
+            $this->verificationOf($this->projectUsingContainer(self::CONTAINER_NAME)),
+        );
+        self::assertSame(0, $this->hangarReads);
+    }
+
+    public function testVerificationOfAContainerInAHiddenDivisionOnlyReadsNoHangar(): void
+    {
+        $this->storeInside($this->containerInHangar(self::CONTAINER_NAME, 'CorpSAG5'), self::TRITANIUM, 400);
+        $this->allowDivisions(2);
+
+        self::assertSame('container_in_hidden_division', $this->verificationOf($this->projectUsingContainer(self::CONTAINER_NAME))[0][3]);
+        self::assertSame(0, $this->hangarReads);
     }
 
     public function testIntermediateConsumedByAnotherJobIsListedAfterTheMaterials(): void
@@ -1306,20 +1356,5 @@ final class ProjectContainerServiceTest extends TestCase
             $this->cachedAssets,
             static fn (CachedAsset $asset): bool => $asset->getCorporationId() === $corporationId,
         ));
-    }
-
-    private function contentsOf(int $corporationId, array $containerItemIds): array
-    {
-        $contents = [];
-        while ($containerItemIds !== []) {
-            $level = array_values(array_filter(
-                $this->cachedAssetsOf($corporationId),
-                static fn (CachedAsset $asset): bool => \in_array($asset->getLocationId(), $containerItemIds, true),
-            ));
-            $contents = [...$contents, ...$level];
-            $containerItemIds = array_map(static fn (CachedAsset $asset): int => $asset->getItemId(), $level);
-        }
-
-        return $contents;
     }
 }

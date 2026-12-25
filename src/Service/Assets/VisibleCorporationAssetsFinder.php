@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Assets;
 
 use App\Entity\CachedAsset;
+use App\Entity\IndustryProjectContainer;
 use App\Entity\User;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CorpAssetVisibilityRepository;
@@ -13,6 +14,7 @@ use App\Service\Memory\ReadScopeMemory;
 class VisibleCorporationAssetsFinder
 {
     private const string VISIBLE_ASSETS = 'visible-corporation-assets';
+    private const string VISIBLE_NAMED_CONTAINERS = 'visible-corporation-named-containers';
 
     public function __construct(
         private readonly CachedAssetRepository $cachedAssetRepository,
@@ -56,6 +58,118 @@ class VisibleCorporationAssetsFinder
         );
 
         return [...$hangarAssets, ...$containerContents];
+    }
+
+    /**
+     * @param list<string> $containerNames
+     * @return list<CachedAsset>
+     */
+    public function findVisibleNamedContainers(int $corporationId, array $containerNames, User $viewer): array
+    {
+        $keys = self::nameKeysOf($containerNames);
+        $key = implode('|', [$corporationId, implode(',', $keys), spl_object_id($viewer)]);
+
+        return $this->memory->remember(self::VISIBLE_NAMED_CONTAINERS, $key, function () use ($corporationId, $containerNames, $viewer): array {
+            $visibility = $this->visibilityRepository->findByCorporationId($corporationId);
+            if ($visibility === null) {
+                return [];
+            }
+
+            $allowedDivisions = $visibility->divisionsVisibleTo($viewer);
+            if ($allowedDivisions === []) {
+                return [];
+            }
+
+            return $this->findNamedContainersInDivisions($corporationId, $containerNames, $allowedDivisions);
+        });
+    }
+
+    /**
+     * @param list<string> $containerNames
+     * @param list<int> $divisionNumbers
+     * @return list<CachedAsset>
+     */
+    public function findNamedContainersInDivisions(int $corporationId, array $containerNames, array $divisionNumbers): array
+    {
+        $keys = self::nameKeysOf($containerNames);
+        if ($keys === [] || $divisionNumbers === []) {
+            return [];
+        }
+
+        $flags = array_flip(array_map(static fn (int $division): string => "CorpSAG{$division}", $divisionNumbers));
+        $wantedKeys = array_flip($keys);
+        $named = array_filter(
+            $this->cachedAssetRepository->findCorporationAssetsNamed($corporationId, $keys),
+            static fn (CachedAsset $asset): bool => null !== $asset->getItemName() && isset($wantedKeys[IndustryProjectContainer::keyOf($asset->getItemName())]),
+        );
+
+        $found = [];
+        $visibleNamedByDepth = [];
+        $climbers = array_map(static fn (CachedAsset $asset): array => ['named' => $asset, 'current' => $asset, 'depth' => 0, 'chain' => []], array_values($named));
+
+        while ($climbers !== []) {
+            $stillClimbing = [];
+            foreach ($climbers as $climber) {
+                $locationFlag = $climber['current']->getLocationFlag();
+                if (null !== $locationFlag && isset($flags[$locationFlag])) {
+                    $visibleNamedByDepth[$climber['depth']][] = $climber['named'];
+                    foreach ([$climber['named'], ...$climber['chain'], $climber['current']] as $asset) {
+                        $found[$asset->getItemId()] = $asset;
+                    }
+                    continue;
+                }
+                if ('item' === $climber['current']->getLocationType() && $climber['depth'] < CachedAssetRepository::MAX_CONTAINER_DEPTH) {
+                    $stillClimbing[] = $climber;
+                }
+            }
+
+            if ($stillClimbing === []) {
+                break;
+            }
+
+            $parentsById = $this->cachedAssetRepository->findCorporationByItemIds(
+                $corporationId,
+                array_values(array_unique(array_map(static fn (array $climber): int => $climber['current']->getLocationId(), $stillClimbing))),
+            );
+            $climbers = [];
+            foreach ($stillClimbing as $climber) {
+                $parent = $parentsById[$climber['current']->getLocationId()] ?? null;
+                if (null === $parent) {
+                    continue;
+                }
+                $climbers[] = [
+                    'named' => $climber['named'],
+                    'current' => $parent,
+                    'depth' => $climber['depth'] + 1,
+                    'chain' => [...$climber['chain'], $climber['current']],
+                ];
+            }
+        }
+
+        foreach ($visibleNamedByDepth as $depth => $namedAtDepth) {
+            $contents = $this->cachedAssetRepository->findContentsOfContainers(
+                $corporationId,
+                array_map(static fn (CachedAsset $asset): int => $asset->getItemId(), $namedAtDepth),
+                CachedAssetRepository::MAX_CONTAINER_DEPTH - $depth,
+            );
+            foreach ($contents as $content) {
+                $found[$content->getItemId()] = $content;
+            }
+        }
+
+        return array_values($found);
+    }
+
+    /**
+     * @param list<string> $containerNames
+     * @return list<string>
+     */
+    private static function nameKeysOf(array $containerNames): array
+    {
+        $keys = array_values(array_unique(array_map(IndustryProjectContainer::keyOf(...), $containerNames)));
+        sort($keys);
+
+        return $keys;
     }
 
     /**

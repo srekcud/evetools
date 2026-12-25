@@ -7,7 +7,9 @@ namespace App\Repository;
 use App\Entity\CachedAsset;
 use App\Entity\Character;
 use App\Entity\User;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Query\ResultSetMappingBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -16,7 +18,9 @@ use Doctrine\Persistence\ManagerRegistry;
 class CachedAssetRepository extends ServiceEntityRepository
 {
     /** EVE nesting is shallow (hangar > ship > container); the bound also stops on cycles in cached data. */
-    private const int MAX_CONTAINER_DEPTH = 5;
+    public const int MAX_CONTAINER_DEPTH = 5;
+
+    private const string ITEM_NAME_KEY_SQL = "LOWER(BTRIM(a.item_name, E' \\t\\n\\r\\x0B'))";
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -272,11 +276,11 @@ class CachedAssetRepository extends ServiceEntityRepository
      * @param int[] $containerItemIds
      * @return CachedAsset[]
      */
-    public function findContentsOfContainers(int $corporationId, array $containerItemIds): array
+    public function findContentsOfContainers(int $corporationId, array $containerItemIds, int $maxDepth = self::MAX_CONTAINER_DEPTH): array
     {
         $contents = [];
 
-        for ($depth = 0; $depth < self::MAX_CONTAINER_DEPTH && $containerItemIds !== []; ++$depth) {
+        for ($depth = 0; $depth < $maxDepth && $containerItemIds !== []; ++$depth) {
             /** @var CachedAsset[] $level */
             $level = $this->createQueryBuilder('a')
                 ->where('a.corporationId = :corporationId')
@@ -295,6 +299,35 @@ class CachedAssetRepository extends ServiceEntityRepository
         }
 
         return $contents;
+    }
+
+    /**
+     * @param list<string> $nameKeys
+     * @return list<CachedAsset>
+     */
+    public function findCorporationAssetsNamed(int $corporationId, array $nameKeys): array
+    {
+        if ($nameKeys === []) {
+            return [];
+        }
+
+        $mapping = new ResultSetMappingBuilder($this->getEntityManager());
+        $mapping->addRootEntityFromClassMetadata(CachedAsset::class, 'a');
+
+        /** @var list<CachedAsset> $assets */
+        $assets = $this->getEntityManager()->createNativeQuery(
+            sprintf(
+                'SELECT %s FROM cached_assets a WHERE a.corporation_id = :corporationId AND a.is_corporation_asset = true AND a.item_name IS NOT NULL AND %s IN (:nameKeys)',
+                $mapping->generateSelectClause(['a' => 'a']),
+                self::ITEM_NAME_KEY_SQL,
+            ),
+            $mapping,
+        )
+            ->setParameter('corporationId', $corporationId)
+            ->setParameter('nameKeys', $nameKeys, ArrayParameterType::STRING)
+            ->getResult();
+
+        return $assets;
     }
 
     /**

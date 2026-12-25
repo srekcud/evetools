@@ -16,6 +16,7 @@ use App\Service\Industry\Project\ProjectContainerService;
 use App\Service\Industry\Project\StartedJobConsumption;
 use App\Service\Industry\Project\StartedJobConsumptionReader;
 use App\Service\Memory\ReadScopeMemory;
+use App\Tests\Unit\Service\Assets\ReadsNamedCorporationAssets;
 use App\Tests\Unit\Service\ESI\BuildsCorporationDirectorAccess;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -26,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 final class ProjectContainerServiceContainerStockTest extends TestCase
 {
     use BuildsCorporationDirectorAccess;
+    use ReadsNamedCorporationAssets;
 
     private const int CORPORATION_ID = 98_000_708;
     private const string CONTAINER_NAME = 'Build 708';
@@ -51,6 +53,9 @@ final class ProjectContainerServiceContainerStockTest extends TestCase
                     true,
                 ),
             )),
+        );
+        $cachedAssetRepository->method('findCorporationAssetsNamed')->willReturnCallback(
+            fn (int $corporationId, array $nameKeys): array => self::namedAmong($this->cachedAssets, $corporationId, $nameKeys),
         );
         $cachedAssetRepository->method('findContentsOfContainers')->willReturnCallback(
             fn (int $corporationId, array $containerItemIds): array => $this->contentsOf($containerItemIds),

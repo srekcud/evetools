@@ -16,6 +16,7 @@ use App\Repository\IndustryProjectRepository;
 use App\Service\Industry\Project\DeliveredSourcingPresenter;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectSourcingChoices;
+use App\Service\Memory\ReadScopeMemory;
 use App\Service\TypeNameResolver;
 use App\Service\UuidOrNotFound;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -37,10 +38,20 @@ final readonly class ProjectSourcingDecisionsProvider implements ProviderInterfa
         private DeliveredSourcingPlanner $planner,
         private CachedStructureRepository $cachedStructureRepository,
         private TypeNameResolver $typeNameResolver,
+        private ReadScopeMemory $memory,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): ProjectSourcingDecisionsResource
+    {
+        return $this->memory->within(fn (): ProjectSourcingDecisionsResource => $this->read($uriVariables, $context));
+    }
+
+    /**
+     * @param array<string, mixed> $uriVariables
+     * @param array<string, mixed> $context
+     */
+    private function read(array $uriVariables, array $context): ProjectSourcingDecisionsResource
     {
         $user = $this->security->getUser();
         if (!$user instanceof User) {
