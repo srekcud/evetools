@@ -416,6 +416,18 @@ watch([selectedCard, flowGridRoot], ([card, grid]) => {
   grid.$el.querySelector(SELECTED_CARD_SELECTOR)?.scrollIntoView?.({ block: 'center' })
 }, { flush: 'post' })
 
+let containerVerificationRequested = false
+
+watch(
+  () => [activeTab.value, projectStore.currentProject?.containerNames.length ?? 0] as const,
+  ([tab, containerCount]) => {
+    if (tab !== 'bom' || containerCount === 0 || containerVerificationRequested) return
+    containerVerificationRequested = true
+    void projectStore.fetchContainerVerification(projectId.value)
+  },
+  { immediate: true },
+)
+
 onMounted(async () => {
   void syncStore.ensureGroupProjectSubscribed(projectId.value)
   void Promise.all(refreshFlow(projectId.value, { distribution: openTab.value === 'distribution' })).then(() => { flowLoaded.value = true })
@@ -426,9 +438,6 @@ onMounted(async () => {
     loadMembers(projectId.value),
     inventionStore.fetchInvention(projectId.value, null),
   ])
-  if (projectStore.currentProject && projectStore.currentProject.containerNames.length > 0) {
-    await projectStore.fetchContainerVerification(projectId.value)
-  }
   if (activeTab.value === 'journal') {
     await activityStore.fetchActivity(projectId.value)
   }

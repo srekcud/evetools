@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { apiRequest } from '@/services/api'
+import { createSharedInFlightReads } from './sharedInFlightReads'
 import type { ProjectInvention, ProjectInventionProduct } from './types'
 
 export const useGroupInventionStore = defineStore('group-invention', () => {
@@ -13,8 +14,13 @@ export const useGroupInventionStore = defineStore('group-invention', () => {
   const applyError = ref<string | null>(null)
   let inventorCharacterIdInView: string | null = null
   let latestRequest = 0
+  const shareRead = createSharedInFlightReads()
 
-  async function fetchInvention(projectId: string, inventorCharacterId: string | null): Promise<void> {
+  function fetchInvention(projectId: string, inventorCharacterId: string | null): Promise<void> {
+    return shareRead(`${projectId}|${inventorCharacterId ?? ''}`, () => readInvention(projectId, inventorCharacterId))
+  }
+
+  async function readInvention(projectId: string, inventorCharacterId: string | null): Promise<void> {
     if (openedProjectId.value !== projectId) {
       openedProjectId.value = projectId
       products.value = null
