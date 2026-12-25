@@ -94,11 +94,40 @@ final class CachedAssetRepositoryNamedAssetsTest extends IntegrationTestCase
     public function testNamedReadReturnsTheContainerThroughTheNameIndexWhenSequentialScansAreOff(): void
     {
         $connection = $this->em->getConnection();
+        $this->fillTheCorporationHangarWithNoise();
         $connection->executeStatement('SET LOCAL enable_seqscan = off');
 
         $plan = implode("\n", $connection->fetchFirstColumn(
             "EXPLAIN SELECT item_id FROM cached_assets WHERE corporation_id = 98156901 AND is_corporation_asset = true AND item_name IS NOT NULL AND LOWER(BTRIM(item_name, E' \\t\\n\\r\\x0B')) IN ('mag alpha')",
         ));
+
+        self::assertStringContainsString(self::NAME_INDEX, $plan);
+    }
+
+    public function testNamesBorderedByCarriageReturnAndVerticalTabAreFound(): void
+    {
+        $carriageReturn = $this->namedContainer(self::CORPORATION_ID, "\rMag Alpha\r");
+        $verticalTab = $this->namedContainer(self::CORPORATION_ID, "\x0BMag Alpha\x0B");
+        $mixed = $this->namedContainer(self::CORPORATION_ID, " \r\x0B\tMAG ALPHA\n\x0B ");
+        $this->namedContainer(self::CORPORATION_ID, "Mag\rAlpha");
+        $this->flushAndClear();
+
+        $found = $this->repository->findCorporationAssetsNamed(self::CORPORATION_ID, ['mag alpha']);
+
+        self::assertEqualsCanonicalizing([$carriageReturn, $verticalTab, $mixed], $this->itemIdsOf($found));
+    }
+
+    public function testQueryProducedByTheRepositoryForSeveralKeysUsesTheNameIndexOnARealisticHangar(): void
+    {
+        $this->namedContainer(self::CORPORATION_ID, 'Mag Alpha');
+        $this->flushAndClear();
+        $connection = $this->em->getConnection();
+        $this->fillTheCorporationHangarWithNoise();
+        $queries = $this->sqlExecutedDuring(fn () => $this->repository->findCorporationAssetsNamed(self::CORPORATION_ID, ['mag alpha', 'mag beta']));
+        $named = $this->queriesMatching($queries, '/cached_assets.*btrim/is');
+        self::assertCount(1, $named);
+
+        $plan = implode("\n", $connection->fetchFirstColumn('EXPLAIN '.$named[0], [self::CORPORATION_ID, 'mag alpha', 'mag beta']));
 
         self::assertStringContainsString(self::NAME_INDEX, $plan);
     }
@@ -131,6 +160,16 @@ final class CachedAssetRepositoryNamedAssetsTest extends IntegrationTestCase
         $contents = $this->repository->findContentsOfContainers(self::CORPORATION_ID, [$root]);
 
         self::assertEqualsCanonicalizing(array_slice($levels, 0, CachedAssetRepository::MAX_CONTAINER_DEPTH), $this->itemIdsOf($contents));
+    }
+
+    private function fillTheCorporationHangarWithNoise(): void
+    {
+        $connection = $this->em->getConnection();
+        $connection->executeStatement(
+            "INSERT INTO cached_assets (id, item_id, type_id, quantity, location_id, location_name, location_type, location_flag, corporation_id, is_corporation_asset, cached_at, item_name)
+             SELECT gen_random_uuid(), 1156900900000 + n, 17366, 1, 1156900000001, 'Jita', 'item', 'CorpSAG2', 98156901, true, now(), 'Noise ' || n FROM generate_series(1, 5000) AS n",
+        );
+        $connection->executeStatement('ANALYZE cached_assets');
     }
 
     private function namedContainer(int $corporationId, string $name): int
