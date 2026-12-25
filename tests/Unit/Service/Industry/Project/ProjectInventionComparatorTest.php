@@ -180,6 +180,34 @@ final class ProjectInventionComparatorTest extends TestCase
         self::assertSame([self::ISHTAR, self::HAMMERHEAD_II], array_column($entries, 'typeId'));
     }
 
+    #[Group('issue-1706')]
+    public function testLinesOfTheSameProductMakeOneEntryAnalyzedAtTheirTotalRunsAndKeepTheOrderOfTheFirstLine(): void
+    {
+        $project = $this->projectOf([
+            [self::HAMMERHEAD_II, 'Hammerhead II', 3, 2, 4],
+            [self::ISHTAR, 'Ishtar', 2, 4, 8],
+            [self::HAMMERHEAD_II, 'Hammerhead II', 7, 2, 4],
+        ]);
+        $project->getItems()->first()->setInventionDecryptorTypeId(34_202);
+        $project->getItems()->last()->setInventionDecryptorTypeId(34_202);
+        $this->settings->method('findOneBy')->willReturn(null);
+        $runsAnalyzed = [];
+        $this->profitMargin->method('analyzeInvention')->willReturnCallback(
+            function (int $typeId, int $runs) use (&$runsAnalyzed): array {
+                $runsAnalyzed[$typeId][] = $runs;
+
+                return $this->analysisOf($typeId, []);
+            },
+        );
+
+        $entries = $this->comparator([self::ISHTAR, self::HAMMERHEAD_II])->compare($project, null);
+
+        self::assertSame([self::HAMMERHEAD_II, self::ISHTAR], array_column($entries, 'typeId'));
+        self::assertSame([10, 2], array_column($entries, 'runs'));
+        self::assertSame([34_202, null], array_column($entries, 'selectedDecryptorTypeId'));
+        self::assertSame([self::HAMMERHEAD_II => [10], self::ISHTAR => [2]], $runsAnalyzed);
+    }
+
     #[Group('issue-1205')]
     public function testEntryReportsTheInventionDecryptorChosenOnTheProductAndNullForTheOthers(): void
     {
