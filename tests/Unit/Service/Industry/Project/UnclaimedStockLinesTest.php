@@ -8,10 +8,13 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
+use App\Industry\Domain\Plan;
+use App\Industry\Domain\Quantity;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Service\Industry\Project\ContainerStockState;
 use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\ProjectLineFulfillments;
+use App\Service\Industry\Project\StockNettedLines;
 use App\Service\Industry\Project\UnclaimedStockLine;
 use App\Service\Industry\Project\UnclaimedStockLines;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -90,6 +93,31 @@ final class UnclaimedStockLinesTest extends TestCase
         $project = (new IndustryProject())->setOwner(new User())->setStatus(ProjectStatus::InProgress);
 
         self::assertSame([], (new UnclaimedStockLines($containerFulfillment, $contributions))->of($project));
+    }
+
+    #[Group('issue-1709')]
+    public function testStockBeyondTheNetRequiredQuantityIsNotUnclaimed(): void
+    {
+        $project = (new IndustryProject())->setOwner(new User())->setStatus(ProjectStatus::InProgress);
+        $tritanium = $this->materialLine(self::TRITANIUM_TYPE_ID, 'Tritanium', 100);
+        $pyerite = $this->materialLine(self::PYERITE_TYPE_ID, 'Pyerite', 40);
+        $project->addBomItem($tritanium);
+        $project->addBomItem($pyerite);
+        $grossPlan = new Plan([], [self::TRITANIUM_TYPE_ID => new Quantity(100), self::PYERITE_TYPE_ID => new Quantity(40)], []);
+        $nettedPlan = new Plan([], [self::TRITANIUM_TYPE_ID => new Quantity(60)], []);
+        $containerFulfillment = $this->createStub(ProjectContainerFulfillment::class);
+        $containerFulfillment->method('of')->willReturn(new ProjectLineFulfillments(
+            ContainerStockState::Known,
+            [self::TRITANIUM_TYPE_ID => 80, self::PYERITE_TYPE_ID => 40],
+            [],
+            StockNettedLines::of([$tritanium, $pyerite], $grossPlan, $nettedPlan),
+        ));
+        $contributions = $this->createStub(IndustryProjectContributionRepository::class);
+        $contributions->method('sumClaimedMaterialQuantityByLine')->willReturn([$tritanium->getId()->toRfc4122() => 30]);
+
+        $unclaimed = (new UnclaimedStockLines($containerFulfillment, $contributions))->of($project);
+
+        self::assertSame([[self::TRITANIUM_TYPE_ID, 30]], array_map(static fn (UnclaimedStockLine $line): array => [$line->typeId, $line->quantity], $unclaimed));
     }
 
     /**

@@ -184,6 +184,33 @@ final class MaterialsToSourceFactoryTest extends TestCase
         self::assertEquals([new MaterialToSource(self::TRITANIUM, new Quantity(10_000), ActivityKind::Manufacturing, lineId: $tritanium->getId()->toRfc4122())], $materials);
     }
 
+    #[Group('issue-1709')]
+    public function testReservationOfAReducedLineIsCappedToItsNetRemainingQuantityAndALineReleasedByTheContainerIsNotToSource(): void
+    {
+        $tritanium = $this->material(self::TRITANIUM, 12_000, 2_000);
+        $pyerite = $this->material(self::PYERITE, 500, 0);
+        $grossPlan = new Plan([], [self::TRITANIUM => new Quantity(12_000), self::PYERITE => new Quantity(500)], []);
+        $nettedPlan = new Plan([], [self::TRITANIUM => new Quantity(9_000)], []);
+        $fulfillments = new ProjectLineFulfillments(
+            ContainerStockState::Known,
+            [self::TRITANIUM => 1_000],
+            [],
+            StockNettedLines::of([$tritanium, $pyerite], $grossPlan, $nettedPlan),
+        );
+
+        $materials = MaterialsToSourceFactory::reservedOf(
+            [$tritanium, $pyerite],
+            $grossPlan,
+            [$tritanium->getId()->toRfc4122() => 8_000, $pyerite->getId()->toRfc4122() => 100],
+            $fulfillments,
+        );
+
+        self::assertEquals(
+            [new MaterialToSource(self::TRITANIUM, new Quantity(7_000), ActivityKind::Manufacturing, lineId: $tritanium->getId()->toRfc4122())],
+            $materials,
+        );
+    }
+
     #[Group('issue-1287')]
     public function testEveryMaterialCarriesTheIdOfItsLineAndItsStoredSourcingMarketOrNothing(): void
     {

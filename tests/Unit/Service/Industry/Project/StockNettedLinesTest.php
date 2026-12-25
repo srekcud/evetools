@@ -137,6 +137,84 @@ final class StockNettedLinesTest extends TestCase
         );
     }
 
+    public function testEqualRunsLinesTakeTheReductionOnTheLowestId(): void
+    {
+        [$lowestId, $highestId] = $this->twoComponentLinesOrderedById(4, 4);
+        $grossPlan = self::planOf([self::SYLRAMIC_FIBERS => self::intermediateOf(800, 0, self::SYLRAMIC_FIBERS_PER_RUN, [self::reactionJobOf(self::SYLRAMIC_FIBERS, 8)])], []);
+        $nettedPlan = self::planOf([self::SYLRAMIC_FIBERS => self::intermediateOf(800, 250, self::SYLRAMIC_FIBERS_PER_RUN, [self::reactionJobOf(self::SYLRAMIC_FIBERS, 6)])], []);
+
+        $nettedLines = StockNettedLines::of([$highestId, $lowestId], $grossPlan, $nettedPlan);
+
+        self::assertSame(
+            [[2, 200], [4, 650]],
+            [[$nettedLines->runsOf($lowestId), $nettedLines->requiredOf($lowestId)], [$nettedLines->runsOf($highestId), $nettedLines->requiredOf($highestId)]],
+        );
+    }
+
+    public function testConsumedStockGoesToTheFirstOfTheLinesWithTheMostNetRuns(): void
+    {
+        [$lowestId, $highestId] = $this->twoComponentLinesOrderedById(4, 4);
+        $grossPlan = self::planOf([self::SYLRAMIC_FIBERS => self::intermediateOf(800, 0, self::SYLRAMIC_FIBERS_PER_RUN, [self::reactionJobOf(self::SYLRAMIC_FIBERS, 8)])], []);
+        $nettedPlan = self::planOf([self::SYLRAMIC_FIBERS => self::intermediateOf(800, 150, self::SYLRAMIC_FIBERS_PER_RUN, [self::reactionJobOf(self::SYLRAMIC_FIBERS, 8)])], []);
+
+        $nettedLines = StockNettedLines::of([$highestId, $lowestId], $grossPlan, $nettedPlan);
+
+        self::assertSame(
+            [[4, 550], [4, 400]],
+            [[$nettedLines->runsOf($lowestId), $nettedLines->requiredOf($lowestId)], [$nettedLines->runsOf($highestId), $nettedLines->requiredOf($highestId)]],
+        );
+    }
+
+    public function testLaunchedRunsAboveThePersistedRunsNeverRaiseTheNetRuns(): void
+    {
+        $line = $this->componentLine(self::SYLRAMIC_FIBERS, 5, 500);
+        $line->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(1_709_103)->setStatus(CachedIndustryJob::STATUS_ACTIVE)->setRuns(7));
+        $grossPlan = self::planOf([self::SYLRAMIC_FIBERS => self::intermediateOf(500, 0, self::SYLRAMIC_FIBERS_PER_RUN, [self::reactionJobOf(self::SYLRAMIC_FIBERS, 5)])], []);
+        $nettedPlan = self::planOf([self::SYLRAMIC_FIBERS => self::intermediateOf(500, 200, self::SYLRAMIC_FIBERS_PER_RUN, [self::reactionJobOf(self::SYLRAMIC_FIBERS, 3)])], []);
+
+        $nettedLines = StockNettedLines::of([$line], $grossPlan, $nettedPlan);
+
+        self::assertSame([5, 700], [$nettedLines->runsOf($line), $nettedLines->requiredOf($line)]);
+    }
+
+    public function testComponentLineOfATypeAbsentFromTheGrossPlanAndMaterialLineOfALeafAbsentFromIt(): void
+    {
+        $component = $this->componentLine(self::SYLRAMIC_FIBERS, 4, 400);
+        $hafnium = $this->materialLine(self::HAFNIUM, 900);
+        $grossPlan = self::planOf([], [self::ZIRCONIUM => 900]);
+        $nettedPlan = self::planOf([self::SYLRAMIC_FIBERS => self::intermediateOf(400, 400, self::SYLRAMIC_FIBERS_PER_RUN, [])], [self::HAFNIUM => 100, self::ZIRCONIUM => 100]);
+
+        $nettedLines = StockNettedLines::of([$component, $hafnium], $grossPlan, $nettedPlan);
+
+        self::assertSame([4, 400, 900], [$nettedLines->runsOf($component), $nettedLines->requiredOf($component), $nettedLines->requiredOf($hafnium)]);
+    }
+
+    public function testNettedFiguresAreFoundOnAnotherInstanceOfTheSameLines(): void
+    {
+        $component = $this->componentLine(self::SYLRAMIC_FIBERS, 8, 800);
+        $hafnium = $this->materialLine(self::HAFNIUM, 900);
+        $grossPlan = self::planOf([self::SYLRAMIC_FIBERS => self::intermediateOf(500, 0, self::SYLRAMIC_FIBERS_PER_RUN, [self::reactionJobOf(self::SYLRAMIC_FIBERS, 5)])], [self::HAFNIUM => 900]);
+        $nettedPlan = self::planOf([self::SYLRAMIC_FIBERS => self::intermediateOf(500, 200, self::SYLRAMIC_FIBERS_PER_RUN, [self::reactionJobOf(self::SYLRAMIC_FIBERS, 3)])], [self::HAFNIUM => 400]);
+
+        $nettedLines = StockNettedLines::of([$component, $hafnium], $grossPlan, $nettedPlan);
+
+        self::assertSame(
+            [6, 800, 400],
+            [$nettedLines->runsOf(clone $component), $nettedLines->requiredOf(clone $component), $nettedLines->requiredOf(clone $hafnium)],
+        );
+    }
+
+    public function testComponentLineWithoutRunsKeepsItsPersistedFiguresInsteadOfFailingTheRead(): void
+    {
+        $line = $this->componentLine(self::SYLRAMIC_FIBERS, 4, 400)->setRuns(null);
+        $grossPlan = self::planOf([self::SYLRAMIC_FIBERS => self::intermediateOf(400, 0, self::SYLRAMIC_FIBERS_PER_RUN, [self::reactionJobOf(self::SYLRAMIC_FIBERS, 4)])], []);
+        $nettedPlan = self::planOf([self::SYLRAMIC_FIBERS => self::intermediateOf(400, 200, self::SYLRAMIC_FIBERS_PER_RUN, [self::reactionJobOf(self::SYLRAMIC_FIBERS, 2)])], []);
+
+        $nettedLines = StockNettedLines::of([$line], $grossPlan, $nettedPlan);
+
+        self::assertSame([null, 400], [$nettedLines->runsOf($line), $nettedLines->requiredOf($line)]);
+    }
+
     private function componentLine(int $typeId, int $runs, int $requiredQuantity): IndustryProjectBomLine
     {
         return (new IndustryProjectBomLine())
@@ -156,5 +234,13 @@ final class StockNettedLinesTest extends TestCase
             ->setTypeName('Material '.$typeId)
             ->setIsJob(false)
             ->setRequiredQuantity($requiredQuantity);
+    }
+
+    private function twoComponentLinesOrderedById(int $firstRuns, int $secondRuns): array
+    {
+        $lines = [$this->componentLine(self::SYLRAMIC_FIBERS, $firstRuns, $firstRuns * self::SYLRAMIC_FIBERS_PER_RUN), $this->componentLine(self::SYLRAMIC_FIBERS, $secondRuns, $secondRuns * self::SYLRAMIC_FIBERS_PER_RUN)];
+        usort($lines, static fn (IndustryProjectBomLine $left, IndustryProjectBomLine $right): int => $left->getId()->toRfc4122() <=> $right->getId()->toRfc4122());
+
+        return [$lines[0], $lines[1]];
     }
 }

@@ -22,6 +22,7 @@ use App\Enum\ProjectStatus;
 use App\Industry\Application\Decryptors;
 use App\Industry\Application\InventionCatalog;
 use App\Industry\Application\InventionRecipe;
+use App\Industry\Application\PlannedProduction;
 use App\Industry\Domain\Runs;
 use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryProjectContributionRepository;
@@ -33,11 +34,13 @@ use App\Repository\Sde\InvTypeRepository;
 use App\Service\Memory\ReadScopeMemory;
 use App\State\Provider\Industry\Project\ProjectBomProvider;
 use App\Service\Industry\Project\ContainerStockState;
+use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\InventionLineExpectedCopies;
 use App\Service\Industry\Project\PlanningBlueprintNames;
 use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\ProjectContainerService;
 use App\Service\Industry\Project\ProjectContainerStock;
+use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
 use App\Service\Industry\Project\ProjectStockNetting;
 use App\Service\Industry\Project\StockNettedLines;
 use App\Service\Industry\Project\StartedJobConsumption;
@@ -1009,6 +1012,45 @@ class ProjectBomProviderTest extends TestCase
             [400, 1_800.0, 400, 0, 100.0, true, 0, 400, 2_000.0],
             [$cobaltLine->requiredQuantity, $cobaltLine->estimatedTotal, $cobaltLine->fulfilledQuantity, $cobaltLine->remainingQuantity, $cobaltLine->fulfillmentPercent, $cobaltLine->isFulfilled, $cobaltLine->freeQuantity, $cobaltLine->unclaimedQuantity, $cobaltLine->unclaimedValue],
         );
+    }
+
+    #[Group('issue-1709')]
+    public function testNetFiguresReachTheLinesReadFromTheRepositoryWhateverTheirInstance(): void
+    {
+        $user = $this->createUserStub();
+        $this->security->method('getUser')->willReturn($user);
+        $project = (new IndustryProject())->setOwner($user)->setStatus(ProjectStatus::InProgress);
+        $this->projectRepository->method('find')->willReturn($project);
+        $crystalliteAlloy = $this->createBomItem(self::CRYSTALLITE_ALLOY, 'Crystallite Alloy', 1_000, 0, 120.0, true, 'component', 'reaction', null, 0, 0, 5);
+        $cobalt = $this->createBomItem(self::COBALT, 'Cobalt', 500, 0, 4.5, false, null, null, null, null, null, null);
+        $project->addBomItem($crystalliteAlloy);
+        $project->addBomItem($cobalt);
+        $this->bomItemRepository->method('findBy')->willReturn([clone $crystalliteAlloy, clone $cobalt]);
+        $projectService = $this->createStub(IndustryProjectService::class);
+        $projectService->method('planOf')->willReturn(new PlannedProduction(self::planOf([self::CRYSTALLITE_ALLOY => self::intermediateOf(1_000, 0, 200, [self::reactionJobOf(self::CRYSTALLITE_ALLOY, 5)])], [self::COBALT => 500]), []));
+        $projectService->method('planWithIntermediateStockOf')->willReturn(new PlannedProduction(self::planOf([self::CRYSTALLITE_ALLOY => self::intermediateOf(1_000, 300, 200, [self::reactionJobOf(self::CRYSTALLITE_ALLOY, 4)])], [self::COBALT => 400]), []));
+        $containerService = $this->createStub(ProjectContainerService::class);
+        $containerService->method('containerStockOf')->willReturn(new ProjectContainerStock(null, [self::CRYSTALLITE_ALLOY => 300, self::COBALT => 450]));
+        $consumptionReader = $this->createStub(StartedJobConsumptionReader::class);
+        $consumptionReader->method('of')->willReturn(StartedJobConsumption::none());
+        $memory = new ReadScopeMemory();
+        $provider = new ProjectBomProvider(
+            $this->security,
+            $this->projectRepository,
+            $this->bomItemRepository,
+            new ProjectAccessChecker($this->memberRepository),
+            $this->createStub(IndustryProjectLineReservationRepository::class),
+            $this->createStub(IndustryProjectContributionRepository::class),
+            $this->createStub(ProjectJobLocationResolver::class),
+            new ProjectContainerFulfillment($containerService, $consumptionReader, $memory, new ProjectStockNetting($projectService, new ProjectJobMaterialNeedsLoader($projectService, $memory))),
+            $this->blueprintNames(),
+            $this->withoutInventionRecipes(),
+        );
+
+        [$crystalliteAlloyLine, $cobaltLine] = $provider->provide(new GetCollection(), ['projectId' => Uuid::v4()->toString()]);
+
+        self::assertSame([4, 1_100, 300, 800], [$crystalliteAlloyLine->runs, $crystalliteAlloyLine->requiredQuantity, $crystalliteAlloyLine->fulfilledQuantity, $crystalliteAlloyLine->remainingQuantity]);
+        self::assertSame([400, 400, 0], [$cobaltLine->requiredQuantity, $cobaltLine->fulfilledQuantity, $cobaltLine->remainingQuantity]);
     }
 
     private function containerFulfillmentOf(ProjectContainerStock $stock, ?StockNettedLines $nettedLines = null): ProjectContainerFulfillment

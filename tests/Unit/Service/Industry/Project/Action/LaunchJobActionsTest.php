@@ -403,6 +403,44 @@ final class LaunchJobActionsTest extends TestCase
         self::assertSame([[PlacedActionCode::LaunchJob, self::SYLRAMIC_FIBERS_TYPE_ID, 2]], $this->codesWithTypeIdsAndQuantities($actions));
     }
 
+    #[Group('issue-1709')]
+    public function testDeliveredRunsAboveTheNetRunsOfAReducedLineAreNoActionEvenBelowItsPersistedRuns(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Ishtar batch', ProjectStatus::InProgress, $owner);
+        $crystalliteAlloy = $this->jobOf($project, self::CRYSTALLITE_ALLOY_TYPE_ID, 'Crystallite Alloy', 'component', 5, 1_000, 0)->setActivityType('reaction');
+        $crystalliteAlloy->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(1_709_301)->setRuns(3)->setStatus('delivered'));
+        $grossPlan = self::planOf([self::CRYSTALLITE_ALLOY_TYPE_ID => self::intermediateOf(1_000, 0, 200, [self::reactionJobOf(self::CRYSTALLITE_ALLOY_TYPE_ID, 5)])], []);
+        $nettedPlan = self::planOf([self::CRYSTALLITE_ALLOY_TYPE_ID => self::intermediateOf(1_000, 600, 200, [self::reactionJobOf(self::CRYSTALLITE_ALLOY_TYPE_ID, 2)])], []);
+        $containerFulfillment = $this->containerFulfillmentOf(
+            new ProjectContainerStock(null, [self::CRYSTALLITE_ALLOY_TYPE_ID => 600]),
+            StockNettedLines::of([$crystalliteAlloy], $grossPlan, $nettedPlan),
+        );
+
+        $actions = $this->launchJobActions($owner, [], null, $containerFulfillment)->actionsOf($project, $owner);
+
+        self::assertSame([], $actions);
+    }
+
+    #[Group('issue-1709')]
+    public function testLaunchedRunsAreAFloorOfTheNetRunsSoAFullyReducedPartlyLaunchedLineIsNoAction(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Ishtar batch', ProjectStatus::InProgress, $owner);
+        $crystalliteAlloy = $this->jobOf($project, self::CRYSTALLITE_ALLOY_TYPE_ID, 'Crystallite Alloy', 'component', 6, 1_200, 0)->setActivityType('reaction');
+        $this->matchedRunsOn($crystalliteAlloy, 4);
+        $grossPlan = self::planOf([self::CRYSTALLITE_ALLOY_TYPE_ID => self::intermediateOf(1_200, 0, 200, [self::reactionJobOf(self::CRYSTALLITE_ALLOY_TYPE_ID, 6)])], []);
+        $nettedPlan = self::planOf([self::CRYSTALLITE_ALLOY_TYPE_ID => self::intermediateOf(1_200, 1_200, 200, [])], []);
+        $containerFulfillment = $this->containerFulfillmentOf(
+            new ProjectContainerStock(null, [self::CRYSTALLITE_ALLOY_TYPE_ID => 1_200]),
+            StockNettedLines::of([$crystalliteAlloy], $grossPlan, $nettedPlan),
+        );
+
+        $actions = $this->launchJobActions($owner, [], null, $containerFulfillment)->actionsOf($project, $owner);
+
+        self::assertSame([], $actions);
+    }
+
     private function launchJobActions(User $owner, array $ownerConfigs, ?MemberStructureAccess $memberAccess = null, ?ProjectContainerFulfillment $containerFulfillment = null): LaunchJobActions
     {
         return new LaunchJobActions(

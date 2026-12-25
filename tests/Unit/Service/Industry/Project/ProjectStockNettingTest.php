@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Industry\Project;
 
+use App\Entity\CachedIndustryJob;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\IndustryProjectJobMatch;
 use App\Entity\User;
 use App\Industry\Application\PlannedProduction;
 use App\Repository\IndustryProjectBomLineRepository;
+use App\Service\Industry\Project\ContainerStockState;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\ProjectContainerService;
@@ -32,6 +35,8 @@ final class ProjectStockNettingTest extends TestCase
 
     private const int CRYSTALLITE_ALLOY = 16_670;
     private const int CRYSTALLITE_ALLOY_PER_RUN = 200;
+    private const int PLATINUM_TECHNITE = 16_662;
+    private const int PLATINUM_TECHNITE_PER_RUN = 300;
     private const int COBALT = 16_640;
     private const int CADMIUM = 16_643;
 
@@ -116,6 +121,98 @@ final class ProjectStockNettingTest extends TestCase
         ))->of($this->project);
 
         self::assertSame([5, 1_000], [$fulfillments->runsOf($this->crystalliteAlloy), $fulfillments->requiredOf($this->crystalliteAlloy)]);
+    }
+
+    public function testExternalStockIsTheContainerPlusTheConsumedQuantityMinusTheOutputOfTheDeliveredRuns(): void
+    {
+        $platinumTechnite = (new IndustryProjectBomLine())->setTypeId(self::PLATINUM_TECHNITE)->setTypeName('Platinum Technite')->setIsJob(true)->setJobGroup('component')->setActivityType('reaction')->setRuns(2)->setRequiredQuantity(600);
+        $platinumTechnite->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(1_709_201)->setStatus(CachedIndustryJob::STATUS_DELIVERED)->setRuns(1));
+        $projectService = $this->createMock(IndustryProjectService::class);
+        $projectService->method('planOf')->willReturn(new PlannedProduction(self::planOf([self::PLATINUM_TECHNITE => self::intermediateOf(600, 0, self::PLATINUM_TECHNITE_PER_RUN, [self::reactionJobOf(self::PLATINUM_TECHNITE, 2)])], []), []));
+        $projectService->expects(self::once())->method('planWithIntermediateStockOf')
+            ->with($this->project, $this->project->getOwner(), [self::PLATINUM_TECHNITE => 150])
+            ->willReturn(new PlannedProduction(self::planOf([self::PLATINUM_TECHNITE => self::intermediateOf(600, 150, self::PLATINUM_TECHNITE_PER_RUN, [self::reactionJobOf(self::PLATINUM_TECHNITE, 2)])], []), []));
+
+        $nettedLines = $this->stockNettingOf($projectService)->of($this->project, [$platinumTechnite], [self::PLATINUM_TECHNITE => 400], [self::PLATINUM_TECHNITE => 50]);
+
+        self::assertSame([2, 750], [$nettedLines->runsOf($platinumTechnite), $nettedLines->requiredOf($platinumTechnite)]);
+    }
+
+    public function testContainerStockEqualToTheOutputOfTheDeliveredRunsNeverAsksTheNetPlan(): void
+    {
+        $this->crystalliteAlloy->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(1_709_202)->setStatus(CachedIndustryJob::STATUS_DELIVERED)->setRuns(2));
+        $projectService = $this->createMock(IndustryProjectService::class);
+        $projectService->method('planOf')->willReturn($this->grossPlannedProduction());
+        $projectService->expects(self::never())->method('planWithIntermediateStockOf');
+
+        $nettedLines = $this->stockNettingOf($projectService)->of($this->project, [$this->crystalliteAlloy, $this->cobalt], [self::CRYSTALLITE_ALLOY => 400], []);
+
+        self::assertSame([5, 1_000, 500], [$nettedLines->runsOf($this->crystalliteAlloy), $nettedLines->requiredOf($this->crystalliteAlloy), $nettedLines->requiredOf($this->cobalt)]);
+    }
+
+    public function testContainerStockEqualToTheApprovedIntermediateContributionNeverAsksTheNetPlan(): void
+    {
+        $projectService = $this->createMock(IndustryProjectService::class);
+        $projectService->method('planOf')->willReturn(new PlannedProduction(self::planOf([self::CRYSTALLITE_ALLOY => self::intermediateOf(1_000, 300, self::CRYSTALLITE_ALLOY_PER_RUN, [self::reactionJobOf(self::CRYSTALLITE_ALLOY, 4)])], [self::COBALT => 400]), []));
+        $projectService->expects(self::never())->method('planWithIntermediateStockOf');
+
+        $nettedLines = $this->stockNettingOf($projectService)->of($this->project, [$this->crystalliteAlloy, $this->cobalt], [self::CRYSTALLITE_ALLOY => 300], []);
+
+        self::assertSame([5, 1_000, 500], [$nettedLines->runsOf($this->crystalliteAlloy), $nettedLines->requiredOf($this->crystalliteAlloy), $nettedLines->requiredOf($this->cobalt)]);
+    }
+
+    public function testContainerEntryAtZeroNeverAsksAPlan(): void
+    {
+        $projectService = $this->createMock(IndustryProjectService::class);
+        $projectService->expects(self::never())->method('planOf');
+        $projectService->expects(self::never())->method('planWithIntermediateStockOf');
+
+        $nettedLines = $this->stockNettingOf($projectService)->of($this->project, [$this->crystalliteAlloy, $this->cobalt], [self::CRYSTALLITE_ALLOY => 0, self::COBALT => 300], []);
+
+        self::assertSame([5, 1_000, 500], [$nettedLines->runsOf($this->crystalliteAlloy), $nettedLines->requiredOf($this->crystalliteAlloy), $nettedLines->requiredOf($this->cobalt)]);
+    }
+
+    public function testProjectWithoutContainerNameNeverAsksTheStockNettingNorTheConsumption(): void
+    {
+        $stockNetting = $this->createMock(ProjectStockNetting::class);
+        $stockNetting->expects(self::never())->method('of');
+        $consumptionReader = $this->createMock(StartedJobConsumptionReader::class);
+        $consumptionReader->expects(self::never())->method('of');
+
+        $fulfillments = (new ProjectContainerFulfillment(
+            $this->containerServiceAnswering(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME)),
+            $consumptionReader,
+            new ReadScopeMemory(),
+            $stockNetting,
+        ))->of($this->project);
+
+        self::assertSame([ContainerStockState::None, 5, 1_000], [$fulfillments->state(), $fulfillments->runsOf($this->crystalliteAlloy), $fulfillments->requiredOf($this->crystalliteAlloy)]);
+    }
+
+    public function testNetFiguresAreReadOnOtherInstancesOfTheLinesGivenToTheComputation(): void
+    {
+        $projectService = $this->createStub(IndustryProjectService::class);
+        $projectService->method('planOf')->willReturn($this->grossPlannedProduction());
+        $projectService->method('planWithIntermediateStockOf')
+            ->willReturn(new PlannedProduction(self::planOf([self::CRYSTALLITE_ALLOY => self::intermediateOf(1_000, 600, self::CRYSTALLITE_ALLOY_PER_RUN, [self::reactionJobOf(self::CRYSTALLITE_ALLOY, 2)])], [self::COBALT => 200, self::CADMIUM => 180]), []));
+        $containerService = $this->containerServiceAnswering(new ProjectContainerStock(null, [self::CRYSTALLITE_ALLOY => 600]));
+
+        $fulfillments = (new ProjectContainerFulfillment(
+            $containerService,
+            $this->createStub(StartedJobConsumptionReader::class),
+            new ReadScopeMemory(),
+            $this->stockNettingOf($projectService),
+        ))->ofWithJobMaterialNeeds($this->project, [$this->crystalliteAlloy, $this->cobalt, $this->cadmium], null);
+
+        self::assertSame(
+            [2, 1_000, 200, 180],
+            [$fulfillments->runsOf(clone $this->crystalliteAlloy), $fulfillments->requiredOf(clone $this->crystalliteAlloy), $fulfillments->requiredOf(clone $this->cobalt), $fulfillments->requiredOf(clone $this->cadmium)],
+        );
+    }
+
+    private function stockNettingOf(IndustryProjectService $projectService): ProjectStockNetting
+    {
+        return new ProjectStockNetting($projectService, new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory()));
     }
 
     private function grossPlannedProduction(): PlannedProduction

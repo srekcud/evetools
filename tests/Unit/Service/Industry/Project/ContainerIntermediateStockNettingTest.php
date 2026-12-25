@@ -8,6 +8,8 @@ use App\Entity\CachedIndustryJob;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectJobMatch;
+use App\Industry\Domain\Job;
+use App\Industry\Domain\Plan;
 use App\Repository\IndustryProjectBomLineRepository;
 use App\Service\Industry\Project\ContainerStockState;
 use App\Service\Industry\Project\IndustryProjectService;
@@ -216,6 +218,66 @@ final class ContainerIntermediateStockNettingTest extends TestCase
         self::assertSame(300, $plannedProduction->plan->leaves[self::SCANDIUM]->value);
     }
 
+    public function testContainerStockOfAnIntermediateBelowItsDemandByLessThanOneRunKeepsItsRunsAndAddsTheStockToItsRequiredQuantity(): void
+    {
+        $fulfillments = $this->fulfillmentsWithContainer([self::FERNITE_ALLOY => 100]);
+
+        self::assertSame([5, 1_100, 100, 1_000], $this->runsRequiredFulfilledAndRemainingOf($fulfillments, $this->ferniteAlloy()));
+        self::assertSame(500, $fulfillments->requiredOf($this->materialLineOf($this->project, self::SCANDIUM)));
+        self::assertSame([3, 120], $this->runsAndRequiredOf($fulfillments, $this->hydrogenFuelBlock()));
+    }
+
+    public function testLaunchedRunsKeepTheirRunsAndTheExternalStockStaysInTheRequiredQuantity(): void
+    {
+        $this->ferniteAlloy()->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(self::FERNITE_ALLOY_ACTIVE_JOB_ID)->setStatus(CachedIndustryJob::STATUS_ACTIVE)->setRuns(5));
+
+        $fulfillments = $this->fulfillmentsWithContainer([self::FERNITE_ALLOY => 1_000]);
+
+        self::assertSame(
+            [5, 2_000, 1_000, 1_000],
+            $this->runsRequiredFulfilledAndRemainingOf($fulfillments, $this->ferniteAlloy()),
+        );
+    }
+
+    public function testStockOfATypeThatIsAlsoAFinalTargetIsNotReadByTheNetPlan(): void
+    {
+        $project = $this->soloProjectOf([
+            [self::FERNITE_CARBIDE, 10, self::PROJECT_MATERIAL_EFFICIENCY, self::PROJECT_TIME_EFFICIENCY],
+            [self::FERNITE_ALLOY, 3, self::PROJECT_MATERIAL_EFFICIENCY, self::PROJECT_TIME_EFFICIENCY],
+        ]);
+
+        $grossPlan = $this->projectService->planOf($project, $this->owner)->plan;
+        $nettedPlan = $this->projectService->planWithIntermediateStockOf($project, $this->owner, [self::FERNITE_ALLOY => 1_000])->plan;
+
+        self::assertSame([8, 3, 800], [self::runsOfJobsFor($grossPlan, self::FERNITE_ALLOY), self::runsOfJobsFor($grossPlan, self::HYDROGEN_FUEL_BLOCK), $grossPlan->leaves[self::SCANDIUM]->value]);
+        self::assertSame([8, 3, 800], [self::runsOfJobsFor($nettedPlan, self::FERNITE_ALLOY), self::runsOfJobsFor($nettedPlan, self::HYDROGEN_FUEL_BLOCK), $nettedPlan->leaves[self::SCANDIUM]->value]);
+    }
+
+    public function testNetPlanReducesTheRunsOfAnIntermediateByItsApprovedContributionOnTopOfTheExternalStockOfAnother(): void
+    {
+        $this->approvedMaterialContribution($this->project, $this->hydrogenFuelBlock(), 40);
+
+        $nettedPlan = $this->projectService->planWithIntermediateStockOf($this->project, $this->owner, [self::FERNITE_ALLOY => 1_000])->plan;
+
+        self::assertSame([0, 1], [self::runsOfJobsFor($nettedPlan, self::FERNITE_ALLOY), self::runsOfJobsFor($nettedPlan, self::HYDROGEN_FUEL_BLOCK)]);
+    }
+
+    public function testNetPlanWithoutExternalStockIsTheGrossPlanOfTheSameTargetsAndBlacklist(): void
+    {
+        $project = $this->soloProjectOf([
+            [self::FERNITE_CARBIDE, 10, self::PROJECT_MATERIAL_EFFICIENCY, self::PROJECT_TIME_EFFICIENCY],
+            [self::FERNITE_ALLOY, 3, self::PROJECT_MATERIAL_EFFICIENCY, self::PROJECT_TIME_EFFICIENCY],
+        ]);
+        $project->setBlacklistTypeIds([self::CERAMIC_POWDER]);
+
+        $grossPlan = $this->projectService->planOf($project, $this->owner)->plan;
+        $nettedPlan = $this->projectService->planWithIntermediateStockOf($project, $this->owner, [])->plan;
+
+        self::assertEquals($grossPlan, $nettedPlan);
+        self::assertSame([true, false], [isset($nettedPlan->leaves[self::CERAMIC_POWDER]), isset($nettedPlan->intermediates[self::CERAMIC_POWDER])]);
+        self::assertSame([8, 3], [self::runsOfJobsFor($nettedPlan, self::FERNITE_ALLOY), self::runsOfJobsFor($nettedPlan, self::HYDROGEN_FUEL_BLOCK)]);
+    }
+
     private function fulfillmentsWithContainer(array $containerQuantitiesByTypeId): ProjectLineFulfillments
     {
         return $this->fulfillmentsOf(new ProjectContainerStock(null, $containerQuantitiesByTypeId));
@@ -276,5 +338,10 @@ final class ContainerIntermediateStockNettingTest extends TestCase
     private function runsRequiredFulfilledAndRemainingOf(ProjectLineFulfillments $fulfillments, IndustryProjectBomLine $line): array
     {
         return [$fulfillments->runsOf($line), $fulfillments->requiredOf($line), $fulfillments->fulfilledOf($line), $fulfillments->remainingOf($line)];
+    }
+
+    private static function runsOfJobsFor(Plan $plan, int $productTypeId): int
+    {
+        return array_sum(array_map(static fn (Job $job): int => $job->runs->value, $plan->jobsFor($productTypeId)));
     }
 }

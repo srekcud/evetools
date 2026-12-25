@@ -17,7 +17,9 @@ use App\Service\Industry\Project\Action\SourceMaterialActions;
 use App\Service\Industry\Project\ContainerStockState;
 use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\ProjectLineFulfillments;
+use App\Service\Industry\Project\StockNettedLines;
 use App\Service\Memory\ReadScopeMemory;
+use App\Tests\Unit\Service\Industry\Project\BuildsStockNettingPlans;
 use App\Tests\Unit\State\Provider\Industry\Project\BuildsWorkshopProjects;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -31,6 +33,7 @@ final class SourceMaterialActionsTest extends TestCase
 {
     use BuildsActionPlaces;
     use BuildsLineReservations;
+    use BuildsStockNettingPlans;
     use BuildsWorkshopProjects;
 
     private const int TRITANIUM_TYPE_ID = 34;
@@ -324,6 +327,28 @@ final class SourceMaterialActionsTest extends TestCase
             ],
             $bystanderActions,
         );
+    }
+
+    #[Group('issue-1709')]
+    public function testReducedLineIsToBuyForItsNetRemainingQuantityAndALineReleasedByTheContainerEmitsNothing(): void
+    {
+        $viewer = $this->pilot();
+        $project = $this->workshopProject('Gila batch', ProjectStatus::InProgress, $viewer);
+        $tritanium = $this->materialOf($project, self::TRITANIUM_TYPE_ID, 'Tritanium', 1_000, 100);
+        $pyerite = $this->materialOf($project, self::PYERITE_TYPE_ID, 'Pyerite', 400, 0);
+        $zydrine = $this->materialOf($project, self::ZYDRINE_TYPE_ID, 'Zydrine', 50, 0);
+        $grossPlan = self::planOf([], [self::TRITANIUM_TYPE_ID => 1_000, self::PYERITE_TYPE_ID => 400]);
+        $nettedPlan = self::planOf([], [self::TRITANIUM_TYPE_ID => 600]);
+        $this->fulfillments = new ProjectLineFulfillments(
+            ContainerStockState::Known,
+            [self::TRITANIUM_TYPE_ID => 300],
+            [],
+            StockNettedLines::of([$tritanium, $pyerite, $zydrine], $grossPlan, $nettedPlan),
+        );
+
+        $actions = $this->sourceMaterialActions()->actionsOf($project, $viewer);
+
+        self::assertSame([[self::TRITANIUM_TYPE_ID, 300], [self::ZYDRINE_TYPE_ID, 50]], $this->typeIdsWithQuantities($actions));
     }
 
     private function sourceMaterialActions(): SourceMaterialActions
