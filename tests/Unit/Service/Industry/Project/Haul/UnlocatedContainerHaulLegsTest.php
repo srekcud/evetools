@@ -9,6 +9,8 @@ use App\Dto\Transfer\TransferEndpoint;
 use App\Dto\Transfer\TransferLine;
 use App\Entity\Character;
 use App\Entity\IndustryProject;
+use App\Entity\IndustryProjectDeclaredBlueprintCopy;
+use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectStationTransfer;
 use App\Entity\Sde\MapSolarSystem;
 use App\Entity\User;
@@ -16,13 +18,17 @@ use App\Enum\StructureAccessStatus;
 use App\Enum\TransferCarrierKind;
 use App\Industry\Application\CourierHub;
 use App\Industry\Application\FavoriteSystems;
+use App\Industry\Application\InventionRecipe;
 use App\Industry\Application\ItemVolumes;
 use App\Industry\Application\PlannedProduction;
 use App\Industry\Domain\ActivityKind;
+use App\Industry\Domain\Decryptor;
 use App\Industry\Domain\Job;
 use App\Industry\Domain\MaterialEfficiency;
+use App\Industry\Domain\Multiplier;
 use App\Industry\Domain\Plan;
 use App\Industry\Domain\Quantity;
+use App\Industry\Domain\RecipeMaterial;
 use App\Industry\Domain\Runs;
 use App\Industry\Domain\TimeEfficiency;
 use App\Repository\CachedStructureRepository;
@@ -61,6 +67,7 @@ use App\State\Provider\Industry\Project\ProjectStationTransfersProvider;
 use App\Tests\Unit\Industry\Application\Double\InMemoryItemVolumes;
 use App\Tests\Unit\Service\Industry\Project\BuildsChainBomLines;
 use App\Tests\Unit\Service\Industry\Project\BuildsProjectContainerAssetCache;
+use App\Tests\Unit\Service\Industry\Project\BuildsStationQuantityCalculator;
 use App\Tests\Unit\Support\StubsPersonalStockReader;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -75,9 +82,14 @@ final class UnlocatedContainerHaulLegsTest extends TestCase
 {
     use BuildsProjectContainerAssetCache;
     use BuildsChainBomLines;
+    use BuildsStationQuantityCalculator;
     use StubsPersonalStockReader;
 
     private const int SOLAR_SYSTEM_ID = 30_000_001;
+    private const int ISHTAR_BLUEPRINT_TYPE_ID = 1_721_611;
+    private const int DECRYPTOR_TYPE_ID = 1_721_631;
+    private const int DEFAULT_RELIC_TYPE_ID = 1_721_641;
+    private const int CHOSEN_RELIC_TYPE_ID = 1_721_642;
 
     public function testStockAtAnotherStationOfTheUnlocatedContainerIsOutAndTheNeedOfTheJobStationIsToBring(): void
     {
@@ -151,6 +163,43 @@ final class UnlocatedContainerHaulLegsTest extends TestCase
         );
     }
 
+    #[Group('issue-1721')]
+    public function testStationQuantitiesPassTheDecryptorTheChosenRelicAndTheDeclaredT2BlueprintCopiesOfTheProject(): void
+    {
+        $this->cacheStockP(self::STATION_A, [self::TRITANIUM => 30]);
+        $project = $this->projectWithJobAtStationA();
+        $project->addBomItem($this->materialLine(self::DECRYPTOR_TYPE_ID, 'Attainment Decryptor', 3, 0));
+        $project->addBomItem($this->materialLine(self::CHOSEN_RELIC_TYPE_ID, 'Malfunctioning Hull Section', 3, 0));
+        $project->addBomItem(
+            $this->jobLine(self::ISHTAR_TYPE_ID, 'Ishtar', 'blueprint', null, 3, 'invention', 0, 0)
+                ->setPlannedStructureId($this->planStructureA->getId()->toRfc4122()),
+        );
+        $project->addItem(
+            (new IndustryProjectProduct())
+                ->setTypeId(self::ISHTAR_TYPE_ID)
+                ->setTypeName('Ishtar')
+                ->setRuns(4)
+                ->setInventionDecryptorTypeId(self::DECRYPTOR_TYPE_ID)
+                ->setInventionSourceTypeId(self::CHOSEN_RELIC_TYPE_ID),
+        );
+        $project->replaceDeclaredBlueprintCopies([new IndustryProjectDeclaredBlueprintCopy(self::ISHTAR_TYPE_ID, 1)]);
+        $calculator = $this->stationQuantityCalculator(
+            relicsByT2Product: [self::ISHTAR_TYPE_ID => [
+                new InventionRecipe(self::DEFAULT_RELIC_TYPE_ID, null, 0.34, new Runs(5), [new RecipeMaterial(self::DEFAULT_RELIC_TYPE_ID, new Quantity(1))]),
+                new InventionRecipe(self::CHOSEN_RELIC_TYPE_ID, null, 0.26, new Runs(1), [new RecipeMaterial(self::CHOSEN_RELIC_TYPE_ID, new Quantity(1))]),
+            ]],
+            decryptors: [new Decryptor(self::DECRYPTOR_TYPE_ID, new Multiplier(1.8), 2, -1, 4)],
+            blueprintTypeIdByProductTypeId: [self::ISHTAR_TYPE_ID => self::ISHTAR_BLUEPRINT_TYPE_ID],
+            typeNameByTypeId: [self::ISHTAR_BLUEPRINT_TYPE_ID => 'Ishtar Blueprint'],
+        );
+
+        $entries = $this->wiredStationQuantities($calculator)->of($project);
+
+        self::assertSame([[self::STATION_A, 3, 0, 0, 0, 0, 3, 0, null]], $this->rowsOfType($entries, self::DECRYPTOR_TYPE_ID));
+        self::assertSame([[self::STATION_A, 3, 0, 0, 0, 0, 3, 0, null]], $this->rowsOfType($entries, self::CHOSEN_RELIC_TYPE_ID));
+        self::assertSame([[self::STATION_A, 1, 0, 0, 0, 0, 1, 0, null]], $this->rowsOfType($entries, self::ISHTAR_BLUEPRINT_TYPE_ID));
+    }
+
     public function testHaulLegsOfAProjectWithAnUnlocatedContainerTakeTheStockOfStationBToStationA(): void
     {
         $this->cacheStockP(self::STATION_A, [self::TRITANIUM => 30]);
@@ -219,7 +268,7 @@ final class UnlocatedContainerHaulLegsTest extends TestCase
         return $project;
     }
 
-    private function wiredStationQuantities(): ProjectStationQuantities
+    private function wiredStationQuantities(?StationQuantityCalculator $calculator = null): ProjectStationQuantities
     {
         $planStructures = [$this->planStructureA, $this->planStructureC];
         $structureRepository = $this->createStub(IndustryStructureConfigRepository::class);
@@ -240,7 +289,7 @@ final class UnlocatedContainerHaulLegsTest extends TestCase
             $this->readingsOver($containerStations),
             $containerStations,
             $structureRepository,
-            new StationQuantityCalculator(),
+            $calculator ?? $this->stationQuantityCalculator(),
             new ProjectStationTransfers($transferRepository, new TransferLegStateCalculator(), $this->createStub(ItemVolumes::class)),
         );
     }
@@ -309,7 +358,7 @@ final class UnlocatedContainerHaulLegsTest extends TestCase
             $needs = [self::lineId($jobAtC) => [self::REACTION_PRODUCT => 40]];
         }
 
-        return (new StationQuantityCalculator())->compute($lines, $needs, $readings, $structureByStation, $stationNames);
+        return $this->stationQuantityCalculator()->compute($lines, $needs, $readings, $structureByStation, $stationNames, [], [], [], []);
     }
 
     private function rowsOfType(array $entries, int $typeId): array

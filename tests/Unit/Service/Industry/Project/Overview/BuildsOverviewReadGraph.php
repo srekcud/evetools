@@ -54,7 +54,6 @@ use App\Service\Industry\Project\ProjectContainerStations;
 use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
 use App\Service\Industry\Project\ProjectStationQuantities;
 use App\Service\Industry\Project\StartedJobConsumptionReader;
-use App\Service\Industry\Project\StationQuantityCalculator;
 use App\Service\Industry\Project\StructureAccess\MemberStructureAccess;
 use App\Service\Industry\Project\Transfer\ProjectStationTransfers;
 use App\Service\Industry\Project\Transfer\TransferLegStateCalculator;
@@ -63,6 +62,7 @@ use App\State\Provider\Industry\Project\ProjectOverviewCollectionProvider;
 use App\Tests\Unit\Service\ESI\BuildsCorporationDirectorAccess;
 use App\Tests\Unit\Service\Industry\Project\Action\BuildsActionPlaces;
 use App\Tests\Unit\Service\Industry\Project\Action\BuildsLineReservations;
+use App\Tests\Unit\Service\Industry\Project\BuildsStationQuantityCalculator;
 use App\Tests\Unit\Service\Industry\Project\StructureAccess\BuildsStructureAccess;
 use App\Tests\Unit\State\Provider\Industry\Project\BuildsWorkshopProjects;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -73,6 +73,7 @@ trait BuildsOverviewReadGraph
     use BuildsActionPlaces;
     use BuildsCorporationDirectorAccess;
     use BuildsLineReservations;
+    use BuildsStationQuantityCalculator;
     use BuildsStructureAccess;
     use BuildsWorkshopProjects;
 
@@ -391,7 +392,7 @@ trait BuildsOverviewReadGraph
             new ProjectContainerReadings($containerService, $this->assetsFinder, $cachedAssets, new ProjectContainerStations($planConfigurations, $bomLines)),
             new ProjectContainerStations($planConfigurations, $bomLines),
             $planConfigurations,
-            new StationQuantityCalculator(),
+            $this->stationQuantityCalculator(),
             new ProjectStationTransfers($transfers, new TransferLegStateCalculator(), $this->createStub(ItemVolumes::class)),
         );
 

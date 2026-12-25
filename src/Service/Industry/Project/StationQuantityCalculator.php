@@ -6,6 +6,10 @@ namespace App\Service\Industry\Project;
 
 use App\Entity\CachedIndustryJob;
 use App\Entity\IndustryProjectBomLine;
+use App\Industry\Application\Decryptors;
+use App\Industry\Application\InventionCatalog;
+use App\Repository\Sde\IndustryActivityProductRepository;
+use App\Service\TypeNameResolver;
 
 final readonly class StationQuantityCalculator
 {
@@ -20,6 +24,14 @@ final readonly class StationQuantityCalculator
     private const array STATUSES_IN_PRODUCTION = [CachedIndustryJob::STATUS_ACTIVE, CachedIndustryJob::STATUS_PAUSED, CachedIndustryJob::STATUS_READY];
     private const int UNRESOLVED_STATION_KEY = 0;
 
+    public function __construct(
+        private InventionCatalog $inventionCatalog,
+        private Decryptors $decryptors,
+        private IndustryActivityProductRepository $activityProductRepository,
+        private TypeNameResolver $typeNameResolver,
+    ) {
+    }
+
     /**
      * @param list<IndustryProjectBomLine> $bomLines
      * @param array<string, array<int, int>>|null $jobMaterialNeeds
@@ -27,10 +39,13 @@ final readonly class StationQuantityCalculator
      * @param array<string, int|null> $locationIdByStructureId
      * @param array<int, string> $stationNameByLocationId stations of the plan, in plan order
      * @param array<int, array<int, int|null>> $inTransitByLocationAndType by arrival location id, by type id
+     * @param array<int, int> $decryptorTypeIdByProductTypeId
+     * @param array<int, int> $inventionSourceTypeIdByProductTypeId
+     * @param array<int, int> $declaredRunsByProductTypeId
      *
      * @return list<TypeStationQuantities>
      */
-    public function compute(array $bomLines, ?array $jobMaterialNeeds, array $readings, array $locationIdByStructureId, array $stationNameByLocationId, array $inTransitByLocationAndType = []): array
+    public function compute(array $bomLines, ?array $jobMaterialNeeds, array $readings, array $locationIdByStructureId, array $stationNameByLocationId, array $inTransitByLocationAndType, array $decryptorTypeIdByProductTypeId, array $inventionSourceTypeIdByProductTypeId, array $declaredRunsByProductTypeId): array
     {
         $linesByTypeId = [];
         foreach ($bomLines as $line) {
