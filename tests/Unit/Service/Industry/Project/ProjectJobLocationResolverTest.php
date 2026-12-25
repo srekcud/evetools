@@ -31,9 +31,18 @@ final class ProjectJobLocationResolverTest extends TestCase
     private const int HANGAR_STATION = 60_003_760;
     private const int UNKNOWN_LOCATION = 1_049_000_000_999;
     private const int CORPORATION_ID = 98_319_001;
+    private const int OTHER_CORPORATION_ID = 98_319_002;
+    private const int OFFICE_IN_STATION = 1_049_000_100_001;
+    private const int OFFICE_IN_STRUCTURE = 1_049_000_100_002;
+    private const int OFFICE_IN_UNNAMED_STATION = 1_049_000_100_003;
+    private const int OFFICE_OF_OTHER_CORPORATION = 1_049_000_100_004;
+    private const int STRUCTURE = 1_049_000_200_001;
+    private const int UNNAMED_STATION = 60_009_999;
 
     private array $cachedJobs = [];
     private array $personalAssets = [];
+    private array $corporationAssets = [];
+    private int $officeLookups = 0;
     private bool $characterHasAssets = true;
     private bool $corporationHasAssets = true;
     private ProjectContainerScope $scope;
@@ -61,6 +70,16 @@ final class ProjectJobLocationResolverTest extends TestCase
         $assetRepository->method('findPersonalByItemIds')->willReturnCallback(
             fn (array $itemIds): array => array_intersect_key($this->personalAssets, array_flip($itemIds)),
         );
+        $assetRepository->method('findCorporationByItemIds')->willReturnCallback(
+            function (int $corporationId, array $itemIds): array {
+                ++$this->officeLookups;
+
+                return array_filter(
+                    array_intersect_key($this->corporationAssets, array_flip($itemIds)),
+                    static fn (CachedAsset $asset): bool => $asset->getCorporationId() === $corporationId,
+                );
+            },
+        );
         $assetRepository->method('hasCharacterAssets')->willReturnCallback(fn (): bool => $this->characterHasAssets);
         $assetRepository->method('hasCorporationAssets')->willReturnCallback(fn (): bool => $this->corporationHasAssets);
 
@@ -69,7 +88,11 @@ final class ProjectJobLocationResolverTest extends TestCase
 
         $calculationService = $this->createStub(IndustryCalculationService::class);
         $calculationService->method('resolveFacilityName')->willReturnCallback(
-            static fn (int $locationId): ?string => $locationId === self::HANGAR_STATION ? 'Jita IV - Moon 4 - Caldari Navy Assembly Plant' : null,
+            static fn (int $locationId): ?string => match ($locationId) {
+                self::HANGAR_STATION => 'Jita IV - Moon 4 - Caldari Navy Assembly Plant',
+                self::STRUCTURE => 'Perimeter - Tranquility Trading Tower',
+                default => null,
+            },
         );
 
         $this->resolver = new ProjectJobLocationResolver($jobRepository, $assetRepository, $containerService, $calculationService);
@@ -177,6 +200,66 @@ final class ProjectJobLocationResolverTest extends TestCase
         );
     }
 
+    #[Group('issue-1722')]
+    public function testBlueprintLaidInACorporationHangarIsLocatedByTheOfficeStation(): void
+    {
+        $this->corporationAssets[self::OFFICE_IN_STATION] = $this->office(self::OFFICE_IN_STATION, self::HANGAR_STATION, 'station', 'Ignored office station name', self::CORPORATION_ID);
+        $this->givenJob(self::OFFICE_IN_STATION, self::PROJECT_CONTAINER);
+
+        self::assertSame(
+            [self::OFFICE_IN_STATION, 'hangar', 'Jita IV - Moon 4 - Caldari Navy Assembly Plant', null, 'outside', null],
+            $this->sidesOf()['blueprint'],
+        );
+    }
+
+    #[Group('issue-1722')]
+    public function testOfficeInAStructureIsNamedByTheStructure(): void
+    {
+        $this->corporationAssets[self::OFFICE_IN_STRUCTURE] = $this->office(self::OFFICE_IN_STRUCTURE, self::STRUCTURE, 'item', 'Ignored office structure name', self::CORPORATION_ID);
+        $this->givenJob(self::PROJECT_CONTAINER, self::OFFICE_IN_STRUCTURE);
+
+        self::assertSame(
+            [self::OFFICE_IN_STRUCTURE, 'hangar', 'Perimeter - Tranquility Trading Tower', null, 'outside', null],
+            $this->sidesOf()['output'],
+        );
+    }
+
+    #[Group('issue-1722')]
+    public function testOfficeWhoseStationIsNotResolvedIsNamedByItsCachedLocationName(): void
+    {
+        $this->corporationAssets[self::OFFICE_IN_UNNAMED_STATION] = $this->office(self::OFFICE_IN_UNNAMED_STATION, self::UNNAMED_STATION, 'station', 'Rens VI - Brutor Tribe Treasury', self::CORPORATION_ID);
+        $this->givenJob(self::OFFICE_IN_UNNAMED_STATION, self::PROJECT_CONTAINER);
+
+        self::assertSame(
+            [self::OFFICE_IN_UNNAMED_STATION, 'hangar', 'Rens VI - Brutor Tribe Treasury', null, 'outside', null],
+            $this->sidesOf()['blueprint'],
+        );
+    }
+
+    #[Group('issue-1722')]
+    public function testOfficeOfAnotherCorporationThanTheJobPilotIsNotResolved(): void
+    {
+        $this->corporationAssets[self::OFFICE_OF_OTHER_CORPORATION] = $this->office(self::OFFICE_OF_OTHER_CORPORATION, self::HANGAR_STATION, 'station', 'Jita IV - Moon 4 - Caldari Navy Assembly Plant', self::OTHER_CORPORATION_ID);
+        $this->givenJob(self::OFFICE_OF_OTHER_CORPORATION, self::PROJECT_CONTAINER);
+
+        self::assertSame(
+            [self::OFFICE_OF_OTHER_CORPORATION, null, null, null, 'unknown', 'location_unresolved'],
+            $this->sidesOf()['blueprint'],
+        );
+    }
+
+    #[Group('issue-1722')]
+    public function testOfficesOfBothSidesOfAJobAreReadWithASingleRepositoryCall(): void
+    {
+        $this->corporationAssets[self::OFFICE_IN_STATION] = $this->office(self::OFFICE_IN_STATION, self::HANGAR_STATION, 'station', 'Ignored office station name', self::CORPORATION_ID);
+        $this->corporationAssets[self::OFFICE_IN_STRUCTURE] = $this->office(self::OFFICE_IN_STRUCTURE, self::STRUCTURE, 'item', 'Ignored office structure name', self::CORPORATION_ID);
+        $this->givenJob(self::OFFICE_IN_STATION, self::OFFICE_IN_STRUCTURE);
+
+        $this->sidesOf();
+
+        self::assertSame(1, $this->officeLookups);
+    }
+
     public function testLinkWhoseCachedJobIsGoneHasNoLocations(): void
     {
         $this->cachedJobs = [];
@@ -209,6 +292,21 @@ final class ProjectJobLocationResolverTest extends TestCase
     private function matchOf(int $jobId): IndustryProjectJobMatch
     {
         return (new IndustryProjectJobMatch())->setEsiJobId($jobId);
+    }
+
+    private function office(int $itemId, int $locationId, string $locationType, string $locationName, int $corporationId): CachedAsset
+    {
+        return (new CachedAsset())
+            ->setItemId($itemId)
+            ->setTypeId(27)
+            ->setTypeName('Office')
+            ->setQuantity(1)
+            ->setLocationId($locationId)
+            ->setLocationName($locationName)
+            ->setLocationType($locationType)
+            ->setLocationFlag('OfficeFolder')
+            ->setCorporationId($corporationId)
+            ->setIsCorporationAsset(true);
     }
 
     private function asset(int $itemId, string $name, ?string $divisionName, bool $corporationAsset): CachedAsset
