@@ -83,6 +83,9 @@ class ProjectBomLineResource
 
     public ?float $expectedBlueprintCopies = null;
 
+    /** @var array{neededCopies: int, chance: float, attemptsFor80: int, attemptsFor90: int}|null */
+    public ?array $inventionConfidence = null;
+
     public bool $isFulfilled;
 
     /** @var list<array<string, mixed>> */

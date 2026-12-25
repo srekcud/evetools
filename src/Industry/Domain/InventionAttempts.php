@@ -22,6 +22,11 @@ final readonly class InventionAttempts
         return $attempts * self::planningChance($baseProbability, $decryptor)->value;
     }
 
+    public static function copiesConfidence(int $attempts, Runs $runsToInvent, int $baseRuns, float $baseProbability, ?Decryptor $decryptor): InventionCopiesConfidence
+    {
+        return new InventionCopiesConfidence(0, -1.0, 0, 0);
+    }
+
     private static function planningChance(float $baseProbability, ?Decryptor $decryptor): InventionChance
     {
         return InventionChance::of($baseProbability, self::NO_SKILL_LEVEL, self::NO_SKILL_LEVEL, self::NO_SKILL_LEVEL, $decryptor);
