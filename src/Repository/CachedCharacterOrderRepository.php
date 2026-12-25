@@ -6,6 +6,7 @@ namespace App\Repository;
 
 use App\Entity\CachedCharacterOrder;
 use App\Entity\Character;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -47,5 +48,15 @@ class CachedCharacterOrderRepository extends ServiceEntityRepository
             ->orderBy('o.orderId', 'ASC')
             ->getQuery()
             ->getResult());
+    }
+
+    public function sumRemainingValueByUser(User $user): float
+    {
+        $sum = $this->getEntityManager()->getConnection()->fetchOne(
+            'SELECT COALESCE(SUM(o.price * o.volume_remain), 0) FROM cached_character_orders o JOIN characters c ON c.id = o.character_id WHERE c.user_id = :userId',
+            ['userId' => $user->getId()],
+        );
+
+        return (float) $sum;
     }
 }
