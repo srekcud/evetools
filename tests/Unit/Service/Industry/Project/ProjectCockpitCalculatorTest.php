@@ -483,6 +483,26 @@ final class ProjectCockpitCalculatorTest extends TestCase
         );
     }
 
+    #[Group('issue-1719')]
+    public function testSixteenCopyLinesOfOneRunWithTenCoveredByASpreadJobStillAskToLaunchTheCopiesLeftAndAwaitOnceAllSixteenAreCovered(): void
+    {
+        $material = $this->material('line-tritanium', self::TRITANIUM_TYPE_ID, 'Tritanium', 5_000, 5_000);
+        $copyLinesCovered = fn (int $coveredCount): array => array_map(
+            fn (int $index): CockpitBomLine => $this->job(\sprintf('line-copy-%02d', $index), 'blueprint', self::HAMMERHEAD_II_BLUEPRINT_TYPE_ID, 'Hammerhead II Blueprint', 1, 0, 1, $index <= $coveredCount ? 1 : 0),
+            range(1, 16),
+        );
+
+        $partlyCovered = $this->cockpitOf(ProjectStatus::InProgress, 1, [$material, ...$copyLinesCovered(10)], [], 0, true);
+        $fullyCovered = $this->cockpitOf(ProjectStatus::InProgress, 1, [$material, ...$copyLinesCovered(16)], [], 0, true);
+
+        self::assertSame(['produce', 'current', 0, 16, null, null], $this->phaseRow($partlyCovered, 'produce'));
+        self::assertSame(
+            ['launch_job', false, 'materials', null, 'line-copy-11', self::HAMMERHEAD_II_BLUEPRINT_TYPE_ID, 'Hammerhead II Blueprint', 1],
+            $this->actionRow($partlyCovered),
+        );
+        self::assertSame('await_jobs', $this->actionRow($fullyCovered)[0]);
+    }
+
     public function testSellingProjectWhoseJobLinesAreCoveredByDeliveredEsiJobsHasNoJobsUnfinishedBlock(): void
     {
         $cockpit = $this->cockpitOf(ProjectStatus::Selling, 1, [

@@ -486,6 +486,28 @@ final class IndustryJobMatcherTest extends TestCase
     }
 
     #[Group('issue-1719')]
+    public function testACopyingJobOfSixRunsOverCopyLinesOfFiveOneAndOneRunsSplitsItsCostByTheRunsOfEachPartOnTheLowestLineIds(): void
+    {
+        $copyLines = $this->copyLinesOfOneRun(4);
+        $copyLines[0]->setRuns(5)->setRequiredQuantity(5);
+        $this->givenJobs(
+            self::ISHTAR_BLUEPRINT_TYPE_ID,
+            $this->job(7_719_141, 6, '2026-11-02 08:00:00', cost: 600_000.0, activityId: self::ESI_COPYING_ACTIVITY_ID),
+        );
+
+        $this->matcher->matchOpenProjects([$this->project(...$copyLines)]);
+
+        $parts = [];
+        foreach ($copyLines as $index => $copyLine) {
+            foreach ($copyLine->getJobMatches() as $match) {
+                $parts[$index] = [$match->getRuns(), $match->getCost()];
+            }
+        }
+        self::assertSame([0 => [5, 500_000.0], 1 => [1, 100_000.0]], $parts);
+        self::assertSame([5, 1, 0, 0], array_map(static fn (IndustryProjectBomLine $line): int => $line->getMatchedRuns(), $copyLines));
+    }
+
+    #[Group('issue-1719')]
     public function testEachPartOfADeliveredCopyingJobKeepsItsStatusAndAProratedCostWithoutSuccessfulRuns(): void
     {
         $copyLines = $this->copyLinesOfOneRun(16);

@@ -202,6 +202,28 @@ final class JobMatchPlannerSpreadCopyJobTest extends TestCase
         self::assertSame([], $plan->unassignedJobs);
     }
 
+    public function testACopyJobFittingALineOfEachOfTwoProjectsWithoutASignalIsNotSpreadOverTheOneRunLinesAndStaysToAssignWithItsFittingLinesNotOversized(): void
+    {
+        $fittingLineOfA = new CandidateLine(self::PROJECT_A.'-line-00', self::PROJECT_A, 10);
+        $fittingLineOfB = new CandidateLine(self::PROJECT_B.'-line-00', self::PROJECT_B, 10);
+        $lines = [$fittingLineOfA, ...$this->copyLinesOf(self::PROJECT_A, 16), $fittingLineOfB];
+
+        $plan = $this->planAllPairs(
+            [$this->projectA(), new CandidateProject(self::PROJECT_B, new \DateTimeImmutable('2026-12-02 14:00:00'))],
+            $lines,
+            [$this->spreadableJob(self::FIRST_COPY_JOB, 10)],
+        );
+
+        self::assertSame([], $plan->assignments);
+        self::assertCount(1, $plan->unassignedJobs);
+        $oversizedByLine = [];
+        foreach ($plan->unassignedJobs[0]->candidates as $candidate) {
+            $oversizedByLine[$candidate->lineId] = $candidate->oversized;
+        }
+        self::assertFalse($oversizedByLine[self::PROJECT_A.'-line-00']);
+        self::assertFalse($oversizedByLine[self::PROJECT_B.'-line-00']);
+    }
+
     private function projectA(): CandidateProject
     {
         return new CandidateProject(self::PROJECT_A, new \DateTimeImmutable('2026-12-01 09:00:00'));
