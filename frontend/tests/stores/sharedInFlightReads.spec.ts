@@ -71,4 +71,59 @@ describe('createSharedInFlightReads', () => {
     expect(startFailingRead).toHaveBeenCalledTimes(1)
     expect(startRetryRead).toHaveBeenCalledTimes(1)
   })
+
+  it('runs a single tail read after the read in flight for a fresh call and gives it the tail result', async () => {
+    const sharedRead = createSharedInFlightReads()
+    const inFlight = deferredRead()
+    const tail = deferredRead()
+    const startInFlightRead = vi.fn(() => inFlight.promise)
+    const startTailRead = vi.fn(() => tail.promise)
+    let freshSettled = false
+
+    sharedRead('project-42', startInFlightRead)
+    const fresh = sharedRead('project-42', startTailRead, { fresh: true }).then(() => {
+      freshSettled = true
+    })
+    expect(startTailRead).not.toHaveBeenCalled()
+
+    inFlight.resolve()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(startTailRead).toHaveBeenCalledTimes(1)
+    expect(freshSettled).toBe(false)
+
+    tail.resolve()
+    await fresh
+
+    expect(startInFlightRead).toHaveBeenCalledTimes(1)
+    expect(startTailRead).toHaveBeenCalledTimes(1)
+    expect(freshSettled).toBe(true)
+  })
+
+  it('shares one tail read between two fresh calls made during the same read in flight', async () => {
+    const sharedRead = createSharedInFlightReads()
+    const inFlight = deferredRead()
+    const startInFlightRead = vi.fn(() => inFlight.promise)
+    const startFirstTailRead = vi.fn(() => Promise.resolve())
+    const startSecondTailRead = vi.fn(() => Promise.resolve())
+
+    sharedRead('project-42', startInFlightRead)
+    const firstFresh = sharedRead('project-42', startFirstTailRead, { fresh: true })
+    const secondFresh = sharedRead('project-42', startSecondTailRead, { fresh: true })
+    inFlight.resolve()
+    await Promise.all([firstFresh, secondFresh])
+
+    expect(startInFlightRead).toHaveBeenCalledTimes(1)
+    expect(startFirstTailRead).toHaveBeenCalledTimes(1)
+    expect(startSecondTailRead).not.toHaveBeenCalled()
+    expect(secondFresh).toBe(firstFresh)
+  })
+
+  it('runs a single read for a fresh call made while no read is in flight', async () => {
+    const sharedRead = createSharedInFlightReads()
+    const startRead = vi.fn(() => Promise.resolve())
+
+    await sharedRead('project-42', startRead, { fresh: true })
+
+    expect(startRead).toHaveBeenCalledTimes(1)
+  })
 })
