@@ -37,6 +37,8 @@ export interface FlowCard extends FlowCardDetails {
   quantity: number | null
   state: FlowCardState
   unknownReason: string | null
+  count?: number
+  memberKeys?: string[]
 }
 
 type FlowCardBase = Omit<FlowCard, keyof FlowCardDetails>
@@ -103,6 +105,10 @@ function compareNames(left: FlowRow, right: FlowRow): number {
 
 function isPositive(quantity: number | null): quantity is number {
   return quantity !== null && quantity > 0
+}
+
+export function cardHasKey(card: FlowCard, key: string): boolean {
+  return card.key === key || card.memberKeys?.includes(key) === true
 }
 
 export function lineOfTypes(bomItems: BomItem[]): Map<number, BomItem> {
@@ -266,13 +272,22 @@ export function buildFlowGrid({ quantities, actions, sales, project, bomItems, n
     const row = rowOfAction(action, isPurchase ? 'market' : 'station')
     if (row === null) continue
     if (action.here === true) row.here = true
-    row.cells[isPurchase ? 'onSite' : 'inProduction'].push(detailed({
-      key: `action:${action.id}`,
+    const cell = row.cells[isPurchase ? 'onSite' : 'inProduction']
+    const unknownReason = action.place.kind === 'unknown' ? action.place.unknownReason : null
+    const key = `action:${action.id}`
+    const identicalLaunch = isPurchase ? undefined : cell.find(card => card.state === 'toLaunch' && card.typeId === action.typeId && card.quantity === action.quantity && card.unknownReason === unknownReason)
+    if (identicalLaunch !== undefined) {
+      identicalLaunch.count = (identicalLaunch.count ?? 1) + 1
+      identicalLaunch.memberKeys = [...(identicalLaunch.memberKeys ?? [identicalLaunch.key]), key]
+      continue
+    }
+    cell.push(detailed({
+      key,
       typeId: action.typeId,
       typeName: action.typeName,
       quantity: action.quantity,
       state: isPurchase ? 'toBuy' : 'toLaunch',
-      unknownReason: action.place.kind === 'unknown' ? action.place.unknownReason : null,
+      unknownReason,
     }))
   }
 
