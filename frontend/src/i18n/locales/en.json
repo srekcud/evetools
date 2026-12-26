@@ -716,6 +716,8 @@
         "allocation": "{onFree} on free slots, {onNew} on new planets, {remaining} slots left",
         "remove": "Remove {name}",
         "maximumProduction": "Maximum daily production",
+        "maximumBudgetLabel": "Planet budget (default: all the planet slots of the account)",
+        "maximumBudgetInvalid": "Enter a whole number of planets, 1 or more.",
         "maximumReason": {
           "noProductions": "Add a production first.",
           "unknownBudget": "The planet slots of your characters are unknown: load the account first.",

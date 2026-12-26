@@ -79,6 +79,50 @@ describe('PiPlannerProductions maximum production button', () => {
     expect(button.attributes('disabled')).toBeUndefined()
   })
 
+  it('fills the target with 1560 per day when the planet budget field says 1 planet, keeps the account maximum of 10 as the available planets and goes back to 15600 per day when the field is emptied', async () => {
+    const wrapper = await mountTab()
+    await addCoolant(wrapper)
+    const budgetInput = wrapper.get('[data-testid="planner-max-budget"]')
+
+    expect((budgetInput.element as HTMLInputElement).placeholder).toBe('10')
+    await budgetInput.setValue('1')
+    await wrapper.get('[data-testid="planner-max-production"]').trigger('click')
+    await flushPromises()
+
+    expect(inputValue(wrapper)).toBe('1560')
+    expect(wrapper.get('[data-testid="planner-max-usage"]').attributes()).toMatchObject({ 'data-planets': '1', 'data-budget': '10' })
+
+    await budgetInput.setValue('')
+    await wrapper.get('[data-testid="planner-max-production"]').trigger('click')
+    await flushPromises()
+
+    expect(inputValue(wrapper)).toBe('15600')
+  })
+
+  it('caps a planet budget of 50 to the 10 planets of the account', async () => {
+    const wrapper = await mountTab()
+    await addCoolant(wrapper)
+
+    await wrapper.get('[data-testid="planner-max-budget"]').setValue('50')
+    await wrapper.get('[data-testid="planner-max-production"]').trigger('click')
+    await flushPromises()
+
+    expect(inputValue(wrapper)).toBe('15600')
+  })
+
+  it('marks an invalid planet budget and ignores it, so the maximum uses the 10 planets of the account', async () => {
+    const wrapper = await mountTab()
+    await addCoolant(wrapper)
+    const budgetInput = wrapper.get('[data-testid="planner-max-budget"]')
+
+    await budgetInput.setValue('0')
+    await wrapper.get('[data-testid="planner-max-production"]').trigger('click')
+    await flushPromises()
+
+    expect(budgetInput.attributes('aria-invalid')).toBe('true')
+    expect(inputValue(wrapper)).toBe('15600')
+  })
+
   it('shows the does-not-fit reason on click and keeps the target of 120 per day when the account has 0 planets', async () => {
     const wrapper = await mountTab(withMaxPlanets(PLANNER_ACCOUNT, { [ALMA_CHARACTER_ID]: 0, [BRAN_CHARACTER_ID]: 0 }))
     await addCoolant(wrapper)

@@ -19,8 +19,8 @@ function production(typeId: number, targetPerDay: number): PlannedProduction {
   return { typeId, targetPerDay }
 }
 
-function maximumOf(productions: PlannedProduction[], account: PlannerAccount | null, choices: Record<number, BuildChoice> = {}) {
-  return maximumProduction(productions, PLANNER_CATALOG, choices, DEFAULT_SETTINGS, account, {}, 'perTier')
+function maximumOf(productions: PlannedProduction[], account: PlannerAccount | null, choices: Record<number, BuildChoice> = {}, planetBudget: number | null = null) {
+  return maximumProduction(productions, PLANNER_CATALOG, choices, DEFAULT_SETTINGS, account, {}, 'perTier', planetBudget)
 }
 
 function planetsOf(productions: PlannedProduction[], account: PlannerAccount) {
@@ -92,5 +92,30 @@ describe('maximumProduction', () => {
     const account = withMaxPlanets(PLANNER_ACCOUNT, { [ALMA_CHARACTER_ID]: 1e30, [BRAN_CHARACTER_ID]: 1e30 })
 
     expect(() => maximumOf([production(COOLANT, 5_000)], account)).toThrow(Error)
+  })
+
+  it('sets Coolant alone to 1560 per day on a budget of 1 planet out of the 10 of the account: 13 factories of 120 per day on one planet', () => {
+    const result = maximumOf([production(COOLANT, 5_000)], PLANNER_ACCOUNT, {}, 1)
+
+    expect(result).toEqual({ status: 'applied', targets: [1_560], totalPlanets: 1, budget: 1 })
+    expect(planetsOf([production(COOLANT, 1_561)], PLANNER_ACCOUNT)).toBe(2)
+  })
+
+  it('caps a planet budget above the account maximum to the 10 planets of the account', () => {
+    const result = maximumOf([production(COOLANT, 5_000)], PLANNER_ACCOUNT, {}, 50)
+
+    expect(result).toEqual({ status: 'applied', targets: [15_600], totalPlanets: 10, budget: 10 })
+  })
+
+  it('keeps the account maximum when no planet budget is given', () => {
+    expect(maximumOf([production(COOLANT, 5_000)], PLANNER_ACCOUNT, {}, null)).toEqual({ status: 'applied', targets: [15_600], totalPlanets: 10, budget: 10 })
+  })
+
+  it('still reports an unknown budget when the account maximum is unknown, whatever the planet budget', () => {
+    expect(maximumOf([production(COOLANT, 5_000)], withMaxPlanets(PLANNER_ACCOUNT, { [BRAN_CHARACTER_ID]: null }), {}, 1)).toEqual({ status: 'unknownBudget' })
+  })
+
+  it.each([0, -1, 1.5, Number.NaN])('throws an explicit error for the invalid planet budget %s', planetBudget => {
+    expect(() => maximumOf([production(COOLANT, 5_000)], PLANNER_ACCOUNT, {}, planetBudget)).toThrow(Error)
   })
 })
