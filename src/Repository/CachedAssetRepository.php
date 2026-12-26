@@ -114,6 +114,66 @@ class CachedAssetRepository extends ServiceEntityRepository
         return $indexed;
     }
 
+    /**
+     * @param list<Character> $characters
+     * @param list<int>       $itemIds
+     *
+     * @return array<string, array<int, CachedAsset>> personal assets indexed by character id then item id
+     */
+    public function findPersonalOfCharactersByItemIds(array $characters, array $itemIds): array
+    {
+        if ($characters === [] || $itemIds === []) {
+            return [];
+        }
+
+        $assets = $this->createQueryBuilder('a')
+            ->where('a.character IN (:characters)')
+            ->andWhere('a.isCorporationAsset = false')
+            ->andWhere('a.itemId IN (:itemIds)')
+            ->setParameter('characters', $characters)
+            ->setParameter('itemIds', $itemIds)
+            ->getQuery()
+            ->getResult();
+
+        $indexed = [];
+        foreach ($assets as $asset) {
+            $indexed[$asset->getCharacter()->getId()->toRfc4122()][$asset->getItemId()] = $asset;
+        }
+
+        return $indexed;
+    }
+
+    /**
+     * @param list<Character> $characters
+     * @param list<int>       $locationIds
+     *
+     * @return array<string, array<int, string>> location names of personal assets indexed by character id then location id
+     */
+    public function findPersonalLocationNamesOfCharacters(array $characters, array $locationIds): array
+    {
+        if ($characters === [] || $locationIds === []) {
+            return [];
+        }
+
+        $rows = $this->createQueryBuilder('a')
+            ->select('DISTINCT IDENTITY(a.character) AS characterId', 'a.locationId AS locationId', 'a.locationName AS locationName')
+            ->where('a.character IN (:characters)')
+            ->andWhere('a.isCorporationAsset = false')
+            ->andWhere('a.locationId IN (:locationIds)')
+            ->andWhere('a.locationName IS NOT NULL')
+            ->setParameter('characters', $characters)
+            ->setParameter('locationIds', $locationIds)
+            ->getQuery()
+            ->getScalarResult();
+
+        $indexed = [];
+        foreach ($rows as $row) {
+            $indexed[(string) $row['characterId']][(int) $row['locationId']] = (string) $row['locationName'];
+        }
+
+        return $indexed;
+    }
+
     public function hasCharacterAssets(Character $character): bool
     {
         return $this->createQueryBuilder('a')

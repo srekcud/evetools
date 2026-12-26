@@ -5300,6 +5300,8 @@
         "location_missing": "Job synchronisé avant que ses lieux soient gardés",
         "assets_not_synced": "Assets du pilote non synchronisés (jeton expiré ?)",
         "location_unresolved": "Lieu introuvable dans les assets synchronisés",
+        "corporation_division_hidden": "Le container est dans une division de la corporation que vous ne voyez pas",
+        "other_corporation_container": "Le container appartient à une autre corporation que celle du propriétaire du projet",
         "no_container_name": "Le projet n'a pas de nom de container",
         "owner_without_corporation": "Le propriétaire du projet n'a pas de corporation",
         "no_director": "Aucun directeur connecté pour lire les assets de la corporation",
