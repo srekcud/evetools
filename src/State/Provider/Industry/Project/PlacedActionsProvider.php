@@ -70,6 +70,7 @@ class PlacedActionsProvider implements ProviderInterface
         $resource->typeName = $action->typeName;
         $resource->quantity = $action->quantity;
         $resource->reservedByOthers = $action->reservedByOthers;
+        $resource->jobs = $action->jobs;
         $resource->place = $action->place->toArray();
         $resource->here = $located->here;
         $resource->access = match ($action->access) {

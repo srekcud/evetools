@@ -12,6 +12,7 @@ final readonly class PlacedAction
 
     /**
      * @param list<array{characterName: ?string, quantity: int}> $reservedByOthers
+     * @param list<array{runs: int, count: int}> $jobs the jobs a launch of the quantity is split into, under the max runs of the blueprint
      */
     public function __construct(
         public string $projectId,
@@ -24,6 +25,7 @@ final readonly class PlacedAction
         public ActionPlace $place,
         public ?StructureAccessStatus $access = null,
         public array $reservedByOthers = [],
+        public array $jobs = [],
     ) {
     }
 
