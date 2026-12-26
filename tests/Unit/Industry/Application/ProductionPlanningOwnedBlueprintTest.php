@@ -94,11 +94,12 @@ final class ProductionPlanningOwnedBlueprintTest extends TestCase
         self::assertSame([[4, 8, 16], [4, 8, 16], [4, 8, 16]], self::jobsOf($plan, self::TARGET));
     }
 
-    public function testReactionKeepsZeroEfficiencyButItsOwnedOriginalRemovesTheRunCap(): void
+    #[Group('issue-1737')]
+    public function testReactionKeepsZeroEfficiencyAndItsOwnedOriginalKeepsTheRunCapOfTheFormula(): void
     {
         $plan = self::planOf([self::target(self::REACTION_TARGET, 7, 0, 0)], [self::REACTION_TARGET => self::owned(3, 6, true)]);
 
-        self::assertSame([[7, 0, 0]], self::jobsOf($plan, self::REACTION_TARGET));
+        self::assertSame([[3, 0, 0], [2, 0, 0], [2, 0, 0]], self::jobsOf($plan, self::REACTION_TARGET));
     }
 
     public function testProductWithoutOwnedBlueprintKeepsTheRequestedEfficiencyAndTheRunCap(): void

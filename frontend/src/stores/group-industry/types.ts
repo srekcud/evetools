@@ -746,6 +746,7 @@ export type ProjectNextAction = {
   typeName: string | null
   quantity: number | null
   endsAt: string | null
+  jobs: PlacedActionJob[]
 }
 
 export type ProjectPriceAlert = {
@@ -1548,6 +1549,7 @@ export interface PlacedActionReservation {
 }
 
 export interface PlacedActionJob {
+  characterName: string | null
   runs: number
   count: number
 }

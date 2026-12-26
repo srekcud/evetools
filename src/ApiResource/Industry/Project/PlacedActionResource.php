@@ -78,7 +78,7 @@ class PlacedActionResource
     public array $reservedByOthers = [];
 
     /**
-     * @var list<array{runs: int, count: int}>
+     * @var list<array{characterName: string|null, runs: int, count: int}>
      */
     public array $jobs = [];
 }

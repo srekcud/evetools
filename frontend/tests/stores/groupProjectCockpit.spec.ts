@@ -21,7 +21,7 @@ const NYX_COCKPIT: ProjectCockpit = {
     { key: 'sell', state: 'upcoming', counter: { done: 0, total: 2 }, blockedReason: null },
     { key: 'close', state: 'upcoming', counter: { done: 0, total: 1 }, blockedReason: null },
   ],
-  nextAction: { code: 'source_material', blocked: true, tab: 'materials', targetStatus: null, bomLineId: 'line-pau', typeId: 17_459, typeName: 'Particle Accelerator Unit', quantity: 50, endsAt: null },
+  nextAction: { code: 'source_material', blocked: true, tab: 'materials', targetStatus: null, bomLineId: 'line-pau', typeId: 17_459, typeName: 'Particle Accelerator Unit', quantity: 50, endsAt: null, jobs: [] },
   priceAlert: null,
   undercutOrders: [],
   purchasesToDeliverCount: 0,

@@ -59,6 +59,7 @@ class ProjectCockpitResource
      *     typeName: string|null,
      *     quantity: int|null,
      *     endsAt: string|null,
+     *     jobs: list<array{characterName: string|null, runs: int, count: int}>,
      * }
      */
     public array $nextAction;

@@ -182,9 +182,9 @@ describe('IndustryTodo view', () => {
 
   it('shows the jobs a launch is split into under the max runs of the blueprint', async () => {
     const wrapper = await mountWith([
-      placedAction({ id: 's1', code: 'launch_job', place: AZBEL_PLACE, typeId: 16670, typeName: 'Crystallite Alloy', quantity: 693, jobs: [{ runs: 347, count: 1 }, { runs: 346, count: 1 }] }),
-      placedAction({ id: 's2', code: 'launch_job', place: AZBEL_PLACE, typeId: 16671, typeName: 'Carbon Polymers', quantity: 1200, jobs: [{ runs: 400, count: 3 }] }),
-      placedAction({ id: 's3', code: 'launch_job', place: AZBEL_PLACE, typeId: 12005, typeName: 'Ishtar', quantity: 5, jobs: [{ runs: 5, count: 1 }] }),
+      placedAction({ id: 's1', code: 'launch_job', place: AZBEL_PLACE, typeId: 16670, typeName: 'Crystallite Alloy', quantity: 693, jobs: [{ characterName: null, runs: 347, count: 1 }, { characterName: null, runs: 346, count: 1 }] }),
+      placedAction({ id: 's2', code: 'launch_job', place: AZBEL_PLACE, typeId: 16671, typeName: 'Carbon Polymers', quantity: 1200, jobs: [{ characterName: null, runs: 400, count: 3 }] }),
+      placedAction({ id: 's3', code: 'launch_job', place: AZBEL_PLACE, typeId: 12005, typeName: 'Ishtar', quantity: 5, jobs: [{ characterName: null, runs: 5, count: 1 }] }),
     ])
 
     const rows = wrapper.findAll('[data-testid="todo-action"]')
@@ -193,6 +193,27 @@ describe('IndustryTodo view', () => {
       expect.stringMatching(/1,200 runs to launch · 3 × 400 runs per job/),
       expect.stringMatching(/^Launch\s+Ishtar\s+5 runs to launch\s+Ishtar batch$/),
     ])
+  })
+
+  it('names the character of each group of jobs when the runs are spread over the free slots', async () => {
+    const wrapper = await mountWith([
+      placedAction({
+        id: 'c1',
+        code: 'launch_job',
+        place: AZBEL_PLACE,
+        typeId: 16670,
+        typeName: 'Crystallite Alloy',
+        quantity: 693,
+        jobs: [
+          { characterName: 'Bravo', runs: 116, count: 3 },
+          { characterName: 'Bravo', runs: 115, count: 1 },
+          { characterName: 'Alpha', runs: 115, count: 2 },
+          { characterName: null, runs: 100, count: 1 },
+        ],
+      }),
+    ])
+
+    expect(wrapper.get('[data-testid="todo-action"]').text()).toMatch(/693 runs to launch · Bravo: 3 × 116 \+ 1 × 115; Alpha: 2 × 115; 1 × 100 runs per job/)
   })
 
   it('words each action with its verb, its quantity, its project and a link to the project', async () => {

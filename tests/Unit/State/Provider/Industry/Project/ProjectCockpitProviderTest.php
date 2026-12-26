@@ -25,7 +25,11 @@ use App\Service\Industry\Project\ProjectCockpitCalculator;
 use App\Service\Industry\Project\ProjectDistributionService;
 use App\Service\Industry\Project\ProjectSettlementCalculator;
 use App\Service\Industry\Project\TransferJournalVerifier;
+use App\Repository\Sde\IndustryBlueprintRepository;
+use App\Service\Industry\Project\Action\LaunchJobSplitter;
+use App\Service\Industry\Project\Action\NoFreeJobSlots;
 use App\Service\Industry\Project\TransferPlanner;
+use App\Tests\Unit\Service\Industry\Project\InMemoryFreeJobSlots;
 use App\Service\Industry\Project\UnsoldProductsOfProject;
 use App\Service\Industry\Project\ProjectContainerService;
 use App\Service\Industry\Project\ProjectContainerStock;
@@ -69,6 +73,25 @@ final class ProjectCockpitProviderTest extends TestCase
         $this->security = $this->createStub(Security::class);
         $this->priceAlertReader = $this->createStub(ProjectPriceAlertReader::class);
         $this->sellOrdersReader = $this->createStub(ProjectSellOrdersReader::class);
+    }
+
+    #[Group('issue-1737')]
+    public function testLaunchJobNextActionIsSplitUnderTheMaxRunsAndSpreadOverTheFreeSlotsOfTheViewer(): void
+    {
+        $this->createSabreBatch();
+        $this->stockSabreBatch();
+        $member = $this->userWithProfile(self::ACCEPTED_MEMBER);
+        $this->security->method('getUser')->willReturn($member);
+        $blueprints = $this->createStub(IndustryBlueprintRepository::class);
+        $blueprints->method('maxProductionLimitsByProduct')->willReturn([self::SABRE_TYPE_ID => 2]);
+        $splitter = new LaunchJobSplitter($blueprints, new InMemoryFreeJobSlots(['Alpha' => 2]));
+
+        $cockpit = $this->provider($splitter)->provide(new Get(), ['projectId' => $this->sabreBatch->getId()->toRfc4122()]);
+
+        self::assertSame(
+            [['characterName' => 'Alpha', 'runs' => 2, 'count' => 1], ['characterName' => 'Alpha', 'runs' => 1, 'count' => 1]],
+            $cockpit->nextAction['jobs'],
+        );
     }
 
     public function testCockpitWithoutConnectedUserIsUnauthorized(): void
@@ -132,6 +155,7 @@ final class ProjectCockpitProviderTest extends TestCase
                 'typeName' => 'Sabre',
                 'quantity' => 3,
                 'endsAt' => null,
+                'jobs' => [],
             ],
             'purchasesToDeliverCount' => 0,
             'priceAlert' => null,
@@ -293,7 +317,7 @@ final class ProjectCockpitProviderTest extends TestCase
         return $containerService;
     }
 
-    private function provider(): ProjectCockpitProvider
+    private function provider(?LaunchJobSplitter $splitter = null): ProjectCockpitProvider
     {
         return new ProjectCockpitProvider(
             $this->security,
@@ -305,6 +329,7 @@ final class ProjectCockpitProviderTest extends TestCase
             $this->sellOrdersReader,
             new ProjectContainerFulfillment($this->containerWithoutName(), $this->createStub(StartedJobConsumptionReader::class), new ReadScopeMemory(), new NoStockNetting()),
             $this->settlementCalculatorThatMustNotRun(),
+            $splitter ?? new LaunchJobSplitter($this->createStub(IndustryBlueprintRepository::class), new NoFreeJobSlots()),
         );
     }
 
