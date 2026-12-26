@@ -6,7 +6,7 @@ import ProjectIskBand from '@/components/group-industry/ProjectIskBand.vue'
 import type { IskBand, IskBandCell } from '@/components/group-industry/projectIskBand'
 
 function cell(fields: Partial<IskBandCell> & Pick<IskBandCell, 'key'>): IskBandCell {
-  return { amount: 1_500_000, estimate: false, provisional: false, market: null, unsoldProductCount: 0, pendingStockLineCount: 0, ...fields }
+  return { amount: 1_500_000, estimate: false, provisional: false, market: null, unsoldProductCount: 0, pendingStockLineCount: 0, slowSale: null, ...fields }
 }
 
 function mountBand(cells: IskBandCell[], locale: 'en' | 'fr' = 'en'): VueWrapper {
@@ -127,5 +127,62 @@ describe('project ISK band view', () => {
 
     expect(text(wrapper, 'committed')).toContain('purchases, stock taken, installations')
     expect(text(wrapper, 'profit')).toContain('from the sell forecast')
+  })
+
+  describe('slow sale', () => {
+    const slowSale = { structureDays: 450, jitaDays: 11, jitaNetRevenue: 19_330_000_000 }
+
+    function slowLine(wrapper: VueWrapper) {
+      return cellOf(wrapper, 'expected').find('[data-testid="isk-band-slow-sale"]')
+    }
+
+    it('shows an amber line inside the expected cell with the days and the Jita alternative in English', () => {
+      const wrapper = mountBand([cell({ key: 'expected', estimate: true, slowSale })])
+
+      expect(slowLine(wrapper).exists()).toBe(true)
+      expect(slowLine(wrapper).classes()).toContain('text-amber-400')
+      const line = slowLine(wrapper).text().replace(/\s/g, ' ')
+      expect(line).toContain('Takes about 450 days to sell here')
+      expect(line).toContain('Jita: 19.33 B in about 11 days')
+    })
+
+    it('shows the warning in French', () => {
+      const wrapper = mountBand([cell({ key: 'expected', estimate: true, slowSale })], 'fr')
+
+      const line = slowLine(wrapper).text().replace(/\s/g, ' ')
+      expect(line).toContain('Environ 450 jours pour vendre ici')
+      expect(line).toContain('Jita')
+      expect(line).toContain('en environ 11 jours')
+    })
+
+    it('rounds the days up to the next whole day', () => {
+      const wrapper = mountBand([cell({ key: 'expected', estimate: true, slowSale: { structureDays: 450.2, jitaDays: 10.1, jitaNetRevenue: 19_330_000_000 } })])
+
+      const line = slowLine(wrapper).text()
+      expect(line).toContain('451 days')
+      expect(line).toContain('in about 11 days')
+    })
+
+    it('names no delay for Jita when none is known', () => {
+      const wrapper = mountBand([cell({ key: 'expected', estimate: true, slowSale: { structureDays: 450, jitaDays: null, jitaNetRevenue: 19_330_000_000 } })])
+
+      const line = slowLine(wrapper).text().replace(/\s/g, ' ')
+      expect(line).toContain('Jita: 19.33 B')
+      expect(line).not.toContain('in about')
+    })
+
+    it('shows the first sentence only when the Jita net revenue is unknown', () => {
+      const wrapper = mountBand([cell({ key: 'expected', estimate: true, slowSale: { structureDays: 450, jitaDays: 11, jitaNetRevenue: null } })])
+
+      const line = slowLine(wrapper).text()
+      expect(line).toContain('Takes about 450 days to sell here')
+      expect(line).not.toContain('Jita')
+    })
+
+    it('shows no line when the cell has no slow sale', () => {
+      const wrapper = mountBand([cell({ key: 'committed' }), cell({ key: 'expected', estimate: true })])
+
+      expect(wrapper.find('[data-testid="isk-band-slow-sale"]').exists()).toBe(false)
+    })
   })
 })

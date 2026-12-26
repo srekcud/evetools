@@ -2,6 +2,14 @@ import type { BomItem, Distribution, SellForecast, TypeStationQuantities } from 
 
 export type IskBandCellKey = 'committed' | 'onSite' | 'expected' | 'cashed' | 'costPerUnit' | 'profit'
 
+export const SLOW_SALE_DAYS_THRESHOLD = 14
+
+export interface SlowSale {
+  structureDays: number
+  jitaDays: number | null
+  jitaNetRevenue: number | null
+}
+
 export interface IskBandCell {
   key: IskBandCellKey
   amount: number | null
@@ -10,6 +18,7 @@ export interface IskBandCell {
   market: string | null
   unsoldProductCount: number
   pendingStockLineCount: number
+  slowSale: SlowSale | null
 }
 
 export interface IskBand {
@@ -27,7 +36,7 @@ export interface IskBandInput {
 type Figure = Pick<IskBandCell, 'amount' | 'estimate'> & Partial<Omit<IskBandCell, 'key' | 'amount' | 'estimate'>>
 
 function cellOf(key: IskBandCellKey, figure: Figure): IskBandCell {
-  return { key, provisional: false, market: null, unsoldProductCount: 0, pendingStockLineCount: 0, ...figure }
+  return { key, provisional: false, market: null, unsoldProductCount: 0, pendingStockLineCount: 0, slowSale: null, ...figure }
 }
 
 function differenceOrUnknown(minuend: number | null, subtrahend: number | null): number | null {
@@ -83,6 +92,20 @@ function forecastProfitOf(forecast: SellForecast | null): number | null {
   return forecast.sellStructure === null ? forecast.totals.jitaProfit : forecast.totals.structureProfit
 }
 
+function longestDaysToSell(days: (number | null | undefined)[]): number | null {
+  const known = days.filter((value): value is number => typeof value === 'number')
+  return known.length === 0 ? null : Math.max(...known)
+}
+
+function slowSaleOf(forecast: SellForecast | null): SlowSale | null {
+  if (forecast === null || forecast.sellStructure === null) return null
+  const structureDays = longestDaysToSell(forecast.products.map(product => product.structure?.daysToSell))
+  if (structureDays === null || structureDays <= SLOW_SALE_DAYS_THRESHOLD) return null
+  const jitaDays = longestDaysToSell(forecast.products.map(product => product.jita.daysToSell))
+  if (jitaDays !== null && structureDays <= jitaDays) return null
+  return { structureDays, jitaDays, jitaNetRevenue: forecast.totals.jitaNetRevenue }
+}
+
 function profitCellOf(distribution: Distribution | null, forecast: SellForecast | null): IskBandCell {
   const committed = committedOf(distribution)
   const pendingStockLineCount = pendingStockLineCountOf(distribution)
@@ -97,7 +120,7 @@ function saleCellOf(distribution: Distribution | null, forecast: SellForecast | 
   if (distribution !== null && !distribution.awaitingSales) {
     return cellOf('cashed', { amount: distribution.netRevenue, estimate: false, unsoldProductCount: distribution.unsoldProducts.length })
   }
-  return cellOf('expected', { amount: forecastNetRevenueOf(forecast), estimate: true, market: forecast?.sellStructure?.name ?? null })
+  return cellOf('expected', { amount: forecastNetRevenueOf(forecast), estimate: true, market: forecast?.sellStructure?.name ?? null, slowSale: slowSaleOf(forecast) })
 }
 
 function costPerUnitCellOf(distribution: Distribution | null): IskBandCell {

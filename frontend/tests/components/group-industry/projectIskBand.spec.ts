@@ -1,5 +1,5 @@
 import { buildIskBand, type IskBandCell, type IskBandInput } from '@/components/group-industry/projectIskBand'
-import type { Distribution, SellForecast, UnclaimedStockLine } from '@/stores/group-industry/types'
+import type { Distribution, SellForecast, SellForecastMarket, SellForecastProduct, UnclaimedStockLine } from '@/stores/group-industry/types'
 import { bomLineOf, stationQuantity, typeQuantities, TRITANIUM, ZYDRINE } from './projectFlowFixtures'
 
 const STRUCTURE_NAME = 'Perimeter - Tranquility Trade Hub'
@@ -42,6 +42,24 @@ function forecastOf(fields: Partial<SellForecast['totals']> = {}, structure: boo
       ...fields,
     },
   }
+}
+
+function marketOf(daysToSell: number | null): SellForecastMarket {
+  return { name: 'market', unitPrice: 100, coveragePercent: 100, feeRate: 0.02, netUnitPrice: 98, netRevenue: 980, daysToSell }
+}
+
+function productOf(typeId: number, structureDays: number | null | 'none', jitaDays: number | null): SellForecastProduct {
+  return {
+    typeId,
+    typeName: `Product ${typeId}`,
+    quantity: 10,
+    structure: structureDays === 'none' ? null : marketOf(structureDays),
+    jita: marketOf(jitaDays),
+  }
+}
+
+function slowForecastOf(products: SellForecastProduct[], structure: boolean = true, totals: Partial<SellForecast['totals']> = {}): SellForecast {
+  return { ...forecastOf(totals, structure), products }
 }
 
 function inputOf(fields: Partial<IskBandInput> = {}): IskBandInput {
@@ -193,6 +211,89 @@ describe('project ISK band', () => {
       })
 
       expect(cellOf(input, 'cashed').unsoldProductCount).toBe(1)
+    })
+  })
+
+  describe('slow sale', () => {
+    const JITA_NET_REVENUE = 19_330_000_000
+
+    function slowSaleOf(products: SellForecastProduct[], structure: boolean = true) {
+      const forecast = slowForecastOf(products, structure, { jitaNetRevenue: JITA_NET_REVENUE })
+      return cellOf(inputOf({ forecast }), 'expected').slowSale
+    }
+
+    it('warns when the sell structure takes 450 days while Jita takes 11 days', () => {
+      expect(slowSaleOf([productOf(1, 450, 11)])).toEqual({ structureDays: 450, jitaDays: 11, jitaNetRevenue: JITA_NET_REVENUE })
+    })
+
+    it('does not warn when the sell structure sells in 14 days exactly', () => {
+      expect(slowSaleOf([productOf(1, 14, 3)])).toBeNull()
+    })
+
+    it('warns when the sell structure takes just over 14 days', () => {
+      expect(slowSaleOf([productOf(1, 15, 3)])).toEqual({ structureDays: 15, jitaDays: 3, jitaNetRevenue: JITA_NET_REVENUE })
+    })
+
+    it('does not warn when the sell structure sells in 10 days', () => {
+      expect(slowSaleOf([productOf(1, 10, 2)])).toBeNull()
+    })
+
+    it('does not warn when Jita is slower than the sell structure', () => {
+      expect(slowSaleOf([productOf(1, 30, 40)])).toBeNull()
+    })
+
+    it('does not warn when Jita is exactly as slow as the sell structure', () => {
+      expect(slowSaleOf([productOf(1, 30, 30)])).toBeNull()
+    })
+
+    it('warns without a Jita figure when no Jita delay is known', () => {
+      expect(slowSaleOf([productOf(1, 450, null)])).toEqual({ structureDays: 450, jitaDays: null, jitaNetRevenue: JITA_NET_REVENUE })
+    })
+
+    it('keeps an unknown Jita net revenue as null', () => {
+      const forecast = slowForecastOf([productOf(1, 450, 11)], true, { jitaNetRevenue: null })
+
+      expect(cellOf(inputOf({ forecast }), 'expected').slowSale).toEqual({ structureDays: 450, jitaDays: 11, jitaNetRevenue: null })
+    })
+
+    it('takes the slowest product on each market', () => {
+      expect(slowSaleOf([productOf(1, 450, 5), productOf(2, 5, 11), productOf(3, 20, 8)])).toEqual({ structureDays: 450, jitaDays: 11, jitaNetRevenue: JITA_NET_REVENUE })
+    })
+
+    it('ignores products without a structure or without a known structure delay', () => {
+      expect(slowSaleOf([productOf(1, 'none', 4), productOf(2, null, 4), productOf(3, 20, 4)])).toEqual({ structureDays: 20, jitaDays: 4, jitaNetRevenue: JITA_NET_REVENUE })
+    })
+
+    it('does not warn when no structure delay is known', () => {
+      expect(slowSaleOf([productOf(1, null, 90), productOf(2, 'none', 90)])).toBeNull()
+    })
+
+    it('does not warn when the forecast has no product', () => {
+      expect(slowSaleOf([])).toBeNull()
+    })
+
+    it('does not warn when the project sells on Jita only, however slow Jita is', () => {
+      expect(slowSaleOf([productOf(1, 450, 60)], false)).toBeNull()
+    })
+
+    it('does not warn while the forecast is not available', () => {
+      expect(cellOf(inputOf({ forecast: null }), 'expected').slowSale).toBeNull()
+    })
+
+    it('is carried by no other cell, even once the sale is recorded', () => {
+      const forecast = slowForecastOf([productOf(1, 450, 11)])
+      const awaiting = buildIskBand(inputOf({ forecast })).cells.filter(cell => cell.key !== 'expected')
+      const sold = buildIskBand(inputOf({ forecast, distribution: distributionOf({ awaitingSales: false, netRevenue: 3_000 }) })).cells
+
+      expect(awaiting.map(cell => cell.slowSale)).toEqual([null, null, null])
+      expect(sold.map(cell => cell.slowSale)).toEqual([null, null, null, null])
+    })
+
+    it('is carried by no cell of a personal use project', () => {
+      const forecast = slowForecastOf([productOf(1, 450, 11)])
+      const cells = buildIskBand(inputOf({ forecast, personalUse: true, distribution: distributionOf({ costPerUnit: 250 }) })).cells
+
+      expect(cells.map(cell => cell.slowSale)).toEqual([null, null, null])
     })
   })
 

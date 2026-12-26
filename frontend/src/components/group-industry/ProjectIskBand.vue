@@ -45,6 +45,18 @@ function noteOf(cell: IskBandCell): string {
   }
 }
 
+function slowSaleNoteOf(cell: IskBandCell): string | null {
+  const slowSale = cell.slowSale
+  if (slowSale === null) return null
+  const headline = t('groupIndustry.iskBand.slowSale', { days: Math.ceil(slowSale.structureDays) })
+  if (slowSale.jitaNetRevenue === null) return headline
+  const amount = formatIsk(slowSale.jitaNetRevenue)
+  const jita = slowSale.jitaDays === null
+    ? t('groupIndustry.iskBand.slowSaleJita', { amount })
+    : t('groupIndustry.iskBand.slowSaleJitaDays', { amount, days: Math.ceil(slowSale.jitaDays) })
+  return `${headline}. ${jita}`
+}
+
 function valueClassOf(cell: IskBandCell): string[] {
   if (cell.amount === null) return ['text-slate-500']
   const classes: string[] = []
@@ -83,6 +95,7 @@ function valueClassOf(cell: IskBandCell): string[] {
         <template v-else>{{ formatIsk(cell.amount) }}</template>
       </div>
       <div class="text-xs text-slate-500">{{ noteOf(cell) }}</div>
+      <div v-if="slowSaleNoteOf(cell) !== null" data-testid="isk-band-slow-sale" class="text-xs text-amber-400">{{ slowSaleNoteOf(cell) }}</div>
     </div>
   </div>
 </template>
