@@ -23,6 +23,10 @@ class UnclaimedStockGuard
             throw new \DomainException('The unclaimed stock can only be drawn once the project is in progress.');
         }
 
+        if (!$project->hasUnclaimedStock()) {
+            throw new \DomainException('A solo project has no unclaimed stock: the container stock is the owner\'s own.');
+        }
+
         $containerQuantity = $this->containerFulfillment->of($project)->containerQuantityOf($line);
         if (null === $containerQuantity) {
             throw new \DomainException('The container stock of this project is unknown: the unclaimed stock cannot be drawn.');

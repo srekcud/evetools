@@ -230,6 +230,11 @@ class IndustryProject
         return true;
     }
 
+    public function hasUnclaimedStock(): bool
+    {
+        return !$this->isSoloProjectOf($this->owner);
+    }
+
     public function isSoleReviewingOwner(User $user): bool
     {
         if ($this->owner !== $user) {
