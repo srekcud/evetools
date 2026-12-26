@@ -19,6 +19,7 @@ class SdeImportService
     private const TYPES_FILE = 'types.jsonl';
     private const DOWNLOAD_TIMEOUT = 600;
     private const RELEASE_DATE_LOG_FORMAT = 'Y-m-d\TH:i:sp';
+    private const SDE_TABLES_SQL = "SELECT tablename FROM pg_tables WHERE schemaname = current_schema() AND tablename LIKE 'sde\\_%' ORDER BY tablename";
 
     public const VALID_SECTIONS = ['inventory', 'map', 'industry', 'dogma', 'reference', 'planetary'];
 
@@ -87,12 +88,25 @@ class SdeImportService
             throw $e;
         }
 
+        $this->analyzeSdeTables();
+
         $this->entityManager->clear();
 
         if ($importAll) {
             $this->notify($progressCallback, 'Cleaning up...');
             $this->cleanup();
         }
+    }
+
+    private function analyzeSdeTables(): void
+    {
+        $connection = $this->entityManager->getConnection();
+        $tables = $connection->fetchFirstColumn(self::SDE_TABLES_SQL);
+        if ($tables === []) {
+            return;
+        }
+
+        $connection->executeStatement('ANALYZE ' . implode(', ', array_map($connection->quoteSingleIdentifier(...), $tables)));
     }
 
     /**
