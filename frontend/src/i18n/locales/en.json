@@ -5300,6 +5300,8 @@
         "location_missing": "The job was synced before its locations were kept",
         "assets_not_synced": "Assets of the pilot not synced (expired token?)",
         "location_unresolved": "Location not found in the synced assets",
+        "corporation_division_hidden": "The container is in a corporation division you cannot see",
+        "other_corporation_container": "The container belongs to another corporation than the project owner's",
         "no_container_name": "The project has no container name",
         "owner_without_corporation": "The project owner has no corporation",
         "no_director": "No director connected to read the corporation assets",
