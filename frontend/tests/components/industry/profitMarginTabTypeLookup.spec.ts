@@ -19,6 +19,7 @@ vi.mock(import('@/services/api'), async importOriginal => ({
 const TYPE_LOOKUP_ENDPOINT = '/industry/types/'
 const PROFIT_MARGIN_ENDPOINT = '/industry/profit-margin/'
 const SETTINGS_ENDPOINT = '/industry/settings'
+const SUGGESTION_ENDPOINT_PREFIXES = ['/industry/projects', '/industry/opportunities']
 const TYPE_LOOKUP_FAILED_KEY = 'industry.margins.typeLookupFailed'
 
 const FEROX_TYPE_ID = 990001
@@ -113,7 +114,7 @@ function respondToMarginOf(typeId: number, outcome: ApiOutcome): void {
 function requestedEndpoints(): string[] {
   return vi.mocked(apiRequest).mock.calls
     .map(([endpoint]) => endpoint)
-    .filter(endpoint => endpoint !== SETTINGS_ENDPOINT)
+    .filter(endpoint => endpoint !== SETTINGS_ENDPOINT && !SUGGESTION_ENDPOINT_PREFIXES.some(prefix => endpoint.startsWith(prefix)))
 }
 
 function lookupRequests(): string[] {
