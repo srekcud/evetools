@@ -19,6 +19,7 @@ use App\Service\Industry\Project\ProjectContainerStock;
 use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
 use App\Service\Industry\Project\ProjectLineFulfillments;
 use App\Service\Industry\Project\ProjectStockNetting;
+use App\Service\Industry\Project\StartedJobConsumption;
 use App\Service\Industry\Project\StartedJobConsumptionReader;
 use App\Service\Memory\ReadScopeMemory;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -115,7 +116,7 @@ final class ProjectStockNettingTest extends TestCase
 
         $fulfillments = (new ProjectContainerFulfillment(
             $this->containerServiceAnswering(new ProjectContainerStock('no_director')),
-            $this->createStub(StartedJobConsumptionReader::class),
+            $this->readerOfNoStartedJob(),
             new ReadScopeMemory(),
             $stockNetting,
         ))->of($this->project);
@@ -172,16 +173,14 @@ final class ProjectStockNettingTest extends TestCase
         self::assertSame([5, 1_000, 500], [$nettedLines->runsOf($this->crystalliteAlloy), $nettedLines->requiredOf($this->crystalliteAlloy), $nettedLines->requiredOf($this->cobalt)]);
     }
 
-    public function testProjectWithoutContainerNameNeverAsksTheStockNettingNorTheConsumption(): void
+    public function testProjectWithoutContainerNameNeverAsksTheStockNetting(): void
     {
         $stockNetting = $this->createMock(ProjectStockNetting::class);
         $stockNetting->expects(self::never())->method('of');
-        $consumptionReader = $this->createMock(StartedJobConsumptionReader::class);
-        $consumptionReader->expects(self::never())->method('of');
 
         $fulfillments = (new ProjectContainerFulfillment(
             $this->containerServiceAnswering(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME)),
-            $consumptionReader,
+            $this->readerOfNoStartedJob(),
             new ReadScopeMemory(),
             $stockNetting,
         ))->of($this->project);
@@ -199,7 +198,7 @@ final class ProjectStockNettingTest extends TestCase
 
         $fulfillments = (new ProjectContainerFulfillment(
             $containerService,
-            $this->createStub(StartedJobConsumptionReader::class),
+            $this->readerOfNoStartedJob(),
             new ReadScopeMemory(),
             $this->stockNettingOf($projectService),
         ))->ofWithJobMaterialNeeds($this->project, [$this->crystalliteAlloy, $this->cobalt, $this->cadmium], null);
@@ -244,5 +243,13 @@ final class ProjectStockNettingTest extends TestCase
         $containerService->method('containerStockOf')->willReturn($stock);
 
         return $containerService;
+    }
+
+    private function readerOfNoStartedJob(): StartedJobConsumptionReader
+    {
+        $reader = $this->createStub(StartedJobConsumptionReader::class);
+        $reader->method('of')->willReturn(StartedJobConsumption::none());
+
+        return $reader;
     }
 }

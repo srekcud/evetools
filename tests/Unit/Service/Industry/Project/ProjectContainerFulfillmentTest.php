@@ -91,25 +91,66 @@ final class ProjectContainerFulfillmentTest extends TestCase
         self::assertSame(10, $fulfillments->fulfilledOf($line));
     }
 
-    #[Group('issue-1140')]
-    public function testUnreadableContainerStockNeverAsksTheConsumptionOfTheStartedJobs(): void
+    #[Group('issue-1784')]
+    public function testMaterialsConsumedByAStartedJobStillCoverTheLineWhenTheContainerStockIsUnreadable(): void
     {
-        $fulfillments = (new ProjectContainerFulfillment($this->containerService(new ProjectContainerStock('container_not_found')), $this->readerNeverAsked(), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject());
-        $line = $this->materialLine(self::CADMIUM, 'Cadmium', 1_000, 0);
+        $startedLine = $this->startedReactionLine();
+        $consumption = StartedJobConsumption::of([$startedLine], [self::lineId($startedLine) => [self::CADMIUM => self::CADMIUM_CONSUMED]]);
+        $fulfillments = (new ProjectContainerFulfillment($this->containerService(new ProjectContainerStock('container_not_found')), $this->readerAnswering($consumption), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject());
+        $line = $this->cadmiumLine(0);
 
         self::assertSame(ContainerStockState::Unknown, $fulfillments->stateOf($line));
-        self::assertSame(0, $fulfillments->fulfilledOf($line));
-        self::assertSame(1_000, $fulfillments->remainingOf($line));
+        self::assertNull($fulfillments->containerQuantityOf($line));
+        self::assertSame(self::CADMIUM_CONSUMED, $fulfillments->fulfilledOf($line));
+        self::assertSame(self::CADMIUM_REQUIRED - self::CADMIUM_CONSUMED, $fulfillments->remainingOf($line));
     }
 
-    #[Group('issue-1140')]
-    public function testProjectWithoutContainerNameNeverAsksTheConsumptionOfTheStartedJobs(): void
+    #[Group('issue-1784')]
+    public function testMaterialsConsumedByAStartedJobStillCoverTheLineWhenTheProjectHasNoContainerName(): void
     {
-        $fulfillments = (new ProjectContainerFulfillment($this->containerService(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME)), $this->readerNeverAsked(), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject());
-        $line = $this->materialLine(self::CADMIUM, 'Cadmium', 1_000, 0);
+        $startedLine = $this->startedReactionLine();
+        $consumption = StartedJobConsumption::of([$startedLine], [self::lineId($startedLine) => [self::CADMIUM => self::CADMIUM_CONSUMED]]);
+        $fulfillments = (new ProjectContainerFulfillment($this->containerService(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME)), $this->readerAnswering($consumption), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject());
+        $line = $this->cadmiumLine(0);
 
         self::assertSame(ContainerStockState::None, $fulfillments->stateOf($line));
         self::assertNull($fulfillments->containerQuantityOf($line));
+        self::assertSame(self::CADMIUM_CONSUMED, $fulfillments->fulfilledOf($line));
+        self::assertSame(self::CADMIUM_REQUIRED - self::CADMIUM_CONSUMED, $fulfillments->remainingOf($line));
+    }
+
+    #[Group('issue-1784')]
+    public function testUnknownConsumptionOfTheStartedJobsIsAnExplicitUnknownWhenTheProjectHasNoContainerName(): void
+    {
+        $fulfillments = (new ProjectContainerFulfillment($this->containerService(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME)), $this->readerAnswering(StartedJobConsumption::unknown()), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject());
+        $line = $this->cadmiumLine(500);
+
+        self::assertSame(ContainerStockState::Unknown, $fulfillments->state());
+        self::assertSame(ContainerStockState::Unknown, $fulfillments->stateOf($line));
+        self::assertSame(500, $fulfillments->fulfilledOf($line));
+    }
+
+    #[Group('issue-1784')]
+    public function testUnknownJobMaterialNeedsWithAStartedJobAreAnExplicitUnknownWhenTheProjectHasNoContainerName(): void
+    {
+        $startedLine = $this->startedReactionLine();
+        $line = $this->cadmiumLine(500);
+        $fulfillments = (new ProjectContainerFulfillment($this->containerService(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME)), $this->readerNeverAsked(), new ReadScopeMemory(), new NoStockNetting()))
+            ->ofWithJobMaterialNeeds(new IndustryProject(), [$startedLine, $line], null);
+
+        self::assertSame(ContainerStockState::Unknown, $fulfillments->stateOf($line));
+        self::assertSame(500, $fulfillments->fulfilledOf($line));
+    }
+
+    #[Group('issue-1784')]
+    public function testProjectWithoutContainerNameAndWithoutStartedJobKeepsItsContributions(): void
+    {
+        $fulfillments = $this->fulfillmentsOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME));
+        $line = $this->cadmiumLine(500);
+
+        self::assertSame(ContainerStockState::None, $fulfillments->stateOf($line));
+        self::assertSame(500, $fulfillments->fulfilledOf($line));
+        self::assertSame(self::CADMIUM_REQUIRED - 500, $fulfillments->remainingOf($line));
     }
 
     #[Group('issue-1140')]
@@ -192,8 +233,8 @@ final class ProjectContainerFulfillmentTest extends TestCase
         self::assertSame(800, $fulfillments->fulfilledOf($line));
     }
 
-    #[Group('issue-1140')]
-    public function testUnreadableContainerStockStaysUnknownWhateverTheJobMaterialNeeds(): void
+    #[Group('issue-1784')]
+    public function testUnreadableContainerStockStaysUnknownButTheJobMaterialNeedsStillCoverTheLine(): void
     {
         $startedLine = $this->startedReactionLine();
         $line = $this->cadmiumLine(500);
@@ -201,7 +242,8 @@ final class ProjectContainerFulfillmentTest extends TestCase
             ->ofWithJobMaterialNeeds(new IndustryProject(), [$startedLine, $line], [self::lineId($startedLine) => [self::CADMIUM => self::CADMIUM_CONSUMED]]);
 
         self::assertSame(ContainerStockState::Unknown, $fulfillments->stateOf($line));
-        self::assertSame(500, $fulfillments->fulfilledOf($line));
+        self::assertNull($fulfillments->containerQuantityOf($line));
+        self::assertSame(self::CADMIUM_CONSUMED, $fulfillments->fulfilledOf($line));
     }
 
     private function fulfillmentsOf(ProjectContainerStock $stock): ProjectLineFulfillments

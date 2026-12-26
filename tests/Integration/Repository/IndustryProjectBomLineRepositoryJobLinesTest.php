@@ -9,12 +9,16 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectJobMatch;
 use App\Repository\IndustryProjectBomLineRepository;
+use App\Repository\IndustryProjectParticipantRepository;
+use App\Tests\Integration\RecordsSqlQueries;
 use App\Tests\Integration\IntegrationTestCase;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('issue-1140')]
 final class IndustryProjectBomLineRepositoryJobLinesTest extends IntegrationTestCase
 {
+    use RecordsSqlQueries;
+
     private const int CADMIUM_REACTION = 16_647;
     private const int SABRE = 22_456;
     private const int TRITANIUM = 34;
@@ -58,6 +62,28 @@ final class IndustryProjectBomLineRepositoryJobLinesTest extends IntegrationTest
             array_map(static fn (IndustryProjectJobMatch $match): array => [$match->getEsiJobId(), $match->getStatus(), $match->getRuns()], $cadmiumMatches),
         );
         self::assertSame([1_140_303], array_map(static fn (IndustryProjectJobMatch $match): int => $match->getEsiJobId(), $linesByTypeId[self::SABRE]->getJobMatches()->toArray()));
+    }
+
+    #[Group('issue-1784')]
+    public function testJobLinesWhoseMatchesAreAlreadyLoadedAreReturnedWithoutAnotherQuery(): void
+    {
+        $project = $this->createProject('Sabre run');
+        $this->addJobLine($project, self::CADMIUM_REACTION, 'component', 'reaction', 33, [[1_784_301, CachedIndustryJob::STATUS_ACTIVE, 20]]);
+        $this->addJobLine($project, self::SABRE, 'final', 'manufacturing', 5, []);
+        $this->addJobLine($project, self::SABRE_BLUEPRINT, 'blueprint', 'copy', 1, [[1_784_302, CachedIndustryJob::STATUS_ACTIVE, 1]]);
+        $this->flushAndClear();
+        $loadedProject = $this->em->find(IndustryProject::class, $project->getId());
+        self::getContainer()->get(IndustryProjectParticipantRepository::class)->loadBomLineCollections([$loadedProject], ['jobMatches']);
+
+        $lines = [];
+        $queries = $this->sqlExecutedDuring(function () use (&$lines, $loadedProject): void {
+            $lines = $this->repository->findJobLinesWithMatchesByProject($loadedProject);
+        });
+
+        self::assertSame([], $queries);
+        $typeIds = array_map(static fn (IndustryProjectBomLine $line): int => $line->getTypeId(), $lines);
+        sort($typeIds);
+        self::assertSame([self::CADMIUM_REACTION, self::SABRE], $typeIds);
     }
 
     private function createProject(string $name): IndustryProject

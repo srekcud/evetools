@@ -39,14 +39,15 @@ final readonly class ProjectLineFulfillments
 
     public function fulfilledOf(IndustryProjectBomLine $line): int
     {
-        $containerQuantity = $this->containerQuantityOf($line);
-        if (null === $containerQuantity) {
+        if (!$line->isPurchasable()) {
             return $line->getFulfilledQuantity();
         }
 
+        $containerQuantity = $this->containerQuantityOf($line);
         $consumedQuantity = QuantitiesByTypeId::quantityOf($this->consumedQuantitiesByTypeId, $line->getTypeId());
+        $stockQuantity = null === $containerQuantity ? $consumedQuantity : $containerQuantity + $consumedQuantity;
 
-        return max($line->getFulfilledQuantity(), min($containerQuantity + $consumedQuantity, $this->requiredOf($line)));
+        return max($line->getFulfilledQuantity(), min($stockQuantity, $this->requiredOf($line)));
     }
 
     public function receivedQuantityOf(IndustryProjectBomLine $line): ?int

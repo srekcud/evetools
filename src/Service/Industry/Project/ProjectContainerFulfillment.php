@@ -52,18 +52,20 @@ class ProjectContainerFulfillment
     {
         $stock = $this->containerService->containerStockOf($project);
 
-        if (null !== $stock->unknownReason) {
-            return ProjectContainerService::REASON_NO_CONTAINER_NAME === $stock->unknownReason
-                ? ProjectLineFulfillments::none()
-                : new ProjectLineFulfillments(ContainerStockState::Unknown);
-        }
-
         $consumption = $consumptionOfStartedJobs();
         if ($consumption->isUnknown()) {
             return new ProjectLineFulfillments(ContainerStockState::Unknown);
         }
 
         $consumedQuantitiesByTypeId = $consumption->quantitiesByTypeId();
+
+        if (null !== $stock->unknownReason) {
+            return new ProjectLineFulfillments(
+                ProjectContainerService::REASON_NO_CONTAINER_NAME === $stock->unknownReason ? ContainerStockState::None : ContainerStockState::Unknown,
+                [],
+                $consumedQuantitiesByTypeId,
+            );
+        }
 
         return new ProjectLineFulfillments(
             ContainerStockState::Known,

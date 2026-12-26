@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProject;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\PersistentCollection;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Uid\Uuid;
 
@@ -15,6 +16,8 @@ use Symfony\Component\Uid\Uuid;
  */
 class IndustryProjectBomLineRepository extends ServiceEntityRepository
 {
+    private const array JOB_GROUPS_WITH_MATCHES = ['component', 'final'];
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, IndustryProjectBomLine::class);
@@ -41,6 +44,14 @@ class IndustryProjectBomLineRepository extends ServiceEntityRepository
      */
     public function findJobLinesWithMatchesByProject(IndustryProject $project): array
     {
+        $loadedJobLines = array_values(array_filter(
+            $project->getBomItems()->toArray(),
+            static fn (IndustryProjectBomLine $line): bool => $line->isJob() && \in_array($line->getJobGroup(), self::JOB_GROUPS_WITH_MATCHES, true),
+        ));
+        if (self::haveJobMatchesLoaded($loadedJobLines)) {
+            return $loadedJobLines;
+        }
+
         return $this->createQueryBuilder('line')
             ->addSelect('jobMatch')
             ->leftJoin('line.jobMatches', 'jobMatch')
@@ -48,11 +59,26 @@ class IndustryProjectBomLineRepository extends ServiceEntityRepository
             ->andWhere('line.isJob = true')
             ->andWhere('line.jobGroup IN (:jobGroups)')
             ->setParameter('project', $project)
-            ->setParameter('jobGroups', ['component', 'final'])
+            ->setParameter('jobGroups', self::JOB_GROUPS_WITH_MATCHES)
             ->orderBy('line.id', 'ASC')
             ->addOrderBy('jobMatch.esiJobId', 'ASC')
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * @param list<IndustryProjectBomLine> $jobLines
+     */
+    private static function haveJobMatchesLoaded(array $jobLines): bool
+    {
+        foreach ($jobLines as $line) {
+            $jobMatches = $line->getJobMatches();
+            if ($jobMatches instanceof PersistentCollection && !$jobMatches->isInitialized()) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function loadJobMatchesOfProject(IndustryProject $project): void

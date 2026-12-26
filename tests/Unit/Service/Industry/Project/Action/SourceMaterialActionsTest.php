@@ -98,6 +98,24 @@ final class SourceMaterialActionsTest extends TestCase
         self::assertSame([[self::PYERITE_TYPE_ID, 600]], $this->typeIdsWithQuantities($actions));
     }
 
+    #[Group('issue-1784')]
+    public function testRemainingQuantityCountsWhatStartedJobsConsumedWhateverTheContainerState(): void
+    {
+        $viewer = $this->pilot();
+        $project = $this->workshopProject('Hecate batch', ProjectStatus::InProgress, $viewer);
+        $this->materialOf($project, self::PYERITE_TYPE_ID, 'Pyerite', 1_000, 0);
+        $this->materialOf($project, self::ZYDRINE_TYPE_ID, 'Zydrine', 50, 0);
+        $this->materialOf($project, self::TRITANIUM_TYPE_ID, 'Tritanium', 700, 0);
+
+        foreach ([ContainerStockState::None, ContainerStockState::Unknown] as $state) {
+            $this->fulfillments = new ProjectLineFulfillments($state, [], [self::PYERITE_TYPE_ID => 400, self::ZYDRINE_TYPE_ID => 50]);
+
+            $actions = $this->sourceMaterialActions()->actionsOf($project, $viewer);
+
+            self::assertSame([[self::TRITANIUM_TYPE_ID, 700], [self::PYERITE_TYPE_ID, 600]], $this->typeIdsWithQuantities($actions), $state->value);
+        }
+    }
+
     public function testLinesAlreadyCoveredByTheLineOrByTheContainersEmitNothing(): void
     {
         $viewer = $this->pilot();
