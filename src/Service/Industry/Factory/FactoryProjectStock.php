@@ -72,7 +72,7 @@ final readonly class FactoryProjectStock
                 if ($quantity > 0) {
                     $lines[] = new FactoryProjectStockLine(
                         $project->getId()->toRfc4122(),
-                        $project->getName(),
+                        $project->getDisplayName(),
                         $project->getStatus()->value,
                         $typeId,
                         $typeNames[$typeId],

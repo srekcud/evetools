@@ -9,6 +9,7 @@ use App\ApiResource\Industry\Project\IndustryActionResource;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\IndustryProjectProduct;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -169,6 +170,16 @@ final class IndustryActionsProviderTest extends TestCase
             ]],
             array_map('get_object_vars', $entries),
         );
+    }
+
+    #[Group('issue-1795')]
+    public function testUnnamedProjectIsNamedByItsProductsInTheWorkshopQueue(): void
+    {
+        $unnamedBatch = $this->ownedProject(null, ProjectStatus::Draft);
+        $unnamedBatch->addItem((new IndustryProjectProduct())->setTypeId(34_328)->setTypeName('Nomad')->setRuns(3));
+        $this->memberOfProjects($unnamedBatch);
+
+        self::assertSame(['3x Nomad'], array_map(static fn (IndustryActionResource $entry): ?string => $entry->projectName, $this->provide()));
     }
 
     public function testManagerOfADraftIsAskedToStartTheProjectAndTheUnnamedProjectKeepsAnAbsentName(): void

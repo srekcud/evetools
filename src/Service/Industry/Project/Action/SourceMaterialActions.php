@@ -41,7 +41,7 @@ final readonly class SourceMaterialActions implements ProjectActionSource
 
             $actions[] = new PlacedAction(
                 $project->getId()->toRfc4122(),
-                $project->getName(),
+                $project->getDisplayName(),
                 PlacedActionCode::SourceMaterial,
                 $line->getId()->toRfc4122(),
                 $line->getTypeId(),

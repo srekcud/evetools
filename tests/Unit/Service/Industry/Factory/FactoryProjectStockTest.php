@@ -8,6 +8,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\IndustryProjectProduct;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -161,6 +162,18 @@ final class FactoryProjectStockTest extends TestCase
         $lines = $this->factoryProjectStock()->of($this->user);
 
         self::assertSame(['Ishtar batch|37|reserved|90'], $this->describe($lines));
+    }
+
+    #[Group('issue-1795')]
+    public function testProjectWithAnEmptyNameIsNamedByItsProductsOnItsStockLines(): void
+    {
+        $project = $this->project('', ProjectStatus::Completed);
+        $project->addItem((new IndustryProjectProduct())->setTypeId(34_328)->setTypeName('Nomad')->setRuns(3));
+        $this->contribute($project, $this->materialLine($project, self::TRITANIUM, 'Tritanium', 100), 100);
+
+        $lines = $this->factoryProjectStock()->of($this->user);
+
+        self::assertSame(['3x Nomad|34|consumed|100'], $this->describe($lines));
     }
 
     public function testUserWithoutAcceptedProjectHasNoStock(): void

@@ -23,7 +23,7 @@ final readonly class ReviewJoinRequestActions implements ProjectActionSource
 
         return [new PlacedAction(
             $project->getId()->toRfc4122(),
-            $project->getName(),
+            $project->getDisplayName(),
             PlacedActionCode::ReviewJoinRequests,
             null,
             null,

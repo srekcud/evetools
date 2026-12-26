@@ -64,7 +64,7 @@ final readonly class LaunchJobActions implements ProjectActionSource
             $line = $candidate['line'];
             $actions[] = new PlacedAction(
                 $project->getId()->toRfc4122(),
-                $project->getName(),
+                $project->getDisplayName(),
                 PlacedActionCode::LaunchJob,
                 $line->getId()->toRfc4122(),
                 $line->getTypeId(),

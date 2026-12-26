@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Service\Industry\Project\Action;
 
 use App\Entity\IndustryProject;
+use App\Entity\IndustryProjectProduct;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ParticipantRole;
@@ -59,6 +60,20 @@ final class ReviewActionsTest extends TestCase
             [new PlacedAction($project->getId()->toRfc4122(), 'Ishtar batch', PlacedActionCode::ReviewContributions, null, null, null, 1, ActionPlace::anywhere())],
             $actions,
         );
+    }
+
+    #[Group('issue-1795')]
+    public function testUnnamedProjectIsNamedByItsProductsOnTheActionsToDo(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject(null, ProjectStatus::InProgress, $owner);
+        $project->addItem((new IndustryProjectProduct())->setTypeId(34_328)->setTypeName('Nomad')->setRuns(3));
+        $this->membershipOf($project, $owner, ParticipantRole::Owner, ParticipantStatus::Accepted);
+        $this->membershipOf($project, $this->pilot(), ParticipantRole::Member, ParticipantStatus::Pending);
+
+        $actions = (new ReviewJoinRequestActions())->actionsOf($project, $owner);
+
+        self::assertSame(['3x Nomad'], array_map(static fn (PlacedAction $action): ?string => $action->projectName, $actions));
     }
 
     public function testSimpleMemberIsNeverAskedToReviewAnything(): void
