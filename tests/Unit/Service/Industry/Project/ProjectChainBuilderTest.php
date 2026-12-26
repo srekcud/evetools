@@ -63,6 +63,9 @@ final class ProjectChainBuilderTest extends TestCase
     private const string SECOND_COMPONENT_LINE_ID = '01970000-0000-7000-8000-000000000000';
     private const string ORPHAN_COMPONENT_LINE_ID = '01970000-0000-7000-8000-000000000007';
     private const string SALE_NODE_ID = 'sale';
+    private const string SHARED_CARBONIDE_LINE_ID = '01970000-0000-7000-8000-0000000017a1';
+    private const string SHARED_PHOTONIC_LINE_ID = '01970000-0000-7000-8000-0000000017a2';
+    private const string SHARED_ALLOY_LINE_ID = '01970000-0000-7000-8000-0000000017a3';
 
     private const string OSTINGELE_RAITARU_ID = '01970000-0000-7000-8000-0000000000a1';
     private const string DELETED_STRUCTURE_ID = '01970000-0000-7000-8000-0000000000a2';
@@ -845,6 +848,53 @@ final class ProjectChainBuilderTest extends TestCase
         );
     }
 
+    #[Group('issue-1744')]
+    public function testEveryConsumerOfAnUnfinishedSharedIntermediateIsBlockedNotOnlyItsFirstConsumer(): void
+    {
+        [$carbonide, $photonic, $alloy] = $this->sharedIntermediateLines();
+
+        $chain = $this->chainOf([$this->product, $photonic, $carbonide, $alloy]);
+
+        self::assertSame(
+            ['todo', 'blocked', 'blocked', 'blocked'],
+            [
+                $this->node($chain, self::SHARED_ALLOY_LINE_ID)->status,
+                $this->node($chain, self::SHARED_PHOTONIC_LINE_ID)->status,
+                $this->node($chain, self::SHARED_CARBONIDE_LINE_ID)->status,
+                $this->node($chain, self::PRODUCT_LINE_ID)->status,
+            ],
+        );
+    }
+
+    #[Group('issue-1744')]
+    public function testConsumerOfASharedIntermediateIsNoLongerBlockedOnceItsProducerIsDone(): void
+    {
+        [$carbonide, $photonic, $alloy] = $this->sharedIntermediateLines();
+        $this->markStep($alloy, BomLineMarkState::Done, 10);
+
+        $chain = $this->chainOf([$this->product, $photonic, $carbonide, $alloy]);
+
+        self::assertSame(
+            ['done', 'todo', 'todo'],
+            [
+                $this->node($chain, self::SHARED_ALLOY_LINE_ID)->status,
+                $this->node($chain, self::SHARED_PHOTONIC_LINE_ID)->status,
+                $this->node($chain, self::SHARED_CARBONIDE_LINE_ID)->status,
+            ],
+        );
+    }
+
+    #[Group('issue-1744')]
+    public function testConsumerOfAnUnfinishedSharedIntermediateAlreadyRunningStaysActive(): void
+    {
+        [$carbonide, $photonic, $alloy] = $this->sharedIntermediateLines();
+        $this->markStep($carbonide, BomLineMarkState::Launched, 5);
+
+        $chain = $this->chainOf([$this->product, $photonic, $carbonide, $alloy]);
+
+        self::assertSame('active', $this->node($chain, self::SHARED_CARBONIDE_LINE_ID)->status);
+    }
+
     public function testMaterialsHaveNoLevelWhenThePlanCouldNotBeComputed(): void
     {
         $chain = $this->chainWithNeeds($this->hammerheadLines(), null);
@@ -1041,6 +1091,23 @@ final class ProjectChainBuilderTest extends TestCase
     private static function lineIdOf(IndustryProjectBomLine $line): string
     {
         return $line->getId()->toRfc4122();
+    }
+
+    /**
+     * @return array{IndustryProjectBomLine, IndustryProjectBomLine, IndustryProjectBomLine}
+     */
+    private function sharedIntermediateLines(): array
+    {
+        $carbonide = $this->jobLine(self::SHARED_CARBONIDE_LINE_ID, self::CRYSTALLINE_CARBONIDE, 'Crystalline Carbonide', 'component', 'manufacturing', 10, 10, 20, self::HAMMERHEAD_II);
+        $photonic = $this->jobLine(self::SHARED_PHOTONIC_LINE_ID, self::PHOTONIC_METAMATERIALS, 'Photonic Metamaterials', 'component', 'manufacturing', 10, 10, 20, self::HAMMERHEAD_II);
+        $alloy = $this->jobLine(self::SHARED_ALLOY_LINE_ID, self::CRYSTALLITE_ALLOY, 'Crystallite Alloy', 'component', 'manufacturing', 10, 10, 20, self::PHOTONIC_METAMATERIALS);
+        $this->producedIngredientsByTypeId = [
+            self::HAMMERHEAD_II => [self::PHOTONIC_METAMATERIALS, self::CRYSTALLINE_CARBONIDE],
+            self::PHOTONIC_METAMATERIALS => [self::CRYSTALLITE_ALLOY],
+            self::CRYSTALLINE_CARBONIDE => [self::CRYSTALLITE_ALLOY],
+        ];
+
+        return [$carbonide, $photonic, $alloy];
     }
 
     private function chainOfHammerheads(array $contributions = [], array $sales = [], array $structureNamesById = []): ProjectChain
