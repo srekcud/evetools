@@ -104,7 +104,7 @@ class IndustryActionsProvider implements ProviderInterface
 
         $resource = new IndustryActionResource();
         $resource->projectId = $project->getId()->toRfc4122();
-        $resource->projectName = $project->getName();
+        $resource->projectName = $project->getDisplayName();
         $resource->code = self::PRICE_ALERT_CODE;
         $resource->blocked = false;
         $resource->tab = self::PRICE_ALERT_TAB;
@@ -127,7 +127,7 @@ class IndustryActionsProvider implements ProviderInterface
 
         $resource = new IndustryActionResource();
         $resource->projectId = $project->getId()->toRfc4122();
-        $resource->projectName = $project->getName();
+        $resource->projectName = $project->getDisplayName();
         $resource->code = self::UNDERCUT_ORDER_CODE;
         $resource->blocked = false;
         $resource->tab = self::PRICE_ALERT_TAB;
@@ -157,7 +157,7 @@ class IndustryActionsProvider implements ProviderInterface
             return null;
         }
 
-        return new ActionQueueEntry($project->getId()->toRfc4122(), $project->getName(), $nextAction);
+        return new ActionQueueEntry($project->getId()->toRfc4122(), $project->getDisplayName(), $nextAction);
     }
 
     private function toResource(ActionQueueEntry $entry): IndustryActionResource

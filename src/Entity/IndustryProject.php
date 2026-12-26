@@ -339,6 +339,30 @@ class IndustryProject
         return $this->name;
     }
 
+    public function getDisplayName(): ?string
+    {
+        if (null !== $this->name && '' !== trim($this->name)) {
+            return $this->name;
+        }
+
+        $runsByType = [];
+        $typeNames = [];
+        foreach ($this->items as $item) {
+            $runsByType[$item->getTypeId()] = ($runsByType[$item->getTypeId()] ?? 0) + $item->getRuns();
+            $typeNames[$item->getTypeId()] ??= $item->getTypeName();
+        }
+
+        if ([] === $runsByType) {
+            return null;
+        }
+
+        $firstTypeId = array_key_first($runsByType);
+        $label = sprintf('%sx %s', number_format($runsByType[$firstTypeId]), $typeNames[$firstTypeId]);
+        $otherTypeCount = \count($runsByType) - 1;
+
+        return 0 === $otherTypeCount ? $label : sprintf('%s +%d', $label, $otherTypeCount);
+    }
+
     public function setName(?string $name): static
     {
         $this->name = $name;
