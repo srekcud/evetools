@@ -7,6 +7,9 @@ namespace App\Service\Industry;
 use App\Entity\User;
 use App\Industry\Application\CourierHub;
 use App\Industry\Domain\ActivityKind;
+use App\Industry\Domain\CharacterSkills;
+use App\Industry\Domain\MissingSkillsRule;
+use App\Industry\Domain\SkillCoverage;
 use App\Enum\IndustryActivityType;
 use App\Repository\CachedCharacterSkillRepository;
 use App\Repository\CachedStructureRepository;
@@ -157,7 +160,7 @@ class BatchProfitScannerService
      * profitPerUnit and iskPerDay are null, unknownReason and missingPriceTypeIds explain why.
      * Products with a known cost are ranked first, by iskPerDay descending.
      *
-     * @return list<array{typeId: int, typeName: string|null, groupName: string, categoryLabel: string, marginPercent: float|null, profitPerUnit: float|null, dailyVolume: float|null, iskPerDay: float|null, materialCost: float|null, importCost: float|null, exportCost: float|null, sellPrice: float|null, meUsed: int, activityType: string, isFactionBlueprint: bool, bpcCostPerRun: float|null, hasAllSkills: bool, missingSkillCount: int, unknownReason: string|null, unknownReasonStructureId: string|null, missingPriceTypeIds: list<int>, blueprintTypeId: int, outputPerRun: int, unitCost: float|null, teUsed: int, priceSources: array{materials: array{market: string, side: string, method: string, coveragePercent: ?float}, sale: array{market: string, side: string, method: string, coveragePercent: ?float}, assumptions: array{runs: int, materialEfficiency: int}}}>
+     * @return list<array{typeId: int, typeName: string|null, groupName: string, categoryLabel: string, marginPercent: float|null, profitPerUnit: float|null, dailyVolume: float|null, iskPerDay: float|null, materialCost: float|null, importCost: float|null, exportCost: float|null, sellPrice: float|null, meUsed: int, activityType: string, isFactionBlueprint: bool, bpcCostPerRun: float|null, hasAllSkills: bool, missingSkillCount: int, unknownSkillCount: int, unknownSkillCount: int, unknownReason: string|null, unknownReasonStructureId: string|null, missingPriceTypeIds: list<int>, blueprintTypeId: int, outputPerRun: int, unitCost: float|null, teUsed: int, priceSources: array{materials: array{market: string, side: string, method: string, coveragePercent: ?float}, sale: array{market: string, side: string, method: string, coveragePercent: ?float}, assumptions: array{runs: int, materialEfficiency: int}}}>
      */
     public function scan(
         ?string $category,
@@ -215,7 +218,7 @@ class BatchProfitScannerService
                 foreach ($skills as $skillId => $skill) {
                     $charSkills[$skillId] = $skill->getLevel();
                 }
-                $userSkillsByCharacter[] = $charSkills;
+                $userSkillsByCharacter[] = [] === $charSkills ? CharacterSkills::neverSynchronised() : CharacterSkills::synchronised($charSkills);
             }
 
             $allBpIds = array_unique(array_map(fn (array $p) => $p['blueprintTypeId'], $filteredProducts));
@@ -461,6 +464,8 @@ class BatchProfitScannerService
                 ? ($isReaction ? $reactionStructure : $manufacturingStructure)?->id
                 : null;
 
+            $skillCoverage = $this->skillCoverageOf($blueprintTypeId, $requiredSkillsByBlueprint, $userSkillsByCharacter);
+
             $results[] = [
                 'typeId' => $typeId,
                 'typeName' => $typeNames[$typeId] ?? null,
@@ -478,8 +483,9 @@ class BatchProfitScannerService
                 'activityType' => $activityType,
                 'isFactionBlueprint' => isset($factionBlueprintIds[$blueprintTypeId]),
                 'bpcCostPerRun' => $bpcCostPerRun,
-                'hasAllSkills' => $this->checkSkills($blueprintTypeId, $requiredSkillsByBlueprint, $userSkillsByCharacter),
-                'missingSkillCount' => $this->countMissingSkills($blueprintTypeId, $requiredSkillsByBlueprint, $userSkillsByCharacter),
+                'hasAllSkills' => null === $skillCoverage || $skillCoverage->isCovered(),
+                'missingSkillCount' => null === $skillCoverage ? 0 : $skillCoverage->knownMissingCount(),
+                'unknownSkillCount' => null === $skillCoverage ? 0 : $skillCoverage->unknownCount(),
                 'unknownReason' => $unknownReason,
                 'unknownReasonStructureId' => $unknownReasonStructureId,
                 'missingPriceTypeIds' => array_keys($missingPriceTypeIds),
@@ -743,60 +749,17 @@ class BatchProfitScannerService
     }
 
     /**
-     * Check if at least one character has all required skills for a blueprint.
-     *
      * @param array<int, list<array{skillId: int, level: int}>> $requiredSkillsByBlueprint
-     * @param list<array<int, int>> $userSkillsByCharacter
+     * @param list<CharacterSkills> $userSkillsByCharacter
      */
-    private function checkSkills(int $blueprintTypeId, array $requiredSkillsByBlueprint, array $userSkillsByCharacter): bool
+    private function skillCoverageOf(int $blueprintTypeId, array $requiredSkillsByBlueprint, array $userSkillsByCharacter): ?SkillCoverage
     {
         $required = $requiredSkillsByBlueprint[$blueprintTypeId] ?? [];
-        if (empty($required) || empty($userSkillsByCharacter)) {
-            return true;
+        if ([] === $required) {
+            return null;
         }
 
-        foreach ($userSkillsByCharacter as $charSkills) {
-            $hasAll = true;
-            foreach ($required as $req) {
-                if (($charSkills[$req['skillId']] ?? 0) < $req['level']) {
-                    $hasAll = false;
-                    break;
-                }
-            }
-            if ($hasAll) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * Count missing skills across the best character for a blueprint.
-     *
-     * @param array<int, list<array{skillId: int, level: int}>> $requiredSkillsByBlueprint
-     * @param list<array<int, int>> $userSkillsByCharacter
-     */
-    private function countMissingSkills(int $blueprintTypeId, array $requiredSkillsByBlueprint, array $userSkillsByCharacter): int
-    {
-        $required = $requiredSkillsByBlueprint[$blueprintTypeId] ?? [];
-        if (empty($required) || empty($userSkillsByCharacter)) {
-            return 0;
-        }
-
-        // Find the character with the fewest missing skills
-        $bestMissing = \PHP_INT_MAX;
-        foreach ($userSkillsByCharacter as $charSkills) {
-            $missing = 0;
-            foreach ($required as $req) {
-                if (($charSkills[$req['skillId']] ?? 0) < $req['level']) {
-                    $missing++;
-                }
-            }
-            $bestMissing = min($bestMissing, $missing);
-        }
-
-        return $bestMissing === \PHP_INT_MAX ? 0 : $bestMissing;
+        return MissingSkillsRule::bestCoverage($required, $userSkillsByCharacter);
     }
 
     /**

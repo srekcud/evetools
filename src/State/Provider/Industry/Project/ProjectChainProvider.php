@@ -13,6 +13,7 @@ use App\Entity\User;
 use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Industry\Project\ChainBlueprintNames;
+use App\Service\Industry\Project\ChainSkillGaps;
 use App\Service\Industry\Project\JobInstallerName;
 use App\Service\Industry\Project\ProjectChainLoader;
 use App\Service\Industry\Project\ProjectChainNode;
@@ -35,6 +36,7 @@ final readonly class ProjectChainProvider implements ProviderInterface
         private ProjectChainLoader $chainLoader,
         private ChainBlueprintNames $blueprintNames,
         private ProjectJobLocationResolver $jobLocationResolver,
+        private ChainSkillGaps $skillGaps,
     ) {
     }
 
@@ -63,6 +65,7 @@ final readonly class ProjectChainProvider implements ProviderInterface
         $chain = $this->chainLoader->load($project, $bomLines);
 
         $blueprintNameByNodeId = $this->blueprintNames->of($chain->nodes);
+        $skillGapsByNodeId = $this->skillGaps->of($project, $chain->nodes);
 
         $locationsByJobId = $this->accessChecker->isAdminOrOwner($user, $project)
             ? $this->jobLocationResolver->locationsOf($project, $this->jobMatchesOf($bomLines))
@@ -74,7 +77,7 @@ final readonly class ProjectChainProvider implements ProviderInterface
             static fn (ProjectChainNode $node): ProjectChainNode => $node->withJobs(array_map(
                 static fn (array $job): array => [...$job, 'characterName' => JobInstallerName::seenBy($job['characterName'], $project, $user), 'locations' => $locationsByJobId[$job['esiJobId']] ?? null],
                 $node->jobs,
-            ))->withPlannedCopyDurationSeenBy($project->getOwner(), $user)->withBlueprintName($blueprintNameByNodeId[$node->id] ?? null),
+            ))->withPlannedCopyDurationSeenBy($project->getOwner(), $user)->withBlueprintName($blueprintNameByNodeId[$node->id] ?? null)->withSkillGaps($skillGapsByNodeId[$node->id] ?? []),
             $chain->nodes,
         );
 

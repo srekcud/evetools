@@ -113,7 +113,7 @@ describe('BatchScanTab', () => {
     return {
       typeId, typeName, groupName: 'Frigate', categoryLabel: 'T1 Ships', marginPercent, profitPerUnit: 600_000, dailyVolume: 120, iskPerDay,
       materialCost: 4_000_000, importCost: 2_450, exportCost: 0, sellPrice: 5_000_000, meUsed: 10, teUsed: 20, activityType: 'manufacturing', isFactionBlueprint: false,
-      bpcCostPerRun: null, hasAllSkills: true, missingSkillCount: 0, unknownReason: null, unknownReasonStructureId: null, missingPriceTypeIds: [],
+      bpcCostPerRun: null, hasAllSkills: true, missingSkillCount: 0, unknownSkillCount: 0, unknownReason: null, unknownReasonStructureId: null, missingPriceTypeIds: [],
     }
   }
 

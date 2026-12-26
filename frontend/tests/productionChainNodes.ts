@@ -8,6 +8,7 @@ export function chainNode(overrides: Partial<ChainNode>): ChainNode {
     typeId: 0,
     typeName: '',
     blueprintName: null,
+    skillGaps: [],
     activity: null,
     runs: null,
     meLevel: null,

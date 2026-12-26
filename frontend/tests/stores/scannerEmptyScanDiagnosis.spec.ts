@@ -32,7 +32,7 @@ const RIFTER_WITHOUT_DAILY_VOLUME: BatchScanItem = {
   isFactionBlueprint: false,
   bpcCostPerRun: null,
   hasAllSkills: true,
-  missingSkillCount: 0,
+  missingSkillCount: 0, unknownSkillCount: 0,
   unknownReason: 'missing_daily_volume',
   unknownReasonStructureId: null,
   missingPriceTypeIds: [],

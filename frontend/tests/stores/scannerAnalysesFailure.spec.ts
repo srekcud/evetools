@@ -88,7 +88,7 @@ function scanItem(typeId: number, typeName: string, marginPercent: number, daily
     isFactionBlueprint: false,
     bpcCostPerRun: null,
     hasAllSkills: true,
-    missingSkillCount: 0,
+    missingSkillCount: 0, unknownSkillCount: 0,
     unknownReason: null,
     unknownReasonStructureId: null,
     missingPriceTypeIds: [],

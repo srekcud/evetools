@@ -1850,7 +1850,8 @@
         "favorites": "Favoris",
         "addFavorite": "Ajouter aux favoris",
         "removeFavorite": "Retirer des favoris",
-        "missingSkills": "{count} compétence(s) manquante(s)"
+        "missingSkills": "{count} compétence(s) manquante(s)",
+        "unknownSkills": "{count} compétence(s) inconnue(s) : les compétences d'un personnage n'ont jamais été synchronisées"
       },
       "buyVsBuild": {
         "title": "Acheter ou fabriquer",
@@ -4694,6 +4695,11 @@
       "copyCount": {
         "label": "× {count}",
         "title": "{count} copies identiques regroupées en une ligne"
+      },
+      "skillGaps": {
+        "title": "Aucun personnage du projet ne peut lancer cette étape : compétences manquantes",
+        "item": "{skill} {required} (niveau actuel : {held})",
+        "itemUnknown": "{skill} {required} (niveau actuel : inconnu)"
       },
       "plannedCopyDuration": {
         "plannedTotal": "Prévue : {duration} pour {count} copies",

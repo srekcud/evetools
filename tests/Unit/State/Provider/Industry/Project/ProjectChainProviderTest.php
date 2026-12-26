@@ -40,6 +40,11 @@ use App\Entity\Sde\InvType;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Service\Industry\Project\ChainBlueprintNames;
+use App\Service\Industry\Project\ChainSkillGaps;
+use App\Tests\Unit\Service\Industry\Project\InMemoryChainSkillHolders;
+use App\Industry\Application\InventionCatalog;
+use App\Industry\Domain\CharacterSkills;
+use App\Repository\Sde\IndustryActivitySkillRepository;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\PlanningBlueprintNames;
 use App\Service\Industry\Project\ProjectChainBuilder;
@@ -246,6 +251,7 @@ final class ProjectChainProviderTest extends TestCase
             $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
+            $this->chainSkillGaps(),
         );
 
         $chain = $provider->provide(new Get(), ['projectId' => $this->project->getId()->toRfc4122()]);
@@ -274,6 +280,7 @@ final class ProjectChainProviderTest extends TestCase
             $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(null, [34 => 1_000]))),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
+            $this->chainSkillGaps(),
         );
 
         $chain = $provider->provide(new Get(), ['projectId' => $this->project->getId()->toRfc4122()]);
@@ -311,6 +318,7 @@ final class ProjectChainProviderTest extends TestCase
             $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory()), $containerFulfillment),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
+            $this->chainSkillGaps(),
         );
 
         $chain = $provider->provide(new Get(), ['projectId' => $this->project->getId()->toRfc4122()]);
@@ -342,6 +350,7 @@ final class ProjectChainProviderTest extends TestCase
                 $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
                 $this->blueprintNames(),
                 $this->createStub(ProjectJobLocationResolver::class),
+                $this->chainSkillGaps(),
             );
             $chain = $provider->provide(new Get(), ['projectId' => $this->project->getId()->toRfc4122()]);
             $installersByViewer[] = array_column($this->node($chain, $job->getId()->toRfc4122())->jobs, 'characterName');
@@ -373,6 +382,7 @@ final class ProjectChainProviderTest extends TestCase
                 $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
                 $this->blueprintNames(),
                 $this->createStub(ProjectJobLocationResolver::class),
+                $this->chainSkillGaps(),
             );
             $copyNode = $this->node($provider->provide(new Get(), ['projectId' => $this->project->getId()->toRfc4122()]), $copy->getId()->toRfc4122());
             self::assertObjectHasProperty('plannedCopyDuration', $copyNode);
@@ -514,6 +524,56 @@ final class ProjectChainProviderTest extends TestCase
         $this->providerSeenBy($this->owner, ParticipantRole::Member, $resolver)->provide(new Get(), ['projectId' => $this->project->getId()->toRfc4122()]);
     }
 
+    #[Group('issue-1753')]
+    public function testJobNodesNoCandidateCharacterCanRunCarryTheSkillsTheyLack(): void
+    {
+        $this->security->method('getUser')->willReturn($this->member);
+        $manufacturing = $this->jobLine(self::ISHTAR, 'Ishtar', 'manufacturing', Uuid::v7()->toRfc4122(), 'best_configured');
+        $tritanium = $this->materialLine();
+        $this->bomLineRepository->method('findBy')->willReturn([$manufacturing, $tritanium]);
+        $this->quietRepositories();
+        $products = $this->createStub(IndustryActivityProductRepository::class);
+        $products->method('findBlueprintForProduct')->willReturn((new IndustryActivityProduct())->setTypeId(12_006));
+        $skills = $this->createStub(IndustryActivitySkillRepository::class);
+        $skills->method('findSkillsForBlueprints')->willReturn([12_006 => [['skillId' => 3_392, 'level' => 5]]]);
+        $types = $this->createStub(InvTypeRepository::class);
+        $types->method('findByTypeIds')->willReturn([3_392 => (new InvType())->setTypeId(3_392)->setTypeName('Mechanical Engineering')]);
+        $skillGaps = new ChainSkillGaps($products, $skills, $types, $this->createStub(InventionCatalog::class), new InMemoryChainSkillHolders([], [CharacterSkills::synchronised([3_392 => 2])]));
+
+        $chain = $this->providerWithSkillGaps($skillGaps)->provide(new Get(), ['projectId' => $this->project->getId()->toRfc4122()]);
+
+        self::assertSame(
+            [['skillId' => 3_392, 'skillName' => 'Mechanical Engineering', 'requiredLevel' => 5, 'heldLevel' => 2]],
+            $this->node($chain, $manufacturing->getId()->toRfc4122())->skillGaps,
+        );
+        self::assertSame([], $this->node($chain, $tritanium->getId()->toRfc4122())->skillGaps);
+    }
+
+    private function providerWithSkillGaps(ChainSkillGaps $skillGaps): ProjectChainProvider
+    {
+        return new ProjectChainProvider(
+            $this->security,
+            $this->projectRepository,
+            $this->bomLineRepository,
+            new ProjectAccessChecker($this->participantRepository),
+            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
+            $this->blueprintNames(),
+            $this->createStub(ProjectJobLocationResolver::class),
+            $skillGaps,
+        );
+    }
+
+    private function chainSkillGaps(?InMemoryChainSkillHolders $holders = null): ChainSkillGaps
+    {
+        return new ChainSkillGaps(
+            $this->createStub(IndustryActivityProductRepository::class),
+            $this->createStub(IndustryActivitySkillRepository::class),
+            $this->createStub(InvTypeRepository::class),
+            $this->createStub(InventionCatalog::class),
+            $holders ?? new InMemoryChainSkillHolders(),
+        );
+    }
+
     private function blueprintNames(): ChainBlueprintNames
     {
         $products = $this->createStub(IndustryActivityProductRepository::class);
@@ -609,6 +669,7 @@ final class ProjectChainProviderTest extends TestCase
             $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
+            $this->chainSkillGaps(),
         );
     }
 
@@ -630,6 +691,7 @@ final class ProjectChainProviderTest extends TestCase
             $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
             $this->blueprintNames(),
             $resolver,
+            $this->chainSkillGaps(),
         );
     }
 

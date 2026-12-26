@@ -81,6 +81,9 @@ class BatchScanResultResource
     /** Number of missing skills (best character) */
     public int $missingSkillCount = 0;
 
+    /** Number of required skills whose level is unknown on the best character (skills never synchronised) */
+    public int $unknownSkillCount = 0;
+
     /** Why the margins are unknown ("missing_sale_price", "missing_material_price" or "missing_volume"), null when they are known */
     public ?string $unknownReason = null;
     public ?string $unknownReasonStructureId = null;

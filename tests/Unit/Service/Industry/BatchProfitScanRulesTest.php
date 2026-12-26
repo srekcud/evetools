@@ -142,6 +142,7 @@ class BatchProfitScanRulesTest extends TestCase
             'bpcCostPerRun' => null,
             'hasAllSkills' => true,
             'missingSkillCount' => 0,
+            'unknownSkillCount' => 0,
             'unknownReason' => null,
             'unknownReasonStructureId' => null,
             'missingPriceTypeIds' => [],
@@ -1334,6 +1335,45 @@ class BatchProfitScanRulesTest extends TestCase
         ], $this->skillChecksByTypeId($result));
     }
 
+    #[Group('issue-1753')]
+    public function testCharacterWhoseSkillsWereNeverSynchronisedHasUnknownSkillsNotMissingOnes(): void
+    {
+        $this->givenModuleSoldAt(701, 500.0, 2.0);
+        $this->requiredSkillsByActivity = [
+            self::MANUFACTURING => [10701 => [['skillId' => self::INDUSTRY_SKILL_ID, 'level' => 5], ['skillId' => self::ADVANCED_INDUSTRY_SKILL_ID, 'level' => 3]]],
+        ];
+
+        $result = $this->scan(user: $this->userWithCharacterSkills([[]]));
+
+        $this->assertSame([701 => [false, 0, 2]], $this->skillChecksWithUnknownByTypeId($result));
+    }
+
+    #[Group('issue-1753')]
+    public function testSynchronisedCharacterWithFewerGapsIsTheBestEvenNextToAnUnsynchronisedOne(): void
+    {
+        $this->givenModuleSoldAt(701, 500.0, 2.0);
+        $this->requiredSkillsByActivity = [
+            self::MANUFACTURING => [10701 => [['skillId' => self::INDUSTRY_SKILL_ID, 'level' => 5], ['skillId' => self::ADVANCED_INDUSTRY_SKILL_ID, 'level' => 3]]],
+        ];
+
+        $result = $this->scan(user: $this->userWithCharacterSkills([[], [self::INDUSTRY_SKILL_ID => 5, self::ADVANCED_INDUSTRY_SKILL_ID => 1]]));
+
+        $this->assertSame([701 => [false, 1, 0]], $this->skillChecksWithUnknownByTypeId($result));
+    }
+
+    #[Group('issue-1753')]
+    public function testUnsynchronisedCharacterNextToACoveringOneChangesNothing(): void
+    {
+        $this->givenModuleSoldAt(701, 500.0, 2.0);
+        $this->requiredSkillsByActivity = [
+            self::MANUFACTURING => [10701 => [['skillId' => self::INDUSTRY_SKILL_ID, 'level' => 5]]],
+        ];
+
+        $result = $this->scan(user: $this->userWithCharacterSkills([[], [self::INDUSTRY_SKILL_ID => 5]]));
+
+        $this->assertSame([701 => [true, 0, 0]], $this->skillChecksWithUnknownByTypeId($result));
+    }
+
     public function testUserWithoutCharacterIsNotReportedAsMissingSkills(): void
     {
         $this->givenModuleSoldAt(701, 500.0, 2.0);
@@ -1481,6 +1521,17 @@ class BatchProfitScanRulesTest extends TestCase
         ksort($labelsAndFlags);
 
         return $labelsAndFlags;
+    }
+
+    private function skillChecksWithUnknownByTypeId(array $result): array
+    {
+        $skillChecks = [];
+        foreach ($result as $row) {
+            $skillChecks[$row['typeId']] = [$row['hasAllSkills'], $row['missingSkillCount'], $row['unknownSkillCount']];
+        }
+        ksort($skillChecks);
+
+        return $skillChecks;
     }
 
     private function skillChecksByTypeId(array $result): array
