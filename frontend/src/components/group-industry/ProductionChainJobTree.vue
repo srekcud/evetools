@@ -8,7 +8,7 @@ import { useFormatters } from '@/composables/useFormatters'
 import { useJobDisplayLabel } from '@/composables/useJobDisplayLabel'
 import { useNow } from '@/composables/useNow'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
-import type { BomItem, ChainJob, ChainNode, ChainStage, ChainStatus, JobMatch } from '@/stores/group-industry/types'
+import type { BomItem, ChainJob, ChainNode, ChainSkillGap, ChainStage, ChainStatus, JobMatch } from '@/stores/group-industry/types'
 import { showsBlueprintEfficiency } from './blueprintEfficiency'
 import BlueprintNameCopyButton from './BlueprintNameCopyButton.vue'
 import { chainStatusChipClass, chainStatusDotClass } from './chainStatus'
@@ -77,6 +77,13 @@ defineEmits<{
 }>()
 
 const { t } = useI18n()
+
+function skillGapLabel(gap: ChainSkillGap): string {
+  const skill = gap.skillName ?? `#${gap.skillId}`
+  return gap.heldLevel === null
+    ? t('groupIndustry.chain.skillGaps.itemUnknown', { skill, required: gap.requiredLevel })
+    : t('groupIndustry.chain.skillGaps.item', { skill, required: gap.requiredLevel, held: gap.heldLevel })
+}
 const { jobDisplayLabel } = useJobDisplayLabel()
 const now = useNow()
 
@@ -263,6 +270,19 @@ function plansStructure(node: ChainNode): boolean {
               class="mt-0.5 text-xs text-slate-400"
               :title="t('groupIndustry.chain.columns.activity')"
             >{{ t(`groupIndustry.chain.activity.${item.node.activity}`) }}</p>
+            <ul
+              v-if="item.node.skillGaps.length > 0"
+              data-testid="chain-skill-gaps"
+              class="mt-1 flex flex-wrap gap-1 text-xs"
+              :title="t('groupIndustry.chain.skillGaps.title')"
+            >
+              <li
+                v-for="gap in item.node.skillGaps"
+                :key="gap.skillId"
+                data-testid="chain-skill-gap"
+                :class="['px-1 rounded-sm', gap.heldLevel === null ? 'bg-amber-500/10 text-amber-400' : 'bg-red-500/10 text-red-400']"
+              >{{ skillGapLabel(gap) }}</li>
+            </ul>
             <template v-if="bomItemOf(item.node) !== undefined">
               <ContainerLineStatus v-if="containerLineOf(bomItemOf(item.node)!) !== undefined" :verification="containerLineOf(bomItemOf(item.node)!)!" />
               <p

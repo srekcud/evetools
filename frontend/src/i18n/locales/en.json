@@ -1837,7 +1837,8 @@
         "favorites": "Favorites",
         "addFavorite": "Add to favorites",
         "removeFavorite": "Remove from favorites",
-        "missingSkills": "Missing {count} skill(s)"
+        "missingSkills": "Missing {count} skill(s)",
+        "unknownSkills": "{count} skill(s) unknown: the skills of a character were never synchronised"
       },
       "buyVsBuild": {
         "title": "Buy or build",
@@ -4681,6 +4682,11 @@
       "copyCount": {
         "label": "× {count}",
         "title": "{count} identical copies grouped in one row"
+      },
+      "skillGaps": {
+        "title": "No character of the project can run this step: skills missing",
+        "item": "{skill} {required} (held: {held})",
+        "itemUnknown": "{skill} {required} (held: unknown)"
       },
       "plannedCopyDuration": {
         "plannedTotal": "Planned: {duration} for {count} copies",

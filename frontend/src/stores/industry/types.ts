@@ -307,6 +307,7 @@ export type BatchScanItem = {
   bpcCostPerRun: number | null
   hasAllSkills: boolean
   missingSkillCount: number
+  unknownSkillCount: number
   unknownReason: string | null
   unknownReasonStructureId: string | null
   missingPriceTypeIds: number[]

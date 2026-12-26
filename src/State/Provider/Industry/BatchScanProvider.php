@@ -109,6 +109,7 @@ class BatchScanProvider implements ProviderInterface
         $resource->bpcCostPerRun = $data['bpcCostPerRun'];
         $resource->hasAllSkills = $data['hasAllSkills'];
         $resource->missingSkillCount = $data['missingSkillCount'];
+        $resource->unknownSkillCount = $data['unknownSkillCount'];
         $resource->unknownReason = $data['unknownReason'];
         $resource->unknownReasonStructureId = $data['unknownReasonStructureId'];
         $resource->missingPriceTypeIds = $data['missingPriceTypeIds'];

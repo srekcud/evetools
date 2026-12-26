@@ -828,6 +828,13 @@ export type ChainStepMark = {
   runs: number
 }
 
+export type ChainSkillGap = {
+  skillId: number
+  skillName: string | null
+  requiredLevel: number
+  heldLevel: number | null
+}
+
 export type ChainNode = {
   id: string
   stage: ChainStage
@@ -835,6 +842,7 @@ export type ChainNode = {
   typeId: number | null
   typeName: string | null
   blueprintName: string | null
+  skillGaps: ChainSkillGap[]
   activity: ChainActivity | null
   runs: number | null
   meLevel: number | null

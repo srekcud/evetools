@@ -32,6 +32,13 @@ const { formatIsk, formatNumber, formatDateTime } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
 const { typeNameLabel } = useTypeNames()
 
+function skillsWarningTitle(item: BatchScanItem): string {
+  return [
+    item.missingSkillCount > 0 ? t('industry.scanner.batch.missingSkills', { count: item.missingSkillCount }) : null,
+    item.unknownSkillCount > 0 ? t('industry.scanner.batch.unknownSkills', { count: item.unknownSkillCount }) : null,
+  ].filter(title => title !== null).join(' · ')
+}
+
 // Filters
 const ALL_CATEGORIES = 'all'
 const FAVORITES_CATEGORY = 'favorites'
@@ -929,13 +936,17 @@ onBeforeUnmount(() => {
                     <!-- Skills warning -->
                     <span
                       v-if="!item.hasAllSkills"
-                      class="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded bg-red-500/10 text-red-400"
-                      :title="t('industry.scanner.batch.missingSkills', { count: item.missingSkillCount })"
+                      data-testid="batch-skills-warning"
+                      :class="[
+                        'inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded',
+                        item.missingSkillCount > 0 ? 'bg-red-500/10 text-red-400' : 'bg-amber-500/10 text-amber-400',
+                      ]"
+                      :title="skillsWarningTitle(item)"
                     >
                       <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 7l9-5-9-5-9 5 9 5z" />
                       </svg>
-                      {{ item.missingSkillCount }}
+                      {{ item.missingSkillCount > 0 ? item.missingSkillCount : t('industry.inventionUnknown.label') }}
                     </span>
                     <!-- Faction BPC badge -->
                     <div v-if="item.isFactionBlueprint" class="relative shrink-0" data-bpc-popover>

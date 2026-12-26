@@ -37,6 +37,19 @@ final class ProjectChainApiTest extends WebTestCase
         );
     }
 
+    #[Group('issue-1753')]
+    public function testEveryNodeCarriesItsSkillGapsAsAList(): void
+    {
+        $this->client->loginUser($this->owner, 'api');
+        $this->request('GET', $this->chainUri($this->ishtarBatch->getId()->toRfc4122()));
+
+        self::assertResponseStatusCodeSame(200);
+        foreach ($this->nodesById() as $id => $node) {
+            self::assertArrayHasKey('skillGaps', $node, $id);
+            self::assertIsList($node['skillGaps'], $id);
+        }
+    }
+
     #[Group('issue-416')]
     public function testMaterialAndSaleNodesKeepTheirNullFieldsInTheResponse(): void
     {

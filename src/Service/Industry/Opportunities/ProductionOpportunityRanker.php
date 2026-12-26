@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Service\Industry\Opportunities;
 
 use App\Entity\CachedCharacterSkill;
+use App\Industry\Domain\CharacterSkills;
 use App\Industry\Domain\JobDuration;
+use App\Industry\Domain\MissingSkillsRule;
 use App\Industry\Domain\Runs;
+use App\Industry\Domain\SkillGap;
 use App\Industry\Domain\SkillTimeModifier;
 use App\Industry\Domain\TimeEfficiency;
 
@@ -161,14 +164,12 @@ final readonly class ProductionOpportunityRanker
      */
     private function missingSkillsOf(array $requiredSkills, array $skillLevels, OpportunityContext $context): array
     {
-        $missing = [];
-        foreach ($requiredSkills as $requiredSkill) {
-            if (($skillLevels[$requiredSkill['skillId']] ?? self::UNTRAINED_LEVEL) < $requiredSkill['level']) {
-                $missing[] = new MissingSkill($requiredSkill['skillId'], $context->skillNames[$requiredSkill['skillId']] ?? null, $requiredSkill['level']);
-            }
-        }
+        $coverage = MissingSkillsRule::coverageOf($requiredSkills, CharacterSkills::synchronised($skillLevels));
 
-        return $missing;
+        return array_map(
+            static fn (SkillGap $gap): MissingSkill => new MissingSkill($gap->skillId, $context->skillNames[$gap->skillId] ?? null, $gap->requiredLevel),
+            $coverage->gaps,
+        );
     }
 
     /**

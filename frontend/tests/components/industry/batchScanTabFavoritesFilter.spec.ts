@@ -45,7 +45,7 @@ function scannedProduct(typeId: number, overrides: Partial<BatchScanItem> = {}):
     isFactionBlueprint: false,
     bpcCostPerRun: null,
     hasAllSkills: true,
-    missingSkillCount: 0,
+    missingSkillCount: 0, unknownSkillCount: 0,
     unknownReason: null,
     unknownReasonStructureId: null,
     missingPriceTypeIds: [],

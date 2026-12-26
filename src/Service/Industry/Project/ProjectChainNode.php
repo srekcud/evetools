@@ -15,6 +15,7 @@ final readonly class ProjectChainNode
      * @param array{name: string|null, status: string}|null                                                                                                                        $plannedStructure
      * @param array{seconds: int|null, missingData: list<array{reason: string, typeId: int|null}>, characterName: string|null}|null $plannedCopyDuration
      * @param array{state: string, runs: int}|null $mark
+     * @param list<array{skillId: int, skillName: string|null, requiredLevel: int, heldLevel: int|null}> $skillGaps
      */
     public function __construct(
         public string $id,
@@ -41,6 +42,7 @@ final readonly class ProjectChainNode
         public ?array $plannedCopyDuration = null,
         public ?array $mark = null,
         public ?string $blueprintName = null,
+        public array $skillGaps = [],
     ) {
     }
 
@@ -55,6 +57,14 @@ final readonly class ProjectChainNode
     public function withBlueprintName(?string $blueprintName): self
     {
         return clone($this, ['blueprintName' => $blueprintName]);
+    }
+
+    /**
+     * @param list<array{skillId: int, skillName: string|null, requiredLevel: int, heldLevel: int|null}> $skillGaps
+     */
+    public function withSkillGaps(array $skillGaps): self
+    {
+        return clone($this, ['skillGaps' => $skillGaps]);
     }
 
     private static function sameUser(User $first, User $second): bool

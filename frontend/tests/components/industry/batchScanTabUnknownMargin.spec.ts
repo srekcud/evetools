@@ -36,7 +36,7 @@ function scanItem(typeId: number, typeName: string, marginPercent: number | null
     isFactionBlueprint: false,
     bpcCostPerRun: null,
     hasAllSkills: true,
-    missingSkillCount: 0,
+    missingSkillCount: 0, unknownSkillCount: 0,
     unknownReason: marginPercent === null ? 'missing_volume' : null,
     unknownReasonStructureId: null,
     missingPriceTypeIds: [],
