@@ -84,10 +84,53 @@ final class ProjectDistributionServiceUnclaimedStockTest extends TestCase
         self::assertSame([], $result->unclaimedStockLines);
     }
 
+    #[Group('issue-1712')]
+    public function testCommittedCostIsTheSumOfTheApprovedContributionsWhileUnclaimedStockKeepsTheTotalCostUnknown(): void
+    {
+        $result = $this->distributionOf([new UnclaimedStockLine(self::TRITANIUM_LINE_ID, 34, 'Tritanium', 50)], true, [3_000.0, 1_250.0]);
+
+        self::assertSame(4_250.0, $result->committedCost);
+        self::assertNull($result->totalProjectCost);
+        self::assertNull($result->marginPercent);
+        self::assertSame([null, 'unclaimed_stock', null, 'unclaimed_stock'], [$result->breakEvenPerUnit, $result->breakEvenUnknownReason, $result->costPerUnit, $result->costPerUnitUnknownReason]);
+        self::assertSame([null, null, null], [$result->members[0]->sharePercent, $result->members[0]->profitPart, $result->members[0]->payoutTotal]);
+    }
+
+    #[Group('issue-1712')]
+    public function testCommittedCostEqualsTheTotalCostWhenNoStockLineIsUnclaimed(): void
+    {
+        $result = $this->distributionOf([], true, [3_000.0, 1_250.0]);
+
+        self::assertSame(4_250.0, $result->totalProjectCost);
+        self::assertSame(4_250.0, $result->committedCost);
+    }
+
+    #[Group('issue-1712')]
+    public function testCommittedCostIsUnknownWhenAnApprovedContributionHasNoValueEvenWithUnclaimedStock(): void
+    {
+        $result = $this->distributionOf([new UnclaimedStockLine(self::TRITANIUM_LINE_ID, 34, 'Tritanium', 50)], true, [3_000.0, null]);
+
+        self::assertNull($result->committedCost);
+        self::assertNull($result->totalProjectCost);
+    }
+
+    #[Group('issue-1712')]
+    public function testCommittedCostIsAKnownZeroWithoutAnyContributionAndSeveralUnclaimedStockLines(): void
+    {
+        $result = $this->distributionOf([
+            new UnclaimedStockLine(self::TRITANIUM_LINE_ID, 34, 'Tritanium', 50),
+            new UnclaimedStockLine('00000000-0000-0000-0000-000000171202', 35, 'Pyerite', 20),
+        ], true, []);
+
+        self::assertSame(0.0, $result->committedCost);
+        self::assertNull($result->totalProjectCost);
+    }
+
     /**
      * @param list<UnclaimedStockLine>|null $unclaimedLines
+     * @param list<float|null> $contributionValues
      */
-    private function distributionOf(?array $unclaimedLines, bool $finalJobDelivered): DistributionResult
+    private function distributionOf(?array $unclaimedLines, bool $finalJobDelivered, array $contributionValues = [3_000.0]): DistributionResult
     {
         $finalJob = $this->createStub(IndustryProjectBomLine::class);
         $finalJob->method('getTypeId')->willReturn(11993);
@@ -108,10 +151,13 @@ final class ProjectDistributionServiceUnclaimedStockTest extends TestCase
         $user->method('getMainCharacter')->willReturn($character);
         $member = (new IndustryProjectParticipant())->setUser($user);
         (new \ReflectionProperty(IndustryProjectParticipant::class, 'id'))->setValue($member, Uuid::v4());
-        $contribution = (new IndustryProjectContribution())->setMember($member)->setType(ContributionType::Material)->setQuantity(1)->setEstimatedValue(3_000.0);
+        $approvedContributions = array_map(
+            static fn (?float $value): IndustryProjectContribution => (new IndustryProjectContribution())->setMember($member)->setType(ContributionType::Material)->setQuantity(1)->setEstimatedValue($value),
+            $contributionValues,
+        );
 
         $contributions = $this->createStub(IndustryProjectContributionRepository::class);
-        $contributions->method('findApprovedByProject')->willReturn([$contribution]);
+        $contributions->method('findApprovedByProject')->willReturn($approvedContributions);
         $sales = $this->createStub(IndustryProjectSaleRepository::class);
         $sales->method('findBy')->willReturn([(new IndustryProjectSale())->setTypeId(11993)->setQuantity(100)->setUnitPrice(50.0)->setTotalPrice(5_000.0)]);
 

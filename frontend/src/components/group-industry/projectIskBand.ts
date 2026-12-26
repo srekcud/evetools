@@ -9,6 +9,7 @@ export interface IskBandCell {
   provisional: boolean
   market: string | null
   unsoldProductCount: number
+  pendingStockLineCount: number
 }
 
 export interface IskBand {
@@ -26,7 +27,7 @@ export interface IskBandInput {
 type Figure = Pick<IskBandCell, 'amount' | 'estimate'> & Partial<Omit<IskBandCell, 'key' | 'amount' | 'estimate'>>
 
 function cellOf(key: IskBandCellKey, figure: Figure): IskBandCell {
-  return { key, provisional: false, market: null, unsoldProductCount: 0, ...figure }
+  return { key, provisional: false, market: null, unsoldProductCount: 0, pendingStockLineCount: 0, ...figure }
 }
 
 function differenceOrUnknown(minuend: number | null, subtrahend: number | null): number | null {

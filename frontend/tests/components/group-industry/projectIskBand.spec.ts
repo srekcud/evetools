@@ -1,5 +1,5 @@
 import { buildIskBand, type IskBandCell, type IskBandInput } from '@/components/group-industry/projectIskBand'
-import type { Distribution, SellForecast } from '@/stores/group-industry/types'
+import type { Distribution, SellForecast, UnclaimedStockLine } from '@/stores/group-industry/types'
 import { bomLineOf, stationQuantity, typeQuantities, TRITANIUM, ZYDRINE } from './projectFlowFixtures'
 
 const STRUCTURE_NAME = 'Perimeter - Tranquility Trade Hub'
@@ -19,6 +19,10 @@ function distributionOf(fields: Partial<Distribution> = {}): Distribution {
     members: [],
     ...fields,
   }
+}
+
+function unclaimedLines(count: number): UnclaimedStockLine[] {
+  return Array.from({ length: count }, (_, index) => ({ bomLineId: `line-${index}`, typeId: 34 + index, typeName: `Type ${index}`, quantity: 10 + index }))
 }
 
 function forecastOf(fields: Partial<SellForecast['totals']> = {}, structure: boolean = false): SellForecast {
@@ -254,6 +258,76 @@ describe('project ISK band', () => {
       const input = inputOf({ personalUse: true, distribution: distributionOf({ costPerUnit: null }) })
 
       expect(cellOf(input, 'costPerUnit').amount).toBeNull()
+    })
+  })
+
+  describe('unclaimed container stock', () => {
+    const ISHTAR_UNSOLD = [{ typeId: 12005, typeName: 'Ishtar', unsoldQuantity: 4, lastUnitPrice: null }]
+
+    it('reads the committed cost of the distribution before the total cost, which stays unknown', () => {
+      const input = inputOf({ distribution: distributionOf({ totalProjectCost: null, committedCost: 1_000, unclaimedStockLines: unclaimedLines(1) }) })
+
+      expect(cellOf(input, 'committed')).toMatchObject({ amount: 1_000, estimate: true, pendingStockLineCount: 1 })
+    })
+
+    it('falls back on the total cost when an older payload carries no committed cost', () => {
+      const input = inputOf({ distribution: distributionOf({ totalProjectCost: 1_750 }) })
+
+      expect(cellOf(input, 'committed')).toMatchObject({ amount: 1_750, estimate: false, pendingStockLineCount: 0 })
+    })
+
+    it('shows a known zero committed cost as a lower bound beside the number of unclaimed lines', () => {
+      const input = inputOf({ distribution: distributionOf({ totalProjectCost: null, committedCost: 0, unclaimedStockLines: unclaimedLines(76) }) })
+
+      expect(cellOf(input, 'committed')).toMatchObject({ amount: 0, estimate: true, pendingStockLineCount: 76 })
+      expect(cellOf(input, 'onSite').pendingStockLineCount).toBe(0)
+      expect(cellOf(input, 'expected').pendingStockLineCount).toBe(0)
+    })
+
+    it('builds the profit awaiting sales from the committed cost and flags the unclaimed lines', () => {
+      const input = inputOf({ forecast: forecastOf({}, true), distribution: distributionOf({ totalProjectCost: null, committedCost: 1_000, unclaimedStockLines: unclaimedLines(1) }) })
+
+      expect(cellOf(input, 'profit')).toMatchObject({ amount: 4_500 - 1_000, estimate: true, provisional: false, pendingStockLineCount: 1 })
+    })
+
+    it('builds the profit once sold from the net revenue and the committed cost and flags the unclaimed lines', () => {
+      const input = inputOf({
+        distribution: distributionOf({ awaitingSales: false, netRevenue: 4_750, totalProjectCost: null, committedCost: 3_200, unclaimedStockLines: unclaimedLines(3) }),
+      })
+
+      expect(cellOf(input, 'profit')).toMatchObject({ amount: 4_750 - 3_200, estimate: true, provisional: false, pendingStockLineCount: 3 })
+    })
+
+    it('keeps the profit provisional while products remain unsold and still counts the unclaimed lines', () => {
+      const input = inputOf({
+        distribution: distributionOf({ awaitingSales: false, netRevenue: 3_000, unsoldProducts: ISHTAR_UNSOLD, totalProjectCost: null, committedCost: 1_200, unclaimedStockLines: unclaimedLines(2) }),
+      })
+
+      expect(cellOf(input, 'profit')).toMatchObject({ amount: 3_000 - 1_200, estimate: true, provisional: true, pendingStockLineCount: 2 })
+    })
+
+    it('flags the unclaimed lines on the committed cell of a personal use project and leaves the cost per unit alone', () => {
+      const input = inputOf({
+        personalUse: true,
+        distribution: distributionOf({ totalProjectCost: null, committedCost: 2_300, costPerUnit: null, unclaimedStockLines: unclaimedLines(2) }),
+      })
+
+      expect(cellOf(input, 'committed')).toMatchObject({ amount: 2_300, estimate: true, pendingStockLineCount: 2 })
+      expect(cellOf(input, 'costPerUnit')).toMatchObject({ amount: null, estimate: true, pendingStockLineCount: 0 })
+    })
+
+    it('is identical to the band without unclaimed stock when no line is unclaimed', () => {
+      const input = inputOf({ distribution: distributionOf({ committedCost: 1_000, unclaimedStockLines: [] }) })
+
+      expect(cellOf(input, 'committed')).toMatchObject({ amount: 1_000, estimate: false, pendingStockLineCount: 0 })
+      expect(cellOf(input, 'profit')).toMatchObject({ amount: 3_500 - 1_000, estimate: true, provisional: false, pendingStockLineCount: 0 })
+    })
+
+    it('leaves the committed cost and the profit unknown when a contribution value is unknown, whatever the unclaimed lines', () => {
+      const input = inputOf({ distribution: distributionOf({ totalProjectCost: null, committedCost: null, unclaimedStockLines: unclaimedLines(1) }) })
+
+      expect(cellOf(input, 'committed').amount).toBeNull()
+      expect(cellOf(input, 'profit').amount).toBeNull()
     })
   })
 

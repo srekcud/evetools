@@ -6,7 +6,7 @@ import ProjectIskBand from '@/components/group-industry/ProjectIskBand.vue'
 import type { IskBand, IskBandCell } from '@/components/group-industry/projectIskBand'
 
 function cell(fields: Partial<IskBandCell> & Pick<IskBandCell, 'key'>): IskBandCell {
-  return { amount: 1_500_000, estimate: false, provisional: false, market: null, unsoldProductCount: 0, ...fields }
+  return { amount: 1_500_000, estimate: false, provisional: false, market: null, unsoldProductCount: 0, pendingStockLineCount: 0, ...fields }
 }
 
 function mountBand(cells: IskBandCell[], locale: 'en' | 'fr' = 'en'): VueWrapper {
@@ -102,5 +102,30 @@ describe('project ISK band view', () => {
 
     expect(text(wrapper, 'expected')).toContain('Perimeter - Tranquility Trade Hub')
     expect(text(wrapper, 'cashed')).toContain('2')
+  })
+
+  it('notes the unclaimed stock lines beside the committed and the profit figures in English with the plural form', () => {
+    const one = mountBand([cell({ key: 'committed', estimate: true, pendingStockLineCount: 1 }), cell({ key: 'profit', estimate: true, pendingStockLineCount: 1 })])
+    const many = mountBand([cell({ key: 'committed', estimate: true, pendingStockLineCount: 76 }), cell({ key: 'profit', estimate: true, pendingStockLineCount: 76 })])
+
+    expect(text(one, 'committed')).toContain('+ 1 stock line not yet claimed')
+    expect(text(one, 'profit')).toContain('before 1 unclaimed stock line')
+    expect(text(many, 'committed')).toContain('+ 76 stock lines not yet claimed')
+    expect(text(many, 'profit')).toContain('before 76 unclaimed stock lines')
+  })
+
+  it('notes the unclaimed stock lines in French and keeps the provisional note of the profit first', () => {
+    const wrapper = mountBand([cell({ key: 'committed', estimate: true, pendingStockLineCount: 2 }), cell({ key: 'profit', estimate: true, provisional: true, pendingStockLineCount: 2 })], 'fr')
+
+    expect(text(wrapper, 'committed')).toContain('+ 2 lignes de stock non réclamées')
+    expect(text(wrapper, 'profit')).toContain('vendu jusqu')
+    expect(text(wrapper, 'profit')).not.toContain('avant 2 lignes')
+  })
+
+  it('shows the usual notes when no stock line is unclaimed', () => {
+    const wrapper = mountBand([cell({ key: 'committed' }), cell({ key: 'profit', estimate: true })])
+
+    expect(text(wrapper, 'committed')).toContain('purchases, stock taken, installations')
+    expect(text(wrapper, 'profit')).toContain('from the sell forecast')
   })
 })
