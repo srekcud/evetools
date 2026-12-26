@@ -7,11 +7,13 @@ namespace App\Tests\Unit\Service\Industry\Project;
 use App\Entity\CachedAsset;
 use App\Entity\CachedIndustryJob;
 use App\Entity\Character;
+use App\Entity\CorpAssetVisibility;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectJobMatch;
 use App\Entity\User;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CachedIndustryJobRepository;
+use App\Repository\CorpAssetVisibilityRepository;
 use App\Service\Industry\IndustryCalculationService;
 use App\Service\Industry\Project\ProjectContainerScope;
 use App\Service\Industry\Project\ProjectContainerService;
@@ -60,6 +62,7 @@ final class ProjectJobLocationResolverTest extends TestCase
     private int $personalLocationNameLookups = 0;
     private array $charactersOfPersonalAssetLookups = [];
     private int $ownerCorporationId = self::CORPORATION_ID;
+    private ?CorpAssetVisibility $visibility = null;
     private Character $pilot;
     private Character $colleague;
     private Character $pilotOfOtherCorporation;
@@ -146,7 +149,12 @@ final class ProjectJobLocationResolverTest extends TestCase
             },
         );
 
-        $this->resolver = new ProjectJobLocationResolver($jobRepository, $assetRepository, $containerService, $calculationService);
+        $visibilityRepository = $this->createStub(CorpAssetVisibilityRepository::class);
+        $visibilityRepository->method('findByCorporationId')->willReturnCallback(
+            fn (int $corporationId): ?CorpAssetVisibility => $this->visibility?->getCorporationId() === $corporationId ? $this->visibility : null,
+        );
+
+        $this->resolver = new ProjectJobLocationResolver($jobRepository, $assetRepository, $containerService, $calculationService, $visibilityRepository);
     }
 
     public function testBlueprintInTheProjectContainerAndOutputInASubContainerAreBothInside(): void
@@ -239,8 +247,9 @@ final class ProjectJobLocationResolverTest extends TestCase
     }
 
     #[Group('issue-1786')]
-    public function testCorporationContainerHiddenFromTheOwnerIsNotNamed(): void
+    public function testCorporationContainerHiddenFromTheOwnerIsNotNamedWhenTheCorporationDoesNotShareItsHiddenDivisions(): void
     {
+        $this->givenVisibility(false);
         $this->givenCorporationContainerOutOfTheVisibleScope();
         $this->givenJob(self::CORPORATION_CONTAINER_OUT_OF_SCOPE, self::PROJECT_CONTAINER);
 
@@ -253,12 +262,107 @@ final class ProjectJobLocationResolverTest extends TestCase
     #[Group('issue-1786')]
     public function testCorporationContainerOfAnotherCorporationThanTheOwnerIsReportedAsSuch(): void
     {
+        $this->givenVisibility(false, self::OTHER_CORPORATION_ID);
         $this->ownerCorporationId = self::OTHER_CORPORATION_ID;
         $this->givenCorporationContainerOutOfTheVisibleScope();
         $this->givenJob(self::CORPORATION_CONTAINER_OUT_OF_SCOPE, self::PROJECT_CONTAINER);
 
         self::assertSame(
             [self::CORPORATION_CONTAINER_OUT_OF_SCOPE, null, null, null, 'unknown', 'other_corporation_container'],
+            $this->sidesOf()['blueprint'],
+        );
+    }
+
+    #[Group('issue-1816')]
+    public function testCorporationContainerOfAHiddenDivisionIsNamedWhenTheCorporationSharesItsHiddenDivisions(): void
+    {
+        $this->givenVisibility(true);
+        $this->givenCorporationContainerOutOfTheVisibleScope();
+        $this->givenJob(self::CORPORATION_CONTAINER_OUT_OF_SCOPE, self::PROJECT_CONTAINER);
+
+        self::assertSame(
+            [self::CORPORATION_CONTAINER_OUT_OF_SCOPE, 'container', 'Hidden container', 'Corporation Hangar 3', 'outside', null],
+            $this->sidesOf()['blueprint'],
+        );
+    }
+
+    #[Group('issue-1816')]
+    public function testOutputInAContainerOfAHiddenDivisionStaysUnnamedBecauseTheSharingCoversBlueprintsOnly(): void
+    {
+        $this->givenVisibility(true);
+        $this->givenCorporationContainerOutOfTheVisibleScope();
+        $this->givenJob(self::PROJECT_CONTAINER, self::CORPORATION_CONTAINER_OUT_OF_SCOPE);
+
+        self::assertSame(
+            [self::CORPORATION_CONTAINER_OUT_OF_SCOPE, null, null, null, 'unknown', 'corporation_division_hidden'],
+            $this->sidesOf()['output'],
+        );
+    }
+
+    #[Group('issue-1816')]
+    public function testCorporationContainerOfAHiddenDivisionStaysUnnamedWhenTheCorporationHasNoVisibilitySettings(): void
+    {
+        $this->visibility = null;
+        $this->givenCorporationContainerOutOfTheVisibleScope();
+        $this->givenJob(self::CORPORATION_CONTAINER_OUT_OF_SCOPE, self::PROJECT_CONTAINER);
+
+        self::assertSame(
+            [self::CORPORATION_CONTAINER_OUT_OF_SCOPE, null, null, null, 'unknown', 'corporation_division_hidden'],
+            $this->sidesOf()['blueprint'],
+        );
+    }
+
+    #[Group('issue-1816')]
+    public function testContainerOfAnotherCorporationStaysUnnamedEvenWhenTheOwnerCorporationSharesItsHiddenDivisions(): void
+    {
+        $this->ownerCorporationId = self::OTHER_CORPORATION_ID;
+        $this->givenVisibility(true, self::OTHER_CORPORATION_ID);
+        $this->givenCorporationContainerOutOfTheVisibleScope();
+        $this->givenJob(self::CORPORATION_CONTAINER_OUT_OF_SCOPE, self::PROJECT_CONTAINER);
+
+        self::assertSame(
+            [self::CORPORATION_CONTAINER_OUT_OF_SCOPE, null, null, null, 'unknown', 'other_corporation_container'],
+            $this->sidesOf()['blueprint'],
+        );
+    }
+
+    #[Group('issue-1816')]
+    public function testContainerOfAnotherCorporationStaysUnnamedWhenOnlyThePilotCorporationSharesItsHiddenDivisions(): void
+    {
+        $this->ownerCorporationId = self::OTHER_CORPORATION_ID;
+        $this->givenVisibility(true, self::CORPORATION_ID);
+        $this->givenCorporationContainerOutOfTheVisibleScope();
+        $this->givenJob(self::CORPORATION_CONTAINER_OUT_OF_SCOPE, self::PROJECT_CONTAINER);
+
+        self::assertSame(
+            [self::CORPORATION_CONTAINER_OUT_OF_SCOPE, null, null, null, 'unknown', 'other_corporation_container'],
+            $this->sidesOf()['blueprint'],
+        );
+    }
+
+    #[Group('issue-1816')]
+    public function testHiddenContainerStaysUnnamedWithTheReasonOfTheScopeWhenTheOwnerCannotReadCorporationAssets(): void
+    {
+        $this->givenVisibility(true);
+        $this->scope = new ProjectContainerScope('no_director');
+        $this->corporationAssets[self::CORPORATION_CONTAINER_OUT_OF_SCOPE] = $this->corporationContainer(self::CORPORATION_CONTAINER_OUT_OF_SCOPE, 'CorpSAG3', self::CORPORATION_ID);
+        $this->givenJob(self::CORPORATION_CONTAINER_OUT_OF_SCOPE, self::PROJECT_CONTAINER);
+
+        self::assertSame(
+            [self::CORPORATION_CONTAINER_OUT_OF_SCOPE, null, null, null, 'unknown', 'no_director'],
+            $this->sidesOf()['blueprint'],
+        );
+    }
+
+    #[Group('issue-1816')]
+    public function testOfficeIsStillNamedByItsStationWhenTheCorporationSharesItsHiddenDivisions(): void
+    {
+        $this->givenVisibility(true);
+        $this->corporationAssets[self::OFFICE_IN_STATION] = $this->office(self::OFFICE_IN_STATION, self::HANGAR_STATION, 'station', 'Unused', self::CORPORATION_ID);
+        $this->givenJob(self::OFFICE_IN_STATION, self::PROJECT_CONTAINER);
+
+        self::assertSame(
+            [self::OFFICE_IN_STATION, 'hangar', 'Jita IV - Moon 4 - Caldari Navy Assembly Plant', null, 'outside', null],
             $this->sidesOf()['blueprint'],
         );
     }
@@ -408,6 +512,13 @@ final class ProjectJobLocationResolverTest extends TestCase
         $this->cachedJobs = [];
 
         self::assertSame([], $this->resolver->locationsOf($this->projectOf($this->ownerCorporationId), [$this->matchOf(self::JOB_ID)]));
+    }
+
+    private function givenVisibility(bool $sharesBlueprintsOfHiddenDivisions, int $corporationId = self::CORPORATION_ID): void
+    {
+        $this->visibility = (new CorpAssetVisibility())
+            ->setCorporationId($corporationId)
+            ->setShareBlueprintsOfHiddenDivisions($sharesBlueprintsOfHiddenDivisions);
     }
 
     private function givenJob(?int $blueprintLocationId, ?int $outputLocationId): void

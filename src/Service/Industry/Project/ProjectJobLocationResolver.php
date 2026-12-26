@@ -12,6 +12,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectJobMatch;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CachedIndustryJobRepository;
+use App\Repository\CorpAssetVisibilityRepository;
 use App\Service\Industry\IndustryCalculationService;
 
 class ProjectJobLocationResolver
@@ -34,6 +35,7 @@ class ProjectJobLocationResolver
         private readonly CachedAssetRepository $assetRepository,
         private readonly ProjectContainerService $containerService,
         private readonly IndustryCalculationService $calculationService,
+        private readonly CorpAssetVisibilityRepository $visibilityRepository,
     ) {
     }
 
@@ -61,9 +63,11 @@ class ProjectJobLocationResolver
             $characters,
             $this->flatten($unresolvedByCorporation),
         );
+        $ownerCorporationId = $project->getOwner()->getCorporationId();
         $resolution = [
             'scope' => $scope,
-            'ownerCorporationId' => $project->getOwner()->getCorporationId(),
+            'ownerCorporationId' => $ownerCorporationId,
+            'sharesHiddenDivisions' => $this->sharesHiddenDivisions($ownerCorporationId),
             'personalAssets' => $personalAssets,
             'corporationAssets' => $corporationAssets,
             'personalLocationNames' => $personalLocationNames,
@@ -72,8 +76,8 @@ class ProjectJobLocationResolver
         $locations = [];
         foreach ($jobs as $jobId => $job) {
             $locations[$jobId] = [
-                'blueprint' => $this->sideOf($job->getBlueprintLocationId(), $job, $resolution),
-                'output' => $this->sideOf($job->getOutputLocationId(), $job, $resolution),
+                'blueprint' => $this->sideOf($job->getBlueprintLocationId(), $job, $resolution, $resolution['sharesHiddenDivisions']),
+                'output' => $this->sideOf($job->getOutputLocationId(), $job, $resolution, false),
             ];
         }
 
@@ -180,11 +184,11 @@ class ProjectJobLocationResolver
     }
 
     /**
-     * @param array{scope: ProjectContainerScope, ownerCorporationId: ?int, personalAssets: array<string, array<int, CachedAsset>>, corporationAssets: array<int, array<int, CachedAsset>>, personalLocationNames: array<string, array<int, string>>} $resolution
+     * @param array{scope: ProjectContainerScope, ownerCorporationId: ?int, sharesHiddenDivisions: bool, personalAssets: array<string, array<int, CachedAsset>>, corporationAssets: array<int, array<int, CachedAsset>>, personalLocationNames: array<string, array<int, string>>} $resolution
      *
      * @return array<string, mixed>
      */
-    private function sideOf(?int $locationId, CachedIndustryJob $job, array $resolution): array
+    private function sideOf(?int $locationId, CachedIndustryJob $job, array $resolution, bool $namesHiddenDivisionContainer): array
     {
         if ($locationId === null) {
             return $this->side(null, null, null, null, self::STATUS_UNKNOWN, self::REASON_LOCATION_MISSING);
@@ -208,7 +212,12 @@ class ProjectJobLocationResolver
                 return $this->side($locationId, self::KIND_HANGAR, $officeName, null, self::STATUS_OUTSIDE, null);
             }
 
-            return $this->side($locationId, null, null, null, self::STATUS_UNKNOWN, $this->hiddenContainerReason($scope, $resolution['ownerCorporationId'], $pilotCorporationId));
+            $hiddenContainerReason = $this->hiddenContainerReason($scope, $resolution['ownerCorporationId'], $pilotCorporationId);
+            if ($hiddenContainerReason === self::REASON_CORPORATION_DIVISION_HIDDEN && $namesHiddenDivisionContainer) {
+                return $this->side($locationId, self::KIND_CONTAINER, $corporationAsset->getItemName() ?? $corporationAsset->getTypeName(), $corporationAsset->getDivisionName(), self::STATUS_OUTSIDE, null);
+            }
+
+            return $this->side($locationId, null, null, null, self::STATUS_UNKNOWN, $hiddenContainerReason);
         }
 
         $facilityName = $this->calculationService->resolveFacilityName($locationId);
@@ -222,6 +231,15 @@ class ProjectJobLocationResolver
         }
 
         return $this->side($locationId, null, null, null, self::STATUS_UNKNOWN, $this->unresolvedReason($job));
+    }
+
+    private function sharesHiddenDivisions(?int $ownerCorporationId): bool
+    {
+        if ($ownerCorporationId === null) {
+            return false;
+        }
+
+        return $this->visibilityRepository->findByCorporationId($ownerCorporationId)?->sharesBlueprintsOfHiddenDivisions() === true;
     }
 
     private function hiddenContainerReason(ProjectContainerScope $scope, ?int $ownerCorporationId, int $pilotCorporationId): ?string
