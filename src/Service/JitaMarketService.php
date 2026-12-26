@@ -27,6 +27,16 @@ class JitaMarketService implements ResetInterface
     private const CACHE_KEY = 'jita_market_prices';
     private const CACHE_KEY_BUY = 'jita_market_buy_prices';
     private const CACHE_META_KEY = 'jita_market_meta';
+    private const SELL_SIDE = 'sell';
+    private const BUY_SIDE = 'buy';
+    private const SIDE_KEY_PREFIXES = [
+        self::SELL_SIDE => 'jita_orders_sell_',
+        self::BUY_SIDE => 'jita_orders_buy_',
+    ];
+    private const LEGACY_SIDE_KEYS = [
+        self::SELL_SIDE => self::CACHE_KEY,
+        self::BUY_SIDE => self::CACHE_KEY_BUY,
+    ];
     private const CACHE_TTL = 7200; // 2 hours
     private const MAX_ORDERS_PER_TYPE = 20;
     private const SYNC_BATCH_SIZE = 20;
@@ -42,6 +52,11 @@ class JitaMarketService implements ResetInterface
 
     /** @var array<string, array<int, list<array{price: float, volume: int}>>|null> */
     private array $orderBooks = [];
+
+    /** @var array<string, array<int, list<array{price: float, volume: int}>|null>> */
+    private array $typeOrders = [];
+
+    private ?bool $synced = null;
 
     public function __construct(
         private readonly EsiClient $esiClient,
@@ -73,17 +88,9 @@ class JitaMarketService implements ResetInterface
             // Fetch prices in batches (per type ID) to avoid OOM
             $allPrices = $this->fetchPricesInBatches($typeIds);
 
-            // Cache sell prices
-            $cacheItem = $this->cache->getItem(self::CACHE_KEY);
-            $cacheItem->set($allPrices['sell']);
-            $cacheItem->expiresAfter(self::CACHE_TTL);
-            $this->cache->save($cacheItem);
-
-            // Cache buy prices
-            $buyItem = $this->cache->getItem(self::CACHE_KEY_BUY);
-            $buyItem->set($allPrices['buy']);
-            $buyItem->expiresAfter(self::CACHE_TTL);
-            $this->cache->save($buyItem);
+            $this->storeOrderBooks(self::SELL_SIDE, $allPrices['sell'], $typeIds);
+            $this->storeOrderBooks(self::BUY_SIDE, $allPrices['buy'], $typeIds);
+            $this->cache->deleteItems([self::CACHE_KEY, self::CACHE_KEY_BUY]);
             $this->reset();
 
             // Cache metadata
@@ -142,27 +149,8 @@ class JitaMarketService implements ResetInterface
 
             $freshBooks = $this->fetchPricesInBatches($typeIds);
 
-            $this->reset();
-
-            // Merge fresh data into existing sell cache
-            $existingSell = $this->getOrderBook(self::CACHE_KEY) ?? [];
-            foreach ($freshBooks['sell'] as $typeId => $orders) {
-                $existingSell[$typeId] = $orders;
-            }
-            $sellItem = $this->cache->getItem(self::CACHE_KEY);
-            $sellItem->set($existingSell);
-            $sellItem->expiresAfter(self::CACHE_TTL);
-            $this->cache->save($sellItem);
-
-            // Merge fresh data into existing buy cache
-            $existingBuy = $this->getOrderBook(self::CACHE_KEY_BUY) ?? [];
-            foreach ($freshBooks['buy'] as $typeId => $orders) {
-                $existingBuy[$typeId] = $orders;
-            }
-            $buyItem = $this->cache->getItem(self::CACHE_KEY_BUY);
-            $buyItem->set($existingBuy);
-            $buyItem->expiresAfter(self::CACHE_TTL);
-            $this->cache->save($buyItem);
+            $this->storeOrderBooks(self::SELL_SIDE, $freshBooks['sell']);
+            $this->storeOrderBooks(self::BUY_SIDE, $freshBooks['buy']);
             $this->reset();
 
             $duration = round(microtime(true) - $startTime, 2);
@@ -192,7 +180,7 @@ class JitaMarketService implements ResetInterface
      */
     public function getPrice(int $typeId): ?float
     {
-        $orderBook = $this->getOrderBook(self::CACHE_KEY);
+        $orderBook = $this->readOrderBooks(self::SELL_SIDE, [$typeId]);
 
         if ($orderBook === null) {
             return null;
@@ -216,7 +204,7 @@ class JitaMarketService implements ResetInterface
             $result[$typeId] = null;
         }
 
-        $orderBook = $this->getOrderBook(self::CACHE_KEY);
+        $orderBook = $this->readOrderBooks(self::SELL_SIDE, $typeIds);
 
         if ($orderBook === null) {
             return $result;
@@ -243,7 +231,7 @@ class JitaMarketService implements ResetInterface
             $result[$typeId] = null;
         }
 
-        $orderBook = $this->getOrderBook(self::CACHE_KEY_BUY);
+        $orderBook = $this->readOrderBooks(self::BUY_SIDE, $typeIds);
 
         if ($orderBook === null) {
             return $result;
@@ -361,7 +349,7 @@ class JitaMarketService implements ResetInterface
             return [];
         }
 
-        $orderBook = $this->getOrderBook(self::CACHE_KEY);
+        $orderBook = $this->readOrderBooks(self::SELL_SIDE, array_column($requests, 'typeId'));
 
         return array_map(
             fn (array $request): ?array => $this->calculateWeightedPrice($orderBook[$request['typeId']] ?? [], $request['quantity']),
@@ -693,7 +681,7 @@ class JitaMarketService implements ResetInterface
      */
     public function getWeightedSellPrice(int $typeId, int $quantity): ?array
     {
-        $orderBook = $this->getOrderBook(self::CACHE_KEY);
+        $orderBook = $this->readOrderBooks(self::SELL_SIDE, [$typeId]);
 
         if ($orderBook === null) {
             return null;
@@ -712,7 +700,7 @@ class JitaMarketService implements ResetInterface
      */
     public function getWeightedSellPrices(array $typeQuantities): array
     {
-        $orderBook = $this->getOrderBook(self::CACHE_KEY);
+        $orderBook = $this->readOrderBooks(self::SELL_SIDE, array_keys($typeQuantities));
         $result = [];
 
         foreach ($typeQuantities as $typeId => $quantity) {
@@ -736,7 +724,7 @@ class JitaMarketService implements ResetInterface
      */
     public function getWeightedBuyPrices(array $typeQuantities): array
     {
-        $orderBook = $this->getOrderBook(self::CACHE_KEY_BUY);
+        $orderBook = $this->readOrderBooks(self::BUY_SIDE, array_keys($typeQuantities));
         $result = [];
 
         foreach ($typeQuantities as $typeId => $quantity) {
@@ -804,7 +792,7 @@ class JitaMarketService implements ResetInterface
      */
     public function getCheapestPercentilePrices(array $typeIds, float $percentile = self::CHEAPEST_PERCENTILE): array
     {
-        $orderBook = $this->getOrderBook(self::CACHE_KEY);
+        $orderBook = $this->readOrderBooks(self::SELL_SIDE, $typeIds);
 
         $result = [];
         $missingTypeIds = [];
@@ -885,7 +873,7 @@ class JitaMarketService implements ResetInterface
      */
     public function getSellOrders(int $typeId): array
     {
-        $orderBook = $this->getOrderBook(self::CACHE_KEY);
+        $orderBook = $this->readOrderBooks(self::SELL_SIDE, [$typeId]);
 
         if ($orderBook === null) {
             return [];
@@ -901,7 +889,7 @@ class JitaMarketService implements ResetInterface
      */
     public function getBuyOrders(int $typeId): array
     {
-        $orderBook = $this->getOrderBook(self::CACHE_KEY_BUY);
+        $orderBook = $this->readOrderBooks(self::BUY_SIDE, [$typeId]);
 
         if ($orderBook === null) {
             return [];
@@ -959,6 +947,113 @@ class JitaMarketService implements ResetInterface
     public function reset(): void
     {
         $this->orderBooks = [];
+        $this->typeOrders = [];
+        $this->synced = null;
+    }
+
+    /**
+     * @param int[] $typeIds
+     * @return array<int, list<array{price: float, volume: int}>>|null null when the cache holds no order book at all
+     */
+    private function readOrderBooks(string $side, array $typeIds): ?array
+    {
+        if ($typeIds === []) {
+            return [];
+        }
+
+        $unread = [];
+        foreach ($typeIds as $typeId) {
+            if (!\array_key_exists($typeId, $this->typeOrders[$side] ?? [])) {
+                $unread[$typeId] = $typeId;
+            }
+        }
+        if ($unread !== []) {
+            $this->loadTypeOrders($side, array_values($unread));
+        }
+
+        $orderBook = [];
+        foreach ($typeIds as $typeId) {
+            $orders = $this->typeOrders[$side][$typeId];
+            if ($orders !== null) {
+                $orderBook[$typeId] = $orders;
+            }
+        }
+
+        if ($orderBook === [] && !$this->holdsOrderBook($side)) {
+            return null;
+        }
+
+        return $orderBook;
+    }
+
+    /**
+     * @param list<int> $typeIds
+     */
+    private function loadTypeOrders(string $side, array $typeIds): void
+    {
+        $prefix = self::SIDE_KEY_PREFIXES[$side];
+        $items = $this->cache->getItems(array_map(static fn (int $typeId): string => $prefix . $typeId, $typeIds));
+        $itemsByKey = [];
+        foreach ($items as $key => $item) {
+            $itemsByKey[$key] = $item;
+        }
+
+        $legacyBook = null;
+        $legacyBookRead = false;
+        foreach ($typeIds as $typeId) {
+            $item = $itemsByKey[$prefix . $typeId] ?? null;
+            if ($item !== null && $item->isHit()) {
+                /** @var list<array{price: float, volume: int}> $orders */
+                $orders = $item->get();
+                $this->typeOrders[$side][$typeId] = $orders;
+                continue;
+            }
+
+            if (!$legacyBookRead) {
+                $legacyBook = $this->getOrderBook(self::LEGACY_SIDE_KEYS[$side]);
+                $legacyBookRead = true;
+            }
+            $this->typeOrders[$side][$typeId] = $legacyBook[$typeId] ?? null;
+        }
+    }
+
+    private function holdsOrderBook(string $side): bool
+    {
+        return $this->isSynced() || $this->getOrderBook(self::LEGACY_SIDE_KEYS[$side]) !== null;
+    }
+
+    private function isSynced(): bool
+    {
+        return $this->synced ??= $this->cache->getItem(self::CACHE_META_KEY)->isHit();
+    }
+
+    /**
+     * @param array<int, list<array{price: float, volume: int}>> $orderBooks
+     * @param int[] $clearedTypeIds types whose book of this side is dropped when absent from $orderBooks
+     */
+    private function storeOrderBooks(string $side, array $orderBooks, array $clearedTypeIds = []): void
+    {
+        $prefix = self::SIDE_KEY_PREFIXES[$side];
+        $items = $this->cache->getItems(array_map(static fn (int $typeId): string => $prefix . $typeId, array_keys($orderBooks)));
+        $itemsByKey = [];
+        foreach ($items as $key => $item) {
+            $itemsByKey[$key] = $item;
+        }
+
+        foreach ($orderBooks as $typeId => $orders) {
+            $key = $prefix . $typeId;
+            $item = $itemsByKey[$key] ?? $this->cache->getItem($key);
+            $item->set($orders);
+            $item->expiresAfter(self::CACHE_TTL);
+            $this->cache->saveDeferred($item);
+        }
+
+        $emptiedKeys = array_map(static fn (int $typeId): string => $prefix . $typeId, array_diff($clearedTypeIds, array_keys($orderBooks)));
+        if ($emptiedKeys !== []) {
+            $this->cache->deleteItems($emptiedKeys);
+        }
+
+        $this->cache->commit();
     }
 
     /**
@@ -966,7 +1061,7 @@ class JitaMarketService implements ResetInterface
      */
     public function hasCachedData(): bool
     {
-        return $this->cache->getItem(self::CACHE_KEY)->isHit();
+        return $this->isSynced() || $this->cache->getItem(self::CACHE_KEY)->isHit();
     }
 
     /**
