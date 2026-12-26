@@ -166,6 +166,19 @@
     "patrimoine": "Patrimoine",
     "help": "Aide"
   },
+  "legal": {
+    "title": "Mentions légales",
+    "sectionsLabel": "Sections des mentions légales",
+    "backToApp": "Retour à l'application",
+    "prevailingVersion": "La version française fait foi ; la version anglaise est une traduction.",
+    "footerNotice": "Tout le contenu lié à EVE est la propriété de CCP Games.",
+    "footerVersion": "EVE Tools v{version}",
+    "sections": {
+      "legalNotice": "Mentions légales",
+      "privacyPolicy": "Politique de confidentialité",
+      "ccpDisclaimer": "Avertissement CCP"
+    }
+  },
   "help": {
     "title": "Aide",
     "backToApp": "Retour à l'application",

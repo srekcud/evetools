@@ -166,6 +166,19 @@
     "patrimoine": "Wealth",
     "help": "Help"
   },
+  "legal": {
+    "title": "Legal notices",
+    "sectionsLabel": "Legal sections",
+    "backToApp": "Back to app",
+    "prevailingVersion": "The French version prevails; this English version is a translation.",
+    "footerNotice": "All EVE-related materials are property of CCP Games.",
+    "footerVersion": "EVE Tools v{version}",
+    "sections": {
+      "legalNotice": "Legal Notice",
+      "privacyPolicy": "Privacy Policy",
+      "ccpDisclaimer": "CCP Disclaimer"
+    }
+  },
   "help": {
     "title": "Help",
     "backToApp": "Back to app",

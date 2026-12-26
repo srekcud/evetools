@@ -1,10 +1,12 @@
 import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
 import { createI18n } from 'vue-i18n'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 import en from '@/i18n/locales/en.json'
 import fr from '@/i18n/locales/fr.json'
 import Help from '@/views/Help.vue'
+import { useAuthStore } from '@/stores/auth'
 import { expectedMessage } from '../expectedMessage'
 
 vi.mock('@/help/helpCatalog', async importOriginal => {
@@ -20,6 +22,8 @@ vi.mock('@/help/helpCatalog', async importOriginal => {
   }
 })
 
+const STORED_USER = { id: 'user-1', authStatus: 'ok', mainCharacter: null, characters: [], corporationId: 1, corporationName: 'Corp' }
+const MAIN_LAYOUT_STUB = { template: '<div data-testid="main-layout"><slot /></div>' }
 const SECTIONS = ['faq', 'playbooks', 'calculations', 'data', 'limits']
 const INDUSTRY_STRUCTURES_PAGE = 'playbooks/industry-structures'
 const TITLES = {
@@ -27,18 +31,27 @@ const TITLES = {
   en: { structures: 'Configuring your industry structures', delay: 'ESI delay' },
 }
 
-async function mountHelpAt(path: string, locale: 'fr' | 'en') {
+async function mountHelpAt(path: string, locale: 'fr' | 'en', options: { signedIn?: boolean, visited?: string[] } = {}) {
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  if (options.signedIn === true) {
+    const authStore = useAuthStore()
+    authStore.token = 'valid-token'
+    authStore.user = STORED_USER
+  }
+  window.history.replaceState(null, '', '/')
   const router = createRouter({
-    history: createMemoryHistory(),
+    history: createWebHistory(),
     routes: [
       { path: '/', component: { template: '<div />' } },
       { path: '/help', name: 'help', component: Help },
     ],
   })
+  for (const visited of options.visited ?? []) await router.push(visited)
   await router.push(path)
   await router.isReady()
   const i18n = createI18n({ legacy: false, locale, messages: { fr, en } })
-  const wrapper = mount(Help, { attachTo: document.body, global: { plugins: [i18n, router] } })
+  const wrapper = mount(Help, { attachTo: document.body, global: { plugins: [pinia, i18n, router], stubs: { MainLayout: MAIN_LAYOUT_STUB } } })
   await flushPromises()
   return { wrapper, i18n }
 }
@@ -66,7 +79,40 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
+describe('Help view layout', () => {
+  it('renders inside the main layout for a signed-in player, without the public header', async () => {
+    const { wrapper } = await mountHelpAt('/help', 'en', { signedIn: true })
+
+    expect(wrapper.find('[data-testid="main-layout"] h2').text()).toBe(expectedMessage('en', 'help.title'))
+    expect(wrapper.find('h1').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="info-page-header"]').exists()).toBe(false)
+  })
+
+  it('renders in the public layout for a visitor, with a back link to the home page when the page was opened directly', async () => {
+    const { wrapper } = await mountHelpAt('/help', 'en')
+
+    const back = wrapper.get('[data-testid="info-page-back"]')
+    expect(wrapper.find('[data-testid="main-layout"]').exists()).toBe(false)
+    expect([back.element.tagName, back.attributes('href'), back.text()]).toEqual(['A', '/', expectedMessage('en', 'help.backToApp')])
+  })
+
+  it('goes back to the page the visitor came from instead of the home page', async () => {
+    const { wrapper } = await mountHelpAt('/help', 'en', { visited: ['/'] })
+
+    const back = wrapper.get('[data-testid="info-page-back"]')
+    expect([back.element.tagName, back.text()]).toEqual(['BUTTON', expectedMessage('en', 'help.backToApp')])
+  })
+})
+
 describe('Help view', () => {
+  it('lowers the headings of a page by one level for a signed-in player, the layout header holding the level one heading', async () => {
+    const { wrapper } = await mountHelpAt(`/help?page=${INDUSTRY_STRUCTURES_PAGE}`, 'en', { signedIn: true })
+
+    expect(wrapper.findAll('h1').map(heading => heading.text())).toEqual([])
+    expect(wrapper.findAll('h2').map(heading => heading.text())).toContain(TITLES.en.structures)
+    expect(wrapper.findAll('h3').map(heading => heading.text())).toContain('Add a structure')
+  })
+
   it('lists the five sections in order with their pages and the empty section text, in French', async () => {
     const { wrapper } = await mountHelpAt('/help', 'fr')
 
