@@ -1,11 +1,17 @@
 import { ref } from 'vue'
 import { useCopyFeedback } from '@/composables/useCopyFeedback'
 import { downloadBlob } from '@/utils/downloadBlob'
+import { gameTemplateJson } from '@/utils/gameTemplateJson'
 
 const FILENAME_FORBIDDEN_CHARACTERS = /[\\/:*?"<>|]/g
 
+function commentOf(name: string, gameTemplate: Record<string, unknown>): string {
+  const importedComment = gameTemplate.Cmt
+  return typeof importedComment === 'string' && importedComment.trim() === name ? importedComment : name
+}
+
 export function exportedColonyTemplate(name: string, gameTemplate: Record<string, unknown>): string {
-  return JSON.stringify({ ...gameTemplate, Cmt: name })
+  return gameTemplateJson({ ...gameTemplate, Cmt: commentOf(name, gameTemplate) })
 }
 
 export function colonyTemplateFileName(name: string): string {
