@@ -6664,6 +6664,11 @@
       "review_contributions": "{n} contribution to review | {n} contributions to review",
       "review_join_requests": "{n} join request | {n} join requests"
     },
+    "marketChoice": {
+      "label": "Buy everything at",
+      "jita": "Jita + import",
+      "structure": "Capital market"
+    },
     "multibuy": {
       "button": "Multibuy · {lines} lines, {projects}",
       "projects": "{n} project | {n} projects",

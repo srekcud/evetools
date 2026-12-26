@@ -3,16 +3,21 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import TodoPlaceGroup from '@/components/industry-todo/TodoPlaceGroup.vue'
 import type { PlacedAction } from '@/stores/group-industry/types'
+import type { BulkMarketChoice } from '@/utils/bulkMarketChoice'
 import { groupActionsByPlace } from '@/utils/todoPlaces'
 
 const props = defineProps<{
   actions: PlacedAction[]
   loading: boolean
   error: string | null
+  canChooseMarkets?: boolean
+  choosingMarkets?: boolean
+  marketChoiceError?: string | null
 }>()
 
 const emit = defineEmits<{
   'select-action': [action: PlacedAction]
+  'choose-market': [choice: BulkMarketChoice]
 }>()
 
 const { t } = useI18n()
@@ -35,7 +40,11 @@ const isEmpty = computed(() => !props.loading && props.error === null && props.a
       :key="group.key"
       :group="group"
       project-scoped
+      :can-choose-market="canChooseMarkets"
+      :market-choice-saving="choosingMarkets"
+      :market-choice-error="marketChoiceError"
       @select-action="emit('select-action', $event)"
+      @choose-market="emit('choose-market', $event)"
     />
   </aside>
 </template>

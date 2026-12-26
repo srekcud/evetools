@@ -21,6 +21,7 @@ import { useGroupStationQuantitiesStore } from '@/stores/group-industry/stationQ
 import { useGroupSellForecastStore } from '@/stores/group-industry/sellForecast'
 import { useSyncStore } from '@/stores/sync'
 import type { SharedReadOptions } from '@/stores/group-industry/sharedInFlightReads'
+import { useBulkMarketChoice } from '@/composables/useBulkMarketChoice'
 import { useEveImages } from '@/composables/useEveImages'
 import { useToast } from '@/composables/useToast'
 import { useAnnouncer } from '@/composables/useAnnouncer'
@@ -124,6 +125,7 @@ const surplusStore = useGroupSurplusStore()
 const stationQuantitiesStore = useGroupStationQuantitiesStore()
 const sellForecastStore = useGroupSellForecastStore()
 const placeActionsStore = useGroupPlaceActionsStore()
+const bulkMarketChoice = useBulkMarketChoice(() => projectId.value, id => Promise.all(refreshFlow(id)))
 const transportLegsStore = useGroupTransportLegsStore()
 
 type SalesTabSection = 'sellOrders' | 'sales' | 'transactionsToLink' | 'contractsToLink'
@@ -1022,7 +1024,11 @@ function applyShareLinkShortcut(): void {
             :actions="placeActionsStore.actions"
             :loading="placeActionsStore.loading"
             :error="placeActionsStore.error"
+            :can-choose-markets="isOwnerOrAdmin && !isCompleted"
+            :choosing-markets="bulkMarketChoice.saving.value"
+            :market-choice-error="bulkMarketChoice.error.value"
             @select-action="openActionTarget"
+            @choose-market="bulkMarketChoice.choose"
           />
           <ProjectFlowCardDetail
             v-if="selectedCard !== null"

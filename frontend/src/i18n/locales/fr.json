@@ -6664,6 +6664,11 @@
       "review_contributions": "{n} contribution à relire | {n} contributions à relire",
       "review_join_requests": "{n} demande d'adhésion | {n} demandes d'adhésion"
     },
+    "marketChoice": {
+      "label": "Tout acheter à",
+      "jita": "Jita + import",
+      "structure": "Marché de la capitale"
+    },
     "multibuy": {
       "button": "Multibuy · {lines} lignes, {projects}",
       "projects": "{n} projet | {n} projets",
