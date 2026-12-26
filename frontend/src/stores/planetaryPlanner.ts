@@ -297,6 +297,7 @@ export const usePlanetaryPlannerStore = defineStore('planetaryPlanner', () => {
         prices: response.prices,
         planetTypes: response.planetTypes,
         extractionPlanetTypes: response.extractionPlanetTypes,
+        link: response.link,
       }
       hub.value = response.hub
     } catch (e) {

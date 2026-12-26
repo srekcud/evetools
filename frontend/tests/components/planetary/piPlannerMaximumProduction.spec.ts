@@ -61,7 +61,7 @@ function inputValue(wrapper: Wrapper): string {
 enableAutoUnmount(afterEach)
 
 describe('PiPlannerProductions maximum production button', () => {
-  it('fills the target with 15600 per day on click and follows the plan live when the target is edited: 10 planets of 10, then 2 planets of 10 for 2400 per day, button still enabled', async () => {
+  it('fills the target with 12000 per day on click and follows the plan live when the target is edited: 10 planets of 10, then 2 planets of 10 for 2400 per day, button still enabled', async () => {
     const wrapper = await mountTab()
     await addCoolant(wrapper)
     const button = wrapper.get('[data-testid="planner-max-production"]')
@@ -69,7 +69,7 @@ describe('PiPlannerProductions maximum production button', () => {
     await button.trigger('click')
     await flushPromises()
 
-    expect(inputValue(wrapper)).toBe('15600')
+    expect(inputValue(wrapper)).toBe('12000')
     expect(wrapper.get('[data-testid="planner-max-usage"]').attributes()).toMatchObject({ 'data-planets': '10', 'data-budget': '10' })
 
     await targetInput(wrapper).setValue('2400')
@@ -79,7 +79,7 @@ describe('PiPlannerProductions maximum production button', () => {
     expect(button.attributes('disabled')).toBeUndefined()
   })
 
-  it('fills the target with 1560 per day when the planet budget field says 1 planet, keeps the account maximum of 10 as the available planets and goes back to 15600 per day when the field is emptied', async () => {
+  it('fills the target with 1200 per day when the planet budget field says 1 planet, keeps the account maximum of 10 as the available planets and goes back to 12000 per day when the field is emptied', async () => {
     const wrapper = await mountTab()
     await addCoolant(wrapper)
     const budgetInput = wrapper.get('[data-testid="planner-max-budget"]')
@@ -89,14 +89,14 @@ describe('PiPlannerProductions maximum production button', () => {
     await wrapper.get('[data-testid="planner-max-production"]').trigger('click')
     await flushPromises()
 
-    expect(inputValue(wrapper)).toBe('1560')
+    expect(inputValue(wrapper)).toBe('1200')
     expect(wrapper.get('[data-testid="planner-max-usage"]').attributes()).toMatchObject({ 'data-planets': '1', 'data-budget': '10' })
 
     await budgetInput.setValue('')
     await wrapper.get('[data-testid="planner-max-production"]').trigger('click')
     await flushPromises()
 
-    expect(inputValue(wrapper)).toBe('15600')
+    expect(inputValue(wrapper)).toBe('12000')
   })
 
   it('caps a planet budget of 50 to the 10 planets of the account', async () => {
@@ -107,7 +107,7 @@ describe('PiPlannerProductions maximum production button', () => {
     await wrapper.get('[data-testid="planner-max-production"]').trigger('click')
     await flushPromises()
 
-    expect(inputValue(wrapper)).toBe('15600')
+    expect(inputValue(wrapper)).toBe('12000')
   })
 
   it('marks an invalid planet budget and ignores it, so the maximum uses the 10 planets of the account', async () => {
@@ -120,7 +120,7 @@ describe('PiPlannerProductions maximum production button', () => {
     await flushPromises()
 
     expect(budgetInput.attributes('aria-invalid')).toBe('true')
-    expect(inputValue(wrapper)).toBe('15600')
+    expect(inputValue(wrapper)).toBe('12000')
   })
 
   it('shows the does-not-fit reason on click and keeps the target of 120 per day when the account has 0 planets', async () => {

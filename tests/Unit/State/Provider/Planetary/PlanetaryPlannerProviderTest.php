@@ -113,6 +113,16 @@ final class PlanetaryPlannerProviderTest extends TestCase
         ], $resource->extractionPlanetTypes);
     }
 
+    public function testTheResourceCarriesTheLinkOfTheCatalog(): void
+    {
+        $resource = $this->provide(new User(), self::planetaryTypeTable());
+
+        $this->assertSame(
+            ['typeId' => self::LINK, 'cpu' => 15, 'pg' => 10, 'cpuPerKm' => 0.2, 'pgPerKm' => 0.15, 'cpuLevelModifier' => 1.4, 'pgLevelModifier' => 1.2],
+            $resource->link,
+        );
+    }
+
     public function testAnAnonymousVisitorIsRejected(): void
     {
         $this->expectException(UnauthorizedHttpException::class);

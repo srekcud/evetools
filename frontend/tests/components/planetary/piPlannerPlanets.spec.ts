@@ -100,14 +100,14 @@ describe('PiPlannerPlanets table', () => {
     expect(wrapper.findAll('[data-testid="planets-row"]').map(row => row.attributes('data-key'))).toEqual(['P4', 'P3', 'P2'])
     const p4 = planetRow(wrapper, 'P4')
     expect([p4.attributes['data-role'], p4.attributes['data-status']]).toEqual(['factory', 'ok'])
-    expect([p4.cell('planets-layout').attributes('data-launchpads'), p4.cell('planets-layout').attributes('data-factories')]).toEqual(['5', '5'])
+    expect([p4.cell('planets-layout').attributes('data-launchpads'), p4.cell('planets-layout').attributes('data-factories')]).toEqual(['4', '4'])
     expect(p4.cell('planets-need').text()).toContain('6')
     expect(p4.cell('planets-count').attributes('data-planets')).toBe('2')
     expect(p4.cell('planets-types').text()).toContain('Barren')
     expect(p4.cell('planets-types').text()).toContain('Temperate')
     expect(p4.cell('planets-types').text()).not.toContain('Lava')
     const p2 = planetRow(wrapper, 'P2')
-    expect([p2.cell('planets-layout').attributes('data-launchpads'), p2.cell('planets-layout').attributes('data-factories'), p2.cell('planets-count').attributes('data-planets')]).toEqual(['4', '13', '4'])
+    expect([p2.cell('planets-layout').attributes('data-launchpads'), p2.cell('planets-layout').attributes('data-factories'), p2.cell('planets-count').attributes('data-planets')]).toEqual(['3', '10', '5'])
   })
 
   it('shows a tier that does not fit as a row without planet count, states the days between rounds and marks the total incomplete', async () => {
@@ -120,8 +120,8 @@ describe('PiPlannerPlanets table', () => {
     expect(p4.cell('planets-count').attributes('data-state')).toBe('unknown')
     expect(p4.cell('planets-count').text()).not.toMatch(/\d/)
     expect(p4.cell('planets-layout').text()).toContain('4')
-    expect(planetRow(wrapper, 'P2').cell('planets-count').attributes('data-planets')).toBe('4')
-    expect(dataOf(wrapper, 'planets-total')).toMatchObject({ 'data-planets': '5', 'data-incomplete': 'true' })
+    expect(planetRow(wrapper, 'P2').cell('planets-count').attributes('data-planets')).toBe('5')
+    expect(dataOf(wrapper, 'planets-total')).toMatchObject({ 'data-planets': '7', 'data-incomplete': 'true' })
   })
 
   it('shows an extraction row per raw resource, with the yield of the account marked as such and the P1 factories it feeds', async () => {
@@ -181,9 +181,9 @@ describe('PiPlannerPlanets total and account', () => {
 
     await addProduction(wrapper, BROADCAST_NODE, '144')
 
-    expect(dataOf(wrapper, 'planets-total')).toMatchObject({ 'data-planets': '7', 'data-incomplete': 'false', 'data-characters': '2' })
+    expect(dataOf(wrapper, 'planets-total')).toMatchObject({ 'data-planets': '9', 'data-incomplete': 'false', 'data-characters': '2' })
     expect(dataOf(wrapper, 'planets-account')).toMatchObject({ 'data-used': '4', 'data-max': '10' })
-    expect(dataOf(wrapper, 'planets-slots')).toMatchObject({ 'data-free': '3' })
+    expect(dataOf(wrapper, 'planets-slots')).toMatchObject({ 'data-free': '1' })
     expect(wrapper.find('[data-testid="planets-shortfall"]').exists()).toBe(false)
   })
 
@@ -193,7 +193,7 @@ describe('PiPlannerPlanets total and account', () => {
 
     await addProduction(wrapper, BROADCAST_NODE, '144')
 
-    expect(dataOf(wrapper, 'planets-shortfall')['data-missing']).toBe('3')
+    expect(dataOf(wrapper, 'planets-shortfall')['data-missing']).toBe('5')
   })
 
   it('shows an unknown maximum and no free planets when a character maximum is unknown', async () => {
@@ -225,8 +225,8 @@ describe('PiPlannerProductions planets added', () => {
     await addProduction(wrapper, BROADCAST_NODE, '120')
     await addProduction(wrapper, BROADCAST_NODE, '60')
 
-    expect(wrapper.findAll('[data-testid="planner-production-planets"]').map(cell => cell.attributes('data-added'))).toEqual(['6', '3'])
+    expect(wrapper.findAll('[data-testid="planner-production-planets"]').map(cell => cell.attributes('data-added'))).toEqual(['7', '3'])
     const allocations = wrapper.findAll('[data-testid="planner-production-allocation"]').map(line => [line.attributes('data-tier'), line.attributes('data-on-free'), line.attributes('data-on-new'), line.attributes('data-free-remaining')])
-    expect(allocations).toEqual([['P4', '0', '3', '2'], ['P3', '3', '2', '11'], ['P2', '12', '8', '5']])
+    expect(allocations).toEqual([['P4', '3', '0', '0'], ['P3', '0', '5', '5'], ['P2', '0', '20', '0']])
   })
 })

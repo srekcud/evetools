@@ -37,20 +37,20 @@ describe('rankProduct on a product whose volume is unknown', () => {
     }
   })
 
-  it('keeps the uncapped output of 3,120, the planets used and the purchases shown, with no profit', () => {
+  it('keeps the uncapped output of 3,000, the planets used and the purchases shown, with no profit', () => {
     for (const market of [withoutMarketProduct(RANKING_MARKET, RANKING_PRODUCT_B), null]) {
       const row = rankB({ ...WHOLE_VOLUME }, market)
 
-      expect(row.outputPerDay).toBeCloseTo(3_120, 6)
+      expect(row.outputPerDay).toBeCloseTo(3_000, 6)
       expect(row.capped).toBe(false)
       expect(row.planetsUsed).toBe(1)
-      expect(row.weeklyPurchasesIsk).toBeCloseTo(8_736_000, 2)
+      expect(row.weeklyPurchasesIsk).toBeCloseTo(8_400_000, 2)
       expect([row.profitPerDay, row.profitPerWeek, row.profitPerMonth]).toEqual([null, null, null])
     }
   })
 
-  it('still offers the plan target of 3,120 once the volume is known and the output is not capped', () => {
-    expect(rankB({ ...WHOLE_VOLUME }).planTarget).toBe(3_120)
+  it('still offers the plan target of 3,000 once the volume is known and the output is not capped', () => {
+    expect(rankB({ ...WHOLE_VOLUME }).planTarget).toBe(3_000)
   })
 })
 
@@ -77,8 +77,8 @@ describe('rankProduct planets per unit of a chain with two made P2', () => {
   it('adds the factories of Coolant, made 4 a cycle, and of Mechanical Parts, made 6 a cycle, each with its own output', () => {
     const row = rankProduct(ROBOTICS, DISTINCT_OUTPUTS_CATALOG, DEFAULT_SETTINGS, null, WHOLE_VOLUME)
     const robotics = 1 / 72 / 9
-    const coolantAndMechanicalParts = (10 / 3 / 96 + 20 / 3 / 144) / 13
-    const outputsSwapped = (10 / 3 / 144 + 20 / 3 / 96) / 13
+    const coolantAndMechanicalParts = (10 / 3 / 96 + 20 / 3 / 144) / 10
+    const outputsSwapped = (10 / 3 / 144 + 20 / 3 / 96) / 10
 
     expect(row.chain).toEqual([
       { tier: 'P1', produced: 0, bought: 3 },
@@ -95,7 +95,7 @@ describe('rankProduct on an unknown or empty base', () => {
     const row = rankB({ ...WHOLE_VOLUME, baseCount: null })
 
     expect(row.fit).toBe('ok')
-    expect(row.planetsPerUnit).toBeCloseTo(1 / 3_120, 12)
+    expect(row.planetsPerUnit).toBeCloseTo(1 / 3_000, 12)
     expect(row.unitCost).toBeCloseTo(440, 6)
     expect(row.baseCount).toBeNull()
     expect([row.maxOutputPerDay, row.outputPerDay, row.planetsUsed, row.planTarget]).toEqual([null, null, null, null])
@@ -149,7 +149,7 @@ describe('rankProduct on a P3 whose made P2 has no price', () => {
     expect(row.choices[COOLANT]).toBe('produce')
     expect(row.fit).toBe('ok')
     expect(row.price).toBe(30_000)
-    expect(row.outputPerDay).toBeCloseTo(187.2, 6)
+    expect(row.outputPerDay).toBeCloseTo(144, 6)
     expect([row.unitCost, row.margin]).toEqual([null, null])
     expect([row.profitPerDay, row.profitPerWeek, row.profitPerMonth, row.weeklyPurchasesIsk]).toEqual([null, null, null, null])
   })

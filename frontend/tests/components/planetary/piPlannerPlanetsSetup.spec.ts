@@ -77,10 +77,10 @@ describe('PiPlannerPlanets setup drawing', () => {
 
     expect(toggle.attributes('aria-expanded')).toBe('true')
     const drawing = wrapper.get('[data-testid="planets-setup"]')
-    expect(drawing.findAll('[data-kind="factory"]').map(factory => factory.attributes('data-tier'))).toEqual(['P4', 'P4', 'P4', 'P4', 'P4'])
-    expect(drawing.findAll('[data-kind="launchpad"]')).toHaveLength(5)
+    expect(drawing.findAll('[data-kind="factory"]').map(factory => factory.attributes('data-tier'))).toEqual(['P4', 'P4', 'P4', 'P4'])
+    expect(drawing.findAll('[data-kind="launchpad"]')).toHaveLength(4)
     expect(drawing.findAll('[data-kind="extractor"]')).toHaveLength(0)
-    expect(drawing.findAll('[data-testid="planets-setup-link"]')).toHaveLength(9)
+    expect(drawing.findAll('[data-testid="planets-setup-link"]')).toHaveLength(7)
 
     await toggle.trigger('click')
 
@@ -88,11 +88,11 @@ describe('PiPlannerPlanets setup drawing', () => {
     expect(wrapper.find('[data-testid="planets-setup"]').exists()).toBe(false)
   })
 
-  it('redraws the unfolded P4 planet with the 2 factories a target of 48 per day needs instead of the 5 of a full planet', async () => {
+  it('redraws the unfolded P4 planet with the 2 factories a target of 48 per day needs instead of the 4 of a full planet', async () => {
     const wrapper = await mountTab()
     await addProduction(wrapper, BROADCAST_NODE, '144')
     await planetRow(wrapper, 'P4').get('[data-testid="planets-setup-toggle"]').trigger('click')
-    expect(wrapper.get('[data-testid="planets-setup"]').findAll('[data-kind="factory"]')).toHaveLength(5)
+    expect(wrapper.get('[data-testid="planets-setup"]').findAll('[data-kind="factory"]')).toHaveLength(4)
 
     await wrapper.get('[data-testid="planner-target-input"]').setValue('48')
     await flushPromises()

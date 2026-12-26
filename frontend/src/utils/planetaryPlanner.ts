@@ -38,12 +38,23 @@ export interface PlannerPrice {
   paid: number | null
 }
 
+export interface PlannerLink {
+  typeId: number
+  cpu: number
+  pg: number
+  cpuPerKm: number
+  pgPerKm: number
+  cpuLevelModifier: number
+  pgLevelModifier: number
+}
+
 export interface PlannerCatalog {
   recipes: PlannerRecipe[]
   types: PlannerType[]
   prices: PlannerPrice[]
   planetTypes: PlannerPlanetType[]
   extractionPlanetTypes: PlannerExtractionPlanetTypes[]
+  link: PlannerLink | null
 }
 
 export interface PlannerSettings {

@@ -8,6 +8,7 @@ use App\Entity\Sde\InvType;
 use App\Exception\PlanetaryCommandCenterMissingFromSdeException;
 use App\Exception\PlanetaryInstallationAttributeMissingException;
 use App\Exception\PlanetaryInstallationNameUnrecognizedException;
+use App\Exception\PlanetaryLinkMissingFromSdeException;
 use App\Exception\PlanetaryPlanetTypeMissingFromSdeException;
 use App\Repository\Sde\DgmTypeAttributeRepository;
 use App\Repository\Sde\InvTypeRepository;
@@ -19,12 +20,17 @@ final readonly class PlanetaryPlanetTypeCatalog
     private const int COMMAND_CENTERS_GROUP_ID = 1027;
     private const int PROCESSORS_GROUP_ID = 1028;
     private const int SPACEPORTS_GROUP_ID = 1030;
+    private const int LINKS_GROUP_ID = 1036;
 
     private const int POWER_OUTPUT_ATTRIBUTE_ID = 11;
     private const int POWER_LOAD_ATTRIBUTE_ID = 15;
     private const int CPU_OUTPUT_ATTRIBUTE_ID = 48;
     private const int CPU_LOAD_ATTRIBUTE_ID = 49;
     private const int HARVESTER_TYPE_ATTRIBUTE_ID = 709;
+    private const int POWER_LOAD_PER_KM_ATTRIBUTE_ID = 1633;
+    private const int CPU_LOAD_PER_KM_ATTRIBUTE_ID = 1634;
+    private const int CPU_LOAD_LEVEL_MODIFIER_ATTRIBUTE_ID = 1635;
+    private const int POWER_LOAD_LEVEL_MODIFIER_ATTRIBUTE_ID = 1636;
 
     private const string LAUNCHPAD_NAME_PATTERN = '/^(\S+) Launchpad$/';
     private const string PLANET_NAME_PATTERN = '/^Planet \((.+)\)$/';
@@ -42,28 +48,34 @@ final readonly class PlanetaryPlanetTypeCatalog
     /**
      * @return array{
      *     planetTypes: list<array{typeId: int, name: string, commandCenter: array{cpu: int, pg: int}, launchpad: array{typeId: int, cpu: int, pg: int, capacity: float}, facilities: array{basic: array{typeId: int, cpu: int, pg: int}|null, advanced: array{typeId: int, cpu: int, pg: int}|null, highTech: array{typeId: int, cpu: int, pg: int}|null}}>,
-     *     extractionPlanetTypes: list<array{typeId: int, planetTypes: list<string>}>
+     *     extractionPlanetTypes: list<array{typeId: int, planetTypes: list<string>}>,
+     *     link: array{typeId: int, cpu: int, pg: int, cpuPerKm: float, pgPerKm: float, cpuLevelModifier: float, pgLevelModifier: float}|null
      * }
      */
     public function build(): array
     {
         $launchpadsByPlanet = $this->launchpadsByPlanet();
         if ($launchpadsByPlanet === []) {
-            return ['planetTypes' => [], 'extractionPlanetTypes' => []];
+            return ['planetTypes' => [], 'extractionPlanetTypes' => [], 'link' => null];
         }
 
         $commandCenters = $this->invTypeRepository->findByGroupIds([self::COMMAND_CENTERS_GROUP_ID]);
         $processors = $this->invTypeRepository->findByGroupIds([self::PROCESSORS_GROUP_ID]);
         $extractors = $this->invTypeRepository->findByGroupIds([self::EXTRACTORS_GROUP_ID]);
+        $link = $this->invTypeRepository->findByGroupIds([self::LINKS_GROUP_ID])[0] ?? throw new PlanetaryLinkMissingFromSdeException();
 
         $attributes = $this->attributeRepository->findValuesByTypeIds(
-            array_map(static fn (InvType $type): int => $type->getTypeId(), [...array_values($launchpadsByPlanet), ...$commandCenters, ...$processors, ...$extractors]),
+            array_map(static fn (InvType $type): int => $type->getTypeId(), [...array_values($launchpadsByPlanet), ...$commandCenters, ...$processors, ...$extractors, $link]),
             [
                 self::POWER_OUTPUT_ATTRIBUTE_ID,
                 self::POWER_LOAD_ATTRIBUTE_ID,
                 self::CPU_OUTPUT_ATTRIBUTE_ID,
                 self::CPU_LOAD_ATTRIBUTE_ID,
                 self::HARVESTER_TYPE_ATTRIBUTE_ID,
+                self::POWER_LOAD_PER_KM_ATTRIBUTE_ID,
+                self::CPU_LOAD_PER_KM_ATTRIBUTE_ID,
+                self::CPU_LOAD_LEVEL_MODIFIER_ATTRIBUTE_ID,
+                self::POWER_LOAD_LEVEL_MODIFIER_ATTRIBUTE_ID,
             ],
         );
 
@@ -95,6 +107,7 @@ final readonly class PlanetaryPlanetTypeCatalog
         return [
             'planetTypes' => $planetTypes,
             'extractionPlanetTypes' => $this->extractionPlanetTypes($extractors, array_keys($launchpadsByPlanet), $attributes),
+            'link' => $this->linkOf($link, $attributes),
         ];
     }
 
@@ -159,6 +172,23 @@ final readonly class PlanetaryPlanetTypeCatalog
         return [
             'cpu' => (int) $this->requiredAttribute($best->getTypeId(), 'cpuOutput', self::CPU_OUTPUT_ATTRIBUTE_ID, $attributes),
             'pg' => (int) $this->requiredAttribute($best->getTypeId(), 'powerOutput', self::POWER_OUTPUT_ATTRIBUTE_ID, $attributes),
+        ];
+    }
+
+    /**
+     * @param array<int, array<int, float|int|null>> $attributes
+     * @return array{typeId: int, cpu: int, pg: int, cpuPerKm: float, pgPerKm: float, cpuLevelModifier: float, pgLevelModifier: float}
+     */
+    private function linkOf(InvType $link, array $attributes): array
+    {
+        $typeId = $link->getTypeId();
+
+        return [
+            ...$this->loadOf($link, $attributes),
+            'cpuPerKm' => (float) $this->requiredAttribute($typeId, 'cpuLoadPerKm', self::CPU_LOAD_PER_KM_ATTRIBUTE_ID, $attributes),
+            'pgPerKm' => (float) $this->requiredAttribute($typeId, 'powerLoadPerKm', self::POWER_LOAD_PER_KM_ATTRIBUTE_ID, $attributes),
+            'cpuLevelModifier' => (float) $this->requiredAttribute($typeId, 'cpuLoadLevelModifier', self::CPU_LOAD_LEVEL_MODIFIER_ATTRIBUTE_ID, $attributes),
+            'pgLevelModifier' => (float) $this->requiredAttribute($typeId, 'powerLoadLevelModifier', self::POWER_LOAD_LEVEL_MODIFIER_ATTRIBUTE_ID, $attributes),
         ];
     }
 

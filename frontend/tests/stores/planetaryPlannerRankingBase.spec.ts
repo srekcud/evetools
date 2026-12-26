@@ -43,14 +43,14 @@ beforeEach(() => {
 })
 
 describe('planetaryPlanner store ranking on the free planets', () => {
-  it('counts one planet less once a production of the ranking is added to the plan: 10 free planets, then 9, and a maximum output of 3,120 then 2,808', async () => {
+  it('counts one planet less once a production of the ranking is added to the plan: 10 free planets, then 9, and a maximum output of 2,400 then 2,160', async () => {
     const store = await storeOnFreePlanets()
-    expect([rowOf(store, ROBOTICS).baseCount, rowOf(store, ROBOTICS).maxOutputPerDay]).toEqual([10, expect.closeTo(3_120, 6)])
+    expect([rowOf(store, ROBOTICS).baseCount, rowOf(store, ROBOTICS).maxOutputPerDay]).toEqual([10, expect.closeTo(2_400, 6)])
 
     store.addProduction(MECHANICAL_PARTS, rowOf(store, MECHANICAL_PARTS).planTarget as number)
 
     expect(store.rankingBase).toBe('free')
-    expect([rowOf(store, ROBOTICS).baseCount, rowOf(store, ROBOTICS).maxOutputPerDay]).toEqual([9, expect.closeTo(2_808, 6)])
+    expect([rowOf(store, ROBOTICS).baseCount, rowOf(store, ROBOTICS).maxOutputPerDay]).toEqual([9, expect.closeTo(2_160, 6)])
   })
 
   it('gives back the free planet when the production is removed from the plan', async () => {

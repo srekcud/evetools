@@ -17,13 +17,13 @@ beforeEach(() => {
 })
 
 describe('planetaryPlanner store maximum production', () => {
-  it('overwrites a typed target of 5000 per day with the 15600 per day that fills the 10 planets of the account', () => {
+  it('overwrites a typed target of 5000 per day with the 12000 per day that fills the 10 planets of the account', () => {
     const store = storeWithCoolant(PLANNER_ACCOUNT, 5_000)
 
     const result = store.applyMaximumProduction()
 
-    expect(result).toEqual({ status: 'applied', targets: [15_600], totalPlanets: 10, budget: 10 })
-    expect(store.productions.map(planned => planned.targetPerDay)).toEqual([15_600])
+    expect(result).toEqual({ status: 'applied', targets: [12_000], totalPlanets: 10, budget: 10 })
+    expect(store.productions.map(planned => planned.targetPerDay)).toEqual([12_000])
     expect(store.planetPlan?.totalPlanets).toBe(10)
   })
 

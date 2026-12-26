@@ -143,7 +143,7 @@ describe('planetaryPlanner store planet plan', () => {
     store.setPlanetMode('perTier')
     store.addProduction(BROADCAST_NODE)
     store.setTarget(0, 144)
-    expect([store.planetPlan?.totalPlanets, factoryRow(store, 'P2').layout?.days, factoryRow(store, 'P2').layout?.factories]).toEqual([7, 4, 13])
+    expect([store.planetPlan?.totalPlanets, factoryRow(store, 'P2').layout?.days, factoryRow(store, 'P2').layout?.factories]).toEqual([9, 4, 10])
 
     const accepted = store.setDaysBetweenRounds(8)
 

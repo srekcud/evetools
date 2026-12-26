@@ -34,7 +34,7 @@ async function mountTab() {
 enableAutoUnmount(afterEach)
 
 describe('PiPlannerPlanets planet mode', () => {
-  it('shows one chain row of 5 planets in the auto mode, then the tier rows of 7 planets once the per tier mode is chosen', async () => {
+  it('shows one chain row of 6 planets in the auto mode, then the tier rows of 9 planets once the per tier mode is chosen', async () => {
     const wrapper = await mountTab()
     await wrapper.get('[data-testid="planner-add-select"]').setValue(String(BROADCAST_NODE))
     await flushPromises()
@@ -48,14 +48,14 @@ describe('PiPlannerPlanets planet mode', () => {
     expect(pressed()).toEqual(['true', 'false', 'false'])
     expect(keys()).toEqual(['chain'])
     expect(wrapper.get('[data-testid="planets-row"]').attributes('data-role')).toBe('chain')
-    expect(wrapper.get('[data-testid="planets-row"] [data-testid="planets-count"]').attributes('data-planets')).toBe('5')
-    expect(total()).toBe('5')
+    expect(wrapper.get('[data-testid="planets-row"] [data-testid="planets-count"]').attributes('data-planets')).toBe('6')
+    expect(total()).toBe('6')
 
     await wrapper.get('[data-testid="planets-mode"] [data-mode="perTier"]').trigger('click')
     await flushPromises()
 
     expect(pressed()).toEqual(['false', 'true', 'false'])
     expect(keys()).toEqual(['P4', 'P3', 'P2'])
-    expect(total()).toBe('7')
+    expect(total()).toBe('9')
   })
 })

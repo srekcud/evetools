@@ -38,7 +38,7 @@ function rankedTypeIds(options: RankingOptions, market = PLANNER_MARKET): number
 describe('volume cap bounds', () => {
   it('does not flag as capped an output whose volume cap equals the maximum output of the base', () => {
     const maximum = rankB(1_000_000).maxOutputPerDay as number
-    expect(maximum).toBeCloseTo(3_120, 6)
+    expect(maximum).toBeCloseTo(3_000, 6)
 
     const row = rankB(maximum, { ...ONE_PLANET, volumeSharePercent: 100 })
 
@@ -62,15 +62,15 @@ describe('volume cap bounds', () => {
 
     expect(below.outputPerDay).toBeCloseTo(2_000, 6)
     expect(below.capped).toBe(true)
-    expect(above.outputPerDay).toBeCloseTo(3_120, 6)
+    expect(above.outputPerDay).toBeCloseTo(3_000, 6)
     expect(above.capped).toBe(false)
   })
 
-  it('rounds the planets used up without letting float noise add one: 3,120 a day on a base of 2 uses 1, 3,120.5 uses 2', () => {
+  it('rounds the planets used up without letting float noise add one: 3,000 a day on a base of 2 uses 1, 3,000.5 uses 2', () => {
     const base = { ...ONE_PLANET, baseCount: 2 }
 
-    expect(rankB(62_400, base).planetsUsed).toBe(1)
-    expect(rankB(62_410, base).planetsUsed).toBe(2)
+    expect(rankB(60_000, base).planetsUsed).toBe(1)
+    expect(rankB(60_010, base).planetsUsed).toBe(2)
   })
 
   it('offers round(q) as plan target: 1,000.4 gives 1,000, 0.5 gives 1, 0.4 gives none', () => {

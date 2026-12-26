@@ -66,10 +66,10 @@ describe('PiPlannerRanking table', () => {
   it('shows the maximum output without the capped mark when the volume cap is above it', async () => {
     const { wrapper } = await mountRanking({ catalog: RANKING_CATALOG, market: withMarketProduct(RANKING_MARKET, RANKING_PRODUCT_B, { averageDailyVolume: 100_000 }) })
 
-    expect(hasFigure(cellOf(wrapper, RANKING_PRODUCT_B, 'ranking-output').text(), '3,120')).toBe(true)
+    expect(hasFigure(cellOf(wrapper, RANKING_PRODUCT_B, 'ranking-output').text(), '3,000')).toBe(true)
     expect(cellOf(wrapper, RANKING_PRODUCT_B, 'ranking-output').find('[data-testid="ranking-capped"]').exists()).toBe(false)
     expect(compact(cellOf(wrapper, RANKING_PRODUCT_B, 'ranking-planets').text())).toBe('1/1')
-    expect(cellOf(wrapper, RANKING_PRODUCT_B, 'ranking-profit-day').text()).toBe('1.75 M')
+    expect(cellOf(wrapper, RANKING_PRODUCT_B, 'ranking-profit-day').text()).toBe('1.68 M')
   })
 
   it('shows every figure of a P3 whose Coolant is bought: chain, output, planets, volume, trend, profits and purchases', async () => {

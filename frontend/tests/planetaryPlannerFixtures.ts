@@ -1,4 +1,4 @@
-import type { PlannerCatalog, PlannerPrice, PlannerRecipe } from '@/utils/planetaryPlanner'
+import type { PlannerCatalog, PlannerLink, PlannerPrice, PlannerRecipe } from '@/utils/planetaryPlanner'
 import type { AccountCharacter, PlannerAccount, PlannerExtractionPlanetTypes, PlannerPlanetType } from '@/utils/planetaryPlanets'
 import type { PlannerMarket, PlannerMarketProduct } from '@/utils/planetaryRanking'
 
@@ -24,6 +24,16 @@ export const ALMA_CHARACTER_ID = 90_000_101
 export const BRAN_CHARACTER_ID = 90_000_102
 
 export const LONG_TYPE_NAME = 'Coolant Reinforced Thermal Dissipation Compound of the Outer Rim Consortium, Extended Production Run'
+
+export const PLANNER_LINK: PlannerLink = {
+  typeId: 2280,
+  cpu: 15,
+  pg: 10,
+  cpuPerKm: 0.2,
+  pgPerKm: 0.15,
+  cpuLevelModifier: 1.4,
+  pgLevelModifier: 1.2,
+}
 
 export const PLANET_TYPES: PlannerPlanetType[] = [
   {
@@ -98,6 +108,7 @@ export const PLANNER_CATALOG: PlannerCatalog = {
   ],
   planetTypes: PLANET_TYPES,
   extractionPlanetTypes: EXTRACTION_PLANET_TYPES,
+  link: PLANNER_LINK,
 }
 
 export const PLANNER_ACCOUNT: PlannerAccount = {
@@ -205,6 +216,7 @@ export const RANKING_CATALOG: PlannerCatalog = {
   ],
   planetTypes: [RANKING_PLANET_TYPE],
   extractionPlanetTypes: [],
+  link: PLANNER_LINK,
 }
 
 export const RANKING_MARKET: PlannerMarket = {

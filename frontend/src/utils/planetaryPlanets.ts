@@ -14,9 +14,9 @@ import {
   type PlannerSettings,
   type TreeNode,
 } from '@/utils/planetaryPlanner'
-import { FACILITY_BY_TIER, MAX_LAUNCHPADS, chainRowOf, type ChainLayout, type ChainPlanetRow } from '@/utils/planetaryChain'
+import { FACILITY_BY_TIER, LINK_LENGTH_KM, LINK_LEVEL, MAX_LAUNCHPADS, chainRowOf, linkLoadOfCatalog, type ChainLayout, type ChainPlanetRow } from '@/utils/planetaryChain'
 
-export { FACILITY_BY_TIER, MAX_LAUNCHPADS }
+export { FACILITY_BY_TIER, LINK_LENGTH_KM, LINK_LEVEL, MAX_LAUNCHPADS, linkLoadOfCatalog }
 export type { ChainLayout, ChainPlanetRow }
 
 export interface PlanetFacility {
@@ -161,17 +161,18 @@ export function factoryDailyVolume(tier: FactoryTier, trees: TreeNode[], catalog
   return dailyVolumeOfNodes(tier, trees.flatMap(activeNodes), indexCatalog(catalog))
 }
 
-function layoutWithLaunchpads(planetType: PlannerPlanetType, facility: PlanetFacility, launchpads: number, dailyVolume: number, days: number): PlanetLayout {
+function layoutWithLaunchpads(planetType: PlannerPlanetType, facility: PlanetFacility, link: PlanetFacility, launchpads: number, dailyVolume: number, days: number): PlanetLayout {
   const { commandCenter, launchpad } = planetType
   const capacity = launchpads * launchpad.capacity
-  const byCpu = Math.floor((commandCenter.cpu - launchpads * launchpad.cpu) / facility.cpu)
-  const byPower = Math.floor((commandCenter.pg - launchpads * launchpad.pg) / facility.pg)
+  const launchpadLinks = launchpads - 1
+  const byCpu = Math.floor((commandCenter.cpu - launchpads * launchpad.cpu - launchpadLinks * link.cpu) / (facility.cpu + link.cpu))
+  const byPower = Math.floor((commandCenter.pg - launchpads * launchpad.pg - launchpadLinks * link.pg) / (facility.pg + link.pg))
   const byVolume = Math.floor(capacity / (dailyVolume * days))
   return { launchpads, factories: Math.max(0, Math.min(byCpu, byPower, byVolume)), dailyVolume, capacity, days }
 }
 
-export function bestLayout(planetType: PlannerPlanetType, facility: PlanetFacility, dailyVolume: number, days: number): PlanetLayout {
-  const layouts = Array.from({ length: MAX_LAUNCHPADS }, (_, position) => layoutWithLaunchpads(planetType, facility, position + 1, dailyVolume, days))
+export function bestLayout(planetType: PlannerPlanetType, facility: PlanetFacility, link: PlanetFacility, dailyVolume: number, days: number): PlanetLayout {
+  const layouts = Array.from({ length: MAX_LAUNCHPADS }, (_, position) => layoutWithLaunchpads(planetType, facility, link, position + 1, dailyVolume, days))
   return layouts.reduce((best, candidate) => (candidate.factories > best.factories ? candidate : best))
 }
 
@@ -184,7 +185,9 @@ function hostingPlanetTypes(tier: FactoryTier, catalog: PlannerCatalog): { plane
 
 export function factoryLayout(tier: FactoryTier, catalog: PlannerCatalog, dailyVolume: number, days: number): { planetTypes: string[], layout: PlanetLayout | null } {
   const hosts = hostingPlanetTypes(tier, catalog)
-  const layouts = hosts.map(host => bestLayout(host.planetType, host.facility, dailyVolume, days))
+  if (hosts.length === 0) return { planetTypes: [], layout: null }
+  const link = linkLoadOfCatalog(catalog)
+  const layouts = hosts.map(host => bestLayout(host.planetType, host.facility, link, dailyVolume, days))
   const fewest = layouts.reduce<PlanetLayout | null>((best, candidate) => (best === null || candidate.factories < best.factories ? candidate : best), null)
   return { planetTypes: hosts.map(host => host.planetType.name), layout: fewest }
 }

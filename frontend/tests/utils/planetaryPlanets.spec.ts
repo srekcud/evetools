@@ -7,6 +7,7 @@ import {
   factoryLayout,
   isValidExtractionYield,
   planetsForFactories,
+  type PlanetFacility,
   type PlannerFacility,
   type PlannerPlanetType,
 } from '@/utils/planetaryPlanets'
@@ -28,6 +29,7 @@ const BARREN = PLANET_TYPES[0] as PlannerPlanetType
 const ADVANCED = BARREN.facilities.advanced as PlannerFacility
 const HIGH_TECH = BARREN.facilities.highTech as PlannerFacility
 const DAYS = 4
+const NO_LINK: PlanetFacility = { cpu: 0, pg: 0 }
 
 const BROADCAST_NODE_PRODUCTION: PlannedProduction[] = [{ typeId: BROADCAST_NODE, targetPerDay: 24 }]
 
@@ -37,7 +39,7 @@ function trees(catalog: PlannerCatalog = PLANNER_CATALOG, choices: Record<number
 
 describe('bestLayout', () => {
   it('keeps one launchpad and 26 factories when a second launchpad would only fit 25', () => {
-    expect(bestLayout(BARREN, ADVANCED, 90, DAYS)).toEqual({ launchpads: 1, factories: 26, dailyVolume: 90, capacity: 10_000, days: DAYS })
+    expect(bestLayout(BARREN, ADVANCED, NO_LINK, 90, DAYS)).toEqual({ launchpads: 1, factories: 26, dailyVolume: 90, capacity: 10_000, days: DAYS })
   })
 
   it('takes the smallest launchpad count when several counts fit the same number of factories', () => {
@@ -49,19 +51,19 @@ describe('bestLayout', () => {
       facilities: { basic: null, advanced: { typeId: 2493, cpu: 1_000, pg: 1 }, highTech: null },
     }
 
-    expect(bestLayout(cpuBound, { cpu: 1_000, pg: 1 }, 1, 1)).toEqual({ launchpads: 1, factories: 5, dailyVolume: 1, capacity: 10_000, days: 1 })
+    expect(bestLayout(cpuBound, { cpu: 1_000, pg: 1 }, NO_LINK, 1, 1)).toEqual({ launchpads: 1, factories: 5, dailyVolume: 1, capacity: 10_000, days: 1 })
   })
 
   it('adds launchpads when the volume to hold is high: six launchpads and five factories for 3000 per day', () => {
-    expect(bestLayout(BARREN, ADVANCED, 3_000, DAYS)).toEqual({ launchpads: 6, factories: 5, dailyVolume: 3_000, capacity: 60_000, days: DAYS })
+    expect(bestLayout(BARREN, ADVANCED, NO_LINK, 3_000, DAYS)).toEqual({ launchpads: 6, factories: 5, dailyVolume: 3_000, capacity: 60_000, days: DAYS })
   })
 
   it('fits no factory at all when the volume of one factory exceeds six launchpads for the days between rounds, and keeps the smallest launchpad count', () => {
-    expect(bestLayout(BARREN, ADVANCED, 30_000, DAYS)).toEqual({ launchpads: 1, factories: 0, dailyVolume: 30_000, capacity: 10_000, days: DAYS })
+    expect(bestLayout(BARREN, ADVANCED, NO_LINK, 30_000, DAYS)).toEqual({ launchpads: 1, factories: 0, dailyVolume: 30_000, capacity: 10_000, days: DAYS })
   })
 
   it('limits a high-tech plant planet by the command center first: one launchpad and 19 plants', () => {
-    expect(bestLayout(BARREN, HIGH_TECH, 1, 1)).toEqual({ launchpads: 1, factories: 19, dailyVolume: 1, capacity: 10_000, days: 1 })
+    expect(bestLayout(BARREN, HIGH_TECH, NO_LINK, 1, 1)).toEqual({ launchpads: 1, factories: 19, dailyVolume: 1, capacity: 10_000, days: 1 })
   })
 })
 
@@ -69,14 +71,14 @@ describe('factoryLayout', () => {
   it('offers a P4 only the planet types that have a high-tech plant and keeps the fewest factories among them', () => {
     expect(factoryLayout('P4', PLANNER_CATALOG, 1, 1)).toEqual({
       planetTypes: ['Barren', 'Temperate'],
-      layout: { launchpads: 1, factories: 18, dailyVolume: 1, capacity: 10_000, days: 1 },
+      layout: { launchpads: 1, factories: 17, dailyVolume: 1, capacity: 10_000, days: 1 },
     })
   })
 
   it('keeps the fewest factories among the planet types of a P2: the smallest command center decides', () => {
     expect(factoryLayout('P2', PLANNER_CATALOG, 90, DAYS)).toEqual({
       planetTypes: ['Barren', 'Lava', 'Temperate'],
-      layout: { launchpads: 1, factories: 20, dailyVolume: 90, capacity: 10_000, days: DAYS },
+      layout: { launchpads: 1, factories: 19, dailyVolume: 90, capacity: 10_000, days: DAYS },
     })
   })
 })
