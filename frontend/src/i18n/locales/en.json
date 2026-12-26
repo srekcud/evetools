@@ -4078,12 +4078,14 @@
       },
       "notes": {
         "committed": "purchases, stock taken, installations",
+        "committedPending": "+ {count} stock line not yet claimed | + {count} stock lines not yet claimed",
         "onSite": "estimated value in the project stations",
         "expected": "net of fees, {market}",
         "cashed": "net of fees, everything sold",
         "cashedUnsold": "net of fees, {count} product still unsold | net of fees, {count} products still unsold",
         "costPerUnit": "estimate, per unit of the project",
         "profit": "real",
+        "profitPending": "before {count} unclaimed stock line | before {count} unclaimed stock lines",
         "estimatedProfit": "from the sell forecast",
         "provisionalProfit": "sold so far, products remain"
       }

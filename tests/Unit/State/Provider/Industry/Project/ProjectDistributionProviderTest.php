@@ -191,6 +191,35 @@ class ProjectDistributionProviderTest extends TestCase
         );
     }
 
+    #[Group('issue-1712')]
+    public function testDistributionCarriesTheCommittedCostWhileTheTotalCostStaysUnknownWithUnclaimedStock(): void
+    {
+        $this->security->method('getUser')->willReturn($this->userWithProfile(self::ACCEPTED_MEMBER));
+        $distributionService = $this->createStub(ProjectDistributionService::class);
+        $distributionService->method('calculateDistribution')->willReturn(new DistributionResult(
+            totalRevenue: 0.0,
+            brokerFee: null,
+            salesTax: null,
+            netRevenue: null,
+            totalProjectCost: null,
+            marginPercent: null,
+            members: [],
+            unclaimedStockLines: [new UnclaimedStockLine('00000000-0000-0000-0000-000000171201', 35, 'Pyerite', 76)],
+            committedCost: 6_250_000.0,
+        ));
+        $provider = new ProjectDistributionProvider(
+            $this->security,
+            $this->sabreBatchProjectRepository(),
+            new ProjectAccessChecker($this->sabreBatchMemberRepository()),
+            $distributionService,
+        );
+
+        $resource = $provider->provide(new Get(), ['projectId' => $this->sabreBatch->getId()->toRfc4122()]);
+
+        self::assertSame(6_250_000.0, $resource->committedCost);
+        self::assertNull($resource->totalProjectCost);
+    }
+
     #[Group('issue-146')]
     public function testUndistributableDistributionReachesTheApiWithAnUnknownMarginShareProfitPartAndPayout(): void
     {

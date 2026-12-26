@@ -406,6 +406,7 @@ export type Distribution = {
   salesTax: number | null
   netRevenue: number | null
   totalProjectCost: number | null
+  committedCost?: number | null
   marginPercent: number | null
   awaitingSales: boolean
   unsoldProducts: UnsoldProduct[]

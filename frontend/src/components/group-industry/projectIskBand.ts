@@ -9,6 +9,7 @@ export interface IskBandCell {
   provisional: boolean
   market: string | null
   unsoldProductCount: number
+  pendingStockLineCount: number
 }
 
 export interface IskBand {
@@ -26,7 +27,7 @@ export interface IskBandInput {
 type Figure = Pick<IskBandCell, 'amount' | 'estimate'> & Partial<Omit<IskBandCell, 'key' | 'amount' | 'estimate'>>
 
 function cellOf(key: IskBandCellKey, figure: Figure): IskBandCell {
-  return { key, provisional: false, market: null, unsoldProductCount: 0, ...figure }
+  return { key, provisional: false, market: null, unsoldProductCount: 0, pendingStockLineCount: 0, ...figure }
 }
 
 function differenceOrUnknown(minuend: number | null, subtrahend: number | null): number | null {
@@ -64,7 +65,12 @@ function isDistribution(candidate: Distribution | null): candidate is Distributi
 }
 
 function committedOf(distribution: Distribution | null): number | null {
-  return distribution === null ? null : distribution.totalProjectCost
+  if (distribution === null) return null
+  return distribution.committedCost === undefined ? distribution.totalProjectCost : distribution.committedCost
+}
+
+function pendingStockLineCountOf(distribution: Distribution | null): number {
+  return distribution?.unclaimedStockLines?.length ?? 0
 }
 
 function forecastNetRevenueOf(forecast: SellForecast | null): number | null {
@@ -79,11 +85,12 @@ function forecastProfitOf(forecast: SellForecast | null): number | null {
 
 function profitCellOf(distribution: Distribution | null, forecast: SellForecast | null): IskBandCell {
   const committed = committedOf(distribution)
+  const pendingStockLineCount = pendingStockLineCountOf(distribution)
   if (distribution === null || distribution.awaitingSales) {
-    return cellOf('profit', { amount: differenceOrUnknown(forecastProfitOf(forecast), committed), estimate: true })
+    return cellOf('profit', { amount: differenceOrUnknown(forecastProfitOf(forecast), committed), estimate: true, pendingStockLineCount })
   }
   const provisional = distribution.unsoldProducts.length > 0
-  return cellOf('profit', { amount: differenceOrUnknown(distribution.netRevenue, committed), estimate: provisional, provisional })
+  return cellOf('profit', { amount: differenceOrUnknown(distribution.netRevenue, committed), estimate: provisional || pendingStockLineCount > 0, provisional, pendingStockLineCount })
 }
 
 function saleCellOf(distribution: Distribution | null, forecast: SellForecast | null): IskBandCell {
@@ -100,7 +107,8 @@ function costPerUnitCellOf(distribution: Distribution | null): IskBandCell {
 
 export function buildIskBand(input: IskBandInput): IskBand {
   const distribution = isDistribution(input.distribution) ? input.distribution : null
-  const committed = cellOf('committed', { amount: committedOf(distribution), estimate: false })
+  const pendingStockLineCount = pendingStockLineCountOf(distribution)
+  const committed = cellOf('committed', { amount: committedOf(distribution), estimate: pendingStockLineCount > 0, pendingStockLineCount })
   const onSite = cellOf('onSite', { amount: onSiteValueOf(input.quantities, input.bomItems), estimate: false })
   if (input.personalUse) return { cells: [committed, onSite, costPerUnitCellOf(distribution)] }
   return { cells: [committed, onSite, saleCellOf(distribution, input.forecast), profitCellOf(distribution, input.forecast)] }

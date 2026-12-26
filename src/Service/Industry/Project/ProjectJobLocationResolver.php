@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Industry\Project;
 
+use App\Constant\EveConstants;
 use App\Entity\CachedAsset;
 use App\Entity\CachedIndustryJob;
 use App\Entity\IndustryProject;
@@ -50,12 +51,13 @@ class ProjectJobLocationResolver
 
         $scope = $this->containerService->containerScopeOf($project);
         $personalAssets = $this->assetRepository->findPersonalByItemIds($this->locationIdsOf($jobs));
+        $offices = $this->officesByCorporation($jobs, $scope, $personalAssets);
 
         $locations = [];
         foreach ($jobs as $jobId => $job) {
             $locations[$jobId] = [
-                'blueprint' => $this->sideOf($job->getBlueprintLocationId(), $job, $scope, $personalAssets),
-                'output' => $this->sideOf($job->getOutputLocationId(), $job, $scope, $personalAssets),
+                'blueprint' => $this->sideOf($job->getBlueprintLocationId(), $job, $scope, $personalAssets, $offices),
+                'output' => $this->sideOf($job->getOutputLocationId(), $job, $scope, $personalAssets, $offices),
             ];
         }
 
@@ -82,11 +84,41 @@ class ProjectJobLocationResolver
     }
 
     /**
-     * @param array<int, CachedAsset> $personalAssets
+     * @param array<int, CachedIndustryJob> $jobs
+     * @param array<int, CachedAsset>       $personalAssets
+     *
+     * @return array<int, array<int, CachedAsset>> corporation offices indexed by corporation id then item id
+     */
+    private function officesByCorporation(array $jobs, ProjectContainerScope $scope, array $personalAssets): array
+    {
+        $unresolvedByCorporation = [];
+        foreach ($jobs as $job) {
+            foreach ([$job->getBlueprintLocationId(), $job->getOutputLocationId()] as $locationId) {
+                if ($locationId === null || isset($scope->visibleAssetsByItemId[$locationId]) || isset($personalAssets[$locationId])) {
+                    continue;
+                }
+                $unresolvedByCorporation[$job->getCharacter()->getCorporationId()][$locationId] = $locationId;
+            }
+        }
+
+        $offices = [];
+        foreach ($unresolvedByCorporation as $corporationId => $locationIds) {
+            $offices[$corporationId] = array_filter(
+                $this->assetRepository->findCorporationByItemIds($corporationId, array_values($locationIds)),
+                static fn (CachedAsset $asset): bool => $asset->getLocationFlag() === EveConstants::OFFICE_LOCATION_FLAG,
+            );
+        }
+
+        return $offices;
+    }
+
+    /**
+     * @param array<int, CachedAsset>             $personalAssets
+     * @param array<int, array<int, CachedAsset>> $offices
      *
      * @return array<string, mixed>
      */
-    private function sideOf(?int $locationId, CachedIndustryJob $job, ProjectContainerScope $scope, array $personalAssets): array
+    private function sideOf(?int $locationId, CachedIndustryJob $job, ProjectContainerScope $scope, array $personalAssets, array $offices): array
     {
         if ($locationId === null) {
             return $this->side(null, null, null, null, self::STATUS_UNKNOWN, self::REASON_LOCATION_MISSING);
@@ -95,6 +127,13 @@ class ProjectJobLocationResolver
         $asset = $scope->visibleAssetsByItemId[$locationId] ?? $personalAssets[$locationId] ?? null;
         if ($asset !== null) {
             return $this->containerSide($locationId, $asset, $scope);
+        }
+
+        $office = $offices[$job->getCharacter()->getCorporationId()][$locationId] ?? null;
+        if ($office !== null) {
+            $officeName = $this->calculationService->resolveFacilityName($office->getLocationId()) ?? $office->getLocationName();
+
+            return $this->side($locationId, self::KIND_HANGAR, $officeName, null, self::STATUS_OUTSIDE, null);
         }
 
         $facilityName = $this->calculationService->resolveFacilityName($locationId);

@@ -34,5 +34,6 @@ class DistributionResult
         public readonly bool $surplusStored = false,
         public readonly ?float $storedSurplusValue = null,
         public readonly array $unmatchedSales = [],
+        public readonly ?float $committedCost = null,
     ) {}
 }

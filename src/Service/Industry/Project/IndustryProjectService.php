@@ -505,15 +505,35 @@ class IndustryProjectService
     private function targetsOf(IndustryProject $project, array $stockByTypeId): array
     {
         $targets = [];
-        foreach ($project->getItems() as $item) {
-            $runs = $this->runsLeftAfterStock($item, $stockByTypeId);
+        foreach ($this->identicalProductGroupsOf($project) as $group) {
+            $runs = $this->runsLeftAfterStock($group, $stockByTypeId);
             if (0 === $runs) {
                 continue;
             }
-            $targets[] = new PlanTarget($item->getTypeId(), new Runs($runs), $this->targetEfficiencyOf($item));
+            $targets[] = new PlanTarget($group->typeId, new Runs($runs), $group->efficiency);
         }
 
         return $targets;
+    }
+
+    /**
+     * @return list<IdenticalProductGroup>
+     */
+    private function identicalProductGroupsOf(IndustryProject $project): array
+    {
+        $groups = [];
+        foreach ($project->getItems() as $item) {
+            $efficiency = $this->targetEfficiencyOf($item);
+            $key = \sprintf('%d:%d:%d', $item->getTypeId(), $efficiency->materialEfficiency->value, $efficiency->timeEfficiency->value);
+            $groups[$key] = new IdenticalProductGroup(
+                $item->getTypeId(),
+                $groups[$key]->typeName ?? $item->getTypeName(),
+                ($groups[$key]->runs ?? 0) + $item->getRuns(),
+                $efficiency,
+            );
+        }
+
+        return array_values($groups);
     }
 
     private function targetEfficiencyOf(IndustryProjectProduct $item): BlueprintEfficiency
@@ -528,12 +548,12 @@ class IndustryProjectService
     /**
      * @param array<int, int> $stockByTypeId
      */
-    private function runsLeftAfterStock(IndustryProjectProduct $item, array $stockByTypeId): int
+    private function runsLeftAfterStock(IdenticalProductGroup $group, array $stockByTypeId): int
     {
-        $unitsPerRun = $this->activityProductRepository->producerOf($item->getTypeId())->getQuantity();
-        $stock = isset($stockByTypeId[$item->getTypeId()]) ? $stockByTypeId[$item->getTypeId()] : 0;
+        $unitsPerRun = $this->activityProductRepository->producerOf($group->typeId)->getQuantity();
+        $stock = isset($stockByTypeId[$group->typeId]) ? $stockByTypeId[$group->typeId] : 0;
 
-        return max(0, (int) ceil(($item->getRuns() * $unitsPerRun - $stock) / $unitsPerRun));
+        return max(0, (int) ceil(($group->runs * $unitsPerRun - $stock) / $unitsPerRun));
     }
 
     /**
@@ -684,14 +704,14 @@ class IndustryProjectService
                 ->setSurplusQuantity(0);
         }
 
-        foreach ($project->getItems() as $item) {
-            if (0 !== $this->runsLeftAfterStock($item, $stockByTypeId)) {
+        foreach ($this->identicalProductGroupsOf($project) as $group) {
+            if (0 !== $this->runsLeftAfterStock($group, $stockByTypeId)) {
                 continue;
             }
-            $efficiency = !$this->isReaction($item->getTypeId()) && isset($ownedBlueprints[$item->getTypeId()])
-                ? $ownedBlueprints[$item->getTypeId()]->efficiency
-                : $this->targetEfficiencyOf($item);
-            $lines[] = $this->coveredLineOf($item->getTypeId(), $item->getTypeName(), 'final', $efficiency, $consumedStockByTypeId[$item->getTypeId()]);
+            $efficiency = !$this->isReaction($group->typeId) && isset($ownedBlueprints[$group->typeId])
+                ? $ownedBlueprints[$group->typeId]->efficiency
+                : $group->efficiency;
+            $lines[] = $this->coveredLineOf($group->typeId, $group->typeName, 'final', $efficiency, $consumedStockByTypeId[$group->typeId]);
         }
 
         return $lines;
