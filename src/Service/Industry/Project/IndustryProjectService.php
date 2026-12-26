@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Industry\Project;
 
+use App\Entity\Character;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryProject;
@@ -75,6 +76,7 @@ class IndustryProjectService
         private readonly OriginalBlueprintFinder $originalBlueprintFinder,
         private readonly Decryptors $decryptors,
         private readonly BlueprintCatalog $blueprintCatalog,
+        private readonly ProjectInventorSkills $inventorSkills,
     ) {
     }
 
@@ -158,7 +160,7 @@ class IndustryProjectService
         }
         $jobAggregation = $this->jobLinesOf($plannedProduction, $producers, $typeNames, $owner);
 
-        $this->replaceT2BlueprintCopiesByInventions($materialAggregation, $jobAggregation, $plannedProduction->copyStructureChoice ?? throw new \LogicException('A planned production has no copy structure choice.'), $project->declaredRunsByProductTypeId(), $project->isExcludesInvention(), $project->inventionDecryptorsByProductTypeId(), $project->inventionSourcesByProductTypeId());
+        $this->replaceT2BlueprintCopiesByInventions($materialAggregation, $jobAggregation, $plannedProduction->copyStructureChoice ?? throw new \LogicException('A planned production has no copy structure choice.'), $project->declaredRunsByProductTypeId(), $project->isExcludesInvention(), $project->inventionDecryptorsByProductTypeId(), $project->inventionSourcesByProductTypeId(), $project->getInventionInventor());
 
         $consumedStockByTypeId = $this->consumedStockByTypeId($project, $plan, $stockByTypeId);
         $coveredLines = $this->coveredLinesOf($project, $plan, $coveredIntermediateTypeIds, $stockByTypeId, $consumedStockByTypeId, $ownedBlueprints, $typeNames);
@@ -916,7 +918,7 @@ class IndustryProjectService
      * @param array<int, int> $decryptorTypeIdByProductTypeId
      * @param array<int, int> $sourceTypeIdByProductTypeId
      */
-    private function replaceT2BlueprintCopiesByInventions(array &$materialAggregation, array &$jobAggregation, StructureChoice $copyStructureChoice, array $declaredRunsByProductTypeId, bool $excludesInvention, array $decryptorTypeIdByProductTypeId, array $sourceTypeIdByProductTypeId): void
+    private function replaceT2BlueprintCopiesByInventions(array &$materialAggregation, array &$jobAggregation, StructureChoice $copyStructureChoice, array $declaredRunsByProductTypeId, bool $excludesInvention, array $decryptorTypeIdByProductTypeId, array $sourceTypeIdByProductTypeId, ?Character $inventor): void
     {
         $manufacturingRunsByProduct = [];
         $firstManufacturingJobByProduct = [];
@@ -954,7 +956,8 @@ class IndustryProjectService
             }
             $t1ProductTypeId = $this->t1ProductTypeIdOf($invention['t1BlueprintTypeId']);
             $decryptor = $this->decryptorChosenFor($productTypeId, $decryptorTypeIdByProductTypeId);
-            $inventionsByProduct[$productTypeId] = ['recipe' => $invention, 'baseProbability' => $invention['probability'], 't1ProductTypeId' => $t1ProductTypeId, 'runsToInvent' => $runsToInvent, 'decryptor' => $decryptor];
+            $skills = $this->inventorSkills->planningOf($inventor, $productTypeId, $sourceTypeIdByProductTypeId[$productTypeId] ?? null)->skills;
+            $inventionsByProduct[$productTypeId] = ['recipe' => $invention, 'baseProbability' => $invention['probability'], 't1ProductTypeId' => $t1ProductTypeId, 'runsToInvent' => $runsToInvent, 'decryptor' => $decryptor, 'skills' => $skills];
             $inventionTypeIds[] = $t1ProductTypeId ?? $invention['t1BlueprintTypeId'];
             if (null !== $decryptor) {
                 $inventionTypeIds[] = $decryptor->typeId;
@@ -971,9 +974,9 @@ class IndustryProjectService
         $typeNames = $this->sdeTypeNames($inventionTypeIds);
 
         $t1Copies = [];
-        foreach ($inventionsByProduct as $productTypeId => ['recipe' => $invention, 'baseProbability' => $baseProbability, 't1ProductTypeId' => $t1ProductTypeId, 'runsToInvent' => $runsToInvent, 'decryptor' => $decryptor]) {
+        foreach ($inventionsByProduct as $productTypeId => ['recipe' => $invention, 'baseProbability' => $baseProbability, 't1ProductTypeId' => $t1ProductTypeId, 'runsToInvent' => $runsToInvent, 'decryptor' => $decryptor, 'skills' => $skills]) {
             $firstManufacturingJob = $firstManufacturingJobByProduct[$productTypeId];
-            $attempts = InventionAttempts::needed(new Runs($runsToInvent), $invention['baseRuns'], $baseProbability, $decryptor);
+            $attempts = InventionAttempts::needed(new Runs($runsToInvent), $invention['baseRuns'], $baseProbability, $decryptor, $skills);
 
             self::dropCopyLinesOf($jobAggregation, $productTypeId);
             $jobAggregation[$productTypeId . ':invention'] = [

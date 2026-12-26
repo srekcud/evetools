@@ -54,6 +54,11 @@ final readonly class ProjectInventionProvider implements ProviderInterface
 
         $resource = new ProjectInventionResource();
         $resource->id = $projectId;
+        $appliedInventor = $project->getInventionInventor();
+        $resource->appliedInventor = null === $appliedInventor ? null : [
+            'characterId' => $appliedInventor->getId()?->toRfc4122() ?? throw new \LogicException('An inventor without id cannot be identified.'),
+            'characterName' => $appliedInventor->getName(),
+        ];
         $resource->products = $this->comparator->compare(
             $project,
             $this->inventorOf($user, $this->requestStack->getCurrentRequest()?->query->get('inventorCharacterId')),

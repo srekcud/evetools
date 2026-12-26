@@ -4753,9 +4753,14 @@
       "empty": "No invented (T2) final product in this project: there is no decryptor to compare.",
       "useDecryptor": "Use this decryptor",
       "useNoDecryptor": "Use no decryptor",
+      "applyInventor": "Apply this inventor to the plan",
+      "planWarning": {
+        "noInventor": "The plan ignores invention skills: no inventor is applied, so attempts and materials are planned for an inventor without skills.",
+        "unknownSkills": "The plan ignores invention skills: the skills of {name} are unknown (not synchronised), so attempts and materials are planned for an inventor without skills."
+      },
       "usedInPlan": "Used in the plan",
       "applyError": "Could not apply the decryptor to the project.",
-      "footnote": "The decryptor choice is saved on the project: the attempts and the materials of the invention line of the plan follow it. Probability, runs, ME and TE come from the SDE and the skills of the chosen inventor; the plan counts the attempts without skills. The cost per unit covers the units of the project."
+      "footnote": "The decryptor choice is saved on the project: the attempts and the materials of the invention line of the plan follow it. Probability, runs, ME and TE come from the SDE and the skills of the chosen inventor; the plan counts the attempts with the skills of the inventor applied to the project, and without skills when none is applied. The cost per unit covers the units of the project."
     },
     "research": {
       "title": "Research worth launching",

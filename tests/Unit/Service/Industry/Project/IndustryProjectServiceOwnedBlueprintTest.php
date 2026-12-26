@@ -27,7 +27,9 @@ use App\Repository\Sde\InvTypeRepository;
 use App\Service\Industry\Blueprint\OriginalBlueprintFinder;
 use App\Service\Industry\InventionService;
 use App\Service\Industry\Project\CreateProjectData;
+use App\Service\Industry\InventorSkills;
 use App\Service\Industry\Project\IndustryProjectService;
+use App\Service\Industry\Project\ProjectInventorSkills;
 use App\Tests\Unit\Industry\Application\Double\InMemoryDecryptors;
 use App\Service\JitaMarketService;
 use App\Tests\Unit\Industry\Application\Double\InMemoryAdjustedPrices;
@@ -166,6 +168,7 @@ final class IndustryProjectServiceOwnedBlueprintTest extends TestCase
             $originalBlueprintFinder,
             InMemoryDecryptors::none(),
             $blueprintCatalog,
+            new ProjectInventorSkills($this->createStub(InventorSkills::class)),
         );
     }
 

@@ -4753,9 +4753,14 @@
       "empty": "Aucun produit final inventé (T2) dans ce projet : il n'y a pas de décrypteur à comparer.",
       "useDecryptor": "Utiliser ce décrypteur",
       "useNoDecryptor": "Utiliser sans décrypteur",
+      "applyInventor": "Appliquer cet inventeur au plan",
+      "planWarning": {
+        "noInventor": "Le plan ignore les compétences d'invention : aucun inventeur n'est appliqué, les tentatives et les matériaux sont planifiés pour un inventeur sans compétences.",
+        "unknownSkills": "Le plan ignore les compétences d'invention : celles de {name} sont inconnues (non synchronisées), les tentatives et les matériaux sont planifiés pour un inventeur sans compétences."
+      },
       "usedInPlan": "Utilisé dans le plan",
       "applyError": "Impossible d'appliquer le décrypteur au projet.",
-      "footnote": "Le choix du décrypteur est enregistré sur le projet : les tentatives et les matériaux de la ligne d'invention du plan le suivent. La probabilité, les runs, le ME et le TE viennent du SDE et des compétences de l'inventeur choisi ; le plan, lui, compte les tentatives sans compétences. Le coût par unité porte sur les unités du projet."
+      "footnote": "Le choix du décrypteur est enregistré sur le projet : les tentatives et les matériaux de la ligne d'invention du plan le suivent. La probabilité, les runs, le ME et le TE viennent du SDE et des compétences de l'inventeur choisi ; le plan compte les tentatives avec les compétences de l'inventeur appliqué au projet, et sans compétences quand aucun n'est appliqué. Le coût par unité porte sur les unités du projet."
     },
     "research": {
       "title": "Recherche à lancer ?",

@@ -27,6 +27,7 @@ use App\Repository\Sde\IndustryActivityRepository;
 use App\Service\Industry\Blueprint\OriginalBlueprintFinder;
 use App\Service\Industry\Project\CreateProjectData;
 use App\Service\Industry\Project\IndustryProjectService;
+use App\Service\Industry\Project\ProjectInventorSkills;
 use App\Tests\Unit\Industry\Application\Double\InMemoryDecryptors;
 use App\Service\Industry\InventionService;
 use App\Service\JitaMarketService;
@@ -99,6 +100,7 @@ final class GroupIndustryBomPersistenceTest extends IntegrationTestCase
             $this->createStub(OriginalBlueprintFinder::class),
             InMemoryDecryptors::none(),
             self::getContainer()->get(BlueprintCatalog::class),
+            self::getContainer()->get(ProjectInventorSkills::class),
         );
     }
 

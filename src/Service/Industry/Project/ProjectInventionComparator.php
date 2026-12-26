@@ -20,6 +20,7 @@ final readonly class ProjectInventionComparator
         private InventionCatalog $inventions,
         private IndustryUserSettingsRepository $settings,
         private Decryptors $decryptors,
+        private ProjectInventorSkills $inventorSkills,
     ) {
     }
 
@@ -46,7 +47,8 @@ final readonly class ProjectInventionComparator
                 $product->getInventionSourceTypeId(),
                 $decryptors ??= $this->decryptors->all(),
             );
-            $entries[] = $this->entryOf($product, $invention);
+            $planning = $this->inventorSkills->planningOf($project->getInventionInventor(), $product->getTypeId(), $product->getInventionSourceTypeId());
+            $entries[] = $this->entryOf($product, $invention, $planning->fallback);
         }
 
         return $entries;
@@ -87,7 +89,7 @@ final readonly class ProjectInventionComparator
      *
      * @return array<string, mixed>
      */
-    private function entryOf(IndustryProjectProduct $product, array $invention): array
+    private function entryOf(IndustryProjectProduct $product, array $invention, InventorPlanningFallback $planningFallback): array
     {
         return [
             'typeId' => $product->getTypeId(),
@@ -96,6 +98,7 @@ final readonly class ProjectInventionComparator
             'me' => $product->getMeLevel(),
             'te' => $product->getTeLevel(),
             'selectedDecryptorTypeId' => $product->getInventionDecryptorTypeId(),
+            'planningFallback' => $planningFallback->value,
             'invention' => [
                 'baseProbability' => $invention['baseProbability'],
                 'unknownReason' => $invention['unknownReason'],

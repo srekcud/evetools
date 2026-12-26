@@ -6,7 +6,6 @@ namespace App\Industry\Domain;
 
 final readonly class InventionAttempts
 {
-    private const int NO_SKILL_LEVEL = 0;
     private const int FLOATING_POINT_NOISE_DECIMALS = 9;
     private const float EIGHTY_PERCENT = 0.8;
     private const float NINETY_PERCENT = 0.9;
@@ -14,22 +13,22 @@ final readonly class InventionAttempts
     private const float NO_CHANCE = 0.0;
     private const int MAXIMUM_ATTEMPTS_SEARCHED = 100_000;
 
-    public static function needed(Runs $runsToInvent, int $baseRuns, float $baseProbability, ?Decryptor $decryptor): int
+    public static function needed(Runs $runsToInvent, int $baseRuns, float $baseProbability, ?Decryptor $decryptor, InventionSkills $skills = new InventionSkills()): int
     {
-        $chance = self::planningChance($baseProbability, $decryptor);
+        $chance = self::planningChance($baseProbability, $decryptor, $skills);
         $outcome = InventionOutcome::of(new Runs($baseRuns), $decryptor);
 
         return (int) ceil(round($runsToInvent->value / ($chance->value * $outcome->runs->value), self::FLOATING_POINT_NOISE_DECIMALS));
     }
 
-    public static function expectedBlueprintCopies(int $attempts, float $baseProbability, ?Decryptor $decryptor): float
+    public static function expectedBlueprintCopies(int $attempts, float $baseProbability, ?Decryptor $decryptor, InventionSkills $skills = new InventionSkills()): float
     {
-        return $attempts * self::planningChance($baseProbability, $decryptor)->value;
+        return $attempts * self::planningChance($baseProbability, $decryptor, $skills)->value;
     }
 
-    public static function copiesConfidence(int $attempts, Runs $runsToInvent, int $baseRuns, float $baseProbability, ?Decryptor $decryptor): InventionCopiesConfidence
+    public static function copiesConfidence(int $attempts, Runs $runsToInvent, int $baseRuns, float $baseProbability, ?Decryptor $decryptor, InventionSkills $skills = new InventionSkills()): InventionCopiesConfidence
     {
-        $successProbability = self::planningChance($baseProbability, $decryptor)->value;
+        $successProbability = self::planningChance($baseProbability, $decryptor, $skills)->value;
         $outcome = InventionOutcome::of(new Runs($baseRuns), $decryptor);
         $neededCopies = (int) ceil($runsToInvent->value / $outcome->runs->value);
 
@@ -73,8 +72,8 @@ final readonly class InventionAttempts
         return max(self::NO_CHANCE, self::CERTAINTY - $chanceOfFewerThanNeeded);
     }
 
-    private static function planningChance(float $baseProbability, ?Decryptor $decryptor): InventionChance
+    private static function planningChance(float $baseProbability, ?Decryptor $decryptor, InventionSkills $skills): InventionChance
     {
-        return InventionChance::of($baseProbability, self::NO_SKILL_LEVEL, self::NO_SKILL_LEVEL, self::NO_SKILL_LEVEL, $decryptor);
+        return InventionChance::of($baseProbability, $skills->firstScience, $skills->secondScience, $skills->encryption, $decryptor);
     }
 }

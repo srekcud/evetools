@@ -68,6 +68,10 @@ class IndustryProject
     #[ORM\Column(type: 'boolean', options: ['default' => false])]
     private bool $excludesInvention = false;
 
+    #[ORM\ManyToOne(targetEntity: Character::class)]
+    #[ORM\JoinColumn(name: 'invention_inventor_id', nullable: true, onDelete: 'SET NULL')]
+    private ?Character $inventionInventor = null;
+
     /** @var list<int>|null */
     #[ORM\Column(type: 'json', nullable: true)]
     private ?array $producerCharacterIds = null;
@@ -388,6 +392,18 @@ class IndustryProject
     public function setWorkStations(array $workStations): static
     {
         $this->workStations = [] === $workStations ? null : $workStations;
+        return $this;
+    }
+
+    public function getInventionInventor(): ?Character
+    {
+        return $this->inventionInventor;
+    }
+
+    public function setInventionInventor(?Character $inventionInventor): static
+    {
+        $this->inventionInventor = $inventionInventor;
+
         return $this;
     }
 

@@ -23,7 +23,10 @@ const authStore = useAuthStore()
 const inventionStore = useGroupInventionStore()
 
 const inventorChoices = computed(() => (authStore.user?.characters ?? []).map(character => ({ id: character.id, name: character.name })))
-const selectedInventorId = ref<string | null>(authStore.user?.characters.find(character => character.isMain)?.id ?? null)
+const mainCharacterId = authStore.user?.characters.find(character => character.isMain)?.id ?? null
+const selectedInventorId = ref<string | null>(mainCharacterId)
+const appliedInventorId = computed(() => inventionStore.appliedInventor?.characterId ?? null)
+const canApplyInventor = computed(() => props.canEdit && inventionStore.products !== null && selectedInventorId.value !== appliedInventorId.value)
 
 function productLabel(product: ProjectInventionProduct): string {
   return product.typeName ?? `#${product.typeId}`
@@ -73,10 +76,29 @@ async function applyDecryptor(product: ProjectInventionProduct, option: ProjectI
   if (applied) emit('applied')
 }
 
+async function applyInventor(): Promise<void> {
+  const applied = await inventionStore.applyInventor(props.projectId, selectedInventorId.value)
+  if (applied) emit('applied')
+}
+
+function planWarningOf(product: ProjectInventionProduct): string | null {
+  if (product.planningFallback === 'no_inventor') return t('groupIndustry.invention.planWarning.noInventor')
+  if (product.planningFallback === 'unknown_skills') return t('groupIndustry.invention.planWarning.unknownSkills', { name: inventionStore.appliedInventor?.characterName ?? '' })
+  return null
+}
+
 function onInventorChange(event: Event) {
   const characterId = (event.target as HTMLSelectElement).value
   selectedInventorId.value = characterId === '' ? null : characterId
 }
+
+let appliedInventorSeen = false
+watch(appliedInventorId, (characterId) => {
+  if (!appliedInventorSeen) {
+    appliedInventorSeen = true
+    if (characterId !== null) selectedInventorId.value = characterId
+  }
+})
 
 watch([() => props.projectId, selectedInventorId], () => inventionStore.fetchInvention(props.projectId, selectedInventorId.value), { immediate: true })
 </script>
@@ -156,7 +178,21 @@ watch([() => props.projectId, selectedInventorId], () => inventionStore.fetchInv
               <option v-for="inventor in inventorChoices" :key="inventor.id" :value="inventor.id">{{ inventor.name }}</option>
             </select>
           </label>
+          <button
+            v-if="canApplyInventor"
+            type="button"
+            data-testid="invention-apply-inventor"
+            :disabled="inventionStore.applying"
+            class="px-2 py-1 text-xs uppercase tracking-wider rounded-sm border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/10 disabled:opacity-50 disabled:cursor-not-allowed"
+            @click="applyInventor"
+          >{{ t('groupIndustry.invention.applyInventor') }}</button>
         </div>
+        <p
+          v-if="planWarningOf(product) !== null"
+          :data-testid="`invention-plan-warning-${product.typeId}`"
+          role="status"
+          class="px-4 py-2 text-xs text-amber-400"
+        >{{ planWarningOf(product) }}</p>
         <p v-if="product.invention.unknownReason !== null" class="px-4 py-2 text-xs text-amber-400">
           {{ t(`industry.inventionUnknown.${product.invention.unknownReason}`) }}
         </p>

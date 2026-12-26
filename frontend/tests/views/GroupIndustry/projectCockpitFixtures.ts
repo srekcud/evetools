@@ -186,6 +186,7 @@ export const NYX_INVENTION_PRODUCTS: ProjectInventionProduct[] = [{
   me: 2,
   te: 4,
   selectedDecryptorTypeId: null,
+  planningFallback: 'none',
   invention: {
     baseProbability: 0.34,
     unknownReason: null,
@@ -238,7 +239,7 @@ export function answerApi({ project, bom = [], cockpit, cockpitFailure, members 
     }
     if (endpoint.split('?')[0] === `${PROJECT_PATH}/invention`) {
       if (invention instanceof Error) throw invention
-      return { id: 'invention-nyx-batch', products: await invention }
+      return { id: 'invention-nyx-batch', appliedInventor: null, products: await invention }
     }
     if (endpoint === COCKPIT_PATH) {
       if (cockpitFailure !== undefined) throw new Error(cockpitFailure)

@@ -7,14 +7,29 @@ namespace App\Tests\Unit\Industry\Application;
 use App\Industry\Application\InventionSettings;
 use App\Industry\Application\InventionSkillLevels;
 use App\Industry\Domain\Decryptor;
+use App\Industry\Domain\InventionSkills;
 use App\Industry\Domain\Multiplier;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(InventionSkillLevels::class)]
 final class InventionSkillLevelsTest extends TestCase
 {
+    #[Group('issue-1711')]
+    public function testKnownLevelsArePlannedAsTheyAre(): void
+    {
+        $this->assertEquals(new InventionSkills(5, 3, 2), (new InventionSkillLevels(5, 3, 2))->planningSkills());
+    }
+
+    #[Group('issue-1711')]
+    #[DataProvider('levelsWithAnUnknownSkill')]
+    public function testUnknownLevelsArePlannedWithoutSkills(?int $firstScience, ?int $secondScience, ?int $encryption): void
+    {
+        $this->assertEquals(new InventionSkills(0, 0, 0), (new InventionSkillLevels($firstScience, $secondScience, $encryption))->planningSkills());
+    }
+
     public function testNoSkillIsKnownAtLevelZero(): void
     {
         $levels = InventionSkillLevels::none();

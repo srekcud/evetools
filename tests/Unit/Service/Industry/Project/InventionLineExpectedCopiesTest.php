@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Industry\Project;
 
+use App\Entity\Character;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectDeclaredBlueprintCopy;
@@ -11,8 +12,11 @@ use App\Entity\IndustryProjectProduct;
 use App\Entity\User;
 use App\Industry\Application\InventionCatalog;
 use App\Industry\Application\InventionRecipe;
+use App\Industry\Application\InventionSkillLevels;
 use App\Industry\Domain\Runs;
+use App\Service\Industry\InventorSkills;
 use App\Service\Industry\Project\InventionLineExpectedCopies;
+use App\Service\Industry\Project\ProjectInventorSkills;
 use App\Tests\Unit\Industry\Application\Double\InMemoryDecryptors;
 use App\Tests\Unit\Industry\Application\Double\InMemoryInventionCatalog;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -33,9 +37,42 @@ final class InventionLineExpectedCopiesTest extends TestCase
     private const int MALFUNCTIONING_RELIC = 990_009;
     private const float EXACT_PROBABILITY_DELTA = 0.000_000_001;
 
+    private InventionSkillLevels $inventorLevels;
+
+    protected function setUp(): void
+    {
+        $this->inventorLevels = InventionSkillLevels::none();
+    }
+
     public function testInventionLineExpectsItsAttemptsTimesTheBaseProbabilityOfTheRecipe(): void
     {
         $project = $this->projectOf();
+        $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 59);
+
+        $expectedCopies = $this->expectedCopies()->of($project, $line);
+
+        self::assertEqualsWithDelta(20.06, $expectedCopies, self::EXACT_PROBABILITY_DELTA);
+    }
+
+    #[Group('issue-1711')]
+    public function testInventorOfTheProjectRaisesTheProbabilityOfTheInventionLine(): void
+    {
+        $project = $this->projectOf();
+        $project->setInventionInventor(new Character());
+        $this->inventorLevels = new InventionSkillLevels(4, 4, 4);
+        $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 44);
+
+        $expectedCopies = $this->expectedCopies()->of($project, $line);
+
+        self::assertEqualsWithDelta(44 * 0.34 * (1 + 8 / 30 + 4 / 40), $expectedCopies, self::EXACT_PROBABILITY_DELTA);
+    }
+
+    #[Group('issue-1711')]
+    public function testInventorWithUnknownSkillsKeepsTheProbabilityWithoutSkills(): void
+    {
+        $project = $this->projectOf();
+        $project->setInventionInventor(new Character());
+        $this->inventorLevels = new InventionSkillLevels(4, null, 4);
         $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 59);
 
         $expectedCopies = $this->expectedCopies()->of($project, $line);
@@ -259,7 +296,15 @@ final class InventionLineExpectedCopiesTest extends TestCase
             },
         );
 
-        return new InventionLineExpectedCopies($catalog, InMemoryDecryptors::ofTheSde());
+        return new InventionLineExpectedCopies($catalog, InMemoryDecryptors::ofTheSde(), $this->inventorSkills());
+    }
+
+    private function inventorSkills(): ProjectInventorSkills
+    {
+        $inventorSkills = $this->createStub(InventorSkills::class);
+        $inventorSkills->method('levelsFor')->willReturnCallback(fn (): InventionSkillLevels => $this->inventorLevels);
+
+        return new ProjectInventorSkills($inventorSkills);
     }
 
     private function expectedCopiesOnRelics(): InventionLineExpectedCopies
@@ -269,7 +314,7 @@ final class InventionLineExpectedCopiesTest extends TestCase
             new InventionRecipe(self::MALFUNCTIONING_RELIC, null, 0.21, new Runs(10), []),
         ];
 
-        return new InventionLineExpectedCopies(new InMemoryInventionCatalog([], [self::HAIL_L => $relics]), InMemoryDecryptors::ofTheSde());
+        return new InventionLineExpectedCopies(new InMemoryInventionCatalog([], [self::HAIL_L => $relics]), InMemoryDecryptors::ofTheSde(), $this->inventorSkills());
     }
 
     private function projectOf(?int $decryptorTypeIdOfHailL = null): IndustryProject

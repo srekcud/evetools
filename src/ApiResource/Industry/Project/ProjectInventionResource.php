@@ -23,7 +23,7 @@ use App\State\Provider\Industry\Project\ProjectInventionProvider;
             provider: ProjectInventionProvider::class,
             openapi: new Model\Operation(
                 summary: 'Compare the decryptors of each invented final product of the project',
-                description: 'Returns one entry per T2 final product of the project with the invention options (probability, runs, ME, TE, attempts, jobs, costs) for the chosen inventor; nothing is persisted and the project plan is unchanged',
+                description: 'Returns one entry per T2 final product of the project with the invention options (probability, runs, ME, TE, attempts, jobs, costs) for the chosen inventor; nothing is persisted and the project plan is unchanged; appliedInventor is the character whose skills the plan uses',
                 tags: ['Group Industry - Invention'],
                 parameters: [
                     new Model\Parameter(name: 'inventorCharacterId', in: 'query', required: false, schema: ['type' => 'string', 'format' => 'uuid']),
@@ -38,6 +38,11 @@ class ProjectInventionResource
 {
     #[ApiProperty(identifier: true)]
     public string $id;
+
+    /**
+     * @var array{characterId: string, characterName: string}|null
+     */
+    public ?array $appliedInventor = null;
 
     /**
      * @var list<array<string, mixed>>
