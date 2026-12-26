@@ -354,6 +354,11 @@ class IndustryProjectBomLine
         return !$this->isJob || self::JOB_GROUP_COMPONENT === $this->jobGroup;
     }
 
+    public function isComponentJob(): bool
+    {
+        return $this->isJob && self::JOB_GROUP_COMPONENT === $this->jobGroup;
+    }
+
     public function isManufacturingOrReactionJob(): bool
     {
         return $this->isJob && \in_array($this->activityType, [self::ACTIVITY_MANUFACTURING, self::ACTIVITY_REACTION], true);

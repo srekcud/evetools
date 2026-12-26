@@ -366,12 +366,21 @@ class IndustryProjectService
 
     public function planOf(IndustryProject $project, User $owner): PlannedProduction
     {
-        return $this->plannedProductionOf(
-            $project,
-            $owner,
-            $this->contributionRepository->findIntermediateStockByTypeId($project),
-            $this->ownedBlueprintsOf($owner),
-        );
+        return $this->planWithIntermediateStockOf($project, $owner, []);
+    }
+
+    /**
+     * @param array<int, int> $stockByTypeId
+     */
+    public function planWithIntermediateStockOf(IndustryProject $project, User $owner, array $stockByTypeId): PlannedProduction
+    {
+        $targetTypeIds = array_flip(array_map(static fn (IndustryProjectProduct $item): int => $item->getTypeId(), $project->getItems()->toArray()));
+        $startingStockByTypeId = $this->contributionRepository->findIntermediateStockByTypeId($project);
+        foreach (array_diff_key($stockByTypeId, $targetTypeIds) as $typeId => $quantity) {
+            $startingStockByTypeId[$typeId] = isset($startingStockByTypeId[$typeId]) ? max($startingStockByTypeId[$typeId], $quantity) : $quantity;
+        }
+
+        return $this->plannedProductionOf($project, $owner, $startingStockByTypeId, $this->ownedBlueprintsOf($owner));
     }
 
     /**

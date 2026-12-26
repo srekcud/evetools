@@ -177,7 +177,8 @@ class ProjectBomProvider implements ProviderInterface
         $resource->id = $item->getId()->toString();
         $resource->typeId = $item->getTypeId();
         $resource->typeName = $item->getTypeName();
-        $resource->requiredQuantity = $item->getRequiredQuantity();
+        $requiredQuantity = $fulfillments->requiredOf($item);
+        $resource->requiredQuantity = $requiredQuantity;
         $resource->fulfilledQuantity = $fulfillments->fulfilledOf($item);
         $resource->remainingQuantity = $fulfillments->remainingOf($item);
         $resource->fulfillmentPercent = $fulfillments->percentOf($item);
@@ -188,7 +189,7 @@ class ProjectBomProvider implements ProviderInterface
         $resource->unclaimedValue = UnclaimedStock::valueOf($resource->unclaimedQuantity, $item->getLaunchPrice());
         $resource->estimatedPrice = $item->getEstimatedPrice();
         $resource->estimatedTotal = $item->getEstimatedPrice() !== null
-            ? $item->getEstimatedPrice() * $item->getRequiredQuantity()
+            ? $item->getEstimatedPrice() * $requiredQuantity
             : null;
         $resource->estimatedPriceSource = $item->getEstimatedPrice() !== null && !$item->isJob() ? IndustryProjectService::bomPriceSource()->toArray() : null;
         $resource->isJob = $item->isJob();
@@ -198,7 +199,7 @@ class ProjectBomProvider implements ProviderInterface
         $resource->parentTypeId = $item->getParentTypeId();
         $resource->meLevel = $item->getMeLevel();
         $resource->teLevel = $item->getTeLevel();
-        $resource->runs = $item->getRuns();
+        $resource->runs = $fulfillments->runsOf($item);
         $resource->expectedBlueprintCopies = $this->expectedCopies->of($project, $item);
         $resource->isFulfilled = $fulfillments->isFulfilled($item);
         $resource->jobMatches = array_values($item->getJobMatches()->map(

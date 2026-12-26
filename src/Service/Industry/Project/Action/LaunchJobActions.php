@@ -8,6 +8,7 @@ use App\Entity\IndustryProject;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Enum\StructureAccessStatus;
+use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\StructureAccess\MemberStructureAccess;
 use App\Service\Industry\Project\StructureAccess\StructureIds;
 
@@ -17,8 +18,8 @@ final readonly class LaunchJobActions implements ProjectActionSource
         private ActionPlaceResolver $placeResolver,
         private MemberStructureAccess $memberAccess,
         private ProjectLineReservations $reservations,
-    )
-    {
+        private ProjectContainerFulfillment $containerFulfillment,
+    ) {
     }
 
     public function actionsOf(IndustryProject $project, User $user): array
@@ -28,10 +29,15 @@ final readonly class LaunchJobActions implements ProjectActionSource
         }
 
         $reservations = ReservationsSeenByMember::of($this->reservations->of($project), $user);
+        $fulfillments = $this->containerFulfillment->of($project);
         $actions = [];
         foreach ($project->getBomItems() as $line) {
-            $runs = $line->getRuns();
-            if (!$line->isJob() || (null !== $runs && ($runs <= $line->getCountedRuns() || $line->getDeliveredRuns() >= $runs))) {
+            if (!$line->isJob()) {
+                continue;
+            }
+
+            $runs = $fulfillments->runsOf($line);
+            if (null !== $runs && ($runs <= $line->getCountedRuns() || $line->getDeliveredRuns() >= $runs)) {
                 continue;
             }
 

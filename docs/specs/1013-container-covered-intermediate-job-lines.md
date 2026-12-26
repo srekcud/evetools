@@ -19,6 +19,10 @@ Suite de #1006 (prix de lancement, stock non réclamé), #1009 (valorisation) et
    - `UnclaimedStockBadge` s'affiche sous la ligne (attribuer et donner pour le propriétaire).
 9. **Front, Contribute** (`ContributeModal.vue`) : en projet de groupe, une ligne `component` fabriquée ou réagie avec `unclaimedQuantity > 0` et `launchPrice` connu est proposée parmi les matériaux, quantité préremplie au non réclamé, envoie `valueSource: launch_price` (seule source). Hors groupe (solo) : comportement inchangé.
 
+## Complété par #1709
+
+Le comportement de runs de R2 et R7 est complété par `docs/specs/1709-intermediate-stock-reduces-runs.md` : le stock d'une ligne `component` dans le container réduit à la lecture ses runs et libère ses entrées (plan net). `fulfilledOf`, `remainingOf`, `percentOf` et le non réclamé se calculent alors sur le requis net, et le champ `runs` de `GET /bom` vaut les runs nets. Les runs persistés ne changent pas : le cas « runs 3 → 2 » de l'exemple ci-dessous reste vrai pour eux, `GET /bom` affiche 0 pour une ligne entièrement couverte.
+
 ## Exemples
 
 | Requis | Container | Réclamé | Résultat |

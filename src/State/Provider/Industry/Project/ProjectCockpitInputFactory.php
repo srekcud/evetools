@@ -56,20 +56,28 @@ final readonly class ProjectCockpitInputFactory
 
     private function toCockpitBomLine(IndustryProjectBomLine $line, ProjectLineFulfillments $fulfillments): CockpitBomLine
     {
+        $runs = $fulfillments->runsOf($line);
+        $countedRuns = $this->countedRunsWithin($line, $runs);
+
         return new CockpitBomLine(
             $line->getId()->toRfc4122(),
             $line->getTypeId(),
             $line->getTypeName(),
-            $line->getRequiredQuantity(),
+            $fulfillments->requiredOf($line),
             $fulfillments->fulfilledOf($line),
             $line->isJob(),
             $line->getJobGroup(),
-            $line->getRuns(),
-            $line->getCountedRuns(),
+            $runs,
+            $countedRuns,
             $line->getDeliveredRuns(),
             $this->latestRunningJobEndDate($line),
             $line->getEstimatedPrice(),
         );
+    }
+
+    private function countedRunsWithin(IndustryProjectBomLine $line, ?int $netRuns): int
+    {
+        return null === $netRuns || $netRuns === $line->getRuns() ? $line->getCountedRuns() : min($line->getCountedRuns(), $netRuns);
     }
 
     private function latestRunningJobEndDate(IndustryProjectBomLine $line): ?\DateTimeImmutable

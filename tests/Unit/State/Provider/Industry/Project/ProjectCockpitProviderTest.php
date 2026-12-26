@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\State\Provider\Industry\Project;
 
+use App\Tests\Unit\Service\Industry\Project\Double\NoStockNetting;
 use ApiPlatform\Metadata\Get;
 use App\ApiResource\Industry\Project\ProjectCockpitResource;
 use App\Entity\IndustryProjectBomLine;
@@ -302,7 +303,7 @@ final class ProjectCockpitProviderTest extends TestCase
             new ProjectCockpitInputFactory(),
             $this->priceAlertReader,
             $this->sellOrdersReader,
-            new ProjectContainerFulfillment($this->containerWithoutName(), $this->createStub(StartedJobConsumptionReader::class), new ReadScopeMemory()),
+            new ProjectContainerFulfillment($this->containerWithoutName(), $this->createStub(StartedJobConsumptionReader::class), new ReadScopeMemory(), new NoStockNetting()),
             $this->settlementCalculatorThatMustNotRun(),
         );
     }

@@ -18,12 +18,23 @@ final readonly class ProjectLineFulfillments
         private ContainerStockState $state,
         private array $containerQuantitiesByTypeId = [],
         private array $consumedQuantitiesByTypeId = [],
+        private StockNettedLines $nettedLines = new StockNettedLines(),
     ) {
     }
 
     public static function none(): self
     {
         return new self(ContainerStockState::None);
+    }
+
+    public function requiredOf(IndustryProjectBomLine $line): int
+    {
+        return $this->nettedLines->requiredOf($line);
+    }
+
+    public function runsOf(IndustryProjectBomLine $line): ?int
+    {
+        return $this->nettedLines->runsOf($line);
     }
 
     public function fulfilledOf(IndustryProjectBomLine $line): int
@@ -33,9 +44,9 @@ final readonly class ProjectLineFulfillments
             return $line->getFulfilledQuantity();
         }
 
-        $consumedQuantity = \array_key_exists($line->getTypeId(), $this->consumedQuantitiesByTypeId) ? $this->consumedQuantitiesByTypeId[$line->getTypeId()] : 0;
+        $consumedQuantity = QuantitiesByTypeId::quantityOf($this->consumedQuantitiesByTypeId, $line->getTypeId());
 
-        return max($line->getFulfilledQuantity(), min($containerQuantity + $consumedQuantity, $line->getRequiredQuantity()));
+        return max($line->getFulfilledQuantity(), min($containerQuantity + $consumedQuantity, $this->requiredOf($line)));
     }
 
     public function missingPurchasedQuantityOf(IndustryProjectBomLine $line): ?int
@@ -57,21 +68,22 @@ final readonly class ProjectLineFulfillments
 
     public function remainingOf(IndustryProjectBomLine $line): int
     {
-        return max(0, $line->getRequiredQuantity() - $this->fulfilledOf($line));
+        return max(0, $this->requiredOf($line) - $this->fulfilledOf($line));
     }
 
     public function percentOf(IndustryProjectBomLine $line): float
     {
-        if ($line->getRequiredQuantity() <= 0) {
+        $requiredQuantity = $this->requiredOf($line);
+        if ($requiredQuantity <= 0) {
             return self::FULL_PERCENT;
         }
 
-        return min(self::FULL_PERCENT, ($this->fulfilledOf($line) / $line->getRequiredQuantity()) * self::FULL_PERCENT);
+        return min(self::FULL_PERCENT, ($this->fulfilledOf($line) / $requiredQuantity) * self::FULL_PERCENT);
     }
 
     public function isFulfilled(IndustryProjectBomLine $line): bool
     {
-        return $this->fulfilledOf($line) >= $line->getRequiredQuantity();
+        return $this->fulfilledOf($line) >= $this->requiredOf($line);
     }
 
     public function containerQuantityOf(IndustryProjectBomLine $line): ?int
@@ -80,7 +92,7 @@ final readonly class ProjectLineFulfillments
             return null;
         }
 
-        return \array_key_exists($line->getTypeId(), $this->containerQuantitiesByTypeId) ? $this->containerQuantitiesByTypeId[$line->getTypeId()] : 0;
+        return QuantitiesByTypeId::quantityOf($this->containerQuantitiesByTypeId, $line->getTypeId());
     }
 
     public function state(): ContainerStockState
