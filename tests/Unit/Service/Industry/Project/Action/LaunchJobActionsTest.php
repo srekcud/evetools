@@ -15,7 +15,10 @@ use App\Enum\StructureAccessStatus;
 use App\Repository\IndustryProjectLineReservationRepository;
 use App\Repository\Sde\IndustryBlueprintRepository;
 use App\Service\Industry\Project\Action\ActionPlace;
+use App\Service\Industry\Project\Action\FreeJobSlots;
 use App\Service\Industry\Project\Action\LaunchJobActions;
+use App\Service\Industry\Project\Action\LaunchJobSplitter;
+use App\Service\Industry\Project\Action\NoFreeJobSlots;
 use App\Service\Industry\Project\Action\PlacedAction;
 use App\Service\Industry\Project\Action\PlacedActionCode;
 use App\Service\Industry\Project\Action\ProjectLineReservations;
@@ -29,6 +32,7 @@ use App\Service\Industry\Project\StockNettedLines;
 use App\Service\Industry\Project\StructureAccess\MemberStructureAccess;
 use App\Service\Memory\ReadScopeMemory;
 use App\Tests\Unit\Service\Industry\Project\BuildsStockNettingPlans;
+use App\Tests\Unit\Service\Industry\Project\InMemoryFreeJobSlots;
 use App\Tests\Unit\Service\Industry\Project\StructureAccess\BuildsStructureAccess;
 use App\Tests\Unit\State\Provider\Industry\Project\BuildsWorkshopProjects;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -97,7 +101,7 @@ final class LaunchJobActionsTest extends TestCase
         $actions = $this->launchJobActions($owner, [], null, null, $catalog)->actionsOf($project, $owner);
 
         self::assertSame([[PlacedActionCode::LaunchJob, self::CRYSTALLITE_ALLOY_TYPE_ID, 693]], $this->codesWithTypeIdsAndQuantities($actions));
-        self::assertSame([['runs' => 347, 'count' => 1], ['runs' => 346, 'count' => 1]], $actions[0]->jobs);
+        self::assertSame([['characterName' => null, 'runs' => 347, 'count' => 1], ['characterName' => null, 'runs' => 346, 'count' => 1]], $actions[0]->jobs);
     }
 
     #[Group('issue-1737')]
@@ -110,7 +114,7 @@ final class LaunchJobActionsTest extends TestCase
 
         $actions = $this->launchJobActions($owner, [], null, null, $catalog)->actionsOf($project, $owner);
 
-        self::assertSame([['runs' => 400, 'count' => 3]], $actions[0]->jobs);
+        self::assertSame([['characterName' => null, 'runs' => 400, 'count' => 3]], $actions[0]->jobs);
     }
 
     #[Group('issue-1737')]
@@ -125,7 +129,56 @@ final class LaunchJobActionsTest extends TestCase
         $actions = $this->launchJobActions($owner, [], null, null, $catalog)->actionsOf($project, $owner);
 
         self::assertSame([[PlacedActionCode::LaunchJob, self::CRYSTALLITE_ALLOY_TYPE_ID, 800]], $this->codesWithTypeIdsAndQuantities($actions));
-        self::assertSame([['runs' => 400, 'count' => 2]], $actions[0]->jobs);
+        self::assertSame([['characterName' => null, 'runs' => 400, 'count' => 2]], $actions[0]->jobs);
+    }
+
+    #[Group('issue-1737')]
+    public function testRunsAreSpreadOverTheFreeReactionSlotsOfTheEngagedCharacters(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Reactions', ProjectStatus::InProgress, $owner);
+        $this->jobOf($project, self::CRYSTALLITE_ALLOY_TYPE_ID, 'Crystallite Alloy', 'component', 693, 693, 0)->setActivityType('reaction');
+        $catalog = $this->blueprintsWithMaxRuns([self::CRYSTALLITE_ALLOY_TYPE_ID => 544]);
+        $slots = new InMemoryFreeJobSlots(['Alpha' => 9], ['Alpha' => 2, 'Bravo' => 4]);
+
+        $actions = $this->launchJobActions($owner, [], null, null, $catalog, $slots)->actionsOf($project, $owner);
+
+        self::assertSame(
+            [
+                ['characterName' => 'Bravo', 'runs' => 116, 'count' => 3],
+                ['characterName' => 'Bravo', 'runs' => 115, 'count' => 1],
+                ['characterName' => 'Alpha', 'runs' => 115, 'count' => 2],
+            ],
+            $actions[0]->jobs,
+        );
+    }
+
+    #[Group('issue-1737')]
+    public function testManufacturingLineReadsTheFreeManufacturingSlotsNotTheReactionOnes(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Ships', ProjectStatus::InProgress, $owner);
+        $this->jobOf($project, self::ISHTAR_TYPE_ID, 'Ishtar', 'final', 10, 10, 0)->setActivityType('manufacturing');
+        $catalog = $this->blueprintsWithMaxRuns([self::ISHTAR_TYPE_ID => 20]);
+        $slots = new InMemoryFreeJobSlots(['Alpha' => 2], ['Bravo' => 5]);
+
+        $actions = $this->launchJobActions($owner, [], null, null, $catalog, $slots)->actionsOf($project, $owner);
+
+        self::assertSame([['characterName' => 'Alpha', 'runs' => 5, 'count' => 2]], $actions[0]->jobs);
+    }
+
+    #[Group('issue-1737')]
+    public function testRunsAlreadyCountedAreTakenOffBeforeTheyAreSpreadOverTheSlots(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Reactions', ProjectStatus::InProgress, $owner);
+        $line = $this->jobOf($project, self::CRYSTALLITE_ALLOY_TYPE_ID, 'Crystallite Alloy', 'component', 700, 700, 0)->setActivityType('reaction');
+        $this->matchedRunsOn($line, 100);
+        $catalog = $this->blueprintsWithMaxRuns([self::CRYSTALLITE_ALLOY_TYPE_ID => 544]);
+
+        $actions = $this->launchJobActions($owner, [], null, null, $catalog, new InMemoryFreeJobSlots([], ['Alpha' => 3]))->actionsOf($project, $owner);
+
+        self::assertSame([['characterName' => 'Alpha', 'runs' => 200, 'count' => 3]], $actions[0]->jobs);
     }
 
     #[Group('issue-1737')]
@@ -138,7 +191,7 @@ final class LaunchJobActionsTest extends TestCase
 
         $actions = $this->launchJobActions($owner, [], null, null, $catalog)->actionsOf($project, $owner);
 
-        self::assertSame([['runs' => 120, 'count' => 1]], $actions[0]->jobs);
+        self::assertSame([['characterName' => null, 'runs' => 120, 'count' => 1]], $actions[0]->jobs);
     }
 
     #[Group('issue-1737')]
@@ -524,14 +577,14 @@ final class LaunchJobActionsTest extends TestCase
         self::assertSame([], $actions);
     }
 
-    private function launchJobActions(User $owner, array $ownerConfigs, ?MemberStructureAccess $memberAccess = null, ?ProjectContainerFulfillment $containerFulfillment = null, ?IndustryBlueprintRepository $blueprints = null): LaunchJobActions
+    private function launchJobActions(User $owner, array $ownerConfigs, ?MemberStructureAccess $memberAccess = null, ?ProjectContainerFulfillment $containerFulfillment = null, ?IndustryBlueprintRepository $blueprints = null, ?FreeJobSlots $freeSlots = null): LaunchJobActions
     {
         return new LaunchJobActions(
             $this->placeResolver($ownerConfigs),
             $memberAccess ?? $this->memberAccessHolding(),
             new ProjectLineReservations($this->reservations ?? $this->noReservations(), new ReadScopeMemory()),
             $containerFulfillment ?? $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME), StockNettedLines::none()),
-            $blueprints ?? $this->blueprintsWithMaxRuns([]),
+            new LaunchJobSplitter($blueprints ?? $this->blueprintsWithMaxRuns([]), $freeSlots ?? new NoFreeJobSlots()),
         );
     }
 

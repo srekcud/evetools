@@ -49,7 +49,7 @@ final readonly class ProductionPlanning
         $smallestCopyRunsByProduct = self::smallestOwnedCopyRunsByProduct($request, $recipes);
         $maxRunsByProduct = [];
         foreach ($uncappedPlan->jobs as $job) {
-            if ($request->ownedBlueprints[$job->productTypeId]->original ?? false) {
+            if (ActivityKind::Reaction !== $job->activity && ($request->ownedBlueprints[$job->productTypeId]->original ?? false)) {
                 continue;
             }
             $maxProductionLimit = self::maxRunsPerJobOf($request, $recipes, $job->productTypeId);

@@ -155,6 +155,7 @@ export function nextAction(overrides: Partial<ProjectNextAction> & Pick<ProjectN
     typeName: null,
     quantity: null,
     endsAt: null,
+    jobs: [],
     ...overrides,
   }
 }

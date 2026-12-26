@@ -51,6 +51,7 @@ final class ProjectCockpitApiTest extends WebTestCase
                     'typeName' => 'Morphite',
                     'quantity' => 147,
                     'endsAt' => null,
+                    'jobs' => [],
                 ],
             ],
             [

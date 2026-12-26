@@ -92,7 +92,12 @@ function launchJobCount(action: PlacedAction): number {
 }
 
 function launchJobSplitText(action: PlacedAction): string {
-  return t('industryTodo.details.launchJobSplit', { jobs: action.jobs.map(job => `${n(job.count)} × ${n(job.runs)}`).join(' + ') })
+  const partsByCharacter = new Map<string | null, string[]>()
+  for (const job of action.jobs) {
+    partsByCharacter.set(job.characterName, [...(partsByCharacter.get(job.characterName) ?? []), `${n(job.count)} × ${n(job.runs)}`])
+  }
+  const groups = [...partsByCharacter].map(([characterName, parts]) => (characterName === null ? parts.join(' + ') : `${characterName}: ${parts.join(' + ')}`))
+  return t('industryTodo.details.launchJobSplit', { jobs: groups.join('; ') })
 }
 
 function reservedByOthersText(action: PlacedAction): string {
