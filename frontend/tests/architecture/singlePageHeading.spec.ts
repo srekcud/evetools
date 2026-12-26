@@ -6,6 +6,7 @@ const PAGES_OUTSIDE_THE_MAIN_LAYOUT = [
   'src/layouts/MainLayout.vue',
   'src/views/Login.vue',
   'src/views/Help.vue',
+  'src/views/Legal.vue',
   'src/views/SharedShoppingList.vue',
   'src/components/group-industry/GroupCompanion.vue',
   'src/components/mining-site/MiningCompanionPanel.vue',

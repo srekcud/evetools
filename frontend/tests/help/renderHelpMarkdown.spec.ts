@@ -24,4 +24,21 @@ describe('renderHelpMarkdown', () => {
 
     expect(html).toContain('<table>')
   })
+
+  it('lowers every heading by the requested offset and keeps the anchors, so a page already under a level one heading has only one', () => {
+    const html = renderHelpMarkdown('# Title\n\n## Part\n\n### Detail', 1)
+
+    expect(html).toContain('<h2 id="title">Title</h2>')
+    expect(html).toContain('<h3 id="part">Part</h3>')
+    expect(html).toContain('<h4 id="detail">Detail</h4>')
+    expect(html).not.toContain('<h1')
+  })
+
+  it('never goes below the level six heading', () => {
+    expect(renderHelpMarkdown('###### Deepest', 2)).toContain('<h6 id="deepest">Deepest</h6>')
+  })
+
+  it('leaves the headings alone without an offset', () => {
+    expect(renderHelpMarkdown('# Title')).toContain('<h1 id="title">Title</h1>')
+  })
 })
