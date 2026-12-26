@@ -29,7 +29,7 @@ class UnclaimedStockGuard
         }
 
         $claimedQuantity = $this->contributions->sumClaimedMaterialQuantityByLine($project)[$line->getId()->toRfc4122()] ?? 0;
-        $unclaimedQuantity = UnclaimedStock::quantityOf($containerQuantity, $line->getRequiredQuantity(), $claimedQuantity)
+        $unclaimedQuantity = UnclaimedStock::quantityOf($containerQuantity, $line->getRequiredQuantity(), $claimedQuantity, UnclaimedStock::producedByLinkedJobsOf($line))
             ?? throw new \LogicException('The unclaimed quantity of a known container stock is known.');
 
         if ($quantity > $unclaimedQuantity + $ownQuantity) {
