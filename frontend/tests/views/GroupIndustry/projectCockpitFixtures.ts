@@ -260,8 +260,9 @@ export function sentPatchBodies(): unknown[] {
     .map(([, options]) => JSON.parse(String(options?.body)))
 }
 
-export async function mountCockpitDetail(answers: CockpitAnswers, locale: TestLocale = 'en'): Promise<VueWrapper> {
+export async function mountCockpitDetail(answers: CockpitAnswers, locale: TestLocale = 'en', beforeMount: () => void = () => undefined): Promise<VueWrapper> {
   answerApi(answers)
+  beforeMount()
   const wrapper = mount(GroupIndustryDetail, {
     global: {
       plugins: [createI18n({ legacy: false, locale, messages: { en, fr } })],

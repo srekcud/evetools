@@ -1,0 +1,196 @@
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { ref } from 'vue'
+import { apiRequest } from '@/services/api'
+import type { TypeStationQuantities } from '@/stores/group-industry/types'
+import { useSyncStore, type GroupProjectEvent } from '@/stores/sync'
+import { projectTransportLegs, transportLeg } from '../../components/group-industry/companionFixtures'
+import { stationQuantity, typeQuantities, STATION_A_ID, STATION_B_ID, TRITANIUM, ZYDRINE } from '../../components/group-industry/projectFlowFixtures'
+import {
+  callsTo,
+  COCKPIT_PATH,
+  cockpitOf,
+  DISTRIBUTION_PATH,
+  mountCockpitDetail,
+  nextAction,
+  nyxProject,
+  PLACE_ACTIONS_PATH,
+  PROJECT_PATH,
+  route,
+  SALES_PATH,
+  SELL_FORECAST_PATH,
+  STATION_QUANTITIES_PATH,
+  TRANSPORT_LEGS_PATH,
+} from './projectCockpitFixtures'
+
+vi.mock(import('vue-router'), async importOriginal => ({
+  ...(await importOriginal()),
+  useRoute: (() => route) as never,
+  useRouter: (() => ({ push: vi.fn(), replace: vi.fn() })) as never,
+}))
+
+vi.mock(import('@/services/api'), async importOriginal => ({
+  ...(await importOriginal()),
+  apiRequest: vi.fn(),
+}))
+
+const OVERVIEW_PATHS = [PROJECT_PATH, COCKPIT_PATH]
+const SECONDARY_PATHS = [STATION_QUANTITIES_PATH, PLACE_ACTIONS_PATH, SALES_PATH, DISTRIBUTION_PATH, TRANSPORT_LEGS_PATH, SELL_FORECAST_PATH]
+
+const TWO_STATIONS: TypeStationQuantities[] = [
+  typeQuantities(TRITANIUM, [stationQuantity({ locationId: STATION_A_ID, stationName: 'Azbel', toBring: 0 })]),
+  typeQuantities(ZYDRINE, [stationQuantity({ locationId: STATION_B_ID, stationName: 'Raitaru', toBring: 40 })]),
+]
+
+const syncEvent = ref<GroupProjectEvent | null>(null)
+let releaseHeldReads: () => void = () => undefined
+
+function holdReadsOf(paths: string[]): void {
+  const answerNormally = vi.mocked(apiRequest).getMockImplementation() as (endpoint: string, options?: RequestInit) => Promise<unknown>
+  const releases: Array<() => void> = []
+  vi.mocked(apiRequest).mockImplementation((async (endpoint: string, options?: RequestInit) => {
+    if (!paths.includes(endpoint) || options?.method !== undefined) return answerNormally(endpoint, options)
+    await new Promise<void>(resolve => releases.push(resolve))
+    return answerNormally(endpoint, options)
+  }) as never)
+  releaseHeldReads = () => releases.splice(0).forEach(release => release())
+}
+
+function callsOf(paths: string[]): Record<string, number> {
+  return Object.fromEntries(paths.map(path => [path.replace(`${PROJECT_PATH}/`, ''), callsTo(path)]))
+}
+
+function mountInProgressProject(heldPaths: string[] = [], overrides: { cockpitFailure?: string } = {}) {
+  return mountCockpitDetail({
+    project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
+    cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+    stationQuantities: TWO_STATIONS,
+    transportLegs: projectTransportLegs({ legs: [transportLeg()] }),
+    ...overrides,
+  }, 'en', () => holdReadsOf(heldPaths))
+}
+
+async function publish(action: string): Promise<void> {
+  syncEvent.value = { action, data: null, timestamp: '2026-12-26T09:00:00+00:00' }
+  await flushPromises()
+}
+
+enableAutoUnmount(afterEach)
+
+beforeEach(() => {
+  localStorage.clear()
+  setActivePinia(createPinia())
+  route.query = {}
+  syncEvent.value = null
+  releaseHeldReads = () => undefined
+  window.HTMLElement.prototype.scrollIntoView = vi.fn()
+  vi.spyOn(useSyncStore(), 'getGroupProjectEvent').mockImplementation(() => syncEvent.value)
+  useSyncStore().isConnected = true
+  vi.mocked(apiRequest).mockReset()
+})
+
+describe('project page reads the secondary data once the overview is read', () => {
+  it('starts no secondary read while the project and the cockpit are still being read', async () => {
+    await mountInProgressProject(OVERVIEW_PATHS)
+
+    expect(callsOf(SECONDARY_PATHS)).toEqual({
+      'station-quantities': 0,
+      'place-actions': 0,
+      sales: 0,
+      distribution: 0,
+      'transport-legs': 0,
+      'sell-forecast': 0,
+    })
+  })
+
+  it('starts no secondary read while only the cockpit is still being read', async () => {
+    await mountInProgressProject([COCKPIT_PATH])
+
+    expect(callsOf(SECONDARY_PATHS)).toEqual({
+      'station-quantities': 0,
+      'place-actions': 0,
+      sales: 0,
+      distribution: 0,
+      'transport-legs': 0,
+      'sell-forecast': 0,
+    })
+  })
+
+  it('reads each secondary endpoint once after the overview is read', async () => {
+    await mountInProgressProject(OVERVIEW_PATHS)
+
+    releaseHeldReads()
+    await flushPromises()
+
+    expect(callsOf(SECONDARY_PATHS)).toEqual({
+      'station-quantities': 1,
+      'place-actions': 1,
+      sales: 1,
+      distribution: 1,
+      'transport-legs': 1,
+      'sell-forecast': 1,
+    })
+  })
+
+  it('reads each secondary endpoint once when the page opens without any held read', async () => {
+    await mountInProgressProject()
+
+    expect(callsOf(SECONDARY_PATHS)).toEqual({
+      'station-quantities': 1,
+      'place-actions': 1,
+      sales: 1,
+      distribution: 1,
+      'transport-legs': 1,
+      'sell-forecast': 1,
+    })
+  })
+
+  it('still reads the secondary endpoints when the cockpit read fails', async () => {
+    await mountInProgressProject([], { cockpitFailure: 'cockpit unavailable' })
+
+    expect(callsOf([STATION_QUANTITIES_PATH, DISTRIBUTION_PATH])).toEqual({ 'station-quantities': 1, distribution: 1 })
+  })
+
+  it('reads the finances of a page opened on the finances section before the overview, and once only', async () => {
+    route.query = { tab: 'distribution' }
+    await mountInProgressProject(OVERVIEW_PATHS)
+    const beforeOverview = callsOf([DISTRIBUTION_PATH, SALES_PATH])
+
+    releaseHeldReads()
+    await flushPromises()
+
+    expect({ beforeOverview, total: callsOf([DISTRIBUTION_PATH, SALES_PATH]) }).toEqual({
+      beforeOverview: { distribution: 1, sales: 1 },
+      total: { distribution: 1, sales: 1 },
+    })
+  })
+
+  it('does not read the flow when a project event arrives before the overview is read, then reads it once after', async () => {
+    await mountInProgressProject(OVERVIEW_PATHS)
+
+    await publish('status_changed')
+    const beforeOverview = callsOf([STATION_QUANTITIES_PATH, TRANSPORT_LEGS_PATH])
+    releaseHeldReads()
+    await flushPromises()
+
+    expect({ beforeOverview, total: callsOf([STATION_QUANTITIES_PATH, TRANSPORT_LEGS_PATH]) }).toEqual({
+      beforeOverview: { 'station-quantities': 0, 'transport-legs': 0 },
+      total: { 'station-quantities': 1, 'transport-legs': 1 },
+    })
+  })
+
+  it('reads the flow again after an event once the page is loaded', async () => {
+    const wrapper = await mountInProgressProject()
+    const atMount = callsOf([STATION_QUANTITIES_PATH, PLACE_ACTIONS_PATH, DISTRIBUTION_PATH])
+
+    await publish('sale_recorded')
+
+    const afterEvent = callsOf([STATION_QUANTITIES_PATH, PLACE_ACTIONS_PATH, DISTRIBUTION_PATH])
+    expect(wrapper.exists()).toBe(true)
+    expect(afterEvent).toEqual({
+      'station-quantities': atMount['station-quantities'] + 1,
+      'place-actions': atMount['place-actions'] + 1,
+      distribution: atMount.distribution + 1,
+    })
+  })
+})
