@@ -24,6 +24,7 @@ class InventionService
 
     public const UNKNOWN_REASON_MISSING_PROBABILITY = 'missing_invention_probability';
     public const UNKNOWN_REASON_MISSING_MARKET_PRICE = 'missing_market_price';
+    public const UNKNOWN_REASON_RELIC_NOT_CHOSEN = 'relic_not_chosen';
 
     public const NO_DECRYPTOR_NAME = 'No Decryptor';
 
@@ -176,6 +177,26 @@ class InventionService
         ];
     }
 
+    private function isInventedFromRelics(int $t2TypeId): bool
+    {
+        $t2Manufacturing = $this->activityProductRepository->findBlueprintForProduct($t2TypeId, IndustryActivityType::Manufacturing->value);
+        if (null === $t2Manufacturing) {
+            return false;
+        }
+
+        foreach ($this->activityProductRepository->findInventionSourcesOf($t2Manufacturing->getTypeId()) as $source) {
+            $t1Manufacturing = $this->activityProductRepository->findOneBy([
+                'typeId' => $source->getTypeId(),
+                'activityId' => IndustryActivityType::Manufacturing->value,
+            ]);
+            if (null === $t1Manufacturing) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private function inventionSourceOf(int $t2BlueprintTypeId, int $t2TypeId, int $sourceBlueprintTypeId): IndustryActivityProduct
     {
         foreach ($this->activityProductRepository->findInventionSourcesOf($t2BlueprintTypeId) as $source) {
@@ -217,8 +238,13 @@ class InventionService
         int $desiredSuccesses = 1,
         ?float $facilityTaxPercent = null,
         ?ProductionStructure $structure = null,
+        ?int $sourceBlueprintTypeId = null,
     ): ?array {
-        $inventionData = $this->getInventionData($t2TypeId);
+        if (null === $sourceBlueprintTypeId && $this->isInventedFromRelics($t2TypeId)) {
+            throw new \InvalidArgumentException(\sprintf('Product %d is invented from relics: a relic must be chosen to cost its invention.', $t2TypeId));
+        }
+
+        $inventionData = $this->getInventionData($t2TypeId, $sourceBlueprintTypeId);
 
         if ($inventionData === null) {
             return null;
@@ -347,9 +373,13 @@ class InventionService
     /**
      * @return array{cost: ?float, unknownReason: ?string}
      */
-    public function expectedCostPerRun(int $t2TypeId, int $solarSystemId, ?float $facilityTaxPercent = null, ?ProductionStructure $structure = null): array
+    public function expectedCostPerRun(int $t2TypeId, int $solarSystemId, ?float $facilityTaxPercent = null, ?ProductionStructure $structure = null, ?int $sourceBlueprintTypeId = null): array
     {
-        $invention = $this->calculateInventionCost($t2TypeId, $solarSystemId, null, 1, $facilityTaxPercent, $structure);
+        if (null === $sourceBlueprintTypeId && $this->isInventedFromRelics($t2TypeId)) {
+            return ['cost' => null, 'unknownReason' => self::UNKNOWN_REASON_RELIC_NOT_CHOSEN];
+        }
+
+        $invention = $this->calculateInventionCost($t2TypeId, $solarSystemId, null, 1, $facilityTaxPercent, $structure, $sourceBlueprintTypeId);
         if ($invention === null) {
             return ['cost' => null, 'unknownReason' => self::UNKNOWN_REASON_MISSING_PROBABILITY];
         }

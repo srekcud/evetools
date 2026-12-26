@@ -30,6 +30,7 @@ final class ProjectInventionComparatorTest extends TestCase
     private const int ISHTAR = 12_005;
     private const int VEXOR = 626;
     private const int RIFTER = 587;
+    private const int HECATE = 35_683;
 
     private ProfitMarginService&MockObject $profitMargin;
     private IndustryUserSettingsRepository&MockObject $settings;
@@ -92,6 +93,50 @@ final class ProjectInventionComparatorTest extends TestCase
         $this->comparator([self::HAMMERHEAD_II])->compare($project, null);
 
         self::assertSame(990_009, $relicTypeId);
+    }
+
+    #[Group('issue-1752')]
+    public function testRelicProductWithoutAChosenRelicIsUnknownAndNeverAnalyzedWithTheDefaultRelic(): void
+    {
+        $project = $this->projectOf([[self::HECATE, 'Hecate', 10, 2, 4], [self::HAMMERHEAD_II, 'Hammerhead II', 50, 2, 4]]);
+        $this->settings->method('findOneBy')->willReturn(null);
+        $analyzed = [];
+        $this->profitMargin->method('analyzeInvention')->willReturnCallback(
+            function (int $typeId) use (&$analyzed): array {
+                $analyzed[] = $typeId;
+
+                return $this->analysisOf($typeId, []);
+            },
+        );
+
+        $entries = $this->comparator([self::HECATE, self::HAMMERHEAD_II], [self::HECATE => [990_001, 990_002]])->compare($project, null);
+
+        self::assertSame([self::HAMMERHEAD_II], $analyzed);
+        self::assertSame(
+            [self::HECATE, 10, 'relic_not_chosen', null, [], 'none'],
+            [$entries[0]['typeId'], $entries[0]['runs'], $entries[0]['invention']['unknownReason'], $entries[0]['invention']['baseProbability'], $entries[0]['invention']['options'], $entries[0]['planningFallback']],
+        );
+        self::assertSame(self::HAMMERHEAD_II, $entries[1]['typeId']);
+    }
+
+    #[Group('issue-1752')]
+    public function testRelicProductWithAChosenRelicIsAnalyzedWithIt(): void
+    {
+        $project = $this->projectOf([[self::HECATE, 'Hecate', 10, 2, 4]]);
+        $project->getItems()->first()->setInventionSourceTypeId(990_002);
+        $this->settings->method('findOneBy')->willReturn(null);
+        $relicTypeId = 'not analyzed';
+        $this->profitMargin->method('analyzeInvention')->willReturnCallback(
+            function (...$arguments) use (&$relicTypeId): array {
+                $relicTypeId = $arguments[8];
+
+                return $this->analysisOf(self::HECATE, []);
+            },
+        );
+
+        $entries = $this->comparator([self::HECATE], [self::HECATE => [990_001, 990_002]])->compare($project, null);
+
+        self::assertSame([990_002, null], [$relicTypeId, $entries[0]['invention']['unknownReason']]);
     }
 
     public function testFavoriteSystemsOfTheOwnerAndNoInventorAreForwardedToTheAnalysis(): void
@@ -254,15 +299,23 @@ final class ProjectInventionComparatorTest extends TestCase
     }
 
     /**
-     * @param list<int> $inventedTypeIds
+     * @param list<int>                $inventedTypeIds
+     * @param array<int, list<int>>      $relicTypeIdsByProductTypeId
      */
-    private function comparator(array $inventedTypeIds): ProjectInventionComparator
+    private function comparator(array $inventedTypeIds, array $relicTypeIdsByProductTypeId = []): ProjectInventionComparator
     {
         $inventions = $this->createMock(InventionCatalog::class);
         $inventions->method('inventionOf')->willReturnCallback(
             static fn (int $typeId): ?InventionRecipe => \in_array($typeId, $inventedTypeIds, true)
                 ? new InventionRecipe(1_000 + $typeId, 2_000 + $typeId, 0.34, new Runs(10), [])
                 : null,
+        );
+
+        $inventions->method('relicsOf')->willReturnCallback(
+            static fn (int $typeId): array => array_map(
+                static fn (int $relicTypeId): InventionRecipe => new InventionRecipe($relicTypeId, null, 0.34, new Runs(10), []),
+                $relicTypeIdsByProductTypeId[$typeId] ?? [],
+            ),
         );
 
         $decryptors = $this->createStub(Decryptors::class);

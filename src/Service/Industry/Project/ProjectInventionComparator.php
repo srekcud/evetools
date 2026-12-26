@@ -11,6 +11,7 @@ use App\Industry\Application\Decryptors;
 use App\Industry\Application\InventionCatalog;
 use App\Repository\IndustryUserSettingsRepository;
 use App\Service\Industry\AnalysisSolarSystems;
+use App\Service\Industry\InventionService;
 use App\Service\Industry\ProfitMarginService;
 
 final readonly class ProjectInventionComparator
@@ -35,6 +36,11 @@ final readonly class ProjectInventionComparator
         $decryptors = null;
         $entries = [];
         foreach ($this->inventedProductsOf($project) as $product) {
+            if (null === $product->getInventionSourceTypeId() && [] !== $this->inventions->relicsOf($product->getTypeId())) {
+                $entries[] = $this->relicNotChosenEntryOf($product);
+                continue;
+            }
+
             $invention = $this->profitMargin->analyzeInvention(
                 $product->getTypeId(),
                 $product->getRuns(),
@@ -55,13 +61,37 @@ final readonly class ProjectInventionComparator
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    private function relicNotChosenEntryOf(IndustryProjectProduct $product): array
+    {
+        return [
+            'typeId' => $product->getTypeId(),
+            'typeName' => $product->getTypeName(),
+            'runs' => $product->getRuns(),
+            'me' => $product->getMeLevel(),
+            'te' => $product->getTeLevel(),
+            'selectedDecryptorTypeId' => $product->getInventionDecryptorTypeId(),
+            'planningFallback' => InventorPlanningFallback::None->value,
+            'invention' => [
+                'baseProbability' => null,
+                'unknownReason' => InventionService::UNKNOWN_REASON_RELIC_NOT_CHOSEN,
+                'datacores' => [],
+                'datacoresCostPerAttempt' => null,
+                'inventor' => null,
+                'options' => [],
+            ],
+        ];
+    }
+
+    /**
      * @return list<IndustryProjectProduct> one per invented product type, at the total runs of its lines, in the order of its first line
      */
     private function inventedProductsOf(IndustryProject $project): array
     {
         $productsByTypeId = [];
         foreach ($project->getItems() as $line) {
-            if (null === $this->inventions->inventionOf($line->getTypeId())) {
+            if (null === $this->inventions->inventionOf($line->getTypeId(), $line->getInventionSourceTypeId())) {
                 continue;
             }
 

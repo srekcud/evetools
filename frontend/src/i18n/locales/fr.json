@@ -1712,6 +1712,7 @@
       "missing_cost_index": "Indice de coût du système inconnu",
       "missing_invention_probability": "Probabilité de succès de l'invention absente des données statiques (SDE) : coût d'invention inconnu.",
       "missing_market_price": "Prix de marché inconnu pour un datacore ou le décrypteur : coût d'invention inconnu.",
+      "relic_not_chosen": "Aucune relique choisie pour ce produit : le coût d'invention est inconnu. Choisissez une relique sur le produit.",
       "missing_inventor_skills": "Compétences du personnage choisi inconnues : synchronisez ses compétences dans les réglages industrie pour calculer la probabilité d'invention.",
       "missing_material_price": "Un matériau n'a aucun prix à Jita : coût de fabrication et marges inconnus.",
       "missing_sale_price": "Le produit n'a aucun prix de vente à Jita : prix de vente inconnu, profit et marges inconnus.",
