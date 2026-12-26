@@ -6674,6 +6674,10 @@
       "copied": "Copied",
       "copyFailed": "The browser refused the copy"
     },
+    "identical": {
+      "show": "Show the {n} lines",
+      "hide": "Hide the {n} lines"
+    },
     "multibuy": {
       "button": "Multibuy · {lines} lines, {projects}",
       "projects": "{n} project | {n} projects",

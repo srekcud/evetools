@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { ACTIVITY_STYLES } from './companionActivityStyles'
 import { ACTIVITY_GROUP_ORDER, type ActivityGroup } from './companionTasks'
 import ProjectFlowCard from './ProjectFlowCard.vue'
-import { FLOW_COLUMNS, foldCell, type FlowCard, type FlowColumn, type FlowGrid, type FlowRow } from './projectFlow'
+import { cardHasKey, FLOW_COLUMNS, foldCell, type FlowCard, type FlowColumn, type FlowGrid, type FlowRow } from './projectFlow'
 import { useFlowReasonLabel } from './useFlowReasonLabel'
 
 const props = defineProps<{
@@ -39,7 +39,7 @@ function selectCard(card: FlowCard): void {
 }
 
 function isSelected(card: FlowCard): boolean {
-  return card.expected === null && card.key === props.selectedKey
+  return card.expected === null && props.selectedKey !== null && props.selectedKey !== undefined && cardHasKey(card, props.selectedKey)
 }
 
 function hoverCard(card: FlowCard, entered: boolean): void {

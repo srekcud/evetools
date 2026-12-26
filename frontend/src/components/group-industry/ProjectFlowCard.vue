@@ -120,9 +120,15 @@ const remaining = computed(() => {
   return t('groupIndustry.flow.remaining', { time })
 })
 
+const quantityText = computed(() => {
+  if (props.card.quantity === null) return null
+  const quantity = formatNumber(props.card.quantity, 0)
+  return props.card.count === undefined ? quantity : `${formatNumber(props.card.count, 0)} × ${quantity}`
+})
+
 const announcement = computed(() => [
   name.value,
-  props.card.quantity === null ? null : formatNumber(props.card.quantity, 0),
+  quantityText.value,
   t(`groupIndustry.flow.states.${props.card.state}`),
   remaining.value,
 ].filter(part => part !== null).join(', '))
@@ -158,7 +164,7 @@ const announcement = computed(() => [
         />
       </span>
       <span class="min-w-0 flex-1 truncate text-sm font-medium" :class="nameClass" :title="name">{{ name }}</span>
-      <span v-if="card.quantity !== null" class="whitespace-nowrap text-xs tabular-nums text-slate-400">{{ formatNumber(card.quantity, 0) }}</span>
+      <span v-if="quantityText !== null" class="whitespace-nowrap text-xs tabular-nums text-slate-400">{{ quantityText }}</span>
     </div>
     <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-slate-400">
       <span

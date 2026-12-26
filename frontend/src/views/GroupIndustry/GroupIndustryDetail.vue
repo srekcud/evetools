@@ -59,7 +59,7 @@ import { buildIskBand } from '@/components/group-industry/projectIskBand'
 import ProjectFlowPlanning from '@/components/group-industry/ProjectFlowPlanning.vue'
 import ProjectSection from '@/components/group-industry/ProjectSection.vue'
 import ProjectTransportSection from '@/components/group-industry/ProjectTransportSection.vue'
-import { buildFlowGrid, FLOW_COLUMNS } from '@/components/group-industry/projectFlow'
+import { buildFlowGrid, cardHasKey, FLOW_COLUMNS } from '@/components/group-industry/projectFlow'
 import { lineOfCard } from '@/components/group-industry/projectFlowCardDetail'
 import ProjectPriceAlertBanner from '@/components/group-industry/ProjectPriceAlertBanner.vue'
 import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.vue'
@@ -405,7 +405,7 @@ const selectedCard = computed(() => {
   if (key === null || flowGrid.value === null) return null
   return flowGrid.value.rows
     .flatMap(row => FLOW_COLUMNS.flatMap(column => row.cells[column]))
-    .find(card => card.key === key) ?? null
+    .find(card => cardHasKey(card, key)) ?? null
 })
 
 watch(selectedCard, (card) => {

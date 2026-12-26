@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useEveImages } from '@/composables/useEveImages'
 import type { PlacedAction, PlacedActionCode } from '@/stores/group-industry/types'
 import { launchJobSplitOf, type LaunchJobSplitRow } from '@/utils/launchJobSplit'
+import { identicalActionRows, type ActionRow } from '@/utils/identicalActions'
 import { multibuyText } from '@/utils/multibuy'
 import { actionRouteOf, placeMultibuy, projectMultibuys, reservedHoldersText, type MultibuyLine, type PlaceGroup, type ProjectMultibuy } from '@/utils/todoPlaces'
 
@@ -38,6 +39,28 @@ function isKnownReason(reason: string | null): reason is string {
 }
 
 const multibuy = computed(() => placeMultibuy(props.group))
+const actionRows = computed(() => identicalActionRows(props.group.actions))
+const unfoldedRowKeys = ref<ReadonlySet<string>>(new Set())
+
+interface DisplayedAction {
+  key: string
+  action: PlacedAction
+  count: number
+  row: ActionRow
+  member: boolean
+}
+
+const displayedActions = computed((): DisplayedAction[] => actionRows.value.flatMap((row) => {
+  const lead: DisplayedAction = { key: row.key, action: row.action, count: row.count, row, member: false }
+  if (row.count === 1 || !unfoldedRowKeys.value.has(row.key)) return [lead]
+  return [lead, ...row.members.map(member => ({ key: `${row.key}:${member.id}`, action: member, count: 1, row, member: true }))]
+}))
+
+function toggleRow(row: ActionRow): void {
+  const next = new Set(unfoldedRowKeys.value)
+  if (!next.delete(row.key)) next.add(row.key)
+  unfoldedRowKeys.value = next
+}
 const projectBuys = computed(() => projectMultibuys(props.group))
 
 const placeTitle = computed(() => {
@@ -83,13 +106,13 @@ function projectBuyLabel(projectBuy: ProjectMultibuy): string {
   })
 }
 
-function detailOf(action: PlacedAction): string {
+function detailOf(action: PlacedAction, count = 1): string {
   if (action.quantity === null) {
     return action.code === 'launch_job' ? t('industryTodo.details.launchJobUnknownRuns') : ''
   }
   const key = `industryTodo.details.${action.code}`
-  const quantityText = PLURAL_DETAIL_CODES.includes(action.code) ? t(key, { n: n(action.quantity) }, action.quantity) : t(key, { n: n(action.quantity) })
-  return quantityText
+  const singleText = PLURAL_DETAIL_CODES.includes(action.code) ? t(key, { n: n(action.quantity) }, action.quantity) : t(key, { n: n(action.quantity) })
+  return count > 1 ? `${n(count)} × ${singleText}` : singleText
 }
 
 function jobSplitRowsOf(action: PlacedAction): LaunchJobSplitRow[] {
@@ -190,32 +213,33 @@ onBeforeUnmount(() => {
       <p v-if="copyFailed" data-testid="todo-copy-error" class="mt-1 text-xs text-red-400">{{ t('industryTodo.multibuy.copyFailed') }}</p>
       <p v-if="multibuy.skippedCount > 0" data-testid="todo-multibuy-skipped" class="mt-1 text-xs text-slate-500">{{ t('industryTodo.multibuy.skipped', multibuy.skippedCount) }}</p>
     </div>
-    <div v-for="action in group.actions" :key="action.id">
+    <div v-for="displayed in displayedActions" :key="displayed.key">
     <component
       :is="projectScoped === true ? 'button' : 'router-link'"
-      v-bind="rowBinding(action)"
-      data-testid="todo-action"
+      v-bind="rowBinding(displayed.action)"
+      :data-testid="displayed.member ? 'todo-action-member' : 'todo-action'"
       class="flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-slate-800/60"
+      :class="displayed.member ? 'pl-8' : ''"
     >
-      <span class="w-16 shrink-0 font-display text-xs font-semibold uppercase tracking-wider text-amber-400">{{ t(`industryTodo.verbs.${action.code}`) }}</span>{{ ' ' }}
+      <span class="w-16 shrink-0 font-display text-xs font-semibold uppercase tracking-wider text-amber-400">{{ t(`industryTodo.verbs.${displayed.action.code}`) }}</span>{{ ' ' }}
       <img
-        v-if="action.typeId !== null"
-        :src="getTypeIconUrl(action.typeId, 32)"
+        v-if="displayed.action.typeId !== null"
+        :src="getTypeIconUrl(displayed.action.typeId, 32)"
         alt=""
         class="h-8 w-8 shrink-0"
         @error="onImageError"
       >{{ ' ' }}
       <span class="min-w-0 flex-1">
-        <span v-if="typeNameOf(action) !== null" class="block truncate text-sm text-slate-200" :title="typeNameOf(action) ?? undefined">{{ typeNameOf(action) }}</span>{{ ' ' }}
-        <small v-if="detailOf(action)" class="block text-xs text-slate-400">{{ detailOf(action) }}</small>{{ ' ' }}
+        <span v-if="typeNameOf(displayed.action) !== null" class="block truncate text-sm text-slate-200" :title="typeNameOf(displayed.action) ?? undefined">{{ typeNameOf(displayed.action) }}</span>{{ ' ' }}
+        <small v-if="detailOf(displayed.action, displayed.count)" class="block text-xs text-slate-400">{{ detailOf(displayed.action, displayed.count) }}</small>{{ ' ' }}
         <small
-          v-if="action.reservedByOthers.length > 0"
+          v-if="displayed.action.reservedByOthers.length > 0"
           data-testid="todo-reserved-by-others"
           class="block text-xs text-cyan-400/80"
-        >{{ reservedByOthersText(action) }}</small>{{ ' ' }}
-        <span v-if="projectScoped !== true" class="mt-0.5 inline-block rounded-sm border border-slate-700 px-1 text-[10.5px] text-slate-400">{{ projectLabel(action) }}</span>{{ ' ' }}
+        >{{ reservedByOthersText(displayed.action) }}</small>{{ ' ' }}
+        <span v-if="projectScoped !== true" class="mt-0.5 inline-block rounded-sm border border-slate-700 px-1 text-[10.5px] text-slate-400">{{ projectLabel(displayed.action) }}</span>{{ ' ' }}
         <span
-          v-if="action.access === 'unknown'"
+          v-if="displayed.action.access === 'unknown'"
           data-testid="todo-access-unknown"
           class="mt-0.5 inline-block rounded-sm border border-amber-400/30 px-1 text-[10.5px] text-amber-400"
         >{{ t('industryTodo.accessUnknown') }}</span>
@@ -224,7 +248,7 @@ onBeforeUnmount(() => {
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
       </svg>
     </component>
-    <table v-if="jobSplitRowsOf(action).length > 0" data-testid="todo-job-split" class="mb-1.5 ml-[7.75rem] mr-3 text-xs">
+    <table v-if="jobSplitRowsOf(displayed.action).length > 0" data-testid="todo-job-split" class="mb-1.5 ml-[7.75rem] mr-3 text-xs">
       <thead>
         <tr class="text-left text-[10.5px] uppercase tracking-wider text-slate-500">
           <th class="pr-4 font-medium">{{ t('industryTodo.jobSplit.pilot') }}</th>
@@ -234,7 +258,7 @@ onBeforeUnmount(() => {
         </tr>
       </thead>
       <tbody>
-        <tr v-for="row in jobSplitRowsOf(action)" :key="row.characterName ?? ''" data-testid="todo-job-split-row" class="border-t border-slate-800">
+        <tr v-for="row in jobSplitRowsOf(displayed.action)" :key="row.characterName ?? ''" data-testid="todo-job-split-row" class="border-t border-slate-800">
           <td class="max-w-[12rem] truncate py-0.5 pr-4 text-slate-200" :title="row.characterName ?? undefined">{{ row.characterName ?? t('industryTodo.jobSplit.anyPilot') }}</td>
           <td class="py-0.5 pr-4 text-slate-300">{{ jobSplitText(row) }}</td>
           <td class="py-0.5 pr-4 text-right tabular-nums text-slate-400">{{ n(row.runCount) }}</td>
@@ -243,14 +267,22 @@ onBeforeUnmount(() => {
               type="button"
               data-testid="todo-job-split-copy"
               class="rounded border border-slate-600 bg-slate-800/60 px-2 py-0.5 text-slate-300 transition-colors hover:border-cyan-500/40 hover:text-cyan-300"
-              @click="copyText(row.copyText, jobSplitCopyKey(action, row))"
+              @click="copyText(row.copyText, jobSplitCopyKey(displayed.action, row))"
             >{{ t('industryTodo.jobSplit.copy') }}</button>
-            <span v-if="copiedKey === jobSplitCopyKey(action, row)" data-testid="todo-job-split-feedback" class="ml-2 text-emerald-400">{{ t('industryTodo.jobSplit.copied') }}</span>
-            <span v-if="failedKey === jobSplitCopyKey(action, row)" data-testid="todo-job-split-error" class="ml-2 text-red-400">{{ t('industryTodo.jobSplit.copyFailed') }}</span>
+            <span v-if="copiedKey === jobSplitCopyKey(displayed.action, row)" data-testid="todo-job-split-feedback" class="ml-2 text-emerald-400">{{ t('industryTodo.jobSplit.copied') }}</span>
+            <span v-if="failedKey === jobSplitCopyKey(displayed.action, row)" data-testid="todo-job-split-error" class="ml-2 text-red-400">{{ t('industryTodo.jobSplit.copyFailed') }}</span>
           </td>
         </tr>
       </tbody>
     </table>
+    <button
+      v-if="displayed.count > 1 && !displayed.member"
+      type="button"
+      data-testid="todo-action-expand"
+      :aria-expanded="unfoldedRowKeys.has(displayed.row.key)"
+      class="px-3 pb-1.5 pl-[7.75rem] text-xs text-cyan-400 hover:text-cyan-300"
+      @click="toggleRow(displayed.row)"
+    >{{ t(unfoldedRowKeys.has(displayed.row.key) ? 'industryTodo.identical.hide' : 'industryTodo.identical.show', { n: displayed.count }) }}</button>
     </div>
   </section>
 </template>
