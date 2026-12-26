@@ -250,11 +250,11 @@ class IndustryJobMatcher
     private function released(IndustryProject $project): bool
     {
         try {
-            $this->releaseMatchesWithoutOutput($project);
+            $this->releaseStaleMatches($project);
 
             return true;
         } catch (\Throwable $exception) {
-            $this->logger->warning('Failed to release the matches without output of project', [
+            $this->logger->warning('Failed to release the stale matches of project', [
                 'projectId' => $project->getId()->toRfc4122(),
                 'error' => $exception->getMessage(),
             ]);
@@ -416,16 +416,25 @@ class IndustryJobMatcher
         return $characterIds;
     }
 
-    private function releaseMatchesWithoutOutput(IndustryProject $project): void
+    private function releaseStaleMatches(IndustryProject $project): void
     {
         foreach ($this->recomputableJobLinesOf($project) as $line) {
             foreach ($line->getJobMatches()->toArray() as $match) {
-                if ($match->hasNoOutput()) {
+                if ($match->hasNoOutput() || $this->isCopyPartLargerThanItsLine($match, $line)) {
                     $line->getJobMatches()->removeElement($match);
                     $this->entityManager->remove($match);
                 }
             }
         }
+    }
+
+    private function isCopyPartLargerThanItsLine(IndustryProjectJobMatch $match, IndustryProjectBomLine $line): bool
+    {
+        $lineRuns = $line->getRuns();
+
+        return $line->getActivityType() === IndustryProjectBomLine::ACTIVITY_COPY
+            && $lineRuns !== null
+            && $match->getRuns() > $lineRuns;
     }
 
     public function releaseAutomaticMatches(IndustryProject $project): void

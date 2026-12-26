@@ -548,6 +548,78 @@ final class IndustryJobMatcherTest extends TestCase
         self::assertSame([], $this->persistedUnassignedJobs());
     }
 
+    #[Group('issue-1785')]
+    public function testAnAutomaticMatchHoldingMoreRunsThanItsLineNeedsIsRecomputedAndTheCopyingJobIsSpreadOverTheCopyLines(): void
+    {
+        $copyLines = $this->copyLinesOfOneRun(16);
+        $project = $this->project(...$copyLines);
+        $legacyJob = $this->job(7_785_001, 10, '2026-11-02 08:00:00', activityId: self::ESI_COPYING_ACTIVITY_ID);
+        $this->givenJobs(self::ISHTAR_BLUEPRINT_TYPE_ID, $legacyJob);
+        $copyLines[12]->addJobMatch($this->legacyAutomaticMatch($legacyJob));
+        self::assertSame(10, $copyLines[12]->getMatchedRuns());
+
+        $this->matcher->matchOpenProjects([$project]);
+
+        self::assertSame(
+            [...array_fill(0, 10, [[7_785_001], 1, [1], [[]], [false]]), ...array_fill(0, 6, [[], 0, [], [], []])],
+            $this->coverageOf($copyLines),
+        );
+        self::assertSame([], $this->persistedUnassignedJobs());
+    }
+
+    #[Group('issue-1785')]
+    public function testAnAutomaticMatchOfADeliveredCopyingJobHoldingMoreRunsThanItsLineNeedsIsRecomputedToo(): void
+    {
+        $copyLines = $this->copyLinesOfOneRun(4);
+        $project = $this->project(...$copyLines);
+        $legacyJob = $this->job(7_785_011, 3, '2026-11-02 08:00:00', status: 'delivered', activityId: self::ESI_COPYING_ACTIVITY_ID);
+        $this->givenJobs(self::ISHTAR_BLUEPRINT_TYPE_ID, $legacyJob);
+        $copyLines[3]->addJobMatch($this->legacyAutomaticMatch($legacyJob));
+
+        $this->matcher->matchOpenProjects([$project]);
+
+        self::assertSame(
+            [[[7_785_011], 1, [1], [[]], [false]], [[7_785_011], 1, [1], [[]], [false]], [[7_785_011], 1, [1], [[]], [false]], [[], 0, [], [], []]],
+            $this->coverageOf($copyLines),
+        );
+    }
+
+    #[Group('issue-1785')]
+    public function testAnAutomaticMatchThatFitsItsLineStaysTheSameMatchAcrossPasses(): void
+    {
+        $copyLine = $this->jobLine(self::ISHTAR_TYPE_ID, 'Ishtar', 'blueprint', self::ISHTAR_COPY_LINE_RUNS, 'copy');
+        $project = $this->project($copyLine);
+        $this->givenJobs(
+            self::ISHTAR_BLUEPRINT_TYPE_ID,
+            $this->job(7_785_021, 10, '2026-11-02 08:00:00', activityId: self::ESI_COPYING_ACTIVITY_ID),
+        );
+        $this->matcher->matchOpenProjects([$project]);
+        $firstMatch = $copyLine->getJobMatches()->first();
+        $removedBefore = \count($this->removed);
+
+        $this->matcher->matchOpenProjects([$project]);
+
+        self::assertSame([$firstMatch], $copyLine->getJobMatches()->toArray());
+        self::assertCount($removedBefore, $this->removed);
+        self::assertSame(10, $copyLine->getMatchedRuns());
+    }
+
+    #[Group('issue-1785')]
+    public function testAManualMatchHoldingMoreRunsThanItsLineNeedsIsNeverRecomputed(): void
+    {
+        $copyLines = $this->copyLinesOfOneRun(16);
+        $project = $this->project(...$copyLines);
+        $manualJob = $this->job(7_785_031, 10, '2026-11-02 08:00:00', activityId: self::ESI_COPYING_ACTIVITY_ID);
+        $this->givenJobs(self::ISHTAR_BLUEPRINT_TYPE_ID, $manualJob);
+        $manualMatch = $this->matcher->linkJobToBomLine($manualJob, $copyLines[12]);
+
+        $this->matcher->matchOpenProjects([$project]);
+
+        self::assertSame([$manualMatch], $copyLines[12]->getJobMatches()->toArray());
+        self::assertSame(10, $copyLines[12]->getMatchedRuns());
+        self::assertSame(10, array_sum(array_map(static fn (IndustryProjectBomLine $line): int => $line->getMatchedRuns(), $copyLines)));
+    }
+
     #[Group('issue-1719')]
     public function testAnInventionJobLargerThanTheInventionLineIsNeverSpreadAndStaysAnOversizedJobToAssign(): void
     {
@@ -1954,6 +2026,17 @@ final class IndustryJobMatcherTest extends TestCase
             $job->setBlueprintTypeId($blueprintTypeId);
         }
         $this->jobsByBlueprint[$blueprintTypeId] = array_values($jobs);
+    }
+
+    private function legacyAutomaticMatch(CachedIndustryJob $job): IndustryProjectJobMatch
+    {
+        return (new IndustryProjectJobMatch())
+            ->setRuns($job->getRuns())
+            ->setEsiJobId($job->getJobId())
+            ->copyJobState($job)
+            ->setCharacterName($job->getCharacter()->getName())
+            ->setManual(false)
+            ->setMatchSignals([]);
     }
 
     private function copyLinesOfOneRun(int $count, ?string $plannedStructureId = null): array
