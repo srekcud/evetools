@@ -4,11 +4,17 @@ export const COMPANION_COLLAPSED_STORAGE_KEY = 'groupCompanion.collapsed'
 
 export type CompanionPane = 'free' | 'mine' | 'transport' | 'jobs'
 
-export type CompanionSectionKey = `${CompanionPane}:${ActivityGroup}`
+export const SUPPLIES_SECTION = 'supplies'
+
+export type CompanionSection = ActivityGroup | typeof SUPPLIES_SECTION
+
+export type CompanionSectionKey = `${CompanionPane}:${CompanionSection}`
 
 export const COMPANION_PANES: CompanionPane[] = ['free', 'mine', 'transport', 'jobs']
 
-const SECTION_KEYS: CompanionSectionKey[] = COMPANION_PANES.flatMap(pane => ACTIVITY_GROUP_ORDER.map((group): CompanionSectionKey => `${pane}:${group}`))
+const SECTIONS: CompanionSection[] = [...ACTIVITY_GROUP_ORDER, SUPPLIES_SECTION]
+
+const SECTION_KEYS: CompanionSectionKey[] = COMPANION_PANES.flatMap(pane => SECTIONS.map((section): CompanionSectionKey => `${pane}:${section}`))
 
 function isSectionKey(value: unknown): value is CompanionSectionKey {
   return typeof value === 'string' && SECTION_KEYS.some(key => key === value)
