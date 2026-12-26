@@ -4111,6 +4111,9 @@
       "slowSale": "Environ {days} jours pour vendre ici",
       "slowSaleJita": "Jita : {amount}",
       "slowSaleJitaDays": "Jita : {amount} en environ {days} jours",
+      "jitaHeadline": "Jita retenu, la structure de vente est trop lente · environ {days} jours pour vendre",
+      "jitaHeadlineAlternative": "{market} : {amount} en environ {days} jours",
+      "unknownAmount": "inconnu",
       "labels": {
         "committed": "Engagé",
         "onSite": "Sur place",

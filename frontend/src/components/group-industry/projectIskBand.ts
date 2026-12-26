@@ -3,11 +3,19 @@ import type { BomItem, Distribution, SellForecast, TypeStationQuantities } from 
 export type IskBandCellKey = 'committed' | 'onSite' | 'expected' | 'cashed' | 'costPerUnit' | 'profit'
 
 export const SLOW_SALE_DAYS_THRESHOLD = 14
+export const SLOW_SALE_JITA_RATIO = 3
 
 export interface SlowSale {
   structureDays: number
   jitaDays: number | null
   jitaNetRevenue: number | null
+}
+
+export interface JitaHeadline {
+  structureName: string
+  structureNetRevenue: number | null
+  structureDays: number
+  jitaDays: number
 }
 
 export interface IskBandCell {
@@ -19,6 +27,7 @@ export interface IskBandCell {
   unsoldProductCount: number
   pendingStockLineCount: number
   slowSale: SlowSale | null
+  jitaHeadline?: JitaHeadline
 }
 
 export interface IskBand {
@@ -82,14 +91,18 @@ function pendingStockLineCountOf(distribution: Distribution | null): number {
   return distribution?.unclaimedStockLines?.length ?? 0
 }
 
-function forecastNetRevenueOf(forecast: SellForecast | null): number | null {
-  if (forecast === null) return null
-  return forecast.sellStructure === null ? forecast.totals.jitaNetRevenue : forecast.totals.structureNetRevenue
+function sellsOnJita(forecast: SellForecast, jitaHeadline: JitaHeadline | undefined): boolean {
+  return forecast.sellStructure === null || jitaHeadline !== undefined
 }
 
-function forecastProfitOf(forecast: SellForecast | null): number | null {
+function forecastNetRevenueOf(forecast: SellForecast | null, jitaHeadline: JitaHeadline | undefined): number | null {
   if (forecast === null) return null
-  return forecast.sellStructure === null ? forecast.totals.jitaProfit : forecast.totals.structureProfit
+  return sellsOnJita(forecast, jitaHeadline) ? forecast.totals.jitaNetRevenue : forecast.totals.structureNetRevenue
+}
+
+function forecastProfitOf(forecast: SellForecast | null, jitaHeadline: JitaHeadline | undefined): number | null {
+  if (forecast === null) return null
+  return sellsOnJita(forecast, jitaHeadline) ? forecast.totals.jitaProfit : forecast.totals.structureProfit
 }
 
 function longestDaysToSell(days: (number | null | undefined)[]): number | null {
@@ -106,11 +119,18 @@ function slowSaleOf(forecast: SellForecast | null): SlowSale | null {
   return { structureDays, jitaDays, jitaNetRevenue: forecast.totals.jitaNetRevenue }
 }
 
+function jitaHeadlineOf(forecast: SellForecast | null, slowSale: SlowSale | null): JitaHeadline | undefined {
+  if (forecast === null || forecast.sellStructure === null || slowSale === null) return undefined
+  if (slowSale.jitaDays === null || slowSale.jitaNetRevenue === null) return undefined
+  if (slowSale.structureDays <= SLOW_SALE_JITA_RATIO * slowSale.jitaDays) return undefined
+  return { structureName: forecast.sellStructure.name, structureNetRevenue: forecast.totals.structureNetRevenue, structureDays: slowSale.structureDays, jitaDays: slowSale.jitaDays }
+}
+
 function profitCellOf(distribution: Distribution | null, forecast: SellForecast | null): IskBandCell {
   const committed = committedOf(distribution)
   const pendingStockLineCount = pendingStockLineCountOf(distribution)
   if (distribution === null || distribution.awaitingSales) {
-    return cellOf('profit', { amount: differenceOrUnknown(forecastProfitOf(forecast), committed), estimate: true, pendingStockLineCount })
+    return cellOf('profit', { amount: differenceOrUnknown(forecastProfitOf(forecast, jitaHeadlineOf(forecast, slowSaleOf(forecast))), committed), estimate: true, pendingStockLineCount })
   }
   const provisional = distribution.unsoldProducts.length > 0
   return cellOf('profit', { amount: differenceOrUnknown(distribution.netRevenue, committed), estimate: provisional || pendingStockLineCount > 0, provisional, pendingStockLineCount })
@@ -120,7 +140,15 @@ function saleCellOf(distribution: Distribution | null, forecast: SellForecast | 
   if (distribution !== null && !distribution.awaitingSales) {
     return cellOf('cashed', { amount: distribution.netRevenue, estimate: false, unsoldProductCount: distribution.unsoldProducts.length })
   }
-  return cellOf('expected', { amount: forecastNetRevenueOf(forecast), estimate: true, market: forecast?.sellStructure?.name ?? null, slowSale: slowSaleOf(forecast) })
+  const slowSale = slowSaleOf(forecast)
+  const jitaHeadline = jitaHeadlineOf(forecast, slowSale)
+  const cell = cellOf('expected', {
+    amount: forecastNetRevenueOf(forecast, jitaHeadline),
+    estimate: true,
+    market: jitaHeadline === undefined ? forecast?.sellStructure?.name ?? null : null,
+    slowSale,
+  })
+  return jitaHeadline === undefined ? cell : { ...cell, jitaHeadline }
 }
 
 function costPerUnitCellOf(distribution: Distribution | null): IskBandCell {

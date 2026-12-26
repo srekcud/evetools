@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
-import type { IskBand, IskBandCell } from './projectIskBand'
+import type { IskBand, IskBandCell, JitaHeadline } from './projectIskBand'
 
 defineProps<{
   band: IskBand
@@ -45,16 +45,25 @@ function noteOf(cell: IskBandCell): string {
   }
 }
 
-function slowSaleNoteOf(cell: IskBandCell): string | null {
+function jitaHeadlineNotesOf(headline: JitaHeadline): string[] {
+  const amount = headline.structureNetRevenue === null ? t('groupIndustry.iskBand.unknownAmount') : formatIsk(headline.structureNetRevenue)
+  return [
+    t('groupIndustry.iskBand.jitaHeadline', { days: Math.ceil(headline.jitaDays) }),
+    t('groupIndustry.iskBand.jitaHeadlineAlternative', { market: headline.structureName, amount, days: Math.ceil(headline.structureDays) }),
+  ]
+}
+
+function slowSaleNotesOf(cell: IskBandCell): string[] {
+  if (cell.jitaHeadline !== undefined) return jitaHeadlineNotesOf(cell.jitaHeadline)
   const slowSale = cell.slowSale
-  if (slowSale === null) return null
+  if (slowSale === null) return []
   const headline = t('groupIndustry.iskBand.slowSale', { days: Math.ceil(slowSale.structureDays) })
-  if (slowSale.jitaNetRevenue === null) return headline
+  if (slowSale.jitaNetRevenue === null) return [headline]
   const amount = formatIsk(slowSale.jitaNetRevenue)
   const jita = slowSale.jitaDays === null
     ? t('groupIndustry.iskBand.slowSaleJita', { amount })
     : t('groupIndustry.iskBand.slowSaleJitaDays', { amount, days: Math.ceil(slowSale.jitaDays) })
-  return `${headline}. ${jita}`
+  return [`${headline}. ${jita}`]
 }
 
 function valueClassOf(cell: IskBandCell): string[] {
@@ -95,7 +104,7 @@ function valueClassOf(cell: IskBandCell): string[] {
         <template v-else>{{ formatIsk(cell.amount) }}</template>
       </div>
       <div class="text-xs text-slate-500">{{ noteOf(cell) }}</div>
-      <div v-if="slowSaleNoteOf(cell) !== null" data-testid="isk-band-slow-sale" class="text-xs text-amber-400">{{ slowSaleNoteOf(cell) }}</div>
+      <div v-for="note in slowSaleNotesOf(cell)" :key="note" data-testid="isk-band-slow-sale" class="text-xs text-amber-400">{{ note }}</div>
     </div>
   </div>
 </template>

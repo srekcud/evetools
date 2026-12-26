@@ -4111,6 +4111,9 @@
       "slowSale": "Takes about {days} days to sell here",
       "slowSaleJita": "Jita: {amount}",
       "slowSaleJitaDays": "Jita: {amount} in about {days} days",
+      "jitaHeadline": "Jita used, the sell structure is too slow · about {days} days to sell",
+      "jitaHeadlineAlternative": "{market}: {amount} in about {days} days",
+      "unknownAmount": "unknown",
       "labels": {
         "committed": "Committed",
         "onSite": "On site",
