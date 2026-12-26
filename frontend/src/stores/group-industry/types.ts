@@ -1517,6 +1517,11 @@ export interface PlacedActionReservation {
   quantity: number
 }
 
+export interface PlacedActionJob {
+  runs: number
+  count: number
+}
+
 export interface PlacedAction {
   id: string
   projectId: string
@@ -1530,6 +1535,7 @@ export interface PlacedAction {
   here: boolean | null
   access: PlacedActionAccess | null
   reservedByOthers: PlacedActionReservation[]
+  jobs: PlacedActionJob[]
 }
 
 export interface CharacterLocationRead {
