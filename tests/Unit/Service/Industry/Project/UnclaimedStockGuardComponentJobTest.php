@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
+use App\Entity\IndustryProjectParticipant;
+use App\Enum\ParticipantRole;
+use App\Enum\ParticipantStatus;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectJobMatch;
 use App\Entity\User;
@@ -70,7 +73,7 @@ final class UnclaimedStockGuardComponentJobTest extends TestCase
      */
     private function guardFor(string $jobGroup, int $claimedQuantity): array
     {
-        $project = (new IndustryProject())->setOwner(new User())->setStatus(ProjectStatus::InProgress);
+        $project = self::groupProject(ProjectStatus::InProgress);
         $line = (new IndustryProjectBomLine())
             ->setTypeId(self::HYDROGEN_FUEL_BLOCK)
             ->setTypeName('Hydrogen Fuel Block')
@@ -86,5 +89,13 @@ final class UnclaimedStockGuardComponentJobTest extends TestCase
         $contributions->method('sumClaimedMaterialQuantityByLine')->willReturn([$line->getId()->toRfc4122() => $claimedQuantity]);
 
         return [new UnclaimedStockGuard($containerFulfillment, $contributions), $line];
+    }
+
+    private static function groupProject(ProjectStatus $status): IndustryProject
+    {
+        $project = (new IndustryProject())->setOwner(new User())->setStatus($status);
+        $project->addMember((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
+
+        return $project;
     }
 }

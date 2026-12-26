@@ -476,6 +476,16 @@ class ProjectBomProviderTest extends TestCase
         self::assertSame('known', $result->containerStockState);
     }
 
+    #[Group('issue-1770')]
+    public function testASoloProjectNeverFlagsItsContainerStockAsUnclaimed(): void
+    {
+        $result = $this->readUnclaimedLine(ProjectStatus::InProgress, new ProjectContainerStock(null, [11478 => 80]), 100, 0, 12.5, group: false);
+
+        self::assertSame(80, $result->containerQuantity);
+        self::assertNull($result->unclaimedQuantity);
+        self::assertNull($result->unclaimedValue);
+    }
+
     #[Group('issue-1013')]
     public function testComponentJobLinePartlyCoveredByTheContainerKeepsTheRemainingQuantityToLaunch(): void
     {
@@ -570,11 +580,14 @@ class ProjectBomProviderTest extends TestCase
         self::assertSame(625.0, $result->unclaimedValue);
     }
 
-    private function readUnclaimedLine(ProjectStatus $status, ProjectContainerStock $stock, int $required, int $claimed, ?float $launchPrice, bool $isJob = false, string $jobGroup = 'component'): ProjectBomLineResource
+    private function readUnclaimedLine(ProjectStatus $status, ProjectContainerStock $stock, int $required, int $claimed, ?float $launchPrice, bool $isJob = false, string $jobGroup = 'component', bool $group = true): ProjectBomLineResource
     {
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
         $project = (new IndustryProject())->setOwner($user)->setStatus($status);
+        if ($group) {
+            $project->addMember((new \App\Entity\IndustryProjectParticipant())->setUser($this->createUserStub())->setRole(\App\Enum\ParticipantRole::Member)->setStatus(\App\Enum\ParticipantStatus::Accepted));
+        }
         $this->projectRepository->method('find')->willReturn($project);
         $line = $this->createBomItem(11478, 'R.A.M.- Starship Tech', $required, 0, null, $isJob, $isJob ? $jobGroup : null, null, null, null, null, null);
         $line->setLaunchPrice($launchPrice);
@@ -1060,6 +1073,7 @@ class ProjectBomProviderTest extends TestCase
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
         $project = (new IndustryProject())->setOwner($user)->setStatus(ProjectStatus::InProgress);
+        $project->addMember((new \App\Entity\IndustryProjectParticipant())->setUser($this->createUserStub())->setRole(\App\Enum\ParticipantRole::Member)->setStatus(\App\Enum\ParticipantStatus::Accepted));
         $this->projectRepository->method('find')->willReturn($project);
         $crystalliteAlloy = $this->createBomItem(self::CRYSTALLITE_ALLOY, 'Crystallite Alloy', 1_000, 0, 120.0, true, 'component', 'reaction', null, 0, 0, 5);
         $cobalt = $this->createBomItem(self::COBALT, 'Cobalt', 500, 0, 4.5, false, null, null, null, null, null, null);

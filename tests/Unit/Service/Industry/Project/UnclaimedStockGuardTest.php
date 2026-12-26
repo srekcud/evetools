@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
+use App\Entity\IndustryProjectParticipant;
+use App\Enum\ParticipantRole;
+use App\Enum\ParticipantStatus;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
@@ -91,12 +94,23 @@ final class UnclaimedStockGuardTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
+    #[Group('issue-1770')]
+    public function testASoloProjectHasNoUnclaimedStockToDraw(): void
+    {
+        [$guard, $line] = $this->guardFor(ProjectStatus::InProgress, new ProjectLineFulfillments(ContainerStockState::Known, [self::TRITANIUM_TYPE_ID => self::CONTAINER_QUANTITY]), 0, false);
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('solo project');
+
+        $guard->assertWithin($line, 1);
+    }
+
     /**
      * @return array{UnclaimedStockGuard, IndustryProjectBomLine}
      */
-    private function guardFor(ProjectStatus $status, ProjectLineFulfillments $fulfillments, int $claimedQuantity): array
+    private function guardFor(ProjectStatus $status, ProjectLineFulfillments $fulfillments, int $claimedQuantity, bool $group = true): array
     {
-        $project = (new IndustryProject())->setOwner(new User())->setStatus($status);
+        $project = $group ? self::groupProject($status) : (new IndustryProject())->setOwner(new User())->setStatus($status);
         $line = (new IndustryProjectBomLine())->setTypeId(self::TRITANIUM_TYPE_ID)->setTypeName('Tritanium')->setRequiredQuantity(self::REQUIRED_QUANTITY)->setIsJob(false);
         $project->addBomItem($line);
 
@@ -106,5 +120,13 @@ final class UnclaimedStockGuardTest extends TestCase
         $contributions->method('sumClaimedMaterialQuantityByLine')->willReturn([$line->getId()->toRfc4122() => $claimedQuantity]);
 
         return [new UnclaimedStockGuard($containerFulfillment, $contributions), $line];
+    }
+
+    private static function groupProject(ProjectStatus $status): IndustryProject
+    {
+        $project = (new IndustryProject())->setOwner(new User())->setStatus($status);
+        $project->addMember((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
+
+        return $project;
     }
 }
