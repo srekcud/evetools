@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useEveImages } from '@/composables/useEveImages'
 import type { PlacedAction, PlacedActionCode } from '@/stores/group-industry/types'
+import { launchJobSplitOf, type LaunchJobSplitRow } from '@/utils/launchJobSplit'
 import { multibuyText } from '@/utils/multibuy'
 import { actionRouteOf, placeMultibuy, projectMultibuys, reservedHoldersText, type MultibuyLine, type PlaceGroup, type ProjectMultibuy } from '@/utils/todoPlaces'
 
@@ -24,8 +25,12 @@ const emit = defineEmits<{
 const { t, n } = useI18n()
 const { getTypeIconUrl, onImageError } = useEveImages()
 
-const copied = ref(false)
-const copyFailed = ref(false)
+const MULTIBUY_COPY_KEY = 'multibuy'
+
+const copiedKey = ref<string | null>(null)
+const failedKey = ref<string | null>(null)
+const copied = computed(() => copiedKey.value === MULTIBUY_COPY_KEY)
+const copyFailed = computed(() => failedKey.value === MULTIBUY_COPY_KEY)
 let copiedTimer: ReturnType<typeof setTimeout> | null = null
 
 function isKnownReason(reason: string | null): reason is string {
@@ -84,20 +89,22 @@ function detailOf(action: PlacedAction): string {
   }
   const key = `industryTodo.details.${action.code}`
   const quantityText = PLURAL_DETAIL_CODES.includes(action.code) ? t(key, { n: n(action.quantity) }, action.quantity) : t(key, { n: n(action.quantity) })
-  return action.code === 'launch_job' && launchJobCount(action) > 1 ? `${quantityText} · ${launchJobSplitText(action)}` : quantityText
+  return quantityText
 }
 
-function launchJobCount(action: PlacedAction): number {
-  return action.jobs.reduce((total, job) => total + job.count, 0)
-}
-
-function launchJobSplitText(action: PlacedAction): string {
-  const partsByCharacter = new Map<string | null, string[]>()
-  for (const job of action.jobs) {
-    partsByCharacter.set(job.characterName, [...(partsByCharacter.get(job.characterName) ?? []), `${n(job.count)} × ${n(job.runs)}`])
+function jobSplitRowsOf(action: PlacedAction): LaunchJobSplitRow[] {
+  if (action.code !== 'launch_job' || action.jobs.reduce((total, job) => total + job.count, 0) <= 1) {
+    return []
   }
-  const groups = [...partsByCharacter].map(([characterName, parts]) => (characterName === null ? parts.join(' + ') : `${characterName}: ${parts.join(' + ')}`))
-  return t('industryTodo.details.launchJobSplit', { jobs: groups.join('; ') })
+  return launchJobSplitOf(action.jobs)
+}
+
+function jobSplitText(row: LaunchJobSplitRow): string {
+  return row.groups.map(group => `${n(group.count)} × ${n(group.runs)}`).join(' + ')
+}
+
+function jobSplitCopyKey(action: PlacedAction, row: LaunchJobSplitRow): string {
+  return `${action.id}:${row.characterName ?? ''}`
 }
 
 function reservedByOthersText(action: PlacedAction): string {
@@ -119,22 +126,25 @@ function projectLabel(action: PlacedAction): string {
   return action.projectName === null || action.projectName === '' ? t('industryTodo.unnamedProject') : action.projectName
 }
 
-async function copyLines(lines: readonly MultibuyLine[]): Promise<void> {
+async function copyText(text: string, key: string): Promise<void> {
   if (copiedTimer !== null) {
     clearTimeout(copiedTimer)
     copiedTimer = null
   }
-  copyFailed.value = false
+  failedKey.value = null
   try {
-    await navigator.clipboard.writeText(multibuyText(lines))
+    await navigator.clipboard.writeText(text)
   } catch {
-    copied.value = false
-    copyFailed.value = true
+    copiedKey.value = null
+    failedKey.value = key
     return
   }
-  copyFailed.value = false
-  copied.value = true
-  copiedTimer = setTimeout(() => { copied.value = false }, COPIED_FEEDBACK_MS)
+  copiedKey.value = key
+  copiedTimer = setTimeout(() => { copiedKey.value = null }, COPIED_FEEDBACK_MS)
+}
+
+function copyLines(lines: readonly MultibuyLine[]): Promise<void> {
+  return copyText(multibuyText(lines), MULTIBUY_COPY_KEY)
 }
 
 async function copyMultibuy(): Promise<void> {
@@ -180,10 +190,9 @@ onBeforeUnmount(() => {
       <p v-if="copyFailed" data-testid="todo-copy-error" class="mt-1 text-xs text-red-400">{{ t('industryTodo.multibuy.copyFailed') }}</p>
       <p v-if="multibuy.skippedCount > 0" data-testid="todo-multibuy-skipped" class="mt-1 text-xs text-slate-500">{{ t('industryTodo.multibuy.skipped', multibuy.skippedCount) }}</p>
     </div>
+    <div v-for="action in group.actions" :key="action.id">
     <component
       :is="projectScoped === true ? 'button' : 'router-link'"
-      v-for="action in group.actions"
-      :key="action.id"
       v-bind="rowBinding(action)"
       data-testid="todo-action"
       class="flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-slate-800/60"
@@ -215,5 +224,33 @@ onBeforeUnmount(() => {
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
       </svg>
     </component>
+    <table v-if="jobSplitRowsOf(action).length > 0" data-testid="todo-job-split" class="mb-1.5 ml-[7.75rem] mr-3 text-xs">
+      <thead>
+        <tr class="text-left text-[10.5px] uppercase tracking-wider text-slate-500">
+          <th class="pr-4 font-medium">{{ t('industryTodo.jobSplit.pilot') }}</th>
+          <th class="pr-4 font-medium">{{ t('industryTodo.jobSplit.jobs') }}</th>
+          <th class="pr-4 text-right font-medium">{{ t('industryTodo.jobSplit.runs') }}</th>
+          <th />
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="row in jobSplitRowsOf(action)" :key="row.characterName ?? ''" data-testid="todo-job-split-row" class="border-t border-slate-800">
+          <td class="max-w-[12rem] truncate py-0.5 pr-4 text-slate-200" :title="row.characterName ?? undefined">{{ row.characterName ?? t('industryTodo.jobSplit.anyPilot') }}</td>
+          <td class="py-0.5 pr-4 text-slate-300">{{ jobSplitText(row) }}</td>
+          <td class="py-0.5 pr-4 text-right tabular-nums text-slate-400">{{ n(row.runCount) }}</td>
+          <td class="py-0.5">
+            <button
+              type="button"
+              data-testid="todo-job-split-copy"
+              class="rounded border border-slate-600 bg-slate-800/60 px-2 py-0.5 text-slate-300 transition-colors hover:border-cyan-500/40 hover:text-cyan-300"
+              @click="copyText(row.copyText, jobSplitCopyKey(action, row))"
+            >{{ t('industryTodo.jobSplit.copy') }}</button>
+            <span v-if="copiedKey === jobSplitCopyKey(action, row)" data-testid="todo-job-split-feedback" class="ml-2 text-emerald-400">{{ t('industryTodo.jobSplit.copied') }}</span>
+            <span v-if="failedKey === jobSplitCopyKey(action, row)" data-testid="todo-job-split-error" class="ml-2 text-red-400">{{ t('industryTodo.jobSplit.copyFailed') }}</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
   </section>
 </template>
