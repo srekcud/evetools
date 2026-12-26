@@ -84,13 +84,21 @@ final class JitaMarketServiceEsiClientTest extends TestCase
 
         $this->assertTrue($result['success']);
         $this->assertSame(2, $result['typeCount']);
-        $this->assertSame($this->seededSellOrderBooks() + [
-            self::TRITANIUM => [['price' => 4.95, 'volume' => 500], ['price' => 5.1, 'volume' => 1000]],
-            self::PYERITE => [['price' => 9.5, 'volume' => 700], ['price' => 10.0, 'volume' => 300]],
-        ], $this->marketCache->getItem(self::SELL_ORDER_BOOK_KEY)->get());
-        $this->assertSame($this->seededBuyOrderBooks() + [
-            self::TRITANIUM => [['price' => 4.7, 'volume' => 100], ['price' => 4.5, 'volume' => 2000]],
-        ], $this->marketCache->getItem(self::BUY_ORDER_BOOK_KEY)->get());
+        $this->assertSame(
+            [['price' => 4.95, 'volume' => 500], ['price' => 5.1, 'volume' => 1000]],
+            $this->marketCache->getItem('jita_orders_sell_' . self::TRITANIUM)->get(),
+        );
+        $this->assertSame(
+            [['price' => 9.5, 'volume' => 700], ['price' => 10.0, 'volume' => 300]],
+            $this->marketCache->getItem('jita_orders_sell_' . self::PYERITE)->get(),
+        );
+        $this->assertSame(
+            [['price' => 4.7, 'volume' => 100], ['price' => 4.5, 'volume' => 2000]],
+            $this->marketCache->getItem('jita_orders_buy_' . self::TRITANIUM)->get(),
+        );
+        $this->assertFalse($this->marketCache->getItem('jita_orders_buy_' . self::PYERITE)->isHit());
+        $this->assertSame($this->seededSellOrderBooks(), $this->marketCache->getItem(self::SELL_ORDER_BOOK_KEY)->get());
+        $this->assertSame($this->seededBuyOrderBooks(), $this->marketCache->getItem(self::BUY_ORDER_BOOK_KEY)->get());
         $this->assertSame([self::TRITANIUM => 4.95, self::PYERITE => 9.5], $service->getPrices([self::TRITANIUM, self::PYERITE]));
     }
 
@@ -106,10 +114,15 @@ final class JitaMarketServiceEsiClientTest extends TestCase
 
         $service->refreshPricesForTypes([self::TRITANIUM]);
 
-        $this->assertSame([
-            self::TRITANIUM => [['price' => 4.95, 'volume' => 500], ['price' => 5.1, 'volume' => 1000]],
-            self::MEXALLON => [['price' => 55.0, 'volume' => 42]],
-        ], $this->marketCache->getItem(self::SELL_ORDER_BOOK_KEY)->get());
+        $this->assertSame(
+            [['price' => 4.95, 'volume' => 500], ['price' => 5.1, 'volume' => 1000]],
+            $this->marketCache->getItem('jita_orders_sell_' . self::TRITANIUM)->get(),
+        );
+        $this->assertFalse($this->marketCache->getItem('jita_orders_sell_' . self::MEXALLON)->isHit());
+        $this->assertSame(
+            [self::TRITANIUM => 4.95, self::MEXALLON => 55.0],
+            $service->getPrices([self::TRITANIUM, self::MEXALLON]),
+        );
     }
 
     #[Group('market-audit-3')]
@@ -164,7 +177,8 @@ final class JitaMarketServiceEsiClientTest extends TestCase
 
         $this->assertCount(1, $this->requestedUrls);
         $this->assertStringNotContainsString('page=', $this->requestedUrls[0]);
-        $this->assertSame($this->seededSellOrderBooks() + [self::TRITANIUM => [['price' => 5.0, 'volume' => 100]]], $this->marketCache->getItem(self::SELL_ORDER_BOOK_KEY)->get());
+        $this->assertSame([['price' => 5.0, 'volume' => 100]], $this->marketCache->getItem('jita_orders_sell_' . self::TRITANIUM)->get());
+        $this->assertSame($this->seededSellOrderBooks(), $this->marketCache->getItem(self::SELL_ORDER_BOOK_KEY)->get());
     }
 
     // ===========================================

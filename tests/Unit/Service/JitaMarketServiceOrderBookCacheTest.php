@@ -76,9 +76,10 @@ final class JitaMarketServiceOrderBookCacheTest extends TestCase
         $service->refreshPricesForTypes([self::TRITANIUM]);
 
         $this->assertSame(
-            $this->seededBuyOrderBooks() + [self::TRITANIUM => [['price' => 4.7, 'volume' => 100], ['price' => 4.5, 'volume' => 2000]]],
-            $this->marketCache->getItem(self::BUY_ORDER_BOOK_KEY)->get(),
+            [['price' => 4.7, 'volume' => 100], ['price' => 4.5, 'volume' => 2000]],
+            $this->marketCache->getItem('jita_orders_buy_' . self::TRITANIUM)->get(),
         );
+        $this->assertSame($this->seededBuyOrderBooks(), $this->marketCache->getItem(self::BUY_ORDER_BOOK_KEY)->get());
     }
 
     #[Group('market-audit-15')]
@@ -96,9 +97,10 @@ final class JitaMarketServiceOrderBookCacheTest extends TestCase
         $service->refreshPricesForTypes([self::PYERITE]);
 
         $this->assertSame(
-            $this->seededBuyOrderBooks() + [self::PYERITE => [['price' => 9.4, 'volume' => 300], ['price' => 9.0, 'volume' => 800]]],
-            $this->marketCache->getItem(self::BUY_ORDER_BOOK_KEY)->get(),
+            [['price' => 9.4, 'volume' => 300], ['price' => 9.0, 'volume' => 800]],
+            $this->marketCache->getItem('jita_orders_buy_' . self::PYERITE)->get(),
         );
+        $this->assertSame($this->seededBuyOrderBooks(), $this->marketCache->getItem(self::BUY_ORDER_BOOK_KEY)->get());
     }
 
     public function testOrderBookKeepsTheTwentyBestOrdersOfEachSide(): void
@@ -139,15 +141,16 @@ final class JitaMarketServiceOrderBookCacheTest extends TestCase
 
         $service->refreshPricesForTypes([self::TRITANIUM]);
 
-        $this->assertSame([
-            self::TRITANIUM => [['price' => 4.7, 'volume' => 100]],
-            self::MEXALLON => [['price' => 50.0, 'volume' => 42]],
-        ], $this->marketCache->getItem(self::BUY_ORDER_BOOK_KEY)->get());
+        $this->assertSame([['price' => 4.7, 'volume' => 100]], $this->marketCache->getItem('jita_orders_buy_' . self::TRITANIUM)->get());
+        $this->assertFalse($this->marketCache->getItem('jita_orders_buy_' . self::MEXALLON)->isHit());
+        $this->assertSame(
+            [self::TRITANIUM => 4.7, self::MEXALLON => 50.0],
+            $service->getBuyPrices([self::TRITANIUM, self::MEXALLON]),
+        );
     }
 
     public function testRefreshedSellAndBuyOrderBooksExpireAfterTwoHours(): void
     {
-        $this->seedMainJitaOrderBooks($this->marketCache);
         $service = $this->createService([
             $this->ordersRoute(self::TRITANIUM) => [[
                 $this->sellOrder(4.95, 500, self::JITA_STATION),
@@ -158,10 +161,14 @@ final class JitaMarketServiceOrderBookCacheTest extends TestCase
         $service->refreshPricesForTypes([self::TRITANIUM]);
 
         $this->clock->sleep(self::ORDER_BOOK_CACHE_SECONDS - 1);
+        $this->assertTrue($this->marketCache->getItem('jita_orders_sell_' . self::TRITANIUM)->isHit());
+        $this->assertTrue($this->marketCache->getItem('jita_orders_buy_' . self::TRITANIUM)->isHit());
         $this->assertSame([self::TRITANIUM => 4.95], $service->getPrices([self::TRITANIUM]));
         $this->assertSame([self::TRITANIUM => 4.7], $service->getBuyPrices([self::TRITANIUM]));
 
         $this->clock->sleep(2);
+        $this->assertFalse($this->marketCache->getItem('jita_orders_sell_' . self::TRITANIUM)->isHit());
+        $this->assertFalse($this->marketCache->getItem('jita_orders_buy_' . self::TRITANIUM)->isHit());
         $service->reset();
         $this->assertFalse($service->hasCachedData());
         $this->assertSame([self::TRITANIUM => null], $service->getPrices([self::TRITANIUM]));
