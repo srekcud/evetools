@@ -16,7 +16,7 @@ final class DogmaAttributeValues implements ResetInterface
     /** @var array<string, array<int, float>> */
     private array $valuesByRead = [];
 
-    public function __construct(private readonly DgmTypeAttributeRepository $typeAttributeRepository)
+    public function __construct(private readonly DgmTypeAttributeRepository $typeAttributeRepository, private readonly SdeReadCache $sdeReads = new UncachedSdeReads())
     {
     }
 
@@ -32,7 +32,9 @@ final class DogmaAttributeValues implements ResetInterface
      */
     public function of(int $typeId, array $attributeIds): array
     {
-        return $this->valuesByRead[$typeId.':'.implode(',', $attributeIds)] ??= $this->read($typeId, $attributeIds);
+        $read = $typeId.':'.implode(',', $attributeIds);
+
+        return $this->valuesByRead[$read] ??= $this->sdeReads->remember('dogma.'.$read, fn (): array => $this->read($typeId, $attributeIds));
     }
 
     /**

@@ -25,6 +25,7 @@ final class SdeRigCategories implements RigCategories, ResetInterface
         private readonly IndustryRigCategoryRepository $rigCategoryRepository,
         private readonly IndustryActivityProductRepository $activityProductRepository,
         private readonly InvTypeRepository $invTypeRepository,
+        private readonly SdeReadCache $sdeReads = new UncachedSdeReads(),
     ) {
     }
 
@@ -35,16 +36,21 @@ final class SdeRigCategories implements RigCategories, ResetInterface
             return $this->categoriesByTypeAndActivity[$key];
         }
 
-        $groupId = $this->groupOf(ActivityKind::Reaction === $activity ? $this->formulaOf($productTypeId) : $productTypeId);
-        $this->categoriesByGroup ??= $this->rigCategoryRepository->buildGroupCategoryMap();
-
-        return $this->categoriesByTypeAndActivity[$key] = $this->categoriesByGroup[$groupId] ?? null;
+        return $this->categoriesByTypeAndActivity[$key] = $this->sdeReads->remember('rig-category.'.$key, fn (): ?string => $this->readCategoryOf($productTypeId, $activity));
     }
 
     public function reset(): void
     {
         $this->categoriesByTypeAndActivity = [];
         $this->categoriesByGroup = null;
+    }
+
+    private function readCategoryOf(int $productTypeId, ActivityKind $activity): ?string
+    {
+        $groupId = $this->groupOf(ActivityKind::Reaction === $activity ? $this->formulaOf($productTypeId) : $productTypeId);
+        $this->categoriesByGroup ??= $this->rigCategoryRepository->buildGroupCategoryMap();
+
+        return $this->categoriesByGroup[$groupId] ?? null;
     }
 
     private function formulaOf(int $productTypeId): int
