@@ -433,10 +433,39 @@ class IndustryProjectService
                 new StructureSelectionPolicy($project->isAcceptsOutsideFavoriteSystem(), new Isk($project->getMinimumOutsideSaving())),
                 $ownedBlueprints,
                 $this->workStructuresOf($project, $structures),
+                $this->inventedCopyRunsOf($project),
             ));
         } catch (\DomainException $e) {
             throw new \RuntimeException($e->getMessage(), 0, $e);
         }
+    }
+
+    /**
+     * @return array<int, Runs> by product typeId
+     */
+    private function inventedCopyRunsOf(IndustryProject $project): array
+    {
+        if ($project->isExcludesInvention()) {
+            return [];
+        }
+
+        $declaredRunsByProductTypeId = $project->declaredRunsByProductTypeId();
+        $decryptorTypeIds = $project->inventionDecryptorsByProductTypeId();
+        $sourceTypeIds = $project->inventionSourcesByProductTypeId();
+        $copyRuns = [];
+        foreach ($project->getItems() as $item) {
+            $productTypeId = $item->getTypeId();
+            if (isset($copyRuns[$productTypeId]) || ($declaredRunsByProductTypeId[$productTypeId] ?? 0) > 0) {
+                continue;
+            }
+            $invention = $this->inventionService->getInventionData($productTypeId, $sourceTypeIds[$productTypeId] ?? null);
+            if (null === $invention || $invention['baseRuns'] <= 0) {
+                continue;
+            }
+            $copyRuns[$productTypeId] = InventionOutcome::of(new Runs($invention['baseRuns']), $this->decryptorChosenFor($productTypeId, $decryptorTypeIds))->runs;
+        }
+
+        return $copyRuns;
     }
 
     /**
