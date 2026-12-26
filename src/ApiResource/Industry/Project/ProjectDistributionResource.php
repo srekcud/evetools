@@ -52,6 +52,8 @@ class ProjectDistributionResource
 
     public ?float $totalProjectCost;
 
+    public ?float $committedCost = null;
+
     public ?float $marginPercent;
 
     public bool $awaitingSales = false;
