@@ -114,10 +114,9 @@ final readonly class ProjectChainBuilder
             }
         }
 
-        $levelByTypeId = ChainManufacturingLevels::byTypeId(
-            $bomLines,
-            $this->recipeIngredients->producedIngredientsOf(ChainManufacturingLevels::jobTypeIdsOf($bomLines)),
-        );
+        $producedIngredientsByTypeId = $this->recipeIngredients->producedIngredientsOf(ChainManufacturingLevels::jobTypeIdsOf($bomLines));
+        $levelByTypeId = ChainManufacturingLevels::byTypeId($bomLines, $producedIngredientsByTypeId);
+        $componentsByParentId = $this->withProducersOfRecipeInputs($componentsByParentId, $orderedLines, $producedIngredientsByTypeId);
         $supply = ChainMaterialSupply::allocate($bomLines, $levelByTypeId, $jobMaterialNeeds, $fulfillments);
 
         $owner = $project->getOwner();
@@ -200,6 +199,40 @@ final readonly class ProjectChainBuilder
             'final' => self::STAGE_PRODUCT,
             default => throw new \UnexpectedValueException(\sprintf('BOM line %s has the unknown job group "%s".', self::lineId($line), $line->getJobGroup() ?? 'null')),
         };
+    }
+
+    /**
+     * @param array<string, list<IndustryProjectBomLine>> $componentsByParentId
+     * @param list<IndustryProjectBomLine>                $orderedLines
+     * @param array<int, list<int>>                       $producedIngredientsByTypeId
+     * @return array<string, list<IndustryProjectBomLine>>
+     */
+    private function withProducersOfRecipeInputs(array $componentsByParentId, array $orderedLines, array $producedIngredientsByTypeId): array
+    {
+        $componentLinesByTypeId = [];
+        foreach ($orderedLines as $line) {
+            if (self::STAGE_COMPONENT === $this->stageOf($line)) {
+                $componentLinesByTypeId[$line->getTypeId()][] = $line;
+            }
+        }
+
+        foreach ($orderedLines as $consumer) {
+            if (!\in_array($this->stageOf($consumer), [self::STAGE_COMPONENT, self::STAGE_PRODUCT], true)) {
+                continue;
+            }
+            $consumerId = self::lineId($consumer);
+            $ingredientTypeIds = $producedIngredientsByTypeId[$consumer->getTypeId()]
+                ?? throw new \UnexpectedValueException(\sprintf('The recipe of type %d is unknown.', $consumer->getTypeId()));
+            foreach ($ingredientTypeIds as $ingredientTypeId) {
+                foreach ($componentLinesByTypeId[$ingredientTypeId] ?? [] as $producer) {
+                    if (!\in_array($producer, $componentsByParentId[$consumerId] ?? [], true)) {
+                        $componentsByParentId[$consumerId][] = $producer;
+                    }
+                }
+            }
+        }
+
+        return $componentsByParentId;
     }
 
     /**
