@@ -38,9 +38,15 @@ final readonly class ProjectJobGroup
      */
     public static function groupsOf(array $links): array
     {
+        $lineIdsByEsiJobId = [];
+        foreach ($links as $link) {
+            $lineIdsByEsiJobId[$link->getEsiJobId()][$link->getBomLine()->getId()->toRfc4122()] = true;
+        }
+
         $linksByInstallerAndLine = [];
         foreach ($links as $link) {
-            $key = $link->getBomLine()->getId()->toRfc4122().'|'.$link->getCharacterName();
+            $isSpreadOverLines = \count($lineIdsByEsiJobId[$link->getEsiJobId()]) > 1;
+            $key = ($isSpreadOverLines ? 'job-'.$link->getEsiJobId() : $link->getBomLine()->getId()->toRfc4122()).'|'.$link->getCharacterName();
             $linksByInstallerAndLine[$key][] = $link;
         }
 
@@ -64,7 +70,7 @@ final readonly class ProjectJobGroup
 
     public function jobCount(): int
     {
-        return \count($this->matches);
+        return \count($this->jobIds());
     }
 
     public function runs(): int
@@ -104,6 +110,6 @@ final readonly class ProjectJobGroup
      */
     public function jobIds(): array
     {
-        return array_map(static fn (IndustryProjectJobMatch $link): int => $link->getEsiJobId(), $this->matches);
+        return array_values(array_unique(array_map(static fn (IndustryProjectJobMatch $link): int => $link->getEsiJobId(), $this->matches)));
     }
 }

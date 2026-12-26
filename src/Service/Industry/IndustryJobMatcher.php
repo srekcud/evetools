@@ -137,6 +137,7 @@ class IndustryJobMatcher
                             $job->getBlueprintLocationId(),
                             $job->getOutputLocationId(),
                             $job->getStationId(),
+                            spreadable: $job->getActivityId() === IndustryActivityType::Copying->value,
                         );
                     }
 
@@ -153,6 +154,7 @@ class IndustryJobMatcher
                 $line,
                 false,
                 array_map(static fn (MatchSignal $signal): string => $signal->value, $assignment->signals),
+                $assignment->runs,
             ));
         }
 

@@ -13,6 +13,7 @@ final readonly class CandidateJob
         public ?int $blueprintLocationId = null,
         public ?int $outputLocationId = null,
         public ?int $stationId = null,
+        public bool $spreadable = false,
     ) {
     }
 }

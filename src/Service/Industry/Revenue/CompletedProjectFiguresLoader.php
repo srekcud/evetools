@@ -80,11 +80,12 @@ class CompletedProjectFiguresLoader
         foreach ($project->getBomItems() as $bomLine) {
             foreach ($bomLine->getJobMatches() as $match) {
                 if (in_array($match->getCharacterName(), $ownCharacterNames, true)) {
-                    $ownEsiJobIds[] = $match->getEsiJobId();
+                    $ownEsiJobIds[$match->getEsiJobId()] = $match->getEsiJobId();
                 }
             }
         }
 
+        $ownEsiJobIds = array_values($ownEsiJobIds);
         $cachedJobs = $this->cachedJobRepository->findByJobIds($ownEsiJobIds);
         $seconds = 0;
         foreach ($ownEsiJobIds as $esiJobId) {

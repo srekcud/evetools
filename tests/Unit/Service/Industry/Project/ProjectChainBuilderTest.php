@@ -546,6 +546,26 @@ final class ProjectChainBuilderTest extends TestCase
         self::assertSame([self::COPY_RUNS], array_column($this->node($chain, self::COPY_LINE_ID)->jobs, 'runs'));
     }
 
+    #[Group('issue-1719')]
+    public function testSixteenCopyLinesOfOneRunWithATenRunJobSpreadOverTenOfThemHaveTenActiveNodesCarryingTheirPartAndSixToDo(): void
+    {
+        $copyLines = [];
+        foreach (range(1, 16) as $index) {
+            $copyLines[] = $this->jobLine(\sprintf('01970000-0000-7000-8000-0000000019%02d', $index), self::HAMMERHEAD_I, 'Hammerhead I', 'blueprint', 'copy', 1, null, null, null);
+        }
+        foreach (array_slice($copyLines, 0, 10) as $copyLine) {
+            $this->link($copyLine, 'active', 1)->setEsiJobId(7_719_201);
+        }
+
+        $chain = $this->chainOf($copyLines);
+
+        $copyNodes = array_values(array_filter($chain->nodes, static fn (ProjectChainNode $node): bool => 'copy' === $node->activity));
+        self::assertSame(
+            [...array_fill(0, 10, ['active', [7_719_201], [1]]), ...array_fill(0, 6, ['todo', [], []])],
+            array_map(static fn (ProjectChainNode $node): array => [$node->status, array_column($node->jobs, 'esiJobId'), array_column($node->jobs, 'runs')], $copyNodes),
+        );
+    }
+
     #[Group('issue-524')]
     public function testCopyNodeOfABomBuiltBeforeTheCopyStructureWasPlannedHasAnUnknownDurationWithItsCause(): void
     {

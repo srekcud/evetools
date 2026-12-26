@@ -40,6 +40,7 @@ final class CompletedProjectFiguresLoaderIntegrationTest extends IntegrationTest
     private const int ISHTAR = 12005;
     private const int HECATE = 35683;
     private const int MUNINN = 12015;
+    private const int MUNINN_BLUEPRINT = 12016;
     private const int TRITANIUM = 34;
     private const float AMOUNT_TOLERANCE = 0.01;
 
@@ -126,6 +127,27 @@ final class CompletedProjectFiguresLoaderIntegrationTest extends IntegrationTest
         self::assertEqualsWithDelta(975_000.0, $ownerFigure->profit, self::AMOUNT_TOLERANCE);
         self::assertEqualsWithDelta(6_000_000.0, $ownerFigure->capital, self::AMOUNT_TOLERANCE);
         self::assertSame(20.0, $ownerFigure->slotHours);
+    }
+
+    #[Group('issue-1719')]
+    public function testACopyJobSpreadOverSeveralCopyLinesCountsItsHoursOnce(): void
+    {
+        $project = $this->completedProject($this->maren, 'Muninn', self::MUNINN);
+        $owner = $this->member($project, $this->maren, ParticipantRole::Owner);
+        $this->sale($project, $this->maren, quantity: 3, unitPrice: 1_500_000.0);
+        $this->contribution($project, $owner, ContributionType::Material, 2_500_000.0);
+        $copyLines = [
+            $this->jobLine($project, 'Muninn Blueprint', self::MUNINN_BLUEPRINT),
+            $this->jobLine($project, 'Muninn Blueprint', self::MUNINN_BLUEPRINT),
+            $this->jobLine($project, 'Muninn Blueprint', self::MUNINN_BLUEPRINT),
+        ];
+        $this->linkSpreadCopyJob($copyLines, $this->marenCharacter, hours: 30);
+        $this->linkJob($this->jobLine($project, 'Muninn', self::MUNINN), $this->marenCharacter, hours: 6);
+        $this->flushAndClear();
+
+        $muninn = $this->figureOf($this->figuresOf($this->maren), 'Muninn');
+
+        self::assertSame(36.0, $muninn->slotHours);
     }
 
     public function testLinkedJobMissingFromTheCacheLeavesTheHoursUnknownButKeepsTheProfit(): void
@@ -328,6 +350,25 @@ final class CompletedProjectFiguresLoaderIntegrationTest extends IntegrationTest
             ->setStartDate($start)
             ->setEndDate($start->modify("+{$hours} hours")));
         $this->match($line, $character, $esiJobId);
+    }
+
+    private function linkSpreadCopyJob(array $copyLines, Character $character, int $hours): void
+    {
+        $esiJobId = $this->nextEsiJobId++;
+        $start = new \DateTimeImmutable(self::JOB_START);
+        $this->em->persist((new CachedIndustryJob())
+            ->setCharacter($character)
+            ->setJobId($esiJobId)
+            ->setActivityId(5)
+            ->setBlueprintTypeId(self::MUNINN_BLUEPRINT)
+            ->setProductTypeId(self::MUNINN_BLUEPRINT)
+            ->setRuns(\count($copyLines))
+            ->setStatus('delivered')
+            ->setStartDate($start)
+            ->setEndDate($start->modify("+{$hours} hours")));
+        foreach ($copyLines as $copyLine) {
+            $this->match($copyLine, $character, $esiJobId);
+        }
     }
 
     private function linkJobAbsentFromTheCache(IndustryProjectBomLine $line, Character $character): void
