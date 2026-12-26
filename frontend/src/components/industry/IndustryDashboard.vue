@@ -1,19 +1,23 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useIndustryStore } from '@/stores/industry'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
+import { useGroupPlaceActionsStore } from '@/stores/group-industry/placeActions'
 import { useSlotsStore } from '@/stores/industry/slots'
 import { useStockpileStore } from '@/stores/industry/stockpile'
 import { useFormatters } from '@/composables/useFormatters'
 import { useIndustryJobsSync } from '@/composables/useIndustryJobsSync'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
+import FillFreeSlotsPanel from '@/components/industry/FillFreeSlotsPanel.vue'
 import { useUpdateFlash } from '@/composables/useUpdateFlash'
 
 const { t } = useI18n()
 const store = useIndustryStore()
 const groupProjectStore = useGroupProjectStore()
 const slotsStore = useSlotsStore()
+const placeActionsStore = useGroupPlaceActionsStore()
+const fillSlotsOpen = ref(false)
 const kpisUpdated = useUpdateFlash(() => slotsStore.data)
 const stockpileStore = useStockpileStore()
 const { formatIsk, formatNumber } = useFormatters()
@@ -106,12 +110,17 @@ const alerts = computed<DashboardAlert[]>(() => {
       icon: 'info',
       title: t('industry.dashboard.alerts.freeSlotsTitle', { count: slotsAvailable.value }),
       description: t('industry.dashboard.alerts.freeSlotsDesc'),
-      action: () => { store.navigationIntent = { target: 'slots' } },
+      action: toggleFillSlots,
     })
   }
 
   return result
 })
+
+function toggleFillSlots(): void {
+  fillSlotsOpen.value = !fillSlotsOpen.value
+  if (fillSlotsOpen.value) void placeActionsStore.fetchAll()
+}
 
 const alertCount = computed(() => alerts.value.length)
 
@@ -210,6 +219,15 @@ function navigateToStockpile(): void {
       </div>
     </div>
   </div>
+
+  <FillFreeSlotsPanel
+    v-if="fillSlotsOpen && slotsData"
+    :characters="slotsData.characters"
+    :actions="placeActionsStore.actions"
+    :loading="placeActionsStore.loading"
+    :error="placeActionsStore.error"
+    @open-slot-tracker="store.navigationIntent = { target: 'slots' }"
+  />
 
   <!-- Quick Actions -->
   <div class="flex flex-wrap gap-3 mb-6">
