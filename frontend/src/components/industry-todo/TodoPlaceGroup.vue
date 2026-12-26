@@ -83,7 +83,16 @@ function detailOf(action: PlacedAction): string {
     return action.code === 'launch_job' ? t('industryTodo.details.launchJobUnknownRuns') : ''
   }
   const key = `industryTodo.details.${action.code}`
-  return PLURAL_DETAIL_CODES.includes(action.code) ? t(key, { n: n(action.quantity) }, action.quantity) : t(key, { n: n(action.quantity) })
+  const quantityText = PLURAL_DETAIL_CODES.includes(action.code) ? t(key, { n: n(action.quantity) }, action.quantity) : t(key, { n: n(action.quantity) })
+  return action.code === 'launch_job' && launchJobCount(action) > 1 ? `${quantityText} · ${launchJobSplitText(action)}` : quantityText
+}
+
+function launchJobCount(action: PlacedAction): number {
+  return action.jobs.reduce((total, job) => total + job.count, 0)
+}
+
+function launchJobSplitText(action: PlacedAction): string {
+  return t('industryTodo.details.launchJobSplit', { jobs: action.jobs.map(job => `${n(job.count)} × ${n(job.runs)}`).join(' + ') })
 }
 
 function reservedByOthersText(action: PlacedAction): string {
