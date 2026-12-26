@@ -36,6 +36,7 @@ use App\Service\Industry\Project\ProjectContainerStock;
 use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\ProjectPriceAlert;
 use App\Service\Industry\Project\ProjectPriceAlertReader;
+use App\Service\Industry\Project\StartedJobConsumption;
 use App\Service\Industry\Project\StartedJobConsumptionReader;
 use App\Service\Industry\SellOrders\ProjectSellOrder;
 use App\Service\Industry\SellOrders\ProjectSellOrdersReader;
@@ -327,7 +328,7 @@ final class ProjectCockpitProviderTest extends TestCase
             new ProjectCockpitInputFactory(),
             $this->priceAlertReader,
             $this->sellOrdersReader,
-            new ProjectContainerFulfillment($this->containerWithoutName(), $this->createStub(StartedJobConsumptionReader::class), new ReadScopeMemory(), new NoStockNetting()),
+            new ProjectContainerFulfillment($this->containerWithoutName(), $this->readerOfNoStartedJob(), new ReadScopeMemory(), new NoStockNetting()),
             $this->settlementCalculatorThatMustNotRun(),
             $splitter ?? new LaunchJobSplitter($this->createStub(IndustryBlueprintRepository::class), new NoFreeJobSlots()),
         );
@@ -348,5 +349,13 @@ final class ProjectCockpitProviderTest extends TestCase
             new ContractSaleFees($journal),
             new TransferJournalVerifier($journal),
         );
+    }
+
+    private function readerOfNoStartedJob(): StartedJobConsumptionReader
+    {
+        $reader = $this->createStub(StartedJobConsumptionReader::class);
+        $reader->method('of')->willReturn(StartedJobConsumption::none());
+
+        return $reader;
     }
 }

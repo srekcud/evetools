@@ -136,15 +136,53 @@ final class ProjectLineFulfillmentsTest extends TestCase
         self::assertSame(900, $fulfillments->remainingOf($line));
     }
 
-    #[Group('issue-1140')]
-    public function testConsumedQuantityIsIgnoredWhenTheContainerStockIsUnreadable(): void
+    #[Group('issue-1784')]
+    public function testConsumedQuantityStillCoversTheLineWhenTheContainerStockIsUnreadable(): void
     {
         $fulfillments = new ProjectLineFulfillments(ContainerStockState::Unknown, [], [self::CADMIUM => 3_213]);
         $line = $this->materialLine(self::CADMIUM, 38_200, 500);
 
-        self::assertSame(500, $fulfillments->fulfilledOf($line));
-        self::assertSame(37_700, $fulfillments->remainingOf($line));
+        self::assertSame(3_213, $fulfillments->fulfilledOf($line));
+        self::assertSame(34_987, $fulfillments->remainingOf($line));
         self::assertNull($fulfillments->containerQuantityOf($line));
+        self::assertNull($fulfillments->receivedQuantityOf($line));
+        self::assertSame(ContainerStockState::Unknown, $fulfillments->stateOf($line));
+    }
+
+    #[Group('issue-1784')]
+    public function testConsumedQuantityStillCoversTheLineWhenTheProjectHasNoContainer(): void
+    {
+        $fulfillments = new ProjectLineFulfillments(ContainerStockState::None, [], [self::CADMIUM => 3_213]);
+        $line = $this->materialLine(self::CADMIUM, 38_200, 0);
+
+        self::assertSame(3_213, $fulfillments->fulfilledOf($line));
+        self::assertSame(34_987, $fulfillments->remainingOf($line));
+        self::assertNull($fulfillments->containerQuantityOf($line));
+        self::assertSame(ContainerStockState::None, $fulfillments->stateOf($line));
+    }
+
+    #[Group('issue-1784')]
+    public function testConsumedQuantityWithoutReadableContainerIsCappedAndNeverBelowTheContribution(): void
+    {
+        $fulfillments = new ProjectLineFulfillments(ContainerStockState::None, [], [self::CADMIUM => 5_000, self::SILICON => 100]);
+        $overConsumed = $this->materialLine(self::CADMIUM, 1_000, 0);
+        $contributedAboveConsumption = $this->materialLine(self::SILICON, 1_000, 400);
+
+        self::assertSame(1_000, $fulfillments->fulfilledOf($overConsumed));
+        self::assertSame(0, $fulfillments->remainingOf($overConsumed));
+        self::assertTrue($fulfillments->isFulfilled($overConsumed));
+        self::assertSame(400, $fulfillments->fulfilledOf($contributedAboveConsumption));
+        self::assertSame(600, $fulfillments->remainingOf($contributedAboveConsumption));
+    }
+
+    #[Group('issue-1784')]
+    public function testJobLineIsLeftUnchangedByTheConsumptionOfItsTypeWithoutReadableContainer(): void
+    {
+        $fulfillments = new ProjectLineFulfillments(ContainerStockState::None, [], [self::CADMIUM => 3_213]);
+        $job = $this->materialLine(self::CADMIUM, 1_000, 20)->setIsJob(true)->setJobGroup('final')->setActivityType('manufacturing');
+
+        self::assertSame(20, $fulfillments->fulfilledOf($job));
+        self::assertSame(980, $fulfillments->remainingOf($job));
     }
 
     #[Group('issue-1140')]
