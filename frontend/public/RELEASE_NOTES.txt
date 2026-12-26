@@ -3,6 +3,68 @@
 ================================================================================
 
 --------------------------------------------------------------------------------
+Version 0.37 (2026-12-26)
+--------------------------------------------------------------------------------
+
+### Pont
+- La carte Portefeuille de l'accueil devient une carte Valeur nette
+- Aide et Mentions legales s'affichent dans l'application, avec le menu ;
+  Mentions legales en francais et en anglais
+
+### Industrie
+- Passer d'un projet en cours a un autre depuis la page d'un projet
+- Invention : l'inventeur est enregistre sur le projet et le plan tient
+  compte de ses competences
+- Invention : le decrypteur choisi a la creation est applique au plan
+- Invention : la relique choisie est utilisee partout (couts, decrypteurs,
+  comparaison), plus la relique aux runs les plus eleves
+- Etapes de la chaine qu'aucun personnage du projet ne peut lancer
+  signalees, avec les competences manquantes
+- Les produits inventes sont limites aux runs de la copie inventee, plus
+  a 1 run par job (destroyers T3 notamment)
+- Onglet Invention : une carte par type de produit, et chance d'obtenir
+  assez de copies affichee dans Comprendre l'invention
+- Nombre de tentatives d'invention calcule sur des copies entieres ; les
+  lignes d'invention sont planifiees dans la structure de copie
+- Un job de copie peut couvrir plusieurs lignes de copie ; les etapes de
+  copie identiques sont regroupees sur une seule ligne de la chaine
+- Les actions de lancement sont decoupees en jobs sous le maximum de runs
+  du blueprint et reparties sur les slots libres des personnages engages ;
+  les formules de reaction possedees sont plafonnees a leurs runs
+- Lignes identiques d'un projet planifiees comme un seul groupe de runs
+- Le stock d'un produit intermediaire reduit les runs de son job
+- Un job reste bloque tant qu'un des jobs qui produisent ses entrees n'est
+  pas termine
+- Projet prive sans participant : plus de stock non reclame, et cout
+  total, point mort et marge affiches
+- Stock non reclame : Tout assigner a un participant ou Tout donner en une
+  seule action
+- Cout engage et estimation du profit affiches meme quand des lignes de
+  stock ne sont pas reclamees ; la sortie des jobs de composants lies n'est
+  plus comptee comme stock non reclame
+- Quantites par station : conteneur sans station lu par station, station
+  sans rien a apporter vue comme couverte, raison du conteneur sans
+  station plus claire, demande des lignes de copie et d'invention prise
+  en compte
+- Achats a livrer : la quantite consommee compte comme recue
+- Job lance depuis un hangar de corporation localise a la station du
+  bureau
+- Alerte sur les ventes prevues quand la structure de vente ecoule
+  lentement
+- Compagnon : la section des approvisionnements se replie comme les autres
+- Page projet et donnees statiques nettement plus rapides
+
+### Planetaire
+- Templates de colonie exportes au format JSON du jeu
+- Le CPU et l'energie des liaisons sont comptes dans les plans de planete
+- Production journaliere maximale limitee par un budget de planetes
+- La fenetre de taxe du profit de production part de l'heure de
+  l'application
+
+### Commerce
+- Lecture des ordres de Jita plus rapide, type par type
+
+--------------------------------------------------------------------------------
 Version 0.36 (2026-12-24)
 --------------------------------------------------------------------------------
 
