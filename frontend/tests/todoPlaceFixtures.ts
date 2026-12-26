@@ -65,6 +65,7 @@ export function placedAction(
     here: null,
     access: null,
     reservedByOthers: [],
+    jobs: [],
     ...fields,
   }
 }

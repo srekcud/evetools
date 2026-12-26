@@ -213,6 +213,7 @@ export function placedAction(overrides: Partial<PlacedAction> = {}): PlacedActio
     here: true,
     access: null,
     reservedByOthers: [],
+    jobs: [],
     ...overrides,
   }
 }
