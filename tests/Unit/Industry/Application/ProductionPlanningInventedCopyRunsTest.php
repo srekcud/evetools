@@ -69,6 +69,15 @@ final class ProductionPlanningInventedCopyRunsTest extends TestCase
         self::assertSame([10], self::jobRunsOf($plan, self::INVENTED_HULL));
     }
 
+    public function testOwnedCopyKeepsTheSdeLimitWhateverTheInventedCopyRuns(): void
+    {
+        $copy = new OwnedBlueprintUse(new BlueprintEfficiency(new MaterialEfficiency(10), new TimeEfficiency(20)), false);
+
+        $plan = $this->planOf([self::target(self::INVENTED_HULL, 10)], [self::INVENTED_HULL => new Runs(4)], [self::INVENTED_HULL => $copy]);
+
+        self::assertSame([1, 1, 1, 1, 1, 1, 1, 1, 1, 1], self::jobRunsOf($plan, self::INVENTED_HULL));
+    }
+
     /**
      * @param list<PlanTarget>              $targets
      * @param array<int, Runs>              $inventedCopyRuns
