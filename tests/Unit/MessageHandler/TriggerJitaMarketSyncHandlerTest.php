@@ -81,15 +81,16 @@ final class TriggerJitaMarketSyncHandlerTest extends TestCase
         $this->assertMatchesRegularExpression('/^2 types, 0(\.\d)?s$/', $tracker['message']);
         $this->assertNotNull($tracker['started_at']);
         $this->assertNotNull($tracker['completed_at']);
-        $this->assertSame(
-            [self::TRITANIUM => [['price' => 3.875, 'volume' => 1200]], self::PYERITE => [['price' => 9.75, 'volume' => 410]]],
-            $this->marketCache->getItem('jita_market_prices')->get(),
-        );
+        $this->assertSame([['price' => 3.875, 'volume' => 1200]], $this->marketCache->getItem('jita_orders_sell_' . self::TRITANIUM)->get());
+        $this->assertSame([['price' => 9.75, 'volume' => 410]], $this->marketCache->getItem('jita_orders_sell_' . self::PYERITE)->get());
+        $this->assertFalse($this->marketCache->getItem('jita_market_prices')->isHit());
     }
 
     #[Group('market-audit-3')]
     public function testCurrentlyCompletesTheTrackerWhenEveryOrdersRequestFailsMarketAudit3(): void
     {
+        $this->storeInMarketCache('jita_orders_sell_' . self::TRITANIUM, [['price' => 3.9, 'volume' => 77]]);
+        $this->storeInMarketCache('jita_orders_sell_' . self::PYERITE, [['price' => 9.5, 'volume' => 640]]);
         $handler = $this->createHandler($this->industryMaterialsConnection([self::TRITANIUM, self::PYERITE]), [
             $this->theForgeOrdersRoute(self::TRITANIUM) => [$this->esiServiceUnavailable()],
             $this->theForgeOrdersRoute(self::PYERITE) => [$this->esiServiceUnavailable()],
@@ -100,7 +101,9 @@ final class TriggerJitaMarketSyncHandlerTest extends TestCase
         $tracker = $this->trackerState();
         $this->assertSame('ok', $tracker['status']);
         $this->assertMatchesRegularExpression('/^0 types, 0(\.\d)?s$/', $tracker['message']);
-        $this->assertSame([], $this->marketCache->getItem('jita_market_prices')->get());
+        $this->assertFalse($this->marketCache->getItem('jita_orders_sell_' . self::TRITANIUM)->isHit());
+        $this->assertFalse($this->marketCache->getItem('jita_orders_sell_' . self::PYERITE)->isHit());
+        $this->assertFalse($this->marketCache->getItem('jita_market_prices')->isHit());
     }
 
     #[Group('issue-237')]
@@ -155,6 +158,13 @@ final class TriggerJitaMarketSyncHandlerTest extends TestCase
             logger: new NullLogger(),
             syncTracker: $this->syncTracker,
         );
+    }
+
+    private function storeInMarketCache(string $key, mixed $value): void
+    {
+        $cacheItem = $this->marketCache->getItem($key);
+        $cacheItem->set($value);
+        $this->marketCache->save($cacheItem);
     }
 
     private function connectionWithMissingSdeTables(): Connection

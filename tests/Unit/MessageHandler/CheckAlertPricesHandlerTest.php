@@ -121,10 +121,14 @@ final class CheckAlertPricesHandlerTest extends TestCase
         $this->assertMatchesRegularExpression('/^2 types refreshed in 0(\.\d+)?s, 1 alerts triggered$/', $tracker['message']);
         $this->assertSame(AlertStatus::Triggered, $tritaniumBelowAlert->getStatus());
         $this->assertSame(AlertStatus::Active, $pyeriteAboveAlert->getStatus());
+        $this->assertSame([['price' => 3.875, 'volume' => 1200]], $this->marketCache->getItem('jita_orders_sell_' . self::TRITANIUM)->get());
+        $this->assertSame([['price' => 9.75, 'volume' => 410]], $this->marketCache->getItem('jita_orders_sell_' . self::PYERITE)->get());
+        $this->assertSame([['price' => 3.375, 'volume' => 5300]], $this->marketCache->getItem('jita_orders_buy_' . self::TRITANIUM)->get());
+        $this->assertSame([['price' => 8.625, 'volume' => 1900]], $this->marketCache->getItem('jita_orders_buy_' . self::PYERITE)->get());
+        $this->assertFalse($this->marketCache->getItem('jita_orders_sell_' . self::MEXALLON)->isHit());
         $this->assertSame([
-            self::TRITANIUM => [['price' => 3.875, 'volume' => 1200]],
+            self::TRITANIUM => [['price' => 4.5, 'volume' => 310]],
             self::MEXALLON => [['price' => 58.75, 'volume' => 93]],
-            self::PYERITE => [['price' => 9.75, 'volume' => 410]],
         ], $this->marketCache->getItem('jita_market_prices')->get());
         $this->assertSame([$this->theForgeOrdersUrl(self::TRITANIUM), $this->theForgeOrdersUrl(self::PYERITE)], $this->esiUrlsWithoutPage($this->requestedEsiUrls));
     }
