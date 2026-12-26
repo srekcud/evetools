@@ -52,8 +52,7 @@ final readonly class ProductionPlanning
             if ($request->ownedBlueprints[$job->productTypeId]->original ?? false) {
                 continue;
             }
-            $maxProductionLimit = $recipes->recipeFor($job->productTypeId)->maxProductionLimit
-                ?? throw new \LogicException(\sprintf('Job of product %d has no recipe.', $job->productTypeId));
+            $maxProductionLimit = self::maxRunsPerJobOf($request, $recipes, $job->productTypeId);
             $maxRunsByProduct[$job->productTypeId] = isset($smallestCopyRunsByProduct[$job->productTypeId])
                 ? new Runs(min($maxProductionLimit->value, $smallestCopyRunsByProduct[$job->productTypeId]->value))
                 : $maxProductionLimit;
@@ -85,6 +84,17 @@ final readonly class ProductionPlanning
             $request->workStructures,
             array_map(static fn (PlanTarget $target): int => $target->productTypeId, $request->targets),
         );
+    }
+
+    private static function maxRunsPerJobOf(ProductionPlanRequest $request, RecipeMemory $recipes, int $productTypeId): Runs
+    {
+        $recipeLimit = $recipes->recipeFor($productTypeId)->maxProductionLimit
+            ?? throw new \LogicException(\sprintf('Job of product %d has no recipe.', $productTypeId));
+        if (isset($request->ownedBlueprints[$productTypeId])) {
+            return $recipeLimit;
+        }
+
+        return $request->inventedCopyRuns[$productTypeId] ?? $recipeLimit;
     }
 
     /**
