@@ -30,6 +30,8 @@ final class JitaMarketSyncCharacterizationTest extends TestCase
 
     private const string SELL_ORDER_BOOK_KEY = 'jita_market_prices';
     private const string BUY_ORDER_BOOK_KEY = 'jita_market_buy_prices';
+    private const string TYPE_SELL_ORDER_BOOK_KEY_PREFIX = 'jita_orders_sell_';
+    private const string TYPE_BUY_ORDER_BOOK_KEY_PREFIX = 'jita_orders_buy_';
     private const string SYNC_META_KEY = 'jita_market_meta';
     private const int ORDER_BOOK_CACHE_SECONDS = 7200;
 
@@ -64,12 +66,12 @@ final class JitaMarketSyncCharacterizationTest extends TestCase
             self::TRITANIUM => [['price' => 3.875, 'volume' => 1200], ['price' => 4.125, 'volume' => 650]],
             self::PYERITE => [['price' => 9.75, 'volume' => 410], ['price' => 10.0625, 'volume' => 275]],
             self::MEXALLON => [['price' => 58.75, 'volume' => 93], ['price' => 61.5, 'volume' => 37]],
-        ], $this->marketCache->getItem(self::SELL_ORDER_BOOK_KEY)->get());
+        ], $this->storedSellOrderBooksOf([self::TRITANIUM, self::PYERITE, self::MEXALLON, self::ISOGEN]));
         $this->assertSame([
             self::TRITANIUM => [['price' => 3.375, 'volume' => 5300], ['price' => 3.25, 'volume' => 800]],
             self::PYERITE => [['price' => 8.625, 'volume' => 1900]],
             self::ISOGEN => [['price' => 47.125, 'volume' => 120]],
-        ], $this->marketCache->getItem(self::BUY_ORDER_BOOK_KEY)->get());
+        ], $this->storedBuyOrderBooksOf([self::TRITANIUM, self::PYERITE, self::MEXALLON, self::ISOGEN]));
         $this->assertSame(3, $this->marketCache->getItem(self::SYNC_META_KEY)->get()['typeCount']);
         $syncedAt = $service->getLastSyncTime();
         $this->assertNotNull($syncedAt);
@@ -247,6 +249,8 @@ final class JitaMarketSyncCharacterizationTest extends TestCase
             self::PYERITE => [['price' => 9.5, 'volume' => 640]],
         ]);
         $this->storeInMarketCache(self::BUY_ORDER_BOOK_KEY, [self::PYERITE => [['price' => 8.5, 'volume' => 1500]]]);
+        $this->storeInMarketCache(self::TYPE_SELL_ORDER_BOOK_KEY_PREFIX . self::PYERITE, [['price' => 9.5, 'volume' => 640]]);
+        $this->storeInMarketCache(self::TYPE_BUY_ORDER_BOOK_KEY_PREFIX . self::PYERITE, [['price' => 8.5, 'volume' => 1500]]);
         $service = $this->createSyncService([self::TRITANIUM, self::PYERITE, self::MEXALLON], [
             $this->theForgeOrdersRoute(self::TRITANIUM) => [$this->tritaniumOrders()],
             $this->theForgeOrdersRoute(self::PYERITE) => [$this->esiServiceUnavailable()],
@@ -257,20 +261,24 @@ final class JitaMarketSyncCharacterizationTest extends TestCase
 
         $this->assertTrue($result['success']);
         $this->assertSame(2, $result['typeCount']);
-        $this->assertSame([self::TRITANIUM, self::MEXALLON], array_keys($this->marketCache->getItem(self::SELL_ORDER_BOOK_KEY)->get()));
-        $this->assertSame([self::TRITANIUM], array_keys($this->marketCache->getItem(self::BUY_ORDER_BOOK_KEY)->get()));
+        $this->assertSame([self::TRITANIUM, self::MEXALLON], array_keys($this->storedSellOrderBooksOf([self::TRITANIUM, self::PYERITE, self::MEXALLON])));
+        $this->assertSame([self::TRITANIUM], array_keys($this->storedBuyOrderBooksOf([self::TRITANIUM, self::PYERITE, self::MEXALLON])));
+        $this->assertFalse($this->marketCache->getItem(self::SELL_ORDER_BOOK_KEY)->isHit());
+        $this->assertFalse($this->marketCache->getItem(self::BUY_ORDER_BOOK_KEY)->isHit());
         $this->assertSame([self::TRITANIUM => 3.875, self::PYERITE => null], $service->getPrices([self::TRITANIUM, self::PYERITE]));
         $this->assertSame([self::PYERITE => null], $service->getBuyPrices([self::PYERITE]));
     }
 
     #[Group('market-audit-3')]
-    public function testSyncCurrentlyWritesEmptyOrderBooksAndReportsSuccessWhenEveryOrdersRequestFailsMarketAudit3(): void
+    public function testSyncCurrentlyLeavesNoOrderBookAndReportsSuccessWhenEveryOrdersRequestFailsMarketAudit3(): void
     {
         $this->storeInMarketCache(self::SELL_ORDER_BOOK_KEY, [
             self::TRITANIUM => [['price' => 3.9, 'volume' => 77]],
             self::PYERITE => [['price' => 9.5, 'volume' => 640]],
         ]);
         $this->storeInMarketCache(self::BUY_ORDER_BOOK_KEY, [self::PYERITE => [['price' => 8.5, 'volume' => 1500]]]);
+        $this->storeInMarketCache(self::TYPE_SELL_ORDER_BOOK_KEY_PREFIX . self::TRITANIUM, [['price' => 3.9, 'volume' => 77]]);
+        $this->storeInMarketCache(self::TYPE_BUY_ORDER_BOOK_KEY_PREFIX . self::PYERITE, [['price' => 8.5, 'volume' => 1500]]);
         $service = $this->createSyncService([self::TRITANIUM, self::PYERITE], [
             $this->theForgeOrdersRoute(self::TRITANIUM) => [$this->esiServiceUnavailable()],
             $this->theForgeOrdersRoute(self::PYERITE) => [$this->esiServiceUnavailable()],
@@ -280,8 +288,10 @@ final class JitaMarketSyncCharacterizationTest extends TestCase
 
         $this->assertTrue($result['success']);
         $this->assertSame(0, $result['typeCount']);
-        $this->assertSame([], $this->marketCache->getItem(self::SELL_ORDER_BOOK_KEY)->get());
-        $this->assertSame([], $this->marketCache->getItem(self::BUY_ORDER_BOOK_KEY)->get());
+        $this->assertSame([], $this->storedSellOrderBooksOf([self::TRITANIUM, self::PYERITE]));
+        $this->assertSame([], $this->storedBuyOrderBooksOf([self::TRITANIUM, self::PYERITE]));
+        $this->assertFalse($this->marketCache->getItem(self::SELL_ORDER_BOOK_KEY)->isHit());
+        $this->assertFalse($this->marketCache->getItem(self::BUY_ORDER_BOOK_KEY)->isHit());
         $this->assertTrue($service->hasCachedData());
         $this->assertSame(0, $this->marketCache->getItem(self::SYNC_META_KEY)->get()['typeCount']);
         $this->assertNotNull($service->getLastSyncTime());
@@ -355,7 +365,7 @@ final class JitaMarketSyncCharacterizationTest extends TestCase
     }
 
     #[Group('market-audit-6')]
-    public function testRefreshWithoutMainOrderBooksCurrentlyCreatesThemWithOnlyTheRefreshedTypesMarketAudit6(): void
+    public function testRefreshWithoutPriorSyncWritesOnlyTheOrderBooksOfTheRefreshedTypesMarketAudit6(): void
     {
         $service = $this->createSyncService([], [
             $this->theForgeOrdersRoute(self::TRITANIUM) => [$this->tritaniumOrders()],
@@ -366,10 +376,10 @@ final class JitaMarketSyncCharacterizationTest extends TestCase
 
         $this->assertTrue($result['success']);
         $this->assertSame(2, $result['typeCount']);
-        $this->assertTrue($service->hasCachedData());
+        $this->assertFalse($service->hasCachedData());
         $this->assertNull($service->getLastSyncTime());
-        $this->assertSame([self::TRITANIUM, self::PYERITE], array_keys($this->marketCache->getItem(self::SELL_ORDER_BOOK_KEY)->get()));
-        $this->assertSame([self::TRITANIUM, self::PYERITE], array_keys($this->marketCache->getItem(self::BUY_ORDER_BOOK_KEY)->get()));
+        $this->assertSame([self::TRITANIUM, self::PYERITE], array_keys($this->storedSellOrderBooksOf([self::TRITANIUM, self::PYERITE, self::MEXALLON])));
+        $this->assertSame([self::TRITANIUM, self::PYERITE], array_keys($this->storedBuyOrderBooksOf([self::TRITANIUM, self::PYERITE, self::MEXALLON])));
         $this->assertSame(
             [self::TRITANIUM => 3.875, self::PYERITE => 9.75, self::MEXALLON => null],
             $service->getPrices([self::TRITANIUM, self::PYERITE, self::MEXALLON]),
@@ -388,9 +398,11 @@ final class JitaMarketSyncCharacterizationTest extends TestCase
 
         $this->assertTrue($result['success']);
         $this->assertSame(2, $result['typeCount']);
-        $this->assertSame([], $this->marketCache->getItem(self::SELL_ORDER_BOOK_KEY)->get());
-        $this->assertSame([], $this->marketCache->getItem(self::BUY_ORDER_BOOK_KEY)->get());
-        $this->assertTrue($service->hasCachedData());
+        $this->assertSame([], $this->storedSellOrderBooksOf([self::TRITANIUM, self::PYERITE]));
+        $this->assertSame([], $this->storedBuyOrderBooksOf([self::TRITANIUM, self::PYERITE]));
+        $this->assertFalse($this->marketCache->getItem(self::SELL_ORDER_BOOK_KEY)->isHit());
+        $this->assertFalse($this->marketCache->getItem(self::BUY_ORDER_BOOK_KEY)->isHit());
+        $this->assertFalse($service->hasCachedData());
     }
 
     #[Group('market-audit-6')]
@@ -493,6 +505,29 @@ final class JitaMarketSyncCharacterizationTest extends TestCase
         return [
             $this->esiBuyOrder(self::ISOGEN, 47.125, 120, self::JITA_STATION),
         ];
+    }
+
+    private function storedSellOrderBooksOf(array $typeIds): array
+    {
+        return $this->storedOrderBooksOf(self::TYPE_SELL_ORDER_BOOK_KEY_PREFIX, $typeIds);
+    }
+
+    private function storedBuyOrderBooksOf(array $typeIds): array
+    {
+        return $this->storedOrderBooksOf(self::TYPE_BUY_ORDER_BOOK_KEY_PREFIX, $typeIds);
+    }
+
+    private function storedOrderBooksOf(string $keyPrefix, array $typeIds): array
+    {
+        $orderBooks = [];
+        foreach ($typeIds as $typeId) {
+            $cacheItem = $this->marketCache->getItem($keyPrefix . $typeId);
+            if ($cacheItem->isHit()) {
+                $orderBooks[$typeId] = $cacheItem->get();
+            }
+        }
+
+        return $orderBooks;
     }
 
     private function storeInMarketCache(string $key, mixed $value): void
