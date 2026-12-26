@@ -5496,6 +5496,17 @@
       "unknownContributionValue": "An approved contribution has no known price: the production cost, the profit and the payouts stay unknown until it has one.",
       "unclaimedStockNotice": "Container stock is still unclaimed: the project cost, the profit and the payouts stay unknown until it is claimed, assigned or donated.",
       "unclaimedStockLines": "Lines still holding unclaimed stock:",
+      "allocateAll": {
+        "assignAll": "Assign all",
+        "donateAll": "Donate all",
+        "assignHint": "Every listed line is credited to the participant at its launch price, in full.",
+        "donateHint": "Every listed line enters the project for no value: nothing is owed to anyone.",
+        "participant": "Participant",
+        "participantPlaceholder": "Choose a participant",
+        "submit": "Confirm",
+        "failed": "The unclaimed stock could not be allocated, nothing was written: {message}",
+        "skipped": "Launch price unknown: skipped by Assign all"
+      },
       "awaitingSales": "Awaiting sales",
       "awaitingSalesBanner": "No sale recorded yet: the revenue, the profit, the margin and the payouts will be known at the first sale.",
       "noSale": "No sale",

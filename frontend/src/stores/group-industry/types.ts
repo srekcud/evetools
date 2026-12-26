@@ -243,6 +243,24 @@ export type AllocateUnclaimedStockInput = {
   participantId?: string
 }
 
+export type AllocateAllUnclaimedStockInput = {
+  mode: UnclaimedStockAllocationMode
+  participantId?: string
+}
+
+export type UnclaimedStockAllocationLine = {
+  bomItemId: string
+  typeName: string
+  quantity: number
+}
+
+export type AllocateAllUnclaimedStockResult = {
+  projectId: string
+  mode: UnclaimedStockAllocationMode
+  allocated: UnclaimedStockAllocationLine[]
+  skipped: UnclaimedStockAllocationLine[]
+}
+
 export type MaterialValuePreview = {
   matchedQuantity: number
   matchedValue: number | null

@@ -5496,6 +5496,17 @@
       "unknownContributionValue": "Un apport approuvé n'a pas de prix connu : le coût de production, le profit et les payouts restent inconnus tant qu'il n'en a pas.",
       "unclaimedStockNotice": "Du stock en container n'est pas encore réclamé : le coût du projet, le profit et les payouts restent inconnus tant qu'il n'est pas réclamé, attribué ou donné.",
       "unclaimedStockLines": "Lignes qui portent encore du stock non réclamé :",
+      "allocateAll": {
+        "assignAll": "Tout attribuer",
+        "donateAll": "Tout donner",
+        "assignHint": "Chaque ligne listée est créditée au participant au prix de lancement, en totalité.",
+        "donateHint": "Chaque ligne listée entre dans le projet pour une valeur nulle : rien n'est dû à personne.",
+        "participant": "Participant",
+        "participantPlaceholder": "Choisir un participant",
+        "submit": "Confirmer",
+        "failed": "Le stock non réclamé n'a pas pu être alloué, rien n'a été écrit : {message}",
+        "skipped": "Prix de lancement inconnu : ignorée par Tout attribuer"
+      },
       "awaitingSales": "En attente des ventes",
       "awaitingSalesBanner": "Aucune vente enregistrée : le revenu, le profit, la marge et les payouts seront connus à la première vente.",
       "noSale": "Aucune vente",
