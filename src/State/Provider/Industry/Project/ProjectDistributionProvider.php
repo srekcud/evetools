@@ -70,6 +70,7 @@ class ProjectDistributionProvider implements ProviderInterface
         $resource->salesTax = $result->salesTax;
         $resource->netRevenue = $result->netRevenue;
         $resource->totalProjectCost = $result->totalProjectCost;
+        $resource->committedCost = $result->committedCost;
         $resource->marginPercent = $result->marginPercent;
         $resource->awaitingSales = $result->awaitingSales;
         $resource->unsoldProducts = array_map(

@@ -4078,12 +4078,14 @@
       },
       "notes": {
         "committed": "achats, stock pris, installations",
+        "committedPending": "+ {count} ligne de stock non réclamée | + {count} lignes de stock non réclamées",
         "onSite": "valeur estimée dans les stations du projet",
         "expected": "net de frais, {market}",
         "cashed": "net de frais, tout est vendu",
         "cashedUnsold": "net de frais, {count} produit encore invendu | net de frais, {count} produits encore invendus",
         "costPerUnit": "estimation, par unité du projet",
         "profit": "réel",
+        "profitPending": "avant {count} ligne de stock non réclamée | avant {count} lignes de stock non réclamées",
         "estimatedProfit": "d'après la prévision de vente",
         "provisionalProfit": "vendu jusqu'ici, il reste des produits"
       }
