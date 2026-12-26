@@ -1753,6 +1753,25 @@
       "viewStockpile": "Voir le stockpile",
       "recentProjects": "Projets récents",
       "viewAllProjects": "Voir tous les projets",
+      "fillSlots": {
+        "title": "Remplir les slots libres",
+        "intro": "Lignes de lancement prêtes de la page À faire réparties sur chaque personnage ayant un slot libre, et suggestions du suivi des slots. Lecture seule : rien n'est lancé d'ici.",
+        "openTracker": "Ouvrir le suivi des slots",
+        "loading": "Lecture des lignes de lancement...",
+        "error": "Les lignes de lancement n'ont pas pu être lues :",
+        "empty": "Aucune ligne de lancement prête",
+        "unassigned": "Lignes de lancement sans personnage",
+        "unknown": "inconnu",
+        "unknownPlace": "Lieu inconnu",
+        "unnamedProject": "Projet sans nom",
+        "runs": "{runs} runs",
+        "overbooked": "{jobs} jobs répartis pour {slots} slot libre | {jobs} jobs répartis pour {slots} slots libres",
+        "kinds": {
+          "manufacturing": "Fabrication",
+          "reaction": "Réaction",
+          "science": "Science"
+        }
+      },
       "alerts": {
         "jobsReadyTitle": "{count} jobs prêts à livrer",
         "jobsReadyDesc": "Jobs terminés en attente de récupération",

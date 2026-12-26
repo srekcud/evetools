@@ -1753,6 +1753,25 @@
       "viewStockpile": "View Stockpile",
       "recentProjects": "Recent Projects",
       "viewAllProjects": "View all projects",
+      "fillSlots": {
+        "title": "Fill free slots",
+        "intro": "Ready launch lines of the To do spread to each character with a free slot, and the slot tracker suggestions. Read only: nothing is launched from here.",
+        "openTracker": "Open the slot tracker",
+        "loading": "Reading the launch lines...",
+        "error": "The launch lines could not be read:",
+        "empty": "No ready launch line",
+        "unassigned": "Launch lines without a character",
+        "unknown": "unknown",
+        "unknownPlace": "Unknown place",
+        "unnamedProject": "Unnamed project",
+        "runs": "{runs} runs",
+        "overbooked": "{jobs} jobs spread for {slots} free slot | {jobs} jobs spread for {slots} free slots",
+        "kinds": {
+          "manufacturing": "Manufacturing",
+          "reaction": "Reaction",
+          "science": "Science"
+        }
+      },
       "alerts": {
         "jobsReadyTitle": "{count} jobs ready for delivery",
         "jobsReadyDesc": "Jobs completed and waiting for pickup",
