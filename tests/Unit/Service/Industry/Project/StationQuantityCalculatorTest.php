@@ -195,6 +195,53 @@ final class StationQuantityCalculatorTest extends TestCase
         self::assertSame([[self::STATION_B, 100, 0, 0, null, null, null, 0, 'container_location_unknown']], $this->rowsOf($this->entryOf($entries, self::ZYDRINE)));
     }
 
+    #[Group('issue-1765')]
+    public function testStationWhereEveryConsumingJobStartedIsCoveredEvenWithoutContainerAtStation(): void
+    {
+        $this->withMatch($this->finalJob, CachedIndustryJob::STATUS_ACTIVE, 10);
+        $readings = [ProjectContainerReading::known('c-a', 'Ishtar A', self::STATION_A, [], null)];
+
+        $entries = $this->computeScenario($readings);
+
+        self::assertSame([[self::STATION_B, 100, 100, 0, 0, null, 0, 0, null]], $this->rowsOf($this->entryOf($entries, self::ZYDRINE)));
+    }
+
+    #[Group('issue-1765')]
+    public function testStationWhereEveryConsumingJobStartedIsCoveredEvenWhenAProjectContainerHasNoLocation(): void
+    {
+        $this->withMatch($this->finalJob, CachedIndustryJob::STATUS_ACTIVE, 10);
+        $readings = [
+            ProjectContainerReading::known('c-a', 'Ishtar A', self::STATION_A, [], null),
+            ProjectContainerReading::known('c-nowhere', 'Ishtar legacy', null, [], null),
+        ];
+
+        $entries = $this->computeScenario($readings);
+
+        self::assertSame([[self::STATION_B, 100, 100, 0, 0, null, 0, 0, null]], $this->rowsOf($this->entryOf($entries, self::ZYDRINE)));
+    }
+
+    #[Group('issue-1765')]
+    public function testStationWhereEveryConsumingJobStartedIsCoveredEvenWhenItsContainerIsUnreadable(): void
+    {
+        $this->withMatch($this->finalJob, CachedIndustryJob::STATUS_ACTIVE, 10);
+        $readings = [ProjectContainerReading::unknown('c-b', 'Ishtar B', self::STATION_B, 'corporation_assets_not_synced', null)];
+
+        $entries = $this->computeScenario($readings);
+
+        self::assertSame([[self::STATION_B, 100, 100, 0, 0, null, 0, 0, null]], $this->rowsOf($this->entryOf($entries, self::ZYDRINE)));
+    }
+
+    #[Group('issue-1765')]
+    public function testStationStillNeedingMaterialStaysUnknownWithoutContainerEvenWhenSomeRunsStarted(): void
+    {
+        $this->withMatch($this->finalJob, CachedIndustryJob::STATUS_ACTIVE, 5);
+        $readings = [ProjectContainerReading::known('c-a', 'Ishtar A', self::STATION_A, [], null)];
+
+        $entries = $this->computeScenario($readings);
+
+        self::assertSame([[self::STATION_B, 100, 50, 0, null, null, null, 0, 'no_container_at_station']], $this->rowsOf($this->entryOf($entries, self::ZYDRINE)));
+    }
+
     public function testStationWithALocatedContainerIsNotAffectedByAnUnlocatedContainer(): void
     {
         $readings = [

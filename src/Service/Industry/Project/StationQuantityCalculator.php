@@ -269,6 +269,11 @@ final readonly class StationQuantityCalculator
         }
 
         $stationName = $stationNameByLocationId[$stationKey] ?? null;
+        $remaining = max(0, $figures['needed'] - $figures['consumed']);
+        if (0 === $remaining && (null === $reading || null === $reading->contents)) {
+            return new StationQuantity($stationKey, $stationName, $figures['needed'], $figures['consumed'], $figures['inProduction'], 0, null, 0, $inTransit, null === $inTransit ? self::REASON_TRANSFER_UNREADABLE : null);
+        }
+
         if (null === $reading) {
             return $this->unreadableStation($stationKey, $stationName, $figures, $missingContainerReason, $inTransit);
         }
@@ -278,7 +283,6 @@ final readonly class StationQuantityCalculator
         }
 
         $rawQuantity = $this->rawQuantityOf($reading, $typeId);
-        $remaining = max(0, $figures['needed'] - $figures['consumed']);
         $onSite = min($rawQuantity, $remaining);
         $toBring = null === $inTransit ? null : max(0, $remaining - $onSite - $inTransit);
 
