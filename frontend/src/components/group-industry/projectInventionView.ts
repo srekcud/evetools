@@ -105,13 +105,15 @@ function totalSuccessesOf(jobs: JobView[]): number | null {
 }
 
 function manufacturingOf(bomItems: BomItem[], productTypeId: number, now: number): InventionManufacturing | null {
-  const line = bomItems.find(item => item.isJob && item.activityType === 'manufacturing' && item.typeId === productTypeId)
-  if (line === undefined) return null
-  const states = line.jobMatches.map(match => jobDisplayOf(match, now).state).filter(state => !IGNORED_STATES.includes(state))
-  const covered = line.runs !== null && line.matchedRuns >= line.runs
+  const lines = bomItems.filter(item => item.isJob && item.activityType === 'manufacturing' && item.typeId === productTypeId)
+  const [firstLine] = lines
+  if (firstLine === undefined) return null
+  const states = lines.flatMap(line => line.jobMatches).map(match => jobDisplayOf(match, now).state).filter(state => !IGNORED_STATES.includes(state))
+  const covered = lines.every(line => line.runs !== null && line.matchedRuns >= line.runs)
   const allDelivered = states.length > 0 && states.every(state => state === 'delivered')
   const state: InventionStageState = allDelivered && covered ? 'done' : states.some(candidate => candidate !== 'delivered') ? 'run' : 'wait'
-  return { typeId: line.typeId, typeName: line.typeName, quantity: line.requiredQuantity, state }
+  const quantity = lines.reduce((total, line) => total + line.requiredQuantity, 0)
+  return { typeId: firstLine.typeId, typeName: firstLine.typeName, quantity, state }
 }
 
 function stepOf(line: BomItem, bomItems: BomItem[], now: number): InventionStep {
