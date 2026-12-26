@@ -287,11 +287,14 @@ function loadFinances(id: string): Promise<void> {
   ]).then(() => undefined)
 }
 
-if (openTab.value === 'distribution') {
+const financesOpenAtMount = openTab.value === 'distribution'
+
+if (financesOpenAtMount) {
   void loadFinances(projectId.value)
 }
 
 const flowLoaded = ref(false)
+let secondaryReadsStarted = false
 const clock = useNow()
 const flowNow = computed(() => Math.floor(clock.value / MS_PER_MINUTE) * MS_PER_MINUTE)
 
@@ -311,6 +314,17 @@ const transportShown = computed(() => (
 ))
 
 function refreshFlow(id: string, alreadyRefreshed: { sales?: boolean; distribution?: boolean } = {}): Promise<void>[] {
+  if (!secondaryReadsStarted) return []
+  return readFlow(id, alreadyRefreshed)
+}
+
+function startSecondaryReads(): void {
+  if (secondaryReadsStarted) return
+  secondaryReadsStarted = true
+  void Promise.all(readFlow(projectId.value, { sales: financesOpenAtMount, distribution: financesOpenAtMount })).then(() => { flowLoaded.value = true })
+}
+
+function readFlow(id: string, alreadyRefreshed: { sales?: boolean; distribution?: boolean }): Promise<void>[] {
   return [
     stationQuantitiesStore.fetchStationQuantities(id),
     ...(transportShown.value ? [transportLegsStore.fetchForProject(id)] : []),
@@ -374,9 +388,11 @@ const iskBand = computed(() => buildIskBand({
 }))
 
 watch(
-  [projectId, () => project.value?.id, () => distributionStore.distribution, () => project.value?.sellStructureId, () => project.value?.personalUse],
-  () => {
-    if (project.value === null || project.value.personalUse === true) return
+  [projectId, () => project.value?.id, () => distributionStore.distribution, () => project.value?.sellStructureId, () => project.value?.personalUse, flowLoaded],
+  (_, previous) => {
+    if (!flowLoaded.value || project.value === null || project.value.personalUse === true) return
+    const batchJustEnded = previous !== undefined && previous[5] === false && previous[2] === distributionStore.distribution
+    if (batchJustEnded && sellForecastStore.forecast?.projectId === projectId.value) return
     void sellForecastStore.fetchForProject(projectId.value)
   },
   { immediate: true },
@@ -434,11 +450,14 @@ watch(
 onMounted(async () => {
   void loadOngoingProjects()
   void syncStore.ensureGroupProjectSubscribed(projectId.value)
-  void Promise.all(refreshFlow(projectId.value, { distribution: openTab.value === 'distribution' })).then(() => { flowLoaded.value = true })
+  const projectRead = projectStore.fetchProjectDetail(projectId.value)
+  const bomRead = projectStore.fetchBom(projectId.value)
+  const cockpitRead = loadCockpit(projectId.value)
+  void Promise.allSettled([projectRead, cockpitRead]).then(startSecondaryReads)
   await Promise.all([
-    projectStore.fetchProjectDetail(projectId.value),
-    projectStore.fetchBom(projectId.value),
-    loadCockpit(projectId.value),
+    projectRead,
+    bomRead,
+    cockpitRead,
     loadMembers(projectId.value),
     inventionStore.fetchInvention(projectId.value, null),
   ])
