@@ -17,6 +17,7 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
   const openActionCountFailed = ref(false)
   let latestRequest = 0
   let latestCountRequest = 0
+  let heldPath: string | null = null
 
   async function readActions(path: string): Promise<PlacedAction[]> {
     const read = await apiRequest<PlacedAction[]>(path)
@@ -44,6 +45,10 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
 
   async function load(path: string): Promise<void> {
     const request = ++latestRequest
+    if (heldPath !== path) {
+      actions.value = []
+      heldPath = path
+    }
     loading.value = true
     error.value = null
     try {
