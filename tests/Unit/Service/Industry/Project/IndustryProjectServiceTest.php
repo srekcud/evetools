@@ -202,7 +202,8 @@ final class IndustryProjectServiceTest extends TestCase
                 [self::HAIL_L, 'invention', 'blueprint', 3, 3, null],
                 [self::HAIL_L, 'manufacturing', 'final', 3, 15000, null],
                 [self::PROTOTYPE_AMMUNITION_L, 'invention', 'blueprint', 4, 4, null],
-                [self::PROTOTYPE_AMMUNITION_L, 'manufacturing', 'final', 4, 400, null],
+                [self::PROTOTYPE_AMMUNITION_L, 'manufacturing', 'final', 2, 200, null],
+                [self::PROTOTYPE_AMMUNITION_L, 'manufacturing', 'final', 2, 200, null],
                 [self::PROTOTYPE_T1_AMMUNITION_L, 'copy', 'blueprint', 4, 4, null],
             ],
             $this->jobLines($project),
@@ -1240,14 +1241,48 @@ final class IndustryProjectServiceTest extends TestCase
             [
                 [self::DEPLETED_URANIUM_L, 'copy', 'blueprint', 10, 10, null],
                 [self::HAIL_L, 'invention', 'blueprint', 10, 10, null],
-                [self::HAIL_L, 'manufacturing', 'final', 15, 75_000, null],
+                [self::HAIL_L, 'manufacturing', 'final', 3, 15_000, null],
+                [self::HAIL_L, 'manufacturing', 'final', 4, 20_000, null],
+                [self::HAIL_L, 'manufacturing', 'final', 4, 20_000, null],
+                [self::HAIL_L, 'manufacturing', 'final', 4, 20_000, null],
             ],
             $this->jobLines($project),
         );
         $this->assertSame(
-            [self::MORPHITE => 221, self::DATACORE_NUCLEAR_PHYSICS => 10, self::DATACORE_MECHANICAL_ENGINEERING => 20],
+            [self::MORPHITE => 222, self::DATACORE_NUCLEAR_PHYSICS => 10, self::DATACORE_MECHANICAL_ENGINEERING => 20],
             $this->materialQuantities($project),
         );
+    }
+
+    #[Group('issue-1752')]
+    public function testInventedProductIsManufacturedInJobsOfTheRunsOfTheInventedCopyNotTheSdeLimit(): void
+    {
+        $this->givenInventionOfHailLWithFortyPercentSuccessOverFourRuns();
+        $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 1);
+        $project = $this->projectWithItems([[self::HAIL_L, 'Hail L', 15]]);
+
+        $this->service()->buildBom($project, $this->createUser());
+
+        $runs = $this->runsOf($project, self::HAIL_L, 'manufacturing');
+        $this->assertSame([15, 4], [array_sum($runs), \count($runs)]);
+        $this->assertLessThanOrEqual(4, max($runs));
+    }
+
+    #[Group('issue-1752')]
+    public function testChosenDecryptorRaisesTheRunsOfTheInventedCopyThatCapTheManufacturingJobs(): void
+    {
+        $this->decryptors = InMemoryDecryptors::ofTheSde();
+        $this->typeNames[InMemoryDecryptors::ATTAINMENT] = 'Attainment Decryptor';
+        $this->givenInventionOfHailLWithFortyPercentSuccessOverFourRuns();
+        $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 1);
+        $project = $this->projectWithItems([[self::HAIL_L, 'Hail L', 15]]);
+        $project->getItems()->first()->setInventionDecryptorTypeId(InMemoryDecryptors::ATTAINMENT);
+
+        $this->service()->buildBom($project, $this->createUser());
+
+        $runs = $this->runsOf($project, self::HAIL_L, 'manufacturing');
+        $this->assertSame([15, 2], [array_sum($runs), \count($runs)]);
+        $this->assertLessThanOrEqual(8, max($runs));
     }
 
     #[Group('issue-804')]
@@ -1306,12 +1341,15 @@ final class IndustryProjectServiceTest extends TestCase
                 [self::DEPLETED_URANIUM_L, 'copy', 'blueprint', 8, 8, null],
                 [self::HAIL_L, 'manufacturing', 'final', 15, 75_000, null],
                 [self::PROTOTYPE_AMMUNITION_L, 'invention', 'blueprint', 8, 8, null],
-                [self::PROTOTYPE_AMMUNITION_L, 'manufacturing', 'final', 8, 800, null],
+                [self::PROTOTYPE_AMMUNITION_L, 'manufacturing', 'final', 2, 200, null],
+                [self::PROTOTYPE_AMMUNITION_L, 'manufacturing', 'final', 2, 200, null],
+                [self::PROTOTYPE_AMMUNITION_L, 'manufacturing', 'final', 2, 200, null],
+                [self::PROTOTYPE_AMMUNITION_L, 'manufacturing', 'final', 2, 200, null],
             ],
             $this->jobLines($project),
         );
         $this->assertSame(
-            [self::MORPHITE => 276, self::DATACORE_MECHANICAL_ENGINEERING => 40],
+            [self::MORPHITE => 277, self::DATACORE_MECHANICAL_ENGINEERING => 40],
             $this->materialQuantities($project),
         );
     }
@@ -1431,7 +1469,7 @@ final class IndustryProjectServiceTest extends TestCase
 
         $this->service()->buildBom($project, $this->createUser());
 
-        $this->assertSame([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], $this->runsOf($project, self::HAIL_L, 'manufacturing'));
+        $this->assertSame([3, 4, 4], $this->runsOf($project, self::HAIL_L, 'manufacturing'));
         $this->assertSame([], $this->runsOf($project, self::HAIL_L, 'copy'));
     }
 
@@ -1851,8 +1889,8 @@ final class IndustryProjectServiceTest extends TestCase
         $materialQuantities = $this->materialQuantities($project);
         $this->assertSame([24], $this->runsOf($project, self::HAIL_L, 'invention'));
         $this->assertSame(24, $materialQuantities[InMemoryDecryptors::ATTAINMENT] ?? null);
-        $this->assertSame([[1, 8, 40], [1, 8, 40], [1, 8, 40], [1, 8, 40], [1, 8, 40]], $this->efficienciesAndRunsOfTheManufacturingOf($project, self::HAIL_L));
-        $this->assertSame(2_970, $materialQuantities[self::MORPHITE]);
+        $this->assertSame([[1, 8, 14], [1, 8, 14], [1, 8, 14], [1, 8, 14], [1, 8, 14], [1, 8, 13], [1, 8, 13], [1, 8, 13], [1, 8, 13], [1, 8, 13], [1, 8, 13], [1, 8, 13], [1, 8, 13], [1, 8, 13], [1, 8, 13]], $this->efficienciesAndRunsOfTheManufacturingOf($project, self::HAIL_L));
+        $this->assertSame(2_980, $materialQuantities[self::MORPHITE]);
     }
 
     #[Group('issue-1705')]
@@ -1870,8 +1908,8 @@ final class IndustryProjectServiceTest extends TestCase
         $item = $project->getItems()->first();
         $this->assertNull($item->getInventionDecryptorTypeId());
         $this->assertSame([5, 10], [$item->getMeLevel(), $item->getTeLevel()]);
-        $this->assertSame([[5, 10, 40], [5, 10, 40], [5, 10, 40], [5, 10, 40], [5, 10, 40]], $this->efficienciesAndRunsOfTheManufacturingOf($project, self::HAIL_L));
-        $this->assertSame(2_850, $this->materialQuantities($project)[self::MORPHITE]);
+        $this->assertSame(array_fill(0, 20, [5, 10, 10]), $this->efficienciesAndRunsOfTheManufacturingOf($project, self::HAIL_L));
+        $this->assertSame(2_860, $this->materialQuantities($project)[self::MORPHITE]);
     }
 
     #[Group('issue-1705')]
