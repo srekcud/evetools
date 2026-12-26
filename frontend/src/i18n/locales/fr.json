@@ -6618,6 +6618,7 @@
     },
     "details": {
       "launch_job": "{n} run à lancer | {n} runs à lancer",
+      "launchJobSplit": "{jobs} runs par job",
       "launchJobUnknownRuns": "runs à définir",
       "source_material": "{n} à acheter",
       "review_contributions": "{n} contribution à relire | {n} contributions à relire",
