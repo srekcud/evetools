@@ -136,6 +136,34 @@ final class InventionAttemptsTest extends TestCase
     }
 
     #[Group('issue-1718')]
+    public function testFewerAttemptsThanBlueprintCopiesWantedGiveExactlyNoChanceWhateverTheProbabilityRoundingNoise(): void
+    {
+        $confidence = InventionAttempts::copiesConfidence(2, new Runs(30), 10, 0.34, null);
+
+        $this->assertSame(3, $confidence->neededCopies);
+        $this->assertSame(0.0, $confidence->chance);
+    }
+
+    #[Group('issue-1718')]
+    public function testAttemptsForEightyPercentAreReachedWhenTheChanceIsExactlyEightyPercent(): void
+    {
+        $confidence = InventionAttempts::copiesConfidence(1, new Runs(10), 10, 0.8, null);
+
+        $this->assertSame(1, $confidence->neededCopies);
+        $this->assertSame(1, $confidence->attemptsForEightyPercent);
+        $this->assertSame(2, $confidence->attemptsForNinetyPercent);
+    }
+
+    #[Group('issue-1718')]
+    public function testAttemptsForNinetyPercentAreReachedWhenTheChanceIsExactlyNinetyPercent(): void
+    {
+        $confidence = InventionAttempts::copiesConfidence(1, new Runs(10), 10, 0.9, null);
+
+        $this->assertSame(1, $confidence->attemptsForEightyPercent);
+        $this->assertSame(1, $confidence->attemptsForNinetyPercent);
+    }
+
+    #[Group('issue-1718')]
     public function testAsManyAttemptsAsBlueprintCopiesWantedNeedEveryAttemptToSucceed(): void
     {
         $confidence = InventionAttempts::copiesConfidence(3, new Runs(30), 10, 0.198, null);
