@@ -204,7 +204,7 @@ class ProjectContributionService
         }
 
         $bomItem = $contribution->getBomItem();
-        if (null !== $bomItem && $this->isIntermediateContribution($bomItem, $contribution->getType())) {
+        if (null !== $bomItem && !$bomItem->isWorked() && $this->isIntermediateContribution($bomItem, $contribution->getType())) {
             $this->entityManager->wrapInTransaction(function () use ($contribution, $reviewer, $bomItem): void {
                 $this->approveContribution($contribution, $reviewer, $bomItem);
                 $this->recalculateBomOf($contribution);
