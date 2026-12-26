@@ -24,6 +24,7 @@ import {
 import {
   buildPlanetPlan,
   isValidExtractionYield,
+  isValidPlanetBudget,
   maximumProduction,
   type MaximumProduction,
   type PlanetMode,
@@ -79,6 +80,7 @@ export const usePlanetaryPlannerStore = defineStore('planetaryPlanner', () => {
   const rankingTier = ref<RankingTierFilter>('all')
   const extractionYieldOverrides = ref<Record<number, number>>({})
   const planetMode = ref<PlanetMode>('auto')
+  const maximumPlanetBudget = ref<number | null>(null)
 
   const plan = computed<PlannerPlan | null>(() =>
     catalog.value ? buildPlan(productions.value, catalog.value, choices.value, settings.value) : null,
@@ -328,7 +330,7 @@ export const usePlanetaryPlannerStore = defineStore('planetaryPlanner', () => {
 
   function applyMaximumProduction(): MaximumProduction {
     if (!catalog.value) return { status: 'noProductions' }
-    const result = maximumProduction(productions.value, catalog.value, choices.value, settings.value, account.value, extractionYieldOverrides.value, planetMode.value)
+    const result = maximumProduction(productions.value, catalog.value, choices.value, settings.value, account.value, extractionYieldOverrides.value, planetMode.value, maximumPlanetBudget.value)
     if (result.status === 'applied') result.targets.forEach((target, index) => setTarget(index, target))
     return result
   }
@@ -371,6 +373,15 @@ export const usePlanetaryPlannerStore = defineStore('planetaryPlanner', () => {
   function setTaxPercent(value: number): boolean {
     if (!isValidTaxPercent(value)) return false
     settings.value = { ...settings.value, taxPercent: value }
+    return true
+  }
+
+  function setMaximumPlanetBudget(value: number | null): boolean {
+    if (value !== null && !isValidPlanetBudget(value)) {
+      maximumPlanetBudget.value = null
+      return false
+    }
+    maximumPlanetBudget.value = value
     return true
   }
 
@@ -421,6 +432,8 @@ export const usePlanetaryPlannerStore = defineStore('planetaryPlanner', () => {
     setRankingTier,
     extractionYieldOverrides,
     planetMode,
+    maximumPlanetBudget,
+    setMaximumPlanetBudget,
     plan,
     planetPlan,
     fetchCatalog,
