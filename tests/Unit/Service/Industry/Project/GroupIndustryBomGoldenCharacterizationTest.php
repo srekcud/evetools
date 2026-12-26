@@ -1544,15 +1544,14 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
     #[Group('issue-1450')]
     public function testInventionAndCopyLinesOfAT2PlanCountTowardsTheBomLineLimitAtExactlyTheLimit(): void
     {
-        $this->maxProductionLimitOverrides = [self::HAIL_L => 1];
-        $project = $this->projectOf([[self::HAIL_L, 4_945, 2, 4]]);
+        $project = $this->projectOf([[self::HAIL_L, 47_455, 2, 4]]);
 
         $this->service->buildBom($project, $this->owner);
 
         self::assertCount(5_000, $project->getBomItems());
-        self::assertCount(4_945, $this->jobsOf($project, self::HAIL_L, 'manufacturing'));
+        self::assertCount(4_746, $this->jobsOf($project, self::HAIL_L, 'manufacturing'));
         self::assertCount(1, $this->jobsOf($project, self::HAIL_L, 'invention'));
-        self::assertCount(8, $this->jobsOf($project, self::DEPLETED_URANIUM_L, 'copy'));
+        self::assertCount(70, $this->jobsOf($project, self::DEPLETED_URANIUM_L, 'copy'));
         self::assertSame([], $this->jobsOf($project, self::HAIL_L, 'copy'));
     }
 
@@ -1561,8 +1560,7 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
     #[Group('issue-1450')]
     public function testInventionAndCopyLinesOfAT2PlanPushItOneLineOverTheBomLineLimit(): void
     {
-        $this->maxProductionLimitOverrides = [self::HAIL_L => 1];
-        $project = $this->projectOf([[self::HAIL_L, 4_946, 2, 4]]);
+        $project = $this->projectOf([[self::HAIL_L, 47_465, 2, 4]]);
 
         $failure = null;
         try {
