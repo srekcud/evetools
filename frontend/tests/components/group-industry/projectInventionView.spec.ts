@@ -341,6 +341,49 @@ describe('Project invention view', () => {
     expect(product).toContain('Hammerhead II')
   })
 
+  it('adds up the manufacturing jobs of a product split into several lines', async () => {
+    const lines = [
+      inventionLine(),
+      manufacturingLine({ id: 'line-manufacturing-1', requiredQuantity: 1, runs: 1 }),
+      manufacturingLine({ id: 'line-manufacturing-2', requiredQuantity: 1, runs: 1 }),
+      manufacturingLine({ id: 'line-manufacturing-3', requiredQuantity: 1, runs: 1 }),
+    ]
+    const [step] = buildInventionSteps(lines, NOW)
+    const wrapper = await mountView(lines)
+
+    expect(step?.manufacturing?.quantity).toBe(3)
+    expect(textOf(wrapper, 'invention-view-stage-product')).toContain('3')
+  })
+
+  it('does not call the manufacturing done while another line of the same product is still unmatched', () => {
+    const deliveredLine = manufacturingLine({
+      id: 'line-manufacturing-1',
+      requiredQuantity: 1,
+      runs: 1,
+      matchedRuns: 1,
+      jobMatches: [jobMatch({ id: 'manufacturing-job', bomLineId: 'line-manufacturing-1', status: 'delivered', esiJobId: 9_001, runs: 1 })],
+    })
+    const unmatchedLine = manufacturingLine({ id: 'line-manufacturing-2', requiredQuantity: 1, runs: 1, matchedRuns: 0, jobMatches: [] })
+
+    const [step] = buildInventionSteps([inventionLine(), deliveredLine, unmatchedLine], NOW)
+
+    expect(step?.manufacturing?.state).toBe('wait')
+  })
+
+  it('keeps the manufacturing done when every line of the product is delivered and covered', () => {
+    const deliveredLines = [1, 2].map(index => manufacturingLine({
+      id: `line-manufacturing-${index}`,
+      requiredQuantity: 1,
+      runs: 1,
+      matchedRuns: 1,
+      jobMatches: [jobMatch({ id: `manufacturing-job-${index}`, bomLineId: `line-manufacturing-${index}`, status: 'delivered', esiJobId: 9_000 + index, runs: 1 })],
+    }))
+
+    const [step] = buildInventionSteps([inventionLine(), ...deliveredLines], NOW)
+
+    expect(step?.manufacturing).toMatchObject({ quantity: 2, state: 'done' })
+  })
+
   it.each(TEST_LOCALES)('explains consumption, randomness and decryptors in %s', async locale => {
     const wrapper = await mountView([inventionLine(), manufacturingLine()], locale)
 
