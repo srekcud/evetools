@@ -57,7 +57,7 @@ final class SdeRigBonusReader implements ResetInterface
     /** @var array<int, list<int>> */
     private array $effectIdsByRigTypeId = [];
 
-    public function __construct(private readonly DogmaAttributeValues $dogmaAttributeValues, private readonly DgmTypeEffectRepository $typeEffectRepository)
+    public function __construct(private readonly DogmaAttributeValues $dogmaAttributeValues, private readonly DgmTypeEffectRepository $typeEffectRepository, private readonly SdeReadCache $sdeReads = new UncachedSdeReads())
     {
     }
 
@@ -127,10 +127,10 @@ final class SdeRigBonusReader implements ResetInterface
      */
     private function effectIdsOf(int $rigTypeId): array
     {
-        return $this->effectIdsByRigTypeId[$rigTypeId] ??= array_values(array_map(
+        return $this->effectIdsByRigTypeId[$rigTypeId] ??= $this->sdeReads->remember('rig-effects.'.$rigTypeId, fn (): array => array_values(array_map(
             static fn (DgmTypeEffect $typeEffect): int => $typeEffect->getEffectId(),
             $this->typeEffectRepository->findByTypeId($rigTypeId),
-        ));
+        )));
     }
 
     private function requiredBonusOf(int $rigTypeId, int $bonusAttributeId): RigBonus

@@ -9,12 +9,12 @@ use App\Repository\Sde\InvTypeRepository;
 
 final readonly class SdeItemVolumes implements ItemVolumes
 {
-    public function __construct(private InvTypeRepository $invTypeRepository)
+    public function __construct(private InvTypeRepository $invTypeRepository, private SdeReadCache $sdeReads = new UncachedSdeReads())
     {
     }
 
     public function volumeOf(int $typeId): ?float
     {
-        return $this->invTypeRepository->find($typeId)?->getVolume();
+        return $this->sdeReads->remember('volume.'.$typeId, fn (): ?float => $this->invTypeRepository->find($typeId)?->getVolume());
     }
 }

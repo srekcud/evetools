@@ -13,7 +13,7 @@ final class MemorizedBlueprintCatalog implements BlueprintCatalog, ResetInterfac
     /** @var array<int, Recipe|null> by product typeId */
     private array $recipes = [];
 
-    public function __construct(private readonly BlueprintCatalog $catalog)
+    public function __construct(private readonly BlueprintCatalog $catalog, private readonly SdeReadCache $sdeReads = new UncachedSdeReads())
     {
     }
 
@@ -25,7 +25,7 @@ final class MemorizedBlueprintCatalog implements BlueprintCatalog, ResetInterfac
     public function recipeFor(int $productTypeId): ?Recipe
     {
         if (!\array_key_exists($productTypeId, $this->recipes)) {
-            $this->recipes[$productTypeId] = $this->catalog->recipeFor($productTypeId);
+            $this->recipes[$productTypeId] = $this->sdeReads->remember('recipe.'.$productTypeId, fn (): ?Recipe => $this->catalog->recipeFor($productTypeId));
         }
 
         return $this->recipes[$productTypeId];

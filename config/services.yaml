@@ -104,6 +104,11 @@ services:
     App\Industry\Infrastructure\Sde\MemorizedBlueprintCatalog:
         arguments:
             $catalog: '@App\Industry\Infrastructure\Sde\SdeBlueprintCatalog'
+    App\Industry\Infrastructure\Sde\SdeReadCache: '@App\Industry\Infrastructure\Sde\PooledSdeReadCache'
+    App\Industry\Infrastructure\Sde\PooledSdeReadCache:
+        arguments:
+            $pool: '@sde.cache'
+            $containerFile: '%kernel.build_dir%/%kernel.container_class%.php'
     App\Industry\Application\InventionCatalog: '@App\Industry\Infrastructure\Sde\SdeInventionCatalog'
     App\Industry\Application\MarketPrices: '@App\Industry\Infrastructure\Market\JitaMarketPrices'
     App\Industry\Application\ProductionCostCalculator:

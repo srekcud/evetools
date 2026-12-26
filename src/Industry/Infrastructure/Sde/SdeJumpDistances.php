@@ -19,7 +19,7 @@ final class SdeJumpDistances implements JumpDistances, ResetInterface
     /** @var array<int, array<int, int>> jumps to every reachable system, by origin system */
     private array $jumpsBySourceSystemId = [];
 
-    public function __construct(private readonly MapSolarSystemJumpRepository $jumpRepository)
+    public function __construct(private readonly MapSolarSystemJumpRepository $jumpRepository, private readonly SdeReadCache $sdeReads = new UncachedSdeReads())
     {
     }
 
@@ -43,7 +43,7 @@ final class SdeJumpDistances implements JumpDistances, ResetInterface
      */
     private function jumpsFrom(int $fromSolarSystemId): array
     {
-        $this->adjacencyList ??= $this->jumpRepository->getAdjacencyList();
+        $this->adjacencyList ??= $this->sdeReads->remember('jumps.adjacency', fn (): array => $this->jumpRepository->getAdjacencyList());
         if (!\array_key_exists($fromSolarSystemId, $this->adjacencyList)) {
             return [];
         }

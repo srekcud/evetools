@@ -31,6 +31,11 @@ class SdeBuildStateRepository extends ServiceEntityRepository
         return $state;
     }
 
+    public function importedBuildNumber(): ?int
+    {
+        return $this->find(SdeBuildState::SINGLE_ROW_ID)?->getImportedBuildNumber();
+    }
+
     public function save(SdeBuildState $state): void
     {
         $entityManager = $this->getEntityManager();
