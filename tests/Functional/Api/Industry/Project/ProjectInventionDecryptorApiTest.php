@@ -110,6 +110,64 @@ final class ProjectInventionDecryptorApiTest extends WebTestCase
         self::assertSame([[self::ATTAINMENT_DECRYPTOR_TYPE_ID], [null]], [$chosen, $removed]);
     }
 
+    #[Group('issue-1711')]
+    public function testOwnerAppliesOneOfHisCharactersAsTheInventorAndTheComparisonReportsIt(): void
+    {
+        $character = $this->owner->getMainCharacter();
+        $characterId = (string) $character?->getId()?->toRfc4122();
+
+        $this->patchInventionInventor($characterId);
+
+        self::assertResponseStatusCodeSame(200);
+        $this->em->clear();
+        self::assertSame($characterId, $this->em->find(IndustryProject::class, $this->soloIshtar->getId())->getInventionInventor()?->getId()?->toRfc4122());
+        $this->assertInventionRunsInThePlan([self::ATTEMPTS_WITHOUT_DECRYPTOR]);
+        $this->actAs($this->owner);
+        $this->request('GET', $this->projectUri($this->soloIshtar).'/invention');
+        $comparison = $this->responseJson();
+        self::assertSame(['characterId' => $characterId, 'characterName' => $character?->getName()], $comparison['appliedInventor']);
+        self::assertSame(['none'], array_column($comparison['products'], 'planningFallback'));
+    }
+
+    #[Group('issue-1711')]
+    public function testEmptyInventorRemovesItAndTheComparisonSaysThePlanHasNoInventor(): void
+    {
+        $this->patchInventionInventor((string) $this->owner->getMainCharacter()?->getId()?->toRfc4122());
+
+        $this->patchInventionInventor('');
+
+        self::assertResponseStatusCodeSame(200);
+        $this->em->clear();
+        self::assertNull($this->em->find(IndustryProject::class, $this->soloIshtar->getId())->getInventionInventor());
+        $this->actAs($this->owner);
+        $this->request('GET', $this->projectUri($this->soloIshtar).'/invention');
+        $comparison = $this->responseJson();
+        self::assertNull($comparison['appliedInventor']);
+        self::assertSame(['no_inventor'], array_column($comparison['products'], 'planningFallback'));
+    }
+
+    #[Group('issue-1711')]
+    public function testCharacterOfAnotherUserCannotBeTheInventor(): void
+    {
+        $this->patchInventionInventor((string) $this->member->getMainCharacter()?->getId()?->toRfc4122());
+
+        self::assertResponseStatusCodeSame(422);
+        $this->em->clear();
+        self::assertNull($this->em->find(IndustryProject::class, $this->soloIshtar->getId())->getInventionInventor());
+    }
+
+    #[Group('issue-1711')]
+    public function testInventorOfACompletedProjectCannotBeChanged(): void
+    {
+        $this->soloIshtar->setStatus(ProjectStatus::Completed);
+        $this->em->flush();
+
+        $this->patchInventionInventor((string) $this->owner->getMainCharacter()?->getId()?->toRfc4122());
+
+        self::assertResponseStatusCodeSame(400);
+        self::assertSame([400, 'The invention inventor of a completed project cannot be changed'], $this->errorDetail());
+    }
+
     public function testMemberWhoIsNeitherOwnerNorAdminCannotChooseTheDecryptor(): void
     {
         $this->ishtarBatch->setStatus(ProjectStatus::Draft);
@@ -184,6 +242,12 @@ final class ProjectInventionDecryptorApiTest extends WebTestCase
     {
         $this->actAs($this->owner);
         $this->request('PATCH', $this->projectUri($this->soloIshtar), ['inventionDecryptors' => $choices]);
+    }
+
+    private function patchInventionInventor(string $characterId): void
+    {
+        $this->actAs($this->owner);
+        $this->request('PATCH', $this->projectUri($this->soloIshtar), ['inventionInventorCharacterId' => $characterId]);
     }
 
     private function assertInventionRunsInThePlan(array $expectedRuns): void

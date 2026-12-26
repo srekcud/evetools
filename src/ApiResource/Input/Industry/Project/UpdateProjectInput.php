@@ -57,6 +57,9 @@ class UpdateProjectInput
     #[Assert\All([new Assert\Type(type: ['int', 'null']), new Assert\Positive(), new Assert\LessThanOrEqual(self::MAXIMUM_TYPE_ID)])]
     public ?array $inventionDecryptors = null;
 
+    #[Assert\Uuid]
+    public ?string $inventionInventorCharacterId = null;
+
     /** @var list<int>|null */
     #[Assert\Count(min: 1, max: self::MAXIMUM_PRODUCER_CHARACTERS)]
     #[Assert\All([new Assert\Type('int'), new Assert\Positive()])]

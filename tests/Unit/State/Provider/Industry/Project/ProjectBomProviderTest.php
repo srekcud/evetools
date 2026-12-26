@@ -35,7 +35,9 @@ use App\Service\Memory\ReadScopeMemory;
 use App\State\Provider\Industry\Project\ProjectBomProvider;
 use App\Service\Industry\Project\ContainerStockState;
 use App\Service\Industry\Project\IndustryProjectService;
+use App\Service\Industry\InventorSkills;
 use App\Service\Industry\Project\InventionLineExpectedCopies;
+use App\Service\Industry\Project\ProjectInventorSkills;
 use App\Service\Industry\Project\PlanningBlueprintNames;
 use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\ProjectContainerService;
@@ -918,7 +920,7 @@ class ProjectBomProviderTest extends TestCase
                 ? new InventionRecipe(self::HAIL_L_BLUEPRINT, self::T1_PRODUCT_OF_HAIL_L, 0.34, new Runs(10), [])
                 : null,
         );
-        $provider = $this->providerExpectingCopiesFrom(new InventionLineExpectedCopies($catalog, InMemoryDecryptors::none()));
+        $provider = $this->providerExpectingCopiesFrom(new InventionLineExpectedCopies($catalog, InMemoryDecryptors::none(), new ProjectInventorSkills($this->createStub(InventorSkills::class))));
 
         $resource = $provider->provide(new GetCollection(), ['projectId' => Uuid::v4()->toString()])[0];
 
@@ -1005,7 +1007,7 @@ class ProjectBomProviderTest extends TestCase
                 : null,
         );
 
-        return new InventionLineExpectedCopies($catalog, InMemoryDecryptors::none());
+        return new InventionLineExpectedCopies($catalog, InMemoryDecryptors::none(), new ProjectInventorSkills($this->createStub(InventorSkills::class)));
     }
 
     private function readSingleLine(IndustryProjectBomLine $line): ProjectBomLineResource
@@ -1020,7 +1022,7 @@ class ProjectBomProviderTest extends TestCase
 
     private function withoutInventionRecipes(): InventionLineExpectedCopies
     {
-        return new InventionLineExpectedCopies($this->createStub(InventionCatalog::class), $this->createStub(Decryptors::class));
+        return new InventionLineExpectedCopies($this->createStub(InventionCatalog::class), $this->createStub(Decryptors::class), new ProjectInventorSkills($this->createStub(InventorSkills::class)));
     }
 
     private function providerExpectingCopiesFrom(InventionLineExpectedCopies $expectedCopies): ProjectBomProvider

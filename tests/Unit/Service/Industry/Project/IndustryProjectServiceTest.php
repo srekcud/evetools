@@ -14,7 +14,11 @@ use App\Entity\IndustryUserSettings;
 use App\Entity\Sde\IndustryActivity;
 use App\Entity\Sde\IndustryActivityProduct;
 use App\Entity\Sde\InvType;
+use App\Entity\Character;
 use App\Entity\User;
+use App\Industry\Application\InventionSkillLevels;
+use App\Service\Industry\InventorSkills;
+use App\Service\Industry\Project\ProjectInventorSkills;
 use App\Enum\BomLineMarkState;
 use App\Enum\ParticipantRole;
 use App\Exception\InventionProbabilityMissingException;
@@ -142,6 +146,7 @@ final class IndustryProjectServiceTest extends TestCase
     private Connection&Stub $connection;
     private InventionService&Stub $inventionService;
     private InMemoryDecryptors $decryptors;
+    private InventionSkillLevels $inventorLevels;
 
     protected function setUp(): void
     {
@@ -150,6 +155,7 @@ final class IndustryProjectServiceTest extends TestCase
         $this->connection = $this->createStub(Connection::class);
         $this->inventionService = $this->createStub(InventionService::class);
         $this->decryptors = InMemoryDecryptors::none();
+        $this->inventorLevels = InventionSkillLevels::none();
 
         $typeRepository = $this->createStub(InvTypeRepository::class);
         $typeRepository->method('findBy')->willReturnCallback(fn (array $criteria): array => array_values(array_map(
@@ -1750,6 +1756,54 @@ final class IndustryProjectServiceTest extends TestCase
         $this->assertArrayNotHasKey(InMemoryDecryptors::ATTAINMENT, $this->materialQuantities($project));
     }
 
+    #[Group('issue-1711')]
+    public function testInventorOfTheProjectWithKnownSkillsLowersTheAttemptsOfTheInvention(): void
+    {
+        $this->givenInventionOfHailLAndPrototypeAmmunitionLForDecryptors();
+        $this->givenDecryptorsOfTheSde();
+        $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 40);
+        $this->inventorLevels = new InventionSkillLevels(4, 4, 4);
+        $project = $this->projectWithInventionDecryptors([[self::HAIL_L, 'Hail L', 200]], []);
+        $project->setInventionInventor(new Character());
+
+        $this->service()->buildBom($project, $this->createUser());
+
+        $materialQuantities = $this->materialQuantities($project);
+        $this->assertSame([44], $this->runsOf($project, self::HAIL_L, 'invention'));
+        $this->assertSame([44], $this->runsOf($project, self::DEPLETED_URANIUM_L, 'copy'));
+        $this->assertSame(88, $materialQuantities[self::DATACORE_NUCLEAR_PHYSICS]);
+    }
+
+    #[Group('issue-1711')]
+    public function testInventorWhoseSkillsAreUnknownPlansTheAttemptsOfAnInventorWithoutSkill(): void
+    {
+        $this->givenInventionOfHailLAndPrototypeAmmunitionLForDecryptors();
+        $this->givenDecryptorsOfTheSde();
+        $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 40);
+        $this->inventorLevels = new InventionSkillLevels(4, null, 4);
+        $project = $this->projectWithInventionDecryptors([[self::HAIL_L, 'Hail L', 200]], []);
+        $project->setInventionInventor(new Character());
+
+        $this->service()->buildBom($project, $this->createUser());
+
+        $this->assertSame([59], $this->runsOf($project, self::HAIL_L, 'invention'));
+    }
+
+    #[Group('issue-1711')]
+    public function testInventorSkillsAndDecryptorCombineInThePlannedAttempts(): void
+    {
+        $this->givenInventionOfHailLAndPrototypeAmmunitionLForDecryptors();
+        $this->givenDecryptorsOfTheSde();
+        $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 40);
+        $this->inventorLevels = new InventionSkillLevels(5, 5, 5);
+        $project = $this->projectWithInventionDecryptors([[self::HAIL_L, 'Hail L', 200]], [self::HAIL_L => InMemoryDecryptors::ATTAINMENT]);
+        $project->setInventionInventor(new Character());
+
+        $this->service()->buildBom($project, $this->createUser());
+
+        $this->assertSame([17], $this->runsOf($project, self::HAIL_L, 'invention'));
+    }
+
     #[Group('issue-1205')]
     public function testTwoInventedProductsWithTheSameDecryptorShareOneDecryptorLineWithTheAttemptsAdded(): void
     {
@@ -2030,7 +2084,16 @@ final class IndustryProjectServiceTest extends TestCase
             $this->createStub(OriginalBlueprintFinder::class),
             $this->decryptors,
             $blueprintCatalog,
+            new ProjectInventorSkills($this->inventorSkills()),
         );
+    }
+
+    private function inventorSkills(): InventorSkills
+    {
+        $inventorSkills = $this->createStub(InventorSkills::class);
+        $inventorSkills->method('levelsFor')->willReturnCallback(fn (): InventionSkillLevels => $this->inventorLevels);
+
+        return $inventorSkills;
     }
 
     private function settingsRepository(): IndustryUserSettingsRepository

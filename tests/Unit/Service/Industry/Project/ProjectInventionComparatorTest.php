@@ -15,7 +15,10 @@ use App\Industry\Application\InventionCatalog;
 use App\Industry\Application\InventionRecipe;
 use App\Industry\Domain\Runs;
 use App\Repository\IndustryUserSettingsRepository;
+use App\Industry\Application\InventionSkillLevels;
+use App\Service\Industry\InventorSkills;
 use App\Service\Industry\Project\ProjectInventionComparator;
+use App\Service\Industry\Project\ProjectInventorSkills;
 use App\Service\Industry\ProfitMarginService;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -31,12 +34,14 @@ final class ProjectInventionComparatorTest extends TestCase
     private ProfitMarginService&MockObject $profitMargin;
     private IndustryUserSettingsRepository&MockObject $settings;
     private User $owner;
+    private InventorSkills&MockObject $inventorSkills;
 
     protected function setUp(): void
     {
         $this->profitMargin = $this->createMock(ProfitMarginService::class);
         $this->settings = $this->createMock(IndustryUserSettingsRepository::class);
         $this->owner = new User();
+        $this->inventorSkills = $this->createMock(InventorSkills::class);
     }
 
     public function testProductThatIsNotInventedIsSkippedAndNeverAnalyzed(): void
@@ -129,6 +134,7 @@ final class ProjectInventionComparatorTest extends TestCase
                     'me' => 2,
                     'te' => 4,
                     'selectedDecryptorTypeId' => null,
+                    'planningFallback' => 'no_inventor',
                     'invention' => [
                         'baseProbability' => 0.34,
                         'unknownReason' => null,
@@ -226,6 +232,27 @@ final class ProjectInventionComparatorTest extends TestCase
         self::assertSame([null, 34_202], array_column($entries, 'selectedDecryptorTypeId'));
     }
 
+    #[Group('issue-1711')]
+    public function testEntryReportsWhetherThePlanIgnoresTheSkillsOfTheInventorOfTheProject(): void
+    {
+        $project = $this->projectOf([
+            [self::ISHTAR, 'Ishtar', 2, 4, 8],
+            [self::HAMMERHEAD_II, 'Hammerhead II', 50, 2, 4],
+        ]);
+        $project->setInventionInventor(new Character());
+        $this->settings->method('findOneBy')->willReturn(null);
+        $this->profitMargin->method('analyzeInvention')->willReturnCallback(
+            fn (int $typeId): array => $this->analysisOf($typeId, []),
+        );
+        $this->inventorSkills->method('levelsFor')->willReturnCallback(
+            static fn (int $typeId): InventionSkillLevels => self::ISHTAR === $typeId ? new InventionSkillLevels(4, 4, 4) : new InventionSkillLevels(4, null, 4),
+        );
+
+        $entries = $this->comparator([self::ISHTAR, self::HAMMERHEAD_II])->compare($project, null);
+
+        self::assertSame(['none', 'unknown_skills'], array_column($entries, 'planningFallback'));
+    }
+
     /**
      * @param list<int> $inventedTypeIds
      */
@@ -241,7 +268,7 @@ final class ProjectInventionComparatorTest extends TestCase
         $decryptors = $this->createStub(Decryptors::class);
         $decryptors->method('all')->willReturn([]);
 
-        return new ProjectInventionComparator($this->profitMargin, $inventions, $this->settings, $decryptors);
+        return new ProjectInventionComparator($this->profitMargin, $inventions, $this->settings, $decryptors, new ProjectInventorSkills($this->inventorSkills));
     }
 
     /**

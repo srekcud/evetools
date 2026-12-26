@@ -106,6 +106,7 @@ function confidence(neededCopies = NEEDED_COPIES): BomItem['inventionConfidence'
 function inventionPayload(): ProjectInvention {
   return {
     id: PROJECT_ID,
+    appliedInventor: null,
     products: [{
       typeId: PRODUCT_TYPE_ID,
       typeName: 'Hammerhead II',
@@ -113,6 +114,7 @@ function inventionPayload(): ProjectInvention {
       me: 2,
       te: 4,
       selectedDecryptorTypeId: null,
+      planningFallback: 'none',
       invention: {
         baseProbability: 0.34,
         unknownReason: null,

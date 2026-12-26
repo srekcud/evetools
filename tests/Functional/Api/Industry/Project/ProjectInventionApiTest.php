@@ -29,7 +29,7 @@ final class ProjectInventionApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(200);
         $comparison = $this->responseJson();
         self::assertSame(
-            [['id', 'products'], (string) $this->hecateBatch->getId()?->toRfc4122(), []],
+            [['appliedInventor', 'id', 'products'], (string) $this->hecateBatch->getId()?->toRfc4122(), []],
             [array_keys($this->sortedByKey($comparison)), $comparison['id'], $comparison['products']],
         );
     }

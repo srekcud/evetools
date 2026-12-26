@@ -914,6 +914,7 @@ export interface ProjectInventionProduct {
   me: number
   te: number
   selectedDecryptorTypeId: number | null
+  planningFallback: InventionPlanningFallback
   invention: {
     baseProbability: number | null
     unknownReason: InventionUnknownReason | null
@@ -924,8 +925,11 @@ export interface ProjectInventionProduct {
   }
 }
 
+export type InventionPlanningFallback = 'none' | 'no_inventor' | 'unknown_skills'
+
 export interface ProjectInvention {
   id: string
+  appliedInventor: { characterId: string, characterName: string } | null
   products: ProjectInventionProduct[]
 }
 

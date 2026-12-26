@@ -22,6 +22,7 @@ use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectProducerCharacters;
 use App\Service\Industry\Project\ProjectSellStructures;
 use App\Service\Industry\Project\ProjectInventionDecryptorChoices;
+use App\Service\Industry\Project\ProjectInventionInventorChoice;
 use App\Service\Industry\Project\ProjectWorkStationChoices;
 use App\Service\Mercure\MercurePublisherService;
 use App\State\Provider\Industry\Project\ProjectResourceMapper;
@@ -66,6 +67,7 @@ class UpdateProjectProcessor implements ProcessorInterface
         private readonly CharacterActiveProject $characterActiveProject,
         private readonly ?ProjectWorkStationChoices $workStationChoices = null,
         private readonly ?ProjectInventionDecryptorChoices $inventionDecryptorChoices = null,
+        private readonly ?ProjectInventionInventorChoice $inventionInventorChoice = null,
     ) {
     }
 
@@ -110,6 +112,7 @@ class UpdateProjectProcessor implements ProcessorInterface
         $this->changeTheSelectionPolicy($project, $data);
         $this->changeTheWorkStations($project, $data);
         $this->changeTheInventionDecryptors($project, $data);
+        $this->changeTheInventionInventor($user, $project, $data);
         $this->changeTheSellStructure($user, $project, $data);
         $this->changeTheProducerCharacters($project, $data);
 
@@ -274,6 +277,25 @@ class UpdateProjectProcessor implements ProcessorInterface
 
         try {
             $choices->change($project, $data->inventionDecryptors);
+        } catch (\InvalidArgumentException $e) {
+            throw new UnprocessableEntityHttpException($e->getMessage(), $e);
+        }
+    }
+
+    private function changeTheInventionInventor(User $user, IndustryProject $project, UpdateProjectInput $data): void
+    {
+        if (null === $data->inventionInventorCharacterId) {
+            return;
+        }
+
+        if ($project->isCompleted()) {
+            throw new BadRequestHttpException('The invention inventor of a completed project cannot be changed');
+        }
+
+        $choice = $this->inventionInventorChoice ?? throw new \LogicException('Changing the invention inventor needs the invention inventor choice.');
+
+        try {
+            $choice->change($project, $user, $data->inventionInventorCharacterId);
         } catch (\InvalidArgumentException $e) {
             throw new UnprocessableEntityHttpException($e->getMessage(), $e);
         }

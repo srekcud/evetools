@@ -11,6 +11,7 @@ use App\Industry\Application\InventionCatalog;
 use App\Industry\Domain\Decryptor;
 use App\Industry\Domain\InventionAttempts;
 use App\Industry\Domain\InventionCopiesConfidence;
+use App\Industry\Domain\InventionSkills;
 use App\Industry\Domain\Runs;
 
 final readonly class InventionLineExpectedCopies
@@ -18,6 +19,7 @@ final readonly class InventionLineExpectedCopies
     public function __construct(
         private InventionCatalog $inventions,
         private Decryptors $decryptors,
+        private ProjectInventorSkills $inventorSkills,
     ) {
     }
 
@@ -32,7 +34,7 @@ final readonly class InventionLineExpectedCopies
             return null;
         }
 
-        return InventionAttempts::expectedBlueprintCopies($attempts, $resolved['baseProbability'], $resolved['decryptor']);
+        return InventionAttempts::expectedBlueprintCopies($attempts, $resolved['baseProbability'], $resolved['decryptor'], $resolved['skills']);
     }
 
     public function confidenceOf(IndustryProject $project, IndustryProjectBomLine $line): ?InventionCopiesConfidence
@@ -57,6 +59,7 @@ final readonly class InventionLineExpectedCopies
             $resolved['baseRuns'],
             $resolved['baseProbability'],
             $resolved['decryptor'],
+            $resolved['skills'],
         );
     }
 
@@ -77,7 +80,7 @@ final readonly class InventionLineExpectedCopies
     }
 
     /**
-     * @return array{baseProbability: float, baseRuns: int, decryptor: ?Decryptor}|null
+     * @return array{baseProbability: float, baseRuns: int, decryptor: ?Decryptor, skills: InventionSkills}|null
      */
     private function resolve(IndustryProject $project, IndustryProjectBomLine $line): ?array
     {
@@ -97,6 +100,8 @@ final readonly class InventionLineExpectedCopies
             return null;
         }
 
-        return ['baseProbability' => $recipe->baseProbability, 'baseRuns' => $recipe->baseRuns->value, 'decryptor' => $decryptor];
+        $skills = $this->inventorSkills->planningOf($project->getInventionInventor(), $line->getTypeId(), $relicTypeId)->skills;
+
+        return ['baseProbability' => $recipe->baseProbability, 'baseRuns' => $recipe->baseRuns->value, 'decryptor' => $decryptor, 'skills' => $skills];
     }
 }

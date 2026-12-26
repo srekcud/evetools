@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Industry\Domain;
 
 use App\Industry\Domain\Decryptor;
 use App\Industry\Domain\InventionAttempts;
+use App\Industry\Domain\InventionSkills;
 use App\Industry\Domain\Multiplier;
 use App\Industry\Domain\Runs;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -214,6 +215,54 @@ final class InventionAttemptsTest extends TestCase
 
         $this->assertEqualsWithDelta(0.912188712244, $atBoundary->chance, self::EXACT_PROBABILITY_DELTA);
         $this->assertEqualsWithDelta(0.897629854717, $oneBelow->chance, self::EXACT_PROBABILITY_DELTA);
+    }
+
+    #[Group('issue-1711')]
+    public function testSkillsOfTheInventorRaiseTheChanceAndLowerTheAttempts(): void
+    {
+        $attempts = InventionAttempts::needed(new Runs(self::RUNS_TO_INVENT), self::BASE_RUNS, self::BASE_PROBABILITY, null, new InventionSkills(4, 4, 4));
+
+        $this->assertSame(44, $attempts);
+    }
+
+    #[Group('issue-1711')]
+    public function testSkillsAndDecryptorMultiplyTheBaseProbability(): void
+    {
+        $attempts = InventionAttempts::needed(new Runs(3), 1, 0.18, self::process(), new InventionSkills(4, 4, 4));
+
+        $this->assertSame(12, $attempts);
+    }
+
+    #[Group('issue-1711')]
+    public function testWithoutSkillsTheAttemptsAreThoseOfAnInventorWithoutSkill(): void
+    {
+        $this->assertSame(
+            InventionAttempts::needed(new Runs(self::RUNS_TO_INVENT), self::BASE_RUNS, self::BASE_PROBABILITY, null),
+            InventionAttempts::needed(new Runs(self::RUNS_TO_INVENT), self::BASE_RUNS, self::BASE_PROBABILITY, null, new InventionSkills(0, 0, 0)),
+        );
+    }
+
+    #[Group('issue-1711')]
+    public function testExpectedBlueprintCopiesUseTheSkillsOfTheInventor(): void
+    {
+        $copies = InventionAttempts::expectedBlueprintCopies(44, self::BASE_PROBABILITY, null, new InventionSkills(4, 4, 4));
+
+        $this->assertEqualsWithDelta(44 * 0.34 * (1 + 8 / 30 + 4 / 40), $copies, self::EXACT_PROBABILITY_DELTA);
+    }
+
+    #[Group('issue-1711')]
+    public function testConfidenceUsesTheSkillsOfTheInventor(): void
+    {
+        $withoutSkills = InventionAttempts::copiesConfidence(30, new Runs(100), self::BASE_RUNS, self::BASE_PROBABILITY, null);
+        $withSkills = InventionAttempts::copiesConfidence(30, new Runs(100), self::BASE_RUNS, self::BASE_PROBABILITY, null, new InventionSkills(4, 4, 4));
+
+        $this->assertGreaterThan($withoutSkills->chance, $withSkills->chance);
+        $this->assertLessThan($withoutSkills->attemptsForEightyPercent, $withSkills->attemptsForEightyPercent);
+    }
+
+    private static function process(): Decryptor
+    {
+        return new Decryptor(34204, new Multiplier(1.1), 0, 8, 6);
     }
 
     private static function slightlyImprovingDecryptor(): Decryptor

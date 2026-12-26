@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Industry\Application;
 
 use App\Industry\Domain\Decryptor;
+use App\Industry\Domain\InventionSkills;
 
 final readonly class InventionSkillLevels
 {
@@ -25,6 +26,15 @@ final readonly class InventionSkillLevels
     public function isKnown(): bool
     {
         return null !== $this->firstScience && null !== $this->secondScience && null !== $this->encryption;
+    }
+
+    public function planningSkills(): InventionSkills
+    {
+        if (null === $this->firstScience || null === $this->secondScience || null === $this->encryption) {
+            return new InventionSkills();
+        }
+
+        return new InventionSkills($this->firstScience, $this->secondScience, $this->encryption);
     }
 
     public function settingsWith(?Decryptor $decryptor): InventionSettings

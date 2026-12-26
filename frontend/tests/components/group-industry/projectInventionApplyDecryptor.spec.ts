@@ -94,6 +94,7 @@ function product(selectedDecryptorTypeId: number | null, options: ProjectInventi
     me: 2,
     te: 4,
     selectedDecryptorTypeId,
+    planningFallback: 'none',
     invention: {
       baseProbability: 0.3,
       unknownReason: null,
@@ -106,7 +107,7 @@ function product(selectedDecryptorTypeId: number | null, options: ProjectInventi
 }
 
 function payload(products: ProjectInventionProduct[]): ProjectInventionPayload {
-  return { id: PROJECT_ID, products }
+  return { id: PROJECT_ID, appliedInventor: null, products }
 }
 
 function inventor(): Character {

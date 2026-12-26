@@ -96,6 +96,7 @@ function product(overrides: Partial<ProjectInventionProduct> = {}): ProjectInven
     me: 2,
     te: 4,
     selectedDecryptorTypeId: null,
+    planningFallback: 'none',
     invention: {
       baseProbability: 0.34,
       unknownReason: null,
@@ -109,7 +110,7 @@ function product(overrides: Partial<ProjectInventionProduct> = {}): ProjectInven
 }
 
 function payload(products: ProjectInventionProduct[]): ProjectInventionPayload {
-  return { id: PROJECT_ID, products }
+  return { id: PROJECT_ID, appliedInventor: null, products }
 }
 
 async function mountInvention(answer: unknown, characters: Character[] = [character(MAIN_CHARACTER_ID, 'Pilot Prime', true), character(ALT_CHARACTER_ID, 'Pilot Alt', false)]) {
