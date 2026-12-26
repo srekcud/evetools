@@ -131,6 +131,24 @@ final class JobMatchPlannerSpreadCopyJobTest extends TestCase
         ))));
     }
 
+    public function testACopyJobOfLowerIdThatNoProjectClearlyWinsDoesNotPreventTheSpreadOfTheNextCopyJob(): void
+    {
+        $lines = [...$this->copyLinesOf(self::PROJECT_A, 16), ...$this->copyLinesOf(self::PROJECT_B, 16, self::OTHER_STATION)];
+
+        $plan = $this->planAllPairs(
+            [$this->projectA(), new CandidateProject(self::PROJECT_B, new \DateTimeImmutable('2026-12-02 14:00:00'))],
+            $lines,
+            [$this->spreadableJob(self::FIRST_COPY_JOB, 10), $this->spreadableJob(self::SECOND_COPY_JOB, 6, self::OTHER_STATION)],
+        );
+
+        self::assertSame(
+            $this->partsOnLines(self::SECOND_COPY_JOB, self::PROJECT_B, 1, 6, 1, ['structure']),
+            $this->assignmentsByLine($plan),
+        );
+        self::assertCount(1, $plan->unassignedJobs);
+        self::assertSame(self::FIRST_COPY_JOB, $plan->unassignedJobs[0]->jobId);
+    }
+
     public function testACopyJobIsSpreadOnlyOverTheLinesOfTheProjectThatWinsByTheStructureSignal(): void
     {
         $lines = [...$this->copyLinesOf(self::PROJECT_A, 16, self::JOB_STATION), ...$this->copyLinesOf(self::PROJECT_B, 16, self::OTHER_STATION)];
@@ -146,6 +164,27 @@ final class JobMatchPlannerSpreadCopyJobTest extends TestCase
             $this->assignmentsByLine($plan),
         );
         self::assertSame([], $plan->unassignedJobs);
+    }
+
+    public function testACopyJobIsNeverSpreadOverTheLinesOfAProjectThatDoesNotWinWhenTheWinnerHasTooFewRunsLeft(): void
+    {
+        $lines = [...$this->copyLinesOf(self::PROJECT_A, 4, self::JOB_STATION), ...$this->copyLinesOf(self::PROJECT_B, 16, self::OTHER_STATION)];
+
+        $plan = $this->planAllPairs(
+            [$this->projectA(), new CandidateProject(self::PROJECT_B, new \DateTimeImmutable('2026-12-02 14:00:00'))],
+            $lines,
+            [$this->spreadableJob(self::FIRST_COPY_JOB, 6, self::JOB_STATION)],
+        );
+
+        self::assertSame(
+            $this->partsOnLines(self::FIRST_COPY_JOB, self::PROJECT_A, 1, 4, 1, ['structure']),
+            $this->assignmentsByLine($plan),
+        );
+    }
+
+    public function testACandidateJobIsNotSpreadableByDefault(): void
+    {
+        self::assertFalse((new CandidateJob(self::FIRST_COPY_JOB, 10, self::INSTALLER))->spreadable);
     }
 
     public function testEachLineReceivesTheSmallerOfItsRemainderAndTheRunsLeftByAscendingLineIdWithoutExactFit(): void

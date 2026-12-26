@@ -453,6 +453,56 @@ final class ProductionCostCalculatorTest extends TestCase
     }
 
     #[Group('issue-1473')]
+    public function testTheInventionRecipeOfTheRequestTakesPrecedenceOverTheOneOfTheCatalog(): void
+    {
+        $productionCost = self::hobgoblinIICalculator(
+            self::HOBGOBLIN_II_BASE_PROBABILITY,
+            additionalMarketPrices: [self::INTACT_HULL_SECTION => self::INTACT_HULL_SECTION_PRICE],
+        )->costOf(self::hobgoblinIIRequest(inventionRecipe: self::relicInventionRecipe()));
+
+        $this->assertNotNull($productionCost->invention);
+        $this->assertSame(self::INTACT_HULL_SECTION, $productionCost->invention->recipe->t1BlueprintTypeId);
+        $this->assertKnownCost(315000.0, $productionCost->invention->datacoresCost);
+    }
+
+    public function testPricingOnTheSyncedOrderBookWithoutACachedMarketPricesPortIsRefused(): void
+    {
+        $calculator = self::hobgoblinIICalculator(self::HOBGOBLIN_II_BASE_PROBABILITY);
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('Pricing on the synced order book only needs a cached market prices port.');
+
+        $calculator->costOf(self::hobgoblinIIRequest(cachedPricesOnly: true));
+    }
+
+    public function testPricingOnTheSyncedOrderBookReadsTheCachedMarketPricesInsteadOfTheLivePrices(): void
+    {
+        $cachedPrices = new InMemoryMarketPrices([self::TRITANIUM => 5.0, self::MORPHITE => 7000.0, self::FIRST_DATACORE => 70000.0, self::SECOND_DATACORE => 50000.0]);
+
+        $live = self::hobgoblinIICalculator(self::HOBGOBLIN_II_BASE_PROBABILITY, cachedMarketPrices: $cachedPrices)->costOf(self::hobgoblinIIRequest());
+        $cached = self::hobgoblinIICalculator(self::HOBGOBLIN_II_BASE_PROBABILITY, cachedMarketPrices: $cachedPrices)->costOf(self::hobgoblinIIRequest(cachedPricesOnly: true));
+
+        $this->assertKnownCost(960400.0, $live->materialCost);
+        $this->assertKnownCost(784000.0, $cached->materialCost);
+    }
+
+    public function testTheRelicsOfAProductAreThoseOfTheInventionCatalog(): void
+    {
+        $calculator = self::hobgoblinIICalculator(null, relics: [self::relicInventionRecipe()]);
+
+        $this->assertEquals([self::relicInventionRecipe()], $calculator->relicsOf(self::HOBGOBLIN_II));
+        $this->assertSame([], $calculator->relicsOf(self::HOBGOBLIN_I));
+    }
+
+    public function testTheInventionRecipeOfAProductIsTheOneOfTheInventionCatalog(): void
+    {
+        $calculator = self::hobgoblinIICalculator(self::HOBGOBLIN_II_BASE_PROBABILITY);
+
+        $this->assertEquals(self::hobgoblinIIInventionRecipe(self::HOBGOBLIN_II_BASE_PROBABILITY), $calculator->inventionRecipeOf(self::HOBGOBLIN_II));
+        $this->assertNull($calculator->inventionRecipeOf(self::HOBGOBLIN_I));
+    }
+
+    #[Group('issue-1473')]
     public function testInventionWithoutChosenRelicKeepsTheDefaultRelic(): void
     {
         $productionCost = self::hobgoblinIICalculator(
@@ -1212,7 +1262,7 @@ final class ProductionCostCalculatorTest extends TestCase
      * (Hobgoblin I: 2 500 Tritanium per run), 10 runs per invented BPC, 2 + 2 datacores per attempt.
      * Favorite manufacturing system indices: manufacturing 0.04, invention 0.06, copying 0.03. No rig targets any group.
      */
-    private static function hobgoblinIICalculator(?float $baseProbability, ?BlueprintCatalog $catalog = null, ?InventionRecipe $inventionRecipe = null, array $additionalMarketPrices = [], array $relics = []): ProductionCostCalculator
+    private static function hobgoblinIICalculator(?float $baseProbability, ?BlueprintCatalog $catalog = null, ?InventionRecipe $inventionRecipe = null, array $additionalMarketPrices = [], array $relics = [], ?InMemoryMarketPrices $cachedMarketPrices = null): ProductionCostCalculator
     {
         return new ProductionCostCalculator(
             $catalog ?? self::hobgoblinCatalog(),
@@ -1242,6 +1292,7 @@ final class ProductionCostCalculatorTest extends TestCase
                 ],
             ]),
             new InMemoryRigCategories(),
+            cachedMarketPrices: $cachedMarketPrices,
         );
     }
 
@@ -1288,6 +1339,8 @@ final class ProductionCostCalculatorTest extends TestCase
         array $assignedStructures = [],
         array $structures = [],
         ?int $inventionSourceTypeId = null,
+        ?InventionRecipe $inventionRecipe = null,
+        bool $cachedPricesOnly = false,
     ): ProductionCostRequest {
         return new ProductionCostRequest(
             productTypeId: self::HOBGOBLIN_II,
@@ -1303,6 +1356,8 @@ final class ProductionCostCalculatorTest extends TestCase
                 decryptor: $decryptor,
             ),
             inventionSourceTypeId: $inventionSourceTypeId,
+            inventionRecipe: $inventionRecipe,
+            cachedPricesOnly: $cachedPricesOnly,
             blueprintCopyMaxRuns: $blueprintCopyMaxRuns,
             assignedStructures: $assignedStructures,
         );
