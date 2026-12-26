@@ -2535,6 +2535,8 @@
       "dailyVolume": "Daily Volume",
       "perUnit": "Per unit",
       "selectItem": "Search and select an item to analyze profitability",
+      "suggestionsProjects": "Products of your active projects",
+      "suggestionsRanking": "Top of What to produce",
       "typeLookupFailed": "Type {typeId} could not be looked up. The analysis was not started.",
       "sellTag": "sell",
       "undercutTag": "undercut",

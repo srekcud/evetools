@@ -8,6 +8,7 @@ import type { ProductionCostUnknownReason } from '@/stores/industry/types'
 import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
 import { useFavoriteSystems } from '@/composables/useFavoriteSystems'
+import { useMarginSuggestions } from '@/composables/useMarginSuggestions'
 import { useUnknownInstallCostReasons } from '@/composables/useUnknownInstallCostReasons'
 import { usePartialPriceCoverages } from '@/composables/usePartialPriceCoverages'
 import ProductSearch from '@/components/industry/ProductSearch.vue'
@@ -408,6 +409,14 @@ async function refreshPrices() {
 
 // Load user settings on mount for solar system options
 store.fetchUserSettings()
+
+const { suggestions: marginSuggestions, load: loadMarginSuggestions } = useMarginSuggestions()
+void loadMarginSuggestions()
+
+const suggestionGroups = computed(() => [
+  { key: 'projects', title: t('industry.margins.suggestionsProjects'), products: marginSuggestions.value.projectProducts },
+  { key: 'ranking', title: t('industry.margins.suggestionsRanking'), products: marginSuggestions.value.opportunities },
+].filter(group => group.products.length > 0))
 </script>
 
 <template>
@@ -549,6 +558,27 @@ store.fetchUserSettings()
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
       </svg>
       <p class="text-sm text-slate-500">{{ t('industry.margins.selectItem') }}</p>
+      <div
+        v-for="group in suggestionGroups"
+        :key="group.key"
+        :data-testid="`margin-suggestions-${group.key}`"
+        class="mt-5"
+      >
+        <h5 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">{{ group.title }}</h5>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button
+            v-for="product in group.products"
+            :key="product.typeId"
+            type="button"
+            data-testid="margin-suggestion"
+            class="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-slate-200 transition-colors hover:border-cyan-500/40 hover:text-cyan-300"
+            @click="openType(product.typeId)"
+          >
+            <img :src="getTypeIconUrl(product.typeId, 32)" alt="" class="h-5 w-5 shrink-0" @error="onImageError">
+            {{ product.typeName }}
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Loading state (initial) -->

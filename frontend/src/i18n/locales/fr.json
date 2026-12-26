@@ -2535,6 +2535,8 @@
       "dailyVolume": "Volume quotidien",
       "perUnit": "par unité",
       "selectItem": "Recherchez un item pour analyser sa rentabilité",
+      "suggestionsProjects": "Produits de vos projets actifs",
+      "suggestionsRanking": "Haut du classement Quoi produire",
       "typeLookupFailed": "Le type {typeId} n'a pas pu être consulte. L'analyse n'a pas été lancée.",
       "sellTag": "vente",
       "undercutTag": "sous-enchère",
