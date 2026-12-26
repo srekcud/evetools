@@ -49,10 +49,20 @@ final readonly class ProjectLineFulfillments
         return max($line->getFulfilledQuantity(), min($containerQuantity + $consumedQuantity, $this->requiredOf($line)));
     }
 
-    public function missingPurchasedQuantityOf(IndustryProjectBomLine $line): ?int
+    public function receivedQuantityOf(IndustryProjectBomLine $line): ?int
     {
         $containerQuantity = $this->containerQuantityOf($line);
         if (null === $containerQuantity) {
+            return null;
+        }
+
+        return $containerQuantity + QuantitiesByTypeId::quantityOf($this->consumedQuantitiesByTypeId, $line->getTypeId());
+    }
+
+    public function missingPurchasedQuantityOf(IndustryProjectBomLine $line): ?int
+    {
+        $receivedQuantity = $this->receivedQuantityOf($line);
+        if (null === $receivedQuantity) {
             return null;
         }
 
@@ -63,7 +73,7 @@ final readonly class ProjectLineFulfillments
             }
         }
 
-        return max(0, $purchasedQuantity - $containerQuantity);
+        return max(0, $purchasedQuantity - $receivedQuantity);
     }
 
     public function remainingOf(IndustryProjectBomLine $line): int

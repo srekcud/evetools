@@ -84,7 +84,7 @@ final readonly class ProjectCockpitCalculator
             self::PHASE_CLOSE => [$input->status === ProjectStatus::Completed ? self::SINGLE_STEP : self::NONE, self::SINGLE_STEP],
         ];
         $productionStarted = $this->productionStarted($jobLines);
-        $purchasesToDeliverCount = $productionStarted ? self::NONE : $input->purchasesToDeliverCount;
+        $purchasesToDeliverCount = $input->purchasesToDeliverCount;
         $isSourcingPhase = $input->status === ProjectStatus::InProgress && ($uncoveredMaterials !== [] || $purchasesToDeliverCount > self::NONE) && !$productionStarted;
         $blockedReasons = $this->blockedReasons($input->status, \count($uncoveredMaterials), \count($undeliveredJobs), $isSourcingPhase);
         $unitsLeftToSell = $input->personalUse ? self::NONE : $unitsToSell - $unitsSold;

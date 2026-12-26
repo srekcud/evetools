@@ -29,7 +29,7 @@ final readonly class PurchasesToDeliverBuilder
         $rows = [];
 
         foreach ($project->getBomItems() as $bomLine) {
-            $stockLeft = $fulfillments->containerQuantityOf($bomLine);
+            $stockLeft = $fulfillments->receivedQuantityOf($bomLine);
             foreach ($this->quantityByOriginOf($bomLine) as $originKey => $purchasedQuantity) {
                 ++$purchaseCount;
                 $received = null === $stockLeft ? null : min($purchasedQuantity, $stockLeft);

@@ -631,8 +631,8 @@ final class ProjectCockpitCalculatorTest extends TestCase
         self::assertSame('source_material', $cockpit->nextAction->code);
     }
 
-    #[Group('issue-1175')]
-    public function testOnceProductionHasStartedThePurchasesNoLongerBlockTheJobsNorKeepTheCount(): void
+    #[Group('issue-1714')]
+    public function testOnceProductionHasStartedThePurchasesStillAtTheMarketKeepTheCount(): void
     {
         $cockpit = $this->cockpitOf(ProjectStatus::InProgress, 1, [
             $this->material('line-tritanium', self::TRITANIUM_TYPE_ID, 'Tritanium', 9_000, 9_000),
@@ -640,7 +640,7 @@ final class ProjectCockpitCalculatorTest extends TestCase
             $this->job('line-ishtar', 'final', self::ISHTAR_TYPE_ID, 'Ishtar', 3, 0, 3, 0),
         ], [], 0, true, purchasesToDeliverCount: 2);
 
-        self::assertSame(['launch_job', 0], [$cockpit->nextAction->code, $cockpit->purchasesToDeliverCount]);
+        self::assertSame(['deliver_purchases', 2], [$cockpit->nextAction->code, $cockpit->purchasesToDeliverCount]);
     }
 
     #[Group('issue-1175')]

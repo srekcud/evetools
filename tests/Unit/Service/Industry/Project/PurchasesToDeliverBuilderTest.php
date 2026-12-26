@@ -110,6 +110,37 @@ final class PurchasesToDeliverBuilderTest extends TestCase
         self::assertSame(1, $result->purchaseCount);
     }
 
+    #[Group('issue-1714')]
+    public function testPurchaseConsumedByLaunchedJobsIsNoLongerMissingButStillCounts(): void
+    {
+        $this->buy(self::TRITANIUM, 1_000, self::HUB_STATION);
+        $this->containerHolds([self::TRITANIUM => 0], [self::TRITANIUM => 1_000]);
+
+        $result = $this->deliveries();
+
+        self::assertSame([], $result->rows);
+        self::assertSame(1, $result->purchaseCount);
+    }
+
+    #[Group('issue-1714')]
+    public function testConsumedQuantityAddsToTheContainerBeforeTheRemainderIsListed(): void
+    {
+        $this->buy(self::TRITANIUM, 1_000, self::HUB_STATION);
+        $this->containerHolds([self::TRITANIUM => 200], [self::TRITANIUM => 300]);
+
+        self::assertSame([[self::TRITANIUM, PurchaseOriginKind::Other, self::HUB, 'C-J6MT', 1_000, 500, PurchaseDeliveryState::Partial]], $this->rowsOf($this->deliveries()));
+    }
+
+    #[Group('issue-1714')]
+    public function testConsumedQuantityIsCreditedToJitaBeforeTheOtherOrigin(): void
+    {
+        $line = $this->buy(self::TRITANIUM, 600, self::JITA_STATION);
+        $this->buyOn($line, 400, self::HUB_STATION);
+        $this->containerHolds([self::TRITANIUM => 0], [self::TRITANIUM => 700]);
+
+        self::assertSame([[self::TRITANIUM, PurchaseOriginKind::Other, self::HUB, 'C-J6MT', 400, 300, PurchaseDeliveryState::Partial]], $this->rowsOf($this->deliveries()));
+    }
+
     public function testUnreadableContainerStockIsUnknownNeverDeliveredNorMissing(): void
     {
         $this->buy(self::TRITANIUM, 1_000, self::HUB_STATION);
@@ -232,10 +263,11 @@ final class PurchasesToDeliverBuilderTest extends TestCase
 
     /**
      * @param array<int, int> $quantitiesByTypeId
+     * @param array<int, int> $consumedByTypeId
      */
-    private function containerHolds(array $quantitiesByTypeId): void
+    private function containerHolds(array $quantitiesByTypeId, array $consumedByTypeId = []): void
     {
-        $this->fulfillments = new ProjectLineFulfillments(ContainerStockState::Known, $quantitiesByTypeId);
+        $this->fulfillments = new ProjectLineFulfillments(ContainerStockState::Known, $quantitiesByTypeId, $consumedByTypeId);
     }
 
     private function buy(int $typeId, int $quantity, ?int $locationId): IndustryProjectBomLine

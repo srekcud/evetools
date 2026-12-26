@@ -232,6 +232,35 @@ final class ProjectLineFulfillmentsTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{int, int, int}>
+     */
+    public static function consumedQuantityCases(): iterable
+    {
+        yield 'bought and consumed by launched jobs, container empty' => [0, 1_000, 0];
+        yield 'partly consumed, rest still at the market' => [0, 400, 600];
+        yield 'container and consumption add up' => [200, 300, 500];
+        yield 'container and consumption above the purchases' => [700, 900, 0];
+        yield 'nothing consumed' => [0, 0, 1_000];
+    }
+
+    #[Group('issue-1714')]
+    #[DataProvider('consumedQuantityCases')]
+    public function testMissingPurchasedQuantityCountsWhatLaunchedJobsConsumed(int $containerQuantity, int $consumedQuantity, int $expectedMissing): void
+    {
+        $fulfillments = new ProjectLineFulfillments(ContainerStockState::Known, [self::TRITANIUM => $containerQuantity], [self::TRITANIUM => $consumedQuantity]);
+
+        self::assertSame($expectedMissing, $fulfillments->missingPurchasedQuantityOf($this->purchasedLine([600, 400])));
+    }
+
+    #[Group('issue-1714')]
+    public function testConsumptionOfAnotherTypeDoesNotCoverThePurchase(): void
+    {
+        $fulfillments = new ProjectLineFulfillments(ContainerStockState::Known, [self::TRITANIUM => 0], [self::TRITANIUM + 1 => 1_000]);
+
+        self::assertSame(1_000, $fulfillments->missingPurchasedQuantityOf($this->purchasedLine([600, 400])));
+    }
+
+    /**
      * @param list<int> $purchasedQuantities
      */
     private function purchasedLine(array $purchasedQuantities): IndustryProjectBomLine
