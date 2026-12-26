@@ -8,6 +8,8 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Industry\Application\PlannedProduction;
 use App\Service\Memory\ReadScopeMemory;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 
 final readonly class ProjectJobMaterialNeedsLoader
 {
@@ -16,6 +18,7 @@ final readonly class ProjectJobMaterialNeedsLoader
     public function __construct(
         private IndustryProjectService $projectService,
         private ReadScopeMemory $memory,
+        private LoggerInterface $logger = new NullLogger(),
     ) {
     }
 
@@ -35,7 +38,12 @@ final readonly class ProjectJobMaterialNeedsLoader
         return $this->memory->remember(self::PROJECT_PLANS, $project->getId()->toRfc4122(), function () use ($project): ?PlannedProduction {
             try {
                 return $this->projectService->planOf($project, $project->getOwner());
-            } catch (\RuntimeException) {
+            } catch (\RuntimeException $exception) {
+                $this->logger->warning('The plan of the project could not be computed, its flow is unknown.', [
+                    'projectId' => $project->getId()->toRfc4122(),
+                    'exception' => $exception,
+                ]);
+
                 return null;
             }
         });
