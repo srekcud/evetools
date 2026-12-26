@@ -349,6 +349,7 @@ describe('flow card progress', () => {
         here: null,
         access: null,
         reservedByOthers: [],
+        jobs: [],
       }],
       sales: [],
       project: projectOf(),
