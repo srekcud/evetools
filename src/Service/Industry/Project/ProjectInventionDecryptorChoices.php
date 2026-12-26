@@ -72,7 +72,7 @@ final readonly class ProjectInventionDecryptorChoices
             if (!\array_key_exists($product->getTypeId(), $changes)) {
                 continue;
             }
-            $recipe = $this->inventions->inventionOf($product->getTypeId()) ?? throw new \LogicException(\sprintf('%s has no invention.', $product->getTypeName()));
+            $recipe = $this->inventions->inventionOf($product->getTypeId(), $product->getInventionSourceTypeId()) ?? throw new \LogicException(\sprintf('%s has no invention.', $product->getTypeName()));
             $decryptorTypeId = $changes[$product->getTypeId()];
             $decryptor = null === $decryptorTypeId ? null : $this->decryptors->ofType($decryptorTypeId);
             $outcome = InventionOutcome::of($recipe->baseRuns, $decryptor);
@@ -117,7 +117,7 @@ final readonly class ProjectInventionDecryptorChoices
 
     private function assertCanBeChosen(IndustryProjectProduct $product, ?int $decryptorTypeId): void
     {
-        if (null === $this->inventions->inventionOf($product->getTypeId())) {
+        if (null === $this->inventions->inventionOf($product->getTypeId(), $product->getInventionSourceTypeId())) {
             throw new \InvalidArgumentException(\sprintf('%s has no invention: it has no decryptor.', $product->getTypeName()));
         }
 

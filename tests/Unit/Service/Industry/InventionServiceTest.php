@@ -458,6 +458,73 @@ class InventionServiceTest extends TestCase
         $this->assertSame(['cost' => 187068.0, 'unknownReason' => null], $result);
     }
 
+    private const int RELIC_INTACT = 990_001;
+    private const int RELIC_WRECKED = 990_002;
+
+    private function setupPricedSabreInventionFromRelics(): void
+    {
+        $this->setupPricedSabreInvention(0.25, 10);
+        $this->activityProductRepository->method('findInventionSourcesOf')->with(self::SABRE_BLUEPRINT_ID)->willReturn([
+            $this->createProduct(self::RELIC_INTACT, IndustryActivityType::Invention->value, self::SABRE_BLUEPRINT_ID, 20, 0.25),
+            $this->createProduct(self::RELIC_WRECKED, IndustryActivityType::Invention->value, self::SABRE_BLUEPRINT_ID, 3, 0.25),
+        ]);
+    }
+
+    #[Group('issue-1752')]
+    public function testExpectedCostPerRunOfAProductInventedFromRelicsWithoutAChosenRelicIsUnknownInsteadOfTheRelicWithTheMostRuns(): void
+    {
+        $this->setupPricedSabreInventionFromRelics();
+
+        $result = $this->service->expectedCostPerRun(self::SABRE_TYPE_ID, 30002510);
+
+        $this->assertSame(['cost' => null, 'unknownReason' => 'relic_not_chosen'], $result);
+    }
+
+    #[Group('issue-1752')]
+    public function testExpectedCostPerRunOfAProductInventedFromRelicsUsesTheRunsOfTheChosenRelic(): void
+    {
+        $this->setupPricedSabreInventionFromRelics();
+
+        $result = $this->service->expectedCostPerRun(self::SABRE_TYPE_ID, 30002510, null, null, self::RELIC_WRECKED);
+
+        $this->assertSame(['cost' => 623560.0, 'unknownReason' => null], $result);
+    }
+
+    #[Group('issue-1752')]
+    public function testInventionCostOfAChosenRelicIsTheRunsAndProbabilityOfThatRelic(): void
+    {
+        $this->setupPricedSabreInventionFromRelics();
+
+        $result = $this->service->calculateInventionCost(self::SABRE_TYPE_ID, 30002510, null, 1, null, null, self::RELIC_WRECKED);
+
+        $this->assertSame(3, $result['runs']);
+    }
+
+    #[Group('issue-1752')]
+    public function testInventionCostOfAProductInventedFromRelicsWithoutAChosenRelicIsRefused(): void
+    {
+        $this->setupPricedSabreInventionFromRelics();
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->service->calculateInventionCost(self::SABRE_TYPE_ID, 30002510);
+    }
+
+    #[Group('issue-1752')]
+    public function testExpectedCostPerRunOfAProductInventedFromAT1BlueprintNeedsNoChosenRelic(): void
+    {
+        $this->setupPricedSabreInvention(0.25, 10);
+        $this->activityProductRepository->method('findInventionSourcesOf')->willReturn([
+            $this->createProduct(self::THRASHER_BLUEPRINT_ID, IndustryActivityType::Invention->value, self::SABRE_BLUEPRINT_ID, 10, 0.25),
+        ]);
+        $this->activityProductRepository->method('findOneBy')->with(['typeId' => self::THRASHER_BLUEPRINT_ID, 'activityId' => IndustryActivityType::Manufacturing->value])
+            ->willReturn($this->createProduct(self::THRASHER_BLUEPRINT_ID, IndustryActivityType::Manufacturing->value, 16242, 1));
+
+        $result = $this->service->expectedCostPerRun(self::SABRE_TYPE_ID, 30002510);
+
+        $this->assertSame(['cost' => 187068.0, 'unknownReason' => null], $result);
+    }
+
     #[Group('issue-780')]
     public function testExpectedCostPerRunWithoutAFacilityTaxAsksBothInstallEstimatesWithoutOneAndIsUnknownForIt(): void
     {

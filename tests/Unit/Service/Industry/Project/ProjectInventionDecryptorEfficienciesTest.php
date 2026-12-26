@@ -72,6 +72,27 @@ final class ProjectInventionDecryptorEfficienciesTest extends TestCase
         self::assertSame([[self::HAIL_L, 2, 4], [self::PROTOTYPE_AMMUNITION_L, 7, 14]], $this->efficienciesOf($project));
     }
 
+    #[Group('issue-1752')]
+    public function testTheInventionOfAProductIsAlwaysReadFromTheRelicChosenOnItsLine(): void
+    {
+        $project = $this->projectOf([[self::HAIL_L, 5, 10, null]]);
+        $project->getItems()->first()->setInventionSourceTypeId(990_002);
+        $sourcesRead = [];
+        $inventions = $this->createMock(InventionCatalog::class);
+        $inventions->method('inventionOf')->willReturnCallback(
+            static function (int $typeId, ?int $sourceTypeId = null) use (&$sourcesRead): InventionRecipe {
+                $sourcesRead[] = $sourceTypeId;
+
+                return new InventionRecipe(1_000 + $typeId, null, 0.34, new Runs(10), []);
+            },
+        );
+
+        (new ProjectInventionDecryptorChoices($this->projectService, $inventions, InMemoryDecryptors::ofTheSde()))
+            ->change($project, [self::HAIL_L => InMemoryDecryptors::ATTAINMENT]);
+
+        self::assertSame([990_002], array_values(array_unique($sourcesRead)));
+    }
+
     public function testEveryLineOfTheProductGetsTheEfficienciesOfTheInventedBlueprint(): void
     {
         $project = $this->projectOf([[self::HAIL_L, 5, 10, null], [self::HAIL_L, 3, 6, null]]);

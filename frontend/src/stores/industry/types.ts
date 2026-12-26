@@ -239,7 +239,7 @@ export interface ProfitMarginRelic {
   runs: number
 }
 
-export type InventionUnknownReason = 'missing_invention_probability' | 'missing_market_price' | 'missing_inventor_skills'
+export type InventionUnknownReason = 'missing_invention_probability' | 'missing_market_price' | 'missing_inventor_skills' | 'relic_not_chosen'
 
 export type ProductionCostUnknownReason = InventionUnknownReason | 'missing_material_price' | JobInstallCostUnknownReason
 
