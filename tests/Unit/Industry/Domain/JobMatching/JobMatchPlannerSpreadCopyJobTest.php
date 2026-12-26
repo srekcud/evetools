@@ -208,6 +208,16 @@ final class JobMatchPlannerSpreadCopyJobTest extends TestCase
         self::assertSame([], $plan->unassignedJobs);
     }
 
+    public function testACopyJobLargerThanTheOnlyCopyLineFillsItAndLeavesTheExcessFree(): void
+    {
+        $line = new CandidateLine(self::PROJECT_A.'-line-01', self::PROJECT_A, 3);
+
+        $plan = $this->planAllPairs([$this->projectA()], [$line], [$this->spreadableJob(self::SECOND_COPY_JOB, 5)]);
+
+        self::assertSame([self::PROJECT_A.'-line-01' => [self::SECOND_COPY_JOB, 3, []]], $this->assignmentsByLine($plan));
+        self::assertSame([], $plan->unassignedJobs);
+    }
+
     public function testTheLinesWithTheBestStaticScoreAreFilledFirstWhateverTheirId(): void
     {
         $lines = [
