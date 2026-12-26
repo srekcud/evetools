@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\IndustryProjectJobMatch;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Industry\Domain\Plan;
@@ -118,6 +119,61 @@ final class UnclaimedStockLinesTest extends TestCase
         $unclaimed = (new UnclaimedStockLines($containerFulfillment, $contributions))->of($project);
 
         self::assertSame([[self::TRITANIUM_TYPE_ID, 30]], array_map(static fn (UnclaimedStockLine $line): array => [$line->typeId, $line->quantity], $unclaimed));
+    }
+
+    #[Group('issue-1748')]
+    public function testOutputOfTheLinkedJobsOfAComponentLineIsNotUnclaimedStock(): void
+    {
+        [$lines, $project] = $this->componentLineProject(4, 120);
+
+        self::assertSame([], $lines->of($project));
+    }
+
+    #[Group('issue-1748')]
+    public function testOnlyTheStockBeyondTheOutputOfTheLinkedJobsIsUnclaimed(): void
+    {
+        [$lines, $project] = $this->componentLineProject(2, 100);
+
+        $unclaimed = $lines->of($project);
+
+        self::assertSame([[self::HAMMERHEAD_TYPE_ID, 40]], array_map(static fn (UnclaimedStockLine $line): array => [$line->typeId, $line->quantity], $unclaimed));
+    }
+
+    #[Group('issue-1748')]
+    public function testComponentLineWithoutLinkedJobsStillListsItsContainerStock(): void
+    {
+        [$lines, $project] = $this->componentLineProject(0, 100);
+
+        $unclaimed = $lines->of($project);
+
+        self::assertSame([[self::HAMMERHEAD_TYPE_ID, 100]], array_map(static fn (UnclaimedStockLine $line): array => [$line->typeId, $line->quantity], $unclaimed));
+    }
+
+    /**
+     * @return array{UnclaimedStockLines, IndustryProject}
+     */
+    private function componentLineProject(int $linkedRuns, int $containerQuantity): array
+    {
+        $project = (new IndustryProject())->setOwner(new User())->setStatus(ProjectStatus::InProgress);
+        $component = (new IndustryProjectBomLine())
+            ->setTypeId(self::HAMMERHEAD_TYPE_ID)
+            ->setTypeName('Hammerhead II')
+            ->setRequiredQuantity(120)
+            ->setRuns(4)
+            ->setIsJob(true)
+            ->setJobGroup('component')
+            ->setActivityType('reaction');
+        $project->addBomItem($component);
+        if ($linkedRuns > 0) {
+            $component->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(1)->setRuns($linkedRuns)->setStatus('delivered'));
+        }
+
+        $containerFulfillment = $this->createStub(ProjectContainerFulfillment::class);
+        $containerFulfillment->method('of')->willReturn(new ProjectLineFulfillments(ContainerStockState::Known, [self::HAMMERHEAD_TYPE_ID => $containerQuantity]));
+        $contributions = $this->createStub(IndustryProjectContributionRepository::class);
+        $contributions->method('sumClaimedMaterialQuantityByLine')->willReturn([]);
+
+        return [new UnclaimedStockLines($containerFulfillment, $contributions), $project];
     }
 
     /**

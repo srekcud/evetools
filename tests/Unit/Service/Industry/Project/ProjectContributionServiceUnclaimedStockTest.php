@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
@@ -157,6 +158,59 @@ final class ProjectContributionServiceUnclaimedStockTest extends TestCase
         $contribution = $this->service->donateUnclaimedStock($this->project->getOwnerParticipant(), $this->line, 30, $this->owner);
 
         $this->assertSame(0.0, $contribution->getEstimatedValue());
+    }
+
+    #[Group('issue-1748')]
+    public function testAllocationOnAWorkedComponentLineNeverRebuildsTheBom(): void
+    {
+        $projectService = $this->createMock(IndustryProjectService::class);
+        $projectService->expects($this->never())->method('buildBom');
+        $service = $this->serviceWith($projectService);
+        $component = $this->componentLine();
+        $component->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(1)->setRuns(2)->setStatus('delivered'));
+
+        $contribution = $service->donateUnclaimedStock($this->project->getOwnerParticipant(), $component, 10, $this->owner);
+
+        $this->assertSame([ContributionStatus::Approved, 10], [$contribution->getStatus(), $component->getFulfilledQuantity()]);
+    }
+
+    #[Group('issue-1748')]
+    public function testAllocationOnAnUnworkedComponentLineStillRebuildsTheBom(): void
+    {
+        $projectService = $this->createMock(IndustryProjectService::class);
+        $projectService->expects($this->once())->method('buildBom');
+        $service = $this->serviceWith($projectService);
+
+        $service->donateUnclaimedStock($this->project->getOwnerParticipant(), $this->componentLine(), 10, $this->owner);
+    }
+
+    private function serviceWith(IndustryProjectService $projectService): ProjectContributionService
+    {
+        $this->entityManager->method('wrapInTransaction')->willReturnCallback(static fn (callable $work): mixed => $work());
+
+        return new ProjectContributionService(
+            $this->createMock(IndustryProjectContributionRepository::class),
+            $this->entityManager,
+            $this->jitaMarket,
+            $this->createStub(LineReservationService::class),
+            $projectService,
+            $this->paidPurchases,
+        );
+    }
+
+    private function componentLine(): IndustryProjectBomLine
+    {
+        $component = (new IndustryProjectBomLine())
+            ->setTypeId(11478)
+            ->setTypeName('R.A.M.- Starship Tech')
+            ->setRequiredQuantity(100)
+            ->setRuns(4)
+            ->setIsJob(true)
+            ->setJobGroup('component')
+            ->setActivityType('manufacturing');
+        $this->project->addBomItem($component);
+
+        return $component;
     }
 
     public function testAllocationOnAJobLineIsRefused(): void
