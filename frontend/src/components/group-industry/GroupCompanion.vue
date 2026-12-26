@@ -18,9 +18,11 @@ import CompanionTransportPane from './CompanionTransportPane.vue'
 import { ACTIVITY_STYLES } from './companionActivityStyles'
 import {
   COMPANION_PANES,
+  SUPPLIES_SECTION,
   recallCollapsedSections,
   rememberCollapsedSections,
   type CompanionPane,
+  type CompanionSection,
   type CompanionSectionKey,
 } from './companionCollapsedSections'
 import { jobElapsedShareOf } from './jobDisplayState'
@@ -76,17 +78,17 @@ const activePane = ref<CompanionPane>(props.tasks.solo ? 'mine' : 'free')
 const copyState = ref<CopyState>('idle')
 let copyResetTimer: ReturnType<typeof setTimeout> | null = null
 
-function sectionKeyOf(pane: CompanionPane, group: ActivityGroup): CompanionSectionKey {
-  return `${pane}:${group}`
+function sectionKeyOf(pane: CompanionPane, section: CompanionSection): CompanionSectionKey {
+  return `${pane}:${section}`
 }
 
-function isOpen(pane: CompanionPane, group: ActivityGroup): boolean {
-  return !collapsedSections.value.includes(sectionKeyOf(pane, group))
+function isOpen(pane: CompanionPane, section: CompanionSection): boolean {
+  return !collapsedSections.value.includes(sectionKeyOf(pane, section))
 }
 
-function toggleSection(pane: CompanionPane, group: ActivityGroup): void {
-  const key = sectionKeyOf(pane, group)
-  collapsedSections.value = isOpen(pane, group)
+function toggleSection(pane: CompanionPane, section: CompanionSection): void {
+  const key = sectionKeyOf(pane, section)
+  collapsedSections.value = isOpen(pane, section)
     ? [...collapsedSections.value, key]
     : collapsedSections.value.filter(collapsed => collapsed !== key)
   rememberCollapsedSections(collapsedSections.value)
@@ -664,11 +666,8 @@ function unknownReasonText(output: JobLocation): string | null {
         <div v-show="activePane === 'mine'" data-testid="companion-pane-mine" class="flex flex-col gap-2">
           <p v-if="toDeliverCount === 0" class="text-xs text-slate-500">{{ t('groupIndustry.companion.emptyMine') }}</p>
           <section v-if="tasks.supplies.length > 0" data-testid="companion-supplies" class="flex flex-col gap-1">
-            <h2 class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-cyan-300">
-              {{ t('groupIndustry.companion.supply.title') }}
-              <span class="font-mono font-normal text-slate-400">{{ tasks.supplies.length }}</span>
-            </h2>
-            <ul class="flex flex-col gap-1">
+            <CompanionGroupHeader pane="mine" :group="SUPPLIES_SECTION" :count="tasks.supplies.length" :open="isOpen('mine', SUPPLIES_SECTION)" @toggle="toggleSection('mine', SUPPLIES_SECTION)" />
+            <ul v-if="isOpen('mine', SUPPLIES_SECTION)" class="flex flex-col gap-1">
               <li
                 v-for="supply in tasks.supplies"
                 :key="supply.item.id"

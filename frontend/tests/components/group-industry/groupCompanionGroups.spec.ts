@@ -145,6 +145,37 @@ describe('GroupCompanion activity groups', () => {
     })
   })
 
+  it('folds the supplies from my stock like the other sections, keeps its count and remembers it across mounts', async () => {
+    const supplies = [
+      { item: materialLine(7), quantity: 40, locationName: null, systemName: null, here: false },
+      { item: materialLine(8), quantity: 10, locationName: null, systemName: null, here: false },
+    ]
+    const tasks = companionTasksOf({ supplies, mine: [{ item: materialLine(5), quantity: 2 }] })
+    const wrapper = mountCompanion(tasks)
+    const supplyToggle = '[data-testid="companion-toggle-mine-supplies"]'
+
+    const beforeClick = { expanded: wrapper.get(supplyToggle).attributes('aria-expanded'), rows: wrapper.findAll('[data-testid="companion-supply"]').length, header: headerOf(wrapper, 'companion-toggle-mine-supplies') }
+    await wrapper.get(supplyToggle).trigger('click')
+    const afterClick = {
+      expanded: wrapper.get(supplyToggle).attributes('aria-expanded'),
+      rows: wrapper.findAll('[data-testid="companion-supply"]').length,
+      header: headerOf(wrapper, 'companion-toggle-mine-supplies'),
+      neighbour: linesIn(wrapper, 'companion-group-mine-material', MINE_LINE),
+      stored: localStorage.getItem(COMPANION_COLLAPSED_STORAGE_KEY),
+    }
+    const remounted = mountCompanion(tasks)
+    const afterRemount = { rows: remounted.findAll('[data-testid="companion-supply"]').length, neighbour: linesIn(remounted, 'companion-group-mine-material', MINE_LINE) }
+    await wrapper.get(supplyToggle).trigger('click')
+
+    expect({ beforeClick, afterClick, afterRemount, reopened: wrapper.findAll('[data-testid="companion-supply"]').length, stored: localStorage.getItem(COMPANION_COLLAPSED_STORAGE_KEY) }).toEqual({
+      beforeClick: { expanded: 'true', rows: 2, header: ['Supplies from my stock', '2'] },
+      afterClick: { expanded: 'false', rows: 0, header: ['Supplies from my stock', '2'], neighbour: 1, stored: '["mine:supplies"]' },
+      afterRemount: { rows: 0, neighbour: 1 },
+      reopened: 2,
+      stored: '[]',
+    })
+  })
+
   it('stays open and keeps working when the browser refuses access to the storage', async () => {
     const getItem = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('denied') })
     const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('denied') })
