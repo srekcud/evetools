@@ -18,6 +18,7 @@ use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Service\Industry\Project\CreateProjectData;
 use App\Service\Industry\Project\IndustryProjectService;
+use App\Service\Industry\Project\PastedEfficiencyInventionDecryptor;
 use App\Service\Industry\Project\ProjectProducerCharacters;
 use App\Service\Industry\Project\ProjectSellStructures;
 use App\Service\Industry\IndustryBlacklistService;
@@ -46,6 +47,7 @@ class CreateProjectProcessor implements ProcessorInterface
         private readonly SellerSalesFeesResolver $salesFeesResolver,
         private readonly IndustryProjectTemplateRepository $templateRepository,
         private readonly ProjectSellStructures $sellStructures,
+        private readonly PastedEfficiencyInventionDecryptor $pastedEfficiencyDecryptor,
     ) {
     }
 
@@ -84,10 +86,12 @@ class CreateProjectProcessor implements ProcessorInterface
 
         $template = $this->resolveVisibleTemplate($user, $data->templateId);
 
+        $excludesInvention = $data->excludesInvention ?? $template?->isExcludesInvention() ?? $user->isIndustryExcludeInvention();
+
         try {
             $projectData = new CreateProjectData(
                 name: $data->name ?? '',
-                items: $data->items,
+                items: $this->pastedEfficiencyDecryptor->resolve($user, $data->items, $excludesInvention),
                 blacklistGroupIds: $resolvedGroupIds,
                 blacklistTypeIds: $blacklistTypeIds,
                 containerNames: $data->containerNames,
@@ -99,7 +103,7 @@ class CreateProjectProcessor implements ProcessorInterface
                 acceptsOutsideFavoriteSystem: $data->acceptsOutsideFavoriteSystem,
                 minimumOutsideSaving: $data->minimumOutsideSaving,
                 template: $template,
-                excludesInvention: $data->excludesInvention ?? $template?->isExcludesInvention() ?? $user->isIndustryExcludeInvention(),
+                excludesInvention: $excludesInvention,
                 producerCharacterIds: null === $data->producerCharacterIds ? null : ProjectProducerCharacters::chooseAmongTheCharactersOf($user, $data->producerCharacterIds),
                 sellStructure: null === $data->sellStructureId ? $this->sellStructures->defaultFor($user) : $this->sellStructures->choose($user, $data->sellStructureId),
             );

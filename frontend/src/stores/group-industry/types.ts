@@ -942,6 +942,7 @@ export interface ProjectInventionProduct {
   te: number
   selectedDecryptorTypeId: number | null
   planningFallback: InventionPlanningFallback
+  ignoredEfficiency?: { me: number, te: number, keptMe: number, keptTe: number } | null
   invention: {
     baseProbability: number | null
     unknownReason: InventionUnknownReason | null

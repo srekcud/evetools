@@ -139,6 +139,59 @@ final class ProjectInventionComparatorTest extends TestCase
         self::assertSame([990_002, null], [$relicTypeId, $entries[0]['invention']['unknownReason']]);
     }
 
+    #[Group('issue-1576')]
+    public function testEntryReportsTheEfficienciesIgnoredOfTheFirstLineAndTheOnesKept(): void
+    {
+        $project = $this->projectOf([
+            [self::HAMMERHEAD_II, 'Hammerhead II', 50, 2, 4],
+            [self::ISHTAR, 'Ishtar', 2, 3, 6],
+        ]);
+        $project->getItems()->first()->setIgnoredMeLevel(5)->setIgnoredTeLevel(10);
+        $this->settings->method('findOneBy')->willReturn(null);
+        $this->profitMargin->method('analyzeInvention')->willReturnCallback(
+            fn (int $typeId): array => $this->analysisOf($typeId, []),
+        );
+
+        $entries = $this->comparator([self::HAMMERHEAD_II, self::ISHTAR])->compare($project, null);
+
+        self::assertSame(['me' => 5, 'te' => 10, 'keptMe' => 2, 'keptTe' => 4], $entries[0]['ignoredEfficiency']);
+        self::assertArrayHasKey('ignoredEfficiency', $entries[1]);
+        self::assertNull($entries[1]['ignoredEfficiency']);
+    }
+
+    #[Group('issue-1576')]
+    public function testEfficienciesIgnoredAreReadOnTheFirstLineOfTheProductOnly(): void
+    {
+        $project = $this->projectOf([
+            [self::HAMMERHEAD_II, 'Hammerhead II', 3, 2, 4],
+            [self::ISHTAR, 'Ishtar', 2, 4, 8],
+            [self::HAMMERHEAD_II, 'Hammerhead II', 7, 2, 4],
+        ]);
+        $project->getItems()->last()->setIgnoredMeLevel(5)->setIgnoredTeLevel(10);
+        $this->settings->method('findOneBy')->willReturn(null);
+        $this->profitMargin->method('analyzeInvention')->willReturnCallback(
+            fn (int $typeId): array => $this->analysisOf($typeId, []),
+        );
+
+        $entries = $this->comparator([self::ISHTAR, self::HAMMERHEAD_II])->compare($project, null);
+
+        self::assertSame([self::HAMMERHEAD_II, self::ISHTAR], array_column($entries, 'typeId'));
+        self::assertArrayHasKey('ignoredEfficiency', $entries[0]);
+        self::assertNull($entries[0]['ignoredEfficiency']);
+    }
+
+    #[Group('issue-1576')]
+    public function testProductOfARelicNotChosenReportsNoEfficiencyIgnored(): void
+    {
+        $project = $this->projectOf([[self::HECATE, 'Hecate', 10, 2, 4]]);
+        $this->settings->method('findOneBy')->willReturn(null);
+
+        $entries = $this->comparator([self::HECATE], [self::HECATE => [990_001, 990_002]])->compare($project, null);
+
+        self::assertArrayHasKey('ignoredEfficiency', $entries[0]);
+        self::assertNull($entries[0]['ignoredEfficiency']);
+    }
+
     public function testFavoriteSystemsOfTheOwnerAndNoInventorAreForwardedToTheAnalysis(): void
     {
         $project = $this->projectOf([[self::HAMMERHEAD_II, 'Hammerhead II', 50, 2, 4]]);
@@ -180,6 +233,7 @@ final class ProjectInventionComparatorTest extends TestCase
                     'te' => 4,
                     'selectedDecryptorTypeId' => null,
                     'planningFallback' => 'no_inventor',
+                    'ignoredEfficiency' => null,
                     'invention' => [
                         'baseProbability' => 0.34,
                         'unknownReason' => null,

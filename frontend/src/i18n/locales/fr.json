@@ -4765,6 +4765,7 @@
       "title": "Invention · choix du décrypteur",
       "units": "{count} unité | {count} unités",
       "efficiency": "ME {me} · TE {te}",
+      "ignoredEfficiency": "ME {me} / TE {te} saisis ignorés : aucun décrypteur ne les donne, la fabrication suit le BPC inventé (ME {keptMe} / TE {keptTe}).",
       "copyEfficiency": "ME / TE de la copie",
       "attempt": "tentative",
       "cheapest": "Le moins cher",

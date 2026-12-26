@@ -169,6 +169,98 @@ final class ProjectInventionDecryptorChoicesTest extends TestCase
         self::assertSame([InMemoryDecryptors::ATTAINMENT, InMemoryDecryptors::ATTAINMENT], $choices);
     }
 
+    #[Group('issue-1576')]
+    public function testChoosingADecryptorReplacesTheEfficienciesIgnoredOfTheProductAndLeavesTheOtherProductsAlone(): void
+    {
+        $project = $this->projectOf();
+        $this->givenAGap($project, self::HAIL_L, 5, 10);
+        $this->givenAGap($project, self::PROTOTYPE_AMMUNITION_L, 7, 14);
+
+        $this->choices()->change($project, [self::HAIL_L => InMemoryDecryptors::ATTAINMENT]);
+
+        self::assertSame([null, null], $this->gapOf($project, self::HAIL_L));
+        self::assertSame([7, 14], $this->gapOf($project, self::PROTOTYPE_AMMUNITION_L));
+    }
+
+    #[Group('issue-1576')]
+    public function testRemovingTheChoiceAlsoReplacesTheEfficienciesIgnoredOfTheProduct(): void
+    {
+        $project = $this->projectOf([self::HAIL_L => InMemoryDecryptors::ATTAINMENT]);
+        $this->givenAGap($project, self::HAIL_L, 5, 10);
+
+        $this->choices()->change($project, [self::HAIL_L => null]);
+
+        self::assertSame([null, null], $this->gapOf($project, self::HAIL_L));
+    }
+
+    #[Group('issue-1576')]
+    public function testTwoItemsOfTheSameProductAllLoseTheirEfficienciesIgnored(): void
+    {
+        $project = $this->projectOf();
+        $project->addItem((new IndustryProjectProduct())->setTypeId(self::HAIL_L)->setTypeName('Hail L')->setRuns(5)->setIgnoredMeLevel(6)->setIgnoredTeLevel(12));
+        $this->givenAGap($project, self::HAIL_L, 5, 10);
+
+        $this->choices()->change($project, [self::HAIL_L => InMemoryDecryptors::AUGMENTATION]);
+
+        $gaps = [];
+        foreach ($project->getItems() as $item) {
+            if (self::HAIL_L === $item->getTypeId()) {
+                $gaps[] = [$item->getIgnoredMeLevel(), $item->getIgnoredTeLevel()];
+            }
+        }
+        self::assertSame([[null, null], [null, null]], $gaps);
+    }
+
+    #[Group('issue-1576')]
+    public function testBomThatRefusesTheChangeRestoresTheEfficienciesIgnored(): void
+    {
+        $project = $this->projectOf();
+        $this->givenAGap($project, self::HAIL_L, 5, 10);
+        $this->projectService->method('buildBom')->willThrowException(new \RuntimeException('A worked line would disappear.'));
+
+        try {
+            $this->choices()->change($project, [self::HAIL_L => InMemoryDecryptors::ATTAINMENT]);
+            self::fail('A BOM that refuses the change makes the change fail.');
+        } catch (\InvalidArgumentException) {
+            self::assertSame([5, 10], $this->gapOf($project, self::HAIL_L));
+            self::assertSame([], $project->inventionDecryptorsByProductTypeId());
+        }
+    }
+
+    #[Group('issue-1576')]
+    public function testChoiceRefusedBeforeAnyChangeLeavesTheEfficienciesIgnored(): void
+    {
+        $project = $this->projectOf();
+        $this->givenAGap($project, self::HAIL_L, 5, 10);
+
+        try {
+            $this->choices()->change($project, [self::HAIL_L => InMemoryDecryptors::ATTAINMENT, self::RIFTER => InMemoryDecryptors::AUGMENTATION]);
+            self::fail('A product without invention is refused.');
+        } catch (\InvalidArgumentException) {
+            self::assertSame([5, 10], $this->gapOf($project, self::HAIL_L));
+        }
+    }
+
+    private function givenAGap(IndustryProject $project, int $typeId, int $ignoredMeLevel, int $ignoredTeLevel): void
+    {
+        foreach ($project->getItems() as $item) {
+            if ($typeId === $item->getTypeId()) {
+                $item->setIgnoredMeLevel($ignoredMeLevel)->setIgnoredTeLevel($ignoredTeLevel);
+            }
+        }
+    }
+
+    private function gapOf(IndustryProject $project, int $typeId): array
+    {
+        foreach ($project->getItems() as $item) {
+            if ($typeId === $item->getTypeId()) {
+                return [$item->getIgnoredMeLevel(), $item->getIgnoredTeLevel()];
+            }
+        }
+
+        throw new \LogicException('No such item.');
+    }
+
     private function choices(): ProjectInventionDecryptorChoices
     {
         $inventions = $this->createStub(InventionCatalog::class);

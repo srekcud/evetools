@@ -34,7 +34,7 @@ Where the numbers come from: [job cost](/help?page=calculations/job-cost), [weig
 
 Above the results, click "Create project". You land on "Projects" with the "New Group Project" window already filled in (the title says "Group" even for a project you run alone). You can also open "Projects" and click "New Project".
 
-1. In the items table, check the product, "ME", "TE" and "Runs". The ME comes from the analysis. With a decryptor, ME and TE are those of the BPC it gives (2 and 4 plus its modifiers) and the server applies them; without one, fix them if your T2 BPC is different.
+1. In the items table, check the product, "ME", "TE" and "Runs". The ME comes from the analysis. With a decryptor, ME and TE are those of the BPC it gives (2 and 4 plus its modifiers) and the server applies them; without one, if the ME and TE you type match what a decryptor gives, the server picks that decryptor (the cheapest to invent if several match); otherwise it aligns the item on the BPC invented without decryptor (ME 2 and TE 4) and the "Invention" tab reports the ME and TE ignored. With "Exclude invention", the ME and TE you type are kept.
 2. "Name" is optional.
 3. "Private project" is ticked by default: the project does not appear in the corporation's discovery list. Leave it that way if you work alone.
 4. "Personal use (not sold)": tick it only if you will not sell. The project then shows a cost per unit instead of the profit, and this choice cannot be changed after creation.
