@@ -59,6 +59,49 @@ final class GroupUnclaimedStockApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(400);
     }
 
+    #[Group('issue-1771')]
+    public function testAcceptedMemberIsRefusedTheOwnerAllocateAll(): void
+    {
+        $this->client->loginUser($this->member, 'api');
+        $this->request('POST', $this->allocateAllUri(), ['mode' => 'donate']);
+
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    #[Group('issue-1771')]
+    public function testOutsiderIsRefusedTheOwnerAllocateAll(): void
+    {
+        $this->client->loginUser($this->outsider, 'api');
+        $this->request('POST', $this->allocateAllUri(), ['mode' => 'donate']);
+
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    #[Group('issue-1771')]
+    public function testOwnerAllocateAllWithoutAKnownContainerStockIsABadRequestAndNothingIsStored(): void
+    {
+        $this->client->loginUser($this->owner, 'api');
+        $this->request('POST', $this->allocateAllUri(), ['mode' => 'donate']);
+
+        self::assertResponseStatusCodeSame(400);
+        self::assertSame(0, $this->storedFulfilledQuantityOfLine());
+    }
+
+    #[Group('issue-1771')]
+    public function testAllocateAllWithAnUnknownModeIsRejectedByValidation(): void
+    {
+        $this->client->loginUser($this->owner, 'api');
+        $this->request('POST', $this->allocateAllUri(), ['mode' => 'gift']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertContains('mode', $this->violatedPaths());
+    }
+
+    private function allocateAllUri(): string
+    {
+        return $this->projectUri($this->ishtarBatch).'/unclaimed-stock/allocations';
+    }
+
     private function allocationUri(): string
     {
         return $this->projectUri($this->ishtarBatch).'/contributions/unclaimed-stock';

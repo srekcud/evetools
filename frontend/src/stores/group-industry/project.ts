@@ -3,6 +3,8 @@ import { ref, computed } from 'vue'
 import { apiRequest } from '@/services/api'
 import { createSharedInFlightReads, type SharedReadOptions } from './sharedInFlightReads'
 import type {
+  AllocateAllUnclaimedStockInput,
+  AllocateAllUnclaimedStockResult,
   AllocateUnclaimedStockInput,
   GroupMember,
   GroupProject,
@@ -310,6 +312,15 @@ export const useGroupProjectStore = defineStore('group-project', () => {
     await fetchBom(projectId)
   }
 
+  async function allocateAllUnclaimedStock(projectId: string, input: AllocateAllUnclaimedStockInput): Promise<AllocateAllUnclaimedStockResult> {
+    const result = await apiRequest<AllocateAllUnclaimedStockResult>(`/industry/projects/${projectId}/unclaimed-stock/allocations`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    })
+    await fetchBom(projectId)
+    return result
+  }
+
   async function deletePurchase(projectId: string, purchaseId: string): Promise<void> {
     await apiRequest(`/industry/projects/${projectId}/purchases/${purchaseId}`, { method: 'DELETE' })
     await fetchBom(projectId)
@@ -362,6 +373,7 @@ export const useGroupProjectStore = defineStore('group-project', () => {
     releaseLine,
     fetchMembers,
     allocateUnclaimedStock,
+    allocateAllUnclaimedStock,
     clearError,
   }
 })
