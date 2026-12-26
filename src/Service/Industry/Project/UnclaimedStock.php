@@ -28,7 +28,7 @@ final readonly class UnclaimedStock
 
     public static function ofLine(IndustryProject $project, IndustryProjectBomLine $line, ProjectLineFulfillments $fulfillments, int $claimedQuantity): ?int
     {
-        if (!\in_array($project->getStatus(), [ProjectStatus::InProgress, ProjectStatus::Selling], true)) {
+        if (!\in_array($project->getStatus(), [ProjectStatus::InProgress, ProjectStatus::Selling], true) || !$project->hasUnclaimedStock()) {
             return null;
         }
 

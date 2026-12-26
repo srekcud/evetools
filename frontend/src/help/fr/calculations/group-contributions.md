@@ -130,7 +130,7 @@ Une donnée manquante rend le résultat **inconnu**, jamais 0. Un montant inconn
 |---|---|---|
 | Prix Jita d'un matériau au dépôt | La contribution est refusée | « No market price for type N: no Jita price for the deposit day. » |
 | Coût ESI d'un job lié | Valeur du « Job Install » inconnue, donc coût total, marge et **tous** les payouts inconnus, pas seulement celui de l'installateur | « Un apport approuvé n'a pas de prix connu : … » ; virements : « Un coût est inconnu ou le coût total est nul : … » |
-| Stock en container non réclamé | Coût total, point mort, coût unitaire, marge et **tous** les payouts inconnus, virements indisponibles | Un message qui liste les lignes qui portent encore du stock non réclamé ; virements : « Du stock en container n'est pas encore réclamé : … » |
+| Stock en container non réclamé (projet de groupe seulement) | Coût total, point mort, coût unitaire, marge et **tous** les payouts inconnus, virements indisponibles | Un message qui liste les lignes qui portent encore du stock non réclamé ; virements : « Du stock en container n'est pas encore réclamé : … » |
 | Aucune vente | Revenu net, marge, payouts inconnus | « En attente des ventes » |
 | Frais du projet, avec une vente au marché | Revenu net, marge, payouts inconnus | « Répartition impossible : … » (voir Pièges) ; virements : « Le courtage ou la taxe de vente du projet est inconnu : … » |
 | Frais d'un contrat rattaché, absents du journal wallet | Revenu net, marge, payouts inconnus | Comme la ligne précédente |
@@ -140,6 +140,7 @@ Une donnée manquante rend le résultat **inconnu**, jamais 0. Un montant inconn
 
 ## Pièges
 
+- **Seul sur un projet, le stock en container n'est jamais « non réclamé ».** Il est à vous : ni message, ni badge, ni boutons « Attribuer » ou « Donner », et il n'entre pas dans le coût du projet. Le coût ne compte que ce que vous avez déclaré (achats, jobs, « J'ai fourni »), donc le coût total, le point mort et la marge s'affichent dès que les autres chiffres sont connus. Quand quelqu'un rejoint le projet, le stock qui reste dans les containers devient non réclamé et doit être assigné ou donné.
 - **Une vente enregistrée sans vendeur est comptée chez celui qui l'enregistre.** Chaque participant n'enregistre que pour ses propres personnages. Une vente sans vendeur est comptée comme détenue par la personne qui l'a enregistrée.
 - **Projet seul : « J'ai fourni » puis un achat lié comptent deux fois.** Sur une même ligne, la contribution déclarée (au prix Jita) et celle de l'achat (au prix payé) sont toutes deux approuvées et toutes deux dans le coût. En groupe, un relecteur rejette la déclarée (« Doublon avec un apport ESI », « Reject »). Seul sur le projet, l'onglet « Contributions » est masqué et ce bouton n'est pas accessible : le seul moyen de retirer le doublon est de supprimer l'achat dans « Achats ».
 - **Courtage et taxe du projet s'appliquent à tout le revenu du marché**, aux taux copiés du propriétaire, quel que soit le vendeur, ses compétences ou le type de vente (une vente à un ordre d'achat ne paie pas de courtage en jeu).

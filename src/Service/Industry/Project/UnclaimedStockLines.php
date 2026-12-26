@@ -21,7 +21,7 @@ class UnclaimedStockLines
      */
     public function of(IndustryProject $project): array
     {
-        if (!\in_array($project->getStatus(), [ProjectStatus::InProgress, ProjectStatus::Selling], true)) {
+        if (!\in_array($project->getStatus(), [ProjectStatus::InProgress, ProjectStatus::Selling], true) || !$project->hasUnclaimedStock()) {
             return [];
         }
 

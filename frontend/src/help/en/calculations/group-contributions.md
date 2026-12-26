@@ -130,7 +130,7 @@ Missing data makes the result **unknown**, never 0. An unknown amount shows as "
 |---|---|---|
 | Jita price of a material at submission | The contribution is refused | "No market price for type N: no Jita price for the deposit day." |
 | ESI cost of a linked job | "Job Install" value unknown, so total cost, margin and **every** payout unknown, not only the installer's | "An approved contribution has no known price: …"; transfers: "A cost is unknown or the total cost is zero: …" |
-| Container stock not yet claimed | Total cost, break-even, cost per unit, margin and **every** payout unknown, transfers unavailable | A notice listing the lines still holding unclaimed stock; transfers: "Container stock is still unclaimed: …" |
+| Container stock not yet claimed (group project only) | Total cost, break-even, cost per unit, margin and **every** payout unknown, transfers unavailable | A notice listing the lines still holding unclaimed stock; transfers: "Container stock is still unclaimed: …" |
 | No sale | Net revenue, margin, payouts unknown | "Awaiting sales" |
 | Project fees, with a market sale | Net revenue, margin, payouts unknown | "Undistributable distribution: …" (see Traps); transfers: "The broker fee or the sales tax of the project is unknown: …" |
 | Fees of an attached contract, missing from the wallet journal | Net revenue, margin, payouts unknown | Same as the row above |
@@ -140,6 +140,7 @@ Missing data makes the result **unknown**, never 0. An unknown amount shows as "
 
 ## Traps
 
+- **Alone on a project, container stock is never "unclaimed".** It is yours: no notice, no badge, no "Assign" or "Donate" buttons, and it does not enter the project cost. The cost only counts what you declared (purchases, jobs, "I supplied it"), so the total cost, break-even and margin are shown as soon as every other figure is known. When someone else joins the project, the stock still sitting in the containers becomes unclaimed and has to be assigned or donated.
 - **A sale recorded without a seller is counted for whoever records it.** Each participant records sales for their own characters only. A sale without a seller is counted as held by the person who recorded it.
 - **Alone on a project: "I supplied it" then a linked purchase count twice.** On the same line, the declared contribution (at the Jita price) and the purchase's (at the paid price) are both approved and both in the cost. In a group, a reviewer rejects the declared one ("Duplicate of an ESI contribution", "Reject"). Alone on the project, the "Contributions" tab is hidden and that button cannot be reached: the only way to remove the duplicate is to delete the purchase in "Purchases".
 - **The project's broker fee and sales tax apply to all market revenue**, at the rates copied from the owner, whoever the seller is, whatever their skills or the kind of sale (a sale to a buy order pays no broker fee in game).
