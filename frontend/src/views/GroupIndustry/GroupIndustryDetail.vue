@@ -98,7 +98,7 @@ import { flowStateSummary, readFlowCollapsed, writeFlowCollapsed } from './flowC
 import { isMultiStation, showsTransportSection } from './transportSection'
 import { readTransportCollapsed, writeTransportCollapsed } from './transportCollapse'
 import { isSourcingCollapsed, isSourcingComplete, readSourcingOverride, writeSourcingOverride, type SourcingOverride } from './sourcingCollapse'
-import { refreshesWithSettlementBlock, type GroupProjectRefresh } from './groupProjectRefreshes'
+import { EVERY_FLOW_READ, flowReadsFor, refreshesWithSettlementBlock, type FlowRead, type GroupProjectRefresh } from './groupProjectRefreshes'
 import { useFlash } from '@/composables/useUpdateFlash'
 import { useCoalescedGroupProjectEvents } from '@/composables/useCoalescedGroupProjectEvents'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
@@ -313,25 +313,27 @@ const transportShown = computed(() => (
   && isMultiStation(stationQuantitiesStore.quantities)
 ))
 
-function refreshFlow(id: string, alreadyRefreshed: { sales?: boolean; distribution?: boolean } = {}): Promise<void>[] {
+function refreshFlow(id: string, reads: FlowRead[] = EVERY_FLOW_READ): Promise<void>[] {
   if (!secondaryReadsStarted) return []
-  return readFlow(id, alreadyRefreshed)
+  return readFlow(id, reads)
 }
 
 function startSecondaryReads(): void {
   if (secondaryReadsStarted) return
   secondaryReadsStarted = true
-  void Promise.all(readFlow(projectId.value, { sales: financesOpenAtMount, distribution: financesOpenAtMount })).then(() => { flowLoaded.value = true })
+  const reads = financesOpenAtMount ? EVERY_FLOW_READ.filter(read => read !== 'sales' && read !== 'distribution') : EVERY_FLOW_READ
+  void Promise.all(readFlow(projectId.value, reads)).then(() => { flowLoaded.value = true })
 }
 
-function readFlow(id: string, alreadyRefreshed: { sales?: boolean; distribution?: boolean }): Promise<void>[] {
+function readFlow(id: string, reads: FlowRead[]): Promise<void>[] {
+  const wanted = new Set(reads)
   return [
-    stationQuantitiesStore.fetchStationQuantities(id),
-    ...(transportShown.value ? [transportLegsStore.fetchForProject(id)] : []),
-    placeActionsStore.fetchOfProject(id),
-    ...(alreadyRefreshed.sales === true ? [] : [distributionStore.fetchSales(id)]),
-    ...(alreadyRefreshed.distribution === true ? [] : [distributionStore.fetchDistribution(id)]),
-    ...(cardDetail.value === null ? [] : [cardDetail.value.refresh()]),
+    ...(wanted.has('stationQuantities') ? [stationQuantitiesStore.fetchStationQuantities(id)] : []),
+    ...(wanted.has('transportLegs') && transportShown.value ? [transportLegsStore.fetchForProject(id)] : []),
+    ...(wanted.has('placeActions') ? [placeActionsStore.fetchOfProject(id)] : []),
+    ...(wanted.has('sales') ? [distributionStore.fetchSales(id)] : []),
+    ...(wanted.has('distribution') ? [distributionStore.fetchDistribution(id)] : []),
+    ...(cardDetail.value === null || reads.length === 0 ? [] : [cardDetail.value.refresh()]),
   ]
 }
 
@@ -490,7 +492,8 @@ useCoalescedGroupProjectEvents(
   (actions) => {
     const refreshes = refreshesWithSettlementBlock(actions, activeTab.value, showSettlementBlock.value)
     const reads = refreshes.map(refresh => refreshGroupProject[refresh](projectId.value, EVENT_READ))
-    return Promise.all([...reads, ...refreshFlow(projectId.value, { sales: refreshes.includes('sales'), distribution: refreshes.includes('distribution') })]).then(flashProject)
+    const flowReads = flowReadsFor(actions).filter(read => !(read === 'sales' && refreshes.includes('sales')) && !(read === 'distribution' && refreshes.includes('distribution')))
+    return Promise.all([...reads, ...refreshFlow(projectId.value, flowReads)]).then(flashProject)
   },
 )
 

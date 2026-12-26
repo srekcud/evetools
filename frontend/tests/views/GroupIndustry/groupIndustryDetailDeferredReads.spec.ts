@@ -183,7 +183,7 @@ describe('project page reads the secondary data once the overview is read', () =
     const wrapper = await mountInProgressProject()
     const atMount = callsOf([STATION_QUANTITIES_PATH, PLACE_ACTIONS_PATH, DISTRIBUTION_PATH])
 
-    await publish('sale_recorded')
+    await publish('status_changed')
 
     const afterEvent = callsOf([STATION_QUANTITIES_PATH, PLACE_ACTIONS_PATH, DISTRIBUTION_PATH])
     expect(wrapper.exists()).toBe(true)

@@ -269,7 +269,7 @@ describe('group project detail flow data refreshed by the realtime events', () =
     const wrapper = await mountTeamNyx()
     const atMount = { stationQuantities: callsTo(STATION_QUANTITIES_PATH), placeActions: callsTo(PLACE_ACTIONS_PATH) }
 
-    await publish('contribution_valued')
+    await publish('contribution_approved')
 
     expect({
       stationQuantities: callsTo(STATION_QUANTITIES_PATH) - atMount.stationQuantities,

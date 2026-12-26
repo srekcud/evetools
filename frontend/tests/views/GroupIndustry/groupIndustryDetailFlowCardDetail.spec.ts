@@ -205,7 +205,7 @@ describe('group project detail card detail', () => {
       cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
       stationQuantities: [],
     })
-    syncEvent.value = { action: 'contribution_valued', data: null, timestamp: '2026-11-22T09:00:00+00:00' }
+    syncEvent.value = { action: 'contribution_approved', data: null, timestamp: '2026-11-22T09:00:00+00:00' }
     await flushPromises()
 
     expect(zydrineCard(wrapper)).toBeUndefined()
