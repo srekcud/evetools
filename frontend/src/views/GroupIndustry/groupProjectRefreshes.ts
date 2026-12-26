@@ -80,3 +80,43 @@ export function refreshesWithSettlementBlock(actions: string[], openSection: Pro
     .filter(refresh => SETTLEMENT_BLOCK_REFRESHES.includes(refresh))
   return [...new Set([...visible, ...blockRefreshes])]
 }
+
+export type FlowRead = 'stationQuantities' | 'transportLegs' | 'placeActions' | 'sales' | 'distribution'
+
+export const EVERY_FLOW_READ: FlowRead[] = ['stationQuantities', 'transportLegs', 'placeActions', 'sales', 'distribution']
+const STOCK_READS: FlowRead[] = ['stationQuantities', 'transportLegs', 'placeActions']
+const STOCK_AND_DISTRIBUTION_READS: FlowRead[] = [...STOCK_READS, 'distribution']
+
+const FLOW_READS_BY_ACTION: Record<string, FlowRead[]> = {
+  contribution_submitted: STOCK_AND_DISTRIBUTION_READS,
+  contribution_approved: STOCK_AND_DISTRIBUTION_READS,
+  contribution_rejected: STOCK_AND_DISTRIBUTION_READS,
+  contribution_updated: STOCK_AND_DISTRIBUTION_READS,
+  contribution_withdrawn: STOCK_AND_DISTRIBUTION_READS,
+  contribution_synced: STOCK_AND_DISTRIBUTION_READS,
+  contribution_valued: ['distribution'],
+  unclaimed_stock_allocated: STOCK_AND_DISTRIBUTION_READS,
+  surplus_stored: STOCK_AND_DISTRIBUTION_READS,
+  jobs_detected: STOCK_AND_DISTRIBUTION_READS,
+  jobs_finished: STOCK_AND_DISTRIBUTION_READS,
+  line_blueprint_changed: STOCK_AND_DISTRIBUTION_READS,
+  line_reserved: STOCK_READS,
+  station_transfer_changed: STOCK_READS,
+  sale_recorded: ['sales', 'distribution'],
+  sale_updated: ['sales', 'distribution'],
+  sale_deleted: ['sales', 'distribution'],
+  fees_updated: ['distribution'],
+  member_joined: [],
+  member_accepted: [],
+  member_left: [],
+  transfer_received: [],
+  structure_access_changed: [],
+}
+
+export function flowReadsFor(actions: string[]): FlowRead[] {
+  const wanted = new Set<FlowRead>()
+  for (const action of actions) {
+    for (const read of FLOW_READS_BY_ACTION[action] ?? EVERY_FLOW_READ) wanted.add(read)
+  }
+  return [...wanted]
+}
