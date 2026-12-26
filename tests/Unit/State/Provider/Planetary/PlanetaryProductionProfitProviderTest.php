@@ -25,6 +25,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 #[CoversClass(PlanetaryProductionProfitProvider::class)]
@@ -33,6 +34,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 final class PlanetaryProductionProfitProviderTest extends TestCase
 {
     private const int DEFAULT_HUB = 1049588174021;
+    private const string FROZEN_NOW = '2026-11-26T12:00:00+00:00';
 
     public function testAnAccountWithoutProductionGivesAnEmptyProfitOnTheDefaultHub(): void
     {
@@ -56,7 +58,25 @@ final class PlanetaryProductionProfitProviderTest extends TestCase
         $this->provide(null);
     }
 
-    private function provide(?User $user): PlanetaryProductionProfitResource
+    public function testTheTaxWindowStartsThirtyDaysBeforeTheApplicationClock(): void
+    {
+        $sinceReceived = null;
+        $journalRepository = $this->createStub(CachedWalletJournalEntryRepository::class);
+        $journalRepository->method('planetaryTaxesByColonyAndDay')->willReturnCallback(
+            static function (array $characters, \DateTimeImmutable $since) use (&$sinceReceived): array {
+                $sinceReceived = $since;
+
+                return [];
+            },
+        );
+
+        $this->provide(new User(), $journalRepository);
+
+        $this->assertNotNull($sinceReceived);
+        $this->assertSame('2026-10-27T12:00:00+00:00', $sinceReceived->format(\DATE_ATOM));
+    }
+
+    private function provide(?User $user, ?CachedWalletJournalEntryRepository $journalRepository = null): PlanetaryProductionProfitResource
     {
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
@@ -73,8 +93,10 @@ final class PlanetaryProductionProfitProviderTest extends TestCase
             $this->createStub(TypeNameResolver::class),
             new WalletReadingStateReader($this->createStub(CharacterWalletReadingRepository::class)),
         );
-        $journalRepository = $this->createStub(CachedWalletJournalEntryRepository::class);
-        $journalRepository->method('planetaryTaxesByColonyAndDay')->willReturn([]);
+        if ($journalRepository === null) {
+            $journalRepository = $this->createStub(CachedWalletJournalEntryRepository::class);
+            $journalRepository->method('planetaryTaxesByColonyAndDay')->willReturn([]);
+        }
 
         $calculator = new PlanetaryProductionProfitCalculator(
             $colonyRepository,
@@ -88,6 +110,6 @@ final class PlanetaryProductionProfitProviderTest extends TestCase
             'Default Hub',
         );
 
-        return (new PlanetaryProductionProfitProvider($security, $calculator))->provide(new Get());
+        return (new PlanetaryProductionProfitProvider($security, $calculator, new MockClock(self::FROZEN_NOW)))->provide(new Get());
     }
 }
