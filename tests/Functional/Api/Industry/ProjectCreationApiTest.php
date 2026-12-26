@@ -212,7 +212,8 @@ final class ProjectCreationApiTest extends WebTestCase
     }
 
     #[Group('issue-49')]
-    public function testCreationWithTwoLinesOfTheSameProductGivesOneFinalJobPerLine(): void
+    #[Group('issue-1716')]
+    public function testCreationWithTwoLinesOfTheSameProductGivesOneFinalJobOfTheSummedRuns(): void
     {
         $this->actAs($this->owner);
         $this->request('POST', '/api/industry/projects', [
@@ -230,8 +231,7 @@ final class ProjectCreationApiTest extends WebTestCase
         ));
         self::assertSame(
             [
-                [self::ALPHA_HULL, 5, null, true, 'final', 'manufacturing', 5, 10, 20],
-                [self::ALPHA_HULL, 5, null, true, 'final', 'manufacturing', 5, 10, 20],
+                [self::ALPHA_HULL, 10, null, true, 'final', 'manufacturing', 10, 10, 20],
             ],
             $finalJobs,
         );
