@@ -4066,6 +4066,9 @@
     "iskBand": {
       "label": "Money of the project",
       "unknown": "Unknown",
+      "slowSale": "Takes about {days} days to sell here",
+      "slowSaleJita": "Jita: {amount}",
+      "slowSaleJitaDays": "Jita: {amount} in about {days} days",
       "labels": {
         "committed": "Committed",
         "onSite": "On site",

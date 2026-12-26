@@ -257,7 +257,7 @@ describe('project ISK band', () => {
     })
 
     it('ignores products without a structure or without a known structure delay', () => {
-      expect(slowSaleOf([productOf(1, 'none', 90), productOf(2, null, 90), productOf(3, 20, 4)])).toEqual({ structureDays: 20, jitaDays: 4, jitaNetRevenue: JITA_NET_REVENUE })
+      expect(slowSaleOf([productOf(1, 'none', 4), productOf(2, null, 4), productOf(3, 20, 4)])).toEqual({ structureDays: 20, jitaDays: 4, jitaNetRevenue: JITA_NET_REVENUE })
     })
 
     it('does not warn when no structure delay is known', () => {
