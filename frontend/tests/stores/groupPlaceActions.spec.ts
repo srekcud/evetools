@@ -32,6 +32,7 @@ const LAUNCH_RAM_AT_AZBEL: PlacedAction = {
   here: true,
   access: null,
   reservedByOthers: [],
+  jobs: [],
 }
 
 const SOURCE_ZYDRINE_UNKNOWN_PLACE: PlacedAction = {
@@ -54,6 +55,7 @@ const SOURCE_ZYDRINE_UNKNOWN_PLACE: PlacedAction = {
   here: null,
   access: null,
   reservedByOthers: [],
+  jobs: [],
 }
 
 const SOURCE_TRITANIUM_AT_JITA_AWAY: PlacedAction = {
@@ -76,6 +78,7 @@ const SOURCE_TRITANIUM_AT_JITA_AWAY: PlacedAction = {
   here: false,
   access: null,
   reservedByOthers: [],
+  jobs: [],
 }
 
 const REVIEW_JOIN_REQUESTS_ANYWHERE: PlacedAction = {
@@ -98,6 +101,7 @@ const REVIEW_JOIN_REQUESTS_ANYWHERE: PlacedAction = {
   here: null,
   access: null,
   reservedByOthers: [],
+  jobs: [],
 }
 
 const PLACED_ACTIONS = [

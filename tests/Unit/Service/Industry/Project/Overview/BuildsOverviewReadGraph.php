@@ -386,7 +386,7 @@ trait BuildsOverviewReadGraph
             $memberRepository,
             [
                 new SourceMaterialActions($containerFulfillment, $placeResolver, $reservations),
-                new LaunchJobActions($placeResolver, $this->memberAccess, $reservations, $containerFulfillment),
+                new LaunchJobActions($placeResolver, $this->memberAccess, $reservations, $containerFulfillment, $this->createStub(\App\Repository\Sde\IndustryBlueprintRepository::class)),
             ],
             new CharacterPositions($this->createStub(CharacterLocationReader::class)),
             new PlacedActionSorter(),

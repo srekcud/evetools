@@ -13,6 +13,7 @@ use App\Enum\ProjectStatus;
 use App\Enum\StructureAccessSource;
 use App\Enum\StructureAccessStatus;
 use App\Repository\IndustryProjectLineReservationRepository;
+use App\Repository\Sde\IndustryBlueprintRepository;
 use App\Service\Industry\Project\Action\ActionPlace;
 use App\Service\Industry\Project\Action\LaunchJobActions;
 use App\Service\Industry\Project\Action\PlacedAction;
@@ -83,6 +84,88 @@ final class LaunchJobActionsTest extends TestCase
             ],
             $actions,
         );
+    }
+
+    #[Group('issue-1737')]
+    public function testRemainingRunsAboveTheMaxRunsOfTheFormulaAreProposedAsJobsUnderTheMax(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Reactions', ProjectStatus::InProgress, $owner);
+        $this->jobOf($project, self::CRYSTALLITE_ALLOY_TYPE_ID, 'Crystallite Alloy', 'component', 693, 693, 0)->setActivityType('reaction');
+        $catalog = $this->blueprintsWithMaxRuns([self::CRYSTALLITE_ALLOY_TYPE_ID => 544]);
+
+        $actions = $this->launchJobActions($owner, [], null, null, $catalog)->actionsOf($project, $owner);
+
+        self::assertSame([[PlacedActionCode::LaunchJob, self::CRYSTALLITE_ALLOY_TYPE_ID, 693]], $this->codesWithTypeIdsAndQuantities($actions));
+        self::assertSame([['runs' => 347, 'count' => 1], ['runs' => 346, 'count' => 1]], $actions[0]->jobs);
+    }
+
+    #[Group('issue-1737')]
+    public function testJobsOfTheSameRunsAreGroupedWithTheirCount(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Reactions', ProjectStatus::InProgress, $owner);
+        $this->jobOf($project, self::CRYSTALLITE_ALLOY_TYPE_ID, 'Crystallite Alloy', 'component', 1_200, 1_200, 0)->setActivityType('reaction');
+        $catalog = $this->blueprintsWithMaxRuns([self::CRYSTALLITE_ALLOY_TYPE_ID => 400]);
+
+        $actions = $this->launchJobActions($owner, [], null, null, $catalog)->actionsOf($project, $owner);
+
+        self::assertSame([['runs' => 400, 'count' => 3]], $actions[0]->jobs);
+    }
+
+    #[Group('issue-1737')]
+    public function testRunsAlreadyCountedByLinkedJobsAreTakenOffBeforeTheSplit(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Reactions', ProjectStatus::InProgress, $owner);
+        $line = $this->jobOf($project, self::CRYSTALLITE_ALLOY_TYPE_ID, 'Crystallite Alloy', 'component', 900, 900, 0)->setActivityType('reaction');
+        $this->matchedRunsOn($line, 100);
+        $catalog = $this->blueprintsWithMaxRuns([self::CRYSTALLITE_ALLOY_TYPE_ID => 400]);
+
+        $actions = $this->launchJobActions($owner, [], null, null, $catalog)->actionsOf($project, $owner);
+
+        self::assertSame([[PlacedActionCode::LaunchJob, self::CRYSTALLITE_ALLOY_TYPE_ID, 800]], $this->codesWithTypeIdsAndQuantities($actions));
+        self::assertSame([['runs' => 400, 'count' => 2]], $actions[0]->jobs);
+    }
+
+    #[Group('issue-1737')]
+    public function testRemainingRunsUnderTheMaxStayOneJob(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Reactions', ProjectStatus::InProgress, $owner);
+        $this->jobOf($project, self::CRYSTALLITE_ALLOY_TYPE_ID, 'Crystallite Alloy', 'component', 120, 120, 0)->setActivityType('reaction');
+        $catalog = $this->blueprintsWithMaxRuns([self::CRYSTALLITE_ALLOY_TYPE_ID => 544]);
+
+        $actions = $this->launchJobActions($owner, [], null, null, $catalog)->actionsOf($project, $owner);
+
+        self::assertSame([['runs' => 120, 'count' => 1]], $actions[0]->jobs);
+    }
+
+    #[Group('issue-1737')]
+    public function testLineWithoutRecipeOrWithoutRunsHasNoJobSplit(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Mixed', ProjectStatus::InProgress, $owner);
+        $this->jobOf($project, self::CRYSTALLITE_ALLOY_TYPE_ID, 'Crystallite Alloy', 'component', 693, 693, 0)->setActivityType('reaction');
+        $this->jobOf($project, self::ISHTAR_TYPE_ID, 'Ishtar', 'final', null, 2, 0);
+        $catalog = $this->blueprintsWithMaxRuns([self::ISHTAR_TYPE_ID => 1]);
+
+        $actions = $this->launchJobActions($owner, [], null, null, $catalog)->actionsOf($project, $owner);
+
+        self::assertSame([[], []], array_map(static fn (PlacedAction $action): array => $action->jobs, $actions));
+    }
+
+    #[Group('issue-1737')]
+    public function testBlueprintJobLineHasNoJobSplit(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Copies', ProjectStatus::InProgress, $owner);
+        $this->jobOf($project, self::ISHTAR_TYPE_ID, 'Ishtar', 'blueprint', 30, 30, 0)->setActivityType('copy');
+        $catalog = $this->blueprintsWithMaxRuns([self::ISHTAR_TYPE_ID => 10]);
+
+        $actions = $this->launchJobActions($owner, [], null, null, $catalog)->actionsOf($project, $owner);
+
+        self::assertSame([[]], array_map(static fn (PlacedAction $action): array => $action->jobs, $actions));
     }
 
     public function testJobLineWithoutRunCountStaysAnActionWithAnUnknownQuantity(): void
@@ -441,14 +524,26 @@ final class LaunchJobActionsTest extends TestCase
         self::assertSame([], $actions);
     }
 
-    private function launchJobActions(User $owner, array $ownerConfigs, ?MemberStructureAccess $memberAccess = null, ?ProjectContainerFulfillment $containerFulfillment = null): LaunchJobActions
+    private function launchJobActions(User $owner, array $ownerConfigs, ?MemberStructureAccess $memberAccess = null, ?ProjectContainerFulfillment $containerFulfillment = null, ?IndustryBlueprintRepository $blueprints = null): LaunchJobActions
     {
         return new LaunchJobActions(
             $this->placeResolver($ownerConfigs),
             $memberAccess ?? $this->memberAccessHolding(),
             new ProjectLineReservations($this->reservations ?? $this->noReservations(), new ReadScopeMemory()),
             $containerFulfillment ?? $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME), StockNettedLines::none()),
+            $blueprints ?? $this->blueprintsWithMaxRuns([]),
         );
+    }
+
+    /**
+     * @param array<int, int> $maxRunsByProduct
+     */
+    private function blueprintsWithMaxRuns(array $maxRunsByProduct): IndustryBlueprintRepository
+    {
+        $blueprints = $this->createStub(IndustryBlueprintRepository::class);
+        $blueprints->method('maxProductionLimitsByProduct')->willReturn($maxRunsByProduct);
+
+        return $blueprints;
     }
 
     private function containerFulfillmentOf(ProjectContainerStock $stock, StockNettedLines $nettedLines): ProjectContainerFulfillment
