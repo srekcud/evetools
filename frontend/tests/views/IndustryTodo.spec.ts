@@ -189,9 +189,13 @@ describe('IndustryTodo view', () => {
 
     const rows = wrapper.findAll('[data-testid="todo-action"]')
     expect(rows.map(row => row.text())).toEqual([
-      expect.stringMatching(/693 runs to launch · 1 × 347 \+ 1 × 346 runs per job/),
-      expect.stringMatching(/1,200 runs to launch · 3 × 400 runs per job/),
+      expect.stringMatching(/693 runs to launch/),
+      expect.stringMatching(/1,200 runs to launch/),
       expect.stringMatching(/^Launch\s+Ishtar\s+5 runs to launch\s+Ishtar batch$/),
+    ])
+    expect(wrapper.findAll('[data-testid="todo-job-split"]').map(grid => grid.text())).toEqual([
+      expect.stringContaining('1 × 347 + 1 × 346'),
+      expect.stringContaining('3 × 400'),
     ])
   })
 
@@ -213,7 +217,12 @@ describe('IndustryTodo view', () => {
       }),
     ])
 
-    expect(wrapper.get('[data-testid="todo-action"]').text()).toMatch(/693 runs to launch · Bravo: 3 × 116 \+ 1 × 115; Alpha: 2 × 115; 1 × 100 runs per job/)
+    expect(wrapper.get('[data-testid="todo-action"]').text()).toMatch(/693 runs to launch/)
+    expect(wrapper.findAll('[data-testid="todo-job-split-row"]').map(row => row.text())).toEqual([
+      expect.stringMatching(/Bravo.*3 × 116 \+ 1 × 115/),
+      expect.stringMatching(/Alpha.*2 × 115/),
+      expect.stringMatching(/1 × 100/),
+    ])
   })
 
   it('words each action with its verb, its quantity, its project and a link to the project', async () => {

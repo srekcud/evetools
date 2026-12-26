@@ -6658,11 +6658,19 @@
     },
     "details": {
       "launch_job": "{n} run to launch | {n} runs to launch",
-      "launchJobSplit": "{jobs} runs per job",
       "launchJobUnknownRuns": "runs to define",
       "source_material": "{n} to buy",
       "review_contributions": "{n} contribution to review | {n} contributions to review",
       "review_join_requests": "{n} join request | {n} join requests"
+    },
+    "jobSplit": {
+      "pilot": "Pilot",
+      "jobs": "Jobs × runs per job",
+      "runs": "Runs",
+      "anyPilot": "Any pilot",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "The browser refused the copy"
     },
     "multibuy": {
       "button": "Multibuy · {lines} lines, {projects}",
