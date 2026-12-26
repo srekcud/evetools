@@ -54,7 +54,7 @@ R5. Libellés (`groupIndustry.jobLocations.reasons.*`, FR + EN) :
 
 ## Hors périmètre / décisions
 
-- Nommer le container d'une division masquée quand `shareBlueprintsOfHiddenDivisions` est vrai : décision produit de Sylvain, non prise (option prudente appliquée : raison explicite sans nom).
+- Nommer le container d'une division masquée quand `shareBlueprintsOfHiddenDivisions` est vrai : décidé le 2026-12-27 (#1816), côté blueprint seulement, corporation du propriétaire seulement ; R2 ne vaut plus que réglage à faux, sans ligne de réglage, pour la sortie et pour `other_corporation_container`.
 - H4 (le bloc nomme le container du blueprint, jamais celui des matériaux) : non traité, aucune donnée de matériaux sur `CachedIndustryJob`.
 - Lire les containers de la corporation d'un pilote d'une autre corporation que le propriétaire : non fait (visibilité).
 - Front : aucun composant à changer, la clé est lue par `t(`groupIndustry.jobLocations.reasons.${reason}`)`.
