@@ -30,6 +30,7 @@ const { typeOf, formatPlannerIsk, formatNumber } = usePlannerDisplay()
 type DisabledReason = Exclude<MaximumProductionStatus, 'doesNotFit'>
 
 const invalidTargets = ref<Record<number, boolean>>({})
+const invalidPlanetBudget = ref(false)
 const doesNotFit = ref(false)
 
 const selectableGroups = computed(() => {
@@ -78,6 +79,16 @@ watch(() => store.planetPlan, () => {
   doesNotFit.value = false
 })
 
+function onPlanetBudgetInput(event: Event): void {
+  const raw = (event.target as HTMLInputElement).value
+  if (raw.trim() === '') {
+    store.setMaximumPlanetBudget(null)
+    invalidPlanetBudget.value = false
+    return
+  }
+  invalidPlanetBudget.value = !store.setMaximumPlanetBudget(parseDecimalInput(raw))
+}
+
 function onMaximumProduction(): void {
   doesNotFit.value = store.applyMaximumProduction().status === 'doesNotFit'
 }
@@ -112,6 +123,28 @@ function rowClass(index: number): string[] {
     <template #title>{{ t('pi.planner.productions.title') }}</template>
 
     <div class="mb-4" data-testid="planner-max">
+      <FormField
+        :label="t('pi.planner.productions.maximumBudgetLabel')"
+        :error="invalidPlanetBudget ? t('pi.planner.productions.maximumBudgetInvalid') : null"
+        class="mb-2"
+      >
+        <template #default="{ id, describedBy }">
+          <input
+            :id="id"
+            :aria-describedby="describedBy"
+            :aria-invalid="invalidPlanetBudget"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            step="1"
+            data-testid="planner-max-budget"
+            :placeholder="store.planetPlan !== null && store.planetPlan.accountMaxPlanets !== null ? String(store.planetPlan.accountMaxPlanets) : undefined"
+            :value="store.maximumPlanetBudget === null ? '' : store.maximumPlanetBudget"
+            :class="['w-full rounded-md border bg-slate-800 px-2 py-1 font-mono-tech text-sm text-white focus:outline-hidden', invalidPlanetBudget ? 'border-red-500/60' : 'border-slate-700 focus:border-cyan-500']"
+            @input="onPlanetBudgetInput"
+          />
+        </template>
+      </FormField>
       <button
         type="button"
         data-testid="planner-max-production"

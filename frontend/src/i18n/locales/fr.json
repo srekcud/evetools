@@ -716,6 +716,8 @@
         "allocation": "{onFree} sur emplacements libres, {onNew} sur de nouvelles planètes, {remaining} emplacements restants",
         "remove": "Retirer {name}",
         "maximumProduction": "Production maximale",
+        "maximumBudgetLabel": "Budget de planètes (par défaut : tous les emplacements du compte)",
+        "maximumBudgetInvalid": "Saisissez un nombre entier de planètes, 1 ou plus.",
         "maximumReason": {
           "noProductions": "Ajoutez d'abord une production.",
           "unknownBudget": "Les emplacements de planètes de vos personnages sont inconnus : chargez d'abord le compte.",

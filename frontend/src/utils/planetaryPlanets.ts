@@ -211,6 +211,10 @@ export function accountMaxPlanets(account: PlannerAccount | null): number | null
   return total
 }
 
+export function isValidPlanetBudget(value: number): boolean {
+  return Number.isInteger(value) && value >= 1
+}
+
 export function isValidExtractionYield(value: number): boolean {
   return Number.isFinite(value) && value > 0
 }
@@ -416,10 +420,13 @@ export function maximumProduction(
   account: PlannerAccount | null,
   overrides: Record<number, number>,
   planetMode: PlanetMode,
+  planetBudget: number | null = null,
 ): MaximumProduction {
+  if (planetBudget !== null && !isValidPlanetBudget(planetBudget)) throw new Error(`Invalid planet budget ${String(planetBudget)}`)
   if (productions.length === 0) return { status: 'noProductions' }
-  const budget = accountMaxPlanets(account)
-  if (budget === null) return { status: 'unknownBudget' }
+  const accountBudget = accountMaxPlanets(account)
+  if (accountBudget === null) return { status: 'unknownBudget' }
+  const budget = planetBudget === null ? accountBudget : Math.min(accountBudget, planetBudget)
   if (buildPlanetPlan(productions, catalog, choices, settings, account, overrides, planetMode).incomplete) return { status: 'incomplete' }
 
   const { recipeByOutput } = indexCatalog(catalog)
