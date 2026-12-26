@@ -44,4 +44,7 @@ final class PlanetaryPlannerResource
 
     /** @var list<array{typeId: int, planetTypes: list<string>}> */
     public array $extractionPlanetTypes = [];
+
+    /** @var array{typeId: int, cpu: int, pg: int, cpuPerKm: float, pgPerKm: float, cpuLevelModifier: float, pgLevelModifier: float}|null */
+    public ?array $link = null;
 }

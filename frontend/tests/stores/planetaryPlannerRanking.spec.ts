@@ -144,7 +144,7 @@ describe('planetaryPlanner store ranking', () => {
     const store = await loadedStore()
 
     expect(store.setRankingBase('character')).toBe(true)
-    expect([rowOf(store, ROBOTICS).baseCount, rowOf(store, ROBOTICS).maxOutputPerDay]).toEqual([6, expect.closeTo(1_872, 6)])
+    expect([rowOf(store, ROBOTICS).baseCount, rowOf(store, ROBOTICS).maxOutputPerDay]).toEqual([6, expect.closeTo(1_440, 6)])
     expect(store.setRankingBase('planet')).toBe(true)
     expect(rowOf(store, ROBOTICS).baseCount).toBe(1)
   })
@@ -160,7 +160,7 @@ describe('planetaryPlanner store ranking', () => {
     expect(store.setRankingBase('free')).toBe(true)
     expect(store.rankingBase).toBe('free')
     expect(rowOf(store, ROBOTICS).baseCount).toBe(10)
-    expect(rowOf(store, ROBOTICS).maxOutputPerDay).toBeCloseTo(3_120, 6)
+    expect(rowOf(store, ROBOTICS).maxOutputPerDay).toBeCloseTo(2_400, 6)
   })
 
   it('keeps only the products of the tier the player picks', async () => {

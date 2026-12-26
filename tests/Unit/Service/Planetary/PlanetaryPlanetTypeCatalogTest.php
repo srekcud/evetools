@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\Planetary;
 use App\Exception\PlanetaryCommandCenterMissingFromSdeException;
 use App\Exception\PlanetaryInstallationAttributeMissingException;
 use App\Exception\PlanetaryInstallationNameUnrecognizedException;
+use App\Exception\PlanetaryLinkMissingFromSdeException;
 use App\Exception\PlanetaryPlanetTypeMissingFromSdeException;
 use App\Service\Planetary\PlanetaryPlanetTypeCatalog;
 use App\Tests\Unit\Support\StubsPlanetaryTypes;
@@ -20,6 +21,37 @@ use PHPUnit\Framework\TestCase;
 final class PlanetaryPlanetTypeCatalogTest extends TestCase
 {
     use StubsPlanetaryTypes;
+
+    public function testTheLinkIsReadFromItsGroupWithItsBaseLoadsLoadsPerKmAndLevelModifiers(): void
+    {
+        $link = $this->catalogOver(self::planetaryTypeTable())->build()['link'];
+
+        $this->assertSame(
+            ['typeId' => self::LINK, 'cpu' => 15, 'pg' => 10, 'cpuPerKm' => 0.2, 'pgPerKm' => 0.15, 'cpuLevelModifier' => 1.4, 'pgLevelModifier' => 1.2],
+            $link,
+        );
+    }
+
+    public function testASdeWithoutLinkRaisesAnErrorInsteadOfPlanningWithoutLinkLoads(): void
+    {
+        $table = self::planetaryTypeTable();
+        unset($table['types'][self::LINK], $table['attributes'][self::LINK]);
+
+        $this->expectException(PlanetaryLinkMissingFromSdeException::class);
+
+        $this->catalogOver($table)->build();
+    }
+
+    public function testALinkWithoutALevelModifierRaisesAnErrorNamingTheAttribute(): void
+    {
+        $table = self::planetaryTypeTable();
+        unset($table['attributes'][self::LINK][self::CPU_LOAD_LEVEL_MODIFIER]);
+
+        $this->expectException(PlanetaryInstallationAttributeMissingException::class);
+        $this->expectExceptionMessage('cpuLoadLevelModifier');
+
+        $this->catalogOver($table)->build();
+    }
 
     public function testPlanetsAreReadOnTheLaunchpadsAndSortedByNameWithTheLaunchpadLimits(): void
     {
@@ -191,7 +223,7 @@ final class PlanetaryPlanetTypeCatalogTest extends TestCase
         $table = self::planetaryTypeTable();
         $table['types'] = array_filter($table['types'], static fn (array $definition): bool => $definition['group'] !== self::SPACEPORTS_GROUP_ID);
 
-        $this->assertSame(['planetTypes' => [], 'extractionPlanetTypes' => []], $this->catalogOver($table)->build());
+        $this->assertSame(['planetTypes' => [], 'extractionPlanetTypes' => [], 'link' => null], $this->catalogOver($table)->build());
     }
 
     public function testALaunchpadPlanetWithoutCommandCenterRaisesAnErrorNamingThePlanet(): void

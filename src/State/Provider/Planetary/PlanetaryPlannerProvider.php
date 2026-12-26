@@ -49,6 +49,7 @@ final readonly class PlanetaryPlannerProvider implements ProviderInterface
         $resource->hub = ['structureId' => $hub->hubStructureId, 'structureName' => $hub->hubStructureName, 'hasData' => $userPrices['hasHubData']];
         $resource->planetTypes = $catalog['planetTypes'];
         $resource->extractionPlanetTypes = $catalog['extractionPlanetTypes'];
+        $resource->link = $catalog['link'];
 
         return $resource;
     }

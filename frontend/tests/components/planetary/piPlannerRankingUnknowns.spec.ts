@@ -27,13 +27,13 @@ async function typeShare(wrapper: RankingWrapper, raw: string) {
 }
 
 describe('PiPlannerRanking on a product whose volume is unknown', () => {
-  it('shows the uncapped output of 3,120 on 1 / 1 planet and the purchases of the week, and no profit', async () => {
+  it('shows the uncapped output of 3,000 on 1 / 1 planet and the purchases of the week, and no profit', async () => {
     const { wrapper } = await mountRanking({ catalog: RANKING_CATALOG, market: withoutMarketProduct(RANKING_MARKET, RANKING_PRODUCT_B) })
 
-    expect(hasFigure(cellOf(wrapper, RANKING_PRODUCT_B, 'ranking-output').text(), '3,120')).toBe(true)
+    expect(hasFigure(cellOf(wrapper, RANKING_PRODUCT_B, 'ranking-output').text(), '3,000')).toBe(true)
     expect(cellOf(wrapper, RANKING_PRODUCT_B, 'ranking-output').find('[data-testid="ranking-capped"]').exists()).toBe(false)
     expect(compact(cellOf(wrapper, RANKING_PRODUCT_B, 'ranking-planets').text())).toBe('1/1')
-    expect(cellOf(wrapper, RANKING_PRODUCT_B, 'ranking-purchases').text()).toBe('8.74 M')
+    expect(cellOf(wrapper, RANKING_PRODUCT_B, 'ranking-purchases').text()).toBe('8.40 M')
     expect(cellOf(wrapper, RANKING_PRODUCT_B, 'ranking-profit-day').attributes('data-state')).toBe('unknown')
   })
 

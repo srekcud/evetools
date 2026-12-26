@@ -78,12 +78,12 @@ describe('rankProduct on a P4 whose chain crosses three tiers', () => {
     expect(row.choices[MECHANICAL_PARTS]).toBe('produce')
   })
 
-  it('adds the planets of the three tiers: 43/1560 planet per unit a day, 1,560/43 a day at most, 2 a day under the volume cap, 1 planet used', () => {
+  it('adds the planets of the three tiers: 17/480 planet per unit a day, 480/17 a day at most, 2 a day under the volume cap, 1 planet used', () => {
     const row = rankProduct(BROADCAST_NODE, PLANNER_CATALOG, DEFAULT_SETTINGS, MARKET_WITH_BROADCAST_NODE, ONE_PLANET)
 
     expect(row.fit).toBe('ok')
-    expect(row.planetsPerUnit).toBeCloseTo(43 / 1_560, 10)
-    expect(row.maxOutputPerDay).toBeCloseTo(1_560 / 43, 8)
+    expect(row.planetsPerUnit).toBeCloseTo(17 / 480, 10)
+    expect(row.maxOutputPerDay).toBeCloseTo(480 / 17, 8)
     expect(row.outputPerDay).toBeCloseTo(2, 8)
     expect(row.capped).toBe(true)
     expect(row.planetsUsed).toBe(1)
@@ -109,7 +109,7 @@ describe('rankProduct on a P4 whose chain crosses three tiers', () => {
       { tier: 'P2', produced: 2, bought: 0 },
     ])
     expect(row.unitCost).toBeCloseTo(10_693.3333333, 4)
-    expect(row.planetsPerUnit).toBeCloseTo(5 / 936, 10)
+    expect(row.planetsPerUnit).toBeCloseTo(5 / 720, 10)
     expect(row.outputPerDay).toBeCloseTo(23, 8)
     expect(row.profitPerDay).toBeCloseTo(444_053.3333, 2)
     expect(row.weeklyPurchasesIsk).toBeCloseTo(1_438_266.6667, 2)

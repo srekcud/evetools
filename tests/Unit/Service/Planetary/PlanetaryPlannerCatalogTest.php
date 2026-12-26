@@ -80,11 +80,11 @@ final class PlanetaryPlannerCatalogTest extends TestCase
         ], $catalog->build()['prices']);
     }
 
-    public function testAnEmptySdeGivesFiveEmptyLists(): void
+    public function testAnEmptySdeGivesFiveEmptyListsAndNoLink(): void
     {
         $catalog = $this->catalogOver([], [], [], [], []);
 
-        $this->assertSame(['recipes' => [], 'types' => [], 'prices' => [], 'planetTypes' => [], 'extractionPlanetTypes' => []], $catalog->build());
+        $this->assertSame(['recipes' => [], 'types' => [], 'prices' => [], 'planetTypes' => [], 'extractionPlanetTypes' => [], 'link' => null], $catalog->build());
     }
 
     public function testThePlanetTypesAndTheExtractionPlanetTypesComeAfterThePricesFromThePlanetTypeCatalog(): void
@@ -101,7 +101,7 @@ final class PlanetaryPlannerCatalogTest extends TestCase
 
         $built = $catalog->build();
 
-        $this->assertSame(['recipes', 'types', 'prices', 'planetTypes', 'extractionPlanetTypes'], array_keys($built));
+        $this->assertSame(['recipes', 'types', 'prices', 'planetTypes', 'extractionPlanetTypes', 'link'], array_keys($built));
         $this->assertSame(['Barren', 'Gas', 'Ice'], array_column($built['planetTypes'], 'name'));
         $this->assertSame([self::BARREN_PLANET, self::GAS_PLANET, self::ICE_PLANET], array_column($built['planetTypes'], 'typeId'));
         $this->assertSame(

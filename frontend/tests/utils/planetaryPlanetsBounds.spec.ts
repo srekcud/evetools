@@ -5,6 +5,7 @@ import {
   extractionPlanets,
   factoryDailyVolume,
   isValidExtractionYield,
+  type PlanetFacility,
   type PlannerFacility,
   type PlannerPlanetType,
 } from '@/utils/planetaryPlanets'
@@ -24,6 +25,7 @@ import {
 const BARREN = PLANET_TYPES[0] as PlannerPlanetType
 const ADVANCED = BARREN.facilities.advanced as PlannerFacility
 const DAYS = 4
+const NO_LINK: PlanetFacility = { cpu: 0, pg: 0 }
 
 const BROADCAST_NODE_PRODUCTION: PlannedProduction[] = [{ typeId: BROADCAST_NODE, targetPerDay: 24 }]
 
@@ -42,13 +44,13 @@ describe('bestLayout bounds', () => {
     }
 
     expect(MAX_LAUNCHPADS).toBe(6)
-    expect(bestLayout(unlimited, ADVANCED, 100, DAYS)).toEqual({ launchpads: 6, factories: 150, dailyVolume: 100, capacity: 60_000, days: DAYS })
+    expect(bestLayout(unlimited, ADVANCED, NO_LINK, 100, DAYS)).toEqual({ launchpads: 6, factories: 150, dailyVolume: 100, capacity: 60_000, days: DAYS })
   })
 
   it('fits no factory when the command center cannot even power the launchpad: 3,000 CPU against 3,600 for one launchpad', () => {
     const weakCommandCenter: PlannerPlanetType = { ...BARREN, commandCenter: { cpu: 3_000, pg: 19_000 } }
 
-    expect(bestLayout(weakCommandCenter, ADVANCED, 90, DAYS)).toEqual({ launchpads: 1, factories: 0, dailyVolume: 90, capacity: 10_000, days: DAYS })
+    expect(bestLayout(weakCommandCenter, ADVANCED, NO_LINK, 90, DAYS)).toEqual({ launchpads: 1, factories: 0, dailyVolume: 90, capacity: 10_000, days: DAYS })
   })
 })
 

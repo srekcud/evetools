@@ -59,24 +59,24 @@ describe('buildPlanetPlan factory rows', () => {
 
     expect(result.rows.map(row => (row.role === 'factory' ? row.tier : row.role === 'extraction' ? row.typeId : row.role))).toEqual(['P4', 'P3', 'P2'])
     const [p4, p3, p2] = ['P4', 'P3', 'P2'].map(tier => factoryRow(result, tier))
-    expect([p4, p3, p2].map(row => [row.factoriesNeeded, row.status, row.planets])).toEqual([[6, 'ok', 2], [12, 'ok', 1], [48, 'ok', 4]])
+    expect([p4, p3, p2].map(row => [row.factoriesNeeded, row.status, row.planets])).toEqual([[6, 'ok', 2], [12, 'ok', 2], [48, 'ok', 5]])
     expect([p4, p3, p2].map(row => row.planetTypes)).toEqual([['Barren', 'Temperate'], ['Barren', 'Lava', 'Temperate'], ['Barren', 'Lava', 'Temperate']])
-    expect([p4, p3, p2].map(row => [layoutOf(row).launchpads, layoutOf(row).factories, layoutOf(row).capacity, layoutOf(row).days])).toEqual([[5, 5, 50_000, 4], [4, 13, 40_000, 4], [4, 13, 40_000, 4]])
+    expect([p4, p3, p2].map(row => [layoutOf(row).launchpads, layoutOf(row).factories, layoutOf(row).capacity, layoutOf(row).days])).toEqual([[4, 4, 40_000, 4], [3, 10, 30_000, 4], [3, 10, 30_000, 4]])
     expect([p4, p3, p2].map(row => layoutOf(row).dailyVolume)).toEqual([expect.closeTo(2_400, 6), expect.closeTo(720, 6), expect.closeTo(729.6, 6)])
   })
 
   it('counts the planets of the plan, the characters they need and no missing figure when every line is known', () => {
     const result = plan(BROADCAST_144)
 
-    expect([result.totalPlanets, result.incomplete, result.charactersNeeded]).toEqual([7, false, 2])
+    expect([result.totalPlanets, result.incomplete, result.charactersNeeded]).toEqual([9, false, 2])
   })
 
   it('flags a tier that does not fit the days between rounds, counts no planet for it and marks the total incomplete', () => {
     const result = plan(BROADCAST_144, { catalog: withTypeVolume(PLANNER_CATALOG, BROADCAST_NODE, 10_000) })
 
     expect([factoryRow(result, 'P4').status, factoryRow(result, 'P4').planets]).toEqual(['doesNotFit', null])
-    expect([factoryRow(result, 'P3').planets, factoryRow(result, 'P2').planets]).toEqual([1, 4])
-    expect(result.totalPlanets).toBe(5)
+    expect([factoryRow(result, 'P3').planets, factoryRow(result, 'P2').planets]).toEqual([2, 5])
+    expect(result.totalPlanets).toBe(7)
     expect(result.incomplete).toBe(true)
   })
 
@@ -149,8 +149,8 @@ describe('buildPlanetPlan productions', () => {
   it('adds to each production the planets its factories need beyond the productions before it', () => {
     const result = plan(TWO_BROADCAST_NODES)
 
-    expect(result.addedByProduction).toEqual([6, 3])
-    expect(result.totalPlanets).toBe(9)
+    expect(result.addedByProduction).toEqual([7, 3])
+    expect(result.totalPlanets).toBe(10)
   })
 
   it('splits the factories of each tier of a production between free slots and new planets and tells what stays free', () => {
@@ -158,14 +158,14 @@ describe('buildPlanetPlan productions', () => {
 
     expect(result.allocations).toEqual([
       [
-        { tier: 'P4', onFreeSlots: 0, onNewPlanets: 5, freeRemaining: 0 },
-        { tier: 'P3', onFreeSlots: 0, onNewPlanets: 10, freeRemaining: 3 },
-        { tier: 'P2', onFreeSlots: 0, onNewPlanets: 40, freeRemaining: 12 },
+        { tier: 'P4', onFreeSlots: 0, onNewPlanets: 5, freeRemaining: 3 },
+        { tier: 'P3', onFreeSlots: 0, onNewPlanets: 10, freeRemaining: 0 },
+        { tier: 'P2', onFreeSlots: 0, onNewPlanets: 40, freeRemaining: 0 },
       ],
       [
-        { tier: 'P4', onFreeSlots: 0, onNewPlanets: 3, freeRemaining: 2 },
-        { tier: 'P3', onFreeSlots: 3, onNewPlanets: 2, freeRemaining: 11 },
-        { tier: 'P2', onFreeSlots: 12, onNewPlanets: 8, freeRemaining: 5 },
+        { tier: 'P4', onFreeSlots: 3, onNewPlanets: 0, freeRemaining: 0 },
+        { tier: 'P3', onFreeSlots: 0, onNewPlanets: 5, freeRemaining: 5 },
+        { tier: 'P2', onFreeSlots: 0, onNewPlanets: 20, freeRemaining: 0 },
       ],
     ])
   })

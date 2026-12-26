@@ -31,6 +31,7 @@ const SOURCES_CATALOG: PlannerCatalog = {
   ],
   planetTypes: [],
   extractionPlanetTypes: [],
+  link: null,
 }
 
 function settingsOf(purchaseSource: PurchaseSource, saleSource: SaleSource, taxPercent = 4): PlannerSettings {

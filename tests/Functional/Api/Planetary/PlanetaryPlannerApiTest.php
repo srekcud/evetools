@@ -39,6 +39,8 @@ final class PlanetaryPlannerApiTest extends WebTestCase
     private const int PLANETS_GROUP_ID = 7;
     private const int ZETATEST_PLANET = 990_207;
     private const int SPACEPORTS_GROUP_ID = 1030;
+    private const int LINKS_GROUP_ID = 1036;
+    private const int ZETATEST_LINK = 990_208;
     private const int ZETATEST_LAUNCHPAD = 990_201;
     private const int ZETATEST_ELITE_COMMAND_CENTER = 990_202;
     private const int ZETATEST_BASIC_FACILITY = 990_203;
@@ -50,6 +52,10 @@ final class PlanetaryPlannerApiTest extends WebTestCase
     private const int CPU_LOAD = 49;
     private const int POWER_LOAD = 15;
     private const int HARVESTER_TYPE = 709;
+    private const int POWER_LOAD_PER_KM = 1633;
+    private const int CPU_LOAD_PER_KM = 1634;
+    private const int CPU_LOAD_LEVEL_MODIFIER = 1635;
+    private const int POWER_LOAD_LEVEL_MODIFIER = 1636;
     private const int DEFAULT_HUB_STRUCTURE_ID = 1_049_588_174_021;
     private const int PREFERRED_HUB_STRUCTURE_ID = 1_040_000_000_017;
     private const string PREFERRED_HUB_STRUCTURE_NAME = 'Preferred Test Hub';
@@ -89,7 +95,7 @@ final class PlanetaryPlannerApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(200);
         $body = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
-        foreach (['id', 'recipes', 'types', 'prices', 'planetTypes', 'extractionPlanetTypes', 'hub'] as $key) {
+        foreach (['id', 'recipes', 'types', 'prices', 'planetTypes', 'extractionPlanetTypes', 'link', 'hub'] as $key) {
             self::assertArrayHasKey($key, $body);
         }
         self::assertSame('planner', $body['id']);
@@ -142,6 +148,22 @@ final class PlanetaryPlannerApiTest extends WebTestCase
         self::assertSame(['cpu' => 510, 'pg' => 690], array_diff_key($planet['facilities']['advanced'], ['typeId' => true]));
         self::assertArrayHasKey('highTech', $planet['facilities']);
         self::assertNull($planet['facilities']['highTech']);
+    }
+
+    public function testTheSeededLinkComesBackWithItsLoadsAndLevelModifiers(): void
+    {
+        $this->client->loginUser($this->pilot, 'api');
+        $this->client->request('GET', '/api/planetary/planner', server: ['HTTP_ACCEPT' => 'application/json']);
+
+        self::assertResponseStatusCodeSame(200);
+        $body = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+
+        self::assertSame(self::ZETATEST_LINK, $body['link']['typeId']);
+        self::assertSame([15, 10], [$body['link']['cpu'], $body['link']['pg']]);
+        self::assertEqualsWithDelta(0.2, $body['link']['cpuPerKm'], 0.0001);
+        self::assertEqualsWithDelta(0.15, $body['link']['pgPerKm'], 0.0001);
+        self::assertEqualsWithDelta(1.4, $body['link']['cpuLevelModifier'], 0.0001);
+        self::assertEqualsWithDelta(1.2, $body['link']['pgLevelModifier'], 0.0001);
     }
 
     public function testTheSeededExtractorGivesItsRawResourceThePlanetTypeOfItsName(): void
@@ -309,6 +331,7 @@ final class PlanetaryPlannerApiTest extends WebTestCase
             self::COMMAND_CENTERS_GROUP_ID => 'Command Centers',
             self::PROCESSORS_GROUP_ID => 'Processors',
             self::SPACEPORTS_GROUP_ID => 'Spaceports',
+            self::LINKS_GROUP_ID => 'Planetary Links',
         ] as $groupId => $groupName) {
             $group = $this->em->find(InvGroup::class, $groupId);
             if ($group === null) {
@@ -326,11 +349,13 @@ final class PlanetaryPlannerApiTest extends WebTestCase
             [self::ZETATEST_BASIC_FACILITY, 'Zetatest Basic Industry Facility', self::PROCESSORS_GROUP_ID, null, [self::CPU_LOAD => 210, self::POWER_LOAD => 790]],
             [self::ZETATEST_ADVANCED_FACILITY, 'Zetatest Advanced Industry Facility', self::PROCESSORS_GROUP_ID, null, [self::CPU_LOAD => 510, self::POWER_LOAD => 690]],
             [self::ZETATEST_AQUEOUS_EXTRACTOR, 'Zetatest Aqueous Liquids Extractor', self::EXTRACTORS_GROUP_ID, null, [self::HARVESTER_TYPE => self::AQUEOUS_LIQUIDS]],
+            [self::ZETATEST_LINK, 'Zetatest Link', self::LINKS_GROUP_ID, null, [self::CPU_LOAD => 15, self::POWER_LOAD => 10, self::CPU_LOAD_PER_KM => 0.2, self::POWER_LOAD_PER_KM => 0.15, self::CPU_LOAD_LEVEL_MODIFIER => 1.4, self::POWER_LOAD_LEVEL_MODIFIER => 1.2]],
         ];
         foreach ($installations as [$typeId, $name, $groupId, $capacity, $attributes]) {
             $this->em->persist((new InvType())->setTypeId($typeId)->setTypeName($name)->setGroup($groups[$groupId])->setCapacity($capacity));
             foreach ($attributes as $attributeId => $value) {
-                $this->em->persist((new DgmTypeAttribute())->setTypeId($typeId)->setAttributeId($attributeId)->setValueInt($value));
+                $attribute = (new DgmTypeAttribute())->setTypeId($typeId)->setAttributeId($attributeId);
+                $this->em->persist(\is_int($value) ? $attribute->setValueInt($value) : $attribute->setValueFloat($value));
             }
         }
         $this->em->flush();

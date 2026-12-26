@@ -16,12 +16,18 @@ trait StubsPlanetaryTypes
     private const int COMMAND_CENTERS_GROUP_ID = 1027;
     private const int PROCESSORS_GROUP_ID = 1028;
     private const int SPACEPORTS_GROUP_ID = 1030;
+    private const int LINKS_GROUP_ID = 1036;
 
     private const int CPU_OUTPUT = 48;
     private const int POWER_OUTPUT = 11;
     private const int CPU_LOAD = 49;
     private const int POWER_LOAD = 15;
     private const int HARVESTER_TYPE = 709;
+    private const int POWER_LOAD_PER_KM = 1633;
+    private const int CPU_LOAD_PER_KM = 1634;
+    private const int CPU_LOAD_LEVEL_MODIFIER = 1635;
+    private const int POWER_LOAD_LEVEL_MODIFIER = 1636;
+    private const int LINK = 2280;
 
     private const int AQUEOUS_LIQUIDS_P0 = 91_001;
     private const int BASE_METALS_P0 = 91_002;
@@ -53,6 +59,7 @@ trait StubsPlanetaryTypes
             self::BARREN_PLANET => ['name' => 'Planet (Barren)', 'group' => self::PLANETS_GROUP_ID, 'capacity' => null],
             self::GAS_PLANET => ['name' => 'Planet (Gas)', 'group' => self::PLANETS_GROUP_ID, 'capacity' => null],
             self::ICE_PLANET => ['name' => 'Planet (Ice)', 'group' => self::PLANETS_GROUP_ID, 'capacity' => null],
+            self::LINK => ['name' => 'Link', 'group' => self::LINKS_GROUP_ID, 'capacity' => null],
             self::BARREN_LAUNCHPAD => ['name' => 'Barren Launchpad', 'group' => self::SPACEPORTS_GROUP_ID, 'capacity' => 10_000.0],
             self::GAS_LAUNCHPAD => ['name' => 'Gas Launchpad', 'group' => self::SPACEPORTS_GROUP_ID, 'capacity' => 8_000.0],
             self::ICE_LAUNCHPAD => ['name' => 'Ice Launchpad', 'group' => self::SPACEPORTS_GROUP_ID, 'capacity' => 12_000.0],
@@ -74,6 +81,14 @@ trait StubsPlanetaryTypes
             91_546 => ['name' => 'Barren Aqueous Liquids Extractor Prototype', 'group' => self::EXTRACTORS_GROUP_ID, 'capacity' => null],
         ];
         $attributes = [
+            self::LINK => [
+                self::CPU_LOAD => 15,
+                self::POWER_LOAD => 10,
+                self::CPU_LOAD_PER_KM => 0.2,
+                self::POWER_LOAD_PER_KM => 0.15,
+                self::CPU_LOAD_LEVEL_MODIFIER => 1.4,
+                self::POWER_LOAD_LEVEL_MODIFIER => 1.2,
+            ],
             self::BARREN_LAUNCHPAD => [self::CPU_LOAD => 3_600, self::POWER_LOAD => 700],
             self::GAS_LAUNCHPAD => [self::CPU_LOAD => 3_400, self::POWER_LOAD => 650],
             self::ICE_LAUNCHPAD => [self::CPU_LOAD => 3_200, self::POWER_LOAD => 600],

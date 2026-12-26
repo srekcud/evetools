@@ -16,6 +16,7 @@ type ChainRow = Extract<PlanetPlan['rows'][number], { role: 'chain' }>
 
 const ROBOTICS_72: PlannedProduction[] = [{ typeId: ROBOTICS, targetPerDay: 72 }]
 const BROADCAST_24: PlannedProduction[] = [{ typeId: BROADCAST_NODE, targetPerDay: 24 }]
+const BROADCAST_96: PlannedProduction[] = [{ typeId: BROADCAST_NODE, targetPerDay: 96 }]
 const BROADCAST_144: PlannedProduction[] = [{ typeId: BROADCAST_NODE, targetPerDay: 144 }]
 const COOLANT_120: PlannedProduction[] = [{ typeId: COOLANT, targetPerDay: 120 }]
 
@@ -81,35 +82,37 @@ describe('buildPlanetPlan chain on one planet', () => {
     expect(layoutOf(row).dailyVolume).toBeCloseTo(8_236.8, 6)
   })
 
-  it('spreads 48 P2, 12 P3 and 6 P4 of Broadcast Node 144 a day over 5 identical planets of 10 P2, 3 P3 and 2 P4 with 4 launchpads each', () => {
+  it('spreads 48 P2, 12 P3 and 6 P4 of Broadcast Node 144 a day over 6 identical planets of 8 P2, 2 P3 and 1 P4 with 4 launchpads each', () => {
     const result = plan(BROADCAST_144, 'wholeChain')
 
     const row = chainRow(result)
     expect(row.factoriesByTier).toMatchObject({ P2: 48, P3: 12, P4: 6 })
-    expect([row.status, row.planets, layoutOf(row).launchpads]).toEqual(['ok', 5, 4])
-    expect(layoutOf(row).factoriesPerPlanet).toEqual({ P2: 10, P3: 3, P4: 2 })
-    expect([result.totalPlanets, result.incomplete, result.charactersNeeded]).toEqual([5, false, 1])
+    expect([row.status, row.planets, layoutOf(row).launchpads]).toEqual(['ok', 6, 4])
+    expect(layoutOf(row).factoriesPerPlanet).toEqual({ P2: 8, P3: 2, P4: 1 })
+    expect([result.totalPlanets, result.incomplete, result.charactersNeeded]).toEqual([6, false, 1])
   })
 
-  it('picks the chain in auto for Broadcast Node 144 a day with 5 planets against 7 for each tier on its own, and keeps no allocation for the chain row', () => {
+  it('picks the chain in auto for Broadcast Node 144 a day with 6 planets against 9 for each tier on its own, and keeps no allocation for the chain row', () => {
     const automatic = plan(BROADCAST_144, 'auto')
     const perTier = plan(BROADCAST_144, 'perTier')
 
-    expect([automatic.planetMode, automatic.rows.map(row => row.role), chainRow(automatic).planets]).toEqual(['wholeChain', ['chain'], 5])
-    expect(perTier.totalPlanets).toBe(7)
+    expect([automatic.planetMode, automatic.rows.map(row => row.role), chainRow(automatic).planets]).toEqual(['wholeChain', ['chain'], 6])
+    expect(perTier.totalPlanets).toBe(9)
     expect(automatic.allocations).toEqual([[]])
-    expect(automatic.addedByProduction).toEqual([5])
+    expect(automatic.addedByProduction).toEqual([6])
   })
 
-  it('keeps the largest planet count among the planet types and the layout of the type that gives it: 2 planets of 4 P2, 1 P3, 1 P4 with 2 launchpads on a small Temperate against 1 planet on Barren', () => {
-    const smallTemperate = planetTypeWithCpu(TEMPERATE, 12_000)
+  it('keeps the largest planet count among the planet types and the layout of the type that gives it: 4 planets of 8 P2, 2 P3, 1 P4 with 1 launchpad on a small Temperate against 2 planets on Barren', () => {
+    const smallTemperate = planetTypeWithCpu(TEMPERATE, 18_000)
+    const catalog = withPlanetTypes(PLANNER_CATALOG, [BARREN, smallTemperate])
+    const daysBetweenRounds = 1
 
-    const result = plan(BROADCAST_24, 'wholeChain', withPlanetTypes(PLANNER_CATALOG, [BARREN, smallTemperate]))
+    const result = buildPlanetPlan(BROADCAST_96, catalog, {}, { ...DEFAULT_SETTINGS, daysBetweenRounds }, null, {}, 'wholeChain')
 
     const row = chainRow(result)
     expect(row.planetTypes).toEqual(['Barren', 'Temperate'])
-    expect([row.planets, layoutOf(row).launchpads]).toEqual([2, 2])
-    expect(layoutOf(row).factoriesPerPlanet).toEqual({ P2: 4, P3: 1, P4: 1 })
+    expect([row.planets, layoutOf(row).launchpads]).toEqual([4, 1])
+    expect(layoutOf(row).factoriesPerPlanet).toEqual({ P2: 8, P3: 2, P4: 1 })
   })
 
   it('keeps the factory rows of Coolant 120 a day in auto, a single tier having nothing to share with another', () => {
@@ -156,18 +159,18 @@ describe('buildPlanetPlan chain on one planet', () => {
     const perTier = plan(BROADCAST_144, 'perTier')
 
     expect(withoutMode.planetMode).toBe('perTier')
-    expect(factoryRows(withoutMode).map(row => [row.tier, row.planets])).toEqual([['P4', 2], ['P3', 1], ['P2', 4]])
+    expect(factoryRows(withoutMode).map(row => [row.tier, row.planets])).toEqual([['P4', 2], ['P3', 2], ['P2', 5]])
     expect(withoutMode).toEqual(perTier)
   })
 
-  it('falls back to the per tier rows in auto when the chain needs more planets than the tiers on their own: 4 planets against 3 on a planet that hosts 2 installations next to 1 launchpad', () => {
+  it('falls back to the per tier rows in auto when no planet hosts the chain: a planet that hosts 1 installation next to 1 launchpad and its link', () => {
     const tight = planetTypeWithCpu(BARREN, 4_600)
     const catalog = withPlanetTypes(PLANNER_CATALOG, [tight])
 
     const automatic = plan(ROBOTICS_72, 'auto', catalog)
     const wholeChain = plan(ROBOTICS_72, 'wholeChain', catalog)
 
-    expect([wholeChain.planetMode, chainRow(wholeChain).status, chainRow(wholeChain).planets]).toEqual(['wholeChain', 'ok', 4])
-    expect([automatic.planetMode, automatic.rows.map(row => row.role), automatic.totalPlanets]).toEqual(['perTier', ['factory', 'factory'], 3])
+    expect([wholeChain.planetMode, chainRow(wholeChain).status, chainRow(wholeChain).planets]).toEqual(['wholeChain', 'doesNotFit', null])
+    expect([automatic.planetMode, automatic.rows.map(row => row.role), automatic.totalPlanets]).toEqual(['perTier', ['factory', 'factory'], 5])
   })
 })

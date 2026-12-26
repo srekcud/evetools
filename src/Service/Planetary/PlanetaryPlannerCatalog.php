@@ -32,7 +32,8 @@ final readonly class PlanetaryPlannerCatalog
      *     types: list<array{typeId: int, name: string, tier: string, volume: float|null}>,
      *     prices: list<array{typeId: int, sell: float|null, buy: float|null}>,
      *     planetTypes: list<array{typeId: int, name: string, commandCenter: array{cpu: int, pg: int}, launchpad: array{typeId: int, cpu: int, pg: int, capacity: float}, facilities: array{basic: array{typeId: int, cpu: int, pg: int}|null, advanced: array{typeId: int, cpu: int, pg: int}|null, highTech: array{typeId: int, cpu: int, pg: int}|null}}>,
-     *     extractionPlanetTypes: list<array{typeId: int, planetTypes: list<string>}>
+     *     extractionPlanetTypes: list<array{typeId: int, planetTypes: list<string>}>,
+     *     link: array{typeId: int, cpu: int, pg: int, cpuPerKm: float, pgPerKm: float, cpuLevelModifier: float, pgLevelModifier: float}|null
      * }
      */
     public function build(): array

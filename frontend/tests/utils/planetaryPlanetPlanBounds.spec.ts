@@ -110,15 +110,15 @@ describe('buildPlanetPlan layout statuses', () => {
 })
 
 describe('buildPlanetPlan slot bounds', () => {
-  it('has no free planet and no shortfall when the plan needs exactly the maximum of the account: 7 planets for a maximum of 7', () => {
-    const result = plan(BROADCAST_144, { account: withMaxPlanets(PLANNER_ACCOUNT, { [ALMA_CHARACTER_ID]: 4, [BRAN_CHARACTER_ID]: 3 }) })
+  it('has no free planet and no shortfall when the plan needs exactly the maximum of the account: 9 planets for a maximum of 9', () => {
+    const result = plan(BROADCAST_144, { account: withMaxPlanets(PLANNER_ACCOUNT, { [ALMA_CHARACTER_ID]: 5, [BRAN_CHARACTER_ID]: 4 }) })
 
-    expect([result.totalPlanets, result.accountMaxPlanets, result.freePlanets]).toEqual([7, 7, 0])
+    expect([result.totalPlanets, result.accountMaxPlanets, result.freePlanets]).toEqual([9, 9, 0])
   })
 
-  it('stops the free planets at zero when the plan needs more than the maximum: 7 planets for a maximum of 4', () => {
+  it('stops the free planets at zero when the plan needs more than the maximum: 9 planets for a maximum of 4', () => {
     const result = plan(BROADCAST_144, { account: withMaxPlanets(PLANNER_ACCOUNT, { [ALMA_CHARACTER_ID]: 2, [BRAN_CHARACTER_ID]: 2 }) })
 
-    expect([result.totalPlanets, result.accountMaxPlanets, result.freePlanets]).toEqual([7, 4, 0])
+    expect([result.totalPlanets, result.accountMaxPlanets, result.freePlanets]).toEqual([9, 4, 0])
   })
 })

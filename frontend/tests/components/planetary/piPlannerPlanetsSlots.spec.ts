@@ -93,17 +93,17 @@ enableAutoUnmount(afterEach)
 
 describe('PiPlannerPlanets slots bar', () => {
   it('sizes each production segment on its own added planets over the maximum of the account, with the free segment for the rest', async () => {
-    const wrapper = await mountTab()
+    const wrapper = await mountTab(PLANNER_CATALOG, withMaxPlanets(PLANNER_ACCOUNT, { [ALMA_CHARACTER_ID]: 8, [BRAN_CHARACTER_ID]: 6 }))
 
     await addRoboticsThenBroadcastNode(wrapper)
 
     const segments = slotBar(wrapper)
-    expect(segments.map(segment => segment.title)).toEqual(['Robotics: 2', 'Broadcast Node: 5', undefined])
+    expect(segments.map(segment => segment.title)).toEqual(['Robotics: 2', 'Broadcast Node: 8', undefined])
     expect(segments.map(segment => segment.isFree)).toEqual([false, false, true])
-    expect(segments[0].width).toBeCloseTo(20, 6)
-    expect(segments[1].width).toBeCloseTo(50, 6)
-    expect(segments[2].width).toBeCloseTo(30, 6)
-    expect(dataOf(wrapper, 'planets-slots')['data-free']).toBe('3')
+    expect(segments[0].width).toBeCloseTo((2 / 14) * 100, 6)
+    expect(segments[1].width).toBeCloseTo((8 / 14) * 100, 6)
+    expect(segments[2].width).toBeCloseTo((4 / 14) * 100, 6)
+    expect(dataOf(wrapper, 'planets-slots')['data-free']).toBe('4')
   })
 
   it('has no free segment when the maximum is unknown and scales the production segments on the total of the plan', async () => {
@@ -112,9 +112,9 @@ describe('PiPlannerPlanets slots bar', () => {
     await addRoboticsThenBroadcastNode(wrapper)
 
     const segments = slotBar(wrapper)
-    expect(segments.map(segment => [segment.title, segment.isFree])).toEqual([['Robotics: 2', false], ['Broadcast Node: 5', false]])
-    expect(segments[0].width).toBeCloseTo((2 / 7) * 100, 6)
-    expect(segments[1].width).toBeCloseTo((5 / 7) * 100, 6)
+    expect(segments.map(segment => [segment.title, segment.isFree])).toEqual([['Robotics: 2', false], ['Broadcast Node: 8', false]])
+    expect(segments[0].width).toBeCloseTo((2 / 10) * 100, 6)
+    expect(segments[1].width).toBeCloseTo((8 / 10) * 100, 6)
     expect(dataOf(wrapper, 'planets-slots')['data-free']).toBe('unknown')
   })
 
@@ -124,31 +124,31 @@ describe('PiPlannerPlanets slots bar', () => {
     await addRoboticsThenBroadcastNode(wrapper)
 
     const segments = slotBar(wrapper)
-    expect(segments.map(segment => [segment.title, segment.isFree])).toEqual([['Robotics: 2', false], ['Broadcast Node: 5', false], [undefined, true]])
-    expect(segments[0].width).toBeCloseTo((2 / 7) * 100, 6)
-    expect(segments[1].width).toBeCloseTo((5 / 7) * 100, 6)
+    expect(segments.map(segment => [segment.title, segment.isFree])).toEqual([['Robotics: 2', false], ['Broadcast Node: 8', false], [undefined, true]])
+    expect(segments[0].width).toBeCloseTo((2 / 10) * 100, 6)
+    expect(segments[1].width).toBeCloseTo((8 / 10) * 100, 6)
     expect(segments[2].width).toBe(0)
   })
 })
 
 describe('PiPlannerPlanets slot bounds', () => {
-  it('shows no shortfall and no free planet when the plan needs exactly the maximum: 7 planets for a maximum of 7', async () => {
-    const wrapper = await mountTab(PLANNER_CATALOG, withMaxPlanets(PLANNER_ACCOUNT, { [ALMA_CHARACTER_ID]: 4, [BRAN_CHARACTER_ID]: 3 }))
+  it('shows no shortfall and no free planet when the plan needs exactly the maximum: 10 planets for a maximum of 10', async () => {
+    const wrapper = await mountTab(PLANNER_CATALOG, withMaxPlanets(PLANNER_ACCOUNT, { [ALMA_CHARACTER_ID]: 6, [BRAN_CHARACTER_ID]: 4 }))
 
     await addRoboticsThenBroadcastNode(wrapper)
 
-    expect(dataOf(wrapper, 'planets-total')['data-planets']).toBe('7')
-    expect(dataOf(wrapper, 'planets-account')['data-max']).toBe('7')
+    expect(dataOf(wrapper, 'planets-total')['data-planets']).toBe('10')
+    expect(dataOf(wrapper, 'planets-account')['data-max']).toBe('10')
     expect(dataOf(wrapper, 'planets-slots')['data-free']).toBe('0')
     expect(wrapper.find('[data-testid="planets-shortfall"]').exists()).toBe(false)
   })
 
-  it('shows 3 planets missing and no free planet when the plan needs 7 planets for a maximum of 4', async () => {
+  it('shows 6 planets missing and no free planet when the plan needs 10 planets for a maximum of 4', async () => {
     const wrapper = await mountTab(PLANNER_CATALOG, withMaxPlanets(PLANNER_ACCOUNT, { [ALMA_CHARACTER_ID]: 2, [BRAN_CHARACTER_ID]: 2 }))
 
     await addRoboticsThenBroadcastNode(wrapper)
 
-    expect(dataOf(wrapper, 'planets-shortfall')['data-missing']).toBe('3')
+    expect(dataOf(wrapper, 'planets-shortfall')['data-missing']).toBe('6')
     expect(dataOf(wrapper, 'planets-slots')['data-free']).toBe('0')
   })
 })
@@ -162,9 +162,9 @@ describe('PiPlannerPlanets exact figures', () => {
     const p2 = planetRow(wrapper, 'P2')
 
     expect(p4.cell('planets-need').text()).toBe('6 factories')
-    expect(p4.cell('planets-layout').findAll('span').map(span => span.text())).toEqual(['5 launchpads + 5 installations', '9,600 m³ held on 50,000 m³ in 4 days'])
+    expect(p4.cell('planets-layout').findAll('span').map(span => span.text())).toEqual(['4 launchpads + 4 installations', '9,600 m³ held on 40,000 m³ in 4 days'])
     expect(p2.cell('planets-need').text()).toBe('48 factories')
-    expect(p2.cell('planets-layout').findAll('span').map(span => span.text())).toEqual(['4 launchpads + 13 installations', '2,918 m³ held on 40,000 m³ in 4 days'])
+    expect(p2.cell('planets-layout').findAll('span').map(span => span.text())).toEqual(['3 launchpads + 10 installations', '2,918 m³ held on 30,000 m³ in 4 days'])
     expect(p4.cell('planets-count').text()).toBe('2')
   })
 

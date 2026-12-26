@@ -28,20 +28,20 @@ function planetsOf(productions: PlannedProduction[], account: PlannerAccount) {
 }
 
 describe('maximumProduction', () => {
-  it('sets Coolant alone to 15600 per day on a budget of 10 planets: 13 factories per planet (Lava and Temperate, 4 launchpads, 2918.4 m3 per 4 days, the lowest of the hosts), so 130 factories of 120 per day', () => {
+  it('sets Coolant alone to 12000 per day on a budget of 10 planets: 10 factories per planet (Lava and Temperate, 4 launchpads, 2918.4 m3 per 4 days, the lowest of the hosts), so 100 factories of 120 per day', () => {
     const account = withMaxPlanets(PLANNER_ACCOUNT, { [ALMA_CHARACTER_ID]: 6, [BRAN_CHARACTER_ID]: 4 })
 
     const result = maximumOf([production(COOLANT, 5_000)], account)
 
-    expect(result).toEqual({ status: 'applied', targets: [15_600], totalPlanets: 10, budget: 10 })
-    expect(planetsOf([production(COOLANT, 15_600)], account)).toBe(10)
-    expect(planetsOf([production(COOLANT, 15_601)], account)).toBe(11)
+    expect(result).toEqual({ status: 'applied', targets: [12_000], totalPlanets: 10, budget: 10 })
+    expect(planetsOf([production(COOLANT, 12_000)], account)).toBe(10)
+    expect(planetsOf([production(COOLANT, 12_001)], account)).toBe(11)
   })
 
-  it('shares the 13 factories per planet of the P2 tier between Coolant and Mechanical Parts: 130 factories on 10 planets, 65 each, 7800 per day each', () => {
+  it('shares the 10 factories per planet of the P2 tier between Coolant and Mechanical Parts: 100 factories on 10 planets, 50 each, 6000 per day each', () => {
     const result = maximumOf([production(COOLANT, 5_000), production(MECHANICAL_PARTS, 9_000)], PLANNER_ACCOUNT)
 
-    expect(result).toEqual({ status: 'applied', targets: [7_800, 7_800], totalPlanets: 10, budget: 10 })
+    expect(result).toEqual({ status: 'applied', targets: [6_000, 6_000], totalPlanets: 10, budget: 10 })
   })
 
   it('keeps the targets of Coolant and Robotics proportional to their default per day within one unit, stays within 7 planets and goes over with one more unit on a production', () => {
@@ -94,21 +94,21 @@ describe('maximumProduction', () => {
     expect(() => maximumOf([production(COOLANT, 5_000)], account)).toThrow(Error)
   })
 
-  it('sets Coolant alone to 1560 per day on a budget of 1 planet out of the 10 of the account: 13 factories of 120 per day on one planet', () => {
+  it('sets Coolant alone to 1200 per day on a budget of 1 planet out of the 10 of the account: 10 factories of 120 per day on one planet', () => {
     const result = maximumOf([production(COOLANT, 5_000)], PLANNER_ACCOUNT, {}, 1)
 
-    expect(result).toEqual({ status: 'applied', targets: [1_560], totalPlanets: 1, budget: 1 })
+    expect(result).toEqual({ status: 'applied', targets: [1_200], totalPlanets: 1, budget: 1 })
     expect(planetsOf([production(COOLANT, 1_561)], PLANNER_ACCOUNT)).toBe(2)
   })
 
   it('caps a planet budget above the account maximum to the 10 planets of the account', () => {
     const result = maximumOf([production(COOLANT, 5_000)], PLANNER_ACCOUNT, {}, 50)
 
-    expect(result).toEqual({ status: 'applied', targets: [15_600], totalPlanets: 10, budget: 10 })
+    expect(result).toEqual({ status: 'applied', targets: [12_000], totalPlanets: 10, budget: 10 })
   })
 
   it('keeps the account maximum when no planet budget is given', () => {
-    expect(maximumOf([production(COOLANT, 5_000)], PLANNER_ACCOUNT, {}, null)).toEqual({ status: 'applied', targets: [15_600], totalPlanets: 10, budget: 10 })
+    expect(maximumOf([production(COOLANT, 5_000)], PLANNER_ACCOUNT, {}, null)).toEqual({ status: 'applied', targets: [12_000], totalPlanets: 10, budget: 10 })
   })
 
   it('still reports an unknown budget when the account maximum is unknown, whatever the planet budget', () => {

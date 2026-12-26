@@ -1,7 +1,9 @@
-import { factoriesOfTier, type PlanetaryTier, type PlannerCatalog, type TreeNode } from '@/utils/planetaryPlanner'
+import { factoriesOfTier, type PlanetaryTier, type PlannerCatalog, type PlannerLink, type TreeNode } from '@/utils/planetaryPlanner'
 import type { FactoryTier, PlanetFacility, PlannerPlanetType } from '@/utils/planetaryPlanets'
 
 export const MAX_LAUNCHPADS = 6
+export const LINK_LEVEL = 5
+export const LINK_LENGTH_KM = 10
 export const FACILITY_BY_TIER: Record<FactoryTier, 'advanced' | 'highTech'> = { P2: 'advanced', P3: 'advanced', P4: 'highTech' }
 
 const CHAIN_TIERS: readonly FactoryTier[] = ['P2', 'P3', 'P4']
@@ -44,6 +46,18 @@ interface ChainFit {
   factoriesPerPlanet: TierFactories[]
 }
 
+export function linkLoadOf(link: PlannerLink): PlanetFacility {
+  return {
+    cpu: Math.ceil((link.cpu + link.cpuPerKm * LINK_LENGTH_KM) * link.cpuLevelModifier ** LINK_LEVEL),
+    pg: Math.ceil((link.pg + link.pgPerKm * LINK_LENGTH_KM) * link.pgLevelModifier ** LINK_LEVEL),
+  }
+}
+
+export function linkLoadOfCatalog(catalog: PlannerCatalog): PlanetFacility {
+  if (catalog.link === null) throw new Error('The planner catalog has no link: link loads cannot be counted')
+  return linkLoadOf(catalog.link)
+}
+
 function isChainTier(tier: PlanetaryTier): tier is FactoryTier {
   return CHAIN_TIERS.some(chainTier => chainTier === tier)
 }
@@ -79,21 +93,30 @@ function installationLoad(planetType: PlannerPlanetType, factoriesPerPlanet: Tie
   return factoriesPerPlanet.reduce((load, { tier, factories }) => load + factories * facilityOf(planetType, tier)[dimension], 0)
 }
 
-function fitsWithLaunchpads(planetType: PlannerPlanetType, factoriesPerPlanet: TierFactories[], launchpads: number, volumePerPlanet: number, days: number): boolean {
+function fitsWithLaunchpads(planetType: PlannerPlanetType, link: PlanetFacility, factoriesPerPlanet: TierFactories[], launchpads: number, volumePerPlanet: number, days: number): boolean {
   const { commandCenter, launchpad } = planetType
-  return installationLoad(planetType, factoriesPerPlanet, 'cpu') + launchpads * launchpad.cpu <= commandCenter.cpu
-    && installationLoad(planetType, factoriesPerPlanet, 'pg') + launchpads * launchpad.pg <= commandCenter.pg
+  const links = factoriesPerPlanet.reduce((total, { factories }) => total + factories, 0) + launchpads - 1
+  return installationLoad(planetType, factoriesPerPlanet, 'cpu') + launchpads * launchpad.cpu + links * link.cpu <= commandCenter.cpu
+    && installationLoad(planetType, factoriesPerPlanet, 'pg') + launchpads * launchpad.pg + links * link.pg <= commandCenter.pg
     && volumePerPlanet * days <= launchpads * launchpad.capacity
 }
 
-function fitOn(planetType: PlannerPlanetType, tierFactories: TierFactories[], dailyVolume: number, days: number): ChainFit | null {
-  const largestTier = Math.max(...tierFactories.map(({ factories }) => factories))
-  const planetBound = Math.max(largestTier, Math.ceil((dailyVolume * days) / planetType.launchpad.capacity))
+function anchoredOnHighestTier(tierFactories: TierFactories[], planets: number): { share: number, factoriesPerPlanet: TierFactories[] } {
+  const highest = tierFactories[tierFactories.length - 1] as TierFactories
+  const highestPerPlanet = Math.ceil(highest.factories / planets)
+  return {
+    share: highestPerPlanet / highest.factories,
+    factoriesPerPlanet: tierFactories.map(({ tier, factories }) => ({ tier, factories: tier === highest.tier ? highestPerPlanet : Math.ceil((factories * highestPerPlanet) / highest.factories) })),
+  }
+}
 
-  for (let planets = FIRST_COUNT; planets <= planetBound; planets++) {
-    const factoriesPerPlanet = tierFactories.map(({ tier, factories }) => ({ tier, factories: Math.ceil(factories / planets) }))
+function fitOn(planetType: PlannerPlanetType, link: PlanetFacility, tierFactories: TierFactories[], dailyVolume: number, days: number): ChainFit | null {
+  const highestTierFactories = (tierFactories[tierFactories.length - 1] as TierFactories).factories
+
+  for (let planets = FIRST_COUNT; planets <= highestTierFactories; planets++) {
+    const { share, factoriesPerPlanet } = anchoredOnHighestTier(tierFactories, planets)
     for (let launchpads = FIRST_COUNT; launchpads <= MAX_LAUNCHPADS; launchpads++) {
-      if (fitsWithLaunchpads(planetType, factoriesPerPlanet, launchpads, dailyVolume / planets, days)) return { planets, launchpads, factoriesPerPlanet }
+      if (fitsWithLaunchpads(planetType, link, factoriesPerPlanet, launchpads, dailyVolume * share, days)) return { planets, launchpads, factoriesPerPlanet }
     }
   }
   return null
@@ -118,8 +141,9 @@ export function chainRowOf(trees: TreeNode[], nodes: TreeNode[], context: ChainC
 
   if (dailyVolume === null) return { role: 'chain', tiers, planetTypes: hostNames, factoriesByTier, layout: null, status: 'unknownVolume', planets: null }
 
+  const link = hosts.length === 0 ? { cpu: 0, pg: 0 } : linkLoadOfCatalog(context.catalog)
   const fits = hosts.flatMap(planetType => {
-    const fit = fitOn(planetType, tierFactories, dailyVolume, context.days)
+    const fit = fitOn(planetType, link, tierFactories, dailyVolume, context.days)
     return fit === null ? [] : [{ planetType, fit }]
   })
   if (fits.length === 0) return { role: 'chain', tiers, planetTypes: hostNames, factoriesByTier, layout: null, status: 'doesNotFit', planets: null }

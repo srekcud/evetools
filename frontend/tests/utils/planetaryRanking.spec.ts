@@ -36,13 +36,13 @@ describe('rankProduct on a P2 with two bought P1', () => {
     expect(row.chain).toEqual([{ tier: 'P1', produced: 0, bought: 2 }])
   })
 
-  it('needs 1/3120 planet per unit a day, so one planet outputs at most 3,120 a day', () => {
+  it('needs 1/3000 planet per unit a day, so one planet outputs at most 3,000 a day', () => {
     const row = rankB()
 
     expect(row.fit).toBe('ok')
     expect(row.doesNotFitDays).toBeNull()
-    expect(row.planetsPerUnit).toBeCloseTo(1 / 3_120, 12)
-    expect(row.maxOutputPerDay).toBeCloseTo(3_120, 6)
+    expect(row.planetsPerUnit).toBeCloseTo(1 / 3_000, 12)
+    expect(row.maxOutputPerDay).toBeCloseTo(3_000, 6)
   })
 
   it('caps the output at 5 % of the 20,000 average daily volume: 1,000 a day, flagged as capped', () => {
@@ -77,21 +77,21 @@ describe('rankProduct on a P2 with two bought P1', () => {
     expect(row.lastDate).toBe('2026-11-25')
   })
 
-  it('outputs the maximum of 3,120 a day, uncapped, on one planet when the volume cap is above it', () => {
+  it('outputs the maximum of 3,000 a day, uncapped, on one planet when the volume cap is above it', () => {
     const row = rankB({ market: UNCAPPED_MARKET })
 
-    expect(row.outputPerDay).toBeCloseTo(3_120, 6)
+    expect(row.outputPerDay).toBeCloseTo(3_000, 6)
     expect(row.capped).toBe(false)
     expect(row.planetsUsed).toBe(1)
-    expect(row.profitPerDay).toBeCloseTo(1_747_200, 3)
-    expect(row.planTarget).toBe(3_120)
+    expect(row.profitPerDay).toBeCloseTo(1_680_000, 3)
+    expect(row.planTarget).toBe(3_000)
   })
 
-  it('takes 4 free planets as the base: up to 12,480 a day on 4 planets', () => {
+  it('takes 4 free planets as the base: up to 12,000 a day on 4 planets', () => {
     const row = rankB({ market: withMarketProduct(RANKING_MARKET, RANKING_PRODUCT_B, { averageDailyVolume: 1_000_000 }), options: { ...ONE_PLANET, baseCount: 4 } })
 
-    expect(row.maxOutputPerDay).toBeCloseTo(12_480, 5)
-    expect(row.outputPerDay).toBeCloseTo(12_480, 5)
+    expect(row.maxOutputPerDay).toBeCloseTo(12_000, 5)
+    expect(row.outputPerDay).toBeCloseTo(12_000, 5)
     expect(row.capped).toBe(false)
     expect(row.planetsUsed).toBe(4)
     expect(row.baseCount).toBe(4)
@@ -105,7 +105,7 @@ describe('rankProduct on a P2 with two bought P1', () => {
       expect(row.priceChange).toBeNull()
       expect(row.lastDate).toBeNull()
       expect(row.capped).toBe(false)
-      expect(row.outputPerDay).toBeCloseTo(3_120, 6)
+      expect(row.outputPerDay).toBeCloseTo(3_000, 6)
       expect([row.profitPerDay, row.profitPerWeek, row.profitPerMonth]).toEqual([null, null, null])
     }
   })
