@@ -162,6 +162,54 @@ describe('group place actions store', () => {
     expect(store.actions).toEqual([SOURCE_ZYDRINE_UNKNOWN_PLACE])
   })
 
+  it('holds no actions of a project while the actions of every project are being read', async () => {
+    const pending = deferred<unknown>()
+    vi.mocked(apiRequest).mockResolvedValueOnce([LAUNCH_RAM_AT_AZBEL])
+    vi.mocked(apiRequest).mockReturnValueOnce(pending.promise)
+    const store = useGroupPlaceActionsStore()
+    await store.fetchOfProject(ISHTAR_PROJECT_ID)
+
+    void store.fetchAll()
+    const whileLoading = { loading: store.loading, actions: store.actions }
+    pending.resolve(PLACED_ACTIONS)
+    await flushPromises()
+
+    expect(whileLoading).toEqual({ loading: true, actions: [] })
+    expect(store.actions).toEqual(PLACED_ACTIONS)
+  })
+
+  it('holds no actions of every project while the actions of one project are being read', async () => {
+    const pending = deferred<unknown>()
+    vi.mocked(apiRequest).mockResolvedValueOnce(PLACED_ACTIONS)
+    vi.mocked(apiRequest).mockReturnValueOnce(pending.promise)
+    const store = useGroupPlaceActionsStore()
+    await store.fetchAll()
+
+    void store.fetchOfProject(ISHTAR_PROJECT_ID)
+    const whileLoading = store.actions
+    pending.resolve([LAUNCH_RAM_AT_AZBEL])
+    await flushPromises()
+
+    expect(whileLoading).toEqual([])
+    expect(store.actions).toEqual([LAUNCH_RAM_AT_AZBEL])
+  })
+
+  it('keeps the actions on screen while the same read is refreshed', async () => {
+    const pending = deferred<unknown>()
+    vi.mocked(apiRequest).mockResolvedValueOnce(PLACED_ACTIONS)
+    vi.mocked(apiRequest).mockReturnValueOnce(pending.promise)
+    const store = useGroupPlaceActionsStore()
+    await store.fetchAll()
+
+    void store.fetchAll()
+    const whileRefreshing = store.actions
+    pending.resolve([LAUNCH_RAM_AT_AZBEL])
+    await flushPromises()
+
+    expect(whileRefreshing).toEqual(PLACED_ACTIONS)
+    expect(store.actions).toEqual([LAUNCH_RAM_AT_AZBEL])
+  })
+
   it('exposes the API error instead of empty actions when the cross-project request fails', async () => {
     vi.mocked(apiRequest).mockRejectedValue(new Error('Place actions unavailable'))
     const store = useGroupPlaceActionsStore()
