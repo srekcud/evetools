@@ -52,7 +52,7 @@ class ProjectDistributionResource
 
     public ?float $totalProjectCost;
 
-    public ?float $committedCost = null;
+    public ?float $committedCost;
 
     public ?float $marginPercent;
 

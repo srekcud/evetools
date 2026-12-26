@@ -32,8 +32,13 @@ function noteOf(cell: IskBandCell): string {
       return cell.unsoldProductCount > 0
         ? t('groupIndustry.iskBand.notes.cashedUnsold', { count: cell.unsoldProductCount }, cell.unsoldProductCount)
         : t('groupIndustry.iskBand.notes.cashed')
+    case 'committed':
+      return cell.pendingStockLineCount > 0
+        ? t('groupIndustry.iskBand.notes.committedPending', { count: cell.pendingStockLineCount }, cell.pendingStockLineCount)
+        : t('groupIndustry.iskBand.notes.committed')
     case 'profit':
       if (cell.provisional) return t('groupIndustry.iskBand.notes.provisionalProfit')
+      if (cell.pendingStockLineCount > 0) return t('groupIndustry.iskBand.notes.profitPending', { count: cell.pendingStockLineCount }, cell.pendingStockLineCount)
       return t(cell.estimate ? 'groupIndustry.iskBand.notes.estimatedProfit' : 'groupIndustry.iskBand.notes.profit')
     default:
       return t(`groupIndustry.iskBand.notes.${cell.key}`)

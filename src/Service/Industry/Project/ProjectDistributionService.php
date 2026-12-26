@@ -44,7 +44,8 @@ class ProjectDistributionService
 
         $approvedContributions = $this->contributionRepository->findApprovedByProject($project);
         $unclaimedStockLines = $this->unclaimedStockLines?->of($project) ?? [];
-        $totalProjectCost = $unclaimedStockLines === [] ? $this->sumOfValues(...$approvedContributions) : null;
+        $committedCost = $this->sumOfValues(...$approvedContributions);
+        $totalProjectCost = $unclaimedStockLines === [] ? $committedCost : null;
 
         $awaitingSales = $sales === [];
         $marginRatio = !$awaitingSales && $netRevenue !== null && $totalProjectCost !== null && $totalProjectCost > 0
@@ -85,6 +86,7 @@ class ProjectDistributionService
             surplusStored: $project->getSurplusStoredAt() !== null,
             storedSurplusValue: $project->getSurplusStoredAt() === null ? null : $this->surplusBuilder->build($project)->totalValue,
             unmatchedSales: $this->unmatchedSales->of($project, $sales),
+            committedCost: $committedCost,
         );
     }
 
