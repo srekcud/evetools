@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\IndustryProjectJobMatch;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectContributionRepository;
@@ -40,6 +41,18 @@ final class UnclaimedStockGuardComponentJobTest extends TestCase
         $this->expectExceptionMessage('exceeds the unclaimed stock');
 
         $guard->assertWithin($line, 51);
+    }
+
+    #[Group('issue-1748')]
+    public function testOutputOfTheLinkedJobsOfAComponentLineCannotBeDrawn(): void
+    {
+        [$guard, $line] = $this->guardFor('component', 0);
+        $line->setRuns(4)->setActivityType('manufacturing')->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(1)->setRuns(3)->setStatus('delivered'));
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('exceeds the unclaimed stock');
+
+        $guard->assertWithin($line, 1);
     }
 
     public function testFinalJobLineHasNoUnclaimedStockToDraw(): void
