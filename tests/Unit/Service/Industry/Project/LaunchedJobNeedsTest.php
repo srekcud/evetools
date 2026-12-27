@@ -72,6 +72,15 @@ final class LaunchedJobNeedsTest extends TestCase
         self::assertSame([self::lineId($line) => [self::TRITANIUM => 900]], $needs->needsByLineId);
     }
 
+    public function testQuantitiesAreRoundedUpOncePerJobAndNotOncePerRun(): void
+    {
+        $line = $this->started($this->manufacturingLine(meLevel: 10)->setRuns(3), startedRuns: 3);
+
+        $needs = $this->needsOf([$line], materialPerRun: 7);
+
+        self::assertSame([self::lineId($line) => [self::TRITANIUM => 19]], $needs->needsByLineId);
+    }
+
     public function testThePlannedStructureOfTheLineAppliesItsMaterialRoleBonus(): void
     {
         $line = $this->started($this->manufacturingLine(meLevel: 10)->setPlannedStructureId(self::STRUCTURE_ID));
@@ -138,14 +147,14 @@ final class LaunchedJobNeedsTest extends TestCase
         self::assertSame([], $this->structures->requestedUserIds);
     }
 
-    private function needsOf(array $lines, array $structures = []): LaunchedNeeds
+    private function needsOf(array $lines, array $structures = [], int $materialPerRun = 100): LaunchedNeeds
     {
         $owner = new User();
         (new \ReflectionProperty(User::class, 'id'))->setValue($owner, Uuid::fromString(self::OWNER_ID));
         $this->structures = new InMemoryUserProductionStructures([self::OWNER_ID => $structures]);
         $catalog = new InMemoryBlueprintCatalog(
             $this->recipe(self::REACTION_PRODUCT, ActivityKind::Reaction, [self::CADMIUM => 100, self::SILICON => 50]),
-            $this->recipe(self::MANUFACTURED_PRODUCT, ActivityKind::Manufacturing, [self::TRITANIUM => 100]),
+            $this->recipe(self::MANUFACTURED_PRODUCT, ActivityKind::Manufacturing, [self::TRITANIUM => $materialPerRun]),
         );
         $rigCategories = new InMemoryRigCategories(reaction: [self::REACTION_PRODUCT => self::RIG_CATEGORY]);
 
