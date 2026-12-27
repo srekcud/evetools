@@ -43,6 +43,14 @@ final class PersonalStockReaderTest extends TestCase
         $this->hangarLocations = [self::TRITANIUM => self::jitaHangarLocation(self::HANGAR_TRITANIUM)];
     }
 
+    #[Group('issue-1827')]
+    public function testTheHangarQuantitiesAreAskedWithAssetSafetyExcluded(): void
+    {
+        $this->personalStockReader->of($this->user);
+
+        self::assertSame([true], $this->requestedAssetSafetyExclusions);
+    }
+
     public function testWithoutDeclaredContainerTheStockIsTheHangarsAlone(): void
     {
         $this->cacheContainer(self::PERSO_A, $this->officeAtJita);
