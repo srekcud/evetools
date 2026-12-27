@@ -4147,7 +4147,13 @@
       "unknown": "Legs unknown: the transport legs could not be read",
       "unreadable": "{count} reading missing, the legs may be incomplete | {count} readings missing, the legs may be incomplete",
       "accessUnknown": "access unknown",
-      "readyNow": "ready"
+      "readyNow": "ready",
+      "sources": {
+        "purchase": "purchase",
+        "personal_stock": "personal stock",
+        "project": "project station",
+        "transfer": "transfer"
+      }
     },
     "flow": {
       "sectionTitle": "Flow",
