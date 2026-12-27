@@ -17,7 +17,7 @@ export default defineConfig({
     },
     globals: true,
     include: ['tests/**/*.spec.ts'],
-    setupFiles: ['tests/setup/clearBrowserStorage.ts'],
+    setupFiles: ['tests/setup/clearBrowserStorage.ts', 'tests/setup/blockRealNetwork.ts'],
   },
   appType: 'spa',
   server: {
