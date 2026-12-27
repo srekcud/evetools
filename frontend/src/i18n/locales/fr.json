@@ -6701,6 +6701,11 @@
       "show": "Voir les {n} lignes",
       "hide": "Masquer les {n} lignes"
     },
+    "marketChoice": {
+      "label": "Tout acheter à",
+      "jita": "Jita + import",
+      "structure": "Marché de la capitale"
+    },
     "multibuy": {
       "button": "Multibuy · {lines} lignes, {projects}",
       "projects": "{n} projet | {n} projets",

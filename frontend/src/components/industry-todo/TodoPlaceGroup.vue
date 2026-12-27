@@ -5,6 +5,7 @@ import { useEveImages } from '@/composables/useEveImages'
 import type { PlacedAction, PlacedActionCode } from '@/stores/group-industry/types'
 import { launchJobSplitOf, type LaunchJobSplitRow } from '@/utils/launchJobSplit'
 import { identicalActionRows, type ActionRow } from '@/utils/identicalActions'
+import { marketChoiceTypeIdsOf, type BulkMarketChoice } from '@/utils/bulkMarketChoice'
 import { multibuyText } from '@/utils/multibuy'
 import { actionRouteOf, placeMultibuy, projectMultibuys, reservedHoldersText, type MultibuyLine, type PlaceGroup, type ProjectMultibuy } from '@/utils/todoPlaces'
 
@@ -17,10 +18,14 @@ const TYPED_ACTION_CODES: PlacedActionCode[] = ['launch_job', 'source_material']
 const props = defineProps<{
   group: PlaceGroup
   projectScoped?: boolean
+  canChooseMarket?: boolean
+  marketChoiceSaving?: boolean
+  marketChoiceError?: string | null
 }>()
 
 const emit = defineEmits<{
   'select-action': [action: PlacedAction]
+  'choose-market': [choice: BulkMarketChoice]
 }>()
 
 const { t, n } = useI18n()
@@ -61,6 +66,7 @@ function toggleRow(row: ActionRow): void {
   if (!next.delete(row.key)) next.add(row.key)
   unfoldedRowKeys.value = next
 }
+const marketChoiceTypeIds = computed(() => (props.projectScoped === true && props.canChooseMarket === true ? marketChoiceTypeIdsOf(props.group) : []))
 const projectBuys = computed(() => projectMultibuys(props.group))
 
 const placeTitle = computed(() => {
@@ -194,6 +200,19 @@ onBeforeUnmount(() => {
         class="shrink-0 whitespace-nowrap rounded-sm border border-emerald-400/30 px-1.5 text-[10.5px] text-emerald-400"
       >{{ t('industryTodo.hereBadge') }}</span>
     </header>
+    <div v-if="marketChoiceTypeIds.length > 0" data-testid="todo-choose-market" class="flex flex-wrap items-center gap-2 px-3 pb-2">
+      <span class="text-xs text-slate-400">{{ t('industryTodo.marketChoice.label') }}</span>
+      <button
+        v-for="market in (['jita', 'structure'] as const)"
+        :key="market"
+        type="button"
+        :data-testid="`todo-choose-market-${market}`"
+        :disabled="marketChoiceSaving === true"
+        class="rounded border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 text-xs font-medium text-cyan-300 transition-colors hover:bg-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+        @click="emit('choose-market', { market, typeIds: marketChoiceTypeIds })"
+      >{{ t(`industryTodo.marketChoice.${market}`) }}</button>
+      <p v-if="marketChoiceError" data-testid="todo-choose-market-error" role="alert" class="w-full text-xs text-red-400">{{ marketChoiceError }}</p>
+    </div>
     <div v-if="multibuy" class="px-3 pb-2">
       <button
         type="button"

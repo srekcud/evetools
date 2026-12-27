@@ -6701,6 +6701,11 @@
       "show": "Show the {n} lines",
       "hide": "Hide the {n} lines"
     },
+    "marketChoice": {
+      "label": "Buy everything at",
+      "jita": "Jita + import",
+      "structure": "Capital market"
+    },
     "multibuy": {
       "button": "Multibuy · {lines} lines, {projects}",
       "projects": "{n} project | {n} projects",
