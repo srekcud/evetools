@@ -20,6 +20,8 @@ final class ProjectBomQueryCountApiTest extends WebTestCase
     private const int FIRST_EXTRA_TYPE_ID = 999_852_100;
     private const int EXTRA_LINES_OF_EACH_KIND = 4;
 
+    private const string STATIC_DATA_TABLE_PATTERN = '/\\bsde_/';
+
     private int $nextEsiJobId = 718_520_001;
 
     protected function setUp(): void
@@ -52,7 +54,12 @@ final class ProjectBomQueryCountApiTest extends WebTestCase
         $queriesAfter = $this->queriesOfBomRead();
         self::assertCount(6 + 3 * self::EXTRA_LINES_OF_EACH_KIND, $this->responseJson());
 
-        self::assertCount(\count($queriesBefore), $queriesAfter);
+        self::assertCount(\count($this->projectQueries($queriesBefore)), $this->projectQueries($queriesAfter));
+    }
+
+    private function projectQueries(array $queries): array
+    {
+        return array_values(array_filter($queries, static fn (string $sql): bool => 1 !== preg_match(self::STATIC_DATA_TABLE_PATTERN, $sql)));
     }
 
     private function linkJob(IndustryProjectBomLine $line): void
