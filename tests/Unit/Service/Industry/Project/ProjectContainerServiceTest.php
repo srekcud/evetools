@@ -1137,6 +1137,32 @@ final class ProjectContainerServiceTest extends TestCase
         );
     }
 
+    #[Group('issue-1825')]
+    public function testOnlyTheLinesOfTheMaterialsOfAnUnderivableJobAreUnknownAndNameIt(): void
+    {
+        $this->materialLines = [$this->materialLine(self::CADMIUM, 1_000), $this->materialLine(self::TRITANIUM, self::TRITANIUM_REQUIRED)];
+        $build = $this->containerInHangar(self::CONTAINER_NAME);
+        $this->storeInside($build, self::CADMIUM, 600);
+        $this->storeInside($build, self::TRITANIUM, self::TRITANIUM_REQUIRED);
+        $underivable = $this->componentLine(self::HYDROGEN_FUEL_BLOCK, 50);
+        $underivable->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(1_825_301)->setStatus(CachedIndustryJob::STATUS_ACTIVE)->setRuns(1));
+        $this->startedJobConsumption = StartedJobConsumption::of([$underivable], [], [$underivable->getId()->toRfc4122() => [self::CADMIUM]]);
+        $this->allowDivisions(2);
+
+        $lines = $this->service->verifyContainer($this->projectUsingContainer(self::CONTAINER_NAME));
+
+        self::assertSame(
+            [
+                [self::CADMIUM, null, null, 'unknown', 'job_consumption_unknown', [$underivable->getTypeName()]],
+                [self::TRITANIUM, self::TRITANIUM_REQUIRED, 0, 'verified', null, []],
+            ],
+            array_map(
+                static fn (ProjectContainerVerificationResource $line): array => [$line->typeId, $line->containerQuantity, $line->consumedQuantity, $line->status, $line->unknownReason, $line->unknownLineNames],
+                $lines,
+            ),
+        );
+    }
+
     #[Group('issue-1140')]
     public function testConsumptionIsNotReadWhenTheContainerIsNotFound(): void
     {

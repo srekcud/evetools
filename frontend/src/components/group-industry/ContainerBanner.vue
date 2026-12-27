@@ -36,6 +36,10 @@ const missingContainerNames = computed(() =>
   projectStore.containerVerification.find(line => line.missingContainerNames.length > 0)?.missingContainerNames ?? [],
 )
 
+const unknownLineNames = computed(() =>
+  projectStore.containerVerification.find(line => line.unknownLineNames.length > 0)?.unknownLineNames ?? [],
+)
+
 function quoted(names: string[]): string {
   return names.map(name => `"${name}"`).join(', ')
 }
@@ -122,6 +126,9 @@ watch(() => syncStore.corporationAssetsProgress?.status, async status => {
           <template v-else>
             {{ t(`groupIndustry.container.statuses.${containerCheckProblem.status}`) }}
           </template>
+        </p>
+        <p v-if="unknownLineNames.length > 0" data-testid="container-unknown-lines" class="text-xs text-amber-400 mt-1">
+          {{ t('groupIndustry.container.unknownLines', { names: unknownLineNames.join(', ') }) }}
         </p>
         <p v-if="missingContainerNames.length > 0" data-testid="container-missing-names" class="text-xs text-amber-400 mt-1">
           {{ t('groupIndustry.container.missingNames', { names: quoted(missingContainerNames) }) }}

@@ -47,5 +47,10 @@ const expectedQuantity = computed(() => props.verification.requiredQuantity - co
         {{ t('groupIndustry.container.statuses.missing') }}
       </span>
     </template>
+    <template v-else-if="verification.status === 'unknown' && verification.unknownLineNames.length > 0">
+      <span data-testid="container-line-unknown-lines" class="text-xs text-amber-400">
+        {{ t('groupIndustry.container.statuses.unknown') }}: {{ t('groupIndustry.container.unknownLines', { names: verification.unknownLineNames.join(', ') }) }}
+      </span>
+    </template>
   </div>
 </template>

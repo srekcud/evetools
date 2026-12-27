@@ -24,6 +24,7 @@ function verification(stockStations: ContainerVerification['stockStations']): Co
     unknownReason: null,
     assetsSyncedAt: null,
     missingContainerNames: [],
+    unknownLineNames: [],
     stockStations,
   }
 }

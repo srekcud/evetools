@@ -54,6 +54,7 @@ const TRITANIUM_VERIFICATION: ContainerVerification = {
   unknownReason: null,
   assetsSyncedAt: null,
   missingContainerNames: [],
+  unknownLineNames: [],
 }
 
 const ZYDRINE_VERIFICATION: ContainerVerification = {
@@ -67,6 +68,7 @@ const ZYDRINE_VERIFICATION: ContainerVerification = {
   unknownReason: null,
   assetsSyncedAt: null,
   missingContainerNames: [],
+  unknownLineNames: [],
 }
 
 function launchCockpit(quantity: number): ProjectCockpit {

@@ -5918,6 +5918,7 @@
         "owner_without_corporation": "L'owner n'a pas de corporation",
         "job_consumption_unknown": "Consommation des jobs lancés incalculable"
       },
+      "unknownLines": "Lignes de job lancées : {names}",
       "consumedByStartedJobs": "{quantity} utilisés par les jobs lancés",
       "stockByStation": "En stock : {stations}",
       "notAtJobStation": "Pas à la station du job : {stations}",

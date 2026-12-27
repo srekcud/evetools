@@ -36,6 +36,7 @@ function line(status: ContainerVerificationStatus, assetsSyncedAt: string | null
     unknownReason: null,
     assetsSyncedAt,
     missingContainerNames: [],
+    unknownLineNames: [],
   }
 }
 

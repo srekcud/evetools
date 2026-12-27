@@ -7,6 +7,7 @@ namespace App\Service\Industry\Project;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Industry\Application\PlannedProduction;
+use App\Industry\Domain\Plan;
 use App\Service\Memory\ReadScopeMemory;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -18,6 +19,7 @@ final readonly class ProjectJobMaterialNeedsLoader
     public function __construct(
         private IndustryProjectService $projectService,
         private ReadScopeMemory $memory,
+        private LaunchedJobNeeds $launchedJobNeeds,
         private LoggerInterface $logger = new NullLogger(),
     ) {
     }
@@ -30,7 +32,21 @@ final readonly class ProjectJobMaterialNeedsLoader
     {
         $plannedProduction = $this->planOf($project);
 
-        return null === $plannedProduction ? null : JobMaterialNeedsMapper::map($bomLines, $plannedProduction->plan);
+        return null === $plannedProduction ? null : $this->ofPlan($project, $bomLines, $plannedProduction->plan);
+    }
+
+    /**
+     * @param array<IndustryProjectBomLine> $bomLines
+     * @return array<string, array<int, int>>
+     */
+    public function ofPlan(IndustryProject $project, array $bomLines, Plan $plan): array
+    {
+        $launchedNeeds = $this->launchedJobNeeds->of($project, $bomLines);
+
+        return array_replace(
+            array_diff_key(JobMaterialNeedsMapper::map($bomLines, $plan), $launchedNeeds->materialTypeIdsByUnderivableLineId),
+            $launchedNeeds->needsByLineId,
+        );
     }
 
     public function planOf(IndustryProject $project): ?PlannedProduction

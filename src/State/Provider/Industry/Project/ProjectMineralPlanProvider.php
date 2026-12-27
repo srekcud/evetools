@@ -21,10 +21,10 @@ use App\Repository\IndustryProjectRepository;
 use App\Repository\ReprocessingProfileRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Service\Industry\Project\IndustryProjectService;
-use App\Service\Industry\Project\JobMaterialNeedsMapper;
 use App\Service\Industry\Project\MaterialsToSourceFactory;
 use App\Service\Industry\Project\MineralPlanPresenter;
 use App\Service\Industry\Project\ProjectContainerFulfillment;
+use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
 use App\Service\Mining\OreFamilyYields;
 use App\Service\UuidOrNotFound;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -52,6 +52,7 @@ final readonly class ProjectMineralPlanProvider implements ProviderInterface
         private IndustryProjectBomLineRepository $bomLineRepository,
         private ProjectAccessChecker $accessChecker,
         private IndustryProjectService $projectService,
+        private ProjectJobMaterialNeedsLoader $needsLoader,
         private ProjectContainerFulfillment $containerFulfillment,
         private CachedStructureRepository $cachedStructureRepository,
         private ReprocessingProfileRepository $profileRepository,
@@ -89,7 +90,7 @@ final readonly class ProjectMineralPlanProvider implements ProviderInterface
         }
 
         $bomLines = $this->bomLineRepository->findBy(['project' => $project]);
-        $fulfillments = $this->containerFulfillment->ofWithJobMaterialNeeds($project, $bomLines, JobMaterialNeedsMapper::map($bomLines, $planned->plan));
+        $fulfillments = $this->containerFulfillment->ofWithJobMaterialNeeds($project, $bomLines, $this->needsLoader->ofPlan($project, $bomLines, $planned->plan));
         $minerals = $this->mineralsOf(MaterialsToSourceFactory::of($bomLines, $planned->plan, $fulfillments));
 
         $structureId = $user->getEffectiveMarketStructureId();

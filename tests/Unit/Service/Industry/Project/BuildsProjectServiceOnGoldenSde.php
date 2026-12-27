@@ -19,6 +19,7 @@ use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
 use App\Enum\IndustryActivityType;
 use App\Industry\Application\ProductionPlanning;
+use App\Industry\Domain\BlueprintCatalog;
 use App\Industry\Infrastructure\Sde\SdeBlueprintCatalog;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryUserSettingsRepository;
@@ -64,6 +65,7 @@ trait BuildsProjectServiceOnGoldenSde
     private bool $inTransaction = false;
     private EntityManagerInterface&MockObject $entityManager;
     private IndustryProjectService $projectService;
+    private BlueprintCatalog $blueprintCatalog;
     private JitaMarketService $jitaMarket;
     private IndustryProjectContributionRepository $contributionRepository;
     private User $owner;
@@ -122,7 +124,7 @@ trait BuildsProjectServiceOnGoldenSde
         $inventionService = $this->createStub(InventionService::class);
         $inventionService->method('getInventionData')->willReturn(null);
 
-        $blueprintCatalog = new SdeBlueprintCatalog($productRepository, $activityRepository, $this->materialRepositoryOnGoldenSde(), $this->blueprintRepositoryOnGoldenSde());
+        $this->blueprintCatalog = $blueprintCatalog = new SdeBlueprintCatalog($productRepository, $activityRepository, $this->materialRepositoryOnGoldenSde(), $this->blueprintRepositoryOnGoldenSde());
 
         $this->projectService = new IndustryProjectService(
             new ProductionPlanning(

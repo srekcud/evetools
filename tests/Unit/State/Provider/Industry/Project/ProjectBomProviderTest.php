@@ -52,6 +52,7 @@ use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\Tests\Unit\Industry\Application\Double\InMemoryDecryptors;
 use App\Tests\Unit\Service\Industry\Project\BuildsStockNettingPlans;
 use App\Tests\Unit\Service\Industry\Project\Double\NoStockNetting;
+use App\Tests\Unit\Service\Industry\Project\BuildsLaunchedJobNeeds;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -66,6 +67,7 @@ use Symfony\Component\Uid\Uuid;
 #[CoversClass(ProjectBomProvider::class)]
 class ProjectBomProviderTest extends TestCase
 {
+    use BuildsLaunchedJobNeeds;
     use BuildsStockNettingPlans;
     use GroupProjectAccessProfiles;
 
@@ -1139,7 +1141,7 @@ class ProjectBomProviderTest extends TestCase
             $this->createStub(IndustryProjectLineReservationRepository::class),
             $this->createStub(IndustryProjectContributionRepository::class),
             $this->createStub(ProjectJobLocationResolver::class),
-            new ProjectContainerFulfillment($containerService, $consumptionReader, $memory, new ProjectStockNetting($projectService, new ProjectJobMaterialNeedsLoader($projectService, $memory))),
+            new ProjectContainerFulfillment($containerService, $consumptionReader, $memory, new ProjectStockNetting($projectService, new ProjectJobMaterialNeedsLoader($projectService, $memory, $this->launchedJobNeeds()))),
             $this->blueprintNames(),
             $this->withoutInventionRecipes(),
         );

@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 #[Group('issue-1709')]
 final class ProjectStockNettingTest extends TestCase
 {
+    use BuildsLaunchedJobNeeds;
     use BuildsStockNettingPlans;
 
     private const int CRYSTALLITE_ALLOY = 16_670;
@@ -211,7 +212,7 @@ final class ProjectStockNettingTest extends TestCase
 
     private function stockNettingOf(IndustryProjectService $projectService): ProjectStockNetting
     {
-        return new ProjectStockNetting($projectService, new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory()));
+        return new ProjectStockNetting($projectService, new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory(), $this->launchedJobNeeds()));
     }
 
     private function grossPlannedProduction(): PlannedProduction
@@ -225,13 +226,13 @@ final class ProjectStockNettingTest extends TestCase
     private function fulfillmentsOf(IndustryProjectService&MockObject $projectService, array $containerQuantitiesByTypeId): ProjectLineFulfillments
     {
         $memory = new ReadScopeMemory();
-        $needsLoader = new ProjectJobMaterialNeedsLoader($projectService, $memory);
+        $needsLoader = new ProjectJobMaterialNeedsLoader($projectService, $memory, $this->launchedJobNeeds());
         $bomLineRepository = $this->createStub(IndustryProjectBomLineRepository::class);
         $bomLineRepository->method('findJobLinesWithMatchesByProject')->willReturn([$this->crystalliteAlloy]);
 
         return (new ProjectContainerFulfillment(
             $this->containerServiceAnswering(new ProjectContainerStock(null, $containerQuantitiesByTypeId)),
-            new StartedJobConsumptionReader($bomLineRepository, $needsLoader),
+            new StartedJobConsumptionReader($bomLineRepository, $this->launchedJobNeeds()),
             $memory,
             new ProjectStockNetting($projectService, $needsLoader),
         ))->of($this->project);

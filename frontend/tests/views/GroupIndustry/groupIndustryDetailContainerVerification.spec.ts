@@ -71,6 +71,7 @@ const TRITANIUM_VERIFICATION: ContainerVerification = {
   unknownReason: null,
   assetsSyncedAt: null,
   missingContainerNames: [],
+  unknownLineNames: [],
 }
 
 function i18n() {
