@@ -64,6 +64,16 @@ yield = base × (1 + 0.03 × Reprocessing) × (1 + 0.02 × Reprocessing Efficien
 
 Rig and security only count in a structure. EVE Tools does not cap the result. The yield is recomputed when you save the panel or click "Recompute".
 
+### Ore to reprocess plan (group project)
+
+On a project's "Sourcing" tab, the "Minerals or ore to reprocess" block compares two ways of covering the project's minerals: buying them as they are ("Minerals"), or buying compressed ore and reprocessing it ("Ore to reprocess"). Reprocessing does not change the material list: coverage is still counted in minerals, and the block only says how much ore to buy to produce them. The owner or an administrator picks the chosen plan; other members see it read-only.
+
+- **Yield**: your reprocessing profile, with the skill read per ore family. The per-family levels are saved when you "Recompute" the profile; until a family is filled in, its ores are excluded and the family is named in the block. With no profile, only the "Minerals" plan remains, with a link to the profile.
+- **Reprocessing place**: assumed to be the project owner's workshop; the ore is delivered and reprocessed there, with no transport afterwards.
+- **Ores taken into account**: compressed ores whose every output is a mineral. Ice and moon ores are excluded. An ore without a price is left out and counted in the block.
+- **Delivered cost**: purchase price (Jita with import, or structure, as in "Where to buy the materials") of the ore quantity, rounded to the lot. The cost is gross: the surplus minerals obtained are valued beside it, at the Jita buy price, without being deducted; the "Indicative net cost" is the cost minus that surplus.
+- **Refinery tax**: typed by you in the "Refinery tax (%)" field (0 to 100), because it depends on the refinery and on who reads; it is not saved. While it is empty, the plan carries the "excluding refinery tax" flag.
+
 ### Value of mined ore ("Revenue")
 
 Value of a column = Σ (mined quantity of the type × unit price of the type on your profile)

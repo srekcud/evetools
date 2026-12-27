@@ -30,6 +30,7 @@ import { useNow } from '@/composables/useNow'
 import { useOptionalTabQuery } from '@/composables/useOptionalTabQuery'
 import BomTable from '@/components/group-industry/BomTable.vue'
 import MaterialSourcing from '@/components/group-industry/MaterialSourcing.vue'
+import MineralPlanPanel from '@/components/group-industry/MineralPlanPanel.vue'
 import CollapsibleSourcing from '@/components/group-industry/CollapsibleSourcing.vue'
 import ContainerBanner from '@/components/group-industry/ContainerBanner.vue'
 import ContributeModal from '@/components/group-industry/ContributeModal.vue'
@@ -1154,6 +1155,8 @@ function applyShareLinkShortcut(): void {
                 @open-chain="activeTab = 'chain'"
               >
                 <MaterialSourcing :project-id="projectId" />
+
+                <MineralPlanPanel :project-id="projectId" :can-choose="isOwnerOrAdmin" />
 
                 <ProjectPurchasesToDeliver
                   :project-id="projectId"

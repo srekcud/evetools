@@ -10,6 +10,7 @@ import { apiRequest } from '@/services/api'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, GroupProject } from '@/stores/group-industry/types'
 import { bomLine } from '../../components/group-industry/companionFixtures'
+import { unavailableMineralPlanOf } from '../../mineralPlanFixtures'
 
 const route = reactive<{ params: Record<string, string>; query: Record<string, string> }>({ params: { id: 'project-hammerhead' }, query: {} })
 
@@ -26,6 +27,7 @@ vi.mock(import('@/services/api'), async importOriginal => ({
 
 const PROJECT_ID = 'project-hammerhead'
 const PRODUCT_TYPE_ID = 2_205
+const MINERAL_PLAN_PATH = `/industry/projects/${PROJECT_ID}/mineral-plan`
 
 const HAMMERHEAD_BATCH: GroupProject = {
   id: PROJECT_ID,
@@ -117,7 +119,9 @@ beforeEach(() => {
   setActivePinia(createPinia())
   route.query = { tab: 'bom' }
   vi.mocked(apiRequest).mockReset()
-  vi.mocked(apiRequest).mockResolvedValue({})
+  vi.mocked(apiRequest).mockImplementation(async (endpoint: string) => (
+    endpoint === MINERAL_PLAN_PATH ? unavailableMineralPlanOf(PROJECT_ID, 'no_mineral') : {}
+  ))
 })
 
 describe('invention view placement on the project page', () => {

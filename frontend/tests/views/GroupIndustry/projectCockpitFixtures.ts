@@ -16,6 +16,7 @@ import type {
   PlacedAction,
   ProjectCockpit,
   ProjectInventionProduct,
+  ProjectMineralPlan,
   ProjectNextAction,
   ProjectPhase,
   ProjectPhaseKey,
@@ -29,6 +30,7 @@ import type {
 } from '@/stores/group-industry/types'
 import type { TestLocale } from '../../localeTexts'
 import { projectSettlement } from '../../components/group-industry/projectSettlementFixtures'
+import { unavailableMineralPlanOf } from '../../mineralPlanFixtures'
 import { projectPlanning } from '../../projectPlanningData'
 
 export const PROJECT_ID = 'project-nyx-batch'
@@ -41,6 +43,7 @@ export const SELL_FORECAST_PATH = `${PROJECT_PATH}/sell-forecast`
 export const DISTRIBUTION_PATH = `${PROJECT_PATH}/distribution`
 export const PLANNING_PATH = `${PROJECT_PATH}/planning`
 export const TRANSPORT_LEGS_PATH = `${PROJECT_PATH}/transport-legs`
+export const MINERAL_PLAN_PATH = `${PROJECT_PATH}/mineral-plan`
 export const COCKPIT_RAIL = '[data-testid="cockpit-rail"]'
 export const NEXT_ACTION_CARD = '[data-testid="next-action-card"]'
 export const TAB_BAR_BUTTON = '[data-testid^="project-tab-"]'
@@ -178,6 +181,7 @@ export type CockpitAnswers = {
   sales?: GroupSale[]
   planning?: ProjectPlanning
   transportLegs?: ProjectTransportLegs | Error
+  mineralPlan?: ProjectMineralPlan | Error
 }
 
 export const NYX_INVENTION_PRODUCTS: ProjectInventionProduct[] = [{
@@ -212,7 +216,7 @@ export const NYX_DISTRIBUTION: Distribution = {
   members: [],
 }
 
-export function answerApi({ project, bom = [], cockpit, cockpitFailure, members = [], distribution = NYX_DISTRIBUTION, invention = NYX_INVENTION_PRODUCTS, stationQuantities = [], placeActions = [], sales = [], sellForecast, planning = projectPlanning({ id: PROJECT_ID, lanesShown: false }), transportLegs }: CockpitAnswers): void {
+export function answerApi({ project, bom = [], cockpit, cockpitFailure, members = [], distribution = NYX_DISTRIBUTION, invention = NYX_INVENTION_PRODUCTS, stationQuantities = [], placeActions = [], sales = [], sellForecast, planning = projectPlanning({ id: PROJECT_ID, lanesShown: false }), transportLegs, mineralPlan = unavailableMineralPlanOf(PROJECT_ID, 'no_mineral') }: CockpitAnswers): void {
   vi.mocked(apiRequest).mockImplementation(async (endpoint: string, options?: RequestInit) => {
     if (options?.method === 'PATCH') return { ...project, ...JSON.parse(String(options.body)) }
     if (endpoint === PROJECT_PATH) return project
@@ -228,6 +232,10 @@ export function answerApi({ project, bom = [], cockpit, cockpitFailure, members 
     if (endpoint === TRANSPORT_LEGS_PATH && transportLegs !== undefined) {
       if (transportLegs instanceof Error) throw transportLegs
       return transportLegs
+    }
+    if (/^\/industry\/projects\/[^/]+\/mineral-plan$/.test(endpoint.split('?')[0])) {
+      if (mineralPlan instanceof Error) throw mineralPlan
+      return mineralPlan
     }
     if (endpoint === `${PROJECT_PATH}/settlement`) return projectSettlement()
     if (endpoint === `${PROJECT_PATH}/distribution`) {
