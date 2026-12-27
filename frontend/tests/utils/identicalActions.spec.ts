@@ -1,4 +1,5 @@
-import { identicalActionRows } from '@/utils/identicalActions'
+import { identicalActionRows, openActionRowCount } from '@/utils/identicalActions'
+import type { PlacedAction } from '@/stores/group-industry/types'
 import { AZBEL_PLACE, JITA_PLACE, placedAction } from '../todoPlaceFixtures'
 
 function launch(id: string, fields: Parameters<typeof placedAction>[0] extends infer P ? Partial<P> : never = {}) {
@@ -40,5 +41,30 @@ describe('identicalActionRows', () => {
     const rows = identicalActionRows([launch('a'), launch('b', { quantity: 2 }), launch('c')])
 
     expect(rows.map(row => [row.action.id, row.count])).toEqual([['a', 2], ['b', 1]])
+  })
+})
+
+describe('openActionRowCount', () => {
+  const copy = (id: string, fields: Partial<PlacedAction> = {}) => launch(id, { typeId: 33_816, typeName: 'Fenrir', ...fields })
+  const buy = (id: string) => placedAction({ id, code: 'source_material', place: AZBEL_PLACE, typeId: 34, typeName: 'Tritanium', quantity: 10 })
+
+  it('counts fifteen identical copy lines once', () => {
+    const copies = Array.from({ length: 15 }, (_, index) => copy(`copy-${index}`))
+
+    expect(openActionRowCount(copies)).toBe(1)
+  })
+
+  it('counts the rows of a mixed list, purchases one by one', () => {
+    const actions = [...Array.from({ length: 15 }, (_, index) => copy(`copy-${index}`)), buy('buy-a'), buy('buy-b')]
+
+    expect(openActionRowCount(actions)).toBe(3)
+  })
+
+  it('counts copies of different runs or of different projects apart', () => {
+    expect(openActionRowCount([copy('a'), copy('b', { quantity: 2 }), copy('c', { projectId: 'other-project' })])).toBe(3)
+  })
+
+  it('counts nothing for an empty list', () => {
+    expect(openActionRowCount([])).toBe(0)
   })
 })

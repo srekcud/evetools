@@ -109,7 +109,7 @@ class IndustryWorkshopProjectsProvider implements ProviderInterface
             return $profit;
         }
 
-        return ViewerProfitShare::forecastOf($distribution, $this->sellForecast->forecast($project, $this->clock->now(), true));
+        return ViewerProfitShare::forecastOf($distribution, $this->sellForecast->forecast($project, $this->clock->now()));
     }
 
     /**

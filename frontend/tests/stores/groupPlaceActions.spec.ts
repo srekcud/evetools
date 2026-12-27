@@ -271,6 +271,19 @@ describe('group place actions store', () => {
     expect(store.openActionCount).toBe(PLACED_ACTIONS.length)
   })
 
+  it('counts identical launch lines once in the count of the tab', async () => {
+    const copyLine = (id: string): PlacedAction => ({ ...LAUNCH_RAM_AT_AZBEL, id, bomLineId: id, typeId: 33_816, typeName: 'Fenrir', quantity: 1 })
+    const copies = Array.from({ length: 15 }, (_, index) => copyLine(`copy-${index}`))
+    vi.mocked(apiRequest).mockResolvedValue([...copies, SOURCE_ZYDRINE_UNKNOWN_PLACE] as never)
+    const store = useGroupPlaceActionsStore()
+
+    await store.fetchOpenActionCount()
+    const fromTheCountRead = store.openActionCount
+    await store.fetchAll()
+
+    expect({ fromTheCountRead, fromTheFullRead: store.openActionCount, listed: store.actions.length }).toEqual({ fromTheCountRead: 2, fromTheFullRead: 2, listed: 16 })
+  })
+
   it('flags the count as failed, keeps no number, and recovers on the next read', async () => {
     vi.mocked(apiRequest).mockRejectedValueOnce(new Error('boom'))
     vi.mocked(apiRequest).mockResolvedValueOnce([])
