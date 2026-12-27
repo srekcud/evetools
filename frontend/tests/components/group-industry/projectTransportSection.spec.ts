@@ -144,6 +144,20 @@ describe('transport section of the project page', () => {
     expect(destination.text()).toBe(LONG_STATION_NAME)
   })
 
+  it.each([
+    { locale: 'en', labels: ['purchase', 'personal stock', 'project station', 'transfer'] },
+    { locale: 'fr', labels: ['achat', 'stock perso', 'station du projet', 'transfert'] },
+  ] as const)('says in $locale where each line comes from', ({ locale, labels }) => {
+    const leg = transportLeg({
+      lines: (['purchase', 'personal_stock', 'project', 'transfer'] as const).map((source, index) => transportLegLine({ typeId: 34 + index, typeName: `Item ${index}`, source })),
+    })
+
+    const lines = mountSection(projectTransportLegs({ legs: [leg] }), { locale }).findAll(LEG_LINE)
+
+    expect(lines.map(line => line.get('[data-testid="transport-leg-line-source"]').text())).toEqual(labels)
+    expect(lines[0].text()).toContain(locale === 'en' ? 'ready to carry' : 'prêt à porter')
+  })
+
   it('is written in French as well', () => {
     const english = mountSection(projectTransportLegs(), { locale: 'en' }).get(SECTION).text()
     const french = mountSection(projectTransportLegs(), { locale: 'fr' }).get(SECTION).text()
