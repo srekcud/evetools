@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette #1804 : plan de minerai à retraiter</title>
+<style>
+:root{--bg:#020617;--s900:#0f172a;--s800:#1e293b;--s700:#334155;--s500:#64748b;--s400:#94a3b8;--s300:#cbd5e1;--s200:#e2e8f0;--s100:#f1f5f9;--cyan:#22d3ee;--amber:#fcd34d;--emerald:#34d399;--violet:#c4b5fd;--red:#fca5a5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--s200);font:14px/1.45 system-ui,sans-serif}
+.app{display:grid;grid-template-columns:200px 1fr}
+nav.side{background:var(--s900);border-right:1px solid var(--s800);padding:16px 10px}
+nav.side a{display:block;padding:8px 10px;border-radius:8px;color:var(--s300);text-decoration:none}
+nav.side a.on{background:rgba(34,211,238,.12);color:var(--cyan)}
+nav.side .sub a{padding:4px 10px 4px 24px;font-size:13px;color:var(--s400)}
+nav.side .sub a.on{color:var(--cyan);background:none}
+main{padding:20px 28px;max-width:1100px}
+.mt{display:flex;gap:4px;border-bottom:1px solid var(--s800);margin-bottom:12px;flex-wrap:wrap}
+.mt span{padding:8px 14px;color:var(--s400)}
+.mt span.on{color:var(--cyan);border-bottom:2px solid var(--cyan)}
+.pt{display:flex;gap:4px;margin:0 0 18px;flex-wrap:wrap}
+.pt span{padding:6px 12px;border-radius:8px;background:var(--s800);color:var(--s300);font-size:13px}
+.pt span.on{background:rgba(34,211,238,.15);color:var(--cyan)}
+h1.lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--s500);margin:34px 0 10px}
+h1.lbl b{color:var(--amber)}
+.card{background:rgba(15,23,42,.8);border:1px solid var(--s800);border-radius:12px;overflow:hidden;margin-bottom:24px}
+.card.new{border-color:rgba(251,191,36,.5);box-shadow:0 0 0 1px rgba(251,191,36,.25)}
+.card header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--s800)}
+.card h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}
+.chip{display:inline-block;padding:2px 8px;border:1px solid var(--s700);border-radius:6px;font-size:12px;color:var(--s300)}
+.chip.j{border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.1);color:#fcd34d;text-transform:uppercase;letter-spacing:.06em}
+.chip.s{border-color:rgba(6,182,212,.4);background:rgba(6,182,212,.1);color:#67e8f9;text-transform:uppercase;letter-spacing:.06em}
+.chip.warn{border-color:rgba(245,158,11,.4);color:var(--amber)}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--amber);color:#1c1917;font-weight:700;letter-spacing:.06em}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--s500);font-weight:500;padding:8px 16px;text-align:right;border-bottom:1px solid var(--s800)}
+td{padding:10px 16px;text-align:right;border-top:1px solid rgba(30,41,59,.6);font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--s300)}
+th:first-child,td:first-child{text-align:left}
+td:first-child{font-family:system-ui,sans-serif;color:var(--s100);font-weight:500}
+.ico{display:inline-block;width:22px;height:22px;border-radius:4px;border:1px solid var(--s700);background:var(--s800);vertical-align:middle;margin-right:8px}
+.seg{display:inline-flex;border:1px solid var(--s700);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--s300);padding:6px 12px;font:inherit;cursor:pointer}
+.seg button.on{background:rgba(34,211,238,.18);color:var(--cyan)}
+.seg.off{opacity:.55}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.plan{padding:14px 16px;border-right:1px solid var(--s800)}
+.plan:last-child{border-right:0}
+.plan.sel{background:rgba(34,211,238,.05)}
+.plan h3{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--s400);display:flex;gap:8px;align-items:center}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px}
+dt{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--s500)}
+dd{margin:0;text-align:right;font-family:ui-monospace,monospace;color:var(--s200)}
+dd.best{color:var(--emerald);font-weight:600}
+.sub-h{padding:10px 16px 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--s400)}
+.note{padding:10px 16px;border-top:1px solid var(--s800);font-size:12px;color:var(--s500)}
+.alert{padding:10px 16px;border-top:1px solid var(--s800);font-size:13px;color:var(--amber)}
+.field{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--s400)}
+.field input{width:64px;background:var(--s800);border:1px solid var(--s700);border-radius:6px;color:var(--s100);padding:4px 6px;text-align:right;font:inherit}
+.legend{font-size:12px;color:var(--s400);margin:6px 0 14px}
+.legend code{color:var(--amber)}
+.empty{padding:22px 16px;color:var(--s400);text-align:center}
+.btn{display:inline-block;padding:6px 12px;border:1px solid var(--s700);border-radius:8px;color:var(--s200);font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="side" aria-label="Navigation principale">
+  <a>Accueil</a>
+  <a class="on">Industrie</a>
+  <div class="sub"><a>Atelier</a><a>À faire</a><a class="on">Projets</a><a>Analyse</a><a>Production</a><a>Usine et stock</a><a>Revenus</a></div>
+  <a>Minage</a><a>PVE</a><a>Intel</a><a>Commerce</a><a>Patrimoine</a><a>Compte</a><a>Administration</a>
+</nav>
+<main>
+  <div class="mt"><span>Atelier</span><span>À faire</span><span class="on">Projets</span><span>Analyse</span><span>Production</span><span>Usine et stock</span><span>Revenus</span></div>
+  <div class="pt"><span>Matériaux &amp; Jobs</span><span class="on">Approvisionnement</span><span>Contributions</span><span>Distribution</span><span>Membres</span><span>Finances</span><span>Ventes</span></div>
+  <p class="legend">Écran réel : détail d'un projet, onglet « Approvisionnement » (<code>GroupIndustryDetail.vue</code>, <code>MaterialSourcing.vue</code>, <code>ProjectPurchasesToDeliver.vue</code>). Menu, onglets et libellés repris de l'app ; la liste des onglets du projet est abrégée. Seul le bloc cadré en ambre est proposé. Chiffres d'exemple (aucune donnée réelle).</p>
+
+  <h1 class="lbl">Avant (écran actuel, inchangé)</h1>
+  <section class="card">
+    <header><h2>Où acheter les matériaux</h2><span class="chip">Structure de marché préférée</span></header>
+    <table>
+      <thead><tr><th>Matériau</th><th>Restant</th><th>Jita + import</th><th>Structure</th><th>Acheter à</th></tr></thead>
+      <tbody>
+        <tr><td><span class="ico"></span>Tritanium</td><td>41 000 000</td><td>196,80 M ISK</td><td>189,20 M ISK</td><td><span class="chip s">structure</span></td></tr>
+        <tr><td><span class="ico"></span>Pyerite</td><td>11 000 000</td><td>131,10 M ISK</td><td>—</td><td><span class="chip j">Jita</span></td></tr>
+        <tr><td><span class="ico"></span>Mexallon</td><td>11 000 000</td><td>905,40 M ISK</td><td>880,00 M ISK</td><td><span class="chip s">structure</span></td></tr>
+      </tbody>
+    </table>
+    <div class="note">Jita = prix de vente pondéré de la quantité restante plus l'import jusqu'à l'atelier. Structure = prix de vente le plus bas de ta structure de marché préférée.</div>
+  </section>
+  <section class="card"><header><h2>Achats à amener au container</h2></header><p class="empty" style="margin:0">…</p></section>
+
+  <h1 class="lbl">Après <b>NOUVEAU</b> : bloc ajouté entre « Où acheter les matériaux » et « Achats à amener au container »</h1>
+  <p class="legend">État A : profil de retraitement renseigné, taxe de raffinerie pas encore saisie. Le propriétaire ou un administrateur choisit le plan ; les autres membres voient le choix en lecture seule (sélecteur grisé).</p>
+  <section class="card new">
+    <header>
+      <h2>Minéraux ou minerai à retraiter <span class="tag">NOUVEAU</span></h2>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <label class="field">Taxe de raffinerie (%) <input value="" placeholder="—" aria-label="Taxe de raffinerie en pourcentage"></label>
+        <div class="seg" role="group" aria-label="Plan retenu pour le projet"><button class="on">Minéraux</button><button>Minerai à retraiter</button></div>
+      </div>
+    </header>
+    <div class="plans">
+      <div class="plan sel">
+        <h3>Minéraux <span class="chip">plan retenu</span></h3>
+        <dl><dt>Coût livré</dt><dd class="best">1,23 G ISK</dd><dt>Volume à convoyer</dt><dd>630 000 m³</dd></dl>
+      </div>
+      <div class="plan">
+        <h3>Minerai à retraiter <span class="chip warn">hors taxe de raffinerie</span></h3>
+        <dl>
+          <dt>Coût livré (brut)</dt><dd class="best">1,04 G ISK</dd>
+          <dt>Volume à convoyer</dt><dd>118 000 m³</dd>
+          <dt>Excédent de minéraux</dt><dd>1,9 M ISK au prix acheteur Jita</dd>
+          <dt>Coût net indicatif</dt><dd>1,04 G ISK</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="sub-h">Minerai à acheter</div>
+    <table>
+      <thead><tr><th>Minerai compressé</th><th>Lots</th><th>Quantité</th><th>Volume</th><th>Coût livré</th><th>Acheter à</th></tr></thead>
+      <tbody>
+        <tr><td><span class="ico"></span>Compressed Veldspar</td><td>412 000</td><td>41 200 000</td><td>4 120 m³</td><td>420,30 M ISK</td><td><span class="chip j">Jita</span></td></tr>
+        <tr><td><span class="ico"></span>Compressed Scordite</td><td>318 000</td><td>31 800 000</td><td>3 180 m³</td><td>338,10 M ISK</td><td><span class="chip s">structure</span></td></tr>
+      </tbody>
+    </table>
+    <div class="sub-h">Minéraux achetés tels quels</div>
+    <table>
+      <thead><tr><th>Minéral</th><th>Quantité</th><th>Coût livré</th><th>Acheter à</th></tr></thead>
+      <tbody><tr><td><span class="ico"></span>Mexallon</td><td>2 400 000</td><td>281,60 M ISK</td><td><span class="chip s">structure</span></td></tr></tbody>
+    </table>
+    <div class="note">Le retraitement ne change pas la liste des matériaux du projet : la couverture reste comptée en minéraux, ce bloc dit combien de minerai acheter pour les produire. Rendement : ton profil de retraitement, compétence lue par famille de minerai. Le coût affiché est brut ; l'excédent est valorisé à côté, sans être déduit.</div>
+  </section>
+
+  <h1 class="lbl">États secondaires du même bloc <b>NOUVEAU</b></h1>
+  <p class="legend">État B : aucun profil de retraitement. Le plan « Minéraux » reste affiché, le plan « Minerai à retraiter » est remplacé par la raison.</p>
+  <section class="card new">
+    <header><h2>Minéraux ou minerai à retraiter</h2><div class="seg off" aria-disabled="true"><button class="on">Minéraux</button><button disabled>Minerai à retraiter</button></div></header>
+    <div class="plans">
+      <div class="plan sel"><h3>Minéraux <span class="chip">plan retenu</span></h3><dl><dt>Coût livré</dt><dd class="best">1,23 G ISK</dd><dt>Volume à convoyer</dt><dd>630 000 m³</dd></dl></div>
+      <div class="plan"><h3>Minerai à retraiter</h3><p style="margin:0;color:var(--s400)">Profil de retraitement à renseigner. <span class="btn">Ouvrir le profil de retraitement</span></p></div>
+    </div>
+  </section>
+
+  <p class="legend">État C : profil renseigné avant cette fonction, niveaux par famille pas encore enregistrés (ils le sont au prochain « Recalculer »). Les minerais de ces familles sont exclus et signalés ; ici le mix n'a pas de minerai exploitable.</p>
+  <section class="card new">
+    <header><h2>Minéraux ou minerai à retraiter</h2><div class="seg"><button class="on">Minéraux</button><button>Minerai à retraiter</button></div></header>
+    <div class="plans">
+      <div class="plan sel"><h3>Minéraux <span class="chip">plan retenu</span></h3><dl><dt>Coût livré</dt><dd class="best">1,23 G ISK</dd><dt>Volume à convoyer</dt><dd>630 000 m³</dd></dl></div>
+      <div class="plan"><h3>Minerai à retraiter</h3><p style="margin:0;color:var(--s400)">Aucun minerai exploitable.</p></div>
+    </div>
+    <div class="alert">Niveau de compétence inconnu pour 3 familles de minerai (Simple Ore Processing, Coherent Ore Processing, Variegated Ore Processing) : leurs minerais sont exclus. Recalcule ton profil de retraitement pour les renseigner. 5 minerais sans prix sont aussi écartés.</div>
+  </section>
+</main>
+</div>
+</body>
+</html>
