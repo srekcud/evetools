@@ -137,7 +137,7 @@ final readonly class StructureSelector
     private function bestMaterialMultiplier(array $candidates, ActivityKind $activity, ?string $productCategory): StructureChoice
     {
         return $this->memory->choiceOf(
-            null === $productCategory ? $activity->name : $activity->name.':'.$productCategory,
+            serialize([$activity->name, $productCategory]),
             fn (): StructureChoice => $this->rankedByMaterialMultiplier($candidates, $activity, $productCategory),
         );
     }
