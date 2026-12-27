@@ -11,8 +11,6 @@ use App\Service\MissingJitaPriceRefresher;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
 
 #[CoversClass(CachedJitaMarketPrices::class)]
 final class CachedJitaMarketPricesTest extends TestCase
@@ -74,18 +72,5 @@ final class CachedJitaMarketPricesTest extends TestCase
     private function prices(JitaMarketService $jitaMarketService): CachedJitaMarketPrices
     {
         return new CachedJitaMarketPrices($jitaMarketService, new MissingJitaPriceRefresher($this->bus, new ArrayAdapter()));
-    }
-}
-
-final class RecordingMessageBus implements MessageBusInterface
-{
-    /** @var list<object> */
-    public array $dispatched = [];
-
-    public function dispatch(object $message, array $stamps = []): Envelope
-    {
-        $this->dispatched[] = $message;
-
-        return new Envelope($message);
     }
 }
