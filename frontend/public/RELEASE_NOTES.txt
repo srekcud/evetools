@@ -9,6 +9,16 @@ Version 0.38 (2026-12-27)
 ### Industrie
 - Les lignes de lancement identiques sont regroupees dans le Flux et le A
   faire, et comptees une seule fois dans le badge et le resume
+- Approvisionnement : acheter les mineraux en minerai compresse a
+  retraiter, avec le melange de minerais le moins cher
+- Section Transport : chaque depart indique sa provenance (achat, stock
+  personnel, station du projet, transfert)
+- Stock personnel : les objets en Asset Safety ne sont plus comptes, et un
+  conteneur est situe a la station qui le contient
+- Utiliser mon stock propose la quantite restante reelle, sans les
+  intermediaires deja couverts par le conteneur du projet
+- Quantites a acheter affichees comme un maximum quand la consommation des
+  jobs lances ne peut pas etre calculee
 - Alerte de l'Atelier : remplir les slots libres avec les lignes de
   lancement pretes
 - Repartition des jobs par personnage affichee en grille, avec un bouton
@@ -36,6 +46,14 @@ Version 0.38 (2026-12-27)
 ### Planetaire
 - Usine a court d'entrees signalee comme telle, plus comme extracteur
   expire
+
+### Assets
+- Les stations NPC affichent de nouveau leur nom au lieu de Unknown
+  station
+
+### Divers
+- Bouton Soutenir l'auteur et liens vers le code source et le suivi des
+  bugs sur GitHub dans le menu
 
 --------------------------------------------------------------------------------
 Version 0.37 (2026-12-26)
@@ -168,7 +186,7 @@ Version 0.36 (2026-12-24)
 - Confirmation demandee avant une suppression en PVE, alertes de prix et
   operations de minage
 - Apres connexion EVE, retour a la page demandee ; page 404 pour une adresse
-  inconnue
+  station
 - Page de connexion et textes restants traduits, accents corriges en
   francais
 - Utilisable au clavier : menus de l'en-tete (aussi sur mobile),
