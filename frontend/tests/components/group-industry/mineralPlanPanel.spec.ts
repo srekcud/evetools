@@ -84,6 +84,16 @@ beforeEach(() => {
 })
 
 describe('MineralPlanPanel', () => {
+  it('announces that the mineral quantities are a maximum when the consumption of the started jobs is unknown', async () => {
+    const unknown = await mountPanel([{ ...mineralPlanOf(PROJECT_ID), startedJobConsumptionUnknown: true }])
+
+    expect(unknown.get('[data-testid="mineral-plan-consumption-unknown"]').text()).toBe(fr.groupIndustry.materialSourcing.consumptionUnknown)
+
+    const known = await mountPanel([mineralPlanOf(PROJECT_ID)])
+
+    expect(known.find('[data-testid="mineral-plan-consumption-unknown"]').exists()).toBe(false)
+  })
+
   it('shows the minerals plan and the ore mix plan side by side with their delivered cost and volume, the minerals plan being the one chosen', async () => {
     const wrapper = await mountPanel([mineralPlanOf(PROJECT_ID)])
 

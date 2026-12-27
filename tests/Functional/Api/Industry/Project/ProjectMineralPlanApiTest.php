@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Api\Industry\Project;
 
+use App\Entity\IndustryProjectJobMatch;
 use App\Entity\ReprocessingProfile;
 use App\Entity\User;
 use App\Enum\MineralPlan;
@@ -17,12 +18,13 @@ final class ProjectMineralPlanApiTest extends WebTestCase
     use BuildsIshtarGroupProject;
     use SeedsMineralPlanScenario;
 
-    private const array PLAN_KEYS = ['choice', 'minerals', 'oreMix', 'unavailableReason', 'unknownFamilies', 'unpricedOreCount'];
+    private const array PLAN_KEYS = ['choice', 'minerals', 'oreMix', 'unavailableReason', 'unknownFamilies', 'unpricedOreCount', 'startedJobConsumptionUnknown'];
     private const array ORE_MIX_KEYS = [
         'deliveredCost', 'direct', 'excludesRefineryTax', 'indicativeNetCost', 'missingData', 'ores', 'refineryTax', 'surplus', 'surplusValue', 'volume', 'warnings',
     ];
     private const array ORE_LINE_KEYS = ['deliveredCost', 'lots', 'market', 'quantity', 'structureFallback', 'typeId', 'typeName', 'volume'];
     private const float DELTA = 0.01;
+    private const int RUNS_NOT_IN_THE_PLAN = 999;
     private const float VELDSPAR_COST = 44_000.0;
     private const float NOCXIUM_DIRECT_COST = 480_000.0;
     private const float TRITANIUM_SURPLUS_VALUE = 400.0;
@@ -43,6 +45,7 @@ final class ProjectMineralPlanApiTest extends WebTestCase
         }
         self::assertSame(['minerals', 0, []], [$body['choice'], $body['unpricedOreCount'], $body['unknownFamilies']]);
         self::assertNull($body['unavailableReason']);
+        self::assertFalse($body['startedJobConsumptionUnknown']);
         self::assertSame([], $body['minerals']['missingData']);
         self::assertEqualsWithDelta([self::MINERALS_DELIVERED_COST, self::MINERALS_VOLUME], [$body['minerals']['deliveredCost'], $body['minerals']['volume']], self::DELTA);
 
@@ -78,6 +81,26 @@ final class ProjectMineralPlanApiTest extends WebTestCase
         self::assertSame([self::TRITANIUM_TYPE_ID, 'Tritanium', 100], [$mix['surplus'][0]['typeId'], $mix['surplus'][0]['typeName'], $mix['surplus'][0]['quantity']]);
         self::assertEqualsWithDelta(self::TRITANIUM_SURPLUS_VALUE, $mix['surplus'][0]['jitaBuyValue'], self::DELTA);
         self::assertSame([], $this->esiRequests);
+    }
+
+    #[Group('issue-1824')]
+    public function testStartedJobThatTheCurrentPlanNoLongerGivesMakesTheConsumptionUnknownOnBothSourcingReads(): void
+    {
+        $this->ramJobLine->setRuns(self::RUNS_NOT_IN_THE_PLAN);
+        $link = (new IndustryProjectJobMatch())->setEsiJobId(1_824_001)->setRuns(1)->setStatus('active')->setManual(true);
+        $this->ramJobLine->addJobMatch($link);
+        $this->em->persist($link);
+        $this->em->flush();
+
+        $mineralPlan = $this->readPlanAs($this->member);
+        $this->actAs($this->member);
+        $this->request('GET', '/api/industry/projects/'.$this->ishtarBatch->getId()->toRfc4122().'/material-sourcing');
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame(
+            [true, true],
+            [$mineralPlan['startedJobConsumptionUnknown'], $this->responseJson()['startedJobConsumptionUnknown']],
+        );
     }
 
     public function testRefineryTaxPercentIsAddedToTheOreMixAndTheMixStopsExcludingIt(): void
