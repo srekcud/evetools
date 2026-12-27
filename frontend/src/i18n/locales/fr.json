@@ -166,12 +166,27 @@
     "patrimoine": "Patrimoine",
     "help": "Aide"
   },
+  "support": {
+    "button": "Soutenir l'auteur",
+    "sourceCode": "Code source",
+    "reportIssue": "Signaler un problème",
+    "viewSource": "Voir le code source",
+    "intro": "EVE Tools est gratuit, sans publicité, et son code est ouvert. Si l'outil vous sert, voici comment aider.",
+    "iskTitle": "Envoyer des ISK en jeu",
+    "iskText": "Un virement au personnage de l'auteur, motif libre.",
+    "copyName": "Copier le nom",
+    "nameCopied": "Nom copié",
+    "openInGame": "Ouvrir la fiche en jeu",
+    "githubTitle": "Contribuer sur GitHub",
+    "githubText": "Un bug, une idée, une étoile : tout aide à faire avancer l'outil."
+  },
   "legal": {
     "title": "Mentions légales",
     "sectionsLabel": "Sections des mentions légales",
     "backToApp": "Retour à l'application",
     "prevailingVersion": "La version française fait foi ; la version anglaise est une traduction.",
     "footerNotice": "Tout le contenu lié à EVE est la propriété de CCP Games.",
+    "openSource": "Open source on GitHub",
     "footerVersion": "EVE Tools v{version}",
     "sections": {
       "legalNotice": "Mentions légales",

@@ -19,17 +19,17 @@ function footerOf(wrapper: Awaited<ReturnType<typeof mountFooter>>) {
 }
 
 describe('LegalFooter', () => {
-  it('reads the notice and the three links in English', async () => {
+  it('reads the notice and the links in English', async () => {
     const footer = footerOf(await mountFooter('en'))
 
     expect(footer.text).toContain('All EVE-related materials are property of CCP Games.')
-    expect(footer.links).toEqual([['/legal#legal-notice', 'Legal Notice'], ['/legal#privacy-policy', 'Privacy Policy'], ['/legal#ccp-disclaimer', 'CCP Disclaimer']])
+    expect(footer.links).toEqual([['/legal#legal-notice', 'Legal Notice'], ['/legal#privacy-policy', 'Privacy Policy'], ['/legal#ccp-disclaimer', 'CCP Disclaimer'], ['https://github.com/srekcud/evetools', 'Open source on GitHub']])
   })
 
-  it('reads the notice and the three links in French, towards the same anchors', async () => {
+  it('reads the notice and the links in French, towards the same anchors', async () => {
     const footer = footerOf(await mountFooter('fr'))
 
     expect(footer.text).toContain('Tout le contenu lié à EVE est la propriété de CCP Games.')
-    expect(footer.links).toEqual([['/legal#legal-notice', 'Mentions légales'], ['/legal#privacy-policy', 'Politique de confidentialité'], ['/legal#ccp-disclaimer', 'Avertissement CCP']])
+    expect(footer.links).toEqual([['/legal#legal-notice', 'Mentions légales'], ['/legal#privacy-policy', 'Politique de confidentialité'], ['/legal#ccp-disclaimer', 'Avertissement CCP'], ['https://github.com/srekcud/evetools', 'Open source on GitHub']])
   })
 })

@@ -166,12 +166,27 @@
     "patrimoine": "Wealth",
     "help": "Help"
   },
+  "support": {
+    "button": "Support the author",
+    "sourceCode": "Source code",
+    "reportIssue": "Report an issue",
+    "viewSource": "View the source code",
+    "intro": "EVE Tools is free, without ads, and its code is open. If the tool is useful to you, here is how to help.",
+    "iskTitle": "Send ISK in game",
+    "iskText": "A transfer to the author's character, any reason.",
+    "copyName": "Copy name",
+    "nameCopied": "Name copied",
+    "openInGame": "Open in game",
+    "githubTitle": "Contribute on GitHub",
+    "githubText": "A bug, an idea, a star: everything helps the tool move forward."
+  },
   "legal": {
     "title": "Legal notices",
     "sectionsLabel": "Legal sections",
     "backToApp": "Back to app",
     "prevailingVersion": "The French version prevails; this English version is a translation.",
     "footerNotice": "All EVE-related materials are property of CCP Games.",
+    "openSource": "Open source on GitHub",
     "footerVersion": "EVE Tools v{version}",
     "sections": {
       "legalNotice": "Legal Notice",
