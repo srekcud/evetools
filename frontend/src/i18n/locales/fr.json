@@ -6698,6 +6698,13 @@
       "copied": "Copié",
       "copyFailed": "Le navigateur a refusé la copie"
     },
+    "accessCheck": {
+      "button": "Vérifier l'accès",
+      "sending": "Vérification…",
+      "queued": "Vérification en attente",
+      "cooldown": "Déjà demandée il y a moins de 5 minutes",
+      "failed": "La vérification n'a pas pu démarrer"
+    },
     "identical": {
       "show": "Voir les {n} lignes",
       "hide": "Masquer les {n} lignes"

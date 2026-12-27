@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useEveImages } from '@/composables/useEveImages'
+import type { AccessCheckFailure, AccessCheckState } from '@/stores/group-industry/placeActions'
 import type { PlacedAction, PlacedActionCode } from '@/stores/group-industry/types'
 import { launchJobSplitOf, type LaunchJobSplitRow } from '@/utils/launchJobSplit'
 import { identicalActionRows, type ActionRow } from '@/utils/identicalActions'
@@ -21,11 +22,15 @@ const props = defineProps<{
   canChooseMarket?: boolean
   marketChoiceSaving?: boolean
   marketChoiceError?: string | null
+  canCheckAccess?: boolean
+  accessCheck?: AccessCheckState
+  accessCheckFailure?: AccessCheckFailure | null
 }>()
 
 const emit = defineEmits<{
   'select-action': [action: PlacedAction]
   'choose-market': [choice: BulkMarketChoice]
+  'check-access': []
 }>()
 
 const { t, n } = useI18n()
@@ -44,6 +49,13 @@ function isKnownReason(reason: string | null): reason is string {
 }
 
 const multibuy = computed(() => placeMultibuy(props.group))
+const showAccessCheck = computed(() => props.projectScoped === true
+  && props.canCheckAccess === true
+  && props.group.place.kind === 'station'
+  && props.group.actions.some(action => action.access === 'unknown'))
+const accessCheckState = computed(() => props.accessCheck ?? 'idle')
+const accessCheckBusy = computed(() => accessCheckState.value === 'sending' || accessCheckState.value === 'queued')
+const accessCheckLabel = computed(() => t(`industryTodo.accessCheck.${accessCheckBusy.value ? accessCheckState.value : 'button'}`))
 const actionRows = computed(() => identicalActionRows(props.group.actions))
 const unfoldedRowKeys = ref<ReadonlySet<string>>(new Set())
 
@@ -203,6 +215,14 @@ onBeforeUnmount(() => {
         data-testid="todo-here-badge"
         class="shrink-0 whitespace-nowrap rounded-sm border border-emerald-400/30 px-1.5 text-[10.5px] text-emerald-400"
       >{{ t('industryTodo.hereBadge') }}</span>
+      <button
+        v-if="showAccessCheck"
+        type="button"
+        data-testid="todo-access-check"
+        :disabled="accessCheckBusy"
+        class="ml-auto shrink-0 rounded border border-slate-600 bg-slate-800/60 px-2.5 py-1 text-xs font-medium text-slate-300 transition-colors hover:border-cyan-500/40 hover:text-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
+        @click="emit('check-access')"
+      >{{ accessCheckLabel }}</button>
     </header>
     <div v-if="marketChoiceTypeIds.length > 0" data-testid="todo-choose-market" class="flex flex-wrap items-center gap-2 px-3 pb-2">
       <span class="text-xs text-slate-400">{{ t('industryTodo.marketChoice.label') }}</span>
@@ -217,6 +237,7 @@ onBeforeUnmount(() => {
       >{{ t(`industryTodo.marketChoice.${market}`) }}</button>
       <p v-if="marketChoiceError" data-testid="todo-choose-market-error" role="alert" class="w-full text-xs text-red-400">{{ marketChoiceError }}</p>
     </div>
+    <p v-if="showAccessCheck && accessCheckState === 'failed' && accessCheckFailure" data-testid="todo-access-check-error" role="alert" class="px-3 pb-1 text-xs text-red-400">{{ t(`industryTodo.accessCheck.${accessCheckFailure}`) }}</p>
     <div v-if="multibuy" class="px-3 pb-2">
       <button
         type="button"
