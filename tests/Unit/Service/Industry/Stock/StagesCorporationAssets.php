@@ -37,6 +37,7 @@ trait StagesCorporationAssets
     private ?\DateTimeImmutable $assetsSyncedAt;
     private array $hangarQuantities = [];
     private array $hangarLocations = [];
+    private array $requestedAssetSafetyExclusions = [];
     private array $declaredContainers = [];
     private CachedAssetRepository $corporationAssetRepository;
     private VisibleCorporationAssetsFinder $visibleAssetsFinder;
@@ -78,7 +79,13 @@ trait StagesCorporationAssets
                 return $found;
             },
         );
-        $assetRepository->method('getAggregatedQuantitiesByUser')->willReturnCallback(fn (): array => $this->hangarQuantities);
+        $assetRepository->method('getAggregatedQuantitiesByUser')->willReturnCallback(
+            function (User $user, bool $excludeAssetSafety = false): array {
+                $this->requestedAssetSafetyExclusions[] = $excludeAssetSafety;
+
+                return $this->hangarQuantities;
+            },
+        );
         $assetRepository->method('getQuantitiesByUserWithLocations')->willReturnCallback(fn (): array => $this->hangarLocations);
         $this->corporationAssetRepository = $assetRepository;
 
