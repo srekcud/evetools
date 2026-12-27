@@ -26,6 +26,7 @@ final readonly class StructureSelector
         private SystemCostIndices $costIndices,
         private ?StructureTotalCostComparator $totalCostComparator = null,
         private ?StructureSelectionPolicy $selectionPolicy = null,
+        private StructureChoiceMemory $memory = new StructureChoiceMemory(),
     ) {
         if (true === $selectionPolicy?->acceptsOutsideFavoriteSystem && null === $totalCostComparator) {
             throw new \LogicException('A selection policy accepting structures outside the favorite system needs a total cost comparator.');
@@ -134,6 +135,17 @@ final readonly class StructureSelector
      * @param non-empty-array<int, ProductionStructure> $candidates
      */
     private function bestMaterialMultiplier(array $candidates, ActivityKind $activity, ?string $productCategory): StructureChoice
+    {
+        return $this->memory->choiceOf(
+            null === $productCategory ? $activity->name : $activity->name.':'.$productCategory,
+            fn (): StructureChoice => $this->rankedByMaterialMultiplier($candidates, $activity, $productCategory),
+        );
+    }
+
+    /**
+     * @param non-empty-array<int, ProductionStructure> $candidates
+     */
+    private function rankedByMaterialMultiplier(array $candidates, ActivityKind $activity, ?string $productCategory): StructureChoice
     {
         if (null !== $productCategory && null !== $this->favoriteSystems->forActivity($activity)) {
             $adaptedInFavoriteSystem = array_filter(
