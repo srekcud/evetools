@@ -821,4 +821,28 @@ final class StructureSelectorTest extends TestCase
             $costIndexBySolarSystemId,
         ));
     }
+
+    #[Group('issue-1569')]
+    public function testRepeatedSelectionsOfOneSelectorMatchThoseOfAFreshOne(): void
+    {
+        $structures = [
+            ProductionStructures::raitaru('ammo', SecurityClass::NullSec, self::OTHER_SYSTEM_ID, '2026-01-01 00:00:00', ProductionStructures::manufacturingRig(2.4, 'ammunition')),
+            ProductionStructures::raitaru('plain', SecurityClass::NullSec, self::FAVORITE_MANUFACTURING_SYSTEM_ID, '2026-02-01 00:00:00'),
+        ];
+        $favorites = new FavoriteSystems(self::FAVORITE_MANUFACTURING_SYSTEM_ID, self::FAVORITE_REACTION_SYSTEM_ID);
+        $selections = [
+            [ActivityKind::Manufacturing, 'ammunition'],
+            [ActivityKind::Manufacturing, null],
+            [ActivityKind::Manufacturing, ''],
+            [ActivityKind::Reaction, 'ammunition'],
+            [ActivityKind::Copying, null],
+        ];
+        $selector = new StructureSelector($structures, $favorites, InMemorySystemCostIndices::none());
+
+        foreach ([...$selections, ...array_reverse($selections)] as [$activity, $category]) {
+            $expected = (new StructureSelector($structures, $favorites, InMemorySystemCostIndices::none()))->select($activity, $category);
+
+            $this->assertEquals($expected, $selector->select($activity, $category));
+        }
+    }
 }
