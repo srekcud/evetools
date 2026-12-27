@@ -3,6 +3,41 @@
 ================================================================================
 
 --------------------------------------------------------------------------------
+Version 0.38 (2026-12-27)
+--------------------------------------------------------------------------------
+
+### Industrie
+- Les lignes de lancement identiques sont regroupees dans le Flux et le A
+  faire, et comptees une seule fois dans le badge et le resume
+- Alerte de l'Atelier : remplir les slots libres avec les lignes de
+  lancement pretes
+- Repartition des jobs par personnage affichee en grille, avec un bouton
+  copier
+- Choisir le marche de tous les materiaux non assignes en une fois
+- Ventes prevues basees sur Jita quand la structure de vente ecoule plus
+  de 3 fois moins vite, regle aussi appliquee au profit prevu de l'Atelier
+- Analyse des marges pre-remplie avec les produits des projets actifs
+- Bouton Verifier l'acces sur les stations d'un projet dont l'acces est
+  inconnu
+- Emplacement cache d'une entree de job : la raison est indiquee, et le
+  conteneur d'une division cachee est nomme quand ses blueprints sont
+  partages
+- Projet sans nom designe par ses produits dans le A faire, les lignes de
+  stock et la file de l'Atelier
+- Le A faire n'affiche plus les actions d'un autre perimetre apres un
+  changement
+- Invention : decrypteur choisi selon le ME/TE colle d'un T2 invente,
+  sinon plan aligne et ecart signale ; lignes de fabrication d'un produit
+  invente additionnees dans la vue Invention
+- Consommation des jobs lances comptee quel que soit l'etat du conteneur
+- Une copie plus grande que sa ligne est repartie sur plusieurs jobs
+- Page projet plus rapide, et mises a jour en temps reel plus legeres
+
+### Planetaire
+- Usine a court d'entrees signalee comme telle, plus comme extracteur
+  expire
+
+--------------------------------------------------------------------------------
 Version 0.37 (2026-12-26)
 --------------------------------------------------------------------------------
 
