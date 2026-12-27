@@ -120,6 +120,8 @@ class IndustryProjectService
             if (null !== $inventionDecryptorTypeId) {
                 $this->chooseInventionDecryptor($item, $inventionDecryptorTypeId, $data->excludesInvention);
             }
+            $item->setIgnoredMeLevel($itemData['ignoredMeLevel'] ?? null);
+            $item->setIgnoredTeLevel($itemData['ignoredTeLevel'] ?? null);
             $project->addItem($item);
         }
 

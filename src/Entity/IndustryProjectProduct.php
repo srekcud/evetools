@@ -48,6 +48,12 @@ class IndustryProjectProduct
     #[ORM\Column(type: 'integer', nullable: true)]
     private ?int $inventionSourceTypeId = null;
 
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $ignoredMeLevel = null;
+
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $ignoredTeLevel = null;
+
     public function getId(): ?Uuid
     {
         return $this->id;
@@ -127,6 +133,28 @@ class IndustryProjectProduct
     public function setSortOrder(int $sortOrder): static
     {
         $this->sortOrder = $sortOrder;
+        return $this;
+    }
+
+    public function getIgnoredMeLevel(): ?int
+    {
+        return $this->ignoredMeLevel;
+    }
+
+    public function setIgnoredMeLevel(?int $ignoredMeLevel): static
+    {
+        $this->ignoredMeLevel = $ignoredMeLevel;
+        return $this;
+    }
+
+    public function getIgnoredTeLevel(): ?int
+    {
+        return $this->ignoredTeLevel;
+    }
+
+    public function setIgnoredTeLevel(?int $ignoredTeLevel): static
+    {
+        $this->ignoredTeLevel = $ignoredTeLevel;
         return $this;
     }
 

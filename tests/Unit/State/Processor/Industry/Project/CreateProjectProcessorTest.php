@@ -16,16 +16,23 @@ use App\Entity\Sde\IndustryActivityProduct;
 use App\Entity\Sde\InvType;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
+use App\Industry\Application\InventionRecipe;
+use App\Industry\Domain\Runs;
 use App\Repository\IndustryProjectParticipantRepository;
+use App\Repository\IndustryUserSettingsRepository;
 use App\Repository\IndustryProjectTemplateRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Service\Industry\Project\CreateProjectData;
 use App\Service\Industry\Project\IndustryProjectService;
+use App\Service\Industry\ProfitMarginService;
+use App\Service\Industry\Project\PastedEfficiencyInventionDecryptor;
 use App\Service\Industry\Project\ProjectSellStructures;
 use App\Service\Industry\Project\SellStructure;
 use App\Service\Industry\SalesFees\SalesFees;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
+use App\Tests\Unit\Industry\Application\Double\InMemoryDecryptors;
+use App\Tests\Unit\Industry\Application\Double\InMemoryInventionCatalog;
 use App\State\Processor\Industry\Project\CreateProjectProcessor;
 use App\State\Provider\Industry\Project\ProjectResourceMapper;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -87,6 +94,12 @@ class CreateProjectProcessorTest extends TestCase
             $salesFeesResolver,
             $this->templateRepository,
             new ProjectSellStructures(),
+            new PastedEfficiencyInventionDecryptor(
+                InMemoryDecryptors::ofTheSde(),
+                new InMemoryInventionCatalog([self::SABRE_TYPE_ID => new InventionRecipe(self::SABRE_BLUEPRINT_TYPE_ID, 2_000 + self::SABRE_TYPE_ID, 0.34, new Runs(10), [])]),
+                $this->createStub(ProfitMarginService::class),
+                $this->createStub(IndustryUserSettingsRepository::class),
+            ),
         );
     }
 
@@ -252,6 +265,31 @@ class CreateProjectProcessorTest extends TestCase
         self::assertSame(
             [$expectedBrokerFeePercent, $expectedSalesTaxPercent],
             [$this->createdProjectData->brokerFeePercent, $this->createdProjectData->salesTaxPercent],
+        );
+    }
+
+    #[Group('issue-1576')]
+    public function testPastedEfficienciesGivingADecryptorHandItsChoiceToTheService(): void
+    {
+        $input = $this->sabreInput();
+        $input->items[0]['meLevel'] = 1;
+        $input->items[0]['teLevel'] = 8;
+
+        $this->createProjectFrom($input);
+
+        self::assertNotNull($this->createdProjectData);
+        self::assertSame(InMemoryDecryptors::ATTAINMENT, $this->createdProjectData->items[0]['inventionDecryptorTypeId']);
+    }
+
+    #[Group('issue-1576')]
+    public function testPastedEfficienciesNoDecryptorGivesAreAlignedOnTheInventedBlueprintAndKeepTheGap(): void
+    {
+        $this->createProjectFrom($this->sabreInput());
+
+        self::assertNotNull($this->createdProjectData);
+        self::assertSame(
+            ['meLevel' => 2, 'teLevel' => 4, 'ignoredMeLevel' => 10, 'ignoredTeLevel' => 20],
+            array_intersect_key($this->createdProjectData->items[0], array_flip(['meLevel', 'teLevel', 'ignoredMeLevel', 'ignoredTeLevel'])),
         );
     }
 

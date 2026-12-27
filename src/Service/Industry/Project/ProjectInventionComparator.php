@@ -73,6 +73,7 @@ final readonly class ProjectInventionComparator
             'te' => $product->getTeLevel(),
             'selectedDecryptorTypeId' => $product->getInventionDecryptorTypeId(),
             'planningFallback' => InventorPlanningFallback::None->value,
+            'ignoredEfficiency' => self::ignoredEfficiencyOf($product),
             'invention' => [
                 'baseProbability' => null,
                 'unknownReason' => InventionService::UNKNOWN_REASON_RELIC_NOT_CHOSEN,
@@ -104,7 +105,9 @@ final readonly class ProjectInventionComparator
                     ->setMeLevel($line->getMeLevel())
                     ->setTeLevel($line->getTeLevel())
                     ->setInventionSourceTypeId($line->getInventionSourceTypeId())
-                    ->setInventionDecryptorTypeId($line->getInventionDecryptorTypeId());
+                    ->setInventionDecryptorTypeId($line->getInventionDecryptorTypeId())
+                    ->setIgnoredMeLevel($line->getIgnoredMeLevel())
+                    ->setIgnoredTeLevel($line->getIgnoredTeLevel());
                 continue;
             }
 
@@ -129,6 +132,7 @@ final readonly class ProjectInventionComparator
             'te' => $product->getTeLevel(),
             'selectedDecryptorTypeId' => $product->getInventionDecryptorTypeId(),
             'planningFallback' => $planningFallback->value,
+            'ignoredEfficiency' => self::ignoredEfficiencyOf($product),
             'invention' => [
                 'baseProbability' => $invention['baseProbability'],
                 'unknownReason' => $invention['unknownReason'],
@@ -138,5 +142,19 @@ final readonly class ProjectInventionComparator
                 'options' => $invention['options'],
             ],
         ];
+    }
+
+    /**
+     * @return array{me: int, te: int, keptMe: int, keptTe: int}|null
+     */
+    private static function ignoredEfficiencyOf(IndustryProjectProduct $product): ?array
+    {
+        $ignoredMe = $product->getIgnoredMeLevel();
+        $ignoredTe = $product->getIgnoredTeLevel();
+        if (null === $ignoredMe || null === $ignoredTe) {
+            return null;
+        }
+
+        return ['me' => $ignoredMe, 'te' => $ignoredTe, 'keptMe' => $product->getMeLevel(), 'keptTe' => $product->getTeLevel()];
     }
 }

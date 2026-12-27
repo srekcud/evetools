@@ -78,30 +78,34 @@ final readonly class ProjectInventionDecryptorChoices
             $outcome = InventionOutcome::of($recipe->baseRuns, $decryptor);
             $product->setMeLevel($outcome->materialEfficiency->value);
             $product->setTeLevel($outcome->timeEfficiency->value);
+            $product->setIgnoredMeLevel(null);
+            $product->setIgnoredTeLevel(null);
         }
     }
 
     /**
-     * @return list<array{IndustryProjectProduct, int, int}>
+     * @return list<array{IndustryProjectProduct, int, int, ?int, ?int}>
      */
     private function efficienciesOf(IndustryProject $project): array
     {
         $efficiencies = [];
         foreach ($project->getItems() as $product) {
-            $efficiencies[] = [$product, $product->getMeLevel(), $product->getTeLevel()];
+            $efficiencies[] = [$product, $product->getMeLevel(), $product->getTeLevel(), $product->getIgnoredMeLevel(), $product->getIgnoredTeLevel()];
         }
 
         return $efficiencies;
     }
 
     /**
-     * @param list<array{IndustryProjectProduct, int, int}> $efficiencies
+     * @param list<array{IndustryProjectProduct, int, int, ?int, ?int}> $efficiencies
      */
     private function restoreTheEfficiencies(array $efficiencies): void
     {
-        foreach ($efficiencies as [$product, $materialEfficiency, $timeEfficiency]) {
+        foreach ($efficiencies as [$product, $materialEfficiency, $timeEfficiency, $ignoredMaterialEfficiency, $ignoredTimeEfficiency]) {
             $product->setMeLevel($materialEfficiency);
             $product->setTeLevel($timeEfficiency);
+            $product->setIgnoredMeLevel($ignoredMaterialEfficiency);
+            $product->setIgnoredTeLevel($ignoredTimeEfficiency);
         }
     }
 

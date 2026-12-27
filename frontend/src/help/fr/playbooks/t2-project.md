@@ -34,7 +34,7 @@ D'où viennent les chiffres : [coût d'un job](/help?page=calculations/job-cost)
 
 Au-dessus des résultats, cliquez sur « Créer le projet ». Vous arrivez sur « Projets » avec la fenêtre « Nouveau projet de groupe » déjà remplie (le titre dit « de groupe » même pour un projet seul). Vous pouvez aussi ouvrir « Projets » et cliquer sur « Nouveau projet ».
 
-1. Dans le tableau des items, contrôlez le produit, « ME », « TE » et « Runs ». Le ME vient de l'analyse. Avec un décrypteur, le ME et le TE sont ceux du BPC obtenu (2 et 4 plus ses modificateurs) et le serveur les applique ; sans décrypteur, corrigez-les si votre BPC T2 est différent.
+1. Dans le tableau des items, contrôlez le produit, « ME », « TE » et « Runs ». Le ME vient de l'analyse. Avec un décrypteur, le ME et le TE sont ceux du BPC obtenu (2 et 4 plus ses modificateurs) et le serveur les applique ; sans décrypteur, si le ME et le TE saisis correspondent à ce que donne un décrypteur, le serveur choisit ce décrypteur (le moins cher à inventer s'il y en a plusieurs) ; sinon il aligne l'item sur le BPC inventé sans décrypteur (ME 2 et TE 4) et l'onglet « Invention » signale le ME et le TE ignorés. Avec « Exclure l'invention », le ME et le TE saisis sont conservés.
 2. « Nom » est facultatif.
 3. « Projet privé » est coché par défaut : le projet n'apparaît pas dans la découverte de la corporation. Laissez-le ainsi si vous travaillez seul.
 4. « Usage personnel (pas de vente) » : ne le cochez que si vous ne vendez pas. Le projet montre alors un coût par unité à la place du profit, et ce choix ne se change plus après la création.

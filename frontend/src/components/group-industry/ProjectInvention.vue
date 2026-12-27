@@ -160,6 +160,11 @@ watch([() => props.projectId, selectedInventorId], () => inventionStore.fetchInv
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <span data-testid="invention-product-units" class="px-2 py-1 rounded bg-slate-800 text-slate-300">{{ t('groupIndustry.invention.units', { count: product.runs }) }}</span>
             <span data-testid="invention-product-efficiency" class="px-2 py-1 rounded bg-slate-800 text-slate-300">{{ t('groupIndustry.invention.efficiency', { me: product.me, te: product.te }) }}</span>
+            <span
+              v-if="product.ignoredEfficiency"
+              data-testid="invention-ignored-efficiency"
+              class="px-2 py-1 rounded bg-amber-500/10 text-amber-400"
+            >{{ t('groupIndustry.invention.ignoredEfficiency', product.ignoredEfficiency) }}</span>
           </div>
         </header>
 

@@ -1947,6 +1947,29 @@ final class IndustryProjectServiceTest extends TestCase
         $this->assertSame(2_980, $materialQuantities[self::MORPHITE]);
     }
 
+    #[Group('issue-1576')]
+    public function testCreatingAProjectStoresTheEfficienciesIgnoredOfAnItemAndLeavesThemNullOnTheOthers(): void
+    {
+        $this->givenInventionOfHailLAndPrototypeAmmunitionLForDecryptors();
+        $this->givenDecryptorsOfTheSde();
+        $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 40);
+        $this->givenRecipe(self::PROTOTYPE_AMMUNITION_L, 'Prototype Ammunition L', [self::MORPHITE => 7], outputPerRun: 100, maxProductionLimit: 40);
+
+        $project = $this->service()->createProject($this->createUser(), new CreateProjectData(
+            name: 'Hail L with a gap',
+            items: [
+                ['typeId' => self::HAIL_L, 'typeName' => 'Hail L', 'meLevel' => 2, 'teLevel' => 4, 'runs' => 200, 'ignoredMeLevel' => 5, 'ignoredTeLevel' => 10],
+                ['typeId' => self::PROTOTYPE_AMMUNITION_L, 'typeName' => 'Prototype Ammunition L', 'meLevel' => 3, 'teLevel' => 6, 'runs' => 35],
+            ],
+        ));
+
+        $items = $project->getItems()->toArray();
+        $this->assertSame([2, 4, 5, 10], [$items[0]->getMeLevel(), $items[0]->getTeLevel(), $items[0]->getIgnoredMeLevel(), $items[0]->getIgnoredTeLevel()]);
+        $this->assertSame([3, 6], [$items[1]->getMeLevel(), $items[1]->getTeLevel()]);
+        $this->assertNull($items[1]->getIgnoredMeLevel());
+        $this->assertNull($items[1]->getIgnoredTeLevel());
+    }
+
     #[Group('issue-1705')]
     public function testCreatingAProjectWithoutDecryptorKeepsTheEfficienciesSentAndStoresNoDecryptor(): void
     {
