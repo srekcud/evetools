@@ -57,6 +57,7 @@ final readonly class UserActionReader
     public function countsOfProject(IndustryProject $project, array $users): array
     {
         return $this->memory->within(function () use ($project, $users): array {
+            $this->memberRepository->loadActionCollections([$project]);
             $counts = [];
             foreach ($users as $user) {
                 $count = 0;
@@ -77,6 +78,7 @@ final readonly class UserActionReader
      */
     private function locate(array $projects, User $user): array
     {
+        $this->memberRepository->loadActionCollections($projects);
         $actions = [];
         foreach ($projects as $project) {
             foreach ($this->sources as $source) {
