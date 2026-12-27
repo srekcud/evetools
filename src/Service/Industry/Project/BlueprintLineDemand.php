@@ -12,15 +12,18 @@ use App\Industry\Application\InventionRecipe;
 use App\Industry\Domain\Decryptor;
 use App\Industry\Domain\InventionOutcome;
 use App\Repository\Sde\IndustryActivityProductRepository;
+use App\Service\Memory\ReadScopeMemory;
 
 final readonly class BlueprintLineDemand
 {
     private const string JOB_GROUP = 'blueprint';
+    private const string PRODUCT_BLUEPRINTS = 'product-blueprints';
 
     public function __construct(
         private InventionCatalog $inventionCatalog,
         private Decryptors $decryptors,
         private IndustryActivityProductRepository $activityProductRepository,
+        private ReadScopeMemory $memory = new ReadScopeMemory(),
     ) {
     }
 
@@ -251,7 +254,11 @@ final readonly class BlueprintLineDemand
 
     private function blueprintTypeIdOf(int $productTypeId): ?int
     {
-        return $this->activityProductRepository->findBlueprintForProduct($productTypeId, IndustryActivityType::Manufacturing->value)?->getTypeId();
+        return $this->memory->remember(
+            self::PRODUCT_BLUEPRINTS,
+            $productTypeId,
+            fn (): ?int => $this->activityProductRepository->findBlueprintForProduct($productTypeId, IndustryActivityType::Manufacturing->value)?->getTypeId(),
+        );
     }
 
     /**

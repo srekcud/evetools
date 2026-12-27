@@ -12,12 +12,16 @@ use App\Industry\Domain\MaterialEfficiency;
 use App\Industry\Domain\TimeEfficiency;
 use App\Repository\CorpAssetVisibilityRepository;
 use App\Repository\OwnedBlueprintRepository;
+use App\Service\Memory\ReadScopeMemory;
 
 class OriginalBlueprintFinder
 {
+    private const string BEST_USES = 'best-blueprint-uses';
+
     public function __construct(
         private readonly OwnedBlueprintRepository $ownedBlueprintRepository,
         private readonly CorpAssetVisibilityRepository $visibilityRepository,
+        private readonly ReadScopeMemory $memory = new ReadScopeMemory(),
     ) {
     }
 
@@ -32,6 +36,12 @@ class OriginalBlueprintFinder
 
     /** @return array<int, OwnedBlueprintUse> by blueprint typeId */
     public function bestUsesOwnedBy(User $user): array
+    {
+        return $this->memory->remember(self::BEST_USES, spl_object_id($user), fn (): array => $this->readBestUsesOwnedBy($user));
+    }
+
+    /** @return array<int, OwnedBlueprintUse> by blueprint typeId */
+    private function readBestUsesOwnedBy(User $user): array
     {
         $uses = [];
         foreach ($this->visibleBlueprintsOf($user) as $blueprint) {
