@@ -7,6 +7,10 @@ namespace App\Tests\Unit\Industry\Application;
 use App\Industry\Application\StructureTotalCostComparator;
 use App\Industry\Domain\ActivityKind;
 use App\Industry\Domain\MissingData;
+use App\Industry\Domain\OutputPerRun;
+use App\Industry\Domain\Quantity;
+use App\Industry\Domain\Recipe;
+use App\Industry\Domain\RecipeMaterial;
 use App\Industry\Domain\Runs;
 use App\Tests\Unit\Industry\Application\Double\InMemoryItemVolumes;
 use App\Tests\Unit\Industry\Application\Double\MarketPricesByQuantity;
@@ -19,6 +23,7 @@ final class StructureTotalCostComparatorGuardsTest extends TestCase
 {
     private const int QUANTITY_OF_STRUCTURE_C = 90000;
     private const float UNIT_PRICE = 1.0;
+    private const int PRODUCED_MATERIAL_TYPE_ID = 16670;
 
     public function testCopyingRecipeCannotBeComparedAtTotalCost(): void
     {
@@ -100,6 +105,33 @@ final class StructureTotalCostComparatorGuardsTest extends TestCase
             [MissingData::itemVolume(Example::PRODUCT_TYPE_ID), MissingData::itemVolume(Example::MATERIAL_TYPE_ID)],
             $totalCost->missingData,
         );
+    }
+
+    public function testAProducedMaterialListedFirstDoesNotDropTheBoughtMaterialsListedAfterIt(): void
+    {
+        $recipe = new Recipe(
+            Example::PRODUCT_TYPE_ID,
+            ActivityKind::Manufacturing,
+            new OutputPerRun(1),
+            [
+                new RecipeMaterial(self::PRODUCED_MATERIAL_TYPE_ID, new Quantity(3)),
+                new RecipeMaterial(Example::MATERIAL_TYPE_ID, new Quantity(20)),
+            ],
+            new Runs(300),
+            3600,
+        );
+
+        $breakdown = Example::comparator()->breakdownOf(
+            $recipe,
+            new Runs(Example::REFERENCE_RUNS),
+            Example::PRODUCT_CATEGORY,
+            Example::workshopStructureWithoutRig(),
+            Example::WORKSHOP_SYSTEM_ID,
+            false,
+            producedMaterialTypeIds: [self::PRODUCED_MATERIAL_TYPE_ID],
+        );
+
+        $this->assertSame(20000.0, $breakdown->materials->amount()->amount);
     }
 
     private function totalCostOfRecipeOf(ActivityKind $activity): void

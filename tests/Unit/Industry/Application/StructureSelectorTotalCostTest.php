@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Industry\Application;
 
 use App\Industry\Application\FavoriteSystems;
+use App\Industry\Application\MarketPrices;
 use App\Industry\Application\StructureChoice;
 use App\Industry\Application\StructureChoiceStatus;
 use App\Industry\Application\StructureJobBasis;
@@ -200,6 +201,39 @@ final class StructureSelectorTotalCostTest extends TestCase
     {
         yield 'copying' => [ActivityKind::Copying];
         yield 'invention' => [ActivityKind::Invention];
+    }
+
+    public function testTheReferenceIsKeptWhenNoCandidateCanBePricedAnyMore(): void
+    {
+        $pricesOnce = new class implements MarketPrices {
+            private bool $priced = false;
+
+            public function unitPricesFor(array $quantitiesByTypeId): array
+            {
+                if ($this->priced) {
+                    return [];
+                }
+                $this->priced = true;
+
+                return Example::marketPrices()->unitPricesFor($quantitiesByTypeId);
+            }
+        };
+        $comparator = new StructureTotalCostComparator(
+            $pricesOnce,
+            Example::adjustedPrices(),
+            Example::costIndices(),
+            Example::jumpDistances(),
+            Example::itemVolumes(),
+        );
+
+        $choice = $this->manufacturingChoice(
+            [Example::workshopStructureWithoutRig(), Example::structureC()],
+            self::acceptingOutsideFavoriteSystem(0.0),
+            $comparator,
+        );
+
+        $this->assertSame('A', $choice->structure?->id);
+        $this->assertSame(StructureChoiceStatus::BestInFavoriteSystem, $choice->status);
     }
 
     private function manufacturingChoice(array $structures, StructureSelectionPolicy $policy, ?StructureTotalCostComparator $comparator = null): StructureChoice
