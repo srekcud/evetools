@@ -3,6 +3,18 @@
 ================================================================================
 
 --------------------------------------------------------------------------------
+Version 0.38.1 (2026-12-28)
+--------------------------------------------------------------------------------
+
+### Industrie
+- A faire du projet : la repartition des jobs par pilote est repliee sous
+  chaque lancement, a deplier d'un clic
+- Consommation des jobs lances calculee depuis la ligne lancee : elle ne
+  devient plus inconnue quand le plan change apres le lancement
+- Page projet, liste des projets et actions de la barre de navigation plus
+  rapides
+
+--------------------------------------------------------------------------------
 Version 0.38 (2026-12-27)
 --------------------------------------------------------------------------------
 
