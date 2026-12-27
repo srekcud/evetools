@@ -39,3 +39,7 @@ export function identicalActionRows(actions: readonly PlacedAction[]): ActionRow
   }
   return rows
 }
+
+export function openActionRowCount(actions: readonly PlacedAction[]): number {
+  return identicalActionRows(actions).length
+}

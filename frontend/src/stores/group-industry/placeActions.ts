@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiRequest } from '@/services/api'
+import { openActionRowCount } from '@/utils/identicalActions'
 import type { PlacedAction } from './types'
 
 const ALL_PROJECTS_PATH = '/industry/place-actions'
@@ -32,7 +33,7 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
     try {
       const read = await readActions(ALL_PROJECTS_PATH)
       if (request === latestCountRequest) {
-        openActionCount.value = read.length
+        openActionCount.value = openActionRowCount(read)
         openActionCountFailed.value = false
       }
     } catch {
@@ -57,7 +58,7 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
         actions.value = read
         if (path === ALL_PROJECTS_PATH) {
           latestCountRequest++
-          openActionCount.value = read.length
+          openActionCount.value = openActionRowCount(read)
           openActionCountFailed.value = false
         }
       }

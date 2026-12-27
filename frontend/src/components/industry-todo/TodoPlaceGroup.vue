@@ -114,7 +114,11 @@ function projectBuyLabel(projectBuy: ProjectMultibuy): string {
 
 function detailOf(action: PlacedAction, count = 1): string {
   if (action.quantity === null) {
-    return action.code === 'launch_job' ? t('industryTodo.details.launchJobUnknownRuns') : ''
+    if (action.code !== 'launch_job') {
+      return ''
+    }
+    const unknownRuns = t('industryTodo.details.launchJobUnknownRuns')
+    return count > 1 ? `${n(count)} × ${unknownRuns}` : unknownRuns
   }
   const key = `industryTodo.details.${action.code}`
   const singleText = PLURAL_DETAIL_CODES.includes(action.code) ? t(key, { n: n(action.quantity) }, action.quantity) : t(key, { n: n(action.quantity) })

@@ -26,6 +26,15 @@ describe('flow grid identical launches', () => {
     expect(card.quantity).toBe(1)
   })
 
+  it('merges identical invention copy lines into one card like any other launch', () => {
+    const copies = Array.from({ length: 15 }, (_, index) => launch(`copy-${index}`, { typeId: 33_816, typeName: 'Fenrir' }))
+    const [card, ...others] = productionCards(gridOf(copies))
+
+    expect(others).toEqual([])
+    expect(card.count).toBe(15)
+    expect(card.memberKeys).toHaveLength(15)
+  })
+
   it('keeps launches of different runs apart', () => {
     const cards = productionCards(gridOf([launch('a'), launch('b', { quantity: 2 })]))
 

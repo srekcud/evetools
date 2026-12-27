@@ -30,6 +30,13 @@ describe('TodoPlaceGroup identical launches', () => {
     expect(rows[0].text()).toContain('3 × 1 run to launch')
   })
 
+  it('keeps the number of a row whose runs are still unknown', () => {
+    const unknownRuns = (id: string): PlacedAction => ({ ...launch(id), quantity: null })
+    const wrapper = mountGroup([unknownRuns('a'), unknownRuns('b'), unknownRuns('c')])
+
+    expect(wrapper.get('[data-testid="todo-action"]').text()).toContain('3 × runs to define')
+  })
+
   it('keeps launches of different runs on their own rows, without a toggle', () => {
     const wrapper = mountGroup([launch('a', 1), launch('b', 2)])
 
