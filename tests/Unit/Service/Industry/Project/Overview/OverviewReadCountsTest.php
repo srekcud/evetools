@@ -67,19 +67,19 @@ final class OverviewReadCountsTest extends TestCase
         self::assertSame(10, $withFiveParticipants['accessQueries']);
     }
 
-    public function testCountsOfOneProjectReadTheAssetsThePlanAndTheReservationsOnceForFiveParticipants(): void
+    public function testCountsOfOneProjectReadTheAssetsAndTheReservationsOnceWithoutAnyPlanForFiveParticipants(): void
     {
         $users = $this->prepareOneProjectOfParticipants(5);
 
         $this->actionReader->countsOfProject($this->worldProjects[0], $users);
 
         self::assertSame(
-            ['assets' => 1, 'plans' => 1, 'reservations' => 1, 'structureConfigsOfTheOwner' => 1, 'jitaStation' => 1, 'accessQueries' => 10],
+            ['assets' => 1, 'plans' => 0, 'reservations' => 1, 'structureConfigsOfTheOwner' => 1, 'jitaStation' => 1, 'accessQueries' => 10],
             $this->readCounts(),
         );
     }
 
-    public function testActionsOfOneUserOnThreeProjectsReadTheAssetsAndTheConfigurationsOnceAndThePlanOncePerProject(): void
+    public function testActionsOfOneUserOnThreeProjectsReadTheAssetsAndTheConfigurationsOnceWithoutAnyPlan(): void
     {
         $this->resetWorld();
         $this->stockOfCorporation(self::CORPORATION_ID, [self::TRITANIUM_TYPE_ID => 120, self::PYERITE_TYPE_ID => 40]);
@@ -92,7 +92,7 @@ final class OverviewReadCountsTest extends TestCase
         $this->actionReader->ofUser($owner);
 
         self::assertSame(
-            ['assets' => 1, 'plans' => 3, 'reservations' => 3, 'structureConfigsOfTheOwner' => 1, 'jitaStation' => 1, 'accessQueries' => 2],
+            ['assets' => 1, 'plans' => 0, 'reservations' => 3, 'structureConfigsOfTheOwner' => 1, 'jitaStation' => 1, 'accessQueries' => 2],
             $this->readCounts(),
         );
     }

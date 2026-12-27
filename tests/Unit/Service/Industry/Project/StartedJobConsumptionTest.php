@@ -236,6 +236,46 @@ final class StartedJobConsumptionTest extends TestCase
         StartedJobConsumption::of([$line], [self::lineId($line) => [self::CADMIUM => 1_000]]);
     }
 
+    #[Group('issue-1825')]
+    public function testAnUnderivableLineMakesOnlyItsMaterialsUnknownAndIsNamed(): void
+    {
+        $derivable = $this->startedLine(10, [[CachedIndustryJob::STATUS_ACTIVE, 4]], self::REACTION_PRODUCT);
+        $underivable = $this->startedLine(10, [[CachedIndustryJob::STATUS_ACTIVE, 10]], self::PARENT_PRODUCT);
+
+        $consumption = StartedJobConsumption::of(
+            [$derivable, $underivable],
+            [self::lineId($derivable) => [self::CADMIUM => 1_000, self::ZYDRINE => 500]],
+            [self::lineId($underivable) => [self::ZYDRINE]],
+        );
+
+        self::assertTrue($consumption->isUnknown());
+        self::assertSame([false, true], [$consumption->isUnknownFor(self::CADMIUM), $consumption->isUnknownFor(self::ZYDRINE)]);
+        self::assertSame(400, $consumption->consumedOf(self::CADMIUM));
+        self::assertSame(['Product '.self::PARENT_PRODUCT], $consumption->unknownLineNames());
+        $this->expectException(\LogicException::class);
+        $consumption->consumedOf(self::ZYDRINE);
+    }
+
+    #[Group('issue-1825')]
+    public function testAnUnderivableLineWithoutRecipeMakesEveryTypeUnknownAndIsNamed(): void
+    {
+        $line = $this->startedLine(10, [[CachedIndustryJob::STATUS_ACTIVE, 10]], self::PARENT_PRODUCT);
+
+        $consumption = StartedJobConsumption::of([$line], [], []);
+
+        self::assertSame([true, true], [$consumption->isUnknownFor(self::CADMIUM), $consumption->isUnknownFor(self::ZYDRINE)]);
+        self::assertSame(['Product '.self::PARENT_PRODUCT], $consumption->unknownLineNames());
+    }
+
+    #[Group('issue-1825')]
+    public function testTheWhollyUnknownConsumptionIsUnknownForEveryTypeAndNamesNoLine(): void
+    {
+        $consumption = StartedJobConsumption::unknown();
+
+        self::assertTrue($consumption->isUnknownFor(self::CADMIUM));
+        self::assertSame([], $consumption->unknownLineNames());
+    }
+
     private function startedLine(int $lineRuns, array $matches, int $productTypeId = self::REACTION_PRODUCT): IndustryProjectBomLine
     {
         $line = $this->jobLine($productTypeId, 'Product '.$productTypeId, 'component', null, $lineRuns);

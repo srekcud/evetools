@@ -70,6 +70,7 @@ use App\Tests\Unit\Service\Industry\Project\BuildsProjectContainerAssetCache;
 use App\Tests\Unit\Service\Industry\Project\BuildsStationQuantityCalculator;
 use App\Tests\Unit\Support\StubsPersonalStockReader;
 use Doctrine\ORM\EntityManagerInterface;
+use App\Tests\Unit\Service\Industry\Project\BuildsLaunchedJobNeeds;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -80,6 +81,7 @@ use Symfony\Component\Uid\Uuid;
 #[Group('issue-1713')]
 final class UnlocatedContainerHaulLegsTest extends TestCase
 {
+    use BuildsLaunchedJobNeeds;
     use BuildsProjectContainerAssetCache;
     use BuildsChainBomLines;
     use BuildsStationQuantityCalculator;
@@ -285,7 +287,7 @@ final class UnlocatedContainerHaulLegsTest extends TestCase
         $transferRepository->method('findByProject')->willReturn([]);
 
         return new ProjectStationQuantities(
-            new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory()),
+            new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory(), $this->launchedJobNeeds()),
             $this->readingsOver($containerStations),
             $containerStations,
             $structureRepository,

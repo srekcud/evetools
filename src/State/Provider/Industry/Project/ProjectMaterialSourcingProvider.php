@@ -22,10 +22,10 @@ use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Service\Industry\Project\IndustryProjectService;
-use App\Service\Industry\Project\JobMaterialNeedsMapper;
 use App\Service\Industry\Project\MaterialSourcingPresenter;
 use App\Service\Industry\Project\MaterialsToSourceFactory;
 use App\Service\Industry\Project\ProjectContainerFulfillment;
+use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
 use App\Service\UuidOrNotFound;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -43,6 +43,7 @@ final readonly class ProjectMaterialSourcingProvider implements ProviderInterfac
         private IndustryProjectBomLineRepository $bomLineRepository,
         private ProjectAccessChecker $accessChecker,
         private IndustryProjectService $projectService,
+        private ProjectJobMaterialNeedsLoader $needsLoader,
         private MaterialSourcingComparator $comparator,
         private StructureMarketPrices $structureMarketPrices,
         private ProjectContainerFulfillment $containerFulfillment,
@@ -83,7 +84,7 @@ final readonly class ProjectMaterialSourcingProvider implements ProviderInterfac
         $bomLines = $this->bomLineRepository->findBy(['project' => $project]);
         $isSolo = $project->isSoloProjectOf($user);
         $reservedQuantityByLineId = $isSolo ? [] : $this->reservedQuantityByLineIdOf($project, $user);
-        $fulfillments = $this->containerFulfillment->ofWithJobMaterialNeeds($project, $bomLines, JobMaterialNeedsMapper::map($bomLines, $planned->plan));
+        $fulfillments = $this->containerFulfillment->ofWithJobMaterialNeeds($project, $bomLines, $this->needsLoader->ofPlan($project, $bomLines, $planned->plan));
         $structureId = $user->getEffectiveMarketStructureId();
         $favoriteSystems = $this->projectService->favoriteSystemsOf($owner);
         $sourcings = $this->comparator->compare(

@@ -51,6 +51,9 @@ class ProjectContainerVerificationResource
 
     public ?string $unknownReason = null;
 
+    /** @var list<string> */
+    public array $unknownLineNames = [];
+
     public ?\DateTimeImmutable $assetsSyncedAt = null;
 
     /** @var list<string> Declared container names without any visible container */

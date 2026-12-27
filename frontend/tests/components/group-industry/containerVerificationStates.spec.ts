@@ -73,6 +73,7 @@ function verification(
     unknownReason,
     assetsSyncedAt: null,
     missingContainerNames: [],
+    unknownLineNames: [],
   }
 }
 

@@ -515,6 +515,7 @@ export type ContainerVerification = {
   unknownReason: ContainerCheckUnknownReason | null
   assetsSyncedAt: string | null
   missingContainerNames: string[]
+  unknownLineNames: string[]
   stockStations?: ContainerStockStation[] | null
 }
 

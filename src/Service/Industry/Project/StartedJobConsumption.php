@@ -10,10 +10,16 @@ use App\Entity\IndustryProjectBomLine;
 final readonly class StartedJobConsumption
 {
     /**
-     * @param array<int, int> $consumedByTypeId
+     * @param array<int, int>   $consumedByTypeId
+     * @param list<string>      $unknownLineNames
+     * @param array<int, true>  $unknownTypeIds
      */
-    private function __construct(private array $consumedByTypeId, private bool $unknown)
-    {
+    private function __construct(
+        private array $consumedByTypeId,
+        private bool $everyTypeUnknown,
+        private array $unknownTypeIds = [],
+        private array $unknownLineNames = [],
+    ) {
     }
 
     public static function none(): self
@@ -28,15 +34,25 @@ final readonly class StartedJobConsumption
 
     /**
      * @param array<\App\Entity\IndustryProjectBomLine> $jobLines
-     * @param array<string, array<int, int>>|null $jobMaterialNeeds
+     * @param array<string, array<int, int>>|null      $jobMaterialNeeds
+     * @param array<string, list<int>>                 $materialTypeIdsByUnderivableLineId
      */
-    public static function of(array $jobLines, ?array $jobMaterialNeeds): self
+    public static function of(array $jobLines, ?array $jobMaterialNeeds, array $materialTypeIdsByUnderivableLineId = []): self
     {
         $consumedByTypeId = [];
+        $unknownTypeIds = [];
+        $unknownLineNames = [];
+        $everyTypeUnknown = false;
         foreach ($jobLines as $line) {
-            $lineConsumption = self::ofLine($line, $jobMaterialNeeds[$line->getId()->toRfc4122()] ?? null);
+            $lineId = $line->getId()->toRfc4122();
+            $lineConsumption = self::ofLine($line, $jobMaterialNeeds[$lineId] ?? null);
             if (null === $lineConsumption) {
-                return self::unknown();
+                $unknownLineNames[] = $line->getTypeName();
+                $everyTypeUnknown = $everyTypeUnknown || !isset($materialTypeIdsByUnderivableLineId[$lineId]);
+                foreach ($materialTypeIdsByUnderivableLineId[$lineId] ?? [] as $typeId) {
+                    $unknownTypeIds[$typeId] = true;
+                }
+                continue;
             }
 
             foreach ($lineConsumption as $typeId => $quantity) {
@@ -44,7 +60,12 @@ final readonly class StartedJobConsumption
             }
         }
 
-        return new self($consumedByTypeId, false);
+        return new self($consumedByTypeId, $everyTypeUnknown, $unknownTypeIds, $unknownLineNames);
+    }
+
+    public static function hasStartedRuns(IndustryProjectBomLine $line): bool
+    {
+        return self::startedRunsOf($line) > 0;
     }
 
     /**
@@ -90,7 +111,20 @@ final readonly class StartedJobConsumption
 
     public function isUnknown(): bool
     {
-        return $this->unknown;
+        return $this->everyTypeUnknown || [] !== $this->unknownLineNames;
+    }
+
+    public function isUnknownFor(int $typeId): bool
+    {
+        return $this->everyTypeUnknown || isset($this->unknownTypeIds[$typeId]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function unknownLineNames(): array
+    {
+        return $this->unknownLineNames;
     }
 
     /**
@@ -98,7 +132,7 @@ final readonly class StartedJobConsumption
      */
     public function quantitiesByTypeId(): array
     {
-        if ($this->unknown) {
+        if ($this->isUnknown()) {
             throw new \LogicException('The consumption of the started jobs is unknown.');
         }
 
@@ -107,7 +141,7 @@ final readonly class StartedJobConsumption
 
     public function consumedOf(int $typeId): int
     {
-        if ($this->unknown) {
+        if ($this->isUnknownFor($typeId)) {
             throw new \LogicException('The consumption of the started jobs is unknown.');
         }
 

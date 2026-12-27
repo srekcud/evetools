@@ -96,10 +96,6 @@ class ProjectContainerService
         }
 
         $startedJobConsumption = $this->consumptionReader->of($project);
-        if ($startedJobConsumption->isUnknown()) {
-            return $this->buildAllUnknown($materialItems, self::REASON_JOB_CONSUMPTION_UNKNOWN, $assetsSyncedAt);
-        }
-
         return $this->buildVerificationResults(
             $materialItems,
             $this->quantitiesOf($named['contents']),
@@ -468,12 +464,25 @@ class ProjectContainerService
 
         foreach ($materialItems as $item) {
             $containerQty = isset($containerQuantities[$item->getTypeId()]) ? $containerQuantities[$item->getTypeId()] : 0;
+            if ($startedJobConsumption->isUnknownFor($item->getTypeId())) {
+                $results[] = $this->unknownBecauseOfJobs($item, $startedJobConsumption, $assetsSyncedAt);
+                continue;
+            }
+
             $consumedQty = $startedJobConsumption->consumedOf($item->getTypeId());
             $status = $this->determineStatus($containerQty, max(0, $item->getRequiredQuantity() - $consumedQty));
             $results[] = $this->buildResource($item, $containerQty, $consumedQty, $status, $assetsSyncedAt, null, $missingContainerNames, $stockStationsByType[$item->getTypeId()] ?? []);
         }
 
         return $results;
+    }
+
+    private function unknownBecauseOfJobs(IndustryProjectBomLine $item, StartedJobConsumption $startedJobConsumption, ?\DateTimeImmutable $assetsSyncedAt): ProjectContainerVerificationResource
+    {
+        $resource = $this->buildResource($item, null, null, self::STATUS_UNKNOWN, $assetsSyncedAt, self::REASON_JOB_CONSUMPTION_UNKNOWN);
+        $resource->unknownLineNames = $startedJobConsumption->unknownLineNames();
+
+        return $resource;
     }
 
     private function determineStatus(int $containerQuantity, int $requiredQuantity): string

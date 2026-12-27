@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[Group('issue-1709')]
 final class ContainerIntermediateStockNettingTest extends TestCase
 {
+    use BuildsLaunchedJobNeeds;
     use BuildsProjectServiceOnGoldenSde;
 
     private const int SCANDIUM = 16639;
@@ -290,11 +291,11 @@ final class ContainerIntermediateStockNettingTest extends TestCase
         $bomLineRepository = $this->createStub(IndustryProjectBomLineRepository::class);
         $bomLineRepository->method('findJobLinesWithMatchesByProject')->willReturnCallback(fn (): array => $this->jobLinesOf($this->project));
         $memory = new ReadScopeMemory();
-        $needsLoader = new ProjectJobMaterialNeedsLoader($this->projectService, $memory);
+        $needsLoader = new ProjectJobMaterialNeedsLoader($this->projectService, $memory, $this->launchedJobNeeds($this->blueprintCatalog));
 
         return (new ProjectContainerFulfillment(
             $containerService,
-            new StartedJobConsumptionReader($bomLineRepository, $needsLoader),
+            new StartedJobConsumptionReader($bomLineRepository, $this->launchedJobNeeds($this->blueprintCatalog)),
             $memory,
             new ProjectStockNetting($this->projectService, $needsLoader),
         ))->of($this->project);

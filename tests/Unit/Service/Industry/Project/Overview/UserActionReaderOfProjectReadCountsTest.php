@@ -48,7 +48,7 @@ final class UserActionReaderOfProjectReadCountsTest extends TestCase
         self::assertSame(1, $this->placeReads['jitaStation']);
         self::assertSame(2, $this->accessQueryCount);
         self::assertSame(1, $this->reads['assets']);
-        self::assertSame(1, $this->reads['plans']);
+        self::assertSame(0, $this->reads['plans']);
         self::assertSame(1, $this->reads['reservations']);
     }
 }

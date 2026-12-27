@@ -64,6 +64,7 @@ function verification(line: JobLine, status: ContainerVerificationStatus, contai
     unknownReason: null,
     assetsSyncedAt: null,
     missingContainerNames: [],
+    unknownLineNames: [],
   }
 }
 

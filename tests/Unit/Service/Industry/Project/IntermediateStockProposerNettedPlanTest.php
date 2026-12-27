@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 #[Group('issue-1829')]
 final class IntermediateStockProposerNettedPlanTest extends TestCase
 {
+    use BuildsLaunchedJobNeeds;
     use BuildsProjectServiceOnGoldenSde;
     use StubsPersonalStockReader;
 
@@ -135,7 +136,7 @@ final class IntermediateStockProposerNettedPlanTest extends TestCase
         $bomLineRepository = $this->createStub(IndustryProjectBomLineRepository::class);
         $bomLineRepository->method('findJobLinesWithMatchesByProject')->willReturnCallback(fn (): array => $this->jobLinesOf($this->project));
         $memory = new ReadScopeMemory();
-        $needsLoader = new ProjectJobMaterialNeedsLoader($this->projectService, $memory);
+        $needsLoader = new ProjectJobMaterialNeedsLoader($this->projectService, $memory, $this->launchedJobNeeds($this->blueprintCatalog));
 
         return new IntermediateStockProposer(
             $assetRepository,
@@ -146,7 +147,7 @@ final class IntermediateStockProposerNettedPlanTest extends TestCase
             $structureConfigRepository,
             new ProjectContainerFulfillment(
                 $containerService,
-                new StartedJobConsumptionReader($bomLineRepository, $needsLoader),
+                new StartedJobConsumptionReader($bomLineRepository, $this->launchedJobNeeds($this->blueprintCatalog)),
                 $memory,
                 new ProjectStockNetting($this->projectService, $needsLoader),
             ),

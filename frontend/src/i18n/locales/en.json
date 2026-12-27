@@ -5918,6 +5918,7 @@
         "owner_without_corporation": "The owner has no corporation",
         "job_consumption_unknown": "Started jobs used materials, their consumption cannot be computed"
       },
+      "unknownLines": "Launched job lines: {names}",
       "consumedByStartedJobs": "{quantity} used by started jobs",
       "stockByStation": "In stock: {stations}",
       "notAtJobStation": "Not where the job runs: {stations}",

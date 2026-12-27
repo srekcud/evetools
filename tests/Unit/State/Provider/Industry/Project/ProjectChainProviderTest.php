@@ -66,6 +66,7 @@ use App\Tests\Unit\Industry\Application\Double\InMemoryResearchBaseTimes;
 use App\Tests\Unit\Industry\Application\Double\InMemoryUserProductionStructures;
 use App\Tests\Unit\Service\Industry\Project\InMemoryChainRecipeIngredients;
 use App\Tests\Unit\Industry\Application\Double\ProductionStructures;
+use App\Tests\Unit\Service\Industry\Project\BuildsLaunchedJobNeeds;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -80,6 +81,7 @@ use Symfony\Component\Uid\Uuid;
 #[Group('issue-337')]
 final class ProjectChainProviderTest extends TestCase
 {
+    use BuildsLaunchedJobNeeds;
     private const string NOT_A_UUID = 'abc';
     private const string OSTINGELE_RAITARU_NAME = 'Ostingele - Raitaru of the Hammerheads';
     private const string TATARA_NAME = 'Ostingele - Tatara of the Fullerides';
@@ -248,7 +250,7 @@ final class ProjectChainProviderTest extends TestCase
             $this->projectRepository,
             $this->bomLineRepository,
             new ProjectAccessChecker($this->participantRepository),
-            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
+            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory(), $this->launchedJobNeeds()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
             $this->chainSkillGaps(),
@@ -277,7 +279,7 @@ final class ProjectChainProviderTest extends TestCase
             $this->projectRepository,
             $this->bomLineRepository,
             new ProjectAccessChecker($this->participantRepository),
-            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(null, [34 => 1_000]))),
+            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory(), $this->launchedJobNeeds()), $this->containerFulfillmentOf(new ProjectContainerStock(null, [34 => 1_000]))),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
             $this->chainSkillGaps(),
@@ -315,7 +317,7 @@ final class ProjectChainProviderTest extends TestCase
             $this->projectRepository,
             $this->bomLineRepository,
             new ProjectAccessChecker($this->participantRepository),
-            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory()), $containerFulfillment),
+            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory(), $this->launchedJobNeeds()), $containerFulfillment),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
             $this->chainSkillGaps(),
@@ -347,7 +349,7 @@ final class ProjectChainProviderTest extends TestCase
                 $this->projectRepository,
                 $this->bomLineRepository,
                 new ProjectAccessChecker($this->participantRepository),
-                $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
+                $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory(), $this->launchedJobNeeds()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
                 $this->blueprintNames(),
                 $this->createStub(ProjectJobLocationResolver::class),
                 $this->chainSkillGaps(),
@@ -379,7 +381,7 @@ final class ProjectChainProviderTest extends TestCase
                 $this->projectRepository,
                 $this->bomLineRepository,
                 new ProjectAccessChecker($this->participantRepository),
-                $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
+                $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory(), $this->launchedJobNeeds()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
                 $this->blueprintNames(),
                 $this->createStub(ProjectJobLocationResolver::class),
                 $this->chainSkillGaps(),
@@ -556,7 +558,7 @@ final class ProjectChainProviderTest extends TestCase
             $this->projectRepository,
             $this->bomLineRepository,
             new ProjectAccessChecker($this->participantRepository),
-            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
+            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory(), $this->launchedJobNeeds()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
             $skillGaps,
@@ -666,7 +668,7 @@ final class ProjectChainProviderTest extends TestCase
             $this->projectRepository,
             $this->bomLineRepository,
             new ProjectAccessChecker($this->participantRepository),
-            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
+            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory(), $this->launchedJobNeeds()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
             $this->chainSkillGaps(),
@@ -688,7 +690,7 @@ final class ProjectChainProviderTest extends TestCase
             $this->projectRepository,
             $this->bomLineRepository,
             new ProjectAccessChecker($participants),
-            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
+            $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory(), $this->launchedJobNeeds()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
             $this->blueprintNames(),
             $resolver,
             $this->chainSkillGaps(),

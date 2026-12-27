@@ -67,6 +67,17 @@ use App\Tests\Unit\Service\Industry\Project\Action\BuildsLineReservations;
 use App\Tests\Unit\Service\Industry\Project\BuildsStationQuantityCalculator;
 use App\Tests\Unit\Service\Industry\Project\StructureAccess\BuildsStructureAccess;
 use App\Tests\Unit\State\Provider\Industry\Project\BuildsWorkshopProjects;
+use App\Industry\Application\ProductionStructure;
+use App\Industry\Application\StructureType;
+use App\Industry\Application\UserProductionStructures;
+use App\Industry\Domain\Multiplier;
+use App\Industry\Domain\SecurityClass;
+use App\Industry\Domain\Recipe;
+use App\Industry\Domain\RecipeMaterial;
+use App\Industry\Domain\OutputPerRun;
+use App\Service\Industry\Project\LaunchedJobNeeds;
+use App\Tests\Unit\Industry\Application\Double\InMemoryRigCategories;
+use App\Tests\Unit\Industry\Domain\Double\InMemoryBlueprintCatalog;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Uid\Uuid;
 
@@ -93,6 +104,7 @@ trait BuildsOverviewReadGraph
     private const int ISHTAR_STARTED_RUNS = 2;
     private const int ISHTAR_TRITANIUM_NEED = 100;
     private const int CHARACTERS_PER_PILOT = 3;
+    private const int OVERVIEW_RECIPE_COUNT = 30;
 
     private array $reads = [];
     private array $planReadsByProject = [];
@@ -111,10 +123,12 @@ trait BuildsOverviewReadGraph
     private ProjectOverviewCollectionProvider $overviewProvider;
     private MemberStructureAccess $memberAccess;
     private array $worldProjects = [];
+    private array $productionStructuresByOwnerId = [];
 
     private function resetWorld(): void
     {
         $this->worldProjects = [];
+        $this->productionStructuresByOwnerId = [];
         $this->corporationAssets = [];
         $this->heldReservations = [];
         $this->accessRows = [];
@@ -213,6 +227,7 @@ trait BuildsOverviewReadGraph
             $this->materialOf($project, self::FIRST_EXTRA_MATERIAL_TYPE_ID + $index, 'Material '.$index, 30 + $index, 0)->setSourcingMarket(SourcingMarket::Jita);
         }
         $structure = $this->ownerStructure($owner);
+        $this->productionStructureOf($owner, $structure);
         for ($index = 0; $index < $jobLineCount; ++$index) {
             $job = $this->jobOf($project, self::ISHTAR_TYPE_ID + $index, 'Ishtar '.$index, 'final', self::ISHTAR_RUNS, self::ISHTAR_RUNS, 0)
                 ->setPlannedStructureId($structure->getId()->toRfc4122())
@@ -223,6 +238,43 @@ trait BuildsOverviewReadGraph
         $this->worldProjects[] = $project;
 
         return $project;
+    }
+
+    private function productionStructureOf(User $owner, IndustryStructureConfig $configuration): void
+    {
+        if (null === $owner->getId()) {
+            (new \ReflectionProperty(User::class, 'id'))->setValue($owner, Uuid::v7());
+        }
+        $this->productionStructuresByOwnerId[$owner->getId()->toRfc4122()] = [new ProductionStructure(
+            $configuration->getId()->toRfc4122(),
+            StructureType::EngineeringComplex,
+            SecurityClass::HighSec,
+            null,
+            new \DateTimeImmutable('2026-01-01 00:00:00'),
+            Multiplier::one(),
+            [],
+            Multiplier::one(),
+            null,
+        )];
+    }
+
+    private function overviewLaunchedJobNeeds(): LaunchedJobNeeds
+    {
+        $structures = $this->createStub(UserProductionStructures::class);
+        $structures->method('configuredBy')->willReturnCallback(fn (string $userId): array => $this->productionStructuresByOwnerId[$userId] ?? []);
+        $recipes = array_map(
+            static fn (int $index): Recipe => new Recipe(
+                self::ISHTAR_TYPE_ID + $index,
+                ActivityKind::Manufacturing,
+                new OutputPerRun(1),
+                [new RecipeMaterial(self::TRITANIUM_TYPE_ID, new Quantity(intdiv(self::ISHTAR_TRITANIUM_NEED, self::ISHTAR_RUNS)))],
+                new Runs(100),
+                60,
+            ),
+            range(0, self::OVERVIEW_RECIPE_COUNT),
+        );
+
+        return new LaunchedJobNeeds(new InMemoryBlueprintCatalog(...$recipes), $structures, new InMemoryRigCategories());
     }
 
     private function reserveInWorld(IndustryProjectBomLine $line, User $holder, int $quantity): void
@@ -320,8 +372,8 @@ trait BuildsOverviewReadGraph
         });
 
         $this->assetsFinder = new VisibleCorporationAssetsFinder($cachedAssets, $visibility, $this->memory);
-        $this->needsLoader = new ProjectJobMaterialNeedsLoader($projectService, $this->memory);
-        $consumptionReader = new StartedJobConsumptionReader($bomLines, $this->needsLoader);
+        $this->needsLoader = new ProjectJobMaterialNeedsLoader($projectService, $this->memory, $this->overviewLaunchedJobNeeds());
+        $consumptionReader = new StartedJobConsumptionReader($bomLines, $this->overviewLaunchedJobNeeds());
         $containerService = new ProjectContainerService($this->assetsFinder, $bomLines, $cachedAssets, $visibility, $this->corporationDirectorAccess(), $consumptionReader);
         $containerFulfillment = new ProjectContainerFulfillment($containerService, $consumptionReader, $this->memory, new ProjectStockNetting($projectService, $this->needsLoader));
 
