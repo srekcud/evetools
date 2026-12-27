@@ -144,6 +144,12 @@ watch(
 
     <template v-else-if="sourcing !== null">
       <p
+        v-if="sourcing.startedJobConsumptionUnknown"
+        data-testid="material-sourcing-consumption-unknown"
+        class="px-4 py-3 border-b border-slate-800 text-sm text-amber-300"
+      >{{ t('groupIndustry.materialSourcing.consumptionUnknown') }}</p>
+
+      <p
         v-if="sourcing.structureId === null || !sourcing.structureSynced"
         data-testid="material-sourcing-structure-hint"
         class="px-4 py-3 border-b border-slate-800 text-sm text-amber-300"

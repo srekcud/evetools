@@ -159,6 +159,12 @@ watch(
     </div>
 
     <template v-if="plan !== null">
+      <p
+        v-if="plan.startedJobConsumptionUnknown"
+        data-testid="mineral-plan-consumption-unknown"
+        class="px-4 py-3 border-b border-slate-800 text-sm text-amber-300"
+      >{{ t('groupIndustry.materialSourcing.consumptionUnknown') }}</p>
+
       <div class="grid grid-cols-1 md:grid-cols-2">
         <div class="p-4 md:border-r border-slate-800" :class="{ 'bg-cyan-500/5': !oreMixChosen }">
           <h3 class="flex flex-wrap items-center gap-2 mb-2 text-xs uppercase tracking-wider text-slate-400">

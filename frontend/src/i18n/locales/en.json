@@ -4872,6 +4872,7 @@
     },
     "materialSourcing": {
       "title": "Where to buy the materials",
+      "consumptionUnknown": "Started jobs used materials and their consumption cannot be computed: the quantities shown are a maximum.",
       "loading": "Comparing Jita and the structure...",
       "loadError": "The material sourcing could not be read",
       "empty": "No material left to source.",

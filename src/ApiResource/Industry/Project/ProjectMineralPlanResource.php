@@ -56,4 +56,6 @@ class ProjectMineralPlanResource
      * @var list<array{skillTypeId: int, skillName: ?string}>
      */
     public array $unknownFamilies = [];
+
+    public bool $startedJobConsumptionUnknown = false;
 }

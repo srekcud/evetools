@@ -46,7 +46,7 @@ final readonly class SourceMaterialActions implements ProjectActionSource
                 $line->getId()->toRfc4122(),
                 $line->getTypeId(),
                 $line->getTypeName(),
-                $remaining,
+                null === $fulfillments->sourceableQuantityOf($line) ? null : $remaining,
                 $this->placeResolver->ofMarket($line->getSourcingMarket(), $user),
                 null,
                 $reservations->heldByOthersOn($line),

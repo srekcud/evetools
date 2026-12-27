@@ -34,6 +34,7 @@ final readonly class ProjectCockpitInputFactory
             $project->pendingJoinRequestCount(),
             $this->purchasesToDeliverCount($project, $fulfillments),
             $project->isPersonalUse(),
+            $fulfillments->isConsumptionUnknown(),
         );
     }
 

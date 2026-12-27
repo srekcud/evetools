@@ -111,6 +111,7 @@ final readonly class ProjectMaterialSourcingProvider implements ProviderInterfac
         $resource->structureSynced = null !== $structureId && $this->structureMarketPrices->isSynced($structureId);
         $resource->structureLastSync = null === $structureId ? null : $this->structureMarketPrices->lastSyncOf($structureId)?->format('c');
         $resource->hasReservations = $isSolo || [] !== $reservedQuantityByLineId;
+        $resource->startedJobConsumptionUnknown = $fulfillments->isConsumptionUnknown();
         $resource->totals = MaterialSourcingPresenter::totalsOf($sourcings);
         $resource->rows = array_map(
             static fn (MaterialSourcing $sourcing): array => MaterialSourcingPresenter::rowOf($sourcing, $typeNames[$sourcing->typeId]),

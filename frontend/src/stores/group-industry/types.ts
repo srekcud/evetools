@@ -998,6 +998,7 @@ export interface ProjectMaterialSourcing {
   structureSynced: boolean
   structureLastSync: string | null
   hasReservations: boolean
+  startedJobConsumptionUnknown?: boolean
   totals: MaterialSourcingTotals
   rows: MaterialSourcingRow[]
 }
@@ -1073,6 +1074,7 @@ export interface ProjectMineralPlan {
   unavailableReason: MineralPlanUnavailableReason | null
   unpricedOreCount: number
   unknownFamilies: MineralPlanUnknownFamily[]
+  startedJobConsumptionUnknown?: boolean
 }
 
 export type ReactionStepInput = {
