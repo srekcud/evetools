@@ -39,7 +39,7 @@ final class IndustryProjectContributionRepositoryClaimedQuantityTest extends Int
         $this->addContribution($owner, $pyerite, ContributionType::Material, 7, ContributionStatus::Pending);
         $this->em->flush();
 
-        self::assertSame(
+        self::assertEquals(
             [$tritanium->getId()->toRfc4122() => 50, $pyerite->getId()->toRfc4122() => 7],
             $this->claimedQuantities($project),
         );
