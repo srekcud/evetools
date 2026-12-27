@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Industry\Application;
 use App\Industry\Application\FavoriteSystems;
 use App\Industry\Application\ProductionStructure;
 use App\Industry\Application\StructureChoice;
+use App\Industry\Application\StructureChoiceMemory;
 use App\Industry\Application\StructureChoiceStatus;
 use App\Industry\Application\StructureRig;
 use App\Industry\Application\StructureSelector;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(StructureSelector::class)]
 #[CoversClass(StructureChoice::class)]
+#[CoversClass(StructureChoiceMemory::class)]
 #[CoversClass(ProductionStructure::class)]
 #[CoversClass(StructureType::class)]
 #[CoversClass(StructureRig::class)]
@@ -828,6 +830,7 @@ final class StructureSelectorTest extends TestCase
         $structures = [
             ProductionStructures::raitaru('ammo', SecurityClass::NullSec, self::OTHER_SYSTEM_ID, '2026-01-01 00:00:00', ProductionStructures::manufacturingRig(2.4, 'ammunition')),
             ProductionStructures::raitaru('plain', SecurityClass::NullSec, self::FAVORITE_MANUFACTURING_SYSTEM_ID, '2026-02-01 00:00:00'),
+            ProductionStructures::tatara('refinery', SecurityClass::NullSec, self::FAVORITE_REACTION_SYSTEM_ID),
         ];
         $favorites = new FavoriteSystems(self::FAVORITE_MANUFACTURING_SYSTEM_ID, self::FAVORITE_REACTION_SYSTEM_ID);
         $selections = [
