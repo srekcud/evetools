@@ -6759,6 +6759,8 @@
     "jobSplit": {
       "pilot": "Pilote",
       "jobs": "Jobs × runs par job",
+      "jobsShort": "Jobs × runs",
+      "toggle": "Répartie sur {n} pilote | Répartie sur {n} pilotes",
       "runs": "Runs",
       "anyPilot": "Pilote au choix",
       "copy": "Copier",
