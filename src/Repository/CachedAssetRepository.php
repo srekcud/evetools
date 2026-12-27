@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Constant\EveConstants;
 use App\Entity\CachedAsset;
 use App\Entity\Character;
 use App\Entity\User;
@@ -21,6 +22,14 @@ class CachedAssetRepository extends ServiceEntityRepository
     public const int MAX_CONTAINER_DEPTH = 5;
 
     private const string ITEM_NAME_KEY_SQL = "LOWER(BTRIM(a.item_name, E' \\t\\n\\r\\x0B'))";
+
+    private const string OWNED_ASSETS_SELECT_SQL = <<<SQL
+        SELECT a.*
+        FROM cached_assets a
+        JOIN characters c ON c.id = a.character_id
+        WHERE c.user_id = :userId
+          AND a.is_corporation_asset = false
+    SQL;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -459,20 +468,20 @@ class CachedAssetRepository extends ServiceEntityRepository
      *
      * @return array<int, int> typeId => totalQuantity
      */
-    public function getAggregatedQuantitiesByUser(User $user): array
+    public function getAggregatedQuantitiesByUser(User $user, bool $excludeAssetSafety = false): array
     {
         $conn = $this->getEntityManager()->getConnection();
 
+        $source = $excludeAssetSafety ? self::usablePersonalAssetsSql() : self::personalAssetsSql();
+
         $sql = <<<SQL
+            {$source}
             SELECT a.type_id, SUM(a.quantity) AS total_qty
-            FROM cached_assets a
-            JOIN characters c ON c.id = a.character_id
-            WHERE c.user_id = :userId
-              AND a.is_corporation_asset = false
+            FROM personal_assets a
             GROUP BY a.type_id
         SQL;
 
-        $rows = $conn->fetchAllAssociative($sql, ['userId' => $user->getId()]);
+        $rows = $conn->fetchAllAssociative($sql, ['userId' => $user->getId()] + self::usabilityParameters($excludeAssetSafety));
 
         $result = [];
         foreach ($rows as $row) {
@@ -491,17 +500,17 @@ class CachedAssetRepository extends ServiceEntityRepository
     {
         $conn = $this->getEntityManager()->getConnection();
 
+        $source = self::usablePersonalAssetsSql();
+
         $sql = <<<SQL
+            {$source}
             SELECT a.type_id, a.location_id, a.location_name, a.solar_system_name, SUM(a.quantity) AS qty
-            FROM cached_assets a
-            JOIN characters c ON c.id = a.character_id
-            WHERE c.user_id = :userId
-              AND a.is_corporation_asset = false
+            FROM personal_assets a
             GROUP BY a.type_id, a.location_id, a.location_name, a.solar_system_name
             ORDER BY a.type_id, qty DESC
         SQL;
 
-        $rows = $conn->fetchAllAssociative($sql, ['userId' => $user->getId()]);
+        $rows = $conn->fetchAllAssociative($sql, ['userId' => $user->getId()] + self::usabilityParameters(true));
 
         $result = [];
         foreach ($rows as $row) {
@@ -520,5 +529,47 @@ class CachedAssetRepository extends ServiceEntityRepository
         }
 
         return $result;
+    }
+
+    private static function personalAssetsSql(): string
+    {
+        $ownedAssets = self::OWNED_ASSETS_SELECT_SQL;
+
+        return "WITH personal_assets AS ({$ownedAssets})";
+    }
+
+    private static function usablePersonalAssetsSql(): string
+    {
+        $ownedAssets = self::OWNED_ASSETS_SELECT_SQL;
+
+        return <<<SQL
+            WITH RECURSIVE owned_assets AS ({$ownedAssets}),
+            asset_safety_items (item_id, depth) AS (
+                SELECT item_id, 0
+                FROM owned_assets
+                WHERE location_flag = :assetSafetyFlag
+                UNION ALL
+                SELECT child.item_id, parent.depth + 1
+                FROM owned_assets child
+                JOIN asset_safety_items parent ON child.location_id = parent.item_id
+                WHERE child.location_type = 'item'
+                  AND parent.depth < :maxDepth
+            ),
+            personal_assets AS (
+                SELECT o.*
+                FROM owned_assets o
+                WHERE o.item_id NOT IN (SELECT item_id FROM asset_safety_items)
+            )
+        SQL;
+    }
+
+    /**
+     * @return array<string, int|string>
+     */
+    private static function usabilityParameters(bool $excludeAssetSafety): array
+    {
+        return $excludeAssetSafety
+            ? ['assetSafetyFlag' => EveConstants::ASSET_SAFETY_LOCATION_FLAG, 'maxDepth' => self::MAX_CONTAINER_DEPTH]
+            : [];
     }
 }
