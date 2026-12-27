@@ -178,6 +178,7 @@ describe('TodoPlaceGroup job split folded on a project page', () => {
     expect(toggle.text()).toContain('▾')
     expect(wrapper.findAll('[data-testid="todo-job-split-row"]')).toHaveLength(3)
     expect(wrapper.findAll('[data-testid="todo-job-split-row"]')[0].text()).toContain('3 × 68 + 7 × 67')
+    expect(wrapper.findAll('[data-testid="todo-job-split-row"]').map(row => row.findAll('td')[2].text())).toEqual(['673', '670', '100'])
     expect(wrapper.get('[data-testid="todo-job-split"]').findAll('th').map(header => header.text())).toEqual(['Pilot', 'Jobs × runs', 'Runs', ''])
 
     await unfoldSplit(wrapper)
