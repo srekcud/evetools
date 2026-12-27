@@ -54,6 +54,8 @@ class ProjectMaterialSourcingResource
 
     public bool $hasReservations = false;
 
+    public bool $startedJobConsumptionUnknown = false;
+
     /**
      * @var array{jitaWithImport: ?float, structure: ?float, structureDelivered: ?float, best: ?float, selected: ?float}
      */

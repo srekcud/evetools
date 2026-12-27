@@ -204,8 +204,8 @@ function ringStrokeColor(percent: number): string {
               </td>
 
               <!-- Remaining -->
-              <td class="py-2.5 px-3 text-right font-mono" :class="fulfillmentTextClass(item.fulfillmentPercent)" style="font-variant-numeric: tabular-nums;">
-                {{ formatNumber(item.remainingQuantity, 0) }}
+              <td data-testid="remaining-quantity" class="py-2.5 px-3 text-right font-mono" :class="fulfillmentTextClass(item.fulfillmentPercent)" style="font-variant-numeric: tabular-nums;">
+                <template v-if="item.containerStockState === 'unknown' && item.remainingQuantity > 0">≤ </template>{{ formatNumber(item.remainingQuantity, 0) }}
               </td>
 
               <!-- Progress bar -->

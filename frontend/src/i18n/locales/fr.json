@@ -4872,6 +4872,7 @@
     },
     "materialSourcing": {
       "title": "Où acheter les matériaux",
+      "consumptionUnknown": "Des jobs lancés ont consommé des matériaux et leur consommation est incalculable : les quantités affichées sont un maximum.",
       "loading": "Comparaison de Jita et de la structure...",
       "loadError": "L'approvisionnement des matériaux n'a pas pu être lu",
       "empty": "Plus aucun matériau à sourcer.",

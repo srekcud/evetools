@@ -19,7 +19,13 @@ final readonly class ProjectLineFulfillments
         private array $containerQuantitiesByTypeId = [],
         private array $consumedQuantitiesByTypeId = [],
         private StockNettedLines $nettedLines = new StockNettedLines(),
+        private bool $consumptionUnknown = false,
     ) {
+    }
+
+    public static function ofUnknownConsumption(): self
+    {
+        return new self(ContainerStockState::Unknown, consumptionUnknown: true);
     }
 
     public static function none(): self
@@ -80,6 +86,18 @@ final readonly class ProjectLineFulfillments
     public function remainingOf(IndustryProjectBomLine $line): int
     {
         return max(0, $this->requiredOf($line) - $this->fulfilledOf($line));
+    }
+
+    public function sourceableQuantityOf(IndustryProjectBomLine $line): ?int
+    {
+        $remainingQuantity = $this->remainingOf($line);
+
+        return $this->consumptionUnknown && !$line->isJob() && $remainingQuantity > 0 ? null : $remainingQuantity;
+    }
+
+    public function isConsumptionUnknown(): bool
+    {
+        return $this->consumptionUnknown;
     }
 
     public function percentOf(IndustryProjectBomLine $line): float

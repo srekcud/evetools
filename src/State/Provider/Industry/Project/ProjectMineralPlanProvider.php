@@ -103,10 +103,10 @@ final readonly class ProjectMineralPlanProvider implements ProviderInterface
             $refineryTaxPercent,
         );
 
-        return $this->resourceOf($projectId, $project->getMineralPlan()->value, $plan, $profile);
+        return $this->resourceOf($projectId, $project->getMineralPlan()->value, $plan, $profile, $fulfillments->isConsumptionUnknown());
     }
 
-    private function resourceOf(string $projectId, string $choice, OreMixPlan $plan, ?ReprocessingProfile $profile): ProjectMineralPlanResource
+    private function resourceOf(string $projectId, string $choice, OreMixPlan $plan, ?ReprocessingProfile $profile, bool $startedJobConsumptionUnknown): ProjectMineralPlanResource
     {
         $typeIds = $plan->unknownFamilySkillTypeIds;
         if (null !== $plan->oreMix) {
@@ -122,6 +122,7 @@ final readonly class ProjectMineralPlanProvider implements ProviderInterface
         $resource = new ProjectMineralPlanResource();
         $resource->id = $projectId;
         $resource->choice = $choice;
+        $resource->startedJobConsumptionUnknown = $startedJobConsumptionUnknown;
         $resource->minerals = MineralPlanPresenter::mineralsOf($plan->minerals);
         $resource->oreMix = null === $plan->oreMix ? null : MineralPlanPresenter::oreMixOf($plan->oreMix, $typeNames);
         $resource->unavailableReason = $this->unavailableReasonOf($plan->unavailableReason, $profile);

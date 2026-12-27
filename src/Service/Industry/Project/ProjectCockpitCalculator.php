@@ -289,7 +289,7 @@ final readonly class ProjectCockpitCalculator
             $line->id,
             $line->typeId,
             $line->typeName,
-            $line->requiredQuantity - $line->fulfilledQuantity,
+            $input->materialConsumptionUnknown ? null : $line->requiredQuantity - $line->fulfilledQuantity,
         );
     }
 

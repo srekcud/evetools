@@ -54,7 +54,7 @@ class ProjectContainerFulfillment
 
         $consumption = $consumptionOfStartedJobs();
         if ($consumption->isUnknown()) {
-            return new ProjectLineFulfillments(ContainerStockState::Unknown);
+            return ProjectLineFulfillments::ofUnknownConsumption();
         }
 
         $consumedQuantitiesByTypeId = $consumption->quantitiesByTypeId();
