@@ -9,6 +9,7 @@ use App\Enum\IndustryActivityType;
 use App\Exception\ProducerMissingFromSdeException;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\Persistence\ManagerRegistry;
 use Psr\Log\LoggerInterface;
 
@@ -227,15 +228,54 @@ class IndustryActivityProductRepository extends ServiceEntityRepository
         }
 
         if (count($results) > 1) {
-            $this->logger->warning('Multiple blueprints found for same product, using highest output (likely test blueprints in SDE)', [
-                'productTypeId' => $productTypeId,
-                'activityId' => $activityId,
-                'count' => count($results),
-                'selectedQuantity' => $results[0]->getQuantity(),
-            ]);
+            $this->warnAboutMultipleBlueprints($productTypeId, $activityId, count($results), $results[0]->getQuantity());
         }
 
         return $results[0];
+    }
+
+    /**
+     * @param list<int> $productTypeIds
+     * @return array<int, int> product type id => blueprint type id
+     */
+    public function findBlueprintTypeIdsByProduct(array $productTypeIds, int $activityId): array
+    {
+        if ([] === $productTypeIds) {
+            return [];
+        }
+
+        $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
+            'SELECT product_type_id, type_id, quantity FROM sde_industry_activity_products'
+            . ' WHERE product_type_id IN (?) AND activity_id = ?'
+            . ' ORDER BY product_type_id, quantity DESC, type_id',
+            [$productTypeIds, $activityId],
+            [ArrayParameterType::INTEGER, ParameterType::INTEGER],
+        );
+
+        $rowsByProduct = [];
+        foreach ($rows as $row) {
+            $rowsByProduct[(int) $row['product_type_id']][] = $row;
+        }
+
+        $blueprintTypeIds = [];
+        foreach ($rowsByProduct as $productTypeId => $productRows) {
+            if (count($productRows) > 1) {
+                $this->warnAboutMultipleBlueprints($productTypeId, $activityId, count($productRows), (int) $productRows[0]['quantity']);
+            }
+            $blueprintTypeIds[$productTypeId] = (int) $productRows[0]['type_id'];
+        }
+
+        return $blueprintTypeIds;
+    }
+
+    private function warnAboutMultipleBlueprints(int $productTypeId, int $activityId, int $count, int $selectedQuantity): void
+    {
+        $this->logger->warning('Multiple blueprints found for same product, using highest output (likely test blueprints in SDE)', [
+            'productTypeId' => $productTypeId,
+            'activityId' => $activityId,
+            'count' => $count,
+            'selectedQuantity' => $selectedQuantity,
+        ]);
     }
 
     /**

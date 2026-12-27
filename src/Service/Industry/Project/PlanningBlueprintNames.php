@@ -38,13 +38,7 @@ final readonly class PlanningBlueprintNames
      */
     public function byKey(array $products): array
     {
-        $blueprintIdByKey = [];
-        foreach ($products as $key => $product) {
-            $producer = $this->activityProductRepository->findBlueprintForProduct($product['typeId'], $this->activityIdOf($product['activity']));
-            if (null !== $producer) {
-                $blueprintIdByKey[$key] = $producer->getTypeId();
-            }
-        }
+        $blueprintIdByKey = $this->blueprintIdByKey($products);
 
         if ([] === $blueprintIdByKey) {
             return [];
@@ -60,6 +54,34 @@ final readonly class PlanningBlueprintNames
         }
 
         return $names;
+    }
+
+    /**
+     * @param array<string, array{typeId: int, activity: 'manufacturing'|'reaction'|'copy'}> $products
+     *
+     * @return array<string, int>
+     */
+    private function blueprintIdByKey(array $products): array
+    {
+        $typeIdsByActivityId = [];
+        foreach ($products as $product) {
+            $typeIdsByActivityId[$this->activityIdOf($product['activity'])][] = $product['typeId'];
+        }
+
+        $blueprintIdsByActivityId = [];
+        foreach ($typeIdsByActivityId as $activityId => $typeIds) {
+            $blueprintIdsByActivityId[$activityId] = $this->activityProductRepository->findBlueprintTypeIdsByProduct(array_values(array_unique($typeIds)), $activityId);
+        }
+
+        $blueprintIdByKey = [];
+        foreach ($products as $key => $product) {
+            $blueprintTypeId = $blueprintIdsByActivityId[$this->activityIdOf($product['activity'])][$product['typeId']] ?? null;
+            if (null !== $blueprintTypeId) {
+                $blueprintIdByKey[$key] = $blueprintTypeId;
+            }
+        }
+
+        return $blueprintIdByKey;
     }
 
     private function activityIdOf(string $activity): int

@@ -77,6 +77,7 @@ class ProjectBomProvider implements ProviderInterface
         $this->accessChecker->assertAcceptedMember($user, $project);
 
         $bomItems = $this->bomItemRepository->findBy(['project' => $project]);
+        $this->bomItemRepository->loadLineCollectionsOfProject($project);
         $fulfillments = $this->containerFulfillment->of($project);
 
         $reservationsByLine = [];

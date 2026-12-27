@@ -93,6 +93,20 @@ class IndustryProjectBomLineRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function loadLineCollectionsOfProject(IndustryProject $project): void
+    {
+        $this->loadJobMatchesOfProject($project);
+        foreach (['purchases', 'marks'] as $collection) {
+            $this->createQueryBuilder('line')
+                ->addSelect('item')
+                ->leftJoin('line.'.$collection, 'item')
+                ->andWhere('line.project = :project')
+                ->setParameter('project', $project)
+                ->getQuery()
+                ->getResult();
+        }
+    }
+
     /**
      * @return list<string>
      */
