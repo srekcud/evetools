@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>#1853 · Project to do · répartition par pilote</title>
+<style>
+  @font-face { font-family: 'Rajdhani'; font-weight: 600; src: url('../../../frontend/public/fonts/rajdhani-600-latin.woff2') format('woff2'); }
+  :root {
+    --slate-950: #020617; --slate-900: #0f172a; --slate-800: #1e293b; --slate-700: #334155; --slate-600: #475569;
+    --slate-500: #64748b; --slate-400: #94a3b8; --slate-300: #cbd5e1; --slate-200: #e2e8f0; --slate-100: #f1f5f9;
+    --cyan-300: #67e8f9; --cyan-400: #22d3ee; --amber-400: #fbbf24; --emerald-400: #34d399;
+    --display: 'Rajdhani', 'Fira Sans', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050b18; color: var(--slate-200); font-family: 'Fira Sans', 'Noto Sans', system-ui, sans-serif; font-size: 14px; }
+  .wrap { padding: 24px; }
+  h1 { font-family: var(--display); font-size: 22px; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 4px; }
+  .lead { color: var(--slate-400); margin: 0 0 20px; max-width: 1300px; font-size: 13px; }
+  .cols { display: flex; gap: 28px; align-items: flex-start; }
+  figure { margin: 0; width: 416px; flex: none; }
+  figcaption { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--slate-400); margin-bottom: 8px; }
+  figcaption b { color: var(--cyan-300); font-weight: 600; }
+  .notes { margin: 10px 0 0; padding-left: 18px; color: var(--slate-400); font-size: 12px; }
+  .notes li { margin-bottom: 4px; }
+  .new { outline: 1px dashed rgba(52, 211, 153, .55); outline-offset: 1px; }
+
+  aside { border: 1px solid var(--slate-800); background: var(--slate-950); }
+  aside h2 { margin: 0; border-bottom: 1px solid var(--slate-800); padding: 10px 12px; font-family: var(--display); font-size: 16px; font-weight: 600; letter-spacing: .03em; color: var(--slate-100); }
+  .place { display: flex; justify-content: space-between; padding: 8px 12px 4px; }
+  .place .name { font-family: var(--display); font-weight: 600; font-size: 14px; letter-spacing: .03em; color: var(--cyan-300); }
+  .place .sys { font-size: 12px; color: var(--slate-400); }
+  .row { display: flex; align-items: center; gap: 8px; padding: 6px 12px; cursor: pointer; }
+  .row:hover { background: rgba(30, 41, 59, .6); }
+  .verb { width: 64px; flex: none; font-family: var(--display); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--amber-400); }
+  .icon { width: 32px; height: 32px; flex: none; background: linear-gradient(135deg, #3b2a1a, #6b4a2a); border: 1px solid var(--slate-700); }
+  .icon.b { background: linear-gradient(135deg, #8a8f99, #d9dde3); }
+  .icon.c { background: linear-gradient(135deg, #1f2937, #4b5563); }
+  .txt { flex: 1; min-width: 0; }
+  .txt .tn { display: block; color: var(--slate-200); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .txt small { display: block; font-size: 12px; color: var(--slate-400); }
+  .chev { color: var(--cyan-400); flex: none; }
+
+  table.split { margin: 0 12px 6px 124px; font-size: 12px; border-collapse: collapse; }
+  table.split th { text-align: left; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--slate-500); font-weight: 500; padding-right: 16px; vertical-align: bottom; }
+  table.split td { border-top: 1px solid var(--slate-800); padding: 2px 16px 2px 0; }
+  table.split td.p { color: var(--slate-200); max-width: 12rem; }
+  table.split td.j { color: var(--slate-300); }
+  table.split td.r { color: var(--slate-400); text-align: right; font-variant-numeric: tabular-nums; }
+  table.split .r-h { text-align: right; }
+  button.copy { font: inherit; font-size: 12px; border: 1px solid var(--slate-600); background: rgba(30, 41, 59, .6); color: var(--slate-300); border-radius: 4px; padding: 2px 8px; cursor: pointer; }
+  button.copy:hover { border-color: rgba(6, 182, 212, .4); color: var(--cyan-300); }
+
+  .toggle { display: block; border: 0; background: none; font: inherit; font-size: 12px; color: var(--cyan-400); padding: 0 12px 6px 124px; cursor: pointer; text-align: left; }
+  .toggle:hover { color: var(--cyan-300); }
+  table.split2 { width: calc(100% - 136px); margin: 0 12px 8px 124px; font-size: 12px; border-collapse: collapse; table-layout: auto; }
+  table.split2 th { text-align: left; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--slate-500); font-weight: 500; padding: 0 10px 2px 0; white-space: nowrap; }
+  table.split2 td { border-top: 1px solid var(--slate-800); padding: 2px 10px 2px 0; white-space: nowrap; }
+  table.split2 td.p { color: var(--slate-200); max-width: 7.5rem; overflow: hidden; text-overflow: ellipsis; }
+  table.split2 td.j { color: var(--slate-300); font-variant-numeric: tabular-nums; }
+  table.split2 td.r { color: var(--slate-400); text-align: right; font-variant-numeric: tabular-nums; }
+  table.split2 td.c { padding-right: 0; text-align: right; }
+  table.split2 .r-h { text-align: right; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>#1853 · Project to do : répartition par pilote</h1>
+  <p class="lead">Panneau latéral de la page projet, largeur réelle (416 px), données de ta capture. Libellés anglais tels qu'affichés. Les éléments neufs sont entourés en pointillés verts. La page Industry To-do pleine largeur ne change pas.</p>
+
+  <div class="cols">
+    <figure>
+      <figcaption>Avant · <b>actuel</b></figcaption>
+      <aside>
+        <h2>Project to do</h2>
+        <div class="place"><span class="name">0UBC-R - Let's Cook Jessy - T2 Reaction</span><span class="sys">0UBC-R</span></div>
+        <div class="row"><span class="verb">Launch</span><span class="icon"></span><span class="txt"><span class="tn">Fernite Carbide</span><small>3,018 runs to launch</small></span><span class="chev">›</span></div>
+        <table class="split">
+          <thead><tr><th>Pilot</th><th style="max-width:4rem">Jobs × runs per job</th><th class="r-h">Runs</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="p">srekcud Beta</td><td class="j">10 ×<br>66</td><td class="r">660</td><td><button class="copy">Copy</button></td></tr>
+            <tr><td class="p">srekcud Epsilon</td><td class="j">10 ×<br>66</td><td class="r">660</td><td><button class="copy">Copy</button></td></tr>
+            <tr><td class="p">srekcud Zeta</td><td class="j">8 ×<br>66 +<br>2 ×<br>65</td><td class="r">658</td><td><button class="copy">Copy</button></td></tr>
+            <tr><td class="p">srekcud delta</td><td class="j">10 ×<br>65</td><td class="r">650</td><td><button class="copy">Copy</button></td></tr>
+            <tr><td class="p">Shanna Flopsy</td><td class="j">5 ×<br>65</td><td class="r">325</td><td><button class="copy">Copy</button></td></tr>
+            <tr><td class="p">Saela Neko</td><td class="j">1 ×<br>65</td><td class="r">65</td><td><button class="copy">Copy</button></td></tr>
+          </tbody>
+        </table>
+        <div class="row"><span class="verb">Launch</span><span class="icon b"></span><span class="txt"><span class="tn">Fullerides</span><small>984 runs to launch</small></span><span class="chev">›</span></div>
+        <table class="split">
+          <thead><tr><th>Pilot</th><th style="max-width:4rem">Jobs × runs per job</th><th class="r-h">Runs</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="p">srekcud Beta</td><td class="j">10 ×<br>22</td><td class="r">220</td><td><button class="copy">Copy</button></td></tr>
+            <tr><td class="p">srekcud Epsilon</td><td class="j">10 ×<br>22</td><td class="r">220</td><td><button class="copy">Copy</button></td></tr>
+            <tr><td class="p">srekcud Zeta</td><td class="j">10 ×<br>22</td><td class="r">220</td><td><button class="copy">Copy</button></td></tr>
+            <tr><td class="p">srekcud delta</td><td class="j">9 ×<br>22 +<br>1 ×<br>21</td><td class="r">219</td><td><button class="copy">Copy</button></td></tr>
+            <tr><td class="p">Shanna Flopsy</td><td class="j">5 ×<br>21</td><td class="r">105</td><td><button class="copy">Copy</button></td></tr>
+          </tbody>
+        </table>
+        <div class="row"><span class="verb">Launch</span><span class="icon c"></span><span class="txt"><span class="tn">Hypersynaptic Fibers</span><small>50 runs to launch</small></span><span class="chev">›</span></div>
+        <div style="height:8px"></div>
+      </aside>
+    </figure>
+
+    <figure>
+      <figcaption>Après · <b>par défaut, replié</b></figcaption>
+      <aside>
+        <h2>Project to do</h2>
+        <div class="place"><span class="name">0UBC-R - Let's Cook Jessy - T2 Reaction</span><span class="sys">0UBC-R</span></div>
+        <div class="row"><span class="verb">Launch</span><span class="icon"></span><span class="txt"><span class="tn">Fernite Carbide</span><small>3,018 runs to launch</small></span><span class="chev">›</span></div>
+        <button class="toggle new" type="button">▸ Split across 6 pilots</button>
+        <div class="row"><span class="verb">Launch</span><span class="icon b"></span><span class="txt"><span class="tn">Fullerides</span><small>984 runs to launch</small></span><span class="chev">›</span></div>
+        <button class="toggle new" type="button">▸ Split across 5 pilots</button>
+        <div class="row"><span class="verb">Launch</span><span class="icon c"></span><span class="txt"><span class="tn">Hypersynaptic Fibers</span><small>50 runs to launch</small></span><span class="chev">›</span></div>
+        <div style="height:8px"></div>
+      </aside>
+      <ul class="notes">
+        <li>Une ligne de bascule sous chaque « Launch » qui a une répartition, au style du « Show the N lines » existant.</li>
+        <li>La ligne de l'action reste le bouton qui ouvre le détail, comme aujourd'hui.</li>
+      </ul>
+    </figure>
+
+    <figure>
+      <figcaption>Après · <b>Fernite Carbide déplié</b></figcaption>
+      <aside>
+        <h2>Project to do</h2>
+        <div class="place"><span class="name">0UBC-R - Let's Cook Jessy - T2 Reaction</span><span class="sys">0UBC-R</span></div>
+        <div class="row"><span class="verb">Launch</span><span class="icon"></span><span class="txt"><span class="tn">Fernite Carbide</span><small>3,018 runs to launch</small></span><span class="chev">›</span></div>
+        <button class="toggle new" type="button">▾ Split across 6 pilots</button>
+        <table class="split2 new">
+          <thead><tr><th>Pilot</th><th>Jobs × runs</th><th class="r-h">Runs</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="p">srekcud Beta</td><td class="j">10 × 66</td><td class="r">660</td><td class="c"><button class="copy">Copy</button></td></tr>
+            <tr><td class="p">srekcud Epsilon</td><td class="j">10 × 66</td><td class="r">660</td><td class="c"><button class="copy">Copy</button></td></tr>
+            <tr><td class="p">srekcud Zeta</td><td class="j">8 × 66 + 2 × 65</td><td class="r">658</td><td class="c"><button class="copy">Copy</button></td></tr>
+            <tr><td class="p">srekcud delta</td><td class="j">10 × 65</td><td class="r">650</td><td class="c"><button class="copy">Copy</button></td></tr>
+            <tr><td class="p">Shanna Flopsy</td><td class="j">5 × 65</td><td class="r">325</td><td class="c"><button class="copy">Copy</button></td></tr>
+            <tr><td class="p">Saela Neko</td><td class="j">1 × 65</td><td class="r">65</td><td class="c"><button class="copy">Copy</button></td></tr>
+          </tbody>
+        </table>
+        <div class="row"><span class="verb">Launch</span><span class="icon b"></span><span class="txt"><span class="tn">Fullerides</span><small>984 runs to launch</small></span><span class="chev">›</span></div>
+        <button class="toggle new" type="button">▸ Split across 5 pilots</button>
+        <div class="row"><span class="verb">Launch</span><span class="icon c"></span><span class="txt"><span class="tn">Hypersynaptic Fibers</span><small>50 runs to launch</small></span><span class="chev">›</span></div>
+        <div style="height:8px"></div>
+      </aside>
+      <ul class="notes">
+        <li>Une ligne par pilote : en-tête court « Jobs × runs », cellule des jobs sans retour à la ligne, nom long tronqué (infobulle avec le nom complet).</li>
+        <li>Plusieurs actions peuvent être dépliées en même temps ; l'état n'est pas retenu au rechargement.</li>
+      </ul>
+    </figure>
+  </div>
+</div>
+</body>
+</html>
