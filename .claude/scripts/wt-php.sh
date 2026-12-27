@@ -93,4 +93,4 @@ if [[ "$mode" == "unit" && "$*" == *bin/phpunit* && "$*" != *--testsuite* && "$*
   set -- "$@" --testsuite=Unit
 fi
 
-exec docker run "${run_args[@]}" "$dev_image" "$@"
+exec docker run "${run_args[@]}" "$dev_image" -d opcache.enable_cli=1 "$@"

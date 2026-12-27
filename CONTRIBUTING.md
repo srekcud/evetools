@@ -27,11 +27,11 @@ make install                       # dépendances Composer
 make jwt-keys                      # paire de clés JWT
 make db-create                     # base de développement
 make db-migrate                    # migrations
-make test-db                       # (re)crée la base de test eve_app_test et son schéma
+make test-db                       # (re)crée les bases de test eve_app_test et eve_app_test1..8
 npm --prefix frontend ci           # dépendances frontend
 ```
 
-`make test-db` recrée la base de test et rejoue les migrations. Relancez-le après une nouvelle migration.
+`make test-db` recrée les bases de test (une par worker ParaTest, nombre réglé par `TEST_WORKERS`) et rejoue les migrations. Relancez-le après une nouvelle migration.
 
 ## Avant d'ouvrir une PR
 
