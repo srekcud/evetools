@@ -3,11 +3,14 @@ import { createPinia, setActivePinia } from 'pinia'
 import BomTable from '@/components/group-industry/BomTable.vue'
 import ContainerBanner from '@/components/group-industry/ContainerBanner.vue'
 import MaterialSourcing from '@/components/group-industry/MaterialSourcing.vue'
+import MineralPlanPanel from '@/components/group-industry/MineralPlanPanel.vue'
 import ProjectCourier from '@/components/group-industry/ProjectCourier.vue'
 import ProjectInventionExclusionToggle from '@/components/group-industry/ProjectInventionExclusionToggle.vue'
 import ProjectPurchasesToDeliver from '@/components/group-industry/ProjectPurchasesToDeliver.vue'
 import { apiRequest } from '@/services/api'
-import { cockpitOf, mountCockpitDetail, nextAction, nyxProject, route } from './projectCockpitFixtures'
+import type { GroupMemberRole } from '@/stores/group-industry/types'
+import { mineralPlanOf } from '../../mineralPlanFixtures'
+import { cockpitOf, mountCockpitDetail, nextAction, nyxProject, PROJECT_ID, route } from './projectCockpitFixtures'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -20,11 +23,12 @@ vi.mock(import('@/services/api'), async importOriginal => ({
   apiRequest: vi.fn(),
 }))
 
-async function mountSourcingWithContainers() {
+async function mountSourcingWithContainers(myRole: GroupMemberRole = 'owner') {
   route.query = { tab: 'bom' }
   return mountCockpitDetail({
-    project: nyxProject('in_progress', 'owner', { containerNames: ['Nyx cans'] }),
+    project: nyxProject('in_progress', myRole, { containerNames: ['Nyx cans'] }),
     cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials' })),
+    mineralPlan: mineralPlanOf(PROJECT_ID),
   })
 }
 
@@ -41,11 +45,12 @@ beforeEach(() => {
 })
 
 describe('sourcing tab card order', () => {
-  it('lists the materials table, where to buy, purchases to deliver, the courier and the containers in that order', async () => {
+  it('lists the materials table, where to buy, the mineral plan, purchases to deliver, the courier and the containers in that order', async () => {
     const sourcing = await mountSourcingWithContainers()
     const cards = [
       ['materials table', sourcing.findComponent(BomTable)],
       ['where to buy', sourcing.findComponent(MaterialSourcing)],
+      ['mineral plan', sourcing.findComponent(MineralPlanPanel)],
       ['purchases to deliver', sourcing.findComponent(ProjectPurchasesToDeliver)],
       ['courier', sourcing.findComponent(ProjectCourier)],
       ['containers', sourcing.findComponent(ContainerBanner)],
@@ -59,6 +64,17 @@ describe('sourcing tab card order', () => {
     }))
 
     expect(orderedPairs.filter(pair => !pair.exists || !pair.inOrder)).toEqual([])
+  })
+
+  it('lets the owner choose the mineral plan and not a plain member', async () => {
+    const canChoose: boolean[] = []
+    for (const role of ['owner', 'member'] as const) {
+      const sourcing = await mountSourcingWithContainers(role)
+      canChoose.push(sourcing.findComponent(MineralPlanPanel).props('canChoose'))
+      setActivePinia(createPinia())
+    }
+
+    expect(canChoose).toEqual([true, false])
   })
 
   it('keeps the preparation cards above the materials table', async () => {

@@ -4879,6 +4879,50 @@
       },
       "hint": "Jita = prix de vente pondéré de la quantité restante plus l'import jusqu'à l'atelier (m³ × le tarif Jita vers le hub, plus le tarif du pont sauf si l'atelier est dans le système du hub). Structure = prix de vente le plus bas de ta structure de marché préférée."
     },
+    "mineralPlan": {
+      "title": "Minéraux ou minerai à retraiter",
+      "loadError": "Le plan de minerai n'a pas pu être lu",
+      "chooseError": "Le plan retenu n'a pas pu être enregistré",
+      "selectorLabel": "Plan retenu pour le projet",
+      "taxLabel": "Taxe de raffinerie (%)",
+      "taxInputLabel": "Taxe de raffinerie en pourcentage",
+      "plans": {
+        "minerals": "Minéraux",
+        "oreMix": "Minerai à retraiter"
+      },
+      "chosen": "plan retenu",
+      "excludesRefineryTax": "hors taxe de raffinerie",
+      "deliveredCost": "Coût livré",
+      "deliveredCostGross": "Coût livré (brut)",
+      "volume": "Volume à convoyer",
+      "refineryTax": "Taxe de raffinerie",
+      "surplusValue": "Excédent de minéraux (prix acheteur Jita)",
+      "indicativeNetCost": "Coût net indicatif",
+      "oresToBuy": "Minerai à acheter",
+      "directToBuy": "Minéraux achetés tels quels",
+      "surplus": "Excédent de minéraux",
+      "columns": {
+        "ore": "Minerai compressé",
+        "mineral": "Minéral",
+        "lots": "Lots",
+        "quantity": "Quantité",
+        "volume": "Volume",
+        "deliveredCost": "Coût livré",
+        "market": "Acheter à",
+        "value": "Valeur"
+      },
+      "openProfile": "Ouvrir le profil de retraitement",
+      "unavailable": {
+        "profile_missing": "Profil de retraitement à renseigner.",
+        "profile_failed": "Le dernier calcul du profil de retraitement a échoué : recalcule-le.",
+        "profile_levels_unknown": "Les niveaux de compétence par famille de minerai ne sont pas encore enregistrés : recalcule ton profil de retraitement.",
+        "no_usable_ore": "Aucun minerai exploitable.",
+        "uncovered_mineral": "Un minéral du projet ne peut être couvert ni par du minerai ni par un achat direct."
+      },
+      "unknownFamilies": "Niveau de compétence inconnu pour {count} familles de minerai ({families}) : leurs minerais sont exclus. Recalcule ton profil de retraitement pour les renseigner.",
+      "unpricedOres": "Minerais sans prix écartés : {count}.",
+      "hint": "Le retraitement ne change pas la liste des matériaux du projet : la couverture reste comptée en minéraux, ce bloc dit combien de minerai acheter pour les produire. Rendement : ton profil de retraitement, compétence lue par famille de minerai ; le minerai est supposé retraité à l'atelier du propriétaire. Glace et minerais lunaires sont exclus. Le coût affiché est brut ; l'excédent est valorisé à côté, sans être déduit. La taxe de raffinerie est saisie ici et n'est pas enregistrée."
+    },
     "purchasesToDeliver": {
       "title": "Achats à amener au container",
       "loading": "Lecture du stock du container...",

@@ -121,9 +121,8 @@ Glace, minerais lunaires, gaz ; profondeur du carnet ; lancement automatique d'u
 
 ## Mise en œuvre (décisions du 2026-12-27)
 
-P1-P8 validées par Sylvain. Livré : back complet (solveur, planner, API de lecture et de choix, migration), sans panneau. Choix techniques :
+P1-P8 validées par Sylvain. Livré : back complet (solveur, planner, API de lecture et de choix, migration) et panneau front (maquette `docs/design/mockups/ore-mix-plan.html` validée le 2026-12-27). Choix techniques :
 - Niveaux par famille : colonne JSON `ore_processing_levels` sur `user_reprocessing_profiles`, écrite par « Recalculer » (aucune lecture ESI à la lecture, R4). Profil existant sans niveaux : famille inconnue signalée, raison `profile_levels_unknown`, jusqu'au prochain recalcul.
 - Ressource séparée `GET`/`POST /industry/projects/{projectId}/mineral-plan` ; `MaterialSourcingComparator` inchangé ; taxe de raffinerie en `?refineryTaxPercent=` (0 à 100, sinon 400), non stockée ; prix ajusté absent avec taxe saisie : coût du mix inconnu.
 - Minerais candidats : compressés publiés dont toutes les sorties sont des minéraux (groupe 18), ce qui exclut la glace et les minerais lunaires.
 - Coût net indicatif plafonné à 0 (`Isk` refuse le négatif).
-- Reste : panneau front (maquette avant/après à valider d'abord), aide FR/EN du panneau.

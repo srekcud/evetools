@@ -4879,6 +4879,50 @@
       },
       "hint": "Jita = weighted sell price of the remaining quantity plus the import to the workshop (m³ × the Jita to hub rate, plus the jump bridge rate unless the workshop is in the hub system). Structure = lowest sell price of your preferred market structure."
     },
+    "mineralPlan": {
+      "title": "Minerals or ore to reprocess",
+      "loadError": "The ore plan could not be read",
+      "chooseError": "The chosen plan could not be saved",
+      "selectorLabel": "Plan chosen for the project",
+      "taxLabel": "Refinery tax (%)",
+      "taxInputLabel": "Refinery tax percentage",
+      "plans": {
+        "minerals": "Minerals",
+        "oreMix": "Ore to reprocess"
+      },
+      "chosen": "chosen plan",
+      "excludesRefineryTax": "excluding refinery tax",
+      "deliveredCost": "Delivered cost",
+      "deliveredCostGross": "Delivered cost (gross)",
+      "volume": "Volume to haul",
+      "refineryTax": "Refinery tax",
+      "surplusValue": "Surplus minerals (Jita buy price)",
+      "indicativeNetCost": "Indicative net cost",
+      "oresToBuy": "Ore to buy",
+      "directToBuy": "Minerals bought as they are",
+      "surplus": "Surplus minerals",
+      "columns": {
+        "ore": "Compressed ore",
+        "mineral": "Mineral",
+        "lots": "Lots",
+        "quantity": "Quantity",
+        "volume": "Volume",
+        "deliveredCost": "Delivered cost",
+        "market": "Buy at",
+        "value": "Value"
+      },
+      "openProfile": "Open the reprocessing profile",
+      "unavailable": {
+        "profile_missing": "Reprocessing profile to fill in.",
+        "profile_failed": "The last reprocessing profile calculation failed: recalculate it.",
+        "profile_levels_unknown": "The skill levels per ore family are not saved yet: recalculate your reprocessing profile.",
+        "no_usable_ore": "No usable ore.",
+        "uncovered_mineral": "A mineral of the project can be covered neither by ore nor by a direct purchase."
+      },
+      "unknownFamilies": "Skill level unknown for {count} ore families ({families}): their ores are excluded. Recalculate your reprocessing profile to fill them in.",
+      "unpricedOres": "Ores without a price left out: {count}.",
+      "hint": "Reprocessing does not change the project material list: coverage is still counted in minerals, and this block tells how much ore to buy to produce them. Yield: your reprocessing profile, skill read per ore family; the ore is assumed to be reprocessed at the owner's workshop. Ice and moon ores are excluded. The cost shown is gross; the surplus is valued beside it, not deducted. The refinery tax is typed here and is not saved."
+    },
     "purchasesToDeliver": {
       "title": "Purchases to bring to the container",
       "loading": "Reading the container stock...",

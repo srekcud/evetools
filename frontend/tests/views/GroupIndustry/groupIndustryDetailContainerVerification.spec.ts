@@ -7,6 +7,7 @@ import fr from '@/i18n/locales/fr.json'
 import ContainerBanner from '@/components/group-industry/ContainerBanner.vue'
 import GroupIndustryDetail from '@/views/GroupIndustry/GroupIndustryDetail.vue'
 import { apiRequest } from '@/services/api'
+import { unavailableMineralPlanOf } from '../../mineralPlanFixtures'
 import { sectionToggleSelector } from './projectCockpitFixtures'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { ContainerVerification, GroupProject } from '@/stores/group-industry/types'
@@ -26,6 +27,7 @@ vi.mock(import('@/services/api'), async importOriginal => ({
 
 const PROJECT_ID = 'project-ishtar-batch'
 const VERIFICATION_PATH = `/industry/projects/${PROJECT_ID}/container-verification`
+const MINERAL_PLAN_PATH = `/industry/projects/${PROJECT_ID}/mineral-plan`
 
 const ISHTAR_BATCH: GroupProject = {
   id: PROJECT_ID,
@@ -119,6 +121,7 @@ beforeEach(() => {
   vi.mocked(apiRequest).mockReset()
   vi.mocked(apiRequest).mockImplementation(async (endpoint: string) => {
     if (endpoint === VERIFICATION_PATH) return [TRITANIUM_VERIFICATION]
+    if (endpoint === MINERAL_PLAN_PATH) return unavailableMineralPlanOf(PROJECT_ID, 'no_mineral')
     return {}
   })
 })

@@ -64,6 +64,16 @@ rendement = base × (1 + 0,03 × Reprocessing) × (1 + 0,02 × Reprocessing Effi
 
 Le rig et la sécurité ne comptent qu'en structure. Le résultat n'est pas plafonné par EVE Tools. Le rendement est recalculé quand vous enregistrez le panneau ou cliquez sur « Recalculer ».
 
+### Plan de minerai à retraiter (projet de groupe)
+
+Sur l'onglet « Approvisionnement » d'un projet, le bloc « Minéraux ou minerai à retraiter » compare deux façons de couvrir les minéraux du projet : les acheter tels quels (« Minéraux »), ou acheter du minerai compressé et le retraiter (« Minerai à retraiter »). Le retraitement ne change pas la liste des matériaux : la couverture reste comptée en minéraux, le bloc dit seulement combien de minerai acheter pour les produire. Le propriétaire ou un administrateur choisit le plan retenu ; les autres membres le voient en lecture seule.
+
+- **Rendement** : votre profil de retraitement, avec la compétence lue par famille de minerai. Les niveaux par famille sont enregistrés au « Recalculer » du profil ; tant qu'une famille n'est pas renseignée, ses minerais sont exclus et la famille est nommée dans le bloc. Un profil absent laisse seulement le plan « Minéraux », avec un lien vers le profil.
+- **Lieu de retraitement** : supposé être l'atelier du propriétaire du projet ; le minerai y est livré et retraité sur place, sans transport ensuite.
+- **Minerais pris en compte** : les minerais compressés dont tous les minéraux obtenus sont des minéraux. La glace et les minerais lunaires sont exclus. Un minerai sans prix est écarté et compté dans le bloc.
+- **Coût livré** : prix d'achat (Jita avec import, ou structure, comme « Où acheter les matériaux ») de la quantité de minerai, arrondie au lot. Le coût est brut : l'excédent de minéraux obtenu en trop est valorisé à côté, au prix acheteur Jita, sans être déduit ; le « Coût net indicatif » est le coût moins cet excédent.
+- **Taxe de raffinerie** : saisie par vous dans le champ « Taxe de raffinerie (%) » (0 à 100), car elle dépend de la raffinerie et de qui lit ; elle n'est pas enregistrée. Tant qu'elle est vide, le plan porte la mention « hors taxe de raffinerie ».
+
 ### Valeur du minerai miné (« Mon minage »)
 
 Valeur d'une colonne = Σ (quantité minée du type × prix unitaire du type selon votre profil)
