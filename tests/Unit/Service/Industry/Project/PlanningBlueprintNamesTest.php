@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Industry\Project;
 
-use App\Entity\Sde\IndustryActivityProduct;
 use App\Entity\Sde\InvType;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\InvTypeRepository;
@@ -68,23 +67,78 @@ final class PlanningBlueprintNamesTest extends TestCase
         self::assertSame([], $names);
     }
 
-    public function testNoLineNeedsNoLookup(): void
+    #[Group('issue-1852')]
+    public function testBlueprintsOfAllTheLinesAreResolvedWithOneLookupPerActivity(): void
     {
-        self::assertSame([], $this->names()->byLineId([]));
+        $lookups = [];
+        $products = $this->createStub(IndustryActivityProductRepository::class);
+        $products->method('findBlueprintTypeIdsByProduct')->willReturnCallback(
+            function (array $productTypeIds, int $activityId) use (&$lookups): array {
+                $requested = array_values(array_unique($productTypeIds));
+                sort($requested);
+                $lookups[] = [$activityId, $requested];
+
+                return $this->blueprintTypeIdsOf($productTypeIds, $activityId);
+            },
+        );
+
+        $names = $this->namesReading($products)->byLineId([
+            $this->line('line-ishtar', self::ISHTAR, 'Ishtar', 'manufacturing'),
+            $this->line('line-nocxium', self::NOCXIUM_ATOMS, 'Nocxium Atoms', 'reaction'),
+            $this->line('line-raw', self::RAW_SPECIMEN, 'Raw Specimen', 'manufacturing'),
+            $this->line('line-second-ishtar', self::ISHTAR, 'Ishtar', 'manufacturing'),
+        ]);
+        sort($lookups);
+        ksort($names);
+
+        self::assertSame([[self::MANUFACTURING_ACTIVITY, [self::ISHTAR, self::RAW_SPECIMEN]], [self::REACTION_ACTIVITY, [self::NOCXIUM_ATOMS]]], $lookups);
+        self::assertSame(['line-ishtar' => 'Ishtar Blueprint', 'line-nocxium' => 'Nocxium Atoms Reaction Formula', 'line-second-ishtar' => 'Ishtar Blueprint'], $names);
+    }
+
+    #[Group('issue-1852')]
+    public function testActivityWithoutAnyProductIsNotLookedUp(): void
+    {
+        $products = $this->createMock(IndustryActivityProductRepository::class);
+        $products->expects($this->once())
+            ->method('findBlueprintTypeIdsByProduct')
+            ->with([self::NOCXIUM_ATOMS], self::REACTION_ACTIVITY)
+            ->willReturn([self::NOCXIUM_ATOMS => self::NOCXIUM_FORMULA]);
+
+        $names = $this->namesReading($products)->byLineId([$this->line('line-nocxium', self::NOCXIUM_ATOMS, 'Nocxium Atoms', 'reaction')]);
+
+        self::assertSame(['line-nocxium' => 'Nocxium Atoms Reaction Formula'], $names);
+    }
+
+    #[Group('issue-1852')]
+    public function testNoProductNeedsNoBlueprintLookup(): void
+    {
+        $products = $this->createMock(IndustryActivityProductRepository::class);
+        $products->expects($this->never())->method('findBlueprintTypeIdsByProduct');
+
+        self::assertSame([], $this->namesReading($products)->byLineId([]));
     }
 
     private function names(): PlanningBlueprintNames
     {
         $products = $this->createStub(IndustryActivityProductRepository::class);
-        $products->method('findBlueprintForProduct')->willReturnCallback(
-            fn (int $productTypeId, int $activityId): ?IndustryActivityProduct => match ([$productTypeId, $activityId]) {
-                [self::ISHTAR, self::MANUFACTURING_ACTIVITY] => $this->producer(self::ISHTAR_BLUEPRINT, self::MANUFACTURING_ACTIVITY, self::ISHTAR),
-                [self::NOCXIUM_ATOMS, self::REACTION_ACTIVITY] => $this->producer(self::NOCXIUM_FORMULA, self::REACTION_ACTIVITY, self::NOCXIUM_ATOMS),
-                [self::UNNAMED_PRODUCT, self::MANUFACTURING_ACTIVITY] => $this->producer(self::UNNAMED_BLUEPRINT, self::MANUFACTURING_ACTIVITY, self::UNNAMED_PRODUCT),
-                default => null,
-            },
-        );
+        $products->method('findBlueprintTypeIdsByProduct')->willReturnCallback($this->blueprintTypeIdsOf(...));
 
+        return $this->namesReading($products);
+    }
+
+    private function blueprintTypeIdsOf(array $productTypeIds, int $activityId): array
+    {
+        return array_intersect_key(
+            match ($activityId) {
+                self::MANUFACTURING_ACTIVITY => [self::ISHTAR => self::ISHTAR_BLUEPRINT, self::UNNAMED_PRODUCT => self::UNNAMED_BLUEPRINT],
+                self::REACTION_ACTIVITY => [self::NOCXIUM_ATOMS => self::NOCXIUM_FORMULA],
+            },
+            array_flip($productTypeIds),
+        );
+    }
+
+    private function namesReading(IndustryActivityProductRepository $products): PlanningBlueprintNames
+    {
         $types = $this->createStub(InvTypeRepository::class);
         $types->method('findByTypeIds')->willReturnCallback(
             static function (array $typeIds): array {
@@ -104,15 +158,6 @@ final class PlanningBlueprintNamesTest extends TestCase
         );
 
         return new PlanningBlueprintNames($products, $types);
-    }
-
-    private function producer(int $blueprintTypeId, int $activityId, int $productTypeId): IndustryActivityProduct
-    {
-        return (new IndustryActivityProduct())
-            ->setTypeId($blueprintTypeId)
-            ->setActivityId($activityId)
-            ->setProductTypeId($productTypeId)
-            ->setQuantity(1);
     }
 
     private function line(string $lineId, int $typeId, string $typeName, string $activity): PlanningLine

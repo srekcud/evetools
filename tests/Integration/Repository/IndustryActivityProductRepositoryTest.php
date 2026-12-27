@@ -11,11 +11,16 @@ use App\Tests\Fixtures\Sde\ManufacturableProductSde;
 use App\Tests\Integration\IntegrationTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Psr\Log\LoggerInterface;
 
 #[Group('issue-293')]
 #[Group('issue-811')]
 final class IndustryActivityProductRepositoryTest extends IntegrationTestCase
 {
+    private const int PRODUCT_WITH_TWO_BLUEPRINTS = 999_852_001;
+    private const int LOW_OUTPUT_BLUEPRINT = 999_852_002;
+    private const int HIGH_OUTPUT_BLUEPRINT = 999_852_003;
+
     private IndustryActivityProductRepository $repository;
 
     protected function setUp(): void
@@ -123,6 +128,59 @@ final class IndustryActivityProductRepositoryTest extends IntegrationTestCase
         $this->expectExceptionMessage('No blueprint or reaction found for product type ID '.ManufacturableProductSde::ABSENT_FROM_SDE);
 
         $this->repository->producerOf(ManufacturableProductSde::ABSENT_FROM_SDE);
+    }
+
+    #[Group('issue-1852')]
+    public function testBlueprintTypeIdsAreKeyedByProductForTheRequestedActivityOnly(): void
+    {
+        $blueprintTypeIds = $this->repository->findBlueprintTypeIdsByProduct(
+            [ManufacturableProductSde::FEROX, ManufacturableProductSde::FERNITE_CARBIDE, ManufacturableProductSde::ABSENT_FROM_SDE],
+            IndustryActivityType::Manufacturing->value,
+        );
+
+        self::assertSame([ManufacturableProductSde::FEROX => ManufacturableProductSde::FEROX_BLUEPRINT], $blueprintTypeIds);
+    }
+
+    #[Group('issue-1852')]
+    public function testNoProductHasNoBlueprintTypeId(): void
+    {
+        self::assertSame([], $this->repository->findBlueprintTypeIdsByProduct([], IndustryActivityType::Manufacturing->value));
+    }
+
+    #[Group('issue-1852')]
+    public function testHighestOutputBlueprintWinsAndAWarningNamesTheAmbiguousProduct(): void
+    {
+        $connection = $this->em->getConnection();
+        foreach ([self::LOW_OUTPUT_BLUEPRINT => 1, self::HIGH_OUTPUT_BLUEPRINT => 40] as $blueprintTypeId => $outputPerRun) {
+            $connection->insert('sde_industry_activity_products', [
+                'type_id' => $blueprintTypeId,
+                'activity_id' => IndustryActivityType::Manufacturing->value,
+                'product_type_id' => self::PRODUCT_WITH_TWO_BLUEPRINTS,
+                'quantity' => $outputPerRun,
+            ]);
+        }
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('warning')->with(
+            'Multiple blueprints found for same product, using highest output (likely test blueprints in SDE)',
+            [
+                'productTypeId' => self::PRODUCT_WITH_TWO_BLUEPRINTS,
+                'activityId' => IndustryActivityType::Manufacturing->value,
+                'count' => 2,
+                'selectedQuantity' => 40,
+            ],
+        );
+        $repository = new IndustryActivityProductRepository(self::getContainer()->get('doctrine'), $logger);
+
+        $blueprintTypeIds = $repository->findBlueprintTypeIdsByProduct(
+            [ManufacturableProductSde::FEROX, self::PRODUCT_WITH_TWO_BLUEPRINTS],
+            IndustryActivityType::Manufacturing->value,
+        );
+        ksort($blueprintTypeIds);
+
+        self::assertSame(
+            [ManufacturableProductSde::FEROX => ManufacturableProductSde::FEROX_BLUEPRINT, self::PRODUCT_WITH_TWO_BLUEPRINTS => self::HIGH_OUTPUT_BLUEPRINT],
+            $blueprintTypeIds,
+        );
     }
 
     private function t2ProductTypeIdsAmong(int ...$productTypeIds): array
