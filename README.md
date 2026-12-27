@@ -109,10 +109,11 @@ La liste complète des endpoints est dans la documentation OpenAPI générée pa
 ## Tests
 
 ```bash
-make test             # Toutes les suites (Unit, Integration, Functional), sans couverture
+make test             # Toutes les suites (Unit, Integration, Functional) en parallèle, sans couverture
 make test-unit        # Suite Unit uniquement
-make test-db          # (Re)crée la base de test eve_app_test et son schéma
+make test-db          # (Re)crée les bases de test eve_app_test et eve_app_test1..8 (une par worker)
 make test-integration # Suite Integration (nécessite make test-db)
+make test-functional  # Suite Functional (nécessite make test-db)
 make test-coverage    # Tests avec couverture HTML dans var/coverage
 make infection        # Mutation testing, rapport dans var/infection/ (FILTER=src/... pour restreindre)
 make deptrac          # Rapport de dépendances entre couches (n'échoue jamais)

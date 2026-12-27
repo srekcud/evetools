@@ -1,4 +1,4 @@
-.PHONY: help build up down logs shell db-create db-migrate db-diff jwt-keys test test-unit test-integration test-db install sde-import base-build deploy infection infection-core deptrac
+.PHONY: help build up down logs shell db-create db-migrate db-diff jwt-keys test test-unit test-integration test-functional test-db install sde-import base-build deploy infection infection-core deptrac
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -33,19 +33,28 @@ db-diff: ## Generate a migration by comparing entities with database
 jwt-keys: ## Generate JWT keypair
 	docker compose exec app php bin/console lexik:jwt:generate-keypair --overwrite
 
-test: ## Run tests
-	docker compose exec app php bin/phpunit --no-coverage
+TEST_WORKERS ?= 8
+PHP_TEST = php -d opcache.enable_cli=1
+PARATEST = docker compose exec app $(PHP_TEST) vendor/bin/paratest --processes=$(TEST_WORKERS) --no-coverage --passthru-php="'-d' 'opcache.enable_cli=1'"
+
+test: ## Run all test suites in parallel (requires: make test-db)
+	$(PARATEST)
 
 test-unit: ## Run unit tests only
-	docker compose exec app php bin/phpunit --no-coverage --testsuite=Unit
+	$(PARATEST) --testsuite=Unit
 
 test-integration: ## Run integration tests (requires: make test-db)
-	docker compose exec app php bin/phpunit --no-coverage --testsuite=Integration
+	$(PARATEST) --testsuite=Integration
 
-test-db: ## (Re)create the test database (eve_app_test) and its schema
-	docker compose exec app php bin/console doctrine:database:drop --env=test --if-exists --force
-	docker compose exec app php bin/console doctrine:database:create --env=test
-	docker compose exec app php bin/console doctrine:migrations:migrate --env=test --no-interaction
+test-functional: ## Run functional tests (requires: make test-db)
+	$(PARATEST) --testsuite=Functional
+
+test-db: ## (Re)create the test databases: eve_app_test, plus eve_app_test1..N for the parallel workers
+	@printf '%s\n' base $$(seq 1 $(TEST_WORKERS)) | xargs -P 0 -I{} sh -c '\
+		token={}; [ "$$token" = base ] && token=; \
+		run() { docker compose exec -T -e TEST_TOKEN=$$token app php bin/console "$$@" --env=test -q; }; \
+		run doctrine:database:drop --if-exists --force && run doctrine:database:create && run doctrine:migrations:migrate --no-interaction \
+		&& echo "eve_app_test$$token ready" || { echo "eve_app_test$$token failed" >&2; exit 255; }'
 
 test-coverage: ## Run tests with coverage
 	docker compose exec app php bin/phpunit --coverage-html var/coverage

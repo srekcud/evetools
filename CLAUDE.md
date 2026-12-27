@@ -67,10 +67,11 @@ make db-migrate / make db-create
 make sde-import
 
 # Tests
-make test               # toutes les suites, sans couverture (Integration nécessite make test-db)
+make test               # toutes les suites en parallèle (ParaTest, TEST_WORKERS=8), sans couverture ; nécessite make test-db
 make test-unit
-make test-db            # (re)crée la base de test eve_app_test
+make test-db            # (re)crée eve_app_test et eve_app_test1..N (une base par worker, suffixe TEST_TOKEN)
 make test-integration
+make test-functional
 make infection          # mutation testing (FILTER=src/...)
 make deptrac            # rapport de couches (n'échoue jamais)
 

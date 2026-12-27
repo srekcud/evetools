@@ -14,7 +14,7 @@ Base de comparaison : `$ARGUMENTS` (si vide : `main`).
    - `ddd-reviewer` : tout fichier de Domain ou Application, et tout fichier touchant un terme du glossaire ;
    - `test-skeptic` : si `tests/` est touché, ou si du code de production change sans test associé.
 3. Lance les gates et rapporte leur sortie. C'est la seule exécution complète du lot : la branche doit être rebasée sur `main` avant. Dans un worktree, passe par `.claude/scripts/wt-php.sh <worktree> unit|integration` (`unit` ajoute `--testsuite=Unit` à PHPUnit si aucune suite ni chemin n'est donné), et `… phpstan` pour PHPStan (cache dev préparé par le script).
-   - `docker compose exec app php vendor/bin/phpunit --no-coverage` ;
+   - `make test` (ParaTest, 8 workers, bases `eve_app_test1..8` créées par `make test-db`). Dans un worktree : `.claude/scripts/wt-php.sh <worktree> integration vendor/bin/paratest --processes=8 --no-coverage`, sauf si le lot modifie `migrations/` : alors PHPUnit en série sur la base isolée `TEST_TOKEN` (`/tdd-green` 2b), car chaque worker ParaTest impose son propre `TEST_TOKEN` ;
    - `docker compose exec app php vendor/bin/phpstan analyse` ;
    - `docker compose exec app php vendor/bin/deptrac analyse` ;
    - `docker compose exec app php vendor/bin/infection --threads=max --filter=<fichiers src/ touchés>` : le MSI ne baisse ni sous `docs/quality/baseline.md` ni sous le seuil d'`infection.json5`. Dans un worktree : `.claude/scripts/wt-php.sh <worktree> unit vendor/bin/infection --threads=4 --no-progress --filter=<fichiers> --test-framework-options="--testsuite=Unit"` (l'option s'écrit avec le tiret après `test`) ;
