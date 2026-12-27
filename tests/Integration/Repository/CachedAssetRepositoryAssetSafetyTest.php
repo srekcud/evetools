@@ -49,7 +49,7 @@ final class CachedAssetRepositoryAssetSafetyTest extends IntegrationTestCase
     public function testQuantitiesByLocationExcludeAssetSafetyAndItsContents(): void
     {
         $user = $this->createUser();
-        $hangarContainerItemId = $this->stageSpecificationAssets($this->createCharacter($user, 'Ilyra Castell'));
+        $this->stageSpecificationAssets($this->createCharacter($user, 'Ilyra Castell'));
         $this->flushAndClear();
 
         $locations = $this->repository()->getQuantitiesByUserWithLocations($this->reload($user));
@@ -59,8 +59,7 @@ final class CachedAssetRepositoryAssetSafetyTest extends IntegrationTestCase
         self::assertSame([
             'total' => 105,
             'locations' => [
-                ['locationId' => self::JITA_STATION_ID, 'locationName' => self::JITA_STATION_NAME, 'systemName' => 'Jita', 'quantity' => 100],
-                ['locationId' => $hangarContainerItemId, 'locationName' => 'Station Container', 'systemName' => null, 'quantity' => 5],
+                ['locationId' => self::JITA_STATION_ID, 'locationName' => self::JITA_STATION_NAME, 'systemName' => 'Jita', 'quantity' => 105],
             ],
         ], $locations[self::TRITANIUM]);
         self::assertSame(1, $locations[self::STATION_CONTAINER]['total']);
@@ -119,7 +118,7 @@ final class CachedAssetRepositoryAssetSafetyTest extends IntegrationTestCase
         self::assertSame(23, $this->repository()->getQuantitiesByUserWithLocations($user)[self::TRITANIUM]['total']);
     }
 
-    private function stageSpecificationAssets(Character $character): int
+    private function stageSpecificationAssets(Character $character): void
     {
         $this->stationAsset($character, self::TRITANIUM, 100, 'Hangar');
         $wrapItemId = $this->stationAsset($character, self::ASSET_SAFETY_WRAP, 1, 'AssetSafety');
@@ -129,8 +128,6 @@ final class CachedAssetRepositoryAssetSafetyTest extends IntegrationTestCase
         $this->stationAsset($character, self::TRITANIUM, 7, 'AssetSafety');
         $hangarContainerItemId = $this->stationAsset($character, self::STATION_CONTAINER, 1, 'Hangar');
         $this->containedAsset($character, self::TRITANIUM, 5, $hangarContainerItemId);
-
-        return $hangarContainerItemId;
     }
 
     private function stationAsset(Character $character, int $typeId, int $quantity, ?string $locationFlag): int

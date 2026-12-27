@@ -500,12 +500,12 @@ class CachedAssetRepository extends ServiceEntityRepository
     {
         $conn = $this->getEntityManager()->getConnection();
 
-        $source = self::usablePersonalAssetsSql();
+        $source = self::rootedPersonalAssetsSql();
 
         $sql = <<<SQL
             {$source}
             SELECT a.type_id, a.location_id, a.location_name, a.solar_system_name, SUM(a.quantity) AS qty
-            FROM personal_assets a
+            FROM rooted_assets a
             GROUP BY a.type_id, a.location_id, a.location_name, a.solar_system_name
             ORDER BY a.type_id, qty DESC
         SQL;
@@ -559,6 +559,30 @@ class CachedAssetRepository extends ServiceEntityRepository
                 SELECT o.*
                 FROM owned_assets o
                 WHERE o.item_id NOT IN (SELECT item_id FROM asset_safety_items)
+            )
+        SQL;
+    }
+
+    private static function rootedPersonalAssetsSql(): string
+    {
+        $usableAssets = self::usablePersonalAssetsSql();
+
+        return <<<SQL
+            {$usableAssets},
+            ancestry AS (
+                SELECT id, type_id, quantity, location_id, location_name, solar_system_name, location_type, 0 AS depth
+                FROM personal_assets
+                UNION ALL
+                SELECT child.id, child.type_id, child.quantity, parent.location_id, parent.location_name, parent.solar_system_name, parent.location_type, child.depth + 1
+                FROM ancestry child
+                JOIN personal_assets parent ON parent.item_id = child.location_id
+                WHERE child.location_type = 'item'
+                  AND child.depth < :maxDepth
+            ),
+            rooted_assets AS (
+                SELECT DISTINCT ON (id) *
+                FROM ancestry
+                ORDER BY id, depth DESC
             )
         SQL;
     }

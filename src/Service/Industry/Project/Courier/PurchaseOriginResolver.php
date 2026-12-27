@@ -8,11 +8,10 @@ use App\Entity\IndustryProjectPurchase;
 use App\Repository\CachedStructureRepository;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Repository\Sde\StaStationRepository;
+use App\Service\Industry\Project\StructureAccess\StructureIds;
 
 final readonly class PurchaseOriginResolver
 {
-    private const int FIRST_STRUCTURE_ID = 1_000_000_000;
-
     public function __construct(
         private StaStationRepository $stationRepository,
         private CachedStructureRepository $cachedStructureRepository,
@@ -32,7 +31,7 @@ final readonly class PurchaseOriginResolver
 
     public function solarSystemIdOfLocation(int $locationId): ?int
     {
-        if ($locationId < self::FIRST_STRUCTURE_ID) {
+        if (!StructureIds::isStructure($locationId)) {
             return $this->stationRepository->findByStationId($locationId)?->getSolarSystem()->getSolarSystemId();
         }
 
