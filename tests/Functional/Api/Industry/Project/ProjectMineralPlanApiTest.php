@@ -84,7 +84,20 @@ final class ProjectMineralPlanApiTest extends WebTestCase
     }
 
     #[Group('issue-1824')]
-    public function testStartedJobThatTheCurrentPlanNoLongerGivesMakesTheConsumptionUnknownOnBothSourcingReads(): void
+    public function testStartedJobOnAStructureNoLongerConfiguredMakesTheConsumptionUnknownOnBothSourcingReads(): void
+    {
+        $this->ramJobLine->setPlannedStructureId(Uuid::v7()->toRfc4122());
+
+        self::assertSame([true, true], $this->startedJobConsumptionUnknownOfBothSourcingReads());
+    }
+
+    #[Group('issue-1825')]
+    public function testStartedJobThatTheCurrentPlanNoLongerGivesKeepsTheConsumptionKnownOnBothSourcingReads(): void
+    {
+        self::assertSame([false, false], $this->startedJobConsumptionUnknownOfBothSourcingReads());
+    }
+
+    private function startedJobConsumptionUnknownOfBothSourcingReads(): array
     {
         $this->ramJobLine->setRuns(self::RUNS_NOT_IN_THE_PLAN);
         $link = (new IndustryProjectJobMatch())->setEsiJobId(1_824_001)->setRuns(1)->setStatus('active')->setManual(true);
@@ -97,10 +110,8 @@ final class ProjectMineralPlanApiTest extends WebTestCase
         $this->request('GET', '/api/industry/projects/'.$this->ishtarBatch->getId()->toRfc4122().'/material-sourcing');
 
         self::assertResponseStatusCodeSame(200);
-        self::assertSame(
-            [true, true],
-            [$mineralPlan['startedJobConsumptionUnknown'], $this->responseJson()['startedJobConsumptionUnknown']],
-        );
+
+        return [$mineralPlan['startedJobConsumptionUnknown'], $this->responseJson()['startedJobConsumptionUnknown']];
     }
 
     public function testRefineryTaxPercentIsAddedToTheOreMixAndTheMixStopsExcludingIt(): void
