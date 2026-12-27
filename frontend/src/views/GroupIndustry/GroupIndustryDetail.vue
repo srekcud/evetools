@@ -487,12 +487,14 @@ const refreshGroupProject: Record<GroupProjectRefresh, (id: string, options?: Sh
 }
 
 const EVENT_READ: SharedReadOptions = { fresh: true }
+const STRUCTURE_ACCESS_CHANGED_ACTION = 'structure_access_changed'
 
 const { isFlashing: projectUpdated, flash: flashProject } = useFlash()
 
 useCoalescedGroupProjectEvents(
   () => projectId.value,
   (actions) => {
+    if (actions.includes(STRUCTURE_ACCESS_CHANGED_ACTION)) placeActionsStore.finishAccessCheck()
     const refreshes = refreshesWithSettlementBlock(actions, activeTab.value, showSettlementBlock.value)
     const reads = refreshes.map(refresh => refreshGroupProject[refresh](projectId.value, EVENT_READ))
     const flowReads = flowReadsFor(actions).filter(read => !(read === 'sales' && refreshes.includes('sales')) && !(read === 'distribution' && refreshes.includes('distribution')))
@@ -1033,6 +1035,10 @@ function applyShareLinkShortcut(): void {
             :market-choice-error="bulkMarketChoice.error.value"
             @select-action="openActionTarget"
             @choose-market="bulkMarketChoice.choose"
+            :can-check-access="isOwnerOrAdmin"
+            :access-check="placeActionsStore.accessCheck"
+            :access-check-failure="placeActionsStore.accessCheckFailure"
+            @check-access="placeActionsStore.requestAccessCheck(projectId)"
           />
           <ProjectFlowCardDetail
             v-if="selectedCard !== null"

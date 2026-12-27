@@ -6742,6 +6742,13 @@
       "copied": "Copied",
       "copyFailed": "The browser refused the copy"
     },
+    "accessCheck": {
+      "button": "Check access",
+      "sending": "Checking…",
+      "queued": "Check pending",
+      "cooldown": "Already requested less than 5 minutes ago",
+      "failed": "The check could not be started"
+    },
     "identical": {
       "show": "Show the {n} lines",
       "hide": "Hide the {n} lines"

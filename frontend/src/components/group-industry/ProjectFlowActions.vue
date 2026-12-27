@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import TodoPlaceGroup from '@/components/industry-todo/TodoPlaceGroup.vue'
+import type { AccessCheckFailure, AccessCheckState } from '@/stores/group-industry/placeActions'
 import type { PlacedAction } from '@/stores/group-industry/types'
 import type { BulkMarketChoice } from '@/utils/bulkMarketChoice'
 import { groupActionsByPlace } from '@/utils/todoPlaces'
@@ -13,11 +14,15 @@ const props = defineProps<{
   canChooseMarkets?: boolean
   choosingMarkets?: boolean
   marketChoiceError?: string | null
+  canCheckAccess?: boolean
+  accessCheck?: AccessCheckState
+  accessCheckFailure?: AccessCheckFailure | null
 }>()
 
 const emit = defineEmits<{
   'select-action': [action: PlacedAction]
   'choose-market': [choice: BulkMarketChoice]
+  'check-access': []
 }>()
 
 const { t } = useI18n()
@@ -45,6 +50,10 @@ const isEmpty = computed(() => !props.loading && props.error === null && props.a
       :market-choice-error="marketChoiceError"
       @select-action="emit('select-action', $event)"
       @choose-market="emit('choose-market', $event)"
+      :can-check-access="canCheckAccess"
+      :access-check="accessCheck"
+      :access-check-failure="accessCheckFailure"
+      @check-access="emit('check-access')"
     />
   </aside>
 </template>

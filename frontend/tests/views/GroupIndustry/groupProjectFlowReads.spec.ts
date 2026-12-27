@@ -18,7 +18,7 @@ describe('flowReadsFor', () => {
     ['member_accepted', []],
     ['member_left', []],
     ['transfer_received', []],
-    ['structure_access_changed', []],
+    ['structure_access_changed', ['placeActions']],
     ['station_transfer_changed', STOCK_READS],
     ['line_reserved', STOCK_READS],
     ['contribution_submitted', [...STOCK_READS, 'distribution']],

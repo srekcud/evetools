@@ -1,6 +1,6 @@
 import { flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { apiRequest } from '@/services/api'
+import { ApiError, apiRequest } from '@/services/api'
 import { useGroupPlaceActionsStore } from '@/stores/group-industry/placeActions'
 import type { PlacedAction } from '@/stores/group-industry/types'
 import { deferred } from '../deferred'
@@ -295,5 +295,53 @@ describe('group place actions store', () => {
 
     expect(afterFailure).toEqual({ count: null, failed: true })
     expect({ count: store.openActionCount, failed: store.openActionCountFailed }).toEqual({ count: 0, failed: false })
+  })
+
+  describe('access check', () => {
+    const REFRESH_PATH = `/industry/projects/${ISHTAR_PROJECT_ID}/structure-access/refresh`
+
+    it('posts to the refresh of the project and waits for the event', async () => {
+      vi.mocked(apiRequest).mockResolvedValue({ status: 'queued' } as never)
+      const store = useGroupPlaceActionsStore()
+
+      const pending = store.requestAccessCheck(ISHTAR_PROJECT_ID)
+      const whileSending = store.accessCheck
+      await pending
+
+      expect({ whileSending, afterResponse: store.accessCheck, failure: store.accessCheckFailure }).toEqual({ whileSending: 'sending', afterResponse: 'queued', failure: null })
+      expect(apiRequest).toHaveBeenCalledExactlyOnceWith(REFRESH_PATH, { method: 'POST' })
+    })
+
+    it('goes back to rest when the check is finished', async () => {
+      vi.mocked(apiRequest).mockResolvedValue({ status: 'queued' } as never)
+      const store = useGroupPlaceActionsStore()
+      await store.requestAccessCheck(ISHTAR_PROJECT_ID)
+
+      store.finishAccessCheck()
+
+      expect(store.accessCheck).toBe('idle')
+    })
+
+    it('names the five minutes delay when the server refuses with 429', async () => {
+      vi.mocked(apiRequest).mockRejectedValue(new ApiError('slow down', 429))
+      const store = useGroupPlaceActionsStore()
+
+      await store.requestAccessCheck(ISHTAR_PROJECT_ID)
+
+      expect({ state: store.accessCheck, failure: store.accessCheckFailure }).toEqual({ state: 'failed', failure: 'cooldown' })
+    })
+
+    it('flags any other error, then clears the failure on the next try', async () => {
+      vi.mocked(apiRequest).mockRejectedValueOnce(new Error('boom'))
+      vi.mocked(apiRequest).mockResolvedValueOnce({ status: 'queued' } as never)
+      const store = useGroupPlaceActionsStore()
+
+      await store.requestAccessCheck(ISHTAR_PROJECT_ID)
+      const afterFailure = { state: store.accessCheck, failure: store.accessCheckFailure }
+      await store.requestAccessCheck(ISHTAR_PROJECT_ID)
+
+      expect(afterFailure).toEqual({ state: 'failed', failure: 'failed' })
+      expect({ state: store.accessCheck, failure: store.accessCheckFailure }).toEqual({ state: 'queued', failure: null })
+    })
   })
 })
