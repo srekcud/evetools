@@ -70,6 +70,16 @@ beforeEach(() => {
 })
 
 describe('MaterialSourcing', () => {
+  it('announces that the quantities are a maximum when the consumption of the started jobs is unknown', async () => {
+    const unknown = await mountSourcing(ALL_ROWS, { startedJobConsumptionUnknown: true })
+
+    expect(unknown.get('[data-testid="material-sourcing-consumption-unknown"]').text()).toBe(en.groupIndustry.materialSourcing.consumptionUnknown)
+
+    const known = await mountSourcing(ALL_ROWS)
+
+    expect(known.find('[data-testid="material-sourcing-consumption-unknown"]').exists()).toBe(false)
+  })
+
   it('compares each material remaining to source: Jita with import, the structure, the cheaper side and the saving', async () => {
     const wrapper = await mountSourcing(ALL_ROWS)
 

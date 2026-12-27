@@ -57,6 +57,17 @@ beforeEach(() => {
 })
 
 describe('BomTable container stock', () => {
+  it('shows the remaining quantity as an upper bound when the stock is unknown, and plain when it is zero or known', () => {
+    const remaining = '[data-testid="remaining-quantity"]'
+    const unknown = mountBomWith([materialLine({ containerStockState: 'unknown' })])
+    const covered = mountBomWith([materialLine({ containerStockState: 'unknown', fulfilledQuantity: 55, remainingQuantity: 0, isFulfilled: true })])
+    const known = mountBomWith([materialLine({ containerStockState: 'known', containerQuantity: 0 })])
+
+    expect(unknown.get(remaining).text()).toBe('≤ 55')
+    expect(covered.get(remaining).text()).toBe('0')
+    expect(known.get(remaining).text()).toBe('55')
+  })
+
   it('shows the container stock as fulfilled and the matching remaining quantity', () => {
     const wrapper = mountBomWith([materialLine({
       fulfilledQuantity: 2,

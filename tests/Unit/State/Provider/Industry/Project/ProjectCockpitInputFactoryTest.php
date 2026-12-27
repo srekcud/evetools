@@ -17,6 +17,7 @@ use App\Service\Industry\Project\ClosingChecks;
 use App\Service\Industry\Project\CockpitBomLine;
 use App\Service\Industry\Project\ContainerStockState;
 use App\Service\Industry\Project\ProjectCockpitInput;
+use App\Service\Industry\Project\ProjectCockpitCalculator;
 use App\Service\Industry\Project\ProjectLineFulfillments;
 use App\Service\Industry\Project\ProjectSettlement;
 use App\Service\Industry\Project\SettlementTransfer;
@@ -261,6 +262,21 @@ final class ProjectCockpitInputFactoryTest extends TestCase
             [$tritanium->getId()->toRfc4122() => 25_000, $sabreJob->getId()->toRfc4122() => 0],
             array_column(array_map(static fn (CockpitBomLine $line): array => [$line->id, $line->fulfilledQuantity], $input->bomLines), 1, 0),
         );
+    }
+
+    #[Group('issue-1824')]
+    public function testSourcingNextActionHasAnUnknownQuantityWhenTheConsumptionOfTheStartedJobsIsUnknown(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Sabre batch', ProjectStatus::InProgress, $owner);
+        $this->materialOf($project, self::TRITANIUM_TYPE_ID, 'Tritanium', 40_000, 1_000);
+
+        $calculator = new ProjectCockpitCalculator();
+        $unknown = $calculator->calculate((new ProjectCockpitInputFactory())->create($project, $owner, ProjectLineFulfillments::ofUnknownConsumption()));
+        $known = $calculator->calculate((new ProjectCockpitInputFactory())->create($project, $owner, ProjectLineFulfillments::none()));
+
+        self::assertSame(['source_material', null], [$unknown->nextAction->code, $unknown->nextAction->quantity]);
+        self::assertSame(['source_material', 39_000], [$known->nextAction->code, $known->nextAction->quantity]);
     }
 
     #[Group('issue-1709')]

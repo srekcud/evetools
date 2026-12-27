@@ -246,6 +246,48 @@ final class ProjectContainerFulfillmentTest extends TestCase
         self::assertSame(self::CADMIUM_CONSUMED, $fulfillments->fulfilledOf($line));
     }
 
+    /**
+     * @return iterable<string, array{ProjectContainerStock}>
+     */
+    public static function containerStocks(): iterable
+    {
+        yield 'no container name' => [new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME)];
+        yield 'unreadable container' => [new ProjectContainerStock('no_director')];
+        yield 'readable container' => [new ProjectContainerStock(null, [self::CADMIUM => self::CADMIUM_IN_CONTAINER])];
+    }
+
+    #[Group('issue-1824')]
+    #[DataProvider('containerStocks')]
+    public function testUnknownConsumptionLeavesTheQuantityToSourceUnknownWhateverTheContainer(ProjectContainerStock $stock): void
+    {
+        $fulfillments = (new ProjectContainerFulfillment($this->containerService($stock), $this->readerAnswering(StartedJobConsumption::unknown()), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject());
+        $line = $this->cadmiumLine(500);
+
+        self::assertTrue($fulfillments->isConsumptionUnknown());
+        self::assertNull($fulfillments->sourceableQuantityOf($line));
+        self::assertSame(self::CADMIUM_REQUIRED - 500, $fulfillments->remainingOf($line));
+    }
+
+    #[Group('issue-1824')]
+    public function testLineFullyContributedStaysAtZeroToSourceEvenWithAnUnknownConsumption(): void
+    {
+        $fulfillments = ProjectLineFulfillments::ofUnknownConsumption();
+
+        self::assertSame(0, $fulfillments->sourceableQuantityOf($this->cadmiumLine(self::CADMIUM_REQUIRED)));
+    }
+
+    #[Group('issue-1824')]
+    public function testUnreadableContainerWithAKnownConsumptionKeepsAKnownQuantityToSource(): void
+    {
+        $startedLine = $this->startedReactionLine();
+        $line = $this->cadmiumLine(500);
+        $fulfillments = (new ProjectContainerFulfillment($this->containerService(new ProjectContainerStock('no_director')), $this->readerNeverAsked(), new ReadScopeMemory(), new NoStockNetting()))
+            ->ofWithJobMaterialNeeds(new IndustryProject(), [$startedLine, $line], [self::lineId($startedLine) => [self::CADMIUM => self::CADMIUM_CONSUMED]]);
+
+        self::assertFalse($fulfillments->isConsumptionUnknown());
+        self::assertSame(self::CADMIUM_REQUIRED - self::CADMIUM_CONSUMED, $fulfillments->sourceableQuantityOf($line));
+    }
+
     private function fulfillmentsOf(ProjectContainerStock $stock): ProjectLineFulfillments
     {
         $containerService = $this->createStub(ProjectContainerService::class);

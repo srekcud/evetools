@@ -289,6 +289,20 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
     /**
      * @param list<IndustryProjectBomLine> $bomLines
      */
+    #[Group('issue-1824')]
+    public function testUnknownConsumptionIsAnnouncedAndTheRowsAreKept(): void
+    {
+        $owner = $this->pilot();
+        $project = (new IndustryProject())->setOwner($owner)->setName('Cadmium batch');
+
+        $unknown = $this->sourcingOf($project, $owner, [$this->cadmiumLine()], fulfillments: ProjectLineFulfillments::ofUnknownConsumption());
+        $known = $this->sourcingOf($project, $owner, [$this->cadmiumLine()]);
+
+        self::assertTrue($unknown->startedJobConsumptionUnknown);
+        self::assertSame(self::CADMIUM_REQUIRED, $unknown->rows[0]['quantity']);
+        self::assertFalse($known->startedJobConsumptionUnknown);
+    }
+
     private function sourcingOf(
         IndustryProject $project,
         User $reader,
@@ -297,6 +311,7 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
         ?InMemoryStructureMarketPrices $structureMarket = null,
         ?CachedStructureRepository $cachedStructures = null,
         ?FavoriteSystems $favoriteSystems = null,
+        ?ProjectLineFulfillments $fulfillments = null,
     ): ProjectMaterialSourcingResource {
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($reader);
@@ -308,7 +323,7 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
         $projectService->method('planOf')->willReturn(new PlannedProduction(new Plan([], [], []), []));
         $projectService->method('favoriteSystemsOf')->willReturn($favoriteSystems ?? FavoriteSystems::none());
         $containerFulfillment = $this->createStub(ProjectContainerFulfillment::class);
-        $containerFulfillment->method('ofWithJobMaterialNeeds')->willReturn(ProjectLineFulfillments::none());
+        $containerFulfillment->method('ofWithJobMaterialNeeds')->willReturn($fulfillments ?? ProjectLineFulfillments::none());
         $provider = new ProjectMaterialSourcingProvider(
             $security,
             $projectRepository,

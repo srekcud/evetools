@@ -116,6 +116,20 @@ final class SourceMaterialActionsTest extends TestCase
         }
     }
 
+    #[Group('issue-1824')]
+    public function testActionsHaveAnUnknownQuantityWhenTheConsumptionOfTheStartedJobsIsUnknown(): void
+    {
+        $viewer = $this->pilot();
+        $project = $this->workshopProject('Hecate batch', ProjectStatus::InProgress, $viewer);
+        $this->materialOf($project, self::PYERITE_TYPE_ID, 'Pyerite', 1_000, 400);
+        $this->materialOf($project, self::ZYDRINE_TYPE_ID, 'Zydrine', 50, 50);
+        $this->fulfillments = ProjectLineFulfillments::ofUnknownConsumption();
+
+        $actions = $this->sourceMaterialActions()->actionsOf($project, $viewer);
+
+        self::assertSame([[self::PYERITE_TYPE_ID, null]], $this->typeIdsWithQuantities($actions));
+    }
+
     public function testLinesAlreadyCoveredByTheLineOrByTheContainersEmitNothing(): void
     {
         $viewer = $this->pilot();
