@@ -49,6 +49,8 @@ function isKnownReason(reason: string | null): reason is string {
 }
 
 const multibuy = computed(() => placeMultibuy(props.group))
+const splitCellPadding = computed(() => (props.projectScoped === true ? 'pr-2.5' : 'pr-4'))
+const splitHeaderClass = computed(() => [splitCellPadding.value, { 'whitespace-nowrap': props.projectScoped === true }])
 const showAccessCheck = computed(() => props.projectScoped === true
   && props.canCheckAccess === true
   && props.group.place.kind === 'station'
@@ -58,6 +60,7 @@ const accessCheckBusy = computed(() => accessCheckState.value === 'sending' || a
 const accessCheckLabel = computed(() => t(`industryTodo.accessCheck.${accessCheckBusy.value ? accessCheckState.value : 'button'}`))
 const actionRows = computed(() => identicalActionRows(props.group.actions))
 const unfoldedRowKeys = ref<ReadonlySet<string>>(new Set())
+const unfoldedSplitKeys = ref<ReadonlySet<string>>(new Set())
 
 interface DisplayedAction {
   key: string
@@ -65,18 +68,35 @@ interface DisplayedAction {
   count: number
   row: ActionRow
   member: boolean
+  splitRows: LaunchJobSplitRow[]
+}
+
+function displayedActionOf(key: string, action: PlacedAction, count: number, row: ActionRow, member: boolean): DisplayedAction {
+  return { key, action, count, row, member, splitRows: jobSplitRowsOf(action) }
 }
 
 const displayedActions = computed((): DisplayedAction[] => actionRows.value.flatMap((row) => {
-  const lead: DisplayedAction = { key: row.key, action: row.action, count: row.count, row, member: false }
+  const lead = displayedActionOf(row.key, row.action, row.count, row, false)
   if (row.count === 1 || !unfoldedRowKeys.value.has(row.key)) return [lead]
-  return [lead, ...row.members.map(member => ({ key: `${row.key}:${member.id}`, action: member, count: 1, row, member: true }))]
+  return [lead, ...row.members.map(member => displayedActionOf(`${row.key}:${member.id}`, member, 1, row, true))]
 }))
 
+function toggledKeys(keys: ReadonlySet<string>, key: string): ReadonlySet<string> {
+  const next = new Set(keys)
+  if (!next.delete(key)) next.add(key)
+  return next
+}
+
 function toggleRow(row: ActionRow): void {
-  const next = new Set(unfoldedRowKeys.value)
-  if (!next.delete(row.key)) next.add(row.key)
-  unfoldedRowKeys.value = next
+  unfoldedRowKeys.value = toggledKeys(unfoldedRowKeys.value, row.key)
+}
+
+function toggleSplit(key: string): void {
+  unfoldedSplitKeys.value = toggledKeys(unfoldedSplitKeys.value, key)
+}
+
+function isSplitShown(displayed: DisplayedAction): boolean {
+  return displayed.splitRows.length > 0 && (props.projectScoped !== true || unfoldedSplitKeys.value.has(displayed.key))
 }
 const marketChoiceTypeIds = computed(() => (props.projectScoped === true && props.canChooseMarket === true ? marketChoiceTypeIdsOf(props.group) : []))
 const projectBuys = computed(() => projectMultibuys(props.group))
@@ -292,21 +312,29 @@ onBeforeUnmount(() => {
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
       </svg>
     </component>
-    <table v-if="jobSplitRowsOf(displayed.action).length > 0" data-testid="todo-job-split" class="mb-1.5 ml-[7.75rem] mr-3 text-xs">
+    <button
+      v-if="projectScoped === true && displayed.splitRows.length > 0"
+      type="button"
+      data-testid="todo-job-split-toggle"
+      :aria-expanded="unfoldedSplitKeys.has(displayed.key)"
+      class="block px-3 pb-1.5 pl-[7.75rem] text-xs text-cyan-400 hover:text-cyan-300"
+      @click="toggleSplit(displayed.key)"
+    >{{ unfoldedSplitKeys.has(displayed.key) ? '▾' : '▸' }} {{ t('industryTodo.jobSplit.toggle', { n: n(displayed.splitRows.length) }, displayed.splitRows.length) }}</button>
+    <table v-if="isSplitShown(displayed)" data-testid="todo-job-split" class="ml-[7.75rem] mr-3 text-xs" :class="projectScoped === true ? 'mb-2 w-[calc(100%-8.5rem)]' : 'mb-1.5'">
       <thead>
         <tr class="text-left text-[10.5px] uppercase tracking-wider text-slate-500">
-          <th class="pr-4 font-medium">{{ t('industryTodo.jobSplit.pilot') }}</th>
-          <th class="pr-4 font-medium">{{ t('industryTodo.jobSplit.jobs') }}</th>
-          <th class="pr-4 text-right font-medium">{{ t('industryTodo.jobSplit.runs') }}</th>
+          <th class="font-medium" :class="splitHeaderClass">{{ t('industryTodo.jobSplit.pilot') }}</th>
+          <th class="font-medium" :class="splitHeaderClass">{{ t(projectScoped === true ? 'industryTodo.jobSplit.jobsShort' : 'industryTodo.jobSplit.jobs') }}</th>
+          <th class="text-right font-medium" :class="splitHeaderClass">{{ t('industryTodo.jobSplit.runs') }}</th>
           <th />
         </tr>
       </thead>
       <tbody>
-        <tr v-for="row in jobSplitRowsOf(displayed.action)" :key="row.characterName ?? ''" data-testid="todo-job-split-row" class="border-t border-slate-800">
-          <td class="max-w-[12rem] truncate py-0.5 pr-4 text-slate-200" :title="row.characterName ?? undefined">{{ row.characterName ?? t('industryTodo.jobSplit.anyPilot') }}</td>
-          <td class="py-0.5 pr-4 text-slate-300">{{ jobSplitText(row) }}</td>
-          <td class="py-0.5 pr-4 text-right tabular-nums text-slate-400">{{ n(row.runCount) }}</td>
-          <td class="py-0.5">
+        <tr v-for="row in displayed.splitRows" :key="row.characterName ?? ''" data-testid="todo-job-split-row" class="border-t border-slate-800">
+          <td class="truncate py-0.5 text-slate-200" :class="projectScoped === true ? 'max-w-[7.5rem] pr-2.5' : 'max-w-[12rem] pr-4'" :title="row.characterName ?? undefined">{{ row.characterName ?? t('industryTodo.jobSplit.anyPilot') }}</td>
+          <td class="py-0.5 text-slate-300" :class="projectScoped === true ? 'whitespace-nowrap pr-2.5 tabular-nums' : 'pr-4'">{{ jobSplitText(row) }}</td>
+          <td class="py-0.5 text-right tabular-nums text-slate-400" :class="splitCellPadding">{{ n(row.runCount) }}</td>
+          <td class="py-0.5" :class="{ 'text-right': projectScoped === true }">
             <button
               type="button"
               data-testid="todo-job-split-copy"
