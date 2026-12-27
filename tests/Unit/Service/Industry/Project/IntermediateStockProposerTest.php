@@ -15,11 +15,14 @@ use App\Repository\CachedAssetRepository;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Service\Industry\Project\ChainRecipeIngredients;
+use App\Service\Industry\Project\ContainerStockState;
 use App\Service\Industry\Project\IntermediateStockProposal;
 use App\Service\Industry\Project\IntermediateStockProposalLine;
 use App\Service\Industry\Project\IntermediateStockProposer;
+use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\ProjectContainerService;
 use App\Service\Industry\Project\ProjectContainerStock;
+use App\Service\Industry\Project\ProjectLineFulfillments;
 use App\Tests\Unit\Support\StubsPersonalStockReader;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -85,7 +88,10 @@ final class IntermediateStockProposerTest extends TestCase
         $structureConfigRepository = $this->createStub(IndustryStructureConfigRepository::class);
         $structureConfigRepository->method('findByUser')->willReturn([]);
 
-        $this->proposer = new IntermediateStockProposer($assetRepository, $containerService, $contributionRepository, $chainRecipeIngredients, $this->personalStockReaderOn($assetRepository), $structureConfigRepository);
+        $containerFulfillment = $this->createStub(ProjectContainerFulfillment::class);
+        $containerFulfillment->method('of')->willReturn(new ProjectLineFulfillments(ContainerStockState::None));
+
+        $this->proposer = new IntermediateStockProposer($assetRepository, $containerService, $contributionRepository, $chainRecipeIngredients, $this->personalStockReaderOn($assetRepository), $structureConfigRepository, $containerFulfillment);
     }
 
     public function testPersonalStockAloneIsProposedForTheRemainingQuantityWithoutContainer(): void
