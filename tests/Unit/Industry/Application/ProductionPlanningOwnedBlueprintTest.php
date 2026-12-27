@@ -9,6 +9,7 @@ use App\Industry\Application\OwnedBlueprintUse;
 use App\Industry\Application\ProductionPlanning;
 use App\Industry\Application\ProductionPlanRequest;
 use App\Industry\Domain\ActivityKind;
+use App\Industry\Domain\BlueprintCatalog;
 use App\Industry\Domain\BlueprintEfficiency;
 use App\Industry\Domain\Job;
 use App\Industry\Domain\MaterialEfficiency;
@@ -129,6 +130,24 @@ final class ProductionPlanningOwnedBlueprintTest extends TestCase
         $this->expectExceptionMessage(\sprintf('Target %d has no blueprint nor reaction: it cannot be built.', self::UNRELATED_PRODUCT));
 
         self::planOf([self::target(self::UNRELATED_PRODUCT, 3, 0, 0)], [self::UNRELATED_PRODUCT => self::owned(7, 14, false)]);
+    }
+
+    public function testAPlannedJobWhoseProductHasNoRecipeIsRefused(): void
+    {
+        $mislabelledCatalog = new class implements BlueprintCatalog {
+            public function recipeFor(int $productTypeId): ?Recipe
+            {
+                return 100 === $productTypeId
+                    ? new Recipe(999, ActivityKind::Manufacturing, new OutputPerRun(1), [], new Runs(5), 3_600)
+                    : null;
+            }
+        };
+        $planning = new ProductionPlanning($mislabelledCatalog, InMemorySystemCostIndices::none(), new InMemoryRigCategories());
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('Job of product 999 has no recipe.');
+
+        $planning->planOf(new ProductionPlanRequest([self::target(100, 1, 0, 0)], [], FavoriteSystems::none(), ownedBlueprints: [999 => self::owned(0, 0, true)]));
     }
 
     /**

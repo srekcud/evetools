@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Industry\Application;
 
+use App\Industry\Application\AdjustedPrices;
 use App\Industry\Application\CourierHub;
 use App\Industry\Application\FavoriteSystems;
 use App\Industry\Application\MaterialSourcingComparator;
@@ -16,6 +17,7 @@ use App\Industry\Application\OreMixSurplusLine;
 use App\Industry\Application\OreMixUnavailableReason;
 use App\Industry\Application\ReprocessableOre;
 use App\Industry\Application\SourcingSide;
+use App\Industry\Application\StructureMarketPrices;
 use App\Industry\Domain\ActivityKind;
 use App\Industry\Domain\Cost;
 use App\Industry\Domain\MissingData;
@@ -27,6 +29,7 @@ use App\Tests\Unit\Industry\Application\Double\InMemoryJumpDistances;
 use App\Tests\Unit\Industry\Application\Double\InMemoryMarketPrices;
 use App\Tests\Unit\Industry\Application\Double\InMemoryReprocessableOres;
 use App\Tests\Unit\Industry\Application\Double\InMemoryStructureMarketPrices;
+use App\Tests\Unit\Industry\Application\Double\RecordingAdjustedPrices;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -45,6 +48,15 @@ final class OreMixPlannerTest extends TestCase
     private const int SIMPLE_ORE_PROCESSING = 60_377;
     private const int COHERENT_ORE_PROCESSING = 60_378;
     private const int WORKSHOP_SYSTEM_ID = 30_009_001;
+    private const int VARIEGATED_ORE_PROCESSING = 60_380;
+    private const array WEIGHTLESS = [
+        self::TRITANIUM => 0.0,
+        self::PYERITE => 0.0,
+        self::COMPRESSED_VELDSPAR => 0.0,
+        self::COMPRESSED_SCORDITE => 0.0,
+        self::COMPRESSED_PYROXERES => 0.0,
+    ];
+    private const int STRUCTURE_ID = 1_035_466_617;
     private const float DELTA = 0.01;
 
     public function testWithoutAnyKnownYieldTheOreMixIsAbsentAndTheMineralsPlanIsUnchanged(): void
@@ -226,6 +238,270 @@ final class OreMixPlannerTest extends TestCase
         self::assertEqualsWithDelta(454_500.0, $mix->deliveredCost->amount()->amount, self::DELTA);
     }
 
+    public function testAStructureHoldingTheWholeLotsRoundedUpPricesTheOre(): void
+    {
+        $plan = $this->planAtStructure(70_000, oreStock: 300);
+
+        self::assertNotNull($plan->oreMix);
+        self::assertEqualsWithDelta([[self::COMPRESSED_VELDSPAR, 3, 300, 45.0, 360_000.0, SourcingSide::Structure]], $this->oreLinesOf($plan->oreMix->ores), self::DELTA);
+    }
+
+    public function testAStructureHoldingLessThanTheWholeLotsRoundedUpDoesNotPriceTheOre(): void
+    {
+        $plan = $this->planAtStructure(70_000, oreStock: 299);
+
+        self::assertSame([OreMixUnavailableReason::NoUsableOre, 1], [$plan->unavailableReason, $plan->unpricedOreCount]);
+    }
+
+    public function testAStructureHoldingOneLotPricesAnOreCoveringLessThanOneLot(): void
+    {
+        $plan = $this->planAtStructure(10_000, oreStock: 100);
+
+        self::assertNotNull($plan->oreMix);
+        self::assertEqualsWithDelta([[self::COMPRESSED_VELDSPAR, 1, 100, 15.0, 120_000.0, SourcingSide::Structure]], $this->oreLinesOf($plan->oreMix->ores), self::DELTA);
+    }
+
+    public function testAMineralNeededInZeroQuantityBuysNothingFromAPricedOre(): void
+    {
+        $plan = $this->planAtStructure(0, oreStock: 100);
+
+        self::assertSame([null, 0], [$plan->unavailableReason, $plan->unpricedOreCount]);
+        self::assertNotNull($plan->oreMix);
+        self::assertSame([[], []], [$plan->oreMix->ores, $plan->oreMix->direct]);
+    }
+
+    public function testAnOreYieldingNothingOfAMineralIsSizedOnTheNextOneAndAnOreYieldingNothingAtAllIsIgnored(): void
+    {
+        $barren = new ReprocessableOre(self::COMPRESSED_PYROXERES, 'Compressed Pyroxeres', 100, self::SIMPLE_ORE_PROCESSING, [self::TRITANIUM => 0]);
+        $pyeriteOnly = new ReprocessableOre(self::COMPRESSED_SCORDITE, 'Compressed Scordite', 100, self::SIMPLE_ORE_PROCESSING, [self::TRITANIUM => 0, self::PYERITE => 10_000]);
+
+        $plan = $this->plan(
+            [$this->minerals(self::TRITANIUM, 90_000), $this->minerals(self::PYERITE, 12_000)],
+            ores: [$barren, $pyeriteOnly, $this->veldspar()],
+            yields: [self::SIMPLE_ORE_PROCESSING => 0.5],
+            jitaPrices: [self::TRITANIUM => 50.0, self::PYERITE => 60.0, self::COMPRESSED_VELDSPAR => 1_500.0, self::COMPRESSED_SCORDITE => 1_000.0, self::COMPRESSED_PYROXERES => 1.0],
+            volumes: self::WEIGHTLESS,
+        );
+
+        $mix = $plan->oreMix;
+        self::assertNotNull($mix);
+        self::assertSame([self::COMPRESSED_SCORDITE, self::COMPRESSED_VELDSPAR], array_map(static fn (OreMixOreLine $line): int => $line->typeId, $mix->ores));
+        self::assertSame(0, $plan->unpricedOreCount);
+    }
+
+    public function testAnEmptyBasketReportsNoUnpricedOreNorUnknownFamily(): void
+    {
+        $plan = $this->plan([], yields: [self::SIMPLE_ORE_PROCESSING => 0.75]);
+
+        self::assertSame([0, []], [$plan->unpricedOreCount, $plan->unknownFamilySkillTypeIds]);
+    }
+
+    public function testWithoutAnyKnownYieldNoUnpricedOreNorUnknownFamilyIsReported(): void
+    {
+        $plan = $this->plan([$this->minerals(self::TRITANIUM, 90_000)], yields: []);
+
+        self::assertSame([0, []], [$plan->unpricedOreCount, $plan->unknownFamilySkillTypeIds]);
+    }
+
+    public function testEveryUnknownFamilyIsReportedOnceInSkillOrderAndTheFollowingOresAreStillUsed(): void
+    {
+        $unknownCoherent = $this->pyroxeres(self::COHERENT_ORE_PROCESSING);
+        $unknownVariegated = new ReprocessableOre(self::COMPRESSED_SCORDITE, 'Compressed Scordite', 100, self::VARIEGATED_ORE_PROCESSING, [self::TRITANIUM => 20_000]);
+
+        $plan = $this->plan(
+            [$this->minerals(self::TRITANIUM, 90_000)],
+            ores: [$unknownVariegated, $unknownCoherent, $unknownCoherent, $this->veldspar()],
+        );
+
+        self::assertSame([self::COHERENT_ORE_PROCESSING, self::VARIEGATED_ORE_PROCESSING], $plan->unknownFamilySkillTypeIds);
+        self::assertNotNull($plan->oreMix);
+        self::assertSame([self::COMPRESSED_VELDSPAR], array_map(static fn (OreMixOreLine $line): int => $line->typeId, $plan->oreMix->ores));
+    }
+
+    public function testAnOreWithoutPriceDoesNotStopTheFollowingOresFromBeingUsed(): void
+    {
+        $plan = $this->plan(
+            [$this->minerals(self::TRITANIUM, 90_000)],
+            ores: [$this->pyroxeres(self::SIMPLE_ORE_PROCESSING), $this->veldspar()],
+        );
+
+        self::assertSame(1, $plan->unpricedOreCount);
+        self::assertNotNull($plan->oreMix);
+        self::assertSame([self::COMPRESSED_VELDSPAR], array_map(static fn (OreMixOreLine $line): int => $line->typeId, $plan->oreMix->ores));
+    }
+
+    public function testTwoOresAndTheirRefineryTaxAreAllCountedInTheCostAndVolumeOfTheOreMix(): void
+    {
+        $pyeriteOre = new ReprocessableOre(self::COMPRESSED_PYROXERES, 'Compressed Pyroxeres', 100, self::SIMPLE_ORE_PROCESSING, [self::PYERITE => 3]);
+
+        $plan = $this->plan(
+            [$this->minerals(self::TRITANIUM, 90_000), $this->minerals(self::PYERITE, 6)],
+            ores: [$this->veldspar(), $pyeriteOre],
+            jitaPrices: [self::TRITANIUM => 50.0, self::PYERITE => 9_000.0, self::COMPRESSED_VELDSPAR => 1_500.0, self::COMPRESSED_PYROXERES => 7.0],
+            volumes: [self::TRITANIUM => 0.01, self::PYERITE => 0.01, self::COMPRESSED_VELDSPAR => 0.15, self::COMPRESSED_PYROXERES => 0.2],
+            adjustedPrices: [self::TRITANIUM => 6.0, self::PYERITE => 10.0],
+            refineryTaxPercent: 5.0,
+        );
+
+        $mix = $plan->oreMix;
+        self::assertNotNull($mix);
+        self::assertEqualsWithDelta(
+            [[self::COMPRESSED_VELDSPAR, 3, 300, 45.0, 454_500.0, SourcingSide::Jita], [self::COMPRESSED_PYROXERES, 3, 300, 60.0, 8_100.0, SourcingSide::Jita]],
+            $this->oreLinesOf($mix->ores),
+            self::DELTA,
+        );
+        self::assertEqualsWithDelta(27_003.0, $mix->refineryTax->amount, self::DELTA);
+        self::assertEqualsWithDelta([489_603.0, 105.0], [$mix->deliveredCost->amount()->amount, $mix->volume], self::DELTA);
+    }
+
+    public function testEveryMineralWithoutAdjustedPriceIsReportedAsMissing(): void
+    {
+        $plan = $this->planOneLotOfScordite(pyeritePrice: 12.0, adjustedPrices: [], refineryTaxPercent: 5.0);
+
+        $mix = $plan->oreMix;
+        self::assertNotNull($mix);
+        self::assertContainsEquals(MissingData::adjustedPrice(self::TRITANIUM), $mix->deliveredCost->missingData);
+        self::assertContainsEquals(MissingData::adjustedPrice(self::PYERITE), $mix->deliveredCost->missingData);
+        self::assertNull($mix->refineryTax);
+    }
+
+    public function testAnOreStaysBoughtWhileItsPricePlusRefineryTaxIsBelowTheDirectPurchase(): void
+    {
+        $plan = $this->planOneLotOfScordite(pyeritePrice: 5.1001, adjustedPrices: [self::TRITANIUM => 6.0, self::PYERITE => 10.0], refineryTaxPercent: 5.0);
+
+        self::assertNotNull($plan->oreMix);
+        self::assertEqualsWithDelta([[self::COMPRESSED_SCORDITE, 1, 100, 0.0, 100_000.0, SourcingSide::Jita]], $this->oreLinesOf($plan->oreMix->ores), self::DELTA);
+        self::assertSame([], $plan->oreMix->direct);
+        self::assertEqualsWithDelta(105_500.0, $plan->oreMix->deliveredCost->amount()->amount, self::DELTA);
+    }
+
+    public function testAnOreIsNotBoughtOnceItsPricePlusRefineryTaxExceedsTheDirectPurchase(): void
+    {
+        $plan = $this->planOneLotOfScordite(pyeritePrice: 5.0999, adjustedPrices: [self::TRITANIUM => 6.0, self::PYERITE => 10.0], refineryTaxPercent: 5.0);
+
+        self::assertNotNull($plan->oreMix);
+        self::assertSame([], $plan->oreMix->ores);
+        self::assertEqualsWithDelta(
+            [[self::TRITANIUM, 10_000, 80_000.0, SourcingSide::Jita], [self::PYERITE, 5_000, 25_499.5, SourcingSide::Jita]],
+            $this->directLinesOf($plan->oreMix->direct),
+            self::DELTA,
+        );
+        self::assertEqualsWithDelta(105_499.5, $plan->oreMix->deliveredCost->amount()->amount, self::DELTA);
+    }
+
+    public function testWithoutRefineryTaxNothingIsAddedToThePriceOfAnOre(): void
+    {
+        $plan = $this->planOneLotOfScordite(pyeritePrice: 4.0001, adjustedPrices: [], refineryTaxPercent: null);
+
+        self::assertNotNull($plan->oreMix);
+        self::assertEqualsWithDelta([[self::COMPRESSED_SCORDITE, 1, 100, 0.0, 100_000.0, SourcingSide::Jita]], $this->oreLinesOf($plan->oreMix->ores), self::DELTA);
+        self::assertSame([], $plan->oreMix->direct);
+        self::assertEqualsWithDelta(100_000.0, $plan->oreMix->deliveredCost->amount()->amount, self::DELTA);
+    }
+
+    public function testSurplusLinesAreOrderedByTypeAndAWorthlessNetCostIsNeverNegative(): void
+    {
+        $plan = $this->plan(
+            [$this->minerals(self::PYERITE, 12_000), $this->minerals(self::TRITANIUM, 25_000)],
+            ores: [$this->scordite()],
+            yields: [self::SIMPLE_ORE_PROCESSING => 0.5],
+            jitaPrices: [self::TRITANIUM => 5.0, self::PYERITE => 12.0, self::COMPRESSED_SCORDITE => 1_000.0],
+            volumes: self::WEIGHTLESS,
+            buyPrices: [self::TRITANIUM => 400.0, self::PYERITE => 900.0],
+        );
+
+        $mix = $plan->oreMix;
+        self::assertNotNull($mix);
+        self::assertSame([self::TRITANIUM, self::PYERITE], array_map(static fn (OreMixSurplusLine $line): int => $line->typeId, $mix->surplus));
+        self::assertSame(0.0, $mix->indicativeNetCost->amount);
+    }
+
+    public function testAMineralWithoutKnownVolumeLeavesTheVolumeOfTheMineralsPlanUnknown(): void
+    {
+        $plan = $this->plan([$this->minerals(self::TRITANIUM, 90_000)], volumes: [self::COMPRESSED_VELDSPAR => 0.15]);
+
+        self::assertNull($plan->minerals->volume);
+    }
+
+    public function testNoAdjustedPriceIsLookedUpWithoutRefineryTax(): void
+    {
+        $adjustedPrices = new RecordingAdjustedPrices(new InMemoryAdjustedPrices([]));
+
+        $this->plan([$this->minerals(self::TRITANIUM, 90_000)], adjustedPricePort: $adjustedPrices);
+
+        self::assertSame([], $adjustedPrices->requests);
+    }
+
+    public function testAnOreIsBoughtFromAStructureMarketThatOnlyAcceptsAListOfTypes(): void
+    {
+        $plan = $this->plan(
+            [$this->minerals(self::TRITANIUM, 90_000)],
+            structureId: self::STRUCTURE_ID,
+            structureMarket: $this->listOnlyStructureMarket(new InMemoryStructureMarketPrices(
+                [self::STRUCTURE_ID => [self::COMPRESSED_VELDSPAR => 1_200.0]],
+                sellVolumesByStructureThenTypeId: [self::STRUCTURE_ID => [self::COMPRESSED_VELDSPAR => 300]],
+            )),
+        );
+
+        self::assertNotNull($plan->oreMix);
+        self::assertEqualsWithDelta([[self::COMPRESSED_VELDSPAR, 3, 300, 45.0, 360_000.0, SourcingSide::Structure]], $this->oreLinesOf($plan->oreMix->ores), self::DELTA);
+    }
+
+    private function planAtStructure(int $tritaniumQuantity, int $oreStock): OreMixPlan
+    {
+        return $this->plan(
+            [$this->minerals(self::TRITANIUM, $tritaniumQuantity)],
+            jitaPrices: [self::TRITANIUM => 5.0],
+            structureId: self::STRUCTURE_ID,
+            structureMarket: new InMemoryStructureMarketPrices(
+                [self::STRUCTURE_ID => [self::COMPRESSED_VELDSPAR => 1_200.0]],
+                sellVolumesByStructureThenTypeId: [self::STRUCTURE_ID => [self::COMPRESSED_VELDSPAR => $oreStock]],
+            ),
+        );
+    }
+
+    private function listOnlyStructureMarket(StructureMarketPrices $prices): StructureMarketPrices
+    {
+        return new class($prices) implements StructureMarketPrices {
+            public function __construct(private readonly StructureMarketPrices $prices)
+            {
+            }
+
+            public function isSynced(int $structureId): bool
+            {
+                return $this->prices->isSynced($structureId);
+            }
+
+            public function lastSyncOf(int $structureId): ?\DateTimeImmutable
+            {
+                return $this->prices->lastSyncOf($structureId);
+            }
+
+            public function unitPricesFor(int $structureId, array $typeIds): array
+            {
+                return $this->prices->unitPricesFor($structureId, array_is_list($typeIds) ? $typeIds : throw new \InvalidArgumentException('A list of typeIds is expected.'));
+            }
+
+            public function sellVolumesFor(int $structureId, array $typeIds): array
+            {
+                return $this->prices->sellVolumesFor($structureId, $typeIds);
+            }
+        };
+    }
+
+    private function planOneLotOfScordite(float $pyeritePrice, array $adjustedPrices, ?float $refineryTaxPercent): OreMixPlan
+    {
+        return $this->plan(
+            [$this->minerals(self::TRITANIUM, 10_000), $this->minerals(self::PYERITE, 5_000)],
+            ores: [$this->scordite()],
+            yields: [self::SIMPLE_ORE_PROCESSING => 0.5],
+            jitaPrices: [self::TRITANIUM => 8.0, self::PYERITE => $pyeritePrice, self::COMPRESSED_SCORDITE => 1_000.0],
+            volumes: self::WEIGHTLESS,
+            adjustedPrices: $adjustedPrices,
+            refineryTaxPercent: $refineryTaxPercent,
+        );
+    }
+
     private function plan(
         array $minerals,
         ?array $ores = null,
@@ -235,10 +511,13 @@ final class OreMixPlannerTest extends TestCase
         array $buyPrices = [],
         array $adjustedPrices = [],
         ?float $refineryTaxPercent = null,
+        ?AdjustedPrices $adjustedPricePort = null,
+        ?int $structureId = null,
+        ?StructureMarketPrices $structureMarket = null,
     ): OreMixPlan {
         $comparator = new MaterialSourcingComparator(
             new InMemoryMarketPrices($jitaPrices ?? [self::TRITANIUM => 5.0, self::COMPRESSED_VELDSPAR => 1_500.0]),
-            new InMemoryStructureMarketPrices(),
+            $structureMarket ?? new InMemoryStructureMarketPrices(),
             new InMemoryItemVolumes($volumes ?? [self::TRITANIUM => 0.01, self::COMPRESSED_VELDSPAR => 0.15]),
             new InMemoryJumpDistances(),
         );
@@ -246,14 +525,14 @@ final class OreMixPlannerTest extends TestCase
             $comparator,
             new InMemoryReprocessableOres($ores ?? [$this->veldspar()]),
             new InMemoryJitaBuyPrices($buyPrices),
-            new InMemoryAdjustedPrices($adjustedPrices),
+            $adjustedPricePort ?? new InMemoryAdjustedPrices($adjustedPrices),
         );
 
         return $planner->plan(
             $minerals,
-            null,
+            $structureId,
             new FavoriteSystems(self::WORKSHOP_SYSTEM_ID, null, new CourierHub(self::WORKSHOP_SYSTEM_ID, 100.0, 50.0)),
-            null,
+            null === $structureId ? null : self::WORKSHOP_SYSTEM_ID,
             $yields ?? [self::SIMPLE_ORE_PROCESSING => 0.75],
             $refineryTaxPercent,
         );
