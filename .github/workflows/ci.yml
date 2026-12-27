@@ -95,11 +95,13 @@ jobs:
         run: npm --prefix frontend test
 
   integration:
-    name: Integration
+    name: ${{ matrix.suite }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
+      fail-fast: false
       matrix:
+        suite: [Integration, Functional]
         postgres-version: ['16']
     services:
       postgres:
@@ -116,6 +118,9 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
+      TEST_WORKERS: '4'
+      JWT_PASSPHRASE: ci-placeholder
+      EVE_CALLBACK_URL: https://evetools.local/api/auth/eve/callback
       DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/eve_app?serverVersion=${{ matrix.postgres-version }}&charset=utf8
       ESI_TOKEN_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
       EVE_CLIENT_ID: placeholder
@@ -143,11 +148,19 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
 
-      - name: Create the test database (eve_app_test)
-        run: php bin/console doctrine:database:create
+      - name: Generate a throwaway JWT keypair
+        run: php bin/console lexik:jwt:generate-keypair
 
-      - name: Migrate the test database
-        run: php bin/console doctrine:migrations:migrate --no-interaction
+      - name: Create and migrate one test database per worker (eve_app_test1..N)
+        run: |
+          for token in $(seq 1 "$TEST_WORKERS"); do
+            TEST_TOKEN=$token php bin/console doctrine:database:create --quiet
+            TEST_TOKEN=$token php bin/console doctrine:migrations:migrate --no-interaction --quiet
+          done
 
-      - name: Integration test suite
-        run: php bin/phpunit --no-coverage --testsuite=Integration
+      - name: ${{ matrix.suite }} test suite
+        run: >-
+          php -d opcache.enable_cli=1 vendor/bin/paratest
+          --processes="$TEST_WORKERS" --no-coverage
+          --passthru-php="'-d' 'opcache.enable_cli=1'"
+          --testsuite=${{ matrix.suite }}

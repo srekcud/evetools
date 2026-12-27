@@ -8,7 +8,7 @@ git tag V0.14 && git push origin V0.14
         ▼
 Release (.github/workflows/release.yml)
   0. release-notes : RELEASE_NOTES.txt contient une section pour la version
-  1. ci       : suites Unit + Integration (ci.yml réutilisé)
+  1. ci       : suites Unit, Integration et Functional (ci.yml réutilisé)
   2. images   : base (pull, ou build + push si le tag n'existe pas) → app → proxy, push sur ghcr.io/srekcud/evetools-{app,proxy}:V0.14
   3. deploy   : environnement GitHub "production", ssh vers le serveur
   4. github-release : GitHub Release du tag, notes générées depuis le tag V* précédent (PR groupées par label, .github/release.yml)
