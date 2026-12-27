@@ -25,6 +25,7 @@ use App\Tests\Unit\Industry\Application\Double\InMemoryAdjustedPrices;
 use App\Tests\Unit\Industry\Application\Double\InMemoryItemVolumes;
 use App\Tests\Unit\Industry\Application\Double\InMemoryMarketPrices;
 use App\Tests\Unit\Industry\Application\Double\RecordingAdjustedPrices;
+use App\Tests\Unit\Industry\Application\Double\RecordingItemVolumes;
 use App\Tests\Unit\Industry\Application\Double\RecordingMarketPrices;
 use App\Tests\Unit\Industry\Application\Double\StructureTotalCostExample as Example;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -42,6 +43,7 @@ final class StructureTotalCostComparatorMemoryTest extends TestCase
 
     private RecordingMarketPrices $marketPrices;
     private RecordingAdjustedPrices $adjustedPrices;
+    private RecordingItemVolumes $itemVolumes;
 
     public function testSharingTheMemoryGivesTheSameBreakdownsAndValuesEachRecipeRunsAndMultiplierOnce(): void
     {
@@ -110,6 +112,47 @@ final class StructureTotalCostComparatorMemoryTest extends TestCase
         self::assertCount(2, $this->marketPrices->requests);
     }
 
+    public function testTransportedVolumeIsReadOncePerRecipeAndRunsWhateverTheStructure(): void
+    {
+        $cases = [
+            [Example::recipe(), 10, Example::structureC()],
+            [Example::recipe(), 10, Example::structureD()],
+            [Example::recipe(), 7, Example::structureC()],
+            [$this->otherRecipe(), 10, Example::structureD()],
+        ];
+        $expected = [];
+        $reference = $this->comparator();
+        foreach ($cases as [$recipe, $runs, $structure]) {
+            $expected[] = $this->breakdownOf($reference, $recipe, $runs, $structure);
+        }
+
+        $comparator = $this->comparator();
+        $memory = new StructureCostMemory();
+        $shared = [];
+        foreach ($cases as [$recipe, $runs, $structure]) {
+            $shared[] = $this->breakdownOf($comparator, $recipe, $runs, $structure, $memory);
+        }
+
+        self::assertEquals($expected, $shared);
+        self::assertSame([2000.0, 2000.0, 1400.0], [$shared[0]->transportedCubicMeters, $shared[1]->transportedCubicMeters, $shared[2]->transportedCubicMeters]);
+        self::assertCount(6, $this->itemVolumes->requests);
+    }
+
+    public function testMissingVolumeStaysUnknownForEveryStructureSharingTheMemory(): void
+    {
+        $comparator = $this->comparator();
+        $memory = new StructureCostMemory();
+        $recipe = new Recipe(Example::PRODUCT_TYPE_ID, ActivityKind::Manufacturing, new OutputPerRun(1), [new RecipeMaterial(999999, new Quantity(1))], new Runs(300), 3600);
+
+        $first = $this->breakdownOf($comparator, $recipe, 10, Example::structureC(), $memory);
+        $second = $this->breakdownOf($comparator, $recipe, 10, Example::structureD(), $memory);
+
+        self::assertEquals([MissingData::itemVolume(999999)], $first->transport->missingData);
+        self::assertEquals([MissingData::itemVolume(999999)], $second->transport->missingData);
+        self::assertNull($second->transportedCubicMeters);
+        self::assertSame(8, $second->jumps);
+    }
+
     private function structureWithRigReduction(string $id, float $reductionPercent): ProductionStructure
     {
         return new ProductionStructure(
@@ -135,17 +178,19 @@ final class StructureTotalCostComparatorMemoryTest extends TestCase
         $this->marketPrices = new RecordingMarketPrices(new InMemoryMarketPrices($unitPrices));
         $this->adjustedPrices = new RecordingAdjustedPrices(new InMemoryAdjustedPrices($unitPrices));
 
+        $this->itemVolumes = new RecordingItemVolumes(new InMemoryItemVolumes([
+            Example::MATERIAL_TYPE_ID => Example::MATERIAL_CUBIC_METERS,
+            Example::PRODUCT_TYPE_ID => Example::PRODUCT_CUBIC_METERS,
+            self::OTHER_MATERIAL_TYPE_ID => 0.2,
+            self::OTHER_PRODUCT_TYPE_ID => 150.0,
+        ]));
+
         return new StructureTotalCostComparator(
             $this->marketPrices,
             $this->adjustedPrices,
             Example::costIndices(),
             Example::jumpDistances(),
-            new InMemoryItemVolumes([
-                Example::MATERIAL_TYPE_ID => Example::MATERIAL_CUBIC_METERS,
-                Example::PRODUCT_TYPE_ID => Example::PRODUCT_CUBIC_METERS,
-                self::OTHER_MATERIAL_TYPE_ID => 0.2,
-                self::OTHER_PRODUCT_TYPE_ID => 150.0,
-            ]),
+            $this->itemVolumes,
         );
     }
 
