@@ -37,6 +37,11 @@ trait SeedsJitaOrderBooksAndCostIndices
         $this->saveInCache('structure_market.cache', 'jita_market_prices', $sellOrdersByTypeId);
     }
 
+    private function seedJitaBuyOrderBooks(array $buyOrdersByTypeId): void
+    {
+        $this->saveInCache('structure_market.cache', 'jita_market_buy_prices', $buyOrdersByTypeId);
+    }
+
     private function seedNoJitaSellOrderFor(int ...$typeIds): void
     {
         foreach ($typeIds as $typeId) {

@@ -127,6 +127,15 @@ services:
     App\Industry\Application\InventionSkillRequirements: '@App\Industry\Infrastructure\Sde\SdeInventionSkillRequirements'
     App\Industry\Application\IntermediateBuildCosts: '@App\Industry\Application\ProductionCostIntermediateBuildCosts'
     App\Industry\Application\JobInstallationCosts: '@App\Industry\Application\StructureComparatorJobInstallationCosts'
+    App\Industry\Application\ReprocessableOres: '@App\Industry\Infrastructure\Sde\SdeReprocessableOres'
+    App\Industry\Application\JitaBuyPrices: '@App\Industry\Infrastructure\Market\CachedJitaBuyPrices'
+    app.industry.cached_prices_material_sourcing_comparator:
+        class: App\Industry\Application\MaterialSourcingComparator
+        arguments:
+            $marketPrices: '@App\Industry\Infrastructure\Market\CachedJitaMarketPrices'
+    App\Industry\Application\OreMixPlanner:
+        arguments:
+            $comparator: '@app.industry.cached_prices_material_sourcing_comparator'
 
 when@test:
     services:
@@ -176,4 +185,10 @@ when@test:
             public: true
         App\Industry\Application\ShipProducts:
             alias: App\Industry\Infrastructure\Sde\SdeShipProducts
+            public: true
+        App\Industry\Application\ReprocessableOres:
+            alias: App\Industry\Infrastructure\Sde\SdeReprocessableOres
+            public: true
+        App\Industry\Application\JitaBuyPrices:
+            alias: App\Industry\Infrastructure\Market\CachedJitaBuyPrices
             public: true

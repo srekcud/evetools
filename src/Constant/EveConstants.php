@@ -36,4 +36,5 @@ final class EveConstants
     public const AUDIT_LOG_SECURE_CONTAINER_GROUP_ID = 448;
     public const FREIGHT_CONTAINER_GROUP_ID = 649;
     public const STATION_CONTAINER_TYPE_IDS = [17366, 17367, 17368];
+    public const MINERAL_GROUP_ID = 18;
 }
