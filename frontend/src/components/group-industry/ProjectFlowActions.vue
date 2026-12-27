@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import TodoPlaceGroup from '@/components/industry-todo/TodoPlaceGroup.vue'
+import type { AccessCheckFailure, AccessCheckState } from '@/stores/group-industry/placeActions'
 import type { PlacedAction } from '@/stores/group-industry/types'
 import { groupActionsByPlace } from '@/utils/todoPlaces'
 
@@ -9,10 +10,14 @@ const props = defineProps<{
   actions: PlacedAction[]
   loading: boolean
   error: string | null
+  canCheckAccess?: boolean
+  accessCheck?: AccessCheckState
+  accessCheckFailure?: AccessCheckFailure | null
 }>()
 
 const emit = defineEmits<{
   'select-action': [action: PlacedAction]
+  'check-access': []
 }>()
 
 const { t } = useI18n()
@@ -35,7 +40,11 @@ const isEmpty = computed(() => !props.loading && props.error === null && props.a
       :key="group.key"
       :group="group"
       project-scoped
+      :can-check-access="canCheckAccess"
+      :access-check="accessCheck"
+      :access-check-failure="accessCheckFailure"
       @select-action="emit('select-action', $event)"
+      @check-access="emit('check-access')"
     />
   </aside>
 </template>

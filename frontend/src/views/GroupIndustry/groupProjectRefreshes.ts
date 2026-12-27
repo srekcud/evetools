@@ -110,7 +110,7 @@ const FLOW_READS_BY_ACTION: Record<string, FlowRead[]> = {
   member_accepted: [],
   member_left: [],
   transfer_received: [],
-  structure_access_changed: [],
+  structure_access_changed: ['placeActions'],
 }
 
 export function flowReadsFor(actions: string[]): FlowRead[] {

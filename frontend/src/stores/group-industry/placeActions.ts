@@ -1,9 +1,13 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { apiRequest } from '@/services/api'
+import { ApiError, apiRequest } from '@/services/api'
 import type { PlacedAction } from './types'
 
 const ALL_PROJECTS_PATH = '/industry/place-actions'
+const COOLDOWN_STATUS = 429
+
+export type AccessCheckState = 'idle' | 'sending' | 'queued' | 'failed'
+export type AccessCheckFailure = 'cooldown' | 'failed'
 
 function projectPath(projectId: string): string {
   return `/industry/projects/${projectId}/place-actions`
@@ -15,6 +19,8 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
   const error = ref<string | null>(null)
   const openActionCount = ref<number | null>(null)
   const openActionCountFailed = ref(false)
+  const accessCheck = ref<AccessCheckState>('idle')
+  const accessCheckFailure = ref<AccessCheckFailure | null>(null)
   let latestRequest = 0
   let latestCountRequest = 0
   let heldPath: string | null = null
@@ -86,5 +92,35 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
     await load(projectPath(projectId))
   }
 
-  return { actions, loading, error, openActionCount, openActionCountFailed, fetchAll, fetchOfProject, fetchOpenActionCount }
+  async function requestAccessCheck(projectId: string): Promise<void> {
+    accessCheck.value = 'sending'
+    accessCheckFailure.value = null
+    try {
+      await apiRequest(`/industry/projects/${projectId}/structure-access/refresh`, { method: 'POST' })
+      accessCheck.value = 'queued'
+    } catch (e) {
+      accessCheck.value = 'failed'
+      accessCheckFailure.value = e instanceof ApiError && e.status === COOLDOWN_STATUS ? 'cooldown' : 'failed'
+    }
+  }
+
+  function finishAccessCheck(): void {
+    accessCheck.value = 'idle'
+    accessCheckFailure.value = null
+  }
+
+  return {
+    actions,
+    loading,
+    error,
+    openActionCount,
+    openActionCountFailed,
+    accessCheck,
+    accessCheckFailure,
+    fetchAll,
+    fetchOfProject,
+    fetchOpenActionCount,
+    requestAccessCheck,
+    finishAccessCheck,
+  }
 })
