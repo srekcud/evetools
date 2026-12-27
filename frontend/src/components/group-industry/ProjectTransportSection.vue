@@ -106,6 +106,8 @@ function productionText(line: ProjectTransportLegLine): string | null {
                 <span v-else data-unknown="true" class="font-sans italic text-slate-500">{{ t('common.unknownValue') }}</span>
               </span>
               <span class="flex flex-shrink-0 items-center gap-1 uppercase tracking-wider text-slate-400">
+                <span data-testid="transport-leg-line-source">{{ t(`groupIndustry.transportSection.sources.${line.source}`) }}</span>
+                <span aria-hidden="true">&middot;</span>
                 {{ t(`groupIndustry.companion.transport.states.${line.state}`) }}
                 <template v-if="line.state === 'in_production'">
                   <span v-if="productionText(line) !== null" class="font-mono normal-case">&middot; {{ productionText(line) }}</span>

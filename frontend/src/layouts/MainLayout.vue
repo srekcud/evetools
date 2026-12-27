@@ -13,6 +13,7 @@ import LoadingOverlay from '@/components/common/LoadingOverlay.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import CommandPalette from '@/components/common/CommandPalette.vue'
 import AccountMenu from '@/components/layout/AccountMenu.vue'
+import SidebarSupportLinks from '@/components/layout/SidebarSupportLinks.vue'
 import { useModuleLastPage } from '@/composables/useModuleLastPage'
 import { useHiddenModules } from '@/composables/useHiddenModules'
 import { useNavigationPending } from '@/composables/useNavigationPending'
@@ -297,7 +298,9 @@ const logout = async () => {
           </RouterLink>
         </nav>
 
-        <div class="px-4 py-3 border-t border-slate-800 shrink-0 flex items-center justify-between gap-3">
+        <SidebarSupportLinks />
+
+        <div class="px-4 py-3 shrink-0 flex items-center justify-between gap-3">
           <button
             type="button"
             class="text-xs text-slate-400 hover:text-cyan-300 transition-colors font-mono"

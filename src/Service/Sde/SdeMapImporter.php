@@ -324,11 +324,12 @@ class SdeMapImporter
         $this->clearTable('sde_sta_stations');
 
         $validSolarSystemIds = [];
-        $result = $this->getConnection()->executeQuery('SELECT solar_system_id, constellation_id, region_id FROM sde_map_solar_systems');
+        $result = $this->getConnection()->executeQuery('SELECT solar_system_id, constellation_id, region_id, solar_system_name FROM sde_map_solar_systems');
         while ($row = $result->fetchAssociative()) {
             $validSolarSystemIds[(int) $row['solar_system_id']] = [
                 'constellation_id' => (int) $row['constellation_id'],
                 'region_id' => (int) $row['region_id'],
+                'name' => (string) $row['solar_system_name'],
             ];
         }
 
@@ -337,12 +338,20 @@ class SdeMapImporter
         $connection = $this->getConnection();
         $batch = [];
 
+        $stations = [];
         foreach ($this->readJsonlFile('npcStations.jsonl') as $stationId => $station) {
-            $solarSystemId = (int) ($station['solarSystemID'] ?? 0);
-            if (!isset($validSolarSystemIds[$solarSystemId])) {
-                continue;
+            if (isset($validSolarSystemIds[(int) ($station['solarSystemID'] ?? 0)])) {
+                $stations[(int) $stationId] = $station;
             }
+        }
+        $names = NpcStationNames::of(
+            $stations,
+            array_map(static fn (array $system): string => $system['name'], $validSolarSystemIds),
+            $this->readJsonlFile(...),
+        );
 
+        foreach ($stations as $stationId => $station) {
+            $solarSystemId = (int) $station['solarSystemID'];
             $systemInfo = $validSolarSystemIds[$solarSystemId];
 
             $position = $station['position'] ?? [];
@@ -352,7 +361,7 @@ class SdeMapImporter
 
             $batch[] = [
                 'station_id' => (int) $stationId,
-                'station_name' => $this->getName($station),
+                'station_name' => $names->nameOf($stationId),
                 'solar_system_id' => $solarSystemId,
                 'constellation_id' => $systemInfo['constellation_id'],
                 'region_id' => $systemInfo['region_id'],

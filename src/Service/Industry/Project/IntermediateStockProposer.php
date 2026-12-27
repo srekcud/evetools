@@ -26,6 +26,7 @@ final readonly class IntermediateStockProposer
         private ChainRecipeIngredients $recipeIngredients,
         private PersonalStockReader $personalStock,
         private IndustryStructureConfigRepository $structureConfigRepository,
+        private ProjectContainerFulfillment $containerFulfillment,
     ) {
     }
 
@@ -68,9 +69,11 @@ final readonly class IntermediateStockProposer
             $ownerStructuresById[$structure->getId()->toRfc4122()] = $structure;
         }
 
+        $fulfillments = $this->containerFulfillment->of($project);
+
         $lines = [];
         foreach ($this->rankZeroComponentLines($bomLines) as $bomLine) {
-            $line = $this->lineOf($bomLine, $personalQuantities, $personalStock->locationsByTypeId, $ownerStructuresById, $containerQuantities, $approvedStock, $contributedBomItemIds);
+            $line = $this->lineOf($bomLine, $fulfillments, $personalQuantities, $personalStock->locationsByTypeId, $ownerStructuresById, $containerQuantities, $approvedStock, $contributedBomItemIds);
             if (null !== $line) {
                 $lines[] = $line;
             }
@@ -91,6 +94,7 @@ final readonly class IntermediateStockProposer
      */
     private function lineOf(
         IndustryProjectBomLine $bomLine,
+        ProjectLineFulfillments $fulfillments,
         array $personalQuantities,
         array $personalLocations,
         array $ownerStructuresById,
@@ -98,7 +102,7 @@ final readonly class IntermediateStockProposer
         array $approvedStock,
         array $contributedBomItemIds,
     ): ?IntermediateStockProposalLine {
-        $remainingQuantity = $bomLine->getRemainingQuantity();
+        $remainingQuantity = $fulfillments->remainingOf($bomLine);
         $bomItemId = $bomLine->getId()->toRfc4122();
         if (0 === $remainingQuantity || $bomLine->isCoveredByStock() || \in_array($bomItemId, $contributedBomItemIds, true)) {
             return null;
@@ -108,7 +112,9 @@ final readonly class IntermediateStockProposer
         $personalQuantity = self::quantityOf($personalQuantities, $typeId);
         $containerQuantity = null === $containerQuantities ? null : self::quantityOf($containerQuantities, $typeId);
         $stockQuantity = max(0, $personalQuantity + (int) $containerQuantity - self::quantityOf($approvedStock, $typeId));
-        $proposedQuantity = min($stockQuantity, $remainingQuantity);
+        $requiredQuantity = $fulfillments->requiredOf($bomLine);
+        $declarableQuantity = min(max(0, $requiredQuantity - $bomLine->getFulfilledQuantity()), $bomLine->getRemainingQuantity());
+        $proposedQuantity = min($stockQuantity, $declarableQuantity);
         if (0 === $proposedQuantity) {
             return null;
         }
@@ -119,7 +125,7 @@ final readonly class IntermediateStockProposer
             $bomItemId,
             $typeId,
             $bomLine->getTypeName(),
-            $bomLine->getRequiredQuantity(),
+            $requiredQuantity,
             $remainingQuantity,
             $personalQuantity,
             $containerQuantity,

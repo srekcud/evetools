@@ -133,6 +133,18 @@ final class JobMatchPlannerCandidateSelectionTest extends TestCase
         ])], $plan->unassignedJobs);
     }
 
+    public function testAJobWithoutBlueprintLocationIsNotClaimedByAnotherProjectContainer(): void
+    {
+        $older = new CandidateProject('project-older', new \DateTimeImmutable('2026-01-10 09:00:00'));
+        $containerOwner = new CandidateProject('project-newer', new \DateTimeImmutable('2026-02-20 17:30:00'), containerItemIds: ['']);
+        $job = new CandidateJob(7_365_001, 5, self::INSTALLER);
+
+        $plan = JobMatchPlanner::plan([$older, $containerOwner], [new CandidateLine('line-older', 'project-older', 10)], [$job], [new EligiblePair(7_365_001, 'line-older')]);
+
+        self::assertEquals([new JobAssignment(7_365_001, 'line-older', [])], $plan->assignments);
+        self::assertSame([], $plan->unassignedJobs);
+    }
+
     private function everyPair(array $jobs, array $lines): array
     {
         $pairs = [];

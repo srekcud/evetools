@@ -36,6 +36,7 @@ R8. **Pas de réduction** (chiffres persistés, comportement actuel) si le conta
 R9. **Surfaces** (une seule source, `ProjectContainerFulfillment`, une fois par requête) :
 - `GET /industry/projects/{id}/bom` : `requiredQuantity`, `runs`, `estimatedTotal`, `fulfilledQuantity`, `remainingQuantity`, `fulfillmentPercent`, `isFulfilled`, `freeQuantity`, `unclaimedQuantity`, `unclaimedValue`. Aucun champ ajouté, front inchangé (D6).
 - Cockpit du projet (`ProjectCockpitInputFactory`) : `CockpitBomLine` reçoit requis et runs nets, runs comptés plafonnés aux runs nets. Les compteurs de phase et la prochaine action suivent.
+- `GET /industry/projects/{id}/intermediate-stock-proposal` (« Use my stock », #708, #1829) : mêmes chiffres nets. `demandQuantity` = requis net, `remainingQuantity` = reste net (`remainingOf`). Une ligne sans reste net n'est pas listée. `proposedQuantity` = min(stock disponible, requis net − `fulfilledQuantity` persisté, reste persisté) : la quantité déclarée reste le stock total (R3 prend le maximum, jamais la somme), et `submit` refuse au-delà du reste persisté. Le garde `OwnStockSupplyGuard` suit la même proposition.
 - `GET /material-sourcing`, actions placées `SourceMaterialActions`, et `LaunchJobActions` (runs à lancer = runs nets − runs comptés).
 
 ## Exemples (golden SDE, `BuildsProjectServiceOnGoldenSde`)
@@ -55,6 +56,15 @@ Projet solo : Fernite Carbide (FC), final, 10 runs, ME 10, TE 20, sans structure
 | 9 | FA 600, 2 runs FA actifs | 2 / 1 000, fourni 600, 0 à lancer | 200, fourni 200 (consommé) | 2 / 90 | reste 400 = runs actifs ; 10 HFB consommés par les jobs FA comptent (R2), demande HFB 75 |
 | 10 | FA 300, apport FA 300 approuvé | 4 / 1 100 | 400 | 3 / 120 | max(300, 300) : pas de double compte |
 | 11 | FA 1 000, container illisible | 5 / 1 000 | 500 | 3 / 120 | R8 |
+
+Proposition « Use my stock » (#1829), BOM persistée brute, FA requis 1 000 :
+
+| Container | Personnel | Ligne FA listée | reste / proposé |
+|---|---|---|---|
+| 1 000 | 500 | non (reste 0) | — |
+| 300 | 0 | oui | 800 / 300 |
+| 300 | 500 | oui | 800 / 800 |
+| 600 | 100 | oui | 400 / 700 |
 
 Cas de l'issue (Produit ← Intermédiaire ← Brut) : lignes 2 (couvert, 0 run, Brut 0) et 3 (partiel, `ceil(reste / sortie)`).
 
