@@ -25,6 +25,7 @@ const { getTimerInfo, getTimerColorClasses } = usePlanetaryTimers(computed(() =>
 
 const timer = computed(() => getTimerInfo(props.progress.endsAt))
 const colors = computed(() => getTimerColorClasses(timer.value.status))
+const timerLabel = computed(() => (timer.value.status === 'expired' ? t('pi.colony.factoryInputsUsedUp') : timer.value.formatted))
 </script>
 
 <template>
@@ -35,7 +36,7 @@ const colors = computed(() => getTimerColorClasses(timer.value.status))
         data-testid="pi-factory-timer"
         :class="['font-mono-tech text-sm', colors.text, timer.status === 'expired' ? 'font-bold' : '']"
       >
-        {{ timer.formatted }}
+        {{ timerLabel }}
       </span>
       <PiTimerSoonMark :label="timer.statusLabel" />
     </div>

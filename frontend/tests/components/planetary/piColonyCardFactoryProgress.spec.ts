@@ -77,7 +77,7 @@ describe('PiColonyCard factory colony', () => {
   it('names the final product with its stock and the products still to make', () => {
     const wrapper = mountCard(FACTORY_COLONY)
 
-    expect(wrapper.find(FACTORY_PROGRESS).text()).toContain('Coolant: 5 in stock, 50 left to make')
+    expect(wrapper.find(FACTORY_PROGRESS).text()).toContain('Coolant: 5 on the planet at the last view, 50 left to make')
   })
 
   it('keeps the no-extractor label on a colony without factory progress', () => {
@@ -87,13 +87,13 @@ describe('PiColonyCard factory colony', () => {
     expect(wrapper.text()).toContain('No extractors')
   })
 
-  it('shows an expired timer once the stock is used up', () => {
+  it('shows the used-up inputs label instead of the extractor expired timer once the stock is used up', () => {
     const wrapper = mountCard({
       ...FACTORY_COLONY,
       factoryProgress: { ...present(FACTORY_COLONY.factoryProgress), maxProducts: 0, remainingSeconds: 0, endsAt: NOW.toISOString() },
     })
 
-    expect(wrapper.find(FACTORY_TIMER).text()).toBe('EXPIRED')
+    expect(wrapper.find(FACTORY_TIMER).text()).toBe('Inputs used up')
   })
 
   it('shows the autonomy in days and the refill date of a factory colony', () => {

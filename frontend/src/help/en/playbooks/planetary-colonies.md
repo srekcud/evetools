@@ -46,7 +46,7 @@ Colonies are grouped by character. A card shows the planet and its type, the sys
 - Closed card: a single timer, the nearest expiry of **all the colony's extractors, expired ones included**. A colony with an expired extractor therefore shows a red timer even if the others are running. Click the card: the header switches to one timer per extractor.
 - Colors: green beyond the threshold, amber below it, red at expiry.
 - The "STALE" badge flags a colony read more than an hour ago. With a sync every 30 minutes, a read has been missed (see step 1).
-- A colony with no extractor but with factories (a "factory colony") runs on an imported stock. Its timer is how long that stock will last, with "N in stock, M left to make" of the final product. It starts from the last read.
+- A colony with no extractor but with factories (a "factory colony") runs on an imported stock. Its timer is how long that stock will last, with "N on the planet at the last view, M left to make" of the final product. It starts from the last read. When the inputs are used up it shows "Inputs used up" ("EXPIRED" stays reserved for extractors).
 - With no extractor and no recognized factory: "No extractors".
 
 Open card:
