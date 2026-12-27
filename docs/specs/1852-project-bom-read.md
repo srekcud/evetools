@@ -13,7 +13,7 @@
 ## Règles
 
 1. La réponse ne change pas : mêmes lignes, mêmes champs, mêmes valeurs, mêmes achats, jobs liés et noms de blueprint.
-2. Les achats et les jobs liés de toutes les lignes du projet sont chargés en un nombre de requêtes indépendant du nombre de lignes (`ProjectBomProvider`, avant toute lecture des lignes par `ProjectContainerFulfillment`).
+2. Les achats, les jobs liés et les marques de toutes les lignes du projet sont chargés en un nombre de requêtes indépendant du nombre de lignes (`ProjectBomProvider`, avant toute lecture des lignes par `ProjectContainerFulfillment`).
 3. Les blueprints des lignes à fabriquer sont résolus en une requête par activité (manufacturing, reaction), quel que soit le nombre de produits : `IndustryActivityProductRepository`, nouvelle méthode « blueprint type id par produit ».
 4. Choix du blueprint inchangé : plusieurs blueprints pour un produit, la plus grande quantité produite gagne, et un warning est journalisé avec produit, activité, nombre et quantité retenue.
 5. Un produit sans blueprint reste sans nom (clé absente).

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Industry\Project;
 
-use App\Entity\Sde\IndustryActivityProduct;
 use App\Entity\Sde\InvType;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\InvTypeRepository;
@@ -99,13 +98,14 @@ final class ChainBlueprintNamesTest extends TestCase
     private function names(): ChainBlueprintNames
     {
         $products = $this->createStub(IndustryActivityProductRepository::class);
-        $products->method('findBlueprintForProduct')->willReturnCallback(
-            fn (int $productTypeId, int $activityId): ?IndustryActivityProduct => match ([$productTypeId, $activityId]) {
-                [self::ISHTAR, self::MANUFACTURING_ACTIVITY] => $this->producer(self::ISHTAR_BLUEPRINT, self::MANUFACTURING_ACTIVITY, self::ISHTAR),
-                [self::NOCXIUM_ATOMS, self::REACTION_ACTIVITY] => $this->producer(self::NOCXIUM_FORMULA, self::REACTION_ACTIVITY, self::NOCXIUM_ATOMS),
-                [self::HAMMERHEAD_II, self::MANUFACTURING_ACTIVITY] => $this->producer(self::HAMMERHEAD_II_BLUEPRINT, self::MANUFACTURING_ACTIVITY, self::HAMMERHEAD_II),
-                default => null,
-            },
+        $products->method('findBlueprintTypeIdsByProduct')->willReturnCallback(
+            static fn (array $productTypeIds, int $activityId): array => array_intersect_key(
+                match ($activityId) {
+                    self::MANUFACTURING_ACTIVITY => [self::ISHTAR => self::ISHTAR_BLUEPRINT, self::HAMMERHEAD_II => self::HAMMERHEAD_II_BLUEPRINT],
+                    self::REACTION_ACTIVITY => [self::NOCXIUM_ATOMS => self::NOCXIUM_FORMULA],
+                },
+                array_flip($productTypeIds),
+            ),
         );
 
         $types = $this->createStub(InvTypeRepository::class);
@@ -128,15 +128,6 @@ final class ChainBlueprintNamesTest extends TestCase
         );
 
         return new ChainBlueprintNames(new PlanningBlueprintNames($products, $types));
-    }
-
-    private function producer(int $blueprintTypeId, int $activityId, int $productTypeId): IndustryActivityProduct
-    {
-        return (new IndustryActivityProduct())
-            ->setTypeId($blueprintTypeId)
-            ->setActivityId($activityId)
-            ->setProductTypeId($productTypeId)
-            ->setQuantity(1);
     }
 
     private function node(string $id, string $stage, ?string $activity, ?int $typeId): ProjectChainNode

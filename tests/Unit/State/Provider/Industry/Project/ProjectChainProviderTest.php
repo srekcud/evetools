@@ -579,12 +579,14 @@ final class ProjectChainProviderTest extends TestCase
     private function blueprintNames(): ChainBlueprintNames
     {
         $products = $this->createStub(IndustryActivityProductRepository::class);
-        $products->method('findBlueprintForProduct')->willReturnCallback(
-            static fn (int $productTypeId, int $activityId): ?IndustryActivityProduct => match ([$productTypeId, $activityId]) {
-                [self::ISHTAR, 1] => (new IndustryActivityProduct())->setTypeId(12_006)->setActivityId(1)->setProductTypeId(self::ISHTAR)->setQuantity(1),
-                [self::NOCXIUM_ATOMS, 11] => (new IndustryActivityProduct())->setTypeId(46_170)->setActivityId(11)->setProductTypeId(self::NOCXIUM_ATOMS)->setQuantity(1),
-                default => null,
-            },
+        $products->method('findBlueprintTypeIdsByProduct')->willReturnCallback(
+            static fn (array $productTypeIds, int $activityId): array => array_intersect_key(
+                match ($activityId) {
+                    1 => [self::ISHTAR => 12_006],
+                    11 => [self::NOCXIUM_ATOMS => 46_170],
+                },
+                array_flip($productTypeIds),
+            ),
         );
         $types = $this->createStub(InvTypeRepository::class);
         $types->method('findByTypeIds')->willReturnCallback(

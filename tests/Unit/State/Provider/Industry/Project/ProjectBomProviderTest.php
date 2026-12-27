@@ -1046,12 +1046,14 @@ class ProjectBomProviderTest extends TestCase
     private function blueprintNames(): PlanningBlueprintNames
     {
         $products = $this->createStub(IndustryActivityProductRepository::class);
-        $products->method('findBlueprintForProduct')->willReturnCallback(
-            static fn (int $productTypeId, int $activityId): ?IndustryActivityProduct => match ([$productTypeId, $activityId]) {
-                [self::FEROX, 1] => (new IndustryActivityProduct())->setTypeId(16_228)->setActivityId(1)->setProductTypeId(self::FEROX)->setQuantity(1),
-                [self::NOCXIUM_ATOMS, 11] => (new IndustryActivityProduct())->setTypeId(46_170)->setActivityId(11)->setProductTypeId(self::NOCXIUM_ATOMS)->setQuantity(1),
-                default => null,
-            },
+        $products->method('findBlueprintTypeIdsByProduct')->willReturnCallback(
+            static fn (array $productTypeIds, int $activityId): array => array_intersect_key(
+                match ($activityId) {
+                    1 => [self::FEROX => 16_228],
+                    11 => [self::NOCXIUM_ATOMS => 46_170],
+                },
+                array_flip($productTypeIds),
+            ),
         );
         $types = $this->createStub(InvTypeRepository::class);
         $types->method('findByTypeIds')->willReturnCallback(
