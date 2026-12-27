@@ -78,7 +78,10 @@ final readonly class StructureTotalCostComparator
             return new StructureCostBreakdown($materials, $installation, Cost::unknown(MissingData::jumpRoute()), null, null);
         }
 
-        $cubicMeters = $this->transportedCubicMeters($recipe, $referenceRuns);
+        $cubicMeters = $memory->transportedCubicMetersOf(
+            self::jobKeyOf($recipe, $referenceRuns),
+            fn (): float|Cost => $this->transportedCubicMeters($recipe, $referenceRuns),
+        );
         if ($cubicMeters instanceof Cost) {
             return new StructureCostBreakdown($materials, $installation, $cubicMeters, null, $jumps);
         }
