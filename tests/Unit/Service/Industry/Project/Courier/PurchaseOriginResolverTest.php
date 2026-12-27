@@ -14,6 +14,7 @@ use App\Repository\CachedStructureRepository;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Repository\Sde\StaStationRepository;
 use App\Service\Industry\Project\Courier\PurchaseOriginResolver;
+use App\Service\Industry\Project\StructureAccess\StructureIds;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -32,7 +33,7 @@ final class PurchaseOriginResolverTest extends TestCase
     private const int CACHED_AND_CONFIGURED_STRUCTURE = 1_035_466_700_002;
     private const int UNRESOLVED_CACHED_STRUCTURE = 1_035_466_700_003;
     private const int UNKNOWN_STRUCTURE = 1_035_466_999_999;
-    private const int FIRST_STRUCTURE_ID = 1_000_000_000;
+    private const int LAST_STATION_ID = StructureIds::FIRST_STRUCTURE_ID - 1;
 
     private PurchaseOriginResolver $resolver;
 
@@ -40,16 +41,18 @@ final class PurchaseOriginResolverTest extends TestCase
     {
         $stationRepository = $this->createStub(StaStationRepository::class);
         $stationRepository->method('findByStationId')->willReturnCallback(
-            fn (int $stationId): ?StaStation => self::AMARR_STATION === $stationId
-                ? (new StaStation())->setStationId($stationId)->setSolarSystem((new MapSolarSystem())->setSolarSystemId(self::AMARR_SOLAR_SYSTEM_ID))
-                : null,
+            fn (int $stationId): ?StaStation => match ($stationId) {
+                self::AMARR_STATION => (new StaStation())->setStationId($stationId)->setSolarSystem((new MapSolarSystem())->setSolarSystemId(self::AMARR_SOLAR_SYSTEM_ID)),
+                self::LAST_STATION_ID => (new StaStation())->setStationId($stationId)->setSolarSystem((new MapSolarSystem())->setSolarSystemId(self::RENS_SOLAR_SYSTEM_ID)),
+                default => null,
+            },
         );
         $cachedStructureRepository = $this->createStub(CachedStructureRepository::class);
         $cachedStructureRepository->method('findByStructureId')->willReturnCallback(
             static fn (int $structureId): ?CachedStructure => match ($structureId) {
                 self::CACHED_STRUCTURE => (new CachedStructure())->setStructureId($structureId)->setSolarSystemId(self::AMARR_SOLAR_SYSTEM_ID),
                 self::CACHED_AND_CONFIGURED_STRUCTURE => (new CachedStructure())->setStructureId($structureId)->setSolarSystemId(self::HEK_SOLAR_SYSTEM_ID),
-                self::FIRST_STRUCTURE_ID => (new CachedStructure())->setStructureId($structureId)->setSolarSystemId(self::HEK_SOLAR_SYSTEM_ID),
+                StructureIds::FIRST_STRUCTURE_ID => (new CachedStructure())->setStructureId($structureId)->setSolarSystemId(self::HEK_SOLAR_SYSTEM_ID),
                 self::UNRESOLVED_CACHED_STRUCTURE => (new CachedStructure())->setStructureId($structureId)->setSolarSystemId(null),
                 default => null,
             },
@@ -102,7 +105,12 @@ final class PurchaseOriginResolverTest extends TestCase
 
     public function testTheFirstStructureIdIsResolvedAsAStructureNotAStation(): void
     {
-        self::assertSame(self::HEK_SOLAR_SYSTEM_ID, $this->resolver->solarSystemIdOf($this->purchaseAt(self::FIRST_STRUCTURE_ID)));
+        self::assertSame(self::HEK_SOLAR_SYSTEM_ID, $this->resolver->solarSystemIdOf($this->purchaseAt(StructureIds::FIRST_STRUCTURE_ID)));
+    }
+
+    public function testTheLastIdBelowTheFirstStructureIdIsResolvedAsAStation(): void
+    {
+        self::assertSame(self::RENS_SOLAR_SYSTEM_ID, $this->resolver->solarSystemIdOf($this->purchaseAt(self::LAST_STATION_ID)));
     }
 
     public function testAManualPurchaseWithoutTransactionIsAnUnknownOrigin(): void
