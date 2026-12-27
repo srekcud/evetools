@@ -1166,7 +1166,8 @@
     "colony": {
       "unknown": "Unknown",
       "noExtractors": "No extractors",
-      "factoryProgress": "{product}: {stocked} in stock, {max} left to make",
+      "factoryProgress": "{product}: {stocked} on the planet at the last view, {max} left to make",
+      "factoryInputsUsedUp": "Inputs used up",
       "factoryAutonomy": "Factory autonomy {days} d (all storage), refill by {date}",
       "stale": "STALE",
       "noDetail": "No details available for this colony. Sync to load installation data.",

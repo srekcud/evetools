@@ -46,7 +46,7 @@ Les colonies sont groupées par personnage. Une carte montre la planète et son 
 - Carte fermée : un seul minuteur, celui de l'échéance la plus proche **de tous les extracteurs de la colonie, expirés compris**. Une colonie dont un extracteur est expiré affiche donc un minuteur rouge même si les autres tournent. Cliquez sur la carte : l'en-tête passe à un minuteur par extracteur.
 - Couleurs : vert au-delà du seuil, ambre en dessous, rouge à l'expiration.
 - Le badge « OBSOLETE » signale une colonie lue il y a plus d'une heure. Avec une synchro toutes les 30 minutes, c'est qu'une lecture a manqué (voir l'étape 1).
-- Une colonie sans extracteur mais avec des usines (« planète usine ») tourne sur un stock importé. Son minuteur est le temps que durera ce stock, avec « N en stock, M encore fabricables » du produit final. Il part de la dernière lecture.
+- Une colonie sans extracteur mais avec des usines (« planète usine ») tourne sur un stock importé. Son minuteur est le temps que durera ce stock, avec « N sur la planète à la dernière vue, M encore fabricables » du produit final. Il part de la dernière lecture. Quand les entrées sont épuisées, il affiche « Entrées épuisées » (le « EXPIRÉ » reste réservé aux extracteurs).
 - Sans extracteur ni usine reconnue : « Aucun extracteur ».
 
 Carte ouverte :

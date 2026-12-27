@@ -1166,7 +1166,8 @@
     "colony": {
       "unknown": "Inconnu",
       "noExtractors": "Aucun extracteur",
-      "factoryProgress": "{product} : {stocked} en stock, {max} encore fabricables",
+      "factoryProgress": "{product} : {stocked} sur la planète à la dernière vue, {max} encore fabricables",
+      "factoryInputsUsedUp": "Entrées épuisées",
       "factoryAutonomy": "Autonomie de l'usine {days} j (tous stockages), recharge avant le {date}",
       "stale": "OBSOLÈTE",
       "noDetail": "Aucun détail disponible pour cette colonie. Synchronisez pour charger les données des installations.",
