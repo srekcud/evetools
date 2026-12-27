@@ -83,6 +83,14 @@ beforeEach(() => {
 })
 
 describe('IndustryTodo view', () => {
+  it('counts identical launch lines once in the summary while the project count stays', async () => {
+    const copies = Array.from({ length: 15 }, (_, index) => placedAction({ id: `copy-${index}`, code: 'launch_job', place: AZBEL_PLACE, typeId: 33_816, typeName: 'Fenrir', quantity: 1 }))
+    const wrapper = await mountWith([...copies, SOURCE_ZYDRINE_50_AT_JITA])
+
+    expect(squashed(wrapper.text())).toContain('2 actions across 1 project')
+    expect(wrapper.findAll('[data-testid="todo-action"]')).toHaveLength(2)
+  })
+
   it('marks the to do page as current, shows the loading state, then reads the actions of every project once', async () => {
     const pending = deferred<unknown>()
     vi.mocked(apiRequest).mockReturnValue(pending.promise as never)

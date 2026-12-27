@@ -7,6 +7,7 @@ import TodoPlaceGroup from '@/components/industry-todo/TodoPlaceGroup.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import { useGroupPlaceActionsStore } from '@/stores/group-industry/placeActions'
 import { useSyncStore } from '@/stores/sync'
+import { openActionRowCount } from '@/utils/identicalActions'
 import { groupActionsByPlace } from '@/utils/todoPlaces'
 
 const { t } = useI18n()
@@ -19,7 +20,7 @@ const hasActions = computed(() => placeActionsStore.actions.length > 0)
 const isLoadingFirstRead = computed(() => placeActionsStore.loading && !hasActions.value)
 const isEmpty = computed(() => !placeActionsStore.loading && placeActionsStore.error === null && !hasActions.value)
 const summary = computed(() => t('industryTodo.summary', {
-  actions: t('industryTodo.actionsCount', placeActionsStore.actions.length),
+  actions: t('industryTodo.actionsCount', openActionRowCount(placeActionsStore.actions)),
   projects: t('industryTodo.projectsCount', projectCount.value),
 }))
 
