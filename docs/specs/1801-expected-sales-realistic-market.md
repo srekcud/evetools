@@ -1,6 +1,6 @@
 # #1801 — Expected sales on a market the product sells on in a reasonable time
 
-Circuit `m`, mode nuit : décisions prises sur la recommandation prudente du lancement. **Front seulement** : la Bande ISK (`projectIskBand.ts`, `ProjectIskBand.vue`) calcule ses cellules depuis `SellForecast` (`GET /industry/projects/{projectId}/sell-forecast`), aucun endpoint ni migration. Montant affiché modifié : technicité 2 au moins (niveau 3 ici, code Industry).
+Circuit `m`, mode nuit : décisions prises sur la recommandation prudente du lancement. **Première PR (#1812), front seulement** : la Bande ISK (`projectIskBand.ts`, `ProjectIskBand.vue`) calcule ses cellules depuis `SellForecast` (`GET /industry/projects/{projectId}/sell-forecast`), aucun endpoint ni migration. **Seconde PR (R7 à R10)** : la même règle côté PHP pour le profit prévisionnel de l'Atelier, sans endpoint ni migration. Montant affiché modifié : technicité 2 au moins (niveau 3 ici, code Industry).
 
 ## Contexte
 
@@ -31,12 +31,22 @@ R6. Seuls les projets avec structure de vente et prévision en attente de ventes
 | 450 j | inconnu | pas de bascule, avertissement #1715 |
 | 450 j | 12 j, revenu net Jita inconnu | pas de bascule |
 
+R7. N = 3 confirmé par Sylvain (2026-12-27) et la même règle s'applique au profit prévisionnel de l'Atelier (`IndustryWorkshopProjectsProvider::profitOf`, `ViewerProfitShare::forecastOf`). Constat avant la PR : l'Atelier lisait Jita seul (`ProjectSellForecast::forecast(…, onJitaOnly: true)`, #570), donc la tuile divergeait de la bande dans l'autre sens (bande sur la structure quand elle n'est pas lente, Atelier toujours sur Jita).
+
+R8. Une seule règle côté PHP, `ExpectedSaleMarket` (service pur) : `SLOW_SALE_DAYS_THRESHOLD = 14` et `SLOW_SALE_JITA_RATIO = 3`, mêmes noms et mêmes valeurs que `projectIskBand.ts`, figés par un test qui lit le fichier front. `sellsOnJita(SellForecast)` est vrai sans structure de vente, ou quand le plus long `daysToSell` de la structure (valeurs connues) est supérieur à 14, à `3 × jitaDays` (strict), avec `jitaDays` (plus long `daysToSell` connu de Jita) et `jitaNetRevenue` connus. Sinon la structure.
+
+R9. Le profit prévisionnel de l'Atelier = revenu net du marché retenu (`ExpectedSaleMarket::netRevenueOf`) − coût du reste à produire − coût engagé. Revenu de la structure inconnu quand elle est retenue : `awaiting_sales` sans montant, jamais le revenu de Jita en repli. Projet sans structure de vente : Jita, comme avant.
+
+R10. Exemples (plancher 14 j, N = 3) : structure 450 j / Jita 12 j → Jita ; 36 j / 12 j → structure ; 30 j / 40 j → structure ; 450 j / Jita inconnu → structure ; 450 j / 12 j sans revenu net Jita → structure ; sans structure → Jita.
+
 ## Hors périmètre
 
-Le profit prévu de l'Atelier (`IndustryWorkshopProjectsProvider`, calcul côté serveur) : même règle à appliquer côté PHP dans une issue séparée, sinon la tuile de l'Atelier et la bande divergent. Carte `SellForecastCard`, onglet Finances, aide.
+Carte `SellForecastCard`, onglet Finances, aide.
 
 ## Décisions
 
 D1. N = 3 et plancher de 14 jours conservé (une structure de 6 jours contre 1 jour à Jita ne bascule pas).
 D2. Bascule décidée sur le délai le plus long des produits de chaque marché, comme l'avertissement #1715.
-D3. L'Atelier n'est pas modifié cette nuit (backend séparé) : l'écart est noté à Sylvain.
+D3. (remplacée) l'Atelier suit la même règle côté PHP, décision de Sylvain du 2026-12-27 (R7 à R10).
+D4. Le calcul reste dupliqué PHP et front (deux contextes d'exécution), figé par un test de parité sur les deux constantes plutôt qu'une constante exposée par l'API.
+D5. L'Atelier lit désormais le carnet de la structure de vente des projets qui en ont une (lecture en cache du comparateur de marchés, comme `sell-forecast`) : surcoût noté, à mesurer.

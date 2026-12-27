@@ -44,12 +44,14 @@ final class ViewerProfitShare
      */
     public static function forecastOf(DistributionResult $distribution, SellForecast $forecast): array
     {
-        if ($forecast->jitaNetRevenue === null || $forecast->remainingCost === null || $distribution->totalProjectCost === null) {
+        $netRevenue = ExpectedSaleMarket::netRevenueOf($forecast);
+
+        if ($netRevenue === null || $forecast->remainingCost === null || $distribution->totalProjectCost === null) {
             return ['amount' => null, 'status' => self::AWAITING_SALES];
         }
 
         return [
-            'amount' => $forecast->jitaNetRevenue - $forecast->remainingCost - $distribution->totalProjectCost,
+            'amount' => $netRevenue - $forecast->remainingCost - $distribution->totalProjectCost,
             'status' => self::FORECAST,
         ];
     }
