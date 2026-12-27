@@ -10,9 +10,12 @@ use App\Repository\CachedAssetRepository;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Service\Industry\Project\ChainRecipeIngredients;
+use App\Service\Industry\Project\ContainerStockState;
 use App\Service\Industry\Project\IntermediateStockProposer;
 use App\Service\Industry\Project\OwnStockSupplyGuard;
+use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\ProjectContainerService;
+use App\Service\Industry\Project\ProjectLineFulfillments;
 use App\Tests\Unit\Service\Industry\Project\InMemoryChainRecipeIngredients;
 
 trait BuildsOwnStockSupplyGuard
@@ -37,6 +40,9 @@ trait BuildsOwnStockSupplyGuard
         $structureConfigRepository = $this->createStub(IndustryStructureConfigRepository::class);
         $structureConfigRepository->method('findByUser')->willReturn([]);
 
+        $containerFulfillment = $this->createStub(ProjectContainerFulfillment::class);
+        $containerFulfillment->method('of')->willReturn(new ProjectLineFulfillments(ContainerStockState::None));
+
         return new OwnStockSupplyGuard(new IntermediateStockProposer(
             $assetRepository,
             $this->createStub(ProjectContainerService::class),
@@ -44,6 +50,7 @@ trait BuildsOwnStockSupplyGuard
             $chainRecipeIngredients,
             $this->personalStockReaderOn($assetRepository),
             $structureConfigRepository,
+            $containerFulfillment,
         ));
     }
 }

@@ -12,9 +12,12 @@ use App\Repository\CachedAssetRepository;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Service\Industry\Project\ChainRecipeIngredients;
+use App\Service\Industry\Project\ContainerStockState;
 use App\Service\Industry\Project\IntermediateStockProposal;
 use App\Service\Industry\Project\IntermediateStockProposer;
+use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\ProjectContainerService;
+use App\Service\Industry\Project\ProjectLineFulfillments;
 use App\Tests\Unit\Service\Industry\Stock\StagesCorporationAssets;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -59,6 +62,9 @@ final class IntermediateStockProposerPersonalStockContainersTest extends TestCas
         $structureConfigRepository = $this->createStub(IndustryStructureConfigRepository::class);
         $structureConfigRepository->method('findByUser')->willReturn([]);
 
+        $containerFulfillment = $this->createStub(ProjectContainerFulfillment::class);
+        $containerFulfillment->method('of')->willReturn(new ProjectLineFulfillments(ContainerStockState::None));
+
         $this->proposer = new IntermediateStockProposer(
             $assetRepository,
             $this->createStub(ProjectContainerService::class),
@@ -66,6 +72,7 @@ final class IntermediateStockProposerPersonalStockContainersTest extends TestCas
             $chainRecipeIngredients,
             $this->personalStockReader,
             $structureConfigRepository,
+            $containerFulfillment,
         );
     }
 
