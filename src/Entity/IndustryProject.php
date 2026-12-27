@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Enum\ContributionStatus;
+use App\Enum\MineralPlan;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
@@ -88,6 +89,9 @@ class IndustryProject
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $sellStructureName = null;
+
+    #[ORM\Column(type: 'string', length: 20, nullable: true)]
+    private ?string $mineralPlan = null;
 
     #[ORM\Column(type: 'boolean', options: ['default' => true])]
     private bool $private = true;
@@ -198,6 +202,18 @@ class IndustryProject
     public function getSellStructureName(): ?string
     {
         return $this->sellStructureName;
+    }
+
+    public function getMineralPlan(): MineralPlan
+    {
+        return null === $this->mineralPlan ? MineralPlan::Minerals : MineralPlan::from($this->mineralPlan);
+    }
+
+    public function setMineralPlan(MineralPlan $mineralPlan): static
+    {
+        $this->mineralPlan = $mineralPlan->value;
+
+        return $this;
     }
 
     public function setSellStructure(?int $id, ?string $name): static

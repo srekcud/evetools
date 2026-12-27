@@ -215,6 +215,25 @@ class InvTypeRepository extends ServiceEntityRepository
     }
 
     /**
+     * @return list<InvType>
+     */
+    public function findPublishedCompressedOresWithLotSize(): array
+    {
+        return $this->createQueryBuilder('t')
+            ->innerJoin('t.group', 'g')
+            ->innerJoin('g.category', 'c')
+            ->where('t.published = :published')
+            ->andWhere('c.categoryId = :asteroidCategoryId')
+            ->andWhere('t.typeName LIKE :compressedTypeNamePattern')
+            ->andWhere('t.portionSize IS NOT NULL')
+            ->setParameter('published', true)
+            ->setParameter('asteroidCategoryId', self::ASTEROID_CATEGORY_ID)
+            ->setParameter('compressedTypeNamePattern', self::COMPRESSED_TYPE_NAME_PATTERN)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * @return list<array{typeId: int, typeName: string}>
      */
     public function findOreProcessingSkills(): array

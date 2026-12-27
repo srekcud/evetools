@@ -6,6 +6,7 @@ namespace App\Service\Mining;
 
 use App\Entity\ReprocessingProfile;
 use App\Enum\ReprocessingFailure;
+use App\Repository\Sde\InvTypeRepository;
 use Psr\Clock\ClockInterface;
 
 final readonly class ReprocessingProfileRecalculator
@@ -13,6 +14,7 @@ final readonly class ReprocessingProfileRecalculator
     public function __construct(
         private ReprocessingSkillLevelReader $skillLevelReader,
         private ReprocessingYieldCalculator $yieldCalculator,
+        private InvTypeRepository $invTypeRepository,
         private ClockInterface $clock,
     ) {
     }
@@ -27,6 +29,7 @@ final readonly class ReprocessingProfileRecalculator
                 ->setReprocessingLevel(null)
                 ->setReprocessingEfficiencyLevel(null)
                 ->setOreProcessingLevel(null)
+                ->setOreProcessingLevels(null)
                 ->setReprocessYield(null)
                 ->setFailure($levels);
 
@@ -39,6 +42,7 @@ final readonly class ReprocessingProfileRecalculator
             ->setReprocessingLevel($levels->reprocessing)
             ->setReprocessingEfficiencyLevel($levels->reprocessingEfficiency)
             ->setOreProcessingLevel($oreProcessingLevel)
+            ->setOreProcessingLevels($this->oreProcessingLevelsOf($levels))
             ->setReprocessYield($this->yieldCalculator->calculate(
                 $levels->reprocessing,
                 $levels->reprocessingEfficiency,
@@ -49,5 +53,18 @@ final readonly class ReprocessingProfileRecalculator
                 $profile->getImplantPercent(),
             ))
             ->setFailure(null);
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function oreProcessingLevelsOf(ReprocessingSkillLevels $levels): array
+    {
+        $oreProcessingLevels = [];
+        foreach ($this->invTypeRepository->findOreProcessingSkills() as $skill) {
+            $oreProcessingLevels[$skill['typeId']] = $levels->oreProcessing($skill['typeId']);
+        }
+
+        return $oreProcessingLevels;
     }
 }
