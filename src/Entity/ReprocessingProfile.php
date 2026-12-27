@@ -55,6 +55,12 @@ class ReprocessingProfile
     #[ORM\Column(type: 'smallint', nullable: true)]
     private ?int $oreProcessingLevel = null;
 
+    /**
+     * @var array<int, int>|null
+     */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $oreProcessingLevels = null;
+
     #[ORM\Column(type: 'float', nullable: true)]
     private ?float $reprocessYield = null;
 
@@ -185,6 +191,24 @@ class ReprocessingProfile
     public function setOreProcessingLevel(?int $oreProcessingLevel): static
     {
         $this->oreProcessingLevel = $oreProcessingLevel;
+
+        return $this;
+    }
+
+    /**
+     * @return array<int, int>|null
+     */
+    public function getOreProcessingLevels(): ?array
+    {
+        return $this->oreProcessingLevels;
+    }
+
+    /**
+     * @param array<int, int>|null $oreProcessingLevels
+     */
+    public function setOreProcessingLevels(?array $oreProcessingLevels): static
+    {
+        $this->oreProcessingLevels = $oreProcessingLevels;
 
         return $this;
     }
