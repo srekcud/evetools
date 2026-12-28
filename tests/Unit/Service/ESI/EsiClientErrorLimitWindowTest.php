@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Service\ESI;
 
 use App\Service\ESI\EsiClient;
+use App\Service\ESI\EsiErrorBudget;
 use App\Service\ESI\TokenManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -17,7 +18,7 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 #[CoversClass(EsiClient::class)]
 final class EsiClientErrorLimitWindowTest extends TestCase
 {
-    private const int CRITICAL_REMAIN = 5;
+    private const int CRITICAL_REMAIN = EsiErrorBudget::CRITICAL_BELOW - 1;
     private const int WINDOW_SECONDS = 30;
     private const int AFTER_WINDOW_SECONDS = 31;
     private const int INSIDE_WINDOW_SECONDS = 10;
@@ -41,16 +42,16 @@ final class EsiClientErrorLimitWindowTest extends TestCase
         self::assertEquals($before, $this->clock->now());
     }
 
-    public function testACriticalBudgetStillInsideItsWindowPausesTheNextCall(): void
+    public function testACriticalBudgetStillInsideItsWindowPausesTheNextCallForTheRestOfTheWindowOnly(): void
     {
         $esiClient = $this->esiClient([$this->response(self::CRITICAL_REMAIN, self::WINDOW_SECONDS), $this->response(100, 0)]);
         $esiClient->get('/status/');
         $this->clock->sleep(self::INSIDE_WINDOW_SECONDS);
-        $before = $this->clock->now();
+        $before = (float) $this->clock->now()->format('U.u');
 
         $esiClient->get('/status/');
 
-        self::assertGreaterThan($before, $this->clock->now());
+        self::assertEqualsWithDelta(self::WINDOW_SECONDS - self::INSIDE_WINDOW_SECONDS, (float) $this->clock->now()->format('U.u') - $before, 0.5);
     }
 
     /**
