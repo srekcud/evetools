@@ -1,6 +1,6 @@
 {
     frankenphp {
-        num_threads 8
+        num_threads 1
     }
     auto_https off
 }
@@ -36,7 +36,13 @@
     encode zstd gzip
 
     # PHP server handles everything else
-    php_server
+    php_server {
+        worker {
+            file /app/public/index.php
+            num 8
+            env FRANKENPHP_LOOP_MAX 500
+        }
+    }
 
     log {
         output stdout
