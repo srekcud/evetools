@@ -491,7 +491,9 @@ const STRUCTURE_ACCESS_CHANGED_ACTION = 'structure_access_changed'
 
 const { isFlashing: projectUpdated, flash: flashProject } = useFlash()
 
-useCoalescedGroupProjectEvents(
+const PROJECT_SYNC_ACTION = 'industry_project_synced'
+
+const { enqueue: enqueueProjectChange } = useCoalescedGroupProjectEvents(
   () => projectId.value,
   (actions) => {
     if (actions.includes(STRUCTURE_ACCESS_CHANGED_ACTION)) placeActionsStore.finishAccessCheck()
@@ -505,13 +507,7 @@ useCoalescedGroupProjectEvents(
 watch(
   () => syncStore.getSyncProgress('industry-project'),
   (progress) => {
-    if (progress?.data?.projectId !== projectId.value) return
-    Promise.all([
-      refreshGroupProject.bom(projectId.value),
-      refreshGroupProject.projectDetail(projectId.value),
-      refreshGroupProject.cockpit(projectId.value),
-      ...refreshFlow(projectId.value),
-    ]).then(flashProject)
+    if (progress?.data?.projectId === projectId.value) enqueueProjectChange(PROJECT_SYNC_ACTION)
   },
 )
 

@@ -120,8 +120,8 @@ describe('group project detail linked job completion', () => {
     useSyncStore().syncStatus['industry-project'] = linkedJobProgress(PROJECT_ID)
     await flushPromises()
 
-    expect(detailFetch).toHaveBeenCalledWith(PROJECT_ID)
-    expect(bomFetch).toHaveBeenCalledWith(PROJECT_ID)
+    expect(detailFetch).toHaveBeenCalledWith(PROJECT_ID, { fresh: true })
+    expect(bomFetch).toHaveBeenCalledWith(PROJECT_ID, { fresh: true })
   })
 
   it('does not reload when the completed job belongs to another project', async () => {

@@ -37,15 +37,15 @@ const tabs = computed<ModuleTab[]>(() => industryPages
     count: page.id === TODO_TAB_ID ? todoCount.value : undefined,
   })))
 
-function refreshCount(): void {
+function readCount(read: () => Promise<void>): void {
   if (props.active !== TODO_TAB_ID) {
-    void placeActionsStore.fetchOpenActionCount()
+    void read()
   }
 }
 
-onMounted(refreshCount)
+onMounted(() => readCount(placeActionsStore.fetchOpenActionCount))
 
-watch(() => syncStore.getSyncProgress('industry-project'), refreshCount)
+watch(() => syncStore.getSyncProgress('industry-project'), () => readCount(placeActionsStore.refreshOpenActionCount))
 </script>
 
 <template>

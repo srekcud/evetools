@@ -11,6 +11,7 @@ import {
   mountCockpitDetail,
   nextAction,
   nyxProject,
+  PROJECT_ID,
   PROJECT_PATH,
   route,
   sectionToggleSelector,
@@ -108,5 +109,29 @@ describe('group project detail refreshed by the realtime events', () => {
     await flushPromises()
 
     expect({ afterBurst, afterWindow: callsTo(COCKPIT_PATH) - cockpitAtMount }).toEqual({ afterBurst: 1, afterWindow: 2 })
+  })
+
+  it('reads the page once more, not once per signal, when job matching reports progress and events after a status change', async () => {
+    await mountTeamProject()
+    const bomAtMount = callsTo(BOM_PATH)
+
+    publish('status_changed')
+    await flushPromises()
+    const afterStatusChange = callsTo(BOM_PATH) - bomAtMount
+    useSyncStore().syncStatus['industry-project'] = {
+      syncType: 'industry-project',
+      status: 'notification' as never,
+      progress: null,
+      message: 'Nyx job delivered',
+      data: { projectId: PROJECT_ID },
+      timestamp: '2026-11-21T09:00:01+00:00',
+    }
+    await flushPromises()
+    publish('jobs_detected')
+    await flushPromises()
+    await vi.advanceTimersByTimeAsync(GROUP_PROJECT_EVENT_COALESCE_MS)
+    await flushPromises()
+
+    expect({ afterStatusChange, total: callsTo(BOM_PATH) - bomAtMount }).toEqual({ afterStatusChange: 1, total: 2 })
   })
 })

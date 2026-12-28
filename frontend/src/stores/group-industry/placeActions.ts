@@ -24,6 +24,8 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
   const accessCheckFailure = ref<AccessCheckFailure | null>(null)
   let latestRequest = 0
   let latestCountRequest = 0
+  let runningCountRead: Promise<void> | null = null
+  let countChangedSinceRead = false
   let heldPath: string | null = null
 
   async function readActions(path: string): Promise<PlacedAction[]> {
@@ -34,7 +36,26 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
     return read
   }
 
-  async function fetchOpenActionCount(): Promise<void> {
+  function fetchOpenActionCount(): Promise<void> {
+    runningCountRead ??= readOpenActionCountUntilCurrent().finally(() => {
+      runningCountRead = null
+    })
+    return runningCountRead
+  }
+
+  function refreshOpenActionCount(): Promise<void> {
+    countChangedSinceRead = runningCountRead !== null
+    return fetchOpenActionCount()
+  }
+
+  async function readOpenActionCountUntilCurrent(): Promise<void> {
+    do {
+      countChangedSinceRead = false
+      await readOpenActionCount()
+    } while (countChangedSinceRead)
+  }
+
+  async function readOpenActionCount(): Promise<void> {
     const request = ++latestCountRequest
     try {
       const read = await readActions(ALL_PROJECTS_PATH)
@@ -121,6 +142,7 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
     fetchAll,
     fetchOfProject,
     fetchOpenActionCount,
+    refreshOpenActionCount,
     requestAccessCheck,
     finishAccessCheck,
   }
