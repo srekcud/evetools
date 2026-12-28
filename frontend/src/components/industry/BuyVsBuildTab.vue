@@ -23,7 +23,7 @@ const { t } = useI18n()
 const uid = useId()
 const scannerStore = useScannerStore()
 const industryStore = useIndustryStore()
-const { formatIsk, formatNumber } = useFormatters()
+const { formatIsk, formatNumber, formatCost, formatMargin } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
 const { typeNameLabel } = useTypeNames()
 
@@ -226,18 +226,8 @@ function compareKnownFirstDescending(a: number | null, b: number | null): number
   return b - a
 }
 
-function formatKnownIsk(amount: number | null): string {
-  return amount == null ? t('industry.inventionUnknown.label') : formatIsk(amount)
-}
-
 function formatKnownPercent(percent: number | null): string {
   return percent == null ? '' : `(${percent.toFixed(1)}%)`
-}
-
-function formatMargin(percent: number | null): string {
-  if (percent == null) return t('industry.inventionUnknown.label')
-  const sign = percent >= 0 ? '+' : ''
-  return `${sign}${percent.toFixed(1)}%`
 }
 
 function stageBadgeClasses(stage: string): string {
@@ -414,7 +404,7 @@ const SUMMARY_LIST_LIMIT = 5
           <div class="flex items-center gap-6">
             <div class="text-right">
               <p class="text-xs text-slate-500 uppercase tracking-wider">{{ t('industry.scanner.buyVsBuild.totalProductionCost') }}</p>
-              <p class="text-lg font-mono text-slate-100 font-semibold">{{ formatKnownIsk(result.totalProductionCost) }}</p>
+              <p class="text-lg font-mono text-slate-100 font-semibold">{{ formatCost(result.totalProductionCost) }}</p>
               <div><PriceSourceBadge :source="result.priceSources?.materials" /></div>
             </div>
             <div class="w-px h-10 bg-slate-700"></div>
@@ -556,7 +546,7 @@ const SUMMARY_LIST_LIMIT = 5
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
                     {{ t('industry.scanner.buyVsBuild.buildCost') }}
                   </p>
-                  <p class="text-lg font-mono text-slate-100 font-semibold mb-2">{{ formatKnownIsk(comp.buildCost) }}</p>
+                  <p class="text-lg font-mono text-slate-100 font-semibold mb-2">{{ formatCost(comp.buildCost) }}</p>
                   <div class="-mt-1 mb-2"><PriceSourceBadge :source="comp.priceSources?.build" /></div>
                   <div class="space-y-1 text-table-cell">
                     <div
@@ -565,11 +555,11 @@ const SUMMARY_LIST_LIMIT = 5
                       class="flex justify-between text-slate-400"
                     >
                       <span class="truncate mr-2">{{ typeNameLabel(mat.typeName, mat.typeId) }}</span>
-                      <span class="font-mono text-slate-300 shrink-0">{{ formatKnownIsk(mat.totalPrice) }}</span>
+                      <span class="font-mono text-slate-300 shrink-0">{{ formatCost(mat.totalPrice) }}</span>
                     </div>
                     <div class="border-t border-slate-700 pt-1 flex justify-between text-slate-500">
                       <span>{{ t('industry.scanner.buyVsBuild.jobInstall') }}</span>
-                      <span class="font-mono text-slate-400">{{ formatKnownIsk(comp.buildJobInstallCost) }}</span>
+                      <span class="font-mono text-slate-400">{{ formatCost(comp.buildJobInstallCost) }}</span>
                     </div>
                   </div>
                 </div>
@@ -624,11 +614,11 @@ const SUMMARY_LIST_LIMIT = 5
                       </template>
                       <template v-else-if="comp.verdict === 'loss'">
                         {{ t('industry.scanner.buyVsBuild.verdictLoss') }}
-                        <span class="font-mono font-semibold">({{ formatKnownIsk(absoluteAmount(comp.savings)) }})</span>
+                        <span class="font-mono font-semibold">({{ formatCost(absoluteAmount(comp.savings)) }})</span>
                       </template>
                       <template v-else>
                         {{ t('industry.scanner.buyVsBuild.save') }}
-                        <span class="font-mono font-semibold">{{ formatKnownIsk(absoluteAmount(comp.savings)) }}</span>
+                        <span class="font-mono font-semibold">{{ formatCost(absoluteAmount(comp.savings)) }}</span>
                         <span class="opacity-60">{{ formatKnownPercent(comp.savingsPercent) }}</span>
                       </template>
                     </span>
@@ -701,7 +691,7 @@ const SUMMARY_LIST_LIMIT = 5
                 </svg>
                 <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">{{ t('industry.scanner.buyVsBuild.buildEverything') }}</p>
               </div>
-              <p class="text-2xl font-mono text-slate-100 font-bold mb-1">{{ formatKnownIsk(result.buildAllCost) }}</p>
+              <p class="text-2xl font-mono text-slate-100 font-bold mb-1">{{ formatCost(result.buildAllCost) }}</p>
               <p class="text-xs text-slate-500">{{ t('industry.scanner.buyVsBuild.iskTotalProduction') }}</p>
             </div>
             <!-- Buy All -->
@@ -712,7 +702,7 @@ const SUMMARY_LIST_LIMIT = 5
                 </svg>
                 <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">{{ t('industry.scanner.buyVsBuild.buyEverything') }}</p>
               </div>
-              <p class="text-2xl font-mono text-slate-100 font-bold mb-1">{{ formatKnownIsk(result.buyAllCost) }}</p>
+              <p class="text-2xl font-mono text-slate-100 font-bold mb-1">{{ formatCost(result.buyAllCost) }}</p>
               <p class="text-xs text-slate-500">{{ t('industry.scanner.buyVsBuild.iskTotalMarket') }}</p>
             </div>
             <!-- Optimal Mix -->
@@ -723,7 +713,7 @@ const SUMMARY_LIST_LIMIT = 5
                 </svg>
                 <p class="text-xs text-cyan-400 uppercase tracking-wider font-semibold">{{ hasOverrides ? t('industry.scanner.buyVsBuild.yourMix') : t('industry.scanner.buyVsBuild.optimalMix') }}</p>
               </div>
-              <p class="text-2xl font-mono text-cyan-400 font-bold mb-1">{{ formatKnownIsk(computedOptimalMixCost) }}</p>
+              <p class="text-2xl font-mono text-cyan-400 font-bold mb-1">{{ formatCost(computedOptimalMixCost) }}</p>
               <p class="text-xs text-slate-500">{{ t('industry.scanner.buyVsBuild.iskOptimized') }}</p>
             </div>
           </div>
@@ -741,14 +731,14 @@ const SUMMARY_LIST_LIMIT = 5
                   <p class="text-sm text-slate-200 font-semibold">{{ t('industry.scanner.buyVsBuild.optimalSaves') }}</p>
                   <p class="text-xs text-slate-500">
                     {{ t('industry.scanner.buyVsBuild.vsBuildAll') }}:
-                    <span class="text-emerald-400 font-mono">{{ formatKnownIsk(savingsVsBuildAll.amount) }} {{ formatKnownPercent(savingsVsBuildAll.percent) }}</span>
+                    <span class="text-emerald-400 font-mono">{{ formatCost(savingsVsBuildAll.amount) }} {{ formatKnownPercent(savingsVsBuildAll.percent) }}</span>
                     &middot;
                     {{ t('industry.scanner.buyVsBuild.vsBuyAll') }}:
-                    <span class="text-emerald-400 font-mono">{{ formatKnownIsk(savingsVsBuyAll.amount) }} {{ formatKnownPercent(savingsVsBuyAll.percent) }}</span>
+                    <span class="text-emerald-400 font-mono">{{ formatCost(savingsVsBuyAll.amount) }} {{ formatKnownPercent(savingsVsBuyAll.percent) }}</span>
                   </p>
                 </div>
               </div>
-              <p class="text-3xl font-mono text-emerald-400 font-bold">{{ formatKnownIsk(savingsVsBuyAll.amount) }}</p>
+              <p class="text-3xl font-mono text-emerald-400 font-bold">{{ formatCost(savingsVsBuyAll.amount) }}</p>
             </div>
           </div>
 
@@ -775,7 +765,7 @@ const SUMMARY_LIST_LIMIT = 5
                     </div>
                     <span class="text-sm text-slate-300 truncate">{{ typeNameLabel(comp.typeName, comp.typeId) }}</span>
                   </div>
-                  <span class="text-table-cell font-mono text-emerald-400 shrink-0">{{ comp.savings == null ? formatKnownIsk(null) : `-${formatIsk(comp.savings)}` }}</span>
+                  <span class="text-table-cell font-mono text-emerald-400 shrink-0">{{ comp.savings == null ? formatCost(null) : `-${formatIsk(comp.savings)}` }}</span>
                 </div>
                 <div v-if="buildList.length > SUMMARY_LIST_LIMIT" class="flex items-center justify-between text-slate-500">
                   <span class="text-table-cell">+{{ buildList.length - SUMMARY_LIST_LIMIT }} {{ t('industry.scanner.buyVsBuild.more') }}</span>
@@ -783,7 +773,7 @@ const SUMMARY_LIST_LIMIT = 5
               </div>
               <div class="border-t border-slate-700 pt-2 mt-3 flex justify-between">
                 <span class="text-xs text-slate-500 uppercase tracking-wider">{{ t('industry.scanner.buyVsBuild.totalSavings') }}</span>
-                <span class="text-sm font-mono text-emerald-400 font-bold">{{ formatKnownIsk(buildTotalSavings) }}</span>
+                <span class="text-sm font-mono text-emerald-400 font-bold">{{ formatCost(buildTotalSavings) }}</span>
               </div>
             </div>
 
@@ -810,7 +800,7 @@ const SUMMARY_LIST_LIMIT = 5
                   </div>
                   <div class="flex items-center gap-2 shrink-0">
                     <span v-if="comp.verdict === 'loss'" class="text-xs px-1.5 py-0.5 rounded-sm bg-red-500/10 text-red-400">{{ t('industry.scanner.buyVsBuild.loss') }}</span>
-                    <span class="text-table-cell font-mono" :class="comp.verdict === 'loss' ? 'text-red-400' : 'text-amber-400'">{{ comp.savings == null ? formatKnownIsk(null) : `-${formatIsk(Math.abs(comp.savings))}` }}</span>
+                    <span class="text-table-cell font-mono" :class="comp.verdict === 'loss' ? 'text-red-400' : 'text-amber-400'">{{ comp.savings == null ? formatCost(null) : `-${formatIsk(Math.abs(comp.savings))}` }}</span>
                   </div>
                 </div>
                 <div v-if="buyList.length > SUMMARY_LIST_LIMIT" class="flex items-center justify-between text-slate-500">
@@ -819,7 +809,7 @@ const SUMMARY_LIST_LIMIT = 5
               </div>
               <div class="border-t border-slate-700 pt-2 mt-3 flex justify-between">
                 <span class="text-xs text-slate-500 uppercase tracking-wider">{{ t('industry.scanner.buyVsBuild.totalSavings') }}</span>
-                <span class="text-sm font-mono text-amber-400 font-bold">{{ formatKnownIsk(buyTotalSavings) }}</span>
+                <span class="text-sm font-mono text-amber-400 font-bold">{{ formatCost(buyTotalSavings) }}</span>
               </div>
             </div>
           </div>

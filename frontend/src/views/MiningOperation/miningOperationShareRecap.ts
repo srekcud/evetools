@@ -1,6 +1,7 @@
 import { formatIskShort } from '@/composables/useIskParser'
 import type { MiningOperation, MiningOperationLedger, MiningOperationValuation } from '@/stores/miningOperation'
-import { formatEveClock, formatEveDateTime, formatDuration } from '@/views/MiningOperation/miningOperationTime'
+import { formatEveClock, formatEveDateTime } from '@/views/MiningOperation/miningOperationTime'
+import { formatDuration } from '@/utils/formatDuration'
 import { missingTypeNames } from '@/views/MiningOperation/miningOperationValuation'
 
 const TOP_ORES_COUNT = 3
@@ -95,7 +96,7 @@ export function shareRecapLines(recap: ShareRecap, basis: string, t: Translate):
       : t('miningOperation.shareRecap.text.iskPerHour', { value: formatIskShort(Math.round(recap.iskPerHour)) }),
     recap.durationSeconds === null
       ? t('miningOperation.shareRecap.text.durationUnknown')
-      : t('miningOperation.shareRecap.text.duration', { duration: formatDuration(recap.durationSeconds) }),
+      : t('miningOperation.shareRecap.text.duration', { duration: formatDuration(recap.durationSeconds, { style: 'clock' }) }),
     t('miningOperation.shareRecap.text.participants', { count: recap.participantsCount }),
   ]
   if (recap.sitesCount !== null && recap.sitesCount > 0) {

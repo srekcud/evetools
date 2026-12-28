@@ -11,6 +11,7 @@ import { summarizeAssetSafetyLocations, summarizeAssetSafetyVolumes } from '@/ut
 import { useAuthStore } from '@/stores/auth'
 import { useSyncStore } from '@/stores/sync'
 import { usePilotName } from '@/composables/usePilotName'
+import { useFormatters } from '@/composables/useFormatters'
 import { ApiError, apiRequest, carriesServerMessage } from '@/services/api'
 import { SYNC_EVENT_TIMEOUT_MS } from '@/constants/syncConstants'
 import { ASSET_SEARCH_DEBOUNCE_MS, ASSET_SEARCH_MIN_LENGTH, AUTO_EXPAND_MAX_LOCATIONS, COLLAPSE_LOCATIONS_ROW_THRESHOLD, SEARCH_REVEAL_CONTAINER_LIMIT } from '@/constants/assetsConstants'
@@ -67,6 +68,7 @@ import { formatEveClock } from '@/views/MiningOperation/miningOperationTime'
 const AssetDistributionChart = defineAsyncComponent(() => import('@/components/assets/AssetDistributionChart.vue'))
 
 const { t } = useI18n()
+const { formatDate } = useFormatters()
 const route = useRoute()
 const router = useRouter()
 const { pilotName } = usePilotName()
@@ -883,16 +885,6 @@ async function refreshAssets() {
   }
 }
 
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
-}
-
 function clearFilters() {
   selectedSolarSystem.value = ''
   selectedLocation.value = ''
@@ -1024,7 +1016,7 @@ watch([selectedCharacterId, viewMode], (_current, previous) => {
               </div>
               <p v-if="visibility?.updatedAt" class="text-xs text-slate-500 mt-1">
                 {{ t('assets.visibility.configuredBy', { name: pilotName(visibility.configuredByName) }) }}
-                <span> &mdash; {{ formatDate(visibility.updatedAt) }}</span>
+                <span> &mdash; {{ formatDate(visibility.updatedAt, { withTime: true }) }}</span>
               </p>
             </div>
           </div>

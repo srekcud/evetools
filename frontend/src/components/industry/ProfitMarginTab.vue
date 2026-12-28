@@ -32,7 +32,7 @@ const props = defineProps<{
 const { t } = useI18n()
 const uid = useId()
 const store = useIndustryStore()
-const { formatIsk, formatIskFull, formatNumber } = useFormatters()
+const { formatIskFull, formatNumber, formatPercent, formatCost } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
 
 // Item selection
@@ -263,16 +263,6 @@ const inventionPercent = computed((): number | null => {
   if (effectiveTotalCost.value == null || effectiveInventionCost.value == null) return null
   return (effectiveInventionCost.value / effectiveTotalCost.value) * 100
 })
-
-function formatPercent(percent: number | null): string {
-  if (percent == null) return t('industry.inventionUnknown.label')
-  return `${percent.toFixed(1)}%`
-}
-
-function formatCost(cost: number | null): string {
-  if (cost == null) return t('industry.inventionUnknown.label')
-  return formatIsk(cost)
-}
 
 function formatFullCost(cost: number | null): string {
   if (cost == null) return t('industry.inventionUnknown.label')

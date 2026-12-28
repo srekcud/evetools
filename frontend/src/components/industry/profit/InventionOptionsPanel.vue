@@ -31,7 +31,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { formatIsk } = useFormatters()
+const { formatCost, formatCostDelta, formatMargin } = useFormatters()
 const decryptorGroupName = `decryptor-${useId()}`
 
 function decryptorLabelOf(option: ProfitMarginInventionOption): string {
@@ -67,11 +67,6 @@ function formatProbability(probability: number | null): string {
   return `${(probability * 100).toFixed(1)}%`
 }
 
-function formatCost(cost: number | null): string {
-  if (cost == null) return t('industry.inventionUnknown.label')
-  return formatIsk(cost)
-}
-
 function onInventorChange(event: Event) {
   const characterId = (event.target as HTMLSelectElement).value
   emit('select-inventor', characterId === '' ? null : characterId)
@@ -94,19 +89,9 @@ function formatAttempts(attempts: number | null): string {
   return attempts.toFixed(1)
 }
 
-function formatCostDelta(delta: number | null): string {
-  if (delta == null || delta === 0) return '—'
-  return `${delta > 0 ? '+' : ''}${formatIsk(delta)}`
-}
-
 function deltaColor(delta: number | null): string {
   if (delta == null || delta === 0) return 'text-slate-500'
   return delta < 0 ? 'text-emerald-400' : 'text-red-400'
-}
-
-function formatMargin(margin: number | null): string {
-  if (margin == null) return t('industry.inventionUnknown.label')
-  return `${margin >= 0 ? '+' : ''}${margin.toFixed(1)}%`
 }
 
 function marginColor(margin: number | null): string {
