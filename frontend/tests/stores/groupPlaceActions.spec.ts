@@ -345,3 +345,36 @@ describe('group place actions store', () => {
     })
   })
 })
+
+describe('open action count requests', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.mocked(apiRequest).mockReset()
+  })
+
+  it('sends one request when a second page asks for the count while the first read is still running', async () => {
+    const read = deferred<PlacedAction[]>()
+    vi.mocked(apiRequest).mockReturnValue(read.promise)
+    const store = useGroupPlaceActionsStore()
+
+    const first = store.fetchOpenActionCount()
+    const second = store.fetchOpenActionCount()
+    read.resolve([LAUNCH_RAM_AT_AZBEL])
+    await Promise.all([first, second])
+
+    expect({ requests: vi.mocked(apiRequest).mock.calls.length, count: store.openActionCount }).toEqual({ requests: 1, count: 1 })
+  })
+
+  it('reads the count once more after the running read when the project changed meanwhile, however many changes', async () => {
+    const stale = deferred<PlacedAction[]>()
+    vi.mocked(apiRequest).mockReturnValueOnce(stale.promise).mockResolvedValue([LAUNCH_RAM_AT_AZBEL, SOURCE_TRITANIUM_AT_JITA_AWAY])
+    const store = useGroupPlaceActionsStore()
+
+    const opened = store.fetchOpenActionCount()
+    const changes = [store.refreshOpenActionCount(), store.refreshOpenActionCount()]
+    stale.resolve([LAUNCH_RAM_AT_AZBEL])
+    await Promise.all([opened, ...changes])
+
+    expect({ requests: vi.mocked(apiRequest).mock.calls.length, count: store.openActionCount }).toEqual({ requests: 2, count: 2 })
+  })
+})

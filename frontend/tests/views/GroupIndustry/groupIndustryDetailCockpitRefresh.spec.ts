@@ -1,3 +1,4 @@
+import { GROUP_PROJECT_EVENT_COALESCE_MS } from '@/composables/useCoalescedGroupProjectEvents'
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { ref } from 'vue'
@@ -49,6 +50,7 @@ describe('project cockpit refreshed by the realtime events', () => {
       cockpit: cockpitOf('selling', nextAction({ code: 'record_sale', tab: 'sales', quantity: 40 })),
     })
     const afterMount = callsTo(COCKPIT_PATH)
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
 
     await publish('sale_recorded')
     const afterSaleRecorded = callsTo(COCKPIT_PATH)
@@ -65,6 +67,9 @@ describe('project cockpit refreshed by the realtime events', () => {
       timestamp: '2026-11-06T10:00:00+00:00',
     }
     await flushPromises()
+    await vi.advanceTimersByTimeAsync(GROUP_PROJECT_EVENT_COALESCE_MS)
+    await flushPromises()
+    vi.useRealTimers()
 
     expect([afterMount, afterSaleRecorded, afterMemberJoined, callsTo(COCKPIT_PATH)]).toEqual([1, 2, 2, 3])
   })

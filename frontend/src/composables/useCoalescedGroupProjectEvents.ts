@@ -8,7 +8,7 @@ export function useCoalescedGroupProjectEvents(
   refetch: (actions: string[]) => unknown,
   coalesceMs: number = GROUP_PROJECT_EVENT_COALESCE_MS,
   visibilityDocument: () => Document = () => document,
-): void {
+): { enqueue: (action: string) => void } {
   const syncStore = useSyncStore()
   let waitingActions: string[] = []
   let windowOpen = false
@@ -38,6 +38,11 @@ export function useCoalescedGroupProjectEvents(
     })()
   }
 
+  function enqueue(action: string): void {
+    waitingActions.push(action)
+    runWaitingActions()
+  }
+
   watch(
     () => {
       const id = projectId()
@@ -45,8 +50,7 @@ export function useCoalescedGroupProjectEvents(
     },
     (event) => {
       if (event === null) return
-      waitingActions.push(event.action)
-      runWaitingActions()
+      enqueue(event.action)
     },
     { flush: 'sync' },
   )
@@ -76,4 +80,6 @@ export function useCoalescedGroupProjectEvents(
     if (windowTimer !== null) clearTimeout(windowTimer)
     stopListening()
   })
+
+  return { enqueue }
 }
