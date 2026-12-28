@@ -275,7 +275,7 @@ async function resolveItemName(asset: Asset): Promise<void> {
         <!-- Regular item or container header -->
         <div
           :class="[
-            'px-5 py-3 flex items-center justify-between transition-colors',
+            'deferred-row px-5 py-3 flex items-center justify-between transition-colors',
             isContainer(asset) ? 'hover:bg-slate-800/50 cursor-pointer' : 'hover:bg-slate-800/30'
           ]"
           :data-asset-item-id="asset.itemId"

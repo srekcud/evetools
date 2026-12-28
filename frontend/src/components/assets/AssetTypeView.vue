@@ -94,7 +94,7 @@ const { formatNumber } = useFormatters()
     </div>
 
     <div class="divide-y divide-slate-800">
-      <div v-for="group in sortedGroups" :key="group.typeId">
+      <div v-for="group in sortedGroups" :key="group.typeId" class="deferred-row">
         <div data-testid="asset-type-row" class="px-5 py-3 flex items-center justify-between gap-4 hover:bg-slate-800/30 transition-colors">
           <div class="flex items-center gap-3 min-w-0">
             <input
