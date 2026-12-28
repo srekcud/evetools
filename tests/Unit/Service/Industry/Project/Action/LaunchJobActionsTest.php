@@ -4,6 +4,29 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Industry\Project\Action;
 
+use App\Industry\Application\PlannedCopyDurations;
+use App\Industry\Application\PlannedProduction;
+use App\Industry\Domain\ActivityKind;
+use App\Industry\Domain\Job;
+use App\Industry\Domain\MaterialEfficiency;
+use App\Industry\Domain\Plan;
+use App\Industry\Domain\Quantity;
+use App\Industry\Domain\Runs;
+use App\Industry\Domain\TimeEfficiency;
+use App\Repository\IndustryProjectContributionRepository;
+use App\Repository\IndustryProjectSaleRepository;
+use App\Repository\IndustryStructureConfigRepository;
+use App\Service\Industry\Project\IndustryProjectService;
+use App\Service\Industry\Project\ProjectChainBuilder;
+use App\Service\Industry\Project\ProjectChainLoader;
+use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
+use App\Tests\Unit\Industry\Application\Double\InMemoryCharacterSkillLevels;
+use App\Tests\Unit\Industry\Application\Double\InMemoryResearchBaseTimes;
+use App\Tests\Unit\Industry\Application\Double\InMemoryUserProductionStructures;
+use App\Tests\Unit\Service\Industry\Project\BuildsLaunchedJobNeeds;
+use App\Tests\Unit\Service\Industry\Project\InMemoryChainRecipeIngredients;
+use PHPUnit\Framework\MockObject\Stub;
+use Symfony\Component\Uid\Uuid;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectJobMatch;
@@ -46,6 +69,7 @@ use PHPUnit\Framework\TestCase;
 final class LaunchJobActionsTest extends TestCase
 {
     use BuildsActionPlaces;
+    use BuildsLaunchedJobNeeds;
     use BuildsLineReservations;
     use BuildsStockNettingPlans;
     use BuildsStructureAccess;
@@ -58,8 +82,15 @@ final class LaunchJobActionsTest extends TestCase
     private const int TRITANIUM_TYPE_ID = 34;
     private const int CRYSTALLITE_ALLOY_TYPE_ID = 16_670;
     private const int SYLRAMIC_FIBERS_TYPE_ID = 16_678;
+    private const int TITANIUM_CARBIDE_TYPE_ID = 16_671;
+    private const int COBALT_TYPE_ID = 16_640;
+    private const int CADMIUM_TYPE_ID = 16_643;
+    private const int COMPONENT_COBALT_NEED = 200;
+    private const int PRODUCT_CADMIUM_NEED = 330;
 
     private ?IndustryProjectLineReservationRepository $reservations = null;
+    private array $materialNeedsByTypeId = [];
+    private bool $planFails = false;
 
     public function testJobLineWithRunsStillToLaunchIsAnActionWithTheRemainingRunsAtTheStationOfItsStep(): void
     {
@@ -577,14 +608,229 @@ final class LaunchJobActionsTest extends TestCase
         self::assertSame([], $actions);
     }
 
+    #[Group('issue-1874')]
+    public function testComponentToLaunchIsOfferedAndTheProductItBlocksIsNot(): void
+    {
+        $owner = $this->pilot();
+        [$project] = $this->reactionChain($owner);
+
+        $actions = $this->launchJobActions($owner, [])->actionsOf($project, $owner);
+
+        self::assertSame([[PlacedActionCode::LaunchJob, self::CRYSTALLITE_ALLOY_TYPE_ID, 2]], $this->codesWithTypeIdsAndQuantities($actions));
+    }
+
+    #[Group('issue-1874')]
+    public function testProductWhoseComponentIsFullyRunningHasNoActionToLaunch(): void
+    {
+        $owner = $this->pilot();
+        [$project, , $component] = $this->reactionChain($owner);
+        $this->matchedRunsOn($component, 2);
+
+        self::assertSame([], $this->launchJobActions($owner, [])->actionsOf($project, $owner));
+    }
+
+    #[Group('issue-1874')]
+    public function testProductIsToLaunchOnceItsComponentIsDelivered(): void
+    {
+        $owner = $this->pilot();
+        [$project, , $component] = $this->reactionChain($owner);
+        $this->linkedRunsOn($component, 'delivered', 2);
+
+        $actions = $this->launchJobActions($owner, [])->actionsOf($project, $owner);
+
+        self::assertSame([[PlacedActionCode::LaunchJob, self::TITANIUM_CARBIDE_TYPE_ID, 3]], $this->codesWithTypeIdsAndQuantities($actions));
+    }
+
+    #[Group('issue-1874')]
+    public function testProductIsToLaunchWhenTheContainerCoversAllTheRunsOfItsComponent(): void
+    {
+        $owner = $this->pilot();
+        [$project, , $component] = $this->reactionChain($owner);
+        $containerFulfillment = $this->containerFulfillmentOfCoveredComponent($component, 400, []);
+
+        $actions = $this->launchJobActions($owner, [], null, $containerFulfillment)->actionsOf($project, $owner);
+
+        self::assertSame([[PlacedActionCode::LaunchJob, self::TITANIUM_CARBIDE_TYPE_ID, 3]], $this->codesWithTypeIdsAndQuantities($actions));
+    }
+
+    #[Group('issue-1874')]
+    public function testPartlyCoveredComponentIsToLaunchForItsNetRunsAndStillBlocksTheProduct(): void
+    {
+        $owner = $this->pilot();
+        [$project, , $component] = $this->reactionChain($owner);
+        $containerFulfillment = $this->containerFulfillmentOfCoveredComponent($component, 200, [self::reactionJobOf(self::CRYSTALLITE_ALLOY_TYPE_ID, 1)]);
+
+        $actions = $this->launchJobActions($owner, [], null, $containerFulfillment)->actionsOf($project, $owner);
+
+        self::assertSame([[PlacedActionCode::LaunchJob, self::CRYSTALLITE_ALLOY_TYPE_ID, 1]], $this->codesWithTypeIdsAndQuantities($actions));
+    }
+
+    #[Group('issue-1874')]
+    public function testProductMissingItsMaterialsHasNoActionToLaunch(): void
+    {
+        $owner = $this->pilot();
+        [$project, , $component] = $this->reactionChain($owner, 0);
+        $this->linkedRunsOn($component, 'delivered', 2);
+
+        self::assertSame([], $this->launchJobActions($owner, [])->actionsOf($project, $owner));
+    }
+
+    #[Group('issue-1874')]
+    public function testProductWithALinkedJobOfAnUnexpectedStatusHasNoActionToLaunch(): void
+    {
+        $owner = $this->pilot();
+        [$project, $product, $component] = $this->reactionChain($owner);
+        $this->linkedRunsOn($component, 'delivered', 2);
+        $this->linkedRunsOn($product, 'unexpected_status', 1);
+
+        self::assertSame([], $this->launchJobActions($owner, [])->actionsOf($project, $owner));
+    }
+
+    #[Group('issue-1874')]
+    public function testPartlyDeliveredProductKeepsItsRemainingRunsToLaunch(): void
+    {
+        $owner = $this->pilot();
+        [$project, $product, $component] = $this->reactionChain($owner);
+        $this->linkedRunsOn($component, 'delivered', 2);
+        $this->linkedRunsOn($product, 'delivered', 1);
+
+        $actions = $this->launchJobActions($owner, [])->actionsOf($project, $owner);
+
+        self::assertSame([[PlacedActionCode::LaunchJob, self::TITANIUM_CARBIDE_TYPE_ID, 2]], $this->codesWithTypeIdsAndQuantities($actions));
+    }
+
+    #[Group('issue-1874')]
+    public function testNothingIsToLaunchWhenThePlanOfTheOwnerCannotBeComputed(): void
+    {
+        $owner = $this->pilot();
+        [$project] = $this->reactionChain($owner);
+        $this->planFails = true;
+
+        self::assertSame([], $this->launchJobActions($owner, [])->actionsOf($project, $owner));
+    }
+
+    private function pilot(): User&Stub
+    {
+        $pilot = $this->createStub(User::class);
+        $pilot->method('getId')->willReturn(Uuid::v4());
+
+        return $pilot;
+    }
+
+    private function workshopProject(?string $name, ProjectStatus $status, User $owner): IndustryProject
+    {
+        if (null === $owner->getId()) {
+            (new \ReflectionProperty(User::class, 'id'))->setValue($owner, Uuid::v4());
+        }
+        $project = (new IndustryProject())->setOwner($owner)->setName($name)->setStatus($status);
+        (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::v4());
+
+        return $project;
+    }
+
+    private function reactionChain(User $owner, int $fulfilledCadmium = self::PRODUCT_CADMIUM_NEED): array
+    {
+        $project = $this->workshopProject('Reactions', ProjectStatus::InProgress, $owner);
+        $product = $this->jobOf($project, self::TITANIUM_CARBIDE_TYPE_ID, 'Titanium Carbide', 'final', 3, 3, 0)->setActivityType('reaction');
+        $component = $this->jobOf($project, self::CRYSTALLITE_ALLOY_TYPE_ID, 'Crystallite Alloy', 'component', 2, 400, 0)
+            ->setActivityType('reaction')
+            ->setParentTypeId(self::TITANIUM_CARBIDE_TYPE_ID);
+        $this->materialOf($project, self::COBALT_TYPE_ID, 'Cobalt', self::COMPONENT_COBALT_NEED, self::COMPONENT_COBALT_NEED);
+        $this->materialOf($project, self::CADMIUM_TYPE_ID, 'Cadmium', self::PRODUCT_CADMIUM_NEED, $fulfilledCadmium);
+        $this->materialNeedsByTypeId = [
+            self::CRYSTALLITE_ALLOY_TYPE_ID => [self::COBALT_TYPE_ID => self::COMPONENT_COBALT_NEED],
+            self::TITANIUM_CARBIDE_TYPE_ID => [self::CADMIUM_TYPE_ID => self::PRODUCT_CADMIUM_NEED],
+        ];
+
+        return [$project, $product, $component];
+    }
+
+    private function linkedRunsOn(IndustryProjectBomLine $line, string $status, int $runs): void
+    {
+        $line->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(1_874_000 + $line->getTypeId() + $runs)->setRuns($runs)->setStatus($status));
+    }
+
+    private function containerFulfillmentOfCoveredComponent(IndustryProjectBomLine $component, int $coveredQuantity, array $nettedJobs): ProjectContainerFulfillment
+    {
+        $typeId = $component->getTypeId();
+
+        return $this->containerFulfillmentOf(
+            new ProjectContainerStock(null, [$typeId => $coveredQuantity]),
+            StockNettedLines::of(
+                [$component],
+                self::planOf([$typeId => self::intermediateOf(400, 0, 200, [self::reactionJobOf($typeId, 2)])], []),
+                self::planOf([$typeId => self::intermediateOf(400, $coveredQuantity, 200, $nettedJobs)], []),
+            ),
+        );
+    }
+
+    private function projectServicePlanningTheJobLines(): IndustryProjectService
+    {
+        $projectService = $this->createStub(IndustryProjectService::class);
+        $projectService->method('planOf')->willReturnCallback(function (IndustryProject $project): PlannedProduction {
+            if ($this->planFails) {
+                throw new \RuntimeException('No reaction found for product type ID '.self::TITANIUM_CARBIDE_TYPE_ID);
+            }
+
+            $jobs = [];
+            $intermediates = [];
+            foreach ($project->getBomItems() as $line) {
+                if (!$line->isJob() || 'blueprint' === $line->getJobGroup() || null === $line->getRuns()) {
+                    continue;
+                }
+                $job = new Job(
+                    $line->getTypeId(),
+                    'reaction' === $line->getActivityType() ? ActivityKind::Reaction : ActivityKind::Manufacturing,
+                    new Runs($line->getRuns()),
+                    new MaterialEfficiency(0),
+                    new TimeEfficiency(0),
+                    array_map(static fn (int $quantity): Quantity => new Quantity($quantity), $this->materialNeedsByTypeId[$line->getTypeId()] ?? []),
+                );
+                $jobs[] = $job;
+                if ('component' === $line->getJobGroup()) {
+                    $intermediates[$line->getTypeId()] = self::intermediateOf($line->getRequiredQuantity(), 0, 200, [$job]);
+                }
+            }
+
+            return new PlannedProduction(new Plan($jobs, [], $intermediates), []);
+        });
+
+        return $projectService;
+    }
+
+    private function chainLoaderOver(ProjectContainerFulfillment $containerFulfillment): ProjectChainLoader
+    {
+        $structureConfigs = $this->createStub(IndustryStructureConfigRepository::class);
+        $structureConfigs->method('findByUser')->willReturn([]);
+        $contributions = $this->createStub(IndustryProjectContributionRepository::class);
+        $contributions->method('findApprovedByProject')->willReturn([]);
+        $sales = $this->createStub(IndustryProjectSaleRepository::class);
+        $sales->method('findByProjectForListing')->willReturn([]);
+
+        return new ProjectChainLoader(
+            $structureConfigs,
+            $contributions,
+            $sales,
+            new ProjectChainBuilder(
+                new PlannedCopyDurations(new InMemoryResearchBaseTimes([]), new InMemoryCharacterSkillLevels([]), new InMemoryUserProductionStructures([])),
+                new InMemoryChainRecipeIngredients([]),
+            ),
+            new ProjectJobMaterialNeedsLoader($this->projectServicePlanningTheJobLines(), new ReadScopeMemory(), $this->launchedJobNeeds()),
+            $containerFulfillment,
+        );
+    }
+
     private function launchJobActions(User $owner, array $ownerConfigs, ?MemberStructureAccess $memberAccess = null, ?ProjectContainerFulfillment $containerFulfillment = null, ?IndustryBlueprintRepository $blueprints = null, ?FreeJobSlots $freeSlots = null): LaunchJobActions
     {
+        $containerFulfillment ??= $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME), StockNettedLines::none());
+
         return new LaunchJobActions(
             $this->placeResolver($ownerConfigs),
             $memberAccess ?? $this->memberAccessHolding(),
             new ProjectLineReservations($this->reservations ?? $this->noReservations(), new ReadScopeMemory()),
-            $containerFulfillment ?? $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME), StockNettedLines::none()),
+            $containerFulfillment,
             new LaunchJobSplitter($blueprints ?? $this->blueprintsWithMaxRuns([]), $freeSlots ?? new NoFreeJobSlots()),
+            $this->chainLoaderOver($containerFulfillment),
         );
     }
 
