@@ -79,6 +79,8 @@ make messenger     # Démarrer le consumer messenger (transport async)
 make scheduler     # Démarrer le consumer du scheduler
 ```
 
+Compte fictif pour les démonstrations et les vidéos : [docs/demo-account.md](docs/demo-account.md).
+
 ## API Endpoints
 
 ### Auth

@@ -1,0 +1,36 @@
+# Compte de démonstration (environnement `dev`)
+
+`app:demo:seed` crée un compte fictif pour enregistrer des vidéos sans aucune donnée de joueur réel. La commande n'existe qu'en environnement `dev`.
+
+## Prérequis
+
+Dans cet ordre, dans le conteneur `app` (`docker compose exec app php bin/console …`) :
+
+1. `make sde-import`
+2. `app:sync-jita-market` (les prix Jita expirent après 2 h : le relancer avant de créer le compte et avant de filmer)
+3. `app:sync-adjusted-prices`
+4. `app:sync-cost-indices`
+5. `app:import-moon-compositions <url-export-csv>`
+
+La commande s'arrête avec un message qui nomme le prérequis quand un type du SDE ou un prix Jita manque. Rien n'est alors écrit.
+
+## Utilisation
+
+```bash
+docker compose exec app php bin/console app:demo:seed           # crée le compte, ne fait rien s'il existe
+docker compose exec app php bin/console app:demo:seed --clear   # le supprime puis le recrée
+```
+
+`--clear` supprime les comptes des personnages fictifs et les données de leur corporation fictive. Les autres comptes et l'historique de marché déjà présent ne sont pas touchés.
+
+## Connexion
+
+La commande affiche l'UUID du compte :
+
+1. `docker compose exec app php bin/console lexik:jwt:generate-token <uuid> --user-class="App\Entity\User"`
+2. Dans la console du navigateur : `localStorage['jwt_token'] = '<jeton>'`, puis recharger.
+
+## Pendant l'enregistrement
+
+- Arrêter le worker (`docker compose stop worker worker-on-demand`) : les synchronisations planifiées appelleraient l'ESI avec les jetons factices.
+- Les écrans qui lisent l'ESI à l'ouverture (solde wallet, file de compétences, localisation, contrats, rôles de corporation, santé des structures) restent vides ou « inconnu » : c'est l'objet de #1912.

@@ -208,14 +208,19 @@ class SeedPlanetaryCommand extends Command
 
     protected function configure(): void
     {
-        $this->addOption('clear', null, InputOption::VALUE_NONE, 'Clear existing planetary data before seeding');
+        $this
+            ->addOption('clear', null, InputOption::VALUE_NONE, 'Clear existing planetary data before seeding')
+            ->addOption('character', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Seed only these EVE character IDs, and clear only their colonies');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
 
-        $characters = $this->characterRepository->findAll();
+        $onlyEveCharacterIds = array_map(intval(...), (array) $input->getOption('character'));
+        $characters = $onlyEveCharacterIds === []
+            ? $this->characterRepository->findAll()
+            : $this->characterRepository->findBy(['eveCharacterId' => $onlyEveCharacterIds], ['eveCharacterId' => 'ASC']);
         if (empty($characters)) {
             $io->error('No characters found. Login first.');
             return Command::FAILURE;
@@ -223,9 +228,18 @@ class SeedPlanetaryCommand extends Command
 
         if ($input->getOption('clear')) {
             $conn = $this->entityManager->getConnection();
-            $conn->executeStatement('DELETE FROM planetary_routes');
-            $conn->executeStatement('DELETE FROM planetary_pins');
-            $conn->executeStatement('DELETE FROM planetary_colonies');
+            if ($onlyEveCharacterIds === []) {
+                $conn->executeStatement('DELETE FROM planetary_routes');
+                $conn->executeStatement('DELETE FROM planetary_pins');
+                $conn->executeStatement('DELETE FROM planetary_colonies');
+            } else {
+                foreach ($characters as $character) {
+                    foreach ($this->entityManager->getRepository(PlanetaryColony::class)->findBy(['character' => $character]) as $colony) {
+                        $this->entityManager->remove($colony);
+                    }
+                }
+                $this->entityManager->flush();
+            }
             $io->info('Cleared existing planetary data.');
         }
 
@@ -235,7 +249,7 @@ class SeedPlanetaryCommand extends Command
         $colonyCount = 0;
 
         foreach (self::COLONIES as $colonyDef) {
-            $charIndex = $colonyDef['charIndex'];
+            $charIndex = $onlyEveCharacterIds === [] ? $colonyDef['charIndex'] : $colonyDef['charIndex'] % count($characters);
             if (!isset($characters[$charIndex])) {
                 $io->warning("Character index {$charIndex} not found, skipping colony.");
                 continue;
