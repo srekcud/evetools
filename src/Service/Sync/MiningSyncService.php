@@ -16,8 +16,9 @@ use App\Service\ESI\TokenManager;
 use App\Service\Mercure\MercurePublisherService;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
-class MiningSyncService
+class MiningSyncService implements ResetInterface
 {
     private const SYNC_INTERVAL_MINUTES = 30;
 
@@ -326,5 +327,11 @@ class MiningSyncService
             $this->solarSystemNameCache[$solarSystemId] = $system?->getSolarSystemName() ?? "System #{$solarSystemId}";
         }
         return $this->solarSystemNameCache[$solarSystemId];
+    }
+
+    public function reset(): void
+    {
+        $this->typeNameCache = [];
+        $this->solarSystemNameCache = [];
     }
 }

@@ -33,8 +33,9 @@ use App\Service\Industry\Project\ProjectContainerService;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
+use Symfony\Contracts\Service\ResetInterface;
 
-class IndustryJobMatcher
+class IndustryJobMatcher implements ResetInterface
 {
     /** @var array<string, int|null> */
     private array $locationIdsByStructureConfigId = [];
@@ -522,5 +523,10 @@ class IndustryJobMatcher
         }
 
         return $match;
+    }
+
+    public function reset(): void
+    {
+        $this->locationIdsByStructureConfigId = [];
     }
 }
