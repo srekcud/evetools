@@ -14,6 +14,7 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\UniqueConstraint(columns: ['user_id', 'character_id', 'date', 'type_id', 'solar_system_id'])]
 #[ORM\Index(columns: ['user_id', 'date'])]
 #[ORM\Index(columns: ['user_id', 'usage'])]
+#[ORM\Index(columns: ['character_id', 'date'])]
 class MiningEntry
 {
     public const USAGE_UNKNOWN = 'unknown';

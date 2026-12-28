@@ -12,9 +12,7 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Entity(repositoryClass: PublicContractListingRepository::class)]
 #[ORM\Table(name: 'public_contract_listings')]
 #[ORM\UniqueConstraint(columns: ['contract_id'])]
-#[ORM\Index(columns: ['region_id', 'type_id'])]
 #[ORM\Index(columns: ['region_id', 'missed_polls'])]
-#[ORM\Index(columns: ['last_seen_at'])]
 class PublicContractListing
 {
     public const int CONFIRMATION_POLLS = 2;

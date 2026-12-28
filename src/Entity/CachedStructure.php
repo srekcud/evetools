@@ -11,7 +11,6 @@ use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity(repositoryClass: CachedStructureRepository::class)]
 #[ORM\Table(name: 'cached_structure')]
-#[ORM\Index(columns: ['structure_id'], name: 'idx_cached_structure_id')]
 class CachedStructure
 {
     #[ORM\Id]
