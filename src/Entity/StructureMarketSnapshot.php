@@ -12,7 +12,6 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Entity(repositoryClass: StructureMarketSnapshotRepository::class)]
 #[ORM\Table(name: 'structure_market_snapshots')]
 #[ORM\UniqueConstraint(columns: ['structure_id', 'type_id', 'date'])]
-#[ORM\Index(columns: ['structure_id', 'type_id'])]
 #[ORM\Index(columns: ['date'])]
 class StructureMarketSnapshot
 {

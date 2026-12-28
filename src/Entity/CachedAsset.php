@@ -16,6 +16,7 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Index(columns: ['corporation_id'])]
 #[ORM\Index(columns: ['location_id'])]
 #[ORM\Index(columns: ['type_id'])]
+#[ORM\Index(columns: ['item_id'])]
 class CachedAsset
 {
     #[ORM\Id]

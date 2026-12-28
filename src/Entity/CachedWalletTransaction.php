@@ -12,7 +12,7 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Entity(repositoryClass: CachedWalletTransactionRepository::class)]
 #[ORM\Table(name: 'cached_wallet_transactions')]
 #[ORM\UniqueConstraint(columns: ['transaction_id'])]
-#[ORM\Index(columns: ['character_id'])]
+#[ORM\Index(columns: ['character_id', 'type_id', 'date'])]
 #[ORM\Index(columns: ['type_id'])]
 #[ORM\Index(columns: ['date'])]
 class CachedWalletTransaction

@@ -13,6 +13,7 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Table(name: 'cached_wallet_journal_entries')]
 #[ORM\UniqueConstraint(columns: ['character_id', 'journal_entry_id'])]
 #[ORM\Index(columns: ['context_id'])]
+#[ORM\Index(columns: ['character_id', 'ref_type', 'date'])]
 class CachedWalletJournalEntry
 {
     public const string CONTRACT_BROKERS_FEE = 'contract_brokers_fee';

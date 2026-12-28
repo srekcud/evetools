@@ -13,6 +13,7 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Table(name: 'corporation_wallet_donations')]
 #[ORM\UniqueConstraint(columns: ['corporation_id', 'journal_id'])]
 #[ORM\Index(columns: ['corporation_id', 'first_party_id'])]
+#[ORM\Index(columns: ['attributed_character_id'])]
 class CorporationWalletDonation
 {
     #[ORM\Id]
