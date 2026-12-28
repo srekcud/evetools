@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Pve\DetectedExpenseResource;
 use App\ApiResource\Pve\ScanContractsResultResource;
+use App\ApiResource\Pve\ScanReadFailureResource;
 use App\Entity\PveExpense;
 use App\Repository\PveExpenseRepository;
 use App\Repository\Sde\InvTypeRepository;
@@ -17,6 +18,7 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\Service\Pve\RequestedDays;
+use App\Service\Pve\ScanReadFailures;
 use App\Service\UnknownTypeName;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -60,9 +62,14 @@ class ScanContractsProcessor implements ProcessorInterface
         $detectedExpenses = [];
         $scannedContracts = 0;
         $scannedTransactions = 0;
+        $readFailures = new ScanReadFailures();
 
         // Scan contracts
         foreach ($user->getCharacters() as $character) {
+            if ($readFailures->isRateLimited()) {
+                break;
+            }
+
             $token = $character->getEveToken();
             if ($token === null) {
                 continue;
@@ -110,7 +117,11 @@ class ScanContractsProcessor implements ProcessorInterface
                             "/characters/{$character->getEveCharacterId()}/contracts/{$contract['contract_id']}/items/",
                             $token
                         );
-                    } catch (\Throwable) {
+                    } catch (\Throwable $failure) {
+                        $readFailures->record($failure, $character->getName(), (int) $contract['contract_id']);
+                        if ($readFailures->isRateLimited()) {
+                            break;
+                        }
                         continue;
                     }
 
@@ -176,13 +187,18 @@ class ScanContractsProcessor implements ProcessorInterface
 
                     $detectedExpenses[] = $expense;
                 }
-            } catch (\Throwable) {
+            } catch (\Throwable $failure) {
+                $readFailures->record($failure, $character->getName());
                 continue;
             }
         }
 
         // Scan market transactions
         foreach ($user->getCharacters() as $character) {
+            if ($readFailures->isRateLimited()) {
+                break;
+            }
+
             $token = $character->getEveToken();
             if ($token === null) {
                 continue;
@@ -248,7 +264,8 @@ class ScanContractsProcessor implements ProcessorInterface
                         $detectedExpenses[] = $expense;
                     }
                 }
-            } catch (\Throwable) {
+            } catch (\Throwable $failure) {
+                $readFailures->record($failure, $character->getName());
                 continue;
             }
         }
@@ -259,6 +276,8 @@ class ScanContractsProcessor implements ProcessorInterface
         $resource->scannedContracts = $scannedContracts;
         $resource->scannedTransactions = $scannedTransactions;
         $resource->detectedExpenses = $detectedExpenses;
+        $resource->readFailures = array_map(ScanReadFailureResource::fromFailure(...), $readFailures->all());
+        $resource->rateLimited = $readFailures->isRateLimited();
 
         return $resource;
     }
