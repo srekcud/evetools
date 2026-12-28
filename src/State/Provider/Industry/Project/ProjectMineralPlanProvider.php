@@ -23,6 +23,7 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\MaterialsToSourceFactory;
 use App\Service\Industry\Project\MineralPlanPresenter;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
 use App\Service\Mining\OreFamilyYields;

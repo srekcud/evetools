@@ -17,7 +17,7 @@ use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationValuator;
 use App\Service\MiningOperation\MiningPresenceResolver;
 use App\Service\MiningOperation\MiningShareFreezer;
-use App\State\Provider\MiningOperation\MiningOperationResourceMapper;
+use App\State\Mapper\MiningOperation\MiningOperationResourceMapper;
 use App\State\Provider\MiningOperation\MiningOperationValuationProvider;
 use App\Tests\Unit\Service\Mining\BuildsOreValueServiceOnSdeOres;
 use App\Tests\Unit\Service\MiningOperation\BuildsLedgerSnapshots;

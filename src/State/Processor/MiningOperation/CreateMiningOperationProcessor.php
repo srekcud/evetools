@@ -12,7 +12,7 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningBoostFit;
 use App\Service\MiningOperation\MiningOperationChunkResolver;
 use App\Service\MiningOperation\MiningOperationEnrolment;
-use App\State\Provider\MiningOperation\MiningOperationResourceMapper;
+use App\State\Mapper\MiningOperation\MiningOperationResourceMapper;
 
 /**
  * @implements ProcessorInterface<CreateMiningOperationInput, MiningOperationResource>

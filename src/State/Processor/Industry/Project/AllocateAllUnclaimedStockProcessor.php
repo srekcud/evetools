@@ -15,12 +15,12 @@ use App\Entity\IndustryProjectParticipant;
 use App\Enum\ParticipantStatus;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Industry\Project\UnclaimedStockBulkAllocation;
 use App\Service\Industry\Project\UnclaimedStockBulkAllocator;
 use App\Service\Industry\Project\UnclaimedStockLine;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\UuidOrNotFound;
-use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

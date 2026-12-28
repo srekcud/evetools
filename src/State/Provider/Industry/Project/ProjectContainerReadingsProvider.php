@@ -9,6 +9,7 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\Project\ProjectContainerReadingResource;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Industry\Project\ProjectContainerContent;
 use App\Service\Industry\Project\ProjectContainerReading;
 use App\Service\Industry\Project\ProjectContainerReadings;

@@ -14,6 +14,7 @@ use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\MiningOperation\MiningOperationValuator;
 use App\Service\TypeNameResolver;
+use App\State\Mapper\MiningOperation\MiningOperationResourceMapper;
 
 /**
  * @implements ProviderInterface<MiningOperationValuationResource>

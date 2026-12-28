@@ -9,9 +9,11 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\Project\ProjectStationTransferResource;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Industry\Project\ProjectContainerReadings;
 use App\Service\Industry\Project\Transfer\ProjectStationTransfers;
 use App\Service\UuidOrNotFound;
+use App\State\Mapper\Industry\Project\ProjectStationTransferResourceMapper;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**

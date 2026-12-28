@@ -15,6 +15,7 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ChainBlueprintNames;
 use App\Service\Industry\Project\ChainSkillGaps;
 use App\Service\Industry\Project\JobInstallerName;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Industry\Project\ProjectChainLoader;
 use App\Service\Industry\Project\ProjectChainNode;
 use App\Service\Industry\Project\ProjectJobLocationResolver;

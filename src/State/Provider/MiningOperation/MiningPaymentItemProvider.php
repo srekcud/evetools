@@ -11,6 +11,7 @@ use App\Repository\MiningOperationRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationRequest;
+use App\State\Mapper\MiningOperation\MiningOperationResourceMapper;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**

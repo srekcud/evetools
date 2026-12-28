@@ -9,6 +9,7 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\StructureConfigListResource;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\State\Mapper\Industry\IndustryResourceMapper;
 
 /**
  * @implements ProviderInterface<StructureConfigListResource>

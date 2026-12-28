@@ -120,6 +120,8 @@ docker compose exec app php vendor/bin/deptrac analyse --no-progress   # ou : ma
 
 Au 2026-10-26 (#155) : 33 violations, aucune dans les couches `Industry*`. Elles sont listées dans `skip_violations` de `deptrac.yaml` ; `make deptrac` échoue sur toute nouvelle violation.
 
+Au 2026-12-28 (#1944) : les `*ResourceMapper` utilisés par les processors vivent dans `src/State/Mapper` (couche `StateMapper`) et `ProjectAccessChecker` dans `src/Service/Industry/Project`, donc plus aucun skip `State` vers `State`. `skip_violations` compte 16 entrées ; `DeptracSkippedViolationsTest` échoue si ce nombre monte et demande d'abaisser `MAX_SKIPPED_VIOLATIONS` quand il baisse (cliquet comme l'ADR-0005).
+
 ## Images Docker
 
 | Image | Taille | Couches | CVE critiques | hautes | moyennes | basses | inconnues |

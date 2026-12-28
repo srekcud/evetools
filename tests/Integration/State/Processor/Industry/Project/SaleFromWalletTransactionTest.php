@@ -33,7 +33,7 @@ use App\Service\Sync\WalletReadingStateReader;
 use App\State\Processor\Industry\Project\DeleteSaleProcessor;
 use App\State\Processor\Industry\Project\RecordSaleFromWalletTransactionProcessor;
 use App\State\Processor\Industry\Project\RecordSalesFromWalletTransactionsProcessor;
-use App\State\Provider\Industry\Project\ProjectAccessChecker;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectSaleItemProvider;
 use App\State\Provider\Industry\Project\ProjectSaleSuggestionProvider;
 use App\Tests\Integration\IntegrationTestCase;

@@ -16,9 +16,9 @@ use App\Repository\IndustryProjectPurchaseRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\IndustryCalculationService;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Sync\WalletReadingStateReader;
 use App\Service\UuidOrNotFound;
-use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**

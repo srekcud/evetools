@@ -11,7 +11,7 @@ use App\Entity\IndustryProjectParticipant;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
-use App\State\Provider\Industry\Project\ProjectResourceMapper;
+use App\State\Mapper\Industry\Project\ProjectResourceMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;

@@ -32,7 +32,7 @@ use App\Service\Mercure\MercurePublisherService;
 use App\Service\Sync\ContributorWalletRefresher;
 use App\Service\Sync\WalletRefreshRequest;
 use App\State\Processor\Industry\Project\SubmitContributionProcessor;
-use App\State\Provider\Industry\Project\ProjectResourceMapper;
+use App\State\Mapper\Industry\Project\ProjectResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;

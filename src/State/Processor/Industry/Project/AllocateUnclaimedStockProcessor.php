@@ -17,12 +17,12 @@ use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\PilotName;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Industry\Project\ProjectContributionService;
 use App\Service\Industry\Project\UnclaimedStockGuard;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\UuidOrNotFound;
-use App\State\Provider\Industry\Project\ProjectAccessChecker;
-use App\State\Provider\Industry\Project\ProjectResourceMapper;
+use App\State\Mapper\Industry\Project\ProjectResourceMapper;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

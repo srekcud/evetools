@@ -12,6 +12,7 @@ use App\Entity\User;
 use App\Enum\EscalationVisibility;
 use App\Repository\EscalationRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\State\Mapper\Escalation\EscalationResourceMapper;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Uid\Uuid;
 

@@ -12,6 +12,7 @@ use App\Industry\Application\ResearchSuggestion;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\IndustryProjectService;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Industry\Project\ResearchRowPresenter;
 use App\Service\TypeNameResolver;
 use App\Service\UuidOrNotFound;

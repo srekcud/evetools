@@ -11,6 +11,7 @@ use App\Repository\MarketPriceAlertRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\MarketAlertPriceResolver;
 use App\Service\UuidOrNotFound;
+use App\State\Mapper\Market\MarketAlertResourceMapper;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

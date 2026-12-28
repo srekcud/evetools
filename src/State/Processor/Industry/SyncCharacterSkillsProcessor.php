@@ -17,7 +17,7 @@ use App\Service\ESI\CharacterStandingsSynchronizer;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\Service\Sync\CharacterSyncFailure;
-use App\State\Provider\Industry\IndustryResourceMapper;
+use App\State\Mapper\Industry\IndustryResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Service\ResetInterface;

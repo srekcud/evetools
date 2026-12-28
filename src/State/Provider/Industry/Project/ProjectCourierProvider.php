@@ -11,7 +11,9 @@ use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\Courier\CourierOverviewBuilder;
 use App\Service\Industry\Project\DerivedContributionService;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\UuidOrNotFound;
+use App\State\Mapper\Industry\Project\ProjectCourierResourceMapper;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**

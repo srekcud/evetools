@@ -12,6 +12,7 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningHaulerPlanReader;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationRequest;
+use App\State\Mapper\MiningOperation\MiningHaulerPlanResourceMapper;
 
 /**
  * @implements ProviderInterface<MiningHaulerPlanResource>

@@ -31,7 +31,7 @@ use App\Service\JitaMarketService;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Sync\ContributorWalletRefresher;
 use App\State\Processor\Industry\Project\SubmitContributionProcessor;
-use App\State\Provider\Industry\Project\ProjectResourceMapper;
+use App\State\Mapper\Industry\Project\ProjectResourceMapper;
 use App\State\Provider\Industry\Project\ProjectDeleteProvider;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;

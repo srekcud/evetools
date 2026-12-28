@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\State\Provider\Notification;
+namespace App\State\Mapper\Notification;
 
 use App\ApiResource\Notification\NotificationResource;
 use App\Entity\Notification;

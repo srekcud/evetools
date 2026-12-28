@@ -12,7 +12,7 @@ use App\Entity\PinnedContainer;
 use App\Repository\PinnedContainerRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Assets\PinnedContainerCatalog;
-use App\State\Provider\Assets\PinnedContainerResourceMapper;
+use App\State\Mapper\Assets\PinnedContainerResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

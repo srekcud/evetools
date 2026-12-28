@@ -14,6 +14,7 @@ use App\ApiResource\Industry\Project\ProjectWorkStationsResource;
 use App\Enum\ProjectPlanPart;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Memory\ReadScopeMemory;
 use App\Service\UuidOrNotFound;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;

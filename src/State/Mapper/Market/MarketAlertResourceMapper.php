@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\State\Provider\Market;
+namespace App\State\Mapper\Market;
 
 use App\ApiResource\Market\MarketAlertResource;
 use App\Entity\MarketPriceAlert;

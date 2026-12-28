@@ -10,6 +10,7 @@ use App\ApiResource\MoonTax\MoonTaxMineResource;
 use App\Entity\Character;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\MoonTax\MoonTaxStatementReader;
+use App\State\Mapper\MoonTax\MoonTaxResourceMapper;
 
 /**
  * @implements ProviderInterface<MoonTaxMineResource>

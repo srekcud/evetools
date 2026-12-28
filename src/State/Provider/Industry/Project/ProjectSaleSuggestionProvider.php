@@ -16,6 +16,7 @@ use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ResolvesSaleOfProject;
 use App\Service\Sync\WalletReadingStateReader;
+use App\Service\Industry\Project\ProjectAccessChecker;
 
 /**
  * @implements ProviderInterface<ProjectSaleSuggestionListResource>

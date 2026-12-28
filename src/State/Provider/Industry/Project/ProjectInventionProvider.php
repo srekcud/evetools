@@ -11,6 +11,7 @@ use App\Entity\Character;
 use App\Entity\User;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Industry\Project\ProjectInventionComparator;
 use App\Service\UuidOrNotFound;
 use Symfony\Component\HttpFoundation\RequestStack;

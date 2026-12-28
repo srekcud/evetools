@@ -12,7 +12,7 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\MoonTax\MoonTaxManagerAccess;
 use App\Service\MoonTax\MoonTaxStatementActions;
 use App\Service\MoonTax\MoonTaxStatementReader;
-use App\State\Provider\MoonTax\MoonTaxResourceMapper;
+use App\State\Mapper\MoonTax\MoonTaxResourceMapper;
 
 /**
  * @implements ProcessorInterface<EmptyInput, MoonTaxStatementResource>

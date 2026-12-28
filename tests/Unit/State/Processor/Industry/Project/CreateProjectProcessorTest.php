@@ -35,7 +35,7 @@ use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
 use App\Tests\Unit\Industry\Application\Double\InMemoryDecryptors;
 use App\Tests\Unit\Industry\Application\Double\InMemoryInventionCatalog;
 use App\State\Processor\Industry\Project\CreateProjectProcessor;
-use App\State\Provider\Industry\Project\ProjectResourceMapper;
+use App\State\Mapper\Industry\Project\ProjectResourceMapper;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;

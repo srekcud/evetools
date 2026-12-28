@@ -13,7 +13,7 @@ use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Message\ComputeProjectPlan;
 use App\Service\Mercure\MercurePublisherService;
-use App\State\Provider\Industry\Project\ProjectResourceMapper;
+use App\State\Mapper\Industry\Project\ProjectResourceMapper;
 use App\Tests\Functional\Api\Industry\SeedsJitaOrderBooksAndCostIndices;
 use PHPUnit\Framework\Attributes\Group;
 use Psr\Log\NullLogger;

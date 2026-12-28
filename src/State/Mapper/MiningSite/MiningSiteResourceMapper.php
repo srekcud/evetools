@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\State\Provider\MiningSite;
+namespace App\State\Mapper\MiningSite;
 
 use App\ApiResource\MiningSite\MiningSiteResource;
 use App\ApiResource\MiningSite\MiningSiteScanResource;
