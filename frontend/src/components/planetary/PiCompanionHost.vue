@@ -41,7 +41,7 @@ function noticeText(): string | null {
 }
 
 function refreshData(): Promise<unknown> {
-  return Promise.all([supplyStore.fetchInputNeeds(), holdersStore.fetchSupplyHolders(), pendingStore.fetchPendingStock()])
+  return Promise.all([supplyStore.loadRefill(), supplyStore.fetchInputNeeds(), holdersStore.fetchSupplyHolders(), pendingStore.fetchPendingStock()])
 }
 
 function openWindowContent(opened: Window): void {

@@ -4,7 +4,9 @@ import { i18n } from '@/i18n'
 import { apiRequest } from '@/services/api'
 import { DEFAULT_SUPPLY_DAYS, NO_ROUNDING_STEP, SUPPLY_ROUNDING_STEPS, isValidSupplyDays, type SupplyLaunchpad } from '@/utils/planetarySupply'
 
-export const SUPPLY_REFILL_STORAGE_KEY = 'piSupplyRefill'
+export const LEGACY_SUPPLY_REFILL_STORAGE_KEY = 'piSupplyRefill'
+export const SUPPLY_REFILL_SAVE_DELAY_MS = 500
+const PLANETARY_SETTINGS_ENDPOINT = '/planetary/settings'
 
 export interface InputNeedsResponse {
   launchpads: SupplyLaunchpad[]
@@ -14,51 +16,140 @@ export interface InputNeedsResponse {
 interface RefillSettings {
   days: number
   roundingStep: number
+  optimized: boolean
+}
+
+interface StoredRefillSettings {
+  supplyDays: number
+  supplyRoundingStep: number
+  supplyOptimized: boolean
 }
 
 function isRoundingStep(value: unknown): value is number {
   return SUPPLY_ROUNDING_STEPS.some(step => step === value)
 }
 
-function recallRefill(): RefillSettings {
-  const defaults = { days: DEFAULT_SUPPLY_DAYS, roundingStep: NO_ROUNDING_STEP }
-  try {
-    const stored = localStorage.getItem(SUPPLY_REFILL_STORAGE_KEY)
-    if (stored === null) return defaults
-    const parsed: unknown = JSON.parse(stored)
-    if (typeof parsed !== 'object' || parsed === null) return defaults
-    const { days, roundingStep } = parsed as Record<string, unknown>
-    return {
-      days: typeof days === 'number' && isValidSupplyDays(days) ? days : defaults.days,
-      roundingStep: isRoundingStep(roundingStep) ? roundingStep : defaults.roundingStep,
-    }
-  } catch {
-    return defaults
+function refillOf(stored: StoredRefillSettings): RefillSettings {
+  return {
+    days: isValidSupplyDays(stored.supplyDays) ? stored.supplyDays : DEFAULT_SUPPLY_DAYS,
+    roundingStep: isRoundingStep(stored.supplyRoundingStep) ? stored.supplyRoundingStep : NO_ROUNDING_STEP,
+    optimized: stored.supplyOptimized === true,
   }
 }
 
-function rememberRefill(settings: RefillSettings): void {
+function storedOf(refill: RefillSettings): StoredRefillSettings {
+  return { supplyDays: refill.days, supplyRoundingStep: refill.roundingStep, supplyOptimized: refill.optimized }
+}
+
+function sameRefill(left: RefillSettings, right: RefillSettings): boolean {
+  return left.days === right.days && left.roundingStep === right.roundingStep && left.optimized === right.optimized
+}
+
+function readLegacyRefill(): Partial<RefillSettings> | null {
   try {
-    localStorage.setItem(SUPPLY_REFILL_STORAGE_KEY, JSON.stringify(settings))
+    const stored = localStorage.getItem(LEGACY_SUPPLY_REFILL_STORAGE_KEY)
+    if (stored === null) return null
+    const parsed: unknown = JSON.parse(stored)
+    if (typeof parsed !== 'object' || parsed === null) return {}
+    const { days, roundingStep } = parsed as Record<string, unknown>
+    return {
+      ...(typeof days === 'number' && isValidSupplyDays(days) ? { days } : {}),
+      ...(isRoundingStep(roundingStep) ? { roundingStep } : {}),
+    }
+  } catch {
+    return {}
+  }
+}
+
+function forgetLegacyRefill(): void {
+  try {
+    localStorage.removeItem(LEGACY_SUPPLY_REFILL_STORAGE_KEY)
   } catch {
     return
   }
 }
 
 export const usePlanetarySupplyStore = defineStore('planetarySupply', () => {
-  const recalled = recallRefill()
   const data = ref<InputNeedsResponse | null>(null)
   const isLoading = ref(false)
   const error = ref<string | null>(null)
-  const daysInput = ref<string | number>(recalled.days)
-  const roundingStep = ref<number>(recalled.roundingStep)
-  let lastValidDays = recalled.days
+  const refillError = ref<string | null>(null)
+  const daysInput = ref<string | number>(DEFAULT_SUPPLY_DAYS)
+  const roundingStep = ref<number>(NO_ROUNDING_STEP)
+  const optimized = ref(false)
+  let lastValidDays: number = DEFAULT_SUPPLY_DAYS
+  let savedRefill: RefillSettings | null = null
+  let refillLoad: Promise<void> | null = null
+  let pendingSave: ReturnType<typeof setTimeout> | null = null
 
-  watch([daysInput, roundingStep], ([typedDays, step]) => {
+  function currentRefill(): RefillSettings {
+    return { days: lastValidDays, roundingStep: roundingStep.value, optimized: optimized.value }
+  }
+
+  function applyRefill(refill: RefillSettings): void {
+    savedRefill = refill
+    lastValidDays = refill.days
+    daysInput.value = refill.days
+    roundingStep.value = refill.roundingStep
+    optimized.value = refill.optimized
+  }
+
+  async function saveRefill(refill: RefillSettings): Promise<void> {
+    try {
+      await apiRequest<StoredRefillSettings>(PLANETARY_SETTINGS_ENDPOINT, {
+        method: 'PATCH',
+        body: JSON.stringify(storedOf(refill)),
+      })
+      savedRefill = refill
+      refillError.value = null
+    } catch {
+      refillError.value = i18n.global.t('pi.supply.errors.saveRefill')
+    }
+  }
+
+  function scheduleSave(): void {
+    if (pendingSave !== null) clearTimeout(pendingSave)
+    pendingSave = setTimeout(() => {
+      pendingSave = null
+      const refill = currentRefill()
+      if (savedRefill !== null && !sameRefill(refill, savedRefill)) void saveRefill(refill)
+    }, SUPPLY_REFILL_SAVE_DELAY_MS)
+  }
+
+  watch([daysInput, roundingStep, optimized], ([typedDays]) => {
     const days = Number(String(typedDays).trim())
     if (isValidSupplyDays(days)) lastValidDays = days
-    rememberRefill({ days: lastValidDays, roundingStep: step })
+    if (savedRefill !== null) scheduleSave()
   })
+
+  async function readRefill(): Promise<void> {
+    try {
+      const refill = refillOf(await apiRequest<StoredRefillSettings>(PLANETARY_SETTINGS_ENDPOINT))
+      applyRefill(refill)
+      refillError.value = null
+      await migrateLegacyRefill(refill)
+    } catch {
+      refillLoad = null
+      refillError.value = i18n.global.t('pi.supply.errors.loadRefill')
+    }
+  }
+
+  async function migrateLegacyRefill(refill: RefillSettings): Promise<void> {
+    const legacy = readLegacyRefill()
+    if (legacy === null) return
+    const migrated = { ...refill, ...legacy }
+    if (!sameRefill(migrated, refill)) {
+      applyRefill(migrated)
+      savedRefill = refill
+      await saveRefill(migrated)
+    }
+    if (savedRefill !== null && sameRefill(savedRefill, migrated)) forgetLegacyRefill()
+  }
+
+  function loadRefill(): Promise<void> {
+    if (refillLoad === null) refillLoad = readRefill()
+    return refillLoad
+  }
 
   async function fetchInputNeeds(): Promise<void> {
     isLoading.value = true
@@ -79,5 +170,5 @@ export const usePlanetarySupplyStore = defineStore('planetarySupply', () => {
     error.value = null
   }
 
-  return { data, isLoading, error, daysInput, roundingStep, fetchInputNeeds, clearError }
+  return { data, isLoading, error, refillError, daysInput, roundingStep, optimized, loadRefill, fetchInputNeeds, clearError }
 })

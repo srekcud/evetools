@@ -1273,7 +1273,9 @@
       "noConsumption": "no consumption",
       "daysShort": "{value} d",
       "errors": {
-        "load": "The input needs could not be loaded."
+        "load": "The input needs could not be loaded.",
+        "loadRefill": "Your refill settings could not be loaded, the defaults are shown.",
+        "saveRefill": "Your refill settings could not be saved."
       },
       "transfer": {
         "title": "From stock to character",
