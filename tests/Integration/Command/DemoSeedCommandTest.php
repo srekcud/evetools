@@ -1,0 +1,294 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Integration\Command;
+
+use App\Command\DemoSeedCommand;
+use App\Command\SeedPlanetaryCommand;
+use App\Entity\IndustryProject;
+use App\Entity\PlanetaryColony;
+use App\Entity\Sde\InvCategory;
+use App\Entity\Sde\InvGroup;
+use App\Entity\Sde\InvType;
+use App\Entity\User;
+use App\Enum\ContributionType;
+use App\Enum\ProjectStatus;
+use App\Service\Demo\DemoCast;
+use App\Service\Demo\DemoFinances;
+use App\Service\Demo\DemoIndustry;
+use App\Service\Industry\Project\ProjectDistributionService;
+use App\Tests\Integration\IntegrationTestCase;
+use Doctrine\DBAL\Connection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\DependencyInjection\Attribute\When;
+
+#[CoversClass(DemoSeedCommand::class)]
+#[Group('issue-1911')]
+final class DemoSeedCommandTest extends IntegrationTestCase
+{
+    private const int COMPONENT_TYPE_ID = 11399;
+    private const int TRITANIUM = 34;
+    private const int PYERITE = 35;
+    private const int MEXALLON = 36;
+    private const int FIXTURE_CATEGORY_ID = 999_911_001;
+    private const int FIXTURE_GROUP_ID = 999_911_002;
+    private const int BLUEPRINT_ID_OFFSET = 900_000_000;
+    private const float UNIT_PRICE = 100.0;
+    private const array OTHER_TYPE_IDS = [self::TRITANIUM, self::PYERITE, self::MEXALLON, 2048, 1230, 1228, 1224, 45490, 45492, 45494];
+
+    private Connection $connection;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->connection = self::getContainer()->get(Connection::class);
+        $this->seedSde();
+        $this->seedJitaPrices();
+    }
+
+    public function testTheCommandIsRegisteredInTheDevEnvironmentOnly(): void
+    {
+        $environments = array_map(
+            static fn (\ReflectionAttribute $attribute): string => $attribute->newInstance()->env,
+            (new \ReflectionClass(DemoSeedCommand::class))->getAttributes(When::class),
+        );
+
+        self::assertSame(['dev'], $environments);
+    }
+
+    public function testSeedsOneFictitiousAccountWithThreeCharactersWhoseTokensNeverNeedARefresh(): void
+    {
+        $tester = $this->seed();
+
+        $owner = $this->demoOwner();
+        self::assertStringContainsString((string) $owner->getId(), $tester->getDisplay());
+        self::assertStringContainsString('lexik:jwt:generate-token', $tester->getDisplay());
+        self::assertStringContainsString("localStorage['jwt_token']", $tester->getDisplay());
+        self::assertTrue($owner->isActive(1));
+        self::assertCount(3, $owner->getCharacters());
+        self::assertSame(DemoCast::CORPORATION_NAME, $owner->getCorporationName());
+        foreach ($owner->getCharacters() as $character) {
+            self::assertFalse($character->getEveToken()?->isExpiringSoon(365 * 86_400));
+        }
+    }
+
+    public function testSeedsAnActiveACompletedAndAGroupProjectWithPurchasesJobsAndSales(): void
+    {
+        $this->seed();
+
+        $projects = $this->em->getRepository(IndustryProject::class)->findBy(['owner' => $this->demoOwner()]);
+        $statuses = array_map(static fn (IndustryProject $project): string => $project->getStatus()->value, $projects);
+        sort($statuses);
+        self::assertSame([ProjectStatus::Completed->value, ProjectStatus::InProgress->value, ProjectStatus::InProgress->value], $statuses);
+        self::assertGreaterThan(0, $this->rows('industry_project_purchases'));
+        self::assertGreaterThan(0, $this->rows('industry_project_job_matches'));
+        self::assertSame(3, $this->rows('industry_project_sales'));
+        self::assertSame(3, (int) $this->connection->fetchOne(
+            'SELECT COUNT(DISTINCT c.member_id) FROM industry_project_contributions c JOIN industry_projects p ON p.id = c.project_id WHERE c.type = ? AND p.private = false',
+            [ContributionType::Material->value],
+        ));
+    }
+
+    public function testTheCompletedProjectShowsAKnownCostAndAKnownNetRevenue(): void
+    {
+        $this->seed();
+
+        $completed = $this->em->getRepository(IndustryProject::class)->findOneBy(['status' => ProjectStatus::Completed]);
+        $distribution = self::getContainer()->get(ProjectDistributionService::class)->calculateDistribution($completed ?? self::fail('No completed project.'));
+
+        self::assertGreaterThan(0.0, $distribution->totalProjectCost);
+        self::assertNotNull($distribution->netRevenue);
+        self::assertNotNull($distribution->marginPercent);
+    }
+
+    public function testSeedsMiningMarketPveAndNotificationData(): void
+    {
+        $this->seed();
+
+        foreach (['mining_entries', 'mining_operations', 'mining_operation_recurrences', 'corporation_mining_extractions', 'moon_tax_statements', 'market_favorites', 'market_price_alerts', 'market_price_history', 'pve_income', 'pve_expenses', 'notifications'] as $table) {
+            self::assertGreaterThan(0, $this->rows($table), $table);
+        }
+        self::assertSame(3, $this->rows('mining_operation_members'));
+    }
+
+    public function testSeedsPlanetaryColoniesForTheDemoCharactersOnly(): void
+    {
+        $realCharacter = $this->createCharacter(name: 'Real Pilot');
+        $this->em->flush();
+
+        $this->seed();
+
+        self::assertSame(6, $this->rows('planetary_colonies'));
+        self::assertSame([], $this->em->getRepository(PlanetaryColony::class)->findBy(['character' => $realCharacter->getId()]));
+    }
+
+    public function testClearingTheColoniesOfSomeCharactersKeepsTheColoniesOfTheOthers(): void
+    {
+        $this->seed();
+        $realCharacter = $this->createCharacter(name: 'Real Pilot');
+        $this->em->flush();
+        $this->planetary(['--character' => [(string) $realCharacter->getEveCharacterId()]]);
+        $seededForBoth = $this->rows('planetary_colonies');
+
+        $this->planetary(['--character' => [(string) $realCharacter->getEveCharacterId()], '--clear' => true]);
+
+        self::assertGreaterThan(6, $seededForBoth);
+        self::assertSame($seededForBoth, $this->rows('planetary_colonies'));
+    }
+
+    public function testRunningItTwiceSeedsNothingMoreAndKeepsTheSameAccount(): void
+    {
+        $this->seed();
+        $ownerId = (string) $this->demoOwner()->getId();
+        $counts = $this->rowCounts();
+
+        $tester = $this->seed();
+
+        self::assertSame($ownerId, (string) $this->demoOwner()->getId());
+        self::assertStringContainsString($ownerId, $tester->getDisplay());
+        self::assertSame($counts, $this->rowCounts());
+    }
+
+    public function testClearRecreatesTheDemoDataAndKeepsEveryOtherAccount(): void
+    {
+        $realCharacter = $this->createCharacter(name: 'Real Pilot');
+        $this->em->flush();
+        $realCharacterId = (string) $realCharacter->getId();
+        $this->seed();
+        $ownerId = (string) $this->demoOwner()->getId();
+        $counts = $this->rowCounts();
+
+        $this->seed(['--clear' => true]);
+
+        self::assertNotSame($ownerId, (string) $this->demoOwner()->getId());
+        self::assertSame($counts, $this->rowCounts());
+        self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM characters WHERE id = ?', [$realCharacterId]));
+    }
+
+    public function testFailsNamingTheMissingPrerequisiteAndSeedsNothing(): void
+    {
+        $this->jitaCache()->clear();
+
+        $tester = $this->tester();
+        $exitCode = $tester->execute([]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        self::assertStringContainsString('app:sync-jita-market', $tester->getDisplay());
+        self::assertSame(0, $this->rows('users'));
+        self::assertSame(0, $this->rows('industry_projects'));
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     */
+    private function seed(array $input = []): CommandTester
+    {
+        $tester = $this->tester();
+        $exitCode = $tester->execute($input);
+        self::assertSame(Command::SUCCESS, $exitCode, $tester->getDisplay());
+        $this->em->clear();
+
+        return $tester;
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     */
+    private function planetary(array $input): void
+    {
+        $tester = new CommandTester((new Application(self::$kernel))->find('app:seed-planetary'));
+        self::assertSame(Command::SUCCESS, $tester->execute($input));
+        $this->em->clear();
+    }
+
+    private function tester(): CommandTester
+    {
+        return new CommandTester((new Application(self::$kernel))->find('app:demo:seed'));
+    }
+
+    private function demoOwner(): User
+    {
+        $character = $this->em->getRepository(\App\Entity\Character::class)->findOneBy(['eveCharacterId' => array_key_first(DemoCast::OWNER_CHARACTERS)]);
+
+        return $character?->getUser() ?? self::fail('The demo account was not seeded.');
+    }
+
+    private function rows(string $table): int
+    {
+        return (int) $this->connection->fetchOne(sprintf('SELECT COUNT(*) FROM %s', $table));
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function rowCounts(): array
+    {
+        $tables = ['users', 'characters', 'eve_tokens', 'industry_projects', 'industry_project_purchases', 'industry_project_sales', 'cached_industry_jobs', 'mining_entries', 'mining_operations', 'corporation_mining_extractions', 'moon_tax_statements', 'planetary_colonies', 'market_favorites', 'market_price_history', 'pve_income', 'notifications'];
+
+        return array_combine($tables, array_map($this->rows(...), $tables));
+    }
+
+    private function jitaCache(): CacheItemPoolInterface
+    {
+        return self::getContainer()->get('structure_market.cache');
+    }
+
+    private function seedJitaPrices(): void
+    {
+        $cache = $this->jitaCache();
+        foreach ([...$this->productTypeIds(), self::COMPONENT_TYPE_ID, ...self::OTHER_TYPE_IDS] as $typeId) {
+            $cache->save($cache->getItem('jita_orders_sell_' . $typeId)->set([['price' => self::UNIT_PRICE, 'volume' => 1_000_000_000]]));
+        }
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function productTypeIds(): array
+    {
+        return array_values(array_unique([
+            DemoIndustry::T2_PRODUCT_TYPE_ID,
+            DemoIndustry::COMPLETED_PRODUCT_TYPE_ID,
+            DemoIndustry::GROUP_PRODUCT_TYPE_ID,
+            ...array_diff(DemoFinances::WATCHED_TYPE_IDS, self::OTHER_TYPE_IDS),
+        ]));
+    }
+
+    private function seedSde(): void
+    {
+        $category = (new InvCategory())->setCategoryId(self::FIXTURE_CATEGORY_ID)->setCategoryName('Demo fixtures');
+        $group = (new InvGroup())->setGroupId(self::FIXTURE_GROUP_ID)->setGroupName('Demo fixtures')->setCategory($category);
+        $this->em->persist($category);
+        $this->em->persist($group);
+        $typeIds = [...$this->productTypeIds(), self::COMPONENT_TYPE_ID, ...self::OTHER_TYPE_IDS];
+        foreach ($typeIds as $typeId) {
+            $this->em->persist((new InvType())->setTypeId($typeId)->setTypeName('Type ' . $typeId)->setGroup($group)->setPublished(true));
+        }
+        $this->em->flush();
+
+        foreach ([DemoIndustry::T2_PRODUCT_TYPE_ID, DemoIndustry::COMPLETED_PRODUCT_TYPE_ID, DemoIndustry::GROUP_PRODUCT_TYPE_ID] as $typeId) {
+            $this->seedBlueprint($typeId, [self::TRITANIUM => 400, self::MEXALLON => 40, self::COMPONENT_TYPE_ID => 4]);
+        }
+        $this->seedBlueprint(self::COMPONENT_TYPE_ID, [self::PYERITE => 50]);
+    }
+
+    /**
+     * @param array<int, int> $materials
+     */
+    private function seedBlueprint(int $productTypeId, array $materials): void
+    {
+        $blueprintId = self::BLUEPRINT_ID_OFFSET + $productTypeId;
+        $this->connection->insert('sde_industry_blueprints', ['type_id' => $blueprintId, 'max_production_limit' => 200]);
+        $this->connection->insert('sde_industry_activities', ['type_id' => $blueprintId, 'activity_id' => 1, 'time' => 900]);
+        $this->connection->insert('sde_industry_activity_products', ['type_id' => $blueprintId, 'activity_id' => 1, 'product_type_id' => $productTypeId, 'quantity' => 1]);
+        foreach ($materials as $materialTypeId => $quantity) {
+            $this->connection->insert('sde_industry_activity_materials', ['type_id' => $blueprintId, 'activity_id' => 1, 'material_type_id' => $materialTypeId, 'quantity' => $quantity]);
+        }
+    }
+}

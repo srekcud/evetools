@@ -23,7 +23,7 @@ class AuthenticationService
     private const EVE_VERIFY_URL = 'https://login.eveonline.com/oauth/verify';
     private const REQUEST_TIMEOUT = 15;
 
-    private const REQUIRED_SCOPES = [
+    public const REQUIRED_SCOPES = [
         // Assets & Corporation
         'esi-assets.read_assets.v1',
         'esi-assets.read_corporation_assets.v1',

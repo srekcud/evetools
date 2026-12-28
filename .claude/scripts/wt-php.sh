@@ -12,7 +12,9 @@ usage() {
 }
 
 write_placeholder_env() {
-  cat > "$1/.env" <<'ENV'
+  local staged_env
+  staged_env="$(mktemp "$1/.env.XXXXXX")"
+  cat > "$staged_env" <<'ENV'
 APP_ENV=test
 APP_SECRET=worktree-placeholder-secret
 DOMAIN=evetools.local
@@ -35,6 +37,8 @@ VAPID_PRIVATE_KEY=placeholder
 VAPID_SUBJECT=mailto:worktree@evetools.local
 LOCK_DSN=flock
 ENV
+  chmod 644 "$staged_env"
+  mv -f "$staged_env" "$1/.env"
 }
 
 [[ $# -ge 2 ]] || usage
@@ -54,6 +58,10 @@ vendor_dir="${WT_VENDOR_DIR:-$main_repo/vendor}"
 if [[ "$*" == *vendor/bin/paratest* && ! -x "$vendor_dir/bin/paratest" ]]; then
   echo "$vendor_dir n'a pas paratest : lancer 'docker compose exec app composer install' dans le dépôt principal" >&2
   exit 68
+fi
+if [[ -z "${WT_VENDOR_DIR:-}" ]] && ! cmp -s "$worktree/composer.lock" "$main_repo/composer.lock"; then
+  echo "composer.lock du worktree différent de celui du dépôt principal ($vendor_dir périmé ou dépendance ajoutée) : mettre le dépôt principal à jour, ou WT_VENDOR_DIR=<vendor installé pour ce lock>" >&2
+  exit 69
 fi
 
 run_args=(
