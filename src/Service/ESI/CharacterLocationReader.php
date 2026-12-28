@@ -11,6 +11,10 @@ use App\Exception\EveAuthRequiredException;
 
 readonly class CharacterLocationReader
 {
+    public const array SCOPES = ['esi-location.read_location.v1', 'esi-location.read_online.v1'];
+    public const string LOCATION_ENDPOINT = '/characters/%d/location/';
+    public const string ONLINE_ENDPOINT = '/characters/%d/online/';
+
     public function __construct(
         private EsiClient $esiClient,
     ) {
@@ -23,13 +27,13 @@ readonly class CharacterLocationReader
             return null;
         }
 
-        $location = $this->fetch(sprintf('/characters/%d/location/', $character->getEveCharacterId()), $token);
+        $location = $this->fetch(sprintf(self::LOCATION_ENDPOINT, $character->getEveCharacterId()), $token);
         $solarSystemId = $location['solar_system_id'] ?? null;
         if (!is_int($solarSystemId)) {
             return null;
         }
 
-        $online = $this->fetch(sprintf('/characters/%d/online/', $character->getEveCharacterId()), $token);
+        $online = $this->fetch(sprintf(self::ONLINE_ENDPOINT, $character->getEveCharacterId()), $token);
         $isOnline = $online['online'] ?? null;
 
         return new CharacterLocation(

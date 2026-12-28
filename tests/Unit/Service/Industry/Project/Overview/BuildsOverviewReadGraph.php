@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Industry\Project\Overview;
 
+use App\Service\ESI\EsiClient;
 use App\Service\Industry\Project\ProjectStockNetting;
 use ApiPlatform\Metadata\GetCollection;
 use App\ApiResource\Industry\Project\ProjectOverviewResource;
@@ -440,7 +441,7 @@ trait BuildsOverviewReadGraph
                 new SourceMaterialActions($containerFulfillment, $placeResolver, $reservations),
                 new LaunchJobActions($placeResolver, $this->memberAccess, $reservations, $containerFulfillment, new \App\Service\Industry\Project\Action\LaunchJobSplitter($this->createStub(\App\Repository\Sde\IndustryBlueprintRepository::class), new \App\Service\Industry\Project\Action\NoFreeJobSlots())),
             ],
-            new CharacterPositions($this->createStub(CharacterLocationReader::class)),
+            new CharacterPositions($this->createStub(CharacterLocationReader::class), $this->createStub(EsiClient::class)),
             new PlacedActionSorter(),
             $this->memory,
         );

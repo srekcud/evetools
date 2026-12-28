@@ -13,6 +13,7 @@ use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Service\ESI\CharacterLocation;
 use App\Service\ESI\CharacterLocationReader;
+use App\Service\ESI\EsiClient;
 use App\Service\Industry\Project\Action\ActionPlace;
 use App\Service\Industry\Project\Action\CharacterPositions;
 use App\Service\Industry\Project\Action\LocatedAction;
@@ -110,7 +111,7 @@ final class UserActionReaderTest extends TestCase
         $memberRepository = $this->createMock(IndustryProjectParticipantRepository::class);
         $memberRepository->expects(self::never())->method('findAcceptedWithProjectsByUser');
 
-        $located = (new UserActionReader($memberRepository, [$source], new CharacterPositions($this->locationReader()), new PlacedActionSorter(), new ReadScopeMemory()))
+        $located = (new UserActionReader($memberRepository, [$source], new CharacterPositions($this->locationReader(), $this->createStub(EsiClient::class)), new PlacedActionSorter(), new ReadScopeMemory()))
             ->ofProject($this->reader, $this->hecateBatch);
 
         self::assertSame([['Hecate batch', $this->reader]], $calls);
@@ -144,7 +145,7 @@ final class UserActionReaderTest extends TestCase
             array_map(fn (IndustryProject $project) => $this->membershipOf($project, $this->reader, ParticipantRole::Owner, ParticipantStatus::Accepted), $projects),
         );
 
-        return new UserActionReader($memberRepository, $sources, new CharacterPositions($this->locationReader()), new PlacedActionSorter(), new ReadScopeMemory());
+        return new UserActionReader($memberRepository, $sources, new CharacterPositions($this->locationReader(), $this->createStub(EsiClient::class)), new PlacedActionSorter(), new ReadScopeMemory());
     }
 
     private function locationReader(): CharacterLocationReader
