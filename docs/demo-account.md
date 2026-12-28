@@ -21,7 +21,7 @@ docker compose exec app php bin/console app:demo:seed           # crée le compt
 docker compose exec app php bin/console app:demo:seed --clear   # le supprime puis le recrée
 ```
 
-`--clear` supprime les comptes des personnages fictifs et les données de leur corporation fictive. Les autres comptes et l'historique de marché déjà présent ne sont pas touchés.
+`--clear` supprime les comptes des personnages fictifs et les données de leur corporation fictive. Les autres comptes ne sont pas touchés. L'historique de marché inventé (seulement pour les types qui n'en avaient pas) reste en base après `--clear`.
 
 ## Connexion
 

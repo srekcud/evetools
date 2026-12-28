@@ -23,7 +23,7 @@ use Doctrine\ORM\EntityManagerInterface;
 final readonly class DemoAccounts
 {
     private const string TOKEN_LIFETIME = '+10 years';
-    private const string PLACEHOLDER_TOKEN = 'demo-token-never-sent-to-ccp';
+    private const string PLACEHOLDER_TOKEN = 'demo-placeholder-token';
     private const array CORPORATION_SCOPED_ENTITIES = [
         CorporationMiningExtraction::class,
         CorporationMiningSyncState::class,
