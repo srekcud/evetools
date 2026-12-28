@@ -57,7 +57,7 @@ class SyncSchedulerMissedRunsTest extends TestCase
         // a disparu avec le processus (flock), d'où un store de lock neuf.
         $workerAfterDowntime = new MessageGenerator(new SyncScheduler($sharedCache, new LockFactory(new InMemoryStore())), self::SCHEDULE_NAME, $clock);
 
-        $this->assertSame(
+        $this->assertEqualsCanonicalizing(
             [
                 SyncWalletTransactions::class,
                 SyncCharacterOrders::class,

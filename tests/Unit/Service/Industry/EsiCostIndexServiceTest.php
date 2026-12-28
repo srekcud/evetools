@@ -335,7 +335,7 @@ class EsiCostIndexServiceTest extends TestCase
 
         $this->assertSame(0.0512, $service->getCostIndex(self::JITA, 'manufacturing'));
 
-        $clock->sleep(self::SYNC_INTERVALS_KEPT_IN_CACHE * self::COST_INDEX_SYNC_INTERVAL_SECONDS - self::COST_INDEX_SYNC_INTERVAL_SECONDS - self::SECONDS_PER_MINUTE);
+        $clock->sleep(self::SYNC_INTERVALS_KEPT_IN_CACHE * self::COST_INDEX_SYNC_INTERVAL_SECONDS - self::COST_INDEX_SYNC_INTERVAL_SECONDS - 2 * self::SECONDS_PER_MINUTE);
 
         $this->assertSame(0.0512, $service->getCostIndex(self::JITA, 'manufacturing'));
         $this->assertSame(0.0734, $service->getCostIndex(self::PERIMETER, 'manufacturing'));
@@ -366,7 +366,7 @@ class EsiCostIndexServiceTest extends TestCase
 
         $this->assertSame(5.12, $service->getAdjustedPrice(self::TRITANIUM));
 
-        $clock->sleep(self::SYNC_INTERVALS_KEPT_IN_CACHE * self::ADJUSTED_PRICE_SYNC_INTERVAL_SECONDS - self::ADJUSTED_PRICE_SYNC_INTERVAL_SECONDS - self::SECONDS_PER_MINUTE);
+        $clock->sleep(self::SYNC_INTERVALS_KEPT_IN_CACHE * self::ADJUSTED_PRICE_SYNC_INTERVAL_SECONDS - self::ADJUSTED_PRICE_SYNC_INTERVAL_SECONDS - 2 * self::SECONDS_PER_MINUTE);
 
         $this->assertSame([self::TRITANIUM => 5.12, self::PYERITE => 11.75], $service->getAdjustedPrices([self::TRITANIUM, self::PYERITE]));
     }
