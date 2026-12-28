@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\Market;
 use App\Service\JitaMarketService;
 use App\Service\Market\OrderBookPricing;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(OrderBookPricing::class)]
@@ -98,7 +99,8 @@ final class OrderBookPricingTest extends TestCase
         $this->assertSame(['weightedPrice' => 110.0, 'coverage' => 1.0, 'ordersUsed' => 1], $weighted);
     }
 
-    public function testWeightedPriceCountsAnOrderWithoutVolumeAsUsedCurrently(): void
+    #[Group('issue-1932')]
+    public function testWeightedPriceCountsAnOrderWithoutVolumeAsUsedCurrentlyIssue1932(): void
     {
         $weighted = $this->pricing->weightedPrice([$this->order(100.0, 0), $this->order(110.0, 5)], 3);
 
@@ -185,7 +187,8 @@ final class OrderBookPricingTest extends TestCase
         $this->assertSame(20.0, $this->pricing->percentilePrice($orders, 0.05));
     }
 
-    public function testTargetBelowOneUnitPricesAtTheFirstOrderEvenWithoutVolumeCurrently(): void
+    #[Group('issue-1932')]
+    public function testTargetBelowOneUnitPricesAtTheFirstOrderEvenWithoutVolumeCurrentlyIssue1932(): void
     {
         $orders = [$this->order(10.0, 0), $this->order(20.0, 19)];
 

@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\Market;
 use App\Service\Market\OrderBookStore;
 use App\Tests\Unit\Service\ReadCountingCachePool;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
@@ -91,6 +92,27 @@ final class OrderBookStoreTest extends TestCase
         $this->assertSame([['price' => 4.0, 'volume' => 800]], $this->cache->getItem('jita_orders_sell_34')->get());
         $this->assertFalse($this->cache->getItem('jita_orders_sell_35')->isHit());
         $this->assertSame([['price' => 71.5, 'volume' => 90]], $this->cache->getItem('jita_orders_sell_37')->get());
+    }
+
+    #[Group('issue-1932')]
+    public function testClearedTypeStillPresentInALegacyBookCurrentlyReadsBackTheLegacyBookIssue1932(): void
+    {
+        $this->seed(self::LEGACY_SELL_KEY, [
+            self::TRITANIUM => [['price' => 3.5, 'volume' => 900]],
+            self::PYERITE => [['price' => 9.0, 'volume' => 310]],
+        ]);
+
+        $this->store->storeOrderBooks(
+            OrderBookStore::SELL_SIDE,
+            [self::PYERITE => [['price' => 9.75, 'volume' => 410]]],
+            [self::TRITANIUM, self::PYERITE],
+        );
+
+        $this->assertFalse($this->cache->getItem('jita_orders_sell_34')->isHit());
+        $this->assertSame(
+            [self::TRITANIUM => [['price' => 3.5, 'volume' => 900]], self::PYERITE => [['price' => 9.75, 'volume' => 410]]],
+            $this->store->readOrderBooks(OrderBookStore::SELL_SIDE, [self::TRITANIUM, self::PYERITE]),
+        );
     }
 
     public function testReadingNoTypeReturnsAnEmptyListWithoutReadingTheCache(): void

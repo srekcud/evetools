@@ -23,6 +23,7 @@ final class JitaPriceReaderTest extends TestCase
 {
     private const int TRITANIUM = 34;
     private const int PYERITE = 35;
+    private const int MEXALLON = 36;
     private const int FIVE_MINUTES = 300;
 
     private MockClock $clock;
@@ -80,21 +81,137 @@ final class JitaPriceReaderTest extends TestCase
         $this->assertSame([self::PYERITE => 20.0], $reader->getCheapestPercentilePrices([self::PYERITE], 1.0));
     }
 
+    public function testStoredBooksOfBothSidesAreReadFromTheirOwnSide(): void
+    {
+        $this->store->storeOrderBooks(OrderBookStore::SELL_SIDE, [
+            self::TRITANIUM => [['price' => 10.0, 'volume' => 500], ['price' => 10.5, 'volume' => 250]],
+        ]);
+        $this->store->storeOrderBooks(OrderBookStore::BUY_SIDE, [
+            self::TRITANIUM => [['price' => 9.0, 'volume' => 300], ['price' => 8.5, 'volume' => 120]],
+        ]);
+        $reader = $this->readerOverEsiSellPrices([]);
+
+        $this->assertSame(10.0, $reader->getPrice(self::TRITANIUM));
+        $this->assertSame([self::TRITANIUM => 10.0], $reader->getPrices([self::TRITANIUM]));
+        $this->assertSame([self::TRITANIUM => 9.0], $reader->getBuyPrices([self::TRITANIUM]));
+        $this->assertSame([['price' => 10.0, 'volume' => 500], ['price' => 10.5, 'volume' => 250]], $reader->getSellOrders(self::TRITANIUM));
+        $this->assertSame([['price' => 9.0, 'volume' => 300], ['price' => 8.5, 'volume' => 120]], $reader->getBuyOrders(self::TRITANIUM));
+        $this->assertSame(
+            [self::TRITANIUM => ['weightedPrice' => 9.0, 'coverage' => 1.0, 'ordersUsed' => 1]],
+            $reader->getWeightedBuyPrices([self::TRITANIUM => 100]),
+        );
+        $this->assertSame(
+            [self::TRITANIUM => ['weightedPrice' => 10.0, 'coverage' => 1.0, 'ordersUsed' => 1]],
+            $reader->getWeightedSellPrices([self::TRITANIUM => 100]),
+        );
+        $this->assertSame([], $this->requestedBatches);
+    }
+
+    public function testWeightedBuyPriceWithFallbackFetchesTheBuySideOfATypeAbsentFromTheStore(): void
+    {
+        $reader = $this->readerOverEsiOrders([
+            self::TRITANIUM => [$this->esiOrder(10.0, 500, false), $this->esiOrder(9.0, 300, true)],
+        ]);
+
+        $weighted = $reader->getWeightedBuyPricesWithFallback([self::TRITANIUM => 100]);
+
+        $this->assertSame([self::TRITANIUM => ['weightedPrice' => 9.0, 'coverage' => 1.0, 'ordersUsed' => 1]], $weighted);
+        $this->assertCount(1, $this->requestedBatches);
+    }
+
+    public function testWeightedBuyPriceWithFallbackStacksTheFetchedBuyOrdersFromTheHighestPrice(): void
+    {
+        $reader = $this->readerOverEsiOrders([
+            self::PYERITE => [
+                $this->esiOrder(9.25, 400, true),
+                $this->esiOrder(9.75, 410, false),
+                $this->esiOrder(9.5, 100, true),
+            ],
+        ]);
+
+        $weighted = $reader->getWeightedBuyPricesWithFallback([self::PYERITE => 200]);
+
+        $this->assertSame([self::PYERITE => ['weightedPrice' => 9.375, 'coverage' => 1.0, 'ordersUsed' => 2]], $weighted);
+    }
+
+    public function testWeightedBuyPriceWithFallbackReadsTheStoredBuyBookWithoutCallingEsi(): void
+    {
+        $this->store->storeOrderBooks(OrderBookStore::BUY_SIDE, [
+            self::TRITANIUM => [['price' => 9.0, 'volume' => 300]],
+        ]);
+
+        $weighted = $this->readerOverEsiOrders([])->getWeightedBuyPricesWithFallback([self::TRITANIUM => 100]);
+
+        $this->assertSame([self::TRITANIUM => ['weightedPrice' => 9.0, 'coverage' => 1.0, 'ordersUsed' => 1]], $weighted);
+        $this->assertSame([], $this->requestedBatches);
+    }
+
+    public function testOrderBooksWithFallbackFetchBothSidesOfATypeAbsentFromTheStoreAndCacheThem(): void
+    {
+        $reader = $this->readerOverEsiOrders([
+            self::PYERITE => [
+                $this->esiOrder(10.25, 220, false),
+                $this->esiOrder(8.5, 150, true),
+                $this->esiOrder(9.75, 410, false),
+                $this->esiOrder(9.25, 700, true),
+            ],
+        ]);
+
+        $expected = [
+            'sell' => [['price' => 9.75, 'volume' => 410], ['price' => 10.25, 'volume' => 220]],
+            'buy' => [['price' => 9.25, 'volume' => 700], ['price' => 8.5, 'volume' => 150]],
+        ];
+
+        $this->assertSame($expected, $reader->getOrderBooksWithFallback(self::PYERITE));
+        $this->assertSame($expected, $reader->getOrderBooksWithFallback(self::PYERITE));
+        $this->assertCount(1, $this->requestedBatches);
+    }
+
+    public function testOrderBooksWithFallbackReadTheStoredBuyBookOfATypeWithoutSellOrdersAndSkipEsi(): void
+    {
+        $this->store->storeOrderBooks(OrderBookStore::BUY_SIDE, [
+            self::MEXALLON => [['price' => 4.5, 'volume' => 1000], ['price' => 4.25, 'volume' => 60]],
+        ]);
+
+        $books = $this->readerOverEsiOrders([
+            self::MEXALLON => [$this->esiOrder(5.5, 90, false), $this->esiOrder(5.0, 80, true)],
+        ])->getOrderBooksWithFallback(self::MEXALLON);
+
+        $this->assertSame([
+            'sell' => [],
+            'buy' => [['price' => 4.5, 'volume' => 1000], ['price' => 4.25, 'volume' => 60]],
+        ], $books);
+        $this->assertSame([], $this->requestedBatches);
+    }
+
     private function readerOverEsiSellPrices(array $sellPriceByTypeId): JitaPriceReader
     {
+        $ordersByTypeId = [];
+        foreach ($sellPriceByTypeId as $typeId => $sellPrice) {
+            $ordersByTypeId[$typeId] = [$this->esiOrder($sellPrice, 25, false), $this->esiOrder($sellPrice - 1.0, 40, true)];
+        }
+
+        return $this->readerOverEsiOrders($ordersByTypeId);
+    }
+
+    private function readerOverEsiOrders(array $ordersByTypeId): JitaPriceReader
+    {
         $esiClient = $this->createStub(EsiClient::class);
-        $esiClient->method('getBatch')->willReturnCallback(function (array $endpoints) use ($sellPriceByTypeId): array {
+        $esiClient->method('getBatch')->willReturnCallback(function (array $endpoints) use ($ordersByTypeId): array {
             $this->requestedBatches[] = $endpoints;
 
             return array_map(
-                static fn (int $typeId): ?array => isset($sellPriceByTypeId[$typeId])
-                    ? [['price' => $sellPriceByTypeId[$typeId], 'volume_remain' => 25, 'location_id' => EveConstants::JITA_STATION_ID, 'is_buy_order' => false]]
-                    : null,
+                static fn (int $typeId): ?array => $ordersByTypeId[$typeId] ?? null,
                 array_combine(array_keys($endpoints), array_keys($endpoints)),
             );
         });
         $sync = new JitaOrderBookSync($esiClient, $this->store, new MarketSyncTypeSelection($this->createStub(Connection::class)), new NullLogger());
 
         return new JitaPriceReader($this->store, $sync, new OrderBookPricing(), $this->cache, new NullLogger());
+    }
+
+    private function esiOrder(float $price, int $volumeRemain, bool $isBuyOrder): array
+    {
+        return ['price' => $price, 'volume_remain' => $volumeRemain, 'location_id' => EveConstants::JITA_STATION_ID, 'is_buy_order' => $isBuyOrder];
     }
 }
