@@ -19,7 +19,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { formatTime, formatNumber } = useFormatters()
+const { formatTime, formatNumber, formatDuration } = useFormatters()
 const { getTypeIconUrl, getCharacterPortraitUrl, onImageError } = useEveImages()
 const { typeNameLabel } = useTypeNames()
 const slotsStore = useSlotsStore()
@@ -94,13 +94,6 @@ function dashOffset(percent: number): number {
 
 function projectLabel(project: SlotProjectLink): string {
   return project.name ?? t('industry.slots.projectLinkFallback')
-}
-
-function formatDuration(seconds: number): string {
-  const hours = Math.floor(seconds / 3600)
-  const minutes = Math.floor((seconds % 3600) / 60)
-  if (hours > 0) return `${hours}h ${String(minutes).padStart(2, '0')}m`
-  return `${minutes}m`
 }
 
 function activityLabel(activityType: string): string {
@@ -539,7 +532,7 @@ onMounted(() => {
                 class="py-2.5 px-3 text-right font-mono"
                 :class="job.progress >= 90 ? 'text-emerald-400' : 'text-slate-200'"
                 style="font-variant-numeric: tabular-nums"
-              >{{ formatDuration(job.timeLeftSeconds) }}</td>
+              >{{ formatDuration(job.timeLeftSeconds, { style: 'paddedMinutes' }) }}</td>
               <!-- Facility -->
               <td class="py-2.5 px-5 text-slate-500 text-xs">{{ job.facilityName ?? '-' }}</td>
             </tr>
@@ -714,7 +707,7 @@ onMounted(() => {
                     <!-- Tooltip -->
                     <div class="gantt-tooltip bg-slate-800 border border-slate-700 rounded-lg shadow-xl px-3 py-2 text-xs">
                       <div class="text-slate-100 font-semibold">{{ typeNameLabel(job.productTypeName, job.productTypeId) }} x{{ job.runs }}</div>
-                      <div class="text-slate-400 mt-0.5">{{ t('industry.slots.timeline.completesIn') }} {{ formatDuration(job.timeLeftSeconds) }}</div>
+                      <div class="text-slate-400 mt-0.5">{{ t('industry.slots.timeline.completesIn') }} {{ formatDuration(job.timeLeftSeconds, { style: 'paddedMinutes' }) }}</div>
                       <RouterLink
                         v-if="job.project"
                         data-testid="timeline-job-project-link"
@@ -738,7 +731,7 @@ onMounted(() => {
             {{ t('industry.slots.timeline.hoverHint') }}
             <template v-if="nextSlotJob != null">
               {{ t('industry.slots.timeline.nextSlotOpens') }}
-              <span class="text-cyan-400 font-mono font-semibold">{{ formatDuration(nextSlotJob.timeLeftSeconds) }}</span>
+              <span class="text-cyan-400 font-mono font-semibold">{{ formatDuration(nextSlotJob.timeLeftSeconds, { style: 'paddedMinutes' }) }}</span>
               ({{ typeNameLabel(nextSlotJob.productTypeName, nextSlotJob.productTypeId) }}).
             </template>
           </span>

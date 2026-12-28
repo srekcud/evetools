@@ -6,7 +6,7 @@ import ConfirmModal from '@/components/common/ConfirmModal.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import { UNKNOWN_DASH, useMiningSiteFormat } from '@/composables/useMiningSiteFormat'
 import { useMiningSiteStore, type MiningSite } from '@/stores/miningSite'
-import { formatDuration } from '@/views/MiningOperation/miningOperationTime'
+import { formatDuration } from '@/utils/formatDuration'
 import MiningSiteCreateModal from './MiningSiteCreateModal.vue'
 
 const COLUMNS = ['label', 'system', 'firstScan', 'lastScan', 'observed', 'volume', 'value', 'rate', 'status', 'operation', 'actions'] as const
@@ -47,7 +47,7 @@ function scanDateText(moment: string | null | undefined): string {
 }
 
 function observedText(site: MiningSite): string {
-  return site.observedSeconds === null || site.observedSeconds === undefined ? UNKNOWN_DASH : formatDuration(site.observedSeconds)
+  return site.observedSeconds === null || site.observedSeconds === undefined ? UNKNOWN_DASH : formatDuration(site.observedSeconds, { style: 'clock' })
 }
 
 function volumeText(site: MiningSite): string {

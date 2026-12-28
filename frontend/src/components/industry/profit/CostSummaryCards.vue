@@ -14,14 +14,9 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const { formatIsk } = useFormatters()
+const { formatIsk, formatCost } = useFormatters()
 
 // A null cost means the production cost is unknown (e.g. missing invention probability)
-function formatCost(cost: number | null): string {
-  if (cost == null) return t('industry.inventionUnknown.label')
-  return formatIsk(cost)
-}
-
 function signedCost(cost: number | null): string {
   if (cost == null) return t('industry.inventionUnknown.label')
   return `${cost >= 0 ? '+' : ''}${formatIsk(cost)}`
