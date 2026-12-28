@@ -1,6 +1,7 @@
 import router from '@/router'
 import { useRateLimitStore } from '@/stores/rateLimit'
 import { parseApiResponse } from '@/utils/jsonld'
+import { trackRead } from '@/composables/useReadActivity'
 import { forgetPendingReads, sharedRead } from '@/services/pendingReads'
 
 /**
@@ -146,9 +147,7 @@ async function forgettingReadsAround(write: () => Promise<Response>): Promise<Re
 async function sendRequest(input: RequestInfo | URL, init: RequestInit): Promise<Response> {
   if (!isRead(init)) return forgettingReadsAround(() => fetch(input, init))
 
-  if (init.signal) return fetch(input, init)
-
-  return sharedRead(input, init)
+  return trackRead(() => (init.signal ? fetch(input, init) : sharedRead(input, init)))
 }
 
 /**
@@ -175,7 +174,7 @@ export async function authFetch(
   }
 
   const send = () => fetch(input, { ...init, headers })
-  const response = await (isRead(init) ? send() : forgettingReadsAround(send))
+  const response = await (isRead(init) ? trackRead(send) : forgettingReadsAround(send))
 
   if (response.status === 401) {
     handleUnauthorized()

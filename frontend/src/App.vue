@@ -4,6 +4,7 @@ import { RouterView, useRoute } from 'vue-router'
 import { dateFormat } from '@/composables/useFormatters'
 import { useAuthStore } from '@/stores/auth'
 import { useStartupRefreshStore } from '@/stores/startupRefresh'
+import TopProgressBar from '@/components/layout/TopProgressBar.vue'
 import ToastContainer from '@/components/common/ToastContainer.vue'
 import LiveAnnouncer from '@/components/common/LiveAnnouncer.vue'
 import StartupRefreshScreen from '@/components/startup/StartupRefreshScreen.vue'
@@ -26,6 +27,7 @@ watch(canRefreshAtStartup, (canRefresh) => {
 </script>
 
 <template>
+  <TopProgressBar />
   <RouterView :key="dateFormat" />
   <StartupRefreshScreen />
   <ToastContainer />
