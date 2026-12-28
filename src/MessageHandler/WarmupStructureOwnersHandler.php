@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\MessageHandler;
 
-use App\Entity\CachedStructure;
 use App\Entity\EveToken;
-use App\Exception\EsiApiException;
+use App\Enum\StructureResolutionStatus;
 use App\Message\WarmupStructureOwnersMessage;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CachedStructureRepository;
 use App\Repository\CharacterRepository;
 use App\Repository\UserRepository;
-use App\Service\ESI\EsiClient;
+use App\Service\ESI\Structure\StructureResolver;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -25,7 +24,7 @@ class WarmupStructureOwnersHandler
         private readonly CharacterRepository $characterRepository,
         private readonly CachedAssetRepository $cachedAssetRepository,
         private readonly CachedStructureRepository $cachedStructureRepository,
-        private readonly EsiClient $esiClient,
+        private readonly StructureResolver $structureResolver,
         private readonly EntityManagerInterface $entityManager,
         private readonly LoggerInterface $logger,
     ) {
@@ -116,60 +115,33 @@ class WarmupStructureOwnersHandler
             $token = $tokens[$tokenIndex % $tokenCount];
             $tokenIndex++;
 
-            try {
-                $structureInfo = $this->esiClient->get("/universe/structures/{$structureId}/", $token);
-                $ownerId = $structureInfo['owner_id'] ?? null;
+            $structure = $this->structureResolver->fetch($structureId, $token);
 
-                $cached = $cachedStructures[$structureId] ?? null;
-                $typeId = $structureInfo['type_id'] ?? null;
-                if ($cached !== null) {
-                    $cached->setOwnerCorporationId($ownerId);
-                    $cached->setTypeId($typeId);
-                    $cached->setName($structureInfo['name'] ?? $cached->getName());
-                    $cached->setSolarSystemId($structureInfo['solar_system_id'] ?? $cached->getSolarSystemId());
-                } else {
-                    $newCached = new CachedStructure();
-                    $newCached->setStructureId($structureId);
-                    $newCached->setName($structureInfo['name'] ?? "Structure #{$structureId}");
-                    $newCached->setSolarSystemId($structureInfo['solar_system_id'] ?? null);
-                    $newCached->setOwnerCorporationId($ownerId);
-                    $newCached->setTypeId($typeId);
-                    $this->entityManager->persist($newCached);
-                    $cachedStructures[$structureId] = $newCached;
-                }
-
-                $fetched++;
-
-                // Flush every 10 structures to avoid memory issues
-                if ($fetched % 10 === 0) {
-                    $this->entityManager->flush();
-                }
-
-                // Small delay between successful requests to be nice to ESI
-                usleep(100000); // 100ms
-            } catch (EsiApiException $e) {
-                $errors++;
-
-                // Stop immediately if rate limited
-                if ($e->statusCode === 420 || str_contains($e->getMessage(), 'Error limited')) {
-                    $this->logger->warning('Rate limited during warmup, stopping', [
-                        'userId' => $message->userId,
-                        'structureId' => $structureId,
-                    ]);
-                    break;
-                }
-
-                $this->logger->debug('Could not fetch structure owner during warmup', [
+            if ($structure->status === StructureResolutionStatus::RateLimited) {
+                $this->logger->warning('Rate limited during warmup, stopping', [
+                    'userId' => $message->userId,
                     'structureId' => $structureId,
-                    'error' => $e->getMessage(),
                 ]);
-            } catch (\Throwable $e) {
-                $errors++;
-                $this->logger->debug('Could not fetch structure owner during warmup', [
-                    'structureId' => $structureId,
-                    'error' => $e->getMessage(),
-                ]);
+                break;
             }
+
+            if (!$structure->hasAnswered()) {
+                $errors++;
+                $this->logger->debug('Could not fetch structure owner during warmup', [
+                    'structureId' => $structureId,
+                    'status' => $structure->status->value,
+                ]);
+                continue;
+            }
+
+            $this->structureResolver->remember($structureId, $structure);
+            $fetched++;
+
+            if ($fetched % 10 === 0) {
+                $this->entityManager->flush();
+            }
+
+            usleep(100000);
         }
 
         $this->entityManager->flush();

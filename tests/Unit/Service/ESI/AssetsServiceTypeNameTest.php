@@ -16,6 +16,7 @@ use App\Repository\Sde\MapSolarSystemRepository;
 use App\Repository\Sde\StaStationRepository;
 use App\Service\ESI\AssetsService;
 use App\Service\ESI\EsiClient;
+use App\Service\ESI\Structure\StructureResolver;
 use App\Service\TypeNameResolver;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -125,11 +126,11 @@ final class AssetsServiceTypeNameTest extends TestCase
         $character->method('getEveToken')->willReturn($token);
         $character->method('getEveCharacterId')->willReturn(self::EVE_CHARACTER_ID);
 
+        $structureEsiClient = $this->createEsiClient();
         $assetsService = new AssetsService(
-            $this->createEsiClient(),
+            $structureEsiClient,
             $this->createSolarSystemRepository(),
-            $this->createStub(CachedStructureRepository::class),
-            $this->createStub(EntityManagerInterface::class),
+            new StructureResolver($structureEsiClient, $this->createStub(CachedStructureRepository::class), $this->createStub(EntityManagerInterface::class), new NullLogger()),
             new NullLogger(),
             new TypeNameResolver($this->createSdeTypeRepository()),
             $this->createStub(StaStationRepository::class),

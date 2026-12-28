@@ -15,6 +15,7 @@ use App\Repository\Sde\MapSolarSystemRepository;
 use App\Repository\Sde\StaStationRepository;
 use App\Service\ESI\AssetsService;
 use App\Service\ESI\EsiClient;
+use App\Service\ESI\Structure\StructureResolver;
 use App\Service\TypeNameResolver;
 use App\Tests\Unit\Support\StubsSdeTypeClassification;
 use Doctrine\ORM\EntityManagerInterface;
@@ -144,11 +145,11 @@ class AssetsServiceContainerLocationTest extends TestCase
         $character->method('getEveToken')->willReturn($token);
         $character->method('getEveCharacterId')->willReturn(self::EVE_CHARACTER_ID);
 
+        $structureEsiClient = $this->createEsiClient($rawAssets);
         $assetsService = new AssetsService(
-            $this->createEsiClient($rawAssets),
+            $structureEsiClient,
             $this->createSolarSystemRepository(),
-            $this->createCachedStructureRepository(),
-            $this->createStub(EntityManagerInterface::class),
+            new StructureResolver($structureEsiClient, $this->createCachedStructureRepository(), $this->createStub(EntityManagerInterface::class), new NullLogger()),
             new NullLogger(),
             new TypeNameResolver($this->createSdeTypeRepositoryKnowingNoType()),
             $this->createStub(StaStationRepository::class),

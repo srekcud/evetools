@@ -8,15 +8,14 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\StructureSearchListResource;
 use App\ApiResource\Industry\StructureSearchResource;
-use App\Entity\CachedStructure;
+use App\Enum\StructureResolutionStatus;
 use App\Exception\EsiApiException;
-use App\Repository\CachedStructureRepository;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
+use App\Service\ESI\Structure\StructureResolver;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -27,7 +26,6 @@ use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
  */
 class StructureSearchProvider implements ProviderInterface
 {
-    private const int FORBIDDEN_STATUS_CODE = 403;
     private const int NETWORK_ERROR_STATUS_CODE = 0;
     private const int SERVER_ERROR_STATUS_CODE = 500;
 
@@ -35,11 +33,10 @@ class StructureSearchProvider implements ProviderInterface
         private readonly AuthenticatedUser $authenticatedUser,
         private readonly EsiClient $esiClient,
         private readonly IndustryStructureConfigRepository $structureConfigRepository,
-        private readonly CachedStructureRepository $cachedStructureRepository,
+        private readonly StructureResolver $structureResolver,
         private readonly MapSolarSystemRepository $solarSystemRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly RequestStack $requestStack,
-        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -101,42 +98,34 @@ class StructureSearchProvider implements ProviderInterface
             $userCorporationId = $user->getCorporationId();
 
             foreach ($structureIds as $structureId) {
-                try {
-                    $structureEndpoint = sprintf('/universe/structures/%d/', $structureId);
-                    $structureInfo = $this->esiClient->get($structureEndpoint, $token);
+                $structure = $this->structureResolver->fetch($structureId, $token);
 
-                    $ownerId = $structureInfo['owner_id'] ?? null;
-                    $typeId = $structureInfo['type_id'] ?? null;
-                    $solarSystemId = $structureInfo['solar_system_id'] ?? null;
-                    $name = $structureInfo['name'] ?? 'Unknown';
-
-                    $this->cacheStructureInfo($structureId, $name, $solarSystemId, $ownerId, $typeId);
-
-                    $solarSystemName = null;
-                    if ($solarSystemId !== null) {
-                        $solarSystem = $this->solarSystemRepository->findBySolarSystemId($solarSystemId);
-                        $solarSystemName = $solarSystem?->getSolarSystemName();
-                    }
-
-                    $resource = new StructureSearchResource();
-                    $resource->locationId = $structureId;
-                    $resource->locationName = $name;
-                    $resource->solarSystemId = $solarSystemId;
-                    $resource->solarSystemName = $solarSystemName;
-                    $resource->structureType = $this->mapTypeIdToStructureType($typeId);
-                    $resource->typeId = $typeId;
-                    $resource->isCorporationOwned = $ownerId !== null && $ownerId === $userCorporationId;
-
-                    $structures[] = $resource;
-                } catch (EsiApiException $e) {
-                    if ($e->statusCode !== self::FORBIDDEN_STATUS_CODE) {
+                if (!$structure->isResolved()) {
+                    if ($structure->status !== StructureResolutionStatus::NoAccess) {
                         $result->incomplete = true;
                     }
-                    $this->logger->debug('Cannot access structure', [
-                        'structureId' => $structureId,
-                        'error' => $e->getMessage(),
-                    ]);
+                    continue;
                 }
+
+                $this->structureResolver->remember($structureId, $structure);
+                $this->entityManager->flush();
+
+                $solarSystemName = null;
+                if ($structure->solarSystemId !== null) {
+                    $solarSystem = $this->solarSystemRepository->findBySolarSystemId($structure->solarSystemId);
+                    $solarSystemName = $solarSystem?->getSolarSystemName();
+                }
+
+                $resource = new StructureSearchResource();
+                $resource->locationId = $structureId;
+                $resource->locationName = $structure->name;
+                $resource->solarSystemId = $structure->solarSystemId;
+                $resource->solarSystemName = $solarSystemName;
+                $resource->structureType = $this->mapTypeIdToStructureType($structure->typeId);
+                $resource->typeId = $structure->typeId;
+                $resource->isCorporationOwned = $structure->ownerCorporationId !== null && $structure->ownerCorporationId === $userCorporationId;
+
+                $structures[] = $resource;
             }
 
             $result->structures = $structures;
@@ -169,23 +158,5 @@ class StructureSearchProvider implements ProviderInterface
             35836 => 'tatara',
             default => null,
         };
-    }
-
-    private function cacheStructureInfo(int $structureId, string $name, ?int $solarSystemId, ?int $ownerId, ?int $typeId): void
-    {
-        $cached = $this->cachedStructureRepository->findByStructureId($structureId);
-
-        if ($cached === null) {
-            $cached = new CachedStructure();
-            $cached->setStructureId($structureId);
-            $this->entityManager->persist($cached);
-        }
-
-        $cached->setName($name);
-        $cached->setSolarSystemId($solarSystemId);
-        $cached->setOwnerCorporationId($ownerId);
-        $cached->setTypeId($typeId);
-
-        $this->entityManager->flush();
     }
 }

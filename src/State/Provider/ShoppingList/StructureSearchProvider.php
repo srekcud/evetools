@@ -10,6 +10,7 @@ use App\ApiResource\ShoppingList\StructureSearchResource;
 use App\ApiResource\ShoppingList\StructureSearchResultResource;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
+use App\Service\ESI\Structure\StructureResolver;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -22,6 +23,7 @@ class StructureSearchProvider implements ProviderInterface
     public function __construct(
         private readonly AuthenticatedUser $authenticatedUser,
         private readonly EsiClient $esiClient,
+        private readonly StructureResolver $structureResolver,
         private readonly RequestStack $requestStack,
         private readonly LoggerInterface $logger,
     ) {
@@ -64,22 +66,18 @@ class StructureSearchProvider implements ProviderInterface
 
             $results = [];
             foreach ($structureIds as $structureId) {
-                try {
-                    $info = $this->esiClient->get("/universe/structures/{$structureId}/", $token);
-
-                    $result = new StructureSearchResultResource();
-                    $result->id = $structureId;
-                    $result->name = $info['name'] ?? 'Unknown';
-                    $result->typeId = $info['type_id'] ?? null;
-                    $result->solarSystemId = $info['solar_system_id'] ?? null;
-
-                    $results[] = $result;
-                } catch (\Throwable $e) {
-                    $this->logger->debug('Could not fetch structure info', [
-                        'structureId' => $structureId,
-                        'error' => $e->getMessage(),
-                    ]);
+                $structure = $this->structureResolver->fetch($structureId, $token);
+                if (!$structure->isResolved()) {
+                    continue;
                 }
+
+                $result = new StructureSearchResultResource();
+                $result->id = $structureId;
+                $result->name = $structure->name;
+                $result->typeId = $structure->typeId;
+                $result->solarSystemId = $structure->solarSystemId;
+
+                $results[] = $result;
             }
 
             $resource->results = $results;

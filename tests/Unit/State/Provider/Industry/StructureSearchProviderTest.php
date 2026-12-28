@@ -19,6 +19,7 @@ use App\Repository\IndustryStructureConfigRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
+use App\Service\ESI\Structure\StructureResolver;
 use App\State\Provider\Industry\StructureSearchProvider;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -93,11 +94,11 @@ class StructureSearchProviderTest extends TestCase
             new AuthenticatedUser($security),
             $this->esiClient,
             $this->structureConfigRepository,
-            $this->cachedStructureRepository,
+            new StructureResolver($this->esiClient, $this->cachedStructureRepository, $this->entityManager, new NullLogger()),
             $this->solarSystemRepository,
             $this->entityManager,
             $requestStack,
-            new NullLogger());
+        );
     }
 
     public function testStructureWithoutDockingAccessIsLeftOutOfACompleteResult(): void
@@ -410,7 +411,9 @@ class StructureSearchProviderTest extends TestCase
                 foreach ($structureResponses as $structureId => $response) {
                     if ($endpoint === sprintf('/universe/structures/%d/', $structureId)) {
                         if ($response instanceof EsiApiException) {
-                            throw $response;
+                            throw null === $response->endpoint
+                                ? new EsiApiException($response->getMessage(), $response->statusCode, $endpoint)
+                                : $response;
                         }
 
                         return $response;

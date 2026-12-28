@@ -16,6 +16,7 @@ use App\Repository\Sde\MapSolarSystemRepository;
 use App\Repository\Sde\StaStationRepository;
 use App\Service\ESI\AssetsService;
 use App\Service\ESI\EsiClient;
+use App\Service\ESI\Structure\StructureResolver;
 use App\Service\TypeNameResolver;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -169,11 +170,11 @@ class AssetsServiceUnresolvedStructureRetryTest extends TestCase
         $character->method('getEveToken')->willReturn($this->createStub(EveToken::class));
         $character->method('getCorporationId')->willReturn(self::CORPORATION_ID);
 
+        $structureEsiClient = $this->createEsiClient();
         $assetsService = new AssetsService(
-            $this->createEsiClient(),
+            $structureEsiClient,
             $this->createSolarSystemRepository(),
-            $this->createCachedStructureRepository($cached),
-            $this->createEntityManager(),
+            new StructureResolver($structureEsiClient, $this->createCachedStructureRepository($cached), $this->createEntityManager(), new NullLogger()),
             new NullLogger(),
             new TypeNameResolver($this->createSdeTypeRepositoryKnowingNoType()),
             $this->createStub(StaStationRepository::class),

@@ -13,8 +13,10 @@ use App\Entity\EveToken;
 use App\Entity\User;
 use App\Exception\EsiApiException;
 use App\Service\Account\AuthenticatedUser;
+use App\Repository\CachedStructureRepository;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\MarketService;
+use App\Service\ESI\Structure\StructureResolver;
 use App\Service\JitaMarketService;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\StructureMarketService;
@@ -27,6 +29,7 @@ use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LogLevel;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
@@ -345,6 +348,7 @@ final class SyncMarketProcessorCharacterizationTest extends TestCase
             new NullLogger(),
             $this->createStructureMarketService($structureCache),
             $this->createStub(JitaMarketService::class),
+            new StructureResolver($this->esiClient, $this->createStub(CachedStructureRepository::class), $this->createStub(EntityManagerInterface::class), new NullLogger()),
             self::DEFAULT_STRUCTURE_ID,
             self::DEFAULT_STRUCTURE_NAME,
         );

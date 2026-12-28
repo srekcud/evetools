@@ -21,6 +21,7 @@ use App\Service\ESI\CharacterService;
 use App\Service\ESI\CorporationRoleReader;
 use App\Service\ESI\CorporationService;
 use App\Service\ESI\EsiClient;
+use App\Service\ESI\Structure\StructureResolver;
 use App\Service\ESI\TokenManager;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Assets\AssetSyncChangeRecorder;
@@ -121,8 +122,7 @@ final class SyncCharacterAssetsHandlerTest extends TestCase
         $assetsService = new AssetsService(
             $esiClient,
             $this->createStub(MapSolarSystemRepository::class),
-            $this->createStub(CachedStructureRepository::class),
-            $entityManager,
+            new StructureResolver($esiClient, $this->createStub(CachedStructureRepository::class), $entityManager, new NullLogger()),
             new NullLogger(),
             new TypeNameResolver($this->createStub(InvTypeRepository::class)),
             $this->createStub(StaStationRepository::class),

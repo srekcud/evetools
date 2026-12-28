@@ -16,6 +16,7 @@ use App\Repository\Sde\MapSolarSystemRepository;
 use App\Repository\Sde\StaStationRepository;
 use App\Service\ESI\AssetsService;
 use App\Service\ESI\EsiClient;
+use App\Service\ESI\Structure\StructureResolver;
 use App\Service\TypeNameResolver;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -235,11 +236,11 @@ class AssetsServiceNpcStationSdeTest extends TestCase
      */
     private function createAssetsService(array $rawAssets, ?StaStationRepository $stationRepository, ?LoggerInterface $logger): AssetsService
     {
+        $structureEsiClient = $this->createEsiClient($rawAssets);
         return new AssetsService(
-            $this->createEsiClient($rawAssets),
+            $structureEsiClient,
             $this->createSolarSystemRepository(),
-            $this->createStub(CachedStructureRepository::class),
-            $this->createStub(EntityManagerInterface::class),
+            new StructureResolver($structureEsiClient, $this->createStub(CachedStructureRepository::class), $this->createStub(EntityManagerInterface::class), new NullLogger()),
             $logger ?? new NullLogger(),
             new TypeNameResolver($this->createStub(InvTypeRepository::class)),
             $stationRepository ?? $this->createKnownStationRepository(),

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\ESI;
 
+use App\Repository\CachedStructureRepository;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\MarketService;
+use App\Service\ESI\Structure\StructureResolver;
 use App\Service\ESI\TokenManager;
 use App\Service\JitaMarketService;
 use App\Service\StructureMarketService;
@@ -15,6 +17,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\ErrorHandler\BufferingLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
@@ -405,6 +408,8 @@ final class MarketServiceTest extends TestCase
             new NullLogger(),
         );
 
+        $structureResolver = new StructureResolver($esiClient, $this->createStub(CachedStructureRepository::class), $this->createStub(EntityManagerInterface::class), new NullLogger());
+
         if ($jitaMarketService === null) {
             $jitaMarketService = $this->createStub(JitaMarketService::class);
             $jitaMarketService->method('hasCachedData')->willReturn(false);
@@ -418,6 +423,7 @@ final class MarketServiceTest extends TestCase
                 logger: $logger ?? new NullLogger(),
                 structureMarketService: $this->createStub(StructureMarketService::class),
                 jitaMarketService: $jitaMarketService,
+                structureResolver: $structureResolver,
                 defaultMarketStructureId: 1035466617946,
                 defaultMarketStructureName: 'C-J6MT - 1st Taj Mahgoon (Keepstar)',
             );
@@ -429,6 +435,7 @@ final class MarketServiceTest extends TestCase
             logger: $logger ?? new NullLogger(),
             structureMarketService: $this->createStub(StructureMarketService::class),
             jitaMarketService: $jitaMarketService,
+            structureResolver: $structureResolver,
             defaultMarketStructureId: 1035466617946,
             defaultMarketStructureName: 'C-J6MT - 1st Taj Mahgoon (Keepstar)',
         );
