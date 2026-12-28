@@ -245,6 +245,9 @@ deptrac:
       - App\State\Provider\Industry\IndustryResourceMapper
     App\State\Processor\Industry\UpdateStructureProcessor:
       - App\State\Provider\Industry\IndustryResourceMapper
+    App\State\Provider\Admin\SdeCacheUsageProvider:
+      - App\Industry\Infrastructure\Sde\ApcuAccess
+      - App\Industry\Infrastructure\Sde\SdeCacheUsage
     App\Service\MiningOperation\MiningBoostShipCapacities:
       - App\Industry\Infrastructure\Sde\DogmaAttributeValues
     App\Service\Industry\Factory\FactoryStations:

@@ -18,6 +18,7 @@ use App\Industry\Domain\Runs;
 use App\Industry\Infrastructure\Sde\DogmaAttributeValues;
 use App\Industry\Infrastructure\Sde\MemorizedBlueprintCatalog;
 use App\Industry\Infrastructure\Sde\PooledSdeReadCache;
+use App\Industry\Infrastructure\Sde\SdeCacheUsage;
 use App\Industry\Infrastructure\Sde\SdeItemVolumes;
 use App\Industry\Infrastructure\Sde\SdeJumpDistances;
 use App\Industry\Infrastructure\Sde\SdeRigBonusReader;
@@ -163,7 +164,7 @@ final class SdeReadsAcrossRequestsTest extends TestCase
         $state = $this->createStub(SdeBuildStateRepository::class);
         $state->method('importedBuildNumber')->willReturn(3_100_000);
 
-        return new PooledSdeReadCache($this->pool, $state, $this->containerFile);
+        return new PooledSdeReadCache($this->pool, $state, $this->containerFile, new SdeCacheUsage(new InMemoryApcuAccess()));
     }
 
     private function hobgoblinRecipe(): Recipe
