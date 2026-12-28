@@ -18,6 +18,7 @@ final class WorkerMemoryResetTest extends TestCase
         'App\\Service\\ESI\\EsiClient' => 'error limit and pause windows are timestamped against the clock',
         'App\\Service\\ESI\\EsiErrorBudget' => 'last write is timestamped, the budget itself lives in the shared cache pool',
         'App\\Industry\\Infrastructure\\Sde\\SdeCacheUsage' => 'counters are flushed to APCu on kernel.terminate',
+        'App\\Service\\Demo\\DemoIndustry' => 'console demo seed only',
         'App\\Service\\Sde\\SdeDogmaImporter' => 'console import only',
         'App\\Service\\Sde\\SdeReferenceImporter' => 'console import only',
         'App\\Service\\Sde\\SdeBlueprintImporter' => 'console import only',
