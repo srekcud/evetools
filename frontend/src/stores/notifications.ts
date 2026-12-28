@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import { apiRequest } from '@/services/api'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 
-export type NotificationCategory = 'planetary' | 'industry' | 'escalation' | 'esi' | 'price' | 'mining_operation' | 'moon_chunk' | 'sde_build'
+export type NotificationCategory = 'planetary' | 'industry' | 'escalation' | 'esi' | 'price' | 'mining_operation' | 'moon_chunk' | 'sde_build' | 'donation'
 export type NotificationLevel = 'info' | 'success' | 'warning' | 'error' | 'critical'
 
 export interface AppNotification {
@@ -92,10 +92,14 @@ export const useNotificationsStore = defineStore('notifications', () => {
 
   let pendingUnreadCountFetch: Promise<void> | null = null
 
+  let countedToken: string | null | undefined
+
   async function readUnreadCount(): Promise<void> {
+    const token = localStorage.getItem('jwt_token')
     try {
       const data = await apiRequest<{ count: number }>('/me/notifications/unread-count')
       unreadCount.value = data.count
+      countedToken = token
     } catch (e) {
       console.error('Failed to fetch unread count:', e)
     }
@@ -106,6 +110,10 @@ export const useNotificationsStore = defineStore('notifications', () => {
       pendingUnreadCountFetch = null
     })
     return pendingUnreadCountFetch
+  }
+
+  function ensureUnreadCount(): Promise<void> {
+    return countedToken === localStorage.getItem('jwt_token') ? Promise.resolve() : fetchUnreadCount()
   }
 
   useRefetchOnReconnect(() => Promise.all([fetchNotifications(1, lastCategory, lastIsRead), fetchUnreadCount()]))
@@ -248,6 +256,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
     // Actions
     fetchNotifications,
     fetchUnreadCount,
+    ensureUnreadCount,
     markAsRead,
     markAllAsRead,
     fetchPreferences,

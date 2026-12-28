@@ -23,6 +23,7 @@ class Notification
     public const CATEGORY_MINING_OPERATION = 'mining_operation';
     public const CATEGORY_MOON_CHUNK = 'moon_chunk';
     public const CATEGORY_SDE_BUILD = 'sde_build';
+    public const CATEGORY_DONATION = 'donation';
 
     public const LEVEL_INFO = 'info';
     public const LEVEL_SUCCESS = 'success';

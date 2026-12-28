@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { useAuthStore } from './auth'
 import { useIntelRelayStore } from './intelRelay'
 import { safeJsonParse } from '@/services/api'
+import { forgetPendingReads } from '@/services/pendingReads'
 import { i18n } from '@/i18n'
 import { SILENT_SYNC_TYPES, SYNC_TITLE_KEYS } from '@/constants/syncTitles'
 import { useAnnouncer } from '@/composables/useAnnouncer'
@@ -118,7 +119,7 @@ export const useSyncStore = defineStore('sync', () => {
 
   function connect(): Promise<boolean> {
     // Already connected
-    if (eventSource.value && isConnected.value) {
+    if (eventSource.value && eventSource.value.readyState !== EventSource.CLOSED) {
       return Promise.resolve(true)
     }
 
@@ -194,6 +195,7 @@ export const useSyncStore = defineStore('sync', () => {
         reconnectAttempts.value = 0
         if (connectionDropped) {
           connectionDropped = false
+          forgetPendingReads()
           markRunningSyncsUnknown()
           reconnectedAt.value = Date.now()
         }
@@ -202,6 +204,7 @@ export const useSyncStore = defineStore('sync', () => {
 
       eventSource.value.onmessage = (event: MessageEvent) => {
         try {
+          forgetPendingReads()
           const data = JSON.parse(event.data)
 
           // Dispatch notification messages to the notifications store

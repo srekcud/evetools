@@ -34,7 +34,7 @@ function buildI18n(locale: 'en' | 'fr' = 'en') {
 function mountBell(unreadCount: number, locale: 'en' | 'fr' = 'en'): VueWrapper {
   setActivePinia(createPinia())
   const store = useNotificationsStore()
-  vi.spyOn(store, 'fetchUnreadCount').mockResolvedValue()
+  vi.spyOn(store, 'ensureUnreadCount').mockResolvedValue()
   vi.spyOn(store, 'fetchNotifications').mockResolvedValue()
   store.unreadCount = unreadCount
   return mount(NotificationBell, {
@@ -160,7 +160,7 @@ describe('NotificationDropdown category filters', () => {
     const wrapper = mountDropdown()
     const pills = wrapper.findAll('button[aria-pressed]')
 
-    expect(pills.length).toBe(9)
+    expect(pills.length).toBe(10)
     expect(pills.filter(pill => pill.attributes('aria-pressed') === 'true').map(pill => pill.text())).toEqual(['All'])
 
     await pills.find(pill => pill.text() === en.notificationHub.categories.industry)?.trigger('click')

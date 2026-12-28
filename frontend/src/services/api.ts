@@ -1,6 +1,7 @@
 import router from '@/router'
 import { useRateLimitStore } from '@/stores/rateLimit'
 import { parseApiResponse } from '@/utils/jsonld'
+import { forgetPendingReads, sharedRead } from '@/services/pendingReads'
 
 /**
  * API Platform validation error structure
@@ -129,6 +130,27 @@ export function handleUnauthorized(): void {
   })
 }
 
+function isRead(init?: RequestInit): boolean {
+  return (init?.method?.toUpperCase() ?? 'GET') === 'GET'
+}
+
+async function forgettingReadsAround(write: () => Promise<Response>): Promise<Response> {
+  forgetPendingReads()
+  try {
+    return await write()
+  } finally {
+    forgetPendingReads()
+  }
+}
+
+async function sendRequest(input: RequestInfo | URL, init: RequestInit): Promise<Response> {
+  if (!isRead(init)) return forgettingReadsAround(() => fetch(input, init))
+
+  if (init.signal) return fetch(input, init)
+
+  return sharedRead(input, init)
+}
+
 /**
  * Authenticated fetch wrapper that handles 401 errors globally.
  * Use this instead of raw fetch() for API calls.
@@ -152,7 +174,8 @@ export async function authFetch(
     headers.set('X-Requested-With', 'XMLHttpRequest')
   }
 
-  const response = await fetch(input, { ...init, headers })
+  const send = () => fetch(input, { ...init, headers })
+  const response = await (isRead(init) ? send() : forgettingReadsAround(send))
 
   if (response.status === 401) {
     handleUnauthorized()
@@ -188,7 +211,7 @@ export async function apiRequest<T>(
     throw new Error(`Rate limit actif (${rateLimitStore.remainingSeconds}s). Action bloquée.`)
   }
 
-  const response = await fetch(`/api${endpoint}`, { ...options, headers })
+  const response = await sendRequest(`/api${endpoint}`, { ...options, headers })
 
   if (!response.ok) {
     if (response.status === 401) {
