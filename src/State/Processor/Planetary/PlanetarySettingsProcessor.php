@@ -24,6 +24,8 @@ final readonly class PlanetarySettingsProcessor implements ProcessorInterface
     public const int MIN_COVERAGE_WEEKS = 1;
     public const int MAX_COVERAGE_WEEKS = 52;
     public const int MAX_EXCLUDED_TYPES = 200;
+    public const int MAX_SUPPLY_DAYS = 90;
+    public const array SUPPLY_ROUNDING_STEPS = [User::NO_PLANETARY_SUPPLY_ROUNDING_STEP, 100, 1000];
 
     public function __construct(
         private Security $security,
@@ -46,6 +48,8 @@ final readonly class PlanetarySettingsProcessor implements ProcessorInterface
         $violations = new ConstraintViolationList();
         $this->checkCoverageWeeks($data->coverageWeeks, $violations);
         $this->checkExcludedTypeIds($data->excludedTypeIds, $violations);
+        $this->checkSupplyDays($data->supplyDays, $violations);
+        $this->checkSupplyRoundingStep($data->supplyRoundingStep, $violations);
         $homeLocationName = $this->resolveHomeLocationName($user, $data->homeLocationId, $violations);
 
         if ($violations->count() > 0) {
@@ -55,6 +59,7 @@ final readonly class PlanetarySettingsProcessor implements ProcessorInterface
         $user->setPlanetaryCoverageWeeks($data->coverageWeeks);
         $user->setPlanetaryExcludedTypeIds($data->excludedTypeIds);
         $user->setPlanetaryHomeLocation($data->homeLocationId, $homeLocationName);
+        $user->setPlanetarySupplyRefill($data->supplyDays, $data->supplyRoundingStep, $data->supplyOptimized);
         $this->entityManager->flush();
 
         return PlanetarySettingsResource::forUser($user, $this->defaultMarketStructureId, $this->defaultMarketStructureName);
@@ -68,6 +73,26 @@ final readonly class PlanetarySettingsProcessor implements ProcessorInterface
 
         $message = sprintf('The coverage must be between %d and %d weeks.', self::MIN_COVERAGE_WEEKS, self::MAX_COVERAGE_WEEKS);
         $violations->add(new ConstraintViolation($message, $message, [], $coverageWeeks, 'coverageWeeks', $coverageWeeks));
+    }
+
+    private function checkSupplyDays(float $supplyDays, ConstraintViolationList $violations): void
+    {
+        if (is_finite($supplyDays) && $supplyDays > 0 && $supplyDays <= self::MAX_SUPPLY_DAYS) {
+            return;
+        }
+
+        $message = sprintf('The refill duration must be above 0 and at most %d days.', self::MAX_SUPPLY_DAYS);
+        $violations->add(new ConstraintViolation($message, $message, [], $supplyDays, 'supplyDays', $supplyDays));
+    }
+
+    private function checkSupplyRoundingStep(int $roundingStep, ConstraintViolationList $violations): void
+    {
+        if (\in_array($roundingStep, self::SUPPLY_ROUNDING_STEPS, true)) {
+            return;
+        }
+
+        $message = sprintf('The rounding step must be one of %s.', implode(', ', self::SUPPLY_ROUNDING_STEPS));
+        $violations->add(new ConstraintViolation($message, $message, [], $roundingStep, 'supplyRoundingStep', $roundingStep));
     }
 
     /**

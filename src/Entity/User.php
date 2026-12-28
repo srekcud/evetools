@@ -19,6 +19,8 @@ use Symfony\Component\Uid\Uuid;
 class User implements UserInterface
 {
     public const int DEFAULT_PLANETARY_COVERAGE_WEEKS = 3;
+    public const int DEFAULT_PLANETARY_SUPPLY_DAYS = 4;
+    public const int NO_PLANETARY_SUPPLY_ROUNDING_STEP = 0;
 
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME, unique: true)]
@@ -79,6 +81,15 @@ class User implements UserInterface
     /** @var list<int> */
     #[ORM\Column(type: 'json', options: ['default' => '[]'])]
     private array $planetaryExcludedTypeIds = [];
+
+    #[ORM\Column(type: 'float', options: ['default' => self::DEFAULT_PLANETARY_SUPPLY_DAYS])]
+    private float $planetarySupplyDays = self::DEFAULT_PLANETARY_SUPPLY_DAYS;
+
+    #[ORM\Column(type: 'smallint', options: ['default' => self::NO_PLANETARY_SUPPLY_ROUNDING_STEP])]
+    private int $planetarySupplyRoundingStep = self::NO_PLANETARY_SUPPLY_ROUNDING_STEP;
+
+    #[ORM\Column(type: 'boolean', options: ['default' => false])]
+    private bool $planetarySupplyOptimized = false;
 
     #[ORM\Column(type: 'datetime_immutable')]
     private \DateTimeImmutable $createdAt;
@@ -394,6 +405,30 @@ class User implements UserInterface
         $unique = array_values(array_unique($typeIds));
         sort($unique);
         $this->planetaryExcludedTypeIds = $unique;
+
+        return $this;
+    }
+
+    public function getPlanetarySupplyDays(): float
+    {
+        return $this->planetarySupplyDays;
+    }
+
+    public function getPlanetarySupplyRoundingStep(): int
+    {
+        return $this->planetarySupplyRoundingStep;
+    }
+
+    public function isPlanetarySupplyOptimized(): bool
+    {
+        return $this->planetarySupplyOptimized;
+    }
+
+    public function setPlanetarySupplyRefill(float $days, int $roundingStep, bool $optimized): static
+    {
+        $this->planetarySupplyDays = $days;
+        $this->planetarySupplyRoundingStep = $roundingStep;
+        $this->planetarySupplyOptimized = $optimized;
 
         return $this;
     }

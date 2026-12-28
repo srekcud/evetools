@@ -15,6 +15,7 @@ use App\Service\Planetary\PlanetaryHomeLocationCatalog;
 use App\State\Processor\Planetary\PlanetarySettingsProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -239,6 +240,72 @@ final class PlanetarySettingsProcessorTest extends TestCase
         $this->assertRefused(['excludedTypeIds'], $this->resourceWith(coverageWeeks: 3, excludedTypeIds: range(1, 201)));
 
         $this->assertSame(range(1, 200), $this->user->getPlanetaryExcludedTypeIds());
+    }
+
+    #[Group('issue-1875')]
+    public function testTheRefillSettingsAreStoredAndReturned(): void
+    {
+        $data = $this->resourceWith(coverageWeeks: 3);
+        $data->supplyDays = 2.5;
+        $data->supplyRoundingStep = 100;
+        $data->supplyOptimized = true;
+
+        $resource = $this->process($data);
+
+        $this->assertSame(2.5, $this->user->getPlanetarySupplyDays());
+        $this->assertSame(100, $this->user->getPlanetarySupplyRoundingStep());
+        $this->assertTrue($this->user->isPlanetarySupplyOptimized());
+        $this->assertSame([2.5, 100, true], [$resource->supplyDays, $resource->supplyRoundingStep, $resource->supplyOptimized]);
+    }
+
+    #[Group('issue-1875')]
+    public function testNinetyDaysAndEachRoundingStepAreAccepted(): void
+    {
+        foreach ([0, 100, 1000] as $step) {
+            $data = $this->resourceWith(coverageWeeks: 3);
+            $data->supplyDays = 90;
+            $data->supplyRoundingStep = $step;
+
+            $this->process($data);
+
+            $this->assertSame([90.0, $step], [$this->user->getPlanetarySupplyDays(), $this->user->getPlanetarySupplyRoundingStep()]);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{0: float, 1: int, 2: string, 3: string}>
+     */
+    public static function refusedRefillSettings(): iterable
+    {
+        yield 'zero days' => [0.0, 0, 'supplyDays', 'The refill duration must be above 0 and at most 90 days.'];
+        yield 'just above ninety days' => [90.01, 0, 'supplyDays', 'The refill duration must be above 0 and at most 90 days.'];
+        yield 'infinite days' => [\INF, 0, 'supplyDays', 'The refill duration must be above 0 and at most 90 days.'];
+        yield 'a rounding step of one' => [4.0, 1, 'supplyRoundingStep', 'The rounding step must be one of 0, 100, 1000.'];
+    }
+
+    #[Group('issue-1875')]
+    #[DataProvider('refusedRefillSettings')]
+    public function testAnInvalidRefillSettingIsRefusedOnItsFieldAndNothingIsWritten(float $days, int $step, string $field, string $message): void
+    {
+        $data = $this->resourceWith(coverageWeeks: 5);
+        $data->supplyDays = $days;
+        $data->supplyRoundingStep = $step;
+        $data->supplyOptimized = true;
+
+        try {
+            $this->process($data);
+            $this->fail('The refill settings should have been refused.');
+        } catch (ValidationException $exception) {
+            $violation = $exception->getConstraintViolationList()->get(0);
+            $this->assertSame($field, $violation->getPropertyPath());
+            $this->assertSame($message, $violation->getMessage());
+        }
+
+        $this->assertSame(4.0, $this->user->getPlanetarySupplyDays());
+        $this->assertSame(0, $this->user->getPlanetarySupplyRoundingStep());
+        $this->assertFalse($this->user->isPlanetarySupplyOptimized());
+        $this->assertSame(3, $this->user->getPlanetaryCoverageWeeks());
+        $this->assertSame(0, $this->flushCount);
     }
 
     public function testAnAnonymousVisitorIsRejected(): void
