@@ -16,7 +16,7 @@ Issue #1572, option A. `POST /industry/projects/{projectId}/setup` took 3.8 s in
 10. While `computing`, `buildBom` refuses any other caller (`PlanComputationInProgress`, a `\RuntimeException`; HTTP 409 when not already turned into a 400 by the caller) without side effect.
 11. A successful `buildBom` leaves `planStatus = ready` and `planError = null`.
 12. `GET` project exposes `planStatus` and `planError`.
-13. Front: while `computing`, the project page is read-only (content `inert`, navigation still works) and it reloads project, BOM, cockpit and flow on the `industry-project` event. The setup page redirects as soon as the POST answers. The banner (computing, failed) is **out of this lot**: mockup first, Sylvain validates.
+13. Front: while `computing`, the project page is read-only (content `inert`, navigation still works) and it reloads project, BOM, cockpit and flow on the `industry-project` event. The setup page redirects as soon as the POST answers. A banner above the content says the plan is being computed, or that the computation failed (with `planError` when there is one, and a button back to the setup for an owner or admin). Mockup `docs/design/mockups/project-plan-computation.html`, validated.
 
 ## Examples
 
@@ -47,7 +47,7 @@ No new access rule. Setup: `assertAdminOrOwner`, `assertMayChoose`. The handler 
 
 ## Out of scope
 
-Banner and error display (mockup first); a new transport or consumer; making other BOM-rebuilding endpoints asynchronous; `POST /industry/projects` (creation).
+a new transport or consumer; making other BOM-rebuilding endpoints asynchronous; `POST /industry/projects` (creation).
 
 ## Decisions (night mode)
 

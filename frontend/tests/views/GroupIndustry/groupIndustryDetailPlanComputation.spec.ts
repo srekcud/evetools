@@ -62,6 +62,14 @@ describe('project page during a plan computation', () => {
     expect(wrapper.find('industry-module-tabs-stub').element.closest('[inert]')).toBeNull()
   })
 
+  it('shows the computation banner above the inert content', async () => {
+    const wrapper = await mountCockpitDetail(answersWith('computing'))
+    const banner = wrapper.find('[data-testid="project-plan-banner"]')
+
+    expect(banner.exists()).toBe(true)
+    expect(banner.element.closest('[inert]')).toBeNull()
+  })
+
   it('leaves the content usable when the plan is ready', async () => {
     const wrapper = await mountCockpitDetail(answersWith('ready'))
 
