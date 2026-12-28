@@ -10,6 +10,7 @@ use App\Repository\CachedWalletJournalEntryRepository;
 use App\Service\ESI\EsiClient;
 use App\Service\Industry\Project\ProjectPaymentReference;
 use App\Service\Mercure\MercurePublisherService;
+use App\Service\Notification\SupportDonationNotifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -24,6 +25,7 @@ class WalletJournalSyncService
         private readonly EntityManagerInterface $entityManager,
         private readonly LoggerInterface $logger,
         private readonly MercurePublisherService $mercurePublisher,
+        private readonly SupportDonationNotifier $donationNotifier,
     ) {
     }
 
@@ -40,19 +42,28 @@ class WalletJournalSyncService
         }
 
         try {
-            $lines = $this->keptLines($this->esiClient->getPaginated("/characters/{$character->getEveCharacterId()}/wallet/journal/", $token));
+            $lines = $this->keptLines(
+                $this->esiClient->getPaginated("/characters/{$character->getEveCharacterId()}/wallet/journal/", $token),
+                $this->donationNotifier->watches($character),
+            );
             $knownIds = array_flip($this->journalRepository->findExistingEntryIds($character, array_map(static fn (array $line): int => (int) $line['id'], $lines)));
 
-            $stored = 0;
+            $donationWatchStart = $this->donationNotifier->watchStartOf($character);
+            $storedEntries = [];
             foreach ($lines as $line) {
                 if (isset($knownIds[(int) $line['id']])) {
                     continue;
                 }
 
-                $this->entityManager->persist($this->entryOf($character, $line));
-                ++$stored;
+                $entry = $this->entryOf($character, $line);
+                $this->entityManager->persist($entry);
+                $storedEntries[] = $entry;
             }
             $this->entityManager->flush();
+
+            if ($donationWatchStart !== null) {
+                $this->donationNotifier->notify($character, $storedEntries, $donationWatchStart);
+            }
         } catch (\Throwable $e) {
             $this->logger->error('Failed to sync the wallet journal', [
                 'characterName' => $character->getName(),
@@ -66,7 +77,7 @@ class WalletJournalSyncService
         }
 
         if ($userId !== null) {
-            $this->mercurePublisher->syncCompleted($userId, self::SYNC_TYPE, sprintf('%d journal lines stored', $stored));
+            $this->mercurePublisher->syncCompleted($userId, self::SYNC_TYPE, sprintf('%d journal lines stored', \count($storedEntries)));
         }
     }
 
@@ -75,25 +86,32 @@ class WalletJournalSyncService
      *
      * @return list<array<string, mixed>>
      */
-    private function keptLines(array $journal): array
+    private function keptLines(array $journal, bool $keepEveryIncomingDonation): array
     {
         return array_values(array_filter(
             $journal,
             fn (array $line): bool => \in_array($line['ref_type'] ?? null, CachedWalletJournalEntry::CONTRACT_FEE_REF_TYPES, true)
                 || \in_array($line['ref_type'] ?? null, CachedWalletJournalEntry::PLANETARY_TAX_REF_TYPES, true)
-                || $this->isIncomingPaymentWithProjectReference($line),
+                || ($this->isIncomingDonation($line) && ($keepEveryIncomingDonation || $this->carriesProjectReference($line))),
         ));
     }
 
     /**
      * @param array<string, mixed> $line
      */
-    private function isIncomingPaymentWithProjectReference(array $line): bool
+    private function isIncomingDonation(array $line): bool
     {
         return ($line['ref_type'] ?? null) === CachedWalletJournalEntry::PLAYER_DONATION
-            && (float) ($line['amount'] ?? 0.0) > 0.0
-            && \is_string($line['reason'] ?? null)
-            && ProjectPaymentReference::appearsIn($line['reason']);
+            && isset($line['amount'])
+            && (float) $line['amount'] > 0.0;
+    }
+
+    /**
+     * @param array<string, mixed> $line
+     */
+    private function carriesProjectReference(array $line): bool
+    {
+        return \is_string($line['reason'] ?? null) && ProjectPaymentReference::appearsIn($line['reason']);
     }
 
     /**
@@ -111,7 +129,7 @@ class WalletJournalSyncService
             ->setDate(new \DateTimeImmutable((string) $line['date']))
             ->setContextId(isset($line['context_id']) ? (int) $line['context_id'] : null)
             ->setContextIdType(isset($line['context_id_type']) ? (string) $line['context_id_type'] : null)
-            ->setReason($isDonation ? (string) $line['reason'] : null)
+            ->setReason($isDonation && isset($line['reason']) ? (string) $line['reason'] : null)
             ->setFirstPartyId($isDonation && isset($line['first_party_id']) ? (int) $line['first_party_id'] : null);
     }
 }

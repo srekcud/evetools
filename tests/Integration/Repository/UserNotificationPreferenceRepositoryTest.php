@@ -33,6 +33,7 @@ final class UserNotificationPreferenceRepositoryTest extends IntegrationTestCase
 
         self::assertSame(
             [
+                'donation' => null,
                 'escalation' => 60,
                 'esi' => null,
                 'industry' => null,
