@@ -6,11 +6,11 @@ namespace App\Tests\Unit\Service;
 
 use App\Service\ESI\EsiClient;
 use App\Service\JitaMarketService;
+use App\Service\Market\JitaOrderBookSync;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -313,7 +313,7 @@ final class JitaMarketServiceEsiClientTest extends TestCase
 
     public function testConstructorTakesAnEsiClientNamedEsiClientInsteadOfHttpClient(): void
     {
-        $constructor = (new \ReflectionClass(JitaMarketService::class))->getConstructor();
+        $constructor = (new \ReflectionClass(JitaOrderBookSync::class))->getConstructor();
         $this->assertNotNull($constructor);
         $parameterTypesByName = [];
         foreach ($constructor->getParameters() as $parameter) {
@@ -414,12 +414,7 @@ final class JitaMarketServiceEsiClientTest extends TestCase
         $esiClient->method('get')->willThrowException(new \LogicException('Market data must be read with getBatch()'));
         $esiClient->method('getPaginated')->willThrowException(new \LogicException('Market data must be read with getBatch()'));
 
-        $service = new JitaMarketService(
-            esiClient: $esiClient,
-            cache: $this->marketCache,
-            connection: $this->createStub(Connection::class),
-            logger: new NullLogger(),
-        );
+        $service = $this->buildJitaMarketService($esiClient, $this->marketCache, $this->createStub(Connection::class));
 
         $refreshedTypeIds = range(self::TRITANIUM, self::TRITANIUM + 20);
         $service->refreshPricesForTypes($refreshedTypeIds);
