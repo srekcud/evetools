@@ -12,6 +12,7 @@ use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Message\ComputeProjectPlan;
 use App\Service\Mercure\MercurePublisherService;
+use App\State\Provider\Industry\Project\ProjectResourceMapper;
 use App\Tests\Functional\Api\Industry\SeedsJitaOrderBooksAndCostIndices;
 use PHPUnit\Framework\Attributes\Group;
 use Psr\Log\NullLogger;
@@ -264,6 +265,32 @@ final class ProjectPlanComputationApiTest extends WebTestCase
         $this->handlePlanComputation($message);
 
         self::assertSame(['ready', null], $this->planOfProject());
+    }
+
+    public function testStatusChangeWhileComputingIsRefusedAndChangesNothing(): void
+    {
+        $this->makeDraft();
+        $this->computationOf(['workStations' => ['final_products' => $this->structureId]]);
+
+        $this->actAs($this->owner);
+        $this->request('PATCH', $this->projectUri($this->ishtarBatch), ['status' => 'published']);
+
+        self::assertResponseStatusCodeSame(409);
+        $this->em->clear();
+        self::assertSame(ProjectStatus::Draft, $this->em->find(IndustryProject::class, $this->ishtarBatch->getId())?->getStatus());
+    }
+
+    public function testFailureMessageIsReadByAcceptedMembersOnly(): void
+    {
+        $this->makeDraft();
+        $this->computationOf(['workStations' => ['final_products' => $this->structureId], 'markets' => [self::ISHTAR_TYPE_ID => 'jita']]);
+        $this->handlePlanComputation($this->sentPlanMessages()[0]);
+        $project = $this->em->find(IndustryProject::class, $this->ishtarBatch->getId()) ?? throw new \LogicException('The project is gone.');
+        $mapper = self::getContainer()->get(ProjectResourceMapper::class);
+        $membership = $project->getMembers()->first() ?: throw new \LogicException('The project has no member.');
+
+        self::assertSame(['failed', null], [$mapper->projectToResource($project, null)->planStatus, $mapper->projectToResource($project, null)->planError]);
+        self::assertNotNull($mapper->projectToResource($project, $membership)->planError);
     }
 
     private function makeDraft(): void

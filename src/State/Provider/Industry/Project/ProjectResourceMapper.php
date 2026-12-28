@@ -40,7 +40,7 @@ class ProjectResourceMapper
         $resource->name = $project->getName();
         $resource->status = $project->getStatus()->value;
         $resource->planStatus = $project->getPlanStatus()->value;
-        $resource->planError = $project->getPlanError();
+        $resource->planError = ParticipantStatus::Accepted === $myMembership?->getStatus() ? $project->getPlanError() : null;
         $resource->shortLinkCode = $project->getShortLinkCode();
         $resource->containerNames = $project->getContainerNames();
         $resource->private = $project->isPrivate();

@@ -11,6 +11,7 @@ use App\ApiResource\Input\Industry\Project\ProjectFees;
 use App\ApiResource\Input\Industry\Project\UpdateProjectInput;
 use App\Entity\IndustryProject;
 use App\Entity\User;
+use App\Exception\PlanComputationInProgress;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
@@ -142,6 +143,10 @@ class UpdateProjectProcessor implements ProcessorInterface
         }
 
         if ($data->status !== null) {
+            if ($project->isPlanComputing()) {
+                throw new PlanComputationInProgress();
+            }
+
             $currentStatus = $project->getStatus()->value;
             $transitions = $project->isPersonalUse() ? self::PERSONAL_USE_VALID_TRANSITIONS : self::VALID_TRANSITIONS;
             $allowedTargets = $transitions[$currentStatus] ?? [];
