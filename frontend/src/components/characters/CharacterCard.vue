@@ -84,6 +84,8 @@ const isCorp = props.variant === 'corp'
 
     <div class="relative flex items-start gap-4">
       <img
+        loading="lazy"
+        decoding="async"
         :src="`https://images.evetech.net/characters/${props.character.eveCharacterId}/portrait?size=128`"
         :alt="props.character.name"
         :class="[

@@ -126,6 +126,10 @@ const { getTypeIconUrl, onImageError } = useEveImages()
         >
           <div class="flex items-start gap-4">
             <img
+              loading="lazy"
+              decoding="async"
+              width="48"
+              height="48"
               :src="getTypeIconUrl(sale.typeId, 64)"
               :alt="sale.typeName"
               class="w-12 h-12 rounded-sm"

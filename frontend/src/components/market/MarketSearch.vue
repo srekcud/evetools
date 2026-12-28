@@ -145,6 +145,9 @@ onUnmounted(() => {
         @click="selectItem(item)"
       >
         <img
+          decoding="async"
+          width="32"
+          height="32"
           :src="getTypeIconUrl(item.typeId, 32)"
           @error="onImageError"
           :alt="item.typeName"

@@ -326,6 +326,10 @@ onMounted(() => {
               <td class="py-3 px-6">
                 <div class="flex items-center gap-2.5">
                   <img
+                    loading="lazy"
+                    decoding="async"
+                    width="32"
+                    height="32"
                     :src="getCharacterPortraitUrl(0, 32)"
                     :alt="pilotName(contrib.memberCharacterName)"
                     class="w-8 h-8 rounded-full border border-slate-700"
@@ -351,6 +355,8 @@ onMounted(() => {
                     class="w-6 h-6 rounded bg-slate-800 border border-slate-700 overflow-hidden flex-shrink-0"
                   >
                     <img
+                      loading="lazy"
+                      decoding="async"
                       v-if="contrib.bomItemId"
                       :src="getTypeIconUrl(0, 32)"
                       :alt="contrib.bomItemTypeName"

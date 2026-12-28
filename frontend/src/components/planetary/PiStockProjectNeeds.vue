@@ -40,7 +40,7 @@ const store = usePlanetaryProjectNeedsStore()
           <tr v-for="product in store.products" :key="product.typeId" :data-testid="`project-need-row-${product.typeId}`" class="transition-colors hover:bg-slate-800/30">
             <td class="py-2.5">
               <div class="flex items-center gap-2">
-                <img :src="getTypeIconUrl(product.typeId, ICON_SIZE)" alt="" class="h-6 w-6 shrink-0 rounded-sm" @error="onImageError" />
+                <img loading="lazy" decoding="async" width="24" height="24" :src="getTypeIconUrl(product.typeId, ICON_SIZE)" alt="" class="h-6 w-6 shrink-0 rounded-sm" @error="onImageError" />
                 <span class="text-slate-100">{{ typeNameLabel(product.typeName, product.typeId) }}</span>
               </div>
             </td>

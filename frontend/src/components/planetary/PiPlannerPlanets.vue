@@ -206,7 +206,7 @@ function chainVolumeHeld(layout: ChainLayout, planets: number): number {
             </div>
             <template v-else>
               <div class="flex items-center gap-2">
-                <img :src="getTypeIconUrl(entry.row.typeId, ICON_SIZE)" alt="" class="h-5 w-5 shrink-0 rounded-sm" @error="onImageError" />
+                <img loading="lazy" decoding="async" width="20" height="20" :src="getTypeIconUrl(entry.row.typeId, ICON_SIZE)" alt="" class="h-5 w-5 shrink-0 rounded-sm" @error="onImageError" />
                 <span class="min-w-0 truncate text-slate-100" data-testid="planets-resource-name" :title="entry.name ?? undefined">{{ entry.name }}</span>
               </div>
               <p class="mt-1 text-xs text-slate-500" data-testid="planets-p1-factories">{{ t('pi.planner.planets.p1Factories', { count: entry.row.p1Factories }, entry.row.p1Factories) }}</p>

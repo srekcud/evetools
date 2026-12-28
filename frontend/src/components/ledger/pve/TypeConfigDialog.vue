@@ -115,6 +115,10 @@ const addIconClass = props.accentColor === 'amber' ? 'text-amber-500' : 'text-cy
       >
         <div class="flex items-center gap-3">
           <img
+            loading="lazy"
+            decoding="async"
+            width="24"
+            height="24"
             :src="getTypeIconUrl(item.typeId, 32)"
             :alt="typeNameLabel(item.typeName, item.typeId)"
             class="w-6 h-6 rounded-sm"

@@ -117,6 +117,10 @@ const price30dAgo = computed(() => {
 
       <!-- Large icon -->
       <img
+        loading="lazy"
+        decoding="async"
+        width="56"
+        height="56"
         :src="getTypeIconUrl(detail.typeId, 64)"
         :alt="detail.typeName"
         class="w-14 h-14 rounded-lg ring-2 ring-slate-700/50"

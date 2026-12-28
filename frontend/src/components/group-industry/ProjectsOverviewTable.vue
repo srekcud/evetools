@@ -122,6 +122,10 @@ function awaitedOf(project: GroupProject): ProjectOverview['awaited'] | null {
           <td data-column="project" class="px-4 py-3">
             <div class="flex items-center gap-3">
               <img
+                loading="lazy"
+                decoding="async"
+                width="32"
+                height="32"
                 v-if="project.items.length > 0"
                 :src="getTypeIconUrl(project.items[0].typeId, 32)"
                 :alt="project.items[0].typeName"

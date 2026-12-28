@@ -328,7 +328,7 @@ onMounted(() => {
                 </td>
                 <td class="px-4 py-2">
                   <div class="flex items-center gap-2 min-w-0">
-                    <img :src="getBlueprintIconUrl(entry.typeId, entry.kind)" alt="" class="w-6 h-6 rounded-sm" @error="onImageError" />
+                    <img loading="lazy" decoding="async" width="24" height="24" :src="getBlueprintIconUrl(entry.typeId, entry.kind)" alt="" class="w-6 h-6 rounded-sm" @error="onImageError" />
                     <span class="truncate text-slate-200">{{ nameOf(entry) }}</span>
                     <span v-if="entry.count > 1" class="text-xs text-slate-500">×{{ entry.count }}</span>
                     <span

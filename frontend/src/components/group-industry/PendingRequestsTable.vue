@@ -94,6 +94,10 @@ async function handleReject(member: GroupMember): Promise<void> {
               <td class="py-3 px-6">
                 <div class="flex items-center gap-2.5">
                   <img
+                    loading="lazy"
+                    decoding="async"
+                    width="32"
+                    height="32"
                     :src="getCharacterPortraitUrl(member.characterId, 32)"
                     :alt="pilotName(member.characterName)"
                     class="w-8 h-8 rounded-full border border-slate-700"

@@ -227,6 +227,8 @@ async function loginWithEve() {
         class="w-full flex justify-center transition-all duration-300 hover:scale-105 hover:drop-shadow-[0_0_15px_rgba(0,212,255,0.4)] focus:outline-hidden focus:ring-2 focus:ring-eve-accent/50 rounded-sm"
       >
         <img
+          loading="lazy"
+          decoding="async"
           src="https://web.ccpgamescdn.com/eveonlineassets/developers/eve-sso-login-black-large.png"
           :alt="t('auth.ssoButtonAlt')"
           class="h-auto max-w-full"

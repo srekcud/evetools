@@ -392,6 +392,8 @@ const SUMMARY_LIST_LIMIT = 5
           <div class="flex items-center gap-4">
             <div class="w-12 h-12 rounded-lg border border-slate-700 bg-slate-800 overflow-hidden shrink-0">
               <img
+                loading="lazy"
+                decoding="async"
                 :src="getTypeIconUrl(result.typeId, 64)"
                 :alt="typeNameLabel(result.typeName, result.typeId)"
                 class="w-full h-full object-cover"
@@ -523,6 +525,8 @@ const SUMMARY_LIST_LIMIT = 5
                 <div class="flex items-center gap-3">
                   <div class="w-8 h-8 rounded-lg border border-slate-700 bg-slate-800 overflow-hidden shrink-0">
                     <img
+                      loading="lazy"
+                      decoding="async"
                       :src="getTypeIconUrl(comp.typeId, 64)"
                       :alt="typeNameLabel(comp.typeName, comp.typeId)"
                       class="w-full h-full object-cover"
@@ -767,7 +771,7 @@ const SUMMARY_LIST_LIMIT = 5
                 >
                   <div class="flex items-center gap-2">
                     <div class="w-5 h-5 rounded-sm bg-slate-700 border border-slate-600 overflow-hidden shrink-0">
-                      <img :src="getTypeIconUrl(comp.typeId, 32)" alt="" class="w-full h-full" @error="onImageError" />
+                      <img loading="lazy" decoding="async" :src="getTypeIconUrl(comp.typeId, 32)" alt="" class="w-full h-full" @error="onImageError" />
                     </div>
                     <span class="text-sm text-slate-300 truncate">{{ typeNameLabel(comp.typeName, comp.typeId) }}</span>
                   </div>
@@ -800,7 +804,7 @@ const SUMMARY_LIST_LIMIT = 5
                 >
                   <div class="flex items-center gap-2">
                     <div class="w-5 h-5 rounded-sm bg-slate-700 border border-slate-600 overflow-hidden shrink-0">
-                      <img :src="getTypeIconUrl(comp.typeId, 32)" alt="" class="w-full h-full" @error="onImageError" />
+                      <img loading="lazy" decoding="async" :src="getTypeIconUrl(comp.typeId, 32)" alt="" class="w-full h-full" @error="onImageError" />
                     </div>
                     <span class="text-sm text-slate-300 truncate">{{ typeNameLabel(comp.typeName, comp.typeId) }}</span>
                   </div>

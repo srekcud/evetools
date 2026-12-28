@@ -248,6 +248,10 @@ function plansStructure(node: ChainNode): boolean {
           <td class="py-2 px-2">
             <div class="flex items-center gap-1.5 min-w-0">
               <img
+                loading="lazy"
+                decoding="async"
+                width="24"
+                height="24"
                 v-if="item.node.typeId !== null"
                 :src="getTypeIconUrl(item.node.typeId, 32)"
                 alt=""

@@ -75,7 +75,7 @@ function seenAt(at: number): string {
     <p v-if="row === null" class="px-3.5 py-6 text-[13px] text-slate-400">{{ t('intel.pilots.card.pick') }}</p>
     <div v-else class="flex flex-col gap-3 p-3.5">
       <div class="grid grid-cols-[72px_1fr] items-center gap-3">
-        <img :src="getCharacterPortraitUrl(row.characterId, PORTRAIT_SIZE)" alt="" class="h-[72px] w-[72px] rounded" @error="onImageError" />
+        <img loading="lazy" decoding="async" :src="getCharacterPortraitUrl(row.characterId, PORTRAIT_SIZE)" alt="" class="h-[72px] w-[72px] rounded" @error="onImageError" />
         <div class="min-w-0">
           <p class="truncate font-display text-[19px] font-bold text-slate-100" :title="row.name">{{ row.name }}</p>
           <p v-if="row.unresolved" class="text-[12.5px] text-amber-300">{{ t('intel.pilots.unresolved') }}</p>
@@ -112,7 +112,7 @@ function seenAt(at: number): string {
         <p :class="[LABEL_CLASS, 'mb-1.5']">{{ t('intel.pilots.card.topShips') }}</p>
         <ul class="flex flex-col gap-1.5">
           <li v-for="ship in topShips" :key="ship.shipTypeId" class="flex items-center gap-2 text-[13px] text-slate-200">
-            <img :src="getTypeIconUrl(ship.shipTypeId, SHIP_ICON_SIZE)" alt="" class="h-[26px] w-[26px] shrink-0 rounded-sm" @error="onImageError" />
+            <img loading="lazy" decoding="async" :src="getTypeIconUrl(ship.shipTypeId, SHIP_ICON_SIZE)" alt="" class="h-[26px] w-[26px] shrink-0 rounded-sm" @error="onImageError" />
             <span class="w-24 shrink-0 truncate" :title="`${ship.shipName} · ${ship.groupName}`">{{ ship.shipName }}</span>
             <span class="relative h-1 min-w-0 flex-1 bg-white/10" aria-hidden="true">
               <i class="absolute inset-y-0 left-0 bg-slate-400" :style="{ width: `${(ship.kills / mostKills) * FULL_BAR_PERCENT}%` }"></i>

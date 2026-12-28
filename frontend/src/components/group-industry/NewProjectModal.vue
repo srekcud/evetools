@@ -753,6 +753,10 @@ function handleClose() {
                   @click="selectSearchResult(result)"
                 >
                   <img
+                    loading="lazy"
+                    decoding="async"
+                    width="24"
+                    height="24"
                     :src="getTypeIconUrl(result.typeId, 32)"
                     alt=""
                     class="w-6 h-6 rounded-sm"
@@ -979,6 +983,8 @@ function handleClose() {
                   <td class="py-2 px-3">
                     <div class="w-8 h-8 rounded bg-slate-800 border border-slate-700 overflow-hidden">
                       <img
+                        loading="lazy"
+                        decoding="async"
                         v-if="item.typeId > 0"
                         :src="getTypeIconUrl(item.typeId, 32)"
                         :alt="item.typeName"

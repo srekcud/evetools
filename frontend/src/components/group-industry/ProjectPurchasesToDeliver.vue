@@ -181,6 +181,10 @@ watch(
             :class="row.deliveryState === 'unknown' ? 'border-dashed border-violet-400/60' : 'border-slate-800'"
           >
             <img
+              loading="lazy"
+              decoding="async"
+              width="32"
+              height="32"
               :src="getTypeIconUrl(row.typeId, 32)"
               alt=""
               class="w-8 h-8 rounded border border-slate-700 bg-slate-800 flex-shrink-0"

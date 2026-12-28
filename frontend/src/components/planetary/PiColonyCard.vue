@@ -102,6 +102,10 @@ defineEmits<{
         <!-- Planet info -->
         <div class="flex items-center gap-3 min-w-[240px]">
           <img
+            loading="lazy"
+            decoding="async"
+            width="36"
+            height="36"
             :src="getPlanetIconUrl(colony.planetType)"
             :alt="colony.planetType"
             class="w-9 h-9 rounded-full"

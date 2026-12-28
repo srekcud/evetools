@@ -148,6 +148,10 @@ async function copyToClipboard(): Promise<void> {
               <td class="py-2.5 pl-2">
                 <div class="flex items-center gap-2">
                   <img
+                    loading="lazy"
+                    decoding="async"
+                    width="24"
+                    height="24"
                     :src="getTypeIconUrl(item.typeId, 32)"
                     :alt="item.typeName"
                     class="w-6 h-6 rounded border border-slate-700"

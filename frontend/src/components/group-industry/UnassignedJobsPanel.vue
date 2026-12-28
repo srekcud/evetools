@@ -65,6 +65,8 @@ function styleOf(job: UnassignedJob) {
         <div class="mb-3 flex items-start gap-3">
           <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-700 bg-slate-800">
             <img
+              loading="lazy"
+              decoding="async"
               :src="getTypeIconUrl(job.productTypeId, PRODUCT_ICON_SIZE)"
               :alt="job.productTypeName ?? ''"
               class="h-full w-full object-cover"

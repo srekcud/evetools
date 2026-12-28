@@ -193,7 +193,7 @@ function rowClass(index: number): string[] {
             :aria-pressed="store.selectedIndex === row.index"
             @click="store.selectProduction(row.index)"
           >
-            <img :src="getTypeIconUrl(row.type.typeId, ICON_SIZE)" alt="" class="h-6 w-6 shrink-0 rounded-sm" @error="onImageError" />
+            <img loading="lazy" decoding="async" width="24" height="24" :src="getTypeIconUrl(row.type.typeId, ICON_SIZE)" alt="" class="h-6 w-6 shrink-0 rounded-sm" @error="onImageError" />
             <span :class="['shrink-0 rounded-sm border px-1.5 py-0.5 text-xs', TIER_CONFIG[row.type.tier].badgeBg, TIER_CONFIG[row.type.tier].badgeText, TIER_CONFIG[row.type.tier].badgeBorder]">{{ row.type.tier }}</span>
             <span class="min-w-0 truncate text-sm font-medium text-slate-100">{{ row.type.name }}</span>
           </button>

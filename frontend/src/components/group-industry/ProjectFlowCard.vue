@@ -152,6 +152,8 @@ const announcement = computed(() => [
     <div class="flex min-w-0 items-center gap-2">
       <span v-if="card.typeId !== null" class="relative h-[26px] w-[26px] flex-none bg-black">
         <img
+          loading="lazy"
+          decoding="async"
           :src="getTypeIconUrl(card.typeId, 32)"
           alt=""
           class="h-[26px] w-[26px]"

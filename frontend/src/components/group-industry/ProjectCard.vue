@@ -103,6 +103,8 @@ function progressBarClass(): string {
           class="w-8 h-8 rounded bg-slate-800 border border-slate-700 overflow-hidden"
         >
           <img
+            loading="lazy"
+            decoding="async"
             :src="getTypeIconUrl(item.typeId, 32)"
             :alt="item.typeName"
             class="w-full h-full object-cover"
@@ -113,6 +115,8 @@ function progressBarClass(): string {
       <!-- Single item: larger icon -->
       <div v-else class="w-16 h-16 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden flex-shrink-0">
         <img
+          loading="lazy"
+          decoding="async"
           v-if="project.items.length > 0"
           :src="getTypeIconUrl(project.items[0].typeId, 64)"
           :alt="project.items[0].typeName"

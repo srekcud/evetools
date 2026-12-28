@@ -287,6 +287,10 @@ onBeforeUnmount(() => {
     >
       <span class="w-16 shrink-0 font-display text-xs font-semibold uppercase tracking-wider text-amber-400">{{ t(`industryTodo.verbs.${displayed.action.code}`) }}</span>{{ ' ' }}
       <img
+        loading="lazy"
+        decoding="async"
+        width="32"
+        height="32"
         v-if="displayed.action.typeId !== null"
         :src="getTypeIconUrl(displayed.action.typeId, 32)"
         alt=""

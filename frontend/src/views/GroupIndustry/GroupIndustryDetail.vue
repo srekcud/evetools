@@ -852,6 +852,8 @@ function applyShareLinkShortcut(): void {
               class="w-8 h-8 rounded bg-slate-800 border border-slate-700 overflow-hidden"
             >
               <img
+                loading="lazy"
+                decoding="async"
                 :src="getTypeIconUrl(item.typeId, 32)"
                 :alt="item.typeName"
                 :title="item.typeName"

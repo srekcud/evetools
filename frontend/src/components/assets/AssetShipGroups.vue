@@ -100,6 +100,9 @@ onBeforeUnmount(() => {
       <div class="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-800/30 transition-colors">
         <div class="flex items-center gap-3 min-w-0">
           <img
+            decoding="async"
+            width="32"
+            height="32"
             :src="getTypeIconUrl(group.representative.typeId, 32, group.representative.categoryId ?? undefined)"
             :alt="typeNameLabel(group.representative.typeName, group.representative.typeId)"
             class="w-8 h-8 rounded-sm"

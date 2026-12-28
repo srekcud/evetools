@@ -32,7 +32,7 @@ const rows = computed(() => props.characters.map(character => ({ character, thre
     <p v-if="characters.length === 0" class="px-3.5 py-4 text-[13px] text-slate-400">{{ t('intel.characters.empty') }}</p>
     <ul v-else>
       <li v-for="{ character, threat } in rows" :key="character.eveCharacterId" class="grid grid-cols-[30px_1fr_auto] items-center gap-2.5 border-b border-slate-800/50 px-3 py-1.5">
-        <img :src="getCharacterPortraitUrl(character.eveCharacterId, PORTRAIT_SIZE)" alt="" class="h-[30px] w-[30px] rounded" @error="onImageError" />
+        <img loading="lazy" decoding="async" :src="getCharacterPortraitUrl(character.eveCharacterId, PORTRAIT_SIZE)" alt="" class="h-[30px] w-[30px] rounded" @error="onImageError" />
         <div class="min-w-0">
           <p class="truncate font-display text-sm font-semibold text-slate-100" :title="character.name">{{ character.name }}</p>
           <p class="truncate font-mono text-[11.5px] text-slate-400">

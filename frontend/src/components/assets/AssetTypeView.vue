@@ -113,6 +113,9 @@ const { formatNumber } = useFormatters()
               @click="toggleType(group.typeId)"
             >
               <img
+                decoding="async"
+                width="32"
+                height="32"
                 :src="getTypeIconUrl(group.typeId, 32, group.categoryId ?? undefined)"
                 :alt="group.typeName"
                 class="w-8 h-8 rounded-sm shrink-0"

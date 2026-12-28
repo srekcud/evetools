@@ -254,6 +254,10 @@ onMounted(() => {
               <div class="flex items-start gap-4">
                 <div class="relative">
                   <img
+                    loading="lazy"
+                    decoding="async"
+                    width="64"
+                    height="64"
                     :src="`https://images.evetech.net/characters/${character.eveCharacterId}/portrait?size=128`"
                     :alt="character.name"
                     class="w-16 h-16 rounded-xl ring-2 ring-slate-600 group-hover:ring-cyan-500/50 transition-all"

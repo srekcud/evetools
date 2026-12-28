@@ -79,6 +79,10 @@ onClickOutside(root, close)
       @click="toggle"
     >
       <img
+        loading="lazy"
+        decoding="async"
+        width="32"
+        height="32"
         v-if="character"
         :src="getCharacterPortraitUrl(character.eveCharacterId, PORTRAIT_SIZE)"
         alt=""

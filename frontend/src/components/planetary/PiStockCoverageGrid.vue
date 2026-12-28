@@ -91,7 +91,7 @@ function excludeType(typeId: number): void {
           <tr v-for="row in visibleRows" :key="row.typeId" :data-testid="`stock-row-${row.typeId}`" class="transition-colors hover:bg-slate-800/30">
             <td class="py-2.5">
               <div class="flex items-center gap-2">
-                <img :src="getTypeIconUrl(row.typeId, ICON_SIZE)" alt="" class="h-6 w-6 shrink-0 rounded-sm" @error="onImageError" />
+                <img loading="lazy" decoding="async" width="24" height="24" :src="getTypeIconUrl(row.typeId, ICON_SIZE)" alt="" class="h-6 w-6 shrink-0 rounded-sm" @error="onImageError" />
                 <span class="text-slate-100">{{ typeNameLabel(row.typeName, row.typeId) }}</span>
                 <PiTierBadge :tier="tierOf(row.typeId)" />
               </div>

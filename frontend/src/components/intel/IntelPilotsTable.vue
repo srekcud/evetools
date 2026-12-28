@@ -69,7 +69,7 @@ function affiliationOf(row: PilotRow): string {
           <tr v-for="row in orderedRows" :key="row.name" :class="row.name === selectedName ? 'bg-cyan-400/5' : ''">
             <td :class="TABLE_CELL_CLASS">
               <button type="button" class="flex w-full min-w-0 items-center gap-2.5 text-left" :aria-pressed="row.name === selectedName" @click="emit('select', row.name)">
-                <img :src="getCharacterPortraitUrl(row.characterId, PORTRAIT_SIZE)" alt="" class="h-8 w-8 shrink-0 rounded" @error="onImageError" />
+                <img loading="lazy" decoding="async" width="32" height="32" :src="getCharacterPortraitUrl(row.characterId, PORTRAIT_SIZE)" alt="" class="h-8 w-8 shrink-0 rounded" @error="onImageError" />
                 <span class="min-w-0">
                   <span class="block max-w-52 truncate font-display text-[15px] font-bold text-slate-100" :title="row.name">{{ row.name }}</span>
                   <span class="block max-w-52 truncate text-xs" :class="row.unresolved ? 'text-amber-300' : 'text-slate-400'" :title="affiliationOf(row)">{{ affiliationOf(row) }}</span>

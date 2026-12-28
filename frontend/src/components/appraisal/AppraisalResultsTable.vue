@@ -219,6 +219,10 @@ function displayBuyTotalWeighted(item: MergedItem): number | null {
             <td class="px-4 py-2.5">
               <div class="flex items-center gap-2.5">
                 <img
+                  loading="lazy"
+                  decoding="async"
+                  width="32"
+                  height="32"
                   :src="getTypeIconUrl(item.typeId)"
                   :alt="item.typeName"
                   @error="onImageError"

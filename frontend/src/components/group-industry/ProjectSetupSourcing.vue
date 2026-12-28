@@ -146,7 +146,7 @@ const gapLabel = computed(() => {
             >
               <td class="p-2">
                 <div class="flex items-center gap-2">
-                  <img :src="getTypeIconUrl(row.typeId, 32)" alt="" class="h-6 w-6 rounded" @error="onImageError">
+                  <img loading="lazy" decoding="async" width="24" height="24" :src="getTypeIconUrl(row.typeId, 32)" alt="" class="h-6 w-6 rounded" @error="onImageError">
                   <span class="min-w-0 truncate text-slate-100" :title="row.typeName ?? undefined">{{ row.typeName }}</span>
                 </div>
                 <p class="mt-0.5 truncate text-xs text-slate-400">

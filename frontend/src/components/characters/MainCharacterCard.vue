@@ -77,6 +77,10 @@ function romanLevel(level: number | null): string {
         <div class="relative shrink-0">
           <div class="relative">
             <img
+              loading="lazy"
+              decoding="async"
+              width="96"
+              height="96"
               :src="`https://images.evetech.net/characters/${props.character.eveCharacterId}/portrait?size=256`"
               :alt="props.character.name"
               class="w-24 h-24 rounded-xl border-2 border-amber-500/50 shadow-lg shadow-amber-500/20"

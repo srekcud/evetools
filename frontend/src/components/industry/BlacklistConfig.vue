@@ -197,6 +197,10 @@ const { inputAttributes, listboxAttributes, statusMessage, optionAttributes, isA
               :class="[activeTypeIds.has(result.typeId) ? 'opacity-50' : '', isActive(index) ? 'bg-slate-700' : '']"
             >
               <img
+                loading="lazy"
+                decoding="async"
+                width="24"
+                height="24"
                 :src="getTypeIconUrl(result.typeId, 32)"
                 alt=""
                 class="w-6 h-6 rounded-sm"
@@ -219,6 +223,10 @@ const { inputAttributes, listboxAttributes, statusMessage, optionAttributes, isA
             class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/50 border border-slate-700"
           >
             <img
+              loading="lazy"
+              decoding="async"
+              width="20"
+              height="20"
               :src="getTypeIconUrl(item.typeId, 32)"
               alt=""
               class="w-5 h-5 rounded-sm"

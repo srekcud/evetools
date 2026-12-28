@@ -121,7 +121,7 @@ function mineralsLabel(row: OreValueRow): string {
           <tr v-for="row in visibleRows" :key="row.typeId" :data-type-id="row.typeId" class="hover:bg-slate-900/30 transition-colors">
             <td class="px-3 py-2 min-w-0 max-w-[16rem]">
               <div class="flex items-center gap-2 min-w-0">
-                <img :src="getTypeIconUrl(row.typeId)" alt="" class="w-5 h-5 shrink-0" @error="onImageError" />
+                <img loading="lazy" decoding="async" width="20" height="20" :src="getTypeIconUrl(row.typeId)" alt="" class="w-5 h-5 shrink-0" @error="onImageError" />
                 <div class="min-w-0">
                   <div class="text-sm text-white truncate" :title="row.typeName">{{ row.typeName }}</div>
                   <div v-if="row.minerals.length > 0" class="text-xs text-slate-500 truncate" :title="mineralsLabel(row)">{{ mineralsLabel(row) }}</div>

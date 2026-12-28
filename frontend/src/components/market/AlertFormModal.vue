@@ -146,6 +146,10 @@ async function handleSubmit(): Promise<void> {
         <span class="block text-sm font-medium text-slate-400 mb-1">{{ t('market.alert.item') }}</span>
         <div class="flex items-center gap-2 px-3 py-2 bg-slate-800/50 rounded-lg border border-slate-700">
           <img
+            loading="lazy"
+            decoding="async"
+            width="24"
+            height="24"
             :src="getTypeIconUrl(typeId, 32)"
             @error="onImageError"
             :alt="typeName"

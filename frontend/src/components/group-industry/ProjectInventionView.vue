@@ -183,7 +183,7 @@ watch(() => props.projectId, projectId => inventionStore.fetchInvention(projectI
 
         <div class="flex min-w-[92px] max-w-[120px] flex-col items-center gap-0.5 text-center" :class="STAGE_CLASSES[bpcStateOf(step)]" data-testid="invention-view-stage-bpc">
           <span class="stage-icon relative h-10 w-10 border border-slate-700 bg-black">
-            <img :src="getTypeIconUrl(step.productTypeId, ICON_SIZE)" alt="" class="block h-10 w-10" @error="onImageError" />
+            <img loading="lazy" decoding="async" width="40" height="40" :src="getTypeIconUrl(step.productTypeId, ICON_SIZE)" alt="" class="block h-10 w-10" @error="onImageError" />
             <span class="absolute inset-0 border border-violet-400" />
           </span>
           <b class="font-display text-[12.5px] text-slate-100">{{ bpcTitleOf(step) }}</b>
@@ -197,7 +197,7 @@ watch(() => props.projectId, projectId => inventionStore.fetchInvention(projectI
           </div>
           <div class="flex min-w-[92px] max-w-[120px] flex-col items-center gap-0.5 text-center" :class="STAGE_CLASSES[step.manufacturing.state]" data-testid="invention-view-stage-product">
             <span class="stage-icon block h-10 w-10 border border-slate-700 bg-black">
-              <img :src="getTypeIconUrl(step.manufacturing.typeId, ICON_SIZE)" alt="" class="block h-10 w-10" @error="onImageError" />
+              <img loading="lazy" decoding="async" width="40" height="40" :src="getTypeIconUrl(step.manufacturing.typeId, ICON_SIZE)" alt="" class="block h-10 w-10" @error="onImageError" />
             </span>
             <b class="font-display text-[12.5px] text-slate-100">{{ formatNumber(step.manufacturing.quantity, 0) }} {{ step.manufacturing.typeName }}</b>
           </div>
