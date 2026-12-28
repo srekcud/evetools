@@ -324,9 +324,77 @@ final class ChainMaterialSupplyTest extends TestCase
         $component = $this->jobLine(self::COMPONENT, 'Component', 'component', null);
         $reaction->setRequiredQuantity(100)->setFulfilledQuantity(20);
 
-        $supply = $this->supplyOf([$component, $reaction], [self::lineId($component) => [self::REACTION => 100]], new ProjectLineFulfillments(ContainerStockState::Known, [self::REACTION => 100]), producedIngredientsByTypeId: [self::COMPONENT => [self::REACTION]]);
+        $supply = $this->supplyOf([$component, $reaction], [self::lineId($component) => [self::REACTION => 100]], new ProjectLineFulfillments(ContainerStockState::Known, [self::REACTION => 99]), producedIngredientsByTypeId: [self::COMPONENT => [self::REACTION]]);
 
         self::assertFalse($supply->isSupplied(self::lineId($component)));
+    }
+
+    #[Group('issue-1874')]
+    public function testJobIsSuppliedByTheContainerStockOfAComponentOnlyWhenItCoversTheWholeNeed(): void
+    {
+        [$product, $component] = $this->productAndItsComponent();
+
+        self::assertSame(
+            [true, false],
+            [$this->isProductSupplied($product, [$component], 400), $this->isProductSupplied($product, [$component], 399)],
+        );
+    }
+
+    #[Group('issue-1874')]
+    public function testComponentStockAlreadyConsumedByTheProjectJobsStillSuppliesItsConsumer(): void
+    {
+        [$product, $component] = $this->productAndItsComponent();
+
+        self::assertTrue($this->isProductSupplied($product, [$component], 150, 250));
+    }
+
+    #[Group('issue-1874')]
+    public function testDeliveredComponentOutputSittingInTheContainerIsCountedOnce(): void
+    {
+        [$product, $component] = $this->productAndItsComponent();
+        $this->linkJob($component, CachedIndustryJob::STATUS_DELIVERED, 5);
+
+        self::assertSame(
+            [false, true],
+            [$this->isProductSupplied($product, [$component], 200), $this->isProductSupplied($product, [$component], 400)],
+        );
+    }
+
+    #[Group('issue-1874')]
+    public function testContainerStockOfAComponentTypeIsCountedOnceAcrossItsSeveralJobLines(): void
+    {
+        [$product, $component] = $this->productAndItsComponent();
+        $secondComponent = $this->jobLine(self::COMPONENT, 'Component', 'component', self::PRODUCT);
+        $secondComponent->setRequiredQuantity(100);
+
+        self::assertSame(
+            [true, false],
+            [$this->isProductSupplied($product, [$component, $secondComponent], 400), $this->isProductSupplied($product, [$component, $secondComponent], 300)],
+        );
+    }
+
+    private function productAndItsComponent(): array
+    {
+        $product = $this->jobLine(self::PRODUCT, 'Product', 'final', null);
+        $component = $this->jobLine(self::COMPONENT, 'Component', 'component', self::PRODUCT);
+        $component->setRequiredQuantity(400)->setRuns(10);
+
+        return [$product, $component];
+    }
+
+    private function isProductSupplied(IndustryProjectBomLine $product, array $components, int $containerQuantity, int $consumedQuantity = 0): ?bool
+    {
+        $needs = [self::lineId($product) => [self::COMPONENT => 400]];
+        foreach ($components as $component) {
+            $needs[self::lineId($component)] = [];
+        }
+
+        return $this->supplyOf(
+            [$product, ...$components],
+            $needs,
+            new ProjectLineFulfillments(ContainerStockState::Known, [self::COMPONENT => $containerQuantity], [self::COMPONENT => $consumedQuantity]),
+            producedIngredientsByTypeId: [self::PRODUCT => [self::COMPONENT]],
+        )->isSupplied(self::lineId($product));
     }
 
     private function linkJob(IndustryProjectBomLine $line, string $status, int $runs): void

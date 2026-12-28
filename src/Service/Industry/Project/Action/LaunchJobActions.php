@@ -98,9 +98,6 @@ final readonly class LaunchJobActions implements ProjectActionSource
         }
 
         $launchableLineIds = $this->chainLoader->launchableJobLineIdsOf($project, array_values($project->getBomItems()->toArray()), $fulfillments);
-        if (null === $launchableLineIds) {
-            return $candidates;
-        }
 
         return array_values(array_filter(
             $candidates,

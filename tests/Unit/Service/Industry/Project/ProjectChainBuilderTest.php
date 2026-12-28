@@ -171,7 +171,7 @@ final class ProjectChainBuilderTest extends TestCase
     {
         $lines = [$this->product, $this->component, $this->tritanium, $this->particleAcceleratorUnit];
 
-        $chain = $this->chainWithNeeds($lines, $this->noMaterialNeedsOf($lines), fulfillments: $this->componentNettedToZeroRuns());
+        $chain = $this->chainWithNeeds($lines, $this->productNeedingItsComponent(), fulfillments: $this->componentNettedToZeroRuns());
 
         self::assertSame(
             ['done', 'todo'],
@@ -185,7 +185,7 @@ final class ProjectChainBuilderTest extends TestCase
         $this->link($this->component, 'active', self::TEN_RUNS);
         $lines = [$this->product, $this->component, $this->tritanium, $this->particleAcceleratorUnit];
 
-        $chain = $this->chainWithNeeds($lines, $this->noMaterialNeedsOf($lines), fulfillments: $this->componentNettedToZeroRuns());
+        $chain = $this->chainWithNeeds($lines, $this->productNeedingItsComponent(), fulfillments: $this->componentNettedToZeroRuns());
 
         self::assertSame(
             ['active', 'blocked'],
@@ -1087,7 +1087,15 @@ final class ProjectChainBuilderTest extends TestCase
 
     private function componentNettedToZeroRuns(): ProjectLineFulfillments
     {
-        return new ProjectLineFulfillments(ContainerStockState::Known, [], [], new StockNettedLines([self::COMPONENT_LINE_ID => 0]));
+        return new ProjectLineFulfillments(ContainerStockState::Known, [self::HAMMERHEAD_I => self::COMPONENT_RUNS], [], new StockNettedLines([self::COMPONENT_LINE_ID => 0]));
+    }
+
+    private function productNeedingItsComponent(): array
+    {
+        return [
+            self::PRODUCT_LINE_ID => [self::HAMMERHEAD_I => self::COMPONENT_RUNS],
+            self::COMPONENT_LINE_ID => [],
+        ];
     }
 
     private function knownContainerOf(array $quantitiesByTypeId): ProjectLineFulfillments
