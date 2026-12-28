@@ -12,7 +12,7 @@ class DeptracSkippedViolationsTest extends TestCase
     private const DEPTRAC_CONFIG = __DIR__.'/../../../deptrac.yaml';
     private const MAX_SKIPPED_VIOLATIONS = 16;
     private const STATE_NAMESPACE_PREFIX = 'App\\State\\';
-    private const STATE_LAYER_PREFIXES = ['App\\State\\Provider\\', 'App\\State\\Processor\\'];
+    private const STATE_LAYER_PREFIXES = ['App\\State\\Provider\\', 'App\\State\\Processor\\', 'App\\State\\Mapper\\'];
 
     public function testSkippedViolationsNeverExceedTheRatchet(): void
     {
@@ -36,7 +36,7 @@ class DeptracSkippedViolationsTest extends TestCase
     {
         $stateToStateViolations = array_values(array_filter(
             $this->skippedViolations(),
-            fn (array $violation): bool => $this->isInStateProviderOrProcessor($violation['class'])
+            fn (array $violation): bool => $this->isInStateLayer($violation['class'])
                 && str_starts_with($violation['dependency'], self::STATE_NAMESPACE_PREFIX),
         ));
 
@@ -53,7 +53,7 @@ class DeptracSkippedViolationsTest extends TestCase
         $this->assertSame(array_values(array_unique($identifiers)), $identifiers);
     }
 
-    private function isInStateProviderOrProcessor(string $class): bool
+    private function isInStateLayer(string $class): bool
     {
         foreach (self::STATE_LAYER_PREFIXES as $prefix) {
             if (str_starts_with($class, $prefix)) {
