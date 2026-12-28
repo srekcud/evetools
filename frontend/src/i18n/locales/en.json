@@ -4023,6 +4023,13 @@
     }
   },
   "groupIndustry": {
+    "planBanner": {
+      "computing": "Plan being computed.",
+      "readOnly": "The project is read-only, the page updates by itself.",
+      "failed": "The plan computation failed.",
+      "nothingApplied": "No setting was applied.",
+      "review": "Review the setup"
+    },
     "toasts": {
       "projectSaved": "Project saved",
       "projectDeleted": "Project deleted",

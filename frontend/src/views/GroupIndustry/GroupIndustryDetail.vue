@@ -64,6 +64,8 @@ import ProjectSection from '@/components/group-industry/ProjectSection.vue'
 import ProjectTransportSection from '@/components/group-industry/ProjectTransportSection.vue'
 import { buildFlowGrid, cardHasKey, FLOW_COLUMNS } from '@/components/group-industry/projectFlow'
 import { lineOfCard } from '@/components/group-industry/projectFlowCardDetail'
+import { projectRefusalMessage } from '@/utils/projectRefusal'
+import ProjectPlanBanner from '@/components/group-industry/ProjectPlanBanner.vue'
 import ProjectPriceAlertBanner from '@/components/group-industry/ProjectPriceAlertBanner.vue'
 import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.vue'
 import { useGroupChainStore } from '@/stores/group-industry/chain'
@@ -217,6 +219,13 @@ const isOwner = computed(() => project.value?.myRole === 'owner')
 const isAcceptedMember = computed(() => project.value?.myStatus === 'accepted')
 const isCompleted = computed(() => project.value?.status === 'completed')
 const markableNodeIds = computed(() => (isCompleted.value ? [] : reservedLineIdsOfMine(projectStore.bomItems)))
+const planErrorMessage = computed(() => (project.value?.planError ? projectRefusalMessage(project.value.planError, t) : null))
+
+function reviewSetup(): void {
+  const query = project.value?.status === 'draft' ? {} : { edit: 'stations' }
+  void router.push({ name: 'industry-project-setup', params: { id: projectId.value }, query })
+}
+
 const canRecordSales = computed(() => isOwnerOrAdmin.value || isAcceptedMember.value)
 const showSettlementBlock = computed(() => (
   (project.value?.status === 'selling' || project.value?.status === 'completed') && project.value?.personalUse !== true
@@ -822,6 +831,13 @@ function applyShareLinkShortcut(): void {
           <ProjectQuickSwitch :projects="ongoingProjects" :current-project-id="projectId" @select="openProject" />
         </div>
       </div>
+
+      <ProjectPlanBanner
+        :status="project.planStatus"
+        :error="planErrorMessage"
+        :can-review="isOwnerOrAdmin && !isCompleted"
+        @review="reviewSetup"
+      />
 
       <div data-testid="project-content" :inert="project.planStatus === 'computing'">
       <!-- Project Header (compact) -->

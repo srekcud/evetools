@@ -4023,6 +4023,13 @@
     }
   },
   "groupIndustry": {
+    "planBanner": {
+      "computing": "Calcul du plan en cours.",
+      "readOnly": "Le projet est en lecture seule, la page se met à jour toute seule.",
+      "failed": "Le calcul du plan a échoué.",
+      "nothingApplied": "Aucun réglage n’a été appliqué.",
+      "review": "Revoir la préparation"
+    },
     "toasts": {
       "projectSaved": "Projet enregistré",
       "projectDeleted": "Projet supprimé",
