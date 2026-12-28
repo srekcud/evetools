@@ -19,8 +19,9 @@ use App\Service\TypeNameResolver;
 use App\Service\UnknownTypeName;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
-class AssetsService
+class AssetsService implements ResetInterface
 {
     private const int FIRST_STRUCTURE_ID = 1000000000000;
     private const int NAMES_CHUNK_SIZE = 1000;
@@ -803,5 +804,13 @@ class AssetsService
             ]);
             return null;
         }
+    }
+
+    public function reset(): void
+    {
+        $this->structureCache = [];
+        $this->nameBatchFailures = 0;
+        $this->nameBisectionCallsLeft = self::NAMES_BISECTION_CALL_BUDGET;
+        $this->nameResolutionLimited = false;
     }
 }

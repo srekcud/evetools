@@ -26,6 +26,7 @@ class EsiClient
     public const int MAX_CUMULATIVE_PAUSE_SECONDS = 120;
 
     private const int PAUSE_BUDGET_WINDOW_SECONDS = 600;
+    private const int FULL_ERROR_LIMIT = 100;
     private const REQUEST_TIMEOUT = 30;
     private const MAX_RETRY_AFTER_SECONDS = 60;
     private const DEFAULT_CACHE_TTL_SECONDS = 300;
@@ -33,8 +34,9 @@ class EsiClient
     private const VERSION_SEGMENT = '/latest';
     private const CURSOR_PAGE_LIMIT = 100;
 
-    private int $errorLimitRemain = 100;
+    private int $errorLimitRemain = self::FULL_ERROR_LIMIT;
     private int $errorLimitReset = 0;
+    private float $errorLimitObservedAt = 0.0;
     private float $pauseWindowStartedAt = 0.0;
     private float $pausedInWindow = 0.0;
 
@@ -679,6 +681,7 @@ class EsiClient
 
         if (isset($headers['x-esi-error-limit-remain'][0])) {
             $this->errorLimitRemain = (int) $headers['x-esi-error-limit-remain'][0];
+            $this->errorLimitObservedAt = $this->nowSeconds();
         }
         if (isset($headers['x-esi-error-limit-reset'][0])) {
             $this->errorLimitReset = (int) $headers['x-esi-error-limit-reset'][0];
@@ -699,6 +702,8 @@ class EsiClient
 
     private function throttleIfNeeded(): void
     {
+        $this->forgetElapsedErrorLimitWindow();
+
         if ($this->errorLimitRemain < EsiErrorBudget::CRITICAL_BELOW) {
             $sleepSeconds = $this->errorLimitWaitSeconds();
             $this->logger->warning('ESI error limit critical ({remain} remaining), pausing {seconds}s', [
@@ -716,13 +721,30 @@ class EsiClient
         }
     }
 
+    private function forgetElapsedErrorLimitWindow(): void
+    {
+        if ($this->errorLimitRemain >= self::FULL_ERROR_LIMIT || $this->errorLimitReset <= 0) {
+            return;
+        }
+
+        if ($this->nowSeconds() - $this->errorLimitObservedAt >= $this->errorLimitReset) {
+            $this->errorLimitRemain = self::FULL_ERROR_LIMIT;
+            $this->errorLimitReset = 0;
+        }
+    }
+
+    private function nowSeconds(): float
+    {
+        return (float) $this->clock->now()->format('U.u');
+    }
+
     private function waitForGroupBudget(?EsiRateLimitDelay $delay): void
     {
         if ($delay === null) {
             return;
         }
 
-        $now = (float) $this->clock->now()->format('U.u');
+        $now = $this->nowSeconds();
         if ($now - $this->pauseWindowStartedAt >= self::PAUSE_BUDGET_WINDOW_SECONDS) {
             $this->pauseWindowStartedAt = $now;
             $this->pausedInWindow = 0.0;

@@ -7,11 +7,12 @@ namespace App\Service;
 use App\Enum\MarketSide;
 use App\Repository\Sde\InvTypeMaterialRepository;
 use App\Repository\Sde\InvTypeRepository;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Service to calculate ore values: raw, compressed, and reprocessed.
  */
-class OreValueService
+class OreValueService implements ResetInterface
 {
     // Cache for compressed type mappings
     /** @var array<int, array{typeId: int, typeName: string}|null> */
@@ -238,5 +239,10 @@ class OreValueService
 
         $this->compressedTypeCache[$rawTypeId] = $result;
         return $result;
+    }
+
+    public function reset(): void
+    {
+        $this->compressedTypeCache = [];
     }
 }

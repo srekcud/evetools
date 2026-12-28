@@ -22,8 +22,9 @@ use App\Service\Pve\CorpProjectContributionReader;
 use App\Service\UnknownTypeName;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
-class PveSyncService
+class PveSyncService implements ResetInterface
 {
     private const BOUNTY_REF_TYPES = [
         'bounty_prizes' => PveIncomeType::Bounty,
@@ -709,5 +710,12 @@ class PveSyncService
         };
 
         return "{$label} - {$characterName}";
+    }
+
+    public function reset(): void
+    {
+        $this->typeNameCache = [];
+        $this->failedCharacterIds = [];
+        $this->corpProjectReadErrors = [];
     }
 }

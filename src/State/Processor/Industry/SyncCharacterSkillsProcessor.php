@@ -22,11 +22,12 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * @implements ProcessorInterface<mixed, CharacterSkillCollectionResource>
  */
-class SyncCharacterSkillsProcessor implements ProcessorInterface
+class SyncCharacterSkillsProcessor implements ProcessorInterface, ResetInterface
 {
     private const string SKILLS_SCOPE = 'esi-skills.read_skills.v1';
     private const string STANDINGS_SCOPE = 'esi-characters.read_standings.v1';
@@ -236,5 +237,11 @@ class SyncCharacterSkillsProcessor implements ProcessorInterface
         $this->relevantSkillIds = $skillIds;
 
         return $skillIds;
+    }
+
+    public function reset(): void
+    {
+        $this->relevantSkillIds = null;
+        $this->inventionSkillIds = [];
     }
 }
