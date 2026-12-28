@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, defineAsyncComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMarketStore, type CreateAlertInput, type MarketTypeDetail as TypeDetailType } from '@/stores/market'
 import { useFormatters } from '@/composables/useFormatters'
-import MarketHistoryChart from './MarketHistoryChart.vue'
 import OrderBookPanel from './OrderBookPanel.vue'
 import PriceComparisonTable from './PriceComparisonTable.vue'
 import AlertFormModal from './AlertFormModal.vue'
 import OpenInGameButton from '@/components/common/OpenInGameButton.vue'
 import { useEveImages } from '@/composables/useEveImages'
+
+const MarketHistoryChart = defineAsyncComponent(() => import('./MarketHistoryChart.vue'))
 
 const { getTypeIconUrl, onImageError } = useEveImages()
 

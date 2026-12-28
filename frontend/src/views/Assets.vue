@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted, watch, defineAsyncComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { readAssetFilterQuery, readLastCharacterId, rememberLastCharacterId, writeAssetFilterQuery } from '@/utils/assetFilterQuery'
@@ -34,7 +34,6 @@ import AssetChangesPanel from '@/components/assets/AssetChangesPanel.vue'
 import AssetLocationGroup from '@/components/assets/AssetLocationGroup.vue'
 import AssetTypeView from '@/components/assets/AssetTypeView.vue'
 import AssetSelectionBar from '@/components/assets/AssetSelectionBar.vue'
-import AssetDistributionChart from '@/components/assets/AssetDistributionChart.vue'
 import CorpVisibilityPanel from '@/components/assets/CorpVisibilityPanel.vue'
 import PinnedContainersPanel from '@/components/assets/PinnedContainersPanel.vue'
 import PatrimoineModuleTabs from '@/components/patrimoine/PatrimoineModuleTabs.vue'
@@ -63,6 +62,8 @@ import DataFreshness from '@/components/common/DataFreshness.vue'
 import SyncButton from '@/components/common/SyncButton.vue'
 import { syncedAtFreshness } from '@/utils/dataFreshness'
 import { formatEveClock } from '@/views/MiningOperation/miningOperationTime'
+
+const AssetDistributionChart = defineAsyncComponent(() => import('@/components/assets/AssetDistributionChart.vue'))
 
 const { t } = useI18n()
 const route = useRoute()

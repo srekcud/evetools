@@ -37,7 +37,7 @@ describe('document language', () => {
 
     setLocale('en')
 
-    expect(document.documentElement.lang).toBe('en')
+    await vi.waitFor(() => expect(document.documentElement.lang).toBe('en'))
   })
 
   it('goes back to French when the player switches back', async () => {
@@ -47,6 +47,6 @@ describe('document language', () => {
 
     setLocale('fr')
 
-    expect(document.documentElement.lang).toBe('fr')
+    await vi.waitFor(() => expect(document.documentElement.lang).toBe('fr'))
   })
 })

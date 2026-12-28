@@ -1,7 +1,7 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import router from './router'
-import { i18n } from './i18n'
+import { i18n, loadLocaleMessages } from './i18n'
 import App from './App.vue'
 import './style.css'
 import { useAuthStore } from './stores/auth'
@@ -11,12 +11,15 @@ const pinia = createPinia()
 
 app.use(pinia)
 app.use(i18n)
-app.use(router)
 
-// Initialize auth store from localStorage
-const authStore = useAuthStore()
-authStore.init().then(() => {
+function mountApp() {
   app.mount('#app')
-}).catch(() => {
-  app.mount('#app')
-})
+}
+
+loadLocaleMessages(i18n.global.locale.value)
+  .catch((error: unknown) => console.error('Failed to load the interface language:', error))
+  .then(() => {
+    app.use(router)
+    return useAuthStore().init()
+  })
+  .then(mountApp, mountApp)
