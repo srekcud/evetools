@@ -49,7 +49,7 @@ class IndustryProject
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $planError = null;
 
-    /** @var array{requestId: string, workStations: array<string, array{structureId: string, recommendedStructureId: string|null}>, blacklistTypeIds: int[], markets: array<int|string, string>}|null */
+    /** @var array{requestId: string, workStations: array<string, string|null>, blacklistTypeIds: int[]|null, markets: array<int|string, string>}|null */
     #[ORM\Column(type: 'json', nullable: true)]
     private ?array $pendingPlan = null;
 
@@ -417,6 +417,22 @@ class IndustryProject
     }
 
     /**
+     * @return array<string, string|null>
+     */
+    public function getPendingPlanWorkStations(): array
+    {
+        return $this->pendingPlan['workStations'] ?? [];
+    }
+
+    /**
+     * @return int[]|null
+     */
+    public function getPendingPlanBlacklistTypeIds(): ?array
+    {
+        return $this->pendingPlan['blacklistTypeIds'] ?? null;
+    }
+
+    /**
      * @return array<int|string, string>
      */
     public function getPendingPlanMarkets(): array
@@ -425,18 +441,17 @@ class IndustryProject
     }
 
     /**
-     * @param array<string, array{structureId: string, recommendedStructureId: string|null}> $previousStations
-     * @param int[] $previousBlacklistTypeIds
+     * @param array<string, string|null> $workStations
+     * @param int[]|null $blacklistTypeIds
      * @param array<int|string, string> $markets
      */
-    public function requestPlanComputation(string $requestId, array $previousStations, array $previousBlacklistTypeIds, array $markets): static
+    public function requestPlanComputation(string $requestId, array $workStations, ?array $blacklistTypeIds, array $markets): static
     {
-        $pending = $this->pendingPlan ?? ['workStations' => $previousStations, 'blacklistTypeIds' => $previousBlacklistTypeIds, 'markets' => []];
         $this->pendingPlan = [
             'requestId' => $requestId,
-            'workStations' => $pending['workStations'],
-            'blacklistTypeIds' => $pending['blacklistTypeIds'],
-            'markets' => array_replace($pending['markets'], $markets),
+            'workStations' => array_replace($this->getPendingPlanWorkStations(), $workStations),
+            'blacklistTypeIds' => $blacklistTypeIds ?? $this->getPendingPlanBlacklistTypeIds(),
+            'markets' => array_replace($this->getPendingPlanMarkets(), $markets),
         ];
         $this->planStatus = PlanStatus::Computing;
         $this->planError = null;
@@ -455,9 +470,6 @@ class IndustryProject
 
     public function failPlanComputation(?string $error): static
     {
-        $pending = $this->pendingPlan ?? throw new \LogicException('A project without a pending plan computation cannot fail it.');
-        $this->setWorkStations($pending['workStations']);
-        $this->setBlacklistTypeIds($pending['blacklistTypeIds']);
         $this->planStatus = PlanStatus::Failed;
         $this->planError = $error;
         $this->pendingPlan = null;

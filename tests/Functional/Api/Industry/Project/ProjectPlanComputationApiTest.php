@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Api\Industry\Project;
 
 use App\Constant\EveConstants;
 use App\Entity\IndustryProject;
+use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryStructureConfig;
 use App\Entity\IndustryUserSettings;
 use App\Entity\User;
@@ -23,6 +24,7 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Event\WorkerMessageFailedEvent;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\Stamp\RedeliveryStamp;
+use Symfony\Component\Uid\Uuid;
 
 #[Group('issue-1572')]
 final class ProjectPlanComputationApiTest extends WebTestCase
@@ -33,9 +35,12 @@ final class ProjectPlanComputationApiTest extends WebTestCase
     use SeedsJitaOrderBooksAndCostIndices;
 
     private const int LAST_RETRY = 3;
+    private const int LINKED_ESI_JOB_ID = 515_720_001;
     private const string WORKED_LINE_REFUSAL = 'The line "R.A.M.- Starship Tech" carries a linked job, a purchase or a contribution and cannot be removed from the plan.';
 
     private string $structureId;
+
+    private string $annexId;
 
     private array $publishedUpdates = [];
 
@@ -54,7 +59,16 @@ final class ProjectPlanComputationApiTest extends WebTestCase
             ->setSolarSystemId(EveConstants::JITA_SOLAR_SYSTEM_ID)
             ->setFacilityTaxPercent(1.0)
             ->setRigs([]);
+        $annex = (new IndustryStructureConfig())
+            ->setUser($this->owner)
+            ->setName('Raitaru Annex')
+            ->setStructureType('raitaru')
+            ->setSecurityType('highsec')
+            ->setSolarSystemId(EveConstants::JITA_SOLAR_SYSTEM_ID)
+            ->setFacilityTaxPercent(2.5)
+            ->setRigs([]);
         $this->em->persist($structure);
+        $this->em->persist($annex);
         $this->em->persist((new IndustryUserSettings())
             ->setUser($this->owner)
             ->setFavoriteManufacturingSystemId(EveConstants::JITA_SOLAR_SYSTEM_ID)
@@ -62,6 +76,7 @@ final class ProjectPlanComputationApiTest extends WebTestCase
             ->setJumpBridgeCostPerM3(50.0));
         $this->em->flush();
         $this->structureId = $structure->getId()->toRfc4122();
+        $this->annexId = $annex->getId()->toRfc4122();
         $hub = $this->createStub(HubInterface::class);
         $hub->method('publish')->willReturnCallback(function (Update $update): string {
             $this->publishedUpdates[] = $update;
@@ -86,6 +101,7 @@ final class ProjectPlanComputationApiTest extends WebTestCase
         $messages = $this->sentPlanMessages();
         self::assertSame([$this->ishtarBatch->getId()->toRfc4122()], array_map(static fn (ComputeProjectPlan $message): string => $message->projectId, $messages));
         self::assertSame($bomBefore, $this->storedBom());
+        self::assertSame([[], []], $this->storedSettings());
         self::assertSame(['computing', null], $this->planOfProject());
     }
 
@@ -104,6 +120,7 @@ final class ProjectPlanComputationApiTest extends WebTestCase
         ], $this->storedLineSummary());
         self::assertSame($this->publicationsForTheAcceptedMembers(), $this->projectPublications());
         self::assertSame(['ready', null], $this->planOfProject());
+        self::assertSame(['final_products' => $this->structureId], $this->storedStations());
 
         $this->setupAs($this->owner, ['markets' => [self::TRITANIUM_TYPE_ID => 'jita']]);
         self::assertSame([1, 'ready'], [$this->responseJson()['marketsApplied'], $this->responseJson()['planStatus']]);
@@ -117,14 +134,30 @@ final class ProjectPlanComputationApiTest extends WebTestCase
         $second = $this->computationOf(['workStations' => ['final_products' => $this->structureId], 'markets' => [self::TRITANIUM_TYPE_ID => 'jita']]);
 
         self::assertNotSame($first->requestId, $second->requestId);
+        self::assertSame([[], []], $this->storedSettings());
         $this->handlePlanComputation($second);
 
         self::assertSame(['ready', null], $this->planOfProject());
         self::assertSame('jita', $this->storedMarketOfMaterial(self::TRITANIUM_TYPE_ID));
         self::assertSame('structure', $this->storedMarketOfMaterial(self::RAM_STARSHIP_TECH_TYPE_ID));
+        self::assertSame(['final_products' => $this->structureId], $this->storedStations());
+        self::assertSame([self::RAM_STARSHIP_TECH_TYPE_ID], $this->storedSettings()[1]);
     }
 
-    public function testRefusalOfASecondComputationRestoresTheSettingsFromBeforeTheFirstOne(): void
+    public function testStationsOfTwoSetupsWhileComputingAreBothApplied(): void
+    {
+        $this->makeDraft();
+        $this->computationOf(['workStations' => ['final_products' => $this->structureId]]);
+        $second = $this->computationOf(['workStations' => ['components' => $this->annexId]]);
+        self::assertSame([[], []], $this->storedSettings());
+
+        $this->handlePlanComputation($second);
+
+        self::assertSame(['components' => $this->annexId, 'final_products' => $this->structureId], $this->storedStations());
+        self::assertSame(['ready', null], $this->planOfProject());
+    }
+
+    public function testRefusalOfAMergedComputationAppliesNeitherRequest(): void
     {
         $this->makeDraft();
         $this->computationOf(['blacklistTypeIds' => [self::RAM_STARSHIP_TECH_TYPE_ID]]);
@@ -147,6 +180,7 @@ final class ProjectPlanComputationApiTest extends WebTestCase
         $this->handlePlanComputation($first);
 
         self::assertSame($bomBefore, $this->storedBom());
+        self::assertSame([[], []], $this->storedSettings());
         self::assertSame([], $this->projectPublications());
         self::assertSame(['computing', null], $this->planOfProject());
     }
@@ -192,7 +226,7 @@ final class ProjectPlanComputationApiTest extends WebTestCase
         self::assertSame([], $this->projectPublications());
     }
 
-    public function testRefusedDropOfAWorkedLineFailsTheComputationAndRestoresTheBlacklist(): void
+    public function testRefusedDropOfAWorkedLineFailsTheComputationAndLeavesTheBlacklist(): void
     {
         $bomBefore = $this->storedBom();
         $message = $this->computationOf(['blacklistTypeIds' => [self::RAM_STARSHIP_TECH_TYPE_ID]]);
@@ -210,7 +244,7 @@ final class ProjectPlanComputationApiTest extends WebTestCase
     {
         $this->makeDraft();
         $bomBefore = $this->storedBom();
-        $message = $this->computationOf(['blacklistTypeIds' => [self::RAM_STARSHIP_TECH_TYPE_ID], 'markets' => [self::MORPHITE_TYPE_ID => 'jita']]);
+        $message = $this->computationOf(['workStations' => ['final_products' => $this->structureId], 'blacklistTypeIds' => [self::RAM_STARSHIP_TECH_TYPE_ID], 'markets' => [self::MORPHITE_TYPE_ID => 'jita']]);
 
         $this->handlePlanComputation($message);
 
@@ -249,7 +283,7 @@ final class ProjectPlanComputationApiTest extends WebTestCase
 
         self::assertContains($this->client->getResponse()->getStatusCode(), [400, 409]);
         self::assertSame($bomBefore, $this->storedBom());
-        self::assertSame([[], [self::RAM_STARSHIP_TECH_TYPE_ID]], $this->storedSettings());
+        self::assertSame([[], []], $this->storedSettings());
         self::assertSame(['computing', null], $this->planOfProject());
     }
 
@@ -291,6 +325,43 @@ final class ProjectPlanComputationApiTest extends WebTestCase
 
         self::assertSame(['failed', null], [$mapper->projectToResource($project, null)->planStatus, $mapper->projectToResource($project, null)->planError]);
         self::assertNotNull($mapper->projectToResource($project, $membership)->planError);
+    }
+
+    public function testUnknownStructureFailsTheComputationWithTheRefusalAndChangesNothing(): void
+    {
+        $this->makeDraft();
+        $bomBefore = $this->storedBom();
+        $message = $this->computationOf(['workStations' => ['final_products' => Uuid::v7()->toRfc4122()], 'blacklistTypeIds' => [self::RAM_STARSHIP_TECH_TYPE_ID]]);
+        $this->publishedUpdates = [];
+
+        $this->handlePlanComputation($message);
+
+        self::assertSame(['failed', 'The structure is not one of the structures of the owner of the project.'], $this->planOfProject());
+        self::assertSame([[], []], $this->storedSettings());
+        self::assertSame($bomBefore, $this->storedBom());
+        self::assertSame($this->publicationsForTheAcceptedMembers(), $this->projectPublications());
+    }
+
+    public function testLockedWorkFailsTheComputationWithTheRefusalAndChangesNothing(): void
+    {
+        $this->ramJobLine->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(self::LINKED_ESI_JOB_ID)->setRuns(self::RAM_RUNS)->setStatus('active')->setManual(true));
+        $this->em->flush();
+        $bomBefore = $this->storedBom();
+        $message = $this->computationOf(['workStations' => ['components' => $this->annexId]]);
+
+        $this->handlePlanComputation($message);
+
+        self::assertSame(['failed', 'The station of the components work cannot change once a job is launched or a purchase is made.'], $this->planOfProject());
+        self::assertSame([[], []], $this->storedSettings());
+        self::assertSame($bomBefore, $this->storedBom());
+    }
+
+    private function storedStations(): array
+    {
+        $stations = array_map(static fn (array $choice): string => $choice['structureId'], $this->storedSettings()[0]);
+        ksort($stations);
+
+        return $stations;
     }
 
     private function makeDraft(): void

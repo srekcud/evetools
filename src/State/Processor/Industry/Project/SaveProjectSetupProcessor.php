@@ -108,26 +108,20 @@ final readonly class SaveProjectSetupProcessor implements ProcessorInterface
      */
     private function save(IndustryProject $project, SaveProjectSetupInput $data): array
     {
-        $previousStations = $project->getWorkStations();
-        $previousTypeIds = $project->getBlacklistTypeIds();
-
         try {
-            $stationsChanged = $this->workStationChoices->apply($project, $data->workStations);
+            $stationsDiffer = $this->workStationChoices->differsFromStored($project, $data->workStations);
         } catch (\InvalidArgumentException $e) {
             throw new UnprocessableEntityHttpException($e->getMessage(), $e);
         }
 
         $sentTypeIds = $data->blacklistTypeIds;
-        $blacklistChanged = null !== $sentTypeIds && !IndustryBlacklistService::isSameSet($sentTypeIds, $previousTypeIds);
-        if ($blacklistChanged) {
-            $project->setBlacklistTypeIds($sentTypeIds);
-        }
+        $blacklistChanged = null !== $sentTypeIds && !IndustryBlacklistService::isSameSet($sentTypeIds, $project->getBlacklistTypeIds());
 
         $computation = null;
         $marketsApplied = null;
-        if ($stationsChanged || $blacklistChanged || $project->isPlanComputing()) {
+        if ($stationsDiffer || $blacklistChanged || $project->isPlanComputing()) {
             $computation = new ComputeProjectPlan($project->getId()->toRfc4122(), Uuid::v4()->toRfc4122());
-            $project->requestPlanComputation($computation->requestId, $previousStations, $previousTypeIds, $data->markets);
+            $project->requestPlanComputation($computation->requestId, $data->workStations, $sentTypeIds, $data->markets);
         } else {
             $marketsApplied = $this->applyMarkets($project, $data->markets);
         }
