@@ -198,6 +198,21 @@ final class FakeEsiHttpClientTest extends TestCase
         return $sales[0];
     }
 
+    public function testAnswersRolesLocationOnlineAndDivisionsOfTheDemoCast(): void
+    {
+        $owner = array_key_first(DemoCast::OWNER_CHARACTERS);
+
+        self::assertSame(['roles' => ['Director']], $this->demoGet("/characters/{$owner}/roles/")->toArray());
+        self::assertSame(DemoCast::SOLAR_SYSTEM_ID, $this->demoGet("/characters/{$owner}/location/")->toArray()['solar_system_id']);
+        $online = $this->demoGet("/characters/{$owner}/online/")->toArray();
+        self::assertTrue($online['online']);
+        self::assertSame((new \DateTimeImmutable(self::NOW))->modify('-2 hours')->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'), $online['last_login']);
+        self::assertSame(
+            [1, 2, 3],
+            array_column($this->demoGet('/corporations/' . DemoCast::CORPORATION_ID . '/divisions/')->toArray()['hangar'], 'division'),
+        );
+    }
+
     /**
      * @return array<mixed>
      */
