@@ -6,6 +6,7 @@ import { useEveImages } from '@/composables/useEveImages'
 import { useFormatters } from '@/composables/useFormatters'
 import { usePiCompanionChecksStore } from '@/stores/planetaryCompanionChecks'
 import { multibuyText } from '@/utils/multibuy'
+import { pinDesignatorOf } from '@/utils/planetaryPinDesignator'
 import type { LoadingCard } from '@/utils/planetaryCompanion'
 
 const ICON_SIZE = 32
@@ -60,6 +61,7 @@ function copyLoad(): Promise<void> {
   >
     <div class="mb-1 flex items-center gap-1.5">
       <span class="min-w-0 truncate text-[12.5px] font-bold tracking-wide text-slate-100" :title="card.launchpadTypeName ?? t('common.unknownName')">{{ card.launchpadTypeName ?? t('common.unknownName') }}</span>
+      <span class="whitespace-nowrap font-mono text-[11.5px] text-cyan-300" data-testid="pi-companion-card-designator">{{ pinDesignatorOf(card.pinId) }}</span>
       <span class="min-w-0 truncate text-[11.5px] text-slate-400" :title="planetLabel">{{ planetLabel }}</span>
       <span class="whitespace-nowrap text-[9.5px] uppercase tracking-[0.14em] text-slate-500">{{ t('pi.supply.bring') }}</span>
       <label class="ml-auto flex cursor-pointer items-center gap-1 whitespace-nowrap text-[10.5px] uppercase tracking-wider" :class="isChecked ? 'text-emerald-400' : 'text-slate-400'">

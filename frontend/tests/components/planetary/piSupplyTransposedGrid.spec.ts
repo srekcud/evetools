@@ -203,9 +203,9 @@ describe('PiSupplyTab transposed grid layout', () => {
     expect(columnKeys(wrapper)).toEqual([ALPHA_KEY, BETA_KEY, GAMMA_KEY])
     const columns = wrapper.findAll('[data-testid="pi-supply-launchpad"]')
     expect(columns.map(column => column.text())).toEqual([
-      'AlphaLaunchpadPilot One',
-      'BetaCustoms LaunchpadPilot Two',
-      'GammaCommand LaunchpadPilot One',
+      'AlphaLaunchpadGU-111Pilot One',
+      'BetaCustoms LaunchpadVP-211Pilot Two',
+      'GammaCommand LaunchpadCL-311Pilot One',
     ])
     expect(columns.map(column => column.get('[data-testid="pi-supply-row-character"]').text())).toEqual(['Pilot One', 'Pilot Two', 'Pilot One'])
   })
