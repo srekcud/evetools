@@ -473,6 +473,7 @@
     "skillTraining": "Training",
     "skillsInQueue": "{count} in queue",
     "noSkillTraining": "No skill training",
+    "skillQueueUnknown": "Unknown",
     "remove": {
       "title": "Remove Character",
       "subtitle": "This action cannot be undone",

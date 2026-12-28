@@ -27,14 +27,17 @@ interface Character {
   lastSyncAt: string | null
 }
 
-interface SkillQueue {
-  characterId: string
-  skillId: number
-  skillName: string | null
-  finishedLevel: number | null
-  finishDate: string
-  queueSize: number
-}
+type SkillQueue =
+  | { characterId: string, unknown: true }
+  | {
+    characterId: string
+    unknown: false
+    skillId: number
+    skillName: string | null
+    finishedLevel: number | null
+    finishDate: string
+    queueSize: number
+  }
 
 const authStore = useAuthStore()
 const { isDeleting, deleteAccount } = useAccountDeletion()

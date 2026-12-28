@@ -473,6 +473,7 @@
     "skillTraining": "En formation",
     "skillsInQueue": "{count} dans la file",
     "noSkillTraining": "Pas de formation en cours",
+    "skillQueueUnknown": "Inconnu",
     "remove": {
       "title": "Retirer le personnage",
       "subtitle": "Cette action est irréversible",

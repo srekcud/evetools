@@ -17,14 +17,17 @@ interface Character {
   lastSyncAt: string | null
 }
 
-interface SkillQueue {
-  characterId: string
-  skillId: number
-  skillName: string | null
-  finishedLevel: number | null
-  finishDate: string
-  queueSize: number
-}
+type SkillQueue =
+  | { characterId: string, unknown: true }
+  | {
+    characterId: string
+    unknown: false
+    skillId: number
+    skillName: string | null
+    finishedLevel: number | null
+    finishDate: string
+    queueSize: number
+  }
 
 const props = defineProps<{
   character: Character
@@ -128,7 +131,11 @@ const isCorp = props.variant === 'corp'
         </div>
 
         <!-- Skill training -->
-        <div v-if="props.skillQueue" class="mt-2">
+        <div v-if="props.skillQueue?.unknown" class="mt-2">
+          <p class="text-xs text-slate-500">{{ t('characters.skillTraining') }}</p>
+          <p class="text-xs text-slate-400 italic">{{ t('characters.skillQueueUnknown') }}</p>
+        </div>
+        <div v-else-if="props.skillQueue" class="mt-2">
           <p class="text-xs text-slate-500">{{ t('characters.skillTraining') }}</p>
           <p class="text-sm text-slate-300">
             {{ typeNameLabel(props.skillQueue.skillName, props.skillQueue.skillId) }}
