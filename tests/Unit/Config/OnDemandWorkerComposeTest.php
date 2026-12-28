@@ -76,7 +76,8 @@ final class OnDemandWorkerComposeTest extends TestCase
             ['-d', 'memory_limit=448M', 'bin/console', 'messenger:consume', 'on_demand', '--time-limit=3600', '--memory-limit=256M'],
             $onDemandWorker['command'] ?? null,
         );
-        self::assertSame('512M', $onDemandWorker['deploy']['resources']['limits']['memory'] ?? null);
+        self::assertSame('768M', $onDemandWorker['deploy']['resources']['limits']['memory'] ?? null);
+        self::assertSame($worker['deploy']['resources']['limits']['memory'] ?? null, $onDemandWorker['deploy']['resources']['limits']['memory'] ?? null);
         self::assertSame($worker['environment'], $onDemandWorker['environment'] ?? null);
     }
 
