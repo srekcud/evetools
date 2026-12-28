@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+readonly PLACEHOLDER_HOST=warmup.invalid
+readonly WARMUP_VARIABLES='DATABASE_URL|REDIS_URL|DEFAULT_URI'
+
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../.."
+
+image="evetools-app:verify-$$"
+broken_context="$(mktemp -d)"
+failures=0
+
+cleanup() {
+    docker image rm --force "$image" "${image}-broken" > /dev/null 2>&1 || true
+    rm -rf "$broken_context"
+}
+trap cleanup EXIT
+
+report() {
+    if [[ "$1" == 0 ]]; then
+        echo "ok   $2"
+    else
+        echo "FAIL $2"
+        failures=$((failures + 1))
+    fi
+}
+
+in_image() {
+    docker run --rm --network none --entrypoint sh "$image" -c "$1"
+}
+
+docker build --quiet --tag "$image" . > /dev/null
+
+for artifact in \
+    App_KernelProdContainer.php \
+    url_matching_routes.php \
+    url_generating_routes.php \
+    doctrine/orm/default_metadata.php \
+    validation.php \
+    serialization.php; do
+    status=0
+    in_image "test -s var/cache/prod/${artifact}" || status=$?
+    report "$status" "var/cache/prod/${artifact} is in the image"
+done
+
+status=0
+in_image "! grep -rq '${PLACEHOLDER_HOST}' var" || status=$?
+report "$status" "no warmup placeholder in var/"
+
+status=0
+docker image inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$image" \
+    | grep -Eq "^(${WARMUP_VARIABLES})=" && status=1
+report "$status" "no warmup variable in the image environment"
+
+status=0
+docker history --no-trunc --format '{{.CreatedBy}}' "$image" \
+    | grep -E "^(ENV|ARG) .*(${WARMUP_VARIABLES}|${PLACEHOLDER_HOST})" > /dev/null && status=1
+report "$status" "no warmup value persisted by ENV or ARG"
+
+status=0
+in_image 'test ! -s .env && test ! -e .env.local && ! ls config/jwt/*.pem > /dev/null 2>&1' || status=$?
+report "$status" "no .env value and no JWT key in the image"
+
+git ls-files -z --cached --others --exclude-standard \
+    | xargs -0 -I{} cp --parents --no-dereference {} "$broken_context"
+cat > "$broken_context/config/packages/zz_broken_warmup.yaml" <<'YAML'
+framework:
+    router:
+        default_uri: '%env(VARIABLE_NO_BUILD_PROVIDES)%'
+YAML
+status=0
+docker build --quiet --tag "${image}-broken" "$broken_context" > /dev/null 2>&1 && status=1
+report "$status" "a broken cache warmup fails the build"
+
+if ((failures > 0)); then
+    echo "${failures} check(s) failed"
+    exit 1
+fi
+echo "all checks passed"
