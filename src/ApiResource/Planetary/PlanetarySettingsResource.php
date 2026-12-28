@@ -15,7 +15,7 @@ use App\State\Provider\Planetary\PlanetarySettingsProvider;
 
 #[ApiResource(
     shortName: 'PlanetarySettings',
-    description: 'Planetary settings of the connected user: home location, hub and coverage target',
+    description: 'Planetary settings of the connected user: home location, hub, coverage target and launchpad refill',
     operations: [
         new Get(
             uriTemplate: '/planetary/settings',
@@ -49,6 +49,12 @@ final class PlanetarySettingsResource
     /** @var list<int> */
     public array $excludedTypeIds = [];
 
+    public float $supplyDays = User::DEFAULT_PLANETARY_SUPPLY_DAYS;
+
+    public int $supplyRoundingStep = User::NO_PLANETARY_SUPPLY_ROUNDING_STEP;
+
+    public bool $supplyOptimized = false;
+
     #[ApiProperty(writable: false)]
     public int $hubStructureId = 0;
 
@@ -62,6 +68,9 @@ final class PlanetarySettingsResource
         $resource->homeLocationName = $user->getPlanetaryHomeLocationName();
         $resource->coverageWeeks = $user->getPlanetaryCoverageWeeks();
         $resource->excludedTypeIds = $user->getPlanetaryExcludedTypeIds();
+        $resource->supplyDays = $user->getPlanetarySupplyDays();
+        $resource->supplyRoundingStep = $user->getPlanetarySupplyRoundingStep();
+        $resource->supplyOptimized = $user->isPlanetarySupplyOptimized();
 
         $hubStructureId = $user->getEffectiveMarketStructureId();
         if ($hubStructureId === null) {
