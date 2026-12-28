@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Config;
 
+use App\Message\ComputeProjectPlan;
 use App\Message\SyncCharacterAssets;
 use App\Message\SyncCharacterIndustryJobs;
 use App\Message\SyncCorporationAssets;
@@ -53,6 +54,12 @@ final class MessengerRoutingTest extends TestCase
     public function testAssetSyncMessageIsRoutedToTheOnDemandTransport(string $messageClass): void
     {
         self::assertSame('on_demand', $this->messengerRouting()[$messageClass] ?? null);
+    }
+
+    #[Group('issue-1572')]
+    public function testPlanComputationIsRoutedToTheOnDemandTransport(): void
+    {
+        self::assertSame('on_demand', $this->messengerRouting()[ComputeProjectPlan::class] ?? null);
     }
 
     #[Group('issue-838')]

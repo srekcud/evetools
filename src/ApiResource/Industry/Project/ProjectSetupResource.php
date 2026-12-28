@@ -14,7 +14,7 @@ use App\State\Processor\Industry\Project\SaveProjectSetupProcessor;
 
 #[ApiResource(
     shortName: 'ProjectSetup',
-    description: 'Stations, blacklist and material markets of a project saved in one call, with a single rebuild of the bill of materials',
+    description: 'Stations, blacklist and material markets of a project saved in one call, the bill of materials being rebuilt in the background',
     operations: [
         new Post(
             uriTemplate: '/industry/projects/{projectId}/setup',
@@ -26,7 +26,7 @@ use App\State\Processor\Industry\Project\SaveProjectSetupProcessor;
             input: SaveProjectSetupInput::class,
             openapi: new Model\Operation(
                 summary: 'Save the setup of a project',
-                description: 'Sets the work stations, the blacklisted types and the market of the material lines in one transaction, rebuilding the bill of materials at most once',
+                description: 'Saves the work stations, the blacklisted types and the market of the material lines; a change of stations or blacklist starts a plan computation',
                 tags: ['Group Industry - Setup'],
             ),
         ),
@@ -41,5 +41,7 @@ class ProjectSetupResource
 
     public bool $bomRebuilt;
 
-    public int $marketsApplied;
+    public ?int $marketsApplied;
+
+    public string $planStatus;
 }

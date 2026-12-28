@@ -9,25 +9,28 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\Project\ProjectSetupResource;
 use App\ApiResource\Input\Industry\Project\SaveProjectSetupInput;
 use App\Entity\IndustryProject;
-use App\Entity\IndustryProjectBomLine;
 use App\Entity\User;
-use App\Enum\ProjectStatus;
-use App\Enum\SourcingMarket;
+use App\Message\ComputeProjectPlan;
 use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Industry\IndustryBlacklistService;
-use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectWorkStationChoices;
 use App\Service\Industry\Project\SourcingMarketAccess;
+use App\Service\Industry\Project\SourcingMarketChoices;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\UuidOrNotFound;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
+use Symfony\Component\Messenger\Exception\ExceptionInterface as MessengerException;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * @implements ProcessorInterface<SaveProjectSetupInput, ProjectSetupResource>
@@ -40,10 +43,10 @@ final readonly class SaveProjectSetupProcessor implements ProcessorInterface
         private ProjectAccessChecker $accessChecker,
         private SourcingMarketAccess $access,
         private ProjectWorkStationChoices $workStationChoices,
-        private IndustryProjectService $projectService,
         private IndustryProjectBomLineRepository $bomLineRepository,
         private EntityManagerInterface $entityManager,
         private MercurePublisherService $mercurePublisher,
+        private MessageBusInterface $messageBus,
     ) {
     }
 
@@ -68,14 +71,42 @@ final readonly class SaveProjectSetupProcessor implements ProcessorInterface
             throw new BadRequestHttpException('The setup of a completed project cannot be saved');
         }
 
-        $resource = $this->entityManager->wrapInTransaction(fn (): ProjectSetupResource => $this->save($project, $data));
+        [$resource, $computation] = $this->entityManager->wrapInTransaction(function () use ($project, $data): array {
+            $this->entityManager->refresh($project, LockMode::PESSIMISTIC_WRITE);
+
+            return $this->save($project, $data);
+        });
+
+        if (null !== $computation) {
+            $this->send($computation, $project);
+        }
 
         BomLineMarkNotifier::notifyProjectChanged($this->mercurePublisher, $project);
 
         return $resource;
     }
 
-    private function save(IndustryProject $project, SaveProjectSetupInput $data): ProjectSetupResource
+    private function send(ComputeProjectPlan $computation, IndustryProject $project): void
+    {
+        try {
+            $this->messageBus->dispatch($computation);
+        } catch (MessengerException $e) {
+            $this->entityManager->wrapInTransaction(function () use ($project, $computation): void {
+                $this->entityManager->refresh($project, LockMode::PESSIMISTIC_WRITE);
+                if ($project->isAwaitingPlanComputation($computation->requestId)) {
+                    $project->failPlanComputation(null);
+                }
+            });
+            BomLineMarkNotifier::notifyProjectChanged($this->mercurePublisher, $project);
+
+            throw new ServiceUnavailableHttpException(null, 'The plan computation could not be started', $e);
+        }
+    }
+
+    /**
+     * @return array{ProjectSetupResource, ComputeProjectPlan|null}
+     */
+    private function save(IndustryProject $project, SaveProjectSetupInput $data): array
     {
         $previousStations = $project->getWorkStations();
         $previousTypeIds = $project->getBlacklistTypeIds();
@@ -92,63 +123,34 @@ final readonly class SaveProjectSetupProcessor implements ProcessorInterface
             $project->setBlacklistTypeIds($sentTypeIds);
         }
 
-        $bomRebuilt = $stationsChanged || $blacklistChanged;
-        if ($bomRebuilt) {
-            try {
-                $this->projectService->buildBom($project, $project->getOwner(), refuseToDropWorkedLines: ProjectStatus::Draft !== $project->getStatus());
-            } catch (\RuntimeException $e) {
-                $project->setWorkStations($previousStations);
-                $project->setBlacklistTypeIds($previousTypeIds);
-
-                throw new BadRequestHttpException($e->getMessage(), $e);
-            }
+        $computation = null;
+        $marketsApplied = null;
+        if ($stationsChanged || $blacklistChanged || $project->isPlanComputing()) {
+            $computation = new ComputeProjectPlan($project->getId()->toRfc4122(), Uuid::v4()->toRfc4122());
+            $project->requestPlanComputation($computation->requestId, $previousStations, $previousTypeIds, $data->markets);
+        } else {
+            $marketsApplied = $this->applyMarkets($project, $data->markets);
         }
-
-        $marketsApplied = $this->applyMarkets($project, $data->markets, $bomRebuilt);
         $this->entityManager->flush();
 
         $resource = new ProjectSetupResource();
         $resource->id = $project->getId()->toRfc4122();
-        $resource->bomRebuilt = $bomRebuilt;
+        $resource->bomRebuilt = false;
         $resource->marketsApplied = $marketsApplied;
+        $resource->planStatus = $project->getPlanStatus()->value;
 
-        return $resource;
+        return [$resource, $computation];
     }
 
     /**
      * @param array<int|string, string> $markets
      */
-    private function applyMarkets(IndustryProject $project, array $markets, bool $bomRebuilt): int
+    private function applyMarkets(IndustryProject $project, array $markets): int
     {
-        $materialLinesByType = [];
-        foreach ($this->materialLinesOf($project, $bomRebuilt) as $line) {
-            $materialLinesByType[$line->getTypeId()][] = $line;
+        try {
+            return SourcingMarketChoices::apply($this->bomLineRepository->findMaterialsByProject($project), $markets);
+        } catch (\RuntimeException $e) {
+            throw new UnprocessableEntityHttpException($e->getMessage(), $e);
         }
-
-        $toApply = [];
-        foreach ($markets as $typeId => $market) {
-            $lines = $materialLinesByType[(int) $typeId] ?? throw new UnprocessableEntityHttpException(\sprintf('No material line of the project buys the type %d', $typeId));
-            foreach ($lines as $line) {
-                $toApply[] = [$line, SourcingMarket::from($market)];
-            }
-        }
-
-        foreach ($toApply as [$line, $market]) {
-            $line->setSourcingMarket($market);
-        }
-
-        return \count($toApply);
-    }
-
-    /**
-     * @return iterable<IndustryProjectBomLine>
-     */
-    private function materialLinesOf(IndustryProject $project, bool $bomRebuilt): iterable
-    {
-        if (!$bomRebuilt) {
-            return $this->bomLineRepository->findMaterialsByProject($project);
-        }
-
-        return $project->getBomItems()->filter(static fn (IndustryProjectBomLine $line): bool => !$line->isJob());
     }
 }

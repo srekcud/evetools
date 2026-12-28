@@ -24,6 +24,8 @@ use App\State\Provider\Industry\Project\AvailableProjectsProvider;
 use App\State\Provider\Industry\Project\ProjectCollectionProvider;
 use App\State\Provider\Industry\Project\ProjectDeleteProvider;
 use App\State\Provider\Industry\Project\ProjectProvider;
+use Symfony\Component\Serializer\Attribute\Context;
+use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
 #[ApiResource(
     shortName: 'IndustryProject',
@@ -116,6 +118,11 @@ class IndustryProjectResource
     public ?string $name = null;
 
     public string $status;
+
+    public string $planStatus;
+
+    #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => false])]
+    public ?string $planError = null;
 
     public string $shortLinkCode;
 

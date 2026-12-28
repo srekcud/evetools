@@ -13,12 +13,15 @@ use App\Entity\IndustryProjectParticipant;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
+use App\Enum\PlanStatus;
 use App\Enum\ProjectStatus;
 use App\Enum\SourcingMarket;
+use App\Message\ComputeProjectPlan;
 use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Industry\Project\IndustryProjectService;
+use App\Service\Industry\Project\ProjectWorkStationChoices;
 use App\Service\Industry\Project\SourcingMarketAccess;
 use App\Service\Mercure\MercurePublisherService;
 use App\State\Processor\Industry\Project\SaveProjectSetupProcessor;
@@ -35,10 +38,14 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Mercure\Update;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Exception\TransportException;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Uid\Uuid;
 
 #[CoversClass(SaveProjectSetupProcessor::class)]
@@ -72,6 +79,10 @@ final class SaveProjectSetupProcessorTest extends TestCase
     /** @var list<Update> */
     private array $published = [];
 
+    private array $sent = [];
+
+    private ?\Throwable $busFailure = null;
+
     protected function setUp(): void
     {
         $this->owner = $this->userWithId();
@@ -89,7 +100,12 @@ final class SaveProjectSetupProcessorTest extends TestCase
         $this->membershipOf($this->admin, ParticipantRole::Admin, ParticipantStatus::Accepted);
 
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
-        $this->entityManager->method('wrapInTransaction')->willReturnCallback(static fn (callable $work): mixed => $work());
+        $this->entityManager->method('wrapInTransaction')->willReturnCallback(function (callable $work): mixed {
+            $result = $work();
+            $this->events[] = 'commit';
+
+            return $result;
+        });
         $this->entityManager->method('flush')->willReturnCallback(function (): void {
             $this->events[] = 'flush';
         });
@@ -107,65 +123,51 @@ final class SaveProjectSetupProcessorTest extends TestCase
         );
     }
 
-    public function testStationsBlacklistAndThreeMarketsAreSavedWithOneRebuildOneFlushAndOnePublicationPerAcceptedMember(): void
+    #[Group('issue-1572')]
+    public function testChangedStationsAndBlacklistAreSavedAndTheComputationIsSentAfterTheCommitWithoutRebuilding(): void
     {
-        $oldTritanium = $this->materialLine(self::TRITANIUM);
-        $rebuiltTritanium = (new IndustryProjectBomLine())->setTypeId(self::TRITANIUM)->setIsJob(false);
-        $rebuiltMorphite = (new IndustryProjectBomLine())->setTypeId(self::MORPHITE)->setIsJob(false);
-        $rebuiltNocxium = (new IndustryProjectBomLine())->setTypeId(self::NOCXIUM)->setIsJob(false);
-        $seenByTheRebuild = null;
-        $this->projectService->expects($this->once())->method('buildBom')
-            ->with($this->project, $this->owner, false)
-            ->willReturnCallback(function () use (&$seenByTheRebuild, $oldTritanium, $rebuiltTritanium, $rebuiltMorphite, $rebuiltNocxium): void {
-                $this->events[] = 'buildBom';
-                $seenByTheRebuild = [$this->project->getWorkStations()[self::COMPONENTS_WORK]['structureId'], $this->project->getBlacklistTypeIds()];
-                $this->project->removeBomItem($oldTritanium);
-                foreach ([$rebuiltTritanium, $rebuiltMorphite, $rebuiltNocxium] as $line) {
-                    $this->project->addBomItem($line);
-                }
-            });
+        $this->projectService->expects($this->never())->method('buildBom');
         $input = new SaveProjectSetupInput();
         $input->workStations = [self::COMPONENTS_WORK => self::RIGGED_STRUCTURE_ID];
         $input->blacklistTypeIds = [self::ISHTAR, self::NOCXIUM];
-        $input->markets = [self::TRITANIUM => 'jita', self::MORPHITE => 'structure', self::NOCXIUM => 'jita'];
+        $input->markets = [self::TRITANIUM => 'jita'];
 
         $resource = $this->save($input);
 
-        self::assertSame([self::RIGGED_STRUCTURE_ID, [self::ISHTAR, self::NOCXIUM]], $seenByTheRebuild);
-        self::assertSame(['buildBom', 'flush', 'publish', 'publish', 'publish'], $this->events);
-        self::assertSame(
-            [SourcingMarket::Jita, SourcingMarket::Structure, SourcingMarket::Jita],
-            [$rebuiltTritanium->getSourcingMarket(), $rebuiltMorphite->getSourcingMarket(), $rebuiltNocxium->getSourcingMarket()],
-        );
-        self::assertNull($oldTritanium->getSourcingMarket());
-        self::assertSame([$this->project->getId()->toRfc4122(), true, 3], [$resource->id, $resource->bomRebuilt, $resource->marketsApplied]);
-        self::assertSame($this->expectedPublicationsOfTheAcceptedMembers(), $this->publications());
+        self::assertSame(['flush', 'commit', 'dispatch'], array_values(array_diff($this->events, ['publish'])));
+        self::assertSame([$this->project->getId()->toRfc4122(), false, null, PlanStatus::Computing->value], [$resource->id, $resource->bomRebuilt, $resource->marketsApplied, $resource->planStatus]);
+        self::assertSame([$this->project->getId()->toRfc4122()], array_map(static fn (ComputeProjectPlan $message): string => $message->projectId, $this->sent));
+        self::assertSame(PlanStatus::Computing, $this->project->getPlanStatus());
+        self::assertSame([self::ISHTAR, self::NOCXIUM], $this->project->getBlacklistTypeIds());
+        self::assertSame(self::RIGGED_STRUCTURE_ID, $this->project->getWorkStations()[self::COMPONENTS_WORK]['structureId']);
     }
 
-    public function testProjectInProgressRebuildsTheBomRefusingToDropWorkedLines(): void
-    {
-        $this->project->setStatus(ProjectStatus::InProgress);
-        $this->projectService->expects($this->once())->method('buildBom')->with($this->project, $this->owner, true);
-        $input = new SaveProjectSetupInput();
-        $input->workStations = [self::COMPONENTS_WORK => self::RIGGED_STRUCTURE_ID];
-
-        $resource = $this->save($input);
-
-        self::assertTrue($resource->bomRebuilt);
-        self::assertSame(0, $resource->marketsApplied);
-    }
-
-    public function testAcceptedAdminSavesAndTheBomIsRebuiltForTheOwnerOfTheProject(): void
+    #[Group('issue-1572')]
+    public function testAcceptedAdminSavesAndTheComputationIsSent(): void
     {
         $this->actor = $this->admin;
-        $this->projectService->expects($this->once())->method('buildBom')->with($this->project, $this->owner, false);
         $input = new SaveProjectSetupInput();
         $input->blacklistTypeIds = [self::ISHTAR];
 
         $resource = $this->save($input);
 
-        self::assertTrue($resource->bomRebuilt);
+        self::assertSame(PlanStatus::Computing->value, $resource->planStatus);
+        self::assertCount(1, $this->sent);
         self::assertSame([self::ISHTAR], $this->project->getBlacklistTypeIds());
+    }
+
+    #[Group('issue-1572')]
+    public function testComputationThatCannotBeSentAnswers503RestoresTheSettingsAndFails(): void
+    {
+        $this->busFailure = new TransportException('Broker unreachable');
+        $input = new SaveProjectSetupInput();
+        $input->workStations = [self::COMPONENTS_WORK => self::RIGGED_STRUCTURE_ID];
+        $input->blacklistTypeIds = [self::ISHTAR];
+
+        $this->refusalOf($input, ServiceUnavailableHttpException::class);
+
+        self::assertSame([[], []], [$this->project->getWorkStations(), $this->project->getBlacklistTypeIds()]);
+        self::assertSame(PlanStatus::Failed, $this->project->getPlanStatus());
     }
 
     public function testNothingToChangeRebuildsNothingAndAppliesNoMarket(): void
@@ -180,7 +182,8 @@ final class SaveProjectSetupProcessorTest extends TestCase
 
         $resource = $this->save($input);
 
-        self::assertSame([$this->project->getId()->toRfc4122(), false, 0], [$resource->id, $resource->bomRebuilt, $resource->marketsApplied]);
+        self::assertSame([$this->project->getId()->toRfc4122(), false, 0, PlanStatus::Ready->value], [$resource->id, $resource->bomRebuilt, $resource->marketsApplied, $resource->planStatus]);
+        self::assertSame([], $this->sent);
         self::assertSame([self::TRITANIUM], $this->project->getBlacklistTypeIds());
     }
 
@@ -234,23 +237,6 @@ final class SaveProjectSetupProcessorTest extends TestCase
         self::assertSame([], $this->events);
     }
 
-    public function testMarketOfATypeThatOnlyTheRebuildRemovedIsUnprocessableAndNothingIsFlushedNorPublished(): void
-    {
-        $morphite = $this->materialLine(self::MORPHITE);
-        $this->projectService->method('buildBom')->willReturnCallback(function () use ($morphite): void {
-            $this->events[] = 'buildBom';
-            $this->project->removeBomItem($morphite);
-        });
-        $input = new SaveProjectSetupInput();
-        $input->blacklistTypeIds = [self::MORPHITE];
-        $input->markets = [self::MORPHITE => 'jita'];
-
-        $refusal = $this->refusalOf($input, UnprocessableEntityHttpException::class);
-
-        self::assertSame('No material line of the project buys the type 11399', $refusal->getMessage());
-        self::assertSame(['buildBom'], $this->events);
-    }
-
     public function testStationOfAnotherOwnerIsUnprocessableWithTheMessageAndNothingIsWrittenRebuiltFlushedNorPublished(): void
     {
         $this->projectService->expects($this->never())->method('buildBom');
@@ -262,21 +248,6 @@ final class SaveProjectSetupProcessorTest extends TestCase
 
         self::assertSame('The structure is not one of the structures of the owner of the project.', $refusal->getMessage());
         self::assertSame([], $this->project->getWorkStations());
-        self::assertSame([], $this->events);
-    }
-
-    public function testRebuildRefusedForTheLimitOfLinesIsABadRequestWithItsMessageAndNothingIsFlushedNorPublished(): void
-    {
-        $line = $this->materialLine(self::MORPHITE);
-        $this->projectService->method('buildBom')->willThrowException(new \RuntimeException('The production plan has 301 BOM lines, above the limit of 300 BOM lines per project.'));
-        $input = new SaveProjectSetupInput();
-        $input->workStations = [self::COMPONENTS_WORK => self::RIGGED_STRUCTURE_ID];
-        $input->markets = [self::MORPHITE => 'jita'];
-
-        $refusal = $this->refusalOf($input, BadRequestHttpException::class);
-
-        self::assertSame('The production plan has 301 BOM lines, above the limit of 300 BOM lines per project.', $refusal->getMessage());
-        self::assertNull($line->getSourcingMarket());
         self::assertSame([], $this->events);
     }
 
@@ -366,17 +337,33 @@ final class SaveProjectSetupProcessorTest extends TestCase
             return null;
         });
 
-        return new SaveProjectSetupProcessor(
-            $security,
-            $projectRepository,
-            new ProjectAccessChecker($participantRepository),
-            new SourcingMarketAccess($participantRepository),
-            $this->workStationChoicesOver($this->projectService),
-            $this->projectService,
-            $this->bomLineRepository,
-            $this->entityManager,
-            new MercurePublisherService($this->hub, new NullLogger()),
-        );
+        $bus = $this->createStub(MessageBusInterface::class);
+        $bus->method('dispatch')->willReturnCallback(function (object $message): Envelope {
+            if (null !== $this->busFailure) {
+                throw $this->busFailure;
+            }
+            $this->events[] = 'dispatch';
+            $this->sent[] = $message instanceof Envelope ? $message->getMessage() : $message;
+
+            return Envelope::wrap($message);
+        });
+        $collaborators = [
+            Security::class => $security,
+            IndustryProjectRepository::class => $projectRepository,
+            ProjectAccessChecker::class => new ProjectAccessChecker($participantRepository),
+            SourcingMarketAccess::class => new SourcingMarketAccess($participantRepository),
+            ProjectWorkStationChoices::class => $this->workStationChoicesOver($this->projectService),
+            IndustryProjectService::class => $this->projectService,
+            IndustryProjectBomLineRepository::class => $this->bomLineRepository,
+            EntityManagerInterface::class => $this->entityManager,
+            MercurePublisherService::class => new MercurePublisherService($this->hub, new NullLogger()),
+            MessageBusInterface::class => $bus,
+        ];
+
+        return new SaveProjectSetupProcessor(...array_map(
+            static fn (\ReflectionParameter $parameter): object => $collaborators[(string) $parameter->getType()],
+            (new \ReflectionClass(SaveProjectSetupProcessor::class))->getConstructor()->getParameters(),
+        ));
     }
 
     private function userWithId(): User
@@ -398,28 +385,5 @@ final class SaveProjectSetupProcessorTest extends TestCase
         $this->project->addBomItem($line);
 
         return $line;
-    }
-
-    private function publications(): array
-    {
-        $publications = array_map(
-            static fn (Update $update): array => [$update->getTopics()[0], json_decode($update->getData(), true, flags: JSON_THROW_ON_ERROR)['data']],
-            $this->published,
-        );
-        sort($publications);
-
-        return $publications;
-    }
-
-    private function expectedPublicationsOfTheAcceptedMembers(): array
-    {
-        $data = ['projectId' => $this->project->getId()->toRfc4122()];
-        $publications = array_map(
-            static fn (User $user): array => ['/user/'.$user->getId()->toRfc4122().'/sync/industry-project', $data],
-            [$this->owner, $this->member, $this->admin],
-        );
-        sort($publications);
-
-        return $publications;
     }
 }

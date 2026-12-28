@@ -39,6 +39,8 @@ class ProjectResourceMapper
         $resource->id = $project->getId()->toString();
         $resource->name = $project->getName();
         $resource->status = $project->getStatus()->value;
+        $resource->planStatus = $project->getPlanStatus()->value;
+        $resource->planError = $project->getPlanError();
         $resource->shortLinkCode = $project->getShortLinkCode();
         $resource->containerNames = $project->getContainerNames();
         $resource->private = $project->isPrivate();

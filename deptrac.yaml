@@ -119,7 +119,7 @@ deptrac:
     Controller: [Service, Repository, Entity, Security, Enum, Constant, Exception, Dto, Vendor]
     Command: [Service, Repository, Entity, Message, Enum, Constant, Exception, Dto, Vendor]
     Security: [Service, Repository, Entity, Enum, Constant, Exception, Dto, Vendor]
-    EventListener: [Service, Repository, Entity, Security, Enum, Constant, Exception, Dto, Vendor]
+    EventListener: [Message, Service, Repository, Entity, Security, Enum, Constant, Exception, Dto, Vendor]
     DataFixtures: [Entity, Repository, Enum, Constant, Dto, Vendor]
     # Pure PHP: no framework, no persistence, no other layer.
     IndustryDomain: ~
