@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: [journal de la session] (défaut : dernier `.claude/tasks/loop-*.md`)
 ---
 
-Source des frictions : `$ARGUMENTS` (si vide : le dernier `.claude/tasks/loop-*.md`), plus ce qui s'est passé dans la conversation.
+Source des frictions : `$ARGUMENTS` (si vide : le dernier `.claude/tasks/loop-*.md`), plus ce qui s'est passé dans la conversation, plus les lignes de `docs/quality/defect-log.md` ajoutées depuis la dernière rétro (défauts qui ont franchi les preuves).
 
 1. **Relève les frictions, pas les impressions.** Cherche seulement des faits vérifiables : un arrêt de skill ou d'agent, un verrou levé ou contourné, un test à corriger après la phase rouge, un échec de gate trouvé trop tard, une consigne que l'agent a mal comprise, un aller-retour évitable, un blocage répété. Pour chacun : ce qui s'est passé, la preuve (commit, ligne du journal, sortie), l'étape de skill ou le fichier d'agent responsable.
 2. **Écarte ce qui n'est pas un défaut de skill** : bug du code produit, décision produit, panne réseau ou de service. Écarte aussi ce qui est déjà couvert par `.claude/tasks/lessons.md` ou par la skill concernée (relis-la avant de proposer).
