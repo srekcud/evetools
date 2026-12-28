@@ -27,8 +27,7 @@ final readonly class AssetLocationsProvider implements ProviderInterface
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): CharacterAssetLocationsResource|CorporationAssetLocationsResource
     {
         $owner = $this->ownerResolver->resolve($uriVariables);
-        $totals = $this->repository->totals($owner->scope);
-        $locations = $this->repository->summarizeLocations($owner->scope);
+        $summary = $this->repository->summarize($owner->scope);
 
         if ($owner->corporationId === null) {
             $resource = new CharacterAssetLocationsResource();
@@ -38,12 +37,12 @@ final readonly class AssetLocationsProvider implements ProviderInterface
             $resource->nextRefreshAt = $this->refreshGate->nextRefreshAt($owner->corporationId)?->format('c');
         }
 
-        $resource->itemCount = $totals['itemCount'];
-        $resource->typeCount = $totals['typeCount'];
-        $resource->systemCount = $totals['systemCount'];
-        $resource->locationCount = $totals['locationCount'];
-        $resource->lastSyncedAt = $totals['lastSyncedAt'];
-        $resource->locations = $locations;
+        $resource->itemCount = $summary['itemCount'];
+        $resource->typeCount = $summary['typeCount'];
+        $resource->systemCount = $summary['systemCount'];
+        $resource->locationCount = $summary['locationCount'];
+        $resource->lastSyncedAt = $summary['lastSyncedAt'];
+        $resource->locations = $summary['locations'];
 
         return $resource;
     }

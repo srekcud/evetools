@@ -14,6 +14,10 @@ class AssetBrowseRepository
 {
     private const int MAX_CONTAINER_DEPTH = 5;
 
+    private const int DIVISION_LEVEL = 0;
+    private const int LOCATION_LEVEL = 1;
+    private const int TOTAL_LEVEL = 3;
+
     private const string UNRESOLVED_LOCATION_TYPE = 'other';
     private const string CUSTOMS_OFFICE_CONDITION = 'root_location_type = :locationType AND (root_location_name LIKE :structurePrefix OR root_location_name LIKE :locationPrefix)';
 
@@ -30,82 +34,87 @@ class AssetBrowseRepository
      */
     public function summarizeLocations(AssetScope $scope): array
     {
-        $shipCategory = EveConstants::SHIP_CATEGORY_ID;
-        $locationRows = $this->connection->fetchAllAssociative(
-            $this->treeCte($scope) . <<<SQL
-
-            SELECT root_location_id AS location_id,
-                   MAX(root_location_type) AS location_type,
-                   MAX(root_location_name) AS location_name,
-                   MAX(root_system_name) AS solar_system_name,
-                   SUM(quantity) AS item_count,
-                   SUM(CASE WHEN is_root AND is_singleton IS TRUE AND category_id = {$shipCategory} THEN quantity ELSE 0 END) AS ship_count,
-                   MAX(cached_at) AS cached_at
-            FROM tree
-            GROUP BY root_location_id
-            ORDER BY item_count DESC, location_name ASC, root_location_id ASC
-            SQL,
-            ...$this->bindings($scope),
-        );
-
-        $divisionRows = $this->connection->fetchAllAssociative(
-            $this->treeCte($scope) . <<<'SQL'
-
-            SELECT root_location_id AS location_id, root_division_name AS name, SUM(quantity) AS item_count
-            FROM tree
-            WHERE root_division_name IS NOT NULL
-            GROUP BY root_location_id, root_division_name
-            ORDER BY item_count DESC, root_division_name ASC
-            SQL,
-            ...$this->bindings($scope),
-        );
-
-        $divisionsByLocation = [];
-        foreach ($divisionRows as $row) {
-            $divisionsByLocation[(int) $row['location_id']][] = ['name' => (string) $row['name'], 'count' => (int) $row['item_count']];
-        }
-
-        return array_map(
-            static fn (array $row): array => [
-                'locationId' => (int) $row['location_id'],
-                'locationType' => (string) $row['location_type'],
-                'locationName' => (string) $row['location_name'],
-                'solarSystemName' => $row['solar_system_name'],
-                'itemCount' => (int) $row['item_count'],
-                'shipCount' => (int) $row['ship_count'],
-                'divisions' => $divisionsByLocation[(int) $row['location_id']] ?? [],
-                'cachedAt' => self::formatTimestamp((string) $row['cached_at']),
-            ],
-            $locationRows,
-        );
+        return $this->summarize($scope)['locations'];
     }
 
     /**
-     * @return array{itemCount: int, typeCount: int, systemCount: int, locationCount: int, lastSyncedAt: ?string}
+     * @return array{itemCount: int, typeCount: int, systemCount: int, locationCount: int, lastSyncedAt: ?string, locations: list<array{locationId: int, locationType: string, locationName: string, solarSystemName: ?string, itemCount: int, shipCount: int, divisions: list<array{name: string, count: int}>, cachedAt: string}>}
      */
-    public function totals(AssetScope $scope): array
+    public function summarize(AssetScope $scope): array
     {
-        $row = $this->connection->fetchAssociative(
-            $this->treeCte($scope) . <<<'SQL'
+        $rows = $this->connection->transactional(function () use ($scope): array {
+            $this->connection->executeStatement('SET LOCAL jit = off');
 
-            SELECT COALESCE(SUM(quantity), 0) AS item_count,
+            return $this->connection->fetchAllAssociative($this->treeCte($scope) . $this->summarySelect(), ...$this->bindings($scope));
+        });
+
+        $totals = null;
+        $locationRows = [];
+        $divisionsByLocation = [];
+        foreach ($rows as $row) {
+            match ((int) $row['level']) {
+                self::TOTAL_LEVEL => $totals = $row,
+                self::LOCATION_LEVEL => $locationRows[] = $row,
+                self::DIVISION_LEVEL => $divisionsByLocation[(int) $row['location_id']][] = ['name' => (string) $row['division_name'], 'count' => (int) $row['item_count']],
+                default => throw new \LogicException(sprintf('Unexpected grouping level %s', $row['level'])),
+            };
+        }
+        \assert($totals !== null);
+
+        return [
+            'itemCount' => (int) $totals['item_count'],
+            'typeCount' => (int) $totals['type_count'],
+            'systemCount' => (int) $totals['system_count'],
+            'locationCount' => (int) $totals['location_count'],
+            'lastSyncedAt' => $totals['cached_at'] === null ? null : self::formatTimestamp((string) $totals['cached_at']),
+            'locations' => array_map(
+                static fn (array $row): array => [
+                    'locationId' => (int) $row['location_id'],
+                    'locationType' => (string) $row['location_type'],
+                    'locationName' => (string) $row['location_name'],
+                    'solarSystemName' => $row['solar_system_name'],
+                    'itemCount' => (int) $row['item_count'],
+                    'shipCount' => (int) $row['ship_count'],
+                    'divisions' => $divisionsByLocation[(int) $row['location_id']] ?? [],
+                    'cachedAt' => self::formatTimestamp((string) $row['cached_at']),
+                ],
+                $locationRows,
+            ),
+        ];
+    }
+
+    private function summarySelect(): string
+    {
+        $shipCategory = EveConstants::SHIP_CATEGORY_ID;
+
+        return <<<SQL
+            , grouped AS (
+                SELECT root_location_id, root_division_name, root_system_name, type_id,
+                       MAX(root_location_type) AS root_location_type,
+                       MAX(root_location_name) AS root_location_name,
+                       SUM(quantity) AS quantity,
+                       SUM(CASE WHEN is_root AND is_singleton IS TRUE AND category_id = {$shipCategory} THEN quantity ELSE 0 END) AS ship_quantity,
+                       MAX(cached_at) AS cached_at
+                FROM tree
+                GROUP BY root_location_id, root_division_name, root_system_name, type_id
+            )
+            SELECT GROUPING(root_location_id, root_division_name) AS level,
+                   root_location_id AS location_id,
+                   root_division_name AS division_name,
+                   MAX(root_location_type) AS location_type,
+                   MAX(root_location_name) AS location_name,
+                   MAX(root_system_name) AS solar_system_name,
+                   COALESCE(SUM(quantity), 0) AS item_count,
+                   SUM(ship_quantity) AS ship_count,
                    COUNT(DISTINCT type_id) AS type_count,
                    COUNT(DISTINCT root_system_name) AS system_count,
                    COUNT(DISTINCT root_location_id) AS location_count,
-                   MAX(cached_at) AS last_synced_at
-            FROM tree
-            SQL,
-            ...$this->bindings($scope),
-        );
-        \assert(\is_array($row));
-
-        return [
-            'itemCount' => (int) $row['item_count'],
-            'typeCount' => (int) $row['type_count'],
-            'systemCount' => (int) $row['system_count'],
-            'locationCount' => (int) $row['location_count'],
-            'lastSyncedAt' => $row['last_synced_at'] === null ? null : self::formatTimestamp((string) $row['last_synced_at']),
-        ];
+                   MAX(cached_at) AS cached_at
+            FROM grouped
+            GROUP BY GROUPING SETS ((), (root_location_id), (root_location_id, root_division_name))
+            HAVING GROUPING(root_location_id, root_division_name) <> 0 OR root_division_name IS NOT NULL
+            ORDER BY item_count DESC, location_name ASC, root_location_id ASC, root_division_name ASC
+            SQL;
     }
 
     /**

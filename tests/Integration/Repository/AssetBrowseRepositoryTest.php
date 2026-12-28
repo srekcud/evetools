@@ -12,11 +12,14 @@ use App\Entity\Sde\InvGroup;
 use App\Entity\Sde\InvType;
 use App\Repository\AssetBrowseRepository;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Integration\RecordsSqlQueries;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('issue-878')]
 final class AssetBrowseRepositoryTest extends IntegrationTestCase
 {
+    use RecordsSqlQueries;
+
     private const int JITA_ID = 60_003_760;
     private const int AMARR_ID = 60_008_494;
     private const int CORPORATION_ID = 98_878_001;
@@ -93,6 +96,29 @@ final class AssetBrowseRepositoryTest extends IntegrationTestCase
         $this->persistSde();
     }
 
+    #[Group('issue-1902')]
+    public function testTheSummaryReadsTheContainerTreeOnceWithJitOffWhateverTheNumberOfLocations(): void
+    {
+        $scope = $this->personalScopeWithInventory();
+
+        $queries = $this->sqlExecutedDuring(fn () => $this->repository->summarize($scope));
+
+        $treeReads = $this->queriesMatching($queries, '/WITH RECURSIVE/');
+        self::assertCount(1, $treeReads);
+        $jitOff = $this->queriesMatching($queries, '/SET LOCAL jit = off/');
+        self::assertCount(1, $jitOff);
+        self::assertLessThan(array_search($treeReads[0], $queries, true), array_search($jitOff[0], $queries, true));
+    }
+
+    #[Group('issue-1902')]
+    public function testTheSummaryOfAnEmptyScopeHasZeroCountsAndNoLocation(): void
+    {
+        self::assertSame(
+            ['itemCount' => 0, 'typeCount' => 0, 'systemCount' => 0, 'locationCount' => 0, 'lastSyncedAt' => null, 'locations' => []],
+            $this->repository->summarize(AssetScope::forCorporation(self::CORPORATION_ID, [])),
+        );
+    }
+
     public function testPersonalSummaryCountsContentsDownTheContainerChainAndBuildsTheTotals(): void
     {
         $scope = $this->personalScopeWithInventory();
@@ -110,7 +136,7 @@ final class AssetBrowseRepositoryTest extends IntegrationTestCase
         self::assertSame(5, $locations[1]['itemCount']);
         self::assertSame(
             ['itemCount' => 2_059, 'typeCount' => 4, 'systemCount' => 2, 'locationCount' => 3, 'lastSyncedAt' => max(array_column($locations, 'cachedAt'))],
-            $this->repository->totals($scope),
+            $this->totalsOf($scope),
         );
     }
 
@@ -169,7 +195,7 @@ final class AssetBrowseRepositoryTest extends IntegrationTestCase
         self::assertSame(1 + 40 + 10, $locations[0]['itemCount']);
         self::assertSame([['name' => 'Reactions', 'count' => 51]], $locations[0]['divisions']);
         self::assertSame([['name' => 'Minerals', 'count' => 7]], $locations[1]['divisions']);
-        self::assertSame(58, $this->repository->totals($scope)['itemCount']);
+        self::assertSame(58, $this->totalsOf($scope)['itemCount']);
 
         $onlyMinerals = $this->repository->summarizeLocations(AssetScope::forCorporation(self::CORPORATION_ID, [1, 2], 'Minerals'));
 
@@ -613,5 +639,16 @@ final class AssetBrowseRepositoryTest extends IntegrationTestCase
             $this->em->persist((new InvType())->setTypeId($typeId)->setTypeName($name)->setGroup($groups[$groupId])->setPublished(true));
         }
         $this->em->flush();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function totalsOf(AssetScope $scope): array
+    {
+        $summary = $this->repository->summarize($scope);
+        unset($summary['locations']);
+
+        return $summary;
     }
 }
