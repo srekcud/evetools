@@ -33,7 +33,8 @@ const unassignedJobsStore = useUnassignedJobsStore()
 
 const myProjects = ref<GroupProject[]>([])
 const availableProjects = ref<GroupProject[]>([])
-const isLoading = ref(false)
+const pendingTabs = ref<MainTab[]>([])
+const isLoading = computed(() => pendingTabs.value.includes(activeTab.value))
 const error = ref<string | null>(null)
 const joinNotice = ref<string | null>(null)
 const joinFailure = ref<{ message: string; shortLinkCode: string } | null>(null)
@@ -125,22 +126,33 @@ async function handleProjectCreated(project: GroupProject) {
 // --- Data fetching ---
 
 async function fetchProjects() {
-  isLoading.value = true
+  pendingTabs.value = [...MAIN_TABS]
   error.value = null
   try {
-    const [myProjectsError, availableProjectsError] = await Promise.all([
-      groupProjectStore.fetchMyProjects(),
-      groupProjectStore.fetchAvailableProjects(),
-      groupProjectStore.fetchProjectOverviews(),
-    ])
-    myProjects.value = groupProjectStore.myProjects
-    availableProjects.value = groupProjectStore.availableProjects
+    const [myProjectsError, availableProjectsError] = await Promise.all([readMyProjects(), readAvailableProjects()])
     error.value = myProjectsError ?? availableProjectsError
   } catch (e) {
     error.value = e instanceof Error ? e.message : t('groupIndustry.available.loadError')
-  } finally {
-    isLoading.value = false
+    pendingTabs.value = []
   }
+}
+
+function settleTab(tab: MainTab): void {
+  pendingTabs.value = pendingTabs.value.filter(pending => pending !== tab)
+}
+
+async function readMyProjects(): Promise<string | null> {
+  const [readError] = await Promise.all([groupProjectStore.fetchMyProjects(), groupProjectStore.fetchProjectOverviews()])
+  myProjects.value = groupProjectStore.myProjects
+  settleTab('my-projects')
+  return readError
+}
+
+async function readAvailableProjects(): Promise<string | null> {
+  const readError = await groupProjectStore.fetchAvailableProjects()
+  availableProjects.value = groupProjectStore.availableProjects
+  settleTab('available')
+  return readError
 }
 
 // --- Computed ---

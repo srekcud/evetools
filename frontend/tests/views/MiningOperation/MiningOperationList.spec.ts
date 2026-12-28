@@ -343,3 +343,17 @@ describe('MiningOperationList, archive', () => {
     ])
   })
 })
+
+describe('MiningOperationList, each tab on its own read', () => {
+  it('shows my operations without waiting for the archive', async () => {
+    vi.mocked(apiRequest).mockImplementation(async (endpoint: string) => {
+      if (endpoint === ARCHIVE_PATH) return new Promise<never>(() => {})
+      return [] as never
+    })
+
+    const wrapper = await mountList(ARIA_OF_C1)
+
+    expect(wrapper.find('loading-spinner-stub').exists()).toBe(false)
+    expect(wrapper.text()).toContain(en.miningOperation.list.emptyMine)
+  })
+})

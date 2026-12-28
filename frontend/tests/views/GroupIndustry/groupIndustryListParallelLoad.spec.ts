@@ -208,4 +208,18 @@ describe('GroupIndustryList parallel load of the projects tab', () => {
     expect(PROJECT_READ_URLS.map(readsOf)).toEqual([2, 2, 2])
     expect(wrapper.find('loading-spinner-stub').exists()).toBe(true)
   })
+
+  it('shows my projects without waiting for the available ones', async () => {
+    answerWith({
+      [LIST_URL]: () => Promise.resolve([ISHTAR_PROJECT]),
+      [AVAILABLE_URL]: () => new Promise(() => {}),
+      [OVERVIEW_URL]: () => Promise.resolve([ISHTAR_OVERVIEW]),
+    })
+
+    const wrapper = mountList()
+    await flushPromises()
+
+    expect(wrapper.find('loading-spinner-stub').exists()).toBe(false)
+    expect(wrapper.find('tr[data-project="project-ishtar"]').exists()).toBe(true)
+  })
 })
