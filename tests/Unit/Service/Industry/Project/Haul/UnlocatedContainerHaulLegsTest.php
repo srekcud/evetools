@@ -293,6 +293,7 @@ final class UnlocatedContainerHaulLegsTest extends TestCase
             $structureRepository,
             $calculator ?? $this->stationQuantityCalculator(),
             new ProjectStationTransfers($transferRepository, new TransferLegStateCalculator(), $this->createStub(ItemVolumes::class)),
+            new ReadScopeMemory(),
         );
     }
 

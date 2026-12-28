@@ -31,7 +31,7 @@ const TWO_STATIONS: TypeStationQuantities[] = [
   typeQuantities(ZYDRINE, [stationQuantity({ locationId: STATION_B_ID, stationName: 'Raitaru', toBring: 40 })]),
 ]
 
-const STOCK_READS = { 'station-quantities': 1, 'transport-legs': 1, 'place-actions': 1 }
+const STOCK_READS = { 'plan-reads?parts=stationQuantities,transportLegs': 1, 'place-actions': 1 }
 const DISTRIBUTION_READS = { distribution: 1, 'sell-forecast': 1 }
 
 const syncEvent = ref<GroupProjectEvent | null>(null)

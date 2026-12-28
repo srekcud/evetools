@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Memory\ReadScopeMemory;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
+use App\State\Provider\Industry\Project\ProjectPlanReadsProvider;
 use App\State\Provider\Industry\Project\ProjectSourcingDecisionsProvider;
 use App\State\Provider\Industry\Project\ProjectStationQuantitiesProvider;
 use App\State\Provider\Industry\Project\ProjectTransportLegsProvider;
@@ -58,6 +59,7 @@ final class PerProjectReadScopeTest extends TestCase
         yield 'sourcing-decisions' => [ProjectSourcingDecisionsProvider::class];
         yield 'transport-legs' => [ProjectTransportLegsProvider::class];
         yield 'station-quantities' => [ProjectStationQuantitiesProvider::class];
+        yield 'plan-reads' => [ProjectPlanReadsProvider::class];
     }
 
     private function providerWithAProbeAfterTheAccessCheck(string $providerClass): ProviderInterface
@@ -73,6 +75,8 @@ final class PerProjectReadScopeTest extends TestCase
 
             throw new AccessDeniedHttpException('Probe');
         });
+
+        self::assertTrue(class_exists($providerClass), $providerClass.' is missing');
 
         $arguments = [];
         foreach ((new \ReflectionClass($providerClass))->getConstructor()?->getParameters() ?? [] as $parameter) {

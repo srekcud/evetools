@@ -7,7 +7,7 @@ import fr from '@/i18n/locales/fr.json'
 import ProjectSetup from '@/views/GroupIndustry/ProjectSetup.vue'
 import { apiRequest } from '@/services/api'
 import type { GroupMemberRole, GroupProjectStatus } from '@/stores/group-industry/types'
-import { COMPONENTS_RECOMMENDED_ID, projectWorkStations, REACTION_RECOMMENDED_ID, requestsOf, sourcingDecisions } from '../../projectSetupFixtures'
+import { COMPONENTS_RECOMMENDED_ID, projectWorkStations, REACTION_RECOMMENDED_ID, requestsOf, setupPlanReads, sourcingDecisions } from '../../projectSetupFixtures'
 import { nyxProject, PROJECT_ID, PROJECT_PATH } from './projectCockpitFixtures'
 
 const route = reactive<{ params: Record<string, string>; query: Record<string, string> }>({ params: { id: PROJECT_ID }, query: {} })
@@ -35,6 +35,7 @@ function answerSetup(status: GroupProjectStatus, myRole: GroupMemberRole, refuse
       return {}
     }
     if (path === PROJECT_PATH) return nyxProject(status, myRole, { blacklistTypeIds: [] })
+    if (path === `${PROJECT_PATH}/plan-reads?parts=workStations`) return setupPlanReads({ workStations: projectWorkStations() })
     if (path === `${PROJECT_PATH}/work-stations`) return projectWorkStations()
     if (path.startsWith(`${PROJECT_PATH}/sourcing-decisions`)) return sourcingDecisions(1000)
     return []
@@ -85,9 +86,10 @@ describe('ProjectSetup view, edit stations', () => {
       assistantShown: byTestId(wrapper, 'project-setup').exists(),
       validateShown: byTestId(wrapper, 'setup-validate').exists(),
       nextShown: byTestId(wrapper, 'setup-next').exists(),
-      sourcingRequests: requestsOf(vi.mocked(apiRequest)).filter(request => request.path.includes('/sourcing-decisions')),
+      sourcingRequests: requestsOf(vi.mocked(apiRequest)).filter(request => request.path.includes('/sourcing-decisions') || request.path.includes('sourcingDecisions')),
+      planReads: requestsOf(vi.mocked(apiRequest)).filter(request => request.path.includes('/plan-reads')).map(request => request.path),
       navigations: navigations(),
-    }).toEqual({ assistantShown: true, validateShown: true, nextShown: false, sourcingRequests: [], navigations: [] })
+    }).toEqual({ assistantShown: true, validateShown: true, nextShown: false, sourcingRequests: [], planReads: [`${PROJECT_PATH}/plan-reads?parts=workStations`], navigations: [] })
   })
 
   it('writes only the stations on save, then opens the project page', async () => {

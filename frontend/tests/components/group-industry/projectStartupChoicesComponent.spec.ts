@@ -14,6 +14,8 @@ import {
   REACTION_ROW,
   reactionType,
   requestsOf,
+  SETUP_PARTS,
+  setupPlanReads,
   sourcingDecisions,
 } from '../../projectSetupFixtures'
 
@@ -23,6 +25,7 @@ vi.mock(import('@/services/api'), async importOriginal => ({
 }))
 
 const PROJECT_ID = 'project-nyx-batch'
+const PLAN_READS_PATH = `/industry/projects/${PROJECT_ID}/plan-reads?parts=${SETUP_PARTS}`
 
 const OFF_RECOMMENDED_STATIONS = projectWorkStations([
   reactionType({ chosenStructureId: REACTION_ALTERNATIVE_ID, storedRecommendedStructureId: REACTION_RECOMMENDED_ID }),
@@ -33,9 +36,15 @@ const OFF_RECOMMENDED_SOURCING = sourcingDecisions(1000, [{ ...COMPONENT_ROW, ch
 
 function answer(workStations: ProjectWorkStations | Error, decisions: SourcingDecisions | Error = OFF_RECOMMENDED_SOURCING): void {
   vi.mocked(apiRequest).mockImplementation((async (path: string) => {
-    const answerOf = path.endsWith('/work-stations') ? workStations : decisions
-    if (answerOf instanceof Error) throw answerOf
-    return answerOf
+    if (path !== PLAN_READS_PATH) throw new Error(`Unexpected read of ${path}`)
+    return setupPlanReads({
+      workStations: workStations instanceof Error ? null : workStations,
+      sourcingDecisions: decisions instanceof Error ? null : decisions,
+      errors: {
+        ...(workStations instanceof Error ? { workStations: workStations.message } : {}),
+        ...(decisions instanceof Error ? { sourcingDecisions: decisions.message } : {}),
+      },
+    })
   }) as never)
 }
 
@@ -63,15 +72,12 @@ beforeEach(() => {
 })
 
 describe('ProjectStartupChoices', () => {
-  it('reads the stations and the sourcing decisions of the project', async () => {
+  it('reads the stations and the sourcing decisions of the project in one request', async () => {
     answer(OFF_RECOMMENDED_STATIONS)
 
     await mountChoices()
 
-    expect(requestsOf(vi.mocked(apiRequest)).map(request => request.path).sort()).toEqual([
-      `/industry/projects/${PROJECT_ID}/sourcing-decisions`,
-      `/industry/projects/${PROJECT_ID}/work-stations`,
-    ])
+    expect(requestsOf(vi.mocked(apiRequest)).map(request => request.path)).toEqual([PLAN_READS_PATH])
   })
 
   it('shows each station choice, the recommended one and the gap next to a choice that differs only', async () => {
@@ -151,5 +157,53 @@ describe('ProjectStartupChoices', () => {
       stationLines: wrapper.findAll('[data-testid^="startup-station-"]').length,
       edit: wrapper.findComponent(RouterLinkStub).exists(),
     }).toEqual({ error: expect.stringContaining('The plan of the project cannot be computed'), stationLines: 0, edit: false })
+  })
+
+  it('keeps the station lines when only the sourcing part is in error', async () => {
+    answer(OFF_RECOMMENDED_STATIONS, new Error('No reaction for the alloy'))
+
+    const wrapper = await mountChoices()
+
+    expect({
+      sourcingError: textOf(wrapper, 'startup-sourcing-error'),
+      stationsError: textOf(wrapper, 'startup-choices-error'),
+      reactionStation: textOf(wrapper, 'startup-station-reaction'),
+    }).toEqual({
+      sourcingError: expect.stringContaining('No reaction for the alloy'),
+      stationsError: null,
+      reactionStation: expect.stringContaining('Athanor Kaimon'),
+    })
+  })
+
+  it('shows the failure of the whole read on both parts', async () => {
+    vi.mocked(apiRequest).mockRejectedValue(new Error('Server error'))
+
+    const wrapper = await mountChoices()
+
+    expect({
+      stationsError: textOf(wrapper, 'startup-choices-error'),
+      sourcingError: textOf(wrapper, 'startup-sourcing-error'),
+    }).toEqual({
+      stationsError: expect.stringContaining('Server error'),
+      sourcingError: expect.stringContaining('Server error'),
+    })
+  })
+
+  it('ignores a read answering after a more recent one', async () => {
+    const pending: Array<(answer: unknown) => void> = []
+    vi.mocked(apiRequest).mockImplementation((() => new Promise(resolve => pending.push(resolve))) as never)
+    const wrapper = await mountChoices({ status: 'draft' })
+    await wrapper.setProps({ status: 'in_progress' })
+    expect(pending).toHaveLength(2)
+
+    pending[1](setupPlanReads({ workStations: OFF_RECOMMENDED_STATIONS, sourcingDecisions: OFF_RECOMMENDED_SOURCING }))
+    await flushPromises()
+    pending[0](setupPlanReads({ errors: { workStations: 'Outdated refusal' } }))
+    await flushPromises()
+
+    expect({
+      reactionStation: textOf(wrapper, 'startup-station-reaction'),
+      stationsError: textOf(wrapper, 'startup-choices-error'),
+    }).toEqual({ reactionStation: expect.stringContaining('Athanor Kaimon'), stationsError: null })
   })
 })

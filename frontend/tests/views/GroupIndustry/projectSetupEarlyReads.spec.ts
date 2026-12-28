@@ -8,7 +8,7 @@ import ProjectSetup from '@/views/GroupIndustry/ProjectSetup.vue'
 import { apiRequest } from '@/services/api'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { GroupMemberRole, GroupProject, GroupProjectStatus } from '@/stores/group-industry/types'
-import { projectWorkStations, requestsOf, sourcingDecisions } from '../../projectSetupFixtures'
+import { projectWorkStations, requestsOf, setupPlanReads, sourcingDecisions } from '../../projectSetupFixtures'
 import { nyxProject, PROJECT_ID, PROJECT_PATH } from './projectCockpitFixtures'
 
 const route = reactive<{ params: Record<string, string>; query: Record<string, string> }>({ params: { id: PROJECT_ID }, query: {} })
@@ -26,8 +26,8 @@ vi.mock(import('@/services/api'), async importOriginal => ({
   apiRequest: vi.fn(),
 }))
 
-const WORK_STATIONS_PATH = `${PROJECT_PATH}/work-stations`
-const SOURCING_PATH = `${PROJECT_PATH}/sourcing-decisions`
+const SETUP_READS_PATH = `${PROJECT_PATH}/plan-reads?parts=workStations,sourcingDecisions`
+const STATIONS_READS_PATH = `${PROJECT_PATH}/plan-reads?parts=workStations`
 
 let releaseProjectDetail: () => void = () => {}
 
@@ -41,8 +41,10 @@ function answerWithSlowProjectDetail(detail: GroupProject): void {
       await detailAnswered
       return detail
     }
-    if (path === WORK_STATIONS_PATH) return projectWorkStations()
-    if (path.startsWith(SOURCING_PATH)) return sourcingDecisions(1000)
+    if (path === SETUP_READS_PATH) return setupPlanReads({ workStations: projectWorkStations(), sourcingDecisions: sourcingDecisions(1000) })
+    if (path === STATIONS_READS_PATH) return setupPlanReads({ workStations: projectWorkStations() })
+    if (path === `${PROJECT_PATH}/work-stations`) return projectWorkStations()
+    if (path.startsWith(`${PROJECT_PATH}/sourcing-decisions`)) return sourcingDecisions(1000)
     return []
   }) as never)
 }
@@ -84,7 +86,7 @@ describe('ProjectSetup early reads', () => {
     mountSetup()
     await flushPromises()
 
-    expect(readsSoFar()).toEqual([PROJECT_PATH, WORK_STATIONS_PATH, SOURCING_PATH])
+    expect(readsSoFar()).toEqual([PROJECT_PATH, SETUP_READS_PATH])
     releaseProjectDetail()
     await flushPromises()
   })
@@ -96,7 +98,7 @@ describe('ProjectSetup early reads', () => {
     mountSetup()
     await flushPromises()
 
-    expect(readsSoFar()).toEqual([PROJECT_PATH, WORK_STATIONS_PATH])
+    expect(readsSoFar()).toEqual([PROJECT_PATH, STATIONS_READS_PATH])
     releaseProjectDetail()
     await flushPromises()
   })
@@ -121,6 +123,6 @@ describe('ProjectSetup early reads', () => {
     expect(readsSoFar()).toEqual([PROJECT_PATH])
     releaseProjectDetail()
     await flushPromises()
-    expect(readsSoFar()).toEqual([PROJECT_PATH, WORK_STATIONS_PATH, SOURCING_PATH])
+    expect(readsSoFar()).toEqual([PROJECT_PATH, SETUP_READS_PATH])
   })
 })

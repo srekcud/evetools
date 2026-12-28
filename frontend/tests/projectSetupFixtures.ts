@@ -283,3 +283,15 @@ export function requestsOf(apiRequest: Mock): LoggedRequest[] {
     }
   })
 }
+
+export const SETUP_PARTS = 'workStations,sourcingDecisions'
+
+export type SetupPlanReads = {
+  workStations?: ProjectWorkStations | null
+  sourcingDecisions?: SourcingDecisions | null
+  errors?: Partial<Record<'workStations' | 'sourcingDecisions', string>>
+}
+
+export function setupPlanReads({ workStations = null, sourcingDecisions = null, errors = {} }: SetupPlanReads) {
+  return { id: 'project-nyx-batch', workStations, sourcingDecisions, stationQuantities: null, transportLegs: null, errors }
+}

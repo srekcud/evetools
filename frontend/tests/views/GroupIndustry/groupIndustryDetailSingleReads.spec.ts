@@ -11,6 +11,7 @@ import {
   callsTo,
   COCKPIT_PATH,
   cockpitOf,
+  FLOW_PLAN_READS_PATH,
   mountCockpitDetail,
   nextAction,
   nyxProject,
@@ -128,7 +129,7 @@ describe('project page reads each endpoint once per need', () => {
       stationQuantities: TWO_STATIONS,
       transportLegs: projectTransportLegs({ legs: [transportLeg()] }),
     })
-    const atMount = { cockpit: callsTo(COCKPIT_PATH), legs: callsTo(TRANSPORT_LEGS_PATH) }
+    const atMount = { cockpit: callsTo(COCKPIT_PATH), planReads: callsTo(FLOW_PLAN_READS_PATH) }
     const release = holdReadsOf([COCKPIT_PATH])
 
     await wrapper.findAll(HEADER_BUTTONS).find(button => button.text() === START_LABEL)?.trigger('click')
@@ -139,7 +140,7 @@ describe('project page reads each endpoint once per need', () => {
     release()
     await flushPromises()
 
-    expect({ cockpit: callsTo(COCKPIT_PATH) - atMount.cockpit, legs: callsTo(TRANSPORT_LEGS_PATH) - atMount.legs }).toEqual({ cockpit: 1, legs: 1 })
+    expect({ cockpit: callsTo(COCKPIT_PATH) - atMount.cockpit, planReads: callsTo(FLOW_PLAN_READS_PATH) - atMount.planReads, separateLegs: callsTo(TRANSPORT_LEGS_PATH) }).toEqual({ cockpit: 1, planReads: 1, separateLegs: 0 })
   })
 
   it('reads the project, the BOM and the cockpit once after the mount when a contribution is submitted and its event arrives during the reads', async () => {
