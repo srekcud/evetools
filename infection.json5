@@ -7,7 +7,7 @@
     },
     "testFramework": "phpunit",
     // pcov is installed but disabled by default in the dev image (Dockerfile.dev)
-    "initialTestsPhpOptions": "-d pcov.enabled=1",
+    "initialTestsPhpOptions": "-d pcov.enabled=1 -d memory_limit=1G",
     "tmpDir": "var/infection/tmp",
     "logs": {
         "text": "var/infection/infection.log",
