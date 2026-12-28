@@ -14,7 +14,7 @@ Reproduit en local avec un ESI simulé à 150 ms (4 projets actifs, 20 jobs lié
 3. Hors portée, le comportement ne change pas : une recherche par appel. Rien n'est gardé d'une requête à l'autre.
 4. `EsiClient::prefetch` envoie en parallèle les GET dont la copie fraîche manque, avec `If-None-Match` quand une copie périmée existe, et remplit le cache comme `getWithCache` : 2xx enregistre données et ETag avec `Expires`, 304 rafraîchit la copie périmée.
 5. Une copie fraîche n'envoie rien.
-6. `prefetch` ne lève jamais : une erreur (statut, réseau, corps illisible, jeton à reconnecter) laisse le cache tel quel, et `getWithCache` se comporte ensuite comme aujourd'hui. Les en-têtes de limite ESI sont pris en compte.
+6. `prefetch` ne lève pas sur un échec ESI : une erreur (statut, réseau, corps illisible, jeton à reconnecter) laisse le cache tel quel, et `getWithCache` se comporte ensuite comme aujourd'hui. Les en-têtes de limite ESI sont pris en compte. L'URL en échec est redemandée par la lecture suivante : une erreur ESI compte alors deux fois dans le budget.
 7. `CharacterPositions::of` précharge position et état en ligne des personnages dont le jeton a les scopes de ces deux lectures, puis lit comme aujourd'hui. Les autres personnages ne sont pas préchargés (une erreur 403 n'est pas doublée).
 8. Les positions rendues, leur ordre et les réponses de `place-actions` sont identiques.
 
