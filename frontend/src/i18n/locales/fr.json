@@ -1273,7 +1273,9 @@
       "noConsumption": "aucune consommation",
       "daysShort": "{value} j",
       "errors": {
-        "load": "Les besoins en entrées n'ont pas pu être chargés."
+        "load": "Les besoins en entrées n'ont pas pu être chargés.",
+        "loadRefill": "Vos réglages de remplissage n'ont pas pu être chargés, les valeurs par défaut sont affichées.",
+        "saveRefill": "Vos réglages de remplissage n'ont pas pu être enregistrés."
       },
       "transfer": {
         "title": "Du stock au personnage",

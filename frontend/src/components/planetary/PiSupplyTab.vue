@@ -52,8 +52,7 @@ const companionStore = usePiCompanionStore()
 const { tierOf, ensureCatalog } = usePlanetaryTiers()
 const { selectedTier, matchesTier } = usePlanetaryTierFilter()
 
-const { daysInput, roundingStep } = storeToRefs(supplyStore)
-const optimized = ref(false)
+const { daysInput, roundingStep, optimized } = storeToRefs(supplyStore)
 
 const rawDays = computed(() => String(daysInput.value).trim())
 const days = computed(() => Number(rawDays.value))
@@ -157,6 +156,7 @@ function copyTotals(): Promise<void> {
 }
 
 onMounted(() => {
+  void supplyStore.loadRefill()
   supplyStore.fetchInputNeeds()
   ensureCatalog()
 })
@@ -241,6 +241,7 @@ watch(characterOptions, options => {
       <p v-if="!isDaysValid" class="mt-2 text-xs text-red-400" data-testid="pi-supply-days-invalid">
         {{ t('pi.supply.daysInvalid', { max: MAX_SUPPLY_DAYS }) }}
       </p>
+      <p v-if="supplyStore.refillError" class="mt-2 text-xs text-red-400" data-testid="pi-supply-refill-error">{{ supplyStore.refillError }}</p>
       <p v-if="failed" class="mt-2 text-xs text-red-400">{{ t('pi.supply.copyFailed') }}</p>
       <p v-if="unnamedTypeIds.length > 0" class="mt-2 text-xs text-amber-400" data-testid="pi-supply-unnamed">
         {{ t('pi.supply.unnamed', { types: unnamedTypeIds.map(typeId => `#${typeId}`).join(', ') }) }}

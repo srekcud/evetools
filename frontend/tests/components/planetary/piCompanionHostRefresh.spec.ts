@@ -20,6 +20,7 @@ vi.mock(import('@/services/api'), async importOriginal => ({
 const INPUT_NEEDS = '/planetary/input-needs'
 const SUPPLY_HOLDERS = '/planetary/supply-holders'
 const PENDING_STOCK = '/planetary/pending-stock'
+const PLANETARY_SETTINGS = '/planetary/settings'
 
 enableAutoUnmount(afterEach)
 
@@ -64,12 +65,12 @@ describe('PiCompanionHost data refresh and size', () => {
     companion.open()
     await flushPromises()
 
-    expect(requestedEndpoints()).toEqual([INPUT_NEEDS, PENDING_STOCK, SUPPLY_HOLDERS])
+    expect(requestedEndpoints()).toEqual([INPUT_NEEDS, PENDING_STOCK, PLANETARY_SETTINGS, SUPPLY_HOLDERS])
 
     planetaryStore.lastSyncAt = '2026-12-22T10:00:00+00:00'
     await flushPromises()
 
-    expect(requestedEndpoints()).toEqual([INPUT_NEEDS, INPUT_NEEDS, PENDING_STOCK, PENDING_STOCK, SUPPLY_HOLDERS, SUPPLY_HOLDERS])
+    expect(requestedEndpoints()).toEqual([INPUT_NEEDS, INPUT_NEEDS, PENDING_STOCK, PENDING_STOCK, PLANETARY_SETTINGS, SUPPLY_HOLDERS, SUPPLY_HOLDERS])
 
     const toggle = pictureInPictureWindow.document.querySelector<HTMLButtonElement>('[data-testid="pi-companion-size-toggle"]')
     expect(toggle).not.toBeNull()
@@ -85,6 +86,6 @@ describe('PiCompanionHost data refresh and size', () => {
     planetaryStore.lastSyncAt = '2026-12-22T11:00:00+00:00'
     await flushPromises()
 
-    expect(requestedEndpoints()).toHaveLength(6)
+    expect(requestedEndpoints()).toHaveLength(7)
   })
 })
