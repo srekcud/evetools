@@ -25,6 +25,7 @@ const USER_SETTINGS_WITH_FAVORITE_SYSTEMS: UserSettings = {
   courierHubSolarSystemId: 30_000_772,
   courierHubSolarSystemName: 'C-J6MT',
   jumpBridgeCostPerM3: 50,
+  maxJobDurationDays: 2,
 }
 
 const outcomes = apiOutcomesByPath()

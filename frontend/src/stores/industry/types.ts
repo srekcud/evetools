@@ -163,6 +163,7 @@ export interface UserSettings {
   courierHubSolarSystemId: number
   courierHubSolarSystemName: string | null
   jumpBridgeCostPerM3: number
+  maxJobDurationDays: number
 }
 
 // Profit Margin types

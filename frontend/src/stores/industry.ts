@@ -66,8 +66,6 @@ export function useIndustryStore() {
     get marginResult() { return projectsStore.marginResult },
     get marginLoading() { return projectsStore.marginLoading },
     get marginError() { return projectsStore.marginError },
-    get defaultMaxJobDurationDays() { return projectsStore.defaultMaxJobDurationDays },
-    setDefaultMaxJobDurationDays: projectsStore.setDefaultMaxJobDurationDays,
     searchProducts: projectsStore.searchProducts,
     fetchManufacturableType: projectsStore.fetchManufacturableType,
     analyzeMargin: projectsStore.analyzeMargin,

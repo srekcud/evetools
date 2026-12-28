@@ -57,6 +57,43 @@ final readonly class ProjectPlanningInputLoader
 
         $jobLines = array_values(array_filter($bomLines, static fn (IndustryProjectBomLine $line): bool => $line->isJob() && \in_array($line->getActivityType(), [self::ACTIVITY_MANUFACTURING, self::ACTIVITY_REACTION, self::ACTIVITY_COPY], true) && !$line->isCoveredByStock()));
         $cachedJobsById = $this->cachedJobRepository->findByJobIds($this->linkedJobIdsOf($jobLines));
+        $lines = $this->planningLinesOf($project, $jobLines, fn (IndustryProjectBomLine $line): array => $this->linkedJobsOf($line, $cachedJobsById));
+
+        $materials = [];
+        foreach ($bomLines as $line) {
+            if (!$line->isJob()) {
+                $materials[] = new PlanningMaterial($line->getTypeName(), $line->getRequiredQuantity(), $line->getFulfilledQuantity());
+            }
+        }
+
+        $inventionLines = [];
+        foreach ($bomLines as $line) {
+            if ($line->isJob() && self::ACTIVITY_INVENTION === $line->getActivityType() && !$line->isCoveredByStock()) {
+                $inventionLines[] = new PlanningLeftOutLine($line->getId()->toRfc4122(), $line->getTypeName());
+            }
+        }
+
+        return new ProjectPlanningInput($project->getCreatedAt(), $lines, $materials, $this->charactersOf($project), $inventionLines);
+    }
+
+    /**
+     * @param list<IndustryProjectBomLine> $jobLines
+     *
+     * @return list<PlanningLine>
+     */
+    public function durationLinesOf(IndustryProject $project, array $jobLines): array
+    {
+        return $this->planningLinesOf($project, $jobLines, static fn (): array => []);
+    }
+
+    /**
+     * @param list<IndustryProjectBomLine>                              $jobLines
+     * @param \Closure(IndustryProjectBomLine): list<PlanningLinkedJob> $linkedJobsOf
+     *
+     * @return list<PlanningLine>
+     */
+    private function planningLinesOf(IndustryProject $project, array $jobLines, \Closure $linkedJobsOf): array
+    {
         $scienceSkillIdsByLineId = $this->scienceSkillIdsByLineId($jobLines);
         $ownerId = $project->getOwner()->getId() ?? throw new \LogicException('A project owner without id has no configured structure.');
         $ownerStructures = $this->userStructures->configuredBy($ownerId->toRfc4122());
@@ -83,27 +120,13 @@ final readonly class ProjectPlanningInputLoader
                 $line->getParentTypeId(),
                 $this->baseTimeSecondsOf($line),
                 $scienceSkillIdsByLineId[$lineId] ?? [],
-                $this->linkedJobsOf($line, $cachedJobsById),
+                $linkedJobsOf($line),
                 $structureTimeModifier ?? Multiplier::one(),
                 null !== $structureTimeModifier,
             );
         }
 
-        $materials = [];
-        foreach ($bomLines as $line) {
-            if (!$line->isJob()) {
-                $materials[] = new PlanningMaterial($line->getTypeName(), $line->getRequiredQuantity(), $line->getFulfilledQuantity());
-            }
-        }
-
-        $inventionLines = [];
-        foreach ($bomLines as $line) {
-            if ($line->isJob() && self::ACTIVITY_INVENTION === $line->getActivityType() && !$line->isCoveredByStock()) {
-                $inventionLines[] = new PlanningLeftOutLine($line->getId()->toRfc4122(), $line->getTypeName());
-            }
-        }
-
-        return new ProjectPlanningInput($project->getCreatedAt(), $lines, $materials, $this->charactersOf($project), $inventionLines);
+        return $lines;
     }
 
     /**
@@ -160,14 +183,15 @@ final readonly class ProjectPlanningInputLoader
      */
     private function scienceSkillIdsByLineId(array $jobLines): array
     {
+        $manufacturingLines = array_filter($jobLines, static fn (IndustryProjectBomLine $line): bool => self::ACTIVITY_MANUFACTURING === $line->getActivityType());
+        $blueprintIdByProduct = $this->activityProductRepository->findBlueprintTypeIdsByProduct(
+            array_values(array_unique(array_map(static fn (IndustryProjectBomLine $line): int => $line->getTypeId(), $manufacturingLines))),
+            IndustryActivityType::Manufacturing->value,
+        );
         $blueprintIdByLineId = [];
-        foreach ($jobLines as $line) {
-            if (self::ACTIVITY_MANUFACTURING !== $line->getActivityType()) {
-                continue;
-            }
-            $producer = $this->activityProductRepository->findBlueprintForProduct($line->getTypeId(), IndustryActivityType::Manufacturing->value);
-            if (null !== $producer) {
-                $blueprintIdByLineId[$line->getId()->toRfc4122()] = $producer->getTypeId();
+        foreach ($manufacturingLines as $line) {
+            if (isset($blueprintIdByProduct[$line->getTypeId()])) {
+                $blueprintIdByLineId[$line->getId()->toRfc4122()] = $blueprintIdByProduct[$line->getTypeId()];
             }
         }
 

@@ -15,6 +15,10 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\UniqueConstraint(columns: ['user_id'])]
 class IndustryUserSettings
 {
+    public const float DEFAULT_MAX_JOB_DURATION_DAYS = 2.0;
+    public const float MINIMUM_MAX_JOB_DURATION_DAYS = 0.5;
+    public const float MAXIMUM_MAX_JOB_DURATION_DAYS = 3650.0;
+
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME, unique: true)]
     #[ORM\GeneratedValue(strategy: 'CUSTOM')]
@@ -42,6 +46,9 @@ class IndustryUserSettings
 
     #[ORM\Column(type: 'float', options: ['default' => EveConstants::DEFAULT_JUMP_BRIDGE_COST_PER_M3])]
     private float $jumpBridgeCostPerM3 = EveConstants::DEFAULT_JUMP_BRIDGE_COST_PER_M3;
+
+    #[ORM\Column(type: 'float', options: ['default' => self::DEFAULT_MAX_JOB_DURATION_DAYS])]
+    private float $maxJobDurationDays = self::DEFAULT_MAX_JOB_DURATION_DAYS;
 
     public function getId(): ?Uuid
     {
@@ -111,6 +118,17 @@ class IndustryUserSettings
     public function setJumpBridgeCostPerM3(float $jumpBridgeCostPerM3): static
     {
         $this->jumpBridgeCostPerM3 = $jumpBridgeCostPerM3;
+        return $this;
+    }
+
+    public function getMaxJobDurationDays(): float
+    {
+        return $this->maxJobDurationDays;
+    }
+
+    public function setMaxJobDurationDays(float $maxJobDurationDays): static
+    {
+        $this->maxJobDurationDays = $maxJobDurationDays;
         return $this;
     }
 }

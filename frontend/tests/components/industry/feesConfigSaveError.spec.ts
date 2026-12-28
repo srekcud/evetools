@@ -29,6 +29,7 @@ const STORED_SETTINGS: UserSettings = {
   courierHubSolarSystemId: 30_000_772,
   courierHubSolarSystemName: 'C-J6MT',
   jumpBridgeCostPerM3: 50,
+  maxJobDurationDays: 2,
 }
 
 const UPDATED_SETTINGS: UserSettings = { ...STORED_SETTINGS, exportCostPerM3: 900 }

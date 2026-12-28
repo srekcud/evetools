@@ -6,7 +6,7 @@ import IndustrySettings from '@/components/industry/IndustrySettings.vue'
 import IndustrySlotsSection from '@/components/industry/IndustrySlotsSection.vue'
 import Industry from '@/views/Industry.vue'
 import { useAdminStore } from '@/stores/admin'
-import { useProjectsStore } from '@/stores/industry/projects'
+import { apiRequest, ValidationError } from '@/services/api'
 import { present } from '../present'
 
 vi.mock(import('vue-router'), async importOriginal => ({
@@ -15,12 +15,34 @@ vi.mock(import('vue-router'), async importOriginal => ({
   useRouter: vi.fn(() => ({ replace: vi.fn(), push: vi.fn() })) as never,
 }))
 
+vi.mock(import('@/services/api'), async importOriginal => ({
+  ...(await importOriginal()),
+  apiRequest: vi.fn(),
+}))
+
+const SETTINGS_URL = '/industry/settings'
 const MAX_JOB_DURATION_LABEL = 'Max job duration'
-const DEFAULT_MAX_JOB_DURATION_DAYS = 2
+const STORED_MAX_JOB_DURATION_DAYS = 4
 const ENTERED_MAX_JOB_DURATION_DAYS = 3.5
 const MINIMUM_MAX_JOB_DURATION_DAYS = 0.5
 
-type MaxJobDurationStore = { defaultMaxJobDurationDays: number }
+let storedDays = STORED_MAX_JOB_DURATION_DAYS
+let savedBodies: unknown[] = []
+let refuseSave = false
+
+function serveSettings() {
+  vi.mocked(apiRequest).mockImplementation(async (url: string, options?: RequestInit) => {
+    if (url !== SETTINGS_URL) return {}
+    if (options?.method !== 'PATCH') return { maxJobDurationDays: storedDays }
+    if (refuseSave) {
+      throw new ValidationError({ '@type': 'ConstraintViolationList', status: 422, violations: [], description: '', detail: '' })
+    }
+    const body = JSON.parse(String(options.body))
+    savedBodies.push(body)
+    storedDays = body.maxJobDurationDays
+    return { maxJobDurationDays: storedDays }
+  })
+}
 
 const stubbedChildren = {
   MainLayout: { template: '<div><slot /></div>' },
@@ -58,9 +80,12 @@ function maxJobDurationInput(wrapper: VueWrapper) {
 }
 
 async function enterMaxJobDuration(wrapper: VueWrapper, days: string) {
-  const input = maxJobDurationInput(wrapper)
-  await input.setValue(days)
-  await input.trigger('change')
+  await maxJobDurationInput(wrapper).setValue(days)
+  await flushPromises()
+}
+
+function shownDays(wrapper: VueWrapper): string {
+  return (maxJobDurationInput(wrapper).element as HTMLInputElement).value
 }
 
 enableAutoUnmount(afterEach)
@@ -68,21 +93,44 @@ enableAutoUnmount(afterEach)
 beforeEach(() => {
   setActivePinia(createPinia())
   vi.spyOn(useAdminStore(), 'checkAccess').mockResolvedValue(false)
+  storedDays = STORED_MAX_JOB_DURATION_DAYS
+  savedBodies = []
+  refuseSave = false
+  serveSettings()
 })
 
 describe('Industry config panel max job duration', () => {
-  it('keeps the max job duration field, applies the entered days to the store and never goes under the minimum', async () => {
-    const store = useProjectsStore() as unknown as MaxJobDurationStore
+  it('shows the stored max job duration, saves the entered days and never sends under the minimum', async () => {
     const wrapper = await mountWithConfigPanelOpen()
 
-    expect(store.defaultMaxJobDurationDays).toBe(DEFAULT_MAX_JOB_DURATION_DAYS)
-    expect((maxJobDurationInput(wrapper).element as HTMLInputElement).value).toBe('2.0')
+    expect(shownDays(wrapper)).toBe('4.0')
 
     await enterMaxJobDuration(wrapper, String(ENTERED_MAX_JOB_DURATION_DAYS))
-    expect(store.defaultMaxJobDurationDays).toBe(ENTERED_MAX_JOB_DURATION_DAYS)
-
     await enterMaxJobDuration(wrapper, '0.1')
-    expect(store.defaultMaxJobDurationDays).toBe(MINIMUM_MAX_JOB_DURATION_DAYS)
+
+    expect(savedBodies).toEqual([
+      { maxJobDurationDays: ENTERED_MAX_JOB_DURATION_DAYS },
+      { maxJobDurationDays: MINIMUM_MAX_JOB_DURATION_DAYS },
+    ])
+    expect(shownDays(wrapper)).toBe('0.5')
+  })
+
+  it('keeps the value through a reload of the page', async () => {
+    await enterMaxJobDuration(await mountWithConfigPanelOpen(), String(ENTERED_MAX_JOB_DURATION_DAYS))
+    setActivePinia(createPinia())
+    vi.spyOn(useAdminStore(), 'checkAccess').mockResolvedValue(false)
+
+    expect(shownDays(await mountWithConfigPanelOpen())).toBe('3.5')
+  })
+
+  it('shows the stored days again and says so when the save is refused', async () => {
+    refuseSave = true
+    const wrapper = await mountWithConfigPanelOpen()
+
+    await enterMaxJobDuration(wrapper, '9999')
+
+    expect(shownDays(wrapper)).toBe('4.0')
+    expect(wrapper.get('[role="alert"]').text()).toBe(en.industry.config.maxJobDurationError)
   })
 
   it('renders its configuration through the IndustrySettings component shared with the settings page', async () => {

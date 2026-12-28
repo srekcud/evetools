@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ApiResource\Input\Industry;
 
+use App\Entity\IndustryUserSettings;
 use Symfony\Component\Validator\Constraints as Assert;
 
 class UpdateUserSettingsInput
@@ -23,4 +24,8 @@ class UpdateUserSettingsInput
 
     #[Assert\PositiveOrZero]
     public ?float $jumpBridgeCostPerM3 = null;
+
+    #[Assert\GreaterThanOrEqual(IndustryUserSettings::MINIMUM_MAX_JOB_DURATION_DAYS)]
+    #[Assert\LessThanOrEqual(IndustryUserSettings::MAXIMUM_MAX_JOB_DURATION_DAYS)]
+    public ?float $maxJobDurationDays = null;
 }

@@ -53,7 +53,7 @@ Sans structure configurée, les projets Industrie sont calculés sans aucun bonu
 
 Le formulaire, l'import depuis la corporation ou par recherche ESI, la sécurité, les rigs et la taxe d'installation sont détaillés dans [Configurer ses structures industrielles](/help?page=playbooks/industry-structures). Ce guide explique aussi comment le coût d'installation d'un job et le bonus d'une structure sont calculés.
 
-Le même panneau contient les sections **Frais** (coût d'export en ISK/m³), **Competences** (étape 5) et **Blacklist**, avec **Durée max des jobs** en haut.
+Le même panneau contient les sections **Frais** (coût d'export en ISK/m³), **Competences** (étape 5) et **Blacklist**, avec **Durée max des jobs** en haut. Ce réglage, enregistré avec votre compte (2 jours par défaut, 0,5 au minimum), pilote le découpage au lancement : chaque job proposé reste sous cette durée, compte tenu des compétences de vos personnages et de la structure prévue. Un run plus long qu'elle reste un job d'un run, et une ligne dont la durée est inconnue est découpée comme avant.
 
 À ne pas confondre : **Structure de marche**, dans **Compte** › **Parametres** › section **Marché**, sert seulement à comparer les prix avec Jita. Elle n'intervient pas dans les bonus de production.
 

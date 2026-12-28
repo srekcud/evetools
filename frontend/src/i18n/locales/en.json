@@ -2264,6 +2264,7 @@
     "config": {
       "maxJobDuration": "Max job duration",
       "maxJobDurationHint": "Jobs exceeding this duration will be split automatically",
+      "maxJobDurationError": "Failed to save the max job duration.",
       "feesTitle": "Export cost",
       "exportCost": "Export cost (ISK/m³)",
       "jumpBridgeCost": "Jump bridge rate (ISK/m³)",

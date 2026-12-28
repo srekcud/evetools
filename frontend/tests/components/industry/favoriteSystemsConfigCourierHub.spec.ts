@@ -25,6 +25,7 @@ const STORED_SETTINGS: UserSettings = {
   courierHubSolarSystemId: 30_000_772,
   courierHubSolarSystemName: 'C-J6MT',
   jumpBridgeCostPerM3: 50,
+  maxJobDurationDays: 2,
 }
 
 const AMARR_RESULT = { solarSystemId: AMARR_SOLAR_SYSTEM_ID, solarSystemName: 'Amarr', security: 1, regionName: 'Domain' }
