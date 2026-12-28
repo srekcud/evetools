@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Industry\Project;
 
+use App\Service\Industry\Project\StockNettedLines;
 use App\Entity\Character;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
@@ -163,6 +164,33 @@ final class ProjectChainBuilderTest extends TestCase
         $component = $this->node($chain, self::COMPONENT_LINE_ID);
         self::assertSame(['done', 0, 40, 40], [$component->status, $component->runs, $component->requiredQuantity, $component->fulfilledQuantity]);
         self::assertSame('todo', $this->node($chain, self::PRODUCT_LINE_ID)->status);
+    }
+
+    #[Group('issue-1874')]
+    public function testComponentWhoseRunsAreAllCoveredByTheProjectStockWithoutJobIsDoneAndNoLongerBlocksTheProduct(): void
+    {
+        $lines = [$this->product, $this->component, $this->tritanium, $this->particleAcceleratorUnit];
+
+        $chain = $this->chainWithNeeds($lines, $this->noMaterialNeedsOf($lines), fulfillments: $this->componentNettedToZeroRuns());
+
+        self::assertSame(
+            ['done', 'todo'],
+            [$this->node($chain, self::COMPONENT_LINE_ID)->status, $this->node($chain, self::PRODUCT_LINE_ID)->status],
+        );
+    }
+
+    #[Group('issue-1874')]
+    public function testComponentCoveredByTheProjectStockWithAJobInProgressStaysActiveAndKeepsTheProductBlocked(): void
+    {
+        $this->link($this->component, 'active', self::TEN_RUNS);
+        $lines = [$this->product, $this->component, $this->tritanium, $this->particleAcceleratorUnit];
+
+        $chain = $this->chainWithNeeds($lines, $this->noMaterialNeedsOf($lines), fulfillments: $this->componentNettedToZeroRuns());
+
+        self::assertSame(
+            ['active', 'blocked'],
+            [$this->node($chain, self::COMPONENT_LINE_ID)->status, $this->node($chain, self::PRODUCT_LINE_ID)->status],
+        );
     }
 
     public function testProductWithTwoOfItsFiveJobsDeliveredAndTheOthersRunningIsActiveWithItsFiveJobs(): void
@@ -1055,6 +1083,11 @@ final class ProjectChainBuilderTest extends TestCase
             $this->node($chain, self::TRITANIUM_LINE_ID)->status,
             $this->node($chain, self::COMPONENT_LINE_ID)->status,
         ]);
+    }
+
+    private function componentNettedToZeroRuns(): ProjectLineFulfillments
+    {
+        return new ProjectLineFulfillments(ContainerStockState::Known, [], [], new StockNettedLines([self::COMPONENT_LINE_ID => 0]));
     }
 
     private function knownContainerOf(array $quantitiesByTypeId): ProjectLineFulfillments

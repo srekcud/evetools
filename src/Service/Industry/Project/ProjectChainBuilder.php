@@ -50,6 +50,8 @@ final readonly class ProjectChainBuilder
         self::STATUS_DONE => 5,
     ];
 
+    private const array LAUNCHABLE_STATUSES = [self::STATUS_TODO, self::STATUS_ACTIVE];
+
     private const array MATERIAL_STATUS_ORDER = [
         self::STATUS_TODO => 0,
         self::STATUS_ACTIVE => 1,
@@ -100,23 +102,8 @@ final readonly class ProjectChainBuilder
      */
     public function build(IndustryProject $project, array $bomLines, array $contributions, array $sales, array $structureNamesById, ?array $jobMaterialNeeds, ProjectLineFulfillments $fulfillments): ProjectChain
     {
-        $orderedLines = $this->orderedLines($bomLines);
         $contributionsByLineId = $this->approvedContributionsByLineId($contributions);
-        $jobNodeIdByTypeId = $this->jobNodeIdByTypeId($orderedLines);
-
-        $parentIdByLineId = [];
-        $componentsByParentId = [];
-        foreach ($orderedLines as $line) {
-            $parentId = $this->parentIdOf($line, $jobNodeIdByTypeId);
-            $parentIdByLineId[self::lineId($line)] = $parentId;
-            if (null !== $parentId && self::STAGE_COMPONENT === $this->stageOf($line)) {
-                $componentsByParentId[$parentId][] = $line;
-            }
-        }
-
-        $producedIngredientsByTypeId = $this->recipeIngredients->producedIngredientsOf(ChainManufacturingLevels::jobTypeIdsOf($bomLines));
-        $levelByTypeId = ChainManufacturingLevels::byTypeId($bomLines, $producedIngredientsByTypeId);
-        $componentsByParentId = $this->withProducersOfRecipeInputs($componentsByParentId, $orderedLines, $producedIngredientsByTypeId);
+        [$orderedLines, $parentIdByLineId, $componentsByParentId, $levelByTypeId] = $this->dependenciesOf($bomLines);
         $supply = ChainMaterialSupply::allocate($bomLines, $levelByTypeId, $jobMaterialNeeds, $fulfillments);
 
         $owner = $project->getOwner();
@@ -147,6 +134,66 @@ final readonly class ProjectChainBuilder
         $nodes[] = $this->saleNode($project, $sales);
 
         return new ProjectChain($nodes);
+    }
+
+    /**
+     * @param array<IndustryProjectBomLine>                $bomLines
+     * @param \Closure(): (array<string, array<int, int>>|null) $loadJobMaterialNeeds only called when a job status depends on the material supply
+     * @return list<string>|null null when a job line has no runs, so the project has no chain
+     */
+    public function launchableJobLineIdsOf(array $bomLines, \Closure $loadJobMaterialNeeds, ProjectLineFulfillments $fulfillments): ?array
+    {
+        foreach ($bomLines as $line) {
+            if ($line->isJob() && null === $line->getRuns()) {
+                return null;
+            }
+        }
+
+        [$orderedLines, , $componentsByParentId, $levelByTypeId] = $this->dependenciesOf($bomLines);
+        $supply = null;
+        $supplyOf = static function () use (&$supply, $bomLines, $levelByTypeId, $loadJobMaterialNeeds, $fulfillments): ChainMaterialSupply {
+            return $supply ??= ChainMaterialSupply::allocate($bomLines, $levelByTypeId, $loadJobMaterialNeeds(), $fulfillments);
+        };
+
+        $jobStatusByLineId = [];
+        $launchableLineIds = [];
+        foreach ($orderedLines as $line) {
+            if ($line->isJob() && \in_array($this->jobStatusOf($line, $componentsByParentId, $jobStatusByLineId, $supplyOf, $fulfillments), self::LAUNCHABLE_STATUSES, true)) {
+                $launchableLineIds[] = self::lineId($line);
+            }
+        }
+
+        return $launchableLineIds;
+    }
+
+    /**
+     * @param array<IndustryProjectBomLine> $bomLines
+     * @return array{list<IndustryProjectBomLine>, array<string, string|null>, array<string, list<IndustryProjectBomLine>>, array<int, int>}
+     */
+    private function dependenciesOf(array $bomLines): array
+    {
+        $orderedLines = $this->orderedLines($bomLines);
+        $jobNodeIdByTypeId = $this->jobNodeIdByTypeId($orderedLines);
+
+        $parentIdByLineId = [];
+        $componentsByParentId = [];
+        foreach ($orderedLines as $line) {
+            $parentId = $this->parentIdOf($line, $jobNodeIdByTypeId);
+            $parentIdByLineId[self::lineId($line)] = $parentId;
+            if (null !== $parentId && self::STAGE_COMPONENT === $this->stageOf($line)) {
+                $componentsByParentId[$parentId][] = $line;
+            }
+        }
+
+        $producedIngredientsByTypeId = $this->recipeIngredients->producedIngredientsOf(ChainManufacturingLevels::jobTypeIdsOf($bomLines));
+        $levelByTypeId = ChainManufacturingLevels::byTypeId($bomLines, $producedIngredientsByTypeId);
+
+        return [
+            $orderedLines,
+            $parentIdByLineId,
+            $this->withProducersOfRecipeInputs($componentsByParentId, $orderedLines, $producedIngredientsByTypeId),
+            $levelByTypeId,
+        ];
     }
 
     /**
@@ -325,7 +372,7 @@ final readonly class ProjectChainBuilder
             $isJob ? $line->getTeLevel() : null,
             $line->getRequiredQuantity(),
             $isJob ? $line->getFulfilledQuantity() : $fulfillments->fulfilledOf($line),
-            $isJob ? $this->jobStatusOf($line, $componentsByParentId, $jobStatusByLineId, $supply) : $this->materialStatusOf($line, $fulfillments),
+            $isJob ? $this->jobStatusOf($line, $componentsByParentId, $jobStatusByLineId, static fn (): ChainMaterialSupply => $supply, $fulfillments) : $this->materialStatusOf($line, $fulfillments),
             $costState,
             $realCost,
             $this->suppliersOf($approvedContributions),
@@ -398,22 +445,24 @@ final readonly class ProjectChainBuilder
     /**
      * @param array<string, list<IndustryProjectBomLine>> $componentsByParentId
      * @param array<string, string>                       $jobStatusByLineId
+     * @param \Closure(): ChainMaterialSupply             $supplyOf
      */
-    private function jobStatusOf(IndustryProjectBomLine $line, array $componentsByParentId, array &$jobStatusByLineId, ChainMaterialSupply $supply): string
+    private function jobStatusOf(IndustryProjectBomLine $line, array $componentsByParentId, array &$jobStatusByLineId, \Closure $supplyOf, ProjectLineFulfillments $fulfillments): string
     {
         $lineId = self::lineId($line);
         if (isset($jobStatusByLineId[$lineId])) {
             return $jobStatusByLineId[$lineId];
         }
 
-        return $jobStatusByLineId[$lineId] = $this->computedJobStatusOf($line, $componentsByParentId, $jobStatusByLineId, $supply);
+        return $jobStatusByLineId[$lineId] = $this->computedJobStatusOf($line, $componentsByParentId, $jobStatusByLineId, $supplyOf, $fulfillments);
     }
 
     /**
      * @param array<string, list<IndustryProjectBomLine>> $componentsByParentId
      * @param array<string, string>                       $jobStatusByLineId
+     * @param \Closure(): ChainMaterialSupply             $supplyOf
      */
-    private function computedJobStatusOf(IndustryProjectBomLine $line, array $componentsByParentId, array &$jobStatusByLineId, ChainMaterialSupply $supply): string
+    private function computedJobStatusOf(IndustryProjectBomLine $line, array $componentsByParentId, array &$jobStatusByLineId, \Closure $supplyOf, ProjectLineFulfillments $fulfillments): string
     {
         $deliveredRuns = 0;
         $hasJobInProgress = false;
@@ -438,7 +487,7 @@ final readonly class ProjectChainBuilder
             }
         }
 
-        if ($deliveredRuns >= $runs) {
+        if ($deliveredRuns >= $runs || (!$hasJobInProgress && 0 === $fulfillments->runsOf($line))) {
             return self::STATUS_DONE;
         }
         if ($hasJobInProgress || $deliveredRuns > 0) {
@@ -446,7 +495,7 @@ final readonly class ProjectChainBuilder
         }
 
         foreach ($componentsByParentId[self::lineId($line)] ?? [] as $component) {
-            if (self::STATUS_DONE !== $this->jobStatusOf($component, $componentsByParentId, $jobStatusByLineId, $supply)) {
+            if (self::STATUS_DONE !== $this->jobStatusOf($component, $componentsByParentId, $jobStatusByLineId, $supplyOf, $fulfillments)) {
                 return self::STATUS_BLOCKED;
             }
         }
@@ -455,7 +504,7 @@ final readonly class ProjectChainBuilder
             return self::STATUS_TODO;
         }
 
-        return match ($supply->isSupplied(self::lineId($line))) {
+        return match ($supplyOf()->isSupplied(self::lineId($line))) {
             true => self::STATUS_TODO,
             false => self::STATUS_MISSING_MATERIALS,
             null => self::STATUS_UNKNOWN,

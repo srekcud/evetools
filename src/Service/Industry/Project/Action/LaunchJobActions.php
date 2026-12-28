@@ -9,7 +9,9 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Enum\StructureAccessStatus;
+use App\Service\Industry\Project\ProjectChainLoader;
 use App\Service\Industry\Project\ProjectContainerFulfillment;
+use App\Service\Industry\Project\ProjectLineFulfillments;
 use App\Service\Industry\Project\StructureAccess\MemberStructureAccess;
 use App\Service\Industry\Project\StructureAccess\StructureIds;
 
@@ -21,6 +23,7 @@ final readonly class LaunchJobActions implements ProjectActionSource
         private ProjectLineReservations $reservations,
         private ProjectContainerFulfillment $containerFulfillment,
         private LaunchJobSplitter $splitter,
+        private ProjectChainLoader $chainLoader,
     ) {
     }
 
@@ -57,6 +60,7 @@ final readonly class LaunchJobActions implements ProjectActionSource
             $candidates[] = ['line' => $line, 'remainingRuns' => null === $runs ? null : $runs - $line->getCountedRuns(), 'place' => $place, 'access' => $access, 'heldByOthers' => $heldByOthers];
         }
 
+        $candidates = $this->readyToStart($project, $fulfillments, $candidates);
         $jobsByLineId = $this->splitter->splitsOf($project, $user, $this->remainingRunsByLineId($candidates));
 
         $actions = [];
@@ -78,6 +82,30 @@ final readonly class LaunchJobActions implements ProjectActionSource
         }
 
         return $actions;
+    }
+
+    /**
+     * @template TCandidate of array{line: IndustryProjectBomLine}
+     *
+     * @param list<TCandidate> $candidates
+     *
+     * @return list<TCandidate>
+     */
+    private function readyToStart(IndustryProject $project, ProjectLineFulfillments $fulfillments, array $candidates): array
+    {
+        if ([] === $candidates) {
+            return [];
+        }
+
+        $launchableLineIds = $this->chainLoader->launchableJobLineIdsOf($project, array_values($project->getBomItems()->toArray()), $fulfillments);
+        if (null === $launchableLineIds) {
+            return $candidates;
+        }
+
+        return array_values(array_filter(
+            $candidates,
+            static fn (array $candidate): bool => \in_array($candidate['line']->getId()->toRfc4122(), $launchableLineIds, true),
+        ));
     }
 
     /**

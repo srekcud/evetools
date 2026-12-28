@@ -4,6 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Industry\Project\Overview;
 
+use App\Industry\Application\PlannedCopyDurations;
+use App\Repository\IndustryProjectContributionRepository;
+use App\Repository\IndustryProjectSaleRepository;
+use App\Service\Industry\Project\ProjectChainBuilder;
+use App\Service\Industry\Project\ProjectChainLoader;
+use App\Tests\Unit\Industry\Application\Double\InMemoryCharacterSkillLevels;
+use App\Tests\Unit\Industry\Application\Double\InMemoryResearchBaseTimes;
+use App\Tests\Unit\Industry\Application\Double\InMemoryUserProductionStructures;
+use App\Tests\Unit\Service\Industry\Project\InMemoryChainRecipeIngredients;
 use App\Service\ESI\EsiClient;
 use App\Service\Industry\Project\ProjectStockNetting;
 use ApiPlatform\Metadata\GetCollection;
@@ -278,6 +287,28 @@ trait BuildsOverviewReadGraph
         return new LaunchedJobNeeds(new InMemoryBlueprintCatalog(...$recipes), $structures, new InMemoryRigCategories());
     }
 
+    private function overviewChainLoader(ProjectContainerFulfillment $containerFulfillment): ProjectChainLoader
+    {
+        $structureConfigs = $this->createStub(IndustryStructureConfigRepository::class);
+        $structureConfigs->method('findByUser')->willReturn([]);
+        $contributions = $this->createStub(IndustryProjectContributionRepository::class);
+        $contributions->method('findApprovedByProject')->willReturn([]);
+        $sales = $this->createStub(IndustryProjectSaleRepository::class);
+        $sales->method('findByProjectForListing')->willReturn([]);
+
+        return new ProjectChainLoader(
+            $structureConfigs,
+            $contributions,
+            $sales,
+            new ProjectChainBuilder(
+                new PlannedCopyDurations(new InMemoryResearchBaseTimes([]), new InMemoryCharacterSkillLevels([]), new InMemoryUserProductionStructures([])),
+                new InMemoryChainRecipeIngredients([]),
+            ),
+            $this->needsLoader,
+            $containerFulfillment,
+        );
+    }
+
     private function reserveInWorld(IndustryProjectBomLine $line, User $holder, int $quantity): void
     {
         $this->heldReservations[] = $this->reservationOf($line, $holder, $quantity);
@@ -439,7 +470,7 @@ trait BuildsOverviewReadGraph
             $memberRepository,
             [
                 new SourceMaterialActions($containerFulfillment, $placeResolver, $reservations),
-                new LaunchJobActions($placeResolver, $this->memberAccess, $reservations, $containerFulfillment, new \App\Service\Industry\Project\Action\LaunchJobSplitter($this->createStub(\App\Repository\Sde\IndustryBlueprintRepository::class), new \App\Service\Industry\Project\Action\NoFreeJobSlots())),
+                new LaunchJobActions($placeResolver, $this->memberAccess, $reservations, $containerFulfillment, new \App\Service\Industry\Project\Action\LaunchJobSplitter($this->createStub(\App\Repository\Sde\IndustryBlueprintRepository::class), new \App\Service\Industry\Project\Action\NoFreeJobSlots()), $this->overviewChainLoader($containerFulfillment)),
             ],
             new CharacterPositions($this->createStub(CharacterLocationReader::class), $this->createStub(EsiClient::class)),
             new PlacedActionSorter(),
