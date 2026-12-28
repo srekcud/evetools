@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\Project\ProjectLineReservationResource;
 use App\ApiResource\Input\Industry\Project\ReserveLineInput;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\LineReservationService;
 use App\Service\Industry\Project\PilotName;
 use App\Service\Mercure\MercurePublisherService;
@@ -20,6 +21,7 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 final readonly class ReserveLineProcessor implements ProcessorInterface
 {
     public function __construct(
+        private AuthenticatedUser $authenticatedUser,
         private LineReservationScopeResolver $scopeResolver,
         private LineReservationService $reservations,
         private MercurePublisherService $mercurePublisher,
@@ -30,7 +32,7 @@ final readonly class ReserveLineProcessor implements ProcessorInterface
     {
         \assert($data instanceof ReserveLineInput);
 
-        $scope = $this->scopeResolver->resolve($uriVariables);
+        $scope = $this->scopeResolver->resolve($this->authenticatedUser->require(), $uriVariables);
 
         try {
             $reservation = $this->reservations->reserve($scope->participant, $scope->line, $data->quantity);

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Service\Industry\Project;
 
+use App\Entity\User;
 use App\Enum\ParticipantStatus;
 use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
-use App\Service\Account\AuthenticatedUser;
 use App\Service\UuidOrNotFound;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -18,7 +18,6 @@ final readonly class LineReservationScopeResolver
     private const string NO_ACCESS_MESSAGE = 'You do not have access to this project';
 
     public function __construct(
-        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectRepository $projectRepository,
         private IndustryProjectBomLineRepository $bomLineRepository,
         private IndustryProjectParticipantRepository $participantRepository,
@@ -28,10 +27,8 @@ final readonly class LineReservationScopeResolver
     /**
      * @param array<string, mixed> $uriVariables
      */
-    public function resolve(array $uriVariables): LineReservationScope
+    public function resolve(User $user, array $uriVariables): LineReservationScope
     {
-        $user = $this->authenticatedUser->require();
-
         $project = $this->projectRepository->find(UuidOrNotFound::of($uriVariables['projectId'] ?? '', 'Project not found'));
         if ($project === null) {
             throw new NotFoundHttpException('Project not found');
