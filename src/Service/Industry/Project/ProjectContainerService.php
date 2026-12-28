@@ -145,7 +145,10 @@ class ProjectContainerService
         return $stockByType;
     }
 
-    public function containerScopeOf(IndustryProject $project): ProjectContainerScope
+    /**
+     * @param list<int> $lookupItemIds
+     */
+    public function containerScopeOf(IndustryProject $project, array $lookupItemIds = []): ProjectContainerScope
     {
         $owner = $project->getOwner();
         $corporationId = $owner->getCorporationId();
@@ -159,9 +162,10 @@ class ProjectContainerService
             return new ProjectContainerScope($unavailabilityReason);
         }
 
-        $visibleAssets = $this->visibleAssetsFinder->findVisibleAssets($corporationId, null, $owner);
-        $visibleAssetsByItemId = [];
-        foreach ($visibleAssets as $asset) {
+        $containerNames = $project->getContainerNames();
+        $namedAssets = $containerNames === [] ? [] : $this->visibleAssetsFinder->findVisibleNamedContainers($corporationId, $containerNames, $owner);
+        $visibleAssetsByItemId = $this->visibleAssetsFinder->findVisibleByItemIds($corporationId, $lookupItemIds, $owner);
+        foreach ($namedAssets as $asset) {
             $visibleAssetsByItemId[$asset->getItemId()] = $asset;
         }
 
@@ -170,7 +174,7 @@ class ProjectContainerService
             return new ProjectContainerScope(self::REASON_NO_CONTAINER_NAME, [], $visibleAssetsByItemId);
         }
 
-        $named = $this->walkNamedContainers($visibleAssets, $containerNames);
+        $named = $this->walkNamedContainers($namedAssets, $containerNames);
         if ($named === null) {
             return new ProjectContainerScope(self::STATUS_CONTAINER_NOT_FOUND, [], $visibleAssetsByItemId, $containerNames);
         }

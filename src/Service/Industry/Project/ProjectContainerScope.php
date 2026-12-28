@@ -10,7 +10,7 @@ final readonly class ProjectContainerScope
 {
     /**
      * @param list<int> $containerItemIds item ids of the project containers and of everything stored in them
-     * @param array<int, CachedAsset> $visibleAssetsByItemId corporation assets visible to the project owner
+     * @param array<int, CachedAsset> $visibleAssetsByItemId
      * @param list<string> $missingContainerNames declared container names without any visible container
      */
     public function __construct(

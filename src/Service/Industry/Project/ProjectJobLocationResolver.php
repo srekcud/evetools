@@ -54,9 +54,10 @@ class ProjectJobLocationResolver
             return [];
         }
 
-        $scope = $this->containerService->containerScopeOf($project);
+        $locationIds = $this->locationIdsOf($jobs);
+        $scope = $this->containerService->containerScopeOf($project, $locationIds);
         $characters = $this->charactersOf($jobs);
-        $personalAssets = $this->assetRepository->findPersonalOfCharactersByItemIds($characters, $this->locationIdsOf($jobs));
+        $personalAssets = $this->assetRepository->findPersonalOfCharactersByItemIds($characters, $locationIds);
         $unresolvedByCorporation = $this->unresolvedByCorporation($jobs, $scope, $personalAssets);
         $corporationAssets = $this->corporationAssetsByCorporation($unresolvedByCorporation);
         $personalLocationNames = $this->assetRepository->findPersonalLocationNamesOfCharacters(
