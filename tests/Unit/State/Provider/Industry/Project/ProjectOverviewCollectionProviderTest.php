@@ -323,7 +323,8 @@ final class ProjectOverviewCollectionProviderTest extends TestCase
      */
     public function actionsOf(IndustryProject $project, User $user): array
     {
-        $count = $this->actionCounts[$user->getMainCharacter()?->getName()] ?? 0;
+        $mainCharacterName = $user->getMainCharacter()?->getName() ?? '';
+        $count = $this->actionCounts[$mainCharacterName] ?? 0;
 
         return array_map(
             static fn (int $index): PlacedAction => new PlacedAction($project->getId()->toRfc4122(), $project->getName(), PlacedActionCode::LaunchJob, 'line-'.$index, null, null, null, ActionPlace::anywhere()),
