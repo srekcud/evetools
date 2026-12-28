@@ -1,6 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
 import { useSyncStore } from '@/stores/sync'
+import { apiRequest } from '@/services/api'
 import type { User } from '@/types'
 
 class FakeEventSource {
@@ -85,5 +86,26 @@ describe('sync store, Mercure 1.0 subscription', () => {
     await openedSubscriptionUrl()
 
     expect(FakeEventSource.instances[FakeEventSource.instances.length - 1].init).toEqual({ withCredentials: true })
+  })
+})
+
+describe('sync store, shared connection and reads', () => {
+  it('does not ask for a second token while the event source is still connecting', async () => {
+    await openedSubscriptionUrl()
+
+    await useSyncStore().connect()
+
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('stops sharing reads started before a Mercure message', async () => {
+    await openedSubscriptionUrl()
+    vi.mocked(fetch).mockImplementation(() => new Promise<Response>(() => {}))
+    void apiRequest('/industry/projects')
+
+    FakeEventSource.instances[0]!.onmessage?.({ data: JSON.stringify({ syncType: 'pve', status: 'completed' }) } as MessageEvent)
+    void apiRequest('/industry/projects')
+
+    expect(fetch).toHaveBeenCalledTimes(3)
   })
 })

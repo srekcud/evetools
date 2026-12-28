@@ -20,7 +20,7 @@ export default defineConfig({
     globals: true,
     maxWorkers: Number(process.env.VITEST_MAX_WORKERS ?? DEFAULT_TEST_WORKERS),
     include: ['tests/**/*.spec.ts'],
-    setupFiles: ['tests/setup/clearBrowserStorage.ts', 'tests/setup/blockRealNetwork.ts'],
+    setupFiles: ['tests/setup/clearBrowserStorage.ts', 'tests/setup/blockRealNetwork.ts', 'tests/setup/forgetPendingReads.ts'],
   },
   appType: 'spa',
   server: {
