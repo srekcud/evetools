@@ -6,6 +6,7 @@ namespace App\Command;
 
 use App\Service\Demo\DemoAccounts;
 use App\Service\Demo\DemoCast;
+use App\Service\Demo\DemoCorporationSettings;
 use App\Service\Demo\DemoFinances;
 use App\Service\Demo\DemoIndustry;
 use App\Service\Demo\DemoMining;
@@ -46,6 +47,7 @@ HELP;
         private readonly DemoIndustry $industry,
         private readonly DemoMining $mining,
         private readonly DemoFinances $finances,
+        private readonly DemoCorporationSettings $corporationSettings,
         private readonly SeedPlanetaryCommand $planetaryCommand,
     ) {
         parent::__construct();
@@ -77,6 +79,7 @@ HELP;
                     $this->industry->seed($world);
                     $this->mining->seed($world);
                     $this->finances->seed($world);
+                    $this->corporationSettings->seed($world);
                     $this->seedPlanetary($output);
 
                     return $world->owner;

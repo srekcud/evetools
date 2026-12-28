@@ -1,0 +1,19 @@
+{
+    "2147000001": {
+        "hangar": [
+            {
+                "division": 1,
+                "name": "Raw materials"
+            },
+            {
+                "division": 2,
+                "name": "Components"
+            },
+            {
+                "division": 3,
+                "name": "Finished hulls"
+            }
+        ],
+        "wallet": []
+    }
+}

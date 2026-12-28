@@ -33,4 +33,20 @@ La commande affiche l'UUID du compte :
 ## Pendant l'enregistrement
 
 - Arrêter le worker (`docker compose stop worker worker-on-demand`) : les synchronisations planifiées appelleraient l'ESI avec les jetons factices.
-- Les écrans qui lisent l'ESI à l'ouverture (solde wallet, file de compétences, localisation, contrats, rôles de corporation, santé des structures) restent vides ou « inconnu » : c'est l'objet de #1912.
+
+## Faux ESI
+
+Sans lui, les écrans qui lisent l'ESI à l'ouverture (solde wallet, file de compétences, localisation, contrats, rôles de corporation, santé des structures) restent vides ou « inconnu ».
+
+1. Ajouter `DEMO_FAKE_ESI=1` dans `.env.local` (lu par Symfony dans le conteneur, rien à changer dans les fichiers compose).
+2. `docker compose exec app php bin/console cache:clear`, puis `docker compose restart app`.
+3. Remettre `0` après le tournage.
+
+Il n'existe qu'en environnement `dev`. Seules les requêtes portant le jeton factice du compte de démo sont servies, depuis `src/Service/Demo/FakeEsi/fixtures/` ; les autres partent à l'ESI réel. Une route sans fixture répond 404 et est journalisée. Les dates des fixtures écrites `@…` sont relatives à l'instant de la requête.
+
+Restent inconnus :
+
+- les rôles miniers, lus sans jeton sur `/characters/{id}/` : la requête part à l'ESI réel avec un identifiant fictif ;
+- `/characters/{id}/skills/`, `/ship/` et `/mining/`, qui répondent 404.
+
+Les réponses réelles et factices passent par le cache d'`EsiClient` : vider le cache après un changement d'interrupteur ou de fixture.
