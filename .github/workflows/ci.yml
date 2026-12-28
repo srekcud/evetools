@@ -48,6 +48,55 @@ jobs:
       - name: Industry core MSI ratchet (Infection)
         run: php -d memory_limit=2G vendor/bin/infection --configuration=infection-core.json5 --threads=max --with-uncovered
 
+  mutation:
+    name: Mutation
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MUTATION_MIN_COVERED_MSI: '80'
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: List the changed production files
+        id: changed
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          files=$(git diff --name-only --diff-filter=AM "origin/$BASE_REF...HEAD" -- 'src/*.php' | paste -sd, -)
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+
+      - uses: shivammathur/setup-php@2.40.0
+        if: steps.changed.outputs.files != ''
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          ini-values: ${{ env.PHP_INI_VALUES }}
+          coverage: pcov
+          tools: composer:v2
+
+      - name: Create the empty .env required by the Dotenv bootstrap
+        if: steps.changed.outputs.files != ''
+        run: touch .env
+
+      - name: Install Composer dependencies
+        if: steps.changed.outputs.files != ''
+        run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
+
+      - name: Mutation testing of the changed lines (Infection)
+        if: steps.changed.outputs.files != ''
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: >-
+          php -d memory_limit=2G vendor/bin/infection
+          --threads=max --no-progress
+          --git-diff-lines --git-diff-base="origin/$BASE_REF"
+          --test-framework-extra-args="--testsuite=Unit"
+          --min-covered-msi="$MUTATION_MIN_COVERED_MSI"
+
   frontend-lint:
     name: Frontend lint
     runs-on: ubuntu-24.04
