@@ -44,6 +44,15 @@ describe('Login in the visitor language', () => {
     expectOnlyLocaleTexts(wrapper.text(), locale, ['auth.tagline', 'auth.secureAuth', 'auth.noCredentialsShared'])
   })
 
+  it.each([
+    ['en', 'Capsuleer Toolkit'],
+    ['fr', 'Boîte à outils du capsulier'],
+  ] as const)('names the app as a capsuleer toolkit in %s', async (locale, tagline) => {
+    const wrapper = await mountLogin(locale)
+
+    expect(wrapper.text()).toContain(tagline)
+  })
+
   it.each(TEST_LOCALES)('labels the SSO button image in %s', async locale => {
     const wrapper = await mountLogin(locale)
 
@@ -53,7 +62,7 @@ describe('Login in the visitor language', () => {
   it('no longer hard-codes the English tagline for a French visitor', async () => {
     const wrapper = await mountLogin('fr')
 
-    expect(wrapper.text()).not.toContain('Industrial Management Suite')
+    expect(wrapper.text()).not.toContain('Capsuleer Toolkit')
   })
 
   it('announces a failed redirect in French for a French visitor', async () => {

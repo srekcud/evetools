@@ -342,7 +342,7 @@
     "cannotReachEsi": "Cannot reach ESI servers",
     "esiDegraded": "ESI services are degraded",
     "esiMaintenanceMode": "ESI is currently in maintenance mode",
-    "tagline": "Industrial Management Suite",
+    "tagline": "Capsuleer Toolkit",
     "ssoButtonAlt": "Log in with EVE Online"
   },
   "header": {
