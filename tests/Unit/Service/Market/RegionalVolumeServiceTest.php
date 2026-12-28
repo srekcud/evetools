@@ -10,6 +10,8 @@ use App\Service\Market\AverageDailyVolume;
 use App\Service\Market\RegionalVolumeService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
@@ -167,7 +169,45 @@ final class RegionalVolumeServiceTest extends TestCase
         $this->assertCount(3, $this->requestedBatches);
     }
 
-    private function volumesOverHistories(array $historiesByTypeId): RegionalVolumeService
+    public function testNonConsecutiveFailedBatchesDoNotAbort(): void
+    {
+        $typeIds = range(1000, 1079);
+        $histories = array_fill_keys(range(1040, 1059), $this->history([10]));
+        $service = $this->volumesOverHistories($histories);
+
+        $result = $service->syncRegionalDailyVolumes(self::HEIMATAR, $typeIds);
+
+        $this->assertSame(['synced' => 20, 'failed' => 60, 'aborted' => false], $result);
+        $this->assertSame([20, 20, 20, 20], array_map('count', $this->requestedBatches));
+    }
+
+    public function testAbandoningTheSyncAfterThreeConsecutiveFailedBatchesLogsAWarningWithTheCounts(): void
+    {
+        $logger = $this->recordingLogger();
+        $typeIds = range(1000, 1079);
+        $service = $this->volumesOverHistories([self::TRITANIUM => $this->history([10])], $logger);
+
+        $service->syncRegionalDailyVolumes(self::HEIMATAR, $typeIds);
+
+        $this->assertSame([[
+            'level' => 'warning',
+            'message' => 'Regional volume sync abandoned, ESI keeps failing',
+            'context' => ['regionId' => self::HEIMATAR, 'synced' => 0, 'failed' => 60],
+        ]], $logger->records);
+    }
+
+    public function testASyncWithoutThreeConsecutiveFailedBatchesLogsNoWarning(): void
+    {
+        $logger = $this->recordingLogger();
+        $histories = array_fill_keys(range(1040, 1059), $this->history([10]));
+        $service = $this->volumesOverHistories($histories, $logger);
+
+        $service->syncRegionalDailyVolumes(self::HEIMATAR, range(1000, 1079));
+
+        $this->assertSame([], $logger->records);
+    }
+
+    private function volumesOverHistories(array $historiesByTypeId, ?LoggerInterface $logger = null): RegionalVolumeService
     {
         $esiClient = $this->createStub(EsiClient::class);
         $esiClient->method('getBatch')->willReturnCallback(function (array $endpoints) use ($historiesByTypeId): array {
@@ -179,7 +219,21 @@ final class RegionalVolumeServiceTest extends TestCase
             );
         });
 
-        return new RegionalVolumeService($esiClient, $this->cache, new AverageDailyVolume(), new NullLogger());
+        return new RegionalVolumeService($esiClient, $this->cache, new AverageDailyVolume(), $logger ?? new NullLogger());
+    }
+
+    private function recordingLogger(): AbstractLogger
+    {
+        return new class extends AbstractLogger {
+            public array $records = [];
+
+            public function log($level, string|\Stringable $message, array $context = []): void
+            {
+                if ($level !== 'info') {
+                    $this->records[] = ['level' => $level, 'message' => (string) $message, 'context' => $context];
+                }
+            }
+        };
     }
 
     private function history(array $volumes): array

@@ -55,6 +55,29 @@ final class JitaOrderBookSyncTest extends TestCase
         ]], $this->requestedBatches);
     }
 
+    public function testOnlyTheTwentyBestOrdersOfEachSideSurviveWhenTheBestOnesArriveLast(): void
+    {
+        $orders = [];
+        foreach (range(24, 0, -1) as $rank) {
+            $orders[] = $this->esiOrder(100.0 + $rank * 0.5, 100 + $rank, false);
+            $orders[] = $this->esiOrder(46.0 - $rank * 0.25, 700 + $rank, true);
+        }
+        $sync = $this->syncOverOrders([self::TRITANIUM => $orders]);
+
+        $orderBook = $sync->fetchOrderBooks([self::TRITANIUM])[self::TRITANIUM];
+
+        $this->assertCount(20, $orderBook['sell']);
+        $this->assertCount(20, $orderBook['buy']);
+        $this->assertSame(['price' => 100.0, 'volume' => 100], $orderBook['sell'][0]);
+        $this->assertSame(['price' => 100.5, 'volume' => 101], $orderBook['sell'][1]);
+        $this->assertSame(['price' => 109.5, 'volume' => 119], $orderBook['sell'][19]);
+        $this->assertSame(['price' => 46.0, 'volume' => 700], $orderBook['buy'][0]);
+        $this->assertSame(['price' => 45.75, 'volume' => 701], $orderBook['buy'][1]);
+        $this->assertSame(['price' => 41.25, 'volume' => 719], $orderBook['buy'][19]);
+        $this->assertSame(range(100, 119), array_column($orderBook['sell'], 'volume'));
+        $this->assertSame(range(700, 719), array_column($orderBook['buy'], 'volume'));
+    }
+
     public function testRefreshStoresTheFreshOrderBooksInTheStoreItReadsFrom(): void
     {
         $sync = $this->syncOverOrders([
