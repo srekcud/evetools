@@ -20,6 +20,7 @@ use App\Service\Industry\Project\ProjectDistributionService;
 use App\Service\Industry\Project\ProjectSellForecast;
 use App\Service\Industry\Project\ViewerEngagedCapital;
 use App\Service\Industry\Project\ViewerProfitShare;
+use App\Service\Memory\ReadScopeMemory;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
@@ -43,6 +44,7 @@ class IndustryWorkshopProjectsProvider implements ProviderInterface
         private readonly ProjectDistributionService $distributionService,
         private readonly ProjectSellForecast $sellForecast,
         private readonly ClockInterface $clock,
+        private readonly ReadScopeMemory $memory,
     ) {
     }
 
@@ -55,8 +57,15 @@ class IndustryWorkshopProjectsProvider implements ProviderInterface
             throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
         }
 
+        return $this->memory->within(fn (): array => $this->resourcesOf($user));
+    }
+
+    /** @return list<IndustryWorkshopProjectResource> */
+    private function resourcesOf(User $user): array
+    {
         $memberships = $this->memberRepository->findAcceptedWithProjectsByUser($user);
         $projects = array_map(static fn (IndustryProjectParticipant $membership): IndustryProject => $membership->getProject(), $memberships);
+        $this->memberRepository->loadActionCollections($projects);
         $participantsByProject = $this->memberRepository->findAcceptedGroupedByProject($projects);
 
         $resources = [];
@@ -90,7 +99,7 @@ class IndustryWorkshopProjectsProvider implements ProviderInterface
         $resource->members = $this->membersOf($participants);
         $resource->corporationName = $project->getOwner()->getCorporationName();
         $resource->phases = CockpitPhasePresenter::of($cockpit->phases);
-        $distribution = $this->distributionService->calculateDistribution($project);
+        $distribution = $this->distributionService->calculateDistributionFromLoadedCollections($project);
         $memberId = $membership->getId()->toRfc4122();
         $resource->profit = $this->profitOf($project, $distribution, $memberId);
         $resource->engagedCapital = ViewerEngagedCapital::of($distribution, $memberId);
