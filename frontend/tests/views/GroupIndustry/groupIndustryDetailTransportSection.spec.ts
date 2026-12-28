@@ -10,10 +10,12 @@ import { stationQuantity, typeQuantities, STATION_A_ID, STATION_B_ID, TRITANIUM,
 import {
   callsTo,
   cockpitOf,
+  FLOW_PLAN_READS_PATH,
   mountCockpitDetail,
   nextAction,
   nyxProject,
   route,
+  STATION_QUANTITIES_PATH,
   TRANSPORT_LEGS_PATH,
 } from './projectCockpitFixtures'
 import { transportCollapsedStorageKey } from '@/views/GroupIndustry/transportCollapse'
@@ -56,6 +58,24 @@ async function mountProject(status: GroupProjectStatus, stationQuantities: TypeS
   })
 }
 
+function flowReads(): Record<string, number> {
+  return { grouped: callsTo(FLOW_PLAN_READS_PATH), quantities: callsTo(STATION_QUANTITIES_PATH), legs: callsTo(TRANSPORT_LEGS_PATH) }
+}
+
+function holdGroupedReads(): Array<(answer: unknown) => void> {
+  const answerNormally = vi.mocked(apiRequest).getMockImplementation() as (endpoint: string, options?: RequestInit) => Promise<unknown>
+  const pending: Array<(answer: unknown) => void> = []
+  vi.mocked(apiRequest).mockImplementation((async (endpoint: string, options?: RequestInit) => {
+    if (endpoint !== FLOW_PLAN_READS_PATH) return answerNormally(endpoint, options)
+    return new Promise(resolve => pending.push(resolve))
+  }) as never)
+  return pending
+}
+
+function groupedAnswer(legs: ReturnType<typeof transportLeg>[]): unknown {
+  return { id: 'project-nyx-batch', workStations: null, sourcingDecisions: null, stationQuantities: TWO_STATIONS, transportLegs: projectTransportLegs({ legs }), errors: {} }
+}
+
 async function publish(action: string): Promise<void> {
   syncEvent.value = { action, data: null, timestamp: '2026-11-29T09:00:00+00:00' }
   await flushPromises()
@@ -83,36 +103,36 @@ describe('transport section on the project page', () => {
   it('shows the legs of a project on two stations while it is executed, reading them once', async () => {
     const wrapper = await mountProject('in_progress', TWO_STATIONS)
 
-    expect({ section: wrapper.find(SECTION).exists(), legs: wrapper.findAll(LEG).length, reads: callsTo(TRANSPORT_LEGS_PATH) }).toEqual({ section: true, legs: 1, reads: 1 })
+    expect({ section: wrapper.find(SECTION).exists(), legs: wrapper.findAll(LEG).length, reads: flowReads() }).toEqual({ section: true, legs: 1, reads: { grouped: 1, quantities: 0, legs: 0 } })
   })
 
   it('shows it while the project is prepared too', async () => {
     const wrapper = await mountProject('draft', TWO_STATIONS)
 
-    expect({ section: wrapper.find(SECTION).exists(), reads: callsTo(TRANSPORT_LEGS_PATH) }).toEqual({ section: true, reads: 1 })
+    expect({ section: wrapper.find(SECTION).exists(), reads: flowReads() }).toEqual({ section: true, reads: { grouped: 1, quantities: 0, legs: 0 } })
   })
 
-  it('neither reads nor shows the legs of a project on one station', async () => {
+  it('neither reads the legs apart nor shows them for a project on one station', async () => {
     const wrapper = await mountProject('in_progress', ONE_STATION)
 
-    expect({ section: wrapper.find(SECTION).exists(), reads: callsTo(TRANSPORT_LEGS_PATH) }).toEqual({ section: false, reads: 0 })
+    expect({ section: wrapper.find(SECTION).exists(), reads: flowReads() }).toEqual({ section: false, reads: { grouped: 1, quantities: 0, legs: 0 } })
   })
 
   it('neither reads nor shows the legs once the project is selling', async () => {
     const wrapper = await mountProject('selling', TWO_STATIONS)
 
-    expect({ section: wrapper.find(SECTION).exists(), reads: callsTo(TRANSPORT_LEGS_PATH) }).toEqual({ section: false, reads: 0 })
+    expect({ section: wrapper.find(SECTION).exists(), reads: flowReads() }).toEqual({ section: false, reads: { grouped: 0, quantities: 1, legs: 0 } })
   })
 
   it('reads the legs again at the project events, like the flow', async () => {
     await mountProject('in_progress', TWO_STATIONS)
-    const atMount = callsTo(TRANSPORT_LEGS_PATH)
+    const atMount = callsTo(FLOW_PLAN_READS_PATH)
 
     await publish('contribution_submitted')
     await vi.advanceTimersByTimeAsync(GROUP_PROJECT_EVENT_COALESCE_MS)
     await flushPromises()
 
-    expect(callsTo(TRANSPORT_LEGS_PATH)).toBeGreaterThan(atMount)
+    expect(callsTo(FLOW_PLAN_READS_PATH)).toBeGreaterThan(atMount)
   })
 
   it('places the section below the flow block and remembers its collapse per project', async () => {
@@ -132,7 +152,7 @@ describe('transport section on the project page', () => {
     expect({ stored, afterCollapse, reopened: second.findAll(LEG).length }).toEqual({ stored: 'closed', afterCollapse: 0, reopened: 0 })
   })
 
-  it('says the legs are unknown when their read fails, and keeps the flow', async () => {
+  it('hides the section and shows the quantities error when the grouped read fails, and keeps the flow', async () => {
     route.query = {}
     const wrapper = await mountCockpitDetail({
       project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
@@ -141,6 +161,31 @@ describe('transport section on the project page', () => {
       transportLegs: new Error('Server error'),
     })
 
-    expect({ unknown: wrapper.find('[data-testid="transport-legs-unknown"]').exists(), empty: wrapper.find('[data-testid="transport-legs-empty"]').exists(), flow: wrapper.find(FLOW_TOGGLE).exists() }).toEqual({ unknown: true, empty: false, flow: true })
+    const quantitiesError = wrapper.find('[data-testid="flow-quantities-error"]')
+    expect({
+      section: wrapper.find(SECTION).exists(),
+      quantitiesError: quantitiesError.exists() ? quantitiesError.text() : null,
+      flow: wrapper.find(FLOW_TOGGLE).exists(),
+    }).toEqual({ section: false, quantitiesError: expect.stringContaining('Server error'), flow: true })
+  })
+
+  it('ignores a grouped read answering after a more recent one', async () => {
+    route.query = {}
+    let pending: Array<(answer: unknown) => void> = []
+    const wrapper = await mountCockpitDetail({
+      project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
+      cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+    }, 'en', () => {
+      pending = holdGroupedReads()
+    })
+
+    await publish('station_transfer_changed')
+    expect(pending).toHaveLength(2)
+    pending[1](groupedAnswer([transportLeg()]))
+    await flushPromises()
+    pending[0](groupedAnswer([]))
+    await flushPromises()
+
+    expect(wrapper.findAll(LEG)).toHaveLength(1)
   })
 })

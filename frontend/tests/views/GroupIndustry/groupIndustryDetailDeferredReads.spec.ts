@@ -11,6 +11,7 @@ import {
   COCKPIT_PATH,
   cockpitOf,
   DISTRIBUTION_PATH,
+  FLOW_PLAN_READS_PATH,
   mountCockpitDetail,
   nextAction,
   nyxProject,
@@ -35,7 +36,7 @@ vi.mock(import('@/services/api'), async importOriginal => ({
 }))
 
 const OVERVIEW_PATHS = [PROJECT_PATH, COCKPIT_PATH]
-const SECONDARY_PATHS = [STATION_QUANTITIES_PATH, PLACE_ACTIONS_PATH, SALES_PATH, DISTRIBUTION_PATH, TRANSPORT_LEGS_PATH, SELL_FORECAST_PATH]
+const SECONDARY_PATHS = [STATION_QUANTITIES_PATH, PLACE_ACTIONS_PATH, SALES_PATH, DISTRIBUTION_PATH, TRANSPORT_LEGS_PATH, SELL_FORECAST_PATH, FLOW_PLAN_READS_PATH]
 
 const TWO_STATIONS: TypeStationQuantities[] = [
   typeQuantities(TRITANIUM, [stationQuantity({ locationId: STATION_A_ID, stationName: 'Azbel', toBring: 0 })]),
@@ -100,6 +101,7 @@ describe('project page reads the secondary data once the overview is read', () =
       distribution: 0,
       'transport-legs': 0,
       'sell-forecast': 0,
+      'plan-reads?parts=stationQuantities,transportLegs': 0,
     })
   })
 
@@ -113,6 +115,7 @@ describe('project page reads the secondary data once the overview is read', () =
       distribution: 0,
       'transport-legs': 0,
       'sell-forecast': 0,
+      'plan-reads?parts=stationQuantities,transportLegs': 0,
     })
   })
 
@@ -123,12 +126,13 @@ describe('project page reads the secondary data once the overview is read', () =
     await flushPromises()
 
     expect(callsOf(SECONDARY_PATHS)).toEqual({
-      'station-quantities': 1,
+      'station-quantities': 0,
       'place-actions': 1,
       sales: 1,
       distribution: 1,
-      'transport-legs': 1,
+      'transport-legs': 0,
       'sell-forecast': 1,
+      'plan-reads?parts=stationQuantities,transportLegs': 1,
     })
   })
 
@@ -136,19 +140,20 @@ describe('project page reads the secondary data once the overview is read', () =
     await mountInProgressProject()
 
     expect(callsOf(SECONDARY_PATHS)).toEqual({
-      'station-quantities': 1,
+      'station-quantities': 0,
       'place-actions': 1,
       sales: 1,
       distribution: 1,
-      'transport-legs': 1,
+      'transport-legs': 0,
       'sell-forecast': 1,
+      'plan-reads?parts=stationQuantities,transportLegs': 1,
     })
   })
 
   it('still reads the secondary endpoints when the cockpit read fails', async () => {
     await mountInProgressProject([], { cockpitFailure: 'cockpit unavailable' })
 
-    expect(callsOf([STATION_QUANTITIES_PATH, DISTRIBUTION_PATH])).toEqual({ 'station-quantities': 1, distribution: 1 })
+    expect(callsOf([FLOW_PLAN_READS_PATH, DISTRIBUTION_PATH])).toEqual({ 'plan-reads?parts=stationQuantities,transportLegs': 1, distribution: 1 })
   })
 
   it('reads the finances of a page opened on the finances section before the overview, and once only', async () => {
@@ -169,26 +174,26 @@ describe('project page reads the secondary data once the overview is read', () =
     await mountInProgressProject(OVERVIEW_PATHS)
 
     await publish('status_changed')
-    const beforeOverview = callsOf([STATION_QUANTITIES_PATH, TRANSPORT_LEGS_PATH])
+    const beforeOverview = callsOf([STATION_QUANTITIES_PATH, TRANSPORT_LEGS_PATH, FLOW_PLAN_READS_PATH])
     releaseHeldReads()
     await flushPromises()
 
-    expect({ beforeOverview, total: callsOf([STATION_QUANTITIES_PATH, TRANSPORT_LEGS_PATH]) }).toEqual({
-      beforeOverview: { 'station-quantities': 0, 'transport-legs': 0 },
-      total: { 'station-quantities': 1, 'transport-legs': 1 },
+    expect({ beforeOverview, total: callsOf([STATION_QUANTITIES_PATH, TRANSPORT_LEGS_PATH, FLOW_PLAN_READS_PATH]) }).toEqual({
+      beforeOverview: { 'station-quantities': 0, 'transport-legs': 0, 'plan-reads?parts=stationQuantities,transportLegs': 0 },
+      total: { 'station-quantities': 0, 'transport-legs': 0, 'plan-reads?parts=stationQuantities,transportLegs': 1 },
     })
   })
 
   it('reads the flow again after an event once the page is loaded', async () => {
     const wrapper = await mountInProgressProject()
-    const atMount = callsOf([STATION_QUANTITIES_PATH, PLACE_ACTIONS_PATH, DISTRIBUTION_PATH])
+    const atMount = callsOf([FLOW_PLAN_READS_PATH, PLACE_ACTIONS_PATH, DISTRIBUTION_PATH])
 
     await publish('status_changed')
 
-    const afterEvent = callsOf([STATION_QUANTITIES_PATH, PLACE_ACTIONS_PATH, DISTRIBUTION_PATH])
+    const afterEvent = callsOf([FLOW_PLAN_READS_PATH, PLACE_ACTIONS_PATH, DISTRIBUTION_PATH])
     expect(wrapper.exists()).toBe(true)
     expect(afterEvent).toEqual({
-      'station-quantities': atMount['station-quantities'] + 1,
+      'plan-reads?parts=stationQuantities,transportLegs': atMount['plan-reads?parts=stationQuantities,transportLegs'] + 1,
       'place-actions': atMount['place-actions'] + 1,
       distribution: atMount.distribution + 1,
     })

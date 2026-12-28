@@ -5,6 +5,7 @@ import en from '@/i18n/locales/en.json'
 import fr from '@/i18n/locales/fr.json'
 import GroupIndustryDetail from '@/views/GroupIndustry/GroupIndustryDetail.vue'
 import { apiRequest } from '@/services/api'
+import { isMultiStation } from '@/views/GroupIndustry/transportSection'
 import type {
   BomItem,
   Distribution,
@@ -44,6 +45,7 @@ export const DISTRIBUTION_PATH = `${PROJECT_PATH}/distribution`
 export const PLANNING_PATH = `${PROJECT_PATH}/planning`
 export const TRANSPORT_LEGS_PATH = `${PROJECT_PATH}/transport-legs`
 export const MINERAL_PLAN_PATH = `${PROJECT_PATH}/mineral-plan`
+export const FLOW_PLAN_READS_PATH = `${PROJECT_PATH}/plan-reads?parts=stationQuantities,transportLegs`
 export const COCKPIT_RAIL = '[data-testid="cockpit-rail"]'
 export const NEXT_ACTION_CARD = '[data-testid="next-action-card"]'
 export const TAB_BAR_BUTTON = '[data-testid^="project-tab-"]'
@@ -222,6 +224,10 @@ export function answerApi({ project, bom = [], cockpit, cockpitFailure, members 
     if (endpoint === PROJECT_PATH) return project
     if (endpoint === `${PROJECT_PATH}/bom`) return bom
     if (endpoint === STATION_QUANTITIES_PATH) return stationQuantities
+    if (endpoint === FLOW_PLAN_READS_PATH) {
+      if (transportLegs instanceof Error) throw transportLegs
+      return { id: PROJECT_ID, workStations: null, sourcingDecisions: null, stationQuantities, transportLegs: isMultiStation(stationQuantities) ? transportLegs ?? [] : null, errors: {} }
+    }
     if (endpoint === PLACE_ACTIONS_PATH) return placeActions
     if (endpoint === SALES_PATH) return sales
     if (endpoint === SELL_FORECAST_PATH && sellForecast !== undefined) {

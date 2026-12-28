@@ -15,6 +15,9 @@ import {
   REACTION_RECOMMENDED_ID,
   REACTION_TYPE_ID,
   requestsOf,
+  SETUP_PARTS,
+  setupPlanReads,
+  type SetupPlanReads,
   sourcingDecisions,
 } from '../../projectSetupFixtures'
 import { bomLine, nyxProject, PROJECT_ID, PROJECT_PATH } from './projectCockpitFixtures'
@@ -36,16 +39,18 @@ vi.mock(import('@/services/api'), async importOriginal => ({
 
 const BOM_PATH = `${PROJECT_PATH}/bom`
 const WORK_STATIONS_PATH = `${PROJECT_PATH}/work-stations`
+const SETUP_READS_PATH = `${PROJECT_PATH}/plan-reads?parts=${SETUP_PARTS}`
 const COMPLETED_PROJECT_REFUSAL = 'The structure policy of a completed project cannot be changed'
 const PROJECT_PAGE = { name: 'industry-project', params: { id: PROJECT_ID } }
 
-type SetupAnswers = { project?: Partial<GroupProject>; patch?: (body: Record<string, unknown>) => unknown }
+type SetupAnswers = { project?: Partial<GroupProject>; patch?: (body: Record<string, unknown>) => unknown; planReads?: SetupPlanReads }
 
 function answerSetup(myRole: GroupMemberRole, answers: SetupAnswers = {}): void {
   vi.mocked(apiRequest).mockImplementation((async (path: string, options?: { method?: string; body?: string }) => {
     if (options?.method === 'PATCH' && answers.patch !== undefined) return answers.patch(JSON.parse(options.body ?? '{}'))
     if (options?.method !== undefined) return {}
     if (path === PROJECT_PATH) return nyxProject('draft', myRole, { blacklistTypeIds: [], ...answers.project })
+    if (path === SETUP_READS_PATH) return setupPlanReads(answers.planReads ?? { workStations: projectWorkStations(), sourcingDecisions: sourcingDecisions(1000) })
     if (path === `${PROJECT_PATH}/work-stations`) return projectWorkStations()
     if (path.startsWith(`${PROJECT_PATH}/sourcing-decisions`)) return sourcingDecisions(1000)
     if (path === BOM_PATH) {
@@ -93,8 +98,12 @@ function patchesOf(): unknown[] {
   return requestsOf(vi.mocked(apiRequest)).filter(request => request.method === 'PATCH')
 }
 
-function workStationsReads(): number {
-  return requestsOf(vi.mocked(apiRequest)).filter(request => request.method === 'GET' && request.path === WORK_STATIONS_PATH).length
+function workStationsReads(): { grouped: number; alone: number } {
+  const reads = requestsOf(vi.mocked(apiRequest)).filter(request => request.method === 'GET')
+  return {
+    grouped: reads.filter(request => request.path === SETUP_READS_PATH).length,
+    alone: reads.filter(request => request.path === WORK_STATIONS_PATH).length,
+  }
 }
 
 function navigations(): unknown[] {
@@ -172,10 +181,10 @@ describe('ProjectSetup view', () => {
     }
 
     expect({ readsBefore, afterToggle }).toEqual({
-      readsBefore: 1,
+      readsBefore: { grouped: 1, alone: 0 },
       afterToggle: {
         patches: [{ method: 'PATCH', path: PROJECT_PATH, body: { acceptsOutsideFavoriteSystem: true } }],
-        reads: 2,
+        reads: { grouped: 1, alone: 1 },
         checked: true,
         pickedRadio: [true, false],
       },
@@ -200,7 +209,7 @@ describe('ProjectSetup view', () => {
       thresholdShown: byTestId(wrapper, 'stations-policy-threshold-input').exists() ? (byTestId(wrapper, 'stations-policy-threshold-input').element as HTMLInputElement).value : 'input-absent',
     }).toEqual({
       patches: [{ method: 'PATCH', path: PROJECT_PATH, body: { minimumOutsideSaving: 20 } }],
-      reads: 2,
+      reads: { grouped: 1, alone: 1 },
       thresholdShown: '20',
     })
   })
@@ -224,8 +233,38 @@ describe('ProjectSetup view', () => {
     }).toEqual({
       error: 'The project is completed: its material list can no longer change.',
       checked: false,
-      reads: 1,
+      reads: { grouped: 1, alone: 0 },
       patches: [{ method: 'PATCH', path: PROJECT_PATH, body: { acceptsOutsideFavoriteSystem: true } }],
     })
+  })
+
+  it('shows the station part error of the grouped read in the station step and still offers the sourcing step', async () => {
+    answerSetup('owner', { planReads: { sourcingDecisions: sourcingDecisions(1000), errors: { workStations: 'No blueprint for the hull' } } })
+    const wrapper = await mountSetup()
+    const stationStep = wrapper.text()
+
+    await click(wrapper, 'setup-next')
+    await flushPromises()
+
+    expect({
+      stationError: stationStep.includes('No blueprint for the hull'),
+      sourcingShown: byTestId(wrapper, `sourcing-cell-${REACTION_TYPE_ID}-structure`).exists(),
+      errorOnSourcing: wrapper.text().includes('No blueprint for the hull'),
+    }).toEqual({ stationError: true, sourcingShown: true, errorOnSourcing: false })
+  })
+
+  it('shows the sourcing part error of the grouped read in the sourcing step only', async () => {
+    answerSetup('owner', { planReads: { workStations: projectWorkStations(), errors: { sourcingDecisions: 'No reaction for the alloy' } } })
+    const wrapper = await mountSetup()
+    const stationStep = wrapper.text()
+
+    await click(wrapper, 'setup-next')
+    await flushPromises()
+
+    expect({
+      errorOnStations: stationStep.includes('No reaction for the alloy'),
+      errorOnSourcing: wrapper.text().includes('No reaction for the alloy'),
+      sourcingShown: byTestId(wrapper, `sourcing-cell-${REACTION_TYPE_ID}-structure`).exists(),
+    }).toEqual({ errorOnStations: false, errorOnSourcing: true, sourcingShown: false })
   })
 })

@@ -454,6 +454,7 @@ trait BuildsOverviewReadGraph
             $planConfigurations,
             $this->stationQuantityCalculator(),
             new ProjectStationTransfers($transfers, new TransferLegStateCalculator(), $this->createStub(ItemVolumes::class)),
+            $this->memory,
         );
 
         $security = $this->createStub(Security::class);
