@@ -12,6 +12,9 @@ use App\Exception\EsiApiException;
 use App\Repository\CachedWalletJournalEntryRepository;
 use App\Service\ESI\EsiClient;
 use App\Service\Mercure\MercurePublisherService;
+use App\Service\MoonTax\MoonTaxAllianceResolver;
+use App\Service\Notification\NotificationDispatcher;
+use App\Service\Notification\SupportDonationNotifier;
 use App\Service\Sync\WalletJournalSyncService;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -29,11 +32,14 @@ final class WalletJournalSyncServiceTest extends TestCase
     private const int EVE_CHARACTER_ID = 2_112_500_001;
     private const int SENDER_CHARACTER_ID = 2_112_500_777;
     private const string WALLET_SCOPE = 'esi-wallet.read_character_wallet.v1';
+    private const int SUPPORT_CHARACTER_ID = 2_124_945_540;
+    private const string DONOR_NAME = 'Juno Marek';
 
     private EsiClient&MockObject $esiClient;
     private CachedWalletJournalEntryRepository&MockObject $journalRepository;
     private EntityManagerInterface&MockObject $entityManager;
     private HubInterface&MockObject $hub;
+    private NotificationDispatcher&MockObject $dispatcher;
     private WalletJournalSyncService $service;
 
     protected function setUp(): void
@@ -43,12 +49,15 @@ final class WalletJournalSyncServiceTest extends TestCase
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->hub = $this->createMock(HubInterface::class);
 
+        $this->dispatcher = $this->createMock(NotificationDispatcher::class);
+
         $this->service = new WalletJournalSyncService(
             $this->esiClient,
             $this->journalRepository,
             $this->entityManager,
             new NullLogger(),
             new MercurePublisherService($this->hub, new NullLogger()),
+            new SupportDonationNotifier($this->journalRepository, $this->dispatcher, new MoonTaxAllianceResolver($this->esiClient, new NullLogger())),
         );
     }
 
@@ -265,6 +274,151 @@ final class WalletJournalSyncServiceTest extends TestCase
         self::assertSame('completed', end($published)['status']);
     }
 
+    #[Group('issue-1899')]
+    public function testEveryNewIncomingDonationToTheSupportCharacterIsStoredAndNotifiedOnce(): void
+    {
+        $this->esiClient->method('getPaginated')->willReturn([
+            $this->donationLine(9_301, 50_000_000.0, 'for the beers', self::SENDER_CHARACTER_ID),
+            $this->donationLine(9_302, 1_500.0, null, self::SENDER_CHARACTER_ID),
+        ]);
+        $this->esiClient->method('post')->with('/universe/names/', [self::SENDER_CHARACTER_ID])->willReturn([
+            ['id' => self::SENDER_CHARACTER_ID, 'category' => 'character', 'name' => self::DONOR_NAME],
+        ]);
+        $this->journalRepository->method('findExistingEntryIds')->willReturnOnConsecutiveCalls([], [9_301, 9_302]);
+        $this->journalRepository->method('findIncomingDonationsOf')->willReturn([$this->storedDonation('2026-11-01T00:00:00Z', null)]);
+        $persisted = $this->recordPersisted();
+        $notifications = $this->recordNotifications();
+        $character = $this->supportCharacter();
+
+        $this->service->syncCharacterJournal($character);
+        $this->service->syncCharacterJournal($character);
+
+        self::assertSame(
+            [[9_301, 'for the beers', self::SENDER_CHARACTER_ID], [9_302, null, self::SENDER_CHARACTER_ID]],
+            array_map(static fn (CachedWalletJournalEntry $entry): array => [$entry->getJournalEntryId(), $entry->getReason(), $entry->getFirstPartyId()], $persisted->getArrayCopy()),
+        );
+        self::assertSame(
+            [
+                ['donation', 'success', 'Donation: 50,000,000 ISK from '.self::DONOR_NAME, 'for the beers'],
+                ['donation', 'success', 'Donation: 1,500 ISK from '.self::DONOR_NAME, ''],
+            ],
+            $notifications->getArrayCopy(),
+        );
+    }
+
+    #[Group('issue-1899')]
+    public function testTheFirstSyncStoresTheDonationsOfTheSupportCharacterWithoutNotifying(): void
+    {
+        $this->esiClient->method('getPaginated')->willReturn([$this->donationLine(9_301, 50_000_000.0, 'thanks', self::SENDER_CHARACTER_ID)]);
+        $this->journalRepository->method('findExistingEntryIds')->willReturn([]);
+        $this->journalRepository->method('findIncomingDonationsOf')->willReturn([]);
+        $persisted = $this->recordPersisted();
+        $this->dispatcher->expects(self::never())->method('dispatch');
+
+        $this->service->syncCharacterJournal($this->supportCharacter());
+
+        self::assertCount(1, $persisted);
+    }
+
+    #[Group('issue-1899')]
+    public function testAProjectPaymentStoredEarlierDoesNotReleaseABurstOfOlderDonations(): void
+    {
+        $this->esiClient->method('getPaginated')->willReturn([$this->donationLine(9_301, 50_000_000.0, 'thanks', self::SENDER_CHARACTER_ID)]);
+        $this->journalRepository->method('findExistingEntryIds')->willReturn([]);
+        $this->journalRepository->method('findIncomingDonationsOf')->willReturn([$this->storedDonation('2026-11-01T00:00:00Z', 'IP-4C81D2')]);
+        $this->dispatcher->expects(self::never())->method('dispatch');
+
+        $this->service->syncCharacterJournal($this->supportCharacter());
+    }
+
+    #[Group('issue-1899')]
+    public function testADonationDatedBeforeTheFirstStoredOneIsNotNotified(): void
+    {
+        $this->esiClient->method('getPaginated')->willReturn([$this->donationLine(9_301, 50_000_000.0, 'thanks', self::SENDER_CHARACTER_ID)]);
+        $this->journalRepository->method('findExistingEntryIds')->willReturn([]);
+        $this->journalRepository->method('findIncomingDonationsOf')->willReturn([$this->storedDonation('2026-11-20T00:00:00Z', null)]);
+        $this->dispatcher->expects(self::never())->method('dispatch');
+
+        $this->service->syncCharacterJournal($this->supportCharacter());
+    }
+
+    #[Group('issue-1899')]
+    public function testADonorWhoseNameCannotBeReadStaysExplicitlyUnknown(): void
+    {
+        $this->esiClient->method('getPaginated')->willReturn([$this->donationLine(9_301, 2_000_000.0, null, self::SENDER_CHARACTER_ID)]);
+        $this->esiClient->method('post')->willThrowException(new EsiApiException('ESI down', 503));
+        $this->journalRepository->method('findExistingEntryIds')->willReturn([]);
+        $this->journalRepository->method('findIncomingDonationsOf')->willReturn([$this->storedDonation('2026-11-01T00:00:00Z', null)]);
+        $notifications = $this->recordNotifications();
+
+        $this->service->syncCharacterJournal($this->supportCharacter());
+
+        self::assertSame([['donation', 'success', 'Donation: 2,000,000 ISK from unknown donor', '']], $notifications->getArrayCopy());
+    }
+
+    #[Group('issue-1899')]
+    public function testAnOutgoingDonationOfTheSupportCharacterIsNeitherStoredNorNotified(): void
+    {
+        $this->esiClient->method('getPaginated')->willReturn([$this->donationLine(9_301, -90_000.0, 'gift', self::SUPPORT_CHARACTER_ID)]);
+        $this->journalRepository->method('findExistingEntryIds')->willReturn([]);
+        $this->journalRepository->method('findIncomingDonationsOf')->willReturn([$this->storedDonation('2026-11-01T00:00:00Z', null)]);
+        $persisted = $this->recordPersisted();
+        $this->dispatcher->expects(self::never())->method('dispatch');
+
+        $this->service->syncCharacterJournal($this->supportCharacter());
+
+        self::assertCount(0, $persisted);
+    }
+
+    #[Group('issue-1899')]
+    public function testADonationToAnotherCharacterIsNeitherStoredNorNotified(): void
+    {
+        $this->esiClient->method('getPaginated')->willReturn([$this->donationLine(9_301, 50_000.0, 'for the beers', self::SENDER_CHARACTER_ID)]);
+        $this->journalRepository->method('findExistingEntryIds')->willReturn([]);
+        $persisted = $this->recordPersisted();
+        $this->dispatcher->expects(self::never())->method('dispatch');
+
+        $this->service->syncCharacterJournal($this->characterWithScopes([self::WALLET_SCOPE]));
+
+        self::assertCount(0, $persisted);
+    }
+
+    private function supportCharacter(): Character
+    {
+        return $this->characterWithToken((new EveToken())->setScopes([self::WALLET_SCOPE]), self::SUPPORT_CHARACTER_ID);
+    }
+
+    private function storedDonation(string $date, ?string $reason): CachedWalletJournalEntry
+    {
+        return (new CachedWalletJournalEntry())->setDate(new \DateTimeImmutable($date))->setReason($reason);
+    }
+
+    /**
+     * @return \ArrayObject<int, CachedWalletJournalEntry>
+     */
+    private function recordPersisted(): \ArrayObject
+    {
+        $persisted = new \ArrayObject();
+        $this->entityManager->method('persist')->willReturnCallback(static function (object $entry) use ($persisted): void {
+            $persisted->append($entry);
+        });
+
+        return $persisted;
+    }
+
+    /**
+     * @return \ArrayObject<int, array{string, string, string, string}>
+     */
+    private function recordNotifications(): \ArrayObject
+    {
+        $notifications = new \ArrayObject();
+        $this->dispatcher->method('dispatch')->willReturnCallback(static function (User $user, string $category, string $level, string $title, string $message) use ($notifications): void {
+            $notifications->append([$category, $level, $title, $message]);
+        });
+
+        return $notifications;
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -316,13 +470,13 @@ final class WalletJournalSyncServiceTest extends TestCase
         return $this->characterWithToken((new EveToken())->setScopes($scopes));
     }
 
-    private function characterWithToken(?EveToken $token): Character
+    private function characterWithToken(?EveToken $token, int $eveCharacterId = self::EVE_CHARACTER_ID): Character
     {
         $user = $this->createStub(User::class);
         $user->method('getId')->willReturn(Uuid::v4());
 
         $character = $this->createStub(Character::class);
-        $character->method('getEveCharacterId')->willReturn(self::EVE_CHARACTER_ID);
+        $character->method('getEveCharacterId')->willReturn($eveCharacterId);
         $character->method('getEveToken')->willReturn($token);
         $character->method('getName')->willReturn('Aria Solberg');
         $character->method('getUser')->willReturn($user);

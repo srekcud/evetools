@@ -77,6 +77,22 @@ class CachedWalletJournalEntryRepository extends ServiceEntityRepository
     /**
      * @return list<CachedWalletJournalEntry>
      */
+    public function findIncomingDonationsOf(Character $character): array
+    {
+        return array_values($this->createQueryBuilder('entry')
+            ->andWhere('entry.character = :character')
+            ->andWhere('entry.refType = :refType')
+            ->andWhere('entry.amount > 0')
+            ->setParameter('character', $character)
+            ->setParameter('refType', CachedWalletJournalEntry::PLAYER_DONATION)
+            ->orderBy('entry.date', 'ASC')
+            ->getQuery()
+            ->getResult());
+    }
+
+    /**
+     * @return list<CachedWalletJournalEntry>
+     */
     public function findIncomingDonationsMentioning(string $reference): array
     {
         return array_values($this->createQueryBuilder('entry')

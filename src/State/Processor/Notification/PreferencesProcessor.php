@@ -30,6 +30,7 @@ class PreferencesProcessor implements ProcessorInterface
         Notification::CATEGORY_PRICE,
         Notification::CATEGORY_MINING_OPERATION,
         Notification::CATEGORY_MOON_CHUNK,
+        Notification::CATEGORY_DONATION,
     ];
 
     private const int PLANETARY_MIN_THRESHOLD_MINUTES = 15;
