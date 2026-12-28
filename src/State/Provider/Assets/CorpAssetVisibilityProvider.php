@@ -8,17 +8,15 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Assets\CorpAssetVisibilityResource;
 use App\Constant\EveConstants;
-use App\Entity\User;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CorpAssetVisibilityRepository;
 use App\Repository\UserRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Assets\CorpVisibilityPlayers;
 use App\Service\ESI\CharacterService;
 use App\Service\ESI\CorporationDirectorAccess;
 use App\Service\ESI\CorporationService;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<CorpAssetVisibilityResource>
@@ -26,7 +24,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class CorpAssetVisibilityProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly CorpAssetVisibilityRepository $visibilityRepository,
         private readonly CachedAssetRepository $cachedAssetRepository,
         private readonly CorporationService $corporationService,
@@ -38,11 +36,7 @@ class CorpAssetVisibilityProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): CorpAssetVisibilityResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $mainCharacter = $user->getMainCharacter();
         if ($mainCharacter === null) {

@@ -12,6 +12,7 @@ use App\Entity\MiningOperation;
 use App\Entity\User;
 use App\Enum\MiningOperationStatus;
 use App\Repository\MiningOperationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningHaulerPlanReader;
 use App\Service\MiningOperation\MiningOperationAccess;
@@ -21,7 +22,6 @@ use App\Service\MiningOperation\PersistedUuid;
 use App\State\Provider\MiningOperation\MiningHaulerPlanResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
@@ -35,7 +35,7 @@ final readonly class EmptyMiningFleetHangarProcessor implements ProcessorInterfa
     private const string EMPTIED_ACTION = 'fleet_hangar_emptied';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRepository $operationRepository,
         private MiningOperationAccess $access,
         private MiningHaulerPlanReader $reader,
@@ -48,7 +48,7 @@ final readonly class EmptyMiningFleetHangarProcessor implements ProcessorInterfa
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): MiningHaulerPlanResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         $miningOperation = MiningOperationRequest::operationOf($this->operationRepository, $uriVariables['operationId']);
 

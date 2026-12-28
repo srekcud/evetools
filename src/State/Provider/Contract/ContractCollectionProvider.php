@@ -10,16 +10,14 @@ use App\ApiResource\Contract\ContractItemResource;
 use App\ApiResource\Contract\ContractListResource;
 use App\ApiResource\Contract\ContractResource;
 use App\Constant\EveConstants;
-use App\Entity\User;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\JitaMarketService;
 use App\Service\StructureMarketService;
 use Psr\Log\LoggerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<ContractListResource>
@@ -29,7 +27,7 @@ class ContractCollectionProvider implements ProviderInterface
     private const FORGE_REGION_ID = EveConstants::THE_FORGE_REGION_ID;
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EsiClient $esiClient,
         private readonly StructureMarketService $structureMarketService,
         private readonly JitaMarketService $jitaMarketService,
@@ -42,11 +40,7 @@ class ContractCollectionProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): ContractListResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $mainCharacter = $user->getMainCharacter();
         if ($mainCharacter === null) {

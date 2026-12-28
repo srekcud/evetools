@@ -8,11 +8,9 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Me\CharacterResource;
 use App\Entity\Character;
-use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\AuthenticationService;
 use App\Service\ESI\TokenManager;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<CharacterResource>
@@ -20,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class CharacterCollectionProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly TokenManager $tokenManager,
     ) {
     }
@@ -30,11 +28,7 @@ class CharacterCollectionProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $characters = array_map(
             fn (Character $c) => $this->toResource($c),

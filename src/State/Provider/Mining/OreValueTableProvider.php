@@ -10,14 +10,13 @@ use App\ApiResource\Mining\OreValueTableResource;
 use App\Entity\User;
 use App\Enum\MarketSide;
 use App\Repository\ReprocessingProfileRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningValuation\MiningValuationProfileReader;
 use App\Service\MiningValuation\MiningValuationSettings;
 use App\Service\OreValueTableService;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<OreValueTableResource>
@@ -27,7 +26,7 @@ final readonly class OreValueTableProvider implements ProviderInterface
     private const array MARKETS = [OreValueTableService::MARKET_JITA, OreValueTableService::MARKET_STRUCTURE];
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private RequestStack $requestStack,
         private OreValueTableService $oreValueTableService,
         private MiningValuationProfileReader $profileReader,
@@ -37,10 +36,7 @@ final readonly class OreValueTableProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): OreValueTableResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $request = $this->requestStack->getCurrentRequest();
         if ($request === null) {

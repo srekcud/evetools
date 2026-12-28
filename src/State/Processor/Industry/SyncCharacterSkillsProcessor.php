@@ -9,9 +9,9 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\CharacterSkillCollectionResource;
 use App\Entity\CachedCharacterSkill;
 use App\Entity\Character;
-use App\Entity\User;
 use App\Entity\EveToken;
 use App\Repository\CachedCharacterSkillRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\CharacterAttributesSynchronizer;
 use App\Service\ESI\CharacterStandingsSynchronizer;
 use App\Service\ESI\EsiClient;
@@ -20,8 +20,6 @@ use App\Service\Sync\CharacterSyncFailure;
 use App\State\Provider\Industry\IndustryResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
@@ -53,7 +51,7 @@ class SyncCharacterSkillsProcessor implements ProcessorInterface, ResetInterface
     private array $inventionSkillIds = [];
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EsiClient $esiClient,
         private readonly TokenManager $tokenManager,
         private readonly CachedCharacterSkillRepository $skillRepository,
@@ -67,11 +65,7 @@ class SyncCharacterSkillsProcessor implements ProcessorInterface, ResetInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): CharacterSkillCollectionResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $result = new CharacterSkillCollectionResource();
         $syncedCount = 0;

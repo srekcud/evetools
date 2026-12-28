@@ -9,6 +9,7 @@ use App\ApiResource\Planetary\PlanetaryPlanTemplateResource;
 use App\Entity\PlanetaryPlanTemplate;
 use App\Entity\User;
 use App\Repository\PlanetaryPlanTemplateRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Planetary\DeletePlanTemplateProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -93,7 +94,7 @@ final class DeletePlanTemplateProcessorTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($authenticated ? $this->user : null);
 
-        return new DeletePlanTemplateProcessor($security, $repository, $entityManager);
+        return new DeletePlanTemplateProcessor(new AuthenticatedUser($security), $repository, $entityManager);
     }
 
     private function resource(): PlanetaryPlanTemplateResource

@@ -7,10 +7,8 @@ namespace App\State\Provider\Industry;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\CharacterSkillCollectionResource;
-use App\Entity\User;
 use App\Repository\CachedCharacterSkillRepository;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use App\Service\Account\AuthenticatedUser;
 
 /**
  * @implements ProviderInterface<CharacterSkillCollectionResource>
@@ -18,7 +16,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class CharacterSkillCollectionProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly CachedCharacterSkillRepository $skillRepository,
         private readonly IndustryResourceMapper $mapper,
     ) {
@@ -26,11 +24,7 @@ class CharacterSkillCollectionProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): CharacterSkillCollectionResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $result = new CharacterSkillCollectionResource();
 

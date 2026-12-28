@@ -9,10 +9,9 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Admin\ChartResource;
 use App\Entity\User;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Admin\AdminService;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<ChartResource>
@@ -20,7 +19,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class ChartDataProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly AdminService $adminService,
         private readonly AdminChecker $adminChecker,
     ) {
@@ -28,11 +27,7 @@ class ChartDataProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): ChartResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $this->checkAdminAccess($user);
 

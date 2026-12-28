@@ -9,12 +9,12 @@ use ApiPlatform\State\ProcessorInterface;
 use App\Enum\MiningOperationMemberStatus;
 use App\Enum\MiningOperationStatus;
 use App\Repository\MiningOperationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningOperationAudience;
 use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\MiningOperation\PersistedUuid;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -24,7 +24,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final readonly class LeaveMiningOperationProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRepository $operationRepository,
         private EntityManagerInterface $entityManager,
         private MercurePublisherService $mercurePublisher,
@@ -33,7 +33,7 @@ final readonly class LeaveMiningOperationProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): null
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         $miningOperation = MiningOperationRequest::operationOf($this->operationRepository, $uriVariables['id']);
 

@@ -9,6 +9,7 @@ use App\ApiResource\Assets\PinnedContainerResource;
 use App\Entity\PinnedContainer;
 use App\Entity\User;
 use App\Repository\PinnedContainerRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Assets\UnpinContainerProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -61,6 +62,6 @@ final class UnpinContainerProcessorTest extends TestCase
         $repository = $this->createStub(PinnedContainerRepository::class);
         $repository->method('findByUserAndItemId')->willReturn($pin);
 
-        return new UnpinContainerProcessor($security, $entityManager, $repository);
+        return new UnpinContainerProcessor(new AuthenticatedUser($security), $entityManager, $repository);
     }
 }

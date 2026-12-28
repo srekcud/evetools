@@ -8,13 +8,11 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\BuyVsBuildResource;
 use App\Constant\EveConstants;
-use App\Entity\User;
 use App\Repository\IndustryUserSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
 use App\Service\Industry\BuyVsBuildService;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<BuyVsBuildResource>
@@ -22,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class BuyVsBuildProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly RequestStack $requestStack,
         private readonly BuyVsBuildService $buyVsBuildService,
         private readonly IndustryUserSettingsRepository $settingsRepository,
@@ -32,11 +30,7 @@ class BuyVsBuildProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): BuyVsBuildResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $request = $this->requestStack->getCurrentRequest();
         $typeId = (int) $uriVariables['typeId'];

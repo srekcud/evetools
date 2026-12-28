@@ -8,14 +8,12 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Input\Pve\AddTypeInput;
 use App\ApiResource\Pve\AmmoTypeResource;
-use App\Entity\User;
 use App\Repository\Sde\InvTypeRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<AddTypeInput, AmmoTypeResource>
@@ -23,7 +21,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class AddAmmoTypeProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly UserPveSettingsRepository $settingsRepository,
         private readonly InvTypeRepository $invTypeRepository,
         private readonly EntityManagerInterface $entityManager,
@@ -32,11 +30,7 @@ class AddAmmoTypeProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): AmmoTypeResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof AddTypeInput);
 

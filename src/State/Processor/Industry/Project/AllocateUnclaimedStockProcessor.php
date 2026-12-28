@@ -11,11 +11,11 @@ use App\ApiResource\Input\Industry\Project\AllocateUnclaimedStockInput;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
-use App\Entity\User;
 use App\Enum\ParticipantStatus;
 use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\PilotName;
 use App\Service\Industry\Project\ProjectContributionService;
 use App\Service\Industry\Project\UnclaimedStockGuard;
@@ -23,10 +23,8 @@ use App\Service\Mercure\MercurePublisherService;
 use App\Service\UuidOrNotFound;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectResourceMapper;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<AllocateUnclaimedStockInput, ProjectContributionResource>
@@ -36,7 +34,7 @@ final readonly class AllocateUnclaimedStockProcessor implements ProcessorInterfa
     private const string UNCLAIMED_STOCK_ALLOCATED_ACTION = 'unclaimed_stock_allocated';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectRepository $projectRepository,
         private IndustryProjectBomLineRepository $bomLineRepository,
         private IndustryProjectParticipantRepository $participantRepository,
@@ -50,10 +48,7 @@ final readonly class AllocateUnclaimedStockProcessor implements ProcessorInterfa
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ProjectContributionResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         \assert($data instanceof AllocateUnclaimedStockInput);
 

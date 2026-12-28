@@ -13,6 +13,7 @@ use App\Entity\IndustryProjectPurchase;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Repository\IndustryProjectPurchaseRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Industry\PurchaseDeleteProvider;
 use App\Tests\Unit\State\Processor\Industry\TracksJobsAndPurchasesOnIshtarBom;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -134,7 +135,7 @@ final class PurchaseDeleteProviderTest extends TestCase
             ),
         );
 
-        return (new PurchaseDeleteProvider($this->securityOf($user), $this->projectRepository(), $purchaseRepository, $this->accessChecker()))
+        return (new PurchaseDeleteProvider(new AuthenticatedUser($this->securityOf($user)), $this->projectRepository(), $purchaseRepository, $this->accessChecker()))
             ->provide(new Delete(), ['projectId' => $project->getId()->toRfc4122(), 'id' => $purchaseId]);
     }
 

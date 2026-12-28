@@ -14,6 +14,7 @@ use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\State\Provider\Mercure\TokenProvider;
 use App\Tests\Integration\IntegrationTestCase;
@@ -224,12 +225,11 @@ final class TokenProviderTest extends IntegrationTestCase
     private function tokenProvider(Security $security, string $adminCharacterIds = ''): TokenProvider
     {
         return new TokenProvider(
-            $security,
+            new AuthenticatedUser($security),
             self::getContainer()->get(IndustryProjectParticipantRepository::class),
             self::getContainer()->get(Authorization::class),
             new AdminChecker($adminCharacterIds),
-            'https://mercure.example.test/.well-known/mercure',
-        );
+            'https://mercure.example.test/.well-known/mercure');
     }
 
     private function securityOf(User $user): Security

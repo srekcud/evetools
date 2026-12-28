@@ -9,14 +9,12 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Input\Pve\ImportLootContractsInput;
 use App\ApiResource\Pve\ImportResultResource;
 use App\Entity\PveIncome;
-use App\Entity\User;
 use App\Enum\PveIncomeType;
 use App\Repository\PveIncomeRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Pve\OwnedCharacterId;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<ImportLootContractsInput, ImportResultResource>
@@ -24,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class ImportLootContractsProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly PveIncomeRepository $incomeRepository,
         private readonly UserPveSettingsRepository $settingsRepository,
         private readonly EntityManagerInterface $entityManager,
@@ -33,11 +31,7 @@ class ImportLootContractsProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ImportResultResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof ImportLootContractsInput);
 

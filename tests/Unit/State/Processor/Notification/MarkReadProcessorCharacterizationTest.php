@@ -7,6 +7,7 @@ namespace App\Tests\Unit\State\Processor\Notification;
 use ApiPlatform\Metadata\Patch;
 use App\Entity\User;
 use App\Repository\NotificationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Notification\MarkReadProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -54,6 +55,6 @@ final class MarkReadProcessorCharacterizationTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn(new User());
 
-        return new MarkReadProcessor($security, $repository, $entityManager);
+        return new MarkReadProcessor(new AuthenticatedUser($security), $repository, $entityManager);
     }
 }

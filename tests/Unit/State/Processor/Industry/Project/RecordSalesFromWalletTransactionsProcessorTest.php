@@ -14,6 +14,7 @@ use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Event\GroupProjectEventPublished;
 use App\Repository\IndustryProjectSaleRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\State\Processor\Industry\Project\RecordSaleFromWalletTransactionProcessor;
 use App\State\Processor\Industry\Project\RecordSalesFromWalletTransactionsProcessor;
@@ -81,20 +82,18 @@ final class RecordSalesFromWalletTransactionsProcessorTest extends TestCase
         $accessChecker = new ProjectAccessChecker($this->sabreBatchMemberRepository());
 
         $this->singleProcessor = new RecordSaleFromWalletTransactionProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             $accessChecker,
             $this->walletTransactionRepository(),
             $this->saleRepositoryLookingUpTheLinkedSales(),
             $entityManager,
-            $mercure,
-        );
+            $mercure);
         $this->processor = new RecordSalesFromWalletTransactionsProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             $this->singleProcessor,
-            $mercure,
-        );
+            $mercure);
     }
 
     public function testRecordingT1AndT7TogetherPublishesOneSaleRecordedUpdateSummarisingBothSales(): void

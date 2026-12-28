@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Repository\SdeBuildStateRepository;
 use App\Security\AdminCharacterLister;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Admin\AdminService;
 use App\Service\Admin\CharacterRepairLister;
 use App\Service\ESI\EsiErrorBudget;
@@ -105,7 +106,7 @@ final class AdminStatsProviderSdeBuildTest extends TestCase
         $repository->method('current')->willReturn($state);
 
         return new AdminStatsProvider(
-            $security,
+            new AuthenticatedUser($security),
             $adminService,
             new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID),
             new EsiErrorBudget(new ArrayAdapter()),
@@ -113,7 +114,6 @@ final class AdminStatsProviderSdeBuildTest extends TestCase
             $this->createStub(CharacterRepairLister::class),
             $this->createStub(AdminCharacterLister::class),
             $repository,
-            new SdeBuildStatusResolver(),
-        );
+            new SdeBuildStatusResolver());
     }
 }

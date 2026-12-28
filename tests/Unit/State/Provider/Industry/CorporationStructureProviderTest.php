@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Repository\CachedStructureRepository;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Industry\CorporationStructureProvider;
 use App\Tests\Unit\Support\StubsSdeStructureBonuses;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -48,12 +49,11 @@ class CorporationStructureProviderTest extends TestCase
         $cachedStructureRepository->method('findByStructureIds')->willReturn([]);
 
         $this->provider = new CorporationStructureProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->structureConfigRepository,
             $cachedStructureRepository,
             $this->createStub(MapSolarSystemRepository::class),
-            $this->sdeStructureBonusSummary(),
-        );
+            $this->sdeStructureBonusSummary());
     }
 
     public function testStructureDeletedByAnotherMemberIsStillListedForCurrentUser(): void

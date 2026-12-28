@@ -14,6 +14,7 @@ use App\Exception\EsiApiException;
 use App\Exception\EveAuthRequiredException;
 use App\Repository\CorpAssetVisibilityRepository;
 use App\Repository\UserRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\CharacterService;
 use App\Service\ESI\CorporationService;
 use App\State\Processor\Assets\UpdateCorpVisibilityProcessor;
@@ -60,13 +61,12 @@ class UpdateCorpVisibilityProcessorTest extends TestCase
         );
 
         $this->processor = new UpdateCorpVisibilityProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->em,
             $this->visibilityRepository,
             $this->characterService,
             $this->corporationService,
-            $this->userRepository,
-        );
+            $this->userRepository);
     }
 
     // ===========================================

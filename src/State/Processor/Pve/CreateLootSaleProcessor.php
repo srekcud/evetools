@@ -9,11 +9,9 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Input\Pve\CreateLootSaleInput;
 use App\ApiResource\Pve\LootSaleResource;
 use App\Entity\PveIncome;
-use App\Entity\User;
 use App\Enum\PveIncomeType;
+use App\Service\Account\AuthenticatedUser;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 /**
@@ -22,18 +20,14 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 class CreateLootSaleProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EntityManagerInterface $entityManager,
     ) {
     }
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): LootSaleResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof CreateLootSaleInput);
 

@@ -10,8 +10,8 @@ use App\ApiResource\Intel\IntelBridge;
 use App\Entity\AnsiblexJumpGate;
 use App\Repository\AnsiblexJumpGateRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Intel\IntelBridgeStaleness;
-use App\Service\Intel\IntelCurrentUser;
 use App\Service\Intel\ShortestJumps;
 use App\Service\Intel\UserJumpDistances;
 use Symfony\Component\Clock\ClockInterface;
@@ -22,7 +22,7 @@ use Symfony\Component\Clock\ClockInterface;
 final readonly class IntelBridgeProvider implements ProviderInterface
 {
     public function __construct(
-        private IntelCurrentUser $currentUser,
+        private AuthenticatedUser $authenticatedUser,
         private AnsiblexJumpGateRepository $gateRepository,
         private MapSolarSystemRepository $solarSystemRepository,
         private UserJumpDistances $jumpDistances,
@@ -32,7 +32,7 @@ final readonly class IntelBridgeProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): IntelBridge
     {
-        $user = $this->currentUser->get();
+        $user = $this->authenticatedUser->require();
         $originSolarSystemId = IntelQueryParameters::optionalPositiveInt(IntelQueryParameters::of($context), 'originSolarSystemId');
 
         $resource = new IntelBridge();

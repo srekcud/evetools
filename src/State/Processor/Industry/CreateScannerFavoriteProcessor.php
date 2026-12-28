@@ -9,11 +9,9 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\ScannerFavoriteResource;
 use App\ApiResource\Input\Industry\CreateScannerFavoriteInput;
 use App\Entity\IndustryScannerFavorite;
-use App\Entity\User;
 use App\Repository\IndustryScannerFavoriteRepository;
+use App\Service\Account\AuthenticatedUser;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<CreateScannerFavoriteInput, ScannerFavoriteResource>
@@ -21,7 +19,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class CreateScannerFavoriteProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryScannerFavoriteRepository $favoriteRepository,
         private readonly EntityManagerInterface $entityManager,
     ) {
@@ -29,11 +27,7 @@ class CreateScannerFavoriteProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ScannerFavoriteResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof CreateScannerFavoriteInput);
 

@@ -15,6 +15,7 @@ use App\Repository\PveIncomeRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Repository\UserLedgerSettingsRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\Service\Pve\CorpProjectContribution;
@@ -23,9 +24,7 @@ use App\Service\Pve\CorporationProjectReadError;
 use App\Service\Pve\RequestedDays;
 use App\Service\UnknownTypeName;
 use Psr\Log\LoggerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<mixed, ScanLootSalesResultResource>
@@ -33,7 +32,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class ScanLootSalesProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EsiClient $esiClient,
         private readonly TokenManager $tokenManager,
         private readonly PveIncomeRepository $incomeRepository,
@@ -48,11 +47,7 @@ class ScanLootSalesProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ScanLootSalesResultResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $request = $this->requestStack->getCurrentRequest();
         $days = RequestedDays::fromRequest($request);

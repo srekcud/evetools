@@ -10,12 +10,10 @@ use ApiPlatform\Validator\Exception\ValidationException;
 use App\ApiResource\Industry\UserSettingsResource;
 use App\ApiResource\Input\Industry\UpdateUserSettingsInput;
 use App\Entity\IndustryUserSettings;
-use App\Entity\User;
 use App\Repository\IndustryUserSettingsRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
+use App\Service\Account\AuthenticatedUser;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationList;
 
@@ -25,7 +23,7 @@ use Symfony\Component\Validator\ConstraintViolationList;
 class UpdateUserSettingsProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryUserSettingsRepository $settingsRepository,
         private readonly MapSolarSystemRepository $solarSystemRepository,
         private readonly EntityManagerInterface $entityManager,
@@ -34,11 +32,7 @@ class UpdateUserSettingsProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): UserSettingsResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof UpdateUserSettingsInput);
 

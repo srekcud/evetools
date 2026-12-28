@@ -7,10 +7,8 @@ namespace App\State\Provider\Ledger;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Ledger\LedgerSettingsResource;
-use App\Entity\User;
 use App\Repository\UserLedgerSettingsRepository;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use App\Service\Account\AuthenticatedUser;
 
 /**
  * @implements ProviderInterface<LedgerSettingsResource>
@@ -18,18 +16,14 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class LedgerSettingsProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly UserLedgerSettingsRepository $settingsRepository,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): LedgerSettingsResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $settings = $this->settingsRepository->getOrCreate($user);
 

@@ -8,19 +8,17 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\Project\ProjectContributionResource;
 use App\ApiResource\Input\EmptyInput;
-use App\Entity\User;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ProjectContributionService;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\UuidOrNotFound;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectResourceMapper;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<EmptyInput, ProjectContributionResource>
@@ -30,7 +28,7 @@ final readonly class ValueContributionAtJitaPriceProcessor implements ProcessorI
     private const string CONTRIBUTION_VALUED_ACTION = 'contribution_valued';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectRepository $projectRepository,
         private IndustryProjectContributionRepository $contributionRepository,
         private ProjectAccessChecker $accessChecker,
@@ -42,10 +40,7 @@ final readonly class ValueContributionAtJitaPriceProcessor implements ProcessorI
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ProjectContributionResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $project = $this->projectRepository->find(UuidOrNotFound::of((string) ($uriVariables['projectId'] ?? ''), 'Project not found'));
         if ($project === null) {

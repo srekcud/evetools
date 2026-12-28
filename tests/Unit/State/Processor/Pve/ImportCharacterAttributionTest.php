@@ -16,6 +16,7 @@ use App\Entity\UserPveSettings;
 use App\Repository\PveExpenseRepository;
 use App\Repository\PveIncomeRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Pve\CorpProjectContributionAccounting;
 use App\State\Processor\Pve\ImportExpensesProcessor;
 use App\State\Processor\Pve\ImportLootContractsProcessor;
@@ -82,12 +83,11 @@ final class ImportCharacterAttributionTest extends TestCase
         $input->sales = $sales;
 
         (new ImportLootSalesProcessor(
-            security: $this->security(),
+            authenticatedUser: new AuthenticatedUser($this->security()),
             incomeRepository: $incomeRepository,
             settingsRepository: $settingsRepository,
             entityManager: $this->entityManager(),
-            contributionAccounting: new CorpProjectContributionAccounting($incomeRepository, $settingsRepository),
-        ))->process($input, new Post());
+            contributionAccounting: new CorpProjectContributionAccounting($incomeRepository, $settingsRepository)))->process($input, new Post());
     }
 
     private function importLootContracts(array $contracts): void
@@ -96,11 +96,10 @@ final class ImportCharacterAttributionTest extends TestCase
         $input->contracts = $contracts;
 
         (new ImportLootContractsProcessor(
-            security: $this->security(),
+            authenticatedUser: new AuthenticatedUser($this->security()),
             incomeRepository: $this->createStub(PveIncomeRepository::class),
             settingsRepository: $this->settingsRepository(),
-            entityManager: $this->entityManager(),
-        ))->process($input, new Post());
+            entityManager: $this->entityManager()))->process($input, new Post());
     }
 
     private function importExpenses(array $expenses): void
@@ -109,11 +108,10 @@ final class ImportCharacterAttributionTest extends TestCase
         $input->expenses = $expenses;
 
         (new ImportExpensesProcessor(
-            security: $this->security(),
+            authenticatedUser: new AuthenticatedUser($this->security()),
             expenseRepository: $this->createStub(PveExpenseRepository::class),
             settingsRepository: $this->settingsRepository(),
-            entityManager: $this->entityManager(),
-        ))->process($input, new Post());
+            entityManager: $this->entityManager()))->process($input, new Post());
     }
 
     private function marketSale(array $overrides): array

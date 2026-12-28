@@ -15,6 +15,7 @@ use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\JoinRequestNotifier;
 use App\Service\Industry\Project\LineReservationService;
 use App\Service\Mercure\MercurePublisherService;
@@ -104,15 +105,14 @@ class JoinProjectProcessorTest extends TestCase
         });
 
         $this->processor = new JoinProjectProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $projectRepository,
             $memberRepository,
             new ProjectResourceMapper(),
             $this->entityManager,
             new MercurePublisherService($this->hub, new NullLogger()),
             new JoinRequestNotifier($dispatcher),
-            $lineReservations,
-        );
+            $lineReservations);
     }
 
     // --- Current behavior (guards) ---

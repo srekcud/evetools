@@ -11,6 +11,7 @@ use App\ApiResource\Planetary\PlanetaryPlanTemplateResource;
 use App\Entity\PlanetaryPlanTemplate;
 use App\Entity\User;
 use App\Repository\PlanetaryPlanTemplateRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Planetary\FollowPlanTemplateProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -163,7 +164,7 @@ final class FollowPlanTemplateProcessorTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($authenticated ? $this->user : null);
 
-        return new FollowPlanTemplateProcessor($security, $repository, $entityManager);
+        return new FollowPlanTemplateProcessor(new AuthenticatedUser($security), $repository, $entityManager);
     }
 
     private function input(mixed $followed): FollowPlanTemplateInput

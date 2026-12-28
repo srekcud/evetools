@@ -17,6 +17,7 @@ use App\Entity\User;
 use App\Repository\CachedWalletTransactionRepository;
 use App\Enum\ParticipantRole;
 use App\Repository\IndustryProjectPurchaseRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ContainerDeliveryConfirmer;
 use App\State\Processor\Industry\CreatePurchaseProcessor;
 use Doctrine\ORM\EntityManagerInterface;
@@ -353,7 +354,7 @@ final class CreatePurchaseProcessorTest extends TestCase
         });
 
         return (new CreatePurchaseProcessor(
-            $this->securityOf($user),
+            new AuthenticatedUser($this->securityOf($user)),
             $this->projectRepository(),
             $this->bomLineRepository(),
             $transactionRepository,
@@ -361,8 +362,7 @@ final class CreatePurchaseProcessorTest extends TestCase
             $this->accessChecker(),
             $entityManager,
             $this->derivedContributionService(),
-            $containerDeliveryConfirmer,
-        ))->process($input, new Post(), $this->lineUriVariables($project, $line));
+            $containerDeliveryConfirmer))->process($input, new Post(), $this->lineUriVariables($project, $line));
     }
 
     private function participantOf(User $user): IndustryProjectParticipant

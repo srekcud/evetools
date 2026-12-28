@@ -31,6 +31,7 @@ use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Memory\ReadScopeMemory;
 use App\State\Provider\Industry\Project\ProjectBomProvider;
 use App\Service\Industry\Project\ContainerStockState;
@@ -94,7 +95,7 @@ class ProjectBomProviderTest extends TestCase
         $this->memberRepository = $this->createStub(IndustryProjectParticipantRepository::class);
 
         $this->provider = new ProjectBomProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->projectRepository,
             $this->bomItemRepository,
             new ProjectAccessChecker($this->memberRepository),
@@ -103,8 +104,7 @@ class ProjectBomProviderTest extends TestCase
             $this->createStub(ProjectJobLocationResolver::class),
             $this->containerFulfillmentOf(new ProjectContainerStock('no_container_name')),
             $this->blueprintNames(),
-            $this->withoutInventionRecipes(),
-        );
+            $this->withoutInventionRecipes());
     }
 
     // ===========================================
@@ -233,7 +233,7 @@ class ProjectBomProviderTest extends TestCase
         foreach ([$member, $owner] as $viewer) {
             $security = $this->createStub(Security::class);
             $security->method('getUser')->willReturn($viewer);
-            $provider = new ProjectBomProvider($security, $this->projectRepository, $this->bomItemRepository, new ProjectAccessChecker($this->memberRepository), $this->createStub(IndustryProjectLineReservationRepository::class),
+            $provider = new ProjectBomProvider(new AuthenticatedUser($security), $this->projectRepository, $this->bomItemRepository, new ProjectAccessChecker($this->memberRepository), $this->createStub(IndustryProjectLineReservationRepository::class),
             $this->createStub(IndustryProjectContributionRepository::class), $this->createStub(ProjectJobLocationResolver::class), $this->containerFulfillmentOf(new ProjectContainerStock('no_container_name')), $this->blueprintNames(), $this->withoutInventionRecipes());
             $installersByViewer[] = $provider->provide(new GetCollection(), ['projectId' => Uuid::v4()->toString()])[0]->jobMatches[0]['characterName'];
         }
@@ -264,7 +264,7 @@ class ProjectBomProviderTest extends TestCase
         $this->bomItemRepository->method('findBy')->willReturn([$line]);
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($member);
-        $provider = new ProjectBomProvider($security, $this->projectRepository, $this->bomItemRepository, new ProjectAccessChecker($this->memberRepository), $this->createStub(IndustryProjectLineReservationRepository::class),
+        $provider = new ProjectBomProvider(new AuthenticatedUser($security), $this->projectRepository, $this->bomItemRepository, new ProjectAccessChecker($this->memberRepository), $this->createStub(IndustryProjectLineReservationRepository::class),
             $this->createStub(IndustryProjectContributionRepository::class), $this->createStub(ProjectJobLocationResolver::class), $this->containerFulfillmentOf(new ProjectContainerStock('no_container_name')), $this->blueprintNames(), $this->withoutInventionRecipes());
 
         $purchases = $provider->provide(new GetCollection(), ['projectId' => Uuid::v4()->toString()])[0]->purchases;
@@ -416,7 +416,7 @@ class ProjectBomProviderTest extends TestCase
             fn (array $criteria): array => $criteria === ['project' => $this->sabreBatch] ? [$ferox, $tritanium] : [],
         );
         $provider = new ProjectBomProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             $bomItemRepository,
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
@@ -425,8 +425,7 @@ class ProjectBomProviderTest extends TestCase
             $this->createStub(ProjectJobLocationResolver::class),
             $this->containerFulfillmentOf(new ProjectContainerStock('no_container_name')),
             $this->blueprintNames(),
-            $this->withoutInventionRecipes(),
-        );
+            $this->withoutInventionRecipes());
 
         $result = $provider->provide(new GetCollection(), ['projectId' => $this->sabreBatch->getId()->toRfc4122()]);
 
@@ -599,7 +598,7 @@ class ProjectBomProviderTest extends TestCase
         $contributions = $this->createStub(IndustryProjectContributionRepository::class);
         $contributions->method('sumClaimedMaterialQuantityByLine')->willReturn([$line->getId()->toRfc4122() => $claimed]);
         $provider = new ProjectBomProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->projectRepository,
             $this->bomItemRepository,
             new ProjectAccessChecker($this->memberRepository),
@@ -608,8 +607,7 @@ class ProjectBomProviderTest extends TestCase
             $this->createStub(ProjectJobLocationResolver::class),
             $this->containerFulfillmentOf($stock),
             $this->blueprintNames(),
-            $this->withoutInventionRecipes(),
-        );
+            $this->withoutInventionRecipes());
 
         return $provider->provide(new GetCollection(), ['projectId' => Uuid::v4()->toString()])[0];
     }
@@ -623,7 +621,7 @@ class ProjectBomProviderTest extends TestCase
         $line = $this->createBomItem(11478, 'R.A.M.- Starship Tech', $required, $contributed, null, $isJob, $isJob ? $jobGroup : null, null, null, null, null, null);
         $this->bomItemRepository->method('findBy')->willReturn([$line]);
         $provider = new ProjectBomProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->projectRepository,
             $this->bomItemRepository,
             new ProjectAccessChecker($this->memberRepository),
@@ -632,8 +630,7 @@ class ProjectBomProviderTest extends TestCase
             $this->createStub(ProjectJobLocationResolver::class),
             $this->containerFulfillmentOf($stock),
             $this->blueprintNames(),
-            $this->withoutInventionRecipes(),
-        );
+            $this->withoutInventionRecipes());
 
         return $provider->provide(new GetCollection(), ['projectId' => Uuid::v4()->toString()])[0];
     }
@@ -892,7 +889,7 @@ class ProjectBomProviderTest extends TestCase
         $contributions = $this->createStub(IndustryProjectContributionRepository::class);
         $contributions->method('sumPendingQuantityByLineAndParticipant')->willReturn($pending);
         $provider = new ProjectBomProvider(
-            $security,
+            new AuthenticatedUser($security),
             $this->projectRepository,
             $this->bomItemRepository,
             new ProjectAccessChecker($this->memberRepository),
@@ -901,8 +898,7 @@ class ProjectBomProviderTest extends TestCase
             $this->createStub(ProjectJobLocationResolver::class),
             $this->containerFulfillmentOf(new ProjectContainerStock('no_container_name')),
             $this->blueprintNames(),
-            $this->withoutInventionRecipes(),
-        );
+            $this->withoutInventionRecipes());
 
         return array_values($provider->provide(new GetCollection(), ['projectId' => Uuid::v4()->toString()]));
     }
@@ -1030,7 +1026,7 @@ class ProjectBomProviderTest extends TestCase
     private function providerExpectingCopiesFrom(InventionLineExpectedCopies $expectedCopies): ProjectBomProvider
     {
         return new ProjectBomProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->projectRepository,
             $this->bomItemRepository,
             new ProjectAccessChecker($this->memberRepository),
@@ -1039,8 +1035,7 @@ class ProjectBomProviderTest extends TestCase
             $this->createStub(ProjectJobLocationResolver::class),
             $this->containerFulfillmentOf(new ProjectContainerStock('no_container_name')),
             $this->blueprintNames(),
-            $expectedCopies,
-        );
+            $expectedCopies);
     }
 
     private function blueprintNames(): PlanningBlueprintNames
@@ -1088,7 +1083,7 @@ class ProjectBomProviderTest extends TestCase
         $grossPlan = self::planOf([self::CRYSTALLITE_ALLOY => self::intermediateOf(1_000, 0, 200, [self::reactionJobOf(self::CRYSTALLITE_ALLOY, 5)])], [self::COBALT => 500]);
         $nettedPlan = self::planOf([self::CRYSTALLITE_ALLOY => self::intermediateOf(1_000, 300, 200, [self::reactionJobOf(self::CRYSTALLITE_ALLOY, 4)])], [self::COBALT => 400]);
         $provider = new ProjectBomProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->projectRepository,
             $this->bomItemRepository,
             new ProjectAccessChecker($this->memberRepository),
@@ -1100,8 +1095,7 @@ class ProjectBomProviderTest extends TestCase
                 StockNettedLines::of([$crystalliteAlloy, $cobalt], $grossPlan, $nettedPlan),
             ),
             $this->blueprintNames(),
-            $this->withoutInventionRecipes(),
-        );
+            $this->withoutInventionRecipes());
 
         [$crystalliteAlloyLine, $cobaltLine] = $provider->provide(new GetCollection(), ['projectId' => Uuid::v4()->toString()]);
 
@@ -1136,7 +1130,7 @@ class ProjectBomProviderTest extends TestCase
         $consumptionReader->method('of')->willReturn(StartedJobConsumption::none());
         $memory = new ReadScopeMemory();
         $provider = new ProjectBomProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->projectRepository,
             $this->bomItemRepository,
             new ProjectAccessChecker($this->memberRepository),
@@ -1145,8 +1139,7 @@ class ProjectBomProviderTest extends TestCase
             $this->createStub(ProjectJobLocationResolver::class),
             new ProjectContainerFulfillment($containerService, $consumptionReader, $memory, new ProjectStockNetting($projectService, new ProjectJobMaterialNeedsLoader($projectService, $memory, $this->launchedJobNeeds()))),
             $this->blueprintNames(),
-            $this->withoutInventionRecipes(),
-        );
+            $this->withoutInventionRecipes());
 
         [$crystalliteAlloyLine, $cobaltLine] = $provider->provide(new GetCollection(), ['projectId' => Uuid::v4()->toString()]);
 
@@ -1179,7 +1172,7 @@ class ProjectBomProviderTest extends TestCase
             $this->createBomItem(11399, 'Ferox', 7, 2, null, true, 'final', 'manufacturing', null, 10, 20, 7),
         ]);
         $provider = new ProjectBomProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             $bomItemRepository,
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
@@ -1188,8 +1181,7 @@ class ProjectBomProviderTest extends TestCase
             $this->createStub(ProjectJobLocationResolver::class),
             $this->containerFulfillmentOf(new ProjectContainerStock('no_container_name')),
             $this->blueprintNames(),
-            $this->withoutInventionRecipes(),
-        );
+            $this->withoutInventionRecipes());
 
         return $this->outcomeOf(fn () => $provider->provide(new GetCollection(), ['projectId' => $projectId->toRfc4122()]));
     }

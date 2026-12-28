@@ -8,7 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Intel\IntelPilotCard;
 use App\Exception\EsiApiException;
-use App\Service\Intel\IntelCurrentUser;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Intel\IntelPilotCardReader;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -21,14 +21,14 @@ final readonly class IntelPilotCardProvider implements ProviderInterface
     private const int BAD_GATEWAY = 502;
 
     public function __construct(
-        private IntelCurrentUser $currentUser,
+        private AuthenticatedUser $authenticatedUser,
         private IntelPilotCardReader $cardReader,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): IntelPilotCard
     {
-        $user = $this->currentUser->get();
+        $user = $this->authenticatedUser->require();
         $characterId = IntelQueryParameters::requiredPositiveInt(IntelQueryParameters::of($context), 'characterId');
 
         try {

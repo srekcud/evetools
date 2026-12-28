@@ -8,20 +8,18 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\PersonalStockContainerResource;
 use App\ApiResource\Input\Industry\DeclarePersonalStockContainerInput;
-use App\Entity\User;
 use App\Exception\ContainerDeclaredByAnotherUserException;
 use App\Exception\ContainerNamedLikeProjectContainerException;
 use App\Exception\ContainerNotVisibleException;
 use App\Exception\NotAContainerException;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Stock\PersonalStockContainerDeclarer;
 use App\Service\Industry\Stock\PersonalStockContainerReading;
 use App\Service\Industry\Stock\PersonalStockReader;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 /**
@@ -30,7 +28,7 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 final readonly class DeclarePersonalStockContainerProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private PersonalStockContainerDeclarer $declarer,
         private PersonalStockReader $personalStockReader,
         private EntityManagerInterface $entityManager,
@@ -41,10 +39,7 @@ final readonly class DeclarePersonalStockContainerProcessor implements Processor
     {
         \assert($data instanceof DeclarePersonalStockContainerInput);
 
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $itemId = $data->itemId;
         if (!\is_int($itemId)) {

@@ -7,12 +7,10 @@ namespace App\State\Provider\Planetary;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Planetary\PlanetaryStatsResource;
-use App\Entity\User;
 use App\Repository\PlanetaryColonyRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Planetary\PlanetaryExpiryThresholdResolver;
 use App\Service\Planetary\PlanetaryProductionCalculator;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<PlanetaryStatsResource>
@@ -20,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class PlanetaryStatsProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly PlanetaryColonyRepository $colonyRepository,
         private readonly PlanetaryProductionCalculator $productionCalculator,
         private readonly PlanetaryExpiryThresholdResolver $expiryThresholdResolver,
@@ -29,11 +27,7 @@ class PlanetaryStatsProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): PlanetaryStatsResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $colonies = $this->colonyRepository->findByUser($user);
         $now = new \DateTimeImmutable();

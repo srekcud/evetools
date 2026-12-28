@@ -9,6 +9,7 @@ use App\ApiResource\Input\Industry\UpdateStructureInput;
 use App\Entity\User;
 use App\Repository\CachedStructureRepository;
 use App\Repository\IndustryStructureConfigRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\ProductionStructureRigsValidator;
 use App\State\Processor\Industry\UpdateStructureProcessor;
 use App\State\Provider\Industry\IndustryResourceMapper;
@@ -32,13 +33,12 @@ final class UpdateStructureProcessorTest extends TestCase
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects($this->never())->method('flush');
         $processor = new UpdateStructureProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $structureConfigRepository,
             $this->createStub(CachedStructureRepository::class),
             $this->createStub(IndustryResourceMapper::class),
             $entityManager,
-            new ProductionStructureRigsValidator(),
-        );
+            new ProductionStructureRigsValidator());
         $input = new UpdateStructureInput();
         $input->name = 'B';
 

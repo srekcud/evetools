@@ -10,6 +10,7 @@ use App\ApiResource\MiningOperation\MiningOperationResource;
 use App\Entity\MiningOperation;
 use App\Entity\User;
 use App\Enum\MiningLedgerSnapshotKind;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningPresenceResolver;
@@ -58,13 +59,12 @@ final class EndMiningOperationProcessorTest extends TestCase
         $this->hub = $this->createMock(HubInterface::class);
         $this->dispatched = new \ArrayObject();
         $this->processor = new EndMiningOperationProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             new MiningOperationAccess(),
             $this->lifecycleWith($this->entityManager, $this->dispatched, new MockClock(self::ENDED_AT)),
             new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
-            new MercurePublisherService($this->hub, new NullLogger()),
-        );
+            new MercurePublisherService($this->hub, new NullLogger()));
     }
 
     public function testOwnerEndsTheOperationWhichWaitsForTheEndSnapshotsOfItsCharacters(): void

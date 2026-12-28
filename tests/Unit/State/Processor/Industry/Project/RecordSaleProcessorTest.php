@@ -10,6 +10,7 @@ use App\ApiResource\Input\Industry\Project\RecordSaleInput;
 use App\Entity\IndustryProjectSale;
 use App\Enum\ProjectStatus;
 use App\Enum\SaleChannel;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\State\Processor\Industry\Project\RecordSaleProcessor;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
@@ -66,12 +67,11 @@ class RecordSaleProcessorTest extends TestCase
         $this->hub = $this->createMock(HubInterface::class);
 
         $this->processor = new RecordSaleProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
             $this->entityManager,
-            new MercurePublisherService($this->hub, new NullLogger()),
-        );
+            new MercurePublisherService($this->hub, new NullLogger()));
     }
 
     public function testAdminCannotRecordASaleOnACompletedProject(): void

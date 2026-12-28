@@ -15,7 +15,7 @@ use App\Enum\MoonChunkStatus;
 use App\Repository\CorporationMiningExtractionRepository;
 use App\Repository\MoonObserverRecordRepository;
 use App\Repository\MoonTaxRefinerySettingRepository;
-use App\Service\MiningOperation\MiningOperationRequest;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MoonTax\MoonChunkRecordWindow;
 use App\Service\MoonTax\MoonTax;
 use App\Service\MoonTax\MoonTaxAllianceResolver;
@@ -25,7 +25,6 @@ use App\Service\MoonTax\MoonTaxPeriod;
 use App\Service\MoonTax\MoonTaxStatementReader;
 use App\Service\MoonTax\MoonTaxStatementView;
 use App\Service\UuidOrNotFound;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -39,7 +38,7 @@ final readonly class MoonTaxChunkMinersProvider implements ProviderInterface
     private const string CHUNK_NOT_ARRIVED_MESSAGE = 'This moon chunk has not arrived yet';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MoonTaxManagerAccess $managerAccess,
         private CorporationMiningExtractionRepository $extractionRepository,
         private MoonTaxRefinerySettingRepository $settingRepository,
@@ -55,7 +54,7 @@ final readonly class MoonTaxChunkMinersProvider implements ProviderInterface
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): MoonTaxChunkMinersResource
     {
         $corporationId = (int) $uriVariables['corporationId'];
-        $this->managerAccess->assertManages(MiningOperationRequest::userOf($this->security), $corporationId);
+        $this->managerAccess->assertManages($this->authenticatedUser->require(), $corporationId);
         $chunk = $this->chunkOf($corporationId, (string) $uriVariables['id']);
 
         $resource = new MoonTaxChunkMinersResource();

@@ -11,10 +11,8 @@ use App\ApiResource\Ansiblex\AnsiblexLocationResource;
 use App\ApiResource\Ansiblex\AnsiblexOwnerResource;
 use App\ApiResource\Ansiblex\AnsiblexResource;
 use App\Entity\AnsiblexJumpGate;
-use App\Entity\User;
 use App\Repository\AnsiblexJumpGateRepository;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use App\Service\Account\AuthenticatedUser;
 
 /**
  * @implements ProviderInterface<AnsiblexListResource>
@@ -22,18 +20,14 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class AnsiblexCollectionProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly AnsiblexJumpGateRepository $ansiblexRepository,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): AnsiblexListResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $mainCharacter = $user->getMainCharacter();
         $allianceId = $mainCharacter?->getAllianceId();

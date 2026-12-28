@@ -20,6 +20,7 @@ use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ContributorPaidPurchaseReader;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\LineReservationService;
@@ -122,7 +123,7 @@ final class AllocateUnclaimedStockProcessorTest extends TestCase
         );
 
         $this->processor = new AllocateUnclaimedStockProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $projectRepository,
             $lineRepository,
             $participantRepository,
@@ -130,8 +131,7 @@ final class AllocateUnclaimedStockProcessorTest extends TestCase
             $service,
             $this->guard,
             new ProjectResourceMapper(),
-            new MercurePublisherService($this->hub, new NullLogger()),
-        );
+            new MercurePublisherService($this->hub, new NullLogger()));
     }
 
     public function testOwnerAssignsUnclaimedStockToAParticipantAtTheLaunchPriceAndTheProjectIsNotified(): void

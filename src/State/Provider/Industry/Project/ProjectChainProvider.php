@@ -9,9 +9,9 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\Project\ProjectChainResource;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectJobMatch;
-use App\Entity\User;
 use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ChainBlueprintNames;
 use App\Service\Industry\Project\ChainSkillGaps;
 use App\Service\Industry\Project\JobInstallerName;
@@ -19,9 +19,7 @@ use App\Service\Industry\Project\ProjectChainLoader;
 use App\Service\Industry\Project\ProjectChainNode;
 use App\Service\Industry\Project\ProjectJobLocationResolver;
 use App\Service\UuidOrNotFound;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<ProjectChainResource>
@@ -29,7 +27,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 final readonly class ProjectChainProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectRepository $projectRepository,
         private IndustryProjectBomLineRepository $bomLineRepository,
         private ProjectAccessChecker $accessChecker,
@@ -42,10 +40,7 @@ final readonly class ProjectChainProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): ProjectChainResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $projectId = $uriVariables['projectId'] ?? null;
         if (null === $projectId) {

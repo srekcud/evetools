@@ -9,9 +9,8 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\MiningOperation\MiningOperationResource;
 use App\Entity\MiningOperation;
 use App\Repository\MiningOperationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
-use App\Service\MiningOperation\MiningOperationRequest;
-use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * @implements ProviderInterface<MiningOperationResource>
@@ -19,7 +18,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 final readonly class MyMiningOperationsProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRepository $operationRepository,
         private MiningOperationAccess $access,
         private MiningOperationResourceMapper $mapper,
@@ -31,7 +30,7 @@ final readonly class MyMiningOperationsProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         return array_map(
             fn (MiningOperation $mine): MiningOperationResource => $this->mapper->operationToResource(

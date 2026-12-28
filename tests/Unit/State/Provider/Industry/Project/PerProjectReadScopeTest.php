@@ -9,6 +9,7 @@ use ApiPlatform\State\ProviderInterface;
 use App\Entity\IndustryProject;
 use App\Entity\User;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Memory\ReadScopeMemory;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectPlanReadsProvider;
@@ -81,7 +82,7 @@ final class PerProjectReadScopeTest extends TestCase
         $arguments = [];
         foreach ((new \ReflectionClass($providerClass))->getConstructor()?->getParameters() ?? [] as $parameter) {
             $arguments[] = match ($type = $parameter->getType()?->getName()) {
-                Security::class => $security,
+                AuthenticatedUser::class => new AuthenticatedUser($security),
                 IndustryProjectRepository::class => $projectRepository,
                 ProjectAccessChecker::class => $accessChecker,
                 ReadScopeMemory::class => $this->memory,

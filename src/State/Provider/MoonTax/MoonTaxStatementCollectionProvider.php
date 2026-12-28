@@ -8,12 +8,11 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\MoonTax\MoonTaxStatementResource;
 use App\Enum\MoonTaxStatus;
-use App\Service\MiningOperation\MiningOperationRequest;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MoonTax\MoonTaxAllianceResolver;
 use App\Service\MoonTax\MoonTaxManagerAccess;
 use App\Service\MoonTax\MoonTaxStatementReader;
 use App\Service\MoonTax\MoonTaxStatementView;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 /**
@@ -22,7 +21,7 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 final readonly class MoonTaxStatementCollectionProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MoonTaxManagerAccess $managerAccess,
         private MoonTaxStatementReader $statementReader,
         private MoonTaxAllianceResolver $nameResolver,
@@ -36,7 +35,7 @@ final readonly class MoonTaxStatementCollectionProvider implements ProviderInter
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
         $corporationId = (int) $uriVariables['corporationId'];
-        $this->managerAccess->assertManages(MiningOperationRequest::userOf($this->security), $corporationId);
+        $this->managerAccess->assertManages($this->authenticatedUser->require(), $corporationId);
 
         $filters = $context['filters'] ?? [];
         $periodStart = $this->periodStartFilter($filters['period'] ?? null);

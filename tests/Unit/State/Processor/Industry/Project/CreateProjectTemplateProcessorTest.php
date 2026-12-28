@@ -14,6 +14,7 @@ use App\Entity\User;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Repository\IndustryProjectTemplateRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Industry\Project\CreateProjectTemplateProcessor;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\Tests\Unit\State\Provider\Industry\Project\BuildsProjectTemplates;
@@ -170,12 +171,11 @@ final class CreateProjectTemplateProcessorTest extends TestCase
         $projectRepository->method('find')->willReturn($this->hammerheadBatch);
 
         $processor = new CreateProjectTemplateProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $projectRepository,
             new ProjectAccessChecker($this->memberRepository),
             $this->templateRepository,
-            $this->entityManager,
-        );
+            $this->entityManager);
 
         return $processor->process($input, new Post());
     }

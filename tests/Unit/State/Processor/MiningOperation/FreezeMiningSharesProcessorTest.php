@@ -9,6 +9,7 @@ use App\ApiResource\Input\EmptyInput;
 use App\ApiResource\MiningOperation\MiningOperationResource;
 use App\Entity\MiningOperation;
 use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningPresenceResolver;
@@ -107,7 +108,7 @@ final class FreezeMiningSharesProcessorTest extends TestCase
         $clock = new MockClock(self::FROZEN_AT);
 
         return new FreezeMiningSharesProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             new MiningOperationAccess(),
             new MiningShareFreezer(
@@ -118,8 +119,7 @@ final class FreezeMiningSharesProcessorTest extends TestCase
             ),
             new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
             new MercurePublisherService($this->hub, $logger),
-            $this->notifierRecording(),
-        );
+            $this->notifierRecording());
     }
 
     private function actAs(User $user): void

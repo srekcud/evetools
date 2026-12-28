@@ -8,12 +8,10 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Me\SkillQueueEntryResource;
 use App\ApiResource\Me\SkillQueueResource;
-use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\Service\TypeNameResolver;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<SkillQueueResource>
@@ -21,7 +19,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class SkillQueueProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EsiClient $esiClient,
         private readonly TokenManager $tokenManager,
         private readonly TypeNameResolver $typeNameResolver,
@@ -30,11 +28,7 @@ class SkillQueueProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): SkillQueueResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $resource = new SkillQueueResource();
         $queues = [];

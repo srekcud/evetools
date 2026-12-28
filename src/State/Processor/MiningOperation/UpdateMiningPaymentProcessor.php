@@ -9,6 +9,7 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Input\MiningOperation\UpdateMiningPaymentInput;
 use App\ApiResource\MiningOperation\MiningPaymentResource;
 use App\Repository\MiningOperationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningOperationAudience;
 use App\Service\MiningOperation\MiningOperationNotifier;
@@ -16,7 +17,6 @@ use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\MiningOperation\MiningOperationSettlement;
 use App\Service\MiningOperation\PersistedUuid;
 use App\State\Provider\MiningOperation\MiningOperationResourceMapper;
-use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * @implements ProcessorInterface<UpdateMiningPaymentInput, MiningPaymentResource>
@@ -24,7 +24,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 final readonly class UpdateMiningPaymentProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRepository $operationRepository,
         private MiningOperationSettlement $settlement,
         private MiningOperationResourceMapper $mapper,
@@ -35,7 +35,7 @@ final readonly class UpdateMiningPaymentProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): MiningPaymentResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         \assert($data instanceof UpdateMiningPaymentInput);
 

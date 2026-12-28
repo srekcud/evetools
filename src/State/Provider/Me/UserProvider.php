@@ -10,10 +10,9 @@ use App\ApiResource\Me\CharacterResource;
 use App\ApiResource\Me\UserResource;
 use App\Entity\Character;
 use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\AuthenticationService;
 use App\Service\ESI\TokenManager;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<UserResource>
@@ -21,18 +20,14 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class UserProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly TokenManager $tokenManager,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): UserResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         return $this->toResource($user);
     }

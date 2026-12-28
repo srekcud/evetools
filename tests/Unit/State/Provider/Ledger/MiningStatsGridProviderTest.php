@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Entity\UserLedgerSettings;
 use App\Repository\MiningEntryRepository;
 use App\Repository\UserLedgerSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mining\MiningRevenueGridBuilder;
 use App\Service\MiningBestValueCalculator;
 use App\State\Provider\Ledger\MiningStatsGridProvider;
@@ -76,6 +77,6 @@ final class MiningStatsGridProviderTest extends TestCase
         $requestStack = new RequestStack();
         $requestStack->push($request);
 
-        return new MiningStatsGridProvider($security, new MiningRevenueGridBuilder($entryRepository, $calculator), $settingsRepository, $requestStack);
+        return new MiningStatsGridProvider(new AuthenticatedUser($security), new MiningRevenueGridBuilder($entryRepository, $calculator), $settingsRepository, $requestStack);
     }
 }

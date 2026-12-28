@@ -11,9 +11,8 @@ use App\Entity\Escalation;
 use App\Entity\User;
 use App\Enum\EscalationVisibility;
 use App\Repository\EscalationRepository;
-use Symfony\Bundle\SecurityBundle\Security;
+use App\Service\Account\AuthenticatedUser;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -22,18 +21,14 @@ use Symfony\Component\Uid\Uuid;
 class EscalationProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EscalationRepository $escalationRepository,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): EscalationResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $id = $uriVariables['id'] ?? null;
         if ($id === null) {

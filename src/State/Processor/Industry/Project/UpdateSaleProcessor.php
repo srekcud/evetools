@@ -10,17 +10,15 @@ use App\ApiResource\Industry\Project\ProjectSaleResource;
 use App\ApiResource\Input\Industry\Project\UpdateSaleInput;
 use App\Entity\Character;
 use App\Entity\IndustryProjectSale;
-use App\Entity\User;
 use App\Repository\IndustryProjectSaleRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ResolvesSaleOfProject;
 use App\Service\Industry\Project\ResolvesSellerOfUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<UpdateSaleInput, ProjectSaleResource>
@@ -31,7 +29,7 @@ final readonly class UpdateSaleProcessor implements ProcessorInterface
     use ResolvesSellerOfUser;
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectRepository $projectRepository,
         private IndustryProjectSaleRepository $saleRepository,
         private ProjectAccessChecker $accessChecker,
@@ -42,11 +40,7 @@ final readonly class UpdateSaleProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ProjectSaleResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof UpdateSaleInput);
 

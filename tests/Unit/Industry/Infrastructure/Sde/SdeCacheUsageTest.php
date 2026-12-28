@@ -12,6 +12,7 @@ use App\Industry\Infrastructure\Sde\PooledSdeReadCache;
 use App\Industry\Infrastructure\Sde\SdeCacheUsage;
 use App\Repository\SdeBuildStateRepository;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Admin\SdeCacheUsageProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -138,11 +139,10 @@ final class SdeCacheUsageTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
         $provider = new SdeCacheUsageProvider(
-            $security,
+            new AuthenticatedUser($security),
             new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID),
             $apcu,
-            new SdeCacheUsage($apcu),
-        );
+            new SdeCacheUsage($apcu));
 
         return $provider->provide(new Get());
     }

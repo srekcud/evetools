@@ -10,7 +10,6 @@ use App\ApiResource\Industry\Project\ProjectMineralPlanResource;
 use App\Constant\EveConstants;
 use App\Entity\ReprocessingProfile;
 use App\Entity\Sde\InvType;
-use App\Entity\User;
 use App\Industry\Application\MaterialToSource;
 use App\Industry\Application\OreMixPlan;
 use App\Industry\Application\OreMixPlanner;
@@ -20,6 +19,7 @@ use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Repository\ReprocessingProfileRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\MaterialsToSourceFactory;
 use App\Service\Industry\Project\MineralPlanPresenter;
@@ -27,11 +27,9 @@ use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
 use App\Service\Mining\OreFamilyYields;
 use App\Service\UuidOrNotFound;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 /**
@@ -46,7 +44,7 @@ final readonly class ProjectMineralPlanProvider implements ProviderInterface
     private const string PROFILE_LEVELS_UNKNOWN = 'profile_levels_unknown';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private RequestStack $requestStack,
         private IndustryProjectRepository $projectRepository,
         private IndustryProjectBomLineRepository $bomLineRepository,
@@ -64,10 +62,7 @@ final readonly class ProjectMineralPlanProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): ProjectMineralPlanResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $projectId = $uriVariables['projectId'] ?? null;
         if (null === $projectId) {

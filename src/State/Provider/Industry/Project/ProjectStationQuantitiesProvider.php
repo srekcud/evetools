@@ -7,17 +7,15 @@ namespace App\State\Provider\Industry\Project;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\Project\ProjectStationQuantitiesResource;
-use App\Entity\User;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ProjectStationQuantities;
 use App\Service\Industry\Project\StationQuantity;
 use App\Service\Industry\Project\TypeStationQuantities;
 use App\Service\Memory\ReadScopeMemory;
 use App\Service\UuidOrNotFound;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<ProjectStationQuantitiesResource>
@@ -25,7 +23,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 final readonly class ProjectStationQuantitiesProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectRepository $projectRepository,
         private ProjectAccessChecker $accessChecker,
         private ProjectStationQuantities $stationQuantities,
@@ -48,10 +46,7 @@ final readonly class ProjectStationQuantitiesProvider implements ProviderInterfa
      */
     private function read(array $uriVariables): array
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $project = $this->projectRepository->find(UuidOrNotFound::of($uriVariables['projectId'] ?? null, 'Project not found'));
         if (null === $project) {

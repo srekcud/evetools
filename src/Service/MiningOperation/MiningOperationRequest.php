@@ -16,10 +16,8 @@ use App\Repository\MiningOperationMemberRepository;
 use App\Repository\MiningOperationRecurrenceRepository;
 use App\Repository\MiningOperationRepository;
 use App\Service\UuidOrNotFound;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 final class MiningOperationRequest
 {
@@ -30,16 +28,6 @@ final class MiningOperationRequest
     private const string ARCHIVED_MESSAGE = 'This operation is archived';
     private const string PAYMENT_NOT_FOUND_MESSAGE = 'Payment not found';
     private const string NO_HAULER_PLAN_MESSAGE = 'An each-for-themselves operation has no hauler plan';
-
-    public static function userOf(Security $security): User
-    {
-        $user = $security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
-
-        return $user;
-    }
 
     public static function operationOf(MiningOperationRepository $repository, string $identifier): MiningOperation
     {

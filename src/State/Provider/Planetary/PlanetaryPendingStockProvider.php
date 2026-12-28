@@ -7,12 +7,10 @@ namespace App\State\Provider\Planetary;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Planetary\PlanetaryPendingStockResource;
-use App\Entity\User;
 use App\Repository\PlanetaryColonyRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Planetary\PlanetaryCustomsOfficeStockReader;
 use App\Service\Planetary\PlanetaryPendingStockCalculator;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<PlanetaryPendingStockResource>
@@ -20,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class PlanetaryPendingStockProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly PlanetaryColonyRepository $colonyRepository,
         private readonly PlanetaryPendingStockCalculator $pendingStockCalculator,
         private readonly PlanetaryCustomsOfficeStockReader $customsOfficeStockReader,
@@ -29,11 +27,7 @@ class PlanetaryPendingStockProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): PlanetaryPendingStockResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $colonies = $this->colonyRepository->findByUser($user);
         $pending = $this->pendingStockCalculator->calculate($colonies);

@@ -8,7 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Intel\IntelSolarSystem;
 use App\Repository\Sde\MapSolarSystemRepository;
-use App\Service\Intel\IntelCurrentUser;
+use App\Service\Account\AuthenticatedUser;
 
 /**
  * @implements ProviderInterface<IntelSolarSystem>
@@ -16,14 +16,14 @@ use App\Service\Intel\IntelCurrentUser;
 final readonly class IntelSolarSystemProvider implements ProviderInterface
 {
     public function __construct(
-        private IntelCurrentUser $currentUser,
+        private AuthenticatedUser $authenticatedUser,
         private MapSolarSystemRepository $solarSystemRepository,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): IntelSolarSystem
     {
-        $this->currentUser->get();
+        $this->authenticatedUser->require();
 
         $resource = new IntelSolarSystem();
         $resource->systems = $this->solarSystemRepository->findAllNames();

@@ -14,6 +14,7 @@ use App\Enum\MiningValuationForm;
 use App\Repository\MiningEntryRepository;
 use App\Repository\MiningValuationProfileRepository;
 use App\Repository\ReprocessingProfileRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningValuation\MiningProfileUnitPrices;
 use App\Service\StructureMarketService;
 use App\State\Provider\Ledger\MiningEntryCollectionProvider;
@@ -229,7 +230,7 @@ final class MiningEntryCollectionProviderTest extends TestCase
         $requestStack = new RequestStack();
         $requestStack->push(new Request($query));
 
-        return new MiningEntryCollectionProvider($security, $miningEntryRepository, $requestStack, $unitPrices);
+        return new MiningEntryCollectionProvider(new AuthenticatedUser($security), $miningEntryRepository, $requestStack, $unitPrices);
     }
 
     private function entry(User $user, string $date, int $typeId, ?string $typeName, int $quantity, float $unitPrice): MiningEntry

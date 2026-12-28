@@ -11,6 +11,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\User;
 use App\Repository\IndustryProjectParticipantRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ActionAssessor;
 use App\Service\Industry\Project\ActionQueueEntry;
 use App\Service\Industry\Project\ActionQueueSorter;
@@ -20,8 +21,6 @@ use App\Service\Industry\Project\ProjectCockpitCalculator;
 use App\Service\Industry\Project\ProjectPriceAlert;
 use App\Service\Industry\SellOrders\ProjectSellOrder;
 use App\Service\Industry\SellOrders\ProjectSellOrdersReader;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<IndustryActionResource>
@@ -34,7 +33,7 @@ class IndustryActionsProvider implements ProviderInterface
     private const string UNDERCUT_ORDER_CODE = 'undercut_sell_order';
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryProjectParticipantRepository $memberRepository,
         private readonly ProjectCockpitInputFactory $inputFactory,
         private readonly ProjectCockpitCalculator $calculator,
@@ -48,11 +47,7 @@ class IndustryActionsProvider implements ProviderInterface
     /** @return list<IndustryActionResource> */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $entries = [];
         $priceAlerts = [];

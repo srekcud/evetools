@@ -8,11 +8,9 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Pve\ExpenseResource;
 use App\Entity\PveExpense;
-use App\Entity\User;
 use App\Repository\PveExpenseRepository;
-use Symfony\Bundle\SecurityBundle\Security;
+use App\Service\Account\AuthenticatedUser;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<ExpenseResource>
@@ -20,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class ExpenseCollectionProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly PveExpenseRepository $expenseRepository,
         private readonly RequestStack $requestStack,
     ) {
@@ -31,11 +29,7 @@ class ExpenseCollectionProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $request = $this->requestStack->getCurrentRequest();
         $days = (int) ($request?->query->get('days', 30) ?? 30);

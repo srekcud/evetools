@@ -9,6 +9,7 @@ use App\Entity\Character;
 use App\Entity\IndustryProject;
 use App\Entity\User;
 use App\Repository\CharacterRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Me\CharacterActiveProjectProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -45,7 +46,7 @@ final class CharacterActiveProjectProviderTest extends TestCase
             },
         );
 
-        $this->provider = new CharacterActiveProjectProvider($security, $characterRepository);
+        $this->provider = new CharacterActiveProjectProvider(new AuthenticatedUser($security), $characterRepository);
     }
 
     public function testItReturnsTheActiveProjectIdAndNameOfTheCharacterOfTheCaller(): void

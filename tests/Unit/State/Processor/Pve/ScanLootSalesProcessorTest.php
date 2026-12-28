@@ -15,6 +15,7 @@ use App\Repository\PveIncomeRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Repository\UserLedgerSettingsRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\Service\Pve\CorpProjectContributionAccounting;
@@ -173,7 +174,7 @@ class ScanLootSalesProcessorTest extends TestCase
         $tokenManager = $this->createStub(TokenManager::class);
 
         return new ScanLootSalesProcessor(
-            security: $security,
+            authenticatedUser: new AuthenticatedUser($security),
             esiClient: $esiClient,
             tokenManager: $tokenManager,
             incomeRepository: $incomeRepository,
@@ -191,8 +192,7 @@ class ScanLootSalesProcessorTest extends TestCase
                     settingsRepository: $settingsRepository,
                 ),
             ),
-            ledgerSettingsRepository: $this->createStub(UserLedgerSettingsRepository::class),
-        );
+            ledgerSettingsRepository: $this->createStub(UserLedgerSettingsRepository::class));
     }
 
     private function createInvType(string $typeName): InvType

@@ -7,6 +7,7 @@ namespace App\Tests\Unit\State\Provider\Industry;
 use ApiPlatform\Metadata\Get;
 use App\ApiResource\Industry\SellMarketResource;
 use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\SellMarkets\ImmediateSale;
 use App\Service\Industry\SellMarkets\SellMarketComparison;
 use App\Service\Industry\SellMarkets\SellMarketComparisonResult;
@@ -198,6 +199,6 @@ final class SellMarketProviderTest extends TestCase
             static fn (int $typeId): ?string => $typeId === self::HAIL_L_TYPE_ID ? $typeName : null,
         );
 
-        return new SellMarketProvider($security, $requestStack, $comparison, $typeNameResolver, new MockClock('2026-11-05 10:30:00 UTC'));
+        return new SellMarketProvider(new AuthenticatedUser($security), $requestStack, $comparison, $typeNameResolver, new MockClock('2026-11-05 10:30:00 UTC'));
     }
 }

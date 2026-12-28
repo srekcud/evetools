@@ -8,8 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Mining\FollowedRefineryResource;
 use App\Repository\MoonRefineryFollowRepository;
-use App\Service\MiningOperation\MiningOperationRequest;
-use Symfony\Bundle\SecurityBundle\Security;
+use App\Service\Account\AuthenticatedUser;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -18,14 +17,14 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final readonly class FollowedRefineryProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MoonRefineryFollowRepository $followRepository,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): FollowedRefineryResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         $follow = $this->followRepository->findOneBy(['user' => $user, 'structureId' => (int) $uriVariables['structureId']])
             ?? throw new NotFoundHttpException('Refinery follow not found');

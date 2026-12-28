@@ -7,14 +7,12 @@ namespace App\State\Processor\Mining;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Mining\ReprocessingProfileResource;
-use App\Entity\User;
 use App\Repository\ReprocessingProfileRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mining\ReprocessingProfileRecalculator;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<mixed, ReprocessingProfileResource>
@@ -22,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 final readonly class RefreshReprocessingProfileProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private ReprocessingProfileRepository $profileRepository,
         private ReprocessingProfileRecalculator $recalculator,
         private InvTypeRepository $invTypeRepository,
@@ -32,10 +30,7 @@ final readonly class RefreshReprocessingProfileProcessor implements ProcessorInt
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ReprocessingProfileResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $profile = $this->profileRepository->findOneBy(['user' => $user])
             ?? throw new NotFoundHttpException('No reprocessing profile saved yet.');

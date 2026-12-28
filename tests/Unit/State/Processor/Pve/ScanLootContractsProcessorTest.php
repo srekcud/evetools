@@ -13,6 +13,7 @@ use App\Entity\UserPveSettings;
 use App\Repository\PveIncomeRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\State\Processor\Pve\ScanLootContractsProcessor;
@@ -54,14 +55,13 @@ class ScanLootContractsProcessorTest extends TestCase
         $requestStack->push(new Request());
 
         $this->processor = new ScanLootContractsProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->esiClient,
             $this->createStub(TokenManager::class),
             $this->incomeRepository,
             $this->settingsRepository,
             $this->invTypeRepository,
-            $requestStack,
-        );
+            $requestStack);
     }
 
     // ===========================================

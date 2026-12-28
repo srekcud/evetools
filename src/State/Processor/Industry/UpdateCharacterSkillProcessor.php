@@ -9,15 +9,13 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\CharacterSkillResource;
 use App\ApiResource\Input\Industry\UpdateCharacterSkillInput;
 use App\Entity\CachedCharacterSkill;
-use App\Entity\User;
 use App\Repository\CachedCharacterSkillRepository;
 use App\Repository\CharacterRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\UuidOrNotFound;
 use App\State\Provider\Industry\IndustryResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<UpdateCharacterSkillInput, CharacterSkillResource>
@@ -25,7 +23,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class UpdateCharacterSkillProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly CharacterRepository $characterRepository,
         private readonly CachedCharacterSkillRepository $skillRepository,
         private readonly IndustryResourceMapper $mapper,
@@ -35,11 +33,7 @@ class UpdateCharacterSkillProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): CharacterSkillResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $character = $this->characterRepository->find(UuidOrNotFound::of($uriVariables['characterId'], 'Character not found'));
 

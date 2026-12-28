@@ -7,10 +7,8 @@ namespace App\State\Processor\Industry;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Assets\SyncStatusResource;
-use App\Entity\User;
 use App\Message\SyncUserBlueprints;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use App\Service\Account\AuthenticatedUser;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
@@ -19,18 +17,14 @@ use Symfony\Component\Messenger\MessageBusInterface;
 final readonly class RefreshBlueprintsProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MessageBusInterface $messageBus,
     ) {
     }
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): SyncStatusResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $userId = $user->getId()?->toRfc4122() ?? throw new \LogicException('Cannot refresh the blueprints of a user without id');
 

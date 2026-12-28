@@ -22,6 +22,7 @@ use App\Exception\EveAuthRequiredException;
 use App\Repository\CharacterRepository;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\IndustryJobMatcher;
 use App\Service\Industry\LineMatchFailure;
 use App\Service\Industry\Project\DerivedContributionService;
@@ -724,7 +725,7 @@ final class MatchJobsProcessorTest extends TestCase
         });
 
         $processor = new MatchJobsProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $projectRepository,
             $jobMatcher,
             $jobSyncService,
@@ -733,8 +734,7 @@ final class MatchJobsProcessorTest extends TestCase
             $derivedContributionService,
             $jobActivityRecorder,
             $characterRepository,
-            $syncIsolation,
-        );
+            $syncIsolation);
 
         return $processor->process(null, new Post(), ['projectId' => $this->projectIdInUrl]);
     }

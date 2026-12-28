@@ -18,6 +18,7 @@ use App\Enum\IndustryActivityType;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Repository\CachedIndustryJobRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\IndustryJobMatcher;
 use App\Service\Industry\Project\ManualJobLinker;
 use App\State\Processor\Industry\LinkJobProcessor;
@@ -202,13 +203,12 @@ final class LinkJobProcessorTest extends TestCase
         $jobRepository->method('findByJobId')->willReturnCallback(fn (int $jobId): ?CachedIndustryJob => $this->jobs[$jobId] ?? null);
 
         return new LinkJobProcessor(
-            $this->securityOf($user),
+            new AuthenticatedUser($this->securityOf($user)),
             $this->projectRepository(),
             $this->bomLineRepository(),
             $jobRepository,
             $this->accessChecker(),
-            $this->manualJobLinker(),
-        );
+            $this->manualJobLinker());
     }
 
     private function givenJob(int $jobId, Character $installer, int $blueprintTypeId, int $runs, int $activityId = 1): void

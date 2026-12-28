@@ -8,12 +8,11 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\MiningSite\MiningSiteResource;
 use App\Repository\MiningSiteRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
-use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\MiningSite\MiningSiteCompressionReport;
 use App\Service\MiningSite\MiningSiteLedgerEtaReader;
 use App\Service\MiningSite\MiningSiteRequest;
-use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * @implements ProviderInterface<MiningSiteResource>
@@ -21,7 +20,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 final readonly class MiningSiteItemProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationAccess $access,
         private MiningSiteRepository $siteRepository,
         private MiningSiteResourceMapper $mapper,
@@ -32,7 +31,7 @@ final readonly class MiningSiteItemProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): MiningSiteResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         $site = MiningSiteRequest::siteOf($this->siteRepository, $this->access, $user, $uriVariables['id']);
         $resource = $this->mapper->siteToResource($site);

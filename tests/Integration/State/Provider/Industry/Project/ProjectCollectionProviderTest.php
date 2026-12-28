@@ -18,6 +18,7 @@ use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectParticipantRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Industry\Project\ProjectResourceMapper;
 use App\State\Provider\Industry\Project\ProjectCollectionProvider;
 use App\Tests\Integration\IntegrationTestCase;
@@ -226,11 +227,10 @@ final class ProjectCollectionProviderTest extends IntegrationTestCase
         $security->method('getUser')->willReturn($user);
 
         $provider = new ProjectCollectionProvider(
-            $security,
+            new AuthenticatedUser($security),
             self::getContainer()->get(IndustryProjectParticipantRepository::class),
             self::getContainer()->get(ProjectResourceMapper::class),
-            self::getContainer()->get(IndustryProjectContributionRepository::class),
-        );
+            self::getContainer()->get(IndustryProjectContributionRepository::class));
 
         return $provider->provide(new GetCollection());
     }

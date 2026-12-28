@@ -11,9 +11,8 @@ use App\Entity\MoonTaxRefinerySetting;
 use App\Enum\MoonTaxSyncFailure;
 use App\Repository\MoonTaxRefinerySettingRepository;
 use App\Repository\MoonTaxSyncStateRepository;
-use App\Service\MiningOperation\MiningOperationRequest;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MoonTax\MoonTaxManagerAccess;
-use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * @implements ProviderInterface<MoonTaxCorporationResource>
@@ -23,7 +22,7 @@ final readonly class MoonTaxCorporationProvider implements ProviderInterface
     private const string NEVER_SYNCED = 'never_synced';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MoonTaxManagerAccess $managerAccess,
         private MoonTaxRefinerySettingRepository $settingRepository,
         private MoonTaxSyncStateRepository $syncStateRepository,
@@ -33,7 +32,7 @@ final readonly class MoonTaxCorporationProvider implements ProviderInterface
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): MoonTaxCorporationResource
     {
         $corporationId = (int) $uriVariables['corporationId'];
-        $this->managerAccess->assertManages(MiningOperationRequest::userOf($this->security), $corporationId);
+        $this->managerAccess->assertManages($this->authenticatedUser->require(), $corporationId);
 
         $state = $this->syncStateRepository->findOneBy(['corporationId' => $corporationId]);
 

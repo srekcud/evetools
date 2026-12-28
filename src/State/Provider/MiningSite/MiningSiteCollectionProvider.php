@@ -10,10 +10,10 @@ use App\ApiResource\MiningSite\MiningSiteResource;
 use App\Entity\MiningSite;
 use App\Repository\MiningOperationRepository;
 use App\Repository\MiningSiteRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\MiningSite\MiningSiteCompressionReport;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -24,7 +24,7 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 final readonly class MiningSiteCollectionProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRepository $operationRepository,
         private MiningOperationAccess $access,
         private RequestStack $requestStack,
@@ -39,7 +39,7 @@ final readonly class MiningSiteCollectionProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         $request = $this->requestStack->getCurrentRequest();
         if ($request === null) {

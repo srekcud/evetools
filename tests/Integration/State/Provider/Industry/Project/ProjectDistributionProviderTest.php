@@ -17,6 +17,7 @@ use App\Enum\ContributionType;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ProjectDistributionService;
 use App\State\Provider\Industry\Project\ProjectDistributionProvider;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
@@ -187,11 +188,10 @@ final class ProjectDistributionProviderTest extends IntegrationTestCase
         $security->method('getUser')->willReturn($user);
 
         $provider = new ProjectDistributionProvider(
-            $security,
+            new AuthenticatedUser($security),
             self::getContainer()->get(IndustryProjectRepository::class),
             self::getContainer()->get(ProjectAccessChecker::class),
-            self::getContainer()->get(ProjectDistributionService::class),
-        );
+            self::getContainer()->get(ProjectDistributionService::class));
 
         return $provider->provide(new Get(), ['projectId' => $projectId]);
     }

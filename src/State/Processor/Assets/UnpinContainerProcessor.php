@@ -7,12 +7,10 @@ namespace App\State\Processor\Assets;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Assets\PinnedContainerResource;
-use App\Entity\User;
 use App\Repository\PinnedContainerRepository;
+use App\Service\Account\AuthenticatedUser;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<PinnedContainerResource, void>
@@ -20,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class UnpinContainerProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EntityManagerInterface $entityManager,
         private readonly PinnedContainerRepository $pinRepository,
     ) {
@@ -28,10 +26,7 @@ class UnpinContainerProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): void
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         \assert($data instanceof PinnedContainerResource);
 

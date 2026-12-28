@@ -13,6 +13,7 @@ use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\InventedProductsReader;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectT2BlueprintsToProvideProvider;
@@ -113,7 +114,7 @@ final class ProjectT2BlueprintsToProvideProviderTest extends TestCase
             self::HAIL_L => ['typeName' => 'Hail L', 'manufacturingRuns' => 9],
         ]);
 
-        $provider = new ProjectT2BlueprintsToProvideProvider($security, $projectRepository, new ProjectAccessChecker($participantRepository), $inventedProductsReader);
+        $provider = new ProjectT2BlueprintsToProvideProvider(new AuthenticatedUser($security), $projectRepository, new ProjectAccessChecker($participantRepository), $inventedProductsReader);
 
         return $provider->provide(new Get(), ['projectId' => $projectId ?? $this->project->getId()->toRfc4122()]);
     }

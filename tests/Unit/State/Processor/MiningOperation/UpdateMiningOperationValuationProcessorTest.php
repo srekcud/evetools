@@ -14,6 +14,7 @@ use App\Enum\MiningOperationMemberStatus;
 use App\Enum\MiningOperationStatus;
 use App\Enum\MiningOperationVisibility;
 use App\Enum\MiningSplitMode;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningBoostFit;
 use App\Service\MiningOperation\MiningOperationAccess;
@@ -66,7 +67,7 @@ final class UpdateMiningOperationValuationProcessorTest extends TestCase
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->hub = $this->createMock(HubInterface::class);
         $this->processor = new UpdateMiningOperationValuationProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             $this->memberRepositoryReadingOperations(),
             new MiningOperationAccess(),
@@ -75,8 +76,7 @@ final class UpdateMiningOperationValuationProcessorTest extends TestCase
             new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
             $this->entityManager,
             new MercurePublisherService($this->hub, new NullLogger()),
-            new MiningBoostFit($this->createStub(MountableCompressorCatalog::class)),
-        );
+            new MiningBoostFit($this->createStub(MountableCompressorCatalog::class)));
     }
 
     public function testOwnerChoosesTheSellSideAndCyraAsBoosterForTenPercentAndEveryParticipantIsNotified(): void

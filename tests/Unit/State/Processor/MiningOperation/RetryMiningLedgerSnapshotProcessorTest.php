@@ -13,6 +13,7 @@ use App\Enum\MiningLedgerSnapshotKind;
 use App\Enum\MiningLedgerSnapshotStatus;
 use App\Enum\MiningOperationMemberRole;
 use App\Enum\MiningOperationMemberStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\State\Processor\MiningOperation\RetryMiningLedgerSnapshotProcessor;
 use App\Tests\Unit\Service\MiningOperation\BuildsLedgerSnapshots;
@@ -59,12 +60,11 @@ final class RetryMiningLedgerSnapshotProcessorTest extends TestCase
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->dispatched = new \ArrayObject();
         $this->processor = new RetryMiningLedgerSnapshotProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             $this->operationCharacterRepositoryReadingOperations(),
             new MiningOperationAccess(),
-            $this->lifecycleWith($this->entityManager, $this->dispatched, new MockClock(self::RETRIED_AT)),
-        );
+            $this->lifecycleWith($this->entityManager, $this->dispatched, new MockClock(self::RETRIED_AT)));
     }
 
     public function testCharacterOwnerRetriesTheStartSnapshotOfItsReconnectedCharacter(): void

@@ -11,6 +11,7 @@ use App\Entity\CachedAsset;
 use App\Entity\PinnedContainer;
 use App\Entity\User;
 use App\Repository\PinnedContainerRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Assets\PinnedContainerCatalog;
 use App\Service\Assets\PinnedContainerEntry;
 use App\State\Processor\Assets\PinContainerProcessor;
@@ -95,6 +96,6 @@ final class PinContainerProcessorTest extends TestCase
             new PinnedContainerEntry((string) self::ITEM_ID, self::ITEM_ID, self::CONTAINER_NAME, 'Jita IV - Moon 4', 'Jita', 'Reactions', 3, true, null, null),
         ]);
 
-        return new PinContainerProcessor($security, $entityManager, $repository, $catalog);
+        return new PinContainerProcessor(new AuthenticatedUser($security), $entityManager, $repository, $catalog);
     }
 }

@@ -8,11 +8,9 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Market\MarketAlertResource;
 use App\Entity\MarketPriceAlert;
-use App\Entity\User;
 use App\Repository\MarketPriceAlertRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MarketAlertPriceResolver;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<MarketAlertResource>
@@ -20,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class MarketAlertCollectionProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly MarketPriceAlertRepository $alertRepository,
         private readonly MarketAlertPriceResolver $priceResolver,
     ) {
@@ -31,11 +29,7 @@ class MarketAlertCollectionProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $alerts = $this->alertRepository->findByUser($user);
 

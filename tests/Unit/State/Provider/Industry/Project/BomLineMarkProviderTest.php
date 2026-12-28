@@ -9,6 +9,7 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProject;
 use App\Entity\User;
 use App\Enum\BomLineMarkState;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Industry\Project\BomLineMarkProvider;
 use App\Tests\Unit\State\Processor\Industry\Project\MarksJobLinesOnIshtarBom;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -74,7 +75,7 @@ final class BomLineMarkProviderTest extends TestCase
 
     private function provide(User $user, IndustryProject $project, IndustryProjectBomLine $line): object
     {
-        $provider = new BomLineMarkProvider($this->securityOf($user), $this->projectRepository(), $this->bomLineRepository(), $this->accessChecker(), $this->lineMarkAccess());
+        $provider = new BomLineMarkProvider(new AuthenticatedUser($this->securityOf($user)), $this->projectRepository(), $this->bomLineRepository(), $this->accessChecker(), $this->lineMarkAccess());
 
         return $provider->provide(new Delete(), $this->lineUriVariables($project, $line));
     }

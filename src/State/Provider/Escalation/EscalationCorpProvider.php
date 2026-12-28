@@ -7,10 +7,8 @@ namespace App\State\Provider\Escalation;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Escalation\EscalationResource;
-use App\Entity\User;
 use App\Repository\EscalationRepository;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use App\Service\Account\AuthenticatedUser;
 
 /**
  * @implements ProviderInterface<EscalationResource>
@@ -18,7 +16,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class EscalationCorpProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EscalationRepository $escalationRepository,
     ) {
     }
@@ -28,11 +26,7 @@ class EscalationCorpProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $corporationId = $user->getCorporationId();
         if ($corporationId === null) {

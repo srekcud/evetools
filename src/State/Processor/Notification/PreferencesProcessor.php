@@ -9,13 +9,11 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Input\Notification\PreferencesInput;
 use App\ApiResource\Notification\NotificationPreferencesResource;
 use App\Entity\Notification;
-use App\Entity\User;
 use App\Entity\UserNotificationPreference;
 use App\Repository\UserNotificationPreferenceRepository;
+use App\Service\Account\AuthenticatedUser;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<PreferencesInput, NotificationPreferencesResource>
@@ -37,7 +35,7 @@ class PreferencesProcessor implements ProcessorInterface
     private const int PLANETARY_MAX_THRESHOLD_MINUTES = 10080;
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly UserNotificationPreferenceRepository $preferenceRepository,
         private readonly EntityManagerInterface $entityManager,
     ) {
@@ -45,11 +43,7 @@ class PreferencesProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): NotificationPreferencesResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof PreferencesInput);
 

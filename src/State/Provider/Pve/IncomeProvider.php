@@ -8,15 +8,13 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Pve\IncomeResource;
 use App\Entity\PveIncome;
-use App\Entity\User;
 use App\Enum\PveIncomeType;
 use App\Repository\PveExpenseRepository;
 use App\Repository\PveIncomeRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Pve\RequestedDays;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<IncomeResource>
@@ -24,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class IncomeProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly PveIncomeRepository $incomeRepository,
         private readonly PveExpenseRepository $expenseRepository,
         private readonly UserPveSettingsRepository $settingsRepository,
@@ -34,11 +32,7 @@ class IncomeProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): IncomeResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $request = $this->requestStack->getCurrentRequest();
         $days = RequestedDays::fromRequest($request);

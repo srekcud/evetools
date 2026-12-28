@@ -10,10 +10,10 @@ use App\ApiResource\Industry\MatchJobsResultResource;
 use App\ApiResource\Industry\ProjectJobMatchResource;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectJobMatch;
-use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\CharacterRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\IndustryJobMatcher;
 use App\Service\Industry\LineMatchFailure;
 use App\Service\Industry\Project\DerivedContributionService;
@@ -24,9 +24,7 @@ use App\Service\Sync\IndustryJobSyncService;
 use App\Service\UuidOrNotFound;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use Psr\Log\LoggerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<mixed, MatchJobsResultResource>
@@ -34,7 +32,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class MatchJobsProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryProjectRepository $projectRepository,
         private readonly IndustryJobMatcher $jobMatcher,
         private readonly IndustryJobSyncService $jobSyncService,
@@ -49,11 +47,7 @@ class MatchJobsProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): MatchJobsResultResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $projectId = UuidOrNotFound::of($uriVariables['projectId'], 'Project not found');
         $project = $this->projectRepository->find($projectId);

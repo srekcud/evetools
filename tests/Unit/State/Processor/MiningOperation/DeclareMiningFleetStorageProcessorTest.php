@@ -15,6 +15,7 @@ use App\Enum\MiningFleetStorageDelivery;
 use App\Enum\MiningOperationMemberStatus;
 use App\Enum\MiningOperationStatus;
 use App\Enum\MiningSplitMode;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningFleetStorageDeclarations;
 use App\Service\MiningOperation\MiningOperationAccess;
@@ -234,15 +235,14 @@ final class DeclareMiningFleetStorageProcessorTest extends TestCase
         $input->delivery = $delivery;
         $input->quantities = $quantities;
         $processor = new DeclareMiningFleetStorageProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             $this->memberRepositoryReadingOperations(),
             new MiningFleetStorageDeclarations($this->entityManager),
             new MiningOperationAccess(),
             $this->typeNameResolverOfSdeOres(),
             new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
-            new MercurePublisherService($this->hub, new NullLogger()),
-        );
+            new MercurePublisherService($this->hub, new NullLogger()));
 
         return $processor->process($input, new Patch(), [
             'operationId' => $this->operation->getId()->toRfc4122(),

@@ -10,12 +10,11 @@ use App\ApiResource\Market\MarketTypeDetailResource;
 use App\Entity\User;
 use App\Repository\MarketFavoriteRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\JitaMarketService;
 use App\Service\MarketHistoryService;
 use App\Service\StructureMarketService;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<MarketTypeDetailResource>
@@ -23,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class MarketTypeDetailProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly InvTypeRepository $invTypeRepository,
         private readonly JitaMarketService $jitaMarketService,
         private readonly StructureMarketService $structureMarketService,
@@ -34,11 +33,7 @@ class MarketTypeDetailProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): MarketTypeDetailResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $typeId = (int) ($uriVariables['typeId'] ?? 0);
         $invType = $this->invTypeRepository->findByTypeId($typeId);

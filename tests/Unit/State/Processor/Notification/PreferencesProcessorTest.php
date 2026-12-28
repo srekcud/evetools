@@ -10,6 +10,7 @@ use App\Entity\Notification;
 use App\Entity\User;
 use App\Entity\UserNotificationPreference;
 use App\Repository\UserNotificationPreferenceRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Notification\PreferencesProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -147,6 +148,6 @@ final class PreferencesProcessorTest extends TestCase
         $input = new PreferencesInput();
         $input->preferences = $preferences;
 
-        (new PreferencesProcessor($security, $repository, $entityManager))->process($input, new Put());
+        (new PreferencesProcessor(new AuthenticatedUser($security), $repository, $entityManager))->process($input, new Put());
     }
 }

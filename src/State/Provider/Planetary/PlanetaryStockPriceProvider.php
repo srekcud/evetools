@@ -8,12 +8,10 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Planetary\PlanetarySettingsResource;
 use App\ApiResource\Planetary\PlanetaryStockPriceResource;
-use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Planetary\PlanetaryPaidPriceCalculator;
 use App\Service\Planetary\Stock\PlanetaryStockPriceReader;
 use App\Service\Planetary\Stock\PlanetaryStockPriceRow;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<PlanetaryStockPriceResource>
@@ -21,7 +19,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 final readonly class PlanetaryStockPriceProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private PlanetaryStockPriceReader $reader,
         private int $defaultMarketStructureId,
         private string $defaultMarketStructureName,
@@ -30,10 +28,7 @@ final readonly class PlanetaryStockPriceProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): PlanetaryStockPriceResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Authentication required');
-        }
+        $user = $this->authenticatedUser->require();
 
         $settings = PlanetarySettingsResource::forUser($user, $this->defaultMarketStructureId, $this->defaultMarketStructureName);
         $report = $this->reader->read($user, $settings->hubStructureId, new \DateTimeImmutable('now', new \DateTimeZone('UTC')));

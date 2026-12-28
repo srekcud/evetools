@@ -8,7 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Intel\IntelSystemStats;
 use App\Exception\EsiApiException;
-use App\Service\Intel\IntelCurrentUser;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Intel\IntelSystemStatsReader;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
@@ -22,14 +22,14 @@ final readonly class IntelSystemStatsProvider implements ProviderInterface
     private const int BAD_GATEWAY = 502;
 
     public function __construct(
-        private IntelCurrentUser $currentUser,
+        private AuthenticatedUser $authenticatedUser,
         private IntelSystemStatsReader $statsReader,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): IntelSystemStats
     {
-        $this->currentUser->get();
+        $this->authenticatedUser->require();
         $solarSystemIds = IntelQueryParameters::positiveIntList(IntelQueryParameters::of($context), 'ids', self::MAXIMUM_SYSTEMS);
         if ([] === $solarSystemIds) {
             throw new UnprocessableEntityHttpException('The "ids" parameter is required');

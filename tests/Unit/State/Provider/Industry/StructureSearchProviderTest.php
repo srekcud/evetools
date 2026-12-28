@@ -17,6 +17,7 @@ use App\Exception\EsiApiException;
 use App\Repository\CachedStructureRepository;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\State\Provider\Industry\StructureSearchProvider;
 use Doctrine\ORM\EntityManagerInterface;
@@ -89,15 +90,14 @@ class StructureSearchProviderTest extends TestCase
         }
 
         return new StructureSearchProvider(
-            $security,
+            new AuthenticatedUser($security),
             $this->esiClient,
             $this->structureConfigRepository,
             $this->cachedStructureRepository,
             $this->solarSystemRepository,
             $this->entityManager,
             $requestStack,
-            new NullLogger(),
-        );
+            new NullLogger());
     }
 
     public function testStructureWithoutDockingAccessIsLeftOutOfACompleteResult(): void

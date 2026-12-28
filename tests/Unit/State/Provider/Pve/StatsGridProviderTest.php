@@ -10,6 +10,7 @@ use App\Entity\UserLedgerSettings;
 use App\Repository\PveExpenseRepository;
 use App\Repository\PveIncomeRepository;
 use App\Repository\UserLedgerSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Pve\PveRevenueGridBuilder;
 use App\State\Provider\Pve\StatsGridProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -115,6 +116,6 @@ final class StatsGridProviderTest extends TestCase
         $requestStack = new RequestStack();
         $requestStack->push($request);
 
-        return new StatsGridProvider($security, new PveRevenueGridBuilder($incomeRepository, $expenseRepository), $ledgerSettingsRepository, $requestStack);
+        return new StatsGridProvider(new AuthenticatedUser($security), new PveRevenueGridBuilder($incomeRepository, $expenseRepository), $ledgerSettingsRepository, $requestStack);
     }
 }

@@ -7,6 +7,7 @@ namespace App\Tests\Unit\State\Provider\UserSettings;
 use ApiPlatform\Metadata\Get;
 use App\ApiResource\UserSettings\UserSettingsResource;
 use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\UserSettings\UserSettingsProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -63,6 +64,6 @@ final class UserSettingsProviderTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
 
-        return (new UserSettingsProvider($security, self::DEFAULT_STRUCTURE_ID, self::DEFAULT_STRUCTURE_NAME))->provide(new Get());
+        return (new UserSettingsProvider(new AuthenticatedUser($security), self::DEFAULT_STRUCTURE_ID, self::DEFAULT_STRUCTURE_NAME))->provide(new Get());
     }
 }

@@ -13,6 +13,7 @@ use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Industry\Project\ProjectResourceMapper;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectProvider;
@@ -40,12 +41,11 @@ class ProjectProviderTest extends TestCase
         $memberRepository = $this->sabreBatchMemberRepository();
 
         $this->provider = new ProjectProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             $memberRepository,
             new ProjectAccessChecker($memberRepository),
-            new ProjectResourceMapper(),
-        );
+            new ProjectResourceMapper());
     }
 
     public function testAcceptedMemberFromAnotherCorporationSeesProjectWithHisRole(): void

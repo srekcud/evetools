@@ -14,6 +14,7 @@ use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\CharacterLocation;
 use App\Service\ESI\CharacterLocationReader;
 use App\Service\ESI\EsiClient;
@@ -197,7 +198,7 @@ final class PlacedActionsProviderTest extends TestCase
         $locationReader->method('read')->willReturnCallback(fn (Character $character): ?CharacterLocation => $this->location);
         $reader = new UserActionReader($this->memberRepository, [$source], new CharacterPositions($locationReader, $this->createStub(EsiClient::class)), new PlacedActionSorter(), new ReadScopeMemory());
 
-        return new PlacedActionsProvider($security, $this->projectRepository, new ProjectAccessChecker($this->memberRepository), $reader);
+        return new PlacedActionsProvider(new AuthenticatedUser($security), $this->projectRepository, new ProjectAccessChecker($this->memberRepository), $reader);
     }
 
     private function actionsOf(IndustryProject $project): array

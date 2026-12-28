@@ -11,6 +11,7 @@ use App\Entity\MiningOperationMember;
 use App\Entity\User;
 use App\Enum\MiningOperationMemberRole;
 use App\Enum\MiningOperationMemberStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningPresenceResolver;
 use App\State\Provider\MiningOperation\MiningOperationMemberCollectionProvider;
@@ -46,11 +47,10 @@ final class MiningOperationMemberCollectionProviderTest extends TestCase
         $this->joinedAt($brannMembership, '2026-11-04T08:15:00+00:00');
         $this->security = $this->createStub(Security::class);
         $this->provider = new MiningOperationMemberCollectionProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             new MiningOperationAccess(),
-            new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock('2026-11-05T20:00:00+00:00'))),
-        );
+            new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock('2026-11-05T20:00:00+00:00'))));
     }
 
     public function testOwnerListsAcceptedAndPendingMembersOwnerFirstThenByJoiningTimeWithTheirCharactersByName(): void

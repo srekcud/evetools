@@ -8,7 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Intel\IntelMap;
 use App\Repository\Sde\MapSolarSystemRepository;
-use App\Service\Intel\IntelCurrentUser;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Intel\IntelLinks;
 use App\Service\Intel\ShortestJumps;
 use App\Service\Intel\UserJumpDistances;
@@ -23,7 +23,7 @@ final readonly class IntelMapProvider implements ProviderInterface
     private const array ALLOWED_RANGES = [2, 3, 5, 8];
 
     public function __construct(
-        private IntelCurrentUser $currentUser,
+        private AuthenticatedUser $authenticatedUser,
         private UserJumpDistances $jumpDistances,
         private MapSolarSystemRepository $solarSystemRepository,
     ) {
@@ -31,7 +31,7 @@ final readonly class IntelMapProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): IntelMap
     {
-        $user = $this->currentUser->get();
+        $user = $this->authenticatedUser->require();
         $query = IntelQueryParameters::of($context);
         $originSolarSystemId = IntelQueryParameters::requiredPositiveInt($query, 'originSolarSystemId');
         $range = IntelQueryParameters::requiredPositiveInt($query, 'range');

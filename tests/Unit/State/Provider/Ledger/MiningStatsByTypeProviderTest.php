@@ -12,6 +12,7 @@ use App\Repository\UserLedgerSettingsRepository;
 use App\Enum\MarketSide;
 use App\Enum\MiningValuationForm;
 use App\Enum\MiningValuationMarket;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningBestValueCalculator;
 use App\Service\MiningValuation\ValuationSource;
 use App\State\Provider\Ledger\MiningStatsByTypeProvider;
@@ -54,7 +55,7 @@ final class MiningStatsByTypeProviderTest extends TestCase
         );
         $requestStack = new RequestStack();
         $requestStack->push(new Request());
-        $provider = new MiningStatsByTypeProvider($security, $miningEntryRepository, $settingsRepository, $miningBestValueCalculator, $requestStack);
+        $provider = new MiningStatsByTypeProvider(new AuthenticatedUser($security), $miningEntryRepository, $settingsRepository, $miningBestValueCalculator, $requestStack);
 
         $stats = $provider->provide(new Get());
 
@@ -99,7 +100,7 @@ final class MiningStatsByTypeProviderTest extends TestCase
         );
         $requestStack = new RequestStack();
         $requestStack->push(new Request());
-        $provider = new MiningStatsByTypeProvider($security, $miningEntryRepository, $settingsRepository, $miningBestValueCalculator, $requestStack);
+        $provider = new MiningStatsByTypeProvider(new AuthenticatedUser($security), $miningEntryRepository, $settingsRepository, $miningBestValueCalculator, $requestStack);
 
         $byType = $provider->provide(new Get())->byType;
 

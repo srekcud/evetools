@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Get;
 use App\Entity\Character;
 use App\Entity\User;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Admin\MessengerQueueService;
 use App\State\Provider\Admin\QueueStatusProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -39,10 +40,9 @@ class QueueStatusProviderTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($this->adminUser());
         $provider = new QueueStatusProvider(
-            $security,
+            new AuthenticatedUser($security),
             new MessengerQueueService($asyncTransport, new InMemoryTransport(), new InMemoryTransport()),
-            new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID),
-        );
+            new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID));
 
         $resource = $provider->provide(new Get());
 
@@ -68,10 +68,9 @@ class QueueStatusProviderTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($this->adminUser());
         $provider = new QueueStatusProvider(
-            $security,
+            new AuthenticatedUser($security),
             new MessengerQueueService(new InMemoryTransport(), new InMemoryTransport(), $onDemandTransport),
-            new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID),
-        );
+            new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID));
 
         $resource = $provider->provide(new Get());
 

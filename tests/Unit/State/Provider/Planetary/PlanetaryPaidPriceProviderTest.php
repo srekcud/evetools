@@ -10,6 +10,7 @@ use App\Entity\User;
 use App\Repository\CachedWalletTransactionRepository;
 use App\Repository\CharacterWalletReadingRepository;
 use App\Repository\Sde\PlanetSchematicTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Planetary\PlanetaryPaidPriceCalculator;
 use App\Service\Sync\WalletReadingStateReader;
 use App\Service\TypeNameResolver;
@@ -63,6 +64,6 @@ final class PlanetaryPaidPriceProviderTest extends TestCase
             new WalletReadingStateReader($this->createStub(CharacterWalletReadingRepository::class)),
         );
 
-        return (new PlanetaryPaidPriceProvider($security, $calculator))->provide(new Get());
+        return (new PlanetaryPaidPriceProvider(new AuthenticatedUser($security), $calculator))->provide(new Get());
     }
 }

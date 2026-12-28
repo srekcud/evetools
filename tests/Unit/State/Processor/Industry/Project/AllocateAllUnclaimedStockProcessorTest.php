@@ -18,6 +18,7 @@ use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\UnclaimedStockBulkAllocation;
 use App\Service\Industry\Project\UnclaimedStockBulkAllocator;
 use App\Service\Industry\Project\UnclaimedStockLine;
@@ -72,12 +73,11 @@ final class AllocateAllUnclaimedStockProcessorTest extends TestCase
         $this->hub = $this->createMock(HubInterface::class);
 
         $this->processor = new AllocateAllUnclaimedStockProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $projectRepository,
             new ProjectAccessChecker($this->createStub(IndustryProjectParticipantRepository::class)),
             $this->allocator,
-            new MercurePublisherService($this->hub, new NullLogger()),
-        );
+            new MercurePublisherService($this->hub, new NullLogger()));
     }
 
     public function testOwnerAssignsAllTheUnclaimedStockToAnAcceptedParticipantAndTheProjectIsNotifiedOnce(): void

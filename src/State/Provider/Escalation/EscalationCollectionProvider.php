@@ -7,11 +7,9 @@ namespace App\State\Provider\Escalation;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Escalation\EscalationResource;
-use App\Entity\User;
 use App\Repository\EscalationRepository;
-use Symfony\Bundle\SecurityBundle\Security;
+use App\Service\Account\AuthenticatedUser;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<EscalationResource>
@@ -19,7 +17,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class EscalationCollectionProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EscalationRepository $escalationRepository,
         private readonly RequestStack $requestStack,
     ) {
@@ -30,11 +28,7 @@ class EscalationCollectionProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $request = $this->requestStack->getCurrentRequest();
         $visibility = $request?->query->get('visibility');

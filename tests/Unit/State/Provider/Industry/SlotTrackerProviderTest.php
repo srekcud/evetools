@@ -14,6 +14,7 @@ use App\Repository\CachedIndustryJobRepository;
 use App\Repository\CharacterRepository;
 use App\Repository\IndustryProjectJobMatchRepository;
 use App\Repository\IndustryStockpileTargetRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\IndustryCalculationService;
 use App\Scheduler\SyncScheduler;
 use App\Service\Help\ScheduledSyncReader;
@@ -67,7 +68,7 @@ final class SlotTrackerProviderTest extends TestCase
         $openProjectSteps->method('forUser')->willReturn([]);
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($this->createStub(User::class));
-        $provider = new SlotTrackerProvider($security, new SlotTrackerService(
+        $provider = new SlotTrackerProvider(new AuthenticatedUser($security), new SlotTrackerService(
             $characterRepository,
             $jobRepository,
             $skillRepository,

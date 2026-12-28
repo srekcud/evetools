@@ -12,6 +12,7 @@ use App\Entity\CorpAssetVisibility;
 use App\Entity\User;
 use App\Repository\OwnedBlueprintRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Assets\VisibleCorporationAssetsFinder;
 use App\Service\Sync\CorporationAssetsRefreshGate;
 use App\State\Provider\Assets\AssetBlueprintAnnotator;
@@ -196,13 +197,12 @@ final class CorporationAssetsProviderTest extends IntegrationTestCase
         $requestStack->push(new Request($divisionName !== null ? ['divisionName' => $divisionName] : []));
 
         $provider = new CorporationAssetsProvider(
-            $security,
+            new AuthenticatedUser($security),
             self::getContainer()->get(VisibleCorporationAssetsFinder::class),
             self::getContainer()->get(InvTypeRepository::class),
             self::getContainer()->get(CorporationAssetsRefreshGate::class),
             $requestStack,
-            new AssetBlueprintAnnotator(self::getContainer()->get(OwnedBlueprintRepository::class)),
-        );
+            new AssetBlueprintAnnotator(self::getContainer()->get(OwnedBlueprintRepository::class)));
 
         return $provider->provide(new Get());
     }

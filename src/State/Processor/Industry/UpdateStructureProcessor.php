@@ -9,17 +9,15 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\StructureConfigResource;
 use App\ApiResource\Input\Industry\UpdateStructureInput;
 use App\Entity\IndustryStructureConfig;
-use App\Entity\User;
 use App\Repository\CachedStructureRepository;
 use App\Repository\IndustryStructureConfigRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\ProductionStructureRigsValidator;
 use App\Service\UuidOrNotFound;
 use App\State\Provider\Industry\IndustryResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<UpdateStructureInput, StructureConfigResource>
@@ -27,7 +25,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class UpdateStructureProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryStructureConfigRepository $structureConfigRepository,
         private readonly CachedStructureRepository $cachedStructureRepository,
         private readonly IndustryResourceMapper $mapper,
@@ -38,11 +36,7 @@ class UpdateStructureProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): StructureConfigResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $structure = $this->structureConfigRepository->find(UuidOrNotFound::of($uriVariables['id'], 'Structure not found'));
 

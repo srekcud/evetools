@@ -9,6 +9,7 @@ use App\ApiResource\Me\SkillQueueEntryResource;
 use App\Entity\Character;
 use App\Entity\EveToken;
 use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\Service\TypeNameResolver;
@@ -83,11 +84,10 @@ final class SkillQueueProviderTest extends TestCase
         $tokenManager->method('getValidAccessToken')->willReturn('valid-access-token');
 
         $provider = new SkillQueueProvider(
-            $security,
+            new AuthenticatedUser($security),
             $esiClient,
             $tokenManager,
-            new TypeNameResolver($this->sdeTypeRepositoryKnowing([self::INDUSTRY_SKILL_TYPE_ID => self::INDUSTRY_SKILL_NAME])),
-        );
+            new TypeNameResolver($this->sdeTypeRepositoryKnowing([self::INDUSTRY_SKILL_TYPE_ID => self::INDUSTRY_SKILL_NAME])));
 
         $skillQueue = $provider->provide(new Get());
 

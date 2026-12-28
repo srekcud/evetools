@@ -6,6 +6,7 @@ namespace App\Tests\Unit\State\Processor\Industry\Project;
 
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Validator\Exception\ValidationException;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\CharacterActiveProject;
 use App\Service\Industry\Project\LineReservationService;
 use App\Service\Industry\Project\ProjectLaunchPriceFreezer;
@@ -1341,7 +1342,7 @@ class UpdateProjectProcessorTest extends TestCase
         );
 
         return new UpdateProjectProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $projectRepository,
             $memberRepository,
             new ProjectAccessChecker($memberRepository),
@@ -1352,8 +1353,7 @@ class UpdateProjectProcessorTest extends TestCase
             new ProjectSellStructures(),
             $this->createStub(LineReservationService::class),
             $this->launchPrices,
-            $this->characterActiveProject,
-        );
+            $this->characterActiveProject);
     }
 
     private function membershipOf(User $user, ParticipantRole $role, ParticipantStatus $status = ParticipantStatus::Accepted): IndustryProjectParticipant

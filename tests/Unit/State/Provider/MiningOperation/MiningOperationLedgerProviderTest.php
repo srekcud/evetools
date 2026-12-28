@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Enum\MiningLedgerSnapshotStatus;
 use App\Enum\MiningOperationMemberRole;
 use App\Enum\MiningOperationMemberStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MinedQuantityCalculator;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\TypeNameResolver;
@@ -315,13 +316,12 @@ final class MiningOperationLedgerProviderTest extends TestCase
         $typeNameResolver->method('findName')->willReturnCallback(static fn (int $typeId): ?string => [self::SPODUMAIN => 'Spodumain', self::BISTOT => 'Bistot'][$typeId] ?? null);
 
         $provider = new MiningOperationLedgerProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             new MiningOperationAccess(),
             new MinedQuantityCalculator(),
             $this->lifecycleWith($this->createStub(EntityManagerInterface::class), new \ArrayObject(), $this->clock),
-            $typeNameResolver,
-        );
+            $typeNameResolver);
 
         return $provider->provide(new Get(), ['operationId' => $this->operation->getId()->toRfc4122()]);
     }

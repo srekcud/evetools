@@ -15,6 +15,7 @@ use App\Repository\PveExpenseRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Repository\UserLedgerSettingsRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\State\Processor\Pve\ScanContractsProcessor;
@@ -210,15 +211,14 @@ class ScanContractsProcessorTest extends TestCase
         $requestStack->push(new Request());
 
         return new ScanContractsProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $esiClient,
             $this->createStub(TokenManager::class),
             $expenseRepository,
             $settingsRepository,
             $invTypeRepository,
             $requestStack,
-            $ledgerSettingsRepository ?? $this->createStub(UserLedgerSettingsRepository::class),
-        );
+            $ledgerSettingsRepository ?? $this->createStub(UserLedgerSettingsRepository::class));
     }
 
     private function createInvType(string $typeName): InvType

@@ -9,10 +9,10 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\Project\ProjectSetupResource;
 use App\ApiResource\Input\Industry\Project\SaveProjectSetupInput;
 use App\Entity\IndustryProject;
-use App\Entity\User;
 use App\Message\ComputeProjectPlan;
 use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\IndustryBlacklistService;
 use App\Service\Industry\Project\ProjectWorkStationChoices;
 use App\Service\Industry\Project\SourcingMarketAccess;
@@ -22,11 +22,9 @@ use App\Service\UuidOrNotFound;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Messenger\Exception\ExceptionInterface as MessengerException;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -38,7 +36,7 @@ use Symfony\Component\Uid\Uuid;
 final readonly class SaveProjectSetupProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectRepository $projectRepository,
         private ProjectAccessChecker $accessChecker,
         private SourcingMarketAccess $access,
@@ -54,10 +52,7 @@ final readonly class SaveProjectSetupProcessor implements ProcessorInterface
     {
         \assert($data instanceof SaveProjectSetupInput);
 
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $project = $this->projectRepository->find(UuidOrNotFound::of($uriVariables['projectId'] ?? null, 'Project not found'));
         if (null === $project) {

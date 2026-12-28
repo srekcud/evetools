@@ -19,6 +19,7 @@ use App\Industry\Application\WeightedPrice;
 use App\Industry\Domain\Isk;
 use App\Industry\Domain\OrderBookCoverage;
 use App\Repository\IndustryProjectParticipantRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ActionAssessor;
 use App\Service\Industry\Project\ActionQueueSorter;
 use App\Service\Industry\Project\CachedProjectPriceAlertReader;
@@ -71,7 +72,7 @@ final class IndustryActionsProviderTest extends TestCase
     {
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn(null);
-        $provider = new IndustryActionsProvider($security, $this->memberRepository, new ProjectCockpitInputFactory(), new ProjectCockpitCalculator(), new ActionQueueSorter(), new ActionAssessor($this->marketPrices), $this->priceAlertReader, $this->sellOrdersReader);
+        $provider = new IndustryActionsProvider(new AuthenticatedUser($security), $this->memberRepository, new ProjectCockpitInputFactory(), new ProjectCockpitCalculator(), new ActionQueueSorter(), new ActionAssessor($this->marketPrices), $this->priceAlertReader, $this->sellOrdersReader);
 
         $this->expectException(UnauthorizedHttpException::class);
 
@@ -420,14 +421,13 @@ final class IndustryActionsProviderTest extends TestCase
     private function provide(): array
     {
         return (new IndustryActionsProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->memberRepository,
             new ProjectCockpitInputFactory(),
             new ProjectCockpitCalculator(),
             new ActionQueueSorter(),
             new ActionAssessor($this->marketPrices),
             $this->priceAlertReader,
-            $this->sellOrdersReader,
-        ))->provide(new GetCollection());
+            $this->sellOrdersReader))->provide(new GetCollection());
     }
 }

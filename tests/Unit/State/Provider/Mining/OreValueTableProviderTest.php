@@ -12,6 +12,7 @@ use App\Enum\MarketSide;
 use App\Enum\MiningValuationForm;
 use App\Enum\MiningValuationMarket;
 use App\Repository\ReprocessingProfileRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Mining\OreValueTableProvider;
 use App\Service\MiningValuation\MiningValuationProfileReader;
 use App\Tests\Unit\Service\Mining\BuildsMiningProfileUnitPrices;
@@ -192,7 +193,7 @@ final class OreValueTableProviderTest extends TestCase
 
         $this->expectException(UnauthorizedHttpException::class);
 
-        (new OreValueTableProvider($security, $requestStack, $this->createOreValueTableService([], []), $this->profileReader(null), $this->profileRepositoryWithNoProfile()))->provide(new Get());
+        (new OreValueTableProvider(new AuthenticatedUser($security), $requestStack, $this->createOreValueTableService([], []), $this->profileReader(null), $this->profileRepositoryWithNoProfile()))->provide(new Get());
     }
 
     public function testAProvideCallOutsideAnHttpRequestIsABadRequest(): void
@@ -202,7 +203,7 @@ final class OreValueTableProviderTest extends TestCase
 
         $this->expectException(BadRequestHttpException::class);
 
-        (new OreValueTableProvider($security, new RequestStack(), $this->createOreValueTableService([], []), $this->profileReader(null), $this->profileRepositoryWithNoProfile()))->provide(new Get());
+        (new OreValueTableProvider(new AuthenticatedUser($security), new RequestStack(), $this->createOreValueTableService([], []), $this->profileReader(null), $this->profileRepositoryWithNoProfile()))->provide(new Get());
     }
 
     private function profileReader(?MiningValuationProfile $profile): MiningValuationProfileReader
@@ -237,6 +238,6 @@ final class OreValueTableProviderTest extends TestCase
             ),
         );
 
-        return (new OreValueTableProvider($security, $requestStack, $oreValueTableService, $this->profileReader($profile), $reprocessingProfileRepository ?? $this->profileRepositoryWithYield(0.78)))->provide(new Get());
+        return (new OreValueTableProvider(new AuthenticatedUser($security), $requestStack, $oreValueTableService, $this->profileReader($profile), $reprocessingProfileRepository ?? $this->profileRepositoryWithYield(0.78)))->provide(new Get());
     }
 }

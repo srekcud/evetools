@@ -19,6 +19,7 @@ use App\Repository\CharacterRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Repository\CachedWalletJournalEntryRepository;
 use App\Repository\IndustryProjectSaleRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ProjectDistributionService;
 use App\State\Processor\Me\DeleteCharacterProcessor;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
@@ -113,10 +114,9 @@ final class SaleSellerCharacterRemovalTest extends IntegrationTestCase
     private function removeTheAltOfTheOwner(): void
     {
         $processor = new DeleteCharacterProcessor(
-            $this->securityOfTheOwner(),
+            new AuthenticatedUser($this->securityOfTheOwner()),
             self::getContainer()->get(CharacterRepository::class),
-            $this->em,
-        );
+            $this->em);
         $processor->process(null, new Delete(), ['id' => $this->oAltId]);
         $this->em->clear();
 
@@ -126,12 +126,11 @@ final class SaleSellerCharacterRemovalTest extends IntegrationTestCase
     private function listedSales(): array
     {
         $provider = new ProjectSaleCollectionProvider(
-            $this->securityOfTheOwner(),
+            new AuthenticatedUser($this->securityOfTheOwner()),
             self::getContainer()->get(IndustryProjectRepository::class),
             self::getContainer()->get(ProjectAccessChecker::class),
             self::getContainer()->get(IndustryProjectSaleRepository::class),
-            self::getContainer()->get(CachedWalletJournalEntryRepository::class),
-        );
+            self::getContainer()->get(CachedWalletJournalEntryRepository::class));
 
         return $provider->provide(new GetCollection(), ['projectId' => $this->projectId]);
     }

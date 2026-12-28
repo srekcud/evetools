@@ -7,16 +7,14 @@ namespace App\State\Provider\Industry;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\BatchScanResultResource;
-use App\Entity\User;
 use App\Repository\IndustryUserSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\CourierHubSettings;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
 use App\Service\Industry\AnalysisSolarSystems;
 use App\Service\Industry\BatchProfitScannerService;
 use App\Service\Industry\SellQuoteReading;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<BatchScanResultResource>
@@ -24,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class BatchScanProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly RequestStack $requestStack,
         private readonly BatchProfitScannerService $scannerService,
         private readonly IndustryUserSettingsRepository $settingsRepository,
@@ -37,11 +35,7 @@ class BatchScanProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $request = $this->requestStack->getCurrentRequest();
 

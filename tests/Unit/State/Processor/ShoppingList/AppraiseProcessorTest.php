@@ -11,6 +11,7 @@ use App\ApiResource\ShoppingList\AppraisalResultResource;
 use App\Entity\Sde\InvType;
 use App\Entity\User;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ItemParserService;
 use App\Service\JitaMarketService;
 use App\State\Processor\ShoppingList\AppraiseProcessor;
@@ -293,12 +294,11 @@ final class AppraiseProcessorTest extends TestCase
         $jitaMarketService->method('getAverageDailyVolumes')->willReturn([]);
 
         $processor = new AppraiseProcessor(
-            $security,
+            new AuthenticatedUser($security),
             new ItemParserService($invTypeRepository),
             $jitaMarketService,
             $invTypeRepository,
-            new NullLogger(),
-        );
+            new NullLogger());
 
         $input = new AppraiseInput();
         $input->text = $text;

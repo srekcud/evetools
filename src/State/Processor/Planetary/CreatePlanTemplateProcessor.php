@@ -13,9 +13,8 @@ use App\Entity\PlanetaryPlanTemplate;
 use App\Entity\User;
 use App\Repository\PlanetaryPlanTemplateRepository;
 use App\Repository\Sde\PlanetSchematicTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\All;
 use Symfony\Component\Validator\Constraints\Callback;
@@ -54,7 +53,7 @@ final readonly class CreatePlanTemplateProcessor implements ProcessorInterface
     private const string LIMIT_REACHED_MESSAGE = 'Template limit reached';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private EntityManagerInterface $entityManager,
         private PlanetaryPlanTemplateRepository $templateRepository,
         private PlanetSchematicTypeRepository $schematicTypeRepository,
@@ -64,11 +63,7 @@ final readonly class CreatePlanTemplateProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): PlanetaryPlanTemplateResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof CreatePlanTemplateInput);
 

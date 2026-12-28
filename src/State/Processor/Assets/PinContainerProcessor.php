@@ -9,14 +9,12 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Assets\PinnedContainerResource;
 use App\ApiResource\Input\Assets\PinContainerInput;
 use App\Entity\PinnedContainer;
-use App\Entity\User;
 use App\Repository\PinnedContainerRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Assets\PinnedContainerCatalog;
 use App\State\Provider\Assets\PinnedContainerResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<PinContainerInput, PinnedContainerResource>
@@ -24,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class PinContainerProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EntityManagerInterface $entityManager,
         private readonly PinnedContainerRepository $pinRepository,
         private readonly PinnedContainerCatalog $catalog,
@@ -33,10 +31,7 @@ class PinContainerProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): PinnedContainerResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         \assert($data instanceof PinContainerInput);
 

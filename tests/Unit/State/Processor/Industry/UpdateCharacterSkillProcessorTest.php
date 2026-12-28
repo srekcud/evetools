@@ -9,6 +9,7 @@ use App\ApiResource\Input\Industry\UpdateCharacterSkillInput;
 use App\Entity\User;
 use App\Repository\CachedCharacterSkillRepository;
 use App\Repository\CharacterRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Industry\UpdateCharacterSkillProcessor;
 use App\State\Provider\Industry\IndustryResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
@@ -31,12 +32,11 @@ final class UpdateCharacterSkillProcessorTest extends TestCase
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects($this->never())->method('flush');
         $processor = new UpdateCharacterSkillProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $characterRepository,
             $this->createStub(CachedCharacterSkillRepository::class),
             $this->createStub(IndustryResourceMapper::class),
-            $entityManager,
-        );
+            $entityManager);
         $input = new UpdateCharacterSkillInput();
         $input->industry = 5;
 

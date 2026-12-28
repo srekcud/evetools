@@ -9,6 +9,7 @@ use App\ApiResource\Ledger\MiningDailyStatsResource;
 use App\Entity\User;
 use App\Repository\MiningEntryRepository;
 use App\Repository\UserLedgerSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningBestValueCalculator;
 use App\State\Provider\Ledger\MiningStatsDailyProvider;
 use App\Tests\Unit\Service\Mining\BuildsMiningProfileUnitPrices;
@@ -77,14 +78,13 @@ final class MiningStatsDailyProviderTest extends TestCase
         $requestStack->push(new Request());
 
         return new MiningStatsDailyProvider(
-            $security,
+            new AuthenticatedUser($security),
             $miningEntryRepository,
             $settingsRepository,
             new MiningBestValueCalculator(
                 $miningEntryRepository,
                 $this->createMiningProfileUnitPrices(),
             ),
-            $requestStack,
-        );
+            $requestStack);
     }
 }

@@ -14,6 +14,7 @@ use App\Enum\MiningLedgerSnapshotKind;
 use App\Enum\MiningOperationMemberRole;
 use App\Enum\MiningOperationMemberStatus;
 use App\Enum\MiningOperationStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningPresenceResolver;
@@ -70,15 +71,14 @@ final class UpdateMiningOperationMemberProcessorTest extends TestCase
         $this->hub = $this->createMock(HubInterface::class);
         $this->dispatched = new \ArrayObject();
         $this->processor = new UpdateMiningOperationMemberProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             $this->memberRepositoryReadingOperations(),
             new MiningOperationAccess(),
             new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
             $this->entityManager,
             new MercurePublisherService($this->hub, new NullLogger()),
-            $this->lifecycleWith($this->entityManager, $this->dispatched, new MockClock('2026-11-05T20:13:00+00:00')),
-        );
+            $this->lifecycleWith($this->entityManager, $this->dispatched, new MockClock('2026-11-05T20:13:00+00:00')));
     }
 
     public function testOwnerAcceptsThePendingRequestOfCyraWhoBecomesTheThirdParticipant(): void

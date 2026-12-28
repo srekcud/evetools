@@ -8,9 +8,9 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\MiningOperation\MiningOperationInvitationResource;
 use App\Repository\MiningOperationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationEnrolment;
 use App\Service\MiningOperation\MiningOperationRequest;
-use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * @implements ProviderInterface<MiningOperationInvitationResource>
@@ -18,7 +18,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 final readonly class MiningOperationInvitationProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRepository $operationRepository,
         private MiningOperationEnrolment $enrolment,
         private MiningOperationResourceMapper $mapper,
@@ -27,7 +27,7 @@ final readonly class MiningOperationInvitationProvider implements ProviderInterf
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): MiningOperationInvitationResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         $miningOperation = MiningOperationRequest::operationByJoinCodeOf($this->operationRepository, $uriVariables['code']);
 

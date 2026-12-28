@@ -8,11 +8,9 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Me\CharacterLocationResource;
 use App\Entity\Character;
-use App\Entity\User;
 use App\Repository\Sde\MapSolarSystemRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\CharacterLocationReader;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<CharacterLocationResource>
@@ -20,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class CharacterLocationCollectionProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly CharacterLocationReader $locationReader,
         private readonly MapSolarSystemRepository $solarSystemRepository,
     ) {
@@ -31,11 +29,7 @@ class CharacterLocationCollectionProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         return array_map(
             fn (Character $character): CharacterLocationResource => $this->toResource($character),

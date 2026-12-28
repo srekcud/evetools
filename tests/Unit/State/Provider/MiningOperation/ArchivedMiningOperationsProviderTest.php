@@ -13,6 +13,7 @@ use App\Enum\MiningOperationMemberRole;
 use App\Enum\MiningOperationMemberStatus;
 use App\Enum\MiningSplitMode;
 use App\Repository\MiningOperationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationArchive;
 use App\Service\MiningOperation\MiningPresenceResolver;
 use App\Service\MiningOperation\MiningShareCalculator;
@@ -152,11 +153,10 @@ final class ArchivedMiningOperationsProviderTest extends TestCase
         $repository->expects($this->once())->method('findArchivedReadableBy')->with($user)->willReturn([$this->settledOperation, $this->completedOperation]);
 
         $provider = new ArchivedMiningOperationsProvider(
-            $security,
+            new AuthenticatedUser($security),
             $repository,
             new MiningOperationArchive(new MiningShareCalculator()),
-            new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
-        );
+            new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())));
 
         return $provider->provide(new GetCollection());
     }

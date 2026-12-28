@@ -9,6 +9,7 @@ use App\Entity\BridgeAcknowledgement;
 use App\Entity\User;
 use App\Enum\BridgeTodoKey;
 use App\Repository\BridgeAcknowledgementRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Me\BridgeAcknowledgementCollectionProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -38,7 +39,7 @@ class BridgeAcknowledgementCollectionProviderTest extends TestCase
             static fn (User $owner): array => $owner === $user ? $own : [],
         );
 
-        $resources = (new BridgeAcknowledgementCollectionProvider($security, $repository))->provide(new GetCollection());
+        $resources = (new BridgeAcknowledgementCollectionProvider(new AuthenticatedUser($security), $repository))->provide(new GetCollection());
 
         $this->assertSame(
             [['expiredExtractors', self::EXPIRED_EXTRACTORS_COUNT], ['triggeredPriceAlerts', self::TRIGGERED_PRICE_ALERTS_COUNT]],
@@ -53,7 +54,7 @@ class BridgeAcknowledgementCollectionProviderTest extends TestCase
 
         $this->expectException(UnauthorizedHttpException::class);
 
-        (new BridgeAcknowledgementCollectionProvider($security, $this->createStub(BridgeAcknowledgementRepository::class)))->provide(new GetCollection());
+        (new BridgeAcknowledgementCollectionProvider(new AuthenticatedUser($security), $this->createStub(BridgeAcknowledgementRepository::class)))->provide(new GetCollection());
     }
 
     private function acknowledgementOf(User $user, BridgeTodoKey $itemKey, int $count): BridgeAcknowledgement

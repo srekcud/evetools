@@ -10,6 +10,7 @@ use App\Entity\Character;
 use App\Entity\IndustryProjectSale;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectSaleItemProvider;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -40,11 +41,10 @@ final class ProjectSaleItemProviderTest extends TestCase
         $this->security = $this->createStub(Security::class);
 
         $this->provider = new ProjectSaleItemProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->projectRepositoryOfTheSabreAndHecateBatches(),
             $this->saleRepositoryOfTheSabreSale(),
-            new ProjectAccessChecker($this->sabreBatchMemberRepository()),
-        );
+            new ProjectAccessChecker($this->sabreBatchMemberRepository()));
     }
 
     public function testAdminLoadsTheSaleToCorrect(): void

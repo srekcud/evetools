@@ -19,6 +19,7 @@ use App\Enum\ParticipantRole;
 use App\Repository\CachedWalletTransactionRepository;
 use App\Repository\CharacterWalletReadingRepository;
 use App\Repository\IndustryProjectPurchaseRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\IndustryCalculationService;
 use App\Service\Sync\WalletReadingStateReader;
 use App\State\Provider\Industry\PurchaseSuggestionProvider;
@@ -321,14 +322,13 @@ final class PurchaseSuggestionProviderTest extends TestCase
         );
 
         return (new PurchaseSuggestionProvider(
-            $this->securityOf($user),
+            new AuthenticatedUser($this->securityOf($user)),
             $this->projectRepository(),
             $transactionRepository,
             $calculationService,
             $purchaseRepository,
             $this->accessChecker(),
-            new WalletReadingStateReader($readingRepository),
-        ))->provide(new Get(), ['projectId' => $project->getId()->toRfc4122()]);
+            new WalletReadingStateReader($readingRepository)))->provide(new Get(), ['projectId' => $project->getId()->toRfc4122()]);
     }
 
     private function buy(Character $character, int $transactionId, int $typeId, int $quantity, float $unitPrice, string $date = '2026-11-02T12:00:00+00:00'): CachedWalletTransaction

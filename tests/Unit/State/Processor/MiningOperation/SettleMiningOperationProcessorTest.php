@@ -12,6 +12,7 @@ use App\Entity\User;
 use App\Enum\MarketSide;
 use App\Enum\MiningOperationStatus;
 use App\Enum\MiningSplitMode;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationSettlement;
@@ -157,13 +158,12 @@ final class SettleMiningOperationProcessorTest extends TestCase
     private function settle(MiningOperation $operation): MiningOperationResource
     {
         $processor = new SettleMiningOperationProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             new MiningOperationAccess(),
             new MiningOperationSettlement($this->entityManager, new MockClock(self::SETTLED_AT)),
             new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
-            new MercurePublisherService($this->hub, new NullLogger()),
-        );
+            new MercurePublisherService($this->hub, new NullLogger()));
 
         return $processor->process(new EmptyInput(), new Post(), ['id' => $operation->getId()?->toRfc4122()]);
     }

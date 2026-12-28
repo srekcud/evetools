@@ -12,6 +12,7 @@ use App\Enum\MiningOperationMemberRole;
 use App\Enum\MiningOperationMemberStatus;
 use App\Enum\MiningOperationStatus;
 use App\Enum\MiningOperationVisibility;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationEnrolment;
 use App\Service\MiningOperation\MiningPresenceResolver;
 use App\State\Provider\MiningOperation\MiningOperationInvitationProvider;
@@ -43,11 +44,10 @@ final class MiningOperationInvitationProviderTest extends TestCase
         $this->holdInOpenOperation('Brann IV', $this->iceBeltOperation());
         $this->security = $this->createStub(Security::class);
         $this->provider = new MiningOperationInvitationProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             new MiningOperationEnrolment($this->characterRepositoryReadingOpenEnrolments(), $this->createStub(EntityManagerInterface::class)),
-            new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
-        );
+            new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())));
     }
 
     public function testBrannPreviewsTheSpodumainOperationWithTheEligibilityOfEachOfHisCharacters(): void

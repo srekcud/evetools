@@ -14,6 +14,7 @@ use App\Entity\EveToken;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\CharacterWalletReadingRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Sync\WalletReadingStateReader;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectSaleSuggestionProvider;
@@ -48,12 +49,11 @@ final class ProjectSaleSuggestionProviderTest extends TestCase
         $readingRepository->method('findByCharacters')->willReturnCallback(fn (): array => $this->storedWalletReadings);
 
         $this->provider = new ProjectSaleSuggestionProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
             $this->walletTransactionRepository(),
-            new WalletReadingStateReader($readingRepository),
-        );
+            new WalletReadingStateReader($readingRepository));
     }
 
     public function testOwnerIsOfferedOnlyHisUnlinkedSalesOfAProjectItemSinceTheProjectCreationNewestFirst(): void

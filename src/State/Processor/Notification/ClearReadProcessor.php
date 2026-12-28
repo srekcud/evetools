@@ -8,10 +8,8 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Input\EmptyInput;
 use App\ApiResource\Notification\NotificationResource;
-use App\Entity\User;
 use App\Repository\NotificationRepository;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use App\Service\Account\AuthenticatedUser;
 
 /**
  * @implements ProcessorInterface<EmptyInput, NotificationResource>
@@ -19,18 +17,14 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class ClearReadProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly NotificationRepository $notificationRepository,
     ) {
     }
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): NotificationResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $deleted = $this->notificationRepository->deleteReadForUser($user);
 

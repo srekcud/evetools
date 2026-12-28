@@ -12,6 +12,7 @@ use App\Entity\MiningOperation;
 use App\Entity\User;
 use App\Enum\MiningOperationMemberRole;
 use App\Enum\MiningOperationMemberStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationValuator;
 use App\Service\MiningOperation\MiningPresenceResolver;
@@ -55,13 +56,12 @@ final class MiningOperationValuationProviderTest extends TestCase
         $this->clock = new MockClock(self::READ_AT);
         $this->valuator = $this->valuatorOn($this->jitaMarketSyncedAt($this->jitaSellPrices()), $this->clock);
         $this->provider = new MiningOperationValuationProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             new MiningOperationAccess(),
             $this->valuator,
             $this->typeNameResolverOfSdeOres(),
-            new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
-        );
+            new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())));
     }
 
     public function testOwnerReadsTheClosingPreviewOfE1AndMayFreezeIt(): void

@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Enum\AlertDirection;
 use App\Enum\AlertPriceSource;
 use App\Repository\MarketPriceAlertRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\JitaMarketService;
 use App\Service\MarketAlertPriceResolver;
 use App\Service\StructureMarketService;
@@ -43,7 +44,7 @@ class MarketAlertItemProviderTest extends TestCase
         $alertRepository = $this->createStub(MarketPriceAlertRepository::class);
         $alertRepository->method('find')->willReturn($alert);
 
-        $resource = (new MarketAlertItemProvider($security, $alertRepository, $this->priceResolver()))
+        $resource = (new MarketAlertItemProvider(new AuthenticatedUser($security), $alertRepository, $this->priceResolver()))
             ->provide(new Delete(), ['id' => Uuid::v4()->toRfc4122()]);
 
         $this->assertSame(7.25, $resource->triggeredPrice);
@@ -70,7 +71,7 @@ class MarketAlertItemProviderTest extends TestCase
         $alertRepository = $this->createStub(MarketPriceAlertRepository::class);
         $alertRepository->method('find')->willReturn($alert);
 
-        $resource = (new MarketAlertItemProvider($security, $alertRepository, $this->priceResolver()))
+        $resource = (new MarketAlertItemProvider(new AuthenticatedUser($security), $alertRepository, $this->priceResolver()))
             ->provide(new Get(), ['id' => Uuid::v4()->toRfc4122()]);
 
         $this->assertSame(12.0, $resource->currentPrice);

@@ -8,9 +8,8 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\MoonTax\MoonTaxMineResource;
 use App\Entity\Character;
-use App\Service\MiningOperation\MiningOperationRequest;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MoonTax\MoonTaxStatementReader;
-use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * @implements ProviderInterface<MoonTaxMineResource>
@@ -18,7 +17,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 final readonly class MoonTaxMineProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MoonTaxStatementReader $statementReader,
         private MoonTaxResourceMapper $mapper,
     ) {
@@ -29,7 +28,7 @@ final readonly class MoonTaxMineProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
         $characterIds = array_values(array_map(
             static fn (Character $character): int => $character->getEveCharacterId(),
             $user->getCharacters()->toArray(),

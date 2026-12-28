@@ -7,11 +7,9 @@ namespace App\State\Provider\Planetary;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Planetary\PlanetaryProductionResource;
-use App\Entity\User;
 use App\Repository\PlanetaryColonyRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Planetary\PlanetaryProductionCalculator;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<PlanetaryProductionResource>
@@ -19,7 +17,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class PlanetaryProductionProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly PlanetaryColonyRepository $colonyRepository,
         private readonly PlanetaryProductionCalculator $productionCalculator,
     ) {
@@ -27,11 +25,7 @@ class PlanetaryProductionProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): PlanetaryProductionResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $colonies = $this->colonyRepository->findByUser($user);
         $production = $this->productionCalculator->calculateProduction($colonies);

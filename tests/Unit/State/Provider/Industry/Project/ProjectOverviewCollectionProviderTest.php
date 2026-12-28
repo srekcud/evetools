@@ -13,6 +13,7 @@ use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectParticipantRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\CharacterLocationReader;
 use App\Service\ESI\EsiClient;
 use App\Service\Industry\Project\Action\ActionPlace;
@@ -299,13 +300,12 @@ final class ProjectOverviewCollectionProviderTest extends TestCase
         };
 
         return new ProjectOverviewCollectionProvider(
-            $security,
+            new AuthenticatedUser($security),
             $memberRepository,
             $quantitiesSource,
             new ProjectFlowCounter(),
             new UserActionReader($memberRepository, [$source], new CharacterPositions($this->createStub(CharacterLocationReader::class), $this->createStub(EsiClient::class)), new PlacedActionSorter(), new ReadScopeMemory()),
-            new ReadScopeMemory(),
-        );
+            new ReadScopeMemory());
     }
 
     /**

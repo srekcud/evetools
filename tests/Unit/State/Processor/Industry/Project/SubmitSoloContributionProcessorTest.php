@@ -6,6 +6,7 @@ namespace App\Tests\Unit\State\Processor\Industry\Project;
 
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Post;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\LineReservationService;
 use App\ApiResource\Industry\Project\ProjectContributionResource;
 use App\ApiResource\Input\Industry\Project\SubmitContributionInput;
@@ -121,7 +122,7 @@ class SubmitSoloContributionProcessorTest extends TestCase
         );
 
         $this->processor = new SubmitContributionProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $projectRepository,
             $memberRepository,
             $bomItemRepository,
@@ -130,8 +131,7 @@ class SubmitSoloContributionProcessorTest extends TestCase
             new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()),
             $this->createStub(ContributorWalletRefresher::class),
             $this->createStub(UnclaimedStockGuard::class),
-            $this->ownStockSupplyGuardOver(static fn (): array => []),
-        );
+            $this->ownStockSupplyGuardOver(static fn (): array => []));
     }
 
     public function testContributionOfTheOwnerOfAProjectWithoutAnotherAcceptedParticipantIsApprovedAtSubmissionAndServesTheBomLine(): void
@@ -241,7 +241,7 @@ class SubmitSoloContributionProcessorTest extends TestCase
         $projectRepository = $this->createStub(IndustryProjectRepository::class);
         $projectRepository->method('find')->willReturn($this->project);
 
-        return new ProjectDeleteProvider($security, $projectRepository);
+        return new ProjectDeleteProvider(new AuthenticatedUser($security), $projectRepository);
     }
 
     private function assignId(object $entity): void

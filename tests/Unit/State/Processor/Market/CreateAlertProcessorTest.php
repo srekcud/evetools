@@ -13,6 +13,7 @@ use App\Entity\User;
 use App\Enum\AlertDirection;
 use App\Enum\AlertPriceSource;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\JitaMarketService;
 use App\Service\MarketAlertPriceResolver;
 use App\Service\StructureMarketService;
@@ -53,11 +54,10 @@ class CreateAlertProcessorTest extends TestCase
         $this->structureMarketService = $this->createStub(StructureMarketService::class);
 
         $this->processor = new CreateAlertProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->em,
             $this->invTypeRepository,
-            new MarketAlertPriceResolver($this->jitaMarketService, $this->structureMarketService),
-        );
+            new MarketAlertPriceResolver($this->jitaMarketService, $this->structureMarketService));
     }
 
     // ===========================================

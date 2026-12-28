@@ -7,7 +7,7 @@ namespace App\State\Provider\Intel;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Intel\IntelRelay as IntelRelayResource;
-use App\Service\Intel\IntelCurrentUser;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Intel\IntelRelay;
 use App\Service\Intel\IntelRelayBuffer;
 
@@ -17,7 +17,7 @@ use App\Service\Intel\IntelRelayBuffer;
 final readonly class IntelRelayProvider implements ProviderInterface
 {
     public function __construct(
-        private IntelCurrentUser $currentUser,
+        private AuthenticatedUser $authenticatedUser,
         private IntelRelay $intelRelay,
     ) {
     }
@@ -25,7 +25,7 @@ final readonly class IntelRelayProvider implements ProviderInterface
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): IntelRelayResource
     {
         $resource = new IntelRelayResource();
-        $resource->reports = $this->intelRelay->recent($this->currentUser->get());
+        $resource->reports = $this->intelRelay->recent($this->authenticatedUser->require());
         $resource->lifetimeSeconds = IntelRelayBuffer::LIFETIME_SECONDS;
 
         return $resource;

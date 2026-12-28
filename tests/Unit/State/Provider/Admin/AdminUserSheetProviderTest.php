@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Repository\UserRepository;
 use App\Security\AdminAccessGuard;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Admin\UserLastDataReader;
 use App\Service\Admin\UserSupportSheetBuilder;
 use App\Service\ESI\AuthenticationService;
@@ -91,7 +92,7 @@ final class AdminUserSheetProviderTest extends TestCase
         $reader->method('lastDataByType')->willReturn([]);
 
         return (new AdminUserSheetProvider(
-            new AdminAccessGuard($security, new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID)),
+            new AdminAccessGuard(new AuthenticatedUser($security), new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID)),
             $users,
             new UserSupportSheetBuilder($reader),
             new NullLogger(),

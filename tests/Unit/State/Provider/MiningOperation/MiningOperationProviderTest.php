@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Enum\MarketSide;
 use App\Enum\MiningOperationMemberRole;
 use App\Enum\MiningOperationMemberStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningPresenceResolver;
 use App\State\Provider\MiningOperation\MiningOperationProvider;
@@ -42,11 +43,10 @@ final class MiningOperationProviderTest extends TestCase
         $this->operation = $this->spodumainOperation();
         $this->security = $this->createStub(Security::class);
         $this->provider = new MiningOperationProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             new MiningOperationAccess(),
-            new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
-        );
+            new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())));
     }
 
     public function testOwnerReadsHerOperationWithItsJoinCode(): void

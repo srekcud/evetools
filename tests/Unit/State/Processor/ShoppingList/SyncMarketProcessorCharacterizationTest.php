@@ -12,6 +12,7 @@ use App\Entity\Character;
 use App\Entity\EveToken;
 use App\Entity\User;
 use App\Exception\EsiApiException;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\MarketService;
 use App\Service\JitaMarketService;
@@ -328,13 +329,12 @@ final class SyncMarketProcessorCharacterizationTest extends TestCase
         $security->method('getUser')->willReturn($authenticatedUser);
 
         return new SyncMarketProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $this->createMarketService($structureCache),
             $this->createStructureMarketService($structureCache),
             $this->logger,
             self::DEFAULT_STRUCTURE_ID,
-            self::DEFAULT_STRUCTURE_NAME,
-        );
+            self::DEFAULT_STRUCTURE_NAME);
     }
 
     private function createMarketService(CacheItemPoolInterface $structureCache): MarketService

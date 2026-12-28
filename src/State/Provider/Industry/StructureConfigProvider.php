@@ -7,12 +7,10 @@ namespace App\State\Provider\Industry;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\StructureConfigResource;
-use App\Entity\User;
 use App\Repository\IndustryStructureConfigRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\UuidOrNotFound;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<StructureConfigResource>
@@ -20,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class StructureConfigProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryStructureConfigRepository $structureRepository,
         private readonly IndustryResourceMapper $mapper,
     ) {
@@ -28,11 +26,7 @@ class StructureConfigProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): StructureConfigResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $structure = $this->structureRepository->find(UuidOrNotFound::of($uriVariables['id'], 'Structure not found'));
 

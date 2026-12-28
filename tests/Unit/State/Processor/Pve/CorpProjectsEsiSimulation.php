@@ -17,6 +17,7 @@ use App\Repository\PveIncomeRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Repository\UserLedgerSettingsRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\Service\Mercure\MercurePublisherService;
@@ -116,7 +117,7 @@ trait CorpProjectsEsiSimulation
         $esiClient = new EsiClient($this->createSimulatedEsi($corpProjectResponsesByKey), new TagAwareAdapter(new ArrayAdapter()), $tokenManager, 'https://esi.test/latest', new NullLogger(), $esiClock);
 
         return new ScanLootSalesProcessor(
-            security: $security,
+            authenticatedUser: new AuthenticatedUser($security),
             esiClient: $esiClient,
             tokenManager: $tokenManager,
             incomeRepository: $incomeRepository,
@@ -134,8 +135,7 @@ trait CorpProjectsEsiSimulation
                     settingsRepository: $settingsRepository,
                 ),
             ),
-            ledgerSettingsRepository: $ledgerSettingsRepository ?? $this->createStub(UserLedgerSettingsRepository::class),
-        );
+            ledgerSettingsRepository: $ledgerSettingsRepository ?? $this->createStub(UserLedgerSettingsRepository::class));
     }
 
     private function createPveSyncService(

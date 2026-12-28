@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Delete;
 use App\Entity\IndustryScannerFavorite;
 use App\Entity\User;
 use App\Repository\IndustryScannerFavoriteRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Industry\ScannerFavoriteDeleteProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -59,6 +60,6 @@ final class ScannerFavoriteDeleteProviderTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($pilot);
 
-        return new ScannerFavoriteDeleteProvider($security, $favoriteRepository);
+        return new ScannerFavoriteDeleteProvider(new AuthenticatedUser($security), $favoriteRepository);
     }
 }

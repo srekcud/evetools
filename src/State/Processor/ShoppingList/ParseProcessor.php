@@ -9,14 +9,12 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Input\ShoppingList\ParseListInput;
 use App\ApiResource\ShoppingList\ParseResultResource;
 use App\ApiResource\ShoppingList\ShoppingListItemResource;
-use App\Entity\User;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\MarketService;
 use App\Service\ItemParserService;
 use Psr\Log\LoggerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<ParseListInput, ParseResultResource>
@@ -24,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class ParseProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly InvTypeRepository $invTypeRepository,
         private readonly MarketService $marketService,
         private readonly ItemParserService $itemParserService,
@@ -34,11 +32,7 @@ class ParseProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ParseResultResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof ParseListInput);
 

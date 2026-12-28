@@ -7,11 +7,9 @@ namespace App\State\Provider\Planetary;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Planetary\ColonyResource;
-use App\Entity\User;
 use App\Repository\PlanetaryColonyRepository;
-use Symfony\Bundle\SecurityBundle\Security;
+use App\Service\Account\AuthenticatedUser;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -20,7 +18,7 @@ use Symfony\Component\Uid\Uuid;
 class ColonyDetailProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly PlanetaryColonyRepository $colonyRepository,
         private readonly PlanetaryResourceMapper $mapper,
     ) {
@@ -28,11 +26,7 @@ class ColonyDetailProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): ColonyResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $id = $uriVariables['id'] ?? null;
         if ($id === null) {

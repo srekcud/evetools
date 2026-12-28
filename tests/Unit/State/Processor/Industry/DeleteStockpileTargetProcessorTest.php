@@ -9,6 +9,7 @@ use App\Entity\IndustryStockpileTarget;
 use App\Entity\User;
 use App\Repository\IndustryStockpileImportRepository;
 use App\Repository\IndustryStockpileTargetRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Industry\DeleteStockpileTargetProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -53,7 +54,7 @@ final class DeleteStockpileTargetProcessorTest extends TestCase
         });
 
         $this->importRepository = $this->createMock(IndustryStockpileImportRepository::class);
-        $this->processor = new DeleteStockpileTargetProcessor($security, $targetRepository, $entityManager, $this->importRepository);
+        $this->processor = new DeleteStockpileTargetProcessor(new AuthenticatedUser($security), $targetRepository, $entityManager, $this->importRepository);
     }
 
     public function testDeletingTheLastTargetOfASourceProductDeletesTheStockpileImportsOfThatProduct(): void

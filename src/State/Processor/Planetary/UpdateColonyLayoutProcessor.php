@@ -9,15 +9,13 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Input\Planetary\UpdateColonyLayoutInput;
 use App\ApiResource\Planetary\PlanetaryColonyLayoutResource;
 use App\Entity\PlanetaryColonyLayout;
-use App\Entity\User;
 use App\Repository\PlanetaryColonyLayoutRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Planetary\Layout\PlanetaryColonyLayoutName;
 use App\Service\Planetary\Layout\PlanetaryColonyLayoutSummarizer;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -28,7 +26,7 @@ final readonly class UpdateColonyLayoutProcessor implements ProcessorInterface
     private const string NOT_FOUND_MESSAGE = 'Colony layout not found';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private PlanetaryColonyLayoutRepository $layoutRepository,
         private EntityManagerInterface $entityManager,
         private PlanetaryColonyLayoutSummarizer $summarizer,
@@ -39,11 +37,7 @@ final readonly class UpdateColonyLayoutProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): PlanetaryColonyLayoutResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $id = (string) $uriVariables['id'];
 

@@ -8,12 +8,11 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Input\MiningOperation\CreateMiningOperationInput;
 use App\ApiResource\MiningOperation\MiningOperationResource;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningBoostFit;
 use App\Service\MiningOperation\MiningOperationChunkResolver;
 use App\Service\MiningOperation\MiningOperationEnrolment;
-use App\Service\MiningOperation\MiningOperationRequest;
 use App\State\Provider\MiningOperation\MiningOperationResourceMapper;
-use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * @implements ProcessorInterface<CreateMiningOperationInput, MiningOperationResource>
@@ -21,7 +20,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 final readonly class CreateMiningOperationProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationEnrolment $enrolment,
         private MiningOperationResourceMapper $mapper,
         private MiningBoostFit $boostFit,
@@ -31,7 +30,7 @@ final readonly class CreateMiningOperationProcessor implements ProcessorInterfac
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): MiningOperationResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         \assert($data instanceof CreateMiningOperationInput);
 

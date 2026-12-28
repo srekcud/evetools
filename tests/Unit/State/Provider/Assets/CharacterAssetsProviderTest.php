@@ -14,6 +14,7 @@ use App\Repository\CachedAssetRepository;
 use App\Entity\OwnedBlueprint;
 use App\Repository\CharacterRepository;
 use App\Repository\OwnedBlueprintRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Assets\AssetBlueprintAnnotator;
 use App\State\Provider\Assets\CharacterAssetsProvider;
 use App\Tests\Unit\Support\StubsSdeTypeClassification;
@@ -74,7 +75,7 @@ final class CharacterAssetsProviderTest extends TestCase
         $this->security->method('getUser')->willReturn($this->user);
 
         $this->provider = new CharacterAssetsProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->characterRepository,
             $this->cachedAssetRepository,
             $this->createSdeClassification([
@@ -84,8 +85,7 @@ final class CharacterAssetsProviderTest extends TestCase
                 self::TYPE_TRITANIUM => self::mineralClassification(),
             ]),
             $this->requestStack,
-            $this->annotatorOwning([]),
-        );
+            $this->annotatorOwning([]));
     }
 
     public function testAnonymousReaderIsRejected(): void
@@ -93,13 +93,12 @@ final class CharacterAssetsProviderTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn(null);
         $provider = new CharacterAssetsProvider(
-            $security,
+            new AuthenticatedUser($security),
             $this->characterRepository,
             $this->cachedAssetRepository,
             $this->createSdeClassification([]),
             $this->requestStack,
-            $this->annotatorOwning([]),
-        );
+            $this->annotatorOwning([]));
 
         $this->expectException(UnauthorizedHttpException::class);
 
@@ -113,13 +112,12 @@ final class CharacterAssetsProviderTest extends TestCase
         $otherCharacter->method('getUser')->willReturn($this->createStub(User::class));
         $characterRepository->method('find')->willReturn($otherCharacter);
         $provider = new CharacterAssetsProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $characterRepository,
             $this->cachedAssetRepository,
             $this->createSdeClassification([]),
             $this->requestStack,
-            $this->annotatorOwning([]),
-        );
+            $this->annotatorOwning([]));
 
         $this->expectException(NotFoundHttpException::class);
 
@@ -186,7 +184,7 @@ final class CharacterAssetsProviderTest extends TestCase
             $this->characterAsset(self::RIFTER_ITEM_ID, self::TYPE_RIFTER, 1)->setIsSingleton(true),
         ]);
         $provider = new CharacterAssetsProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->characterRepository,
             $this->cachedAssetRepository,
             $this->createSdeClassification([
@@ -196,8 +194,7 @@ final class CharacterAssetsProviderTest extends TestCase
             $this->requestStack,
             $this->annotatorOwning([
                 (new OwnedBlueprint())->setItemId(self::BLUEPRINT_ITEM_ID)->setQuantity(-2)->setRuns(7)->setMaterialEfficiency(6)->setTimeEfficiency(12),
-            ]),
-        );
+            ]));
 
         $result = $provider->provide(new Get(), ['characterId' => Uuid::v4()->toRfc4122()]);
 

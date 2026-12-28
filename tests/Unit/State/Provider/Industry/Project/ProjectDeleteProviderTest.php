@@ -18,6 +18,7 @@ use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Industry\Project\ProjectDeleteProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -141,7 +142,7 @@ class ProjectDeleteProviderTest extends TestCase
 
         $this->expectException(UnauthorizedHttpException::class);
 
-        (new ProjectDeleteProvider($security, $projectRepository))
+        (new ProjectDeleteProvider(new AuthenticatedUser($security), $projectRepository))
             ->provide(new Delete(), ['id' => $this->project->getId()->toRfc4122()]);
     }
 
@@ -155,7 +156,7 @@ class ProjectDeleteProviderTest extends TestCase
         $this->expectException(NotFoundHttpException::class);
         $this->expectExceptionMessage('Project not found');
 
-        (new ProjectDeleteProvider($security, $projectRepository))
+        (new ProjectDeleteProvider(new AuthenticatedUser($security), $projectRepository))
             ->provide(new Delete(), ['id' => Uuid::v4()->toRfc4122()]);
     }
 
@@ -195,7 +196,7 @@ class ProjectDeleteProviderTest extends TestCase
         $projectRepository = $this->createStub(IndustryProjectRepository::class);
         $projectRepository->method('find')->willReturn($this->project);
 
-        $provider = new ProjectDeleteProvider($security, $projectRepository);
+        $provider = new ProjectDeleteProvider(new AuthenticatedUser($security), $projectRepository);
 
         return $provider->provide(new Delete(), ['id' => $this->project->getId()->toRfc4122()]);
     }

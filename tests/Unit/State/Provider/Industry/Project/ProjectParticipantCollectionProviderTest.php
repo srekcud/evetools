@@ -16,6 +16,7 @@ use App\Enum\ParticipantStatus;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Industry\Project\ProjectResourceMapper;
 use App\State\Provider\Industry\Project\ProjectParticipantCollectionProvider;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
@@ -71,13 +72,12 @@ class ProjectParticipantCollectionProviderTest extends TestCase
         $contributionRepository->method('findBy')->willReturnCallback(fn (): array => $this->approvedContributions);
 
         $this->provider = new ProjectParticipantCollectionProvider(
-            $security,
+            new AuthenticatedUser($security),
             $projectRepository,
             $memberRepository,
             $contributionRepository,
             new ProjectAccessChecker($memberRepository),
-            new ProjectResourceMapper(),
-        );
+            new ProjectResourceMapper());
     }
 
     // Issue #10: a removed (kicked) member is no longer listed as a project member

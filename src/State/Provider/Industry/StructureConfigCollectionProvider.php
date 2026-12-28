@@ -7,10 +7,8 @@ namespace App\State\Provider\Industry;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\StructureConfigListResource;
-use App\Entity\User;
 use App\Repository\IndustryStructureConfigRepository;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use App\Service\Account\AuthenticatedUser;
 
 /**
  * @implements ProviderInterface<StructureConfigListResource>
@@ -18,7 +16,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class StructureConfigCollectionProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryStructureConfigRepository $structureConfigRepository,
         private readonly IndustryResourceMapper $mapper,
         private readonly RigOptionsProvider $rigOptionsProvider,
@@ -27,11 +25,7 @@ class StructureConfigCollectionProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): StructureConfigListResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $structures = $this->structureConfigRepository->findByUser($user);
 

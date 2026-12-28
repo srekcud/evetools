@@ -10,10 +10,9 @@ use App\ApiResource\MiningOperation\MiningOperationRecurrenceResource;
 use App\Entity\MiningOperationRecurrence;
 use App\Enum\MiningOperationRecurrenceKind;
 use App\Repository\MiningOperationRecurrenceRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationOccurrenceCreator;
-use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\MiningOperation\PersistedUuid;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
 
 /**
@@ -22,7 +21,7 @@ use Symfony\Component\Clock\ClockInterface;
 final readonly class MyMiningOperationRecurrencesProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRecurrenceRepository $recurrenceRepository,
         private MiningOperationOccurrenceCreator $occurrenceCreator,
         private ClockInterface $clock,
@@ -34,7 +33,7 @@ final readonly class MyMiningOperationRecurrencesProvider implements ProviderInt
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
         $now = $this->clock->now();
 
         return array_map(

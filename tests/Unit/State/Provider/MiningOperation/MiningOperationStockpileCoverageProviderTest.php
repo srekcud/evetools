@@ -9,6 +9,7 @@ use App\ApiResource\MiningOperation\MiningOperationStockpileCoverageResource;
 use App\Entity\User;
 use App\Enum\MiningOperationMemberRole;
 use App\Enum\MiningOperationMemberStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\State\Provider\MiningOperation\MiningOperationStockpileCoverageProvider;
 use App\Tests\Unit\Service\Mining\BuildsOreStockpileCoverage;
@@ -121,11 +122,10 @@ final class MiningOperationStockpileCoverageProviderTest extends TestCase
     private function stockpileCoverage(string $operationId): MiningOperationStockpileCoverageResource
     {
         $provider = new MiningOperationStockpileCoverageProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             new MiningOperationAccess(),
-            $this->coverageService(),
-        );
+            $this->coverageService());
 
         return $provider->provide(new Get(), ['operationId' => $operationId]);
     }

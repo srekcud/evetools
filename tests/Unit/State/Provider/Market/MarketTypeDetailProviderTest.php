@@ -13,6 +13,7 @@ use App\Entity\Sde\InvType;
 use App\Entity\User;
 use App\Repository\MarketFavoriteRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\JitaMarketService;
 use App\Service\MarketHistoryService;
 use App\Service\StructureMarketService;
@@ -55,13 +56,12 @@ class MarketTypeDetailProviderTest extends TestCase
         $this->favoriteRepository = $this->createStub(MarketFavoriteRepository::class);
 
         $this->provider = new MarketTypeDetailProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->invTypeRepository,
             $this->jitaMarketService,
             $this->structureMarketService,
             $this->marketHistoryService,
-            $this->favoriteRepository,
-        );
+            $this->favoriteRepository);
     }
 
     // ===========================================

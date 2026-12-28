@@ -10,10 +10,9 @@ use App\ApiResource\Input\MoonTax\AttributeMoonTaxDonationInput;
 use App\ApiResource\MoonTax\MoonTaxCorporationResource;
 use App\ApiResource\MoonTax\MoonTaxDonationResource;
 use App\Repository\CorporationWalletDonationRepository;
-use App\Service\MiningOperation\MiningOperationRequest;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MoonTax\MoonTaxManagerAccess;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -23,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final readonly class AttributeMoonTaxDonationProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MoonTaxManagerAccess $managerAccess,
         private CorporationWalletDonationRepository $donationRepository,
         private EntityManagerInterface $entityManager,
@@ -35,7 +34,7 @@ final readonly class AttributeMoonTaxDonationProcessor implements ProcessorInter
     {
         \assert($data instanceof AttributeMoonTaxDonationInput);
 
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
         $corporationId = (int) $uriVariables['corporationId'];
         $this->managerAccess->assertManages($user, $corporationId);
 

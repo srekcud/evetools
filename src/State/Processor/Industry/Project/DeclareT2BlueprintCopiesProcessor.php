@@ -10,9 +10,9 @@ use App\ApiResource\Industry\Project\ProjectT2BlueprintCopyProposalResource;
 use App\ApiResource\Input\Industry\Project\DeclareT2BlueprintCopiesInput;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectDeclaredBlueprintCopy;
-use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\T2BlueprintCopyProposal;
 use App\Service\Industry\Project\T2BlueprintCopyProposer;
@@ -20,10 +20,8 @@ use App\Service\UuidOrNotFound;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectT2BlueprintCopyProposalResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<DeclareT2BlueprintCopiesInput, ProjectT2BlueprintCopyProposalResource>
@@ -31,7 +29,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 final readonly class DeclareT2BlueprintCopiesProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectRepository $projectRepository,
         private ProjectAccessChecker $accessChecker,
         private T2BlueprintCopyProposer $proposer,
@@ -42,10 +40,7 @@ final readonly class DeclareT2BlueprintCopiesProcessor implements ProcessorInter
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ProjectT2BlueprintCopyProposalResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $projectId = $uriVariables['projectId'] ?? throw new NotFoundHttpException('Project not found');
         $project = $this->projectRepository->find(UuidOrNotFound::of($projectId, 'Project not found'));

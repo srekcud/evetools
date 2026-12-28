@@ -12,14 +12,13 @@ use App\Entity\CorpAssetVisibility;
 use App\Entity\User;
 use App\Repository\CorpAssetVisibilityRepository;
 use App\Repository\UserRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Assets\CorpVisibilityPlayers;
 use App\Service\ESI\CharacterService;
 use App\Service\ESI\CorporationService;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<UpdateCorpVisibilityInput, CorpAssetVisibilityResource>
@@ -27,7 +26,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class UpdateCorpVisibilityProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EntityManagerInterface $em,
         private readonly CorpAssetVisibilityRepository $visibilityRepository,
         private readonly CharacterService $characterService,
@@ -38,11 +37,7 @@ class UpdateCorpVisibilityProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): CorpAssetVisibilityResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $mainCharacter = $user->getMainCharacter();
         if ($mainCharacter === null) {

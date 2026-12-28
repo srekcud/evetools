@@ -7,13 +7,11 @@ namespace App\State\Provider\Industry\Project;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\Project\IndustryProjectResource;
-use App\Entity\User;
 use App\Enum\ParticipantStatus;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
-use Symfony\Bundle\SecurityBundle\Security;
+use App\Service\Account\AuthenticatedUser;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -22,7 +20,7 @@ use Symfony\Component\Uid\Uuid;
 class ProjectProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryProjectRepository $projectRepository,
         private readonly IndustryProjectParticipantRepository $memberRepository,
         private readonly ProjectAccessChecker $accessChecker,
@@ -32,11 +30,7 @@ class ProjectProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): IndustryProjectResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $project = $this->projectRepository->find(Uuid::fromString($uriVariables['id']));
 

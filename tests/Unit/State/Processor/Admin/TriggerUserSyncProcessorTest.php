@@ -12,6 +12,7 @@ use App\Message\SyncUserBlueprints;
 use App\Repository\UserRepository;
 use App\Security\AdminAccessGuard;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Admin\TriggerUserSyncProcessor;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -113,7 +114,7 @@ final class TriggerUserSyncProcessorTest extends TestCase
         $input->type = $type;
 
         return (new TriggerUserSyncProcessor(
-            new AdminAccessGuard($security, new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID)),
+            new AdminAccessGuard(new AuthenticatedUser($security), new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID)),
             $users,
             $messageBus,
             new NullLogger(),

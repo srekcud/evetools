@@ -7,9 +7,7 @@ namespace App\State\Provider\UserSettings;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\UserSettings\UserSettingsResource;
-use App\Entity\User;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use App\Service\Account\AuthenticatedUser;
 
 /**
  * @implements ProviderInterface<UserSettingsResource>
@@ -17,7 +15,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class UserSettingsProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly int $defaultMarketStructureId,
         private readonly string $defaultMarketStructureName,
     ) {
@@ -25,11 +23,7 @@ class UserSettingsProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): UserSettingsResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $resource = new UserSettingsResource();
         $resource->preferredMarketStructureId = $user->getPreferredMarketStructureId();

@@ -8,13 +8,11 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\ShoppingList\StructureSearchResource;
 use App\ApiResource\ShoppingList\StructureSearchResultResource;
-use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use Psr\Log\LoggerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<StructureSearchResource>
@@ -22,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class StructureSearchProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EsiClient $esiClient,
         private readonly RequestStack $requestStack,
         private readonly LoggerInterface $logger,
@@ -31,11 +29,7 @@ class StructureSearchProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): StructureSearchResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $resource = new StructureSearchResource();
         $request = $this->requestStack->getCurrentRequest();

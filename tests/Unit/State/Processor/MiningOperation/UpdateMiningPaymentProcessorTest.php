@@ -12,6 +12,7 @@ use App\Entity\MiningPayment;
 use App\Entity\User;
 use App\Enum\MiningOperationMemberRole;
 use App\Enum\MiningOperationStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningOperationSettlement;
 use App\Service\MiningOperation\MiningPresenceResolver;
@@ -199,13 +200,12 @@ final class UpdateMiningPaymentProcessorTest extends TestCase
         $input = new UpdateMiningPaymentInput();
         $input->paid = $paid;
         $processor = new UpdateMiningPaymentProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             new MiningOperationSettlement($this->entityManager, $this->clock),
             new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
             new MercurePublisherService($this->hub, $logger ?? new NullLogger()),
-            $this->notifierRecording(),
-        );
+            $this->notifierRecording());
 
         return $processor->process($input, new Patch(), [
             'operationId' => $this->operation->getId()?->toRfc4122(),

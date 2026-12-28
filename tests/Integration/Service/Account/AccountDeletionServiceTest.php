@@ -60,6 +60,7 @@ use App\Repository\IndustryProjectRepository;
 use App\Repository\IndustryProjectSaleRepository;
 use App\Repository\UserRepository;
 use App\Service\Account\AccountDeletionService;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\CharacterService;
 use App\Service\ESI\CorporationDirectorAccess;
 use App\Service\ESI\CorporationRoleReader;
@@ -1039,12 +1040,11 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
         $security->method('getUser')->willReturn($viewer);
 
         $provider = new ProjectSaleCollectionProvider(
-            $security,
+            new AuthenticatedUser($security),
             self::getContainer()->get(IndustryProjectRepository::class),
             self::getContainer()->get(ProjectAccessChecker::class),
             self::getContainer()->get(IndustryProjectSaleRepository::class),
-            self::getContainer()->get(CachedWalletJournalEntryRepository::class),
-        );
+            self::getContainer()->get(CachedWalletJournalEntryRepository::class));
 
         return $provider->provide(new GetCollection(), ['projectId' => $projectId]);
     }
@@ -1056,7 +1056,7 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
         $security->method('getUser')->willReturn($viewer);
 
         $provider = new CorpAssetVisibilityProvider(
-            $security,
+            new AuthenticatedUser($security),
             self::getContainer()->get(CorpAssetVisibilityRepository::class),
             self::getContainer()->get(CachedAssetRepository::class),
             $this->createStub(CorporationService::class),
@@ -1066,8 +1066,7 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
                 new CorporationRoleReader($this->createStub(CharacterService::class), new ArrayAdapter(), new NullLogger()),
                 new ReadScopeMemory(),
             ),
-            self::getContainer()->get(UserRepository::class),
-        );
+            self::getContainer()->get(UserRepository::class));
 
         return $provider->provide(new Get());
     }

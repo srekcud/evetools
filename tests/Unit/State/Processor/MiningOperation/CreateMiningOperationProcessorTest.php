@@ -9,6 +9,7 @@ use App\ApiResource\Input\MiningOperation\CreateMiningOperationInput;
 use App\ApiResource\MiningOperation\MiningOperationResource;
 use App\Entity\User;
 use App\Repository\CorporationMiningExtractionRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningBoostFit;
 use App\Service\MiningOperation\MiningOperationChunkResolver;
@@ -43,12 +44,11 @@ final class CreateMiningOperationProcessorTest extends TestCase
         $this->setUpSpodumainPilots();
         $this->security = $this->createStub(Security::class);
         $this->processor = new CreateMiningOperationProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             new MiningOperationEnrolment($this->characterRepositoryReadingOpenEnrolments(), $this->createMock(EntityManagerInterface::class)),
             new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
             new MiningBoostFit($this->createStub(MountableCompressorCatalog::class)),
-            new MiningOperationChunkResolver($this->createStub(CorporationMiningExtractionRepository::class), new MockClock()),
-        );
+            new MiningOperationChunkResolver($this->createStub(CorporationMiningExtractionRepository::class), new MockClock()));
     }
 
     public function testAriaCreatesTheSpodumainOperationAndReadsItAsItsAcceptedOwner(): void

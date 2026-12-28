@@ -9,10 +9,9 @@ use ApiPlatform\State\ProcessorInterface;
 use ApiPlatform\Validator\Exception\ValidationException;
 use App\ApiResource\Planetary\PlanetarySettingsResource;
 use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Planetary\PlanetaryHomeLocationCatalog;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationList;
 
@@ -28,7 +27,7 @@ final readonly class PlanetarySettingsProcessor implements ProcessorInterface
     public const array SUPPLY_ROUNDING_STEPS = [User::NO_PLANETARY_SUPPLY_ROUNDING_STEP, 100, 1000];
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private EntityManagerInterface $entityManager,
         private PlanetaryHomeLocationCatalog $catalog,
         private int $defaultMarketStructureId,
@@ -38,10 +37,7 @@ final readonly class PlanetarySettingsProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): PlanetarySettingsResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Authentication required');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof PlanetarySettingsResource);
 

@@ -13,10 +13,9 @@ use App\Entity\Character;
 use App\Entity\User;
 use App\Repository\AssetBrowseRepository;
 use App\Repository\PlanetaryColonyRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Planetary\PlanetaryInputNeedsCalculator;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @phpstan-type HolderEntry array{characterId: int, characterName: string, status: string, unknownReason: string|null, assetsReadAt: string|null, stale: bool, quantities: list<array{typeId: int, quantity: int}>}
@@ -32,7 +31,7 @@ final readonly class PlanetarySupplyHoldersProvider implements ProviderInterface
     private const int STALE_AFTER_SECONDS = 86400;
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private PlanetaryColonyRepository $colonyRepository,
         private PlanetaryInputNeedsCalculator $inputNeedsCalculator,
         private AssetBrowseRepository $assetBrowseRepository,
@@ -42,10 +41,7 @@ final readonly class PlanetarySupplyHoldersProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): PlanetarySupplyHoldersResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Authentication required');
-        }
+        $user = $this->authenticatedUser->require();
 
         $homeLocationId = $user->getPlanetaryHomeLocationId();
         $feedTypeIds = null === $homeLocationId ? [] : $this->feedTypeIdsOf($user);

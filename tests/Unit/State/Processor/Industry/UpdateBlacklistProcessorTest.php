@@ -7,6 +7,7 @@ namespace App\Tests\Unit\State\Processor\Industry;
 use ApiPlatform\Metadata\Put;
 use App\ApiResource\Input\Industry\UpdateBlacklistInput;
 use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\IndustryBlacklistService;
 use App\State\Processor\Industry\UpdateBlacklistProcessor;
 use Doctrine\ORM\EntityManagerInterface;
@@ -87,6 +88,6 @@ final class UpdateBlacklistProcessorTest extends TestCase
         $security->method('getUser')->willReturn($user);
         $entityManager = $this->createStub(EntityManagerInterface::class);
 
-        return new UpdateBlacklistProcessor($security, new IndustryBlacklistService($entityManager), $entityManager);
+        return new UpdateBlacklistProcessor(new AuthenticatedUser($security), new IndustryBlacklistService($entityManager), $entityManager);
     }
 }

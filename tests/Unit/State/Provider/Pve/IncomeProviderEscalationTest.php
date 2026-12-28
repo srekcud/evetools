@@ -11,6 +11,7 @@ use App\Enum\PveIncomeType;
 use App\Repository\PveExpenseRepository;
 use App\Repository\PveIncomeRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Pve\IncomeProvider;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -95,6 +96,6 @@ final class IncomeProviderEscalationTest extends TestCase
         $requestStack = new RequestStack();
         $requestStack->push(new Request());
 
-        return new IncomeProvider($security, $incomeRepository, $expenseRepository, $settingsRepository, $requestStack);
+        return new IncomeProvider(new AuthenticatedUser($security), $incomeRepository, $expenseRepository, $settingsRepository, $requestStack);
     }
 }

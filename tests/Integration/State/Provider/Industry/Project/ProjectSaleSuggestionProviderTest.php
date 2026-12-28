@@ -18,6 +18,7 @@ use App\Enum\ProjectStatus;
 use App\Repository\CachedWalletTransactionRepository;
 use App\Repository\CharacterWalletReadingRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Sync\WalletReadingStateReader;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectSaleSuggestionProvider;
@@ -114,12 +115,11 @@ final class ProjectSaleSuggestionProviderTest extends IntegrationTestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($owner);
         $provider = new ProjectSaleSuggestionProvider(
-            $security,
+            new AuthenticatedUser($security),
             self::getContainer()->get(IndustryProjectRepository::class),
             self::getContainer()->get(ProjectAccessChecker::class),
             self::getContainer()->get(CachedWalletTransactionRepository::class),
-            new WalletReadingStateReader(self::getContainer()->get(CharacterWalletReadingRepository::class)),
-        );
+            new WalletReadingStateReader(self::getContainer()->get(CharacterWalletReadingRepository::class)));
 
         $suggestions = [];
         $queries = $this->sqlExecutedDuring(function () use ($provider, $projectId, &$suggestions): void {

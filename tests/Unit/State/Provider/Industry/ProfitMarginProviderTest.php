@@ -16,6 +16,7 @@ use App\Industry\Domain\Decryptor;
 use App\Industry\Domain\Multiplier;
 use App\Industry\Domain\Runs;
 use App\Repository\IndustryUserSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\SalesFees\SalesFees;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
 use App\Service\Industry\ProfitMarginService;
@@ -811,7 +812,7 @@ class ProfitMarginProviderTest extends TestCase
             $relicTypeIds,
         ));
 
-        return new ProfitMarginProvider($security, $requestStack, $profitMarginService, $settingsRepository, $decryptors, $salesFeesResolver, $inventions);
+        return new ProfitMarginProvider(new AuthenticatedUser($security), $requestStack, $profitMarginService, $settingsRepository, $decryptors, $salesFeesResolver, $inventions);
     }
 
     /**

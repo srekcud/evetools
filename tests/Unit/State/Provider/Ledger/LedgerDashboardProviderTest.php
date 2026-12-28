@@ -15,6 +15,7 @@ use App\Repository\PveExpenseRepository;
 use App\Repository\PveIncomeRepository;
 use App\Repository\UserLedgerSettingsRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Revenue\IndustryRevenueReader;
 use App\Service\Industry\Revenue\IndustryRevenueReport;
 use App\Service\Industry\Revenue\IndustryRevenueTotals;
@@ -337,7 +338,7 @@ final class LedgerDashboardProviderTest extends TestCase
         );
 
         return new LedgerDashboardProvider(
-            $security,
+            new AuthenticatedUser($security),
             $pveIncomeRepository,
             $pveExpenseRepository,
             $ledgerSettingsRepository,
@@ -348,7 +349,6 @@ final class LedgerDashboardProviderTest extends TestCase
             ),
             $requestStack,
             $miningEntryRepository,
-            $industryRevenueReader,
-        );
+            $industryRevenueReader);
     }
 }

@@ -13,6 +13,7 @@ use App\Enum\MiningOperationMemberRole;
 use App\Enum\MiningOperationMemberStatus;
 use App\Repository\CachedAssetRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mining\OreSaleService;
 use App\Service\MiningOperation\MinedOreCompressedQuantities;
 use App\Service\MiningOperation\MinedQuantityCalculator;
@@ -186,7 +187,7 @@ final class MiningOperationOreSaleProviderTest extends TestCase
         $cachedAssetRepository->expects(self::never())->method('getAggregatedQuantitiesByUser');
 
         $provider = new MiningOperationOreSaleProvider(
-            $security,
+            new AuthenticatedUser($security),
             $requestStack,
             $this->operationRepositoryReadingOperations(),
             new MiningOperationAccess(),
@@ -200,8 +201,7 @@ final class MiningOperationOreSaleProviderTest extends TestCase
                     [self::COMPRESSED_VELDSPAR => 19.0],
                 ),
                 $this->saleStructureMarket([self::COMPRESSED_VELDSPAR => 21.0], []),
-            ),
-        );
+            ));
 
         return $provider->provide(new Get(), ['operationId' => $operationId ?? $this->operation->getId()->toRfc4122()]);
     }

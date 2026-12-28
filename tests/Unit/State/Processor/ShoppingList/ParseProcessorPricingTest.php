@@ -11,6 +11,7 @@ use App\ApiResource\ShoppingList\ShoppingListItemResource;
 use App\Entity\Sde\InvType;
 use App\Entity\User;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\MarketService;
 use App\Service\ItemParserService;
 use App\State\Processor\ShoppingList\ParseProcessor;
@@ -339,12 +340,11 @@ final class ParseProcessorPricingTest extends TestCase
         }
 
         $processor = new ParseProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $invTypeRepository,
             $marketService,
             new ItemParserService($invTypeRepository),
-            new NullLogger(),
-        );
+            new NullLogger());
 
         $input = new ParseListInput();
         $input->text = $text;

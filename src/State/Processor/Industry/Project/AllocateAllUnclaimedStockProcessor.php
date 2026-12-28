@@ -12,19 +12,17 @@ use App\ApiResource\Input\Industry\Project\AllocateUnclaimedStockInput;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
-use App\Entity\User;
 use App\Enum\ParticipantStatus;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\UnclaimedStockBulkAllocation;
 use App\Service\Industry\Project\UnclaimedStockBulkAllocator;
 use App\Service\Industry\Project\UnclaimedStockLine;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\UuidOrNotFound;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<AllocateAllUnclaimedStockInput, ProjectUnclaimedStockAllocationResource>
@@ -34,7 +32,7 @@ final readonly class AllocateAllUnclaimedStockProcessor implements ProcessorInte
     private const string UNCLAIMED_STOCK_ALLOCATED_ACTION = 'unclaimed_stock_allocated';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectRepository $projectRepository,
         private ProjectAccessChecker $accessChecker,
         private UnclaimedStockBulkAllocator $allocator,
@@ -44,10 +42,7 @@ final readonly class AllocateAllUnclaimedStockProcessor implements ProcessorInte
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ProjectUnclaimedStockAllocationResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         \assert($data instanceof AllocateAllUnclaimedStockInput);
 

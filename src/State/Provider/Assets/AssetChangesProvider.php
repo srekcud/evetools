@@ -14,11 +14,10 @@ use App\Entity\AssetSyncChange;
 use App\Entity\User;
 use App\Repository\AssetSyncChangeRepository;
 use App\Repository\CharacterRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Assets\VisibleCorporationAssetsFinder;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -27,7 +26,7 @@ use Symfony\Component\Uid\Uuid;
 class AssetChangesProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly CharacterRepository $characterRepository,
         private readonly AssetSyncChangeRepository $changeRepository,
         private readonly VisibleCorporationAssetsFinder $visibleAssetsFinder,
@@ -36,11 +35,7 @@ class AssetChangesProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): AssetChangesPayload
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         if (isset($uriVariables['characterId'])) {
             $characterId = (string) $uriVariables['characterId'];

@@ -8,6 +8,7 @@ use App\Entity\Character;
 use App\Entity\User;
 use App\Security\AdminAccessGuard;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -48,7 +49,7 @@ final class AdminAccessGuardTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
 
-        return new AdminAccessGuard($security, new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID));
+        return new AdminAccessGuard(new AuthenticatedUser($security), new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID));
     }
 
     private function userWithMainCharacter(int $eveCharacterId): User

@@ -11,6 +11,7 @@ use App\Enum\EscalationBmStatus;
 use App\Enum\EscalationSaleStatus;
 use App\Enum\EscalationVisibility;
 use App\Repository\EscalationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Escalation\EscalationCorpProvider;
 use App\State\Provider\Escalation\EscalationDeleteProvider;
 use App\State\Provider\Escalation\EscalationProvider;
@@ -193,7 +194,7 @@ class EscalationProviderTest extends TestCase
         $repository = $this->createStub(EscalationRepository::class);
         $repository->method('find')->willReturn(null);
 
-        $provider = new EscalationProvider($security, $repository);
+        $provider = new EscalationProvider(new AuthenticatedUser($security), $repository);
 
         $this->expectSameNotFoundAsUnknownEscalation();
         $provider->provide(new Get(), ['id' => Uuid::v4()->toRfc4122()]);
@@ -206,7 +207,7 @@ class EscalationProviderTest extends TestCase
 
         $repository = $this->createStub(EscalationRepository::class);
 
-        $provider = new EscalationProvider($security, $repository);
+        $provider = new EscalationProvider(new AuthenticatedUser($security), $repository);
 
         $this->expectException(UnauthorizedHttpException::class);
         $provider->provide(new Get(), ['id' => Uuid::v4()->toRfc4122()]);
@@ -230,7 +231,7 @@ class EscalationProviderTest extends TestCase
         $this->assertNotNull($escalationId);
         $repository->method('find')->willReturn($escalation);
 
-        $provider = new EscalationDeleteProvider($security, $repository);
+        $provider = new EscalationDeleteProvider(new AuthenticatedUser($security), $repository);
         $result = $provider->provide(new Delete(), ['id' => $escalationId->toRfc4122()]);
 
         $this->assertTrue($result->isOwner);
@@ -253,7 +254,7 @@ class EscalationProviderTest extends TestCase
         $this->assertNotNull($escalationId);
         $repository->method('find')->willReturn($escalation);
 
-        $provider = new EscalationDeleteProvider($security, $repository);
+        $provider = new EscalationDeleteProvider(new AuthenticatedUser($security), $repository);
 
         $this->expectException(AccessDeniedHttpException::class);
         $provider->provide(new Delete(), ['id' => $escalationId->toRfc4122()]);
@@ -273,7 +274,7 @@ class EscalationProviderTest extends TestCase
 
         $repository = $this->createStub(EscalationRepository::class);
 
-        $provider = new EscalationCorpProvider($security, $repository);
+        $provider = new EscalationCorpProvider(new AuthenticatedUser($security), $repository);
         $result = $provider->provide(new GetCollection());
 
         $this->assertSame([], $result);
@@ -292,7 +293,7 @@ class EscalationProviderTest extends TestCase
         $repository = $this->createStub(EscalationRepository::class);
         $repository->method('findByCorporation')->willReturn([$escalation]);
 
-        $provider = new EscalationCorpProvider($security, $repository);
+        $provider = new EscalationCorpProvider(new AuthenticatedUser($security), $repository);
         $result = $provider->provide(new GetCollection());
 
         $this->assertCount(1, $result);
@@ -314,7 +315,7 @@ class EscalationProviderTest extends TestCase
         $repository->method('findByCorporation')->willReturn([$corpEscalation]);
         $repository->method('findByAlliance')->willReturn([$allianceEscalation]);
 
-        $provider = new EscalationCorpProvider($security, $repository);
+        $provider = new EscalationCorpProvider(new AuthenticatedUser($security), $repository);
         $result = $provider->provide(new GetCollection());
 
         $this->assertCount(2, $result);
@@ -332,7 +333,7 @@ class EscalationProviderTest extends TestCase
         $repository = $this->createStub(EscalationRepository::class);
         $repository->method('find')->willReturn($escalation);
 
-        return (new EscalationProvider($security, $repository))
+        return (new EscalationProvider(new AuthenticatedUser($security), $repository))
             ->provide(new Get(), ['id' => $this->idOf($escalation)]);
     }
 

@@ -7,14 +7,12 @@ namespace App\State\Processor\Notification;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Notification\NotificationResource;
-use App\Entity\User;
 use App\Repository\NotificationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Notification\NotificationResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -23,7 +21,7 @@ use Symfony\Component\Uid\Uuid;
 class MarkReadProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly NotificationRepository $notificationRepository,
         private readonly EntityManagerInterface $entityManager,
     ) {
@@ -31,11 +29,7 @@ class MarkReadProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): NotificationResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $id = $uriVariables['id'] ?? null;
         if ($id === null) {

@@ -9,18 +9,16 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Pve\DetectedExpenseResource;
 use App\ApiResource\Pve\ScanContractsResultResource;
 use App\Entity\PveExpense;
-use App\Entity\User;
 use App\Repository\PveExpenseRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Repository\UserLedgerSettingsRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\Service\Pve\RequestedDays;
 use App\Service\UnknownTypeName;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<mixed, ScanContractsResultResource>
@@ -32,7 +30,7 @@ class ScanContractsProcessor implements ProcessorInterface
     ];
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EsiClient $esiClient,
         private readonly TokenManager $tokenManager,
         private readonly PveExpenseRepository $expenseRepository,
@@ -45,11 +43,7 @@ class ScanContractsProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ScanContractsResultResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $request = $this->requestStack->getCurrentRequest();
         $days = RequestedDays::fromRequest($request);

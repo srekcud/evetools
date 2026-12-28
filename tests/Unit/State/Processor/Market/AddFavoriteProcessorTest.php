@@ -12,6 +12,7 @@ use App\Entity\Sde\InvType;
 use App\Entity\User;
 use App\Repository\MarketFavoriteRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\JitaMarketService;
 use App\State\Processor\Market\AddFavoriteProcessor;
 use Doctrine\ORM\EntityManagerInterface;
@@ -46,12 +47,11 @@ class AddFavoriteProcessorTest extends TestCase
         $this->jitaMarketService = $this->createStub(JitaMarketService::class);
 
         $this->processor = new AddFavoriteProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->em,
             $this->favoriteRepository,
             $this->invTypeRepository,
-            $this->jitaMarketService,
-        );
+            $this->jitaMarketService);
     }
 
     // ===========================================

@@ -16,6 +16,7 @@ use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectTemplateRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\CreateProjectData;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\PastedEfficiencyInventionDecryptor;
@@ -24,10 +25,8 @@ use App\Service\Industry\Project\ProjectSellStructures;
 use App\Service\Industry\IndustryBlacklistService;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
 use App\State\Provider\Industry\Project\ProjectResourceMapper;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<CreateProjectInput, IndustryProjectResource>
@@ -38,7 +37,7 @@ class CreateProjectProcessor implements ProcessorInterface
     private const int FLOAT_NOISE_DECIMALS = 10;
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryProjectService $projectService,
         private readonly IndustryProjectParticipantRepository $memberRepository,
         private readonly ProjectResourceMapper $mapper,
@@ -53,11 +52,7 @@ class CreateProjectProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): IndustryProjectResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof CreateProjectInput);
 

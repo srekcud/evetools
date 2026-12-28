@@ -7,6 +7,7 @@ namespace App\Tests\Unit\State\Provider\Planetary;
 use ApiPlatform\Metadata\Get;
 use App\ApiResource\Planetary\PlanetarySettingsResource;
 use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Planetary\PlanetarySettingsProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -103,7 +104,7 @@ final class PlanetarySettingsProviderTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
 
-        $provider = new PlanetarySettingsProvider($security, self::DEFAULT_STRUCTURE_ID, self::DEFAULT_STRUCTURE_NAME);
+        $provider = new PlanetarySettingsProvider(new AuthenticatedUser($security), self::DEFAULT_STRUCTURE_ID, self::DEFAULT_STRUCTURE_NAME);
 
         return $provider->provide(new Get());
     }

@@ -9,6 +9,7 @@ use App\ApiResource\Industry\Project\ProjectSellForecastResource;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectSale;
 use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ProjectSellForecast;
 use App\Service\Industry\Project\RemainingBomCost;
 use App\Service\Industry\Project\SellStructure;
@@ -255,12 +256,11 @@ final class ProjectSellForecastProviderTest extends TestCase
     private function provider(): ProjectSellForecastProvider
     {
         return new ProjectSellForecastProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
             new ProjectSellForecast($this->comparison, new UnsoldProductsOfProject(), new RemainingBomCost()),
-            $this->clock,
-        );
+            $this->clock);
     }
 
     private function comparisonPricesTheSabreBatch(): void

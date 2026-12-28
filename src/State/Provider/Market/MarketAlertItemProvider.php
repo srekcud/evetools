@@ -7,14 +7,12 @@ namespace App\State\Provider\Market;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Market\MarketAlertResource;
-use App\Entity\User;
 use App\Repository\MarketPriceAlertRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MarketAlertPriceResolver;
 use App\Service\UuidOrNotFound;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<MarketAlertResource>
@@ -22,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class MarketAlertItemProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly MarketPriceAlertRepository $alertRepository,
         private readonly MarketAlertPriceResolver $priceResolver,
     ) {
@@ -30,11 +28,7 @@ class MarketAlertItemProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): MarketAlertResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $id = $uriVariables['id'] ?? null;
         if ($id === null) {

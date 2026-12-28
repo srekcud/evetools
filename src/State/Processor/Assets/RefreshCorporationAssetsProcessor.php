@@ -7,12 +7,11 @@ namespace App\State\Processor\Assets;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Assets\SyncStatusResource;
-use App\Entity\User;
 use App\Message\SyncCorporationAssets;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Sync\AssetsSyncService;
 use App\Service\Sync\CorporationAssetsRefreshGate;
 use Psr\Log\LoggerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
@@ -27,7 +26,7 @@ class RefreshCorporationAssetsProcessor implements ProcessorInterface
     private const string IN_PROGRESS_MESSAGE = 'A sync of the corporation assets is already running.';
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly AssetsSyncService $assetsSyncService,
         private readonly CorporationAssetsRefreshGate $refreshGate,
         private readonly MessageBusInterface $messageBus,
@@ -38,11 +37,7 @@ class RefreshCorporationAssetsProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): SyncStatusResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $requesterId = $user->getId()?->toRfc4122();
         if ($requesterId === null) {

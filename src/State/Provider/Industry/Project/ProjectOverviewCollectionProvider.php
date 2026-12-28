@@ -13,14 +13,13 @@ use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectParticipantRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\Action\UserActionReader;
 use App\Service\Industry\Project\Overview\ProjectFlow;
 use App\Service\Industry\Project\Overview\ProjectFlowCounter;
 use App\Service\Industry\Project\PilotName;
 use App\Service\Industry\Project\StationQuantitiesSource;
 use App\Service\Memory\ReadScopeMemory;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<ProjectOverviewResource>
@@ -28,7 +27,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 final readonly class ProjectOverviewCollectionProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectParticipantRepository $memberRepository,
         private StationQuantitiesSource $stationQuantities,
         private ProjectFlowCounter $flowCounter,
@@ -50,10 +49,7 @@ final readonly class ProjectOverviewCollectionProvider implements ProviderInterf
      */
     private function overviews(): array
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $memberships = $this->memberRepository->findAcceptedWithProjectsByUser($user);
         $projects = array_values(array_map(

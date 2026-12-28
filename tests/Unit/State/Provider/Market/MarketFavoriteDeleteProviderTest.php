@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Delete;
 use App\Entity\MarketFavorite;
 use App\Entity\User;
 use App\Repository\MarketFavoriteRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\TypeNameResolver;
 use App\State\Provider\Market\MarketFavoriteDeleteProvider;
 use App\Tests\Unit\Service\Industry\ResolvesTypeNamesFromSde;
@@ -54,9 +55,8 @@ class MarketFavoriteDeleteProviderTest extends TestCase
         );
 
         return new MarketFavoriteDeleteProvider(
-            $security,
+            new AuthenticatedUser($security),
             $favoriteRepository,
-            new TypeNameResolver($this->sdeTypeRepositoryKnowing([self::TRITANIUM_TYPE_ID => self::TRITANIUM_NAME])),
-        );
+            new TypeNameResolver($this->sdeTypeRepositoryKnowing([self::TRITANIUM_TYPE_ID => self::TRITANIUM_NAME])));
     }
 }

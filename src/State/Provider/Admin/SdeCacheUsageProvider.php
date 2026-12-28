@@ -7,13 +7,11 @@ namespace App\State\Provider\Admin;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Admin\SdeCacheUsageResource;
-use App\Entity\User;
 use App\Industry\Infrastructure\Sde\ApcuAccess;
 use App\Industry\Infrastructure\Sde\SdeCacheUsage;
 use App\Security\AdminChecker;
-use Symfony\Bundle\SecurityBundle\Security;
+use App\Service\Account\AuthenticatedUser;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<SdeCacheUsageResource>
@@ -21,7 +19,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 final readonly class SdeCacheUsageProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private AdminChecker $adminChecker,
         private ApcuAccess $apcu,
         private SdeCacheUsage $usage,
@@ -30,10 +28,7 @@ final readonly class SdeCacheUsageProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): SdeCacheUsageResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
         if (!$this->adminChecker->isAdmin($user)) {
             throw new AccessDeniedHttpException('Forbidden');
         }

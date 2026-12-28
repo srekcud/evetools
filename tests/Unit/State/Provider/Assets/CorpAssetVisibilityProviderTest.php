@@ -14,6 +14,7 @@ use App\Exception\EsiApiException;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CorpAssetVisibilityRepository;
 use App\Repository\UserRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\CharacterService;
 use App\Service\ESI\CorporationService;
 use App\Tests\Unit\Service\ESI\BuildsCorporationDirectorAccess;
@@ -56,14 +57,13 @@ class CorpAssetVisibilityProviderTest extends TestCase
         $this->userRepository = $this->createStub(UserRepository::class);
 
         $this->provider = new CorpAssetVisibilityProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->visibilityRepository,
             $this->cachedAssetRepository,
             $this->corporationService,
             $this->characterService,
             $this->corporationDirectorAccess(),
-            $this->userRepository,
-        );
+            $this->userRepository);
     }
 
     // ===========================================

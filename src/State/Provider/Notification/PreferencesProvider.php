@@ -7,10 +7,8 @@ namespace App\State\Provider\Notification;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Notification\NotificationPreferencesResource;
-use App\Entity\User;
 use App\Repository\UserNotificationPreferenceRepository;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use App\Service\Account\AuthenticatedUser;
 
 /**
  * @implements ProviderInterface<NotificationPreferencesResource>
@@ -18,18 +16,14 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class PreferencesProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly UserNotificationPreferenceRepository $preferenceRepository,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): NotificationPreferencesResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $preferences = $this->preferenceRepository->getOrCreateAll($user);
 

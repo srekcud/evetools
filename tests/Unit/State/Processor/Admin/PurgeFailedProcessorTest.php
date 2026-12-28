@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Post;
 use App\Entity\Character;
 use App\Entity\User;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Admin\MessengerQueueService;
 use App\State\Processor\Admin\PurgeFailedProcessor;
 use App\Tests\Unit\Service\Mercure\RecordsAdminHealthUpdates;
@@ -81,11 +82,10 @@ class PurgeFailedProcessorTest extends TestCase
         $security->method('getUser')->willReturn($this->adminUser());
 
         return new PurgeFailedProcessor(
-            $security,
+            new AuthenticatedUser($security),
             new MessengerQueueService(new InMemoryTransport(), $failedTransport, new InMemoryTransport()),
             new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID),
-            $this->adminHealthPublisher(),
-        );
+            $this->adminHealthPublisher());
     }
 
     private function adminUser(): User

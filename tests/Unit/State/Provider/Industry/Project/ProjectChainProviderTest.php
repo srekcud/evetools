@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\State\Provider\Industry\Project;
 
+use App\Service\Account\AuthenticatedUser;
 use App\Tests\Unit\Service\Industry\Project\Double\NoStockNetting;
 use ApiPlatform\Metadata\Get;
 use App\ApiResource\Industry\Project\ProjectChainResource;
@@ -246,15 +247,14 @@ final class ProjectChainProviderTest extends TestCase
         $this->saleRepository->method('findByProjectForListing')->willReturn([]);
         $this->structureConfigRepository->method('findByUser')->willReturn([]);
         $provider = new ProjectChainProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->projectRepository,
             $this->bomLineRepository,
             new ProjectAccessChecker($this->participantRepository),
             $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory(), $this->launchedJobNeeds()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
-            $this->chainSkillGaps(),
-        );
+            $this->chainSkillGaps());
 
         $chain = $provider->provide(new Get(), ['projectId' => $this->project->getId()->toRfc4122()]);
 
@@ -275,15 +275,14 @@ final class ProjectChainProviderTest extends TestCase
         $this->saleRepository->method('findByProjectForListing')->willReturn([]);
         $this->structureConfigRepository->method('findByUser')->willReturn([]);
         $provider = new ProjectChainProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->projectRepository,
             $this->bomLineRepository,
             new ProjectAccessChecker($this->participantRepository),
             $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory(), $this->launchedJobNeeds()), $this->containerFulfillmentOf(new ProjectContainerStock(null, [34 => 1_000]))),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
-            $this->chainSkillGaps(),
-        );
+            $this->chainSkillGaps());
 
         $chain = $provider->provide(new Get(), ['projectId' => $this->project->getId()->toRfc4122()]);
 
@@ -313,15 +312,14 @@ final class ProjectChainProviderTest extends TestCase
             ->with($this->project, self::identicalTo($bomLines), [$job->getId()->toRfc4122() => [34 => 1_000]])
             ->willReturn(ProjectLineFulfillments::none());
         $provider = new ProjectChainProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->projectRepository,
             $this->bomLineRepository,
             new ProjectAccessChecker($this->participantRepository),
             $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory(), $this->launchedJobNeeds()), $containerFulfillment),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
-            $this->chainSkillGaps(),
-        );
+            $this->chainSkillGaps());
 
         $chain = $provider->provide(new Get(), ['projectId' => $this->project->getId()->toRfc4122()]);
 
@@ -345,15 +343,14 @@ final class ProjectChainProviderTest extends TestCase
             $security = $this->createStub(Security::class);
             $security->method('getUser')->willReturn($viewer);
             $provider = new ProjectChainProvider(
-                $security,
+                new AuthenticatedUser($security),
                 $this->projectRepository,
                 $this->bomLineRepository,
                 new ProjectAccessChecker($this->participantRepository),
                 $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory(), $this->launchedJobNeeds()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
                 $this->blueprintNames(),
                 $this->createStub(ProjectJobLocationResolver::class),
-                $this->chainSkillGaps(),
-            );
+                $this->chainSkillGaps());
             $chain = $provider->provide(new Get(), ['projectId' => $this->project->getId()->toRfc4122()]);
             $installersByViewer[] = array_column($this->node($chain, $job->getId()->toRfc4122())->jobs, 'characterName');
         }
@@ -377,15 +374,14 @@ final class ProjectChainProviderTest extends TestCase
             $security = $this->createStub(Security::class);
             $security->method('getUser')->willReturn($viewer);
             $provider = new ProjectChainProvider(
-                $security,
+                new AuthenticatedUser($security),
                 $this->projectRepository,
                 $this->bomLineRepository,
                 new ProjectAccessChecker($this->participantRepository),
                 $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory(), $this->launchedJobNeeds()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
                 $this->blueprintNames(),
                 $this->createStub(ProjectJobLocationResolver::class),
-                $this->chainSkillGaps(),
-            );
+                $this->chainSkillGaps());
             $copyNode = $this->node($provider->provide(new Get(), ['projectId' => $this->project->getId()->toRfc4122()]), $copy->getId()->toRfc4122());
             self::assertObjectHasProperty('plannedCopyDuration', $copyNode);
             $durationsByViewer[] = $copyNode->plannedCopyDuration;
@@ -554,15 +550,14 @@ final class ProjectChainProviderTest extends TestCase
     private function providerWithSkillGaps(ChainSkillGaps $skillGaps): ProjectChainProvider
     {
         return new ProjectChainProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->projectRepository,
             $this->bomLineRepository,
             new ProjectAccessChecker($this->participantRepository),
             $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory(), $this->launchedJobNeeds()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
-            $skillGaps,
-        );
+            $skillGaps);
     }
 
     private function chainSkillGaps(?InMemoryChainSkillHolders $holders = null): ChainSkillGaps
@@ -666,15 +661,14 @@ final class ProjectChainProviderTest extends TestCase
     private function provider(): ProjectChainProvider
     {
         return new ProjectChainProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->projectRepository,
             $this->bomLineRepository,
             new ProjectAccessChecker($this->participantRepository),
             $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory(), $this->launchedJobNeeds()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
             $this->blueprintNames(),
             $this->createStub(ProjectJobLocationResolver::class),
-            $this->chainSkillGaps(),
-        );
+            $this->chainSkillGaps());
     }
 
     private function providerSeenBy(User $viewer, ParticipantRole $role, ProjectJobLocationResolver $resolver): ProjectChainProvider
@@ -688,15 +682,14 @@ final class ProjectChainProviderTest extends TestCase
         );
 
         return new ProjectChainProvider(
-            $security,
+            new AuthenticatedUser($security),
             $this->projectRepository,
             $this->bomLineRepository,
             new ProjectAccessChecker($participants),
             $this->chainLoaderOf(new ProjectJobMaterialNeedsLoader($this->projectService, new ReadScopeMemory(), $this->launchedJobNeeds()), $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME))),
             $this->blueprintNames(),
             $resolver,
-            $this->chainSkillGaps(),
-        );
+            $this->chainSkillGaps());
     }
 
     private function quietRepositories(): void

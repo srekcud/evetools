@@ -8,9 +8,9 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\MiningOperation\MiningPaymentResource;
 use App\Repository\MiningOperationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationRequest;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
@@ -21,7 +21,7 @@ final readonly class MiningPaymentItemProvider implements ProviderInterface
     private const string NOT_THE_PAYER_MESSAGE = 'Only the payer, the operation owner or an admin can mark this payment';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRepository $operationRepository,
         private MiningOperationAccess $access,
         private MiningOperationResourceMapper $mapper,
@@ -30,7 +30,7 @@ final readonly class MiningPaymentItemProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): MiningPaymentResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         $miningOperation = MiningOperationRequest::operationOf($this->operationRepository, $uriVariables['operationId']);
 

@@ -9,6 +9,7 @@ use App\ApiResource\Me\CharacterResource;
 use App\Entity\Character;
 use App\Entity\IndustryProject;
 use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\TokenManager;
 use App\State\Provider\Me\CharacterCollectionProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -33,7 +34,7 @@ final class CharacterCollectionProviderActiveProjectTest extends TestCase
 
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
-        $provider = new CharacterCollectionProvider($security, $this->createStub(TokenManager::class));
+        $provider = new CharacterCollectionProvider(new AuthenticatedUser($security), $this->createStub(TokenManager::class));
 
         $resources = $provider->provide(new GetCollection());
 

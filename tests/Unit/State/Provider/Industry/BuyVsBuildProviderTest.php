@@ -10,6 +10,7 @@ use App\Constant\EveConstants;
 use App\Entity\IndustryUserSettings;
 use App\Entity\User;
 use App\Repository\IndustryUserSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\SalesFees\SalesFees;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
 use App\Service\Industry\BuyVsBuildService;
@@ -282,7 +283,7 @@ final class BuyVsBuildProviderTest extends TestCase
         $settingsRepository = $this->createStub(IndustryUserSettingsRepository::class);
         $settingsRepository->method('findOneBy')->willReturn(null);
 
-        $resource = (new BuyVsBuildProvider($security, $requestStack, $buyVsBuildService, $settingsRepository, $this->salesFeesResolverReturning(new SalesFees(self::SELLER_BROKER_FEE_RATE, self::SELLER_SALES_TAX_RATE))))
+        $resource = (new BuyVsBuildProvider(new AuthenticatedUser($security), $requestStack, $buyVsBuildService, $settingsRepository, $this->salesFeesResolverReturning(new SalesFees(self::SELLER_BROKER_FEE_RATE, self::SELLER_SALES_TAX_RATE))))
             ->provide(new Get(), ['typeId' => (string) self::ROBOTICS]);
 
         $this->assertNull($resource->typeName);
@@ -346,7 +347,7 @@ final class BuyVsBuildProviderTest extends TestCase
         $settingsRepository = $this->createStub(IndustryUserSettingsRepository::class);
         $settingsRepository->method('findOneBy')->willReturn(null);
 
-        $resource = (new BuyVsBuildProvider($security, $requestStack, $buyVsBuildService, $settingsRepository, $this->salesFeesResolverReturning(new SalesFees(self::SELLER_BROKER_FEE_RATE, self::SELLER_SALES_TAX_RATE))))
+        $resource = (new BuyVsBuildProvider(new AuthenticatedUser($security), $requestStack, $buyVsBuildService, $settingsRepository, $this->salesFeesResolverReturning(new SalesFees(self::SELLER_BROKER_FEE_RATE, self::SELLER_SALES_TAX_RATE))))
             ->provide(new Get(), ['typeId' => (string) self::HAIL_L]);
 
         $this->assertNull($resource->totalProductionCost);
@@ -418,7 +419,7 @@ final class BuyVsBuildProviderTest extends TestCase
         $settingsRepository = $this->createStub(IndustryUserSettingsRepository::class);
         $settingsRepository->method('findOneBy')->willReturn(null);
 
-        $resource = (new BuyVsBuildProvider($security, $requestStack, $buyVsBuildService, $settingsRepository, $this->salesFeesResolverReturning(new SalesFees(self::SELLER_BROKER_FEE_RATE, self::SELLER_SALES_TAX_RATE))))
+        $resource = (new BuyVsBuildProvider(new AuthenticatedUser($security), $requestStack, $buyVsBuildService, $settingsRepository, $this->salesFeesResolverReturning(new SalesFees(self::SELLER_BROKER_FEE_RATE, self::SELLER_SALES_TAX_RATE))))
             ->provide(new Get(), ['typeId' => (string) self::HAIL_L]);
 
         $this->assertNull($resource->components[0]['buildJobInstallCost']);
@@ -500,7 +501,7 @@ final class BuyVsBuildProviderTest extends TestCase
         $settingsRepository = $this->createStub(IndustryUserSettingsRepository::class);
         $settingsRepository->method('findOneBy')->willReturn(null);
 
-        $resource = (new BuyVsBuildProvider($security, $requestStack, $buyVsBuildService, $settingsRepository, $this->salesFeesResolverReturning(new SalesFees(self::SELLER_BROKER_FEE_RATE, self::SELLER_SALES_TAX_RATE))))
+        $resource = (new BuyVsBuildProvider(new AuthenticatedUser($security), $requestStack, $buyVsBuildService, $settingsRepository, $this->salesFeesResolverReturning(new SalesFees(self::SELLER_BROKER_FEE_RATE, self::SELLER_SALES_TAX_RATE))))
             ->provide(new Get(), ['typeId' => (string) self::HAIL_L]);
 
         $this->assertSame($components, $resource->components);
@@ -554,7 +555,7 @@ final class BuyVsBuildProviderTest extends TestCase
         $settingsRepository = $this->createStub(IndustryUserSettingsRepository::class);
         $settingsRepository->method('findOneBy')->willReturn($settings);
 
-        $provider = new BuyVsBuildProvider($security, $requestStack, $this->goldenBuyVsBuildService($jitaCoverages), $settingsRepository, $this->salesFeesResolverReturning($salesFees));
+        $provider = new BuyVsBuildProvider(new AuthenticatedUser($security), $requestStack, $this->goldenBuyVsBuildService($jitaCoverages), $settingsRepository, $this->salesFeesResolverReturning($salesFees));
 
         return $provider->provide(new Get(), ['typeId' => (string) $typeId]);
     }

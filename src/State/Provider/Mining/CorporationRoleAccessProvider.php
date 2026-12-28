@@ -7,9 +7,8 @@ namespace App\State\Provider\Mining;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Mining\CorporationRoleAccessResource;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\CorporationRoleAccessInspector;
-use App\Service\MiningOperation\MiningOperationRequest;
-use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * @implements ProviderInterface<CorporationRoleAccessResource>
@@ -17,7 +16,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 final readonly class CorporationRoleAccessProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private CorporationRoleAccessInspector $inspector,
     ) {
     }
@@ -27,7 +26,7 @@ final readonly class CorporationRoleAccessProvider implements ProviderInterface
         $feature = CorporationRoleAccessResource::featureOf($context['request'] ?? null);
         $corporationId = (int) $uriVariables['corporationId'];
 
-        $state = $this->inspector->inspect(MiningOperationRequest::userOf($this->security), $corporationId, $feature);
+        $state = $this->inspector->inspect($this->authenticatedUser->require(), $corporationId, $feature);
 
         return CorporationRoleAccessResource::of($corporationId, $state->label(), $state->requiredRole, $state->characters);
     }

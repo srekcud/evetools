@@ -9,6 +9,7 @@ use App\ApiResource\Input\EmptyInput;
 use App\ApiResource\MiningOperation\MiningOperationResource;
 use App\Entity\MiningOperation;
 use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningPresenceRecorder;
 use App\Service\MiningOperation\MiningPresenceResolver;
@@ -53,12 +54,11 @@ final class RecordMiningPresenceProcessorTest extends TestCase
         $clock = new MockClock(self::NOW);
         $resolver = new MiningPresenceResolver($clock);
         $this->processor = new RecordMiningPresenceProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             new MiningPresenceRecorder($resolver, $clock, $this->createMock(EntityManagerInterface::class)),
             new MiningOperationResourceMapper($resolver),
-            new MercurePublisherService($this->hub, new NullLogger()),
-        );
+            new MercurePublisherService($this->hub, new NullLogger()));
     }
 
     public function testFirstHeartbeatOfBrannPublishesPresenceChangedToTheParticipants(): void

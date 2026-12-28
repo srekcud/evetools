@@ -13,6 +13,7 @@ use App\ApiResource\Notification\PushSubscriptionResource;
 use App\Entity\PushSubscription;
 use App\Entity\User;
 use App\Repository\PushSubscriptionRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Notification\PushSubscriptionProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -60,7 +61,7 @@ final class PushSubscriptionProcessorCharacterizationTest extends KernelTestCase
         $security->method('getUser')->willReturn($this->user);
         $this->repository = $this->createStub(PushSubscriptionRepository::class);
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
-        $this->processor = new PushSubscriptionProcessor($security, $this->repository, $this->entityManager);
+        $this->processor = new PushSubscriptionProcessor(new AuthenticatedUser($security), $this->repository, $this->entityManager);
     }
 
     #[Group('notif-audit-P1-1')]

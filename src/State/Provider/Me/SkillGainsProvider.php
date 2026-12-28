@@ -7,14 +7,12 @@ namespace App\State\Provider\Me;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Me\SkillGainsResource;
-use App\Entity\User;
 use App\Repository\CharacterRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Skills\SkillGainEstimator;
 use App\Service\Industry\Skills\SkillGainLine;
 use App\Service\TypeNameResolver;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -25,7 +23,7 @@ class SkillGainsProvider implements ProviderInterface
     private const int PERIOD_DAYS = 30;
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly CharacterRepository $characterRepository,
         private readonly SkillGainEstimator $skillGainEstimator,
         private readonly TypeNameResolver $typeNameResolver,
@@ -34,10 +32,7 @@ class SkillGainsProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): SkillGainsResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $characterId = (string) $uriVariables['characterId'];
         $character = Uuid::isValid($characterId) ? $this->characterRepository->find(Uuid::fromString($characterId)) : null;

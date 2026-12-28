@@ -13,6 +13,7 @@ use App\Entity\User;
 use App\Enum\MiningOperationMemberRole;
 use App\Enum\MiningLedgerSnapshotKind;
 use App\Enum\MiningOperationMemberStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningOperationEnrolment;
 use App\Service\MiningOperation\MiningPresenceResolver;
@@ -190,14 +191,13 @@ final class JoinMiningOperationProcessorTest extends TestCase
     private function processorPublishingThrough(LoggerInterface $logger): JoinMiningOperationProcessor
     {
         return new JoinMiningOperationProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             new MiningOperationEnrolment($this->characterRepositoryReadingOpenEnrolments(), $this->entityManager),
             new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
             new MercurePublisherService($this->hub, $logger),
             $this->lifecycleWith($this->entityManager, $this->dispatched, $this->clock),
-            $this->notifierRecording(),
-        );
+            $this->notifierRecording());
     }
 
     private function input(array $characterNames): JoinMiningOperationInput

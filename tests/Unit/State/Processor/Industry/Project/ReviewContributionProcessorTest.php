@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\State\Processor\Industry\Project;
 
 use ApiPlatform\Metadata\Patch;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\LineReservationService;
 use App\ApiResource\Industry\Project\ProjectContributionResource;
 use App\ApiResource\Input\Industry\Project\ReviewContributionInput;
@@ -97,7 +98,7 @@ class ReviewContributionProcessorTest extends TestCase
         );
 
         $this->processor = new ReviewContributionProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->projectRepository,
             $this->contributionRepository,
             new ProjectContributionService(
@@ -110,8 +111,7 @@ class ReviewContributionProcessorTest extends TestCase
             ),
             new ProjectAccessChecker($this->memberRepository),
             new ProjectResourceMapper(),
-            new MercurePublisherService($this->hub, new NullLogger()),
-        );
+            new MercurePublisherService($this->hub, new NullLogger()));
 
         $this->owner = $this->createStub(User::class);
         $this->project = (new IndustryProject());

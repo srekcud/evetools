@@ -13,6 +13,7 @@ use App\Repository\CharacterWalletReadingRepository;
 use App\Repository\PlanetaryColonyRepository;
 use App\Repository\PlanetaryPlanTemplateRepository;
 use App\Repository\Sde\PlanetSchematicTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\JitaMarketService;
 use App\Service\Planetary\PlanetaryPaidPriceCalculator;
 use App\Service\Planetary\PlanetaryProductionCalculator;
@@ -110,6 +111,6 @@ final class PlanetaryProductionProfitProviderTest extends TestCase
             'Default Hub',
         );
 
-        return (new PlanetaryProductionProfitProvider($security, $calculator, new MockClock(self::FROZEN_NOW)))->provide(new Get());
+        return (new PlanetaryProductionProfitProvider(new AuthenticatedUser($security), $calculator, new MockClock(self::FROZEN_NOW)))->provide(new Get());
     }
 }

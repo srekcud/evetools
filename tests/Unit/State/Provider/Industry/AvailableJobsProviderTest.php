@@ -19,6 +19,7 @@ use App\Enum\ParticipantStatus;
 use App\Exception\InventionDataMissingException;
 use App\Repository\CachedIndustryJobRepository;
 use App\Repository\IndustryProjectJobMatchRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\IndustryCalculationService;
 use App\Service\Industry\IndustryJobMatcher;
 use App\State\Provider\Industry\AvailableJobsProvider;
@@ -327,14 +328,13 @@ final class AvailableJobsProviderTest extends TestCase
         );
 
         return (new AvailableJobsProvider(
-            $this->securityOf($user),
+            new AuthenticatedUser($this->securityOf($user)),
             $this->projectRepository(),
             $jobRepository,
             $calculationService,
             $this->accessChecker(),
             $this->jobMatchRepository(),
-            $jobMatcher,
-        ))->provide(new GetCollection(), ['projectId' => $project->getId()->toRfc4122()]);
+            $jobMatcher))->provide(new GetCollection(), ['projectId' => $project->getId()->toRfc4122()]);
     }
 
     private function jobMatchRepository(): IndustryProjectJobMatchRepository

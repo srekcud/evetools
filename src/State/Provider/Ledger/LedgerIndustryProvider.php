@@ -7,14 +7,12 @@ namespace App\State\Provider\Ledger;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Ledger\LedgerIndustryResource;
-use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Revenue\IndustryRevenueMonth;
 use App\Service\Industry\Revenue\IndustryRevenueProduct;
 use App\Service\Industry\Revenue\IndustryRevenueReader;
 use App\Service\Industry\Revenue\IndustryRevenueReport;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<LedgerIndustryResource>
@@ -25,7 +23,7 @@ class LedgerIndustryProvider implements ProviderInterface
     private const int PERCENT = 100;
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly RequestStack $requestStack,
         private readonly IndustryRevenueReader $industryRevenueReader,
     ) {
@@ -33,11 +31,7 @@ class LedgerIndustryProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): LedgerIndustryResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $days = (int) ($this->requestStack->getCurrentRequest()?->query->get('days', self::DEFAULT_DAYS) ?? self::DEFAULT_DAYS);
         $to = new \DateTimeImmutable();

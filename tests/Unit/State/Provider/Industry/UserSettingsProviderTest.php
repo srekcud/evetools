@@ -11,6 +11,7 @@ use App\Entity\Sde\MapSolarSystem;
 use App\Entity\User;
 use App\Repository\IndustryUserSettingsRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Industry\UserSettingsProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -91,6 +92,6 @@ final class UserSettingsProviderTest extends TestCase
         $solarSystemRepository->method('find')
             ->willReturnCallback(static fn (mixed $solarSystemId): ?MapSolarSystem => $solarSystemsInTheSde[$solarSystemId] ?? null);
 
-        return (new UserSettingsProvider($security, $settingsRepository, $solarSystemRepository))->provide(new Get());
+        return (new UserSettingsProvider(new AuthenticatedUser($security), $settingsRepository, $solarSystemRepository))->provide(new Get());
     }
 }

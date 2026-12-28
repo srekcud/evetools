@@ -15,6 +15,7 @@ use App\Enum\ReprocessingRigTier;
 use App\Enum\ReprocessingSecurity;
 use App\Repository\ReprocessingProfileRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\State\Processor\Mining\RefreshReprocessingProfileProcessor;
@@ -230,7 +231,7 @@ trait ReprocessingProfileHarness
             return $this->esiResponsesByEndpoint[$endpoint];
         });
 
-        return [$security, $profileRepository, $invTypeRepository, $entityManager, $tokenManager, $esiClient, $this->clock];
+        return [$security, new AuthenticatedUser($security), $profileRepository, $invTypeRepository, $entityManager, $tokenManager, $esiClient, $this->clock];
     }
 
     private static function autowiredForReprocessing(string $class, array $services): object

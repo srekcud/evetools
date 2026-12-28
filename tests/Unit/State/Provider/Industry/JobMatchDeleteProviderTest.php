@@ -11,6 +11,7 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectJobMatch;
 use App\Entity\User;
 use App\Repository\IndustryProjectJobMatchRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Industry\JobMatchDeleteProvider;
 use App\Tests\Unit\State\Processor\Industry\TracksJobsAndPurchasesOnIshtarBom;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -79,7 +80,7 @@ final class JobMatchDeleteProviderTest extends TestCase
             ),
         );
 
-        return (new JobMatchDeleteProvider($this->securityOf($user), $this->projectRepository(), $matchRepository, $this->accessChecker()))
+        return (new JobMatchDeleteProvider(new AuthenticatedUser($this->securityOf($user)), $this->projectRepository(), $matchRepository, $this->accessChecker()))
             ->provide(new Delete(), ['projectId' => $project->getId()->toRfc4122(), 'id' => $jobMatchId]);
     }
 

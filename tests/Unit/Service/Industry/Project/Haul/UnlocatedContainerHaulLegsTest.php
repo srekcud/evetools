@@ -39,6 +39,7 @@ use App\Repository\IndustryProjectStationTransferRepository;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Repository\Sde\StaStationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ContainerStockState;
 use App\Service\Industry\Project\Courier\PurchaseOriginResolver;
 use App\Service\Industry\Project\Haul\HaulLegs;
@@ -443,13 +444,12 @@ final class UnlocatedContainerHaulLegsTest extends TestCase
         $solarSystemRepository->method('findBySolarSystemId')->willReturn((new MapSolarSystem())->setSolarSystemId(self::SOLAR_SYSTEM_ID)->setSolarSystemName('Alpha'));
         $containerStations = $this->stationsOf([$this->planStructureA, $this->planStructureC], [$this->planStructureA->getId()->toRfc4122()]);
         $provider = new ProjectStationTransfersProvider(
-            $security,
+            new AuthenticatedUser($security),
             $projectRepository,
             new ProjectAccessChecker($this->createStub(IndustryProjectParticipantRepository::class)),
             $this->readingsOver($containerStations),
             new ProjectStationTransfers($transferRepository, new TransferLegStateCalculator(), new InMemoryItemVolumes([self::TRITANIUM => 0.01])),
-            new ProjectStationTransferResourceMapper($solarSystemRepository, $containerStations),
-        );
+            new ProjectStationTransferResourceMapper($solarSystemRepository, $containerStations));
 
         $resources = $provider->provide(new Get(), ['projectId' => Uuid::v7()->toRfc4122()]);
 

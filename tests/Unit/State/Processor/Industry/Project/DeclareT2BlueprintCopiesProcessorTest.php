@@ -14,6 +14,7 @@ use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\T2BlueprintCopyProposal;
 use App\Service\Industry\Project\T2BlueprintCopyProposalLine;
@@ -69,13 +70,12 @@ final class DeclareT2BlueprintCopiesProcessorTest extends TestCase
         $proposer->method('proposalOf')->willReturnCallback(fn (IndustryProject $project): T2BlueprintCopyProposal => $this->proposalOf($project));
 
         $this->processor = new DeclareT2BlueprintCopiesProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $projectRepository,
             new ProjectAccessChecker($this->createStub(IndustryProjectParticipantRepository::class)),
             $proposer,
             $this->projectService,
-            $this->entityManager,
-        );
+            $this->entityManager);
     }
 
     public function testDeclarationReplacesTheDeclaredSetRecomputesThePlanOfADraftAndFlushesOnce(): void

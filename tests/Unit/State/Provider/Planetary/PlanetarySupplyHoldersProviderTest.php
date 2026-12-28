@@ -13,6 +13,7 @@ use App\Entity\PlanetaryColony;
 use App\Entity\User;
 use App\Repository\AssetBrowseRepository;
 use App\Repository\PlanetaryColonyRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Planetary\PlanetaryInputNeedsCalculator;
 use App\State\Provider\Planetary\PlanetarySupplyHoldersProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -284,7 +285,7 @@ final class PlanetarySupplyHoldersProviderTest extends TestCase
             },
         );
 
-        $provider = new PlanetarySupplyHoldersProvider($security, $colonyRepository, $calculator, $assetBrowseRepository, new MockClock(self::NOW));
+        $provider = new PlanetarySupplyHoldersProvider(new AuthenticatedUser($security), $colonyRepository, $calculator, $assetBrowseRepository, new MockClock(self::NOW));
         $resource = $provider->provide(new Get());
         self::assertInstanceOf(PlanetarySupplyHoldersResource::class, $resource);
 

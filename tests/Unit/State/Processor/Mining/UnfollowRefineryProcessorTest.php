@@ -6,6 +6,7 @@ namespace App\Tests\Unit\State\Processor\Mining;
 
 use ApiPlatform\Metadata\Delete;
 use App\ApiResource\Mining\FollowedRefineryResource;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Mining\UnfollowRefineryProcessor;
 use App\Tests\Unit\Service\MoonChunk\StoresMoonRefineryFollows;
 use Doctrine\ORM\EntityManagerInterface;
@@ -44,7 +45,7 @@ final class UnfollowRefineryProcessorTest extends TestCase
         $resource = new FollowedRefineryResource();
         $resource->structureId = self::ROCK_HOLLOW_ID;
 
-        $result = (new UnfollowRefineryProcessor($security, $this->followRepository(), $this->entityManager))
+        $result = (new UnfollowRefineryProcessor(new AuthenticatedUser($security), $this->followRepository(), $this->entityManager))
             ->process($resource, new Delete(), ['structureId' => self::ROCK_HOLLOW_ID]);
 
         self::assertNull($result);

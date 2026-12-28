@@ -11,6 +11,7 @@ use App\Entity\MiningOperation;
 use App\Entity\User;
 use App\Enum\MarketSide;
 use App\Enum\MiningSplitMode;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningPresenceResolver;
@@ -105,7 +106,7 @@ final class CompleteMiningOperationProcessorTest extends TestCase
     {
         $clock = new MockClock(self::COMPLETED_AT);
         $processor = new CompleteMiningOperationProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             new MiningOperationAccess(),
             new MiningShareFreezer(
@@ -115,8 +116,7 @@ final class CompleteMiningOperationProcessorTest extends TestCase
                 $clock,
             ),
             new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
-            new MercurePublisherService($this->hub, new NullLogger()),
-        );
+            new MercurePublisherService($this->hub, new NullLogger()));
 
         return $processor->process(new EmptyInput(), new Post(), ['id' => $this->operation->getId()?->toRfc4122()]);
     }

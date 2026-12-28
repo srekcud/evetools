@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\MiningOperation\MiningOperationResource;
 use App\Repository\MiningOperationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationAudience;
@@ -16,7 +17,6 @@ use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\MiningOperation\MiningShareFreezer;
 use App\Service\MiningOperation\PersistedUuid;
 use App\State\Provider\MiningOperation\MiningOperationResourceMapper;
-use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * @implements ProcessorInterface<mixed, MiningOperationResource>
@@ -24,7 +24,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 final readonly class FreezeMiningSharesProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRepository $operationRepository,
         private MiningOperationAccess $access,
         private MiningShareFreezer $freezer,
@@ -36,7 +36,7 @@ final readonly class FreezeMiningSharesProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): MiningOperationResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         $miningOperation = MiningOperationRequest::operationOf($this->operationRepository, $uriVariables['id']);
 

@@ -8,15 +8,13 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Me\CharacterResource;
 use App\Entity\Character;
-use App\Entity\User;
 use App\Repository\CharacterRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\AuthenticationService;
 use App\Service\ESI\TokenManager;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<mixed, CharacterResource>
@@ -24,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class SetMainCharacterProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly CharacterRepository $characterRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly TokenManager $tokenManager,
@@ -33,11 +31,7 @@ class SetMainCharacterProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): CharacterResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $character = $this->characterRepository->find($uriVariables['id']);
 

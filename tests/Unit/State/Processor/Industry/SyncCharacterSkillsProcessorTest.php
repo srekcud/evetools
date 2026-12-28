@@ -14,6 +14,7 @@ use App\Entity\User;
 use App\Exception\EsiApiException;
 use App\Exception\EveAuthRequiredException;
 use App\Repository\CachedCharacterSkillRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\CharacterAttributesSynchronizer;
 use App\Service\ESI\CharacterStandingsSynchronizer;
 use App\Service\ESI\EsiClient;
@@ -1111,7 +1112,7 @@ final class SyncCharacterSkillsProcessorTest extends TestCase
         });
 
         $processor = new SyncCharacterSkillsProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $esiClient,
             $tokenManager,
             $skillRepository,
@@ -1119,8 +1120,7 @@ final class SyncCharacterSkillsProcessorTest extends TestCase
             $entityManager,
             $this->logger,
             $standingsSynchronizer,
-            $attributesSynchronizer,
-        );
+            $attributesSynchronizer);
 
         return $processor->process(null, new Post());
     }

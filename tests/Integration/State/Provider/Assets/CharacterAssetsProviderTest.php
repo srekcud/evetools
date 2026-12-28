@@ -14,6 +14,7 @@ use App\Repository\CachedAssetRepository;
 use App\Repository\CharacterRepository;
 use App\Repository\OwnedBlueprintRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Assets\AssetBlueprintAnnotator;
 use App\State\Provider\Assets\CharacterAssetsProvider;
 use App\Tests\Integration\IntegrationTestCase;
@@ -78,13 +79,12 @@ final class CharacterAssetsProviderTest extends IntegrationTestCase
         $requestStack->push(new Request($locationId !== null ? ['locationId' => (string) $locationId] : []));
 
         $provider = new CharacterAssetsProvider(
-            $security,
+            new AuthenticatedUser($security),
             self::getContainer()->get(CharacterRepository::class),
             self::getContainer()->get(CachedAssetRepository::class),
             self::getContainer()->get(InvTypeRepository::class),
             $requestStack,
-            new AssetBlueprintAnnotator(self::getContainer()->get(OwnedBlueprintRepository::class)),
-        );
+            new AssetBlueprintAnnotator(self::getContainer()->get(OwnedBlueprintRepository::class)));
 
         return $provider->provide(new Get(), ['characterId' => $this->characterId]);
     }

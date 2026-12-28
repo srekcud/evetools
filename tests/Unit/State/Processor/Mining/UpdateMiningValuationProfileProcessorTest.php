@@ -13,6 +13,7 @@ use App\Enum\MarketSide;
 use App\Enum\MiningValuationForm;
 use App\Enum\MiningValuationMarket;
 use App\Repository\MiningValuationProfileRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Mining\UpdateMiningValuationProfileProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -234,7 +235,7 @@ final class UpdateMiningValuationProfileProcessorTest extends TestCase
     {
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn(null);
-        $processor = new UpdateMiningValuationProfileProcessor($security, $this->createStub(MiningValuationProfileRepository::class), $this->createStub(EntityManagerInterface::class));
+        $processor = new UpdateMiningValuationProfileProcessor(new AuthenticatedUser($security), $this->createStub(MiningValuationProfileRepository::class), $this->createStub(EntityManagerInterface::class));
 
         $this->expectException(UnauthorizedHttpException::class);
 
@@ -260,7 +261,7 @@ final class UpdateMiningValuationProfileProcessorTest extends TestCase
         $repository = $this->createStub(MiningValuationProfileRepository::class);
         $repository->method('findOneBy')->willReturn($stored);
 
-        return new UpdateMiningValuationProfileProcessor($security, $repository, $entityManager);
+        return new UpdateMiningValuationProfileProcessor(new AuthenticatedUser($security), $repository, $entityManager);
     }
 
     private function refusalOf(UpdateMiningValuationProfileProcessor $processor, MiningValuationProfileInput $input): ValidationException

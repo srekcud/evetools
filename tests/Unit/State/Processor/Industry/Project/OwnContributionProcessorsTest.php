@@ -20,6 +20,7 @@ use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ContributorPaidPurchaseReader;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\LineReservationService;
@@ -98,8 +99,8 @@ final class OwnContributionProcessorsTest extends TestCase
         );
         $accessChecker = new ProjectAccessChecker($memberRepository);
         $publisher = new MercurePublisherService($this->hub, new NullLogger());
-        $this->editProcessor = new EditContributionProcessor($this->security, $projectRepository, $this->contributionRepository, $service, $accessChecker, new ProjectResourceMapper(), $publisher, $this->unclaimedStockGuard);
-        $this->withdrawProcessor = new WithdrawContributionProcessor($this->security, $projectRepository, $this->contributionRepository, $service, $accessChecker, $publisher);
+        $this->editProcessor = new EditContributionProcessor(new AuthenticatedUser($this->security), $projectRepository, $this->contributionRepository, $service, $accessChecker, new ProjectResourceMapper(), $publisher, $this->unclaimedStockGuard);
+        $this->withdrawProcessor = new WithdrawContributionProcessor(new AuthenticatedUser($this->security), $projectRepository, $this->contributionRepository, $service, $accessChecker, $publisher);
 
         $this->owner = new User();
         $this->contributorUser = new User();

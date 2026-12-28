@@ -9,18 +9,16 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\Project\ProjectSaleResource;
 use App\ApiResource\Input\Industry\Project\RecordSaleInput;
 use App\Entity\IndustryProjectSale;
-use App\Entity\User;
 use App\Enum\SaleChannel;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ResolvesSellerOfUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\UuidOrNotFound;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<RecordSaleInput, ProjectSaleResource>
@@ -30,7 +28,7 @@ class RecordSaleProcessor implements ProcessorInterface
     use ResolvesSellerOfUser;
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryProjectRepository $projectRepository,
         private readonly ProjectAccessChecker $accessChecker,
         private readonly EntityManagerInterface $entityManager,
@@ -40,11 +38,7 @@ class RecordSaleProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ProjectSaleResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof RecordSaleInput);
 

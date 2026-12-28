@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Repository\PveIncomeRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\State\Processor\Pve\ScanLootContractsProcessor;
@@ -131,14 +132,13 @@ final class ScanLootContractsProcessorDaysBoundsTest extends TestCase
         $requestStack->push($request);
 
         return new ScanLootContractsProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $esiClient,
             $this->createStub(TokenManager::class),
             $incomeRepository,
             $settingsRepository,
             $invTypeRepository,
-            $requestStack,
-        );
+            $requestStack);
     }
 
     private function createUserWithCharacter(): User

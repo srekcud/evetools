@@ -20,6 +20,7 @@ use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ProjectContributionService;
 use App\Service\Industry\Project\UnclaimedStockGuard;
 use App\Service\Mercure\MercurePublisherService;
@@ -169,7 +170,7 @@ final class SubmitOwnStockSupplyProcessorTest extends TestCase
         );
 
         $this->processor = new SubmitContributionProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $projectRepository,
             $memberRepository,
             $bomItemRepository,
@@ -178,8 +179,7 @@ final class SubmitOwnStockSupplyProcessorTest extends TestCase
             new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()),
             $this->createStub(ContributorWalletRefresher::class),
             $this->createStub(UnclaimedStockGuard::class),
-            $this->ownStockSupplyGuardOver(fn (User $user): array => $user === $this->contributor ? [self::PHOTONIC_METAMATERIALS => self::PHOTONIC_METAMATERIALS_IN_HANGAR] : []),
-        );
+            $this->ownStockSupplyGuardOver(fn (User $user): array => $user === $this->contributor ? [self::PHOTONIC_METAMATERIALS => self::PHOTONIC_METAMATERIALS_IN_HANGAR] : []));
     }
 
     private function process(SubmitContributionInput $input): void

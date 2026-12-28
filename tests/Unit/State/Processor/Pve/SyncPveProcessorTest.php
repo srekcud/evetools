@@ -14,6 +14,7 @@ use App\Repository\PveExpenseRepository;
 use App\Repository\PveIncomeRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\Service\Mercure\MercurePublisherService;
@@ -83,7 +84,7 @@ class SyncPveProcessorTest extends TestCase
             corpProjectContributionReader: $this->corpProjectReaderWithoutEsi($incomeRepository, $this->settingsRepository),
         );
 
-        $this->processor = new SyncPveProcessor($this->security, $pveSyncService, $this->settingsRepository);
+        $this->processor = new SyncPveProcessor(new AuthenticatedUser($this->security), $pveSyncService, $this->settingsRepository);
 
         $this->settingsSyncedAt(self::PREVIOUS_PVE_SYNC_AT);
     }
@@ -143,7 +144,7 @@ class SyncPveProcessorTest extends TestCase
         $settingsRepository = $this->createStub(UserPveSettingsRepository::class);
         $settingsRepository->method('findByUser')->willReturn($settings);
         $processor = new SyncPveProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->createPveSyncService(
                 $this->tritaniumDriveResponses(
                     [$this->contributorRecord(self::EVE_CHARACTER_ID, 'Pilot One', 1000), $this->contributorRecord(self::PILOT_TWO_ID, 'Pilot Two', 400)],
@@ -155,8 +156,7 @@ class SyncPveProcessorTest extends TestCase
                 $this->createStub(EntityManagerInterface::class),
                 new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()),
             ),
-            $settingsRepository,
-        );
+            $settingsRepository);
 
         $resource = $processor->process(null, new Post());
 

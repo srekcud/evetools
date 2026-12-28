@@ -7,10 +7,8 @@ namespace App\State\Provider\Notification;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Notification\DiscordWebhookResource;
-use App\Entity\User;
 use App\Repository\UserDiscordWebhookRepository;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use App\Service\Account\AuthenticatedUser;
 
 /**
  * @implements ProviderInterface<DiscordWebhookResource>
@@ -18,18 +16,14 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class DiscordWebhookProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly UserDiscordWebhookRepository $repository,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): DiscordWebhookResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $resource = new DiscordWebhookResource();
         $resource->configured = $this->repository->findByUser($user) !== null;

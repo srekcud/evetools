@@ -9,14 +9,12 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Escalation\EscalationResource;
 use App\ApiResource\Input\Escalation\CreateEscalationInput;
 use App\Entity\Escalation;
-use App\Entity\User;
 use App\Enum\EscalationVisibility;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\State\Provider\Escalation\EscalationResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<CreateEscalationInput, EscalationResource>
@@ -24,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class CreateEscalationProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EntityManagerInterface $em,
         private readonly MercurePublisherService $mercurePublisher,
     ) {
@@ -32,11 +30,7 @@ class CreateEscalationProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): EscalationResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof CreateEscalationInput);
 

@@ -8,11 +8,9 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\Project\IndustryProjectResource;
 use App\Entity\IndustryProjectParticipant;
-use App\Entity\User;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectParticipantRepository;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use App\Service\Account\AuthenticatedUser;
 
 /**
  * @implements ProviderInterface<IndustryProjectResource>
@@ -20,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class ProjectCollectionProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryProjectParticipantRepository $memberRepository,
         private readonly ProjectResourceMapper $mapper,
         private readonly IndustryProjectContributionRepository $contributionRepository,
@@ -30,11 +28,7 @@ class ProjectCollectionProvider implements ProviderInterface
     /** @return IndustryProjectResource[] */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $memberships = $this->memberRepository->findAcceptedWithProjectsByUser($user);
         $projects = array_values(array_map(static fn (IndustryProjectParticipant $membership) => $membership->getProject(), $memberships));

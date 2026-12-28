@@ -14,16 +14,15 @@ use App\Entity\User;
 use App\Exception\EsiApiException;
 use App\Repository\CachedAssetRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Assets\VisibleCorporationAssetsFinder;
 use App\Service\ESI\AssetsService;
 use App\Service\Sync\AssetsSyncService;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Uid\Uuid;
 
@@ -37,7 +36,7 @@ class ResolveAssetItemNameProcessor implements ProcessorInterface
     private const int BAD_GATEWAY = 502;
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly CachedAssetRepository $cachedAssetRepository,
         private readonly VisibleCorporationAssetsFinder $visibleAssetsFinder,
         private readonly AssetsSyncService $assetsSyncService,
@@ -49,10 +48,7 @@ class ResolveAssetItemNameProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): AssetItemNameResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $asset = $this->findAccessibleAsset($uriVariables['id'] ?? null, $user);
         $this->assertEligible($asset);

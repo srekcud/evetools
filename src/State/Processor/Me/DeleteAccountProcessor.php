@@ -11,11 +11,10 @@ use App\ApiResource\Input\DeleteAccountInput;
 use App\Entity\User;
 use App\Security\JwtBlacklist;
 use App\Service\Account\AccountDeletionService;
+use App\Service\Account\AuthenticatedUser;
 use Psr\Cache\CacheException;
 use Psr\Log\LoggerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationList;
 
@@ -28,7 +27,7 @@ final class DeleteAccountProcessor implements ProcessorInterface
     private const string CONFIRMATION_MISMATCH_MESSAGE = 'The confirmation must be the exact name of the main character.';
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly AccountDeletionService $accountDeletionService,
         private readonly JwtBlacklist $jwtBlacklist,
         private readonly RequestStack $requestStack,
@@ -38,11 +37,7 @@ final class DeleteAccountProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): void
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $this->assertConfirmationMatchesMainCharacterName($data, $user);
 

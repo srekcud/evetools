@@ -9,12 +9,10 @@ use ApiPlatform\State\ProcessorInterface;
 use ApiPlatform\Validator\Exception\ValidationException;
 use App\ApiResource\Input\Planetary\FollowPlanTemplateInput;
 use App\ApiResource\Planetary\PlanetaryPlanTemplateResource;
-use App\Entity\User;
 use App\Repository\PlanetaryPlanTemplateRepository;
+use App\Service\Account\AuthenticatedUser;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationList;
@@ -28,7 +26,7 @@ final readonly class FollowPlanTemplateProcessor implements ProcessorInterface
     private const string NOT_A_BOOLEAN_MESSAGE = 'This value should be of type bool.';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private PlanetaryPlanTemplateRepository $templateRepository,
         private EntityManagerInterface $entityManager,
     ) {
@@ -36,11 +34,7 @@ final readonly class FollowPlanTemplateProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): PlanetaryPlanTemplateResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $id = (string) $uriVariables['id'];
 

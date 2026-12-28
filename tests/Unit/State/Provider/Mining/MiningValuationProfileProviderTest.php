@@ -11,6 +11,7 @@ use App\Enum\MarketSide;
 use App\Enum\MiningValuationForm;
 use App\Enum\MiningValuationMarket;
 use App\Repository\MiningValuationProfileRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningValuation\MiningValuationProfileReader;
 use App\State\Provider\Mining\MiningValuationProfileProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -68,6 +69,6 @@ final class MiningValuationProfileProviderTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
 
-        return new MiningValuationProfileProvider($security, new MiningValuationProfileReader($repository));
+        return new MiningValuationProfileProvider(new AuthenticatedUser($security), new MiningValuationProfileReader($repository));
     }
 }

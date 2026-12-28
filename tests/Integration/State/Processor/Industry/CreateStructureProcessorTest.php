@@ -12,6 +12,7 @@ use App\Entity\IndustryStructureConfig;
 use App\Entity\User;
 use App\Repository\CachedStructureRepository;
 use App\Repository\IndustryStructureConfigRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Industry\CreateStructureProcessor;
 use App\State\Provider\Industry\IndustryResourceMapper;
 use App\Tests\Integration\IntegrationTestCase;
@@ -102,12 +103,11 @@ final class CreateStructureProcessorTest extends IntegrationTestCase
         $security->method('getUser')->willReturn($user);
 
         $processor = new CreateStructureProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $this->repository(),
             self::getContainer()->get(CachedStructureRepository::class),
             self::getContainer()->get(IndustryResourceMapper::class),
-            $this->em,
-        );
+            $this->em);
 
         // Same payload the frontend sends after picking a structure in the corporation list
         $input = new CreateStructureInput();

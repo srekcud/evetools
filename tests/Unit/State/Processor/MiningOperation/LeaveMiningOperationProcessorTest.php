@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Enum\MiningOperationMemberRole;
 use App\Enum\MiningOperationMemberStatus;
 use App\Enum\MiningOperationStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\State\Processor\MiningOperation\LeaveMiningOperationProcessor;
 use App\Tests\Unit\Service\MiningOperation\BuildsSpodumainOperation;
@@ -46,11 +47,10 @@ final class LeaveMiningOperationProcessorTest extends TestCase
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->hub = $this->createMock(HubInterface::class);
         $this->processor = new LeaveMiningOperationProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             $this->entityManager,
-            new MercurePublisherService($this->hub, new NullLogger()),
-        );
+            new MercurePublisherService($this->hub, new NullLogger()));
     }
 
     public function testAcceptedMemberLeavesAPlannedOperationAndHisCharactersAreFreed(): void

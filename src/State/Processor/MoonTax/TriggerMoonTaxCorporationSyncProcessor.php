@@ -10,9 +10,8 @@ use App\ApiResource\Input\EmptyInput;
 use App\ApiResource\MoonTax\MoonTaxCorporationResource;
 use App\ApiResource\MoonTax\MoonTaxSyncResource;
 use App\Message\SyncMoonTax;
-use App\Service\MiningOperation\MiningOperationRequest;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MoonTax\MoonTaxManagerAccess;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
@@ -21,7 +20,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 final readonly class TriggerMoonTaxCorporationSyncProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MoonTaxManagerAccess $managerAccess,
         private MessageBusInterface $messageBus,
     ) {
@@ -30,7 +29,7 @@ final readonly class TriggerMoonTaxCorporationSyncProcessor implements Processor
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): MoonTaxSyncResource
     {
         $corporationId = (int) $uriVariables['corporationId'];
-        $this->managerAccess->assertManages(MiningOperationRequest::userOf($this->security), $corporationId);
+        $this->managerAccess->assertManages($this->authenticatedUser->require(), $corporationId);
 
         $this->messageBus->dispatch(new SyncMoonTax($corporationId));
 

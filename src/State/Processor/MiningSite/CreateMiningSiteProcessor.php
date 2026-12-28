@@ -10,12 +10,12 @@ use App\ApiResource\Input\MiningSite\CreateMiningSiteInput;
 use App\ApiResource\MiningSite\MiningSiteResource;
 use App\Entity\MiningSite;
 use App\Repository\MiningOperationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\MiningSite\MiningSiteSolarSystemGuard;
 use App\State\Provider\MiningSite\MiningSiteResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
 
 /**
@@ -24,7 +24,7 @@ use Symfony\Component\Clock\ClockInterface;
 final readonly class CreateMiningSiteProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRepository $operationRepository,
         private MiningOperationAccess $access,
         private EntityManagerInterface $entityManager,
@@ -36,7 +36,7 @@ final readonly class CreateMiningSiteProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): MiningSiteResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         \assert($data instanceof CreateMiningSiteInput);
 

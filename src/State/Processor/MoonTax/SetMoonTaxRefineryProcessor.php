@@ -13,12 +13,11 @@ use App\Entity\MoonTaxRefinerySetting;
 use App\Enum\MoonTaxPeriodKind;
 use App\Repository\CorporationMiningExtractionRepository;
 use App\Repository\MoonTaxRefinerySettingRepository;
-use App\Service\MiningOperation\MiningOperationRequest;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MoonTax\MoonTaxManagerAccess;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
@@ -30,7 +29,7 @@ final readonly class SetMoonTaxRefineryProcessor implements ProcessorInterface
     private const int RATE_DECIMALS = 2;
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MoonTaxManagerAccess $managerAccess,
         private CorporationMiningExtractionRepository $extractionRepository,
         private MoonTaxRefinerySettingRepository $settingRepository,
@@ -45,7 +44,7 @@ final readonly class SetMoonTaxRefineryProcessor implements ProcessorInterface
 
         $corporationId = (int) $uriVariables['corporationId'];
         $structureId = (int) $uriVariables['structureId'];
-        $this->managerAccess->assertManages(MiningOperationRequest::userOf($this->security), $corporationId);
+        $this->managerAccess->assertManages($this->authenticatedUser->require(), $corporationId);
 
         if (!$this->extractionRepository->existsForRefinery($corporationId, $structureId)) {
             throw new UnprocessableEntityHttpException('This refinery has no moon extraction known for the corporation');

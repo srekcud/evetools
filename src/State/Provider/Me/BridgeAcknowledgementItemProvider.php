@@ -7,12 +7,10 @@ namespace App\State\Provider\Me;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Me\BridgeAcknowledgementResource;
-use App\Entity\User;
 use App\Enum\BridgeTodoKey;
 use App\Repository\BridgeAcknowledgementRepository;
-use Symfony\Bundle\SecurityBundle\Security;
+use App\Service\Account\AuthenticatedUser;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<BridgeAcknowledgementResource>
@@ -20,18 +18,14 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class BridgeAcknowledgementItemProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly BridgeAcknowledgementRepository $acknowledgementRepository,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): BridgeAcknowledgementResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $itemKey = BridgeTodoKey::tryFrom((string) $uriVariables['itemKey']);
         $acknowledgement = $itemKey === null ? null : $this->acknowledgementRepository->findByUserAndItemKey($user, $itemKey);

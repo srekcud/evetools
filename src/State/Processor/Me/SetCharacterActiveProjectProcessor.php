@@ -9,14 +9,12 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Input\Me\SetCharacterActiveProjectInput;
 use App\ApiResource\Me\CharacterActiveProjectResource;
 use App\Entity\IndustryProject;
-use App\Entity\User;
 use App\Repository\CharacterRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\CharacterActiveProject;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -25,7 +23,7 @@ use Symfony\Component\Uid\Uuid;
 class SetCharacterActiveProjectProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly CharacterRepository $characterRepository,
         private readonly IndustryProjectRepository $projectRepository,
         private readonly CharacterActiveProject $characterActiveProject,
@@ -34,11 +32,7 @@ class SetCharacterActiveProjectProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): CharacterActiveProjectResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $characterId = (string) $uriVariables['id'];
 

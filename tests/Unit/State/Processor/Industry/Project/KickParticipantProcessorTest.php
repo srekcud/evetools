@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\State\Processor\Industry\Project;
 
 use ApiPlatform\Metadata\Delete;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\CharacterActiveProject;
 use App\Service\Industry\Project\LineReservationService;
 use App\Entity\Character;
@@ -64,15 +65,14 @@ class KickParticipantProcessorTest extends TestCase
         $this->characterActiveProject = $this->createMock(CharacterActiveProject::class);
 
         $this->processor = new KickParticipantProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->projectRepository,
             $this->memberRepository,
             $this->entityManager,
             new ProjectAccessChecker($this->memberRepository),
             new MercurePublisherService($this->hub, new NullLogger()),
             $this->createStub(LineReservationService::class),
-            $this->characterActiveProject,
-        );
+            $this->characterActiveProject);
 
         $this->owner = $this->createStub(User::class);
         $this->projectId = Uuid::v4();

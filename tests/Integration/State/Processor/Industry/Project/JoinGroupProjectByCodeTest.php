@@ -18,6 +18,7 @@ use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Industry\Project\JoinRequestNotifier;
 use App\Service\Industry\Project\LineReservationService;
@@ -187,15 +188,14 @@ final class JoinGroupProjectByCodeTest extends IntegrationTestCase
         $security->method('getUser')->willReturn($this->em->find(User::class, $userId));
 
         return new JoinProjectProcessor(
-            $security,
+            new AuthenticatedUser($security),
             self::getContainer()->get(IndustryProjectRepository::class),
             self::getContainer()->get(IndustryProjectParticipantRepository::class),
             self::getContainer()->get(ProjectResourceMapper::class),
             self::getContainer()->get(EntityManagerInterface::class),
             new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()),
             new JoinRequestNotifier(self::getContainer()->get(NotificationDispatcher::class)),
-            self::getContainer()->get(LineReservationService::class),
-        );
+            self::getContainer()->get(LineReservationService::class));
     }
 
     private function pilot(string $name, int $corporationId): User

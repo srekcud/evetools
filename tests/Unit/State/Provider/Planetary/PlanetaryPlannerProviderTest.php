@@ -15,6 +15,7 @@ use App\Repository\Sde\DgmTypeAttributeRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Repository\Sde\PlanetSchematicRepository;
 use App\Repository\Sde\PlanetSchematicTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\JitaMarketService;
 use App\Service\Planetary\PlanetaryPlanetTypeCatalog;
 use App\Service\Planetary\PlanetaryPlannerCatalog;
@@ -179,6 +180,6 @@ final class PlanetaryPlannerProviderTest extends TestCase
             [self::AQUEOUS_LIQUIDS],
         );
 
-        return (new PlanetaryPlannerProvider($security, $catalog, $userPrices, self::DEFAULT_HUB_ID, self::DEFAULT_HUB_NAME))->provide(new Get());
+        return (new PlanetaryPlannerProvider(new AuthenticatedUser($security), $catalog, $userPrices, self::DEFAULT_HUB_ID, self::DEFAULT_HUB_NAME))->provide(new Get());
     }
 }

@@ -7,9 +7,7 @@ namespace App\State\Provider\Notification;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Notification\PushSubscriptionResource;
-use App\Entity\User;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use App\Service\Account\AuthenticatedUser;
 
 /**
  * @implements ProviderInterface<PushSubscriptionResource>
@@ -17,17 +15,13 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class PushSubscriptionDeleteProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): PushSubscriptionResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         return new PushSubscriptionResource();
     }

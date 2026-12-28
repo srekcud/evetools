@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\State\Processor\Industry\Project;
 
 use ApiPlatform\Metadata\Post;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\LineReservationService;
 use App\ApiResource\Industry\Project\ProjectContributionResource;
 use App\ApiResource\Input\Industry\Project\SubmitContributionInput;
@@ -157,7 +158,7 @@ class SubmitContributionProcessorTest extends TestCase
         $this->unclaimedStockGuard = $this->createMock(UnclaimedStockGuard::class);
 
         $this->processor = new SubmitContributionProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $projectRepository,
             $memberRepository,
             $bomItemRepository,
@@ -166,8 +167,7 @@ class SubmitContributionProcessorTest extends TestCase
             new MercurePublisherService($this->hub, new NullLogger()),
             $this->walletRefresher,
             $this->unclaimedStockGuard,
-            $this->ownStockSupplyGuardOver(static fn (): array => []),
-        );
+            $this->ownStockSupplyGuardOver(static fn (): array => []));
     }
 
     #[Group('issue-363')]

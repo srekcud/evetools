@@ -15,6 +15,7 @@ use App\Entity\User;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CorpAssetVisibilityRepository;
 use App\Repository\OwnedBlueprintRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Assets\VisibleCorporationAssetsFinder;
 use App\Service\Memory\ReadScopeMemory;
 use App\Service\Sync\CorporationAssetsRefreshGate;
@@ -101,13 +102,12 @@ class CorporationAssetsProviderTest extends TestCase
         $clock = new MockClock(self::NOW);
 
         $this->provider = new CorporationAssetsProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             new VisibleCorporationAssetsFinder($this->cachedAssetRepository, $this->visibilityRepository, new ReadScopeMemory()),
             $invTypeRepository,
             new CorporationAssetsRefreshGate($this->cachedAssetRepository, new ArrayAdapter(clock: $clock), $clock),
             $this->requestStack,
-            $this->annotatorOwning([]),
-        );
+            $this->annotatorOwning([]));
     }
 
     // ===========================================
@@ -335,7 +335,7 @@ class CorporationAssetsProviderTest extends TestCase
             (new OwnedBlueprint())->setItemId(self::MATERIALS_RIFTER_BLUEPRINT_ITEM_ID)->setQuantity(-1)->setRuns(-1)->setMaterialEfficiency(10)->setTimeEfficiency(20),
         ]);
         $provider = new CorporationAssetsProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             new VisibleCorporationAssetsFinder($this->cachedAssetRepository, $this->visibilityRepository, new ReadScopeMemory()),
             $this->createSdeClassification([
                 587 => self::shipClassification(),
@@ -343,8 +343,7 @@ class CorporationAssetsProviderTest extends TestCase
             ]),
             new CorporationAssetsRefreshGate($this->cachedAssetRepository, new ArrayAdapter(), new MockClock(self::NOW)),
             $this->requestStack,
-            new AssetBlueprintAnnotator($ownedBlueprints),
-        );
+            new AssetBlueprintAnnotator($ownedBlueprints));
 
         $result = $provider->provide(new Get());
 

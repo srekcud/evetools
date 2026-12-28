@@ -8,18 +8,16 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\Project\ProjectBomLineSourcingMarketResource;
 use App\ApiResource\Input\Industry\Project\ChooseSourcingMarketInput;
-use App\Entity\User;
 use App\Enum\SourcingMarket;
 use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Industry\Project\SourcingMarketAccess;
 use App\Service\UuidOrNotFound;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<ChooseSourcingMarketInput, ProjectBomLineSourcingMarketResource>
@@ -27,7 +25,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 final readonly class ChooseSourcingMarketProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectRepository $projectRepository,
         private IndustryProjectBomLineRepository $bomLineRepository,
         private SourcingMarketAccess $access,
@@ -40,10 +38,7 @@ final readonly class ChooseSourcingMarketProcessor implements ProcessorInterface
     {
         \assert($data instanceof ChooseSourcingMarketInput);
 
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $project = $this->projectRepository->find(UuidOrNotFound::of($uriVariables['projectId'] ?? null, 'Project not found'));
         if (null === $project) {

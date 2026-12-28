@@ -9,6 +9,7 @@ use App\Entity\PveIncome;
 use App\Entity\User;
 use App\Enum\PveIncomeType;
 use App\Repository\PveIncomeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Pve\LootSaleCollectionProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -65,6 +66,6 @@ final class LootSaleCollectionProviderEscalationTest extends TestCase
         $requestStack = new RequestStack();
         $requestStack->push(new Request());
 
-        return new LootSaleCollectionProvider($security, $incomeRepository, $requestStack);
+        return new LootSaleCollectionProvider(new AuthenticatedUser($security), $incomeRepository, $requestStack);
     }
 }

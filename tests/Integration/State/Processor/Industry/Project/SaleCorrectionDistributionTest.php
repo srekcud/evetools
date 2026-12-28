@@ -21,6 +21,7 @@ use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectRepository;
 use App\Repository\IndustryProjectSaleRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ProjectDistributionService;
 use App\Service\Mercure\MercurePublisherService;
 use App\State\Processor\Industry\Project\DeleteSaleProcessor;
@@ -154,11 +155,10 @@ final class SaleCorrectionDistributionTest extends IntegrationTestCase
     private function currentDistributionSummary(): array
     {
         $provider = new ProjectDistributionProvider(
-            $this->ownerSecurity(),
+            new AuthenticatedUser($this->ownerSecurity()),
             self::getContainer()->get(IndustryProjectRepository::class),
             self::getContainer()->get(ProjectAccessChecker::class),
-            self::getContainer()->get(ProjectDistributionService::class),
-        );
+            self::getContainer()->get(ProjectDistributionService::class));
         $distribution = $provider->provide(new Get(), ['projectId' => $this->projectId]);
 
         $payouts = [];
@@ -192,43 +192,39 @@ final class SaleCorrectionDistributionTest extends IntegrationTestCase
     private function saleItemProvider(): ProjectSaleItemProvider
     {
         return new ProjectSaleItemProvider(
-            $this->ownerSecurity(),
+            new AuthenticatedUser($this->ownerSecurity()),
             self::getContainer()->get(IndustryProjectRepository::class),
             self::getContainer()->get(IndustryProjectSaleRepository::class),
-            self::getContainer()->get(ProjectAccessChecker::class),
-        );
+            self::getContainer()->get(ProjectAccessChecker::class));
     }
 
     private function updateSaleProcessor(): UpdateSaleProcessor
     {
         return new UpdateSaleProcessor(
-            $this->ownerSecurity(),
+            new AuthenticatedUser($this->ownerSecurity()),
             self::getContainer()->get(IndustryProjectRepository::class),
             self::getContainer()->get(IndustryProjectSaleRepository::class),
             self::getContainer()->get(ProjectAccessChecker::class),
             $this->em,
-            $this->silentMercurePublisher(),
-        );
+            $this->silentMercurePublisher());
     }
 
     private function deleteSaleProcessor(): DeleteSaleProcessor
     {
         return new DeleteSaleProcessor(
-            $this->ownerSecurity(),
+            new AuthenticatedUser($this->ownerSecurity()),
             self::getContainer()->get(IndustryProjectRepository::class),
             self::getContainer()->get(IndustryProjectSaleRepository::class),
             self::getContainer()->get(ProjectAccessChecker::class),
             $this->em,
-            $this->silentMercurePublisher(),
-        );
+            $this->silentMercurePublisher());
     }
 
     private function projectDeleteProvider(): ProjectDeleteProvider
     {
         return new ProjectDeleteProvider(
-            $this->ownerSecurity(),
-            self::getContainer()->get(IndustryProjectRepository::class),
-        );
+            new AuthenticatedUser($this->ownerSecurity()),
+            self::getContainer()->get(IndustryProjectRepository::class));
     }
 
     private function ownerSecurity(): Security

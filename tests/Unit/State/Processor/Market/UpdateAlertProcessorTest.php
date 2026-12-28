@@ -13,6 +13,7 @@ use App\Enum\AlertDirection;
 use App\Enum\AlertPriceSource;
 use App\Enum\AlertStatus;
 use App\Repository\MarketPriceAlertRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\JitaMarketService;
 use App\Service\MarketAlertPriceResolver;
 use App\Service\StructureMarketService;
@@ -255,7 +256,7 @@ final class UpdateAlertProcessorTest extends TestCase
     {
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn(null);
-        $processor = new UpdateAlertProcessor($security, $this->createStub(MarketPriceAlertRepository::class), $this->createStub(EntityManagerInterface::class), $this->priceResolver());
+        $processor = new UpdateAlertProcessor(new AuthenticatedUser($security), $this->createStub(MarketPriceAlertRepository::class), $this->createStub(EntityManagerInterface::class), $this->priceResolver());
 
         $this->expectException(UnauthorizedHttpException::class);
 
@@ -269,7 +270,7 @@ final class UpdateAlertProcessorTest extends TestCase
         $repository = $this->createStub(MarketPriceAlertRepository::class);
         $repository->method('find')->willReturn($alert);
 
-        return new UpdateAlertProcessor($security, $repository, $entityManager, $this->priceResolver());
+        return new UpdateAlertProcessor(new AuthenticatedUser($security), $repository, $entityManager, $this->priceResolver());
     }
 
     private function priceResolver(): MarketAlertPriceResolver

@@ -7,16 +7,14 @@ namespace App\State\Provider\Industry\Project;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\Project\ProjectStationTransferResource;
-use App\Entity\User;
 use App\Repository\IndustryProjectRepository;
 use App\Repository\IndustryProjectStationTransferRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ProjectContainerReadings;
 use App\Service\Industry\Project\Transfer\ProjectStationTransfers;
 use App\Service\Industry\Project\Transfer\StationTransferReading;
 use App\Service\UuidOrNotFound;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<ProjectStationTransferResource>
@@ -24,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 final readonly class ProjectStationTransferItemProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectRepository $projectRepository,
         private IndustryProjectStationTransferRepository $transferRepository,
         private ProjectAccessChecker $accessChecker,
@@ -36,10 +34,7 @@ final readonly class ProjectStationTransferItemProvider implements ProviderInter
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): ProjectStationTransferResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $project = $this->projectRepository->find(UuidOrNotFound::of($uriVariables['projectId'] ?? null, 'Project not found'));
         if (null === $project) {

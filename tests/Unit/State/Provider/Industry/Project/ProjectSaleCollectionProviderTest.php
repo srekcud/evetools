@@ -11,6 +11,7 @@ use App\Entity\IndustryProjectSale;
 use App\Entity\User;
 use App\Repository\CachedWalletJournalEntryRepository;
 use App\Repository\IndustryProjectSaleRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectSaleCollectionProvider;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -46,12 +47,11 @@ class ProjectSaleCollectionProviderTest extends TestCase
         $saleRepository->method('findByProjectForListing')->willReturnCallback(fn (): array => $this->listedSales);
 
         $this->provider = new ProjectSaleCollectionProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
             $saleRepository,
-            $this->createStub(CachedWalletJournalEntryRepository::class),
-        );
+            $this->createStub(CachedWalletJournalEntryRepository::class));
     }
 
     #[DataProvider('acceptedMemberAccessMatrix')]

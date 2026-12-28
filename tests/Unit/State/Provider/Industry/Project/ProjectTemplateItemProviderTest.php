@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Patch;
 use App\Entity\IndustryProjectTemplate;
 use App\Entity\User;
 use App\Repository\IndustryProjectTemplateRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Industry\Project\ProjectTemplateItemProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -67,6 +68,6 @@ final class ProjectTemplateItemProviderTest extends TestCase
         $repository = $this->createStub(IndustryProjectTemplateRepository::class);
         $repository->method('findVisibleTo')->willReturn($visibleTemplates);
 
-        return new ProjectTemplateItemProvider($security, $repository);
+        return new ProjectTemplateItemProvider(new AuthenticatedUser($security), $repository);
     }
 }

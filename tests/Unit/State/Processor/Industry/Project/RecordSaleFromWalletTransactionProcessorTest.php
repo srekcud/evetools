@@ -12,6 +12,7 @@ use App\Entity\IndustryProjectSale;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectSaleRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\State\Processor\Industry\Project\RecordSaleFromWalletTransactionProcessor;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
@@ -84,14 +85,13 @@ final class RecordSaleFromWalletTransactionProcessorTest extends TestCase
         });
 
         $this->processor = new RecordSaleFromWalletTransactionProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
             $this->walletTransactionRepository(),
             $this->saleRepositoryLookingUpTheLinkedSales(),
             $entityManager,
-            new MercurePublisherService($hub, new NullLogger()),
-        );
+            new MercurePublisherService($hub, new NullLogger()));
     }
 
     public function testL1OwnerRecordsT1AsASaleCarryingTheValuesOfTheTransaction(): void

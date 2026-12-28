@@ -18,11 +18,10 @@ use App\Repository\CorporationMiningExtractionRepository;
 use App\Repository\CorporationMiningSyncStateRepository;
 use App\Repository\MiningOperationRepository;
 use App\Repository\MoonRefineryFollowRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\PersistedUuid;
 use App\Service\MoonChunk\MoonChunkValueReader;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<CorporationMiningExtractionsResource>
@@ -32,7 +31,7 @@ final readonly class CorporationMiningExtractionsProvider implements ProviderInt
     private const string HISTORY_WINDOW = '14 days';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private CorporationMiningExtractionRepository $extractionRepository,
         private CorporationMiningSyncStateRepository $syncStateRepository,
         private MoonRefineryFollowRepository $followRepository,
@@ -44,10 +43,7 @@ final readonly class CorporationMiningExtractionsProvider implements ProviderInt
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): CorporationMiningExtractionsResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $now = $this->clock->now();
         $visibleExtractions = [];

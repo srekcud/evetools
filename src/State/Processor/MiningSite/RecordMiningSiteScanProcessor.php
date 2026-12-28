@@ -10,16 +10,15 @@ use App\ApiResource\Input\MiningSite\RecordMiningSiteScanInput;
 use App\ApiResource\MiningSite\MiningSiteScanResource;
 use App\Entity\MiningSite;
 use App\Repository\MiningSiteRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationAudience;
 use App\Service\MiningOperation\PersistedUuid;
-use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\MiningSite\MiningSiteRequest;
 use App\Service\MiningSite\MiningSiteScanRecorder;
 use App\Service\MiningSite\ScanLine;
 use App\State\Provider\MiningSite\MiningSiteResourceMapper;
-use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * @implements ProcessorInterface<RecordMiningSiteScanInput, MiningSiteScanResource>
@@ -29,7 +28,7 @@ final readonly class RecordMiningSiteScanProcessor implements ProcessorInterface
     private const string SITE_SCAN_RECORDED_EVENT = 'site_scan_recorded';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationAccess $access,
         private MiningSiteRepository $siteRepository,
         private MiningSiteScanRecorder $recorder,
@@ -40,7 +39,7 @@ final readonly class RecordMiningSiteScanProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): MiningSiteScanResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         \assert($data instanceof RecordMiningSiteScanInput);
 

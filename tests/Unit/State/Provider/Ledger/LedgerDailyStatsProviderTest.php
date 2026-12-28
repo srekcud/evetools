@@ -11,6 +11,7 @@ use App\Repository\MiningEntryRepository;
 use App\Repository\PveExpenseRepository;
 use App\Repository\PveIncomeRepository;
 use App\Repository\UserLedgerSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningBestValueCalculator;
 use App\State\Provider\Ledger\LedgerDailyStatsProvider;
 use App\Tests\Unit\Service\Mining\BuildsMiningProfileUnitPrices;
@@ -152,7 +153,7 @@ final class LedgerDailyStatsProviderTest extends TestCase
         $requestStack->push(new Request());
 
         return new LedgerDailyStatsProvider(
-            $security,
+            new AuthenticatedUser($security),
             $pveIncomeRepository,
             $pveExpenseRepository,
             $ledgerSettingsRepository,
@@ -160,7 +161,6 @@ final class LedgerDailyStatsProviderTest extends TestCase
                 $miningEntryRepository,
                 $this->createMiningProfileUnitPrices($jitaBuyPrices),
             ),
-            $requestStack,
-        );
+            $requestStack);
     }
 }

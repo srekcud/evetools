@@ -9,6 +9,7 @@ use App\Entity\BridgeAcknowledgement;
 use App\Entity\User;
 use App\Enum\BridgeTodoKey;
 use App\Repository\BridgeAcknowledgementRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Me\BridgeAcknowledgementItemProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -85,7 +86,7 @@ class BridgeAcknowledgementItemProviderTest extends TestCase
             },
         );
 
-        return new BridgeAcknowledgementItemProvider($security, $repository);
+        return new BridgeAcknowledgementItemProvider(new AuthenticatedUser($security), $repository);
     }
 
     private function acknowledgementOf(User $user, BridgeTodoKey $itemKey, int $count): BridgeAcknowledgement

@@ -26,6 +26,7 @@ use App\Repository\CachedWalletTransactionRepository;
 use App\Repository\CharacterWalletReadingRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Repository\IndustryProjectSaleRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ProjectDistributionService;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Sync\WalletReadingStateReader;
@@ -191,19 +192,17 @@ final class SaleFromWalletTransactionTest extends IntegrationTestCase
         $input->setTransactions([['transactionId' => $this->t1Id], ['transactionId' => $this->t7Id, 'quantity' => 10]]);
 
         $processor = new RecordSalesFromWalletTransactionsProcessor(
-            $this->ownerSecurity(),
+            new AuthenticatedUser($this->ownerSecurity()),
             self::getContainer()->get(IndustryProjectRepository::class),
             new RecordSaleFromWalletTransactionProcessor(
-                $this->ownerSecurity(),
+                new AuthenticatedUser($this->ownerSecurity()),
                 self::getContainer()->get(IndustryProjectRepository::class),
                 self::getContainer()->get(ProjectAccessChecker::class),
                 self::getContainer()->get(CachedWalletTransactionRepository::class),
                 self::getContainer()->get(IndustryProjectSaleRepository::class),
                 $this->em,
-                $mercure,
-            ),
-            $mercure,
-        );
+                $mercure),
+            $mercure);
         $batch = $processor->process($input, new Post(), ['projectId' => $this->projectId]);
         $this->em->clear();
 
@@ -219,14 +218,13 @@ final class SaleFromWalletTransactionTest extends IntegrationTestCase
         $input->transactionId = $transactionId;
 
         $processor = new RecordSaleFromWalletTransactionProcessor(
-            $this->ownerSecurity(),
+            new AuthenticatedUser($this->ownerSecurity()),
             self::getContainer()->get(IndustryProjectRepository::class),
             self::getContainer()->get(ProjectAccessChecker::class),
             self::getContainer()->get(CachedWalletTransactionRepository::class),
             self::getContainer()->get(IndustryProjectSaleRepository::class),
             $this->em,
-            $this->silentMercurePublisher(),
-        );
+            $this->silentMercurePublisher());
         $sale = $processor->process($input, new Post(), ['projectId' => $this->projectId]);
         $this->em->clear();
 
@@ -238,21 +236,19 @@ final class SaleFromWalletTransactionTest extends IntegrationTestCase
         $operation = new Delete();
         $uriVariables = ['projectId' => $this->projectId, 'id' => $saleId];
         $itemProvider = new ProjectSaleItemProvider(
-            $this->ownerSecurity(),
+            new AuthenticatedUser($this->ownerSecurity()),
             self::getContainer()->get(IndustryProjectRepository::class),
             self::getContainer()->get(IndustryProjectSaleRepository::class),
-            self::getContainer()->get(ProjectAccessChecker::class),
-        );
+            self::getContainer()->get(ProjectAccessChecker::class));
         $sale = $itemProvider->provide($operation, $uriVariables);
 
         $processor = new DeleteSaleProcessor(
-            $this->ownerSecurity(),
+            new AuthenticatedUser($this->ownerSecurity()),
             self::getContainer()->get(IndustryProjectRepository::class),
             self::getContainer()->get(IndustryProjectSaleRepository::class),
             self::getContainer()->get(ProjectAccessChecker::class),
             $this->em,
-            $this->silentMercurePublisher(),
-        );
+            $this->silentMercurePublisher());
         $processor->process($sale, $operation, $uriVariables, ['previous_data' => $sale]);
         $this->em->clear();
     }
@@ -260,12 +256,11 @@ final class SaleFromWalletTransactionTest extends IntegrationTestCase
     private function suggestedDuplicatesByTransaction(): array
     {
         $provider = new ProjectSaleSuggestionProvider(
-            $this->ownerSecurity(),
+            new AuthenticatedUser($this->ownerSecurity()),
             self::getContainer()->get(IndustryProjectRepository::class),
             self::getContainer()->get(ProjectAccessChecker::class),
             self::getContainer()->get(CachedWalletTransactionRepository::class),
-            new WalletReadingStateReader(self::getContainer()->get(CharacterWalletReadingRepository::class)),
-        );
+            new WalletReadingStateReader(self::getContainer()->get(CharacterWalletReadingRepository::class)));
 
         $list = $provider->provide(new Get(), ['projectId' => $this->projectId]);
         self::assertInstanceOf(ProjectSaleSuggestionListResource::class, $list);

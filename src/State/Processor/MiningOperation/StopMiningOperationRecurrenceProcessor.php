@@ -7,9 +7,9 @@ namespace App\State\Processor\MiningOperation;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\Repository\MiningOperationRecurrenceRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationRequest;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
 
 /**
@@ -18,7 +18,7 @@ use Symfony\Component\Clock\ClockInterface;
 final readonly class StopMiningOperationRecurrenceProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRecurrenceRepository $recurrenceRepository,
         private EntityManagerInterface $entityManager,
         private ClockInterface $clock,
@@ -27,7 +27,7 @@ final readonly class StopMiningOperationRecurrenceProcessor implements Processor
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): null
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         $recurrence = MiningOperationRequest::activeRecurrenceOf($this->recurrenceRepository, $user, $uriVariables['id']);
         $recurrence->stop($this->clock->now());

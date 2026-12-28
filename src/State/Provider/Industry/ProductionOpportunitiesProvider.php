@@ -7,16 +7,14 @@ namespace App\State\Provider\Industry;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\ProductionOpportunitiesResource;
-use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Opportunities\OpportunityMarket;
 use App\Service\Industry\Opportunities\OpportunitySort;
 use App\Service\Industry\Opportunities\ProductionOpportunities;
 use App\Service\Industry\Opportunities\ProductionOpportunity;
 use App\Service\Industry\SellMarkets\SellMarketComparison;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<ProductionOpportunitiesResource>
@@ -27,7 +25,7 @@ class ProductionOpportunitiesProvider implements ProviderInterface
     private const int MAXIMUM_CAPITAL = 1_000_000_000_000_000;
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly RequestStack $requestStack,
         private readonly ProductionOpportunities $opportunities,
     ) {
@@ -35,10 +33,7 @@ class ProductionOpportunitiesProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): ProductionOpportunitiesResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $result = $this->opportunities->for($user, $this->requestedMarket(), $this->requestedSort(), $this->requestedCapital());
 

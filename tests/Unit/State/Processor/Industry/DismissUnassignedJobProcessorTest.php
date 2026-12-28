@@ -7,6 +7,7 @@ namespace App\Tests\Unit\State\Processor\Industry;
 use ApiPlatform\Metadata\Post;
 use App\ApiResource\Input\EmptyInput;
 use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Industry\DismissUnassignedJobProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -86,11 +87,10 @@ final class DismissUnassignedJobProcessorTest extends TestCase
     private function dismiss(User $user, int $esiJobId, EntityManagerInterface $entityManager): mixed
     {
         $processor = new DismissUnassignedJobProcessor(
-            $this->securityOf($user),
+            new AuthenticatedUser($this->securityOf($user)),
             $this->unassignedJobRepository(),
             $entityManager,
-            new MockClock(self::NOW),
-        );
+            new MockClock(self::NOW));
 
         return $processor->process(new EmptyInput(), new Post(), ['esiJobId' => $esiJobId]);
     }

@@ -8,13 +8,11 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\CorporationStructureListResource;
 use App\ApiResource\Industry\CorporationStructureResource;
-use App\Entity\User;
 use App\Industry\Infrastructure\Doctrine\StructureBonusSummary;
 use App\Repository\CachedStructureRepository;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use App\Service\Account\AuthenticatedUser;
 
 /**
  * @implements ProviderInterface<CorporationStructureListResource>
@@ -22,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class CorporationStructureProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryStructureConfigRepository $structureConfigRepository,
         private readonly CachedStructureRepository $cachedStructureRepository,
         private readonly MapSolarSystemRepository $solarSystemRepository,
@@ -32,11 +30,7 @@ class CorporationStructureProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): CorporationStructureListResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $result = new CorporationStructureListResource();
         $corporationId = $user->getCorporationId();

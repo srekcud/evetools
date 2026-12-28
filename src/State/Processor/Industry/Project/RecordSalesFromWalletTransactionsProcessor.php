@@ -10,13 +10,11 @@ use App\ApiResource\Industry\Project\ProjectSaleResource;
 use App\ApiResource\Industry\Project\RecordedSalesBatchResource;
 use App\ApiResource\Input\Industry\Project\RecordSaleFromWalletTransactionInput;
 use App\ApiResource\Input\Industry\Project\RecordSalesFromWalletTransactionsInput;
-use App\Entity\User;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ResolvesSaleOfProject;
 use App\Service\Mercure\MercurePublisherService;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<RecordSalesFromWalletTransactionsInput, RecordedSalesBatchResource>
@@ -26,7 +24,7 @@ final readonly class RecordSalesFromWalletTransactionsProcessor implements Proce
     use ResolvesSaleOfProject;
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectRepository $projectRepository,
         private RecordSaleFromWalletTransactionProcessor $saleRecorder,
         private MercurePublisherService $mercurePublisher,
@@ -35,11 +33,7 @@ final readonly class RecordSalesFromWalletTransactionsProcessor implements Proce
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): RecordedSalesBatchResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof RecordSalesFromWalletTransactionsInput);
 

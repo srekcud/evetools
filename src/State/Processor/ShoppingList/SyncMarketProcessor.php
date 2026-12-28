@@ -8,13 +8,11 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Input\ShoppingList\SyncMarketInput;
 use App\ApiResource\ShoppingList\SyncMarketResultResource;
-use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\MarketService;
 use App\Service\StructureMarketService;
 use Psr\Log\LoggerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<SyncMarketInput, SyncMarketResultResource>
@@ -22,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class SyncMarketProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly MarketService $marketService,
         private readonly StructureMarketService $structureMarketService,
         private readonly LoggerInterface $logger,
@@ -33,11 +31,7 @@ class SyncMarketProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): SyncMarketResultResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof SyncMarketInput);
 

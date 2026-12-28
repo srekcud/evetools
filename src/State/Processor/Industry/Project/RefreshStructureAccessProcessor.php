@@ -7,16 +7,14 @@ namespace App\State\Processor\Industry\Project;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\Project\ProjectStructureAccessRefreshResource;
-use App\Entity\User;
 use App\Message\RefreshProjectStructureAccess;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\UuidOrNotFound;
 use Psr\Cache\CacheItemPoolInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
@@ -28,7 +26,7 @@ final readonly class RefreshStructureAccessProcessor implements ProcessorInterfa
     private const int COOLDOWN_SECONDS = 300;
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectRepository $projectRepository,
         private MessageBusInterface $messageBus,
         private CacheItemPoolInterface $cache,
@@ -37,10 +35,7 @@ final readonly class RefreshStructureAccessProcessor implements ProcessorInterfa
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ProjectStructureAccessRefreshResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $project = $this->projectRepository->find(UuidOrNotFound::of($uriVariables['projectId'] ?? null, 'Project not found'));
         if (null === $project) {

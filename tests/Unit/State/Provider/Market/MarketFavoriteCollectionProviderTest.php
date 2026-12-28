@@ -11,6 +11,7 @@ use App\Entity\Sde\InvType;
 use App\Entity\User;
 use App\Repository\MarketFavoriteRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\JitaMarketService;
 use App\Service\MarketHistoryService;
 use App\State\Provider\Market\MarketFavoriteCollectionProvider;
@@ -46,12 +47,11 @@ class MarketFavoriteCollectionProviderTest extends TestCase
         $this->marketHistoryService = $this->createStub(MarketHistoryService::class);
 
         $this->provider = new MarketFavoriteCollectionProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->favoriteRepository,
             $this->invTypeRepository,
             $this->jitaMarketService,
-            $this->marketHistoryService,
-        );
+            $this->marketHistoryService);
     }
 
     // ===========================================
@@ -151,12 +151,11 @@ class MarketFavoriteCollectionProviderTest extends TestCase
             static fn (int $typeId): float => [self::TRITANIUM_TYPE_ID => 2.0, self::ROBOTICS_TYPE_ID => -3.5][$typeId],
         );
         $provider = new MarketFavoriteCollectionProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->favoriteRepository,
             $this->sdeTypeRepositoryKnowing([self::TRITANIUM_TYPE_ID => self::TRITANIUM_NAME]),
             $this->jitaMarketService,
-            $this->marketHistoryService,
-        );
+            $this->marketHistoryService);
 
         $result = $provider->provide(new GetCollection());
 

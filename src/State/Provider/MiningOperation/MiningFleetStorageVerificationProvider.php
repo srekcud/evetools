@@ -8,10 +8,10 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\MiningOperation\MiningFleetStorageVerificationResource;
 use App\Repository\MiningOperationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningFleetStorageVerifier;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationRequest;
-use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * @implements ProviderInterface<MiningFleetStorageVerificationResource>
@@ -19,7 +19,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 final readonly class MiningFleetStorageVerificationProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRepository $operationRepository,
         private MiningOperationAccess $access,
         private MiningFleetStorageVerifier $verifier,
@@ -29,7 +29,7 @@ final readonly class MiningFleetStorageVerificationProvider implements ProviderI
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): MiningFleetStorageVerificationResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         $miningOperation = MiningOperationRequest::operationOf($this->operationRepository, $uriVariables['operationId']);
 

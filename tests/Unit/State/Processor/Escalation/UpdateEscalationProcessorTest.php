@@ -13,6 +13,7 @@ use App\Enum\EscalationVisibility;
 use App\Enum\PveIncomeType;
 use App\Repository\EscalationRepository;
 use App\Repository\PveIncomeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Pve\EscalationIncomeSynchronizer;
 use App\State\Processor\Escalation\UpdateEscalationProcessor;
@@ -156,13 +157,12 @@ final class UpdateEscalationProcessorTest extends TestCase
         $requestStack->push(new Request(content: $payload));
 
         $processor = new UpdateEscalationProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $escalationRepository,
             $entityManager,
             $requestStack,
             new MercurePublisherService($hub, new NullLogger()),
-            new EscalationIncomeSynchronizer($incomeRepository, $entityManager),
-        );
+            new EscalationIncomeSynchronizer($incomeRepository, $entityManager));
 
         $processor->process(null, new Patch(), ['id' => self::ESCALATION_ID]);
     }

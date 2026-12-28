@@ -22,6 +22,7 @@ use App\Repository\SdeBuildStateRepository;
 use App\Security\AdminCharacterEntry;
 use App\Security\AdminCharacterLister;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Admin\AdminService;
 use App\Service\Admin\CharacterRepairLister;
 use App\Service\Admin\CharacterToRepair;
@@ -30,10 +31,8 @@ use App\Service\ESI\EsiRateLimitBudget;
 use App\Service\Mercure\MercureCookieSizeMonitor;
 use App\Service\Mercure\MercureCookieUsage;
 use App\Service\Sde\SdeBuildStatusResolver;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<AdminStatsResource>
@@ -41,7 +40,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class AdminStatsProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly AdminService $adminService,
         private readonly AdminChecker $adminChecker,
         private readonly EsiErrorBudget $errorBudget,
@@ -56,11 +55,7 @@ class AdminStatsProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): AdminStatsResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $this->checkAdminAccess($user);
 

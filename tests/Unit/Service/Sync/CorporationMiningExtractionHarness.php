@@ -22,6 +22,7 @@ use App\Repository\MoonRefineryFollowRepository;
 use App\Repository\ReprocessingProfileRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Admin\SyncTracker;
 use App\Tests\Unit\Service\Admin\InMemorySyncRunLog;
 use App\Service\ESI\CharacterService;
@@ -498,6 +499,7 @@ trait CorporationMiningExtractionHarness
             $this->syncTracker,
             $messageBus,
             $security,
+            new AuthenticatedUser($security),
             $this->clock,
             $warningLogger,
         ];

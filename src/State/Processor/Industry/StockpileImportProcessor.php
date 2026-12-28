@@ -8,11 +8,9 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\StockpileImportResource;
 use App\ApiResource\Input\Industry\StockpileImportInput;
-use App\Entity\User;
 use App\Repository\IndustryStockpileTargetRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\StockpileService;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<StockpileImportInput, StockpileImportResource>
@@ -20,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class StockpileImportProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly StockpileService $stockpileService,
         private readonly IndustryStockpileTargetRepository $targetRepository,
     ) {
@@ -28,11 +26,7 @@ class StockpileImportProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): StockpileImportResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof StockpileImportInput);
 

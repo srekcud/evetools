@@ -8,13 +8,11 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Ledger\MiningEntryResource;
 use App\Entity\MiningEntry;
-use App\Entity\User;
 use App\Repository\MiningEntryRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningValuation\MiningProfileUnitPriceReading;
 use App\Service\MiningValuation\MiningProfileUnitPrices;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<MiningEntryResource>
@@ -22,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class MiningEntryCollectionProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly MiningEntryRepository $miningEntryRepository,
         private readonly RequestStack $requestStack,
         private readonly MiningProfileUnitPrices $unitPrices,
@@ -34,11 +32,7 @@ class MiningEntryCollectionProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $request = $this->requestStack->getCurrentRequest();
         $days = (int) ($request?->query->get('days', 30) ?? 30);

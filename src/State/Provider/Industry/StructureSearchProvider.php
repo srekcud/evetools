@@ -9,20 +9,18 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\StructureSearchListResource;
 use App\ApiResource\Industry\StructureSearchResource;
 use App\Entity\CachedStructure;
-use App\Entity\User;
 use App\Exception\EsiApiException;
 use App\Repository\CachedStructureRepository;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<StructureSearchListResource>
@@ -34,7 +32,7 @@ class StructureSearchProvider implements ProviderInterface
     private const int SERVER_ERROR_STATUS_CODE = 500;
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EsiClient $esiClient,
         private readonly IndustryStructureConfigRepository $structureConfigRepository,
         private readonly CachedStructureRepository $cachedStructureRepository,
@@ -48,11 +46,7 @@ class StructureSearchProvider implements ProviderInterface
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): StructureSearchListResource
     {
         $result = new StructureSearchListResource();
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $request = $this->requestStack->getCurrentRequest();
         $query = trim($request?->query->get('q', '') ?? '');

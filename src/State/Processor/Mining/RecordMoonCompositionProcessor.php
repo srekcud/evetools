@@ -11,16 +11,15 @@ use App\Entity\MoonComposition;
 use App\Entity\User;
 use App\Repository\CorporationMiningExtractionRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MoonChunk\CorporationRolesUnreadable;
 use App\Service\MoonChunk\MoonCompositionRecorder;
 use App\Service\MoonChunk\MoonCompositionReplacementPolicy;
 use App\Service\MoonChunk\MoonCompositionReplacementRefused;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<MoonCompositionResource, MoonCompositionResource>
@@ -33,7 +32,7 @@ final readonly class RecordMoonCompositionProcessor implements ProcessorInterfac
     private const string MOON_NOT_FOUND_MESSAGE = 'Moon not found';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private CorporationMiningExtractionRepository $extractionRepository,
         private InvTypeRepository $invTypeRepository,
         private MoonCompositionRecorder $recorder,
@@ -43,10 +42,7 @@ final readonly class RecordMoonCompositionProcessor implements ProcessorInterfac
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): MoonCompositionResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         \assert($data instanceof MoonCompositionResource);
 

@@ -11,6 +11,7 @@ use App\ApiResource\MiningOperation\MiningFleetStorageResource;
 use App\Enum\MiningFleetStorageDelivery;
 use App\Repository\MiningOperationMemberRepository;
 use App\Repository\MiningOperationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningFleetStorageDeclarations;
 use App\Service\MiningOperation\MiningOperationAccess;
@@ -19,7 +20,6 @@ use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\MiningOperation\PersistedUuid;
 use App\Service\TypeNameResolver;
 use App\State\Provider\MiningOperation\MiningOperationResourceMapper;
-use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * @implements ProcessorInterface<DeclareMiningFleetStorageInput, MiningFleetStorageResource>
@@ -27,7 +27,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 final readonly class DeclareMiningFleetStorageProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRepository $operationRepository,
         private MiningOperationMemberRepository $memberRepository,
         private MiningFleetStorageDeclarations $declarations,
@@ -40,7 +40,7 @@ final readonly class DeclareMiningFleetStorageProcessor implements ProcessorInte
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): MiningFleetStorageResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         \assert($data instanceof DeclareMiningFleetStorageInput);
 

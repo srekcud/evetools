@@ -12,13 +12,11 @@ use App\ApiResource\Input\OpenWindow\OpenWindowMarketInput;
 use App\ApiResource\Input\OpenWindow\OpenWindowWaypointInput;
 use App\ApiResource\OpenWindow\OpenWindowResource;
 use App\Constant\EveConstants;
-use App\Entity\User;
 use App\Exception\EsiApiException;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\OpenWindowService;
 use Psr\Log\LoggerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<OpenWindowMarketInput|OpenWindowInfoInput|OpenWindowContractInput|OpenWindowWaypointInput, OpenWindowResource>
@@ -26,7 +24,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class OpenWindowProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly OpenWindowService $openWindowService,
         private readonly LoggerInterface $logger,
     ) {
@@ -34,11 +32,7 @@ class OpenWindowProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): OpenWindowResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $character = $user->getMainCharacter();
         $token = $character?->getEveToken();

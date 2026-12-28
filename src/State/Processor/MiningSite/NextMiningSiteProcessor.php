@@ -14,6 +14,7 @@ use App\Entity\User;
 use App\Enum\MiningSiteStatus;
 use App\Repository\MiningOperationRepository;
 use App\Repository\MiningSiteRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationAudience;
@@ -22,7 +23,6 @@ use App\Service\MiningOperation\PersistedUuid;
 use App\Service\MiningSite\MiningSiteSolarSystemGuard;
 use App\State\Provider\MiningSite\MiningSiteResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
@@ -35,7 +35,7 @@ final readonly class NextMiningSiteProcessor implements ProcessorInterface
     private const string NOT_OWNER_NOR_ADMINISTRATOR_MESSAGE = 'Only the owner of every active site or an operation admin can start the next site';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRepository $operationRepository,
         private MiningOperationAccess $access,
         private MiningSiteRepository $siteRepository,
@@ -49,7 +49,7 @@ final readonly class NextMiningSiteProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): MiningSiteResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         \assert($data instanceof NextMiningSiteInput);
 

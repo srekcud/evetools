@@ -10,6 +10,7 @@ use App\Entity\IndustryUserSettings;
 use App\Entity\User;
 use App\Industry\Application\CourierHub;
 use App\Repository\IndustryUserSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\BatchProfitScannerService;
 use App\Service\Industry\SalesFees\SalesFees;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
@@ -504,7 +505,7 @@ class BatchScanProviderTest extends TestCase
         $settingsRepository = $this->createStub(IndustryUserSettingsRepository::class);
         $settingsRepository->method('findOneBy')->willReturn($settings);
 
-        return new BatchScanProvider($security, $requestStack, $scanner, $settingsRepository, $this->salesFeesResolverOf($user, $salesFees));
+        return new BatchScanProvider(new AuthenticatedUser($security), $requestStack, $scanner, $settingsRepository, $this->salesFeesResolverOf($user, $salesFees));
     }
 
     private function salesFeesResolverOf(User $seller, ?SalesFees $salesFees): SellerSalesFeesResolver
@@ -591,7 +592,7 @@ class BatchScanProviderTest extends TestCase
         $settingsRepository = $this->createStub(IndustryUserSettingsRepository::class);
         $settingsRepository->method('findOneBy')->willReturn(null);
 
-        (new BatchScanProvider($security, $requestStack, $scanner, $settingsRepository, $this->createStub(SellerSalesFeesResolver::class)))->provide(new GetCollection());
+        (new BatchScanProvider(new AuthenticatedUser($security), $requestStack, $scanner, $settingsRepository, $this->createStub(SellerSalesFeesResolver::class)))->provide(new GetCollection());
 
         return $passedStructureId;
     }
@@ -614,7 +615,7 @@ class BatchScanProviderTest extends TestCase
         $settingsRepository = $this->createStub(IndustryUserSettingsRepository::class);
         $settingsRepository->method('findOneBy')->willReturn(null);
 
-        $provider = new BatchScanProvider($security, $requestStack, $scanner, $settingsRepository, $this->createStub(SellerSalesFeesResolver::class));
+        $provider = new BatchScanProvider(new AuthenticatedUser($security), $requestStack, $scanner, $settingsRepository, $this->createStub(SellerSalesFeesResolver::class));
 
         return $provider->provide(new GetCollection());
     }

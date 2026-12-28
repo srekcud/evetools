@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\Industry\Project\Overview;
 use App\Industry\Application\PlannedCopyDurations;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectSaleRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ProjectChainBuilder;
 use App\Service\Industry\Project\ProjectChainLoader;
 use App\Tests\Unit\Industry\Application\Double\InMemoryCharacterSkillLevels;
@@ -493,13 +494,12 @@ trait BuildsOverviewReadGraph
         $security->method('getUser')->willReturn($viewer);
 
         $this->overviewProvider = new ProjectOverviewCollectionProvider(
-            $security,
+            new AuthenticatedUser($security),
             $memberRepository,
             $stationQuantities,
             new ProjectFlowCounter(),
             $this->actionReader,
-            $this->memory,
-        );
+            $this->memory);
     }
 
     private function overviewOf(): array

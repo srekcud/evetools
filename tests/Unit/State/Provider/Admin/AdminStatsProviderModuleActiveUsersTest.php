@@ -10,6 +10,7 @@ use App\Entity\User;
 use App\Repository\SdeBuildStateRepository;
 use App\Security\AdminCharacterLister;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Admin\AdminService;
 use App\Service\Admin\CharacterRepairLister;
 use App\Service\ESI\EsiErrorBudget;
@@ -65,6 +66,6 @@ class AdminStatsProviderModuleActiveUsersTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
 
-        return new AdminStatsProvider($security, $adminService, new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID), new EsiErrorBudget(new ArrayAdapter()), $this->createStub(MercureCookieSizeMonitor::class), $this->createStub(CharacterRepairLister::class), $this->createStub(AdminCharacterLister::class), $this->createStub(SdeBuildStateRepository::class), new SdeBuildStatusResolver());
+        return new AdminStatsProvider(new AuthenticatedUser($security), $adminService, new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID), new EsiErrorBudget(new ArrayAdapter()), $this->createStub(MercureCookieSizeMonitor::class), $this->createStub(CharacterRepairLister::class), $this->createStub(AdminCharacterLister::class), $this->createStub(SdeBuildStateRepository::class), new SdeBuildStatusResolver());
     }
 }

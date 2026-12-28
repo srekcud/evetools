@@ -12,6 +12,7 @@ use App\Entity\EveToken;
 use App\Entity\Sde\InvType;
 use App\Entity\User;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\JitaMarketService;
 use App\Service\StructureMarketService;
@@ -372,15 +373,14 @@ class ContractCollectionProviderTest extends TestCase
     private function createProvider(): ContractCollectionProvider
     {
         return new ContractCollectionProvider(
-            security: $this->security,
+            authenticatedUser: new AuthenticatedUser($this->security),
             esiClient: $this->esiClient,
             structureMarketService: $this->structureMarketService,
             jitaMarketService: $this->jitaMarketService,
             requestStack: $this->requestStack,
             logger: new NullLogger(),
             defaultMarketStructureId: self::DEFAULT_MARKET_STRUCTURE_ID,
-            invTypeRepository: $this->invTypeRepository,
-        );
+            invTypeRepository: $this->invTypeRepository);
     }
 
     /**

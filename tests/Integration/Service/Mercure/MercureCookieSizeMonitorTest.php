@@ -14,6 +14,7 @@ use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\UserRepository;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercureCookieSizeMonitor;
 use App\State\Provider\Mercure\TokenProvider;
 use App\Tests\Integration\IntegrationTestCase;
@@ -98,12 +99,11 @@ final class MercureCookieSizeMonitorTest extends IntegrationTestCase
         $security->method('getUser')->willReturn($user);
 
         return new TokenProvider(
-            $security,
+            new AuthenticatedUser($security),
             self::getContainer()->get(IndustryProjectParticipantRepository::class),
             self::getContainer()->get(Authorization::class),
             new AdminChecker(''),
-            'https://mercure.example.test/.well-known/mercure',
-        );
+            'https://mercure.example.test/.well-known/mercure');
     }
 
     private function persistedUserWithProjects(int $projectCount, string $characterName): User

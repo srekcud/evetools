@@ -7,12 +7,10 @@ namespace App\State\Processor\Notification;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Notification\DiscordWebhookResource;
-use App\Entity\User;
 use App\Repository\UserDiscordWebhookRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Notification\DiscordWebhookSender;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 /**
@@ -25,7 +23,7 @@ class DiscordWebhookTestProcessor implements ProcessorInterface
     private const int BAD_GATEWAY_STATUS = 502;
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly UserDiscordWebhookRepository $repository,
         private readonly DiscordWebhookSender $sender,
     ) {
@@ -33,11 +31,7 @@ class DiscordWebhookTestProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): DiscordWebhookResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         if ($this->repository->findByUser($user) === null) {
             throw new UnprocessableEntityHttpException('No Discord webhook is configured');

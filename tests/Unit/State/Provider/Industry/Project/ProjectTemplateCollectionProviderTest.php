@@ -7,6 +7,7 @@ namespace App\Tests\Unit\State\Provider\Industry\Project;
 use ApiPlatform\Metadata\GetCollection;
 use App\Repository\IndustryProjectRepository;
 use App\Repository\IndustryProjectTemplateRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Industry\Project\ProjectTemplateCollectionProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -42,7 +43,7 @@ final class ProjectTemplateCollectionProviderTest extends TestCase
             (string) $bobOwnTemplate->getId() => 0,
         ]);
 
-        $resources = (new ProjectTemplateCollectionProvider($security, $repository, $projectRepository))->provide(new GetCollection());
+        $resources = (new ProjectTemplateCollectionProvider(new AuthenticatedUser($security), $repository, $projectRepository))->provide(new GetCollection());
 
         self::assertCount(2, $resources);
         [$sharedByAlice, $ownByBob] = $resources;
@@ -80,7 +81,7 @@ final class ProjectTemplateCollectionProviderTest extends TestCase
         $projectRepository = $this->createStub(IndustryProjectRepository::class);
         $projectRepository->method('countByTemplate')->willReturn([(string) $excluding->getId() => 0, (string) $keeping->getId() => 0]);
 
-        $resources = (new ProjectTemplateCollectionProvider($security, $repository, $projectRepository))->provide(new GetCollection());
+        $resources = (new ProjectTemplateCollectionProvider(new AuthenticatedUser($security), $repository, $projectRepository))->provide(new GetCollection());
 
         self::assertSame([true, false], [$resources[0]->excludesInvention, $resources[1]->excludesInvention]);
     }

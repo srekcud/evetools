@@ -7,17 +7,15 @@ namespace App\State\Provider\Industry;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\SellMarketResource;
-use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\PartialPricePresenter;
 use App\Service\Industry\SellMarkets\ImmediateSale;
 use App\Service\Industry\SellMarkets\SellMarketComparison;
 use App\Service\Industry\SellMarkets\SellMarketRow;
 use App\Service\TypeNameResolver;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<SellMarketResource>
@@ -30,7 +28,7 @@ class SellMarketProvider implements ProviderInterface
     private const int MAXIMUM_TYPE_ID = 2_147_483_647;
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly RequestStack $requestStack,
         private readonly SellMarketComparison $sellMarketComparison,
         private readonly TypeNameResolver $typeNameResolver,
@@ -40,10 +38,7 @@ class SellMarketProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): SellMarketResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $typeId = $this->requestedTypeId($uriVariables['typeId'] ?? null);
         $quantity = $this->requestedQuantity();

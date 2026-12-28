@@ -7,11 +7,9 @@ namespace App\State\Processor\Me;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Me\StartupRefreshResource;
-use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Sync\StartupRefresh;
 use App\Service\Sync\StartupRefreshSync;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<mixed, StartupRefreshResource>
@@ -19,17 +17,14 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 final readonly class StartupRefreshProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private StartupRefresh $startupRefresh,
     ) {
     }
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): StartupRefreshResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $outcome = $this->startupRefresh->run($user);
 

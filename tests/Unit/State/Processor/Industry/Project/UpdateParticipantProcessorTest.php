@@ -12,6 +12,7 @@ use App\Entity\IndustryProjectParticipant;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\JoinRequestNotifier;
 use App\Service\Industry\Project\LineReservationService;
 use App\Service\Mercure\MercurePublisherService;
@@ -95,7 +96,7 @@ class UpdateParticipantProcessorTest extends TestCase
         });
 
         $this->processor = new UpdateParticipantProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             $memberRepository,
             $this->entityManager,
@@ -103,8 +104,7 @@ class UpdateParticipantProcessorTest extends TestCase
             new ProjectResourceMapper(),
             new MercurePublisherService($hub, new NullLogger()),
             new JoinRequestNotifier($dispatcher),
-            $lineReservations,
-        );
+            $lineReservations);
     }
 
     #[Group('issue-1357')]

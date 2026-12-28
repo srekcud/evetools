@@ -16,12 +16,11 @@ use App\Enum\ReprocessingRigTier;
 use App\Enum\ReprocessingSecurity;
 use App\Repository\ReprocessingProfileRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mining\ReprocessingProfileRecalculator;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<ReprocessingProfileInput, ReprocessingProfileResource>
@@ -31,7 +30,7 @@ final readonly class SaveReprocessingProfileProcessor implements ProcessorInterf
     private const array IMPLANT_PERCENTS = [0, 1, 2, 4];
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private ReprocessingProfileRepository $profileRepository,
         private InvTypeRepository $invTypeRepository,
         private ReprocessingProfileRecalculator $recalculator,
@@ -41,10 +40,7 @@ final readonly class SaveReprocessingProfileProcessor implements ProcessorInterf
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ReprocessingProfileResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $oreProcessingSkillTypeId = $this->oreProcessingSkillTypeIdOf($data);
         $location = $this->locationOf($data);

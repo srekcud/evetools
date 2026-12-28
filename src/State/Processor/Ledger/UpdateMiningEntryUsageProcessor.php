@@ -8,13 +8,11 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Ledger\MiningEntryResource;
 use App\Entity\MiningEntry;
-use App\Entity\User;
 use App\Repository\MiningEntryRepository;
+use App\Service\Account\AuthenticatedUser;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<MiningEntryResource, MiningEntryResource>
@@ -29,7 +27,7 @@ class UpdateMiningEntryUsageProcessor implements ProcessorInterface
     ];
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly MiningEntryRepository $miningEntryRepository,
         private readonly EntityManagerInterface $entityManager,
     ) {
@@ -37,11 +35,7 @@ class UpdateMiningEntryUsageProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): MiningEntryResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $id = $uriVariables['id'] ?? null;
         if ($id === null) {

@@ -9,6 +9,7 @@ use App\ApiResource\Input\Mining\FollowRefineryInput;
 use App\Entity\MoonRefineryFollow;
 use App\Entity\User;
 use App\Repository\CorporationMiningExtractionRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Mining\FollowRefineryProcessor;
 use App\Tests\Unit\Service\MoonChunk\StoresMoonRefineryFollows;
 use Doctrine\ORM\EntityManagerInterface;
@@ -50,7 +51,7 @@ final class FollowRefineryProcessorTest extends TestCase
                 $this->storedFollows[] = $entity;
             }
         });
-        $this->processor = new FollowRefineryProcessor($security, $extractionRepository, $this->followRepository(), $entityManager, $this->clock);
+        $this->processor = new FollowRefineryProcessor(new AuthenticatedUser($security), $extractionRepository, $this->followRepository(), $entityManager, $this->clock);
     }
 
     public function testFollowingTheSameRefineryTwiceKeepsASingleFollowCreatedAtTheFirstCall(): void

@@ -12,6 +12,7 @@ use App\Enum\AlertDirection;
 use App\Enum\AlertPriceSource;
 use App\Enum\AlertStatus;
 use App\Repository\MarketPriceAlertRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\JitaMarketService;
 use App\Service\MarketAlertPriceResolver;
 use App\Service\StructureMarketService;
@@ -41,10 +42,9 @@ class MarketAlertCollectionProviderTest extends TestCase
         $this->structureMarketService = $this->createStub(StructureMarketService::class);
 
         $this->provider = new MarketAlertCollectionProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->alertRepository,
-            new MarketAlertPriceResolver($this->jitaMarketService, $this->structureMarketService),
-        );
+            new MarketAlertPriceResolver($this->jitaMarketService, $this->structureMarketService));
     }
 
     // ===========================================

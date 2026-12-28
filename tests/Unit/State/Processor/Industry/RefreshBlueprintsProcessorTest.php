@@ -7,6 +7,7 @@ namespace App\Tests\Unit\State\Processor\Industry;
 use ApiPlatform\Metadata\Operation;
 use App\Entity\User;
 use App\Message\SyncUserBlueprints;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Industry\RefreshBlueprintsProcessor;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -39,7 +40,7 @@ final class RefreshBlueprintsProcessorTest extends TestCase
             },
         );
 
-        $result = (new RefreshBlueprintsProcessor($security, $messageBus))->process(null, $this->createStub(Operation::class));
+        $result = (new RefreshBlueprintsProcessor(new AuthenticatedUser($security), $messageBus))->process(null, $this->createStub(Operation::class));
 
         self::assertEquals([new SyncUserBlueprints(self::USER_ID)], $dispatchedMessages);
         self::assertSame('pending', $result->status);

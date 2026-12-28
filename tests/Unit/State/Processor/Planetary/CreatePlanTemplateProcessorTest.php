@@ -12,6 +12,7 @@ use App\Entity\PlanetaryPlanTemplate;
 use App\Entity\User;
 use App\Repository\PlanetaryPlanTemplateRepository;
 use App\Repository\Sde\PlanetSchematicTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Planetary\CreatePlanTemplateProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -388,12 +389,11 @@ final class CreatePlanTemplateProcessorTest extends TestCase
         ]);
 
         return new CreatePlanTemplateProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $entityManager,
             $templateRepository,
             $schematicRepository,
-            Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator(),
-        );
+            Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator());
     }
 
     private function validInput(): CreatePlanTemplateInput

@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Enum\MiningOperationMemberRole;
 use App\Enum\MiningOperationMemberStatus;
 use App\Enum\MiningOperationStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\State\Processor\MiningOperation\RemoveMiningOperationMemberProcessor;
@@ -59,13 +60,12 @@ final class RemoveMiningOperationMemberProcessorTest extends TestCase
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->hub = $this->createMock(HubInterface::class);
         $this->processor = new RemoveMiningOperationMemberProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             $this->memberRepositoryReadingOperations(),
             new MiningOperationAccess(),
             $this->entityManager,
-            new MercurePublisherService($this->hub, new NullLogger()),
-        );
+            new MercurePublisherService($this->hub, new NullLogger()));
     }
 
     public function testOwnerRefusesThePendingRequestOfCyraWhoseCharacterIsFreed(): void

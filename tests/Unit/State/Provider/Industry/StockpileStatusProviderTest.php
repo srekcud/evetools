@@ -13,6 +13,7 @@ use App\Repository\CachedAssetRepository;
 use App\Repository\IndustryStockpileImportRepository;
 use App\Repository\IndustryStockpileTargetRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\IndustryBlacklistService;
 use App\Service\Industry\StockpileService;
 use App\Service\Industry\StockpileStartingStockReducer;
@@ -77,7 +78,7 @@ final class StockpileStatusProviderTest extends TestCase
         $importRepository->method('findByUserInCreationOrder')->willReturnCallback(fn (): array => $this->imports);
 
         $this->security = $this->createStub(Security::class);
-        $this->provider = new StockpileStatusProvider($this->security, new StockpileService(
+        $this->provider = new StockpileStatusProvider(new AuthenticatedUser($this->security), new StockpileService(
             $targetRepository,
             $this->personalStockReaderOn($assetRepository),
             $jitaMarketService,

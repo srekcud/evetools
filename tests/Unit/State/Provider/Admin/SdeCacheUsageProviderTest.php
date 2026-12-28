@@ -9,6 +9,7 @@ use App\Entity\Character;
 use App\Entity\User;
 use App\Industry\Infrastructure\Sde\SdeCacheUsage;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Admin\SdeCacheUsageProvider;
 use App\Tests\Unit\Industry\Infrastructure\Sde\InMemoryApcuAccess;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -48,6 +49,6 @@ final class SdeCacheUsageProviderTest extends TestCase
         $security->method('getUser')->willReturn($user);
         $apcu = new InMemoryApcuAccess();
 
-        return new SdeCacheUsageProvider($security, new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID), $apcu, new SdeCacheUsage($apcu));
+        return new SdeCacheUsageProvider(new AuthenticatedUser($security), new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID), $apcu, new SdeCacheUsage($apcu));
     }
 }

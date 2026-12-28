@@ -17,18 +17,17 @@ use App\Repository\CachedWalletTransactionRepository;
 use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryProjectPurchaseRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ContainerDeliveryConfirmer;
 use App\Service\Industry\Project\DerivedContributionService;
 use App\Service\Industry\Project\ProjectPurchaseFactory;
 use App\Service\UuidOrNotFound;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<CreatePurchaseInput, ProjectPurchaseResource>
@@ -43,7 +42,7 @@ class CreatePurchaseProcessor implements ProcessorInterface
     private const string QUANTITY_ABOVE_TRANSACTION_MESSAGE = 'The quantity cannot exceed the quantity of the wallet transaction.';
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryProjectRepository $projectRepository,
         private readonly IndustryProjectBomLineRepository $bomLineRepository,
         private readonly CachedWalletTransactionRepository $transactionRepository,
@@ -57,11 +56,7 @@ class CreatePurchaseProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ProjectPurchaseResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $project = $this->projectRepository->find(UuidOrNotFound::of($uriVariables['projectId'], 'Project not found'));
         if ($project === null) {

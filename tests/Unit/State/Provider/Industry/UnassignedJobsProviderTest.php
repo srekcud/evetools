@@ -10,6 +10,7 @@ use App\Entity\IndustryProjectParticipant;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\IndustryCalculationService;
 use App\State\Provider\Industry\UnassignedJobsProvider;
 use App\Tests\Unit\State\Processor\Industry\GivesUnassignedJobsOnIshtarProjects;
@@ -362,11 +363,10 @@ final class UnassignedJobsProviderTest extends TestCase
         );
 
         $provider = new UnassignedJobsProvider(
-            $this->securityOf($user),
+            new AuthenticatedUser($this->securityOf($user)),
             $this->unassignedJobRepository(),
             $this->unassignedJobCandidates(),
-            $calculationService,
-        );
+            $calculationService);
 
         return $provider->provide(new GetCollection());
     }

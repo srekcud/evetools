@@ -14,6 +14,7 @@ use App\Entity\UserLedgerSettings;
 use App\Repository\MiningEntryRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Repository\UserLedgerSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\MarketService;
 use App\Service\ESI\TokenManager;
@@ -274,7 +275,7 @@ final class SyncMiningProcessorCharacterizationTest extends TestCase
             new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()),
         );
 
-        return new SyncMiningProcessor($this->security, $miningSyncService, $settingsRepository);
+        return new SyncMiningProcessor(new AuthenticatedUser($this->security), $miningSyncService, $settingsRepository);
     }
 
     private function sync(): MiningSyncResource

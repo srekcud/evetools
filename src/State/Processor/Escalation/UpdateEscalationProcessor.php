@@ -8,20 +8,18 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Escalation\EscalationResource;
 use App\Entity\Escalation;
-use App\Entity\User;
 use App\Enum\EscalationBmStatus;
 use App\Enum\EscalationSaleStatus;
 use App\Enum\EscalationVisibility;
 use App\Repository\EscalationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Pve\EscalationIncomeSynchronizer;
 use App\State\Provider\Escalation\EscalationResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Uid\Uuid;
 
@@ -31,7 +29,7 @@ use Symfony\Component\Uid\Uuid;
 class UpdateEscalationProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EscalationRepository $escalationRepository,
         private readonly EntityManagerInterface $em,
         private readonly RequestStack $requestStack,
@@ -42,11 +40,7 @@ class UpdateEscalationProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): EscalationResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $id = $uriVariables['id'] ?? null;
         $escalation = $this->escalationRepository->find(Uuid::fromString($id));

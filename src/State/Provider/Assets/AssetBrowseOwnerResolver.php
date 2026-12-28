@@ -8,17 +8,16 @@ use App\Dto\Assets\AssetScope;
 use App\Entity\User;
 use App\Repository\CharacterRepository;
 use App\Repository\CorpAssetVisibilityRepository;
-use Symfony\Bundle\SecurityBundle\Security;
+use App\Service\Account\AuthenticatedUser;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Uid\Uuid;
 
 final readonly class AssetBrowseOwnerResolver
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private RequestStack $requestStack,
         private CharacterRepository $characterRepository,
         private CorpAssetVisibilityRepository $visibilityRepository,
@@ -30,10 +29,7 @@ final readonly class AssetBrowseOwnerResolver
      */
     public function resolve(array $uriVariables): AssetBrowseOwner
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         return isset($uriVariables['characterId'])
             ? $this->ofCharacter($user, (string) $uriVariables['characterId'])

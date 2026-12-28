@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Repository\MarketPriceHistoryRepository;
 use App\Repository\NotificationRepository;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Admin\SyncTracker;
 use App\Tests\Unit\Service\Admin\InMemorySyncRunLog;
 use App\Service\MarketAlertService;
@@ -68,14 +69,13 @@ class TriggerSyncProcessorMarketAlertsTest extends TestCase
         $this->marketAlertService = $this->createStub(MarketAlertService::class);
 
         $this->processor = new TriggerSyncProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $this->createStub(MessageBusInterface::class),
             $this->syncTracker,
             $this->marketAlertService,
             $this->createStub(NotificationRepository::class),
             $this->createStub(MarketPriceHistoryRepository::class),
-            new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID),
-        );
+            new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID));
     }
 
     public function testCheckingMarketAlertsReturnsTheNumberOfTriggeredAlerts(): void

@@ -7,11 +7,9 @@ namespace App\State\Provider\Planetary;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Planetary\PlanetaryProductionProfitResource;
-use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Planetary\PlanetaryProductionProfitCalculator;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<PlanetaryProductionProfitResource>
@@ -19,7 +17,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 final readonly class PlanetaryProductionProfitProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private PlanetaryProductionProfitCalculator $calculator,
         private ClockInterface $clock,
     ) {
@@ -27,11 +25,7 @@ final readonly class PlanetaryProductionProfitProvider implements ProviderInterf
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): PlanetaryProductionProfitResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $report = $this->calculator->calculate($user, $this->clock->now()->setTimezone(new \DateTimeZone('UTC')));
 

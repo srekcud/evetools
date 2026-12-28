@@ -9,10 +9,10 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\Project\ProjectLineBlueprintResource;
 use App\ApiResource\Input\Industry\Project\AttachLineBlueprintInput;
 use App\Entity\IndustryProjectBomLine;
-use App\Entity\User;
 use App\Exception\InvalidLineBlueprintException;
 use App\Repository\IndustryProjectLineBlueprintRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\Blueprint\LineBlueprintAttacher;
 use App\Service\Industry\Project\Blueprint\LineBlueprintPositions;
 use App\Service\Industry\Project\Blueprint\LineBlueprintReading;
@@ -22,10 +22,8 @@ use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectLineBlueprintResourceMapper;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 /**
@@ -34,7 +32,7 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 final readonly class AttachLineBlueprintProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectRepository $projectRepository,
         private IndustryProjectLineBlueprintRepository $lineBlueprintRepository,
         private ProjectAccessChecker $accessChecker,
@@ -50,10 +48,7 @@ final readonly class AttachLineBlueprintProcessor implements ProcessorInterface
     {
         \assert($data instanceof AttachLineBlueprintInput);
 
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $project = $this->projectRepository->find(UuidOrNotFound::of($uriVariables['projectId'] ?? null, 'Project not found'));
         if (null === $project) {

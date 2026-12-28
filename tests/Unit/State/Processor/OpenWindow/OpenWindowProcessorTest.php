@@ -12,6 +12,7 @@ use App\Entity\Character;
 use App\Entity\EveToken;
 use App\Entity\User;
 use App\Exception\EsiApiException;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\OpenWindowService;
 use App\State\Processor\OpenWindow\OpenWindowProcessor;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -103,6 +104,6 @@ final class OpenWindowProcessorTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
 
-        return new OpenWindowProcessor($security, $service, new NullLogger());
+        return new OpenWindowProcessor(new AuthenticatedUser($security), $service, new NullLogger());
     }
 }

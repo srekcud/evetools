@@ -12,6 +12,7 @@ use App\Repository\CachedWalletTransactionRepository;
 use App\Repository\CharacterWalletReadingRepository;
 use App\Repository\PlanetaryColonyRepository;
 use App\Repository\Sde\PlanetSchematicTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\SellOrders\ProjectSellOrder;
 use App\Service\Industry\SellOrders\ProjectSellOrders;
 use App\Service\Industry\SellOrders\ProjectSellOrdersReader;
@@ -147,6 +148,6 @@ final class PlanetaryRevenueProviderTest extends TestCase
         $productTypes = $this->createStub(PlanetaryProductTypes::class);
         $productTypes->method('of')->willReturn($planetaryProducts);
 
-        return (new PlanetaryRevenueProvider($security, $requestStack, $calculator, $productTypes, $sellOrdersReader ?? $this->createStub(ProjectSellOrdersReader::class)))->provide(new Get());
+        return (new PlanetaryRevenueProvider(new AuthenticatedUser($security), $requestStack, $calculator, $productTypes, $sellOrdersReader ?? $this->createStub(ProjectSellOrdersReader::class)))->provide(new Get());
     }
 }

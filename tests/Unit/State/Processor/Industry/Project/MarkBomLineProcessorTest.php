@@ -11,6 +11,7 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\User;
 use App\Enum\BomLineMarkState;
 use App\Enum\ProjectStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Industry\Project\MarkBomLineProcessor;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -187,13 +188,12 @@ final class MarkBomLineProcessorTest extends TestCase
     private function processor(User $user): MarkBomLineProcessor
     {
         return new MarkBomLineProcessor(
-            $this->securityOf($user),
+            new AuthenticatedUser($this->securityOf($user)),
             $this->projectRepository(),
             $this->bomLineRepository(),
             $this->accessChecker(),
             $this->lineMarkAccess(),
             $this->entityManager(),
-            $this->mercurePublisher(),
-        );
+            $this->mercurePublisher());
     }
 }

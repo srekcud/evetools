@@ -10,6 +10,7 @@ use App\ApiResource\Me\WalletResource;
 use App\Entity\Character;
 use App\Entity\EveToken;
 use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\State\Provider\Me\WalletProvider;
@@ -151,7 +152,7 @@ class WalletProviderTest extends TestCase
         $esiClient = $this->createStub(EsiClient::class);
         $esiClient->method('getScalarBatch')->willReturn($balancesByEveCharacterId);
 
-        $provider = new WalletProvider($security, $esiClient, $tokenManager ?? $this->createStub(TokenManager::class));
+        $provider = new WalletProvider(new AuthenticatedUser($security), $esiClient, $tokenManager ?? $this->createStub(TokenManager::class));
 
         return $provider->provide(new Get());
     }

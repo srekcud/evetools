@@ -9,6 +9,7 @@ use App\ApiResource\MiningOperation\MiningOperationResource;
 use App\Entity\User;
 use App\Enum\MiningOperationStatus;
 use App\Repository\MiningOperationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningPresenceResolver;
 use App\State\Provider\MiningOperation\AvailableMiningOperationsProvider;
 use App\State\Provider\MiningOperation\MiningOperationResourceMapper;
@@ -63,6 +64,6 @@ final class AvailableMiningOperationsProviderTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
 
-        return new AvailableMiningOperationsProvider($security, $repository, new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())));
+        return new AvailableMiningOperationsProvider(new AuthenticatedUser($security), $repository, new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())));
     }
 }

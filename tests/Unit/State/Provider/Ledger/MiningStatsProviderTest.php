@@ -9,6 +9,7 @@ use App\Entity\MiningEntry;
 use App\Entity\User;
 use App\Repository\MiningEntryRepository;
 use App\Repository\UserLedgerSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningBestValueCalculator;
 use App\State\Provider\Ledger\MiningStatsProvider;
 use App\Tests\Unit\Service\Mining\BuildsMiningProfileUnitPrices;
@@ -130,15 +131,14 @@ final class MiningStatsProviderTest extends TestCase
         $requestStack->push(new Request($query));
 
         return new MiningStatsProvider(
-            $security,
+            new AuthenticatedUser($security),
             $miningEntryRepository,
             $settingsRepository,
             new MiningBestValueCalculator(
                 $miningEntryRepository,
                 $this->createMiningProfileUnitPrices(),
             ),
-            $requestStack,
-        );
+            $requestStack);
     }
 
     private function assertUsageTotals(array $expectedTotalsByUsage, array $totalsByUsage): void

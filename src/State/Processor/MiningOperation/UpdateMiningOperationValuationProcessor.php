@@ -19,6 +19,7 @@ use App\Enum\MiningValuationForm;
 use App\Enum\MiningValuationMarket;
 use App\Repository\MiningOperationMemberRepository;
 use App\Repository\MiningOperationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningBoostFit;
 use App\Service\MiningOperation\MiningOperationAccess;
@@ -29,7 +30,6 @@ use App\Service\MiningOperation\PersistedUuid;
 use App\Service\TypeNameResolver;
 use App\State\Provider\MiningOperation\MiningOperationResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Uid\Uuid;
 
@@ -41,7 +41,7 @@ final readonly class UpdateMiningOperationValuationProcessor implements Processo
     private const int MAX_CUT_PERCENT_SUM = 100;
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRepository $operationRepository,
         private MiningOperationMemberRepository $memberRepository,
         private MiningOperationAccess $access,
@@ -56,7 +56,7 @@ final readonly class UpdateMiningOperationValuationProcessor implements Processo
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): MiningOperationValuationResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         \assert($data instanceof UpdateMiningOperationValuationInput);
 

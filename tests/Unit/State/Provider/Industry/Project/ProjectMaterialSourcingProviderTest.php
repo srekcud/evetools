@@ -37,6 +37,7 @@ use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectLineReservationRepository;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
@@ -100,7 +101,7 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
             ->with($project, self::identicalTo($bomLines), [$job->getId()->toRfc4122() => [self::CADMIUM => self::CADMIUM_NEED]])
             ->willReturn(ProjectLineFulfillments::none());
         $provider = new ProjectMaterialSourcingProvider(
-            $security,
+            new AuthenticatedUser($security),
             $projectRepository,
             $bomLineRepository,
             new ProjectAccessChecker($this->createStub(IndustryProjectParticipantRepository::class)),
@@ -146,7 +147,7 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
             ->with($project, [$job], [$job->getId()->toRfc4122() => [self::CADMIUM => 3_300]])
             ->willReturn(ProjectLineFulfillments::none());
         $provider = new ProjectMaterialSourcingProvider(
-            $security,
+            new AuthenticatedUser($security),
             $projectRepository,
             $bomLineRepository,
             new ProjectAccessChecker($this->createStub(IndustryProjectParticipantRepository::class)),
@@ -380,7 +381,7 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
         $containerFulfillment = $this->createStub(ProjectContainerFulfillment::class);
         $containerFulfillment->method('ofWithJobMaterialNeeds')->willReturn($fulfillments ?? ProjectLineFulfillments::none());
         $provider = new ProjectMaterialSourcingProvider(
-            $security,
+            new AuthenticatedUser($security),
             $projectRepository,
             $bomLineRepository,
             new ProjectAccessChecker($this->createStub(IndustryProjectParticipantRepository::class)),

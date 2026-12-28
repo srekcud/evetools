@@ -9,13 +9,11 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\Project\IndustryProjectResource;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProject;
-use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use App\Service\Account\AuthenticatedUser;
 
 /**
  * @implements ProviderInterface<IndustryProjectResource>
@@ -23,7 +21,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class AvailableProjectsProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryProjectRepository $projectRepository,
         private readonly IndustryProjectParticipantRepository $memberRepository,
         private readonly ProjectResourceMapper $mapper,
@@ -34,11 +32,7 @@ class AvailableProjectsProvider implements ProviderInterface
     /** @return IndustryProjectResource[] */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $userCorpId = $user->getCorporationId();
 

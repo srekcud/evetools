@@ -9,10 +9,10 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\MiningOperation\MiningFleetStorageResource;
 use App\Repository\MiningOperationMemberRepository;
 use App\Repository\MiningOperationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\TypeNameResolver;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
@@ -23,7 +23,7 @@ final readonly class MiningFleetStorageDeclarationProvider implements ProviderIn
     private const string NOT_ALLOWED_TO_DECLARE_MESSAGE = 'Only the participant, the operation owner or an admin can declare this fleet storage';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRepository $operationRepository,
         private MiningOperationMemberRepository $memberRepository,
         private MiningOperationAccess $access,
@@ -34,7 +34,7 @@ final readonly class MiningFleetStorageDeclarationProvider implements ProviderIn
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): MiningFleetStorageResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         $miningOperation = MiningOperationRequest::operationOf($this->operationRepository, $uriVariables['operationId']);
         $member = MiningOperationRequest::memberOf($this->memberRepository, $miningOperation, $uriVariables['memberId']);

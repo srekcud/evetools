@@ -11,6 +11,7 @@ use App\Dto\Assets\AssetScope;
 use App\Entity\Character;
 use App\Entity\User;
 use App\Repository\AssetBrowseRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Planetary\PlanetaryHomeLocationCatalog;
 use App\State\Processor\Planetary\PlanetarySettingsProcessor;
 use Doctrine\ORM\EntityManagerInterface;
@@ -354,12 +355,11 @@ final class PlanetarySettingsProcessorTest extends TestCase
         );
 
         $processor = new PlanetarySettingsProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $entityManager,
             new PlanetaryHomeLocationCatalog($assetBrowse),
             self::DEFAULT_STRUCTURE_ID,
-            self::DEFAULT_STRUCTURE_NAME,
-        );
+            self::DEFAULT_STRUCTURE_NAME);
 
         return $processor->process($data, new Patch());
     }

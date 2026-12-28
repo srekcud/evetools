@@ -15,16 +15,15 @@ use App\Entity\User;
 use App\Repository\CachedWalletTransactionRepository;
 use App\Repository\IndustryProjectSaleRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ResolvesSaleOfProject;
 use App\Service\Mercure\MercurePublisherService;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -37,7 +36,7 @@ final readonly class RecordSaleFromWalletTransactionProcessor implements Process
     private const string ALREADY_LINKED_MESSAGE = 'This transaction is already linked to a sale.';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectRepository $projectRepository,
         private ProjectAccessChecker $accessChecker,
         private CachedWalletTransactionRepository $transactionRepository,
@@ -49,11 +48,7 @@ final readonly class RecordSaleFromWalletTransactionProcessor implements Process
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ProjectSaleResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof RecordSaleFromWalletTransactionInput);
 

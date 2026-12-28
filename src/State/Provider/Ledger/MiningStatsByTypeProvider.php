@@ -9,14 +9,12 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Ledger\MiningStatsByTypeResource;
 use App\ApiResource\Ledger\MiningTypeStatsResource;
 use App\Entity\MiningEntry;
-use App\Entity\User;
 use App\Entity\UserLedgerSettings;
 use App\Repository\MiningEntryRepository;
 use App\Repository\UserLedgerSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningBestValueCalculator;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<MiningStatsByTypeResource>
@@ -24,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class MiningStatsByTypeProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly MiningEntryRepository $miningEntryRepository,
         private readonly UserLedgerSettingsRepository $settingsRepository,
         private readonly MiningBestValueCalculator $miningBestValueCalculator,
@@ -34,11 +32,7 @@ class MiningStatsByTypeProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): MiningStatsByTypeResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $request = $this->requestStack->getCurrentRequest();
         $days = (int) ($request?->query->get('days', 30) ?? 30);

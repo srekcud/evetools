@@ -8,13 +8,11 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\UnassignedJobResource;
 use App\Entity\CachedIndustryJob;
-use App\Entity\User;
 use App\Repository\UnassignedJobRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\IndustryCalculationService;
 use App\Service\Industry\Project\AssignableCandidate;
 use App\Service\Industry\Project\UnassignedJobCandidates;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<UnassignedJobResource>
@@ -22,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class UnassignedJobsProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly UnassignedJobRepository $unassignedJobRepository,
         private readonly UnassignedJobCandidates $candidates,
         private readonly IndustryCalculationService $calculationService,
@@ -34,11 +32,7 @@ class UnassignedJobsProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $resources = [];
         foreach ($this->unassignedJobRepository->findOfUser($user) as $unassignedJob) {

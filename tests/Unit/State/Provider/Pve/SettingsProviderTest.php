@@ -9,6 +9,7 @@ use App\ApiResource\Pve\TypeResource;
 use App\Entity\User;
 use App\Entity\UserPveSettings;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Pve\SettingsProvider;
 use App\Tests\Unit\Service\Industry\ResolvesTypeNamesFromSde;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -54,10 +55,9 @@ class SettingsProviderTest extends TestCase
         $settingsRepository->method('getOrCreate')->willReturn($settings);
 
         return new SettingsProvider(
-            $security,
+            new AuthenticatedUser($security),
             $settingsRepository,
-            $this->sdeTypeRepositoryKnowing([self::TRITANIUM_TYPE_ID => self::TRITANIUM_NAME]),
-        );
+            $this->sdeTypeRepositoryKnowing([self::TRITANIUM_TYPE_ID => self::TRITANIUM_NAME]));
     }
 
     private function typeIdsAndNames(array $typeResources): array

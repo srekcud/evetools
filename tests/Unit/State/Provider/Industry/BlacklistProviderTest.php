@@ -6,6 +6,7 @@ namespace App\Tests\Unit\State\Provider\Industry;
 
 use ApiPlatform\Metadata\Get;
 use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\IndustryBlacklistService;
 use App\State\Provider\Industry\BlacklistProvider;
 use Doctrine\ORM\EntityManagerInterface;
@@ -61,6 +62,6 @@ final class BlacklistProviderTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
 
-        return new BlacklistProvider($security, new IndustryBlacklistService($this->createStub(EntityManagerInterface::class)));
+        return new BlacklistProvider(new AuthenticatedUser($security), new IndustryBlacklistService($this->createStub(EntityManagerInterface::class)));
     }
 }

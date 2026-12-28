@@ -11,9 +11,8 @@ use App\ApiResource\Mining\FollowedRefineryResource;
 use App\Entity\MoonRefineryFollow;
 use App\Repository\CorporationMiningExtractionRepository;
 use App\Repository\MoonRefineryFollowRepository;
-use App\Service\MiningOperation\MiningOperationRequest;
+use App\Service\Account\AuthenticatedUser;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
@@ -23,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 final readonly class FollowRefineryProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private CorporationMiningExtractionRepository $extractionRepository,
         private MoonRefineryFollowRepository $followRepository,
         private EntityManagerInterface $entityManager,
@@ -33,7 +32,7 @@ final readonly class FollowRefineryProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): FollowedRefineryResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         \assert($data instanceof FollowRefineryInput);
         $structureId = $data->structureId ?? throw new BadRequestHttpException('structureId is required');

@@ -7,6 +7,7 @@ namespace App\Tests\Unit\State\Provider\Pve;
 use ApiPlatform\Metadata\GetCollection;
 use App\Entity\User;
 use App\Repository\PveIncomeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Pve\LootSaleCollectionProvider;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -90,6 +91,6 @@ final class LootSaleCollectionProviderDaysBoundsTest extends TestCase
         $requestStack = new RequestStack();
         $requestStack->push($request);
 
-        return new LootSaleCollectionProvider($security, $incomeRepository, $requestStack);
+        return new LootSaleCollectionProvider(new AuthenticatedUser($security), $incomeRepository, $requestStack);
     }
 }

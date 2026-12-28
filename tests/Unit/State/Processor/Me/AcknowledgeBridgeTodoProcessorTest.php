@@ -11,6 +11,7 @@ use App\Entity\BridgeAcknowledgement;
 use App\Entity\User;
 use App\Enum\BridgeTodoKey;
 use App\Repository\BridgeAcknowledgementRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Me\AcknowledgeBridgeTodoProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -43,10 +44,9 @@ class AcknowledgeBridgeTodoProcessorTest extends TestCase
         $this->acknowledgementRepository = $this->createStub(BridgeAcknowledgementRepository::class);
 
         $this->processor = new AcknowledgeBridgeTodoProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->acknowledgementRepository,
-            $this->em,
-        );
+            $this->em);
     }
 
     public function testFirstAcknowledgementStoresTheCountForTheCurrentUser(): void

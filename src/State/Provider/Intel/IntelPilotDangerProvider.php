@@ -8,7 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Intel\IntelPilotDanger;
 use App\Exception\EsiApiException;
-use App\Service\Intel\IntelCurrentUser;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Intel\IntelPilotDangerReader;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
@@ -22,14 +22,14 @@ final readonly class IntelPilotDangerProvider implements ProviderInterface
     private const int BAD_GATEWAY = 502;
 
     public function __construct(
-        private IntelCurrentUser $currentUser,
+        private AuthenticatedUser $authenticatedUser,
         private IntelPilotDangerReader $dangerReader,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): IntelPilotDanger
     {
-        $user = $this->currentUser->get();
+        $user = $this->authenticatedUser->require();
         $characterIds = IntelQueryParameters::positiveIntList(IntelQueryParameters::of($context), 'ids', self::MAXIMUM_PILOTS);
         if ([] === $characterIds) {
             throw new UnprocessableEntityHttpException('The "ids" parameter is required');

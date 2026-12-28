@@ -8,16 +8,14 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\ProjectJobMatchResource;
 use App\ApiResource\Input\Industry\AssignUnassignedJobInput;
-use App\Entity\User;
 use App\Repository\UnassignedJobRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\AssignableCandidate;
 use App\Service\Industry\Project\ManualJobLinker;
 use App\Service\Industry\Project\ProjectJobActivityRecorder;
 use App\Service\Industry\Project\UnassignedJobCandidates;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<AssignUnassignedJobInput, ProjectJobMatchResource>
@@ -25,7 +23,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class AssignUnassignedJobProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly UnassignedJobRepository $unassignedJobRepository,
         private readonly UnassignedJobCandidates $candidates,
         private readonly ManualJobLinker $manualJobLinker,
@@ -35,11 +33,7 @@ class AssignUnassignedJobProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ProjectJobMatchResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $unassignedJob = $this->unassignedJobRepository->findOneOfUser($user, (int) $uriVariables['esiJobId']);
         if ($unassignedJob === null || $unassignedJob->getDismissedAt() !== null) {

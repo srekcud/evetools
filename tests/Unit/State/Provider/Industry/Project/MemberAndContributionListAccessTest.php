@@ -6,6 +6,7 @@ namespace App\Tests\Unit\State\Provider\Industry\Project;
 
 use ApiPlatform\Metadata\GetCollection;
 use App\Repository\IndustryProjectContributionRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Industry\Project\ProjectContributionCollectionProvider;
 use App\State\Provider\Industry\Project\ProjectResourceMapper;
 use App\State\Provider\Industry\Project\ProjectParticipantCollectionProvider;
@@ -40,20 +41,18 @@ class MemberAndContributionListAccessTest extends TestCase
         $accessChecker = new ProjectAccessChecker($memberRepository);
 
         $this->memberListProvider = new ProjectParticipantCollectionProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             $memberRepository,
             $contributionRepository,
             $accessChecker,
-            new ProjectResourceMapper(),
-        );
+            new ProjectResourceMapper());
         $this->contributionListProvider = new ProjectContributionCollectionProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             $contributionRepository,
             $accessChecker,
-            new ProjectResourceMapper(),
-        );
+            new ProjectResourceMapper());
     }
 
     #[DataProvider('acceptedMemberAccessMatrix')]

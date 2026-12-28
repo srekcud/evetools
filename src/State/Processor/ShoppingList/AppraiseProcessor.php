@@ -9,15 +9,13 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Input\ShoppingList\AppraiseInput;
 use App\ApiResource\ShoppingList\AppraisalItemResource;
 use App\ApiResource\ShoppingList\AppraisalResultResource;
-use App\Entity\User;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\PriceSource;
 use App\Service\ItemParserService;
 use App\Service\JitaMarketService;
 use Psr\Log\LoggerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<AppraiseInput, AppraisalResultResource>
@@ -25,7 +23,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class AppraiseProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly ItemParserService $itemParserService,
         private readonly JitaMarketService $jitaMarketService,
         private readonly InvTypeRepository $invTypeRepository,
@@ -35,11 +33,7 @@ class AppraiseProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): AppraisalResultResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof AppraiseInput);
 

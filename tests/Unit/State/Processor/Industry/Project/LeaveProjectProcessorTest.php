@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\State\Processor\Industry\Project;
 
 use ApiPlatform\Metadata\Post;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\CharacterActiveProject;
 use App\Service\Industry\Project\LineReservationService;
 use App\Entity\Character;
@@ -81,14 +82,13 @@ class LeaveProjectProcessorTest extends TestCase
         $this->characterActiveProject = $this->createMock(CharacterActiveProject::class);
 
         $this->processor = new LeaveProjectProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->projectRepository,
             $memberRepository,
             $this->entityManager,
             new MercurePublisherService($this->hub, new NullLogger()),
             $this->createStub(LineReservationService::class),
-            $this->characterActiveProject,
-        );
+            $this->characterActiveProject);
     }
 
     public function testThrowsUnauthorizedWhenNoUser(): void

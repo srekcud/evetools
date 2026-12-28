@@ -10,6 +10,7 @@ use App\Entity\CorporationMiningExtraction;
 use App\Entity\MiningOperation;
 use App\Entity\User;
 use App\Repository\CorporationMiningExtractionRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningBoostFit;
 use App\Service\MiningOperation\MiningOperationChunkResolver;
 use App\Service\MiningOperation\MiningOperationEnrolment;
@@ -61,12 +62,11 @@ final class CreateMiningOperationFromChunkProcessorTest extends TestCase
             return array_values(array_filter($this->storedChunks, static fn (CorporationMiningExtraction $chunk): bool => $chunk->getId()?->toRfc4122() === $identifier))[0] ?? null;
         });
         $this->processor = new CreateMiningOperationProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             new MiningOperationEnrolment($this->characterRepositoryReadingOpenEnrolments(), $this->entityManager),
             new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock(self::NOW, 'UTC'))),
             new MiningBoostFit($this->createStub(MountableCompressorCatalog::class)),
-            new MiningOperationChunkResolver($extractionRepository, new MockClock(self::NOW, 'UTC')),
-        );
+            new MiningOperationChunkResolver($extractionRepository, new MockClock(self::NOW, 'UTC')));
     }
 
     public function testAriaCreatesAnOperationLinkedToTheArrivingChunkOfHerCorporation(): void

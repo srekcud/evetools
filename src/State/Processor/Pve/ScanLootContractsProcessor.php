@@ -8,18 +8,16 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Pve\DetectedLootContractResource;
 use App\ApiResource\Pve\ScanLootContractsResultResource;
-use App\Entity\User;
 use App\Entity\UserPveSettings;
 use App\Repository\PveIncomeRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\Service\Pve\RequestedDays;
 use App\Service\UnknownTypeName;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<mixed, ScanLootContractsResultResource>
@@ -29,7 +27,7 @@ class ScanLootContractsProcessor implements ProcessorInterface
     private const MAX_LOOT_CONTRACTS_PER_SCAN = 50;
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EsiClient $esiClient,
         private readonly TokenManager $tokenManager,
         private readonly PveIncomeRepository $incomeRepository,
@@ -41,11 +39,7 @@ class ScanLootContractsProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ScanLootContractsResultResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $request = $this->requestStack->getCurrentRequest();
         $days = RequestedDays::fromRequest($request);

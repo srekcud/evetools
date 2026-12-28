@@ -10,10 +10,10 @@ use App\ApiResource\Industry\Project\ProjectSettlementResource;
 use App\ApiResource\Input\Industry\Project\ConfirmTransferReceivedInput;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectTransferReceipt;
-use App\Entity\User;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Repository\IndustryProjectTransferReceiptRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ProjectSettlementCalculator;
 use App\Service\Industry\Project\SettlementTransfer;
 use App\Service\Mercure\MercurePublisherService;
@@ -21,10 +21,8 @@ use App\Service\UuidOrNotFound;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectSettlementResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<ConfirmTransferReceivedInput, ProjectSettlementResource>
@@ -34,7 +32,7 @@ final readonly class ConfirmTransferReceivedProcessor implements ProcessorInterf
     private const string TRANSFER_NOT_FOUND = 'Transfer not found';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectRepository $projectRepository,
         private IndustryProjectParticipantRepository $participantRepository,
         private IndustryProjectTransferReceiptRepository $receiptRepository,
@@ -48,11 +46,7 @@ final readonly class ConfirmTransferReceivedProcessor implements ProcessorInterf
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ProjectSettlementResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $project = $this->projectRepository->find(UuidOrNotFound::of((string) ($uriVariables['projectId'] ?? ''), 'Project not found'));
         if ($project === null) {

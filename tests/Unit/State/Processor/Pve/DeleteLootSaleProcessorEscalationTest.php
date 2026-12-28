@@ -11,6 +11,7 @@ use App\Entity\UserPveSettings;
 use App\Enum\PveIncomeType;
 use App\Repository\PveIncomeRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Pve\DeleteLootSaleProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -70,6 +71,6 @@ final class DeleteLootSaleProcessorEscalationTest extends TestCase
         $settingsRepository = $this->createStub(UserPveSettingsRepository::class);
         $settingsRepository->method('getOrCreate')->willReturn(new UserPveSettings());
 
-        return new DeleteLootSaleProcessor($security, $incomeRepository, $settingsRepository, $entityManager);
+        return new DeleteLootSaleProcessor(new AuthenticatedUser($security), $incomeRepository, $settingsRepository, $entityManager);
     }
 }

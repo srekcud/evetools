@@ -10,6 +10,7 @@ use App\Entity\User;
 use App\Repository\PveExpenseRepository;
 use App\Repository\PveIncomeRepository;
 use App\Repository\UserLedgerSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Pve\StatsDailyProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -73,6 +74,6 @@ final class StatsDailyProviderTest extends TestCase
         $requestStack = new RequestStack();
         $requestStack->push(new Request());
 
-        return new StatsDailyProvider($security, $incomeRepository, $expenseRepository, $ledgerSettingsRepository, $requestStack);
+        return new StatsDailyProvider(new AuthenticatedUser($security), $incomeRepository, $expenseRepository, $ledgerSettingsRepository, $requestStack);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\State\Provider\Industry\Project;
 
+use App\Service\Account\AuthenticatedUser;
 use App\Tests\Unit\Service\Industry\Project\Double\NoStockNetting;
 use ApiPlatform\Metadata\Get;
 use App\ApiResource\Industry\Project\ProjectCockpitResource;
@@ -321,7 +322,7 @@ final class ProjectCockpitProviderTest extends TestCase
     private function provider(?LaunchJobSplitter $splitter = null): ProjectCockpitProvider
     {
         return new ProjectCockpitProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
             new ProjectCockpitCalculator(),
@@ -330,8 +331,7 @@ final class ProjectCockpitProviderTest extends TestCase
             $this->sellOrdersReader,
             new ProjectContainerFulfillment($this->containerWithoutName(), $this->readerOfNoStartedJob(), new ReadScopeMemory(), new NoStockNetting()),
             $this->settlementCalculatorThatMustNotRun(),
-            $splitter ?? new LaunchJobSplitter($this->createStub(IndustryBlueprintRepository::class), new NoFreeJobSlots()),
-        );
+            $splitter ?? new LaunchJobSplitter($this->createStub(IndustryBlueprintRepository::class), new NoFreeJobSlots()));
     }
 
     private function settlementCalculatorThatMustNotRun(): ProjectSettlementCalculator

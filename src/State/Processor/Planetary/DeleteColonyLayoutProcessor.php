@@ -6,12 +6,10 @@ namespace App\State\Processor\Planetary;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
-use App\Entity\User;
 use App\Repository\PlanetaryColonyLayoutRepository;
+use App\Service\Account\AuthenticatedUser;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -22,7 +20,7 @@ final readonly class DeleteColonyLayoutProcessor implements ProcessorInterface
     private const string NOT_FOUND_MESSAGE = 'Colony layout not found';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private PlanetaryColonyLayoutRepository $layoutRepository,
         private EntityManagerInterface $entityManager,
     ) {
@@ -30,11 +28,7 @@ final readonly class DeleteColonyLayoutProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): void
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $id = (string) $uriVariables['id'];
 

@@ -24,6 +24,7 @@ use App\Repository\IndustryStockpileImportRepository;
 use App\Repository\IndustryStockpileTargetRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\IndustryBlacklistService;
 use App\Service\Industry\StockpileService;
 use App\Service\Industry\StockpileStartingStockReducer;
@@ -114,7 +115,7 @@ final class StockpileImportPreviewProcessorTest extends TestCase
             fn (array $requests): array => SellQuoteCallbacks::completeQuotesAt($this->jitaPrices)($requests),
         );
 
-        $this->processor = new StockpileImportPreviewProcessor($security, new StockpileService(
+        $this->processor = new StockpileImportPreviewProcessor(new AuthenticatedUser($security), new StockpileService(
             $this->createStub(IndustryStockpileTargetRepository::class),
             $this->personalStockReaderOn($this->createStub(CachedAssetRepository::class)),
             $jitaMarketService,

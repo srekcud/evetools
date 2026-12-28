@@ -8,13 +8,11 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\StockpileTargetResource;
 use App\ApiResource\Input\Industry\UpdateStockpileTargetInput;
-use App\Entity\User;
 use App\Repository\IndustryStockpileTargetRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\UuidOrNotFound;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<UpdateStockpileTargetInput, StockpileTargetResource>
@@ -22,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class UpdateStockpileTargetProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryStockpileTargetRepository $targetRepository,
         private readonly EntityManagerInterface $entityManager,
     ) {
@@ -30,11 +28,7 @@ class UpdateStockpileTargetProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): StockpileTargetResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $target = $this->targetRepository->find(UuidOrNotFound::of($uriVariables['id'], 'Stockpile target not found'));
 

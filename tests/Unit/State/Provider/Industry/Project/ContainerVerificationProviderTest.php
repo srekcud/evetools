@@ -13,6 +13,7 @@ use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ProjectContainerService;
 use App\State\Provider\Industry\Project\ContainerVerificationProvider;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
@@ -44,11 +45,10 @@ class ContainerVerificationProviderTest extends TestCase
         $this->accessChecker = new ProjectAccessChecker($this->memberRepository);
 
         $this->provider = new ContainerVerificationProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->projectRepository,
             $this->containerService,
-            $this->accessChecker,
-        );
+            $this->accessChecker);
     }
 
     // ===========================================

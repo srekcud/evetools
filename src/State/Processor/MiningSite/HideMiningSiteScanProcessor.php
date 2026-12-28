@@ -9,14 +9,13 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\MiningSite\MiningSiteScanResource;
 use App\Repository\MiningSiteRepository;
 use App\Repository\MiningSiteScanRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationAudience;
-use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\MiningOperation\PersistedUuid;
 use App\Service\MiningSite\MiningSiteRequest;
 use App\Service\MiningSite\MiningSiteScanHider;
-use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * @implements ProcessorInterface<MiningSiteScanResource, null>
@@ -26,7 +25,7 @@ final readonly class HideMiningSiteScanProcessor implements ProcessorInterface
     private const string SITE_SCAN_HIDDEN_EVENT = 'site_scan_hidden';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationAccess $access,
         private MiningSiteRepository $siteRepository,
         private MiningSiteScanRepository $scanRepository,
@@ -37,7 +36,7 @@ final readonly class HideMiningSiteScanProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): null
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         $site = MiningSiteRequest::siteOf($this->siteRepository, $this->access, $user, $uriVariables['siteId']);
         $scan = MiningSiteRequest::scanOf($this->scanRepository, $site, $uriVariables['id']);

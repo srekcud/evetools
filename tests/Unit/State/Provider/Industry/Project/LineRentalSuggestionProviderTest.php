@@ -12,6 +12,7 @@ use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Industry\Domain\LineRentalCategory;
 use App\Repository\IndustryProjectBomLineRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\LineRentalSuggester;
 use App\Service\Industry\Project\LineRentalSuggestion;
 use App\Service\Industry\Project\LineRentalUnknownReason;
@@ -81,12 +82,11 @@ final class LineRentalSuggestionProviderTest extends TestCase
         );
 
         $this->provider = new LineRentalSuggestionProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             $lineRepository,
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
-            $suggester,
-        );
+            $suggester);
     }
 
     #[DataProvider('acceptedMemberAccessMatrix')]

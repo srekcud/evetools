@@ -8,12 +8,11 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Input\EmptyInput;
 use App\ApiResource\MoonTax\MoonTaxStatementResource;
-use App\Service\MiningOperation\MiningOperationRequest;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MoonTax\MoonTaxManagerAccess;
 use App\Service\MoonTax\MoonTaxStatementActions;
 use App\Service\MoonTax\MoonTaxStatementReader;
 use App\State\Provider\MoonTax\MoonTaxResourceMapper;
-use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * @implements ProcessorInterface<EmptyInput, MoonTaxStatementResource>
@@ -21,7 +20,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 final readonly class CancelMoonTaxStatementProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MoonTaxManagerAccess $managerAccess,
         private MoonTaxStatementActions $actions,
         private MoonTaxStatementReader $statementReader,
@@ -31,7 +30,7 @@ final readonly class CancelMoonTaxStatementProcessor implements ProcessorInterfa
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): MoonTaxStatementResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
         $corporationId = (int) $uriVariables['corporationId'];
         $this->managerAccess->assertManages($user, $corporationId);
 

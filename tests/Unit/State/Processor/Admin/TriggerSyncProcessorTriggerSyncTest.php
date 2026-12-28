@@ -16,6 +16,7 @@ use App\Message\TriggerJitaMarketSync;
 use App\Repository\MarketPriceHistoryRepository;
 use App\Repository\NotificationRepository;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Admin\SyncTracker;
 use App\Tests\Unit\Service\Admin\InMemorySyncRunLog;
 use App\Service\MarketAlertService;
@@ -177,14 +178,13 @@ class TriggerSyncProcessorTriggerSyncTest extends TestCase
         $security->method('getUser')->willReturn($this->userWithCharacter($eveCharacterId));
 
         return new TriggerSyncProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $messageBus,
             $this->syncTracker,
             $this->marketAlertService,
             $this->createStub(NotificationRepository::class),
             $this->createStub(MarketPriceHistoryRepository::class),
-            new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID),
-        );
+            new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID));
     }
 
     private function userWithCharacter(int $eveCharacterId): User

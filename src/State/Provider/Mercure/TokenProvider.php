@@ -7,12 +7,11 @@ namespace App\State\Provider\Mercure;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Mercure\TokenResource;
-use App\Entity\User;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercureCookieSizeMonitor;
 use App\Service\Mercure\MercurePublisherService;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
@@ -24,7 +23,7 @@ use Symfony\Component\Mercure\Authorization;
 class TokenProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryProjectParticipantRepository $memberRepository,
         private readonly Authorization $authorization,
         private readonly AdminChecker $adminChecker,
@@ -35,11 +34,7 @@ class TokenProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): TokenResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $userId = $user->getId()?->toRfc4122();
         if ($userId === null) {

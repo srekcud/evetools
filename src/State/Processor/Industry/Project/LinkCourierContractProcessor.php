@@ -12,6 +12,7 @@ use App\Entity\IndustryProjectCourierContract;
 use App\Entity\User;
 use App\Repository\IndustryProjectCourierContractRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\Courier\CourierContract;
 use App\Service\Industry\Project\Courier\CourierContractReader;
 use App\Service\Industry\Project\Courier\CourierOverviewBuilder;
@@ -20,10 +21,8 @@ use App\Service\UuidOrNotFound;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectCourierResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<LinkCourierContractInput, ProjectCourierResource>
@@ -33,7 +32,7 @@ final readonly class LinkCourierContractProcessor implements ProcessorInterface
     private const string CONTRACT_NOT_LINKABLE_MESSAGE = 'The contract is not a courier contract of your characters issued after the creation of the project';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private IndustryProjectRepository $projectRepository,
         private IndustryProjectCourierContractRepository $linkRepository,
         private ProjectAccessChecker $accessChecker,
@@ -47,10 +46,7 @@ final readonly class LinkCourierContractProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ProjectCourierResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         \assert($data instanceof LinkCourierContractInput);
 

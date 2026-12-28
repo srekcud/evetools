@@ -9,7 +9,7 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Intel\IntelRoute;
 use App\Dto\Intel\RoutePath;
 use App\Repository\Sde\MapSolarSystemRepository;
-use App\Service\Intel\IntelCurrentUser;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Intel\IntelRoutePlanner;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -21,7 +21,7 @@ final readonly class IntelRouteProvider implements ProviderInterface
     private const int MAXIMUM_AVOIDED_SYSTEMS = 50;
 
     public function __construct(
-        private IntelCurrentUser $currentUser,
+        private AuthenticatedUser $authenticatedUser,
         private IntelRoutePlanner $routePlanner,
         private MapSolarSystemRepository $solarSystemRepository,
     ) {
@@ -29,7 +29,7 @@ final readonly class IntelRouteProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): IntelRoute
     {
-        $user = $this->currentUser->get();
+        $user = $this->authenticatedUser->require();
         $query = IntelQueryParameters::of($context);
         $from = IntelQueryParameters::requiredPositiveInt($query, 'fromSolarSystemId');
         $to = IntelQueryParameters::requiredPositiveInt($query, 'toSolarSystemId');

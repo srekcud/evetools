@@ -14,6 +14,7 @@ use App\Entity\User;
 use App\Repository\CachedCharacterSkillRepository;
 use App\Repository\PlanetaryColonyRepository;
 use App\Repository\Sde\PlanetSchematicTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Planetary\ExtractorYieldCalculator;
 use App\Service\Planetary\PlanetaryPlannerAccountReader;
 use App\Service\Planetary\PlanetaryProductionCalculator;
@@ -104,7 +105,7 @@ final class PlanetaryPlannerAccountProviderTest extends TestCase
             static fn (int $typeId): ?string => $typeId === self::SPECIALIZED_OUTPUT ? 'P3' : null,
         );
 
-        return (new PlanetaryPlannerAccountProvider($security, new PlanetaryPlannerAccountReader($colonyRepository, $skillRepository, $extractorYield, $schematicTypeRepository, $productionCalculator)))->provide(new Get());
+        return (new PlanetaryPlannerAccountProvider(new AuthenticatedUser($security), new PlanetaryPlannerAccountReader($colonyRepository, $skillRepository, $extractorYield, $schematicTypeRepository, $productionCalculator)))->provide(new Get());
     }
 
     private function colonyWithExtractor(User $user, int $quantityPerCycle, int $cycleSeconds): PlanetaryColony

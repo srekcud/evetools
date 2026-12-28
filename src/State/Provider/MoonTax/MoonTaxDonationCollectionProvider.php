@@ -10,12 +10,11 @@ use App\ApiResource\MoonTax\MoonTaxCorporationResource;
 use App\ApiResource\MoonTax\MoonTaxDonationEntryResource;
 use App\Entity\CorporationWalletDonation;
 use App\Repository\CorporationWalletDonationRepository;
-use App\Service\MiningOperation\MiningOperationRequest;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MoonTax\MoonTaxAllianceResolver;
 use App\Service\MoonTax\MoonTaxManagerAccess;
 use App\Service\MoonTax\MoonTaxStatementReader;
 use App\Service\MoonTax\MoonTaxStatementView;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
 
 /**
@@ -26,7 +25,7 @@ final readonly class MoonTaxDonationCollectionProvider implements ProviderInterf
     private const int HISTORY_DAYS = 90;
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MoonTaxManagerAccess $managerAccess,
         private CorporationWalletDonationRepository $donationRepository,
         private MoonTaxStatementReader $statementReader,
@@ -41,7 +40,7 @@ final readonly class MoonTaxDonationCollectionProvider implements ProviderInterf
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
         $corporationId = (int) $uriVariables['corporationId'];
-        $this->managerAccess->assertManages(MiningOperationRequest::userOf($this->security), $corporationId);
+        $this->managerAccess->assertManages($this->authenticatedUser->require(), $corporationId);
 
         $since = $this->clock->now()->modify(sprintf('-%d days', self::HISTORY_DAYS));
         $donations = $this->donationRepository->findOfCorporationSince($corporationId, $since);

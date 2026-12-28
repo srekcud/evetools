@@ -20,6 +20,7 @@ use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectLineReservationRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Entity\IndustryProjectLineReservation;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\InventionLineExpectedCopies;
 use App\Service\Industry\Project\JobInstallerName;
@@ -30,9 +31,7 @@ use App\Service\Industry\Project\UnclaimedStock;
 use App\Service\Industry\Project\ProjectJobLocationResolver;
 use App\Service\Industry\Project\PilotName;
 use App\Service\UuidOrNotFound;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<ProjectBomLineResource>
@@ -40,7 +39,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class ProjectBomProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryProjectRepository $projectRepository,
         private readonly IndustryProjectBomLineRepository $bomItemRepository,
         private readonly ProjectAccessChecker $accessChecker,
@@ -58,11 +57,7 @@ class ProjectBomProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $projectId = $uriVariables['projectId'] ?? null;
         if ($projectId === null) {

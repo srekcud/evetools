@@ -10,13 +10,11 @@ use ApiPlatform\Validator\Exception\ValidationException;
 use App\ApiResource\Industry\StructureListImportResource;
 use App\ApiResource\Input\Industry\CreateStructureInput;
 use App\ApiResource\Input\Industry\ImportStructureListInput;
-use App\Entity\User;
 use App\Repository\IndustryStructureConfigRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\ProductionStructureRigsValidator;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 /**
@@ -27,7 +25,7 @@ class ImportStructureListProcessor implements ProcessorInterface
     private const int MAX_ENTRIES = 500;
 
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryStructureConfigRepository $structureConfigRepository,
         private readonly CreateStructureProcessor $createStructureProcessor,
         private readonly ProductionStructureRigsValidator $rigsValidator,
@@ -38,11 +36,7 @@ class ImportStructureListProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): StructureListImportResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof ImportStructureListInput);
 

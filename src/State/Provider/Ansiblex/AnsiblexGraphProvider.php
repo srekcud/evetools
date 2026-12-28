@@ -7,10 +7,8 @@ namespace App\State\Provider\Ansiblex;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Ansiblex\AnsiblexGraphResource;
-use App\Entity\User;
 use App\Repository\AnsiblexJumpGateRepository;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use App\Service\Account\AuthenticatedUser;
 
 /**
  * @implements ProviderInterface<AnsiblexGraphResource>
@@ -18,18 +16,14 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class AnsiblexGraphProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly AnsiblexJumpGateRepository $ansiblexRepository,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): AnsiblexGraphResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $graph = $this->ansiblexRepository->getAdjacencyList($user->getMainCharacter()?->getAllianceId());
 

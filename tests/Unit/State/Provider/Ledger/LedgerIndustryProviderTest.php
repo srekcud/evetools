@@ -6,6 +6,7 @@ namespace App\Tests\Unit\State\Provider\Ledger;
 
 use ApiPlatform\Metadata\Get;
 use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Revenue\IndustryRevenueProduct;
 use App\Service\Industry\Revenue\IndustryRevenueReader;
 use App\Service\Industry\Revenue\IndustryRevenueReport;
@@ -139,6 +140,6 @@ final class LedgerIndustryProviderTest extends TestCase
         $requestStack = new RequestStack();
         $requestStack->push(new Request($query));
 
-        return new LedgerIndustryProvider($security, $requestStack, $reader);
+        return new LedgerIndustryProvider(new AuthenticatedUser($security), $requestStack, $reader);
     }
 }

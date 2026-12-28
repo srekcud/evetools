@@ -7,14 +7,12 @@ namespace App\State\Provider\Ledger;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Ledger\MiningStatsGridResource;
-use App\Entity\User;
 use App\Entity\UserLedgerSettings;
 use App\Repository\UserLedgerSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mining\MiningRevenueGridBuilder;
 use App\Service\Pve\RequestedDays;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<MiningStatsGridResource>
@@ -22,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class MiningStatsGridProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly MiningRevenueGridBuilder $gridBuilder,
         private readonly UserLedgerSettingsRepository $ledgerSettingsRepository,
         private readonly RequestStack $requestStack,
@@ -31,11 +29,7 @@ class MiningStatsGridProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): MiningStatsGridResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $days = RequestedDays::fromRequest($this->requestStack->getCurrentRequest());
         $to = new \DateTimeImmutable();

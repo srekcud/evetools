@@ -13,6 +13,7 @@ use App\Enum\MiningOperationMemberRole;
 use App\Enum\MiningOperationMemberStatus;
 use App\Enum\MiningOperationStatus;
 use App\Enum\MiningOperationVisibility;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningPresenceResolver;
 use App\State\Provider\MiningOperation\MiningOperationResourceMapper;
@@ -185,11 +186,10 @@ final class MiningPaymentProvidersTest extends TestCase
     private function paymentsSeenBy(User $user, ?MiningOperation $operation = null): array
     {
         $provider = new MiningPaymentCollectionProvider(
-            $this->security($user),
+            new AuthenticatedUser($this->security($user)),
             $this->operationRepositoryReadingOperations(),
             new MiningOperationAccess(),
-            new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
-        );
+            new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())));
 
         return $provider->provide(new GetCollection(), ['operationId' => ($operation ?? $this->operation)->getId()?->toRfc4122()]);
     }
@@ -197,11 +197,10 @@ final class MiningPaymentProvidersTest extends TestCase
     private function paymentToMarkBy(User $user, ?string $paymentId): MiningPaymentResource
     {
         $provider = new MiningPaymentItemProvider(
-            $this->security($user),
+            new AuthenticatedUser($this->security($user)),
             $this->operationRepositoryReadingOperations(),
             new MiningOperationAccess(),
-            new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
-        );
+            new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())));
 
         return $provider->provide(new Patch(), ['operationId' => $this->operation->getId()?->toRfc4122(), 'id' => $paymentId]);
     }

@@ -7,10 +7,8 @@ namespace App\State\Provider\Notification;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Notification\UnreadCountResource;
-use App\Entity\User;
 use App\Repository\NotificationRepository;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use App\Service\Account\AuthenticatedUser;
 
 /**
  * @implements ProviderInterface<UnreadCountResource>
@@ -18,18 +16,14 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class UnreadCountProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly NotificationRepository $notificationRepository,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): UnreadCountResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $resource = new UnreadCountResource();
         $resource->count = $this->notificationRepository->countUnread($user);

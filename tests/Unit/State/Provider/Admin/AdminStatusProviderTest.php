@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Get;
 use App\Entity\Character;
 use App\Entity\User;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Admin\AdminService;
 use App\Service\Admin\AdminStatusEvaluator;
 use App\Service\Admin\InFlightMessageRegistry;
@@ -81,13 +82,12 @@ class AdminStatusProviderTest extends TestCase
         $security->method('getUser')->willReturn($user);
 
         return new AdminStatusProvider(
-            $security,
+            new AuthenticatedUser($security),
             $adminService,
             new MessengerQueueService(new InMemoryTransport(), new InMemoryTransport(), new InMemoryTransport()),
             $registry,
             new AdminStatusEvaluator(),
-            new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID),
-        );
+            new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID));
     }
 
     private function registry(?MockClock $clock = null): InFlightMessageRegistry

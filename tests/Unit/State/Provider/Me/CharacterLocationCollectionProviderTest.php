@@ -10,6 +10,7 @@ use App\Entity\Character;
 use App\Entity\Sde\MapSolarSystem;
 use App\Entity\User;
 use App\Repository\Sde\MapSolarSystemRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\CharacterLocation;
 use App\Service\ESI\CharacterLocationReader;
 use App\State\Provider\Me\CharacterLocationCollectionProvider;
@@ -116,7 +117,7 @@ final class CharacterLocationCollectionProviderTest extends TestCase
     {
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn(null);
-        $provider = new CharacterLocationCollectionProvider($security, $this->createStub(CharacterLocationReader::class), $this->createStub(MapSolarSystemRepository::class));
+        $provider = new CharacterLocationCollectionProvider(new AuthenticatedUser($security), $this->createStub(CharacterLocationReader::class), $this->createStub(MapSolarSystemRepository::class));
 
         $this->expectException(UnauthorizedHttpException::class);
 
@@ -131,7 +132,7 @@ final class CharacterLocationCollectionProviderTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
 
-        return (new CharacterLocationCollectionProvider($security, $reader, $this->solarSystemsInSde()))->provide(new GetCollection());
+        return (new CharacterLocationCollectionProvider(new AuthenticatedUser($security), $reader, $this->solarSystemsInSde()))->provide(new GetCollection());
     }
 
     private function solarSystemsInSde(): MapSolarSystemRepository

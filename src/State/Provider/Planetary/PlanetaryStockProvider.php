@@ -8,12 +8,10 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Planetary\PlanetarySettingsResource;
 use App\ApiResource\Planetary\PlanetaryStockResource;
-use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Planetary\Stock\PlanetaryStockReader;
 use App\Service\Planetary\Stock\PlanetaryStockRow;
 use App\Service\Planetary\Stock\PlanetaryStockSettings;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<PlanetaryStockResource>
@@ -21,7 +19,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 final readonly class PlanetaryStockProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private PlanetaryStockReader $reader,
         private int $defaultMarketStructureId,
         private string $defaultMarketStructureName,
@@ -30,10 +28,7 @@ final readonly class PlanetaryStockProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): PlanetaryStockResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Authentication required');
-        }
+        $user = $this->authenticatedUser->require();
 
         $settings = PlanetarySettingsResource::forUser($user, $this->defaultMarketStructureId, $this->defaultMarketStructureName);
         $stock = $this->reader->read($user, new PlanetaryStockSettings($settings->homeLocationId, $settings->hubStructureId, $settings->coverageWeeks, $settings->excludedTypeIds));

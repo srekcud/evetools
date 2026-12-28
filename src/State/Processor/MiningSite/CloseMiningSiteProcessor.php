@@ -12,12 +12,11 @@ use App\Entity\MiningSite;
 use App\Entity\User;
 use App\Enum\MiningSiteStatus;
 use App\Repository\MiningSiteRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
-use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\MiningSite\MiningSiteRequest;
 use App\State\Provider\MiningSite\MiningSiteResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
@@ -29,7 +28,7 @@ final readonly class CloseMiningSiteProcessor implements ProcessorInterface
     private const string NOT_OWNER_NOR_ADMINISTRATOR_MESSAGE = 'Only the site owner or an operation admin can close this site';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationAccess $access,
         private MiningSiteRepository $siteRepository,
         private EntityManagerInterface $entityManager,
@@ -40,7 +39,7 @@ final readonly class CloseMiningSiteProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): MiningSiteResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         $site = MiningSiteRequest::siteOf($this->siteRepository, $this->access, $user, $uriVariables['id']);
         $this->assertCanClose($user, $site);

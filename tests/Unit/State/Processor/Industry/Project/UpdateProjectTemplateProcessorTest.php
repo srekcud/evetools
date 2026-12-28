@@ -10,6 +10,7 @@ use App\ApiResource\Input\Industry\Project\UpdateProjectTemplateInput;
 use App\Entity\IndustryProjectTemplate;
 use App\Repository\IndustryProjectRepository;
 use App\Repository\IndustryProjectTemplateRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Industry\Project\UpdateProjectTemplateProcessor;
 use App\Tests\Unit\State\Provider\Industry\Project\BuildsProjectTemplates;
 use Doctrine\ORM\EntityManagerInterface;
@@ -43,7 +44,7 @@ final class UpdateProjectTemplateProcessorTest extends TestCase
         $repository->method('find')->willReturn($this->template);
         $projectRepository = $this->createStub(IndustryProjectRepository::class);
         $projectRepository->method('countByTemplate')->willReturn([(string) $this->template->getId() => 2]);
-        $this->processor = new UpdateProjectTemplateProcessor($security, $repository, $this->entityManager, $projectRepository);
+        $this->processor = new UpdateProjectTemplateProcessor(new AuthenticatedUser($security), $repository, $this->entityManager, $projectRepository);
     }
 
     public function testOwnerRenamesTheTemplateAndSharesItWithTheCorporation(): void

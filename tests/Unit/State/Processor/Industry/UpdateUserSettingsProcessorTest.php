@@ -13,6 +13,7 @@ use App\Entity\Sde\MapSolarSystem;
 use App\Entity\User;
 use App\Repository\IndustryUserSettingsRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Industry\UpdateUserSettingsProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -330,7 +331,7 @@ final class UpdateUserSettingsProcessorTest extends TestCase
         $input = new UpdateUserSettingsInput();
         $input->exportCostPerM3 = 700.0;
 
-        $resource = (new UpdateUserSettingsProcessor($security, $settingsRepository, $this->solarSystemRepository(), $entityManager))
+        $resource = (new UpdateUserSettingsProcessor(new AuthenticatedUser($security), $settingsRepository, $this->solarSystemRepository(), $entityManager))
             ->process($input, new Patch());
 
         self::assertSame(
@@ -364,7 +365,7 @@ final class UpdateUserSettingsProcessorTest extends TestCase
         $entityManager->expects($this->never())->method('flush');
 
         try {
-            (new UpdateUserSettingsProcessor($security, $settingsRepository, $this->solarSystemRepository(), $entityManager))
+            (new UpdateUserSettingsProcessor(new AuthenticatedUser($security), $settingsRepository, $this->solarSystemRepository(), $entityManager))
                 ->process($input, new Patch());
         } catch (ValidationException $refusal) {
             return $refusal;
@@ -405,7 +406,7 @@ final class UpdateUserSettingsProcessorTest extends TestCase
         $entityManager->expects($this->never())->method('persist');
         $entityManager->expects($this->once())->method('flush');
 
-        return (new UpdateUserSettingsProcessor($security, $settingsRepository, $this->solarSystemRepository(), $entityManager))
+        return (new UpdateUserSettingsProcessor(new AuthenticatedUser($security), $settingsRepository, $this->solarSystemRepository(), $entityManager))
             ->process($input, new Patch());
     }
 

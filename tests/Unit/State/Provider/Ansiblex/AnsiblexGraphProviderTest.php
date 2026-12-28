@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Get;
 use App\Entity\Character;
 use App\Entity\User;
 use App\Repository\AnsiblexJumpGateRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Ansiblex\AnsiblexGraphProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -78,7 +79,7 @@ final class AnsiblexGraphProviderTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
 
-        return new AnsiblexGraphProvider($security, $repository);
+        return new AnsiblexGraphProvider(new AuthenticatedUser($security), $repository);
     }
 
     private function userInAlliance(?int $allianceId): User

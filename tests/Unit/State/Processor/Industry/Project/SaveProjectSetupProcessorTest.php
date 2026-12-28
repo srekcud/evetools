@@ -20,6 +20,7 @@ use App\Message\ComputeProjectPlan;
 use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectWorkStationChoices;
 use App\Service\Industry\Project\SourcingMarketAccess;
@@ -348,7 +349,7 @@ final class SaveProjectSetupProcessorTest extends TestCase
             return Envelope::wrap($message);
         });
         $collaborators = [
-            Security::class => $security,
+            AuthenticatedUser::class => new AuthenticatedUser($security),
             IndustryProjectRepository::class => $projectRepository,
             ProjectAccessChecker::class => new ProjectAccessChecker($participantRepository),
             SourcingMarketAccess::class => new SourcingMarketAccess($participantRepository),

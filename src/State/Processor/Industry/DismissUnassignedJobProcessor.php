@@ -7,13 +7,11 @@ namespace App\State\Processor\Industry;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Input\EmptyInput;
-use App\Entity\User;
 use App\Repository\UnassignedJobRepository;
+use App\Service\Account\AuthenticatedUser;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<EmptyInput, null>
@@ -21,7 +19,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class DismissUnassignedJobProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly UnassignedJobRepository $unassignedJobRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly ClockInterface $clock,
@@ -30,11 +28,7 @@ class DismissUnassignedJobProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): null
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $unassignedJob = $this->unassignedJobRepository->findOneOfUser($user, (int) $uriVariables['esiJobId']);
         if ($unassignedJob === null) {

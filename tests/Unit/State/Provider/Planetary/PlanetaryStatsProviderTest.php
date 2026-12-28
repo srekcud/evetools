@@ -14,6 +14,7 @@ use App\Entity\User;
 use App\Entity\UserNotificationPreference;
 use App\Repository\PlanetaryColonyRepository;
 use App\Repository\UserNotificationPreferenceRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Planetary\PlanetaryExpiryThresholdResolver;
 use App\Service\Planetary\PlanetaryProductionCalculator;
 use App\State\Provider\Planetary\PlanetaryStatsProvider;
@@ -127,11 +128,10 @@ final class PlanetaryStatsProviderTest extends TestCase
         $productionCalculator->method('calculateTotalDailyIsk')->willReturn(0.0);
 
         $provider = new PlanetaryStatsProvider(
-            $security,
+            new AuthenticatedUser($security),
             $colonyRepository,
             $productionCalculator,
-            new PlanetaryExpiryThresholdResolver($preferenceRepository),
-        );
+            new PlanetaryExpiryThresholdResolver($preferenceRepository));
 
         return $provider->provide(new Get());
     }

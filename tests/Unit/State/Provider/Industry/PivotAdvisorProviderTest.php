@@ -9,6 +9,7 @@ use App\Constant\EveConstants;
 use App\Entity\IndustryUserSettings;
 use App\Entity\User;
 use App\Repository\IndustryUserSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\PivotAdvisorService;
 use App\Service\Industry\SalesFees\SalesFees;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
@@ -150,7 +151,7 @@ final class PivotAdvisorProviderTest extends TestCase
             static fn (User $seller): ?SalesFees => $seller === $user ? $salesFees : null,
         );
 
-        (new PivotAdvisorProvider($security, $requestStack, $pivotAdvisorService, $settingsRepository, $salesFeesResolver))
+        (new PivotAdvisorProvider(new AuthenticatedUser($security), $requestStack, $pivotAdvisorService, $settingsRepository, $salesFeesResolver))
             ->provide(new Get(), ['typeId' => (string) self::SABRE_TYPE_ID]);
 
         return $receivedArguments;

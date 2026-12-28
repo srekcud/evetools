@@ -12,13 +12,12 @@ use App\Entity\MarketPriceAlert;
 use App\Entity\User;
 use App\Enum\AlertPriceSource;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MarketAlertPriceResolver;
 use App\Service\MarketAlertRules;
 use App\State\Provider\Market\MarketAlertResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<CreateAlertInput, MarketAlertResource>
@@ -26,7 +25,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class CreateAlertProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EntityManagerInterface $em,
         private readonly InvTypeRepository $invTypeRepository,
         private readonly MarketAlertPriceResolver $priceResolver,
@@ -35,11 +34,7 @@ class CreateAlertProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): MarketAlertResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof CreateAlertInput);
 

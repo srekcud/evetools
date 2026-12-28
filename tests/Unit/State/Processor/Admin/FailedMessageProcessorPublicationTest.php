@@ -13,6 +13,7 @@ use App\Message\SyncBlueprints;
 use App\Message\SyncCostIndices;
 use App\Security\AdminAccessGuard;
 use App\Security\AdminChecker;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Admin\FailedMessageHttpExceptionMapper;
 use App\Service\Admin\FailedMessageService;
 use App\Service\Mercure\MercurePublisherService;
@@ -117,7 +118,7 @@ final class FailedMessageProcessorPublicationTest extends TestCase
         $security->method('getUser')->willReturn($user);
 
         return [
-            new AdminAccessGuard($security, new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID)),
+            new AdminAccessGuard(new AuthenticatedUser($security), new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID)),
             $this->failedMessages,
             new FailedMessageHttpExceptionMapper(),
             $this->adminHealthPublisher(),

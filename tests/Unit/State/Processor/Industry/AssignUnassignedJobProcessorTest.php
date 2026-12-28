@@ -12,6 +12,7 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectJobMatch;
 use App\Entity\User;
 use App\Enum\IndustryActivityType;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ProjectJobActivityRecorder;
 use App\State\Processor\Industry\AssignUnassignedJobProcessor;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -241,11 +242,10 @@ final class AssignUnassignedJobProcessorTest extends TestCase
         });
 
         return new AssignUnassignedJobProcessor(
-            $this->securityOf($user),
+            new AuthenticatedUser($this->securityOf($user)),
             $repository,
             $this->unassignedJobCandidates(),
             $this->manualJobLinker($repository),
-            $recorder,
-        );
+            $recorder);
     }
 }

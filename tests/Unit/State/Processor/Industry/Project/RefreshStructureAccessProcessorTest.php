@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Message\RefreshProjectStructureAccess;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Industry\Project\RefreshStructureAccessProcessor;
 use App\Tests\Unit\State\Provider\Industry\Project\BuildsWorkshopProjects;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -41,7 +42,7 @@ final class RefreshStructureAccessProcessorTest extends TestCase
 
             return new Envelope($message);
         });
-        $processor = new RefreshStructureAccessProcessor($security, $projectRepository, $bus, new ArrayAdapter());
+        $processor = new RefreshStructureAccessProcessor(new AuthenticatedUser($security), $projectRepository, $bus, new ArrayAdapter());
         $uriVariables = ['projectId' => $project->getId()->toRfc4122()];
 
         $processor->process(null, new Post(), $uriVariables);

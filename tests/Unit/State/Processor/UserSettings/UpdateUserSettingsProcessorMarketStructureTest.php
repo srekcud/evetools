@@ -9,6 +9,7 @@ use App\ApiResource\UserSettings\UserSettingsResource;
 use App\Entity\User;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CachedStructureRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\UserSettings\UpdateUserSettingsProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -54,13 +55,12 @@ final class UpdateUserSettingsProcessorMarketStructureTest extends TestCase
         $security->method('getUser')->willReturn($user);
 
         $processor = new UpdateUserSettingsProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $this->createStub(EntityManagerInterface::class),
             $this->createStub(CachedStructureRepository::class),
             $this->createStub(CachedAssetRepository::class),
             self::DEFAULT_STRUCTURE_ID,
-            self::DEFAULT_STRUCTURE_NAME,
-        );
+            self::DEFAULT_STRUCTURE_NAME);
 
         return $processor->process($data, new Patch());
     }

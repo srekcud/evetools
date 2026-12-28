@@ -9,7 +9,7 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Input\Intel\ResolveIntelPilotsInput;
 use App\ApiResource\Intel\IntelPilotResolution;
 use App\Exception\EsiApiException;
-use App\Service\Intel\IntelCurrentUser;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Intel\IntelPilotResolver;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -21,14 +21,14 @@ final readonly class ResolveIntelPilotsProcessor implements ProcessorInterface
     private const int BAD_GATEWAY = 502;
 
     public function __construct(
-        private IntelCurrentUser $currentUser,
+        private AuthenticatedUser $authenticatedUser,
         private IntelPilotResolver $pilotResolver,
     ) {
     }
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): IntelPilotResolution
     {
-        $this->currentUser->get();
+        $this->authenticatedUser->require();
 
         $resolution = new IntelPilotResolution();
         try {

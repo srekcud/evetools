@@ -17,11 +17,10 @@ use App\Repository\PveExpenseRepository;
 use App\Repository\PveIncomeRepository;
 use App\Repository\UserLedgerSettingsRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Revenue\IndustryRevenueReader;
 use App\Service\MiningBestValueCalculator;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<LedgerDashboardResource>
@@ -29,7 +28,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class LedgerDashboardProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly PveIncomeRepository $pveIncomeRepository,
         private readonly PveExpenseRepository $pveExpenseRepository,
         private readonly UserLedgerSettingsRepository $ledgerSettingsRepository,
@@ -43,11 +42,7 @@ class LedgerDashboardProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): LedgerDashboardResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $request = $this->requestStack->getCurrentRequest();
         $days = (int) ($request?->query->get('days', 30) ?? 30);

@@ -6,6 +6,7 @@ namespace App\Tests\Unit\State\Provider\Mining;
 
 use ApiPlatform\Metadata\Delete;
 use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Mining\FollowedRefineryProvider;
 use App\Tests\Unit\Service\MoonChunk\StoresMoonRefineryFollows;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -42,7 +43,7 @@ final class FollowedRefineryProviderTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
         try {
-            (new FollowedRefineryProvider($security, $this->followRepository()))->provide(new Delete(), ['structureId' => $structureId]);
+            (new FollowedRefineryProvider(new AuthenticatedUser($security), $this->followRepository()))->provide(new Delete(), ['structureId' => $structureId]);
         } catch (NotFoundHttpException $exception) {
             return $exception::class;
         }

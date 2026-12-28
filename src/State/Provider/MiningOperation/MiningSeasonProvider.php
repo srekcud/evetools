@@ -9,10 +9,9 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\MiningOperation\MiningSeasonResource;
 use App\Enum\MiningSeasonPeriod;
 use App\Repository\Sde\MapSolarSystemRepository;
-use App\Service\MiningOperation\MiningOperationRequest;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningSeasonReader;
 use App\Service\TypeNameResolver;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 /**
@@ -23,7 +22,7 @@ final readonly class MiningSeasonProvider implements ProviderInterface
     private const string INVALID_PERIOD_MESSAGE = 'The period must be 30d, 90d or all';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningSeasonReader $reader,
         private TypeNameResolver $typeNameResolver,
         private MapSolarSystemRepository $solarSystemRepository,
@@ -32,7 +31,7 @@ final readonly class MiningSeasonProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): MiningSeasonResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
         $requestedPeriod = $context['request']->query->get('period', MiningSeasonPeriod::ThirtyDays->value);
         $period = is_string($requestedPeriod) ? MiningSeasonPeriod::tryFrom($requestedPeriod) : null;
         if ($period === null) {

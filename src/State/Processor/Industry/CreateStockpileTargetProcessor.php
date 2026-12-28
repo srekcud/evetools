@@ -9,10 +9,8 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\StockpileTargetResource;
 use App\ApiResource\Input\Industry\CreateStockpileTargetInput;
 use App\Entity\IndustryStockpileTarget;
-use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<CreateStockpileTargetInput, StockpileTargetResource>
@@ -20,18 +18,14 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class CreateStockpileTargetProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EntityManagerInterface $entityManager,
     ) {
     }
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): StockpileTargetResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof CreateStockpileTargetInput);
 

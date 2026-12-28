@@ -9,6 +9,7 @@ use App\Entity\Character;
 use App\Entity\User;
 use App\Message\SyncCorporationAssets;
 use App\Repository\CachedAssetRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Sync\AssetsSyncService;
 use App\Service\Sync\CorporationAssetsRefreshGate;
 use App\State\Processor\Assets\RefreshCorporationAssetsProcessor;
@@ -261,12 +262,11 @@ final class RefreshCorporationAssetsProcessorTest extends TestCase
         $this->refreshGate = new CorporationAssetsRefreshGate($cachedAssetRepository, new ArrayAdapter(clock: $clock), $clock);
 
         return new RefreshCorporationAssetsProcessor(
-            $security,
+            new AuthenticatedUser($security),
             $assetsSyncService,
             $this->refreshGate,
             $messageBus,
             $requestStack ?? new RequestStack(),
-            new NullLogger(),
-        );
+            new NullLogger());
     }
 }

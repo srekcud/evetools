@@ -14,6 +14,7 @@ use App\Entity\UserPveSettings;
 use App\Enum\PveIncomeType;
 use App\Repository\PveIncomeRepository;
 use App\Repository\UserPveSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Pve\CorpProjectContributionAccounting;
 use App\State\Processor\Pve\ImportLootSalesProcessor;
 use Doctrine\ORM\EntityManagerInterface;
@@ -519,15 +520,14 @@ final class ImportLootSalesProcessorCorpProjectTest extends TestCase
         $input->declined = $declined;
 
         $processor = new ImportLootSalesProcessor(
-            security: $security,
+            authenticatedUser: new AuthenticatedUser($security),
             incomeRepository: $incomeRepository,
             settingsRepository: $settingsRepository,
             entityManager: $entityManager,
             contributionAccounting: new CorpProjectContributionAccounting(
                 incomeRepository: $incomeRepository,
                 settingsRepository: $settingsRepository,
-            ),
-        );
+            ));
 
         return $processor->process($input, new Post());
     }

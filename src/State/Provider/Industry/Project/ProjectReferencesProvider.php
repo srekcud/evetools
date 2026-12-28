@@ -7,12 +7,10 @@ namespace App\State\Provider\Industry\Project;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\Project\ProjectReferencesResource;
-use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ProjectReference;
 use App\Service\Industry\Project\ProjectReferenceReader;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<ProjectReferencesResource>
@@ -20,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 final readonly class ProjectReferencesProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private ProjectReferenceReader $referenceReader,
         private ClockInterface $clock,
     ) {
@@ -28,10 +26,7 @@ final readonly class ProjectReferencesProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): ProjectReferencesResource
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $resource = new ProjectReferencesResource();
         $resource->rows = array_map(

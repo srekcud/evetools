@@ -7,11 +7,9 @@ namespace App\State\Provider\Sde;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Sde\SolarSystemSearchResource;
-use App\Entity\User;
 use App\Repository\Sde\MapSolarSystemRepository;
-use Symfony\Bundle\SecurityBundle\Security;
+use App\Service\Account\AuthenticatedUser;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<SolarSystemSearchResource>
@@ -19,7 +17,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class SolarSystemSearchProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly MapSolarSystemRepository $mapSolarSystemRepository,
         private readonly RequestStack $requestStack,
     ) {
@@ -28,11 +26,7 @@ class SolarSystemSearchProvider implements ProviderInterface
     /** @return list<SolarSystemSearchResource> */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $request = $this->requestStack->getCurrentRequest();
         $query = $request?->query->get('q', '') ?? '';

@@ -13,6 +13,7 @@ use App\Entity\User;
 use App\Enum\MiningLedgerSnapshotStatus;
 use App\Enum\MiningOperationMemberRole;
 use App\Enum\MiningOperationMemberStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MinedQuantityCalculator;
 use App\Service\MiningOperation\MiningOperationAccess;
@@ -71,7 +72,7 @@ final class CorrectMinedQuantityProcessorTest extends TestCase
         $this->hub = $this->createMock(HubInterface::class);
         $this->clock = new MockClock(self::CORRECTED_AT);
         $this->processor = new CorrectMinedQuantityProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             $this->operationCharacterRepositoryReadingOperations(),
             new MiningOperationAccess(),
@@ -79,8 +80,7 @@ final class CorrectMinedQuantityProcessorTest extends TestCase
             $typeNameResolver,
             $this->entityManager,
             new MercurePublisherService($this->hub, new NullLogger()),
-            $this->clock,
-        );
+            $this->clock);
     }
 
     public function testOwnerCorrectsTheUnknownQuantityOfBrannIIAndEveryParticipantIsNotified(): void

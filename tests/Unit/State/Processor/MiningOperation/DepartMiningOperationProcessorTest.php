@@ -10,6 +10,7 @@ use App\ApiResource\MiningOperation\MiningOperationResource;
 use App\Entity\MiningOperation;
 use App\Entity\User;
 use App\Enum\MiningLedgerSnapshotKind;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningPresenceResolver;
 use App\State\Processor\MiningOperation\DepartMiningOperationProcessor;
@@ -59,12 +60,11 @@ final class DepartMiningOperationProcessorTest extends TestCase
         $this->hub = $this->createMock(HubInterface::class);
         $this->dispatched = new \ArrayObject();
         $this->processor = new DepartMiningOperationProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->operationRepositoryReadingOperations(),
             $this->lifecycleWith($this->entityManager, $this->dispatched, new MockClock(self::DEPARTED_AT)),
             new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
-            new MercurePublisherService($this->hub, new NullLogger()),
-        );
+            new MercurePublisherService($this->hub, new NullLogger()));
     }
 
     public function testBrannLeavesEarlyAndStaysCountedAsParticipant(): void

@@ -22,13 +22,12 @@ use App\Message\TriggerStructureMarketSync;
 use App\Message\SyncWalletTransactions;
 use App\Repository\MarketPriceHistoryRepository;
 use App\Repository\NotificationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Admin\SyncTracker;
 use App\Service\Admin\TriggerableSyncs;
 use App\ApiResource\Input\Admin\TriggerSyncInput;
 use App\Service\MarketAlertService;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
@@ -37,7 +36,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 class TriggerSyncProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly MessageBusInterface $messageBus,
         private readonly SyncTracker $syncTracker,
         private readonly MarketAlertService $marketAlertService,
@@ -65,11 +64,7 @@ class TriggerSyncProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ActionResultResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $this->checkAdminAccess($user);
 

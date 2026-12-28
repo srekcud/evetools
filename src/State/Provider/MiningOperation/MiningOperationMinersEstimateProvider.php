@@ -9,12 +9,12 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\MiningOperation\MiningOperationMinersEstimateResource;
 use App\Repository\MiningOperationRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\MiningSite\MiningSiteMinersEstimateReader;
 use App\Service\MiningSite\SiteLifespanSample;
 use App\Service\MiningSite\TypeMinersEstimate;
-use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * @implements ProviderInterface<MiningOperationMinersEstimateResource>
@@ -24,7 +24,7 @@ final readonly class MiningOperationMinersEstimateProvider implements ProviderIn
     private const string NO_MINER_REASON = 'no_miner';
 
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRepository $operationRepository,
         private MiningOperationAccess $access,
         private MiningSiteMinersEstimateReader $reader,
@@ -34,7 +34,7 @@ final readonly class MiningOperationMinersEstimateProvider implements ProviderIn
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): MiningOperationMinersEstimateResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
         $miningOperation = MiningOperationRequest::participatedOperationOf($this->operationRepository, $this->access, $user, (string) $uriVariables['operationId']);
         $estimates = $this->reader->read($user, $miningOperation->getPlannedStartAt());
         $typeNames = $this->invTypeRepository->findByTypeIds(array_map(static fn (TypeMinersEstimate $estimate): int => $estimate->typeId, $estimates));

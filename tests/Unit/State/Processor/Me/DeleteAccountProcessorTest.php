@@ -11,6 +11,7 @@ use App\Entity\Character;
 use App\Entity\User;
 use App\Security\JwtBlacklist;
 use App\Service\Account\AccountDeletionService;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Me\DeleteAccountProcessor;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -196,7 +197,7 @@ final class DeleteAccountProcessorTest extends TestCase
         $security->method('getUser')->willReturn($currentUser);
 
         $namedArguments = [
-            'security' => $security,
+            'authenticatedUser' => new AuthenticatedUser($security),
             'accountDeletionService' => $accountDeletionService,
             'jwtBlacklist' => $this->jwtBlacklist,
             'requestStack' => $this->requestStack,

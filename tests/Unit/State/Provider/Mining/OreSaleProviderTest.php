@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Get;
 use App\ApiResource\Mining\OreSaleResource;
 use App\Entity\User;
 use App\Repository\CachedAssetRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mining\OreSaleService;
 use App\State\Provider\Mining\OreSaleProvider;
 use App\Tests\Unit\Service\Mining\BuildsOreSaleServiceOnHeldOres;
@@ -85,7 +86,7 @@ final class OreSaleProviderTest extends TestCase
 
         $this->expectException(UnauthorizedHttpException::class);
 
-        (new OreSaleProvider($security, $requestStack, $this->oreSaleServiceReading($cachedAssetRepository)))->provide(new Get());
+        (new OreSaleProvider(new AuthenticatedUser($security), $requestStack, $this->oreSaleServiceReading($cachedAssetRepository)))->provide(new Get());
     }
 
     public function testAProvideCallOutsideAnHttpRequestIsABadRequest(): void
@@ -95,7 +96,7 @@ final class OreSaleProviderTest extends TestCase
 
         $this->expectException(BadRequestHttpException::class);
 
-        (new OreSaleProvider($security, new RequestStack(), $this->oreSaleServiceReading($this->createStub(CachedAssetRepository::class))))
+        (new OreSaleProvider(new AuthenticatedUser($security), new RequestStack(), $this->oreSaleServiceReading($this->createStub(CachedAssetRepository::class))))
             ->provide(new Get());
     }
 
@@ -121,7 +122,7 @@ final class OreSaleProviderTest extends TestCase
         $requestStack = new RequestStack();
         $requestStack->push($request);
 
-        return new OreSaleProvider($security, $requestStack, $oreSaleService);
+        return new OreSaleProvider(new AuthenticatedUser($security), $requestStack, $oreSaleService);
     }
 
     private function oreSaleServiceReading(CachedAssetRepository $cachedAssetRepository): OreSaleService

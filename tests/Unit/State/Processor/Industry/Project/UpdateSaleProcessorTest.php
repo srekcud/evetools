@@ -12,6 +12,7 @@ use App\Entity\IndustryProjectSale;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Enum\SaleChannel;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\State\Processor\Industry\Project\UpdateSaleProcessor;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
@@ -76,15 +77,14 @@ final class UpdateSaleProcessorTest extends TestCase
         $saleRepository = $this->saleRepositoryOfTheSabreSale();
         $accessChecker = new ProjectAccessChecker($this->sabreBatchMemberRepository());
 
-        $this->provider = new ProjectSaleItemProvider($this->security, $projectRepository, $saleRepository, $accessChecker);
+        $this->provider = new ProjectSaleItemProvider(new AuthenticatedUser($this->security), $projectRepository, $saleRepository, $accessChecker);
         $this->processor = new UpdateSaleProcessor(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $projectRepository,
             $saleRepository,
             $accessChecker,
             $entityManager,
-            new MercurePublisherService($hub, new NullLogger()),
-        );
+            new MercurePublisherService($hub, new NullLogger()));
     }
 
     public function testAdminCorrectsTheUnitPriceAndTheTotalFollows(): void

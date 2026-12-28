@@ -11,6 +11,7 @@ use App\Enum\PveIncomeType;
 use App\Repository\PveExpenseRepository;
 use App\Repository\PveIncomeRepository;
 use App\Repository\UserLedgerSettingsRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Pve\StatsProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -104,6 +105,6 @@ final class StatsProviderTest extends TestCase
         $requestStack = new RequestStack();
         $requestStack->push(new Request());
 
-        return new StatsProvider($security, $incomeRepository, $expenseRepository, $ledgerSettingsRepository, $requestStack);
+        return new StatsProvider(new AuthenticatedUser($security), $incomeRepository, $expenseRepository, $ledgerSettingsRepository, $requestStack);
     }
 }

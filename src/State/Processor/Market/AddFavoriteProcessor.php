@@ -9,15 +9,13 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Input\Market\CreateFavoriteInput;
 use App\ApiResource\Market\MarketFavoriteResource;
 use App\Entity\MarketFavorite;
-use App\Entity\User;
 use App\Repository\MarketFavoriteRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\JitaMarketService;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProcessorInterface<CreateFavoriteInput, MarketFavoriteResource>
@@ -25,7 +23,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class AddFavoriteProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly EntityManagerInterface $em,
         private readonly MarketFavoriteRepository $favoriteRepository,
         private readonly InvTypeRepository $invTypeRepository,
@@ -35,11 +33,7 @@ class AddFavoriteProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): MarketFavoriteResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         assert($data instanceof CreateFavoriteInput);
 

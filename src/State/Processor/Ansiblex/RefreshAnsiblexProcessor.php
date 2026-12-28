@@ -7,13 +7,11 @@ namespace App\State\Processor\Ansiblex;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Ansiblex\AnsiblexSyncResultResource;
-use App\Entity\User;
 use App\Message\SyncAnsiblexGates;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Sync\AnsiblexSyncService;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
@@ -22,7 +20,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 class RefreshAnsiblexProcessor implements ProcessorInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly AnsiblexSyncService $ansiblexSyncService,
         private readonly MessageBusInterface $messageBus,
         private readonly RequestStack $requestStack,
@@ -31,11 +29,7 @@ class RefreshAnsiblexProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): AnsiblexSyncResultResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $mainCharacter = $user->getMainCharacter();
         if ($mainCharacter === null) {

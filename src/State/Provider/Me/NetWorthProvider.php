@@ -7,10 +7,8 @@ namespace App\State\Provider\Me;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Me\NetWorthResource;
-use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\NetWorth\NetWorthCalculator;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<NetWorthResource>
@@ -18,18 +16,14 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 class NetWorthProvider implements ProviderInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly AuthenticatedUser $authenticatedUser,
         private readonly NetWorthCalculator $calculator,
     ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): NetWorthResource
     {
-        $user = $this->security->getUser();
-
-        if (!$user instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $user = $this->authenticatedUser->require();
 
         $breakdown = $this->calculator->calculate($user);
 

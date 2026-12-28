@@ -12,6 +12,7 @@ use App\Entity\IndustryProject;
 use App\Entity\User;
 use App\Repository\CharacterRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\CharacterActiveProject;
 use App\State\Processor\Me\SetCharacterActiveProjectProcessor;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -60,7 +61,7 @@ final class SetCharacterActiveProjectProcessorTest extends TestCase
         );
         $this->characterActiveProject = $this->createMock(CharacterActiveProject::class);
 
-        $this->processor = new SetCharacterActiveProjectProcessor($security, $characterRepository, $projectRepository, $this->characterActiveProject);
+        $this->processor = new SetCharacterActiveProjectProcessor(new AuthenticatedUser($security), $characterRepository, $projectRepository, $this->characterActiveProject);
     }
 
     public function testItDedicatesTheCharacterToTheProjectAndReturnsTheUpdatedResource(): void

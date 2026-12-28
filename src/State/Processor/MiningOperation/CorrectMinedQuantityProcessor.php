@@ -11,6 +11,7 @@ use App\Enum\MinedQuantityState;
 use App\Enum\MiningOperationStatus;
 use App\Repository\MiningOperationCharacterRepository;
 use App\Repository\MiningOperationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MinedQuantityCalculator;
 use App\Service\MiningOperation\MiningOperationAccess;
@@ -20,7 +21,6 @@ use App\Service\MiningOperation\PersistedUuid;
 use App\Service\TypeNameResolver;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 /**
@@ -29,7 +29,7 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 final readonly class CorrectMinedQuantityProcessor implements ProcessorInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRepository $operationRepository,
         private MiningOperationCharacterRepository $operationCharacterRepository,
         private MiningOperationAccess $access,
@@ -43,7 +43,7 @@ final readonly class CorrectMinedQuantityProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): null
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         \assert($data instanceof CorrectMinedQuantityInput);
         \assert($data->typeId !== null && $data->quantity !== null);

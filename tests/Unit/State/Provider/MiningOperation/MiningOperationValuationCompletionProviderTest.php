@@ -12,6 +12,7 @@ use App\Enum\MarketSide;
 use App\Enum\MiningOperationStatus;
 use App\Enum\MiningOperationVisibility;
 use App\Enum\MiningSplitMode;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationValuator;
 use App\Service\MiningOperation\MiningPresenceResolver;
@@ -157,13 +158,12 @@ final class MiningOperationValuationCompletionProviderTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
         $provider = new MiningOperationValuationProvider(
-            $security,
+            new AuthenticatedUser($security),
             $this->operationRepositoryReadingOperations(),
             new MiningOperationAccess(),
             $this->valuator,
             $this->typeNameResolverOfSdeOres(),
-            new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())),
-        );
+            new MiningOperationResourceMapper(new MiningPresenceResolver(new MockClock())));
 
         return $provider->provide(new Get(), ['operationId' => $operation->getId()?->toRfc4122()]);
     }

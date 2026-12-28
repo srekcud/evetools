@@ -14,6 +14,7 @@ use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectSaleRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\DistributionResult;
 use App\Service\Industry\Project\ProjectDistributionService;
 use App\Service\Industry\Project\ParticipantDistribution;
@@ -85,11 +86,10 @@ class ProjectDistributionProviderTest extends TestCase
         ));
 
         $this->provider = new ProjectDistributionProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
-            $distributionService,
-        );
+            $distributionService);
     }
 
     #[DataProvider('acceptedMemberAccessMatrix')]
@@ -175,11 +175,10 @@ class ProjectDistributionProviderTest extends TestCase
             unclaimedStockLines: [new UnclaimedStockLine('00000000-0000-0000-0000-000000105101', 34, 'Tritanium', 50)],
         ));
         $provider = new ProjectDistributionProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
-            $distributionService,
-        );
+            $distributionService);
 
         $resource = $provider->provide(new Get(), ['projectId' => $this->sabreBatch->getId()->toRfc4122()]);
 
@@ -208,11 +207,10 @@ class ProjectDistributionProviderTest extends TestCase
             committedCost: 6_250_000.0,
         ));
         $provider = new ProjectDistributionProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
-            $distributionService,
-        );
+            $distributionService);
 
         $resource = $provider->provide(new Get(), ['projectId' => $this->sabreBatch->getId()->toRfc4122()]);
 
@@ -238,11 +236,10 @@ class ProjectDistributionProviderTest extends TestCase
         $saleRepository = $this->createStub(IndustryProjectSaleRepository::class);
         $saleRepository->method('findBy')->willReturn([(new IndustryProjectSale())->setTypeId(11993)->setTypeName('Hammerhead II')->setQuantity(1)->setTotalPrice(1_000_000.0)]);
         $provider = new ProjectDistributionProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
-            new ProjectDistributionService($contributionRepository, $saleRepository),
-        );
+            new ProjectDistributionService($contributionRepository, $saleRepository));
 
         $resource = $provider->provide(new Get(), ['projectId' => $this->sabreBatch->getId()->toRfc4122()]);
 
@@ -299,11 +296,10 @@ class ProjectDistributionProviderTest extends TestCase
             ],
         ));
         $provider = new ProjectDistributionProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
-            $distributionService,
-        );
+            $distributionService);
 
         $resource = $provider->provide(new Get(), ['projectId' => $this->sabreBatch->getId()->toRfc4122()]);
 
@@ -338,11 +334,10 @@ class ProjectDistributionProviderTest extends TestCase
         $saleRepository = $this->createStub(IndustryProjectSaleRepository::class);
         $saleRepository->method('findBy')->willReturn([(new IndustryProjectSale())->setTypeId(11993)->setTypeName('Hammerhead II')->setQuantity(1)->setTotalPrice(5_000.0)]);
         $provider = new ProjectDistributionProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
-            new ProjectDistributionService($contributionRepository, $saleRepository),
-        );
+            new ProjectDistributionService($contributionRepository, $saleRepository));
 
         $resource = $provider->provide(new Get(), ['projectId' => $this->sabreBatch->getId()->toRfc4122()]);
 
@@ -381,11 +376,10 @@ class ProjectDistributionProviderTest extends TestCase
             projectedMarginPercent: 90.0,
         ));
         $provider = new ProjectDistributionProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
-            $distributionService,
-        );
+            $distributionService);
 
         $resource = $provider->provide(new Get(), ['projectId' => $this->sabreBatch->getId()->toRfc4122()]);
 
@@ -416,11 +410,10 @@ class ProjectDistributionProviderTest extends TestCase
             unmatchedSales: [new UnmatchedSale(638, 'Raven', 3, 33_300_000.0)],
         ));
         $provider = new ProjectDistributionProvider(
-            $this->security,
+            new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
-            $distributionService,
-        );
+            $distributionService);
 
         $resource = $provider->provide(new Get(), ['projectId' => $this->sabreBatch->getId()->toRfc4122()]);
 

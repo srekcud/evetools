@@ -7,6 +7,7 @@ namespace App\Tests\Unit\State\Provider\Notification;
 use ApiPlatform\Metadata\Get;
 use App\Entity\User;
 use App\Repository\NotificationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Provider\Notification\NotificationProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -49,6 +50,6 @@ final class NotificationProviderCharacterizationTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn(new User());
 
-        return new NotificationProvider($security, $repository);
+        return new NotificationProvider(new AuthenticatedUser($security), $repository);
     }
 }

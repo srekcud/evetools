@@ -8,10 +8,10 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\MiningOperation\MiningOperationStockpileCoverageResource;
 use App\Repository\MiningOperationRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Mining\OreStockpileCoverageService;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationRequest;
-use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * @implements ProviderInterface<MiningOperationStockpileCoverageResource>
@@ -19,7 +19,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 final readonly class MiningOperationStockpileCoverageProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationRepository $operationRepository,
         private MiningOperationAccess $access,
         private OreStockpileCoverageService $coverageService,
@@ -28,7 +28,7 @@ final readonly class MiningOperationStockpileCoverageProvider implements Provide
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): MiningOperationStockpileCoverageResource
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         $miningOperation = MiningOperationRequest::operationOf($this->operationRepository, $uriVariables['operationId']);
 

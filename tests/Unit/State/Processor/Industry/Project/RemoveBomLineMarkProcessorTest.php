@@ -10,6 +10,7 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\User;
 use App\Enum\BomLineMarkState;
 use App\Enum\ProjectStatus;
+use App\Service\Account\AuthenticatedUser;
 use App\State\Processor\Industry\Project\RemoveBomLineMarkProcessor;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -96,14 +97,13 @@ final class RemoveBomLineMarkProcessorTest extends TestCase
     private function remove(User $user, IndustryProjectBomLine $line): void
     {
         $processor = new RemoveBomLineMarkProcessor(
-            $this->securityOf($user),
+            new AuthenticatedUser($this->securityOf($user)),
             $this->projectRepository(),
             $this->bomLineRepository(),
             $this->accessChecker(),
             $this->lineMarkAccess(),
             $this->entityManager(),
-            $this->mercurePublisher(),
-        );
+            $this->mercurePublisher());
 
         $processor->process(ProjectBomLineMarkResource::fromLine($line), new Delete(), $this->lineUriVariables($this->ishtarProject, $line));
     }

@@ -9,10 +9,9 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\MiningSite\MiningSiteScanResource;
 use App\Repository\MiningSiteRepository;
 use App\Repository\MiningSiteScanRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
-use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\MiningSite\MiningSiteRequest;
-use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * @implements ProviderInterface<MiningSiteScanResource>
@@ -20,7 +19,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 final readonly class MiningSiteScanCollectionProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private MiningOperationAccess $access,
         private MiningSiteRepository $siteRepository,
         private MiningSiteScanRepository $scanRepository,
@@ -33,7 +32,7 @@ final readonly class MiningSiteScanCollectionProvider implements ProviderInterfa
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $user = MiningOperationRequest::userOf($this->security);
+        $user = $this->authenticatedUser->require();
 
         $site = MiningSiteRequest::siteOf($this->siteRepository, $this->access, $user, $uriVariables['siteId']);
 
