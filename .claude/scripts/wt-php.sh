@@ -48,6 +48,13 @@ git -C "$main_repo" worktree list --porcelain | grep -x "worktree $worktree" >/d
   || { echo "$worktree n'est pas un worktree de $main_repo" >&2; exit 65; }
 
 write_placeholder_env "$worktree"
+mkdir -p "$worktree/.claude/state"
+
+vendor_dir="${WT_VENDOR_DIR:-$main_repo/vendor}"
+if [[ "$*" == *vendor/bin/paratest* && ! -x "$vendor_dir/bin/paratest" ]]; then
+  echo "$vendor_dir n'a pas paratest : lancer 'docker compose exec app composer install' dans le dépôt principal" >&2
+  exit 68
+fi
 
 run_args=(
   --rm --user "$(id -u):$(id -g)"
@@ -59,7 +66,7 @@ run_args=(
   -e JWT_SECRET_KEY=%kernel.project_dir%/config/jwt/private.pem
   -e MESSENGER_TRANSPORT_DSN=in-memory://
   -e LOCK_DSN=flock
-  -v "$worktree":/app -v "${WT_VENDOR_DIR:-$main_repo/vendor}":/app/vendor:ro -w /app
+  -v "$worktree":/app -v "$vendor_dir":/app/vendor:ro -w /app
   --entrypoint php
 )
 
@@ -71,7 +78,7 @@ case "$mode" in
     )
     ;;
   integration)
-    if [[ -z "${TEST_TOKEN:-}" ]] && { ! git -C "$worktree" diff --quiet "$(git -C "$main_repo" rev-parse main)" -- migrations/ || [[ -n "$(git -C "$worktree" ls-files --others --exclude-standard -- migrations/)" ]]; }; then
+    if [[ -z "${TEST_TOKEN:-}" ]] && { ! git -C "$worktree" diff --quiet "$(git -C "$worktree" merge-base HEAD origin/main)" -- migrations/ || [[ -n "$(git -C "$worktree" ls-files --others --exclude-standard -- migrations/)" ]]; }; then
       echo "Le worktree modifie migrations/ : la base eve_app_test partagée ne correspond pas. Lancement par la session principale, ou avec TEST_TOKEN=<jeton> pour une base eve_app_test<jeton> isolée." >&2
       exit 66
     fi
