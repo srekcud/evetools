@@ -1,10 +1,12 @@
 ---
 name: tdd-red
-description: Phase rouge du TDD — écrit uniquement les tests à partir d'une spec validée, et prouve qu'ils échouent pour la bonne raison.
+description: Phase rouge du TDD (circuit:l) — écrit uniquement les tests à partir d'une spec validée, et prouve qu'ils échouent pour la bonne raison.
 argument-hint: <numéro d'issue>
 ---
 
 Issue : $ARGUMENTS
+
+Réservé au `circuit:l` (et aux lots que Sylvain y envoie) : en `circuit:s` et `circuit:m`, `/fix-group` 2a s'applique, avec une preuve rouge au lieu d'une phase verrouillée.
 
 Entrée : une spec validée dans `docs/specs/$ARGUMENTS-*.md`. Sans spec validée, arrête-toi et propose `/spec $ARGUMENTS`.
 

@@ -1,6 +1,6 @@
 ---
 name: tdd-green
-description: Phase verte du TDD — implémente jusqu'au vert sans jamais modifier les tests (verrouillés par le hook tdd-guard), puis refactor et review.
+description: Phase verte du TDD (circuit:l) — implémente jusqu'au vert sans jamais modifier les tests (verrouillés par le hook tdd-guard), puis refactor et review.
 argument-hint: <numéro d'issue>
 ---
 
@@ -9,7 +9,7 @@ Issue : $ARGUMENTS
 Précondition : `.claude/state/tdd-phase` contient `green`. Sinon, arrête-toi : `/tdd-red` n'a pas été terminé ou validé.
 
 1. Délègue à l'agent `implementer` (jamais `backend-developer` dans cette phase). Les fichiers de `tests/` sont verrouillés par le hook `tdd-guard`, quel que soit l'agent.
-2. Boucle jusqu'au vert sur les gates ciblés de l'implementer (tests du module touché, PHPStan sur les fichiers touchés, lint front si le front est touché). La batterie complète tourne une seule fois, dans `/review` après rebase.
+2. Boucle jusqu'au vert sur les gates ciblés de l'implementer (tests du module touché, tests Functional de la ressource API touchée, PHPStan sur les fichiers touchés, lint front si le front est touché). La batterie complète tourne une seule fois, dans `/review` après rebase.
 2b. **Migration créée ou modifiée** (`migrations/`) : l'implementer ne peut pas la valider et ne calcule pas les noms d'index à la main. Avant le commit vert, l'orchestrateur la valide sur une base isolée : `export TEST_TOKEN=<issue>; r(){ .claude/scripts/wt-php.sh <worktree> integration bin/console "$@" --env=test; }; r doctrine:database:create; r doctrine:migrations:migrate -n; r doctrine:schema:validate`, puis `.claude/scripts/wt-php.sh <worktree> integration vendor/bin/phpunit --no-coverage --testsuite Integration`, puis `r doctrine:database:drop --force`. Pas de fusion avec un `schema:validate` en échec ou non lancé ; le résultat va au journal.
 3. Si un test paraît faux : **arrête-toi et explique pourquoi**. Ne contourne pas le verrou, et ne supprime pas le fichier de phase pour débloquer.
    Même règle si une dépendance manque au harnais : arrête-toi et renvoie le lot à `/tdd-red` (étape 1b) avec la liste des dépendances manquantes.

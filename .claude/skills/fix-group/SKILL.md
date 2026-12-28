@@ -18,25 +18,44 @@ Groupe : `$ARGUMENTS`. Les issues d'un groupe partagent une cause racine ou les 
 
 ## 2. Circuit de chaque issue
 
-| Label | Spec | Note de câblage (`architect`) | Rouge | Vert | Revue |
-|---|---|---|---|---|---|
-| `circuit:s` | aucune, l'issue suffit | non | selon le cas ci-dessous | selon le cas | `security-reviewer` + gates de `/review` |
-| `circuit:m` | `/spec` | non (étape 1b de `/tdd-red` sautée) | `/tdd-red` | `/tdd-green` | `/review` |
-| `circuit:l` | `/spec` | oui | `/tdd-red` | `/tdd-green` | `/review` |
+La preuve compte, pas l'ordre : le TDD strict (spec, rouge verrouillé, vert) est réservé au `circuit:l`. Ailleurs, le thread implémente lui-même et fournit une preuve rouge.
 
-`circuit:s`, trois cas :
-- sans logique métier (CSS, accessibilité, i18n, docs, code mort) : un seul agent, `frontend-developer` (front), `implementer` (suppression backend) ou `doc-writer` (docs), lancé avec `model: sonnet` ;
-- tests seuls (mutants, caractérisation) : `test-writer`, puis `test-skeptic` ;
-- petite logique : `test-writer` puis `implementer`, sans fichier de spec ni ligne dans `red-queue.md`.
-- refactor qui change l'appelant d'une méthode de dépôt ou de service : compte d'abord les sites de stub dans `tests/` (`grep -rn "createStub(<Classe>" tests`) ; au-delà de 5 fichiers de test, c'est `circuit:m`. Un helper de test commun (cas #811 : `ProducerOfStub::from`) plutôt qu'un copier-coller par site.
+| Label | Spec | Note de câblage (`architect`) | Implémentation | Revue |
+|---|---|---|---|---|
+| `circuit:s` | aucune, l'issue suffit | non | le thread, flux direct (2a) | relecteurs du diff (2a, étape 5) |
+| `circuit:m` | aucune, l'issue suffit ; décisions au journal | non | le thread, flux direct (2a) | relecteurs du diff (2a, étape 5) |
+| `circuit:l` | `/spec` | oui | `/tdd-red` puis `/tdd-green` | `/review` |
 
-Un fix reste un rouge puis un vert : jamais `backend-developer` pour un fix, quel que soit le circuit. Si l'issue s'avère plus grosse que son label, change de circuit et note-le dans le journal.
+### 2a. Flux direct (`circuit:s`, `circuit:m`)
+
+1. Le thread lit l'issue, localise (`grep -n`, `docs/modules/industry.md`) et implémente lui-même le code et ses tests, sans `test-writer` ni `implementer`, sans fichier `.claude/state/tdd-phase`. Exception : CSS, accessibilité, i18n ou docs pures, un seul agent `frontend-developer` ou `doc-writer` en `model: sonnet` est permis.
+2. **Preuve rouge**, obligatoire dès qu'un comportement change : le test ajouté ou modifié échoue sans le correctif et passe avec. Après un commit de travail, `git checkout main -- <fichiers de production modifiés>`, lance le test (échec sur une assertion, pas sur une erreur de syntaxe), puis `git checkout HEAD -- <mêmes fichiers>` et relance (succès). Jamais `git stash` (pile partagée entre worktrees). Les deux sorties (nom du test, échec puis succès) et le commit vont au journal. Sans comportement changé (CSS, docs, code mort) : « preuve rouge : sans objet » et la raison.
+3. Tests proportionnés (`/tdd-red` étape 2) et tests exhaustifs voisins (`/tdd-red` étape 5a). Un test existant dont une assertion change porte sa raison au journal.
+4. `/simplify` sur le diff, puis **une seule passe de gates complets** (2b), branche rebasée sur `main`.
+5. Relecteurs **en parallèle**, choisis sur le diff comme dans `/review` étape 2 (sécurité, ESI, API Platform, DDD ; `test-skeptic` si les tests ajoutés semblent faibles), puis **une seule passe de correction**. Un constat bloquant qui demande plus d'une passe : le lot passe en `circuit:l`, noté au journal.
+6. Migration créée ou modifiée : validation sur base isolée comme `/tdd-green` étape 2b.
+
+Si l'issue s'avère plus grosse que son label, change de circuit et note-le dans le journal. Jamais `backend-developer` pour un fix.
+
+### 2b. Gates complets (tous circuits)
+
+Une seule exécution par lot, après rebase, dans le worktree :
+- PHP : `.claude/scripts/wt-php.sh <worktree> integration vendor/bin/paratest --processes=4 --no-coverage` (Unit, Integration et Functional ensemble ; PHPUnit en série sur base `TEST_TOKEN` isolée si le lot modifie `migrations/`) ;
+- `.claude/scripts/wt-php.sh <worktree> phpstan`, puis `… unit vendor/bin/deptrac analyse --no-progress` ;
+- front touché : `npm --prefix frontend run lint`, `npm --prefix frontend test` (workers plafonnés par `VITEST_MAX_WORKERS`, 4 par défaut), `npm --prefix frontend run build`, puis restaurer `frontend/dist` et `frontend/tsconfig.tsbuildinfo`.
+Le mutation testing tourne en CI sur les lignes modifiées de la PR (job `Mutation`), pas en local, sauf `circuit:l` (`/review`).
+
+### 2c. Journal des défauts
+
+`docs/quality/defect-log.md` reçoit une ligne par défaut qui a **franchi les preuves** : trouvé après la fusion dans `main` (Sylvain, un joueur, la prod, le CI de `main`) dans le comportement livré par un lot. Un défaut arrêté par les gates ou les relecteurs avant la fusion reste dans le journal du thread.
+- Quand une issue de bug pointe un lot fusionné (PR ou commit identifiable), le thread qui la traite ajoute la ligne dans sa PR : date, issue, lot d'origine, gate franchi, cause racine, correction proposée sur le circuit (preuve, relecteur, gate, skill).
+- `/skill-retro` lit ce journal : une même cause racine deux fois devient une règle automatisée ou une modification de skill.
 
 ## 3. Modèles
 
-- Ce thread orchestre en Sonnet. Il ne lit pas `src/` ni `tests/` au-delà d'un `grep -n` pour localiser, et passe aux agents des pointeurs (fichier, méthode, `docs/modules/industry.md`).
-- `test-writer`, `architect`, `auditor` : Opus. `implementer`, relecteurs, `test-skeptic` : Sonnet. Les modèles sont fixés dans les fichiers d'agent.
-- Un `implementer` qui bute deux fois sur le même échec : relance le lot avec `model: opus` plutôt que de boucler.
+- En `circuit:l`, ce thread orchestre et ne lit pas `src/` ni `tests/` au-delà d'un `grep -n` ; il passe aux agents des pointeurs (fichier, méthode, `docs/modules/industry.md`).
+- `circuit:s` et `circuit:m` : le thread implémente en Sonnet ; deux échecs de suite sur le même gate, il note l'état et passe le lot en `circuit:l`.
+- `circuit:l` : `test-writer`, `architect`, `auditor` en Opus ; `implementer`, relecteurs, `test-skeptic` en Sonnet (fixés dans les fichiers d'agent). Un `implementer` qui bute deux fois sur le même échec : relance le lot avec `model: opus` plutôt que de boucler.
 
 ## 4. Technicité du lot (autonomie de push et de fermeture)
 
@@ -54,7 +73,7 @@ Elle se calcule sur le diff de la branche (`git diff main...HEAD`), jamais sur l
 
 ## 5. Fusion de chaque lot
 
-1. Rebase sur `main`, puis `/review` : c'est l'unique passage de la batterie complète.
+1. Rebase sur `main`, puis les gates complets (2b) et les relecteurs (2a étape 5, ou `/review` en `circuit:l`) : c'est l'unique passage de la batterie complète.
 2. Fusion fast-forward dans `main`. Si le checkout principal est sur `main` : `git -C /home/sdu/Documents/projects/perso/evetools merge --ff-only <branche>`. Sinon (autre branche courante, constaté le 2026-11-03), n'y touche pas : depuis ton worktree, `git fetch . <branche>:main` (refus automatique si ce n'est pas un fast-forward).
 3. Après la fusion et les gates verts, **si la technicité du lot (section 4) l'autorise** : `git push origin main` (fast-forward seulement, jamais `--force`, jamais de tag). Sinon, laisse `main` local et note-le dans le journal. Si le push est rejeté, ne résous rien : note-le dans le journal et dans le rapport.
 4. Si la technicité l'autorise, ferme chaque issue dont le correctif est entièrement dans `main` : `zsh -ic 'gh issue close <n> --reason completed --comment "Corrigé dans main (<sha>) : <une ligne>."'` (commentaire en français, sans attribution IA). Une issue partielle, ou dont une décision reste ouverte, reste ouverte avec un commentaire qui dit ce qui reste. Vérifie l'état avec `gh issue view <n> --json state` avant et après (le push d'un autre thread ou une fermeture manuelle est possible).
@@ -67,7 +86,7 @@ Décision de Sylvain (2026-11-04) : une issue coûtait environ 1,2 M de tokens d
 - **Spec : 120 lignes au plus** (règles numérotées, tableau d'exemples chiffrés, cas limites, hors périmètre, décisions ouvertes). Ni tableau de clés i18n, ni liste d'endpoints détaillée, ni annexe harnais : l'implementer tranche. Pas de nouvelle maquette quand une maquette retenue existe.
 - **Tests : proportionnés** (voir `/tdd-red` étape 2). `test-writer` en Sonnet par défaut ; `model: opus` seulement pour un calcul métier pur (répartition, dette, quantité, prix).
 - **Revue sécurité : une par groupe**, pas une par issue (voir `/review`).
-- Le rapport de chaque sous-agent donne ses tokens ; le thread les reporte par phase dans le journal pour mesurer l'écart.
+- Le rapport de chaque sous-agent donne ses tokens ; le thread les reporte par phase dans le journal pour mesurer l'écart. En flux direct (2a), il note la durée du lot (début, PR) et les tokens des relecteurs.
 
 ## 6. Rapport final (10 lignes max, en français)
 
