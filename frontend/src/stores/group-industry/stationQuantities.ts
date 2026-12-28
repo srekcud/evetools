@@ -14,7 +14,10 @@ export const useGroupStationQuantitiesStore = defineStore('group-station-quantit
   const openedProjectId = ref<string | null>(null)
   let latestRequest = 0
 
-  async function fetchStationQuantities(projectId: string): Promise<void> {
+  async function fetchStationQuantities(
+    projectId: string,
+    readQuantities = () => apiRequest<TypeStationQuantities[]>(stationQuantitiesPath(projectId)),
+  ): Promise<void> {
     if (openedProjectId.value !== projectId) {
       openedProjectId.value = projectId
       quantities.value = []
@@ -23,7 +26,7 @@ export const useGroupStationQuantitiesStore = defineStore('group-station-quantit
     loading.value = true
     error.value = null
     try {
-      const read = await apiRequest<TypeStationQuantities[]>(stationQuantitiesPath(projectId))
+      const read = await readQuantities()
       if (!Array.isArray(read)) {
         throw new Error('Unexpected station quantities response')
       }

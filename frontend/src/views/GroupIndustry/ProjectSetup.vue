@@ -19,6 +19,7 @@ import {
 } from '@/components/group-industry/projectSetup'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import { useProjectSetupStore } from '@/stores/group-industry/projectSetup'
+import { SETUP_PLAN_PARTS } from '@/stores/group-industry/planReads'
 import type { GroupProject, UpdateGroupProjectInput } from '@/stores/group-industry/types'
 import { projectRefusalMessage } from '@/utils/projectRefusal'
 
@@ -60,10 +61,7 @@ function canRunSetup(candidate: GroupProject | null | undefined = project.value)
 }
 
 function readSetupData(): Promise<unknown> {
-  return Promise.all([
-    setupStore.fetchWorkStations(projectId.value),
-    stationsOnly.value ? Promise.resolve() : setupStore.fetchSourcingDecisions(projectId.value),
-  ])
+  return setupStore.fetchSetupParts(projectId.value, stationsOnly.value ? ['workStations'] : SETUP_PLAN_PARTS)
 }
 
 onMounted(async () => {

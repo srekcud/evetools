@@ -77,6 +77,7 @@ final class ProjectPlanReadsHaulApiTest extends WebTestCase
 
     public function testQuantitiesAreComputedOnceWhenTheLegsAreReadWithThem(): void
     {
+        $this->sendTritaniumBackToTheFirstStation();
         $legsAlone = $this->queriesMatching($this->queriesOfRead('/transport-legs'), self::STATION_TRANSFERS_TABLE_PATTERN);
 
         $together = $this->queriesMatching($this->queriesOfRead('/plan-reads?parts=stationQuantities,transportLegs'), self::STATION_TRANSFERS_TABLE_PATTERN);
