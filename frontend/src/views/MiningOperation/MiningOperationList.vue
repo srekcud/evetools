@@ -34,7 +34,9 @@ const syncStore = useSyncStore()
 const companion = useMiningCompanionStore()
 
 const activeTab = useTabQuery<ListTab>(LIST_TABS, 'mine')
-const loading = ref(true)
+const pendingTabs = ref<ListTab[]>([...LIST_TABS])
+const loading = computed(() => pendingTabs.value.includes(activeTab.value))
+const areListsRead = ref(false)
 const showCreation = ref(false)
 const listError = ref<string | null>(null)
 
@@ -89,9 +91,15 @@ function rememberCurrentEvents(): void {
   }
 }
 
+async function readTab(tab: ListTab, read: () => Promise<unknown>): Promise<void> {
+  await read()
+  pendingTabs.value = pendingTabs.value.filter(pending => pending !== tab)
+}
+
 async function loadLists(): Promise<void> {
-  await Promise.all([store.fetchMine(), store.fetchAvailable(), store.fetchArchive()])
+  await Promise.all([readTab('mine', store.fetchMine), readTab('available', store.fetchAvailable), readTab('archive', store.fetchArchive)])
   listError.value = store.error
+  areListsRead.value = true
   rememberCurrentEvents()
 }
 
@@ -158,10 +166,7 @@ function openDetail(operation: MiningOperation): void {
 
 useRefetchOnReconnect(loadLists)
 
-onMounted(async () => {
-  await loadLists()
-  loading.value = false
-})
+onMounted(loadLists)
 </script>
 
 <template>
@@ -292,7 +297,7 @@ onMounted(async () => {
         </li>
       </ul>
 
-      <MiningOperationRecurrencesPanel v-if="activeTab === 'mine' && !loading" class="mt-8" />
+      <MiningOperationRecurrencesPanel v-if="activeTab === 'mine' && areListsRead" class="mt-8" />
     </div>
 
     <NewMiningOperationModal :show="showCreation" @close="showCreation = false" @open="openCreatedOperation" />
