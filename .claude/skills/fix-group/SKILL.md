@@ -39,10 +39,7 @@ Si l'issue s'avère plus grosse que son label, change de circuit et note-le dans
 
 ### 2b. Gates complets (tous circuits)
 
-Une seule exécution par lot, après rebase, dans le worktree :
-- PHP : `.claude/scripts/wt-php.sh <worktree> integration vendor/bin/paratest --processes=4 --no-coverage` (Unit, Integration et Functional ensemble ; PHPUnit en série sur base `TEST_TOKEN` isolée si le lot modifie `migrations/`) ;
-- `.claude/scripts/wt-php.sh <worktree> phpstan`, puis `… unit vendor/bin/deptrac analyse --no-progress` ;
-- front touché : `npm --prefix frontend run lint`, `npm --prefix frontend test` (workers plafonnés par `VITEST_MAX_WORKERS`, 4 par défaut), `npm --prefix frontend run build`, puis restaurer `frontend/dist` et `frontend/tsconfig.tsbuildinfo`.
+Une seule exécution par lot, après rebase, dans le worktree : `.claude/scripts/gates.sh <worktree>`. Le script lance en parallèle ParaTest (Unit, Integration et Functional, 4 workers), PHPStan et deptrac, plus lint, Vitest (délais de test et de hook portés à 30 s, la machine est partagée entre threads) et build si `frontend/` diffère d'`origin/main` (`--front` ou `--no-front` pour forcer), restaure les fichiers suivis que le build réécrit (`tsbuildinfo`, `vite.config.js`), et rend un tableau gate, code retour, durée ; les logs sont dans `<worktree>/.claude/state/gates/`. Lot qui modifie `migrations/` : `TEST_TOKEN=<jeton> .claude/scripts/gates.sh <worktree>` (PHPUnit en série sur la base isolée, voir `/tdd-green` 2b). Code 69 de `wt-php.sh` : le `composer.lock` du worktree diffère de celui du dépôt principal, rebase le lot ou signale le dépôt principal en retard.
 Le mutation testing tourne en CI sur les lignes modifiées de la PR (job `Mutation`), pas en local, sauf `circuit:l` (`/review`).
 
 ### 2c. Journal des défauts
