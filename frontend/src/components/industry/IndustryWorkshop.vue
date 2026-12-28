@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, type RouteLocationRaw } from 'vue-router'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import UnknownValue from '@/components/common/UnknownValue.vue'
 import ProductionOpportunitiesCard from '@/components/industry/ProductionOpportunitiesCard.vue'
 import WorkshopKpiCard from '@/components/industry/WorkshopKpiCard.vue'
@@ -651,7 +651,7 @@ function productSubline(project: GroupProject): string | null {
         class="m-4"
       />
 
-      <LoadingSpinner v-else-if="groupProjectStore.loading && sortedProjects.length === 0" class="py-8" />
+      <LoadingSkeleton v-else-if="groupProjectStore.loading && sortedProjects.length === 0" shape="rows" :count="4" :label="t('common.actions.loading')" class="p-4" />
 
       <p
         v-else-if="sortedProjects.length === 0"
