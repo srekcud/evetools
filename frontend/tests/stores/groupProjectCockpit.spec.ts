@@ -25,6 +25,7 @@ const NYX_COCKPIT: ProjectCockpit = {
   priceAlert: null,
   undercutOrders: [],
   purchasesToDeliverCount: 0,
+  purchasesToDeliverUnknownCount: 0,
 }
 
 beforeEach(() => {

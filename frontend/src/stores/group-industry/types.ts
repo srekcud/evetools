@@ -795,6 +795,7 @@ export type ProjectCockpit = {
   phases: ProjectPhase[]
   nextAction: ProjectNextAction
   purchasesToDeliverCount: number
+  purchasesToDeliverUnknownCount: number
   priceAlert: ProjectPriceAlert | null
   undercutOrders: ProjectSellOrder[]
 }

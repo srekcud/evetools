@@ -584,6 +584,28 @@ final class ProjectCockpitCalculatorTest extends TestCase
         self::assertSame('source_material', $cockpit->nextAction->code);
     }
 
+    #[Group('issue-1962')]
+    public function testCockpitCarriesTheUnknownPurchaseLineCountApartFromTheKnownOne(): void
+    {
+        $cockpit = $this->cockpitOf(ProjectStatus::InProgress, 1, [
+            $this->material('line-tritanium', self::TRITANIUM_TYPE_ID, 'Tritanium', 9_000, 9_000),
+            $this->job('line-ishtar', 'final', self::ISHTAR_TYPE_ID, 'Ishtar', 3, 0, 3, 0),
+        ], [], 0, true, purchasesToDeliverCount: 1, purchasesToDeliverUnknownCount: 2);
+
+        self::assertSame(1, $cockpit->purchasesToDeliverCount);
+        self::assertSame(2, $cockpit->purchasesToDeliverUnknownCount);
+    }
+
+    #[Group('issue-1962')]
+    public function testCockpitHasNoUnknownPurchaseLineByDefault(): void
+    {
+        $cockpit = $this->cockpitOf(ProjectStatus::InProgress, 1, [
+            $this->material('line-tritanium', self::TRITANIUM_TYPE_ID, 'Tritanium', 9_000, 9_000),
+        ], [], 0, true);
+
+        self::assertSame(0, $cockpit->purchasesToDeliverUnknownCount);
+    }
+
     #[Group('issue-1175')]
     public function testCoveredMaterialsWithPurchasesStillToDeliverKeepSupplyCurrentAndAskToDeliverThePurchases(): void
     {
@@ -696,6 +718,7 @@ final class ProjectCockpitCalculatorTest extends TestCase
         ?int $unreceivedTransferCount = null,
         int $pendingJoinRequestCount = 0,
         int $purchasesToDeliverCount = 0,
+        int $purchasesToDeliverUnknownCount = 0,
     ): ProjectCockpit {
         return $this->calculator->calculate(new ProjectCockpitInput(
             $status,
@@ -707,6 +730,7 @@ final class ProjectCockpitCalculatorTest extends TestCase
             $unreceivedTransferCount,
             $pendingJoinRequestCount,
             $purchasesToDeliverCount,
+            purchasesToDeliverUnknownCount: $purchasesToDeliverUnknownCount,
         ));
     }
 
