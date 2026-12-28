@@ -1,6 +1,6 @@
 import { computed, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ApiError, apiRequest, authFetch } from '@/services/api'
+import { ApiError, apiRequest } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 import { useSyncStore } from '@/stores/sync'
 import { chunkDay, type CorporationMiningExtractions } from '@/composables/useCorporationMiningExtractions'
@@ -312,9 +312,8 @@ export function useMoonTaxCorporation(corporationId: number) {
     isExporting.value = true
     exportError.value = null
     try {
-      const response = await authFetch(`/api${statementsEndpoint()}`, { headers: { Accept: 'text/csv' } })
-      if (!response.ok) throw new Error(`Moon tax export failed with status ${response.status}`)
-      downloadBlob(await response.clone().blob(), `moon-tax-${corporationId}.csv`)
+      const csv = await apiRequest<Blob>(statementsEndpoint(), { headers: { Accept: 'text/csv' }, responseType: 'blob' })
+      downloadBlob(csv, `moon-tax-${corporationId}.csv`)
     } catch {
       exportError.value = t('ledger.mining.moonTax.exportError')
     } finally {
