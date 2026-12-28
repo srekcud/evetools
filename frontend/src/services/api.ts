@@ -3,6 +3,7 @@ import { useRateLimitStore } from '@/stores/rateLimit'
 import { parseApiResponse } from '@/utils/jsonld'
 import { trackRead } from '@/composables/useReadActivity'
 import { forgetPendingReads, sharedRead } from '@/services/pendingReads'
+import { forgetAllAnswers } from '@/services/keptAnswers'
 
 /**
  * API Platform validation error structure
@@ -121,6 +122,7 @@ export function handleUnauthorized(): void {
   }
   isRedirectingToLogin = true
   localStorage.removeItem('jwt_token')
+  forgetAllAnswers()
 
   // Dispatch event for auth store to clear its state
   window.dispatchEvent(new CustomEvent(AUTH_LOGOUT_EVENT))

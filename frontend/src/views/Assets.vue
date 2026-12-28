@@ -123,6 +123,7 @@ const {
   loadingLocationIds,
   fullListLoaded,
   search: serverSearch,
+  showKeptSummary,
   loadSummary,
   loadLocation,
   loadContainer,
@@ -649,13 +650,15 @@ function dropFiltersMissingFromSummary() {
   }
 }
 
-function applyDefaultOpenState() {
+function applyDefaultOpenState(alreadyShown: ReadonlySet<string> = new Set()) {
   const rows = fullSummary.value?.locations ?? []
   const itemCount = fullSummary.value?.itemCount ?? 0
   if (rows.length <= AUTO_EXPAND_MAX_LOCATIONS && itemCount <= COLLAPSE_LOCATIONS_ROW_THRESHOLD) {
     return
   }
-  collapsedLocations.value = new Set(rows.map(row => row.locationName))
+  collapsedLocations.value = new Set(
+    rows.map(row => row.locationName).filter(name => !alreadyShown.has(name) || collapsedLocations.value.has(name)),
+  )
 }
 
 async function fetchAssets() {
@@ -663,8 +666,11 @@ async function fetchAssets() {
 
   const sequence = ++fetchSequence
   const isReload = hasLoadedCurrentOwner.value
-  isLoading.value = !isReload
-  isReloading.value = isReload
+  const isShowingKept = !isReload && showKeptSummary(selectedDivision.value)
+  isLoading.value = !isReload && !isShowingKept
+  isReloading.value = isReload || isShowingKept
+  if (isShowingKept) applyDefaultOpenState()
+  const keptLocationNames = new Set(isShowingKept ? fullSummary.value?.locations.map(row => row.locationName) : [])
   error.value = ''
 
   const isCorporationRequest = viewMode.value === 'corporation'
@@ -682,7 +688,7 @@ async function fetchAssets() {
     if (isReload) {
       await reloadLoaded()
     } else {
-      applyDefaultOpenState()
+      applyDefaultOpenState(keptLocationNames)
     }
     if (sequence !== fetchSequence) return
     await loadExpandedLocations()

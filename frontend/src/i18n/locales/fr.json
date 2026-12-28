@@ -2051,6 +2051,7 @@
       "hint": "Hors implants et hors coût des datacores. Temps : heures de slot libérées valorisées à l'ISK/h de vos projets des 30 derniers jours. Un slot de plus compte comme un slot moyen de sa catégorie."
     },
     "workshop": {
+      "refreshing": "Mise à jour…",
       "kpis": {
         "jobs": {
           "label": "Jobs en cours",
