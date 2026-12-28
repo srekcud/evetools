@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch, defineAsyncComponent } from 'vue'
 import { useFlash } from '@/composables/useUpdateFlash'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -19,38 +19,13 @@ import AdminCharactersCard from '@/components/admin/AdminCharactersCard.vue'
 import UserSupportCard from '@/components/admin/UserSupportCard.vue'
 import MaintenanceActions from '@/components/admin/MaintenanceActions.vue'
 import FailedMessagesCard from '@/components/admin/FailedMessagesCard.vue'
-import AdminChartsGrid from '@/components/admin/AdminChartsGrid.vue'
 import PveCorpRevenue from '@/components/admin/PveCorpRevenue.vue'
 import ModuleActiveUsersCard from '@/components/admin/ModuleActiveUsersCard.vue'
 import type { MaintenanceActionKey } from '@/components/admin/maintenanceActionKeys'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  PointElement,
-  LineElement,
-  ArcElement,
-  Title,
-  Tooltip,
-  Legend,
-  Filler,
-} from 'chart.js'
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  PointElement,
-  LineElement,
-  ArcElement,
-  Title,
-  Tooltip,
-  Legend,
-  Filler
-)
+const AdminChartsGrid = defineAsyncComponent(() => import('@/components/admin/AdminChartsGrid.vue'))
 
 const { t } = useI18n()
 const router = useRouter()
