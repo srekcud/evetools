@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiRequest } from '@/services/api'
+import { useKeptAnswer } from '@/composables/useKeptAnswer'
 import { createSharedInFlightReads, type SharedReadOptions } from './sharedInFlightReads'
 import type {
   AllocateAllUnclaimedStockInput,
@@ -27,6 +28,8 @@ function createLatestRequest(): { begin: () => number, isLatest: (request: numbe
   let latest = 0
   return { begin: () => ++latest, isLatest: request => request === latest }
 }
+
+const MY_PROJECTS_ENDPOINT = '/industry/projects'
 
 export const useGroupProjectStore = defineStore('group-project', () => {
   const shareRead = createSharedInFlightReads()
@@ -56,12 +59,25 @@ export const useGroupProjectStore = defineStore('group-project', () => {
   const componentJobs = computed(() => jobs.value.filter(j => j.jobGroup === 'component'))
   const finalJobs = computed(() => jobs.value.filter(j => j.jobGroup === 'final'))
 
+  const keptMyProjects = useKeptAnswer<GroupProject[]>(
+    answer => {
+      myProjects.value = answer
+    },
+    () => {
+      myProjects.value = []
+    },
+  )
+
+  function showKeptAnswer(): void {
+    if (myProjects.value.length === 0) keptMyProjects.showKept(MY_PROJECTS_ENDPOINT)
+  }
+
   async function fetchMyProjects(): Promise<string | null> {
     loading.value = true
     error.value = null
     let failure: string | null = null
     try {
-      myProjects.value = await apiRequest<GroupProject[]>('/industry/projects')
+      await keptMyProjects.reread(MY_PROJECTS_ENDPOINT)
     } catch (e) {
       failure = e instanceof Error ? e.message : 'Failed to fetch projects'
       error.value = failure
@@ -350,7 +366,9 @@ export const useGroupProjectStore = defineStore('group-project', () => {
     blueprintJobs,
     componentJobs,
     finalJobs,
+    showKeptMyProjects: showKeptAnswer,
     fetchMyProjects,
+    isShowingKeptProjects: keptMyProjects.isShowingKept,
     fetchAvailableProjects,
     fetchProjectDetail,
     fetchBom,

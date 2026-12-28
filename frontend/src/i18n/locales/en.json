@@ -2051,6 +2051,7 @@
       "hint": "Excludes implants and datacore costs. Time: slot hours freed, valued at the ISK/h of your projects over the last 30 days. An extra slot counts as an average slot of its category."
     },
     "workshop": {
+      "refreshing": "Updating…",
       "kpis": {
         "jobs": {
           "label": "Jobs running",
