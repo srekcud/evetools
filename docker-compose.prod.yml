@@ -98,10 +98,11 @@ services:
           memory: 512M
 
   postgres:
+    command: ["postgres", "-c", "shared_buffers=160MB", "-c", "effective_cache_size=384MB"]
     deploy:
       resources:
         limits:
-          memory: 512M
+          memory: 640M
 
   rabbitmq:
     deploy:
@@ -114,4 +115,4 @@ services:
     deploy:
       resources:
         limits:
-          memory: 512M
+          memory: 384M
