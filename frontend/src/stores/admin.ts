@@ -292,12 +292,20 @@ export const useAdminStore = defineStore('admin', () => {
   const isLoading = ref(false)
   const error = ref<string | null>(null)
 
+  let sessionAccess: { token: string | null; read: Promise<AdminAccess> } | null = null
+
   async function checkAccess(): Promise<boolean> {
+    const token = localStorage.getItem('jwt_token')
+    if (sessionAccess === null || sessionAccess.token !== token) {
+      sessionAccess = { token, read: apiRequest<AdminAccess>('/admin/access') }
+    }
+
     try {
-      const response = await apiRequest<AdminAccess>('/admin/access')
+      const response = await sessionAccess.read
       access.value = response
       return response.hasAccess
     } catch {
+      sessionAccess = null
       access.value = { hasAccess: false, characterName: null }
       return false
     }

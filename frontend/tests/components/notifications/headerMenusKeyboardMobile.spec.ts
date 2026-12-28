@@ -34,7 +34,7 @@ function buildI18n(locale: 'en' | 'fr' = 'en') {
 function mountBell(unreadCount: number, locale: 'en' | 'fr' = 'en'): VueWrapper {
   setActivePinia(createPinia())
   const store = useNotificationsStore()
-  vi.spyOn(store, 'fetchUnreadCount').mockResolvedValue()
+  vi.spyOn(store, 'ensureUnreadCount').mockResolvedValue()
   vi.spyOn(store, 'fetchNotifications').mockResolvedValue()
   store.unreadCount = unreadCount
   return mount(NotificationBell, {
