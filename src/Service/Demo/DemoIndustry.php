@@ -37,7 +37,8 @@ final class DemoIndustry
     private const string SALE_VENUE = 'Jita IV - Moon 4 - Caldari Navy Assembly Plant';
     private const string JOB_STATUS_ACTIVE = 'active';
     private const string JOB_STATUS_DELIVERED = 'delivered';
-    private const array ESI_ACTIVITY_IDS = ['manufacturing' => 1, 'reaction' => 11];
+    private const int ESI_MANUFACTURING_ACTIVITY_ID = 1;
+    private const int ESI_REACTION_ACTIVITY_ID = 11;
     private const array ACTIVE_JOB_ENDS = ['+3 hours', '+9 hours', '+1 day', '+2 days'];
 
     private int $nextJobId = DemoCast::FIRST_JOB_ID;
@@ -187,7 +188,11 @@ final class DemoIndustry
         $job = new CachedIndustryJob();
         $job->setCharacter($character)
             ->setJobId($this->nextJobId++)
-            ->setActivityId(self::ESI_ACTIVITY_IDS[$line->getActivityType()] ?? throw new \LogicException(sprintf('No ESI activity for a "%s" job line.', $line->getActivityType())))
+            ->setActivityId(match ($line->getActivityType()) {
+                'manufacturing' => self::ESI_MANUFACTURING_ACTIVITY_ID,
+                'reaction' => self::ESI_REACTION_ACTIVITY_ID,
+                default => throw new \LogicException(sprintf('No ESI activity for the job line of type %d.', $line->getTypeId())),
+            })
             ->setBlueprintTypeId($line->getTypeId())
             ->setProductTypeId($line->getTypeId())
             ->setRuns($runs)
