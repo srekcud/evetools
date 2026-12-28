@@ -19,6 +19,7 @@ use App\Service\Notification\NotificationDispatcher;
 use App\Service\Planetary\PlanetaryExpiryThresholdResolver;
 use App\Service\Sde\SdeCelestialNameResolver;
 use App\Service\Sync\PlanetarySyncService;
+use App\Service\Sync\SyncRunFactory;
 use App\Service\TypeNameResolver;
 use App\Tests\Unit\Service\Industry\ResolvesTypeNamesFromSde;
 use Doctrine\ORM\EntityManagerInterface;
@@ -506,6 +507,7 @@ final class PlanetarySyncServiceTest extends TestCase
             new TypeNameResolver($sdeTypes),
             $entityManager,
             new MercurePublisherService($hub, new NullLogger()),
+            new SyncRunFactory(new MercurePublisherService($hub, new NullLogger()), $warningLogger),
             $notificationDispatcher,
             $warningLogger,
             new PlanetaryExpiryThresholdResolver($preferenceRepository),

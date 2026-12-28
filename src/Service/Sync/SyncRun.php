@@ -55,16 +55,16 @@ class SyncRun
      * @template T
      *
      * @param \Closure(): T                      $work
-     * @param (\Closure(\Throwable): string)|null $messageOf
+     * @param (\Closure(\Throwable): string)|null $describeFailure
      *
      * @return T
      */
-    public function guard(\Closure $work, ?\Closure $messageOf = null): mixed
+    public function guard(\Closure $work, ?\Closure $describeFailure = null): mixed
     {
         try {
             return $work();
         } catch (\Throwable $failure) {
-            $this->fail($messageOf === null ? $failure->getMessage() : $messageOf($failure));
+            $this->fail($describeFailure === null ? $failure->getMessage() : $describeFailure($failure));
 
             throw $failure;
         }

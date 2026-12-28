@@ -21,6 +21,7 @@ use App\Service\ESI\CorporationService;
 use App\Service\ESI\EsiClient;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Sync\AssetsSyncService;
+use App\Service\Sync\SyncRunFactory;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -117,7 +118,7 @@ class AssetsSyncServiceTest extends TestCase
             },
         );
 
-        $mercurePublisher = new MercurePublisherService($mercureHub, new NullLogger());
+        $syncRuns = new SyncRunFactory(new MercurePublisherService($mercureHub, new NullLogger()), $recordingLogger);
 
         $this->service = new AssetsSyncService(
             $this->assetsService,
@@ -127,7 +128,7 @@ class AssetsSyncServiceTest extends TestCase
             $this->corporationRoleReader,
             $this->em,
             $recordingLogger,
-            $mercurePublisher,
+            $syncRuns,
             $this->changeRecorder,
             $this->containerDeliveryConfirmer,
         );

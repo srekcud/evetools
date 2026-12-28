@@ -26,6 +26,7 @@ use App\Service\Mercure\MercurePublisherService;
 use App\Service\Assets\AssetSyncChangeRecorder;
 use App\Service\Industry\Project\ContainerDeliveryConfirmer;
 use App\Service\Sync\AssetsSyncService;
+use App\Service\Sync\SyncRunFactory;
 use App\Service\TypeNameResolver;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -138,7 +139,7 @@ final class SyncCharacterAssetsHandlerTest extends TestCase
             new CorporationRoleReader(new CharacterService($this->createStub(EsiClient::class)), new ArrayAdapter(), new NullLogger()),
             $entityManager,
             new NullLogger(),
-            new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()),
+            new SyncRunFactory(new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()), new NullLogger()),
             $this->createStub(AssetSyncChangeRecorder::class),
             $this->createStub(ContainerDeliveryConfirmer::class),
         );

@@ -33,6 +33,7 @@ class PlanetarySyncService
         private readonly TypeNameResolver $typeNameResolver,
         private readonly EntityManagerInterface $entityManager,
         private readonly MercurePublisherService $mercurePublisher,
+        private readonly SyncRunFactory $syncRuns,
         private readonly NotificationDispatcher $notificationDispatcher,
         private readonly LoggerInterface $logger,
         private readonly PlanetaryExpiryThresholdResolver $expiryThresholdResolver,
@@ -49,11 +50,9 @@ class PlanetarySyncService
     {
         $userId = $character->getUser()?->getId()?->toRfc4122();
 
-        if ($userId !== null) {
-            $this->mercurePublisher->syncStarted($userId, 'planetary', 'Fetching planetary colonies...');
-        }
+        $run = $this->syncRuns->startForUser($userId, 'planetary', 'Fetching planetary colonies...');
 
-        try {
+        return $run->guard(function () use ($character, $userId, $run): int {
             $colonies = $this->planetaryService->fetchColonies($character);
 
             if (empty($colonies)) {
@@ -71,17 +70,12 @@ class PlanetarySyncService
                     $this->entityManager->flush();
                 }
 
-                if ($userId !== null) {
-                    $this->mercurePublisher->syncCompleted($userId, 'planetary', 'No planetary colonies', [
-                        'total' => 0,
-                    ]);
-                }
+                $run->complete('No planetary colonies', ['total' => 0]);
+
                 return 0;
             }
 
-            if ($userId !== null) {
-                $this->mercurePublisher->syncProgress($userId, 'planetary', 20, sprintf('%d colonies found...', count($colonies)));
-            }
+            $run->progress(20, sprintf('%d colonies found...', count($colonies)));
 
             $syncedCount = 0;
             $totalColonies = count($colonies);
@@ -139,15 +133,10 @@ class PlanetarySyncService
                 $syncedCount++;
 
                 // Progress update
-                if ($userId !== null) {
-                    $progress = 20 + (int) (($index + 1) / $totalColonies * 70);
-                    $this->mercurePublisher->syncProgress(
-                        $userId,
-                        'planetary',
-                        $progress,
-                        sprintf('Colony %d/%d processed...', $index + 1, $totalColonies),
-                    );
-                }
+                $run->progress(
+                    20 + (int) (($index + 1) / $totalColonies * 70),
+                    sprintf('Colony %d/%d processed...', $index + 1, $totalColonies),
+                );
 
                 // Throttle between colony detail calls to avoid ESI rate limits
                 if ($index < $totalColonies - 1) {
@@ -179,19 +168,10 @@ class PlanetarySyncService
                 'colonyCount' => $syncedCount,
             ]);
 
-            if ($userId !== null) {
-                $this->mercurePublisher->syncCompleted($userId, 'planetary', sprintf('%d colonies synced', $syncedCount), [
-                    'total' => $syncedCount,
-                ]);
-            }
+            $run->complete(sprintf('%d colonies synced', $syncedCount), ['total' => $syncedCount]);
 
             return $syncedCount;
-        } catch (\Throwable $e) {
-            if ($userId !== null) {
-                $this->mercurePublisher->syncError($userId, 'planetary', $e->getMessage());
-            }
-            throw $e;
-        }
+        });
     }
 
     /**

@@ -15,6 +15,7 @@ use App\Service\Mercure\MercurePublisherService;
 use App\Service\MoonTax\MoonTaxAllianceResolver;
 use App\Service\Notification\NotificationDispatcher;
 use App\Service\Notification\SupportDonationNotifier;
+use App\Service\Sync\SyncRunFactory;
 use App\Service\Sync\WalletJournalSyncService;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -56,7 +57,7 @@ final class WalletJournalSyncServiceTest extends TestCase
             $this->journalRepository,
             $this->entityManager,
             new NullLogger(),
-            new MercurePublisherService($this->hub, new NullLogger()),
+            new SyncRunFactory(new MercurePublisherService($this->hub, new NullLogger()), new NullLogger()),
             new SupportDonationNotifier($this->journalRepository, $this->dispatcher, new MoonTaxAllianceResolver($this->esiClient, new NullLogger())),
         );
     }

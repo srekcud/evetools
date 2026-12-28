@@ -25,6 +25,7 @@ use App\Service\ESI\PaginatedEsiResponse;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Notification\NotificationDispatcher;
 use App\Service\Sync\IndustryJobSyncService;
+use App\Service\Sync\SyncRunFactory;
 use App\Tests\Unit\Service\Industry\ResolvesTypeNamesFromSde;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -206,6 +207,7 @@ class IndustryJobSyncServiceTest extends TestCase
             $this->em,
             $this->logger,
             $mercurePublisher,
+            new SyncRunFactory($mercurePublisher, $this->logger),
             $this->jobMatchRepository,
             $this->notificationDispatcher,
             $this->esiCache,

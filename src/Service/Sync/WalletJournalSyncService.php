@@ -6,10 +6,10 @@ namespace App\Service\Sync;
 
 use App\Entity\CachedWalletJournalEntry;
 use App\Entity\Character;
+use App\Entity\EveToken;
 use App\Repository\CachedWalletJournalEntryRepository;
 use App\Service\ESI\EsiClient;
 use App\Service\Industry\Project\ProjectPaymentReference;
-use App\Service\Mercure\MercurePublisherService;
 use App\Service\Notification\SupportDonationNotifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -24,7 +24,7 @@ class WalletJournalSyncService
         private readonly CachedWalletJournalEntryRepository $journalRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly LoggerInterface $logger,
-        private readonly MercurePublisherService $mercurePublisher,
+        private readonly SyncRunFactory $syncRuns,
         private readonly SupportDonationNotifier $donationNotifier,
     ) {
     }
@@ -36,49 +36,56 @@ class WalletJournalSyncService
             return;
         }
 
-        $userId = $character->getUser()?->getId()?->toRfc4122();
-        if ($userId !== null) {
-            $this->mercurePublisher->syncStarted($userId, self::SYNC_TYPE, 'Fetching wallet journal...');
-        }
+        $run = $this->syncRuns->startForUser($character->getUser()?->getId()?->toRfc4122(), self::SYNC_TYPE, 'Fetching wallet journal...');
 
-        try {
-            $lines = $this->keptLines(
-                $this->esiClient->getPaginated("/characters/{$character->getEveCharacterId()}/wallet/journal/", $token),
-                $this->donationNotifier->watches($character),
-            );
-            $knownIds = array_flip($this->journalRepository->findExistingEntryIds($character, array_map(static fn (array $line): int => (int) $line['id'], $lines)));
-
-            $donationWatchStart = $this->donationNotifier->watchStartOf($character);
-            $storedEntries = [];
-            foreach ($lines as $line) {
-                if (isset($knownIds[(int) $line['id']])) {
-                    continue;
-                }
-
-                $entry = $this->entryOf($character, $line);
-                $this->entityManager->persist($entry);
-                $storedEntries[] = $entry;
-            }
-            $this->entityManager->flush();
-
-            if ($donationWatchStart !== null) {
-                $this->donationNotifier->notify($character, $storedEntries, $donationWatchStart);
-            }
-        } catch (\Throwable $e) {
-            $this->logger->error('Failed to sync the wallet journal', [
-                'characterName' => $character->getName(),
-                'error' => $e->getMessage(),
-            ]);
-            if ($userId !== null) {
-                $this->mercurePublisher->syncError($userId, self::SYNC_TYPE, $e->getMessage());
-            }
-
+        $storedEntries = [];
+        $succeeded = $run->attempt(
+            function () use ($character, $token, &$storedEntries): void {
+                $storedEntries = $this->storeJournalOf($character, $token);
+            },
+            function (\Throwable $failure) use ($character): void {
+                $this->logger->error('Failed to sync the wallet journal', [
+                    'characterName' => $character->getName(),
+                    'error' => $failure->getMessage(),
+                ]);
+            },
+        );
+        if (!$succeeded) {
             return;
         }
 
-        if ($userId !== null) {
-            $this->mercurePublisher->syncCompleted($userId, self::SYNC_TYPE, sprintf('%d journal lines stored', \count($storedEntries)));
+        $run->complete(sprintf('%d journal lines stored', \count($storedEntries)));
+    }
+
+    /**
+     * @return list<CachedWalletJournalEntry>
+     */
+    private function storeJournalOf(Character $character, EveToken $token): array
+    {
+        $lines = $this->keptLines(
+            $this->esiClient->getPaginated("/characters/{$character->getEveCharacterId()}/wallet/journal/", $token),
+            $this->donationNotifier->watches($character),
+        );
+        $knownIds = array_flip($this->journalRepository->findExistingEntryIds($character, array_map(static fn (array $line): int => (int) $line['id'], $lines)));
+
+        $donationWatchStart = $this->donationNotifier->watchStartOf($character);
+        $storedEntries = [];
+        foreach ($lines as $line) {
+            if (isset($knownIds[(int) $line['id']])) {
+                continue;
+            }
+
+            $entry = $this->entryOf($character, $line);
+            $this->entityManager->persist($entry);
+            $storedEntries[] = $entry;
         }
+        $this->entityManager->flush();
+
+        if ($donationWatchStart !== null) {
+            $this->donationNotifier->notify($character, $storedEntries, $donationWatchStart);
+        }
+
+        return $storedEntries;
     }
 
     /**

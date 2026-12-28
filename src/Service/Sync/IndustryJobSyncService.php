@@ -45,6 +45,7 @@ class IndustryJobSyncService
         private readonly EntityManagerInterface $entityManager,
         private readonly LoggerInterface $logger,
         private readonly MercurePublisherService $mercurePublisher,
+        private readonly SyncRunFactory $syncRuns,
         private readonly IndustryProjectJobMatchRepository $jobMatchRepository,
         private readonly NotificationDispatcher $notificationDispatcher,
         private readonly CacheItemPoolInterface $esiCache,
@@ -58,9 +59,9 @@ class IndustryJobSyncService
     {
         $userId = $user->getId()?->toRfc4122() ?? throw new \LogicException('Cannot sync industry jobs of a user without id');
 
-        $this->mercurePublisher->syncStarted($userId, 'industry-jobs', 'Fetching industry jobs...');
+        $run = $this->syncRuns->startForUser($userId, 'industry-jobs', 'Fetching industry jobs...');
 
-        try {
+        $run->guard(function () use ($user, $includeCorporationJobs, $run): void {
             $characters = $user->getCharacters();
             $characterCount = count($characters);
             $statusesByJobId = [];
@@ -68,7 +69,7 @@ class IndustryJobSyncService
             $processedCount = 0;
 
             foreach ($characters as $character) {
-                $outcome = $this->syncCharacterOfUser($character, $user, $includeCorporationJobs);
+                $outcome = $this->syncCharacterOfUser($character, $user, $includeCorporationJobs, $run);
                 if ($outcome instanceof CharacterSyncFailure) {
                     $failures[] = $outcome->toArray();
                 } else {
@@ -76,9 +77,7 @@ class IndustryJobSyncService
                 }
 
                 $processedCount++;
-                $this->mercurePublisher->syncProgress(
-                    $userId,
-                    'industry-jobs',
+                $run->progress(
                     intdiv(100 * $processedCount, $characterCount),
                     sprintf('%d/%d characters processed', $processedCount, $characterCount),
                 );
@@ -90,14 +89,11 @@ class IndustryJobSyncService
             if ($failures !== []) {
                 $message .= sprintf(', %d characters not synced', count($failures));
             }
-            $this->mercurePublisher->syncCompleted($userId, 'industry-jobs', $message, [
+            $run->complete($message, [
                 ...self::jobCounts($statusesByJobId),
                 'failedCharacters' => $failures,
             ]);
-        } catch (\Throwable $e) {
-            $this->mercurePublisher->syncError($userId, 'industry-jobs', $e->getMessage());
-            throw $e;
-        }
+        });
     }
 
     public function corporationJobsLastReadAt(int $corporationId): ?\DateTimeImmutable
@@ -118,29 +114,17 @@ class IndustryJobSyncService
         }
 
         $user = $character->getUser();
-        $userId = $user?->getId()?->toRfc4122();
+        $run = $this->syncRuns->startForUser($user?->getId()?->toRfc4122(), 'industry-jobs', 'Fetching industry jobs...');
 
-        // Notify sync started
-        if ($userId !== null) {
-            $this->mercurePublisher->syncStarted($userId, 'industry-jobs', 'Fetching industry jobs...');
-        }
-
-        try {
+        $run->guard(function () use ($character, $token, $user, $run): void {
             $counts = self::jobCounts($this->syncJobsOfCharacter($character, $token, $user));
 
-            if ($userId !== null) {
-                $this->mercurePublisher->syncCompleted($userId, 'industry-jobs', self::jobCountsMessage($counts), $counts);
-            }
-        } catch (\Throwable $e) {
-            if ($userId !== null) {
-                $this->mercurePublisher->syncError($userId, 'industry-jobs', $e->getMessage());
-            }
-            throw $e;
-        }
+            $run->complete(self::jobCountsMessage($counts), $counts);
+        });
     }
 
     /** @return array<int, string>|CharacterSyncFailure */
-    private function syncCharacterOfUser(Character $character, User $user, bool $includeCorporationJobs): array|CharacterSyncFailure
+    private function syncCharacterOfUser(Character $character, User $user, bool $includeCorporationJobs, SyncRun $run): array|CharacterSyncFailure
     {
         $token = $character->getEveToken();
         if ($token === null) {
@@ -150,14 +134,11 @@ class IndustryJobSyncService
             return CharacterSyncFailure::missingScope($character);
         }
 
-        try {
-            return $this->syncJobsOfCharacter($character, $token, $user, $includeCorporationJobs);
-        } catch (\Throwable $e) {
-            $failure = CharacterSyncFailure::fromThrowable($character, $e);
-            $this->logger->warning('Failed to sync jobs for character', $failure->logContext($e->getMessage()));
-
-            return $failure;
-        }
+        return $run->isolateCharacter(
+            $character,
+            'Failed to sync jobs for character',
+            fn (): array => $this->syncJobsOfCharacter($character, $token, $user, $includeCorporationJobs),
+        );
     }
 
     /** @return array<int, string> */

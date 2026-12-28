@@ -17,9 +17,7 @@ use App\Repository\OwnedBlueprintRepository;
 use App\Service\ESI\BlueprintsService;
 use App\Service\ESI\CorporationRoleLookup;
 use App\Service\ESI\CorporationRoleReader;
-use App\Service\Mercure\MercurePublisherService;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\Log\LoggerInterface;
 
 class BlueprintSyncService
 {
@@ -34,8 +32,7 @@ class BlueprintSyncService
         private readonly CharacterRepository $characterRepository,
         private readonly CorporationRoleReader $corporationRoleReader,
         private readonly EntityManagerInterface $entityManager,
-        private readonly LoggerInterface $logger,
-        private readonly MercurePublisherService $mercurePublisher,
+        private readonly SyncRunFactory $syncRuns,
     ) {
     }
 
@@ -44,9 +41,9 @@ class BlueprintSyncService
     {
         $userId = $user->getId()?->toRfc4122() ?? throw new \LogicException('Cannot sync blueprints of a user without id');
 
-        $this->mercurePublisher->syncStarted($userId, self::SYNC_TYPE, 'Fetching blueprints...');
+        $run = $this->syncRuns->startForUser($userId, self::SYNC_TYPE, 'Fetching blueprints...');
 
-        try {
+        $run->guard(function () use ($user, $corporationIdsToRead, $run): void {
             $characters = $user->getCharacters()->getValues();
             $userCorporationIds = $user->getCharacterCorporationIds();
             $corporationIds = $corporationIdsToRead === null
@@ -63,25 +60,25 @@ class BlueprintSyncService
             $failures = [];
 
             foreach ($characters as $character) {
-                $outcome = $this->syncCharacter($character);
+                $outcome = $this->syncCharacter($character, $run);
                 if ($outcome instanceof CharacterSyncFailure) {
                     $failures[] = $outcome->toArray();
                 } elseif ($outcome) {
                     $syncedCharacters++;
                 }
 
-                $this->publishProgress($userId, ++$stepsDone, $stepCount);
+                $this->publishProgress($run, ++$stepsDone, $stepCount);
             }
 
             foreach ($corporationIds as $corporationId) {
-                $outcome = $this->syncCorporation($corporationId, $corporationNames[$corporationId]);
+                $outcome = $this->syncCorporation($corporationId, $corporationNames[$corporationId], $run);
                 if ($outcome instanceof CharacterSyncFailure) {
                     $failures[] = $outcome->toArray();
                 } elseif ($outcome) {
                     $syncedCorporations++;
                 }
 
-                $this->publishProgress($userId, ++$stepsDone, $stepCount);
+                $this->publishProgress($run, ++$stepsDone, $stepCount);
             }
 
             $data = [
@@ -91,7 +88,7 @@ class BlueprintSyncService
             ];
 
             if ($failures !== [] && $syncedCharacters === 0 && $syncedCorporations === 0) {
-                $this->mercurePublisher->syncError($userId, self::SYNC_TYPE, 'No blueprints could be synced', $data);
+                $run->fail('No blueprints could be synced', $data);
 
                 return;
             }
@@ -106,37 +103,32 @@ class BlueprintSyncService
             if ($corporationsWithoutDirector > 0) {
                 $message .= sprintf(', %d corporations without a Director', $corporationsWithoutDirector);
             }
-            $this->mercurePublisher->syncCompleted($userId, self::SYNC_TYPE, $message, $data);
-        } catch (\Throwable $e) {
-            $this->mercurePublisher->syncError($userId, self::SYNC_TYPE, $e->getMessage());
-            throw $e;
-        }
+            $run->complete($message, $data);
+        });
     }
 
-    private function publishProgress(string $userId, int $stepsDone, int $stepCount): void
+    private function publishProgress(SyncRun $run, int $stepsDone, int $stepCount): void
     {
-        $this->mercurePublisher->syncProgress(
-            $userId,
-            self::SYNC_TYPE,
+        $run->progress(
             intdiv(100 * $stepsDone, $stepCount),
             sprintf('%d/%d steps processed', $stepsDone, $stepCount),
         );
     }
 
-    private function syncCharacter(Character $character): bool|CharacterSyncFailure
+    private function syncCharacter(Character $character, SyncRun $run): bool|CharacterSyncFailure
     {
         $token = $character->getEveToken();
         if ($token === null || !$character->isAuthValid() || !$token->hasScope(EveConstants::CHARACTER_BLUEPRINTS_SCOPE)) {
             return false;
         }
 
-        try {
-            $blueprints = $this->blueprintsService->getCharacterBlueprints($character);
-        } catch (\Throwable $e) {
-            $failure = CharacterSyncFailure::fromThrowable($character, $e);
-            $this->logger->warning('Failed to read character blueprints', $failure->logContext($e->getMessage()));
-
-            return $failure;
+        $blueprints = $run->isolateCharacter(
+            $character,
+            'Failed to read character blueprints',
+            fn (): array => $this->blueprintsService->getCharacterBlueprints($character),
+        );
+        if ($blueprints instanceof CharacterSyncFailure) {
+            return $blueprints;
         }
 
         $this->ownedBlueprintRepository->deleteByCharacter($character);
@@ -151,7 +143,7 @@ class BlueprintSyncService
         return true;
     }
 
-    private function syncCorporation(int $corporationId, string $corporationName): bool|CharacterSyncFailure
+    private function syncCorporation(int $corporationId, string $corporationName, SyncRun $run): bool|CharacterSyncFailure
     {
         $lookup = $this->corporationReaderLookup($corporationId);
         $reader = $lookup->holder;
@@ -161,13 +153,13 @@ class BlueprintSyncService
                 : false;
         }
 
-        try {
-            $blueprints = $this->blueprintsService->getCorporationBlueprints($reader);
-        } catch (\Throwable $e) {
-            $failure = CharacterSyncFailure::fromThrowable($reader, $e);
-            $this->logger->warning('Failed to read corporation blueprints', $failure->logContext($e->getMessage()));
-
-            return $failure;
+        $blueprints = $run->isolateCharacter(
+            $reader,
+            'Failed to read corporation blueprints',
+            fn (): array => $this->blueprintsService->getCorporationBlueprints($reader),
+        );
+        if ($blueprints instanceof CharacterSyncFailure) {
+            return $blueprints;
         }
 
         $this->ownedBlueprintRepository->deleteByCorporationId($corporationId);

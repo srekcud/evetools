@@ -9,7 +9,6 @@ use App\Entity\Character;
 use App\Repository\AnsiblexJumpGateRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Service\ESI\EsiClient;
-use App\Service\Mercure\MercurePublisherService;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -24,7 +23,7 @@ class AnsiblexSyncService
         private readonly AnsiblexJumpGateRepository $ansiblexRepository,
         private readonly MapSolarSystemRepository $solarSystemRepository,
         private readonly LoggerInterface $logger,
-        private readonly MercurePublisherService $mercurePublisher,
+        private readonly SyncRunFactory $syncRuns,
     ) {
     }
 
@@ -40,16 +39,12 @@ class AnsiblexSyncService
             throw new \RuntimeException('Character has no EVE token');
         }
 
-        $userId = $character->getUser()?->getId()?->toRfc4122();
         $corporationId = $character->getCorporationId();
         $allianceId = $character->getAllianceId();
 
-        // Notify sync started
-        if ($userId !== null) {
-            $this->mercurePublisher->syncStarted($userId, 'ansiblex', 'Scanning corporation structures...');
-        }
+        $run = $this->syncRuns->startForUser($character->getUser()?->getId()?->toRfc4122(), 'ansiblex', 'Scanning corporation structures...');
 
-        try {
+        return $run->guard(function () use ($character, $token, $corporationId, $allianceId, $run): array {
             $this->logger->info('Starting Ansiblex sync', [
                 'character' => $character->getName(),
                 'corporation_id' => $corporationId,
@@ -67,15 +62,7 @@ class AnsiblexSyncService
                 'ansiblex_count' => count($ansiblexStructures),
             ]);
 
-            // Notify progress
-            if ($userId !== null) {
-                $this->mercurePublisher->syncProgress(
-                    $userId,
-                    'ansiblex',
-                    30,
-                    sprintf('%d Ansiblex found, processing...', count($ansiblexStructures))
-                );
-            }
+            $run->progress(30, sprintf('%d Ansiblex found, processing...', count($ansiblexStructures)));
 
             $stats = ['added' => 0, 'updated' => 0, 'deactivated' => 0];
             $seenIds = [];
@@ -93,13 +80,10 @@ class AnsiblexSyncService
 
                 $processed++;
                 // Update progress every 5 gates or at the end
-                if ($userId !== null && ($processed % 5 === 0 || $processed === $total)) {
-                    $progress = 30 + (int) (($processed / max($total, 1)) * 60);
-                    $this->mercurePublisher->syncProgress(
-                        $userId,
-                        'ansiblex',
-                        $progress,
-                        sprintf('Processing %d/%d gates...', $processed, $total)
+                if ($processed % 5 === 0 || $processed === $total) {
+                    $run->progress(
+                        30 + (int) (($processed / max($total, 1)) * 60),
+                        sprintf('Processing %d/%d gates...', $processed, $total),
                     );
                 }
             }
@@ -113,22 +97,14 @@ class AnsiblexSyncService
 
             $this->logger->info('Ansiblex sync completed', $stats);
 
-            // Notify sync completed
-            if ($userId !== null) {
-                $message = sprintf('Done: %d added, %d updated', $stats['added'], $stats['updated']);
-                if ($stats['deactivated'] > 0) {
-                    $message .= sprintf(', %d deactivated', $stats['deactivated']);
-                }
-                $this->mercurePublisher->syncCompleted($userId, 'ansiblex', $message, $stats);
+            $message = sprintf('Done: %d added, %d updated', $stats['added'], $stats['updated']);
+            if ($stats['deactivated'] > 0) {
+                $message .= sprintf(', %d deactivated', $stats['deactivated']);
             }
+            $run->complete($message, $stats);
 
             return $stats;
-        } catch (\Throwable $e) {
-            if ($userId !== null) {
-                $this->mercurePublisher->syncError($userId, 'ansiblex', $e->getMessage());
-            }
-            throw $e;
-        }
+        });
     }
 
     /** @return list<array<string, mixed>> */
@@ -353,16 +329,12 @@ class AnsiblexSyncService
             throw new \RuntimeException('Character has no EVE token');
         }
 
-        $userId = $character->getUser()?->getId()?->toRfc4122();
         $characterId = $character->getEveCharacterId();
         $allianceId = $character->getAllianceId();
 
-        // Notify sync started
-        if ($userId !== null) {
-            $this->mercurePublisher->syncStarted($userId, 'ansiblex', 'Searching for accessible Ansiblex...');
-        }
+        $run = $this->syncRuns->startForUser($character->getUser()?->getId()?->toRfc4122(), 'ansiblex', 'Searching for accessible Ansiblex...');
 
-        try {
+        return $run->guard(function () use ($character, $token, $characterId, $allianceId, $run): array {
             $this->logger->info('Starting Ansiblex discovery via search', [
                 'character' => $character->getName(),
                 'character_id' => $characterId,
@@ -375,15 +347,7 @@ class AnsiblexSyncService
                 'count' => count($structureIds),
             ]);
 
-            // Notify progress
-            if ($userId !== null) {
-                $this->mercurePublisher->syncProgress(
-                    $userId,
-                    'ansiblex',
-                    20,
-                    sprintf('%d structures discovered, resolving...', count($structureIds))
-                );
-            }
+            $run->progress(20, sprintf('%d structures discovered, resolving...', count($structureIds)));
 
             $stats = ['added' => 0, 'updated' => 0, 'discovered' => count($structureIds)];
             $total = count($structureIds);
@@ -399,13 +363,10 @@ class AnsiblexSyncService
 
                 $processed++;
                 // Update progress every 3 structures or at the end
-                if ($userId !== null && ($processed % 3 === 0 || $processed === $total)) {
-                    $progress = 20 + (int) (($processed / max($total, 1)) * 70);
-                    $this->mercurePublisher->syncProgress(
-                        $userId,
-                        'ansiblex',
-                        $progress,
-                        sprintf('Processing %d/%d structures...', $processed, $total)
+                if ($processed % 3 === 0 || $processed === $total) {
+                    $run->progress(
+                        20 + (int) (($processed / max($total, 1)) * 70),
+                        sprintf('Processing %d/%d structures...', $processed, $total),
                     );
                 }
             }
@@ -414,23 +375,13 @@ class AnsiblexSyncService
 
             $this->logger->info('Ansiblex discovery completed', $stats);
 
-            // Notify sync completed
-            if ($userId !== null) {
-                $this->mercurePublisher->syncCompleted(
-                    $userId,
-                    'ansiblex',
-                    sprintf('Done: %d added, %d updated (out of %d discovered)', $stats['added'], $stats['updated'], $stats['discovered']),
-                    $stats
-                );
-            }
+            $run->complete(
+                sprintf('Done: %d added, %d updated (out of %d discovered)', $stats['added'], $stats['updated'], $stats['discovered']),
+                $stats,
+            );
 
             return $stats;
-        } catch (\Throwable $e) {
-            if ($userId !== null) {
-                $this->mercurePublisher->syncError($userId, 'ansiblex', $e->getMessage());
-            }
-            throw $e;
-        }
+        });
     }
 
     /**

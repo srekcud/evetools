@@ -24,6 +24,7 @@ use App\Service\Mercure\MercurePublisherService;
 use App\Service\Pve\CorpProjectContributionAccounting;
 use App\Service\Pve\CorpProjectContributionReader;
 use App\Service\Sync\PveSyncService;
+use App\Service\Sync\SyncRunFactory;
 use App\State\Processor\Pve\ScanLootSalesProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -143,7 +144,7 @@ trait CorpProjectsEsiSimulation
         PveIncomeRepository $incomeRepository,
         UserPveSettings $settings,
         EntityManagerInterface $entityManager,
-        MercurePublisherService $mercurePublisher,
+        SyncRunFactory $syncRuns,
         LoggerInterface $logger = new NullLogger(),
     ): PveSyncService {
         $tokenManager = $this->createStub(TokenManager::class);
@@ -170,7 +171,7 @@ trait CorpProjectsEsiSimulation
             invTypeRepository: $invTypeRepository,
             entityManager: $entityManager,
             logger: $logger,
-            mercurePublisher: $mercurePublisher,
+            syncRuns: $syncRuns,
             corpProjectContributionReader: new CorpProjectContributionReader(
                 esiClient: $esiClient,
                 tokenManager: $tokenManager,

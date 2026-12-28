@@ -23,6 +23,7 @@ use App\Service\Industry\SellOrders\UndercutAssessor;
 use App\Service\Industry\SellOrders\UserSellableProductTypes;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Sync\CharacterOrderSyncService;
+use App\Service\Sync\SyncRunFactory;
 use App\Tests\Unit\Service\Industry\Blueprint\BuildsBlueprintLibrary;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -407,8 +408,7 @@ final class CharacterOrderSyncServiceTest extends TestCase
             new UndercutAssessor(),
             $entityManager,
             new MockClock(self::NOW),
-            new NullLogger(),
-            $this->mercurePublisher(),
+            new SyncRunFactory($this->mercurePublisher(), new NullLogger()),
         );
     }
 

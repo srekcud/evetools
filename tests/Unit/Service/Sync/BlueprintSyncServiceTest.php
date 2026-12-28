@@ -19,6 +19,7 @@ use App\Service\ESI\CorporationRoleReader;
 use App\Service\ESI\EsiClient;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Sync\BlueprintSyncService;
+use App\Service\Sync\SyncRunFactory;
 use App\Tests\Unit\Service\Industry\Blueprint\BuildsBlueprintLibrary;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -499,8 +500,7 @@ final class BlueprintSyncServiceTest extends TestCase
             $characterRepository,
             new CorporationRoleReader(new CharacterService($esiClient), new ArrayAdapter(), new NullLogger()),
             $entityManager,
-            new NullLogger(),
-            $this->mercurePublisher(),
+            new SyncRunFactory($this->mercurePublisher(), new NullLogger()),
         );
     }
 
