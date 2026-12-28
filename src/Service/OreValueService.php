@@ -86,15 +86,12 @@ class OreValueService implements ResetInterface
         foreach ($typeIds as $typeId) {
             // Get the raw ore type for volume
             $rawType = $this->invTypeRepository->find($typeId);
-            $rawVolume = $rawType?->getVolume() ?? 0.0;
-
-            // Calculate export tax cost per unit (ISK/m³ * m³/unit = ISK/unit)
-            $exportCostPerUnit = $exportTax * $rawVolume;
+            $exportCostPerUnit = $this->exportCostPerUnit($exportTax, $rawType?->getVolume());
 
             // Raw Jita price with export tax applied
             $rawJitaPrice = $jitaPrices[$typeId] ?? null;
             $rawJitaPriceNet = null;
-            if ($rawJitaPrice !== null) {
+            if ($rawJitaPrice !== null && $exportCostPerUnit !== null) {
                 $rawJitaPriceNet = max(0, $rawJitaPrice - $exportCostPerUnit);
             }
 
@@ -122,13 +119,12 @@ class OreValueService implements ResetInterface
 
                 // Get compressed ore volume for export tax calculation
                 $compressedType = $this->invTypeRepository->find($compressed['typeId']);
-                $compressedVolume = $compressedType?->getVolume() ?? 0.0;
-                $compressedExportCost = $exportTax * $compressedVolume;
+                $compressedExportCost = $this->exportCostPerUnit($exportTax, $compressedType?->getVolume());
 
                 $rawPortionSize = $rawType?->getPortionSize();
                 $compressedPortionSize = $compressedType?->getPortionSize();
 
-                if ($compressedJitaPrice !== null) {
+                if ($compressedJitaPrice !== null && $compressedExportCost !== null) {
                     $compressedJitaPriceNet = max(0.0, $compressedJitaPrice - $compressedExportCost);
                     $result['compressedUnitPrice'] = $compressedJitaPriceNet;
                     $result['compressedEquivalentPrice'] = $this->compressedEquivalentPrice($compressedJitaPriceNet, $rawPortionSize, $compressedPortionSize);
@@ -186,6 +182,15 @@ class OreValueService implements ResetInterface
         }
 
         return $results;
+    }
+
+    private function exportCostPerUnit(float $exportTax, ?float $volume): ?float
+    {
+        if ($exportTax <= 0.0) {
+            return 0.0;
+        }
+
+        return $volume === null ? null : $exportTax * $volume;
     }
 
     private function compressedEquivalentPrice(float $compressedUnitPrice, ?int $rawPortionSize, ?int $compressedPortionSize): ?float
