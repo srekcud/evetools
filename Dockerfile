@@ -17,7 +17,10 @@ RUN composer dump-autoload --optimize && \
     php bin/console assets:install public --no-interaction
 
 # Warmup cache + Doctrine proxies (baked into image)
-RUN php bin/console cache:warmup --env=prod || true
+RUN DATABASE_URL='postgresql://warmup.invalid/warmup?serverVersion=16' \
+    REDIS_URL=redis://warmup.invalid \
+    DEFAULT_URI=http://warmup.invalid \
+    php bin/console cache:warmup --env=prod
 
 # Permissions
 RUN mkdir -p var/cache var/log && chmod -R 777 var
