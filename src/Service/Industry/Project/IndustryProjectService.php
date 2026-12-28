@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Service\Industry\Project;
 
-use App\Exception\PlanComputationInProgress;
 use App\Entity\Character;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectJobMatch;
@@ -43,6 +42,7 @@ use App\Industry\Domain\ProductionPlanner;
 use App\Industry\Domain\Quantity;
 use App\Industry\Domain\Runs;
 use App\Industry\Domain\TimeEfficiency;
+use App\Exception\PlanComputationInProgress;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryUserSettingsRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
