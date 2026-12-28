@@ -3,6 +3,24 @@
 ================================================================================
 
 --------------------------------------------------------------------------------
+Version 0.39 (2026-12-28)
+--------------------------------------------------------------------------------
+
+### Industrie
+- A faire du projet : seules les etapes dont les entrees sont pretes sont
+  proposees au lancement
+- Le stock d'un composant dans le conteneur du projet compte comme entree
+  de l'etape qui le consomme
+- Page projet et actions de la barre de navigation plus rapides, surtout
+  pour les corporations aux hangars bien remplis
+
+### Planetaire
+- Reglages de reapprovisionnement (jours, arrondi, Optimiser) enregistres
+  sur le compte : ils suivent d'un appareil a l'autre
+- Code en jeu de chaque launchpad (XX-XXX) affiche sur les cartes de
+  chargement du compagnon et dans la grille Approvisionnement
+
+--------------------------------------------------------------------------------
 Version 0.38.1 (2026-12-28)
 --------------------------------------------------------------------------------
 
