@@ -1,0 +1,22 @@
+{
+    "2147100001": {
+        "online": true,
+        "last_login": "@-2 hours"
+    },
+    "2147100002": {
+        "online": false,
+        "last_login": "@-1 day"
+    },
+    "2147100003": {
+        "online": true,
+        "last_login": "@-25 minutes"
+    },
+    "2147100004": {
+        "online": false,
+        "last_login": "@-3 days"
+    },
+    "2147100005": {
+        "online": false,
+        "last_login": "@-9 hours"
+    }
+}

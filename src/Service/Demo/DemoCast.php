@@ -25,6 +25,7 @@ final class DemoCast
     public const int FIRST_JOB_ID = 2_147_200_000;
     public const int FIRST_STRUCTURE_ID = 2_147_300_000;
     public const int STRUCTURE_COUNT = 2;
+    public const int ASSEMBLY_STRUCTURE_ID = 2_147_300_002;
     public const int SOLAR_SYSTEM_ID = 30000144;
     public const string SOLAR_SYSTEM_NAME = 'Perimeter';
 

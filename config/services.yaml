@@ -25,6 +25,7 @@ services:
             # Pure value objects and rules: built with `new`, never injected (ADR-0009)
             - '../src/Industry/Domain/'
             - '../src/Kernel.php'
+            - '../src/Service/Demo/FakeEsi/'
 
     App\Security\AdminChecker:
         arguments:
@@ -139,6 +140,17 @@ services:
     App\Industry\Application\OreMixPlanner:
         arguments:
             $comparator: '@app.industry.cached_prices_material_sourcing_comparator'
+
+when@dev:
+    parameters:
+        env(DEMO_FAKE_ESI): '0'
+    services:
+        App\Service\Demo\FakeEsi\FakeEsiHttpClient:
+            decorates: App\Service\Timing\TimedHttpClient
+            autowire: true
+            arguments:
+                $inner: '@.inner'
+                $enabled: '%env(bool:DEMO_FAKE_ESI)%'
 
 when@test:
     services:

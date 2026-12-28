@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Demo;
 
 use App\Entity\Character;
+use App\Entity\CorpAssetVisibility;
 use App\Entity\CorporationMiningExtraction;
 use App\Entity\CorporationMiningSyncState;
 use App\Entity\CachedStructure;
@@ -23,8 +24,9 @@ use Doctrine\ORM\EntityManagerInterface;
 final readonly class DemoAccounts
 {
     private const string TOKEN_LIFETIME = '+10 years';
-    private const string PLACEHOLDER_TOKEN = 'demo-placeholder-token';
+    public const string PLACEHOLDER_TOKEN = 'demo-placeholder-token';
     private const array CORPORATION_SCOPED_ENTITIES = [
+        CorpAssetVisibility::class,
         CorporationMiningExtraction::class,
         CorporationMiningSyncState::class,
         MoonObserverRecord::class,

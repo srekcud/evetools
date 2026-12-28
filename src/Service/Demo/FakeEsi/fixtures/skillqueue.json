@@ -1,0 +1,78 @@
+{
+    "2147100001": [
+        {
+            "skill_id": 3388,
+            "finished_level": 5,
+            "finish_date": "@+2 days 4 hours",
+            "queue_position": 0
+        },
+        {
+            "skill_id": 22551,
+            "finished_level": 4,
+            "finish_date": "@+9 days",
+            "queue_position": 1
+        },
+        {
+            "skill_id": 3387,
+            "finished_level": 5,
+            "finish_date": "@+21 days",
+            "queue_position": 2
+        }
+    ],
+    "2147100002": [
+        {
+            "skill_id": 3386,
+            "finished_level": 5,
+            "finish_date": "@+11 hours",
+            "queue_position": 0
+        },
+        {
+            "skill_id": 17940,
+            "finished_level": 5,
+            "finish_date": "@+6 days",
+            "queue_position": 1
+        }
+    ],
+    "2147100003": [
+        {
+            "skill_id": 3406,
+            "finished_level": 4,
+            "finish_date": "@+1 day 7 hours",
+            "queue_position": 0
+        },
+        {
+            "skill_id": 3402,
+            "finished_level": 5,
+            "finish_date": "@+8 days",
+            "queue_position": 1
+        }
+    ],
+    "2147100004": [
+        {
+            "skill_id": 3385,
+            "finished_level": 4,
+            "finish_date": "@+5 hours",
+            "queue_position": 0
+        },
+        {
+            "skill_id": 3380,
+            "finished_level": 5,
+            "finish_date": "@+4 days",
+            "queue_position": 1
+        }
+    ],
+    "2147100005": [
+        {
+            "skill_id": 3436,
+            "finished_level": 5,
+            "finish_date": "@+3 days",
+            "queue_position": 0
+        },
+        {
+            "skill_id": 33699,
+            "finished_level": 4,
+            "finish_date": "@+5 days",
+            "queue_position": 1
+        }
+    ]
+}

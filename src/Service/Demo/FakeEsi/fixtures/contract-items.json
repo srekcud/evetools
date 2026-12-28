@@ -1,0 +1,31 @@
+{
+    "2147100001": {
+        "2147400001": [
+            {
+                "record_id": 1,
+                "type_id": 2185,
+                "quantity": 50,
+                "is_included": true,
+                "is_singleton": false
+            }
+        ],
+        "2147400002": [
+            {
+                "record_id": 2,
+                "type_id": 17478,
+                "quantity": 1,
+                "is_included": true,
+                "is_singleton": false
+            }
+        ],
+        "2147400003": [
+            {
+                "record_id": 3,
+                "type_id": 12005,
+                "quantity": 1,
+                "is_included": true,
+                "is_singleton": false
+            }
+        ]
+    }
+}

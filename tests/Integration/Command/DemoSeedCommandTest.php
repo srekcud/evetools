@@ -6,7 +6,9 @@ namespace App\Tests\Integration\Command;
 
 use App\Command\DemoSeedCommand;
 use App\Command\SeedPlanetaryCommand;
+use App\Entity\CorpAssetVisibility;
 use App\Entity\IndustryProject;
+use App\Entity\IndustryStructureConfig;
 use App\Entity\PlanetaryColony;
 use App\Entity\Sde\InvCategory;
 use App\Entity\Sde\InvGroup;
@@ -171,6 +173,17 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM characters WHERE id = ?', [$realCharacterId]));
     }
 
+    #[Group('issue-1912')]
+    public function testSeedsTheAssemblyStructureAndTheAssetVisibilityAndClearRecreatesThemWithoutDuplicates(): void
+    {
+        $this->seed();
+        $this->assertDemoStructureConfigAndAssetVisibility();
+
+        $this->seed(['--clear' => true]);
+
+        $this->assertDemoStructureConfigAndAssetVisibility();
+    }
+
     public function testFailsNamingTheMissingPrerequisiteAndSeedsNothing(): void
     {
         $this->jitaCache()->clear();
@@ -182,6 +195,22 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         self::assertStringContainsString('app:sync-jita-market', $tester->getDisplay());
         self::assertSame(0, $this->rows('users'));
         self::assertSame(0, $this->rows('industry_projects'));
+    }
+
+    private function assertDemoStructureConfigAndAssetVisibility(): void
+    {
+        $owner = $this->demoOwner();
+        self::assertSame(1, $this->rows('industry_structure_configs'));
+        $config = $this->em->getRepository(IndustryStructureConfig::class)->findOneBy(['user' => $owner]) ?? self::fail('No demo structure config.');
+        self::assertSame('azbel', $config->getStructureType());
+        self::assertTrue($config->isDefault());
+        self::assertSame(DemoCast::CORPORATION_ID, (int) $config->getCorporationId());
+        self::assertSame(DemoCast::ASSEMBLY_STRUCTURE_ID, (int) $config->getLocationId());
+
+        self::assertSame(1, $this->rows('corp_asset_visibility'));
+        $visibility = $this->em->getRepository(CorpAssetVisibility::class)->findOneBy(['corporationId' => DemoCast::CORPORATION_ID]) ?? self::fail('No demo asset visibility.');
+        self::assertSame([1, 2, 3], $visibility->getVisibleDivisions());
+        self::assertSame((string) $owner->getId(), (string) $visibility->getConfiguredBy()?->getId());
     }
 
     /**

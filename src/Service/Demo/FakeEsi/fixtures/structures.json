@@ -1,0 +1,61 @@
+{
+    "2147000001": [
+        {
+            "structure_id": 2147300000,
+            "name": "Perimeter - Lantern Deepworks First Refinery",
+            "type_id": 35835,
+            "corporation_id": 2147000001,
+            "system_id": 30000144,
+            "state": "shield_vulnerable",
+            "fuel_expires": "@+23 days",
+            "services": [
+                {
+                    "name": "Moon Drilling",
+                    "state": "online"
+                },
+                {
+                    "name": "Reprocessing",
+                    "state": "online"
+                }
+            ]
+        },
+        {
+            "structure_id": 2147300001,
+            "name": "Perimeter - The Long Haul Drill Platform",
+            "type_id": 35835,
+            "corporation_id": 2147000001,
+            "system_id": 30000144,
+            "state": "shield_vulnerable",
+            "fuel_expires": "@+9 days",
+            "services": [
+                {
+                    "name": "Moon Drilling",
+                    "state": "online"
+                }
+            ]
+        },
+        {
+            "structure_id": 2147300002,
+            "name": "Perimeter - Lantern Deepworks Assembly Complex",
+            "type_id": 35826,
+            "corporation_id": 2147000001,
+            "system_id": 30000144,
+            "state": "shield_vulnerable",
+            "fuel_expires": "@+41 days",
+            "services": [
+                {
+                    "name": "Manufacturing (Standard)",
+                    "state": "online"
+                },
+                {
+                    "name": "Blueprint Copying",
+                    "state": "online"
+                },
+                {
+                    "name": "Invention",
+                    "state": "online"
+                }
+            ]
+        }
+    ]
+}
