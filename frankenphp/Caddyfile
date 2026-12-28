@@ -1,5 +1,7 @@
 {
-    frankenphp
+    frankenphp {
+        num_threads 8
+    }
     auto_https off
 }
 

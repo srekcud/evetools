@@ -5,4 +5,5 @@ FROM evetools-app
 # pcov is installed but DISABLED by default (zero overhead at runtime).
 # Enable per command: php -d pcov.enabled=1 vendor/bin/phpunit --coverage-text
 RUN install-php-extensions pcov && \
-    printf 'pcov.enabled=0\npcov.directory=/app/src\n' > /usr/local/etc/php/conf.d/zz-pcov.ini
+    printf 'pcov.enabled=0\npcov.directory=/app/src\n' > /usr/local/etc/php/conf.d/zz-pcov.ini && \
+    printf 'opcache.validate_timestamps=1\n' > /usr/local/etc/php/conf.d/zzz-dev.ini
