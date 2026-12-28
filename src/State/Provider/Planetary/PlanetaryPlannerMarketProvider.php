@@ -8,11 +8,9 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Planetary\PlanetaryPlannerMarketResource;
 use App\Constant\EveConstants;
-use App\Entity\User;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Planetary\PlanetaryMarketStatsReader;
 use App\Service\Planetary\PlanetaryProductTypeResolver;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * @implements ProviderInterface<PlanetaryPlannerMarketResource>
@@ -20,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 final readonly class PlanetaryPlannerMarketProvider implements ProviderInterface
 {
     public function __construct(
-        private Security $security,
+        private AuthenticatedUser $authenticatedUser,
         private PlanetaryProductTypeResolver $typeResolver,
         private PlanetaryMarketStatsReader $statsReader,
     ) {
@@ -28,9 +26,7 @@ final readonly class PlanetaryPlannerMarketProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): PlanetaryPlannerMarketResource
     {
-        if (!$this->security->getUser() instanceof User) {
-            throw new UnauthorizedHttpException('Bearer', 'Unauthorized');
-        }
+        $this->authenticatedUser->require();
 
         $resource = new PlanetaryPlannerMarketResource();
         $resource->regionId = EveConstants::THE_FORGE_REGION_ID;

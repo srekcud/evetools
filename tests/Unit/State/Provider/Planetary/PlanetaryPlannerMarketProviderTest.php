@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Exception\PlanetSchematicIncompleteException;
 use App\Repository\MarketPriceHistoryRepository;
 use App\Repository\Sde\PlanetSchematicTypeRepository;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Planetary\PlanetaryMarketStatsReader;
 use App\Service\Planetary\PlanetaryProductionCalculator;
 use App\Service\Planetary\PlanetaryProductTypeResolver;
@@ -96,7 +97,7 @@ final class PlanetaryPlannerMarketProviderTest extends TestCase
         );
 
         return (new PlanetaryPlannerMarketProvider(
-            $security,
+            new AuthenticatedUser($security),
             new PlanetaryProductTypeResolver($schematicTypeRepository, $productionCalculator),
             new PlanetaryMarketStatsReader($historyRepository),
         ))->provide(new Get());
