@@ -43,7 +43,7 @@ function closeSettings(): void {
 }
 
 onMounted(() => {
-  store.fetchUnreadCount()
+  store.ensureUnreadCount()
 })
 </script>
 

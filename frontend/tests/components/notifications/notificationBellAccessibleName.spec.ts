@@ -10,7 +10,7 @@ enableAutoUnmount(afterEach)
 
 function mountBell(locale: 'en' | 'fr' = 'en'): VueWrapper {
   setActivePinia(createPinia())
-  vi.spyOn(useNotificationsStore(), 'fetchUnreadCount').mockResolvedValue()
+  vi.spyOn(useNotificationsStore(), 'ensureUnreadCount').mockResolvedValue()
   const i18n = createI18n({ legacy: false, locale, messages: { en, fr } })
   return mount(NotificationBell, {
     global: {
