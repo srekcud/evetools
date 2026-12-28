@@ -11,6 +11,7 @@ use App\Service\Industry\Project\Transfer\InTransitByStation;
 use App\Service\Industry\Project\Transfer\ProjectStationTransfers;
 use App\Service\Industry\Project\Transfer\StationTransferReading;
 use App\Service\Industry\Project\Transfer\TransferLegState;
+use App\Service\Memory\ReadScopeMemory;
 
 final readonly class ProjectStationQuantities implements StationQuantitiesSource
 {
@@ -21,6 +22,7 @@ final readonly class ProjectStationQuantities implements StationQuantitiesSource
         private IndustryStructureConfigRepository $structureConfigRepository,
         private StationQuantityCalculator $calculator,
         private ProjectStationTransfers $transfers,
+        private ReadScopeMemory $memory,
     ) {
     }
 
@@ -28,6 +30,14 @@ final readonly class ProjectStationQuantities implements StationQuantitiesSource
      * @return list<TypeStationQuantities>
      */
     public function of(IndustryProject $project): array
+    {
+        return $this->memory->remember('project-station-quantities', $project->getId()->toRfc4122(), fn (): array => $this->compute($project));
+    }
+
+    /**
+     * @return list<TypeStationQuantities>
+     */
+    private function compute(IndustryProject $project): array
     {
         $bomLines = array_values($project->getBomItems()->toArray());
 

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiRequest } from '@/services/api'
+import { readPlanParts, setupPartOf, type SetupPlanPart } from './planReads'
 import type { ProjectWorkStations, SetupMarketWrite, SourcingDecisions } from './types'
 
 export type SetupSaveInput = {
@@ -28,23 +29,27 @@ export const useProjectSetupStore = defineStore('group-project-setup', () => {
   const saveError = ref<string | null>(null)
   const saving = ref(false)
   let latestDecisionsRequest = 0
+  let latestWorkStationsRequest = 0
   let baselineProjectId: string | null = null
 
-  async function fetchWorkStations(projectId: string): Promise<void> {
+  async function adoptWorkStations(read: () => Promise<ProjectWorkStations>): Promise<void> {
+    const request = ++latestWorkStationsRequest
     workStationsError.value = null
     try {
-      workStations.value = await apiRequest<ProjectWorkStations>(`/industry/projects/${projectId}/work-stations`)
+      const fetched = await read()
+      if (request === latestWorkStationsRequest) workStations.value = fetched
     } catch (e) {
+      if (request !== latestWorkStationsRequest) return
       workStations.value = null
       workStationsError.value = e instanceof Error ? e.message : 'Failed to fetch work stations'
     }
   }
 
-  async function fetchSourcingDecisions(projectId: string, query?: SourcingQuery): Promise<void> {
+  async function adoptDecisions(projectId: string, read: () => Promise<SourcingDecisions>): Promise<void> {
     const request = ++latestDecisionsRequest
     decisionsError.value = null
     try {
-      const fetched = await apiRequest<SourcingDecisions>(`/industry/projects/${projectId}/sourcing-decisions${queryStringOf(query)}`)
+      const fetched = await read()
       if (request !== latestDecisionsRequest) return
       decisions.value = fetched
       if (baselineProjectId !== projectId) {
@@ -56,6 +61,21 @@ export const useProjectSetupStore = defineStore('group-project-setup', () => {
       decisions.value = null
       decisionsError.value = e instanceof Error ? e.message : 'Failed to fetch sourcing decisions'
     }
+  }
+
+  function fetchWorkStations(projectId: string): Promise<void> {
+    return adoptWorkStations(() => apiRequest<ProjectWorkStations>(`/industry/projects/${projectId}/work-stations`))
+  }
+
+  function fetchSourcingDecisions(projectId: string, query?: SourcingQuery): Promise<void> {
+    return adoptDecisions(projectId, () => apiRequest<SourcingDecisions>(`/industry/projects/${projectId}/sourcing-decisions${queryStringOf(query)}`))
+  }
+
+  async function fetchSetupParts(projectId: string, parts: readonly SetupPlanPart[]): Promise<void> {
+    const reads = readPlanParts(projectId, parts)
+    await Promise.all(parts.map(part => part === 'workStations'
+      ? adoptWorkStations(() => setupPartOf(reads, part))
+      : adoptDecisions(projectId, () => setupPartOf(reads, part))))
   }
 
   async function saveSetup(projectId: string, input: SetupSaveInput): Promise<boolean> {
@@ -77,5 +97,5 @@ export const useProjectSetupStore = defineStore('group-project-setup', () => {
     }
   }
 
-  return { workStations, decisions, baselineTotal, workStationsError, decisionsError, saveError, saving, fetchWorkStations, fetchSourcingDecisions, saveSetup }
+  return { workStations, decisions, baselineTotal, workStationsError, decisionsError, saveError, saving, fetchWorkStations, fetchSourcingDecisions, fetchSetupParts, saveSetup }
 })

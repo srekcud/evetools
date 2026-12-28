@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
-import { apiRequest } from '@/services/api'
+import { readPlanParts, SETUP_PLAN_PARTS, type PlanReads } from '@/stores/group-industry/planReads'
 import type { ProjectWorkStations, SourcingDecisions, WorkStationType } from '@/stores/group-industry/types'
 import { ACTIVITY_STYLES } from './companionActivityStyles'
 import { canEditStations, sourcingChoiceSummary, stationChoiceLines } from './projectStartupChoices'
@@ -33,31 +33,29 @@ function gapText(gap: number | null): string {
 
 async function load(): Promise<void> {
   const load = ++latestLoad
-  const projectPath = `/industry/projects/${props.projectId}`
   stationsError.value = null
   sourcingError.value = null
-  const [stationsResult, sourcingResult] = await Promise.allSettled([
-    apiRequest<ProjectWorkStations>(`${projectPath}/work-stations`),
-    apiRequest<SourcingDecisions>(`${projectPath}/sourcing-decisions`),
-  ])
-  if (load !== latestLoad) return
-  if (stationsResult.status === 'fulfilled' && Array.isArray(stationsResult.value?.workTypes)) {
-    workStations.value = stationsResult.value
-  } else if (stationsResult.status === 'fulfilled') {
-    workStations.value = null
-    stationsError.value = t('groupIndustry.startupChoices.unexpectedAnswer')
-  } else {
-    workStations.value = null
-    stationsError.value = stationsResult.reason instanceof Error ? stationsResult.reason.message : t('groupIndustry.startupChoices.loadFailed')
+  let reads: PlanReads | null = null
+  let readFailure: string | null = null
+  try {
+    reads = await readPlanParts(props.projectId, SETUP_PLAN_PARTS)
+  } catch (e) {
+    readFailure = e instanceof Error ? e.message : t('groupIndustry.startupChoices.loadFailed')
   }
-  if (sourcingResult.status === 'fulfilled' && Array.isArray(sourcingResult.value?.rows)) {
-    decisions.value = sourcingResult.value
-  } else if (sourcingResult.status === 'fulfilled') {
-    decisions.value = null
-    sourcingError.value = t('groupIndustry.startupChoices.unexpectedAnswer')
+  if (load !== latestLoad) return
+  const stationsRead = reads?.workStations
+  if (Array.isArray(stationsRead?.workTypes)) {
+    workStations.value = stationsRead
+  } else {
+    workStations.value = null
+    stationsError.value = readFailure ?? reads?.errors?.workStations ?? t('groupIndustry.startupChoices.unexpectedAnswer')
+  }
+  const sourcingRead = reads?.sourcingDecisions
+  if (Array.isArray(sourcingRead?.rows)) {
+    decisions.value = sourcingRead
   } else {
     decisions.value = null
-    sourcingError.value = sourcingResult.reason instanceof Error ? sourcingResult.reason.message : t('groupIndustry.startupChoices.loadFailed')
+    sourcingError.value = readFailure ?? reads?.errors?.sourcingDecisions ?? t('groupIndustry.startupChoices.unexpectedAnswer')
   }
 }
 

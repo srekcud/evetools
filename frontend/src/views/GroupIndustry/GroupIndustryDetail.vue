@@ -18,6 +18,7 @@ import { useGroupCompanionStore } from '@/stores/group-industry/companion'
 import { useGroupPlaceActionsStore } from '@/stores/group-industry/placeActions'
 import { useGroupTransportLegsStore } from '@/stores/group-industry/transportLegs'
 import { useGroupStationQuantitiesStore } from '@/stores/group-industry/stationQuantities'
+import { readPlanParts, stationQuantitiesOf } from '@/stores/group-industry/planReads'
 import { useGroupSellForecastStore } from '@/stores/group-industry/sellForecast'
 import { useSyncStore } from '@/stores/sync'
 import type { SharedReadOptions } from '@/stores/group-industry/sharedInFlightReads'
@@ -331,12 +332,25 @@ function startSecondaryReads(): void {
 function readFlow(id: string, reads: FlowRead[]): Promise<void>[] {
   const wanted = new Set(reads)
   return [
-    ...(wanted.has('stationQuantities') ? [stationQuantitiesStore.fetchStationQuantities(id)] : []),
-    ...(wanted.has('transportLegs') && transportShown.value ? [transportLegsStore.fetchForProject(id)] : []),
+    ...readFlowStock(id, wanted),
     ...(wanted.has('placeActions') ? [placeActionsStore.fetchOfProject(id)] : []),
     ...(wanted.has('sales') ? [distributionStore.fetchSales(id)] : []),
     ...(wanted.has('distribution') ? [distributionStore.fetchDistribution(id)] : []),
     ...(cardDetail.value === null || reads.length === 0 ? [] : [cardDetail.value.refresh()]),
+  ]
+}
+
+function readFlowStock(id: string, wanted: Set<FlowRead>): Promise<void>[] {
+  if (wanted.has('stationQuantities') && project.value !== null && showsTransportSection(project.value.status)) {
+    const reads = readPlanParts(id, ['stationQuantities', 'transportLegs'])
+    return [
+      stationQuantitiesStore.fetchStationQuantities(id, () => stationQuantitiesOf(reads)),
+      transportLegsStore.readForProject(id, async () => (await reads).transportLegs),
+    ]
+  }
+  return [
+    ...(wanted.has('stationQuantities') ? [stationQuantitiesStore.fetchStationQuantities(id)] : []),
+    ...(wanted.has('transportLegs') && transportShown.value ? [transportLegsStore.fetchForProject(id)] : []),
   ]
 }
 
@@ -376,7 +390,7 @@ watch(projectId, id => {
 }, { immediate: true })
 
 watch(transportShown, (shown) => {
-  if (shown) void transportLegsStore.fetchForProject(projectId.value)
+  if (shown) void transportLegsStore.fetchIfUnread(projectId.value)
 })
 
 function toggleTransport(): void {

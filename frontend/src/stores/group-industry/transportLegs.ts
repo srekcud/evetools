@@ -13,10 +13,15 @@ export const useGroupTransportLegsStore = defineStore('group-transport-legs', ()
   const shareRead = createSharedInFlightReads()
 
   function fetchForProject(projectId: string): Promise<void> {
-    return shareRead(projectId, () => readForProject(projectId))
+    return shareRead(projectId, () => readForProject(projectId, () => apiRequest<ProjectTransportLegs>(`/industry/projects/${projectId}/transport-legs`)))
   }
 
-  async function readForProject(projectId: string): Promise<void> {
+  function fetchIfUnread(projectId: string): Promise<void> {
+    const alreadyRead = openedProjectId.value === projectId && (legs.value !== null || loading.value || error.value !== null)
+    return alreadyRead ? Promise.resolve() : fetchForProject(projectId)
+  }
+
+  async function readForProject(projectId: string, readLegs: () => Promise<ProjectTransportLegs | null>): Promise<void> {
     if (openedProjectId.value !== projectId) {
       openedProjectId.value = projectId
       legs.value = null
@@ -25,7 +30,7 @@ export const useGroupTransportLegsStore = defineStore('group-transport-legs', ()
     loading.value = true
     error.value = null
     try {
-      const read = await apiRequest<ProjectTransportLegs>(`/industry/projects/${projectId}/transport-legs`)
+      const read = await readLegs()
       if (request === latestRequest) legs.value = read
     } catch (failure) {
       if (request === latestRequest) {
@@ -37,5 +42,5 @@ export const useGroupTransportLegsStore = defineStore('group-transport-legs', ()
     }
   }
 
-  return { legs, loading, error, fetchForProject }
+  return { legs, loading, error, fetchForProject, fetchIfUnread, readForProject }
 })
