@@ -213,6 +213,10 @@ export function usePveExpenseScanning(
       const hasNothingToShow = allSales.length === 0
         && lootSalesData.corporationProjectErrors.length === 0
         && lootSalesData.charactersToReconnect.length === 0
+        && lootSalesData.readFailures.length === 0
+        && lootContractsData.readFailures.length === 0
+        && !lootSalesData.rateLimited
+        && !lootContractsData.rateLimited
       if (lootSalesData.noLootTypesConfigured && hasNothingToShow) {
         onOpenLootConfig()
         return
@@ -227,6 +231,8 @@ export function usePveExpenseScanning(
         charactersToReconnect: lootSalesData.charactersToReconnect,
         corporationProjectErrors: lootSalesData.corporationProjectErrors,
         noLootTypesConfigured: lootSalesData.noLootTypesConfigured,
+        readFailures: [...lootSalesData.readFailures, ...lootContractsData.readFailures],
+        rateLimited: lootSalesData.rateLimited || lootContractsData.rateLimited,
         detectedSales: allSales
       }
       showLootScanResults.value = true

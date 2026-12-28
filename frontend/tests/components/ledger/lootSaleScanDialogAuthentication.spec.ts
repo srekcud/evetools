@@ -27,6 +27,8 @@ function scanResult(overrides: Partial<LootSaleScanResult>): LootSaleScanResult 
     charactersToReconnect: [],
     corporationProjectErrors: [],
     noLootTypesConfigured: false,
+    readFailures: [],
+    rateLimited: false,
     ...overrides,
   }
 }

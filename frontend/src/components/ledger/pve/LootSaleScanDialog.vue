@@ -3,6 +3,7 @@ import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
 import LootSaleActions from '@/components/ledger/pve/LootSaleActions.vue'
+import ScanReadFailuresNotice from '@/components/ledger/pve/ScanReadFailuresNotice.vue'
 import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
 import type { CorporationProjectError, LootSaleScanResult, DetectedLootSale } from '@/types/pve'
@@ -115,6 +116,8 @@ const { getTypeIconUrl, onImageError } = useEveImages()
         {{ t('pve.reconnectCharactersLink') }}
       </RouterLink>
     </div>
+
+    <ScanReadFailuresNotice :read-failures="scanResults.readFailures" :rate-limited="scanResults.rateLimited" />
 
     <div v-if="scanResults.detectedSales.length > 0" class="flex-1 overflow-y-auto p-6">
       <!-- Sales list -->
