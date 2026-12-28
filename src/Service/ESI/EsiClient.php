@@ -597,7 +597,9 @@ class EsiClient
 
     private function errorLimitWaitSeconds(): int
     {
-        return max($this->errorLimitReset, 1);
+        $remainingWindow = $this->errorLimitReset - ($this->nowSeconds() - $this->errorLimitObservedAt);
+
+        return max((int) ceil($remainingWindow), 1);
     }
 
     private function conditionalGet(string $endpoint, ?EveToken $token, string $etag): ResponseInterface
