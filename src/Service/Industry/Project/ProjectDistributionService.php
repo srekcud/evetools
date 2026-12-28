@@ -7,6 +7,7 @@ namespace App\Service\Industry\Project;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectSale;
+use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
 use App\Enum\SaleChannel;
 use App\Repository\IndustryProjectContributionRepository;
@@ -29,7 +30,30 @@ class ProjectDistributionService
 
     public function calculateDistribution(IndustryProject $project): DistributionResult
     {
-        $sales = $this->saleRepository->findBy(['project' => $project]);
+        return $this->distributionOf(
+            $project,
+            $this->saleRepository->findBy(['project' => $project]),
+            fn (): array => $this->contributionRepository->findApprovedByProject($project),
+        );
+    }
+
+    public function calculateDistributionFromLoadedCollections(IndustryProject $project): DistributionResult
+    {
+        return $this->distributionOf(
+            $project,
+            array_values($project->getSales()->toArray()),
+            static fn (): array => array_values($project->getContributions()->filter(
+                static fn (IndustryProjectContribution $contribution): bool => $contribution->getStatus() === ContributionStatus::Approved,
+            )->toArray()),
+        );
+    }
+
+    /**
+     * @param list<IndustryProjectSale>                      $sales
+     * @param \Closure(): array<IndustryProjectContribution> $readApprovedContributions
+     */
+    private function distributionOf(IndustryProject $project, array $sales, \Closure $readApprovedContributions): DistributionResult
+    {
         $marketRevenue = $this->revenueOfChannel($sales, SaleChannel::Market);
         $contractRevenue = $this->revenueOfChannel($sales, SaleChannel::Contract);
         $totalRevenue = $marketRevenue + $contractRevenue;
@@ -42,7 +66,7 @@ class ProjectDistributionService
         $contractFees = $this->contractFeesOf($sales);
         $netRevenue = $brokerFee === null || $salesTax === null || $contractFees === null ? null : $totalRevenue - $brokerFee - $salesTax - $contractFees;
 
-        $approvedContributions = $this->contributionRepository->findApprovedByProject($project);
+        $approvedContributions = $readApprovedContributions();
         $unclaimedStockLines = $this->unclaimedStockLines?->of($project) ?? [];
         $committedCost = $this->sumOfValues(...$approvedContributions);
         $totalProjectCost = $unclaimedStockLines === [] ? $committedCost : null;

@@ -11,21 +11,29 @@ use App\Entity\Character;
 use App\Entity\User;
 use App\Repository\CachedCharacterSkillRepository;
 use App\Repository\CachedCharacterStandingRepository;
+use App\Service\Memory\ReadScopeMemory;
 
 class SellerSalesFeesResolver
 {
     private const string NPC_CORPORATION_TYPE = 'npc_corp';
     private const string FACTION_TYPE = 'faction';
     private const float NEUTRAL_STANDING = 0.0;
+    private const string SELLER_FEES = 'seller-sales-fees';
 
     public function __construct(
         private readonly CachedCharacterSkillRepository $skillRepository,
         private readonly CachedCharacterStandingRepository $standingRepository,
         private readonly SalesFeeCalculator $calculator,
+        private readonly ReadScopeMemory $memory = new ReadScopeMemory(),
     ) {
     }
 
     public function forUser(User $user): ?SalesFees
+    {
+        return $this->memory->remember(self::SELLER_FEES, spl_object_id($user), fn (): ?SalesFees => $this->readFeesOf($user));
+    }
+
+    private function readFeesOf(User $user): ?SalesFees
     {
         $seller = $user->getMainCharacter();
         if ($seller === null || $seller->getStandingsSyncedAt() === null) {
