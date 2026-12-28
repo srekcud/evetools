@@ -223,6 +223,11 @@
   }
 }
 
+@utility deferred-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 3.5rem;
+}
+
 @utility eve-card {
   @apply bg-slate-900 border border-slate-800 rounded-lg;
 }
