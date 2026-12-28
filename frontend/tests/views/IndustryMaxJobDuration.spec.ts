@@ -115,6 +115,12 @@ describe('Industry config panel max job duration', () => {
     expect(shownDays(wrapper)).toBe('0.5')
   })
 
+  it('shows a stored value with more than one decimal as stored', async () => {
+    storedDays = 0.75
+
+    expect(shownDays(await mountWithConfigPanelOpen())).toBe('0.75')
+  })
+
   it('keeps the value through a reload of the page', async () => {
     await enterMaxJobDuration(await mountWithConfigPanelOpen(), String(ENTERED_MAX_JOB_DURATION_DAYS))
     setActivePinia(createPinia())

@@ -30,7 +30,11 @@ function toggleSection(section: IndustryConfigSection): void {
 }
 
 const maxJobDurationFailed = ref(false)
-const shownMaxJobDuration = computed(() => structuresStore.userSettings?.maxJobDurationDays.toFixed(1) ?? '')
+const shownMaxJobDuration = computed(() => {
+  const days = structuresStore.userSettings?.maxJobDurationDays
+  if (days === undefined) return ''
+  return Number.isInteger(days * 10) ? days.toFixed(1) : String(days)
+})
 
 onMounted(() => structuresStore.fetchUserSettings())
 
