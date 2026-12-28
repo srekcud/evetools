@@ -13,6 +13,7 @@ use App\Service\ESI\CharacterService;
 use App\Service\ESI\CorporationDirectorAccess;
 use App\Service\ESI\CorporationRoleReader;
 use App\Service\ESI\EsiClient;
+use App\Service\Memory\ReadScopeMemory;
 use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
@@ -59,7 +60,7 @@ trait BuildsCorporationDirectorAccess
         return $character;
     }
 
-    private function corporationDirectorAccess(): CorporationDirectorAccess
+    private function corporationDirectorAccess(?ReadScopeMemory $readScopeMemory = null): CorporationDirectorAccess
     {
         $esiClient = $this->createStub(EsiClient::class);
         $esiClient->method('get')->willReturnCallback(function (string $endpoint): array {
@@ -77,6 +78,7 @@ trait BuildsCorporationDirectorAccess
         return new CorporationDirectorAccess(
             $characterRepository,
             new CorporationRoleReader(new CharacterService($esiClient), new ArrayAdapter(), new NullLogger()),
+            $readScopeMemory ?? new ReadScopeMemory(),
         );
     }
 }

@@ -73,6 +73,7 @@ use App\Service\Industry\Project\LineReservationService;
 use App\Service\Industry\Project\ProjectDistributionService;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Notification\NotificationDispatcher;
+use App\Service\Memory\ReadScopeMemory;
 use App\State\Provider\Assets\CorpAssetVisibilityProvider;
 use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectSaleCollectionProvider;
@@ -1063,6 +1064,7 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
             new CorporationDirectorAccess(
                 self::getContainer()->get(CharacterRepository::class),
                 new CorporationRoleReader($this->createStub(CharacterService::class), new ArrayAdapter(), new NullLogger()),
+                new ReadScopeMemory(),
             ),
             self::getContainer()->get(UserRepository::class),
         );
