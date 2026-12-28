@@ -30,6 +30,7 @@ final class WorkerMemoryResetTest extends TestCase
         'App\\Industry\\Application\\StructureCostMemory' => 'built with new for one calculation, never shared',
         'App\\Industry\\Application\\SourcingValuation' => 'built with new for one valuation, never shared',
         'App\\Service\\Pve\\CorpProjectAccountedQuantities' => 'built with new for one read, never shared',
+        'App\\Service\\Pve\\ScanReadFailures' => 'built with new for one scan, never shared',
         'App\\Service\\Industry\\Project\\AssetStations' => 'built with new for one read, never shared',
         'App\\Service\\Industry\\Project\\BlueprintStationNeeds' => 'built with new for one read, never shared',
         'App\\Service\\Industry\\Project\\Blueprint\\BlueprintStationLocator' => 'built with new for one read, never shared',
