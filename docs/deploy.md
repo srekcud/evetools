@@ -135,7 +135,7 @@ Le hub est celui de FrankenPHP (`frankenphp/Caddyfile`), protocole Mercure 1.0.
 Le conteneur `app` sert PHP en mode worker (`frankenphp/Caddyfile`, bloc `php_server { worker { … } }`) : le noyau Symfony démarre une fois par thread, 8 workers sur `public/index.php`, un thread simple (`num_threads 1`). Le runtime natif de `symfony/runtime` gère la boucle, aucune dépendance ajoutée.
 
 - `FRANKENPHP_LOOP_MAX 500` : chaque worker relance son script après 500 requêtes, ce qui borne la mémoire retenue. `max_requests` de FrankenPHP (expérimental) n'est pas utilisé.
-- `memory_limit` (512 Mo, image de base) s'applique par requête ; la limite du conteneur est celle de `docker-compose.prod.yml`. Hors requêtes lourdes, la mémoire du conteneur tourne autour de 110 Mo au repos.
+- `memory_limit` (512 Mo, image de base) s'applique par requête ; la limite du conteneur est celle de `docker-compose.prod.yml`. Mesures locales : environ 110 Mo avec 8 workers sur une route publique, 378 Mo avec 4 workers après environ 800 lectures de projet (#1868).
 - Un service qui garde un état entre deux requêtes (mémo, cache en mémoire) implémente `ResetInterface` (étiquette `kernel.reset`) ; `tests/Unit/Architecture/WorkerMemoryResetTest.php` échoue pour toute classe à état qui n'est ni remise à zéro ni justifiée dans sa liste.
 - Avant chaque requête d'un worker, `WorkerDatabaseConnectionKeeper` fait un `SELECT 1` : une connexion fermée par le serveur (redémarrage de PostgreSQL au déploiement) est rouverte sans faire échouer la requête.
 - Vérification locale de l'image : `tests/infra/verify-worker-mode.sh` (démarrage à froid, limite de boucle, reconnexion).
