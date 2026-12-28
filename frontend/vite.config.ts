@@ -3,6 +3,8 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { resolve } from 'path'
 
+const DEFAULT_TEST_WORKERS = 4
+
 export default defineConfig({
   plugins: [vue()],
   resolve: {
@@ -16,6 +18,7 @@ export default defineConfig({
       happyDOM: { settings: { enableIframePageLoading: true } },
     },
     globals: true,
+    maxWorkers: Number(process.env.VITEST_MAX_WORKERS ?? DEFAULT_TEST_WORKERS),
     include: ['tests/**/*.spec.ts'],
     setupFiles: ['tests/setup/clearBrowserStorage.ts', 'tests/setup/blockRealNetwork.ts'],
   },
