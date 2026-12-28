@@ -56,6 +56,24 @@ final class UserPlanetarySettingsTest extends IntegrationTestCase
             ['column_name' => 'planetary_excluded_type_ids', 'data_type' => 'json', 'is_nullable' => 'NO'],
             ['column_name' => 'planetary_home_location_id', 'data_type' => 'bigint', 'is_nullable' => 'YES'],
             ['column_name' => 'planetary_home_location_name', 'data_type' => 'character varying', 'is_nullable' => 'YES'],
+            ['column_name' => 'planetary_supply_days', 'data_type' => 'double precision', 'is_nullable' => 'NO'],
+            ['column_name' => 'planetary_supply_optimized', 'data_type' => 'boolean', 'is_nullable' => 'NO'],
+            ['column_name' => 'planetary_supply_rounding_step', 'data_type' => 'smallint', 'is_nullable' => 'NO'],
         ], $columns);
+    }
+
+    #[Group('issue-1875')]
+    public function testANewUserHasFourDaysNoRoundingAndOptimizeOffAndTheRefillSurvivesAReload(): void
+    {
+        $fresh = $this->createUser();
+        $changed = $this->createUser()->setPlanetarySupplyRefill(2.5, 1000, true);
+        [$freshId, $changedId] = [$fresh->getId(), $changed->getId()];
+        $this->flushAndClear();
+
+        $reloadedFresh = $this->em->find(User::class, $freshId);
+        $reloadedChanged = $this->em->find(User::class, $changedId);
+
+        $this->assertSame([4.0, 0, false], [$reloadedFresh->getPlanetarySupplyDays(), $reloadedFresh->getPlanetarySupplyRoundingStep(), $reloadedFresh->isPlanetarySupplyOptimized()]);
+        $this->assertSame([2.5, 1000, true], [$reloadedChanged->getPlanetarySupplyDays(), $reloadedChanged->getPlanetarySupplyRoundingStep(), $reloadedChanged->isPlanetarySupplyOptimized()]);
     }
 }
