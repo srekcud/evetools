@@ -6,6 +6,7 @@ namespace App\Service\ESI;
 
 use App\Entity\EveToken;
 use App\Exception\EsiApiException;
+use App\Exception\EveAuthRequiredException;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
@@ -173,6 +174,48 @@ class EsiClient
     }
 
     /**
+     * @param list<array{endpoint: string, token: ?EveToken}> $requests
+     */
+    public function prefetch(array $requests): void
+    {
+        $missing = array_values(array_filter(
+            $requests,
+            fn (array $request): bool => !$this->esiCache->hasItem($this->getCacheKey($request['endpoint'], $request['token'])),
+        ));
+        if ($missing === []) {
+            return;
+        }
+
+        $this->throttleIfNeeded();
+        $this->waitForGroupBudget($this->rateLimitBudget->delayBeforeBatch(array_map(
+            static fn (array $request): array => ['endpoint' => $request['endpoint'], 'scope' => EsiRateLimitBudget::scopeOf($request['token'])],
+            $missing,
+        )));
+
+        $launched = [];
+        foreach ($missing as ['endpoint' => $endpoint, 'token' => $token]) {
+            $cacheKey = $this->getCacheKey($endpoint, $token);
+            $revalidationItem = $this->esiCache->getItem($this->getRevalidationCacheKey($cacheKey));
+            /** @var array{data: array<mixed>, etag: string}|null $stale */
+            $stale = $revalidationItem->isHit() ? $revalidationItem->get() : null;
+            try {
+                $response = $this->request('GET', $endpoint, $token, $stale === null ? [] : ['If-None-Match' => $stale['etag']], throttle: false);
+                $launched[] = [$cacheKey, $endpoint, $token, $stale, $response];
+            } catch (EveAuthRequiredException|EsiApiException|TransportExceptionInterface $e) {
+                $this->logFailedPrefetch($endpoint, $e);
+            }
+        }
+
+        foreach ($launched as [$cacheKey, $endpoint, $token, $stale, $response]) {
+            try {
+                $this->cachePrefetched($cacheKey, $endpoint, $token, $stale, $response);
+            } catch (DecodingExceptionInterface|TransportExceptionInterface $e) {
+                $this->logFailedPrefetch($endpoint, $e);
+            }
+        }
+    }
+
+    /**
      * Serves the cached copy until ESI's Expires, then revalidates it with the stored ETag.
      *
      * @return array<mixed>
@@ -311,6 +354,40 @@ class EsiClient
     public static function cacheTagForCharacter(Uuid $characterId): string
     {
         return 'esi_character_' . $characterId->toRfc4122();
+    }
+
+    /**
+     * @param array{data: array<mixed>, etag: string}|null $stale
+     */
+    private function cachePrefetched(string $cacheKey, string $endpoint, ?EveToken $token, ?array $stale, ResponseInterface $response): void
+    {
+        $statusCode = $response->getStatusCode();
+        if ($statusCode === 420 || $statusCode === 429) {
+            $this->retryDelaySeconds($response, $statusCode, $endpoint, $token);
+
+            return;
+        }
+
+        $this->processRateLimitHeaders($response, $endpoint, $token);
+        $headers = $this->responseHeaders($response);
+        if ($statusCode >= 200 && $statusCode < 300) {
+            $this->storeInCache($cacheKey, $this->getCacheTags($token), $response->toArray(), $headers['etag'][0] ?? null, $headers);
+
+            return;
+        }
+
+        $response->getContent(false);
+        if ($statusCode === 304 && $stale !== null) {
+            $this->storeInCache($cacheKey, $this->getCacheTags($token), $stale['data'], $stale['etag'], $headers);
+        }
+    }
+
+    private function logFailedPrefetch(string $endpoint, \Throwable $failure): void
+    {
+        $this->logger->warning('ESI prefetch of {endpoint} failed, left to the next read: {message}', [
+            'endpoint' => $endpoint,
+            'message' => $failure->getMessage(),
+        ]);
     }
 
     /**

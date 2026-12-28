@@ -10,6 +10,7 @@ use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Service\ESI\CharacterLocationReader;
+use App\Service\ESI\EsiClient;
 use App\Service\Industry\Project\Action\ActionPlace;
 use App\Service\Industry\Project\Action\CharacterPositions;
 use App\Service\Industry\Project\Action\PlacedAction;
@@ -103,7 +104,7 @@ final class UserActionReaderCountsTest extends TestCase
         return new UserActionReader(
             $this->createStub(IndustryProjectParticipantRepository::class),
             $sources,
-            new CharacterPositions($this->createStub(CharacterLocationReader::class)),
+            new CharacterPositions($this->createStub(CharacterLocationReader::class), $this->createStub(EsiClient::class)),
             new PlacedActionSorter(),
             new ReadScopeMemory(),
         );
