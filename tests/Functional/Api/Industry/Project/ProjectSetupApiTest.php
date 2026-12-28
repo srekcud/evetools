@@ -23,6 +23,7 @@ use Symfony\Component\Uid\Uuid;
 final class ProjectSetupApiTest extends WebTestCase
 {
     use BuildsIshtarGroupProject;
+    use HandlesPlanComputations;
     use SeedsIshtarBlueprintsAndTheProjectProduct;
     use SeedsJitaOrderBooksAndCostIndices;
 
@@ -55,7 +56,8 @@ final class ProjectSetupApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(200);
         $setup = $this->responseJson();
-        self::assertSame([$this->ishtarBatch->getId()->toRfc4122(), false, 2], [$setup['id'], $setup['bomRebuilt'], $setup['marketsApplied']]);
+        self::assertSame([$this->ishtarBatch->getId()->toRfc4122(), false, 2, 'ready'], [$setup['id'], $setup['bomRebuilt'], $setup['marketsApplied'], $setup['planStatus']]);
+        self::assertSame([], $this->sentPlanMessages());
         self::assertSame(
             ['structure', 'jita', null, null],
             [$this->storedMarketOf($this->morphiteLine), $this->storedMarketOf($this->tritaniumLine), $this->storedMarketOf($this->nocxiumLine), $this->storedMarketOf($this->hecateTritaniumLine)],
@@ -72,7 +74,8 @@ final class ProjectSetupApiTest extends WebTestCase
         self::assertSame([[], null], [$this->ishtarBatch->getBlacklistTypeIds(), $this->storedMarketOf($this->morphiteLine)]);
     }
 
-    public function testSwitchOfAComponentToBuyAndTheMarketOfItsNewMaterialLineAreSavedByOneCall(): void
+    #[Group('issue-1572')]
+    public function testSwitchOfAComponentToBuyAndTheMarketOfItsNewMaterialLineAreSavedByThePlanComputation(): void
     {
         $this->em->remove($this->memberRamJobInstall);
         $this->em->flush();
@@ -81,8 +84,12 @@ final class ProjectSetupApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(200);
         $setup = $this->responseJson();
-        self::assertSame([true, 1], [$setup['bomRebuilt'], $setup['marketsApplied']]);
-        $this->em->clear();
+        self::assertArrayHasKey('marketsApplied', $setup);
+        self::assertNull($setup['marketsApplied']);
+        self::assertSame([false, 'computing'], [$setup['bomRebuilt'], $setup['planStatus']]);
+        $messages = $this->sentPlanMessages();
+        self::assertCount(1, $messages);
+        $this->handlePlanComputation($messages[0]);
         self::assertSame([self::RAM_STARSHIP_TECH_TYPE_ID], $this->em->find($this->ishtarBatch::class, $this->ishtarBatch->getId())->getBlacklistTypeIds());
         self::assertSame('structure', $this->storedMarketOfType($this->ishtarBatch->getId()->toRfc4122(), self::RAM_STARSHIP_TECH_TYPE_ID));
     }

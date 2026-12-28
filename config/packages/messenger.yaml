@@ -30,6 +30,7 @@ framework:
             App\Message\SyncCorporationAssets: on_demand
             App\Message\TriggerAssetsSync: on_demand
             App\Message\TriggerCorporationAssetsSync: on_demand
+            App\Message\ComputeProjectPlan: on_demand
             App\Message\TriggerPlanetarySync: async
             App\Message\SyncPlanetaryColonies: async
             App\Message\SyncCharacterPlanetaryColonies: async

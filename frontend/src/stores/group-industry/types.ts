@@ -71,6 +71,8 @@ export type GroupProject = {
   private: boolean
   personalUse?: boolean
   solo?: boolean
+  planStatus?: 'ready' | 'computing' | 'failed'
+  planError?: string | null
   acceptsOutsideFavoriteSystem: boolean
   excludesInvention: boolean
   minimumOutsideSaving: number

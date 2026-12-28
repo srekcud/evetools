@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Industry\Project;
 
+use App\Exception\PlanComputationInProgress;
 use App\Entity\Character;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectJobMatch;
@@ -144,6 +145,10 @@ class IndustryProjectService
             throw new \RuntimeException('The BOM of a completed project cannot be rebuilt.');
         }
 
+        if ($project->isPlanComputing()) {
+            throw new PlanComputationInProgress();
+        }
+
         $stockByTypeId = $this->contributionRepository->findIntermediateStockByTypeId($project);
         $ownedBlueprints = $this->ownedBlueprintsOf($owner);
         $plannedProduction = $this->plannedProductionOf($project, $owner, $stockByTypeId, $ownedBlueprints);
@@ -212,6 +217,7 @@ class IndustryProjectService
         $this->addConsumedStockToTheLargestJobLines($plannedLines, $consumedStockByTypeId);
 
         $this->reconcileBomLines($project, [...$plannedLines, ...$coveredLines], $refuseToDropWorkedLines);
+        $project->markPlanReady();
     }
 
     /**

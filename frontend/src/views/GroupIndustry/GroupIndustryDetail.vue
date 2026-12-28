@@ -823,6 +823,7 @@ function applyShareLinkShortcut(): void {
         </div>
       </div>
 
+      <div data-testid="project-content" :inert="project.planStatus === 'computing'">
       <!-- Project Header (compact) -->
       <div class="bg-slate-900/80 rounded-xl border border-slate-800 p-5 mb-6">
         <div data-testid="project-header" class="flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -1347,6 +1348,7 @@ function applyShareLinkShortcut(): void {
             </div>
           </ProjectSection>
         </template>
+      </div>
       </div>
     </div>
 

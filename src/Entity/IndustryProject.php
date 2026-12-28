@@ -8,6 +8,7 @@ use App\Enum\ContributionStatus;
 use App\Enum\MineralPlan;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
+use App\Enum\PlanStatus;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -41,6 +42,16 @@ class IndustryProject
 
     #[ORM\Column(type: 'string', length: 20, enumType: ProjectStatus::class)]
     private ProjectStatus $status = ProjectStatus::Draft;
+
+    #[ORM\Column(type: 'string', length: 20, enumType: PlanStatus::class, options: ['default' => PlanStatus::Ready->value])]
+    private PlanStatus $planStatus = PlanStatus::Ready;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $planError = null;
+
+    /** @var array{requestId: string, workStations: array<string, array{structureId: string, recommendedStructureId: string|null}>, blacklistTypeIds: int[], markets: array<int|string, string>}|null */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $pendingPlan = null;
 
     #[ORM\Column(type: 'string', length: 10, unique: true)]
     private string $shortLinkCode;
@@ -382,6 +393,75 @@ class IndustryProject
     public function setName(?string $name): static
     {
         $this->name = $name;
+        return $this;
+    }
+
+    public function getPlanStatus(): PlanStatus
+    {
+        return $this->planStatus;
+    }
+
+    public function getPlanError(): ?string
+    {
+        return $this->planError;
+    }
+
+    public function isPlanComputing(): bool
+    {
+        return PlanStatus::Computing === $this->planStatus;
+    }
+
+    public function isAwaitingPlanComputation(string $requestId): bool
+    {
+        return $this->isPlanComputing() && ($this->pendingPlan['requestId'] ?? null) === $requestId;
+    }
+
+    /**
+     * @return array<int|string, string>
+     */
+    public function getPendingPlanMarkets(): array
+    {
+        return $this->pendingPlan['markets'] ?? [];
+    }
+
+    /**
+     * @param array<string, array{structureId: string, recommendedStructureId: string|null}> $previousStations
+     * @param int[] $previousBlacklistTypeIds
+     * @param array<int|string, string> $markets
+     */
+    public function requestPlanComputation(string $requestId, array $previousStations, array $previousBlacklistTypeIds, array $markets): static
+    {
+        $pending = $this->pendingPlan ?? ['workStations' => $previousStations, 'blacklistTypeIds' => $previousBlacklistTypeIds, 'markets' => []];
+        $this->pendingPlan = [
+            'requestId' => $requestId,
+            'workStations' => $pending['workStations'],
+            'blacklistTypeIds' => $pending['blacklistTypeIds'],
+            'markets' => array_replace($pending['markets'], $markets),
+        ];
+        $this->planStatus = PlanStatus::Computing;
+        $this->planError = null;
+
+        return $this;
+    }
+
+    public function markPlanReady(): static
+    {
+        $this->planStatus = PlanStatus::Ready;
+        $this->planError = null;
+        $this->pendingPlan = null;
+
+        return $this;
+    }
+
+    public function failPlanComputation(?string $error): static
+    {
+        $pending = $this->pendingPlan ?? throw new \LogicException('A project without a pending plan computation cannot fail it.');
+        $this->setWorkStations($pending['workStations']);
+        $this->setBlacklistTypeIds($pending['blacklistTypeIds']);
+        $this->planStatus = PlanStatus::Failed;
+        $this->planError = $error;
+        $this->pendingPlan = null;
+
         return $this;
     }
 
