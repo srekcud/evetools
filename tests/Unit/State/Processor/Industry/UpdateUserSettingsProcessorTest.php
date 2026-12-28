@@ -56,6 +56,29 @@ final class UpdateUserSettingsProcessorTest extends TestCase
         self::assertSame(0.0, $this->settings->getExportCostPerM3());
     }
 
+    #[Group('issue-1905')]
+    public function testTheMaxJobDurationIsStoredAndReturned(): void
+    {
+        $input = new UpdateUserSettingsInput();
+        $input->maxJobDurationDays = 3.5;
+
+        $resource = $this->patch($input);
+
+        self::assertSame([3.5, 3.5], [$this->settings->getMaxJobDurationDays(), $resource->maxJobDurationDays]);
+    }
+
+    #[Group('issue-1905')]
+    public function testAPatchWithoutMaxJobDurationKeepsTheStoredOne(): void
+    {
+        $this->settings->setMaxJobDurationDays(7.0);
+        $input = new UpdateUserSettingsInput();
+        $input->exportCostPerM3 = 640.0;
+
+        $this->patch($input);
+
+        self::assertSame(7.0, $this->settings->getMaxJobDurationDays());
+    }
+
     public function testSettingsAbsentFromThePatchAreUnchanged(): void
     {
         $input = new UpdateUserSettingsInput();
@@ -92,6 +115,7 @@ final class UpdateUserSettingsProcessorTest extends TestCase
                 'courierHubSolarSystemId' => self::DEFAULT_HUB_SYSTEM_ID,
                 'courierHubSolarSystemName' => 'C-J6MT',
                 'jumpBridgeCostPerM3' => 0.0,
+                'maxJobDurationDays' => 2.0,
             ],
             get_object_vars($resource),
         );

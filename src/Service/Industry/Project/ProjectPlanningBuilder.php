@@ -7,15 +7,12 @@ namespace App\Service\Industry\Project;
 use App\Entity\CachedCharacterSkill;
 use App\Entity\CachedIndustryJob;
 use App\Industry\Domain\ActivityKind;
-use App\Industry\Domain\JobDuration;
 use App\Industry\Domain\ProductionSchedule;
 use App\Industry\Domain\Runs;
 use App\Industry\Domain\Schedule;
 use App\Industry\Domain\ScheduledJob;
 use App\Industry\Domain\ScheduleJob;
 use App\Industry\Domain\ScheduleWorker;
-use App\Industry\Domain\SkillTimeModifier;
-use App\Industry\Domain\TimeEfficiency;
 
 final readonly class ProjectPlanningBuilder
 {
@@ -25,8 +22,6 @@ final readonly class ProjectPlanningBuilder
 
     private const string REAL_DONE = 'done';
     private const string REAL_ACTIVE = 'active';
-
-    private const int UNTRAINED_LEVEL = 0;
 
     private const array STATUSES_IN_PROGRESS = [
         CachedIndustryJob::STATUS_ACTIVE,
@@ -131,7 +126,7 @@ final readonly class ProjectPlanningBuilder
      */
     private function durationsByWorkerOf(PlanningLine $line, array $characters): ?array
     {
-        if (null === $line->baseTimeSeconds || (self::ACTIVITY_COPY !== $line->activity && null === $line->teLevel)) {
+        if (!$line->hasKnownDuration()) {
             return null;
         }
 
@@ -141,55 +136,10 @@ final readonly class ProjectPlanningBuilder
             if (null === $character->skillLevels) {
                 continue;
             }
-            $durations[$character->name] = $this->durationOf($line, $runs, $character->skillLevels)->seconds;
+            $durations[$character->name] = $line->durationOf($runs, $character->skillLevels)->seconds;
         }
 
         return $durations;
-    }
-
-    /**
-     * @param array<int, int> $skillLevels
-     */
-    private function durationOf(PlanningLine $line, Runs $runs, array $skillLevels): JobDuration
-    {
-        $baseTimeSeconds = $line->baseTimeSeconds ?? throw new \LogicException('A line without base time has no duration.');
-
-        return match ($line->activity) {
-            self::ACTIVITY_REACTION => JobDuration::forReactionJob(
-                $baseTimeSeconds,
-                $runs,
-                SkillTimeModifier::forReaction(self::levelOf($skillLevels, CachedCharacterSkill::SKILL_REACTIONS))->times($line->structureTimeModifier),
-            ),
-            self::ACTIVITY_COPY => JobDuration::forCopyJob(
-                $baseTimeSeconds,
-                $runs,
-                SkillTimeModifier::forCopy(
-                    self::levelOf($skillLevels, CachedCharacterSkill::SKILL_SCIENCE),
-                    self::levelOf($skillLevels, CachedCharacterSkill::SKILL_ADVANCED_INDUSTRY),
-                )->times($line->structureTimeModifier),
-            ),
-            default => JobDuration::forManufacturingJob(
-                $baseTimeSeconds,
-                $runs,
-                new TimeEfficiency($line->teLevel ?? throw new \LogicException('A manufacturing line without TE level has no duration.')),
-                SkillTimeModifier::forManufacturing(
-                    self::levelOf($skillLevels, CachedCharacterSkill::SKILL_INDUSTRY),
-                    self::levelOf($skillLevels, CachedCharacterSkill::SKILL_ADVANCED_INDUSTRY),
-                    array_map(
-                        static fn (int $skillId): int => self::levelOf($skillLevels, $skillId),
-                        $line->scienceSkillIds,
-                    ),
-                )->times($line->structureTimeModifier),
-            ),
-        };
-    }
-
-    /**
-     * @param array<int, int> $skillLevels
-     */
-    private static function levelOf(array $skillLevels, int $skillId): int
-    {
-        return \array_key_exists($skillId, $skillLevels) ? $skillLevels[$skillId] : self::UNTRAINED_LEVEL;
     }
 
     /**
@@ -469,9 +419,9 @@ final readonly class ProjectPlanningBuilder
         }
 
         return [
-            'industry' => self::levelOf($character->skillLevels, CachedCharacterSkill::SKILL_INDUSTRY),
-            'advancedIndustry' => self::levelOf($character->skillLevels, CachedCharacterSkill::SKILL_ADVANCED_INDUSTRY),
-            'reactions' => self::levelOf($character->skillLevels, CachedCharacterSkill::SKILL_REACTIONS),
+            'industry' => PlanningLine::levelOf($character->skillLevels, CachedCharacterSkill::SKILL_INDUSTRY),
+            'advancedIndustry' => PlanningLine::levelOf($character->skillLevels, CachedCharacterSkill::SKILL_ADVANCED_INDUSTRY),
+            'reactions' => PlanningLine::levelOf($character->skillLevels, CachedCharacterSkill::SKILL_REACTIONS),
         ];
     }
 

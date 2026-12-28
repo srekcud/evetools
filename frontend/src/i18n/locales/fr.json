@@ -2264,6 +2264,7 @@
     "config": {
       "maxJobDuration": "Durée max des jobs",
       "maxJobDurationHint": "Les jobs dépassant cette durée seront découpés automatiquement",
+      "maxJobDurationError": "Échec de l'enregistrement de la durée max des jobs.",
       "feesTitle": "Coût d'export",
       "exportCost": "Coût d'export (ISK/m³)",
       "jumpBridgeCost": "Tarif du pont (ISK/m³)",

@@ -26,6 +26,7 @@ const USER_SETTINGS: UserSettings = {
   courierHubSolarSystemId: 30_000_772,
   courierHubSolarSystemName: 'C-J6MT',
   jumpBridgeCostPerM3: 50,
+  maxJobDurationDays: 2,
 }
 
 const HERON_MARGIN: ProfitMarginResult = {

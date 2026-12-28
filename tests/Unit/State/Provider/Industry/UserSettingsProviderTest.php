@@ -39,6 +39,7 @@ final class UserSettingsProviderTest extends TestCase
                 'courierHubSolarSystemId' => self::DEFAULT_HUB_SYSTEM_ID,
                 'courierHubSolarSystemName' => 'C-J6MT',
                 'jumpBridgeCostPerM3' => 0.0,
+                'maxJobDurationDays' => 2.0,
             ],
             get_object_vars($resource),
         );

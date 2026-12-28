@@ -7,7 +7,6 @@ import BlacklistConfig from '@/components/industry/BlacklistConfig.vue'
 import FeesConfig from '@/components/industry/FeesConfig.vue'
 import SkillsConfig from '@/components/industry/SkillsConfig.vue'
 import StructureConfig from '@/components/industry/StructureConfig.vue'
-import { useProjectsStore } from '@/stores/industry/projects'
 import { callsTo, mountSettingsAt, stubBackend, type BackendCall } from './settingsHarness'
 import { present } from '../../present'
 
@@ -27,7 +26,8 @@ const PERIMETER_STRUCTURE = { id: 1_035_466_617_946, name: 'Perimeter - Tranquil
 const JITA_STRUCTURE = { id: 60_003_760, name: 'Jita IV - Moon 4 - Caldari Navy Assembly Plant' }
 const KEEPSTAR_RESULT = { locationId: 1_040_000_000_001, locationName: 'Keepstar Alpha - Amamake', solarSystemName: 'Amamake' }
 const ENTERED_MAX_JOB_DURATION_DAYS = 3.5
-const MINIMUM_MAX_JOB_DURATION_DAYS = 0.5
+const STORED_MAX_JOB_DURATION_DAYS = 2
+const INDUSTRY_SETTINGS_URL = '/api/industry/settings'
 
 const miningProfile = {
   market: 'jita',
@@ -103,15 +103,18 @@ describe('Settings market section', () => {
 })
 
 describe('Settings industry section', () => {
-  it('shows the max job duration and the four configurations, and writes the duration to the industry projects store', async () => {
-    stubBackend({})
+  it('shows the max job duration and the four configurations, and saves the duration to the industry settings', async () => {
+    const calls = stubBackend({
+      [`GET ${INDUSTRY_SETTINGS_URL}`]: { maxJobDurationDays: STORED_MAX_JOB_DURATION_DAYS },
+      [`PATCH ${INDUSTRY_SETTINGS_URL}`]: { maxJobDurationDays: ENTERED_MAX_JOB_DURATION_DAYS },
+    })
     const { wrapper } = await mountSettingsAt('/settings/industry', {
       stubs: { FeesConfig: true, SkillsConfig: true, StructureConfig: true, BlacklistConfig: true },
     })
     const label = wrapper.findAll('label').find(candidate => candidate.text() === 'Max job duration')
     expect(label, 'label Max job duration').toBeDefined()
     const input = wrapper.get(`[id="${present(label).attributes('for')}"]`)
-    const store = useProjectsStore() as unknown as { defaultMaxJobDurationDays: number }
+    const shownBefore = (input.element as HTMLInputElement).value
     const shownConfigurations = [wrapper.findComponent(FeesConfig).exists()]
     for (const [header, configuration] of [['Skills', SkillsConfig], ['Structures', StructureConfig], ['Blacklist', BlacklistConfig]] as const) {
       await buttonWithText(wrapper, header).trigger('click')
@@ -119,14 +122,11 @@ describe('Settings industry section', () => {
     }
 
     await input.setValue(String(ENTERED_MAX_JOB_DURATION_DAYS))
-    await input.trigger('change')
-    const afterEntering = store.defaultMaxJobDurationDays
-    await input.setValue('0.1')
-    await input.trigger('change')
+    await flushPromises()
 
-    expect((input.element as HTMLInputElement).value).toBe('0.5')
+    expect([shownBefore, (input.element as HTMLInputElement).value]).toEqual(['2.0', '3.5'])
     expect(shownConfigurations).toEqual([true, true, true, true])
-    expect([afterEntering, store.defaultMaxJobDurationDays]).toEqual([ENTERED_MAX_JOB_DURATION_DAYS, MINIMUM_MAX_JOB_DURATION_DAYS])
+    expect(callsTo(calls, 'PATCH', INDUSTRY_SETTINGS_URL).map(call => call.body)).toEqual([{ maxJobDurationDays: ENTERED_MAX_JOB_DURATION_DAYS }])
   })
 })
 

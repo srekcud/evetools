@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\OpenApi\Model;
 use App\ApiResource\Input\Industry\UpdateUserSettingsInput;
 use App\Constant\EveConstants;
+use App\Entity\IndustryUserSettings;
 use App\State\Processor\Industry\UpdateUserSettingsProcessor;
 use App\State\Provider\Industry\UserSettingsProvider;
 
@@ -49,4 +50,6 @@ class UserSettingsResource
     public ?string $courierHubSolarSystemName = null;
 
     public float $jumpBridgeCostPerM3 = EveConstants::DEFAULT_JUMP_BRIDGE_COST_PER_M3;
+
+    public float $maxJobDurationDays = IndustryUserSettings::DEFAULT_MAX_JOB_DURATION_DAYS;
 }

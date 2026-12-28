@@ -16,6 +16,7 @@ final readonly class LaunchJobSplitter
     public function __construct(
         private IndustryBlueprintRepository $blueprints,
         private FreeJobSlots $freeSlots = new NoFreeJobSlots(),
+        private JobRunCaps $runCaps = new NoJobRunCaps(),
     ) {
     }
 
@@ -43,13 +44,26 @@ final readonly class LaunchJobSplitter
 
         $freeSlots = $this->freeSlots->of($project, $viewer);
 
-        $splits = [];
+        $maxRunsByLineId = [];
         foreach ($lines as $line) {
             $lineId = $line->getId()->toRfc4122();
             if (isset($maxRunsByProduct[$line->getTypeId()]) && $remainingRunsByLineId[$lineId] > 0) {
-                $category = IndustryProjectBomLine::ACTIVITY_REACTION === $line->getActivityType() ? 'reaction' : 'manufacturing';
-                $splits[$lineId] = JobSplit::of(new Runs($remainingRunsByLineId[$lineId]), new Runs($maxRunsByProduct[$line->getTypeId()]), $freeSlots[$category]);
+                $maxRunsByLineId[$lineId] = $maxRunsByProduct[$line->getTypeId()];
             }
+        }
+        $splittableLines = array_values(array_filter($lines, static fn (IndustryProjectBomLine $line): bool => isset($maxRunsByLineId[$line->getId()->toRfc4122()])));
+        $durationCaps = [] === $splittableLines ? [] : $this->runCaps->capsOf($project, $viewer, $splittableLines, $maxRunsByLineId, $freeSlots);
+
+        $splits = [];
+        foreach ($splittableLines as $line) {
+            $lineId = $line->getId()->toRfc4122();
+            $category = IndustryProjectBomLine::ACTIVITY_REACTION === $line->getActivityType() ? 'reaction' : 'manufacturing';
+            $splits[$lineId] = JobSplit::of(
+                new Runs($remainingRunsByLineId[$lineId]),
+                new Runs($maxRunsByLineId[$lineId]),
+                $freeSlots[$category],
+                $durationCaps[$lineId] ?? null,
+            );
         }
 
         return $splits;

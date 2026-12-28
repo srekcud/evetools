@@ -78,6 +78,10 @@ class UpdateUserSettingsProcessor implements ProcessorInterface
             $settings->setJumpBridgeCostPerM3($data->jumpBridgeCostPerM3);
         }
 
+        if ($data->maxJobDurationDays !== null) {
+            $settings->setMaxJobDurationDays($data->maxJobDurationDays);
+        }
+
         $this->entityManager->flush();
 
         // Build response
@@ -86,6 +90,7 @@ class UpdateUserSettingsProcessor implements ProcessorInterface
         $resource->favoriteReactionSystemId = $settings->getFavoriteReactionSystemId();
         $resource->exportCostPerM3 = $settings->getExportCostPerM3();
         $resource->courierHubSolarSystemId = $settings->getCourierHubSolarSystemId();
+        $resource->maxJobDurationDays = $settings->getMaxJobDurationDays();
         $resource->courierHubSolarSystemName = $this->solarSystemRepository->find($resource->courierHubSolarSystemId)?->getSolarSystemName();
         $resource->jumpBridgeCostPerM3 = $settings->getJumpBridgeCostPerM3();
 

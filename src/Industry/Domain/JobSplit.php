@@ -14,8 +14,9 @@ final class JobSplit
      *
      * @return list<array{characterName: string|null, runs: int, count: int}>
      */
-    public static function of(Runs $remaining, Runs $cap, array $freeSlotsByCharacterName): array
+    public static function of(Runs $remaining, Runs $cap, array $freeSlotsByCharacterName, ?Runs $durationCap = null): array
     {
+        $cap = null !== $durationCap && $durationCap->value < $cap->value ? $durationCap : $cap;
         $freeSlots = array_filter($freeSlotsByCharacterName, static fn (int $free): bool => $free > 0);
         $jobCount = max((int) ceil($remaining->value / $cap->value), min(array_sum($freeSlots), $remaining->value));
         $jobRuns = Runs::splitUnderCap($remaining, new Runs((int) ceil($remaining->value / $jobCount)));

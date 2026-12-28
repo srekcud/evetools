@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { computed, onMounted, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useProjectsStore } from '@/stores/industry/projects'
+import { useStructuresStore } from '@/stores/industry/structures'
 import BlacklistConfig from '@/components/industry/BlacklistConfig.vue'
 import StructureConfig from '@/components/industry/StructureConfig.vue'
 import SkillsConfig from '@/components/industry/SkillsConfig.vue'
@@ -11,6 +11,7 @@ export type IndustryConfigSection = 'fees' | 'skills' | 'structures' | 'blacklis
 
 const DEFAULT_EXPANDED_SECTION: IndustryConfigSection = 'fees'
 const FALLBACK_MAX_JOB_DURATION_DAYS = 2.0
+const MINIMUM_MAX_JOB_DURATION_DAYS = 0.5
 
 const CONFIG_SECTIONS: { id: IndustryConfigSection, labelKey: string }[] = [
   { id: 'fees', labelKey: 'industry.configTabs.fees' },
@@ -20,7 +21,7 @@ const CONFIG_SECTIONS: { id: IndustryConfigSection, labelKey: string }[] = [
 ]
 
 const { t } = useI18n()
-const store = useProjectsStore()
+const structuresStore = useStructuresStore()
 const maxJobDurationFieldId = useId()
 const expandedSection = defineModel<IndustryConfigSection | null>('expandedSection', { default: DEFAULT_EXPANDED_SECTION })
 
@@ -28,8 +29,21 @@ function toggleSection(section: IndustryConfigSection): void {
   expandedSection.value = expandedSection.value === section ? null : section
 }
 
-function onMaxJobDurationChange(event: Event): void {
-  store.setDefaultMaxJobDurationDays(parseFloat((event.target as HTMLInputElement).value) || FALLBACK_MAX_JOB_DURATION_DAYS)
+const maxJobDurationFailed = ref(false)
+const shownMaxJobDuration = computed(() => structuresStore.userSettings?.maxJobDurationDays.toFixed(1) ?? '')
+
+onMounted(() => structuresStore.fetchUserSettings())
+
+async function onMaxJobDurationChange(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement
+  const days = Math.max(parseFloat(input.value) || FALLBACK_MAX_JOB_DURATION_DAYS, MINIMUM_MAX_JOB_DURATION_DAYS)
+  maxJobDurationFailed.value = false
+  try {
+    await structuresStore.updateUserSettings({ maxJobDurationDays: days })
+  } catch {
+    maxJobDurationFailed.value = true
+  }
+  input.value = shownMaxJobDuration.value
 }
 </script>
 
@@ -40,7 +54,8 @@ function onMaxJobDurationChange(event: Event): void {
       <div class="flex items-center gap-3">
         <input
           :id="maxJobDurationFieldId"
-          :value="store.defaultMaxJobDurationDays.toFixed(1)"
+          :value="shownMaxJobDuration"
+          :disabled="!structuresStore.userSettings"
           @change="onMaxJobDurationChange"
           type="number"
           min="0.5"
@@ -49,6 +64,7 @@ function onMaxJobDurationChange(event: Event): void {
         />
         <p class="text-xs text-slate-500">{{ t('industry.config.maxJobDurationHint') }}</p>
       </div>
+      <p v-if="maxJobDurationFailed" role="alert" class="mt-1.5 text-xs text-red-400">{{ t('industry.config.maxJobDurationError') }}</p>
     </div>
 
     <div class="divide-y divide-slate-800">

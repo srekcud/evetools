@@ -43,6 +43,7 @@ class UserSettingsProvider implements ProviderInterface
             $resource->exportCostPerM3 = $settings->getExportCostPerM3();
             $resource->courierHubSolarSystemId = $settings->getCourierHubSolarSystemId();
             $resource->jumpBridgeCostPerM3 = $settings->getJumpBridgeCostPerM3();
+            $resource->maxJobDurationDays = $settings->getMaxJobDurationDays();
 
             if ($resource->favoriteManufacturingSystemId !== null) {
                 $system = $this->solarSystemRepository->find($resource->favoriteManufacturingSystemId);

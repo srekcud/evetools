@@ -36,6 +36,17 @@ final class LaunchJobSplitterTest extends TestCase
         self::assertSame([$reaction => [['characterName' => 'Bravo', 'runs' => 347, 'count' => 1], ['characterName' => 'Bravo', 'runs' => 346, 'count' => 1]]], $splits);
     }
 
+    #[Group('issue-1905')]
+    public function testLineIsSplitUnderTheDurationCapOfItsRuns(): void
+    {
+        [$project, $owner, $reaction] = $this->projectWithOneReactionLine();
+        $splitter = new LaunchJobSplitter($this->blueprints([self::ALLOY => 544]), new InMemoryFreeJobSlots([], ['Alpha' => 1]), new InMemoryJobRunCaps([$reaction => 48]));
+
+        $splits = $splitter->splitsOf($project, $owner, [$reaction => 100]);
+
+        self::assertSame([$reaction => [['characterName' => 'Alpha', 'runs' => 34, 'count' => 1], ['characterName' => null, 'runs' => 33, 'count' => 2]]], $splits);
+    }
+
     public function testLineWithoutKnownRunLimitHasNoSplit(): void
     {
         [$project, $owner, $reaction] = $this->projectWithOneReactionLine();

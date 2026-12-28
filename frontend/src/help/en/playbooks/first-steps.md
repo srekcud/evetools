@@ -53,7 +53,7 @@ Without a configured structure, Industry projects are computed with no structure
 
 The form, the import from the corporation or by ESI search, the security class, the rigs and the installation tax are detailed in [Configuring your industry structures](/help?page=playbooks/industry-structures). That guide also explains how a job's installation cost and a structure's bonus are calculated.
 
-The same panel holds the **Fees** (export cost in ISK/m³), **Skills** (step 5) and **Blacklist** sections, with **Max job duration** at the top.
+The same panel holds the **Fees** (export cost in ISK/m³), **Skills** (step 5) and **Blacklist** sections, with **Max job duration** at the top. That setting, stored with your account (2 days by default, 0.5 at least), drives how jobs are split at launch: each job proposed to you stays under it for your characters' skills and the planned structure. A single run longer than it stays a job of one run, and a line whose duration is unknown is split as before.
 
 Do not confuse it with **Market Structure**, under **Account** › **Settings** › **Market** section, which only compares prices against Jita. It plays no part in production bonuses.
 
