@@ -7,12 +7,14 @@ namespace App\Service\ESI;
 use App\Constant\EveConstants;
 use App\Enum\CorporationRoleStatus;
 use App\Repository\CharacterRepository;
+use App\Service\Memory\ReadScopeMemory;
 
 final readonly class CorporationDirectorAccess
 {
     public function __construct(
         private CharacterRepository $characterRepository,
         private CorporationRoleReader $corporationRoleReader,
+        private ReadScopeMemory $readScopeMemory,
     ) {
     }
 
@@ -20,6 +22,20 @@ final readonly class CorporationDirectorAccess
      * @param list<string> $scopes
      */
     public function isConnected(int $corporationId, array $scopes): bool
+    {
+        sort($scopes);
+
+        return $this->readScopeMemory->remember(
+            self::class,
+            $corporationId.' '.implode(' ', $scopes),
+            fn (): bool => $this->searchDirector($corporationId, $scopes),
+        );
+    }
+
+    /**
+     * @param list<string> $scopes
+     */
+    private function searchDirector(int $corporationId, array $scopes): bool
     {
         $lookup = $this->corporationRoleReader->findHolder(
             $corporationId,
