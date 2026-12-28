@@ -34,6 +34,7 @@ import {
   type LaunchpadRefill,
   type SupplyTierKey,
 } from '@/utils/planetarySupply'
+import { pinDesignatorOf } from '@/utils/planetaryPinDesignator'
 
 const ICON_SIZE = 32
 const ONE_DECIMAL = 1
@@ -318,7 +319,10 @@ watch(characterOptions, options => {
                     :data-launchpad-key="row.key"
                   >
                     <div class="truncate font-medium text-white" :title="planetLabel(row.planetName)">{{ planetLabel(row.planetName) }}</div>
-                    <div class="truncate text-xs font-normal text-slate-500" :title="row.launchpadTypeName ?? ''">{{ row.launchpadTypeName }}</div>
+                    <div class="flex items-baseline justify-end gap-1.5 text-xs font-normal text-slate-500">
+                      <span class="min-w-0 truncate" :title="row.launchpadTypeName ?? ''">{{ row.launchpadTypeName }}</span>
+                      <span class="whitespace-nowrap font-mono text-cyan-300">{{ pinDesignatorOf(row.pinId) }}</span>
+                    </div>
                     <div v-if="characterOf(row.colonyId) !== null" class="truncate text-xs font-normal text-cyan-400" :title="characterOf(row.colonyId) ?? ''" data-testid="pi-supply-row-character">{{ characterOf(row.colonyId) }}</div>
                   </th>
                   <th class="px-3 py-3 text-right font-medium">{{ t('pi.supply.total') }}</th>

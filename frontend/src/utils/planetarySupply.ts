@@ -57,7 +57,7 @@ export interface LaunchpadRefill {
 
 export interface SupplyGrid {
   columns: { typeId: number; typeName: string | null }[]
-  rows: { key: string; colonyId: string | null; characterId: number; characterName: string; planetName: string | null; launchpadTypeName: string | null; consumedTypeIds: number[]; refill: LaunchpadRefill }[]
+  rows: { key: string; colonyId: string | null; characterId: number; characterName: string; planetName: string | null; launchpadTypeName: string | null; pinId: number; consumedTypeIds: number[]; refill: LaunchpadRefill }[]
   totals: { typeId: number; quantity: number }[]
   totalM3: number
   excludedCount: number
@@ -277,6 +277,7 @@ export function buildSupplyGrid(
     characterName: launchpad.characterName,
     planetName: launchpad.planetName,
     launchpadTypeName: launchpad.typeName,
+    pinId: launchpad.pinId,
     consumedTypeIds: launchpad.feeds.map(feed => feed.typeId),
     refill: plan(launchpad, days, roundingStep),
   }))
