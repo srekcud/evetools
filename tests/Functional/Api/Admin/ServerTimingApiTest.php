@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Api\Admin;
 
 use App\Entity\Character;
 use App\Entity\User;
+use App\Service\Timing\RequestTiming;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -16,6 +17,7 @@ final class ServerTimingApiTest extends WebTestCase
 {
     private const ADMIN_EVE_CHARACTER_ID = 2_113_904_001;
     private const OTHER_EVE_CHARACTER_ID = 2_113_904_002;
+    private const LEFTOVER_QUERIES = 500;
     private const UNKNOWN_USER_ID = '00000000-0000-0000-0000-000000000000';
     private const HEADER_SHAPE = '/^total;dur=\d+\.\d, sql;dur=\d+\.\d;desc="[1-9]\d* queries", esi;dur=\d+\.\d;desc="\d+ calls", esi-cache;desc="\d+ hits", other;dur=\d+\.\d$/';
 
@@ -38,7 +40,7 @@ final class ServerTimingApiTest extends WebTestCase
 
     public function testAnAdminReceivesTheServerTimingHeaderOnAnApiResponse(): void
     {
-        $this->client->loginUser($this->persistedUser(self::ADMIN_EVE_CHARACTER_ID), 'api');
+        $this->signInAs($this->persistedUser(self::ADMIN_EVE_CHARACTER_ID));
 
         $this->get('/api/me');
 
@@ -48,7 +50,7 @@ final class ServerTimingApiTest extends WebTestCase
 
     public function testAnAdminReceivesTheServerTimingHeaderOnAnErrorResponse(): void
     {
-        $this->client->loginUser($this->persistedUser(self::ADMIN_EVE_CHARACTER_ID), 'api');
+        $this->signInAs($this->persistedUser(self::ADMIN_EVE_CHARACTER_ID));
 
         $this->get('/api/admin/users/'.self::UNKNOWN_USER_ID);
 
@@ -58,7 +60,7 @@ final class ServerTimingApiTest extends WebTestCase
 
     public function testAUserWhoIsNotAdminReceivesNoServerTimingHeader(): void
     {
-        $this->client->loginUser($this->persistedUser(self::OTHER_EVE_CHARACTER_ID), 'api');
+        $this->signInAs($this->persistedUser(self::OTHER_EVE_CHARACTER_ID));
 
         $this->get('/api/me');
 
@@ -74,16 +76,23 @@ final class ServerTimingApiTest extends WebTestCase
         self::assertResponseNotHasHeader('Server-Timing');
     }
 
-    public function testTheCountsOfARequestDoNotCarryOverToTheNextOne(): void
+    public function testCountsRecordedBeforeARequestAreNotPartOfIt(): void
     {
-        $this->client->loginUser($this->persistedUser(self::ADMIN_EVE_CHARACTER_ID), 'api');
-        $this->get('/api/me');
+        $this->signInAs($this->persistedUser(self::ADMIN_EVE_CHARACTER_ID));
+        $timing = self::getContainer()->get(RequestTiming::class);
+        for ($statement = 0; $statement < self::LEFTOVER_QUERIES; ++$statement) {
+            $timing->recordSql(1.0);
+        }
 
         $this->get('/api/me');
-        $secondQueryCount = $this->queryCount();
-        $this->get('/api/me');
 
-        self::assertSame($secondQueryCount, $this->queryCount());
+        self::assertLessThan(self::LEFTOVER_QUERIES, $this->queryCount());
+    }
+
+    private function signInAs(User $user): void
+    {
+        $this->em->clear();
+        $this->client->loginUser($this->em->find(User::class, $user->getId()), 'api');
     }
 
     private function get(string $uri): void

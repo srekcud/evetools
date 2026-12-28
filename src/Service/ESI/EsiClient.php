@@ -7,6 +7,7 @@ namespace App\Service\ESI;
 use App\Entity\EveToken;
 use App\Exception\EsiApiException;
 use App\Exception\EveAuthRequiredException;
+use App\Service\Timing\RequestTiming;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
@@ -46,6 +47,7 @@ class EsiClient
         private readonly ClockInterface $clock = new NativeClock(),
         private readonly EsiErrorBudget $errorBudget = new EsiErrorBudget(new ArrayAdapter()),
         private readonly EsiRateLimitBudget $rateLimitBudget = new EsiRateLimitBudget(new ArrayAdapter()),
+        private readonly RequestTiming $timing = new RequestTiming(),
     ) {
     }
 
@@ -226,6 +228,8 @@ class EsiClient
         $cacheTags = $this->getCacheTags($token);
         $freshItem = $this->esiCache->getItem($cacheKey);
         if ($freshItem->isHit()) {
+            $this->timing->recordEsiCacheHit();
+
             return $freshItem->get()['data'];
         }
 

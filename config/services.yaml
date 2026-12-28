@@ -64,6 +64,8 @@ services:
         arguments:
             $esiCache: '@esi.cache'
             $baseUrl: '%esi_base_url%'
+            $httpClient: '@App\Service\Timing\TimedHttpClient'
+            $clock: '@App\Service\Timing\TimedClock'
 
     App\Service\Intel\Zkillboard\ZkillboardClient:
         arguments:
