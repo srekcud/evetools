@@ -60,6 +60,8 @@ final class PlacedActionsApiTest extends WebTestCase
         $this->hecateTritaniumLine->setSourcingMarket(SourcingMarket::Structure);
         $this->ramJobLine->setPlannedStructureId($this->azbel->getId()->toRfc4122());
         $this->ishtarJobLine->setPlannedStructureId($this->azbel->getId()->toRfc4122());
+        $this->planJobLineWithSuppliedMaterials($this->ramJobLine);
+        $this->planJobLineWithSuppliedMaterials($this->ishtarJobLine);
         $this->em->flush();
         $this->replaceLocationReader();
     }
@@ -112,7 +114,7 @@ final class PlacedActionsApiTest extends WebTestCase
                 'here' => true,
                 'access' => 'unknown',
                 'reservedByOthers' => [],
-                'jobs' => [],
+                'jobs' => [['characterName' => null, 'runs' => 2, 'count' => 1]],
             ],
             $actions[0],
         );

@@ -31,6 +31,7 @@ final class ProjectOverviewQueryCountApiTest extends WebTestCase
         $reader = $this->createStub(CharacterLocationReader::class);
         $reader->method('read')->willReturn(null);
         self::getContainer()->set(CharacterLocationReader::class, $reader);
+        $this->addJobLine($this->hecateBatch, 11478, 'R.A.M.- Starship Tech', 'component', 3, 300, 10, 20, self::ISHTAR_TYPE_ID);
         $this->addExtraProjectsOwnedWithAcceptedMember();
     }
 
