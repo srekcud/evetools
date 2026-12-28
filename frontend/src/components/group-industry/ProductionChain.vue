@@ -326,6 +326,10 @@ watch(
                 <td class="px-4 py-2 max-w-[24rem]">
                   <span class="flex items-center gap-2 min-w-0">
                     <img
+                      loading="lazy"
+                      decoding="async"
+                      width="20"
+                      height="20"
                       :src="getTypeIconUrl(line.productTypeId, 32)"
                       alt=""
                       class="w-5 h-5 rounded-sm shrink-0"

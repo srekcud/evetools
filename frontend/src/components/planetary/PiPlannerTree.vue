@@ -89,7 +89,7 @@ function starClass(star: BuildChoice): string {
         :title="row.node.active ? undefined : t('pi.planner.tree.inactive')"
       >
         <div class="flex min-w-0 items-center gap-2" :style="{ paddingLeft: `${row.depth * INDENT_REM_PER_LEVEL}rem` }">
-          <img :src="getTypeIconUrl(row.node.typeId, ICON_SIZE)" alt="" class="h-5 w-5 shrink-0 rounded-sm" @error="onImageError" />
+          <img loading="lazy" decoding="async" width="20" height="20" :src="getTypeIconUrl(row.node.typeId, ICON_SIZE)" alt="" class="h-5 w-5 shrink-0 rounded-sm" @error="onImageError" />
           <span :class="['shrink-0 rounded-sm border px-1.5 py-0.5 text-xs', TIER_CONFIG[row.node.tier].badgeBg, TIER_CONFIG[row.node.tier].badgeText, TIER_CONFIG[row.node.tier].badgeBorder]">{{ row.node.tier }}</span>
           <span class="min-w-0 truncate text-slate-100" data-testid="tree-name" :title="row.name">{{ row.name }}</span>
           <span v-if="row.node.isTarget" class="shrink-0 rounded-sm bg-cyan-500/15 px-1.5 py-0.5 text-xs text-cyan-300">{{ t('pi.planner.tree.target') }}</span>

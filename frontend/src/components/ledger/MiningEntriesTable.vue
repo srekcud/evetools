@@ -258,6 +258,10 @@ defineExpose({ resetPage: () => { currentPage.value = 1 } })
             <td class="px-3 py-3">
               <div class="flex items-center gap-2">
                 <img
+                  loading="lazy"
+                  decoding="async"
+                  width="20"
+                  height="20"
                   :src="getTypeIconUrl(entry.typeId)"
                   :alt="typeNameLabel(entry.typeName, entry.typeId)"
                   class="w-5 h-5"

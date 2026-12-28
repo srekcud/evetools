@@ -703,6 +703,10 @@ onBeforeUnmount(() => {
           </p>
           <div v-if="bestMarginItem" class="flex items-center gap-1.5 mt-1">
             <img
+              loading="lazy"
+              decoding="async"
+              width="16"
+              height="16"
               :src="getTypeIconUrl(bestMarginItem.item.typeId, 32)"
               :alt="typeNameLabel(bestMarginItem.item.typeName, bestMarginItem.item.typeId)"
               class="w-4 h-4 rounded-sm"
@@ -725,6 +729,10 @@ onBeforeUnmount(() => {
           </p>
           <div v-if="bestIskDayItem" class="flex items-center gap-1.5 mt-1">
             <img
+              loading="lazy"
+              decoding="async"
+              width="16"
+              height="16"
               :src="getTypeIconUrl(bestIskDayItem.item.typeId, 32)"
               :alt="typeNameLabel(bestIskDayItem.item.typeName, bestIskDayItem.item.typeId)"
               class="w-4 h-4 rounded-sm"
@@ -751,7 +759,7 @@ onBeforeUnmount(() => {
             @click="onFavoriteClick(fav.typeId)"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-amber-500/30 rounded-lg transition-colors group"
           >
-            <img :src="getTypeIconUrl(fav.typeId, 32)" alt="" class="w-5 h-5 rounded-sm" @error="onImageError" />
+            <img loading="lazy" decoding="async" width="20" height="20" :src="getTypeIconUrl(fav.typeId, 32)" alt="" class="w-5 h-5 rounded-sm" @error="onImageError" />
             <span class="text-table-cell text-slate-300 group-hover:text-slate-100">
               {{ scannerStore.scanResults?.find(r => r.typeId === fav.typeId)?.typeName ?? `#${fav.typeId}` }}
             </span>
@@ -901,6 +909,10 @@ onBeforeUnmount(() => {
                 <td class="py-3 px-2 text-center font-mono text-table-cell whitespace-nowrap text-slate-500">{{ (currentPage - 1) * PAGE_SIZE + idx + 1 }}</td>
                 <td class="py-3 px-3">
                   <img
+                    loading="lazy"
+                    decoding="async"
+                    width="28"
+                    height="28"
                     :src="getTypeIconUrl(item.typeId, 32)"
                     :alt="typeNameLabel(item.typeName, item.typeId)"
                     class="w-7 h-7 rounded-sm"

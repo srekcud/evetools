@@ -62,6 +62,8 @@ function handleJoin(event: Event) {
     <div class="flex items-start gap-4 mb-4">
       <div class="w-16 h-16 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden flex-shrink-0">
         <img
+          loading="lazy"
+          decoding="async"
           v-if="firstItem"
           :src="getTypeIconUrl(firstItem.typeId, 64)"
           :alt="firstItem.typeName"

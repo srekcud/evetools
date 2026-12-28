@@ -438,6 +438,10 @@ const suggestionGroups = computed(() => [
         <div v-if="selectedProduct" class="mt-2 flex items-center gap-2">
           <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5">
             <img
+              loading="lazy"
+              decoding="async"
+              width="20"
+              height="20"
               :src="getTypeIconUrl(selectedProduct.typeId, 32)"
               :alt="selectedProduct.typeName"
               class="w-5 h-5 rounded-sm"
@@ -574,7 +578,7 @@ const suggestionGroups = computed(() => [
             class="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-slate-200 transition-colors hover:border-cyan-500/40 hover:text-cyan-300"
             @click="openType(product.typeId)"
           >
-            <img :src="getTypeIconUrl(product.typeId, 32)" alt="" class="h-5 w-5 shrink-0" @error="onImageError">
+            <img loading="lazy" decoding="async" width="20" height="20" :src="getTypeIconUrl(product.typeId, 32)" alt="" class="h-5 w-5 shrink-0" @error="onImageError">
             {{ product.typeName }}
           </button>
         </div>
@@ -696,6 +700,8 @@ const suggestionGroups = computed(() => [
                   <div class="flex items-center gap-2">
                     <div class="w-5 h-5 rounded-sm bg-slate-800 border border-slate-700 overflow-hidden shrink-0">
                       <img
+                        loading="lazy"
+                        decoding="async"
                         :src="getTypeIconUrl(mat.typeId, 32)"
                         alt=""
                         class="w-full h-full"
@@ -784,6 +790,8 @@ const suggestionGroups = computed(() => [
                   <div class="flex items-center gap-2">
                     <div class="w-5 h-5 rounded-sm bg-slate-800 border border-slate-700 overflow-hidden shrink-0">
                       <img
+                        loading="lazy"
+                        decoding="async"
                         :src="getTypeIconUrl(step.productTypeId, 32)"
                         alt=""
                         class="w-full h-full"

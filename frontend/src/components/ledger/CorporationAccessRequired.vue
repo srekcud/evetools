@@ -52,6 +52,10 @@ function markOf(character: CorporationRoleAccessCharacter) {
         class="flex min-w-0 items-center gap-2 rounded-sm border border-slate-700 bg-slate-950/60 px-2 py-1"
       >
         <img
+          loading="lazy"
+          decoding="async"
+          width="32"
+          height="32"
           :src="getCharacterPortraitUrl(character.characterId, PORTRAIT_SIZE)"
           :alt="character.name"
           class="h-8 w-8 shrink-0 rounded-sm"

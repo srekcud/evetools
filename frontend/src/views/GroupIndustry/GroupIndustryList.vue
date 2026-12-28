@@ -185,6 +185,10 @@ onMounted(() => {
               <h2 class="text-2xl font-bold text-slate-100">{{ t('groupIndustry.title') }}</h2>
               <div class="flex items-center gap-2 mt-1">
                 <img
+                  loading="lazy"
+                  decoding="async"
+                  width="20"
+                  height="20"
                   v-if="corporationId > 0"
                   :src="getCorporationLogoUrl(corporationId, 32)"
                   :alt="t('groupIndustry.members.corporationLogoAlt')"

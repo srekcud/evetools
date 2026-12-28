@@ -178,6 +178,10 @@ watch(
               <td class="px-4 py-3 max-w-[16rem]">
                 <div class="flex items-center gap-2 min-w-0">
                   <img
+                    loading="lazy"
+                    decoding="async"
+                    width="32"
+                    height="32"
                     :src="getTypeIconUrl(row.typeId, 32)"
                     alt=""
                     class="w-8 h-8 rounded border border-slate-700 bg-slate-800 flex-shrink-0"

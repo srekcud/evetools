@@ -37,6 +37,10 @@ const countLabel = computed(() => {
   >
     <span class="flex items-center gap-2 min-w-0">
       <img
+        loading="lazy"
+        decoding="async"
+        width="24"
+        height="24"
         v-if="firstNode.typeId !== null"
         :src="getTypeIconUrl(firstNode.typeId, 32)"
         alt=""

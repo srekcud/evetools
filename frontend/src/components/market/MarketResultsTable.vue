@@ -72,6 +72,9 @@ async function toggleFavorite(typeId: number): Promise<void> {
             <td class="px-4 py-3">
               <div class="flex items-center gap-3">
                 <img
+                  decoding="async"
+                  width="32"
+                  height="32"
                   :src="getTypeIconUrl(item.typeId, 32)"
                   @error="onImageError"
                   :alt="item.typeName"

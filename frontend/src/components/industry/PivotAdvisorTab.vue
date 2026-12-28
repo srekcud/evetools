@@ -240,6 +240,10 @@ function getMatrixCellData(row: { candidates: Record<number, { needed: number; s
           <!-- Product icon -->
           <div class="flex-shrink-0">
             <img
+              loading="lazy"
+              decoding="async"
+              width="64"
+              height="64"
               :src="getTypeIconUrl(result.sourceProduct.typeId, 64)"
               :alt="typeNameLabel(result.sourceProduct.typeName, result.sourceProduct.typeId)"
               class="w-16 h-16 rounded-lg border"
@@ -372,6 +376,10 @@ function getMatrixCellData(row: { candidates: Record<number, { needed: number; s
                 >
                   <div class="flex flex-col items-center gap-0.5">
                     <img
+                      loading="lazy"
+                      decoding="async"
+                      width="24"
+                      height="24"
                       :src="getTypeIconUrl(productId, 32)"
                       :alt="String(productId)"
                       class="w-6 h-6 rounded"
@@ -516,6 +524,10 @@ function getMatrixCellData(row: { candidates: Record<number, { needed: number; s
             <!-- Header -->
             <div class="flex items-center gap-3 mb-3">
               <img
+                loading="lazy"
+                decoding="async"
+                width="48"
+                height="48"
                 :src="getTypeIconUrl(candidate.typeId, 64)"
                 :alt="typeNameLabel(candidate.typeName, candidate.typeId)"
                 class="w-12 h-12 rounded-lg border border-slate-700"

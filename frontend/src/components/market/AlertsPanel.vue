@@ -97,6 +97,9 @@ function priceSourceLabel(alert: MarketAlert): string {
                 @click="emit('selectItem', alert.typeId)"
               >
                 <img
+                  decoding="async"
+                  width="28"
+                  height="28"
                   :src="getTypeIconUrl(alert.typeId, 32)"
                   @error="onImageError"
                   :alt="alert.typeName"

@@ -420,6 +420,10 @@ function onAvailabilityChange() {
                   class="flex items-center gap-3 bg-slate-800/50 rounded-lg p-3"
                 >
                   <img
+                    loading="lazy"
+                    decoding="async"
+                    width="32"
+                    height="32"
                     :src="getTypeIconUrl(item.typeId, 32)"
                     :alt="typeNameLabel(item.typeName, item.typeId)"
                     class="w-8 h-8 rounded-sm"

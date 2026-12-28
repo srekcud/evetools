@@ -170,7 +170,7 @@ function addToPlan(row: RankingRow): void {
         <span class="font-mono-tech text-slate-500" data-testid="ranking-rank">{{ position + 1 }}</span>
 
         <div class="flex min-w-0 items-center gap-2" data-testid="ranking-product">
-          <img :src="getTypeIconUrl(entry.row.typeId, ICON_SIZE)" alt="" class="h-5 w-5 shrink-0 rounded-sm" @error="onImageError" />
+          <img loading="lazy" decoding="async" width="20" height="20" :src="getTypeIconUrl(entry.row.typeId, ICON_SIZE)" alt="" class="h-5 w-5 shrink-0 rounded-sm" @error="onImageError" />
           <span class="min-w-0 truncate text-slate-100" :title="entry.name">{{ entry.name }}</span>
           <span :class="['shrink-0 rounded-sm border px-1.5 py-0.5 text-xs', TIER_CONFIG[entry.row.tier].badgeBg, TIER_CONFIG[entry.row.tier].badgeText, TIER_CONFIG[entry.row.tier].badgeBorder]">{{ entry.row.tier }}</span>
         </div>

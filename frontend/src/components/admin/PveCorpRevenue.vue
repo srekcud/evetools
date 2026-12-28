@@ -36,6 +36,10 @@ const { formatIsk } = useFormatters()
       >
         <span class="text-slate-500 text-sm w-6">{{ index + 1 }}.</span>
         <img
+          loading="lazy"
+          decoding="async"
+          width="32"
+          height="32"
           :src="`https://images.evetech.net/corporations/${corp.corporationId}/logo?size=32`"
           class="w-8 h-8 rounded-sm"
           :alt="corp.corporationName"

@@ -92,7 +92,7 @@ function profitTone(value: number | null): string {
           >
             <td class="px-4 py-2">
               <span class="flex items-center gap-2 text-slate-100">
-                <img :src="getTypeIconUrl(line.typeId, ICON_SIZE)" alt="" class="h-6 w-6 shrink-0 rounded-sm" @error="onImageError" />
+                <img loading="lazy" decoding="async" width="24" height="24" :src="getTypeIconUrl(line.typeId, ICON_SIZE)" alt="" class="h-6 w-6 shrink-0 rounded-sm" @error="onImageError" />
                 <span class="truncate">{{ line.typeName ?? line.typeId }}</span>
                 <span class="rounded bg-slate-800 px-1.5 text-xs text-slate-300">{{ line.tier }}</span>
               </span>

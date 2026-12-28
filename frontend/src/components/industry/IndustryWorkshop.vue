@@ -690,6 +690,8 @@ function productSubline(project: GroupProject): string | null {
             <div class="flex min-w-0 items-center gap-3">
               <div v-if="project.items.length > 0" class="h-8 w-8 shrink-0 overflow-hidden rounded border border-slate-700 bg-slate-800">
                 <img
+                  loading="lazy"
+                  decoding="async"
                   :src="getTypeIconUrl(project.items[0].typeId, 64)"
                   alt=""
                   class="h-full w-full object-cover"
@@ -742,6 +744,8 @@ function productSubline(project: GroupProject): string | null {
                   class="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-900 bg-slate-700 text-xs font-bold text-slate-200"
                 >
                   <img
+                    loading="lazy"
+                    decoding="async"
                     v-if="member.characterId !== null"
                     :src="getCharacterPortraitUrl(member.characterId, 32)"
                     alt=""

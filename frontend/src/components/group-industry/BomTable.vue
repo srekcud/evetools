@@ -161,6 +161,8 @@ function ringStrokeColor(percent: number): string {
               <td class="py-2.5 px-6">
                 <div class="w-7 h-7 rounded bg-slate-800 border border-slate-700 overflow-hidden">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     :src="getTypeIconUrl(item.typeId, 32)"
                     :alt="item.typeName"
                     class="w-full h-full"

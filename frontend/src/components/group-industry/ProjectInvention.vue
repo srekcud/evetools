@@ -148,6 +148,10 @@ watch([() => props.projectId, selectedInventorId], () => inventionStore.fetchInv
         <header class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-800">
           <div class="flex items-center gap-3 min-w-0">
             <img
+              loading="lazy"
+              decoding="async"
+              width="32"
+              height="32"
               :src="getTypeIconUrl(product.typeId, 32)"
               alt=""
               class="w-8 h-8 rounded border border-slate-700 bg-slate-800 flex-shrink-0"

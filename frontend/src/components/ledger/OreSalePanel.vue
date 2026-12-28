@@ -76,7 +76,7 @@ onMounted(load)
             <tr v-for="row in sale.rows" :key="row.typeId" :data-type-id="row.typeId" class="hover:bg-slate-900/30 transition-colors text-sm">
               <td class="px-3 py-2 min-w-0 max-w-[16rem]">
                 <div class="flex items-center gap-2 min-w-0">
-                  <img :src="getTypeIconUrl(row.typeId)" alt="" class="w-5 h-5 shrink-0" @error="onImageError" />
+                  <img loading="lazy" decoding="async" width="20" height="20" :src="getTypeIconUrl(row.typeId)" alt="" class="w-5 h-5 shrink-0" @error="onImageError" />
                   <span class="text-white truncate" :title="row.typeName ?? String(row.typeId)">{{ row.typeName ?? row.typeId }}</span>
                 </div>
               </td>

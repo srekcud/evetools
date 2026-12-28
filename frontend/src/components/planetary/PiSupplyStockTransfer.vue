@@ -200,6 +200,10 @@ onMounted(() => {
             >
               <div class="flex w-56 min-w-0 items-center gap-2">
                 <img
+                  loading="lazy"
+                  decoding="async"
+                  width="24"
+                  height="24"
                   :src="getTypeIconUrl(line.typeId, ICON_SIZE)"
                   :alt="typeLabel(line.typeId, line.typeName)"
                   class="h-6 w-6 shrink-0 rounded"

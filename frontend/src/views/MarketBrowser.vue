@@ -256,6 +256,9 @@ const allButtonLabel = computed(() => {
                   @click="handleRecentSearchClick(entry.typeId)"
                 >
                   <img
+                    decoding="async"
+                    width="16"
+                    height="16"
                     :src="getTypeIconUrl(entry.typeId, 32)"
                     @error="onImageError"
                     class="w-4 h-4 rounded"
@@ -294,6 +297,9 @@ const allButtonLabel = computed(() => {
                 @keydown.space.self.prevent="handleFavoriteClick(fav.typeId)"
               >
                 <img
+                  decoding="async"
+                  width="16"
+                  height="16"
                   :src="getTypeIconUrl(fav.typeId, 32)"
                   @error="onImageError"
                   class="w-4 h-4 rounded"

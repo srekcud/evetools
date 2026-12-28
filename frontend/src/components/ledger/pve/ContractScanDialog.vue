@@ -102,6 +102,10 @@ function getExpenseTypeColor(type: string): string {
               </div>
             </div>
             <img
+              loading="lazy"
+              decoding="async"
+              width="48"
+              height="48"
               :src="getTypeIconUrl(expense.typeId, 64)"
               :alt="expense.typeName"
               class="w-12 h-12 rounded-sm"

@@ -283,6 +283,9 @@ async function resolveItemName(asset: Asset): Promise<void> {
         >
           <div class="flex items-center gap-3">
             <img
+              decoding="async"
+              width="32"
+              height="32"
               :src="getTypeIconUrl(asset.typeId, 32, asset.categoryId ?? undefined)"
               :alt="typeNameLabel(asset.typeName, asset.typeId)"
               class="w-8 h-8 rounded-sm"
@@ -346,6 +349,9 @@ async function resolveItemName(asset: Asset): Promise<void> {
           >
             <div class="flex items-center gap-3">
               <img
+                decoding="async"
+                width="24"
+                height="24"
                 :src="getTypeIconUrl(item.typeId, 32, item.categoryId ?? undefined)"
                 :alt="typeNameLabel(item.typeName, item.typeId)"
                 class="w-6 h-6 rounded-sm"

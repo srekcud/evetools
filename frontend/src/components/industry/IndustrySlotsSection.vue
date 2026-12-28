@@ -416,6 +416,10 @@ onMounted(() => {
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
         <div class="flex items-center gap-4">
           <img
+            loading="lazy"
+            decoding="async"
+            width="48"
+            height="48"
             :src="getCharacterPortraitUrl(char.characterId, 64)"
             :alt="char.characterName"
             class="w-12 h-12 rounded-lg border border-slate-700 bg-slate-800"
@@ -483,6 +487,8 @@ onMounted(() => {
               <td class="py-2.5 px-5">
                 <div class="w-8 h-8 rounded-sm bg-slate-800 border border-slate-700 overflow-hidden">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     :src="getTypeIconUrl(job.productTypeId, 64)"
                     :alt="typeNameLabel(job.productTypeName, job.productTypeId)"
                     class="w-full h-full object-cover"

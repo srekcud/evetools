@@ -519,6 +519,10 @@ async function toggleColony(colonyId: string): Promise<void> {
                 class="w-8 h-8 rounded-full bg-slate-700 border border-slate-600 overflow-hidden shrink-0"
               >
                 <img
+                  loading="lazy"
+                  decoding="async"
+                  width="32"
+                  height="32"
                   data-testid="account-avatar"
                   :src="`https://images.evetech.net/characters/${avatar.characterId}/portrait?size=64`"
                   :alt="avatar.characterName"

@@ -59,6 +59,8 @@ defineExpose({ refresh })
   <aside data-testid="flow-card-detail" class="border border-cyan-400/30 bg-slate-950">
     <header class="flex items-center gap-2 px-3 py-2.5">
       <img
+        loading="lazy"
+        decoding="async"
         v-if="card.typeId !== null"
         :src="getTypeIconUrl(card.typeId, 32)"
         alt=""

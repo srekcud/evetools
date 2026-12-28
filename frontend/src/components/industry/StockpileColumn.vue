@@ -113,6 +113,10 @@ function onDeleteTarget(targetId: string): void {
       >
         <div class="flex items-center gap-3">
           <img
+            loading="lazy"
+            decoding="async"
+            width="32"
+            height="32"
             :src="getTypeIconUrl(item.typeId, 32)"
             :alt="item.typeName"
             class="w-8 h-8 rounded border border-slate-700 bg-slate-800"

@@ -488,6 +488,8 @@ async function submit(): Promise<void> {
           <div v-if="selectedBomItem" class="bg-slate-800 border border-cyan-500/50 rounded-lg px-4 py-2.5 text-sm text-slate-200 flex items-center gap-3">
             <div class="w-7 h-7 rounded bg-slate-700 border border-slate-600 overflow-hidden flex-shrink-0">
               <img
+                loading="lazy"
+                decoding="async"
                 :src="getTypeIconUrl(selectedBomItem.typeId, 32)"
                 :alt="selectedBomItem.typeName"
                 class="w-full h-full"

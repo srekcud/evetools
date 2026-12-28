@@ -344,6 +344,10 @@ watch(characterOptions, options => {
                     <td class="max-w-56 px-4 py-2">
                       <div class="flex items-center gap-2">
                         <img
+                          loading="lazy"
+                          decoding="async"
+                          width="24"
+                          height="24"
                           :src="getTypeIconUrl(product.typeId, ICON_SIZE)"
                           :alt="supplyProductLabel(product)"
                           class="h-6 w-6 shrink-0 rounded"

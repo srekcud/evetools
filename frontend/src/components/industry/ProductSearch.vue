@@ -104,6 +104,10 @@ defineExpose({ clear })
         @click="selectResult(result)"
       >
         <img
+          loading="lazy"
+          decoding="async"
+          width="24"
+          height="24"
           :src="`https://images.evetech.net/types/${result.typeId}/icon?size=32`"
           alt=""
           class="w-6 h-6 rounded-sm"
