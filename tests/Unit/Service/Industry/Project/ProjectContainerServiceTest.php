@@ -977,7 +977,7 @@ final class ProjectContainerServiceTest extends TestCase
         $this->containerInHangar(self::CONTAINER_NAME);
         $this->allowDivisions(2);
 
-        $scope = $this->scopeOf($this->projectUsingContainer(self::CONTAINER_NAME));
+        $scope = $this->scopeOf($this->projectUsingContainer(self::CONTAINER_NAME), [$visible, $hidden]);
 
         self::assertArrayHasKey($visible, $scope->visibleAssetsByItemId);
         self::assertArrayNotHasKey($hidden, $scope->visibleAssetsByItemId);
@@ -1033,7 +1033,7 @@ final class ProjectContainerServiceTest extends TestCase
         $spare = $this->containerInHangar('Spare');
         $this->allowDivisions(2);
 
-        $scope = $this->scopeOf($this->projectUsingContainer(self::CONTAINER_NAME));
+        $scope = $this->scopeOf($this->projectUsingContainer(self::CONTAINER_NAME), [$spare]);
 
         self::assertSame(['container_not_found', []], [$scope->unknownReason, $scope->containerItemIds]);
         self::assertArrayHasKey($spare, $scope->visibleAssetsByItemId);
@@ -1195,9 +1195,9 @@ final class ProjectContainerServiceTest extends TestCase
         );
     }
 
-    private function scopeOf(IndustryProject $project): ProjectContainerScope
+    private function scopeOf(IndustryProject $project, array $lookupItemIds = []): ProjectContainerScope
     {
-        return $this->service->containerScopeOf($project);
+        return $this->service->containerScopeOf($project, $lookupItemIds);
     }
 
     private function serviceReading(CachedAssetRepository $cachedAssetRepository, ?StartedJobConsumptionReader $consumptionReader = null): ProjectContainerService

@@ -96,25 +96,70 @@ class VisibleCorporationAssetsFinder
             return [];
         }
 
-        $flags = array_flip(array_map(static fn (int $division): string => "CorpSAG{$division}", $divisionNumbers));
         $wantedKeys = array_flip($keys);
         $named = array_filter(
             $this->cachedAssetRepository->findCorporationAssetsNamed($corporationId, $keys),
             static fn (CachedAsset $asset): bool => null !== $asset->getItemName() && isset($wantedKeys[IndustryProjectContainer::keyOf($asset->getItemName())]),
         );
 
-        $found = [];
-        $visibleNamedByDepth = [];
-        $climbers = array_map(static fn (CachedAsset $asset): array => ['named' => $asset, 'current' => $asset, 'depth' => 0, 'chain' => []], array_values($named));
+        $visible = $this->climbToVisibleHangar($corporationId, array_values($named), $divisionNumbers);
+        $found = $visible['chainAssetsByItemId'];
+        foreach ($visible['startsByDepth'] as $depth => $namedAtDepth) {
+            $contents = $this->cachedAssetRepository->findContentsOfContainers(
+                $corporationId,
+                array_map(static fn (CachedAsset $asset): int => $asset->getItemId(), $namedAtDepth),
+                CachedAssetRepository::MAX_CONTAINER_DEPTH - $depth,
+            );
+            foreach ($contents as $content) {
+                $found[$content->getItemId()] = $content;
+            }
+        }
+
+        return array_values($found);
+    }
+
+    /**
+     * @param list<int> $itemIds
+     * @return array<int, CachedAsset>
+     */
+    public function findVisibleByItemIds(int $corporationId, array $itemIds, User $viewer): array
+    {
+        $allowedDivisions = $this->visibilityRepository->findByCorporationId($corporationId)?->divisionsVisibleTo($viewer) ?? [];
+        if ($itemIds === [] || $allowedDivisions === []) {
+            return [];
+        }
+
+        $asked = $this->cachedAssetRepository->findCorporationByItemIds($corporationId, $itemIds);
+        $visible = [];
+        foreach ($this->climbToVisibleHangar($corporationId, array_values($asked), $allowedDivisions)['startsByDepth'] as $startsAtDepth) {
+            foreach ($startsAtDepth as $asset) {
+                $visible[$asset->getItemId()] = $asset;
+            }
+        }
+
+        return $visible;
+    }
+
+    /**
+     * @param list<CachedAsset> $starts
+     * @param list<int> $divisionNumbers
+     * @return array{startsByDepth: array<int, list<CachedAsset>>, chainAssetsByItemId: array<int, CachedAsset>}
+     */
+    private function climbToVisibleHangar(int $corporationId, array $starts, array $divisionNumbers): array
+    {
+        $flags = array_flip(array_map(static fn (int $division): string => "CorpSAG{$division}", $divisionNumbers));
+        $chainAssetsByItemId = [];
+        $startsByDepth = [];
+        $climbers = array_map(static fn (CachedAsset $asset): array => ['start' => $asset, 'current' => $asset, 'depth' => 0, 'chain' => []], $starts);
 
         while ($climbers !== []) {
             $stillClimbing = [];
             foreach ($climbers as $climber) {
                 $locationFlag = $climber['current']->getLocationFlag();
                 if (null !== $locationFlag && isset($flags[$locationFlag])) {
-                    $visibleNamedByDepth[$climber['depth']][] = $climber['named'];
-                    foreach ([$climber['named'], ...$climber['chain'], $climber['current']] as $asset) {
-                        $found[$asset->getItemId()] = $asset;
+                    $startsByDepth[$climber['depth']][] = $climber['start'];
+                    foreach ([$climber['start'], ...$climber['chain'], $climber['current']] as $asset) {
+                        $chainAssetsByItemId[$asset->getItemId()] = $asset;
                     }
                     continue;
                 }
@@ -138,7 +183,7 @@ class VisibleCorporationAssetsFinder
                     continue;
                 }
                 $climbers[] = [
-                    'named' => $climber['named'],
+                    'start' => $climber['start'],
                     'current' => $parent,
                     'depth' => $climber['depth'] + 1,
                     'chain' => [...$climber['chain'], $climber['current']],
@@ -146,18 +191,7 @@ class VisibleCorporationAssetsFinder
             }
         }
 
-        foreach ($visibleNamedByDepth as $depth => $namedAtDepth) {
-            $contents = $this->cachedAssetRepository->findContentsOfContainers(
-                $corporationId,
-                array_map(static fn (CachedAsset $asset): int => $asset->getItemId(), $namedAtDepth),
-                CachedAssetRepository::MAX_CONTAINER_DEPTH - $depth,
-            );
-            foreach ($contents as $content) {
-                $found[$content->getItemId()] = $content;
-            }
-        }
-
-        return array_values($found);
+        return ['startsByDepth' => $startsByDepth, 'chainAssetsByItemId' => $chainAssetsByItemId];
     }
 
     /**
