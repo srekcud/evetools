@@ -130,6 +130,17 @@ Le hub est celui de FrankenPHP (`frankenphp/Caddyfile`), protocole Mercure 1.0.
 - `MERCURE_RESOURCE_IDENTIFIER` : identifiant du hub, porté par `iss` et `aud` des JWT. Défaut du compose : `https://${DOMAIN}/.well-known/mercure`. Il doit être identique pour `app` et `worker`.
 - Les navigateurs reçoivent leur JWT dans le cookie `__Secure-mercure_access_token` (`GET /api/mercure/token`) et s'abonnent avec `?match=<topic>`. Le paramètre `?topic=` et le JWT en query string répondent 400.
 
+## Mode worker de FrankenPHP
+
+Le conteneur `app` sert PHP en mode worker (`frankenphp/Caddyfile`, bloc `php_server { worker { … } }`) : le noyau Symfony démarre une fois par thread, 8 workers sur `public/index.php`, un thread simple (`num_threads 1`). Le runtime natif de `symfony/runtime` gère la boucle, aucune dépendance ajoutée.
+
+- `FRANKENPHP_LOOP_MAX 500` : chaque worker relance son script après 500 requêtes, ce qui borne la mémoire retenue. `max_requests` de FrankenPHP (expérimental) n'est pas utilisé.
+- `memory_limit` (512 Mo, image de base) s'applique par requête ; la limite du conteneur est celle de `docker-compose.prod.yml`. Hors requêtes lourdes, la mémoire du conteneur tourne autour de 110 Mo au repos.
+- Un service qui garde un état entre deux requêtes (mémo, cache en mémoire) implémente `ResetInterface` (étiquette `kernel.reset`) ; `tests/Unit/Architecture/WorkerMemoryResetTest.php` échoue pour toute classe à état qui n'est ni remise à zéro ni justifiée dans sa liste.
+- Avant chaque requête d'un worker, `WorkerDatabaseConnectionKeeper` fait un `SELECT 1` : une connexion fermée par le serveur (redémarrage de PostgreSQL au déploiement) est rouverte sans faire échouer la requête.
+- Vérification locale de l'image : `tests/infra/verify-worker-mode.sh` (démarrage à froid, limite de boucle, reconnexion).
+- Le code est figé dans le worker : un changement de code passe par une nouvelle image et le recreate du conteneur, comme avant.
+
 ## Worker des syncs à la demande
 
 Deux workers consomment les messages Messenger :
