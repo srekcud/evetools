@@ -33,6 +33,7 @@ final readonly class ChainMaterialSupply
 
         $remainingByMaterialTypeId = [];
         $unreadableStockTypeIds = [];
+        $receivedByComponentTypeId = [];
         $jobLines = [];
         foreach ($bomLines as $line) {
             if (!$line->isJob()) {
@@ -44,10 +45,18 @@ final readonly class ChainMaterialSupply
             } elseif (\in_array($line->getJobGroup(), self::JOB_GROUPS, true)) {
                 $remainingByMaterialTypeId[$line->getTypeId()] ??= 0;
                 $remainingByMaterialTypeId[$line->getTypeId()] += $line->getFulfilledQuantity() + self::deliveredProductionOf($line);
+                $receivedQuantity = $fulfillments->receivedQuantityOf($line);
+                if (null !== $receivedQuantity) {
+                    $receivedByComponentTypeId[$line->getTypeId()] = $receivedQuantity;
+                }
                 if (isset($jobMaterialNeeds[$line->getId()->toRfc4122()])) {
                     $jobLines[] = $line;
                 }
             }
+        }
+
+        foreach ($receivedByComponentTypeId as $typeId => $receivedQuantity) {
+            $remainingByMaterialTypeId[$typeId] = max($remainingByMaterialTypeId[$typeId], $receivedQuantity);
         }
 
         usort($jobLines, static fn (IndustryProjectBomLine $left, IndustryProjectBomLine $right): int => self::levelOf($left, $levelByTypeId) <=> self::levelOf($right, $levelByTypeId)
@@ -101,8 +110,8 @@ final readonly class ChainMaterialSupply
             return 0;
         }
 
-        $runs = $line->getRuns() ?? throw new \UnexpectedValueException(\sprintf('Job line %s has no runs.', $line->getId()->toRfc4122()));
-        if (0 === $runs) {
+        $runs = $line->getRuns();
+        if (null === $runs || 0 === $runs) {
             return 0;
         }
 

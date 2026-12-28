@@ -87,6 +87,7 @@ final class LaunchJobActionsTest extends TestCase
     private const int CADMIUM_TYPE_ID = 16_643;
     private const int COMPONENT_COBALT_NEED = 200;
     private const int PRODUCT_CADMIUM_NEED = 330;
+    private const int PRODUCT_ALLOY_NEED = 400;
 
     private ?IndustryProjectLineReservationRepository $reservations = null;
     private array $materialNeedsByTypeId = [];
@@ -709,6 +710,18 @@ final class LaunchJobActionsTest extends TestCase
         self::assertSame([], $this->launchJobActions($owner, [])->actionsOf($project, $owner));
     }
 
+    #[Group('issue-1874')]
+    public function testALineWithoutRunCountStaysOfferedWhileTheOtherStepsAreStillFilteredByStatus(): void
+    {
+        $owner = $this->pilot();
+        [$project] = $this->reactionChain($owner);
+        $this->jobOf($project, self::ISHTAR_TYPE_ID, 'Ishtar', 'final', null, 2, 0);
+
+        $actions = $this->launchJobActions($owner, [])->actionsOf($project, $owner);
+
+        self::assertSame([[PlacedActionCode::LaunchJob, self::CRYSTALLITE_ALLOY_TYPE_ID, 2], [PlacedActionCode::LaunchJob, self::ISHTAR_TYPE_ID, null]], $this->codesWithTypeIdsAndQuantities($actions));
+    }
+
     private function pilot(): User&Stub
     {
         $pilot = $this->createStub(User::class);
@@ -739,7 +752,7 @@ final class LaunchJobActionsTest extends TestCase
         $this->materialOf($project, self::CADMIUM_TYPE_ID, 'Cadmium', self::PRODUCT_CADMIUM_NEED, $fulfilledCadmium);
         $this->materialNeedsByTypeId = [
             self::CRYSTALLITE_ALLOY_TYPE_ID => [self::COBALT_TYPE_ID => self::COMPONENT_COBALT_NEED],
-            self::TITANIUM_CARBIDE_TYPE_ID => [self::CADMIUM_TYPE_ID => self::PRODUCT_CADMIUM_NEED],
+            self::TITANIUM_CARBIDE_TYPE_ID => [self::CADMIUM_TYPE_ID => self::PRODUCT_CADMIUM_NEED, self::CRYSTALLITE_ALLOY_TYPE_ID => self::PRODUCT_ALLOY_NEED],
         ];
 
         return [$project, $product, $component];

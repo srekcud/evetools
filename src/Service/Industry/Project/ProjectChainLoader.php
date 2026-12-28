@@ -24,9 +24,9 @@ class ProjectChainLoader
 
     /**
      * @param list<IndustryProjectBomLine> $bomLines
-     * @return list<string>|null null when the project has no chain
+     * @return list<string>
      */
-    public function launchableJobLineIdsOf(IndustryProject $project, array $bomLines, ProjectLineFulfillments $fulfillments): ?array
+    public function launchableJobLineIdsOf(IndustryProject $project, array $bomLines, ProjectLineFulfillments $fulfillments): array
     {
         return $this->chainBuilder->launchableJobLineIdsOf($bomLines, fn (): ?array => $this->jobMaterialNeedsLoader->load($project, $bomLines), $fulfillments);
     }

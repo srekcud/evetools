@@ -139,16 +139,10 @@ final readonly class ProjectChainBuilder
     /**
      * @param array<IndustryProjectBomLine>                $bomLines
      * @param \Closure(): (array<string, array<int, int>>|null) $loadJobMaterialNeeds only called when a job status depends on the material supply
-     * @return list<string>|null null when a job line has no runs, so the project has no chain
+     * @return list<string>
      */
-    public function launchableJobLineIdsOf(array $bomLines, \Closure $loadJobMaterialNeeds, ProjectLineFulfillments $fulfillments): ?array
+    public function launchableJobLineIdsOf(array $bomLines, \Closure $loadJobMaterialNeeds, ProjectLineFulfillments $fulfillments): array
     {
-        foreach ($bomLines as $line) {
-            if ($line->isJob() && null === $line->getRuns()) {
-                return null;
-            }
-        }
-
         [$orderedLines, , $componentsByParentId, $levelByTypeId] = $this->dependenciesOf($bomLines);
         $supply = null;
         $supplyOf = static function () use (&$supply, $bomLines, $levelByTypeId, $loadJobMaterialNeeds, $fulfillments): ChainMaterialSupply {
@@ -158,7 +152,13 @@ final readonly class ProjectChainBuilder
         $jobStatusByLineId = [];
         $launchableLineIds = [];
         foreach ($orderedLines as $line) {
-            if ($line->isJob() && \in_array($this->jobStatusOf($line, $componentsByParentId, $jobStatusByLineId, $supplyOf, $fulfillments), self::LAUNCHABLE_STATUSES, true)) {
+            if ($line->isJob() && null === $line->getRuns()) {
+                $jobStatusByLineId[self::lineId($line)] = self::STATUS_UNKNOWN;
+                $launchableLineIds[] = self::lineId($line);
+            }
+        }
+        foreach ($orderedLines as $line) {
+            if ($line->isJob() && null !== $line->getRuns() && \in_array($this->jobStatusOf($line, $componentsByParentId, $jobStatusByLineId, $supplyOf, $fulfillments), self::LAUNCHABLE_STATUSES, true)) {
                 $launchableLineIds[] = self::lineId($line);
             }
         }
