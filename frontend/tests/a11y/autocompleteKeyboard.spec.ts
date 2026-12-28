@@ -7,12 +7,11 @@ import AppraisalInputPanel from '@/components/appraisal/AppraisalInputPanel.vue'
 import MiningValuationControls from '@/components/ledger/MiningValuationControls.vue'
 import MarketSearch from '@/components/market/MarketSearch.vue'
 import MarketStructuresSettings from '@/components/settings/MarketStructuresSettings.vue'
-import { apiRequest, authFetch } from '@/services/api'
+import { ApiError, apiRequest } from '@/services/api'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
   apiRequest: vi.fn(),
-  authFetch: vi.fn(),
 }))
 
 enableAutoUnmount(afterEach)
@@ -44,7 +43,6 @@ beforeEach(() => {
   vi.useFakeTimers()
   setActivePinia(createPinia())
   vi.mocked(apiRequest).mockReset()
-  vi.mocked(authFetch).mockReset()
   vi.unstubAllGlobals()
 })
 
@@ -134,7 +132,7 @@ describe('AppraisalInputPanel structure search', () => {
   }
 
   it('chooses a structure with the arrow keys and Enter', async () => {
-    vi.mocked(authFetch).mockResolvedValue(new Response(JSON.stringify({ results: [KEEPSTAR, FORTIZAR] })))
+    vi.mocked(apiRequest).mockResolvedValue({ results: [KEEPSTAR, FORTIZAR] })
     const wrapper = mountPanel()
 
     await structureField(wrapper).setValue('jita')
@@ -148,7 +146,7 @@ describe('AppraisalInputPanel structure search', () => {
   })
 
   it('shows an error under the field when the search fails', async () => {
-    vi.mocked(authFetch).mockResolvedValue(new Response('boom', { status: 500 }))
+    vi.mocked(apiRequest).mockRejectedValue(new ApiError('API error: 500', 500))
     const wrapper = mountPanel()
 
     await structureField(wrapper).setValue('jita')
@@ -161,7 +159,7 @@ describe('AppraisalInputPanel structure search', () => {
 
 describe('MiningValuationControls structure search', () => {
   it('shows an error under the field when the search fails', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('network down')))
+    vi.mocked(apiRequest).mockRejectedValue(new TypeError('network down'))
     const wrapper = mount(MiningValuationControls, {
       props: { structure: { id: null, name: '' }, exportTax: 0 },
       global: { plugins: [i18nPlugin()] },
@@ -175,7 +173,7 @@ describe('MiningValuationControls structure search', () => {
 
 describe('MiningValuationControls structure sync', () => {
   it('shows an error when the structure market sync fails', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('boom', { status: 500 })))
+    vi.mocked(apiRequest).mockRejectedValue(new ApiError('API error: 500', 500))
     const wrapper = mount(MiningValuationControls, {
       props: { structure: { id: KEEPSTAR.id, name: KEEPSTAR.name }, exportTax: 0 },
       global: { plugins: [i18nPlugin()] },

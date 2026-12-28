@@ -3,12 +3,12 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
 import { usePveExpenseScanning } from '@/composables/usePveExpenseScanning'
-import { authFetch } from '@/services/api'
+import { ApiError, apiErrorFallbackMessage, apiRequest } from '@/services/api'
 import { present } from '../present'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
-  authFetch: vi.fn(),
+  apiRequest: vi.fn(),
 }))
 
 const CORP_PROJECT_SALE = {
@@ -59,9 +59,16 @@ function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 }
 
+function serve(handler: (url: string, init?: RequestInit) => Response | Promise<Response>): void {
+  vi.mocked(apiRequest).mockImplementation(async (endpoint: string, init?: RequestInit) => {
+    const response = await handler(`/api${endpoint}`, init)
+    if (!response.ok) throw new ApiError(apiErrorFallbackMessage(response.status), response.status)
+    return response.json()
+  })
+}
+
 function respondWith(lootSales: () => Response, lootContracts: () => Response) {
-  vi.mocked(authFetch).mockImplementation(async (input: RequestInfo | URL) => {
-    const url = String(input)
+  serve(async (url) => {
     if (url.startsWith('/api/pve/scan-loot-sales')) return lootSales()
     if (url.startsWith('/api/pve/scan-loot-contracts')) return lootContracts()
     throw new Error(`Unexpected request ${url}`)
@@ -91,7 +98,6 @@ function mountScanning(callbacks: ScanningCallbacks = {}): ReturnType<typeof use
 }
 
 afterEach(() => {
-  vi.mocked(authFetch).mockReset()
 })
 
 describe('usePveExpenseScanning loot sale scan result', () => {
@@ -380,8 +386,7 @@ const MARKET_LOOT_SALE = {
 
 function respondToScanAndImport(detectedSales: unknown[], importResult: Record<string, number>): unknown[] {
   const importBodies: unknown[] = []
-  vi.mocked(authFetch).mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = String(input)
+  serve(async (url, init) => {
     if (url.startsWith('/api/pve/scan-loot-sales')) return jsonResponse(lootSalesScan({ detectedSales }))
     if (url.startsWith('/api/pve/scan-loot-contracts')) return jsonResponse({ scannedContracts: 0, detectedContracts: [] })
     if (url === '/api/pve/import-loot-sales') {
@@ -505,6 +510,20 @@ describe('usePveExpenseScanning pending corporation project contribution', () =>
 
     expect(importBodies).toEqual([{ sales: [], declined: [{ transactionId: 8200017 }] }])
   })
+
+  it('reports the failure and keeps the sale in the list when declining a market sale fails', async () => {
+    respondToScanAndImport([MARKET_LOOT_SALE], { imported: 0 })
+    const onError = vi.fn()
+    const scanning = mountScanning({ onError })
+    await scanning.scanLootSales(30)
+    vi.mocked(apiRequest).mockRejectedValue(new ApiError(apiErrorFallbackMessage(500), 500))
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    await scanning.ignoreLootSale(present(present(scanning.lootScanResults.value).detectedSales[0]))
+
+    expect(onError).toHaveBeenCalledWith(en.pve.errors.ignoreFailed)
+    expect(present(scanning.lootScanResults.value).detectedSales).toHaveLength(1)
+  })
 })
 
 describe('usePveExpenseScanning character attribution', () => {
@@ -532,8 +551,7 @@ describe('usePveExpenseScanning character attribution', () => {
 
   it('sends the scanned character when importing a loot contract', async () => {
     const contractBodies: unknown[] = []
-    vi.mocked(authFetch).mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = String(input)
+    serve(async (url, init) => {
       if (url.startsWith('/api/pve/scan-loot-sales')) return jsonResponse(lootSalesScan({}))
       if (url.startsWith('/api/pve/scan-loot-contracts')) {
         return jsonResponse({
@@ -576,8 +594,7 @@ describe('usePveExpenseScanning character attribution', () => {
 
   it('sends the scanned character when importing the selected expenses', async () => {
     const expenseBodies: unknown[] = []
-    vi.mocked(authFetch).mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = String(input)
+    serve(async (url, init) => {
       if (url.startsWith('/api/pve/scan-contracts')) {
         return jsonResponse({
           scannedContracts: 0,

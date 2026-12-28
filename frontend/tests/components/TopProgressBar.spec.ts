@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import TopProgressBar from '@/components/layout/TopProgressBar.vue'
 import { endNavigation, startNavigation } from '@/composables/useNavigationPending'
-import { apiRequest, authFetch } from '@/services/api'
+import { apiRequest } from '@/services/api'
 import { deferred, type Deferred } from '../deferred'
 
 const AFTER_DELAY_MS = 150
@@ -31,13 +31,10 @@ async function respond(): Promise<void> {
 }
 
 describe('top progress bar', () => {
-  it.each([
-    ['an API read', () => apiRequest('/industry/slots')],
-    ['an authenticated fetch', () => authFetch('/api/sde/solar-systems')],
-  ])('shows while %s is pending, after a short delay', async (_name, read) => {
+  it('shows while an API read is pending, after a short delay', async () => {
     const wrapper = bar()
 
-    void read()
+    void apiRequest('/industry/slots')
     await vi.advanceTimersByTimeAsync(AFTER_DELAY_MS - 1)
     expect(isShown(wrapper)).toBe(false)
 
