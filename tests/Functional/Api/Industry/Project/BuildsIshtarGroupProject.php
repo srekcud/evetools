@@ -9,10 +9,19 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectSale;
+use App\Entity\Sde\IndustryActivity;
+use App\Entity\Sde\IndustryActivityMaterial;
+use App\Entity\Sde\IndustryActivityProduct;
+use App\Entity\Sde\IndustryBlueprint;
+use App\Entity\Sde\InvCategory;
+use App\Entity\Sde\InvGroup;
+use App\Entity\Sde\InvType;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
+use App\Enum\IndustryActivityType;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
@@ -32,6 +41,11 @@ trait BuildsIshtarGroupProject
     private const int RAM_STARSHIP_TECH_TYPE_ID = 11478;
     private const int ISHTAR_TYPE_ID = 12005;
     private const int HECATE_TYPE_ID = 35683;
+
+    private const int PLANNED_CATEGORY_ID = 999_187_401;
+    private const int PLANNED_GROUP_ID = 999_187_402;
+    private const int BLUEPRINT_TYPE_ID_OFFSET = 999_000_000;
+    private const int MATERIAL_TYPE_ID_OFFSET = 998_000_000;
 
     private const int RAM_RUNS = 3;
     private const int RAM_UNITS_PER_RUN = 100;
@@ -168,6 +182,40 @@ trait BuildsIshtarGroupProject
         $project->addBomItem($line);
 
         return $line;
+    }
+
+    private function planJobLineWithSuppliedMaterials(IndustryProjectBomLine $line): void
+    {
+        $manufacturing = IndustryActivityType::Manufacturing->value;
+        $blueprintTypeId = self::BLUEPRINT_TYPE_ID_OFFSET + $line->getTypeId();
+        $line->setJobGroup('final')->setParentTypeId(null);
+        $this->em->persist((new InvType())->setTypeId($line->getTypeId())->setTypeName($line->getTypeName())->setGroup($this->plannedProductGroup()));
+        $this->em->persist((new IndustryBlueprint())->setTypeId($blueprintTypeId)->setMaxProductionLimit(100));
+        $this->em->persist((new IndustryActivity())->setTypeId($blueprintTypeId)->setActivityId($manufacturing)->setTime(600));
+        $this->em->persist((new IndustryActivityProduct())->setTypeId($blueprintTypeId)->setActivityId($manufacturing)->setProductTypeId($line->getTypeId())->setQuantity(intdiv($line->getRequiredQuantity(), $line->getRuns())));
+        $this->em->persist((new IndustryActivityMaterial())->setTypeId($blueprintTypeId)->setActivityId($manufacturing)->setMaterialTypeId(self::MATERIAL_TYPE_ID_OFFSET + $line->getTypeId())->setQuantity(50));
+        $product = (new IndustryProjectProduct())
+            ->setTypeId($line->getTypeId())
+            ->setTypeName($line->getTypeName())
+            ->setRuns($line->getRuns())
+            ->setMeLevel($line->getMeLevel())
+            ->setTeLevel($line->getTeLevel());
+        $line->getProject()->addItem($product);
+        $this->em->persist($product);
+    }
+
+    private function plannedProductGroup(): InvGroup
+    {
+        $group = $this->em->find(InvGroup::class, self::PLANNED_GROUP_ID);
+        if (null !== $group) {
+            return $group;
+        }
+        $category = (new InvCategory())->setCategoryId(self::PLANNED_CATEGORY_ID)->setCategoryName('Ship');
+        $group = (new InvGroup())->setGroupId(self::PLANNED_GROUP_ID)->setGroupName('Planned products')->setCategory($category);
+        $this->em->persist($category);
+        $this->em->persist($group);
+
+        return $group;
     }
 
     private function addContribution(IndustryProjectParticipant $membership, IndustryProjectBomLine $line, ContributionType $type, int $quantity, float $estimatedValue, ContributionStatus $status): IndustryProjectContribution

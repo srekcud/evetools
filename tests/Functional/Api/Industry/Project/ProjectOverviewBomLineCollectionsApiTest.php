@@ -49,14 +49,18 @@ final class ProjectOverviewBomLineCollectionsApiTest extends WebTestCase
         $this->addMembership($matchedProject, $this->owner, ParticipantRole::Owner, ParticipantStatus::Accepted);
         $this->addMembership($matchedProject, $this->member, ParticipantRole::Member, ParticipantStatus::Accepted);
         $matchedLine = $this->addJobLine($matchedProject, self::MATCHED_JOB_TYPE_ID, 'Capital Armor Plates', 'component', self::MATCHED_LINE_RUNS, 70, 10, 20, self::ISHTAR_TYPE_ID);
-        $this->addJobLine($matchedProject, self::UNMATCHED_JOB_TYPE_ID, 'Capital Drone Bay', 'component', self::UNMATCHED_LINE_RUNS, 30, 10, 20, self::ISHTAR_TYPE_ID);
+        $unmatchedLine = $this->addJobLine($matchedProject, self::UNMATCHED_JOB_TYPE_ID, 'Capital Drone Bay', 'component', self::UNMATCHED_LINE_RUNS, 30, 10, 20, self::ISHTAR_TYPE_ID);
         $markedProject = $this->persistProject('Marked batch');
         $this->addMembership($markedProject, $this->owner, ParticipantRole::Owner, ParticipantStatus::Accepted);
         $this->addMembership($markedProject, $this->member, ParticipantRole::Member, ParticipantStatus::Accepted);
         $markedLine = $this->addJobLine($markedProject, self::MARKED_JOB_TYPE_ID, 'Capital Shield Emitter', 'component', self::MARKED_LINE_RUNS, 40, 8, 16, self::ISHTAR_TYPE_ID);
-        $this->addJobLine($markedProject, self::UNMARKED_FIRST_JOB_TYPE_ID, 'Capital Sensor Cluster', 'component', self::UNMARKED_LINE_RUNS, 60, 6, 12, self::ISHTAR_TYPE_ID);
-        $this->addJobLine($markedProject, self::UNMARKED_SECOND_JOB_TYPE_ID, 'Capital Cargo Bay', 'component', self::UNMARKED_LINE_RUNS + 1, 84, 6, 12, self::ISHTAR_TYPE_ID);
-        $this->addJobLine($markedProject, self::UNMARKED_THIRD_JOB_TYPE_ID, 'Capital Jump Bridge', 'component', self::UNMARKED_LINE_RUNS + 2, 96, 6, 12, self::ISHTAR_TYPE_ID);
+        $unmarkedFirstLine = $this->addJobLine($markedProject, self::UNMARKED_FIRST_JOB_TYPE_ID, 'Capital Sensor Cluster', 'component', self::UNMARKED_LINE_RUNS, 60, 6, 12, self::ISHTAR_TYPE_ID);
+        $unmarkedSecondLine = $this->addJobLine($markedProject, self::UNMARKED_SECOND_JOB_TYPE_ID, 'Capital Cargo Bay', 'component', self::UNMARKED_LINE_RUNS + 1, 84, 6, 12, self::ISHTAR_TYPE_ID);
+        $unmarkedThirdLine = $this->addJobLine($markedProject, self::UNMARKED_THIRD_JOB_TYPE_ID, 'Capital Jump Bridge', 'component', self::UNMARKED_LINE_RUNS + 2, 96, 6, 12, self::ISHTAR_TYPE_ID);
+
+        foreach ([$matchedLine, $unmatchedLine, $markedLine, $unmarkedFirstLine, $unmarkedSecondLine, $unmarkedThirdLine] as $line) {
+            $this->planJobLineWithSuppliedMaterials($line);
+        }
 
         $jobMatch = (new IndustryProjectJobMatch())->setEsiJobId(self::ESI_JOB_ID)->setRuns(self::MATCHED_LINE_RUNS)->setStatus(CachedIndustryJob::STATUS_ACTIVE)->setCost(1_482_350.25);
         $matchedLine->addJobMatch($jobMatch);
