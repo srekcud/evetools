@@ -4,6 +4,8 @@ FROM ${BASE_IMAGE}
 
 ENV APP_ENV=prod
 
+COPY frankenphp/php-prod.ini /usr/local/etc/php/conf.d/zz-prod.ini
+
 # Composer install (cache layer: only invalidated if composer.json/lock change)
 COPY composer.json composer.lock ./
 RUN composer install --prefer-dist --no-dev --no-autoloader --no-scripts --no-progress

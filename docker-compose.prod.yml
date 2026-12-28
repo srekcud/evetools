@@ -51,7 +51,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 768M
+          memory: 1536M
 
   worker:
     image: ghcr.io/srekcud/evetools-app:${APP_VERSION:?set APP_VERSION, e.g. V0.14}
@@ -73,7 +73,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 512M
+          memory: 768M
 
   worker-on-demand:
     image: ghcr.io/srekcud/evetools-app:${APP_VERSION:?set APP_VERSION, e.g. V0.14}
@@ -95,20 +95,23 @@ services:
     deploy:
       resources:
         limits:
-          memory: 512M
+          memory: 768M
 
   postgres:
-    command: ["postgres", "-c", "shared_buffers=160MB", "-c", "effective_cache_size=384MB"]
+    command: ["postgres", "-c", "shared_buffers=640MB", "-c", "effective_cache_size=1920MB", "-c", "work_mem=16MB", "-c", "maintenance_work_mem=128MB", "-c", "max_connections=40"]
+    shm_size: 256m
     deploy:
       resources:
         limits:
-          memory: 640M
+          memory: 2560M
 
   rabbitmq:
+    environment:
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: '-rabbit vm_memory_high_watermark {absolute,"256MiB"}'
     deploy:
       resources:
         limits:
-          memory: 256M
+          memory: 512M
 
   redis:
     command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy volatile-lru
