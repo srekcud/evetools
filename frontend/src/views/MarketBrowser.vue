@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import { ref, computed, watch, onMounted, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -18,7 +19,6 @@ import MarketTypeDetail from '@/components/market/MarketTypeDetail.vue'
 import AlertsPanel from '@/components/market/AlertsPanel.vue'
 import AlertFormModal from '@/components/market/AlertFormModal.vue'
 import LoadingOverlay from '@/components/common/LoadingOverlay.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -372,14 +372,7 @@ const allButtonLabel = computed(() => {
           </button>
         </div>
 
-        <!-- Loading spinner while nothing is shown yet -->
-        <div
-          v-if="marketStore.isLoading && filteredSearchResults.length === 0"
-          class="flex items-center justify-center py-8"
-        >
-          <LoadingSpinner size="md+" class="text-cyan-400" />
-          <span class="ml-2 text-slate-400 text-sm">{{ t('common.actions.loading') }}</span>
-        </div>
+        <LoadingSkeleton v-if="marketStore.isLoading && filteredSearchResults.length === 0" shape="rows" :count="6" :label="t('common.actions.loading')" class="p-4" />
       </div>
 
       <!-- Detail Tab (full width) -->
