@@ -9,6 +9,7 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
+use App\Enum\PlanStatus;
 use App\Enum\ProjectStatus;
 use App\Service\Mercure\MercurePublisherService;
 use App\Tests\Functional\Api\Industry\SeedsJitaOrderBooksAndCostIndices;
@@ -89,6 +90,7 @@ final class ProjectSetupApiTest extends WebTestCase
         self::assertSame([false, 'computing'], [$setup['bomRebuilt'], $setup['planStatus']]);
         $messages = $this->sentPlanMessages();
         self::assertCount(1, $messages);
+        self::assertSame([], $this->em->find($this->ishtarBatch::class, $this->ishtarBatch->getId())->getBlacklistTypeIds());
         $this->handlePlanComputation($messages[0]);
         self::assertSame([self::RAM_STARSHIP_TECH_TYPE_ID], $this->em->find($this->ishtarBatch::class, $this->ishtarBatch->getId())->getBlacklistTypeIds());
         self::assertSame('structure', $this->storedMarketOfType($this->ishtarBatch->getId()->toRfc4122(), self::RAM_STARSHIP_TECH_TYPE_ID));
@@ -132,11 +134,28 @@ final class ProjectSetupApiTest extends WebTestCase
         self::assertSame([], $this->ishtarBatch->getBlacklistTypeIds());
     }
 
-    public function testStationsSentWithoutAnyStructureOfTheOwnerAreUnprocessableAndTheBlacklistOfTheSameCallIsNotStored(): void
+    #[Group('issue-1572')]
+    public function testStructureThatIsNotOfTheOwnerFailsTheComputationAndTheBlacklistOfTheSameCallIsNotStored(): void
     {
         $this->setupAs($this->owner, $this->ishtarBatch, ['workStations' => ['components' => Uuid::v7()->toRfc4122()], 'blacklistTypeIds' => [self::RAM_STARSHIP_TECH_TYPE_ID]]);
 
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame('computing', $this->responseJson()['planStatus']);
+        $messages = $this->sentPlanMessages();
+        self::assertCount(1, $messages);
+        $this->handlePlanComputation($messages[0]);
+        $project = $this->em->find($this->ishtarBatch::class, $this->ishtarBatch->getId());
+        self::assertSame(PlanStatus::Failed, $project->getPlanStatus());
+        self::assertSame([[], []], [$project->getWorkStations(), $project->getBlacklistTypeIds()]);
+    }
+
+    #[Group('issue-1572')]
+    public function testUnknownWorkTypeKeyIsUnprocessableAtOnceAndNothingIsStoredNorSent(): void
+    {
+        $this->setupAs($this->owner, $this->ishtarBatch, ['workStations' => ['moon_mining' => Uuid::v7()->toRfc4122()], 'blacklistTypeIds' => [self::RAM_STARSHIP_TECH_TYPE_ID]]);
+
         self::assertResponseStatusCodeSame(422);
+        self::assertSame([], $this->sentPlanMessages());
         $this->em->clear();
         self::assertSame([], $this->em->find($this->ishtarBatch::class, $this->ishtarBatch->getId())->getBlacklistTypeIds());
     }

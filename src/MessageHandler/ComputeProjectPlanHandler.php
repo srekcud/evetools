@@ -11,6 +11,7 @@ use App\Message\ComputeProjectPlan;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\PlanComputationFailureRecorder;
 use App\Service\Industry\Project\ProjectMembersNotifier;
+use App\Service\Industry\Project\ProjectWorkStationChoices;
 use App\Service\Industry\Project\SourcingMarketChoices;
 use App\Service\Mercure\MercurePublisherService;
 use Doctrine\DBAL\LockMode;
@@ -24,6 +25,7 @@ final readonly class ComputeProjectPlanHandler
     public function __construct(
         private EntityManagerInterface $entityManager,
         private IndustryProjectService $projectService,
+        private ProjectWorkStationChoices $workStationChoices,
         private PlanComputationFailureRecorder $failureRecorder,
         private MercurePublisherService $mercurePublisher,
     ) {
@@ -40,7 +42,7 @@ final readonly class ComputeProjectPlanHandler
                 $project = null;
             }
             if (null !== $project) {
-                $refusal = $this->refusalOfTheRebuild($project);
+                $refusal = $this->refusalOfTheRequest($project);
             }
             if (null === $refusal) {
                 $this->entityManager->flush();
@@ -65,15 +67,21 @@ final readonly class ComputeProjectPlanHandler
         }
     }
 
-    private function refusalOfTheRebuild(IndustryProject $project): ?\RuntimeException
+    private function refusalOfTheRequest(IndustryProject $project): \InvalidArgumentException|\RuntimeException|null
     {
+        $workStations = $project->getPendingPlanWorkStations();
+        $blacklistTypeIds = $project->getPendingPlanBlacklistTypeIds();
         $markets = $project->getPendingPlanMarkets();
         $project->markPlanReady();
 
         try {
+            $this->workStationChoices->apply($project, $workStations);
+            if (null !== $blacklistTypeIds) {
+                $project->setBlacklistTypeIds($blacklistTypeIds);
+            }
             $this->projectService->buildBom($project, $project->getOwner(), refuseToDropWorkedLines: ProjectStatus::Draft !== $project->getStatus());
             SourcingMarketChoices::apply($project->getBomItems()->filter(static fn (IndustryProjectBomLine $line): bool => !$line->isJob()), $markets);
-        } catch (\RuntimeException $refusal) {
+        } catch (\InvalidArgumentException|\RuntimeException $refusal) {
             return $refusal;
         }
 

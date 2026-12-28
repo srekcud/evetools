@@ -27,17 +27,7 @@ final readonly class ProjectWorkStationChoices
      */
     public function apply(IndustryProject $project, array $requested): bool
     {
-        if ([] === $requested) {
-            return false;
-        }
-
-        $stored = $project->getWorkStations();
-        $anyDiffers = false;
-        foreach ($requested as $key => $structureId) {
-            $workType = self::workTypeOf($key);
-            $anyDiffers = $anyDiffers || ($stored[$workType->value]['structureId'] ?? null) !== $structureId;
-        }
-        if (!$anyDiffers) {
+        if (!$this->differsFromStored($project, $requested)) {
             return false;
         }
 
@@ -85,6 +75,23 @@ final readonly class ProjectWorkStationChoices
         $project->setWorkStations($updated);
 
         return true;
+    }
+
+    /**
+     * @param array<int|string, string|null> $requested structure id by WorkType value, null removes the choice
+     *
+     * @throws \InvalidArgumentException when a key is not a type of work
+     */
+    public function differsFromStored(IndustryProject $project, array $requested): bool
+    {
+        $stored = $project->getWorkStations();
+        $anyDiffers = false;
+        foreach ($requested as $key => $structureId) {
+            $workType = self::workTypeOf($key);
+            $anyDiffers = $anyDiffers || ($stored[$workType->value]['structureId'] ?? null) !== $structureId;
+        }
+
+        return $anyDiffers;
     }
 
     /**

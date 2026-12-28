@@ -117,6 +117,7 @@ final class SaveProjectSetupProcessorTest extends TestCase
             return 'update-id';
         });
         $this->projectService = $this->createMock(IndustryProjectService::class);
+        $this->projectService->expects($this->never())->method('planOf');
         $this->bomLineRepository = $this->createMock(IndustryProjectBomLineRepository::class);
         $this->bomLineRepository->method('findMaterialsByProject')->willReturnCallback(
             fn (): array => array_values(array_filter($this->project->getBomItems()->toArray(), static fn (IndustryProjectBomLine $line): bool => !$line->isJob())),
@@ -124,7 +125,7 @@ final class SaveProjectSetupProcessorTest extends TestCase
     }
 
     #[Group('issue-1572')]
-    public function testChangedStationsAndBlacklistAreSavedAndTheComputationIsSentAfterTheCommitWithoutRebuilding(): void
+    public function testChangedStationsAndBlacklistAreLeftUnchangedAndTheComputationIsSentAfterTheCommit(): void
     {
         $this->projectService->expects($this->never())->method('buildBom');
         $input = new SaveProjectSetupInput();
@@ -138,8 +139,7 @@ final class SaveProjectSetupProcessorTest extends TestCase
         self::assertSame([$this->project->getId()->toRfc4122(), false, null, PlanStatus::Computing->value], [$resource->id, $resource->bomRebuilt, $resource->marketsApplied, $resource->planStatus]);
         self::assertSame([$this->project->getId()->toRfc4122()], array_map(static fn (ComputeProjectPlan $message): string => $message->projectId, $this->sent));
         self::assertSame(PlanStatus::Computing, $this->project->getPlanStatus());
-        self::assertSame([self::ISHTAR, self::NOCXIUM], $this->project->getBlacklistTypeIds());
-        self::assertSame(self::RIGGED_STRUCTURE_ID, $this->project->getWorkStations()[self::COMPONENTS_WORK]['structureId']);
+        self::assertSame([[], []], [$this->project->getWorkStations(), $this->project->getBlacklistTypeIds()]);
     }
 
     #[Group('issue-1572')]
@@ -153,11 +153,11 @@ final class SaveProjectSetupProcessorTest extends TestCase
 
         self::assertSame(PlanStatus::Computing->value, $resource->planStatus);
         self::assertCount(1, $this->sent);
-        self::assertSame([self::ISHTAR], $this->project->getBlacklistTypeIds());
+        self::assertSame([], $this->project->getBlacklistTypeIds());
     }
 
     #[Group('issue-1572')]
-    public function testComputationThatCannotBeSentAnswers503RestoresTheSettingsAndFails(): void
+    public function testComputationThatCannotBeSentAnswers503LeavesTheSettingsAndFails(): void
     {
         $this->busFailure = new TransportException('Broker unreachable');
         $input = new SaveProjectSetupInput();
@@ -237,18 +237,18 @@ final class SaveProjectSetupProcessorTest extends TestCase
         self::assertSame([], $this->events);
     }
 
-    public function testStationOfAnotherOwnerIsUnprocessableWithTheMessageAndNothingIsWrittenRebuiltFlushedNorPublished(): void
+    #[Group('issue-1572')]
+    public function testStationOfAnotherOwnerIsNotJudgedByTheSetupAndTheComputationIsSent(): void
     {
         $this->projectService->expects($this->never())->method('buildBom');
         $input = new SaveProjectSetupInput();
         $input->workStations = [self::COMPONENTS_WORK => 'Z'];
-        $input->blacklistTypeIds = [self::ISHTAR];
 
-        $refusal = $this->refusalOf($input, UnprocessableEntityHttpException::class);
+        $resource = $this->save($input);
 
-        self::assertSame('The structure is not one of the structures of the owner of the project.', $refusal->getMessage());
+        self::assertSame(PlanStatus::Computing->value, $resource->planStatus);
+        self::assertCount(1, $this->sent);
         self::assertSame([], $this->project->getWorkStations());
-        self::assertSame([], $this->events);
     }
 
     public function testSetupOfACompletedProjectIsABadRequestEvenWhenNothingChanges(): void
