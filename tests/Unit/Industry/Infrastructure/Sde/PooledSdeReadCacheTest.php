@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Industry\Infrastructure\Sde;
 
 use App\Industry\Infrastructure\Sde\PooledSdeReadCache;
+use App\Industry\Infrastructure\Sde\SdeCacheUsage;
 use App\Industry\Infrastructure\Sde\SdeReadCache;
 use App\Repository\SdeBuildStateRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -101,7 +102,7 @@ final class PooledSdeReadCacheTest extends TestCase
 
     public function testWithoutReadableContainerFileEveryReadGoesToTheLoader(): void
     {
-        $cache = new PooledSdeReadCache($this->pool, $this->buildState(self::BUILD), $this->containerFile.'.missing');
+        $cache = new PooledSdeReadCache($this->pool, $this->buildState(self::BUILD), $this->containerFile.'.missing', $this->usage());
 
         $cache->remember('volume.1', $this->loader(1.0));
         $cache->remember('volume.1', $this->loader(1.0));
@@ -130,7 +131,7 @@ final class PooledSdeReadCacheTest extends TestCase
         $state->method('importedBuildNumber')->willReturnCallback(static function () use (&$build): int {
             return $build;
         });
-        $cache = new PooledSdeReadCache($this->pool, $state, $this->containerFile);
+        $cache = new PooledSdeReadCache($this->pool, $state, $this->containerFile, $this->usage());
         $cache->remember('volume.1', $this->loader(1.0));
 
         $build = self::NEXT_BUILD;
@@ -144,7 +145,12 @@ final class PooledSdeReadCacheTest extends TestCase
 
     private function cache(?int $importedBuild): PooledSdeReadCache
     {
-        return new PooledSdeReadCache($this->pool, $this->buildState($importedBuild), $this->containerFile);
+        return new PooledSdeReadCache($this->pool, $this->buildState($importedBuild), $this->containerFile, $this->usage());
+    }
+
+    private function usage(): SdeCacheUsage
+    {
+        return new SdeCacheUsage(new InMemoryApcuAccess());
     }
 
     private function buildState(?int $importedBuild): SdeBuildStateRepository

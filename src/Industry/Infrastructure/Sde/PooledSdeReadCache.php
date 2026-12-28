@@ -17,6 +17,7 @@ final class PooledSdeReadCache implements SdeReadCache, ResetInterface
         private readonly CacheItemPoolInterface $pool,
         private readonly SdeBuildStateRepository $buildState,
         private readonly string $containerFile,
+        private readonly SdeCacheUsage $usage,
     ) {
     }
 
@@ -35,11 +36,14 @@ final class PooledSdeReadCache implements SdeReadCache, ResetInterface
 
         $item = $this->pool->getItem($prefix.hash('xxh3', $key));
         if ($item->isHit()) {
+            $this->usage->recordHit();
+
             return $item->get();
         }
 
         $value = $load();
         $this->pool->save($item->set($value));
+        $this->usage->recordMiss();
 
         return $value;
     }
