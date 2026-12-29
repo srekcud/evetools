@@ -18,6 +18,7 @@ export const PLANETARY_SLOTS_ENDPOINT = '/planetary/slots'
 export const DASHBOARD_WALLETS_ENDPOINT = '/me/wallets'
 export const DASHBOARD_NET_WORTH_ENDPOINT = '/me/net-worth'
 export const CORPORATION_ASSETS_PATH = '/me/corporation/assets'
+export const INDUSTRY_CORPORATION_ASSET_VISIBILITY_ENDPOINT = '/me/corporation/assets/visibility'
 
 export function characterAssetsPath(characterId: string): string {
   return `/me/characters/${characterId}/assets`
@@ -44,4 +45,12 @@ export function miningGridEndpoint(days: number): string {
 
 export function pveGridEndpoint(days: number): string {
   return `/pve/stats/grid?days=${days}`
+}
+
+export function skillGainsEndpoint(characterId: string): string {
+  return `/me/characters/${characterId}/skill-gains`
+}
+
+export function ledgerIndustryEndpoint(days: number): string {
+  return `/ledger/industry?days=${days}`
 }

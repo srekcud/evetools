@@ -1,9 +1,11 @@
 import { computed, ref } from 'vue'
 import { apiFailureMessage, apiRequest } from '@/services/api'
+import { useKeptAnswer } from '@/composables/useKeptAnswer'
+import { INDUSTRY_CORPORATION_ASSET_VISIBILITY_ENDPOINT } from '@/services/keptEndpoints'
 import type CorpVisibilityPanel from '@/components/assets/CorpVisibilityPanel.vue'
 import type { CorpAssetVisibility } from '@/types'
 
-const VISIBILITY_ENDPOINT = '/me/corporation/assets/visibility'
+const VISIBILITY_ENDPOINT = INDUSTRY_CORPORATION_ASSET_VISIBILITY_ENDPOINT
 
 export interface CorporationVisibilityPayload {
   visibleDivisions: number[]
@@ -18,12 +20,32 @@ export function useCorporationAssetVisibility() {
   const saveError = ref('')
   const visibilityPanel = ref<InstanceType<typeof CorpVisibilityPanel> | null>(null)
 
+  const kept = useKeptAnswer<CorpAssetVisibility>(
+    answer => {
+      visibility.value = answer
+    },
+    () => {
+      visibility.value = null
+    },
+  )
+
   const isDirector = computed(() => visibility.value?.isDirector === true)
+
+  function showKeptVisibility(): void {
+    if (visibility.value === null) kept.showKept(VISIBILITY_ENDPOINT, answer => Object.keys(answer.allDivisions).length > 0)
+  }
+
+  function dropKeptVisibility(): void {
+    if (kept.isShowingKept.value) {
+      visibility.value = null
+      kept.dismiss()
+    }
+  }
 
   async function fetchVisibility(): Promise<void> {
     isLoading.value = true
     try {
-      visibility.value = await apiRequest<CorpAssetVisibility>(VISIBILITY_ENDPOINT)
+      await kept.reread(VISIBILITY_ENDPOINT)
       loadFailed.value = false
     } catch (e) {
       console.error('Failed to load corp visibility:', e)
@@ -54,8 +76,12 @@ export function useCorporationAssetVisibility() {
 
   function clearVisibility(): void {
     visibility.value = null
+    kept.dismiss()
     loadFailed.value = false
   }
 
-  return { visibility, visibilityPanel, isDirector, loadFailed, isLoading, saveError, fetchVisibility, saveVisibility, clearVisibility }
+  return {
+    visibility, visibilityPanel, isDirector, isShowingKept: kept.isShowingKept, loadFailed, isLoading, saveError,
+    showKeptVisibility, dropKeptVisibility, fetchVisibility, saveVisibility, clearVisibility,
+  }
 }

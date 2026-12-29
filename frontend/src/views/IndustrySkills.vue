@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
@@ -31,9 +31,12 @@ onMounted(() => {
 
 watch(selectedCharacterId, characterId => {
   if (characterId !== null) {
+    skillGainsStore.showKeptSkillGains(characterId)
     skillGainsStore.fetchSkillGains(characterId)
   }
 }, { immediate: true })
+
+onBeforeUnmount(() => skillGainsStore.dropKeptSkillGains())
 
 function backToWorkshop() {
   router.push({ name: 'industry' })
@@ -83,7 +86,8 @@ function backToWorkshop() {
         <SkeletonRows :count="5" :columns="3" :label="t('common.status.loading')" />
       </div>
 
-      <LoadingOverlay v-else :loading="skillGainsStore.isLoading">
+      <LoadingOverlay v-else :loading="skillGainsStore.isLoading && !skillGainsStore.isShowingKept">
+        <p v-if="skillGainsStore.isShowingKept" data-testid="skills-refreshing" role="status" class="px-4 pb-2 text-xs text-cyan-300">{{ t('industry.skillGains.refreshing') }}</p>
         <section class="bg-slate-900 rounded-xl border border-slate-800">
           <header class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
             <h2 class="font-display text-base font-bold uppercase tracking-[0.14em] text-slate-100">{{ t('industry.skillGains.cardTitle') }}</h2>
