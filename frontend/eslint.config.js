@@ -17,7 +17,7 @@ const RAW_TEXT_ATTRIBUTES = { '/.+/': ['title', 'aria-label', 'placeholder', 'al
 
 export default tseslint.config(
   {
-    ignores: ['dist/', 'node_modules/'],
+    ignores: ['dist/', 'node_modules/', 'src/types/api.generated.ts'],
   },
 
   js.configs.recommended,
