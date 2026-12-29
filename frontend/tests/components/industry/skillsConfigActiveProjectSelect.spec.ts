@@ -44,7 +44,7 @@ async function mountSkillsConfig() {
   const structuresStore = useStructuresStore()
   structuresStore.characterSkills = SKILLS
   vi.spyOn(structuresStore, 'fetchCharacterSkills').mockResolvedValue(undefined)
-  vi.spyOn(useGroupProjectStore(), 'fetchMyProjects').mockResolvedValue(undefined)
+  vi.spyOn(useGroupProjectStore(), 'fetchMyProjects').mockResolvedValue(null)
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: EmptyView }, { path: '/characters', component: EmptyView }] })
   const wrapper = mount(SkillsConfig, { global: { plugins: [createI18n({ legacy: false, locale: 'en', messages: { en } }), router] } })
   await flushPromises()
