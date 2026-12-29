@@ -39,10 +39,12 @@ use App\State\Provider\Industry\BlacklistSearchProvider;
 )]
 class ProductSearchResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public int $typeId;
 
+    #[ApiProperty(required: true)]
     public string $typeName;
 
+    #[ApiProperty(required: true)]
     public bool $isT2 = false;
 }

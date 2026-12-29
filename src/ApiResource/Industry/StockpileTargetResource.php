@@ -56,23 +56,31 @@ use App\State\Provider\Industry\StockpileTargetProvider;
         ),
     ],
     security: "is_granted('ROLE_USER')",
+    normalizationContext: ['skip_null_values' => false],
 )]
 class StockpileTargetResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public int $typeId;
 
+    #[ApiProperty(required: true)]
     public string $typeName;
 
+    #[ApiProperty(required: true)]
     public int $targetQuantity;
 
+    #[ApiProperty(required: true, schema: ['type' => 'string', 'enum' => StockpileSchema::STAGES])]
     public string $stage;
 
+    #[ApiProperty(required: true)]
     public ?int $sourceProductTypeId = null;
 
+    #[ApiProperty(required: true)]
     public string $createdAt;
 
+    #[ApiProperty(required: true)]
     public ?string $updatedAt = null;
 }

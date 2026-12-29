@@ -50,10 +50,12 @@ use App\State\Provider\Industry\BpcPriceItemProvider;
 )]
 class BpcPriceResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public int $blueprintTypeId;
 
+    #[ApiProperty(required: true)]
     public float $pricePerRun;
 
+    #[ApiProperty(required: true)]
     public string $updatedAt;
 }

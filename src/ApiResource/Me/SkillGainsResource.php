@@ -29,14 +29,15 @@ use App\State\Provider\Me\SkillGainsProvider;
 )]
 class SkillGainsResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $characterId = '';
 
-    /** @var array{from: string, to: string, days: int} */
+    #[ApiProperty(required: true, schema: SkillGainsSchema::PERIOD)]
     public array $period = ['from' => '', 'to' => '', 'days' => 0];
 
+    #[ApiProperty(required: true)]
     public ?float $iskPerHour = null;
 
-    /** @var list<array<string, mixed>> */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => SkillGainsSchema::LINE])]
     public array $lines = [];
 }
