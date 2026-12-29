@@ -38,7 +38,7 @@ export interface PlacedAction {
   access: PlacedActionAccess | null
   reservedByOthers: PlacedActionReservation[]
   jobs: PlacedActionJob[]
-  activityType: string | null
+  activityType?: string | null
 }
 
 export interface CharacterLocationRead {
