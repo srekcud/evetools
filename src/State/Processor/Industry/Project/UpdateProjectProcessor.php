@@ -101,8 +101,7 @@ class UpdateProjectProcessor implements ProcessorInterface
         $this->changeTheProducerCharacters($project, $data);
 
         if ($data->name !== null) {
-            $name = trim($data->name);
-            $project->setName($name !== '' ? $name : null);
+            $project->rename($data->name);
         }
 
         if ($data->containerNames !== null) {
@@ -110,11 +109,15 @@ class UpdateProjectProcessor implements ProcessorInterface
         }
 
         if ($data->notes !== null) {
-            $project->setNotes($data->notes !== '' ? $data->notes : null);
+            $project->writeNotes($data->notes);
         }
 
         if ($data->private !== null) {
-            $project->setPrivate($data->private);
+            if ($data->private) {
+                $project->makePrivate();
+            } else {
+                $project->share();
+            }
         }
 
         if ($feesAreChanged) {

@@ -185,7 +185,7 @@ final class PersonalStockContainersApiTest extends WebTestCase
 
     public function testContainerNamedLikeAContainerOfAnOpenProjectAnswers409ProjectContainer(): void
     {
-        $this->em->persist((new IndustryProject())->setOwner($this->pilot)->setName('Ishtar run')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress))->setContainerNames(['Ishtar A']));
+        $this->em->persist((new IndustryProject())->setOwner($this->pilot)->rename('Ishtar run')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress))->setContainerNames(['Ishtar A']));
         $this->em->flush();
         $this->declareAndExpectCreated($this->pilot, self::PERSO_A_ITEM_ID);
 

@@ -237,7 +237,7 @@ final class FactoryApiTest extends WebTestCase
 
     private function projectOf(User $owner, string $name, ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = (new IndustryProject())->setOwner($owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         $project->addMember((new IndustryProjectParticipant())->setUser($owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted));
         $this->em->persist($project);
 

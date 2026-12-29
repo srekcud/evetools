@@ -212,7 +212,7 @@ final class PinnedContainerCatalogTest extends TestCase
      */
     private function project(User $owner, string $name, array $containerNames): IndustryProject
     {
-        return (new IndustryProject())->setOwner($owner)->setName($name)->setContainerNames($containerNames);
+        return (new IndustryProject())->setOwner($owner)->rename($name)->setContainerNames($containerNames);
     }
 
     private function container(int $itemId, string $itemName, string $locationName, string $divisionName): CachedAsset

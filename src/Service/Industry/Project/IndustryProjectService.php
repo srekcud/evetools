@@ -37,7 +37,7 @@ class IndustryProjectService
     {
         $project = new IndustryProject();
         $project->setOwner($owner);
-        $project->setName($data->name !== '' ? $data->name : null);
+        $project->rename($data->name);
         $project->setContainerNames($data->containerNames);
         $project->changeProductionSettings(
             ProjectProductionSettings::defaults()
@@ -53,8 +53,14 @@ class IndustryProjectService
         $project->changeSaleSettings(
             null === $data->sellStructure ? $saleSettings : $saleSettings->sellingAt($data->sellStructure->id, $data->sellStructure->name),
         );
-        $project->setPrivate($data->private);
-        $project->setPersonalUse($data->personalUse);
+        if ($data->private) {
+            $project->makePrivate();
+        } else {
+            $project->share();
+        }
+        if ($data->personalUse) {
+            $project->intendForPersonalUse();
+        }
         $project->setTemplate($data->template);
 
         $project->enrolOwner();

@@ -152,7 +152,7 @@ final class ProjectReferencesApiTest extends WebTestCase
     {
         $project = (new IndustryProject())
             ->setOwner($owner)
-            ->setName('Ishtar batch')
+            ->rename('Ishtar batch')
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed, new \DateTimeImmutable($completedAgo)))
             ->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 4.0));
         $member = (new IndustryProjectParticipant())

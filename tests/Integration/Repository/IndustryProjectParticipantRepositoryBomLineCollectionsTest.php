@@ -29,7 +29,7 @@ final class IndustryProjectParticipantRepositoryBomLineCollectionsTest extends I
         $owner = $this->createCharacter(null, 'Aria Solberg')->getUser();
         $projects = [];
         foreach (['Ishtar batch' => [34, 11_478], 'Hecate batch' => [35_683, 38]] as $name => $typeIds) {
-            $project = (new IndustryProject())->setOwner($owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+            $project = (new IndustryProject())->setOwner($owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
             foreach ($typeIds as $typeId) {
                 $project->addBomItem((new IndustryProjectBomLine())->setTypeId($typeId)->setTypeName('Type '.$typeId)->setRequiredQuantity(10)->setIsJob(false));
             }

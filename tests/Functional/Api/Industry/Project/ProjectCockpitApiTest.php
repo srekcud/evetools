@@ -19,7 +19,7 @@ final class ProjectCockpitApiTest extends WebTestCase
     {
         $this->setUpIshtarGroupProject();
         $this->ishtarBatch->addItem((new IndustryProjectProduct())->setTypeId(self::ISHTAR_TYPE_ID)->setTypeName('Ishtar')->setRuns(self::ISHTAR_RUNS));
-        $this->hecateBatch->setPrivate(true);
+        $this->hecateBatch->makePrivate();
         $this->em->flush();
     }
 

@@ -64,7 +64,7 @@ class UpdateProjectProcessorTest extends TestCase
 
         $this->project = (new IndustryProject());
         $this->project->setOwner($this->owner);
-        $this->project->setName('Orca batch');
+        $this->project->rename('Orca batch');
         $this->project->setContainerNames(['GI Orca hangar']);
         $this->project->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 3.6));
         $this->assignId($this->project);
@@ -694,7 +694,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-1210')]
     public function testPersonalUseProjectInProgressCompletesWithTheCompletionDate(): void
     {
-        $this->project->setPersonalUse(true);
+        $this->project->changeUsage($this->project->getUsage()->forPersonalUse());
         $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $input = new UpdateProjectInput();
         $input->status = 'completed';
@@ -711,7 +711,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-1210')]
     public function testPersonalUseProjectInProgressCannotMoveToSellingAndNothingIsChangedNorPublished(): void
     {
-        $this->project->setPersonalUse(true);
+        $this->project->changeUsage($this->project->getUsage()->forPersonalUse());
         $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $input = new UpdateProjectInput();
         $input->status = 'selling';
@@ -733,7 +733,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-1210')]
     public function testPersonalUseProjectAlreadySellingStillCompletes(): void
     {
-        $this->project->setPersonalUse(true);
+        $this->project->changeUsage($this->project->getUsage()->forPersonalUse());
         $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $input = new UpdateProjectInput();
         $input->status = 'completed';
@@ -787,7 +787,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-1934')]
     public function testPersonalUseCompletionFromInProgressStampsTheMomentOfTheUpdate(): void
     {
-        $this->project->setPersonalUse(true);
+        $this->project->changeUsage($this->project->getUsage()->forPersonalUse());
         $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $input = new UpdateProjectInput();
         $input->status = 'completed';
@@ -851,7 +851,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[DataProvider('everyProjectStatus')]
     public function testPrivateFlagIsModifiableInEveryStatusAndNothingElseChanges(ProjectStatus $status): void
     {
-        $this->project->changeLifecycle(ProjectLifecycle::reaching($status))->setPrivate(true);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching($status))->makePrivate();
         $input = new UpdateProjectInput();
         $input->private = false;
         $payloads = $this->capturePublishedPayloads();
@@ -868,7 +868,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-362')]
     public function testPrivateFlagCanBeSetBackToTrueAndAnUpdateWithoutItKeepsIt(): void
     {
-        $this->project->setPrivate(false);
+        $this->project->share();
         $setBack = new UpdateProjectInput();
         $setBack->private = true;
 
@@ -876,7 +876,7 @@ class UpdateProjectProcessorTest extends TestCase
 
         self::assertTrue($this->project->isPrivate());
 
-        $this->project->setPrivate(false);
+        $this->project->share();
         $rename = new UpdateProjectInput();
         $rename->name = 'Orca batch two';
 

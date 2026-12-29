@@ -40,7 +40,7 @@ final class ProjectRunningJobsReaderTest extends TestCase
         $this->member = $this->userWithMainCharacter(self::MEMBER_PILOT, 2_112_321_202);
         $this->member->addCharacter((new Character())->setName(self::MEMBER_ALT)->setEveCharacterId(2_112_321_203));
 
-        $this->project = (new IndustryProject())->setOwner($this->owner)->setName('Ishtar batch');
+        $this->project = (new IndustryProject())->setOwner($this->owner)->rename('Ishtar batch');
         $this->project->addMember(
             (new IndustryProjectParticipant())->setUser($this->member)->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted),
         );

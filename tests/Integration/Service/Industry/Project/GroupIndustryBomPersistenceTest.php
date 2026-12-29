@@ -403,7 +403,7 @@ final class GroupIndustryBomPersistenceTest extends IntegrationTestCase
 
     private function projectRecordedWithTheBomOfOneRunForTwentyFiveRuns(): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->owner)->setName('Fuel run recorded before the plan');
+        $project = (new IndustryProject())->setOwner($this->owner)->rename('Fuel run recorded before the plan');
         $ownerMember = (new IndustryProjectParticipant())->setUser($this->owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted);
         $project->addMember($ownerMember);
         $project->addItem((new IndustryProjectProduct())

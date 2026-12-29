@@ -71,7 +71,7 @@ final class DerivedContributionServiceDeclaredOverDerivedTest extends TestCase
         $this->participant = $this->userNamed(self::PARTICIPANT_NAME, 2_510_000_002);
         $this->admin = $this->userNamed(self::ADMIN_NAME, 2_510_000_003);
 
-        $this->project = (new IndustryProject())->setOwner($this->owner)->setName(self::PROJECT_NAME);
+        $this->project = (new IndustryProject())->setOwner($this->owner)->rename(self::PROJECT_NAME);
         $this->project->enrolOwner();
         $this->ownerParticipant = $this->project->getMembers()->first();
         $this->participantMember = $this->enrol($this->participant, ParticipantRole::Member, ParticipantStatus::Accepted);
@@ -174,7 +174,7 @@ final class DerivedContributionServiceDeclaredOverDerivedTest extends TestCase
 
     public function testNotificationCallsAProjectWithoutNameUntitledProject(): void
     {
-        $this->project->setName(null);
+        $this->project->rename(null);
         $this->declared($this->ownerParticipant, $this->tritaniumLine, ContributionType::Material, self::DECLARED_TRITANIUM_QUANTITY, ContributionStatus::Pending);
         $this->linkPurchase($this->tritaniumLine, self::TRITANIUM_TYPE_ID, self::PURCHASED_TRITANIUM_QUANTITY, 6.5);
 

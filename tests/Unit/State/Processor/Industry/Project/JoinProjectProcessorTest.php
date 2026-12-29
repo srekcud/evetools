@@ -68,7 +68,7 @@ class JoinProjectProcessorTest extends TestCase
         $owner = $this->createStub(User::class);
         $owner->method('getCorporationId')->willReturn(self::OWNER_CORPORATION_ID);
 
-        $this->project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published))->setPrivate(false);
+        $this->project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published))->share();
         $this->project->setOwner($owner);
         $this->project->setShortLinkCode(self::SHORT_LINK_CODE);
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->project, Uuid::v4());
@@ -171,7 +171,7 @@ class JoinProjectProcessorTest extends TestCase
     #[Group('issue-362')]
     public function testPrivatePublishedProjectIsNotFoundByItsCodeAndNobodyJoins(): void
     {
-        $this->project->setPrivate(true);
+        $this->project->makePrivate();
         $this->actAs('Corp Mate', self::OWNER_CORPORATION_ID);
         $this->entityManager->expects($this->never())->method('flush');
 
@@ -184,7 +184,7 @@ class JoinProjectProcessorTest extends TestCase
     #[Group('issue-362')]
     public function testPrivateDraftProjectIsNotFoundByItsCodeRatherThanClosedToNewMembers(): void
     {
-        $this->project->setPrivate(true)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
+        $this->project->makePrivate()->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->actAs('Corp Mate', self::OWNER_CORPORATION_ID);
 
         $this->expectException(NotFoundHttpException::class);

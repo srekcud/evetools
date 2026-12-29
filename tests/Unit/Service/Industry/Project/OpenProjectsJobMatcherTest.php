@@ -270,7 +270,7 @@ final class OpenProjectsJobMatcherTest extends TestCase
 
     private function project(string $name, ProjectStatus $status = ProjectStatus::InProgress): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner(new User())->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = (new IndustryProject())->setOwner(new User())->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         $project->addBomItem(
             (new IndustryProjectBomLine())
                 ->setTypeId(self::TRITANIUM_TYPE_ID)

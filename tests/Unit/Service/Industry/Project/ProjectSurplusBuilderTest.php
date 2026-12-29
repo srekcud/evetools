@@ -41,7 +41,7 @@ final class ProjectSurplusBuilderTest extends TestCase
     protected function setUp(): void
     {
         $this->builder = new ProjectSurplusBuilder();
-        $this->project = (new IndustryProject())->setOwner(new User())->setName('Ishtar batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
+        $this->project = (new IndustryProject())->setOwner(new User())->rename('Ishtar batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->owner = $this->participant(ParticipantRole::Owner);
         $this->member = $this->participant(ParticipantRole::Member);
     }

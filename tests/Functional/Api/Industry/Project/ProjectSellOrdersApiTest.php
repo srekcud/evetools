@@ -25,7 +25,7 @@ final class ProjectSellOrdersApiTest extends WebTestCase
     protected function setUp(): void
     {
         $this->setUpIshtarGroupProject();
-        $this->hecateBatch->setPrivate(true);
+        $this->hecateBatch->makePrivate();
         $this->em->flush();
     }
 

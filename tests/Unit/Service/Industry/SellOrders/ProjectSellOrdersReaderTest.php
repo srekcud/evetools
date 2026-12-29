@@ -11,6 +11,7 @@ use App\Entity\EveToken;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\ProjectLifecycle;
+use App\Entity\ProjectUsage;
 use App\Entity\User;
 use App\Enum\OrderPositionState;
 use App\Enum\OrderPositionUnknownReason;
@@ -49,7 +50,7 @@ final class ProjectSellOrdersReaderTest extends TestCase
         $this->viewer = new User();
         $this->viewer->addCharacter($this->main);
         $this->viewer->addCharacter($this->alt);
-        $this->project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling))->setPersonalUse(false);
+        $this->project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling))->changeUsage(ProjectUsage::privateProject());
         $this->finalJob(self::HAMMERHEAD_TYPE_ID, 'Hammerhead II');
         $this->finalJob(self::SABRE_TYPE_ID, 'Sabre');
     }
@@ -131,7 +132,7 @@ final class ProjectSellOrdersReaderTest extends TestCase
 
     public function testPersonalUseProjectHasNoOrdersAndNoRead(): void
     {
-        $this->project->setPersonalUse(true);
+        $this->project->changeUsage($this->project->getUsage()->forPersonalUse());
         $repository = $this->createMock(CachedCharacterOrderRepository::class);
         $repository->expects(self::never())->method('findByCharactersAndTypes');
 

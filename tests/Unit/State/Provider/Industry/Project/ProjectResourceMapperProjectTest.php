@@ -43,7 +43,7 @@ final class ProjectResourceMapperProjectTest extends TestCase
         $this->mapper = new ProjectResourceMapper();
 
         $owner = new User();
-        $this->project = ((new IndustryProject())->addItem((new IndustryProjectProduct())->setTypeId(587)->setTypeName('Sabre')->setRuns(1)))->setOwner($owner)->setName('Sabre batch');
+        $this->project = ((new IndustryProject())->addItem((new IndustryProjectProduct())->setTypeId(587)->setTypeName('Sabre')->setRuns(1)))->setOwner($owner)->rename('Sabre batch');
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->project, Uuid::v4());
         $this->ownerMembership = (new IndustryProjectParticipant())
             ->setUser($owner)

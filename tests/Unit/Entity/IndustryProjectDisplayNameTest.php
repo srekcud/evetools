@@ -21,7 +21,7 @@ final class IndustryProjectDisplayNameTest extends TestCase
 
     public function testNamedProjectKeepsItsNameWhateverItsProducts(): void
     {
-        $project = (new IndustryProject())->setName('Fuel batch');
+        $project = (new IndustryProject())->rename('Fuel batch');
         $this->product($project, self::RIFTER, 'Rifter', 2);
 
         self::assertSame('Fuel batch', $project->getDisplayName());
@@ -30,7 +30,7 @@ final class IndustryProjectDisplayNameTest extends TestCase
     #[DataProvider('absentNames')]
     public function testProjectWithoutAUsableNameIsLabelledByItsFirstProduct(?string $name): void
     {
-        $project = (new IndustryProject())->setName($name);
+        $project = (new IndustryProject())->rename($name);
         $this->product($project, self::NOMAD, 'Nomad', 3);
 
         self::assertSame('3x Nomad', $project->getDisplayName());

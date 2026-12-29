@@ -764,7 +764,7 @@ final class LaunchJobActionsTest extends TestCase
         if (null === $owner->getId()) {
             (new \ReflectionProperty(User::class, 'id'))->setValue($owner, Uuid::v4());
         }
-        $project = (new IndustryProject())->setOwner($owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = (new IndustryProject())->setOwner($owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::v4());
 
         return $project;

@@ -145,7 +145,7 @@ final class UnsoldProductsOfProjectTest extends TestCase
     public function testPersonalUseProjectHasNoUnsoldProduct(): void
     {
         $project = $this->projectOf($this->finalJobLine(self::HAMMERHEAD_TYPE_ID, 'Hammerhead II', 10));
-        $project->setPersonalUse(true);
+        $project->changeUsage($project->getUsage()->forPersonalUse());
 
         self::assertSame([], (new UnsoldProductsOfProject())->of($project, []));
     }

@@ -210,7 +210,7 @@ final class FactoryProjectStockTest extends TestCase
 
     private function project(string $name, ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->user)->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = (new IndustryProject())->setOwner($this->user)->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         $membership = (new IndustryProjectParticipant())->setUser($this->user)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted);
         $project->addMember($membership);
         $this->memberships[] = $membership;

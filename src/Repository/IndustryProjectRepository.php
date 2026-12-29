@@ -35,7 +35,7 @@ class IndustryProjectRepository extends ServiceEntityRepository
             // Character::eveToken is an inverse OneToOne: not joined, Doctrine would load it row by row
             ->leftJoin('mc.eveToken', 'ownerToken')
             ->where('mc.corporationId = :corpId')
-            ->andWhere('p.private = false')
+            ->andWhere('p.usage.private = false')
             ->setParameter('corpId', $corporationId);
 
         if (!empty($statuses)) {

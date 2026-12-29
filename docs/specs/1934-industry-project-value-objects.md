@@ -133,3 +133,67 @@ Les appels `setStatus(...)`, `setCompletedAt(...)` sur un `IndustryProject` pass
 - D7. Transitions dans le VO plutôt que dans le processor : c'est l'invariant visé par l'issue ; `PlanComputationInProgress` reste dans le processor (état d'un autre objet valeur, exception HTTP).
 - D8. `changeLifecycle` et `reaching` servent à restaurer un état connu (fixtures de tests) ; les chemins métier et la démo passent par `advanceTo`.
 - D9. Identité et usage reportés : ce lot migre déjà une centaine d'appels `setStatus` dans une cinquantaine de fichiers de tests, et le grep de `setName`/`setPrivate`/`setPersonalUse` ne distingue pas `Character::setName` ; un lot de plus.
+
+# Lot 3 : identité et usage du projet (`ProjectIdentity`, `ProjectUsage`)
+
+Mode nuit, décisions D10 à D13 tranchées sur la recommandation. Lots 1 (#1993) et 2 (#2032) fusionnés. Ce lot extrait `name`, `notes`, `private`, `personalUse` ; `mineralPlan`, `template`, `owner`, `shortLinkCode`, `inventionInventor` et les collections restent sur l'entité.
+
+## Périmètre
+
+Deux embeddables immuables (`final`, constructeur privé, propriétés non `readonly`, `columnPrefix: false`), sur les colonnes existantes : **aucune migration**, `doctrine:schema:validate` sans écart.
+
+| Concept (glossaire) | Colonnes reprises |
+|---|---|
+| **Identité du projet** (`ProjectIdentity`) | `name`, `notes` |
+| **Usage du projet** (`ProjectUsage`) | `private`, `personal_use` |
+
+Les chemins DQL ou critères qui nomment ces champs passent au chemin embarqué (`p.usage.private`, `findOneBy(['identity.name' => …])`).
+
+## Règles
+
+12. **Identité** : `ProjectIdentity::unnamed()` (nom `null`, notes `null`). `renamed(?string $name)` : le nom est rogné ; `null` ou blanc donne `null` ; plus de 255 caractères (longueur de colonne, comptée en caractères) lève `\InvalidArgumentException` ; les notes sont inchangées. `withNotes(?string $notes)` : `''` devient `null`, le texte est conservé tel quel (pas de rognage), le nom est inchangé. Aucune borne de longueur sur les notes (les 5 000 caractères restent dans la validation d'entrée : deptrac interdit `Entity` vers `ApiResource`).
+13. **Usage** : `ProjectUsage::privateProject()` (défaut des colonnes : `private` vrai, `personalUse` faux). `shared()` et `madePrivate()` ne changent que `private` ; `forPersonalUse()` ne change que `personalUse` (vrai) ; chacun renvoie une nouvelle instance. `reaching(bool $private, bool $personalUse)` restaure un état connu (fixtures de tests, hydratation de la démo : aucun appelant métier dans `src/`).
+14. **Source unique de `personalUse`** : l'embeddable `usage` est la seule source ; `ProjectLifecycle` reste une fonction pure de ce booléen que l'entité lui passe dans `advanceTo` (signatures de `ProjectLifecycle` inchangées, tests du lot 2 intacts). Le raccourci usage personnel (`in_progress` vers `completed`, sans phase Vendre, #1210) ne change pas.
+15. **Usage personnel choisi à la création** (glossaire « Usage personnel ») : l'entité refuse `intendForPersonalUse()` hors du statut `draft` (`\DomainException` « Personal use is chosen when the project is created »), car le basculer en cours de route changerait la table de transitions d'un projet déjà engagé. Aucun chemin métier actuel ne le bascule après la création : comportement visible inchangé.
+16. **API de l'entité** : getters conservés (`getName`, `getNotes`, `isPrivate`, `isPersonalUse`, `getDisplayName`) et délégués ; ajoutés `getIdentity()`, `getUsage()`, `rename(?string)`, `writeNotes(?string)`, `makePrivate()`, `share()`, `intendForPersonalUse()` (règle 15), `changeIdentity(ProjectIdentity)` et `changeUsage(ProjectUsage)` (restauration d'un état connu, aucun appelant dans `src/`). Supprimés : `setName`, `setNotes`, `setPrivate`, `setPersonalUse`.
+17. **Appelants** : `IndustryProjectService::createProject` (`rename`, `makePrivate`/`share`, `intendForPersonalUse`) et `UpdateProjectProcessor` (`rename`, `writeNotes`, `makePrivate`/`share`) ; le rognage du nom quitte le processeur pour le VO, la longueur 255 de l'entrée API reste la première garde. Les contrôles d'accès (propriétaire, membre accepté, `JoinProjectProcessor` sur `isPrivate`, découverte `findDiscoverableByOwnerCorporation`) ne changent pas : seules la lecture et l'écriture du booléen passent par l'embeddable.
+
+## Exemples chiffrés
+
+| Entrée | Sortie |
+|---|---|
+| `unnamed()->renamed('  Ishtar batch ')` | `'Ishtar batch'` |
+| `renamed('   ')`, `renamed('')`, `renamed(null)` | `null` |
+| `renamed(str_repeat('a', 255))` ; `renamed(str_repeat('a', 256))` | accepté ; `InvalidArgumentException` |
+| `renamed(str_repeat('é', 255))` | accepté (caractères, pas octets) |
+| `renamed('A')->withNotes("Keep\nfuel")->renamed('B')` | nom `B`, notes `"Keep\nfuel"` conservées |
+| `withNotes('')`, `withNotes(null)`, `withNotes('  ')` | `null`, `null`, `'  '` |
+| `privateProject()` | privé, hors usage personnel |
+| `privateProject()->shared()->forPersonalUse()->madePrivate()` | privé et usage personnel (chaque appel garde l'autre drapeau) |
+| `reaching(false, true)` | partagé, usage personnel |
+| projet `draft` : `intendForPersonalUse()` | `isPersonalUse()` vrai |
+| projet `in_progress` : `intendForPersonalUse()` | `DomainException` ; `isPersonalUse()` reste faux |
+| projet usage personnel `in_progress` : `advanceTo(Completed, $t)` ; sans usage personnel | `completed` à `$t` ; `DomainException` (règle 14) |
+| `findDiscoverableByOwnerCorporation` avec un projet partagé et un privé | seul le partagé est rendu |
+
+## Cas limites
+
+- Un projet existant dont `name`/`notes` sont `NULL`, ou dont `name` dépasse 255 octets rognés ou contient des blancs, s'hydrate sans exception (l'hydratation ne passe pas par les gardes) ; vérifié par un test d'intégration persister, vider l'identity map, relire. Idem `private`/`personal_use` (colonnes `NOT NULL` avec défaut).
+- `getDisplayName()` reste sur l'entité (il lit les lignes de produits) et lit `identity` ; un nom blanc ancien en base donne toujours le nom dérivé des produits.
+- `refresh()` réécrit les embeddables : ne jamais garder un VO à travers un `refresh()`.
+- Les critères Doctrine `findOneBy(['name' => …])` ne résolvent plus `name` à plat : migrés vers `identity.name` (vu au lot 2 avec `lifecycle.status`, seule l'Integration les trouve).
+
+## Tests existants modifiés
+
+Les ~94 appels `setName` sur un `IndustryProject`, 15 `setPrivate`, 11 `setPersonalUse` passent à `rename`, `makePrivate`/`share`, `changeUsage(ProjectUsage::reaching(…))` (fixtures d'un projet engagé) ou `intendForPersonalUse()` (projet `draft`), par script puis PHPStan niveau 2 sur `tests/` pour les restes. Aucune assertion n'est affaiblie ni retirée.
+
+## Hors périmètre
+
+`mineralPlan`, `template`, `owner`, `shortLinkCode`, `inventionInventor`, `surplusStoredBy`, collections. Aucune suppression de réglage, colonne, route ou écran ; aucun changement de type API ni de front.
+
+## Décisions (nuit, lot 3)
+
+- D10. Deux embeddables plutôt qu'un : identité (texte affiché) et usage (visibilité et mode du projet) n'ont aucun invariant commun.
+- D11. `personalUse` vit dans `ProjectUsage`, pas dans `ProjectLifecycle` : déplacer la colonne casserait les signatures et les tests du lot 2, et `reaching()` du cycle de vie remettrait le drapeau à faux.
+- D12. Le rognage du nom devient celui du VO : un nom à la création est désormais rogné et un nom blanc devient `null` (l'affichage ignorait déjà les noms blancs via `getDisplayName`). Seul écart visible, volontaire, sans test existant qui l'attende (vérifié par grep).
+- D13. Garde « usage personnel au statut `draft` seulement » portée par l'entité, qui connaît le cycle de vie, plutôt que par `ProjectUsage`.

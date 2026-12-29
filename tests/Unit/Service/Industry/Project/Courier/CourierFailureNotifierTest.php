@@ -187,7 +187,7 @@ final class CourierFailureNotifierTest extends TestCase
 
     private function projectOf(User $owner, string $name): IndustryProject
     {
-        return (new IndustryProject())->setOwner($owner)->setName($name);
+        return (new IndustryProject())->setOwner($owner)->rename($name);
     }
 
     private function linkOf(IndustryProject $project, int $contractId, int $characterId = self::AMBER_PILOT_ID): IndustryProjectCourierContract

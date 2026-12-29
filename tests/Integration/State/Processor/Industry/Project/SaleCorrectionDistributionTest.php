@@ -91,7 +91,7 @@ final class SaleCorrectionDistributionTest extends IntegrationTestCase
     public function testProjectInProgressBecomesDeletableOnceItsOnlySaleIsDeleted(): void
     {
         $owner = $this->createUserWithMainCharacter('Aria Solberg');
-        $project = (new IndustryProject())->setOwner($owner)->setName('Hecate batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $project = (new IndustryProject())->setOwner($owner)->rename('Hecate batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->em->persist($project);
         $this->addMember($project, $owner, ParticipantRole::Owner);
         $sabreSale = $this->addSale($project, $owner, 'Sabre', quantity: 2, unitPrice: 900000.0);
@@ -112,7 +112,7 @@ final class SaleCorrectionDistributionTest extends IntegrationTestCase
         $owner = $this->createUserWithMainCharacter('Aria Solberg');
         $project = (new IndustryProject())
             ->setOwner($owner)
-            ->setName('Sabre doctrine')
+            ->rename('Sabre doctrine')
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling))
             ->changeSaleSettings(ProjectSaleSettings::unset()->withFees(self::BROKER_FEE_PERCENT, self::SALES_TAX_PERCENT));
         $this->em->persist($project);

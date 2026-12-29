@@ -73,7 +73,7 @@ final class ProjectDistributionProviderTest extends IntegrationTestCase
     public function testMemberWithoutMainCharacterIsPaidUnderAnUnknownName(): void
     {
         $owner = $this->createUserWithMainCharacter('Aria Solberg');
-        $project = (new IndustryProject())->setOwner($owner)->setName('Sabre doctrine')->changeSaleSettings(ProjectSaleSettings::unset()->withFees(0.0, 0.0));
+        $project = (new IndustryProject())->setOwner($owner)->rename('Sabre doctrine')->changeSaleSettings(ProjectSaleSettings::unset()->withFees(0.0, 0.0));
         $this->em->persist($project);
         $ownerMember = $this->addMember($project, $owner, ParticipantRole::Owner);
         $memberWithoutMainCharacter = $this->addMember($project, $this->createUser(), ParticipantRole::Member);
@@ -108,7 +108,7 @@ final class ProjectDistributionProviderTest extends IntegrationTestCase
     public function testSaleWhoseOnlyApprovedContributionIsAFreeLineRentalIsUndistributable(): void
     {
         $owner = $this->createUserWithMainCharacter('Aria Solberg');
-        $project = (new IndustryProject())->setOwner($owner)->setName('Sabre doctrine')->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.6, 3.6));
+        $project = (new IndustryProject())->setOwner($owner)->rename('Sabre doctrine')->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.6, 3.6));
         $this->em->persist($project);
         $ownerMember = $this->addMember($project, $owner, ParticipantRole::Owner);
         $project->addContribution(
@@ -162,7 +162,7 @@ final class ProjectDistributionProviderTest extends IntegrationTestCase
     {
         $owner = $this->createUserWithMainCharacter(sprintf('Owner of %s', $prefix));
         $viewer = $this->createUserWithMainCharacter(sprintf('Viewer of %s', $prefix));
-        $project = (new IndustryProject())->setOwner($owner)->setName(sprintf('%s project', $prefix));
+        $project = (new IndustryProject())->setOwner($owner)->rename(sprintf('%s project', $prefix));
         $this->em->persist($project);
         $this->addMember($project, $owner, ParticipantRole::Owner);
         $this->addMember($project, $viewer, ParticipantRole::Member);

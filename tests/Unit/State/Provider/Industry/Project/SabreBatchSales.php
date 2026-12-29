@@ -54,7 +54,7 @@ trait SabreBatchSales
     {
         $this->hecateBatch = (new IndustryProject());
         $this->hecateBatch->setOwner($this->sabreBatchOwner);
-        $this->hecateBatch->setName('Hecate batch');
+        $this->hecateBatch->rename('Hecate batch');
         $this->hecateBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->hecateBatch, Uuid::v4());
     }

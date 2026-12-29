@@ -85,7 +85,7 @@ trait GroupProjectAccessProfiles
 
         $this->sabreBatch = (new IndustryProject());
         $this->sabreBatch->setOwner($this->sabreBatchOwner);
-        $this->sabreBatch->setName('Sabre batch');
+        $this->sabreBatch->rename('Sabre batch');
         $this->sabreBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->sabreBatch, Uuid::v4());
 
@@ -194,7 +194,7 @@ trait GroupProjectAccessProfiles
 
         $cutlassBatch = (new IndustryProject());
         $cutlassBatch->setOwner($this->userOfCorporation(self::FOREIGN_CORPORATION_ID));
-        $cutlassBatch->setName('Cutlass batch');
+        $cutlassBatch->rename('Cutlass batch');
         $cutlassBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($cutlassBatch, Uuid::v4());
 

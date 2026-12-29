@@ -168,7 +168,7 @@ final class LedgerIndustryApiTest extends WebTestCase
     ): void {
         $project = (new IndustryProject())
             ->setOwner($owner)
-            ->setName($productName . ' batch')
+            ->rename($productName . ' batch')
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed, new \DateTimeImmutable('-5 days')))
             ->changeSaleSettings(ProjectSaleSettings::unset()->withFees($brokerFeePercent, 4.0));
         $member = (new IndustryProjectParticipant())

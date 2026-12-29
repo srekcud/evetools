@@ -262,7 +262,7 @@ final class CompletedProjectFiguresLoaderIntegrationTest extends IntegrationTest
     ): IndustryProject {
         $project = (new IndustryProject())
             ->setOwner($owner)
-            ->setName($productName . ' batch')
+            ->rename($productName . ' batch')
             ->changeLifecycle(ProjectLifecycle::reaching($status, $completedAt === null ? null : new \DateTimeImmutable($completedAt)))
             ->changeSaleSettings(ProjectSaleSettings::unset()->withFees($brokerFeePercent, self::SALES_TAX_PERCENT));
         $this->em->persist($project);

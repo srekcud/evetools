@@ -88,7 +88,7 @@ final class IndustryProjectBomLineRepositoryJobLinesTest extends IntegrationTest
 
     private function createProject(string $name): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->createUser())->setName($name);
+        $project = (new IndustryProject())->setOwner($this->createUser())->rename($name);
         $this->em->persist($project);
 
         return $project;

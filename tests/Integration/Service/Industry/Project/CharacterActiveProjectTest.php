@@ -235,7 +235,7 @@ final class CharacterActiveProjectTest extends IntegrationTestCase
 
     private function createProject(string $name, User $owner, ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = (new IndustryProject())->setOwner($owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         $this->em->persist($project);
 
         return $project;

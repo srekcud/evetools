@@ -106,7 +106,7 @@ final class SoloProjectAccessApiTest extends WebTestCase
         $this->actAs($this->owner);
         $this->request('DELETE', $draftUri);
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(0, $this->em->getRepository(IndustryProject::class)->count(['name' => 'Solo draft']));
+        self::assertSame(0, $this->em->getRepository(IndustryProject::class)->count(['identity.name' => 'Solo draft']));
     }
 
     public function testOwnerListsHisSoloProjectInHisProjects(): void

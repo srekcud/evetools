@@ -82,7 +82,7 @@ final class ProjectSaleSuggestionProviderTest extends IntegrationTestCase
         }
         $owner->setMainCharacter($characters[0]);
 
-        $project = (new IndustryProject())->setOwner($owner)->setName(sprintf('%s project', $prefix))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
+        $project = (new IndustryProject())->setOwner($owner)->rename(sprintf('%s project', $prefix))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         (new \ReflectionProperty(IndustryProject::class, 'createdAt'))->setValue($project, new \DateTimeImmutable('2026-10-20T10:00:00+00:00'));
         $this->em->persist($project);
         $project->addMember((new IndustryProjectParticipant())->setUser($owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted));

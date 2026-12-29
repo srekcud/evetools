@@ -8,6 +8,7 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectBomLineMark;
 use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryProjectPurchase;
+use App\Entity\ProjectUsage;
 use App\Enum\BomLineMarkState;
 use App\Enum\ContributionStatus;
 use App\Enum\ParticipantRole;
@@ -507,7 +508,7 @@ final class ProjectCockpitInputFactoryTest extends TestCase
     public function testInputCarriesThePersonalUseOfTheProject(): void
     {
         $owner = $this->pilot();
-        $personalProject = $this->workshopProject('Sabre for me', ProjectStatus::InProgress, $owner)->setPersonalUse(true);
+        $personalProject = $this->workshopProject('Sabre for me', ProjectStatus::InProgress, $owner)->changeUsage(ProjectUsage::reaching(true, true));
         $soldProject = $this->workshopProject('Sabre batch', ProjectStatus::InProgress, $owner);
 
         self::assertTrue((new ProjectCockpitInputFactory())->create($personalProject, $owner)->personalUse);

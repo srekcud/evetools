@@ -43,7 +43,7 @@ final class ProjectT2BlueprintsToProvideProviderTest extends TestCase
         $this->owner = $this->pilot('Aria Solberg', 2_120_806_001);
         $this->member = $this->pilot('Brann Holt', 2_120_806_011);
         $this->outsider = $this->pilot('Elia Varr', 2_120_806_021);
-        $this->project = (new IndustryProject())->setOwner($this->owner)->setName('Ishtar and Hail batch');
+        $this->project = (new IndustryProject())->setOwner($this->owner)->rename('Ishtar and Hail batch');
         $this->actor = $this->owner;
     }
 

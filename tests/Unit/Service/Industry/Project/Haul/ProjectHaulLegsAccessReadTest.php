@@ -144,7 +144,7 @@ final class ProjectHaulLegsAccessReadTest extends TestCase
 
     private function haulLegsOf(User $viewer, CharacterStructureAccessRepository $accessRepository, CachedIndustryJobRepository $jobRepository): HaulLegs
     {
-        $project = (new IndustryProject())->setOwner($viewer)->setName('Ishtar')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $project = (new IndustryProject())->setOwner($viewer)->rename('Ishtar')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $structureA = (new IndustryStructureConfig())->setName('Azbel A')->setLocationId(self::STRUCTURE_A)->setSolarSystemId(30_000_001);
 
         $structureRepository = $this->createStub(IndustryStructureConfigRepository::class);

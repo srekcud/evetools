@@ -120,7 +120,7 @@ final class IndustryProjectJobMatchRepositoryTest extends IntegrationTestCase
 
     private function createProject(string $name, User $owner): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->setName($name);
+        $project = (new IndustryProject())->setOwner($owner)->rename($name);
         $this->em->persist($project);
 
         return $project;

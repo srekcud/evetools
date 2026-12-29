@@ -52,7 +52,7 @@ final class LineRentalSuggestionProviderTest extends TestCase
 
         $hecateBatch = new IndustryProject();
         $hecateBatch->setOwner($this->sabreBatchOwner);
-        $hecateBatch->setName('Hecate batch');
+        $hecateBatch->rename('Hecate batch');
         $hecateBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($hecateBatch, Uuid::v4());
         $this->lineOfAnotherProject = $this->lineOf($hecateBatch, 2454, 'Hobgoblin II');

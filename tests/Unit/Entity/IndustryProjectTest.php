@@ -54,10 +54,10 @@ final class IndustryProjectTest extends TestCase
         $project = new IndustryProject();
         self::assertTrue($project->isPrivate());
 
-        $project->setPrivate(false);
+        $project->share();
         self::assertFalse($project->isPrivate());
 
-        $project->setPrivate(true);
+        $project->makePrivate();
         self::assertTrue($project->isPrivate());
     }
 

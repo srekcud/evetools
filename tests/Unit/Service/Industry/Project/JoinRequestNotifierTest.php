@@ -46,7 +46,7 @@ final class JoinRequestNotifierTest extends TestCase
         $this->requester = $this->createStub(User::class);
         $this->requester->method('getMainCharacter')->willReturn((new Character())->setName(self::REQUESTER_NAME));
 
-        $this->project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published))->setName(self::PROJECT_NAME);
+        $this->project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published))->rename(self::PROJECT_NAME);
         $this->project->setOwner($this->owner);
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->project, Uuid::v4());
         $this->project->enrolOwner();

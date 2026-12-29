@@ -194,7 +194,7 @@ final class ProjectDistributionServiceUndistributableTest extends TestCase
     private function project(?float $brokerFeePercent, ?float $salesTaxPercent): IndustryProject
     {
         return (new IndustryProject())
-            ->setName('Sabre batch')
+            ->rename('Sabre batch')
             ->changeSaleSettings(ProjectSaleSettings::unset()->withFees($brokerFeePercent, $salesTaxPercent));
     }
 

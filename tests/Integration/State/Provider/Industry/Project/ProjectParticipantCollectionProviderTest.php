@@ -224,7 +224,7 @@ final class ProjectParticipantCollectionProviderTest extends IntegrationTestCase
 
     private function createProject(User $owner, string $name): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->setName($name);
+        $project = (new IndustryProject())->setOwner($owner)->rename($name);
         $this->em->persist($project);
 
         return $project;

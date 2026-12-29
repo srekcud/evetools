@@ -102,7 +102,7 @@ final class CharacterActiveProjectProviderTest extends TestCase
 
     private function project(string $name): IndustryProject
     {
-        $project = (new IndustryProject())->setName($name);
+        $project = (new IndustryProject())->rename($name);
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::v7());
 
         return $project;

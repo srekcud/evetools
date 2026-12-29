@@ -171,7 +171,7 @@ final class VisibleNamedContainersAgainstFullHangarTest extends IntegrationTestC
     {
         $project = (new IndustryProject())
             ->setOwner($this->em->getReference(User::class, $this->owner->getId()))
-            ->setName('Hull run')
+            ->rename('Hull run')
             ->setContainerNames([self::PROJECT_CONTAINER_NAME]);
         $this->em->persist($project);
         $this->flushAndClear();

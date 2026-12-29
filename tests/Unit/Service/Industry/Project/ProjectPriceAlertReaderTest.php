@@ -8,6 +8,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectSale;
 use App\Entity\ProjectLifecycle;
+use App\Entity\ProjectUsage;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Service\Industry\Project\DistributionResult;
@@ -89,7 +90,7 @@ final class ProjectPriceAlertReaderTest extends TestCase
         $this->breakEvenIs(self::BREAK_EVEN_PER_UNIT);
         $this->comparison->expects(self::never())->method('compareAt');
 
-        self::assertNull($this->reader()->of($this->projectWithSoldUnits(10, 0)->setPersonalUse(true)));
+        self::assertNull($this->reader()->of($this->projectWithSoldUnits(10, 0)->changeUsage(ProjectUsage::reaching(true, true))));
     }
 
     public function testCompletedProjectRaisesNoAlertAndComputesNothing(): void

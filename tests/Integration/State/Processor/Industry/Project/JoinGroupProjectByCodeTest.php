@@ -13,6 +13,7 @@ use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\Notification;
 use App\Entity\ProjectLifecycle;
+use App\Entity\ProjectUsage;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -103,7 +104,7 @@ final class JoinGroupProjectByCodeTest extends IntegrationTestCase
     #[Group('issue-1357')]
     public function testCorpmateJoiningASoloProjectLeavesItsOpenLinesReservedForTheOwner(): void
     {
-        $project = $this->em->getRepository(IndustryProject::class)->findOneBy(['name' => 'Open published']);
+        $project = $this->em->getRepository(IndustryProject::class)->findOneBy(['identity.name' => 'Open published']);
         \assert($project instanceof IndustryProject);
         $project->addBomItem((new IndustryProjectBomLine())->setTypeId(34)->setTypeName('Tritanium')->setRequiredQuantity(5_000)->setFulfilledQuantity(1_000));
         $project->addBomItem((new IndustryProjectBomLine())->setTypeId(35)->setTypeName('Pyerite')->setRequiredQuantity(200)->setFulfilledQuantity(200));
@@ -177,7 +178,7 @@ final class JoinGroupProjectByCodeTest extends IntegrationTestCase
     private function participantsOf(string $projectName, ParticipantRole $role): int
     {
         $this->em->clear();
-        $project = $this->em->getRepository(IndustryProject::class)->findOneBy(['name' => $projectName]);
+        $project = $this->em->getRepository(IndustryProject::class)->findOneBy(['identity.name' => $projectName]);
         \assert($project instanceof IndustryProject);
 
         return $project->getMembers()->filter(static fn (IndustryProjectParticipant $participant): bool => $participant->getRole() === $role)->count();
@@ -211,9 +212,9 @@ final class JoinGroupProjectByCodeTest extends IntegrationTestCase
     {
         $project = (new IndustryProject())
             ->setOwner($owner)
-            ->setName($name)
+            ->rename($name)
             ->changeLifecycle(ProjectLifecycle::reaching($status))
-            ->setPrivate($private)
+            ->changeUsage(ProjectUsage::reaching($private, false))
             ->setShortLinkCode($code);
         if ($withProduct) {
             $project->addItem((new IndustryProjectProduct())->setTypeId(22456)->setTypeName('Sabre')->setMeLevel(10)->setTeLevel(20)->setRuns(5));
