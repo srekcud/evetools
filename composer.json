@@ -6,10 +6,11 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
-        "php": ">=8.5",
+        "php": ">=8.6",
         "ext-amqp": "*",
         "ext-ctype": "*",
         "ext-iconv": "*",
+        "ext-mbstring": "*",
         "ext-redis": "*",
         "ext-sodium": "*",
         "api-platform/core": "^5.1",
@@ -94,7 +95,8 @@
         "symfony/polyfill-php82": "*",
         "symfony/polyfill-php83": "*",
         "symfony/polyfill-php84": "*",
-        "symfony/polyfill-php85": "*"
+        "symfony/polyfill-php85": "*",
+        "symfony/polyfill-php86": "*"
     },
     "scripts": {
         "auto-scripts": {
