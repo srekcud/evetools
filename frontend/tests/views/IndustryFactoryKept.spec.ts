@@ -1,10 +1,10 @@
 import { enableAutoUnmount, flushPromises, mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
-import { createPinia, setActivePinia } from 'pinia'
+import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
 import { forgetAllAnswers, recallAnswer, rememberAnswer } from '@/services/keptAnswers'
 import { useFactoryStore } from '@/stores/industry/factory'
-import type { FactoryProjectStockLine, FactoryStation, PersonalStockContainer, SlotTrackerData } from '@/stores/industry/types'
+import type { BlueprintLibrary, BlueprintLibraryEntry, FactoryProjectStockLine, FactoryStation, PersonalStockContainer, SlotTrackerData } from '@/stores/industry/types'
 import IndustryFactory from '@/views/IndustryFactory.vue'
 import { gatedBackend, type GatedRoutes } from '../gatedBackend'
 import { KNOWN_CONTAINER, PROJECT_STOCK, RAITARU_ALPHA, SLOT_CHARACTERS, UNKNOWN_CONTAINER, UNLOCATED_BETA } from '../industryFactoryFixtures'
@@ -19,6 +19,8 @@ const STATIONS_KEY = '/industry/factory/stations'
 const PROJECT_STOCK_KEY = '/industry/factory/project-stock'
 const CONTAINERS_KEY = '/industry/settings/personal-stock-containers'
 const SLOTS_KEY = '/industry/slots'
+const LIBRARY_KEY = '/industry/blueprints'
+const EMPTY_MESSAGES = ['factory-stations-empty', 'factory-project-stock-empty', 'factory-container-empty']
 const MARKER = '[data-testid="factory-refreshing"]'
 const LOADING = 'Loading...'
 
@@ -50,6 +52,25 @@ const KEPT_SLOTS: SlotTrackerData = {
   assetsStaleAfterHours: 48,
 }
 
+const BLUEPRINT_IN_JOB: BlueprintLibraryEntry = {
+  typeId: 11_535,
+  name: 'Ishtar Blueprint',
+  kind: 'bpo',
+  me: 10,
+  te: 20,
+  runs: null,
+  scope: 'personal',
+  ownerName: 'Aria Solberg',
+  locationId: 60_003_760,
+  divisionNumber: null,
+  divisionName: null,
+  count: 1,
+  usedByRunningJob: true,
+  productTypeId: null,
+  productName: null,
+}
+const KEPT_LIBRARY: BlueprintLibrary = { corporationState: 'known', blueprints: [BLUEPRINT_IN_JOB] }
+
 const FRESH_READS: GatedRoutes = url => {
   if (url === `/api${STATIONS_KEY}`) return { body: [AZBEL_GAMMA] }
   if (url === `/api${PROJECT_STOCK_KEY}`) return { body: [MEXALLON_LINE] }
@@ -70,7 +91,10 @@ function keepFactoryReads(): void {
 }
 
 function openFactory(): VueWrapper {
-  const pinia = createPinia()
+  return openFactoryOn(createPinia())
+}
+
+function openFactoryOn(pinia: Pinia): VueWrapper {
   setActivePinia(pinia)
   return mount(IndustryFactory, {
     global: {
@@ -189,5 +213,63 @@ describe('IndustryFactory kept reads', () => {
     expect(recallAnswer(STATIONS_KEY)).toEqual([RAITARU_ALPHA, UNLOCATED_BETA])
     expect(recallAnswer(PROJECT_STOCK_KEY)).toEqual(PROJECT_STOCK)
     expect(recallAnswer(CONTAINERS_KEY)).toEqual([KNOWN_CONTAINER, UNKNOWN_CONTAINER])
+  })
+
+  it('keeps the three sections on the loading text with no empty message and no marker when the kept stations, project stock and containers are empty lists', async () => {
+    rememberAnswer(STATIONS_KEY, [])
+    rememberAnswer(PROJECT_STOCK_KEY, [])
+    rememberAnswer(CONTAINERS_KEY, [])
+
+    const wrapper = openFactory()
+    await flushPromises()
+
+    expect(loadingSections(wrapper)).toEqual(['factory-stations', 'factory-project-stock', 'factory-personal-stock'])
+    expect(EMPTY_MESSAGES.filter(testId => wrapper.find(`[data-testid="${testId}"]`).exists())).toEqual([])
+    expect(shown(wrapper)).toEqual({ stations: [], stockLines: [], containers: [], marker: false })
+  })
+
+  it('keeps the stations read in memory over the kept answer when the page is opened again', async () => {
+    const pinia = createPinia()
+    backend.serve(FRESH_READS)
+    const firstVisit = openFactoryOn(pinia)
+    await flushPromises()
+    firstVisit.unmount()
+    backend.hold()
+    rememberAnswer(STATIONS_KEY, [RAITARU_ALPHA])
+
+    const wrapper = openFactoryOn(pinia)
+    await flushPromises()
+
+    expect(shown(wrapper)).toEqual({
+      stations: ['Azbel Gamma'],
+      stockLines: [['Mexallon', '45']],
+      containers: ['Perso C'],
+      marker: false,
+    })
+  })
+
+  it('keeps the marker while only some of the kept factory reads are fresh, and when only the kept blueprint library is shown', async () => {
+    keepFactoryReads()
+    const partial = openFactory()
+    await flushPromises()
+
+    await serve(url => (url === `/api${STATIONS_KEY}` ? { body: [AZBEL_GAMMA] } : undefined))
+
+    expect(shown(partial)).toEqual({
+      stations: ['Azbel Gamma'],
+      stockLines: [['Tritanium', '60'], ['Pyerite', '80'], ['Pyerite', '15']],
+      containers: ['Perso A', 'Perso B'],
+      marker: true,
+    })
+    partial.unmount()
+
+    forgetAllAnswers()
+    backend = gatedBackend()
+    rememberAnswer(LIBRARY_KEY, KEPT_LIBRARY)
+    const libraryOnly = openFactory()
+    await flushPromises()
+
+    expect(libraryOnly.get(MARKER).text()).toBe('Updating…')
+    expect(libraryOnly.findAll('[data-testid="factory-blueprint-row"]').map(row => row.get('td').text())).toEqual(['Ishtar Blueprint'])
   })
 })

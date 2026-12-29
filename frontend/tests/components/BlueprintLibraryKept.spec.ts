@@ -5,6 +5,7 @@ import en from '@/i18n/locales/en.json'
 import BlueprintLibraryTab from '@/components/industry/BlueprintLibraryTab.vue'
 import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import { forgetAllAnswers, recallAnswer, rememberAnswer } from '@/services/keptAnswers'
+import { useBlueprintsStore } from '@/stores/industry/blueprints'
 import type { BlueprintLibrary, BlueprintLibraryEntry } from '@/stores/industry/types'
 import { gatedBackend, type GatedRoutes } from '../gatedBackend'
 
@@ -125,5 +126,33 @@ describe('BlueprintLibraryTab kept library', () => {
     await flushPromises()
 
     expect(shown(wrapper)).toEqual({ names: [], marker: false, skeleton: true, loadError: false })
+  })
+
+  it('shows the skeleton with no empty message and no marker while the kept library has no blueprint, until the fresh read arrives', async () => {
+    rememberAnswer(LIBRARY_KEY, { corporationState: 'known', blueprints: [] } satisfies BlueprintLibrary)
+
+    const wrapper = openTab()
+    await flushPromises()
+
+    expect(shown(wrapper)).toEqual({ names: [], marker: false, skeleton: true, loadError: false })
+    expect(wrapper.find('[data-testid="blueprints-empty"]').exists()).toBe(false)
+
+    await serve(FRESH_READ)
+
+    expect(shown(wrapper)).toEqual({ names: ['Ishtar Blueprint'], marker: false, skeleton: false, loadError: false })
+  })
+
+  it('takes the kept library out of the store when the tab closes before the fresh read arrives, and keeps it for the next visit', async () => {
+    rememberAnswer(LIBRARY_KEY, KEPT_LIBRARY)
+    const wrapper = openTab()
+    await flushPromises()
+    const store = useBlueprintsStore()
+    expect(store.library).toEqual(KEPT_LIBRARY)
+
+    wrapper.unmount()
+
+    expect(store.library).toBeNull()
+    expect(store.isShowingKept).toBe(false)
+    expect(recallAnswer(LIBRARY_KEY)).toEqual(KEPT_LIBRARY)
   })
 })

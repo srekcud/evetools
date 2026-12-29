@@ -1,5 +1,5 @@
 import { enableAutoUnmount, flushPromises, mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
-import { createPinia, setActivePinia } from 'pinia'
+import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
@@ -30,7 +30,10 @@ const FAILING_READS: GatedRoutes = url => (url === `/api${ALL_PROJECTS_KEY}` ? {
 let backend: ReturnType<typeof gatedBackend>
 
 function openTodo(): VueWrapper {
-  const pinia = createPinia()
+  return openTodoOn(createPinia())
+}
+
+function openTodoOn(pinia: Pinia): VueWrapper {
   setActivePinia(pinia)
   return mount(IndustryTodo, {
     global: {
@@ -162,6 +165,41 @@ describe('IndustryTodo kept actions', () => {
 
     expect(store.actions).toEqual([])
     expect(store.isShowingKept).toBe(false)
+    expect(idsOf(recallAnswer<PlacedAction[]>(ALL_PROJECTS_KEY) ?? [])).toEqual(['kept-1', 'kept-2', 'kept-3'])
+  })
+
+  it('keeps the actions already read in memory over a different kept answer when the page is opened again', async () => {
+    const pinia = createPinia()
+    backend.serve(FRESH_READS)
+    const firstVisit = openTodoOn(pinia)
+    await flushPromises()
+    firstVisit.unmount()
+    backend.hold()
+    rememberAnswer(ALL_PROJECTS_KEY, KEPT_ACTIONS)
+
+    const wrapper = openTodoOn(pinia)
+    await flushPromises()
+
+    expect(idsOf(useGroupPlaceActionsStore().actions)).toEqual(['fresh-1'])
+    expect(shown(wrapper)).toMatchObject({ actionRows: 1, marker: false, skeleton: false, empty: false })
+  })
+
+  it('leaves the kept answer of every project untouched when a project read succeeds then fails', async () => {
+    rememberAnswer(ALL_PROJECTS_KEY, KEPT_ACTIONS)
+    setActivePinia(createPinia())
+    const store = useGroupPlaceActionsStore()
+    const projectUrl = `/api/industry/projects/${IBIS_PROJECT_ID}/place-actions`
+
+    backend.serve(url => (url === projectUrl ? { body: FRESH_ACTIONS } : undefined))
+    await store.fetchOfProject(IBIS_PROJECT_ID)
+
+    expect(idsOf(store.actions)).toEqual(['fresh-1'])
+    expect(idsOf(recallAnswer<PlacedAction[]>(ALL_PROJECTS_KEY) ?? [])).toEqual(['kept-1', 'kept-2', 'kept-3'])
+
+    backend.serve(url => (url === projectUrl ? { status: 500 } : undefined))
+    await store.fetchOfProject(IBIS_PROJECT_ID)
+
+    expect(store.error).toBe('API error: 500')
     expect(idsOf(recallAnswer<PlacedAction[]>(ALL_PROJECTS_KEY) ?? [])).toEqual(['kept-1', 'kept-2', 'kept-3'])
   })
 })
