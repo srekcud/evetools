@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiRequest } from '@/services/api'
+import { useKeptAnswer } from '@/composables/useKeptAnswer'
 import type { ValuationSource } from '@/stores/miningValuationProfile'
 
 // Types
@@ -307,17 +308,55 @@ export const useLedgerStore = defineStore('ledger', () => {
     }
   }
 
+  const keptEntries = useKeptAnswer<MiningEntry[]>(
+    answer => {
+      miningEntries.value = answer
+    },
+    () => {
+      miningEntries.value = []
+    },
+  )
+
+  const keptStats = useKeptAnswer<MiningStats>(
+    answer => {
+      miningStats.value = answer
+    },
+    () => {
+      miningStats.value = null
+    },
+  )
+
+  const keptGrid = useKeptAnswer<MiningGrid>(
+    answer => {
+      miningGrid.value = answer
+    },
+    () => {
+      miningGrid.value = null
+    },
+  )
+
+  function entriesEndpoint(days: number, typeId?: number, usage?: string): string {
+    let url = `/ledger/mining/entries?days=${days}`
+    if (typeId) url += `&typeId=${typeId}`
+    if (usage) url += `&usage=${usage}`
+    return url
+  }
+
+  function statsEndpoint(days: number): string {
+    return `/ledger/mining/stats?days=${days}`
+  }
+
+  function gridEndpoint(days: number): string {
+    return `/ledger/mining/stats/grid?days=${days}`
+  }
+
   async function fetchMiningEntries(days?: number, typeId?: number, usage?: string) {
     isLoading.value = true
     error.value = null
 
     try {
       const d = days ?? selectedDays.value
-      let url = `/ledger/mining/entries?days=${d}`
-      if (typeId) url += `&typeId=${typeId}`
-      if (usage) url += `&usage=${usage}`
-
-      miningEntries.value = await apiRequest<MiningEntry[]>(url)
+      await keptEntries.reread(entriesEndpoint(d, typeId, usage))
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Failed to fetch mining entries'
     } finally {
@@ -330,7 +369,7 @@ export const useLedgerStore = defineStore('ledger', () => {
 
     try {
       const d = days ?? selectedDays.value
-      miningStats.value = await apiRequest<MiningStats>(`/ledger/mining/stats?days=${d}`)
+      await keptStats.reread(statsEndpoint(d))
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Failed to fetch mining stats'
     }
@@ -341,7 +380,7 @@ export const useLedgerStore = defineStore('ledger', () => {
 
     try {
       const d = days ?? selectedDays.value
-      miningGrid.value = await apiRequest<MiningGrid>(`/ledger/mining/stats/grid?days=${d}`)
+      await keptGrid.reread(gridEndpoint(d))
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Failed to fetch mining revenue'
     }
@@ -452,9 +491,15 @@ export const useLedgerStore = defineStore('ledger', () => {
     selectedDays.value = days
   }
 
-  const isShowingKeptMining = ref(false)
+  const isShowingKeptMining = computed(() =>
+    keptEntries.isShowingKept.value || keptStats.isShowingKept.value || keptGrid.isShowingKept.value
+  )
 
-  function showKeptMining(_days: number): void {}
+  function showKeptMining(days: number): void {
+    if (miningEntries.value.length === 0) keptEntries.showKept(entriesEndpoint(days))
+    if (miningStats.value === null) keptStats.showKept(statsEndpoint(days))
+    if (miningGrid.value === null) keptGrid.showKept(gridEndpoint(days))
+  }
 
   function clearError() {
     error.value = null

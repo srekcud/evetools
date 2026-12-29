@@ -34,14 +34,14 @@ export function rememberAnswer(key: string, value: unknown): void {
   const token = sessionToken()
   if (token === null) return
   forgetAnswer(key)
-  const answer = { token, value }
-  memory.set(key, answer)
-  whenStorageAllows(() => sessionStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(answer)))
+  const serialized = JSON.stringify({ token, value })
+  memory.set(key, JSON.parse(serialized) as KeptAnswer)
+  whenStorageAllows(() => sessionStorage.setItem(STORAGE_PREFIX + key, serialized))
 }
 
 export function recallAnswer<T>(key: string): T | undefined {
   const answer = memory.get(key) ?? readStored(key)
-  return answer !== undefined && answer.token === sessionToken() ? answer.value as T : undefined
+  return answer !== undefined && answer.token === sessionToken() ? structuredClone(answer.value) as T : undefined
 }
 
 export function forgetAnswer(key: string): void {

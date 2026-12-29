@@ -2813,6 +2813,7 @@
         "changeTitle": "Changer la structure dans Valeur du minerai"
       },
       "subtitle": "Historique de minage et valorisation",
+      "refreshing": "Mise à jour…",
       "lastSync": "Dernière sync :",
       "noSync": "Jamais synchronisé",
       "ore": "Minerai",
