@@ -3,7 +3,7 @@ import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import PiSupplyCharacterFilter, { type SupplyCharacterSelection } from '@/components/planetary/PiSupplyCharacterFilter.vue'
 import PiSection from '@/components/planetary/PiSection.vue'
 import PiSupplyPendingBlocks from '@/components/planetary/PiSupplyPendingBlocks.vue'
@@ -249,11 +249,8 @@ watch(characterOptions, options => {
       </p>
     </PiSection>
 
-    <div v-if="supplyStore.isLoading && supplyStore.data === null" class="flex items-center justify-center py-16">
-      <div class="flex flex-col items-center gap-4">
-        <LoadingSpinner size="xl" class="text-cyan-500" />
-        <span class="text-sm text-slate-400">{{ t('pi.supply.loading') }}</span>
-      </div>
+    <div v-if="supplyStore.isLoading && supplyStore.data === null" class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+      <SkeletonRows :label="t('pi.supply.loading')" :lead="false" :columns="2" />
     </div>
 
     <template v-else-if="supplyStore.data !== null">

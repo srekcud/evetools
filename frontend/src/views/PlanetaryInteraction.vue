@@ -26,7 +26,8 @@ import {
   type NextAction,
 } from '@/utils/colonyNextAction'
 import PiTierLegend from '@/components/planetary/PiTierLegend.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonCard from '@/components/common/SkeletonCard.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
 import { useUpdateFlash } from '@/composables/useUpdateFlash'
 import { useTabQuery } from '@/composables/useTabQuery'
 import SubTabs from '@/components/common/SubTabs.vue'
@@ -72,6 +73,7 @@ const planetaryStore = usePlanetaryStore()
 const plannerStore = usePlanetaryPlannerStore()
 const structuresStore = useStructuresStore()
 const coloniesUpdated = useUpdateFlash(() => planetaryStore.colonies)
+const knownColonyCount = useLastKnownCount('planetary-colonies', () => planetaryStore.colonies.length)
 const syncStore = useSyncStore()
 const { labelOf: nextActionLabelOf, isOverdue: isNextActionOverdue, whenOf: nextActionWhenOf } = useColonyNextActionText()
 const activeTab = useTabQuery<PlanetaryTab>(PLANETARY_TABS, 'colonies')
@@ -350,12 +352,7 @@ async function toggleColony(colonyId: string): Promise<void> {
       <PiFollowedPlanBanner @open="activeTab = 'planner'" @filter="colonyFilter = 'plan'" />
 
       <!-- ============ LOADING STATE ============ -->
-      <div v-if="planetaryStore.isLoading && !planetaryStore.colonies.length" class="flex items-center justify-center py-20">
-        <div class="flex flex-col items-center gap-4">
-          <LoadingSpinner size="xl" class="text-cyan-500" />
-          <span class="text-slate-400 text-sm">{{ t('pi.loadingColonies') }}</span>
-        </div>
-      </div>
+      <SkeletonCard v-if="planetaryStore.isLoading && !planetaryStore.colonies.length" :label="t('pi.loadingColonies')" :count="knownColonyCount" :body-rows="0" />
 
       <!-- ============ EMPTY STATE ============ -->
       <div

@@ -12,7 +12,7 @@ import RevenueTodoPanel from '@/components/revenue/RevenueTodoPanel.vue'
 import ProjectSellOrdersCard from '@/components/group-industry/ProjectSellOrdersCard.vue'
 import PiProductionProfitGrid from './PiProductionProfitGrid.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import type { RevenueTodoItem } from '@/types/revenueGrid'
 import {
   ESTIMATE_NET,
@@ -106,8 +106,8 @@ watch(requestedDays, days => planetaryStore.fetchRevenue(days))
 
     <ErrorBanner v-if="planetaryStore.error" :message="planetaryStore.error" dismissible @dismiss="planetaryStore.clearError()" />
 
-    <div v-if="revenue === null && planetaryStore.error === null" class="flex justify-center py-12">
-      <LoadingSpinner size="lg" class="text-cyan-500" />
+    <div v-if="revenue === null && planetaryStore.error === null" class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+      <SkeletonRows :label="t('common.actions.loading')" :lead="false" />
     </div>
 
     <template v-else-if="revenue !== null">
