@@ -179,7 +179,7 @@ final class ProjectJobLocationTargetedReadTest extends IntegrationTestCase
     {
         $project = (new IndustryProject())
             ->setOwner($this->em->getReference(User::class, $this->owner->getId()))
-            ->setName('Hull run')
+            ->rename('Hull run')
             ->setContainerNames($containerNames);
         $this->em->persist($project);
         $this->flushAndClear();

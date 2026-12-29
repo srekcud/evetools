@@ -174,7 +174,7 @@ final class PlanetaryProjectNeedsReaderTest extends TestCase
 
     private function openProject(string $name): IndustryProject
     {
-        $project = (new IndustryProject())->setName($name);
+        $project = (new IndustryProject())->rename($name);
         $this->openProjectsOfTheUser[] = $project;
 
         return $project;
@@ -182,7 +182,7 @@ final class PlanetaryProjectNeedsReaderTest extends TestCase
 
     private function projectUnseenByTheUser(string $name, int $typeId, string $typeName, int $requiredQuantity): void
     {
-        $this->materialLine((new IndustryProject())->setName($name), $typeId, $typeName, $requiredQuantity, 0);
+        $this->materialLine((new IndustryProject())->rename($name), $typeId, $typeName, $requiredQuantity, 0);
     }
 
     private function materialLine(IndustryProject $project, int $typeId, string $typeName, int $requiredQuantity, int $fulfilledQuantity): void

@@ -82,7 +82,7 @@ final class IndustryProjectCourierContractRepositoryTest extends IntegrationTest
 
     private function createProject(User $owner, string $name): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $project = (new IndustryProject())->setOwner($owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->em->persist($project);
 
         return $project;

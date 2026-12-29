@@ -571,7 +571,7 @@ final class GroupSaleApiTest extends WebTestCase
 
     private function persistProject(string $name, ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->addItem((new IndustryProjectProduct())->setTypeId(22456)->setTypeName('Sabre')->setMeLevel(10)->setRuns(1))->setOwner($this->owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = (new IndustryProject())->addItem((new IndustryProjectProduct())->setTypeId(22456)->setTypeName('Sabre')->setMeLevel(10)->setRuns(1))->setOwner($this->owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         $this->em->persist($project);
 
         return $project;

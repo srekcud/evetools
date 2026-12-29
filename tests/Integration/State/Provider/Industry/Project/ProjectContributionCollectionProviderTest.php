@@ -64,7 +64,7 @@ final class ProjectContributionCollectionProviderTest extends IntegrationTestCas
         $dornWithoutMainCharacter = $this->createUser();
         $viewer = $this->createUserWithMainCharacter('Kaelen Voss');
 
-        $project = (new IndustryProject())->setOwner($aria)->setName('Sabre doctrine');
+        $project = (new IndustryProject())->setOwner($aria)->rename('Sabre doctrine');
         $this->em->persist($project);
         $ariaMember = $this->addMember($project, $aria, ParticipantRole::Owner);
         $brannMember = $this->addMember($project, $brann, ParticipantRole::Admin);
@@ -87,7 +87,7 @@ final class ProjectContributionCollectionProviderTest extends IntegrationTestCas
         $this->addContribution('mexallon', $project, $ariaMember, $mexallon, ContributionType::Material, quantity: 50_000, estimatedValue: 2_500_000.0, status: ContributionStatus::Approved, reviewedBy: $brann)
             ->setIsVerified(true);
 
-        $otherProject = (new IndustryProject())->setOwner($brann)->setName('Other project');
+        $otherProject = (new IndustryProject())->setOwner($brann)->rename('Other project');
         $this->em->persist($otherProject);
         $otherMember = $this->addMember($otherProject, $brann, ParticipantRole::Owner);
         $this->addContribution('otherProject', $otherProject, $otherMember, null, ContributionType::LineRental, quantity: 1, estimatedValue: 1_000_000.0, status: ContributionStatus::Pending, reviewedBy: null);
@@ -314,7 +314,7 @@ final class ProjectContributionCollectionProviderTest extends IntegrationTestCas
     {
         $owner = $this->createUserWithMainCharacter(sprintf('Owner of %s', $prefix));
         $viewer = $this->createUserWithMainCharacter(sprintf('Viewer of %s', $prefix));
-        $project = (new IndustryProject())->setOwner($owner)->setName(sprintf('%s project', $prefix));
+        $project = (new IndustryProject())->setOwner($owner)->rename(sprintf('%s project', $prefix));
         $this->em->persist($project);
         $this->addMember($project, $owner, ParticipantRole::Owner);
         $this->addMember($project, $viewer, ParticipantRole::Member);

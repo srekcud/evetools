@@ -51,7 +51,7 @@ final class ProjectTemplateApiTest extends WebTestCase
 
         $this->hammerheadBatch = (new IndustryProject())
             ->setOwner($this->alice)
-            ->setName('Hammerhead batch')
+            ->rename('Hammerhead batch')
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress))
             ->changeProductionSettings(ProjectProductionSettings::defaults()
                 ->withBlacklistGroupIds([18])

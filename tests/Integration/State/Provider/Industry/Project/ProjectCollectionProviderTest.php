@@ -388,7 +388,7 @@ final class ProjectCollectionProviderTest extends IntegrationTestCase
     {
         $project = (new IndustryProject())
             ->setOwner($owner)
-            ->setName($name);
+            ->rename($name);
         $this->em->persist($project);
 
         return $project;

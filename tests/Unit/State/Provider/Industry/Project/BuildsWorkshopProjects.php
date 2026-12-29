@@ -30,7 +30,7 @@ trait BuildsWorkshopProjects
 
     private function workshopProject(?string $name, ProjectStatus $status, User $owner): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = (new IndustryProject())->setOwner($owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::v4());
 
         return $project;

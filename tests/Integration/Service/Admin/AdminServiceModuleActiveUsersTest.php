@@ -165,7 +165,7 @@ final class AdminServiceModuleActiveUsersTest extends IntegrationTestCase
     private function createProjectOwnedBy(User $owner, int $projectCount = 1): IndustryProject
     {
         for ($index = 0; $index < $projectCount; ++$index) {
-            $project = (new IndustryProject())->setOwner($owner)->setName('Hull run');
+            $project = (new IndustryProject())->setOwner($owner)->rename('Hull run');
             $project->enrolOwner();
             $this->em->persist($project);
         }

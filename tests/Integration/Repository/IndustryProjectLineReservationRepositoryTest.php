@@ -120,7 +120,7 @@ final class IndustryProjectLineReservationRepositoryTest extends IntegrationTest
     /** @return array{IndustryProject, IndustryProjectBomLine, IndustryProjectParticipant, IndustryProjectParticipant} */
     private function projectWithTwoParticipants(): array
     {
-        $project = (new IndustryProject())->setOwner($this->createUser())->setName('Ferox run');
+        $project = (new IndustryProject())->setOwner($this->createUser())->rename('Ferox run');
         $project->enrolOwner();
         $line = $this->addLine($project, self::FEROX_TYPE_ID, 'Ferox', self::FEROX_REQUIRED_QUANTITY);
         $sana = $this->acceptedParticipant($project);

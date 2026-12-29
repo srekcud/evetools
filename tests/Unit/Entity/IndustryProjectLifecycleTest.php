@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Entity;
 
 use App\Entity\IndustryProject;
 use App\Entity\ProjectLifecycle;
+use App\Entity\ProjectUsage;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -74,7 +75,7 @@ final class IndustryProjectLifecycleTest extends TestCase
     {
         $completedAt = new \DateTimeImmutable('2026-11-23T18:05:00+00:00');
         $project = (new IndustryProject())
-            ->setPersonalUse(true)
+            ->changeUsage(ProjectUsage::reaching(true, true))
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
 
         $project->advanceTo(ProjectStatus::Completed, $completedAt);

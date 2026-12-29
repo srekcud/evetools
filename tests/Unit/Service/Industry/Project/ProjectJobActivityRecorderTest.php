@@ -48,7 +48,7 @@ final class ProjectJobActivityRecorderTest extends TestCase
         $member = $this->userWithMainCharacter(self::MEMBER_PILOT);
         $member->addCharacter((new Character())->setName(self::MEMBER_ALT)->setEveCharacterId(2_112_321_002));
 
-        $this->project = (new IndustryProject())->setOwner($owner)->setName('Ishtar batch');
+        $this->project = (new IndustryProject())->setOwner($owner)->rename('Ishtar batch');
         $this->project->addMember(
             (new IndustryProjectParticipant())->setUser($member)->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted),
         );

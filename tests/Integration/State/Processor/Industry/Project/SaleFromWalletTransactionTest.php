@@ -69,7 +69,7 @@ final class SaleFromWalletTransactionTest extends IntegrationTestCase
         $owner->setMainCharacter($oMain);
         $project = (new IndustryProject())
             ->setOwner($owner)
-            ->setName('Sabre')
+            ->rename('Sabre')
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling))
             ->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 4.0));
         (new \ReflectionProperty(IndustryProject::class, 'createdAt'))->setValue($project, new \DateTimeImmutable('2026-10-20T10:00:00+00:00'));

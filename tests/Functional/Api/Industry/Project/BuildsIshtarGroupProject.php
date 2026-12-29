@@ -140,7 +140,7 @@ trait BuildsIshtarGroupProject
 
     private function persistProject(string $name): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $project = (new IndustryProject())->setOwner($this->owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->em->persist($project);
 
         return $project;

@@ -131,7 +131,7 @@ final class ProjectChainProviderTest extends TestCase
         (new \ReflectionProperty(User::class, 'id'))->setValue($this->owner, Uuid::fromString(self::OWNER_ID));
         $this->member = $this->pilot('Brann Holt', self::BRANN_EVE_CHARACTER_ID);
         $this->outsider = $this->pilot('Elia Varr', self::ELIA_EVE_CHARACTER_ID);
-        $this->project = (new IndustryProject())->setOwner($this->owner)->setName('Hammerhead batch');
+        $this->project = (new IndustryProject())->setOwner($this->owner)->rename('Hammerhead batch');
         $memberParticipant = (new IndustryProjectParticipant())->setUser($this->member)->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted);
         $this->project->addMember($memberParticipant);
 

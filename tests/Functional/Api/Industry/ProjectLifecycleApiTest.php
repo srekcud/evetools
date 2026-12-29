@@ -146,7 +146,7 @@ final class ProjectLifecycleApiTest extends WebTestCase
 
     public function testOwnerClosingTheProjectAgainKeepsItsParticipantsButHidesItFromDiscoveryAndFromTheCode(): void
     {
-        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published))->setPrivate(false);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published))->share();
         $this->em->flush();
         $code = $this->ishtarBatch->getShortLinkCode();
         $newcomer = $this->persistPilot('Fenn Orr', self::FRESH_PILOT_CORPORATION_ID);

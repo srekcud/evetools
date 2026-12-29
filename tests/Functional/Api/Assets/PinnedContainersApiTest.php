@@ -77,7 +77,7 @@ final class PinnedContainersApiTest extends WebTestCase
     public function testProjectContainerIsPinnedAutomaticallyAndCannotBeUnpinned(): void
     {
         $user = $this->persistPilotWithCorporationBoxes();
-        $project = (new IndustryProject())->setOwner($user)->setName('Capital rush')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress))->setContainerNames(['Capital box']);
+        $project = (new IndustryProject())->setOwner($user)->rename('Capital rush')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress))->setContainerNames(['Capital box']);
         $this->em->persist($project);
         $this->em->flush();
         $this->loggedInUser = $user;

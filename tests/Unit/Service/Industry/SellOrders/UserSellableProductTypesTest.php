@@ -8,6 +8,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\ProjectLifecycle;
+use App\Entity\ProjectUsage;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -124,7 +125,7 @@ final class UserSellableProductTypesTest extends TestCase
 
     private function project(ProjectStatus $status, bool $personalUse): IndustryProject
     {
-        $project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching($status))->setPersonalUse($personalUse);
+        $project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching($status))->changeUsage(ProjectUsage::reaching(true, $personalUse));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::v7());
 
         return $project;

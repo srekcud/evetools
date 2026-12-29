@@ -12,6 +12,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\ProjectLifecycle;
+use App\Entity\ProjectUsage;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -177,13 +178,13 @@ final class AvailableProjectsProviderTest extends IntegrationTestCase
     {
         $private = $this->em->find(IndustryProject::class, $this->privateProjectId);
         \assert($private instanceof IndustryProject);
-        $private->setPrivate(false);
+        $private->share();
         $this->em->flush();
         $this->em->clear();
 
         self::assertArrayHasKey($this->privateProjectId, $this->availableProjectsById());
 
-        $this->em->find(IndustryProject::class, $this->privateProjectId)->setPrivate(true);
+        $this->em->find(IndustryProject::class, $this->privateProjectId)->makePrivate();
         $this->em->flush();
         $this->em->clear();
 
@@ -344,9 +345,9 @@ final class AvailableProjectsProviderTest extends IntegrationTestCase
     {
         $project = (new IndustryProject())
             ->setOwner($owner)
-            ->setName($name)
+            ->rename($name)
             ->changeLifecycle(ProjectLifecycle::reaching($status))
-            ->setPrivate($private);
+            ->changeUsage(ProjectUsage::reaching($private, false));
         $this->em->persist($project);
 
         return $project;

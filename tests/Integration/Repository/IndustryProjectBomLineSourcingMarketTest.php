@@ -80,7 +80,7 @@ final class IndustryProjectBomLineSourcingMarketTest extends IntegrationTestCase
 
     private function persistedProject(): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->createUser())->setName('Sourcing market run');
+        $project = (new IndustryProject())->setOwner($this->createUser())->rename('Sourcing market run');
         $this->em->persist($project);
 
         return $project;

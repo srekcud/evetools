@@ -21,7 +21,7 @@ final class IndustryProjectInventionDecryptorPersistenceTest extends Integration
 
     public function testInventionDecryptorsOfTheProductsAreStoredAndOnlyTheNonNullChoicesAreReadByProductTypeId(): void
     {
-        $project = (new IndustryProject())->setOwner($this->createUser())->setName('Decryptor choices');
+        $project = (new IndustryProject())->setOwner($this->createUser())->rename('Decryptor choices');
         $project->enrolOwner();
         $project->addItem($this->productOf(self::HAIL_L, 'Hail L', self::ATTAINMENT, 0));
         $project->addItem($this->productOf(self::PROTOTYPE_AMMUNITION_L, 'Prototype Ammunition L', self::AUGMENTATION, 1));
@@ -43,7 +43,7 @@ final class IndustryProjectInventionDecryptorPersistenceTest extends Integration
 
     public function testRemovedChoiceIsStoredAsNullAndLeavesTheReadMapOfTheOtherProducts(): void
     {
-        $project = (new IndustryProject())->setOwner($this->createUser())->setName('Decryptor choices');
+        $project = (new IndustryProject())->setOwner($this->createUser())->rename('Decryptor choices');
         $project->enrolOwner();
         $project->addItem($this->productOf(self::HAIL_L, 'Hail L', self::ATTAINMENT, 0));
         $project->addItem($this->productOf(self::PROTOTYPE_AMMUNITION_L, 'Prototype Ammunition L', self::AUGMENTATION, 1));

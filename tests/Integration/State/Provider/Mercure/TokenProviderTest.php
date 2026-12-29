@@ -35,7 +35,7 @@ final class TokenProviderTest extends IntegrationTestCase
         $owner->setMainCharacter($this->createCharacter($owner, 'Kaelen Voss')->setCorporationId(98_362_201));
         $groupProject = (new IndustryProject())
             ->setOwner($owner)
-            ->setName('Sabre by items')
+            ->rename('Sabre by items')
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published))
             ->addItem(
                 (new IndustryProjectProduct())
@@ -303,7 +303,7 @@ final class TokenProviderTest extends IntegrationTestCase
 
     private function projectOf(User $owner, string $name, ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = (new IndustryProject())->setOwner($owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         $this->em->persist($project);
 
         return $project;

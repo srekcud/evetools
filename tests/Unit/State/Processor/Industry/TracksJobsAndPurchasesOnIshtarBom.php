@@ -81,7 +81,7 @@ trait TracksJobsAndPurchasesOnIshtarBom
 
     private function projectOfTheOwner(string $name): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->owner)->setName($name);
+        $project = (new IndustryProject())->setOwner($this->owner)->rename($name);
         (new \ReflectionProperty(IndustryProject::class, 'createdAt'))->setValue($project, new \DateTimeImmutable('2026-11-01T10:00:00+00:00'));
 
         return $project;

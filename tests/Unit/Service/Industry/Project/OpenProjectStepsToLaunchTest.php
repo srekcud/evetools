@@ -243,7 +243,7 @@ final class OpenProjectStepsToLaunchTest extends TestCase
 
     private function openProject(string $name, ProjectStatus $status, string $createdAt): IndustryProject
     {
-        $project = (new IndustryProject())->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = (new IndustryProject())->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         (new \ReflectionProperty(IndustryProject::class, 'createdAt'))->setValue($project, new \DateTimeImmutable($createdAt.' +00:00'));
 
         return $project;

@@ -31,7 +31,7 @@ final class ProjectResourceMapperPendingContributionTest extends TestCase
     protected function setUp(): void
     {
         $this->mapper = new ProjectResourceMapper();
-        $this->project = (new IndustryProject())->setOwner(new User())->setName('Sabre batch');
+        $this->project = (new IndustryProject())->setOwner(new User())->rename('Sabre batch');
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->project, Uuid::v4());
         $this->ownerMembership = $this->membership(ParticipantRole::Owner, ParticipantStatus::Accepted);
         $this->adminMembership = $this->membership(ParticipantRole::Admin, ParticipantStatus::Accepted);

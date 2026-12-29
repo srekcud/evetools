@@ -50,7 +50,7 @@ final class CreateProjectTemplateProcessorTest extends TestCase
         $this->alice = $this->pilot('Alice Ferrand', self::ALICE_CORPORATION_ID);
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
 
-        $this->hammerheadBatch = (new IndustryProject())->setOwner($this->alice)->setName('Hammerhead batch');
+        $this->hammerheadBatch = (new IndustryProject())->setOwner($this->alice)->rename('Hammerhead batch');
         $this->hammerheadBatch->addItem($this->productOf(self::HAMMERHEAD_II_TYPE_ID, 'Hammerhead II', 10, 20, 50, 0));
         $this->hammerheadBatch->addItem($this->productOf(self::WARRIOR_II_TYPE_ID, 'Warrior II', 5, 10, 20, 1));
         $this->hammerheadBatch->changeProductionSettings(
