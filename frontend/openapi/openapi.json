@@ -51228,7 +51228,9 @@
                     "sourceProduct",
                     "matrix",
                     "candidates",
-                    "matrixProductIds"
+                    "matrixProductIds",
+                    "assetsReadState",
+                    "assetsStaleAfterHours"
                 ],
                 "properties": {
                     "typeId": {
@@ -51773,6 +51775,21 @@
                         "items": {
                             "type": "integer"
                         }
+                    },
+                    "assetsReadState": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "ok",
+                            "stale",
+                            "never_synced",
+                            null
+                        ]
+                    },
+                    "assetsStaleAfterHours": {
+                        "type": "integer"
                     }
                 }
             },
@@ -51788,7 +51805,9 @@
                             "sourceProduct",
                             "matrix",
                             "candidates",
-                            "matrixProductIds"
+                            "matrixProductIds",
+                            "assetsReadState",
+                            "assetsStaleAfterHours"
                         ],
                         "properties": {
                             "typeId": {
@@ -52333,6 +52352,21 @@
                                 "items": {
                                     "type": "integer"
                                 }
+                            },
+                            "assetsReadState": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "ok",
+                                    "stale",
+                                    "never_synced",
+                                    null
+                                ]
+                            },
+                            "assetsStaleAfterHours": {
+                                "type": "integer"
                             }
                         }
                     }

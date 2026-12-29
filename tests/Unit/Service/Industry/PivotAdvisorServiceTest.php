@@ -766,6 +766,7 @@ class PivotAdvisorServiceTest extends TestCase
             'matrix' => [],
             'candidates' => [],
             'matrixProductIds' => [self::ROBOTICS_TYPE_ID],
+            'assetsReadState' => null,
         ], $result);
     }
 

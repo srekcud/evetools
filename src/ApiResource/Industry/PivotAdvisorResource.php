@@ -114,4 +114,10 @@ class PivotAdvisorResource
     /** @var list<int> */
     #[ApiProperty(required: true)]
     public array $matrixProductIds = [];
+
+    #[ApiProperty(required: true, schema: ['type' => ['string', 'null'], 'enum' => ['ok', 'stale', 'never_synced', null]])]
+    public ?string $assetsReadState = null;
+
+    #[ApiProperty(required: true)]
+    public int $assetsStaleAfterHours;
 }

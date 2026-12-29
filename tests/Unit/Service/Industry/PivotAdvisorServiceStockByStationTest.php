@@ -24,6 +24,7 @@ use App\Tests\Unit\Support\StubsPersonalStockReader;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
@@ -99,6 +100,48 @@ class PivotAdvisorServiceStockByStationTest extends TestCase
         $this->assertSame($expectedBatteryStations, $this->matrixRowOf(self::CAPACITOR_BATTERY, $result)['stockByStation']);
         $this->assertArrayHasKey('stockByStation', $this->keyComponentOf(self::CAPACITOR_BATTERY, $result));
         $this->assertSame($expectedBatteryStations, $this->keyComponentOf(self::CAPACITOR_BATTERY, $result)['stockByStation']);
+    }
+
+    #[Group('issue-2007')]
+    public function testTheAnalysisCarriesTheAssetsReadStateOfTheUserStock(): void
+    {
+        $result = $this->analyzeWithStock($this->stockOfRoboticsInJitaOnlyAndBatteriesInOne());
+
+        $this->assertSame('never_synced', $result['assetsReadState']);
+    }
+
+    #[Group('issue-2007')]
+    public function testTheAnalysisOfAProductWithoutBuildableMaterialCarriesTheAssetsReadStateOfTheUserStock(): void
+    {
+        $sourceBlueprint = $this->blueprintProduct(self::SOURCE_BLUEPRINT, self::SOURCE_PRODUCT);
+        $productRepository = $this->createStub(IndustryActivityProductRepository::class);
+        $productRepository->method('findBlueprintForProduct')->willReturnCallback(
+            static fn (int $typeId, int $activityId): ?IndustryActivityProduct => 1 === $activityId && self::SOURCE_PRODUCT === $typeId ? $sourceBlueprint : null,
+        );
+        $materialRepository = $this->createStub(IndustryActivityMaterialRepository::class);
+        $materialRepository->method('findMaterialsForBlueprints')->willReturn([
+            self::SOURCE_BLUEPRINT => [['materialTypeId' => self::RAW_MATERIAL, 'quantity' => 1000]],
+        ]);
+
+        $result = $this->analyzeOn($this->createStub(CachedAssetRepository::class), $materialRepository, $productRepository);
+
+        $this->assertSame('never_synced', $result['assetsReadState']);
+    }
+
+    #[Group('issue-2007')]
+    public function testTheAnalysisOfAProductWithoutBlueprintReadsNoStockAndCarriesNoAssetsReadState(): void
+    {
+        $productRepository = $this->createStub(IndustryActivityProductRepository::class);
+        $productRepository->method('findBlueprintForProduct')->willReturn(null);
+
+        $result = $this->analyzeOn(
+            $this->createStub(CachedAssetRepository::class),
+            $this->createStub(IndustryActivityMaterialRepository::class),
+            $productRepository,
+        );
+
+        $this->assertArrayHasKey('assetsReadState', $result);
+        $this->assertNull($result['assetsReadState']);
     }
 
     public function testAComponentWithoutStockHasZeroInStockAndAnEmptyStockByStation(): void

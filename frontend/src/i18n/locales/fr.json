@@ -1960,6 +1960,11 @@
         "custom": "Personnalisé"
       },
       "pivotAdvisor": {
+        "assetsBanner": {
+          "neverSynced": "Vos assets n'ont jamais été synchronisés : le stock utilisé par cette analyse est vide ou incomplet.",
+          "stale": "Votre dernière synchronisation des assets date de plus de {hours} h : le stock utilisé par cette analyse peut être périmé.",
+          "refresh": "Actualiser les assets"
+        },
         "title": "Conseiller Pivot",
         "subtitle": "Trouvez des produits alternatifs avec votre stock de composants actuel",
         "selectProduct": "Sélectionnez un produit pour analyser les options de pivot",

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\State\Provider\Industry;
 
 use ApiPlatform\Metadata\Get;
+use App\ApiResource\Industry\PivotAdvisorResource;
 use App\Constant\EveConstants;
 use App\Entity\IndustryUserSettings;
 use App\Entity\User;
@@ -13,6 +14,7 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\PivotAdvisorService;
 use App\Service\Industry\SalesFees\SalesFees;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
+use App\Service\Industry\Stock\AssetsReadState;
 use App\State\Provider\Industry\PivotAdvisorProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -110,6 +112,53 @@ final class PivotAdvisorProviderTest extends TestCase
         $this->argumentsReceivedByTheService(new User(), new Request([$parameter => $value]), null, new SalesFees(0.036, 0.036));
     }
 
+    /**
+     * @return iterable<string, array{string|null}>
+     */
+    public static function assetsReadStates(): iterable
+    {
+        yield 'assets never synchronised' => ['never_synced'];
+        yield 'assets stale' => ['stale'];
+        yield 'assets up to date' => ['ok'];
+        yield 'stock not read' => [null];
+    }
+
+    #[Group('issue-2007')]
+    #[DataProvider('assetsReadStates')]
+    public function testResourceCarriesTheAssetsReadStateOfTheAnalysis(?string $assetsReadState): void
+    {
+        $resource = $this->resourceProvidedFor(['typeId' => self::SABRE_TYPE_ID, 'sourceProduct' => [], 'matrix' => [], 'candidates' => [], 'matrixProductIds' => [], 'assetsReadState' => $assetsReadState]);
+
+        $this->assertSame($assetsReadState, $resource->assetsReadState);
+    }
+
+    #[Group('issue-2007')]
+    public function testResourceCarriesTheStaleThresholdInHours(): void
+    {
+        $resource = $this->resourceProvidedFor(['typeId' => self::SABRE_TYPE_ID, 'sourceProduct' => [], 'matrix' => [], 'candidates' => [], 'matrixProductIds' => [], 'assetsReadState' => 'stale']);
+
+        $this->assertSame(AssetsReadState::STALE_AFTER_HOURS, $resource->assetsStaleAfterHours);
+    }
+
+    /**
+     * @param array<string, mixed> $analysis
+     */
+    private function resourceProvidedFor(array $analysis): PivotAdvisorResource
+    {
+        $user = new User();
+        $pivotAdvisorService = $this->createStub(PivotAdvisorService::class);
+        $pivotAdvisorService->method('analyze')->willReturn($analysis);
+        $security = $this->createStub(Security::class);
+        $security->method('getUser')->willReturn($user);
+        $requestStack = new RequestStack();
+        $requestStack->push(new Request());
+        $settingsRepository = $this->createStub(IndustryUserSettingsRepository::class);
+        $salesFeesResolver = $this->createStub(SellerSalesFeesResolver::class);
+
+        return (new PivotAdvisorProvider(new AuthenticatedUser($security), $requestStack, $pivotAdvisorService, $settingsRepository, $salesFeesResolver))
+            ->provide(new Get(), ['typeId' => (string) self::SABRE_TYPE_ID]);
+    }
+
     private function settings(?int $favoriteManufacturingSystemId, ?int $favoriteReactionSystemId): IndustryUserSettings
     {
         return (new IndustryUserSettings())
@@ -135,7 +184,7 @@ final class PivotAdvisorProviderTest extends TestCase
             function (mixed ...$arguments) use (&$receivedArguments): array {
                 $receivedArguments = $arguments;
 
-                return ['typeId' => self::SABRE_TYPE_ID, 'sourceProduct' => [], 'matrix' => [], 'candidates' => [], 'matrixProductIds' => []];
+                return ['typeId' => self::SABRE_TYPE_ID, 'sourceProduct' => [], 'matrix' => [], 'candidates' => [], 'matrixProductIds' => [], 'assetsReadState' => null];
             },
         );
 

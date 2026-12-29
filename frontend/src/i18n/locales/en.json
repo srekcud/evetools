@@ -1960,6 +1960,11 @@
         "custom": "Custom"
       },
       "pivotAdvisor": {
+        "assetsBanner": {
+          "neverSynced": "Your assets were never synchronised: the stock used by this analysis is empty or incomplete.",
+          "stale": "Your last assets sync is older than {hours} hours: the stock used by this analysis may be out of date.",
+          "refresh": "Refresh assets"
+        },
         "title": "Pivot Advisor",
         "subtitle": "Find alternative products using your current component stockpile",
         "selectProduct": "Select a product to analyze pivot options",

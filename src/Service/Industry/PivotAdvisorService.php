@@ -52,6 +52,7 @@ class PivotAdvisorService
      *     matrix: list<array<string, mixed>>,
      *     candidates: list<array{typeId: int, typeName: string|null, groupName: string, marginPercent: float|null, profitPerUnit: float|null, dailyVolume: float|null, coveragePercent: float|null, missingComponents: list<array{typeId: int, typeName: string|null, quantity: int, cost: float|null}>, additionalCost: float|null, estimatedProfit: float|null, score: float|null, unknownReason: string|null, missingPriceTypeIds: list<int>, priceSources: array{materials: array{market: string, side: string, method: string, coveragePercent: ?float}, sale: array{market: string, side: string, method: string, coveragePercent: ?float}|null, assumptions: array{runs: int, materialEfficiency: int}}}>,
      *     matrixProductIds: list<int>,
+     *     assetsReadState: string|null,
      * }
      */
     public function analyze(
@@ -401,6 +402,7 @@ class PivotAdvisorService
             'matrix' => $matrix,
             'candidates' => $cleanCandidates,
             'matrixProductIds' => $matrixProductIds,
+            'assetsReadState' => $stock->assetsReadState->value,
         ];
     }
 
@@ -687,7 +689,7 @@ class PivotAdvisorService
     }
 
     /**
-     * @return array{typeId: int, sourceProduct: array{typeId: int, typeName: string|null, groupName: string, marginPercent: float|null, sellPrice: float|null, dailyVolume: float|null, keyComponents: list<array{typeId: int, typeName: string|null, inStock: int, stockByStation: list<array{locationId: int, locationName: string, systemName: string|null, quantity: int}>}>, unknownReason?: string|null, missingPriceTypeIds?: list<int>, priceSources?: array{materials: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}, sale: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null, assumptions: array{runs: int, materialEfficiency: int}}}, matrix: list<mixed>, candidates: list<mixed>, matrixProductIds: list<int>}
+     * @return array{typeId: int, sourceProduct: array{typeId: int, typeName: string|null, groupName: string, marginPercent: float|null, sellPrice: float|null, dailyVolume: float|null, keyComponents: list<array{typeId: int, typeName: string|null, inStock: int, stockByStation: list<array{locationId: int, locationName: string, systemName: string|null, quantity: int}>}>, unknownReason?: string|null, missingPriceTypeIds?: list<int>, priceSources?: array{materials: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}, sale: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null, assumptions: array{runs: int, materialEfficiency: int}}}, matrix: list<mixed>, candidates: list<mixed>, matrixProductIds: list<int>, assetsReadState: string|null}
      */
     private function emptyResult(int $sourceTypeId): array
     {
@@ -707,6 +709,7 @@ class PivotAdvisorService
             'matrix' => [],
             'candidates' => [],
             'matrixProductIds' => [$sourceTypeId],
+            'assetsReadState' => null,
         ];
     }
 
@@ -717,7 +720,7 @@ class PivotAdvisorService
      * @param array<string, int> $solarSystemIdByActivity
      * @param array<string, ?float> $facilityTaxByActivity
      * @param array<string, ?ProductionStructure> $structureByActivity
-     * @return array{typeId: int, sourceProduct: array{typeId: int, typeName: string|null, groupName: string, marginPercent: float|null, sellPrice: float|null, dailyVolume: float|null, keyComponents: list<array{typeId: int, typeName: string|null, inStock: int, stockByStation: list<array{locationId: int, locationName: string, systemName: string|null, quantity: int}>}>, unknownReason?: string|null, missingPriceTypeIds?: list<int>, priceSources?: array{materials: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}, sale: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null, assumptions: array{runs: int, materialEfficiency: int}}}, matrix: list<mixed>, candidates: list<mixed>, matrixProductIds: list<int>}
+     * @return array{typeId: int, sourceProduct: array{typeId: int, typeName: string|null, groupName: string, marginPercent: float|null, sellPrice: float|null, dailyVolume: float|null, keyComponents: list<array{typeId: int, typeName: string|null, inStock: int, stockByStation: list<array{locationId: int, locationName: string, systemName: string|null, quantity: int}>}>, unknownReason?: string|null, missingPriceTypeIds?: list<int>, priceSources?: array{materials: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}, sale: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null, assumptions: array{runs: int, materialEfficiency: int}}}, matrix: list<mixed>, candidates: list<mixed>, matrixProductIds: list<int>, assetsReadState: string|null}
      */
     private function buildResultWithSourceOnly(
         int $sourceTypeId,
@@ -773,6 +776,7 @@ class PivotAdvisorService
             'matrix' => [],
             'candidates' => [],
             'matrixProductIds' => [$sourceTypeId],
+            'assetsReadState' => $stock->assetsReadState->value,
         ];
     }
 }
