@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Enum\CorporationRoleFeature;
 use App\Enum\CorporationRoleStatus;
 use App\Exception\EsiApiException;
+use App\Service\ESI\Dto\CorporationRoleCharacterAccess;
 
 final readonly class CorporationRoleAccessInspector
 {
@@ -55,7 +56,7 @@ final readonly class CorporationRoleAccessInspector
             $status,
             $requiredRole,
             array_map(
-                fn (Character $character): array => $this->describe($character, $lookup, $unreadableNames),
+                fn (Character $character): CorporationRoleCharacterAccess => $this->describe($character, $lookup, $unreadableNames),
                 $this->ordered([...$members, ...$unaffiliated]),
             ),
         );
@@ -70,10 +71,8 @@ final readonly class CorporationRoleAccessInspector
 
     /**
      * @param list<string> $unreadableNames
-     *
-     * @return array{characterId: int, name: string, isMain: bool, state: string, roles: ?list<string>}
      */
-    private function describe(Character $character, CorporationRoleLookup $lookup, array $unreadableNames): array
+    private function describe(Character $character, CorporationRoleLookup $lookup, array $unreadableNames): CorporationRoleCharacterAccess
     {
         $name = $character->getName();
         $rolesRead = $lookup->rolesReadByCharacterName[$name] ?? null;
@@ -84,13 +83,13 @@ final readonly class CorporationRoleAccessInspector
             default => self::STATE_UNKNOWN,
         };
 
-        return [
-            'characterId' => $character->getEveCharacterId(),
-            'name' => $name,
-            'isMain' => $character->isMain(),
-            'state' => $state,
-            'roles' => $state === self::STATE_WITHOUT_ROLE ? $rolesRead : null,
-        ];
+        return new CorporationRoleCharacterAccess(
+            $character->getEveCharacterId(),
+            $name,
+            $character->isMain(),
+            $state,
+            $state === self::STATE_WITHOUT_ROLE ? $rolesRead : null,
+        );
     }
 
     /**

@@ -107,8 +107,8 @@ class ParseProcessor implements ProcessorInterface
             }
             $totalItemVolume = $volume !== null ? $volume * $quantity : null;
 
-            $jitaPrice = $priceData !== null ? ($priceData['jita'][$typeId] ?? null) : null;
-            $structurePrice = $priceData !== null ? ($priceData['structure'][$typeId] ?? null) : null;
+            $jitaPrice = $priceData !== null ? ($priceData->jitaPrices[$typeId] ?? null) : null;
+            $structurePrice = $priceData !== null ? ($priceData->structurePrices[$typeId] ?? null) : null;
 
             $jitaTotal = $jitaPrice !== null ? $jitaPrice * $quantity : null;
             $structureTotal = $structurePrice !== null ? $structurePrice * $quantity : null;
@@ -176,8 +176,8 @@ class ParseProcessor implements ProcessorInterface
         $volumeIsKnown = $missingVolumeTypeIds === [];
 
         $structureLastSync = null;
-        if ($priceData !== null && $priceData['structureLastSync'] !== null) {
-            $structureLastSync = $priceData['structureLastSync']->format('c');
+        if ($priceData !== null && $priceData->structureLastSync !== null) {
+            $structureLastSync = $priceData->structureLastSync->format('c');
         }
 
         $resource->items = $items;
@@ -191,9 +191,9 @@ class ParseProcessor implements ProcessorInterface
             'volume' => $volumeIsKnown ? round($totalVolume, 2) : null,
         ];
         $resource->missingVolumeTypeIds = $missingVolumeTypeIds;
-        $resource->structureName = $priceData['structureName'] ?? null;
-        $resource->structureAccessible = $priceData !== null && $priceData['structureAccessible'];
-        $resource->structureFromCache = $priceData !== null && $priceData['structureFromCache'];
+        $resource->structureName = $priceData?->structureName;
+        $resource->structureAccessible = $priceData !== null && $priceData->structureAccessible;
+        $resource->structureFromCache = $priceData !== null && $priceData->structureFromCache;
         $resource->structureLastSync = $structureLastSync;
         $resource->priceError = $priceError;
 

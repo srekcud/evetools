@@ -28,6 +28,6 @@ final readonly class RecheckCorporationRoleAccessProcessor implements ProcessorI
 
         $state = $this->inspector->recheck($this->authenticatedUser->require(), $corporationId, $feature);
 
-        return CorporationRoleAccessResource::of($corporationId, $state->label(), $state->requiredRole, $state->characters);
+        return CorporationRoleAccessResource::of($corporationId, $state->label(), $state->requiredRole, $state->characterRows());
     }
 }

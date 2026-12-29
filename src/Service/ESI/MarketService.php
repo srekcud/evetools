@@ -7,6 +7,8 @@ namespace App\Service\ESI;
 use App\Constant\EveConstants;
 use App\Entity\EveToken;
 use App\Entity\User;
+use App\Service\ESI\Dto\PriceComparison;
+use App\Service\ESI\Dto\StructurePrices;
 use App\Service\ESI\Structure\StructureResolver;
 use App\Service\JitaMarketService;
 use App\Service\StructureMarketService;
@@ -156,9 +158,8 @@ class MarketService
      * @param int[] $typeIds
      * @param int $structureId
      * @param EveToken $token
-     * @return array{prices: array<int, float|null>, accessible: bool, fromCache: bool}
      */
-    public function getStructurePrices(array $typeIds, int $structureId, EveToken $token): array
+    public function getStructurePrices(array $typeIds, int $structureId, EveToken $token): StructurePrices
     {
         $prices = [];
         foreach ($typeIds as $typeId) {
@@ -166,7 +167,7 @@ class MarketService
         }
 
         if (empty($typeIds)) {
-            return ['prices' => $prices, 'accessible' => true, 'fromCache' => false];
+            return new StructurePrices($prices, true, false);
         }
 
         // Use StructureMarketService cache (populated by background sync or manual trigger)
@@ -178,7 +179,7 @@ class MarketService
 
             $prices = $this->structureMarketService->getLowestSellPrices($structureId, $typeIds);
 
-            return ['prices' => $prices, 'accessible' => true, 'fromCache' => true];
+            return new StructurePrices($prices, true, true);
         }
 
         // No cache available - user needs to trigger a sync
@@ -186,7 +187,7 @@ class MarketService
             'structureId' => $structureId,
         ]);
 
-        return ['prices' => $prices, 'accessible' => false, 'fromCache' => false];
+        return new StructurePrices($prices, false, false);
     }
 
     /**
@@ -195,9 +196,8 @@ class MarketService
      * @param int[] $typeIds
      * @param int|null $structureId
      * @param EveToken|null $token
-     * @return array{jita: array<int, float|null>, jitaFromCache: bool, jitaLastSync: ?\DateTimeImmutable, structure: array<int, float|null>, structureId: int, structureName: string, structureAccessible: bool, structureFromCache: bool, structureLastSync: ?\DateTimeImmutable}
      */
-    public function comparePrices(array $typeIds, ?int $structureId, ?EveToken $token): array
+    public function comparePrices(array $typeIds, ?int $structureId, ?EveToken $token): PriceComparison
     {
         $structureId = $structureId ?? $this->defaultMarketStructureId;
         $structureName = $this->getStructureName($structureId, $token) ?? $this->defaultMarketStructureName;
@@ -214,9 +214,9 @@ class MarketService
 
         if ($token !== null) {
             $result = $this->getStructurePrices($typeIds, $structureId, $token);
-            $structurePrices = $result['prices'];
-            $structureAccessible = $result['accessible'];
-            $structureFromCache = $result['fromCache'];
+            $structurePrices = $result->prices;
+            $structureAccessible = $result->accessible;
+            $structureFromCache = $result->fromCache;
 
             if ($structureFromCache) {
                 $structureLastSync = $this->structureMarketService->getLastSyncTime($structureId);
@@ -227,17 +227,17 @@ class MarketService
             }
         }
 
-        return [
-            'jita' => $jitaPrices,
-            'jitaFromCache' => $jitaFromCache,
-            'jitaLastSync' => $jitaLastSync,
-            'structure' => $structurePrices,
-            'structureId' => $structureId,
-            'structureName' => $structureName,
-            'structureAccessible' => $structureAccessible,
-            'structureFromCache' => $structureFromCache,
-            'structureLastSync' => $structureLastSync,
-        ];
+        return new PriceComparison(
+            $jitaPrices,
+            $jitaFromCache,
+            $jitaLastSync,
+            $structurePrices,
+            $structureId,
+            $structureName,
+            $structureAccessible,
+            $structureFromCache,
+            $structureLastSync,
+        );
     }
 
     /**

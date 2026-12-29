@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\ESI;
 
 use App\Entity\Character;
+use App\Service\ESI\Dto\PlanetInfo;
 
 class PlanetaryService
 {
@@ -52,11 +53,9 @@ class PlanetaryService
     /**
      * Fetch planet info from ESI (public endpoint, no auth needed).
      *
-     * @return array{name: string, planet_id: int, system_id: int, type_id: int}
      */
-    public function fetchPlanetInfo(int $planetId): array
+    public function fetchPlanetInfo(int $planetId): PlanetInfo
     {
-        /** @var array{name: string, planet_id: int, system_id: int, type_id: int} */
-        return $this->esiClient->get("/universe/planets/{$planetId}/");
+        return PlanetInfo::fromEsi($this->esiClient->get("/universe/planets/{$planetId}/"));
     }
 }
