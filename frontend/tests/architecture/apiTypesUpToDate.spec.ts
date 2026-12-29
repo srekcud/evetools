@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { generateApiTypes, GENERATED_TYPES_PATH } from '../../scripts/apiTypes.mjs'
 
 const GENERATION_TIMEOUT_MS = 120_000
@@ -20,7 +21,7 @@ describe('generated API types', () => {
   )
 
   it('are the source of the PVE expense and loot sale shapes', () => {
-    const pveTypes = readFileSync(new URL('../../src/types/pve.ts', import.meta.url), 'utf8')
+    const pveTypes = readFileSync(resolve(__dirname, '../../src/types/pve.ts'), 'utf8')
 
     expect(pveTypes).toContain("components['schemas']['PveExpense']")
     expect(pveTypes).toContain("components['schemas']['PveLootSale']")
