@@ -29,5 +29,6 @@ final class IntelShip
     public string $id = 'ships';
 
     /** @var list<string> */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ['type' => 'string']])]
     public array $ships = [];
 }

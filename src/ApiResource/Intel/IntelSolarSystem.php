@@ -25,9 +25,19 @@ use App\State\Provider\Intel\IntelSolarSystemProvider;
 )]
 final class IntelSolarSystem
 {
+    private const array SYSTEM_SCHEMA = [
+        'type' => 'object',
+        'required' => ['solarSystemId', 'solarSystemName'],
+        'properties' => [
+            'solarSystemId' => ['type' => 'integer'],
+            'solarSystemName' => ['type' => 'string'],
+        ],
+    ];
+
     #[ApiProperty(identifier: true)]
     public string $id = 'solar-systems';
 
     /** @var list<array{solarSystemId: int, solarSystemName: string}> */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => self::SYSTEM_SCHEMA])]
     public array $systems = [];
 }

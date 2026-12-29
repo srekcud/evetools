@@ -30,11 +30,36 @@ use App\State\Provider\Intel\IntelPilotDangerProvider;
 )]
 final class IntelPilotDanger
 {
+    private const array PILOT_SCHEMA = [
+        'type' => 'object',
+        'required' => ['characterId', 'state', 'score', 'level', 'shipsDestroyed', 'shipsLost', 'standing'],
+        'properties' => [
+            'characterId' => ['type' => 'integer'],
+            'state' => ['type' => 'string'],
+            'score' => ['type' => ['integer', 'null']],
+            'level' => ['type' => ['string', 'null']],
+            'shipsDestroyed' => ['type' => ['integer', 'null']],
+            'shipsLost' => ['type' => ['integer', 'null']],
+            'standing' => [
+                'type' => 'object',
+                'required' => ['state', 'value', 'source', 'reason'],
+                'properties' => [
+                    'state' => ['type' => 'string'],
+                    'value' => ['type' => ['number', 'null']],
+                    'source' => ['type' => ['string', 'null']],
+                    'reason' => ['type' => ['string', 'null']],
+                ],
+            ],
+        ],
+    ];
+
     #[ApiProperty(identifier: true)]
     public string $id = 'pilot-danger';
 
+    #[ApiProperty(required: true)]
     public ?int $retryAfterSeconds = null;
 
     /** @var list<array{characterId: int, state: string, score: ?int, level: ?string, shipsDestroyed: ?int, shipsLost: ?int, standing: array{state: string, value: ?float, source: ?string, reason: ?string}}> */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => self::PILOT_SCHEMA])]
     public array $pilots = [];
 }

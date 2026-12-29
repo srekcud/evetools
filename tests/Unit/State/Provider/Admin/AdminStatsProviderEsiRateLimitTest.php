@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\State\Provider\Admin;
 
 use ApiPlatform\Metadata\Get;
+use App\ApiResource\Admin\EsiRateLimitGroupDto;
 use App\Entity\Character;
 use App\Entity\User;
 use App\Repository\SdeBuildStateRepository;
@@ -44,6 +45,7 @@ class AdminStatsProviderEsiRateLimitTest extends TestCase
         $resource = $this->provider(new EsiErrorBudget(new ArrayAdapter()), $rateLimitBudget)->provide(new Get());
 
         $this->assertCount(2, $resource->esiRateLimits);
+        $this->assertContainsOnlyInstancesOf(EsiRateLimitGroupDto::class, $resource->esiRateLimits);
         $assets = $resource->esiRateLimits[0];
         $this->assertSame('assets', $assets->group);
         $this->assertSame(5, $assets->remaining);

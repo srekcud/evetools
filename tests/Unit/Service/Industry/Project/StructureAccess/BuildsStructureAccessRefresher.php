@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
+use App\Service\ESI\Dto\EsiErrorBudgetSnapshot;
 use App\Service\ESI\EsiErrorBudget;
 use App\Service\Industry\Project\StructureAccess\PlanStations;
 use App\Service\Industry\Project\StructureAccess\StructureAccessRefresher;
@@ -31,6 +32,7 @@ trait BuildsStructureAccessRefresher
     private array $ownerConfigs = [];
     private array $initialRows = [];
     private array $persistedRows = [];
+    private int $flushCount = 0;
 
     private function projectPlannedAt(User $owner, array $locationIds): IndustryProject
     {
@@ -67,7 +69,7 @@ trait BuildsStructureAccessRefresher
      * @param list<User> $acceptedMembers
      * @param array<string, \DateTimeImmutable> $jobEndDates
      */
-    private function refresherFor(IndustryProject $project, array $acceptedMembers, array $jobEndDates = [], string $budgetLevel = 'ok', int $answerCode = 200): StructureAccessRefresher
+    private function refresherFor(IndustryProject $project, array $acceptedMembers, array $jobEndDates = [], string $budgetLevel = 'ok', int $answerCode = 200, bool $budgetFails = false): StructureAccessRefresher
     {
         foreach ($acceptedMembers as $member) {
             if ($member !== $project->getOwner()) {
@@ -76,9 +78,14 @@ trait BuildsStructureAccessRefresher
         }
 
         $errorBudget = $this->createStub(EsiErrorBudget::class);
-        $errorBudget->method('snapshot')->willReturn(['level' => $budgetLevel]);
+        $budgetFails
+            ? $errorBudget->method('snapshot')->willThrowException(new \RuntimeException('cache down'))
+            : $errorBudget->method('snapshot')->willReturn(new EsiErrorBudgetSnapshot(null, null, null, null, $budgetLevel, null, null, 0, [], []));
 
         $entityManager = $this->createStub(EntityManagerInterface::class);
+        $entityManager->method('flush')->willReturnCallback(function (): void {
+            ++$this->flushCount;
+        });
         $entityManager->method('persist')->willReturnCallback(function (object $entity): void {
             if ($entity instanceof CharacterStructureAccess) {
                 $this->persistedRows[] = $entity;

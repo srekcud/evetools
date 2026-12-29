@@ -155,6 +155,19 @@ final class StructureAccessRefresherTest extends TestCase
         self::assertSame([1, false, false], [$report->probed, $report->stoppedForBudget, $report->capped]);
     }
 
+    public function testTheRowsAlreadyRecordedAreFlushedEvenWhenTheErrorBudgetCannotBeRead(): void
+    {
+        $owner = $this->pilotOf($this->characterOf());
+        $project = $this->projectPlannedAt($owner, [self::KEEPSTAR_STRUCTURE_ID]);
+
+        try {
+            $this->refresherFor($project, [$owner], budgetFails: true)->refreshProject($project);
+            self::fail('The unreadable error budget must surface.');
+        } catch (\RuntimeException) {
+            self::assertSame(1, $this->flushCount);
+        }
+    }
+
     public static function exhaustedBudgetLevels(): iterable
     {
         yield 'low' => ['low'];

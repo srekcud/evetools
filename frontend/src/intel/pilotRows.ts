@@ -1,16 +1,10 @@
 import type { ChannelReport } from '@/intel/chatLogWatcher'
 import type { SolarSystemRef } from '@/intel/intelReportParser'
+import type { components } from '@/types/api.generated'
 
 export type PilotPeriod = 'hour' | 'day' | 'week'
 
-export type ResolvedPilot = {
-  name: string
-  characterId: number
-  corporationId: number
-  corporationName: string
-  allianceId: number | null
-  allianceName: string | null
-}
+export type ResolvedPilot = components['schemas']['IntelPilotResolution']['pilots'][number]
 
 export type PilotRowFilters = {
   period: PilotPeriod

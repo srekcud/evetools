@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Service\ESI;
 
+use App\Service\ESI\Dto\EsiErrorBudgetFamilyCount;
+use App\Service\ESI\Dto\EsiErrorBudgetHourCount;
+use App\Service\ESI\Dto\EsiErrorBudgetSnapshot;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -89,21 +92,7 @@ class EsiErrorBudget
         $this->broadcaster?->limitedResponseRecorded();
     }
 
-    /**
-     * @return array{
-     *     remain: ?int,
-     *     resetSeconds: ?int,
-     *     observedAt: ?string,
-     *     windowEndsAt: ?string,
-     *     level: string,
-     *     limited420: ?int,
-     *     limited429: ?int,
-     *     hoursNotRead: int,
-     *     byFamily: list<array{family: string, limited420: int, limited429: int}>,
-     *     hourly: list<array{hour: string, limited420: ?int, limited429: ?int}>
-     * }
-     */
-    public function snapshot(): array
+    public function snapshot(): EsiErrorBudgetSnapshot
     {
         $now = $this->clock->now();
         $hourly = [];
@@ -117,7 +106,7 @@ class EsiErrorBudget
             $families = $this->familiesOf($hourStart);
             if ($families === null) {
                 ++$hoursNotRead;
-                $hourly[] = ['hour' => $hourStart->format('c'), 'limited420' => null, 'limited429' => null];
+                $hourly[] = new EsiErrorBudgetHourCount($hourStart->format('c'), null, null);
 
                 continue;
             }
@@ -128,25 +117,36 @@ class EsiErrorBudget
                 $count429 = $counts[429] ?? 0;
                 $hour420 += $count420;
                 $hour429 += $count429;
-                $byFamily[$family] ??= ['family' => $family, 'limited420' => 0, 'limited429' => 0];
+                $byFamily[$family] ??= ['limited420' => 0, 'limited429' => 0];
                 $byFamily[$family]['limited420'] += $count420;
                 $byFamily[$family]['limited429'] += $count429;
             }
             $limited420 += $hour420;
             $limited429 += $hour429;
-            $hourly[] = ['hour' => $hourStart->format('c'), 'limited420' => $hour420, 'limited429' => $hour429];
+            $hourly[] = new EsiErrorBudgetHourCount($hourStart->format('c'), $hour420, $hour429);
         }
 
-        usort($byFamily, static fn (array $a, array $b): int => ($b['limited420'] + $b['limited429']) <=> ($a['limited420'] + $a['limited429']));
+        $familyCounts = [];
+        foreach ($byFamily as $family => $counts) {
+            $familyCounts[] = new EsiErrorBudgetFamilyCount((string) $family, $counts['limited420'], $counts['limited429']);
+        }
+        usort($familyCounts, static fn (EsiErrorBudgetFamilyCount $a, EsiErrorBudgetFamilyCount $b): int => ($b->limited420 + $b->limited429) <=> ($a->limited420 + $a->limited429));
 
-        return [
-            ...$this->observationOf($now),
-            'limited420' => $hoursNotRead === self::WINDOW_HOURS ? null : $limited420,
-            'limited429' => $hoursNotRead === self::WINDOW_HOURS ? null : $limited429,
-            'hoursNotRead' => $hoursNotRead,
-            'byFamily' => $byFamily,
-            'hourly' => $hourly,
-        ];
+        $observation = $this->observationOf($now);
+        $nothingRead = $hoursNotRead === self::WINDOW_HOURS;
+
+        return new EsiErrorBudgetSnapshot(
+            $observation['remain'],
+            $observation['resetSeconds'],
+            $observation['observedAt'],
+            $observation['windowEndsAt'],
+            $observation['level'],
+            $nothingRead ? null : $limited420,
+            $nothingRead ? null : $limited429,
+            $hoursNotRead,
+            $familyCounts,
+            $hourly,
+        );
     }
 
     /**

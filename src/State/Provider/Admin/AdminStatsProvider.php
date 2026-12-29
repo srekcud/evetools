@@ -26,6 +26,9 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\Admin\AdminService;
 use App\Service\Admin\CharacterRepairLister;
 use App\Service\Admin\CharacterToRepair;
+use App\Service\ESI\Dto\EsiErrorBudgetFamilyCount;
+use App\Service\ESI\Dto\EsiErrorBudgetHourCount;
+use App\Service\ESI\Dto\EsiRateLimitGroupSnapshot;
 use App\Service\ESI\EsiErrorBudget;
 use App\Service\ESI\EsiRateLimitBudget;
 use App\Service\Mercure\MercureCookieSizeMonitor;
@@ -242,21 +245,21 @@ class AdminStatsProvider implements ProviderInterface
         $snapshot = $this->errorBudget->snapshot();
         $budget = $resource->esiErrorBudget;
 
-        $budget->remain = $snapshot['remain'];
-        $budget->resetSeconds = $snapshot['resetSeconds'];
-        $budget->observedAt = $snapshot['observedAt'];
-        $budget->windowEndsAt = $snapshot['windowEndsAt'];
-        $budget->level = $snapshot['level'];
-        $budget->limited420 = $snapshot['limited420'];
-        $budget->limited429 = $snapshot['limited429'];
-        $budget->hoursNotRead = $snapshot['hoursNotRead'];
+        $budget->remain = $snapshot->remain;
+        $budget->resetSeconds = $snapshot->resetSeconds;
+        $budget->observedAt = $snapshot->observedAt;
+        $budget->windowEndsAt = $snapshot->windowEndsAt;
+        $budget->level = $snapshot->level;
+        $budget->limited420 = $snapshot->limited420;
+        $budget->limited429 = $snapshot->limited429;
+        $budget->hoursNotRead = $snapshot->hoursNotRead;
         $budget->byFamily = array_map(
-            static fn (array $family): EsiLimitedFamilyDto => new EsiLimitedFamilyDto($family['family'], $family['limited420'], $family['limited429']),
-            $snapshot['byFamily'],
+            static fn (EsiErrorBudgetFamilyCount $family): EsiLimitedFamilyDto => new EsiLimitedFamilyDto($family->family, $family->limited420, $family->limited429),
+            $snapshot->byFamily,
         );
         $budget->hourly = array_map(
-            static fn (array $hour): EsiLimitedHourDto => new EsiLimitedHourDto($hour['hour'], $hour['limited420'], $hour['limited429']),
-            $snapshot['hourly'],
+            static fn (EsiErrorBudgetHourCount $hour): EsiLimitedHourDto => new EsiLimitedHourDto($hour->hour, $hour->limited420, $hour->limited429),
+            $snapshot->hourly,
         );
     }
 
@@ -265,13 +268,13 @@ class AdminStatsProvider implements ProviderInterface
         $groups = $this->rateLimitBudget->snapshot();
         $resource->esiRateLimitsRead = $groups !== null;
         $resource->esiRateLimits = array_map(
-            static fn (array $group): EsiRateLimitGroupDto => new EsiRateLimitGroupDto(
-                $group['group'],
-                $group['remaining'],
-                $group['limit'],
-                $group['windowSeconds'],
-                $group['observedAt'],
-                $group['level'],
+            static fn (EsiRateLimitGroupSnapshot $group): EsiRateLimitGroupDto => new EsiRateLimitGroupDto(
+                $group->group,
+                $group->remaining,
+                $group->limit,
+                $group->windowSeconds,
+                $group->observedAt,
+                $group->level,
             ),
             $groups ?? [],
         );

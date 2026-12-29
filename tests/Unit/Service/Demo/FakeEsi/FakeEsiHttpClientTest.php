@@ -10,6 +10,7 @@ use App\Service\Demo\DemoAccounts;
 use App\Service\Demo\DemoCast;
 use App\Service\Demo\DemoIndustry;
 use App\Service\Demo\FakeEsi\FakeEsiHttpClient;
+use App\Service\ESI\Dto\EsiBatchRequest;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -175,7 +176,7 @@ final class FakeEsiHttpClientTest extends TestCase
         $esiClient = new EsiClient($this->fakeEsi(), new ArrayAdapter(), $tokenManager, self::BASE_URL, new NullLogger());
 
         $balances = $esiClient->getScalarBatch([
-            self::MAIN_CHARACTER_ID => ['endpoint' => '/characters/' . self::MAIN_CHARACTER_ID . '/wallet/', 'token' => $token],
+            self::MAIN_CHARACTER_ID => new EsiBatchRequest('/characters/' . self::MAIN_CHARACTER_ID . '/wallet/', $token),
         ]);
 
         self::assertNotNull($balances[self::MAIN_CHARACTER_ID]);

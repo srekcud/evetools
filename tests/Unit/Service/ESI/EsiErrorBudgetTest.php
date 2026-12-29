@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\ESI;
 
+use App\Service\ESI\Dto\EsiErrorBudgetFamilyCount;
+use App\Service\ESI\Dto\EsiErrorBudgetHourCount;
 use App\Service\ESI\EsiErrorBudget;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -33,15 +35,15 @@ class EsiErrorBudgetTest extends TestCase
     {
         $snapshot = $this->budget()->snapshot();
 
-        $this->assertNull($snapshot['remain']);
-        $this->assertNull($snapshot['resetSeconds']);
-        $this->assertNull($snapshot['observedAt']);
-        $this->assertNull($snapshot['windowEndsAt']);
-        $this->assertSame('unknown', $snapshot['level']);
-        $this->assertSame(0, $snapshot['limited420']);
-        $this->assertSame(0, $snapshot['limited429']);
-        $this->assertSame([], $snapshot['byFamily']);
-        $this->assertCount(self::HOURS_IN_WINDOW, $snapshot['hourly']);
+        $this->assertNull($snapshot->remain);
+        $this->assertNull($snapshot->resetSeconds);
+        $this->assertNull($snapshot->observedAt);
+        $this->assertNull($snapshot->windowEndsAt);
+        $this->assertSame('unknown', $snapshot->level);
+        $this->assertSame(0, $snapshot->limited420);
+        $this->assertSame(0, $snapshot->limited429);
+        $this->assertSame([], $snapshot->byFamily);
+        $this->assertCount(self::HOURS_IN_WINDOW, $snapshot->hourly);
     }
 
     public function testObservationIsKeptWithItsTimestampAndWindowEnd(): void
@@ -50,10 +52,10 @@ class EsiErrorBudgetTest extends TestCase
 
         $snapshot = $this->budget()->snapshot();
 
-        $this->assertSame(73, $snapshot['remain']);
-        $this->assertSame(40, $snapshot['resetSeconds']);
-        $this->assertSame('2026-11-11T10:30:00+00:00', $snapshot['observedAt']);
-        $this->assertSame('2026-11-11T10:30:40+00:00', $snapshot['windowEndsAt']);
+        $this->assertSame(73, $snapshot->remain);
+        $this->assertSame(40, $snapshot->resetSeconds);
+        $this->assertSame('2026-11-11T10:30:00+00:00', $snapshot->observedAt);
+        $this->assertSame('2026-11-11T10:30:40+00:00', $snapshot->windowEndsAt);
     }
 
     /**
@@ -74,7 +76,7 @@ class EsiErrorBudgetTest extends TestCase
     {
         $this->budget()->observe($remain, 60);
 
-        $this->assertSame($expectedLevel, $this->budget()->snapshot()['level']);
+        $this->assertSame($expectedLevel, $this->budget()->snapshot()->level);
     }
 
     public function testLevelIsUnknownOnceTheResetWindowHasElapsed(): void
@@ -84,8 +86,8 @@ class EsiErrorBudgetTest extends TestCase
 
         $snapshot = $this->budget()->snapshot();
 
-        $this->assertSame('unknown', $snapshot['level']);
-        $this->assertSame(3, $snapshot['remain']);
+        $this->assertSame('unknown', $snapshot->level);
+        $this->assertSame(3, $snapshot->remain);
     }
 
     public function testObservationIsSharedBetweenProcessesUsingTheSamePool(): void
@@ -94,7 +96,7 @@ class EsiErrorBudgetTest extends TestCase
 
         $otherProcess = $this->budget();
 
-        $this->assertSame(12, $otherProcess->snapshot()['remain']);
+        $this->assertSame(12, $otherProcess->snapshot()->remain);
     }
 
     public function testSameRemainWithinThirtySecondsIsNotWrittenAgain(): void
@@ -104,7 +106,7 @@ class EsiErrorBudgetTest extends TestCase
         $this->clock->sleep(10);
         $budget->observe(50, 60);
 
-        $this->assertSame('2026-11-11T10:30:00+00:00', $budget->snapshot()['observedAt']);
+        $this->assertSame('2026-11-11T10:30:00+00:00', $budget->snapshot()->observedAt);
     }
 
     public function testSameRemainAfterThirtySecondsIsWrittenAgain(): void
@@ -114,7 +116,7 @@ class EsiErrorBudgetTest extends TestCase
         $this->clock->sleep(31);
         $budget->observe(50, 60);
 
-        $this->assertSame('2026-11-11T10:30:31+00:00', $budget->snapshot()['observedAt']);
+        $this->assertSame('2026-11-11T10:30:31+00:00', $budget->snapshot()->observedAt);
     }
 
     public function testChangedRemainIsWrittenAtOnce(): void
@@ -126,8 +128,8 @@ class EsiErrorBudgetTest extends TestCase
 
         $snapshot = $budget->snapshot();
 
-        $this->assertSame(49, $snapshot['remain']);
-        $this->assertSame('2026-11-11T10:30:01+00:00', $snapshot['observedAt']);
+        $this->assertSame(49, $snapshot->remain);
+        $this->assertSame('2026-11-11T10:30:01+00:00', $snapshot->observedAt);
     }
 
     public function testLimitedResponsesAreCountedPerStatusAndEndpointFamily(): void
@@ -140,14 +142,14 @@ class EsiErrorBudgetTest extends TestCase
 
         $snapshot = $budget->snapshot();
 
-        $this->assertSame(3, $snapshot['limited420']);
-        $this->assertSame(1, $snapshot['limited429']);
-        $this->assertSame(
+        $this->assertSame(3, $snapshot->limited420);
+        $this->assertSame(1, $snapshot->limited429);
+        $this->assertEquals(
             [
-                ['family' => self::FAMILY_ASSETS, 'limited420' => 2, 'limited429' => 1],
-                ['family' => '/universe/types/{id}/', 'limited420' => 1, 'limited429' => 0],
+                new EsiErrorBudgetFamilyCount(self::FAMILY_ASSETS, 2, 1),
+                new EsiErrorBudgetFamilyCount('/universe/types/{id}/', 1, 0),
             ],
-            $snapshot['byFamily'],
+            $snapshot->byFamily,
         );
     }
 
@@ -158,13 +160,43 @@ class EsiErrorBudgetTest extends TestCase
         $this->clock->sleep(3600);
         $budget->recordLimitedResponse(429, '/status/');
 
-        $hourly = $budget->snapshot()['hourly'];
+        $hourly = $budget->snapshot()->hourly;
 
         $this->assertCount(self::HOURS_IN_WINDOW, $hourly);
-        $this->assertSame('2026-11-11T11:00:00+00:00', $hourly[self::HOURS_IN_WINDOW - 1]['hour']);
+        $this->assertSame('2026-11-11T11:00:00+00:00', $hourly[self::HOURS_IN_WINDOW - 1]->hour);
         $this->assertSame(['limited420' => 0, 'limited429' => 1], $this->countsOf($hourly[self::HOURS_IN_WINDOW - 1]));
         $this->assertSame(['limited420' => 1, 'limited429' => 0], $this->countsOf($hourly[self::HOURS_IN_WINDOW - 2]));
-        $this->assertSame('2026-11-10T12:00:00+00:00', $hourly[0]['hour']);
+        $this->assertSame('2026-11-10T12:00:00+00:00', $hourly[0]->hour);
+    }
+
+    public function testTheCountsOfOneFamilyAreSummedAcrossTheHours(): void
+    {
+        $budget = $this->budget();
+        $budget->recordLimitedResponse(420, '/status/');
+        $this->clock->sleep(3600);
+        $budget->recordLimitedResponse(420, '/status/');
+        $budget->recordLimitedResponse(429, '/status/');
+
+        $families = $budget->snapshot()->byFamily;
+
+        $this->assertEquals([new EsiErrorBudgetFamilyCount('/status/', 2, 1)], $families);
+    }
+
+    public function testFamiliesAreSortedByTheirTotalOfLimitedResponses(): void
+    {
+        $budget = $this->budget();
+        $budget->recordLimitedResponse(420, '/characters/1/skills/');
+        $budget->recordLimitedResponse(420, '/characters/1/skills/');
+        $budget->recordLimitedResponse(420, '/characters/1/skills/');
+        $budget->recordLimitedResponse(420, '/universe/types/34/');
+        $budget->recordLimitedResponse(429, '/universe/types/34/');
+        $budget->recordLimitedResponse(429, '/universe/types/34/');
+        $budget->recordLimitedResponse(429, '/universe/types/34/');
+        $budget->recordLimitedResponse(429, '/universe/types/34/');
+
+        $families = $budget->snapshot()->byFamily;
+
+        $this->assertSame(['/universe/types/{id}/', '/characters/{id}/skills/'], array_map(static fn (EsiErrorBudgetFamilyCount $family): string => $family->family, $families));
     }
 
     public function testResponseLimitedTwentyThreeHoursAgoIsStillCounted(): void
@@ -173,7 +205,7 @@ class EsiErrorBudgetTest extends TestCase
         $budget->recordLimitedResponse(420, '/status/');
         $this->clock->sleep(23 * 3600);
 
-        $this->assertSame(1, $budget->snapshot()['limited420']);
+        $this->assertSame(1, $budget->snapshot()->limited420);
     }
 
     public function testResponseLimitedTwentyFiveHoursAgoIsOutsideTheWindow(): void
@@ -184,8 +216,8 @@ class EsiErrorBudgetTest extends TestCase
 
         $snapshot = $budget->snapshot();
 
-        $this->assertSame(0, $snapshot['limited420']);
-        $this->assertSame([], $snapshot['byFamily']);
+        $this->assertSame(0, $snapshot->limited420);
+        $this->assertSame([], $snapshot->byFamily);
     }
 
     public function testCacheFailureNeverBreaksTheCaller(): void
@@ -218,8 +250,8 @@ class EsiErrorBudgetTest extends TestCase
 
         $snapshot = $budget->snapshot();
 
-        $this->assertSame(0, $snapshot['hoursNotRead']);
-        $this->assertSame(1, $snapshot['limited420']);
+        $this->assertSame(0, $snapshot->hoursNotRead);
+        $this->assertSame(1, $snapshot->limited420);
     }
 
     public function testUnreadableHourIsUnknownInsteadOfZeroAndTheOtherHoursAreKept(): void
@@ -232,14 +264,14 @@ class EsiErrorBudgetTest extends TestCase
 
         $snapshot = $partial->snapshot();
 
-        $this->assertSame(1, $snapshot['hoursNotRead']);
-        $this->assertSame(0, $snapshot['limited420']);
-        $this->assertSame(0, $snapshot['limited429']);
-        $unreadable = $snapshot['hourly'][self::HOURS_IN_WINDOW - 2];
-        $this->assertSame('2026-11-11T10:00:00+00:00', $unreadable['hour']);
-        $this->assertNull($unreadable['limited420']);
-        $this->assertNull($unreadable['limited429']);
-        $this->assertSame(0, $snapshot['hourly'][self::HOURS_IN_WINDOW - 1]['limited420']);
+        $this->assertSame(1, $snapshot->hoursNotRead);
+        $this->assertSame(0, $snapshot->limited420);
+        $this->assertSame(0, $snapshot->limited429);
+        $unreadable = $snapshot->hourly[self::HOURS_IN_WINDOW - 2];
+        $this->assertSame('2026-11-11T10:00:00+00:00', $unreadable->hour);
+        $this->assertNull($unreadable->limited420);
+        $this->assertNull($unreadable->limited429);
+        $this->assertSame(0, $snapshot->hourly[self::HOURS_IN_WINDOW - 1]->limited420);
     }
 
     public function testReadableHoursStillCountWhenAnotherHourIsUnreadable(): void
@@ -252,10 +284,10 @@ class EsiErrorBudgetTest extends TestCase
 
         $snapshot = $partial->snapshot();
 
-        $this->assertSame(1, $snapshot['hoursNotRead']);
-        $this->assertSame(1, $snapshot['limited420']);
-        $this->assertSame(0, $snapshot['limited429']);
-        $this->assertSame('/universe/types/{id}/', $snapshot['byFamily'][0]['family']);
+        $this->assertSame(1, $snapshot->hoursNotRead);
+        $this->assertSame(1, $snapshot->limited420);
+        $this->assertSame(0, $snapshot->limited429);
+        $this->assertSame('/universe/types/{id}/', $snapshot->byFamily[0]->family);
     }
 
     public function testEveryHourUnreadableGivesNullTotals(): void
@@ -266,12 +298,12 @@ class EsiErrorBudgetTest extends TestCase
 
         $snapshot = $budget->snapshot();
 
-        $this->assertSame(self::HOURS_IN_WINDOW, $snapshot['hoursNotRead']);
-        $this->assertNull($snapshot['limited420']);
-        $this->assertNull($snapshot['limited429']);
-        $this->assertSame([], $snapshot['byFamily']);
-        $this->assertNull($snapshot['hourly'][0]['limited420']);
-        $this->assertSame('unknown', $snapshot['level']);
+        $this->assertSame(self::HOURS_IN_WINDOW, $snapshot->hoursNotRead);
+        $this->assertNull($snapshot->limited420);
+        $this->assertNull($snapshot->limited429);
+        $this->assertSame([], $snapshot->byFamily);
+        $this->assertNull($snapshot->hourly[0]->limited420);
+        $this->assertSame('unknown', $snapshot->level);
     }
 
     private function poolFailingOnHour(string $hourKeySuffix): CacheItemPoolInterface
@@ -292,11 +324,10 @@ class EsiErrorBudgetTest extends TestCase
     }
 
     /**
-     * @param array{hour: string, limited420: int, limited429: int} $hour
      * @return array{limited420: int, limited429: int}
      */
-    private function countsOf(array $hour): array
+    private function countsOf(EsiErrorBudgetHourCount $hour): array
     {
-        return ['limited420' => $hour['limited420'], 'limited429' => $hour['limited429']];
+        return ['limited420' => $hour->limited420, 'limited429' => $hour->limited429];
     }
 }

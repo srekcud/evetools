@@ -51,8 +51,8 @@ describe('intel companion character threat distances', () => {
     const withoutRoute = characterOf(2_119_100_004, 30002)
     const withoutShortest = characterOf(2_119_100_005, 30004)
     const routes = new Map<number, IntelRouteData>([
-      [2_119_100_001, { shortest: pathOf(7), retained: pathOf(9) }],
-      [2_119_100_005, { shortest: null, retained: null }],
+      [2_119_100_001, { id: 'route', shortest: pathOf(7), retained: pathOf(9) }],
+      [2_119_100_005, { id: 'route', shortest: null, retained: null }],
     ])
 
     expect(characterThreatDistances([farPilot, inThreatSystem, withoutLocation, withoutRoute, withoutShortest], 30001, routes)).toEqual([
