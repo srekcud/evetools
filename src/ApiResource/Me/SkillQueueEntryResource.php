@@ -8,13 +8,15 @@ class SkillQueueEntryResource
 {
     public string $characterId;
 
-    public int $skillId;
+    public ?int $skillId = null;
 
-    public ?string $skillName;
+    public ?string $skillName = null;
 
     public ?int $finishedLevel = null;
 
-    public string $finishDate;
+    public ?string $finishDate = null;
 
-    public int $queueSize;
+    public ?int $queueSize = null;
+
+    public bool $unknown = false;
 }
