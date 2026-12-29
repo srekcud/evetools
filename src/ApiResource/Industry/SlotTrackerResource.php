@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ApiResource\Industry;
 
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\OpenApi\Model;
@@ -40,4 +41,10 @@ class SlotTrackerResource
     public ?string $jobsSyncedAt = null;
 
     public int $jobsSyncIntervalSeconds;
+
+    #[ApiProperty(required: true, schema: ['type' => ['string', 'null'], 'enum' => ['ok', 'stale', 'never_synced', null]])]
+    public ?string $assetsReadState = null;
+
+    #[ApiProperty(required: true)]
+    public int $assetsStaleAfterHours;
 }

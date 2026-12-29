@@ -263,6 +263,8 @@ export type SlotTrackerData = {
   unknownSkillsCharacterCount: number
   jobsSyncedAt: string | null
   jobsSyncIntervalSeconds: number
+  assetsReadState: 'ok' | 'stale' | 'never_synced' | null
+  assetsStaleAfterHours: number
 }
 
 // Cross-tab navigation intent for the Industry cockpit

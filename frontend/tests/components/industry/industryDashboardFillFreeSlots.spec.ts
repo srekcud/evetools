@@ -36,6 +36,8 @@ const SLOTS: SlotTrackerData = {
   unknownSkillsCharacterCount: 0,
   jobsSyncedAt: null,
   jobsSyncIntervalSeconds: 1800,
+  assetsReadState: 'ok',
+  assetsStaleAfterHours: 48,
 }
 
 async function mountDashboard(): Promise<VueWrapper> {

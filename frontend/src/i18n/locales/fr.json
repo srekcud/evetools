@@ -2206,6 +2206,11 @@
       "title": "Suivi des Slots",
       "refresh": "Rafraîchir",
       "lastSync": "Dernière sync",
+      "assetsBanner": {
+        "neverSynced": "Vos assets n'ont jamais été synchronisés : le stock utilisé pour les suggestions de slots libres est vide ou incomplet.",
+        "stale": "Votre dernière synchronisation des assets date de plus de {hours} h : le stock utilisé pour les suggestions de slots libres peut être périmé.",
+        "refresh": "Actualiser les assets"
+      },
       "jobsSyncEvery": "Les jobs sont lus toutes les {minutes} minutes",
       "jobsSyncNext": "prochaine lecture vers {time}",
       "noJobs": "Aucun job actif",
