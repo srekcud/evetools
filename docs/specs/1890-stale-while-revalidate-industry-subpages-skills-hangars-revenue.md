@@ -36,7 +36,7 @@ Les lots précédents (`docs/specs/1890-stale-while-revalidate*.md`) ont posé `
 | Situation | Entrée | Attendu |
 |---|---|---|
 | Retour sur Compétences | gains gardés du personnage A, serveur muet | tableau, marqueur, pas de squelette |
-| Bascule vers B sans gardé | gains A affichés | squelette, aucun gain de A |
+| Bascule vers B sans gardé | gains A gardés affichés | squelette, aucun gain de A ; des gains A frais restent sous le voile de chargement (comportement existant, #1578) |
 | Revenus 90 jours | rapport gardé de 3 mois | 3 lignes, marqueur ; 30 jours gardé ignoré |
 | Revenus gardé sans mois | `months: []` | squelette jusqu'à la lecture fraîche |
 | Hangars directeur | visibilité gardée | tableau et marqueur, pas de panneau d'édition ; panneau après lecture fraîche |
