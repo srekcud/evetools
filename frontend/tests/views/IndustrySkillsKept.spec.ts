@@ -71,8 +71,7 @@ const FAILING_READ: GatedRoutes = url => (url === `/api${MAIN_KEY}` ? { status: 
 
 let backend: ReturnType<typeof gatedBackend>
 
-function openSkills(): VueWrapper {
-  const pinia = createPinia()
+function openSkills(pinia = createPinia()): VueWrapper {
   setActivePinia(pinia)
   const authStore = useAuthStore()
   authStore.token = 'token-a'
@@ -145,6 +144,7 @@ describe('IndustrySkills kept skill gains', () => {
     expect(shown(wrapper)).toEqual({ names: [], marker: false, skeleton: false, overlay: false, error: true })
     expect(wrapper.get(ERROR_BANNER).text()).toContain('API error: 500')
     expect(useSkillGainsStore().error).toContain('API error: 500')
+    expect(useSkillGainsStore().skillGains).toBeNull()
     expect(recallAnswer(MAIN_KEY)).toBeUndefined()
   })
 
@@ -177,6 +177,21 @@ describe('IndustrySkills kept skill gains', () => {
     await flushPromises()
 
     expect(shown(wrapper)).toEqual({ names: [], marker: false, skeleton: true, overlay: false, error: false })
+  })
+
+  it('never replaces the gains already loaded in the store by a kept answer of the same character', async () => {
+    const pinia = createPinia()
+    const firstVisit = openSkills(pinia)
+    await serve(FRESH_READ)
+    expect(shown(firstVisit).names).toEqual(['Reactions'])
+    firstVisit.unmount()
+    backend.hold()
+    rememberAnswer(MAIN_KEY, KEPT_MAIN)
+
+    const secondVisit = openSkills(pinia)
+    await flushPromises()
+
+    expect(shown(secondVisit)).toEqual({ names: ['Reactions'], marker: false, skeleton: false, overlay: true, error: false })
   })
 
   it('shows the kept gains of the picked character with the marker when the displayed gains are those of another character', async () => {

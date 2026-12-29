@@ -43,8 +43,7 @@ const FAILING_READ: GatedRoutes = url => (url === `/api${KEPT_KEY}` ? { status: 
 
 let backend: ReturnType<typeof gatedBackend>
 
-function openRevenue(): VueWrapper {
-  const pinia = createPinia()
+function openRevenue(pinia = createPinia()): VueWrapper {
   setActivePinia(pinia)
   return mount(IndustryRevenue, {
     global: {
@@ -133,6 +132,21 @@ describe('IndustryRevenue kept report', () => {
     await serve(FRESH_READ)
 
     expect(shown(wrapper)).toEqual({ monthProjectCounts: ['4', '1'], marker: false, skeleton: false, error: false })
+  })
+
+  it('never replaces the report already loaded in the store by a kept answer', async () => {
+    const pinia = createPinia()
+    const firstVisit = openRevenue(pinia)
+    await serve(FRESH_READ)
+    expect(shown(firstVisit).monthProjectCounts).toEqual(['4', '1'])
+    firstVisit.unmount()
+    backend.hold()
+    rememberAnswer(KEPT_KEY, KEPT_REPORT)
+
+    const secondVisit = openRevenue(pinia)
+    await flushPromises()
+
+    expect(shown(secondVisit)).toEqual({ monthProjectCounts: ['4', '1'], marker: false, skeleton: false, error: false })
   })
 
   it('ignores the kept report of another number of days', async () => {
