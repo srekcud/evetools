@@ -6,6 +6,7 @@ import type {
   DetectedExpense,
   DetectedLootSale,
   LootSaleScanResult,
+  ScanReadFailure,
 } from '@/types/pve'
 
 interface LootSalesScanResponse extends Omit<LootSaleScanResult, 'detectedSales' | 'scannedContracts'> {
@@ -26,6 +27,8 @@ interface LootContractsScanResponse {
     characterId?: number
   }[]
   scannedContracts: number
+  readFailures: ScanReadFailure[]
+  rateLimited: boolean
 }
 
 export function usePveExpenseScanning(
