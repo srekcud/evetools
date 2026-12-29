@@ -30,11 +30,37 @@ use App\State\Provider\Intel\IntelBridgeProvider;
 )]
 final class IntelBridge
 {
+    private const array END_SCHEMA = [
+        'type' => 'object',
+        'required' => ['solarSystemId', 'solarSystemName', 'regionName'],
+        'properties' => [
+            'solarSystemId' => ['type' => 'integer'],
+            'solarSystemName' => ['type' => 'string'],
+            'regionName' => ['type' => ['string', 'null']],
+        ],
+    ];
+
+    private const array BRIDGE_SCHEMA = [
+        'type' => 'object',
+        'required' => ['structureId', 'name', 'source', 'destination', 'lastSeenAt', 'stale', 'jumpsFromOrigin'],
+        'properties' => [
+            'structureId' => ['type' => 'integer'],
+            'name' => ['type' => 'string'],
+            'source' => self::END_SCHEMA,
+            'destination' => self::END_SCHEMA,
+            'lastSeenAt' => ['type' => ['string', 'null']],
+            'stale' => ['type' => 'boolean'],
+            'jumpsFromOrigin' => ['type' => ['integer', 'null']],
+        ],
+    ];
+
     #[ApiProperty(identifier: true)]
     public string $id = 'bridges';
 
+    #[ApiProperty(required: true)]
     public ?int $allianceId = null;
 
     /** @var list<array{structureId: int, name: string, source: array{solarSystemId: int, solarSystemName: string, regionName: string|null}, destination: array{solarSystemId: int, solarSystemName: string, regionName: string|null}, lastSeenAt: string|null, stale: bool, jumpsFromOrigin: int|null}> */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => self::BRIDGE_SCHEMA])]
     public array $bridges = [];
 }

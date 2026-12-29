@@ -50825,13 +50825,90 @@
                     "bridges": {
                         "type": "array",
                         "items": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
+                            "type": "object",
+                            "required": [
+                                "structureId",
+                                "name",
+                                "source",
+                                "destination",
+                                "lastSeenAt",
+                                "stale",
+                                "jumpsFromOrigin"
+                            ],
+                            "properties": {
+                                "structureId": {
+                                    "type": "integer"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "source": {
+                                    "type": "object",
+                                    "required": [
+                                        "solarSystemId",
+                                        "solarSystemName",
+                                        "regionName"
+                                    ],
+                                    "properties": {
+                                        "solarSystemId": {
+                                            "type": "integer"
+                                        },
+                                        "solarSystemName": {
+                                            "type": "string"
+                                        },
+                                        "regionName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "destination": {
+                                    "type": "object",
+                                    "required": [
+                                        "solarSystemId",
+                                        "solarSystemName",
+                                        "regionName"
+                                    ],
+                                    "properties": {
+                                        "solarSystemId": {
+                                            "type": "integer"
+                                        },
+                                        "solarSystemName": {
+                                            "type": "string"
+                                        },
+                                        "regionName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lastSeenAt": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "stale": {
+                                    "type": "boolean"
+                                },
+                                "jumpsFromOrigin": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                }
+                            }
                         }
                     }
-                }
+                },
+                "required": [
+                    "allianceId",
+                    "bridges"
+                ]
             },
             "IntelBridge.jsonld": {
                 "allOf": [
@@ -50854,13 +50931,90 @@
                             "bridges": {
                                 "type": "array",
                                 "items": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                    "type": "object",
+                                    "required": [
+                                        "structureId",
+                                        "name",
+                                        "source",
+                                        "destination",
+                                        "lastSeenAt",
+                                        "stale",
+                                        "jumpsFromOrigin"
+                                    ],
+                                    "properties": {
+                                        "structureId": {
+                                            "type": "integer"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "source": {
+                                            "type": "object",
+                                            "required": [
+                                                "solarSystemId",
+                                                "solarSystemName",
+                                                "regionName"
+                                            ],
+                                            "properties": {
+                                                "solarSystemId": {
+                                                    "type": "integer"
+                                                },
+                                                "solarSystemName": {
+                                                    "type": "string"
+                                                },
+                                                "regionName": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "destination": {
+                                            "type": "object",
+                                            "required": [
+                                                "solarSystemId",
+                                                "solarSystemName",
+                                                "regionName"
+                                            ],
+                                            "properties": {
+                                                "solarSystemId": {
+                                                    "type": "integer"
+                                                },
+                                                "solarSystemName": {
+                                                    "type": "string"
+                                                },
+                                                "regionName": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "lastSeenAt": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "stale": {
+                                            "type": "boolean"
+                                        },
+                                        "jumpsFromOrigin": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        }
+                                    }
                                 }
                             }
-                        }
+                        },
+                        "required": [
+                            "allianceId",
+                            "bridges"
+                        ]
                     }
                 ]
             },
@@ -50874,22 +51028,78 @@
                     "systems": {
                         "type": "array",
                         "items": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
+                            "type": "object",
+                            "required": [
+                                "solarSystemId",
+                                "solarSystemName",
+                                "security",
+                                "regionId",
+                                "regionName",
+                                "x",
+                                "z",
+                                "jumps"
+                            ],
+                            "properties": {
+                                "solarSystemId": {
+                                    "type": "integer"
+                                },
+                                "solarSystemName": {
+                                    "type": "string"
+                                },
+                                "security": {
+                                    "type": "number"
+                                },
+                                "regionId": {
+                                    "type": "integer"
+                                },
+                                "regionName": {
+                                    "type": "string"
+                                },
+                                "x": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "z": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "jumps": {
+                                    "type": "integer"
+                                }
+                            }
                         }
                     },
                     "links": {
                         "type": "array",
                         "items": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
+                            "type": "object",
+                            "required": [
+                                "fromSolarSystemId",
+                                "toSolarSystemId",
+                                "viaAnsiblex"
+                            ],
+                            "properties": {
+                                "fromSolarSystemId": {
+                                    "type": "integer"
+                                },
+                                "toSolarSystemId": {
+                                    "type": "integer"
+                                },
+                                "viaAnsiblex": {
+                                    "type": "boolean"
+                                }
+                            }
                         }
                     }
-                }
+                },
+                "required": [
+                    "systems",
+                    "links"
+                ]
             },
             "IntelMap.jsonld": {
                 "allOf": [
@@ -50906,22 +51116,78 @@
                             "systems": {
                                 "type": "array",
                                 "items": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                    "type": "object",
+                                    "required": [
+                                        "solarSystemId",
+                                        "solarSystemName",
+                                        "security",
+                                        "regionId",
+                                        "regionName",
+                                        "x",
+                                        "z",
+                                        "jumps"
+                                    ],
+                                    "properties": {
+                                        "solarSystemId": {
+                                            "type": "integer"
+                                        },
+                                        "solarSystemName": {
+                                            "type": "string"
+                                        },
+                                        "security": {
+                                            "type": "number"
+                                        },
+                                        "regionId": {
+                                            "type": "integer"
+                                        },
+                                        "regionName": {
+                                            "type": "string"
+                                        },
+                                        "x": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "z": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "jumps": {
+                                            "type": "integer"
+                                        }
+                                    }
                                 }
                             },
                             "links": {
                                 "type": "array",
                                 "items": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                    "type": "object",
+                                    "required": [
+                                        "fromSolarSystemId",
+                                        "toSolarSystemId",
+                                        "viaAnsiblex"
+                                    ],
+                                    "properties": {
+                                        "fromSolarSystemId": {
+                                            "type": "integer"
+                                        },
+                                        "toSolarSystemId": {
+                                            "type": "integer"
+                                        },
+                                        "viaAnsiblex": {
+                                            "type": "boolean"
+                                        }
+                                    }
                                 }
                             }
-                        }
+                        },
+                        "required": [
+                            "systems",
+                            "links"
+                        ]
                     }
                 ]
             },
@@ -50939,45 +51205,168 @@
                         "type": "string"
                     },
                     "corporation": {
-                        "type": "array",
-                        "items": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
+                        "type": "object",
+                        "required": [
+                            "id",
+                            "name"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
                         }
                     },
                     "alliance": {
                         "type": [
-                            "array",
+                            "object",
                             "null"
                         ],
-                        "items": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
+                        "required": [
+                            "id",
+                            "name"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
                         }
                     },
                     "standing": {
-                        "type": "array",
-                        "items": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
+                        "type": "object",
+                        "required": [
+                            "state",
+                            "value",
+                            "source",
+                            "reason"
+                        ],
+                        "properties": {
+                            "state": {
+                                "type": "string"
+                            },
+                            "value": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "source": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "reason": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
                         }
                     },
                     "zkillboard": {
-                        "type": "array",
-                        "items": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
+                        "type": "object",
+                        "required": [
+                            "state",
+                            "retryAfterSeconds",
+                            "score",
+                            "level",
+                            "shipsDestroyed",
+                            "shipsLost",
+                            "recentKills",
+                            "topShips",
+                            "hints",
+                            "url"
+                        ],
+                        "properties": {
+                            "state": {
+                                "type": "string"
+                            },
+                            "retryAfterSeconds": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "score": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "level": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "shipsDestroyed": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "shipsLost": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "recentKills": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "topShips": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "shipTypeId",
+                                        "shipName",
+                                        "groupName",
+                                        "kills"
+                                    ],
+                                    "properties": {
+                                        "shipTypeId": {
+                                            "type": "integer"
+                                        },
+                                        "shipName": {
+                                            "type": "string"
+                                        },
+                                        "groupName": {
+                                            "type": "string"
+                                        },
+                                        "kills": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                }
+                            },
+                            "hints": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "url": {
+                                "type": "string"
+                            }
                         }
                     }
-                }
+                },
+                "required": [
+                    "corporation",
+                    "alliance",
+                    "standing",
+                    "zkillboard"
+                ]
             },
             "IntelPilotCard.jsonld": {
                 "allOf": [
@@ -50998,45 +51387,168 @@
                                 "type": "string"
                             },
                             "corporation": {
-                                "type": "array",
-                                "items": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                "type": "object",
+                                "required": [
+                                    "id",
+                                    "name"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "integer"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    }
                                 }
                             },
                             "alliance": {
                                 "type": [
-                                    "array",
+                                    "object",
                                     "null"
                                 ],
-                                "items": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                "required": [
+                                    "id",
+                                    "name"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "integer"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    }
                                 }
                             },
                             "standing": {
-                                "type": "array",
-                                "items": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                "type": "object",
+                                "required": [
+                                    "state",
+                                    "value",
+                                    "source",
+                                    "reason"
+                                ],
+                                "properties": {
+                                    "state": {
+                                        "type": "string"
+                                    },
+                                    "value": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "source": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "reason": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
                                 }
                             },
                             "zkillboard": {
-                                "type": "array",
-                                "items": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                "type": "object",
+                                "required": [
+                                    "state",
+                                    "retryAfterSeconds",
+                                    "score",
+                                    "level",
+                                    "shipsDestroyed",
+                                    "shipsLost",
+                                    "recentKills",
+                                    "topShips",
+                                    "hints",
+                                    "url"
+                                ],
+                                "properties": {
+                                    "state": {
+                                        "type": "string"
+                                    },
+                                    "retryAfterSeconds": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "score": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "level": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "shipsDestroyed": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "shipsLost": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "recentKills": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "topShips": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "shipTypeId",
+                                                "shipName",
+                                                "groupName",
+                                                "kills"
+                                            ],
+                                            "properties": {
+                                                "shipTypeId": {
+                                                    "type": "integer"
+                                                },
+                                                "shipName": {
+                                                    "type": "string"
+                                                },
+                                                "groupName": {
+                                                    "type": "string"
+                                                },
+                                                "kills": {
+                                                    "type": "integer"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "hints": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "url": {
+                                        "type": "string"
+                                    }
                                 }
                             }
-                        }
+                        },
+                        "required": [
+                            "corporation",
+                            "alliance",
+                            "standing",
+                            "zkillboard"
+                        ]
                     }
                 ]
             },
@@ -51056,13 +51568,87 @@
                     "pilots": {
                         "type": "array",
                         "items": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
+                            "type": "object",
+                            "required": [
+                                "characterId",
+                                "state",
+                                "score",
+                                "level",
+                                "shipsDestroyed",
+                                "shipsLost",
+                                "standing"
+                            ],
+                            "properties": {
+                                "characterId": {
+                                    "type": "integer"
+                                },
+                                "state": {
+                                    "type": "string"
+                                },
+                                "score": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "level": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "shipsDestroyed": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "shipsLost": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "standing": {
+                                    "type": "object",
+                                    "required": [
+                                        "state",
+                                        "value",
+                                        "source",
+                                        "reason"
+                                    ],
+                                    "properties": {
+                                        "state": {
+                                            "type": "string"
+                                        },
+                                        "value": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "source": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "reason": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
-                }
+                },
+                "required": [
+                    "retryAfterSeconds",
+                    "pilots"
+                ]
             },
             "IntelPilotDanger.jsonld": {
                 "allOf": [
@@ -51085,26 +51671,134 @@
                             "pilots": {
                                 "type": "array",
                                 "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "characterId",
+                                        "state",
+                                        "score",
+                                        "level",
+                                        "shipsDestroyed",
+                                        "shipsLost",
+                                        "standing"
+                                    ],
+                                    "properties": {
+                                        "characterId": {
+                                            "type": "integer"
+                                        },
+                                        "state": {
+                                            "type": "string"
+                                        },
+                                        "score": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "level": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "shipsDestroyed": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "shipsLost": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "standing": {
+                                            "type": "object",
+                                            "required": [
+                                                "state",
+                                                "value",
+                                                "source",
+                                                "reason"
+                                            ],
+                                            "properties": {
+                                                "state": {
+                                                    "type": "string"
+                                                },
+                                                "value": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "source": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "required": [
+                            "retryAfterSeconds",
+                            "pilots"
+                        ]
+                    }
+                ]
+            },
+            "IntelPilotResolution": {
+                "type": "object",
+                "required": [
+                    "pilots"
+                ],
+                "properties": {
+                    "pilots": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "name",
+                                "characterId",
+                                "corporationId",
+                                "corporationName",
+                                "allianceId",
+                                "allianceName"
+                            ],
+                            "properties": {
+                                "name": {
+                                    "type": "string"
+                                },
+                                "characterId": {
+                                    "type": "integer"
+                                },
+                                "corporationId": {
+                                    "type": "integer"
+                                },
+                                "corporationName": {
+                                    "type": "string"
+                                },
+                                "allianceId": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "allianceName": {
                                     "type": [
                                         "string",
                                         "null"
                                     ]
                                 }
                             }
-                        }
-                    }
-                ]
-            },
-            "IntelPilotResolution": {
-                "type": "object",
-                "properties": {
-                    "pilots": {
-                        "type": "array",
-                        "items": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
                         }
                     }
                 }
@@ -51137,14 +51831,48 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "pilots"
+                        ],
                         "properties": {
                             "pilots": {
                                 "type": "array",
                                 "items": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                    "type": "object",
+                                    "required": [
+                                        "name",
+                                        "characterId",
+                                        "corporationId",
+                                        "corporationName",
+                                        "allianceId",
+                                        "allianceName"
+                                    ],
+                                    "properties": {
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "characterId": {
+                                            "type": "integer"
+                                        },
+                                        "corporationId": {
+                                            "type": "integer"
+                                        },
+                                        "corporationName": {
+                                            "type": "string"
+                                        },
+                                        "allianceId": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "allianceName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -51153,28 +51881,30 @@
             },
             "IntelRelay-intel_relay.reports": {
                 "type": "object",
+                "required": [
+                    "reports"
+                ],
                 "properties": {
                     "reports": {
                         "type": "array",
                         "items": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
+                            "type": "object",
+                            "additionalProperties": true
                         }
                     }
                 }
             },
             "IntelRelay-intel_relay.reports_intel_relay.buffer": {
                 "type": "object",
+                "required": [
+                    "reports"
+                ],
                 "properties": {
                     "reports": {
                         "type": "array",
                         "items": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
+                            "type": "object",
+                            "additionalProperties": true
                         }
                     },
                     "lifetimeSeconds": {
@@ -51206,14 +51936,15 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "reports"
+                        ],
                         "properties": {
                             "reports": {
                                 "type": "array",
                                 "items": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                    "type": "object",
+                                    "additionalProperties": true
                                 }
                             }
                         }
@@ -51227,14 +51958,15 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "reports"
+                        ],
                         "properties": {
                             "reports": {
                                 "type": "array",
                                 "items": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                    "type": "object",
+                                    "additionalProperties": true
                                 }
                             },
                             "lifetimeSeconds": {
@@ -51254,29 +51986,91 @@
                     },
                     "shortest": {
                         "type": [
-                            "array",
+                            "object",
                             "null"
                         ],
-                        "items": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
+                        "required": [
+                            "jumps",
+                            "viaAnsiblexGate",
+                            "systems"
+                        ],
+                        "properties": {
+                            "jumps": {
+                                "type": "integer"
+                            },
+                            "viaAnsiblexGate": {
+                                "type": "boolean"
+                            },
+                            "systems": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "solarSystemId",
+                                        "solarSystemName",
+                                        "viaAnsiblexFromPrevious"
+                                    ],
+                                    "properties": {
+                                        "solarSystemId": {
+                                            "type": "integer"
+                                        },
+                                        "solarSystemName": {
+                                            "type": "string"
+                                        },
+                                        "viaAnsiblexFromPrevious": {
+                                            "type": "boolean"
+                                        }
+                                    }
+                                }
+                            }
                         }
                     },
                     "retained": {
                         "type": [
-                            "array",
+                            "object",
                             "null"
                         ],
-                        "items": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
+                        "required": [
+                            "jumps",
+                            "viaAnsiblexGate",
+                            "systems"
+                        ],
+                        "properties": {
+                            "jumps": {
+                                "type": "integer"
+                            },
+                            "viaAnsiblexGate": {
+                                "type": "boolean"
+                            },
+                            "systems": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "solarSystemId",
+                                        "solarSystemName",
+                                        "viaAnsiblexFromPrevious"
+                                    ],
+                                    "properties": {
+                                        "solarSystemId": {
+                                            "type": "integer"
+                                        },
+                                        "solarSystemName": {
+                                            "type": "string"
+                                        },
+                                        "viaAnsiblexFromPrevious": {
+                                            "type": "boolean"
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
-                }
+                },
+                "required": [
+                    "shortest",
+                    "retained"
+                ]
             },
             "IntelRoute.jsonld": {
                 "allOf": [
@@ -51292,29 +52086,91 @@
                             },
                             "shortest": {
                                 "type": [
-                                    "array",
+                                    "object",
                                     "null"
                                 ],
-                                "items": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                "required": [
+                                    "jumps",
+                                    "viaAnsiblexGate",
+                                    "systems"
+                                ],
+                                "properties": {
+                                    "jumps": {
+                                        "type": "integer"
+                                    },
+                                    "viaAnsiblexGate": {
+                                        "type": "boolean"
+                                    },
+                                    "systems": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "solarSystemId",
+                                                "solarSystemName",
+                                                "viaAnsiblexFromPrevious"
+                                            ],
+                                            "properties": {
+                                                "solarSystemId": {
+                                                    "type": "integer"
+                                                },
+                                                "solarSystemName": {
+                                                    "type": "string"
+                                                },
+                                                "viaAnsiblexFromPrevious": {
+                                                    "type": "boolean"
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             },
                             "retained": {
                                 "type": [
-                                    "array",
+                                    "object",
                                     "null"
                                 ],
-                                "items": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                "required": [
+                                    "jumps",
+                                    "viaAnsiblexGate",
+                                    "systems"
+                                ],
+                                "properties": {
+                                    "jumps": {
+                                        "type": "integer"
+                                    },
+                                    "viaAnsiblexGate": {
+                                        "type": "boolean"
+                                    },
+                                    "systems": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "solarSystemId",
+                                                "solarSystemName",
+                                                "viaAnsiblexFromPrevious"
+                                            ],
+                                            "properties": {
+                                                "solarSystemId": {
+                                                    "type": "integer"
+                                                },
+                                                "solarSystemName": {
+                                                    "type": "string"
+                                                },
+                                                "viaAnsiblexFromPrevious": {
+                                                    "type": "boolean"
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
-                        }
+                        },
+                        "required": [
+                            "shortest",
+                            "retained"
+                        ]
                     }
                 ]
             },
@@ -51328,13 +52184,13 @@
                     "ships": {
                         "type": "array",
                         "items": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
+                            "type": "string"
                         }
                     }
-                }
+                },
+                "required": [
+                    "ships"
+                ]
             },
             "IntelShip.jsonld": {
                 "allOf": [
@@ -51351,13 +52207,13 @@
                             "ships": {
                                 "type": "array",
                                 "items": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                    "type": "string"
                                 }
                             }
-                        }
+                        },
+                        "required": [
+                            "ships"
+                        ]
                     }
                 ]
             },
@@ -51371,13 +52227,25 @@
                     "systems": {
                         "type": "array",
                         "items": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
+                            "type": "object",
+                            "required": [
+                                "solarSystemId",
+                                "solarSystemName"
+                            ],
+                            "properties": {
+                                "solarSystemId": {
+                                    "type": "integer"
+                                },
+                                "solarSystemName": {
+                                    "type": "string"
+                                }
+                            }
                         }
                     }
-                }
+                },
+                "required": [
+                    "systems"
+                ]
             },
             "IntelSolarSystem.jsonld": {
                 "allOf": [
@@ -51394,13 +52262,25 @@
                             "systems": {
                                 "type": "array",
                                 "items": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                    "type": "object",
+                                    "required": [
+                                        "solarSystemId",
+                                        "solarSystemName"
+                                    ],
+                                    "properties": {
+                                        "solarSystemId": {
+                                            "type": "integer"
+                                        },
+                                        "solarSystemName": {
+                                            "type": "string"
+                                        }
+                                    }
                                 }
                             }
-                        }
+                        },
+                        "required": [
+                            "systems"
+                        ]
                     }
                 ]
             },
@@ -51414,13 +52294,37 @@
                     "systems": {
                         "type": "array",
                         "items": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
+                            "type": "object",
+                            "required": [
+                                "solarSystemId",
+                                "shipKills",
+                                "podKills",
+                                "npcKills",
+                                "jumps"
+                            ],
+                            "properties": {
+                                "solarSystemId": {
+                                    "type": "integer"
+                                },
+                                "shipKills": {
+                                    "type": "integer"
+                                },
+                                "podKills": {
+                                    "type": "integer"
+                                },
+                                "npcKills": {
+                                    "type": "integer"
+                                },
+                                "jumps": {
+                                    "type": "integer"
+                                }
+                            }
                         }
                     }
-                }
+                },
+                "required": [
+                    "systems"
+                ]
             },
             "IntelSystemStats.jsonld": {
                 "allOf": [
@@ -51437,13 +52341,37 @@
                             "systems": {
                                 "type": "array",
                                 "items": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                    "type": "object",
+                                    "required": [
+                                        "solarSystemId",
+                                        "shipKills",
+                                        "podKills",
+                                        "npcKills",
+                                        "jumps"
+                                    ],
+                                    "properties": {
+                                        "solarSystemId": {
+                                            "type": "integer"
+                                        },
+                                        "shipKills": {
+                                            "type": "integer"
+                                        },
+                                        "podKills": {
+                                            "type": "integer"
+                                        },
+                                        "npcKills": {
+                                            "type": "integer"
+                                        },
+                                        "jumps": {
+                                            "type": "integer"
+                                        }
+                                    }
                                 }
                             }
-                        }
+                        },
+                        "required": [
+                            "systems"
+                        ]
                     }
                 ]
             },

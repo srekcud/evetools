@@ -31,12 +31,39 @@ use App\State\Provider\Intel\IntelMapProvider;
 )]
 final class IntelMap
 {
+    private const array SYSTEM_SCHEMA = [
+        'type' => 'object',
+        'required' => ['solarSystemId', 'solarSystemName', 'security', 'regionId', 'regionName', 'x', 'z', 'jumps'],
+        'properties' => [
+            'solarSystemId' => ['type' => 'integer'],
+            'solarSystemName' => ['type' => 'string'],
+            'security' => ['type' => 'number'],
+            'regionId' => ['type' => 'integer'],
+            'regionName' => ['type' => 'string'],
+            'x' => ['type' => ['number', 'null']],
+            'z' => ['type' => ['number', 'null']],
+            'jumps' => ['type' => 'integer'],
+        ],
+    ];
+
+    private const array LINK_SCHEMA = [
+        'type' => 'object',
+        'required' => ['fromSolarSystemId', 'toSolarSystemId', 'viaAnsiblex'],
+        'properties' => [
+            'fromSolarSystemId' => ['type' => 'integer'],
+            'toSolarSystemId' => ['type' => 'integer'],
+            'viaAnsiblex' => ['type' => 'boolean'],
+        ],
+    ];
+
     #[ApiProperty(identifier: true)]
     public string $id = 'map';
 
     /** @var list<array{solarSystemId: int, solarSystemName: string, security: float, regionId: int, regionName: string, x: float|null, z: float|null, jumps: int}> */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => self::SYSTEM_SCHEMA])]
     public array $systems = [];
 
     /** @var list<array{fromSolarSystemId: int, toSolarSystemId: int, viaAnsiblex: bool}> */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => self::LINK_SCHEMA])]
     public array $links = [];
 }
