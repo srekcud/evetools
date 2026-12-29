@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squelettes de chargement · EVE Tools (maquette)</title>
+<style>
+@font-face { font-family: 'Rajdhani'; font-weight: 500; font-display: swap; src: url('../../../frontend/public/fonts/rajdhani-500-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Rajdhani'; font-weight: 600; font-display: swap; src: url('../../../frontend/public/fonts/rajdhani-600-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Rajdhani'; font-weight: 700; font-display: swap; src: url('../../../frontend/public/fonts/rajdhani-700-latin.woff2') format('woff2'); }
+
+:root {
+  --s950: #020617; --s900: #0f172a; --s800: #1e293b; --s700: #334155; --s600: #475569;
+  --s500: #64748b; --s400: #94a3b8; --s300: #cbd5e1; --s200: #e2e8f0; --s100: #f1f5f9; --s50: #f8fafc;
+  --c300: #67e8f9; --c400: #22d3ee; --c500: #06b6d4;
+  --amber: #fbbf24; --emerald: #34d399; --violet: #a78bfa; --red: #f87171;
+  --display: 'Rajdhani', system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sk-color: 51, 65, 85;
+  --sk-alpha: 0.7;
+  --sk-trough: 0.55;
+  --sk-period: 1.6s;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--s950); color: var(--s100); font: 14px/20px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-variant-numeric: tabular-nums; }
+a { color: var(--c400); text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+p { margin: 0; }
+h1, h2, h3 { margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.mono { font-family: var(--mono); }
+.disp { font-family: var(--display); }
+.hex { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 240px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; background: rgba(2, 6, 23, 0.95); border-right: 1px solid var(--s800); }
+.brand { height: 56px; padding: 0 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--s800); flex-shrink: 0; }
+.brand-mark { width: 32px; height: 32px; display: grid; place-items: center; background: linear-gradient(135deg, #67e8f9, #2563eb); color: var(--s950); font: 700 14px var(--display); }
+.brand-name { font: 700 18px var(--display); text-transform: uppercase; letter-spacing: .14em; color: var(--s100); }
+.brand-name span { color: var(--c400); }
+.nav { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; }
+.nav a { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-left: 2px solid transparent; border-radius: 6px; font: 600 16px/24px var(--display); letter-spacing: .025em; color: var(--s300); }
+.nav a:hover { background: rgba(30, 41, 59, .6); color: var(--s50); }
+.nav svg { width: 18px; height: 18px; flex-shrink: 0; }
+.nav-foot { padding: 12px 16px; display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--s400); }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar { position: sticky; top: 0; z-index: 20; height: 56px; padding: 0 24px; display: flex; align-items: center; gap: 12px; background: rgba(2, 6, 23, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--s800); }
+.topbar h1 { font: 700 18px/28px var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--s100); min-width: 96px; }
+.topbar .right { margin-left: auto; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.search { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; width: 288px; border: 1px solid var(--s700); border-radius: 6px; background: rgba(15, 23, 42, .7); color: var(--s400); font-size: 14px; }
+.search kbd { margin-left: auto; padding: 2px 6px; border: 1px solid var(--s700); border-radius: 4px; font: 12px var(--mono); }
+.pill { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid var(--s800); border-radius: 6px; background: rgba(15, 23, 42, .6); font-size: 12px; }
+.pill i { width: 8px; height: 8px; background: var(--emerald); transform: rotate(45deg); }
+.pill b { font: 600 12px var(--display); text-transform: uppercase; letter-spacing: .05em; color: var(--s200); }
+.account { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 260px; }
+.portrait { width: 32px; height: 32px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: var(--s700); font: 700 12px var(--display); color: var(--s200); }
+.account span.n { min-width: 0; font-size: 14px; color: var(--s200); }
+
+.content { padding: 24px 32px 80px; max-width: 1760px; width: 100%; }
+.toolbar { position: sticky; top: 56px; z-index: 15; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 14px; margin: 0 0 24px; background: rgba(15, 23, 42, .96); border: 1px solid var(--s700); border-radius: 12px; backdrop-filter: blur(8px); }
+.toolbar .grp { display: flex; align-items: center; gap: 6px; }
+.toolbar .lbl { font-size: 12px; color: var(--s400); text-transform: uppercase; letter-spacing: .06em; }
+.seg { display: inline-flex; border: 1px solid var(--s700); border-radius: 6px; overflow: hidden; }
+.seg button { padding: 4px 10px; background: transparent; border: 0; border-right: 1px solid var(--s700); font-size: 13px; color: var(--s300); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"], .seg button[aria-checked="true"] { background: rgba(6, 182, 212, .15); color: var(--c300); }
+.btn { padding: 5px 12px; border: 1px solid var(--s700); border-radius: 6px; background: var(--s800); font-size: 13px; color: var(--s100); }
+.btn.primary { background: var(--c500); border-color: var(--c500); color: var(--s950); font-weight: 600; }
+.btn[aria-pressed="true"] { border-color: rgba(34, 211, 238, .5); color: var(--c300); }
+.clock { margin-left: auto; font: 13px var(--mono); color: var(--c300); min-width: 190px; text-align: right; }
+:focus-visible { outline: 2px solid var(--c400); outline-offset: 2px; }
+
+.lead { max-width: 920px; color: var(--s300); font-size: 15px; line-height: 24px; }
+.lead + .lead { margin-top: 8px; }
+.kicker { font: 600 12px var(--display); text-transform: uppercase; letter-spacing: .16em; color: var(--s400); margin-bottom: 6px; }
+.page-title { font: 700 30px/36px var(--display); letter-spacing: .02em; color: var(--s50); }
+.sec { margin-top: 44px; }
+.sec > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 12px; }
+.sec h2 { font: 700 20px/28px var(--display); text-transform: uppercase; letter-spacing: .12em; color: var(--s100); }
+.sec .sub { color: var(--s400); font-size: 13px; }
+.panel { background: var(--s900); border: 1px solid var(--s800); border-radius: 12px; }
+.note { margin-top: 10px; font-size: 13px; line-height: 20px; color: var(--s400); max-width: 1100px; }
+.note b { color: var(--s200); font-weight: 600; }
+code { font: 12px var(--mono); color: var(--s300); background: rgba(30, 41, 59, .7); padding: 1px 5px; border-radius: 4px; }
+
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.board .card { padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.board h3 { font: 700 18px/24px var(--mono); color: var(--c300); }
+.board .demo { background: var(--s950); border: 1px solid var(--s800); border-radius: 8px; padding: 12px; }
+.spec { width: 100%; border-collapse: collapse; font-size: 13px; }
+.spec th, .spec td { text-align: left; padding: 5px 0; border-top: 1px solid var(--s800); vertical-align: top; }
+.spec th { width: 36%; font-weight: 500; color: var(--s400); padding-right: 10px; }
+.spec td { color: var(--s200); }
+.duo { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+.duo figcaption, .cap { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--s400); margin-bottom: 6px; }
+.duo figure { margin: 0; min-width: 0; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.facts .card { padding: 16px; }
+.facts h3 { font: 700 16px/24px var(--display); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 8px; }
+.ratio { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 4px 0; border-top: 1px solid var(--s800); }
+.ratio .v { font-family: var(--mono); color: var(--c300); }
+.ratio .v.low { color: var(--amber); }
+.swatch { display: inline-block; width: 36px; height: 14px; border-radius: 4px; vertical-align: middle; margin-right: 6px; border: 1px solid var(--s800); }
+
+.pair-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+body.stacked .pair-grid { grid-template-columns: 1fr; }
+.frame { margin: 0; min-width: 0; border: 1px solid var(--s800); border-radius: 12px; background: var(--s950); container-type: inline-size; overflow: hidden; }
+.frame > figcaption { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--s800); background: var(--s900); font: 700 14px var(--display); text-transform: uppercase; letter-spacing: .12em; }
+.frame[data-variant="before"] > figcaption { color: var(--amber); }
+.frame[data-variant="after"] > figcaption { color: var(--emerald); }
+.frame > figcaption small { font: 12px ui-sans-serif, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: var(--s400); margin-left: auto; }
+.ctx { padding: 12px 16px 0; }
+.tabs { display: flex; min-width: 0; border-bottom: 1px solid var(--s800); margin-bottom: 16px; }
+.tabs span { padding: 10px 12px; border-bottom: 2px solid transparent; font: 600 14px/20px var(--display); text-transform: uppercase; letter-spacing: .05em; color: var(--s400); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tabs span[aria-current] { border-bottom-color: var(--c400); color: var(--c300); }
+.ctx h3 { font: 600 16px/24px var(--display); letter-spacing: .03em; color: var(--s100); margin-bottom: 12px; }
+.body { padding: 0 16px 16px; }
+.metric { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 10px 16px; border-top: 1px solid var(--s800); background: var(--s900); font-size: 12px; color: var(--s300); }
+.metric .m b { font-family: var(--mono); font-weight: 600; }
+.metric .ok b { color: var(--emerald); }
+.metric .bad b { color: var(--amber); }
+
+.sk { display: block; border-radius: 6px; background: rgba(var(--sk-color), var(--sk-alpha)); animation: sk-pulse var(--sk-period) ease-in-out infinite; }
+.sk.round { border-radius: 50%; }
+.sk.sq { border-radius: 6px; }
+@keyframes sk-pulse { 0%, 100% { opacity: 1; } 50% { opacity: var(--sk-trough); } }
+@media (prefers-reduced-motion: reduce) { .sk, .pulse, .old-blk { animation: none !important; } }
+body.reduce-motion .sk, body.reduce-motion .pulse, body.reduce-motion .old-blk { animation: none !important; }
+.wait .sk { visibility: hidden; }
+.ln { display: flex; align-items: center; min-width: 0; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+body.reduce-motion .spin { animation: none; }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+.pulse { display: inline-block; vertical-align: middle; width: 64px; height: 1em; border-radius: 4px; background: rgba(51, 65, 85, .6); animation: old-pulse 2s cubic-bezier(.4, 0, .6, 1) infinite; }
+@keyframes old-pulse { 50% { opacity: .5; } }
+.old-blk { border-radius: 8px; background: var(--s900); border: 1px solid var(--s800); animation: old-pulse 2s cubic-bezier(.4, 0, .6, 1) infinite; }
+.old-row { height: 40px; border-radius: 6px; background: rgba(30, 41, 59, .6); animation: old-pulse 2s cubic-bezier(.4, 0, .6, 1) infinite; }
+
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@container (min-width: 900px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.kpi { min-width: 0; border: 1px solid var(--s800); border-radius: 12px; background: var(--s900); padding: 16px; }
+.kpi-l { font-size: 12px; line-height: 16px; text-transform: uppercase; letter-spacing: .05em; color: var(--s500); }
+.kpi-v { margin-top: 4px; font: 700 30px/36px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi-m { margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--s500); }
+.kpi-m .wrapnames { display: flex; flex-wrap: wrap; gap: 0 8px; }
+.kpi-m .wrapnames span { max-width: 100%; }
+.kpi-m .warn { color: var(--violet); }
+
+.stack { display: flex; flex-direction: column; }
+.gap3 { gap: 12px; }
+.gap4 { gap: 16px; }
+.grp-card { border: 1px solid var(--s800); border-radius: 8px; background: var(--s900); overflow: hidden; }
+.grp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; background: rgba(30, 41, 59, .5); border-bottom: 1px solid var(--s800); }
+.grp-head .l { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.grp-head .ico { width: 40px; height: 40px; flex-shrink: 0; border-radius: 8px; background: rgba(51, 65, 85, .5); display: grid; place-items: center; color: var(--s400); }
+.grp-head .t { min-width: 0; }
+.grp-head h4 { margin: 0; font-size: 14px; line-height: 24px; font-weight: 500; color: var(--s200); }
+.grp-head .s { font-size: 12px; line-height: 16px; color: var(--s500); }
+.grp-head .s em { font-style: normal; color: var(--c400); }
+.grp-head .r { flex-shrink: 0; min-width: 100px; text-align: right; font: 14px/20px var(--mono); color: var(--c400); }
+.chk { width: 16px; height: 16px; flex-shrink: 0; border: 1px solid var(--s600); border-radius: 3px; }
+.item-row { display: flex; align-items: center; gap: 12px; padding: 8px 20px; border-top: 1px solid var(--s800); }
+.item-row:first-of-type { border-top: 0; }
+.item-row .ic { width: 28px; height: 28px; flex-shrink: 0; border-radius: 4px; background: var(--s800); }
+.item-row .nm { flex: 1; min-width: 0; font-size: 14px; line-height: 28px; color: var(--s200); }
+.item-row .q { font: 14px/28px var(--mono); color: var(--s300); }
+
+.tbl { width: 100%; border: 1px solid rgba(30, 41, 59, .5); border-radius: 12px; background: rgba(15, 23, 42, .5); overflow: hidden; }
+.tbl table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.tbl th { padding: 12px 16px; font-size: 12px; line-height: 16px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: var(--s500); border-bottom: 1px solid rgba(30, 41, 59, .5); text-align: right; }
+.tbl th:first-child { text-align: left; }
+.tbl td { padding: 12px 16px; text-align: right; font: 14px/20px var(--mono); border-top: 1px solid rgba(30, 41, 59, .3); }
+.tbl tbody tr:first-child td { border-top: 0; }
+.tbl td:first-child { text-align: left; font-family: inherit; }
+.mkt-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.mkt-name .ic { width: 32px; height: 32px; flex-shrink: 0; border-radius: 4px; background: var(--s800); }
+.mkt-name .t { min-width: 0; }
+.mkt-name .n { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--s200); }
+.mkt-name .c { font-size: 12px; line-height: 16px; color: var(--s500); }
+.tbl .cy { color: var(--c400); } .tbl .am { color: var(--amber); } .tbl .gr { color: var(--s400); }
+.tbl .pos { color: var(--emerald); } .tbl .neg { color: var(--red); }
+@container (max-width: 760px) { .tbl .hide-sm { display: none; } }
+
+.colony { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border: 1px solid var(--s800); border-radius: 12px; background: var(--s900); }
+.colony .pl { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.colony .globe { width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; }
+.colony .nm { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--s200); }
+.colony .sy { font-size: 12px; line-height: 16px; color: var(--s500); }
+.colony .st { display: flex; gap: 6px; flex-shrink: 0; }
+.chip { padding: 2px 8px; border-radius: 4px; font-size: 12px; line-height: 16px; border: 1px solid var(--s700); color: var(--s300); }
+.chip.ok { border-color: rgba(52, 211, 153, .3); color: var(--emerald); background: rgba(52, 211, 153, .1); }
+.chip.warn { border-color: rgba(251, 191, 36, .3); color: var(--amber); background: rgba(251, 191, 36, .1); }
+.colony .tm { width: 80px; flex-shrink: 0; text-align: right; font: 14px/20px var(--mono); color: var(--s300); }
+@container (max-width: 640px) { .colony .st { display: none; } }
+
+.center { text-align: center; }
+.old-spin { color: var(--c500); }
+.old-spin-lbl { color: var(--s400); font-size: 14px; line-height: 20px; }
+.panel-h { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--s800); }
+.panel-h h4 { margin: 0; font: 700 16px/24px var(--display); text-transform: uppercase; letter-spacing: .1em; color: var(--s100); }
+
+.decisions { display: grid; gap: 14px; }
+.decision { padding: 16px 18px; }
+.decision h3 { font: 700 17px/24px var(--display); letter-spacing: .04em; color: var(--s50); display: flex; gap: 10px; align-items: baseline; }
+.decision h3 .nb { color: var(--c400); font-family: var(--mono); font-size: 14px; }
+.decision .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.opt { padding: 10px 12px; border: 1px solid var(--s800); border-radius: 8px; font-size: 13px; line-height: 20px; color: var(--s300); }
+.opt.rec { border-color: rgba(52, 211, 153, .45); background: rgba(52, 211, 153, .06); }
+.opt b { color: var(--s100); }
+.opt .tag { display: inline-block; margin-left: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--emerald); }
+.decision .why { font-size: 13px; line-height: 20px; color: var(--s400); }
+.limits { margin-top: 28px; padding: 14px 18px; font-size: 13px; line-height: 20px; color: var(--s400); }
+.limits ul { margin: 6px 0 0; padding-left: 18px; }
+
+@media (max-width: 1100px) {
+  .board, .facts { grid-template-columns: 1fr; }
+  .pair-grid { grid-template-columns: 1fr; }
+  .decision .opts { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .sidebar { display: none; }
+  .content { padding: 16px; }
+  .search, .pill { display: none; }
+}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#content">Aller au contenu</a>
+<div class="app">
+  <aside class="sidebar" aria-label="Navigation principale (copie de la vraie barre latérale)">
+    <div class="brand"><div class="brand-mark hex" aria-hidden="true">ET</div><span class="brand-name">EVE <span>Tools</span></span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="nav-foot"><span>v0.x · Notes de version</span><span>Aide</span></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <h1>Squelettes de chargement</h1>
+      <div class="right">
+        <div class="search" aria-hidden="true"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg><span class="truncate">Rechercher un écran...</span><kbd>Ctrl K</kbd></div>
+        <div class="pill"><i aria-hidden="true"></i><b>Tranquility</b><span class="mono" style="color:var(--s400)">24 812</span></div>
+        <div class="account"><span class="portrait" aria-hidden="true">AV</span><span class="n truncate" id="account-name"></span></div>
+      </div>
+    </header>
+    <main class="content" id="content">
+      <p class="kicker">Maquette HTML · données fictives · issue #1892</p>
+      <p class="page-title">Squelettes à la place des spinners</p>
+      <p class="lead" style="margin-top:8px">Cette maquette décrit trois composants, <code>SkeletonRows</code>, <code>SkeletonKpi</code> et <code>SkeletonCard</code>, posés à la taille réelle du bloc qu'ils remplacent et affichés après 150 ms. Les écrans sont ceux de l'application actuelle (menu, onglets, libellés et tailles tirés du code et de <code>fr.json</code>) : aucune refonte visuelle, seulement l'état de chargement.</p>
+      <p class="lead">Chaque écran montre l'état <b style="color:var(--amber)">avant</b> (ce que fait le code aujourd'hui) et l'état <b style="color:var(--emerald)">après</b>, avec le même sélecteur d'état. La hauteur de chaque état est mesurée dans la page : un saut de 0 px signifie que rien ne bouge quand les données arrivent.</p>
+
+      <div class="toolbar" role="group" aria-label="Réglages de la maquette">
+        <div class="grp"><span class="lbl">Réponse du serveur</span>
+          <div class="seg" id="latency" role="radiogroup" aria-label="Durée de la réponse">
+            <button type="button" role="radio" data-ms="90" aria-checked="false">Rapide 90 ms</button>
+            <button type="button" role="radio" data-ms="1400" aria-checked="true">Lente 1,4 s</button>
+          </div>
+        </div>
+        <button type="button" class="btn primary" id="play">Lire la séquence</button>
+        <div class="grp"><span class="lbl">Noms</span><button type="button" class="btn" id="long" aria-pressed="false">Noms longs : off</button></div>
+        <div class="grp"><span class="lbl">Mouvement</span><button type="button" class="btn" id="motion" aria-pressed="false">Mouvement réduit : off</button></div>
+        <div class="grp"><span class="lbl">Mise en page</span>
+          <div class="seg" id="layout" role="radiogroup" aria-label="Mise en page des écrans">
+            <button type="button" role="radio" data-layout="side" aria-checked="true">Côte à côte</button>
+            <button type="button" role="radio" data-layout="stacked" aria-checked="false">Pleine largeur</button>
+          </div>
+        </div>
+        <div class="clock" id="clock" role="status" aria-live="off">t = 0 ms</div>
+      </div>
+      <p class="note" id="play-status" role="status" style="margin:-12px 0 0"></p>
+
+      <section class="sec" aria-labelledby="h-board">
+        <header><h2 id="h-board">Les trois composants</h2><span class="sub">Hauteurs mesurées dans la page, à côté du bloc réel qu'ils remplacent.</span></header>
+        <div class="board">
+          <article class="panel card" aria-labelledby="c-rows">
+            <h3 id="c-rows">SkeletonRows</h3>
+            <div class="demo" id="demo-rows"></div>
+            <table class="spec"><tbody>
+              <tr><th>Remplace</th><td>Lignes d'une liste ou d'un tableau (projets de l'Atelier, résultats Marché, tableau d'un onglet)</td></tr>
+              <tr><th>Forme</th><td>Vignette 32 px, deux barres (60 % et 35 %), deux valeurs à droite</td></tr>
+              <tr><th>Hauteur de ligne</th><td class="mono" id="m-rows-h"></td></tr>
+              <tr><th>Props</th><td><code>count</code>, <code>lead</code> (vignette), <code>columns</code> (valeurs à droite), <code>label</code></td></tr>
+            </tbody></table>
+          </article>
+          <article class="panel card" aria-labelledby="c-kpi">
+            <h3 id="c-kpi">SkeletonKpi</h3>
+            <div class="demo"><div class="duo" id="demo-kpi"></div></div>
+            <table class="spec"><tbody>
+              <tr><th>Remplace</th><td>La carte KPI de l'Atelier (<code>WorkshopKpiCard</code>)</td></tr>
+              <tr><th>Forme</th><td>Le libellé réel reste affiché (texte connu d'avance) ; barres pour la valeur et deux lignes de détail</td></tr>
+              <tr><th>Hauteur de carte</th><td class="mono" id="m-kpi-h"></td></tr>
+              <tr><th>Props</th><td><code>label</code>, <code>metaLines</code> (2 par défaut)</td></tr>
+            </tbody></table>
+          </article>
+          <article class="panel card" aria-labelledby="c-card">
+            <h3 id="c-card">SkeletonCard</h3>
+            <div class="demo"><div class="duo" id="demo-card"></div></div>
+            <table class="spec"><tbody>
+              <tr><th>Remplace</th><td>Groupe d'emplacement (Inventaire), carte de colonie (PI), carte d'action</td></tr>
+              <tr><th>Forme</th><td>En-tête de carte (case, vignette 40 px, deux barres, compteur) puis <code>bodyRows</code> lignes</td></tr>
+              <tr><th>Hauteur</th><td class="mono" id="m-card-h"></td></tr>
+              <tr><th>Props</th><td><code>count</code>, <code>bodyRows</code> (0 à 3), <code>label</code></td></tr>
+            </tbody></table>
+          </article>
+        </div>
+        <div class="facts" style="margin-top:16px">
+          <article class="panel" style="padding:16px">
+            <h3 class="disp" style="font-size:16px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">Animation</h3>
+            <p class="note" style="margin:0 0 8px">Pulsation seule : l'opacité passe de 1 à <span class="mono" id="a-trough"></span> en <span class="mono" id="a-period"></span>, sans balayage ni translation (le fond de l'application bouge déjà). Avec <code>prefers-reduced-motion: reduce</code>, les blocs restent fixes et gardent la même forme.</p>
+            <div class="ratio"><span>Réglage de votre système</span><span class="v" id="a-system"></span></div>
+            <div class="ratio"><span>Bouton « Mouvement réduit » de la page</span><span class="v" id="a-toggle"></span></div>
+            <div class="demo" style="margin-top:10px;padding:12px"><div id="anim-demo" class="stack gap3"></div></div>
+          </article>
+          <article class="panel" style="padding:16px">
+            <h3 class="disp" style="font-size:16px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">Contraste (thème sombre)</h3>
+            <p class="note" style="margin:0 0 8px">Rapport de luminance entre le bloc et le fond du panneau (<span class="mono">slate-900</span>), calculé dans la page. Un squelette décoratif n'a pas de seuil WCAG ; la cible proposée est lisible sans dominer le contenu réel.</p>
+            <div id="contrast"></div>
+          </article>
+          <article class="panel" style="padding:16px">
+            <h3 class="disp" style="font-size:16px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">Délai de 150 ms</h3>
+            <p class="note" style="margin:0 0 8px">Aujourd'hui, <code>LoadingSkeleton</code> ne rend rien pendant 150 ms puis ajoute les blocs d'un coup : la zone passe de 0 px à sa hauteur, et tout ce qui est dessous descend. Proposition : réserver la hauteur dès 0 ms avec des blocs invisibles, puis les rendre visibles à 150 ms.</p>
+            <div class="ratio"><span>Aujourd'hui, 0 → 150 ms</span><span class="v low" id="d-now"></span></div>
+            <div class="ratio"><span>Proposé, 0 → 150 ms</span><span class="v" id="d-new"></span></div>
+            <div class="ratio"><span>Réponse en moins de 150 ms</span><span class="v">aucun clignotement</span></div>
+          </article>
+        </div>
+      </section>
+
+      <div id="screens"></div>
+
+      <section class="sec" aria-labelledby="h-lists">
+        <header><h2 id="h-lists">Listes de 3 et de 20 lignes</h2><span class="sub">Le contenu réel n'a jamais la même longueur que le squelette. Le pied de panneau montre ce qui bouge dessous.</span></header>
+        <div class="toolbar" style="position:static;margin-bottom:12px">
+          <div class="grp"><span class="lbl">Lignes reçues</span>
+            <div class="seg" id="list-n" role="radiogroup" aria-label="Nombre de lignes reçues">
+              <button type="button" role="radio" data-n="3" aria-checked="true">3 lignes</button>
+              <button type="button" role="radio" data-n="20" aria-checked="false">20 lignes</button>
+            </div>
+          </div>
+          <div class="grp"><span class="lbl">Squelette</span>
+            <div class="seg" id="list-mode" role="radiogroup" aria-label="Nombre de lignes du squelette">
+              <button type="button" role="radio" data-mode="fixed" aria-checked="false">6 lignes fixes</button>
+              <button type="button" role="radio" data-mode="known" aria-checked="true">Dernier compte connu</button>
+            </div>
+          </div>
+        </div>
+        <div id="lists"></div>
+        <p class="note" id="lists-note"></p>
+      </section>
+
+      <section class="sec" aria-labelledby="h-dec">
+        <header><h2 id="h-dec">Décisions à valider</h2><span class="sub">Aucun code visuel n'est écrit tant que ces cinq points ne sont pas tranchés.</span></header>
+        <div class="decisions">
+          <article class="panel decision">
+            <h3><span class="nb">1</span>Forme du squelette KPI</h3>
+            <div class="opts">
+              <div class="opt rec"><b>A. Libellé réel + barres</b><span class="tag">recommandé</span><br>Le libellé (texte connu d'avance) reste affiché, seules la valeur et les deux lignes de détail sont des barres. La carte garde sa hauteur, à une ligne de détail près.</div>
+              <div class="opt"><b>B. Carte entièrement grise</b><br>Libellé compris. Plus simple, mais le libellé change de largeur en arrivant et les lecteurs d'écran n'ont plus le contexte.</div>
+            </div>
+            <p class="why">La bande de synthèse (<code>SummaryBand</code>) et ses cellules « en chargement » restent telles quelles : elles ne produisent pas de saut de page et l'écran actuel fait référence.</p>
+          </article>
+          <article class="panel decision">
+            <h3><span class="nb">2</span>Réserver la hauteur dès 0 ms</h3>
+            <div class="opts">
+              <div class="opt rec"><b>A. Blocs invisibles de 0 à 150 ms</b><span class="tag">recommandé</span><br>La zone garde sa hauteur finale dès le premier rendu, les blocs apparaissent à 150 ms. Supprime le décalage de 0 → N px mesuré ci-dessus.</div>
+              <div class="opt"><b>B. Garder le comportement actuel</b><br>Rien pendant 150 ms, puis les blocs. Aucun changement de code, mais le contenu situé sous la zone descend à 150 ms puis bouge encore à l'arrivée des données.</div>
+            </div>
+            <p class="why">Le changement ne touche que <code>LoadingSkeleton</code> déjà posé sur l'Atelier, Inventaire, À faire et la recherche Marché.</p>
+          </article>
+          <article class="panel decision">
+            <h3><span class="nb">3</span>Étendue du remplacement des spinners</h3>
+            <div class="opts">
+              <div class="opt rec"><b>A. Seulement les zones de contenu, par module</b><span class="tag">recommandé</span><br>Les spinners de grande taille (<code>lg</code> / <code>xl</code>, pleine page ou panneau) : 34 fichiers à ce jour. Un lot par module (Industrie, Minage, PVE, PI, Commerce), une revue visuelle par lot.</div>
+              <div class="opt"><b>B. Tous les spinners en une fois</b><br>88 balises <code>&lt;LoadingSpinner&gt;</code> dans 80 fichiers, plus 45 icônes <code>animate-spin</code> en ligne. Cohérent, mais un seul gros lot visuel à relire, sans retour possible bloc par bloc.</div>
+            </div>
+            <p class="why">Chiffres relevés sur <code>origin/main</code> le 2026-12-29 (<code>grep</code> sur <code>frontend/src</code>). Ils diffèrent des 46 fichiers cités dans le journal de nuit : à rapprocher avant de découper les lots.</p>
+          </article>
+          <article class="panel decision">
+            <h3><span class="nb">4</span>Spinners de bouton et de synchronisation</h3>
+            <div class="opts">
+              <div class="opt rec"><b>A. Les conserver</b><span class="tag">recommandé</span><br>Un spinner <code>sm</code> dans un bouton (« Synchronisation… », enregistrement, ajout de personnage) signale une action, pas un contenu qui manque. Un squelette n'a aucun sens à cet endroit.</div>
+              <div class="opt"><b>B. Les remplacer par une barre de progression</b><br>Même retour, autre forme. Demande une maquette de plus et touche <code>SyncButton</code>, utilisé partout.</div>
+            </div>
+            <p class="why">22 spinners conditionnels (<code>v-if</code>) sont de ce type dans le code actuel.</p>
+          </article>
+          <article class="panel decision">
+            <h3><span class="nb">5</span>Nombre de lignes du squelette</h3>
+            <div class="opts">
+              <div class="opt rec"><b>A. Dernier compte connu, sinon 6</b><span class="tag">recommandé</span><br>Le compte vient de la dernière réponse gardée (#1890), plafonné à 8 ; première visite : 6 lignes. Les compteurs fixes actuels (5 cartes, 8 lignes, 4 lignes) disparaissent.</div>
+              <div class="opt"><b>B. Compte fixe par écran</b><br>Plus simple. Le saut vaut la différence entre le compte fixe et la vraie longueur (voir « 3 et 20 lignes »).</div>
+            </div>
+            <p class="why">Une liste qui s'allonge en bas de page ne déplace rien ; une liste qui raccourcit fait remonter ce qui est dessous.</p>
+          </article>
+        </div>
+        <div class="panel limits">
+          <b style="color:var(--s200)">Limites de cette maquette</b>
+          <ul>
+            <li>Données fictives. Les hauteurs viennent des classes réelles du code (<code>py-3</code>, vignette 32 px, ligne de 20 px…), pas d'une mesure dans l'application en marche : à confirmer au premier lot, dans le navigateur.</li>
+            <li>Le menu et les libellés sont en français (<code>fr.json</code>) ; la version anglaise n'a pas de maquette séparée, les squelettes n'ont pas de texte propre.</li>
+            <li>Le contenu des groupes de l'Inventaire est simplifié à deux lignes d'items ; l'écran réel peut être plus long.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<script>
+const NAV = [{"id": "dashboard", "label": "Accueil", "icon": "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"}, {"id": "industry", "label": "Industrie", "icon": "M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"}, {"id": "mining", "label": "Minage", "icon": "M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"}, {"id": "pve", "label": "PVE", "icon": "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"}, {"id": "intel", "label": "Intel", "icon": "M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178zM15 12a3 3 0 11-6 0 3 3 0 016 0z"}, {"id": "planetary", "label": "Planétaire", "icon": "M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"}, {"id": "commerce", "label": "Commerce", "icon": "M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"}, {"id": "patrimoine", "label": "Patrimoine", "icon": "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"}, {"id": "account", "label": "Compte", "icon": "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"}]
+const LABELS = {
+  industryTabs: ['Atelier', 'À faire', 'Projets', 'Analyse', 'Production', 'Usine et stock', 'Revenus'],
+  patrimoineTabs: ['Bilan', 'Inventaire'],
+  commerceTabs: ['Marché', 'Évaluateur', 'Contrats'],
+  marketTabs: ['Parcourir', 'Alertes'],
+  analysisTabs: ['Marges', 'Scan de rentabilité', 'Acheter ou fabriquer', 'Reconversion'],
+  piTabs: ['Planificateur', 'Colonies', 'Stock', 'Approvisionnement', 'Revenus', 'Agencements'],
+  kpiJobs: 'Jobs en cours', kpiSlots: 'Slots de fabrication libres', kpiCapital: 'Capital engagé', kpiProfit: 'Profit attendu',
+  jobsMeta: 'tous les personnages', capitalMeta: 'Jobs, achats et apports des projets actifs', profitMeta: 'Profit final, provisoire ou prévision Jita des projets actifs',
+  loadingAssets: 'Chargement des assets...', loadingColonies: 'Chargement des colonies...', loading: 'Chargement...',
+  sellComparison: 'Comparaison prix de vente',
+  marginCols: ['Lieu', 'Prix unitaire', 'Revenu', 'Frais', 'Profit', 'Marge'],
+  marketCols: ['Item', 'Jita Sell', 'Jita Buy', 'Spread', 'Volume', 'Variation 30j'],
+  workshopProjects: 'Projets'
+}
+const CHARACTERS = [
+  ['Aria Valtorr', 'Alexandrine Vasquez-Okonkwo Delacroix'],
+  ['Kess Dorn', 'Bartholomew Ingvarsson-Nakamura'],
+  ['Mira Thale', 'Seraphina Oyelaran-Whitcombe']
+]
+const PROJECTS = [
+  ['Ishtar × 4', 'Ishtar × 4 (coques et modules T2 pour la flotte de la corporation, lot de novembre)', 'Atelier Jita · solo', 'Atelier Jita · groupe de huit pilotes, Interstellar Kaalakiota Heavy Industries Logistics'],
+  ['Raven Navy Issue × 2', 'Raven Navy Issue × 2 avec rigs, modules et munitions de première charge', 'Atelier Amarr · groupe', 'Atelier Amarr · groupe de douze pilotes, Interstellar Kaalakiota Heavy Industries Logistics'],
+  ['Hammerhead II × 40', 'Hammerhead II × 40 (drones de flotte pour la prochaine opération de minage en groupe)', 'Atelier Jita · solo', 'Atelier Jita · solo, personnage secondaire Bartholomew Ingvarsson-Nakamura'],
+  ['Tritanium recyclée', 'Tritanium recyclée, Pyerite et Mexallon issus du retraitement des butins de la semaine', 'Atelier Perimeter · groupe', 'Atelier Perimeter · groupe de trois pilotes, Interstellar Kaalakiota Heavy Industries Logistics']
+]
+const LOCATIONS = [
+  ['Jita IV - Moon 4 - Caldari Navy Assembly Plant', 'Jita IV - Moon 4 - Caldari Navy Assembly Plant et son hangar corporatif de la division logistique principale, accès étendu', 'Jita', 'Jita'],
+  ['Amarr VIII (Oris) - Emperor Family Academy', 'Amarr VIII (Oris) - Emperor Family Academy, hangar personnel du personnage principal Alexandrine Vasquez-Okonkwo Delacroix', 'Amarr', 'Amarr'],
+  ['Perimeter - Tranquility Trading Tower', 'Perimeter - Tranquility Trading Tower, structure Astrahus de la corporation Interstellar Kaalakiota Heavy Industries Logistics', 'Perimeter', 'Perimeter'],
+  ['Dodixie IX - Moon 20 - Federation Navy Assembly Plant', 'Dodixie IX - Moon 20 - Federation Navy Assembly Plant, hangar corporatif de la division achats, accès restreint', 'Dodixie', 'Dodixie'],
+  ['Hek VIII - Moon 12 - Boundless Creation Factory', 'Hek VIII - Moon 12 - Boundless Creation Factory, hangar personnel du personnage Seraphina Oyelaran-Whitcombe', 'Hek', 'Hek']
+]
+const ITEMS = [
+  ['Tritanium', 'Matériau', 'Tritanium'],
+  ['Raven', 'Vaisseau', 'Raven Navy Issue Special Edition Edencom Fleet Variant'],
+  ['Large Shield Extender II', 'Module', 'Large Shield Extender II (Tech II, version améliorée, lot de la corporation)'],
+  ['Hammerhead II', 'Drone', 'Hammerhead II (drones de flotte, version de combat longue portée)'],
+  ['Nanite Repair Paste', 'Consommable', 'Nanite Repair Paste (pâte de réparation, conteneur de quatre cents unités)'],
+  ['Pyerite', 'Matériau', 'Pyerite']
+]
+const VENUES = [
+  ['Jita 4-4', 'Jita 4-4 · ordre de vente le plus bas, Caldari Navy Assembly Plant', '4,12 M', '41,20 M', '2,06 M', '+8,31 M', '+20,2 %'],
+  ['Amarr VIII', 'Amarr VIII (Oris) · Emperor Family Academy, ordre de vente le plus bas', '4,35 M', '43,50 M', '2,18 M', '+10,10 M', '+23,2 %'],
+  ['Votre structure', 'Votre structure · Perimeter - Tranquility Trading Tower, frais de structure inclus', '4,02 M', '40,20 M', '1,21 M', '+9,12 M', '+22,7 %'],
+  ['Contrat', 'Contrat public · Interstellar Kaalakiota Heavy Industries Logistics, délai de huit jours', '4,40 M', '44,00 M', '0,88 M', '+11,50 M', '+26,1 %'],
+  ['Vente instantanée', 'Vente instantanée · Jita 4-4, ordre d\'achat le plus haut du carnet', '3,71 M', '37,10 M', '0,74 M', '+3,04 M', '+8,2 %']
+]
+const COLONIES = [
+  ['Barren · Otanuomi IV', 'Barren · Otanuomi IV, colonie principale du personnage Alexandrine Vasquez-Okonkwo Delacroix', 'Otanuomi · Aria Valtorr', 'Otanuomi · Alexandrine Vasquez-Okonkwo Delacroix', '#a8896a', ['ok', '12 usines'], '2 j 04 h'],
+  ['Lava · Kuharah V', 'Lava · Kuharah V, extraction de roches ignées pour la production de la semaine en cours', 'Kuharah · Kess Dorn', 'Kuharah · Bartholomew Ingvarsson-Nakamura', '#d65a3a', ['warn', 'expire bientôt'], '3 h 12'],
+  ['Temperate · Jita VII', 'Temperate · Jita VII, usines de produits avancés, personnage secondaire de la corporation', 'Jita · Mira Thale', 'Jita · Seraphina Oyelaran-Whitcombe', '#5aa06a', ['ok', '9 usines'], '1 j 18 h'],
+  ['Ice · Hek III', 'Ice · Hek III, extraction de glaces et eau lourde pour le stock de départ', 'Hek · Aria Valtorr', 'Hek · Alexandrine Vasquez-Okonkwo Delacroix', '#8fc3de', ['warn', 'expiré'], '0 h 00'],
+  ['Gas · Amarr II', 'Gas · Amarr II, extraction de gaz pour les composants de la prochaine campagne', 'Amarr · Kess Dorn', 'Amarr · Bartholomew Ingvarsson-Nakamura', '#9ac56a', ['ok', '7 usines'], '2 j 21 h']
+]
+
+const $ = (selector, root = document) => root.querySelector(selector)
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)]
+const isLong = () => document.body.classList.contains('long')
+const pick = pair => (isLong() ? pair[1] : pair[0])
+const esc = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+const DELAY_MS = 150
+const STATES = [['wait', '0 – 150 ms'], ['load', 'Chargement'], ['done', 'Chargé']]
+
+const bar = (width, lineHeight, barHeight, extra = '') => `<div class="ln" style="height:${lineHeight}px"><span class="sk ${extra}" style="width:${width};height:${barHeight}px"></span></div>`
+const sq = (size, extra = '') => `<span class="sk sq ${extra}" style="width:${size}px;height:${size}px;flex-shrink:0"></span>`
+const spinnerSvg = size => `<svg class="spin old-spin" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle opacity=".25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path opacity=".75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/></svg>`
+const folderIcon = '<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>'
+
+function tabsHtml(labels, active) {
+  return `<div class="tabs" role="presentation">${labels.map((label, index) => `<span ${index === active ? 'aria-current="page"' : ''}>${label}</span>`).join('')}</div>`
+}
+
+function kpiCard(label, valueHtml, metaHtml) {
+  return `<div class="kpi"><p class="kpi-l truncate" title="${label}">${label}</p><p class="kpi-v">${valueHtml}</p><div class="kpi-m">${metaHtml}</div></div>`
+}
+function kpiLoaded() {
+  const names = CHARACTERS.map(character => `<span class="truncate" title="${pick(character)}">${pick(character)} ${[2, 3, 1][CHARACTERS.indexOf(character)]}</span>`).join('')
+  return [
+    kpiCard(LABELS.kpiJobs, '<span style="color:var(--c400)">7</span>', `<span>${LABELS.jobsMeta}</span>`),
+    kpiCard(LABELS.kpiSlots, '<span style="color:#fff">6</span><span style="font-size:18px;color:var(--s500)"> / 12</span>', `<div class="wrapnames">${names}</div>`),
+    kpiCard(LABELS.kpiCapital, '<span style="color:#fff">1,84 B</span>', `<span>${LABELS.capitalMeta}</span>`),
+    kpiCard(LABELS.kpiProfit, '<span style="color:var(--emerald)">+312,40 M</span>', `<span>${LABELS.profitMeta}</span>`)
+  ].join('')
+}
+function kpiBefore() {
+  return [LABELS.kpiJobs, LABELS.kpiSlots, LABELS.kpiCapital, LABELS.kpiProfit].map(label => kpiCard(label, '<span class="pulse"></span>', '')).join('')
+}
+function kpiAfterCard(label) {
+  return kpiCard(label, bar('96px', 36, 26), `${bar('88%', 16, 10)}${bar('56%', 16, 10)}`)
+}
+function kpiAfter() {
+  return [LABELS.kpiJobs, LABELS.kpiSlots, LABELS.kpiCapital, LABELS.kpiProfit].map(kpiAfterCard).join('')
+}
+
+function groupHead(name, system, count, loadedContents) {
+  return `<div class="grp-head"><div class="l"><span class="chk"></span><div class="ico">${folderIcon}</div><div class="t"><h4 class="truncate">${name}</h4><div class="s truncate"><em>${system}</em> · 14 types d'items</div></div></div><div class="r">${count}</div></div>`
+}
+function groupLoaded() {
+  return LOCATIONS.slice(0, 3).map(location => `<div class="grp-card">${groupHead(`<span class="truncate" title="${pick(location)}">${pick(location)}</span>`, location[2], '1 482 items')}${[0, 1].map(index => `<div class="item-row"><span class="ic"></span><span class="nm truncate">${pick(ITEMS[index + 1])}</span><span class="q">${index === 0 ? '12' : '4 280'}</span></div>`).join('')}</div>`).join('')
+}
+function groupBefore() {
+  return Array.from({ length: 5 }, () => '<div class="old-blk" style="height:96px;border-radius:8px"></div>').join('')
+}
+function groupAfter(count = 3) {
+  return Array.from({ length: count }, () => `<div class="grp-card"><div class="grp-head"><div class="l">${sq(16)}${sq(40)}<div class="t" style="flex:1">${bar('260px', 24, 14)}${bar('150px', 16, 10)}</div></div><div class="r" style="display:flex;justify-content:flex-end">${bar('84px', 20, 12)}</div></div>${[0, 1].map(() => `<div class="item-row">${sq(28)}<div style="flex:1;min-width:0">${bar('46%', 28, 14)}</div>${bar('44px', 28, 14)}</div>`).join('')}</div>`).join('')
+}
+
+function marketHead() {
+  const cols = LABELS.marketCols
+  return `<thead><tr><th>${cols[0]}</th><th>${cols[1]}</th><th class="hide-sm">${cols[2]}</th><th class="hide-sm">${cols[3]}</th><th class="hide-sm">${cols[4]}</th><th>${cols[5]}</th></tr></thead>`
+}
+function marketLoaded() {
+  const rows = ITEMS.map((item, index) => `<tr><td><div class="mkt-name"><span class="ic"></span><div class="t"><div class="n truncate" title="${pick([item[0], item[2]])}">${pick([item[0], item[2]])}</div><div class="c">${item[1]}</div></div></div></td><td class="cy">${['5,41', '1,18 B', '24,60 M', '412,50 K', '6,81 M', '9,12'][index]}</td><td class="am hide-sm">${['5,20', '1,12 B', '22,10 M', '398,00 K', '6,40 M', '8,95'][index]}</td><td class="gr hide-sm">${['3,9 %', '5,3 %', '10,2 %', '3,6 %', '6,4 %', '1,9 %'][index]}</td><td class="gr hide-sm">${['2,1 Md', '184', '3 902', '9 410', '1 220', '1,4 Md'][index]}</td><td class="${index % 3 === 1 ? 'neg' : 'pos'}">${['+2,4 %', '−1,2 %', '+0,8 %', '+3,1 %', '−0,4 %', '+1,0 %'][index]}</td></tr>`).join('')
+  return `<div class="tbl"><table>${marketHead()}<tbody>${rows}</tbody></table></div>`
+}
+function marketBefore() {
+  return `<div style="padding:0">${Array.from({ length: 6 }, () => '<div class="old-row" style="margin-bottom:12px"></div>').join('')}</div>`
+}
+function marketAfter() {
+  const cell = (width, align = 'right') => `<td>${bar(width, 20, 12, '').replace('class="ln"', `class="ln" style="justify-content:${align === 'right' ? 'flex-end' : 'flex-start'}"`)}</td>`
+  const rows = Array.from({ length: 6 }, () => `<tr><td><div class="mkt-name">${sq(32)}<div class="t" style="flex:1">${bar('62%', 20, 12)}${bar('28%', 16, 9)}</div></div></td><td>${bar('70px', 20, 12).replace('class="ln"', 'class="ln" style="justify-content:flex-end"')}</td><td class="hide-sm">${bar('70px', 20, 12).replace('class="ln"', 'class="ln" style="justify-content:flex-end"')}</td><td class="hide-sm">${bar('46px', 20, 12).replace('class="ln"', 'class="ln" style="justify-content:flex-end"')}</td><td class="hide-sm">${bar('52px', 20, 12).replace('class="ln"', 'class="ln" style="justify-content:flex-end"')}</td><td>${bar('50px', 20, 12).replace('class="ln"', 'class="ln" style="justify-content:flex-end"')}</td></tr>`).join('')
+  return `<div class="tbl"><table>${marketHead()}<tbody>${rows}</tbody></table></div>`
+}
+
+function marginLoaded() {
+  const cols = LABELS.marginCols
+  const rows = VENUES.map(venue => `<tr><td><span class="truncate" style="display:block" title="${pick(venue)}">${pick(venue)}</span></td><td>${venue[2]}</td><td>${venue[3]}</td><td class="gr">${venue[4]}</td><td class="pos">${venue[5]}</td><td class="pos">${venue[6]}</td></tr>`).join('')
+  return `<div class="panel"><div class="panel-h"><h4>${LABELS.sellComparison}</h4></div><div class="tbl" style="border:0;border-radius:0"><table><thead><tr>${cols.map(col => `<th>${col}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`
+}
+function marginBefore() {
+  return `<div class="center" style="padding:32px 0;color:var(--s500)">${spinnerSvg(24).replace('class="spin old-spin"', 'class="spin old-spin" style="display:block;margin:0 auto 8px"')}<div style="line-height:24px">${LABELS.loading}</div></div>`
+}
+function marginAfter() {
+  const cols = LABELS.marginCols
+  const right = width => bar(width, 20, 12).replace('class="ln"', 'class="ln" style="justify-content:flex-end"')
+  const rows = Array.from({ length: 5 }, () => `<tr><td>${bar('64%', 20, 12)}</td><td>${right('58px')}</td><td>${right('64px')}</td><td>${right('52px')}</td><td>${right('64px')}</td><td>${right('48px')}</td></tr>`).join('')
+  return `<div class="panel"><div class="panel-h"><h4>${LABELS.sellComparison}</h4></div><div class="tbl" style="border:0;border-radius:0"><table><thead><tr>${cols.map(col => `<th>${col}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`
+}
+
+function colonyLoaded() {
+  return COLONIES.map(colony => `<div class="colony"><div class="pl"><span class="globe" style="background:radial-gradient(circle at 35% 30%, ${colony[4]}, #1e293b)"></span><div style="min-width:0"><div class="nm truncate" title="${pick(colony)}">${pick(colony)}</div><div class="sy truncate">${colony[2 + (isLong() ? 1 : 0)]}</div></div></div><div class="st"><span class="chip ${colony[5][0]}">${colony[5][1]}</span></div><div class="tm">${colony[6]}</div></div>`).join('')
+}
+function colonyBefore() {
+  return `<div style="display:flex;justify-content:center;padding:80px 0"><div class="center" style="display:flex;flex-direction:column;align-items:center;gap:16px">${spinnerSvg(40)}<span class="old-spin-lbl">${LABELS.loadingColonies}</span></div></div>`
+}
+function colonyAfter(count = 5) {
+  return Array.from({ length: count }, () => `<div class="colony"><div class="pl">${sq(36, 'round')}<div style="flex:1;min-width:0">${bar('56%', 20, 12)}${bar('34%', 16, 10)}</div></div><div class="st">${bar('84px', 16, 16)}</div><div class="tm">${bar('64px', 20, 12).replace('class="ln"', 'class="ln" style="justify-content:flex-end"')}</div></div>`).join('')
+}
+
+const SCREENS = [
+  {
+    id: 'kpi', title: 'KPI Industrie · Atelier', page: 'Industrie', nav: 'industry',
+    ctx: () => tabsHtml(LABELS.industryTabs, 0),
+    before: { tag: 'Aujourd\'hui', hint: 'pastille grise de 64 px, aucun détail', html: { wait: () => `<div class="kpis">${kpiBefore()}</div>`, load: () => `<div class="kpis">${kpiBefore()}</div>`, done: () => `<div class="kpis">${kpiLoaded()}</div>` } },
+    after: { tag: 'SkeletonKpi', hint: 'libellé réel, valeur et 2 lignes en barres', html: { wait: () => `<div class="kpis">${kpiAfter()}</div>`, load: () => `<div class="kpis">${kpiAfter()}</div>`, done: () => `<div class="kpis">${kpiLoaded()}</div>` } },
+    note: 'Aujourd\'hui la carte n\'affiche que le libellé et une pastille : les lignes de détail (« tous les personnages », noms des personnages, texte du profit) arrivent avec les valeurs et allongent la carte. Le squelette réserve deux lignes de détail ; une troisième ligne (noms de personnages longs, carte étroite) laisse un résidu mesuré ci-dessous.'
+  },
+  {
+    id: 'assets', title: 'Inventaire · groupes d\'emplacements', page: 'Patrimoine', nav: 'patrimoine',
+    ctx: () => tabsHtml(LABELS.patrimoineTabs, 1),
+    before: { tag: 'Aujourd\'hui (#1945)', hint: '5 blocs génériques de 96 px', html: { wait: () => '', load: () => `<div class="stack gap3">${groupBefore()}</div>`, done: () => `<div class="stack gap4">${groupLoaded()}</div>` }, spinnerNote: false },
+    after: { tag: 'SkeletonCard', hint: 'en-tête de 72 px + 2 lignes, compte connu', html: { wait: () => `<div class="stack gap4 wait">${groupAfter()}</div>`, load: () => `<div class="stack gap4">${groupAfter()}</div>`, done: () => `<div class="stack gap4">${groupLoaded()}</div>` } },
+    note: 'Le squelette posé par la PR #1945 compte 5 blocs de 96 px quel que soit le contenu : l\'en-tête réel fait 72 px et le groupe ouvert contient ses lignes d\'items. Le nombre de blocs ne suit pas le dernier compte connu.'
+  },
+  {
+    id: 'market', title: 'Marché · résultats de recherche', page: 'Commerce', nav: 'commerce',
+    ctx: () => `${tabsHtml(LABELS.commerceTabs, 0)}<div class="tabs" style="margin-top:-8px">${LABELS.marketTabs.map((label, index) => `<span ${index === 0 ? 'aria-current="page"' : ''}>${label}</span>`).join('')}</div>`,
+    before: { tag: 'Aujourd\'hui (#1945)', hint: '6 lignes de 40 px sans tableau', html: { wait: () => '', load: () => marketBefore(), done: () => marketLoaded() } },
+    after: { tag: 'SkeletonRows', hint: 'tableau et en-têtes réels, lignes de 60 px', html: { wait: () => `<div class="wait">${marketAfter()}</div>`, load: () => marketAfter(), done: () => marketLoaded() } },
+    note: 'Les en-têtes de colonnes (Item, Jita Sell, Jita Buy, Spread, Volume, Variation 30j) sont du texte connu : ils restent affichés, seules les lignes sont des barres. La ligne réelle fait 60 px (vignette de 32 px, deux lignes de texte, <code>py-3</code>) contre 40 px aujourd\'hui.'
+  },
+  {
+    id: 'tab', title: 'Panneau d\'onglet · Analyse › Marges', page: 'Industrie', nav: 'industry',
+    ctx: () => `${tabsHtml(LABELS.industryTabs, 3)}<div class="tabs" style="margin-top:-8px">${LABELS.analysisTabs.map((label, index) => `<span ${index === 0 ? 'aria-current="page"' : ''}>${label}</span>`).join('')}</div>`,
+    before: { tag: 'Aujourd\'hui', hint: 'spinner de 24 px dans un bloc de 120 px', html: { wait: () => marginBefore(), load: () => marginBefore(), done: () => marginLoaded() } },
+    after: { tag: 'SkeletonRows', hint: 'panneau, titre et en-têtes réels, 5 lignes', html: { wait: () => `<div class="wait">${marginAfter()}</div>`, load: () => marginAfter(), done: () => marginLoaded() } },
+    note: 'Le panneau garde son titre (« Comparaison prix de vente ») et ses colonnes ; seules les cinq lignes de lieux sont des barres. Le spinner actuel occupe 120 px puis le panneau complet arrive en dessous.'
+  },
+  {
+    id: 'page', title: 'Pleine page · Planétaire › Colonies', page: 'Planétaire', nav: 'planetary',
+    ctx: () => tabsHtml(LABELS.piTabs, 1),
+    before: { tag: 'Aujourd\'hui', hint: 'spinner de 40 px, 80 px de marge haute et basse', html: { wait: () => colonyBefore(), load: () => colonyBefore(), done: () => `<div class="stack gap3">${colonyLoaded()}</div>` } },
+    after: { tag: 'SkeletonCard', hint: 'cartes de colonie de 72 px, compte connu', html: { wait: () => `<div class="stack gap3 wait">${colonyAfter()}</div>`, load: () => `<div class="stack gap3">${colonyAfter()}</div>`, done: () => `<div class="stack gap3">${colonyLoaded()}</div>` } },
+    note: 'Cas typique d\'une page entière qui attend ses données : le spinner centré tient 236 px quel que soit le nombre de colonies, la liste réelle en fait davantage. Le libellé « Chargement des colonies... » passe dans la région annoncée aux lecteurs d\'écran (<code>role="status"</code>, texte masqué).'
+  }
+]
+
+const frameState = {}
+const frames = {}
+
+function buildScreens() {
+  const host = $('#screens')
+  host.innerHTML = SCREENS.map(screen => `
+    <section class="sec" id="s-${screen.id}" aria-labelledby="h-${screen.id}">
+      <header><h2 id="h-${screen.id}">${screen.title}</h2><span class="sub">Menu : ${screen.page}</span>
+        <div class="seg" role="radiogroup" aria-label="État affiché pour ${screen.title}" data-screen="${screen.id}" style="margin-left:auto">
+          ${STATES.map(([key, label], index) => `<button type="button" role="radio" data-state="${key}" aria-checked="${index === 2}">${label}</button>`).join('')}
+        </div>
+      </header>
+      <div class="pair-grid">
+        ${['before', 'after'].map(variant => `
+        <figure class="frame" data-variant="${variant}" data-screen="${screen.id}">
+          <figcaption>${variant === 'before' ? 'Avant' : 'Après'} · ${screen[variant].tag}<small>${screen[variant].hint}</small></figcaption>
+          <div class="ctx">${screen.ctx()}</div>
+          <div class="body" data-body></div>
+          <div class="metric" data-metric></div>
+        </figure>`).join('')}
+      </div>
+      <p class="note">${screen.note}</p>
+    </section>`).join('')
+  SCREENS.forEach(screen => {
+    frameState[screen.id] = 'done'
+    frames[screen.id] = { before: $(`.frame[data-screen="${screen.id}"][data-variant="before"]`), after: $(`.frame[data-screen="${screen.id}"][data-variant="after"]`) }
+  })
+}
+
+function setBody(screen, variant, state) {
+  const body = $('[data-body]', frames[screen.id][variant])
+  body.innerHTML = screen[variant].html[state]()
+  return body
+}
+function heightOf(screen, variant, state) {
+  const body = setBody(screen, variant, state)
+  return Math.round(body.getBoundingClientRect().height)
+}
+function signed(value) {
+  if (value === 0) return '0 px'
+  return `${value > 0 ? '+' : '−'}${Math.abs(value)} px`
+}
+function measureScreen(screen) {
+  ;['before', 'after'].forEach(variant => {
+    const heights = { wait: heightOf(screen, variant, 'wait'), load: heightOf(screen, variant, 'load'), done: heightOf(screen, variant, 'done') }
+    const first = heights.load - heights.wait
+    const second = heights.done - heights.load
+    const worst = Math.max(Math.abs(first), Math.abs(second))
+    const metric = $('[data-metric]', frames[screen.id][variant])
+    metric.innerHTML = `<span class="m ${first === 0 ? 'ok' : 'bad'}">0 → 150 ms : <b>${signed(first)}</b></span><span class="m ${second === 0 ? 'ok' : 'bad'}">150 ms → chargé : <b>${signed(second)}</b></span><span class="m ${worst === 0 ? 'ok' : 'bad'}">saut maximal : <b>${worst} px</b></span><span class="m">hauteurs <b>${heights.wait} / ${heights.load} / ${heights.done}</b> px</span>`
+    metric.dataset.worst = String(worst)
+    metric.dataset.first = String(first)
+  })
+  renderState(screen)
+}
+function renderState(screen) {
+  ;['before', 'after'].forEach(variant => setBody(screen, variant, frameState[screen.id]))
+  $$(`.seg[data-screen="${screen.id}"] button`).forEach(button => button.setAttribute('aria-checked', String(button.dataset.state === frameState[screen.id])))
+}
+function setScreenState(screen, state) {
+  frameState[screen.id] = state
+  renderState(screen)
+}
+
+function demoRows() {
+  const rows = Array.from({ length: 3 }, () => `<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--s800)" data-rowdemo>${sq(32)}<div style="flex:1;min-width:0">${bar('60%', 20, 12)}${bar('35%', 16, 9)}</div>${bar('72px', 20, 12)}${bar('56px', 20, 12)}</div>`).join('')
+  $('#demo-rows').innerHTML = rows
+  $('#m-rows-h').textContent = `${Math.round($('[data-rowdemo]').getBoundingClientRect().height)} px (texte sur deux lignes de 36 px + 2 × 12 px + filet)`
+}
+function demoKpi() {
+  $('#demo-kpi').innerHTML = `<figure><figcaption>Squelette</figcaption><div id="kpi-sk">${kpiAfterCard(LABELS.kpiProfit)}</div></figure><figure><figcaption>Bloc réel</figcaption><div id="kpi-real">${kpiCard(LABELS.kpiProfit, '<span style="color:var(--emerald)">+312,40 M</span>', `<span>${LABELS.profitMeta}</span>`)}</div></figure>`
+  const skeletonHeight = Math.round($('#kpi-sk .kpi').getBoundingClientRect().height)
+  const realHeight = Math.round($('#kpi-real .kpi').getBoundingClientRect().height)
+  $('#m-kpi-h').textContent = `${skeletonHeight} px (réel : ${realHeight} px, selon les lignes de détail)`
+}
+function demoCard() {
+  $('#demo-card').innerHTML = `<figure><figcaption>Squelette</figcaption><div id="card-sk" class="stack">${groupAfter(1)}</div></figure><figure><figcaption>Bloc réel</figcaption><div id="card-real" class="stack">${groupLoaded().split('</div></div><div class="grp-card">')[0]}</div></div></div></figure>`
+  const skeletonHeight = Math.round($('#card-sk .grp-card').getBoundingClientRect().height)
+  const realHeight = Math.round($('#card-real .grp-card').getBoundingClientRect().height)
+  $('#m-card-h').textContent = `${skeletonHeight} px (réel : ${realHeight} px ; en-tête seul : 73 px)`
+}
+
+function luminance(rgb) {
+  const channel = value => { const s = value / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4) }
+  return 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2])
+}
+function mix(background, foreground, alpha) { return background.map((value, index) => value + (foreground[index] - value) * alpha) }
+function ratio(a, b) { const la = luminance(a), lb = luminance(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05) }
+function renderContrast() {
+  const panel = [15, 23, 42]
+  const styles = getComputedStyle(document.documentElement)
+  const skColor = styles.getPropertyValue('--sk-color').split(',').map(Number)
+  const skAlpha = Number(styles.getPropertyValue('--sk-alpha'))
+  const trough = Number(styles.getPropertyValue('--sk-trough'))
+  const rows = [
+    ['Aujourd\'hui · slate-800 à 60 %, au plus visible', mix(panel, [30, 41, 59], 0.6), 1, [30, 41, 59], 0.6],
+    ['Aujourd\'hui · au plus bas de la pulsation (50 %)', mix(panel, [30, 41, 59], 0.6 * 0.5), 1],
+    ['Proposé · slate-700 à 70 %, au plus visible', mix(panel, skColor, skAlpha), 1],
+    [`Proposé · au plus bas de la pulsation (${Math.round(trough * 100)} %)`, mix(panel, skColor, skAlpha * trough), 1]
+  ]
+  $('#contrast').innerHTML = rows.map(row => {
+    const value = ratio(row[1], panel)
+    const swatch = `rgb(${row[1].map(Math.round).join(',')})`
+    return `<div class="ratio"><span><i class="swatch" style="background:${swatch}"></i>${row[0]}</span><span class="v ${value < 1.15 ? 'low' : ''}">${value.toFixed(2).replace('.', ',')}:1</span></div>`
+  }).join('')
+}
+function renderAnimation() {
+  const styles = getComputedStyle(document.documentElement)
+  $('#a-trough').textContent = styles.getPropertyValue('--sk-trough').trim().replace('.', ',')
+  $('#a-period').textContent = styles.getPropertyValue('--sk-period').trim().replace('.', ',').replace('s', ' s')
+  const system = matchMedia('(prefers-reduced-motion: reduce)').matches
+  $('#a-system').textContent = system ? 'mouvement réduit : oui (blocs fixes)' : 'mouvement réduit : non (pulsation)'
+  const toggle = document.body.classList.contains('reduce-motion')
+  $('#a-toggle').textContent = toggle ? 'on (blocs fixes)' : 'off'
+  $('#anim-demo').innerHTML = `<div style="display:flex;gap:12px;align-items:center">${sq(40)}<div style="flex:1">${bar('70%', 20, 12)}${bar('40%', 16, 9)}</div></div>`
+}
+function renderDelay() {
+  const rowsHeight = Math.round($('#demo-rows').getBoundingClientRect().height)
+  $('#d-now').textContent = `0 px → ${rowsHeight} px`
+  $('#d-new').textContent = `${rowsHeight} px → ${rowsHeight} px (0 px)`
+}
+
+function buildLists() {
+  const count = Number($('#list-n [aria-checked="true"]').dataset.n)
+  const mode = $('#list-mode [aria-checked="true"]').dataset.mode
+  const skeletonCount = mode === 'fixed' ? 6 : Math.min(count, 8)
+  const list = n => Array.from({ length: n }, (_, index) => `<div class="item-row" style="min-height:56px;border-top:${index === 0 ? '0' : '1px solid var(--s800)'}"><span class="ic" style="width:32px;height:32px"></span><div style="flex:1;min-width:0"><div class="truncate" style="font-size:14px;line-height:20px;color:var(--s200)" title="${pick(PROJECTS[index % PROJECTS.length])}">${pick(PROJECTS[index % PROJECTS.length])}</div><div class="truncate" style="font-size:12px;line-height:16px;color:var(--s500)">${pick([PROJECTS[index % PROJECTS.length][2], PROJECTS[index % PROJECTS.length][3]])}</div></div><span class="q">${index + 1}</span></div>`).join('')
+  const skeleton = n => Array.from({ length: n }, (_, index) => `<div class="item-row" style="min-height:56px;border-top:${index === 0 ? '0' : '1px solid var(--s800)'}">${sq(32)}<div style="flex:1;min-width:0">${bar('60%', 20, 12)}${bar('35%', 16, 9)}</div>${bar('40px', 28, 14)}</div>`).join('')
+  const footer = '<div style="padding:12px 20px;border-top:1px solid var(--s800);font-size:12px;line-height:16px;color:var(--s500)">Pied de panneau : sources et fraîcheur des données</div>'
+  const panel = inner => `<div class="panel" style="overflow:hidden"><div class="panel-h"><h4>${LABELS.workshopProjects}</h4></div>${inner}${footer}</div>`
+  const frame = (variant, caption, inner) => `<figure class="frame" data-variant="${variant}" style="container-type:inline-size"><figcaption>${caption}</figcaption><div class="body" style="padding-top:16px" data-body>${panel(inner)}</div><div class="metric" data-metric></div></figure>`
+  $('#lists').innerHTML = `<div class="pair-grid">${frame('before', `Squelette · ${skeletonCount} lignes`, skeleton(skeletonCount))}${frame('after', `Chargé · ${count} lignes`, list(count))}</div>`
+  const heights = $$('#lists .frame [data-body]').map(body => Math.round(body.getBoundingClientRect().height))
+  const delta = heights[1] - heights[0]
+  const metrics = $$('#lists [data-metric]')
+  metrics[0].innerHTML = `<span class="m">hauteur du squelette <b>${heights[0]} px</b></span>`
+  metrics[1].innerHTML = `<span class="m ${delta === 0 ? 'ok' : 'bad'}">le pied de panneau se déplace de <b>${signed(delta)}</b> à l'arrivée des données</span>`
+  const lead = mode === 'fixed' ? `${skeletonCount} lignes fixes, ${count} reçues : ` : `Dernier compte connu plafonné à 8 (${skeletonCount} lignes), ${count} reçues : `
+  const note = delta === 0
+    ? `${lead}la liste garde sa hauteur, 0 px de saut.`
+    : delta < 0
+      ? `${lead}la liste raccourcit de ${-delta} px, ce qui est sous la liste remonte.`
+      : `${lead}la liste s'allonge de ${delta} px ; en bas de page rien ne bouge, mais un pied de panneau ou une seconde carte est repoussé.`
+  $('#lists-note').innerHTML = `<b>Noms longs :</b> les noms sont tronqués avec <code>truncate</code> et le titre complet au survol ; la hauteur de ligne reste de 56 px dans les deux cas. ${note}`
+}
+
+let timers = []
+function clearTimers() { timers.forEach(clearTimeout); timers = [] }
+function play() {
+  clearTimers()
+  const latency = Number($('#latency [aria-checked="true"]').dataset.ms)
+  const t0 = performance.now()
+  SCREENS.forEach(screen => setScreenState(screen, 'wait'))
+  const tick = () => {
+    const elapsed = Math.round(performance.now() - t0)
+    $('#clock').textContent = `t = ${Math.min(elapsed, latency + 300)} ms`
+    if (elapsed < latency + 300) requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+  if (latency > DELAY_MS) timers.push(setTimeout(() => SCREENS.forEach(screen => setScreenState(screen, 'load')), DELAY_MS))
+  timers.push(setTimeout(() => SCREENS.forEach(screen => setScreenState(screen, 'done')), latency))
+  $('#play-status').textContent = latency > DELAY_MS
+    ? `Réponse en ${latency} ms : « Après » affiche les blocs à 150 ms puis les données à ${latency} ms, sans déplacement.`
+    : `Réponse en ${latency} ms : « Après » n'affiche aucun bloc (réponse avant 150 ms) et la zone garde sa hauteur ; « Avant » montre le spinner pendant ${latency} ms, un clignotement, puis change de taille.`
+}
+
+function init() {
+  $('#nav').innerHTML = NAV.map(entry => `<a href="#"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="${entry.icon}"/></svg><span class="truncate">${entry.label}</span></a>`).join('')
+  buildScreens()
+  refresh()
+  $('#latency').addEventListener('click', event => {
+    const button = event.target.closest('button')
+    if (!button) return
+    $$('#latency button').forEach(other => other.setAttribute('aria-checked', String(other === button)))
+  })
+  $('#layout').addEventListener('click', event => {
+    const button = event.target.closest('button')
+    if (!button) return
+    $$('#layout button').forEach(other => other.setAttribute('aria-checked', String(other === button)))
+    document.body.classList.toggle('stacked', button.dataset.layout === 'stacked')
+    refresh()
+  })
+  $('#play').addEventListener('click', play)
+  $('#long').addEventListener('click', event => {
+    const on = document.body.classList.toggle('long')
+    event.currentTarget.setAttribute('aria-pressed', String(on))
+    event.currentTarget.textContent = `Noms longs : ${on ? 'on' : 'off'}`
+    refresh()
+  })
+  $('#motion').addEventListener('click', event => {
+    const on = document.body.classList.toggle('reduce-motion')
+    event.currentTarget.setAttribute('aria-pressed', String(on))
+    event.currentTarget.textContent = `Mouvement réduit : ${on ? 'on' : 'off'}`
+    renderAnimation()
+  })
+  $('#screens').addEventListener('click', event => {
+    const button = event.target.closest('.seg button')
+    if (!button) return
+    clearTimers()
+    const screen = SCREENS.find(candidate => candidate.id === button.parentElement.dataset.screen)
+    setScreenState(screen, button.dataset.state)
+  })
+  $('#list-n').addEventListener('click', event => { const button = event.target.closest('button'); if (!button) return; $$('#list-n button').forEach(other => other.setAttribute('aria-checked', String(other === button))); buildLists() })
+  $('#list-mode').addEventListener('click', event => { const button = event.target.closest('button'); if (!button) return; $$('#list-mode button').forEach(other => other.setAttribute('aria-checked', String(other === button))); buildLists() })
+  window.addEventListener('resize', () => { clearTimeout(init.resizeTimer); init.resizeTimer = setTimeout(refresh, 150) })
+}
+function refresh() {
+  $('#account-name').textContent = isLong() ? 'Alexandrine Vasquez-Okonkwo Delacroix' : 'Aria Valtorr'
+  demoRows(); demoKpi(); demoCard(); renderContrast(); renderAnimation(); renderDelay()
+  SCREENS.forEach(measureScreen)
+  buildLists()
+}
+init()
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh)
+</script>
+</body>
+</html>
