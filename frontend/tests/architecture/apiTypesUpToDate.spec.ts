@@ -1,0 +1,28 @@
+import { readFileSync } from 'node:fs'
+import { generateApiTypes, GENERATED_TYPES_PATH } from '../../scripts/apiTypes.mjs'
+
+const GENERATION_TIMEOUT_MS = 120_000
+const REGENERATE_COMMAND = 'npm --prefix frontend run types:generate'
+
+describe('generated API types', () => {
+  it(
+    'match the OpenAPI snapshot they are generated from',
+    async () => {
+      const generated = await generateApiTypes()
+      const committed = readFileSync(GENERATED_TYPES_PATH, 'utf8')
+
+      expect(
+        generated === committed,
+        `src/types/api.generated.ts is stale, run: ${REGENERATE_COMMAND}`,
+      ).toBe(true)
+    },
+    GENERATION_TIMEOUT_MS,
+  )
+
+  it('are the source of the PVE expense and loot sale shapes', () => {
+    const pveTypes = readFileSync(new URL('../../src/types/pve.ts', import.meta.url), 'utf8')
+
+    expect(pveTypes).toContain("components['schemas']['PveExpense']")
+    expect(pveTypes).toContain("components['schemas']['PveLootSale']")
+  })
+})

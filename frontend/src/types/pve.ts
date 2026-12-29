@@ -1,3 +1,5 @@
+import type { components } from './api.generated'
+
 export type BountyEntry = {
   id: number
   date: string
@@ -8,21 +10,9 @@ export type BountyEntry = {
   characterName: string
 }
 
-export type Expense = {
-  id: string
-  type: string
-  description: string
-  amount: number
-  date: string
-}
+export type Expense = components['schemas']['PveExpense']
 
-export type LootSaleEntry = {
-  id: string
-  type: string
-  description: string
-  amount: number
-  date: string
-}
+export type LootSaleEntry = components['schemas']['PveLootSale']
 
 export type EscalationIncomeEntry = {
   id: string

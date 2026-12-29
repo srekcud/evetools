@@ -1,7 +1,9 @@
+var _a;
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { resolve } from 'path';
+var DEFAULT_TEST_WORKERS = 4;
 export default defineConfig({
     plugins: [vue()],
     resolve: {
@@ -15,8 +17,9 @@ export default defineConfig({
             happyDOM: { settings: { enableIframePageLoading: true } },
         },
         globals: true,
+        maxWorkers: Number((_a = process.env.VITEST_MAX_WORKERS) !== null && _a !== void 0 ? _a : DEFAULT_TEST_WORKERS),
         include: ['tests/**/*.spec.ts'],
-        setupFiles: ['tests/setup/clearBrowserStorage.ts', 'tests/setup/blockRealNetwork.ts'],
+        setupFiles: ['tests/setup/clearBrowserStorage.ts', 'tests/setup/blockRealNetwork.ts', 'tests/setup/forgetPendingReads.ts', 'tests/setup/loadLocales.ts'],
     },
     appType: 'spa',
     server: {

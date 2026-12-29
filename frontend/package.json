@@ -11,7 +11,8 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write 'src/**/*.{ts,vue}'",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "types:generate": "node scripts/apiTypes.mjs"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.1.18",
@@ -37,6 +38,7 @@
     "eslint-plugin-vuejs-accessibility": "^2.6.3",
     "globals": "^17.3.0",
     "happy-dom": "^21.0.4",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.8.1",
     "tailwindcss": "^4.1.18",
     "typescript": "~5.9",

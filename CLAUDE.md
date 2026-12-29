@@ -113,6 +113,7 @@ make base-build            # image de base locale (dev)
 - [`docs/adr/`](docs/adr/) — décisions d'architecture
 - [`docs/quality/baseline.md`](docs/quality/baseline.md) — métriques de qualité de référence
 - [`docs/quality/defect-log.md`](docs/quality/defect-log.md) — défauts trouvés après fusion, relus par `/skill-retro`
+- [`docs/frontend-api-types.md`](docs/frontend-api-types.md) — types API générés depuis OpenAPI (`types:generate`, snapshot, gardes CI)
 - [`docs/deploy.md`](docs/deploy.md) — mise en production (release par tag, `bin/deploy`, rollback, mise en place)
 - [`docs/modules/industry.md`](docs/modules/industry.md) — carte du module Industry (classes, appelants, tests, où chercher une règle)
 - [`docs/modules/intel.md`](docs/modules/intel.md) — carte du module Intel (lecture des logs de chat dans le navigateur, carte, itinéraire, ponts, compagnon)
