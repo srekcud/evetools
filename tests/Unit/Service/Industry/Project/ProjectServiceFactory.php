@@ -71,7 +71,6 @@ final class ProjectServiceFactory
             $bomBuilder,
             $inventionCatalog,
             $decryptors,
-            $activityProductRepository,
             $entityManager,
         );
     }

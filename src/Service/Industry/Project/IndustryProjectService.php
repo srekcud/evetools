@@ -14,7 +14,6 @@ use App\Industry\Application\OwnedBlueprintUse;
 use App\Industry\Application\PlannedProduction;
 use App\Industry\Application\ProductionStructure;
 use App\Industry\Domain\InventionOutcome;
-use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Service\Industry\PriceSource;
 use App\Service\JitaMarketService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -28,7 +27,6 @@ class IndustryProjectService
         private readonly ProjectBomBuilder $bomBuilder,
         private readonly InventionCatalog $inventionCatalog,
         private readonly Decryptors $decryptors,
-        IndustryActivityProductRepository $activityProductRepository,
         private readonly EntityManagerInterface $entityManager,
     ) {
     }

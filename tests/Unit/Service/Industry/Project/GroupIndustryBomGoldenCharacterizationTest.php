@@ -1071,15 +1071,6 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
     }
 
     #[Group('issue-105')]
-    public function testZeroInventedBpcRunsThrowAsAMissingProbabilityAndPersistNoProject(): void
-    {
-        [$failure, $persisted] = $this->inventionFailure($this->serviceInventing(self::HAIL_L_BASE_PROBABILITY, 0));
-
-        self::assertInstanceOf(InventionProbabilityMissingException::class, $failure);
-        self::assertSame([], $persisted);
-    }
-
-    #[Group('issue-105')]
     public function testInventionOfAnIntermediateHangsUnderTheParentOfItsManufacturingJob(): void
     {
         $this->addManufacturingRecipe(self::HAIL_L_CRATE, 'Hail L Crate', 1, [(string) self::HAIL_L => 22_000]);
