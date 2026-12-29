@@ -60,8 +60,12 @@ class AssetsServiceNpcStationSdeTest extends TestCase
     /** @var list<string> */
     private array $requestedPostEndpoints = [];
 
+    /** @var array<string, mixed>|null */
+    private ?array $newStationEsiResponse = null;
+
     protected function setUp(): void
     {
+        $this->newStationEsiResponse = null;
         $this->requestedGetEndpoints = [];
         $this->requestedPostEndpoints = [];
     }
@@ -116,6 +120,17 @@ class AssetsServiceNpcStationSdeTest extends TestCase
         $this->assertSame(self::NEW_STATION_SYSTEM_ID, $assets[3]->solarSystemId);
         $this->assertSame(self::NEW_STATION_SYSTEM_NAME, $assets[3]->solarSystemName);
         $this->assertSame(['/universe/stations/' . self::NEW_STATION_ID . '/'], $this->stationLookups());
+    }
+
+    public function testAnEsiStationResponseWithoutNameIsNotTakenForAKnownLocation(): void
+    {
+        $this->newStationEsiResponse = ['system_id' => self::NEW_STATION_SYSTEM_ID];
+
+        $assets = $this->fetchCharacterAssets([$this->rawAsset(3, self::TYPE_TRITANIUM, 10, self::NEW_STATION_ID)]);
+
+        $this->assertSame('Station #' . self::NEW_STATION_ID, $assets[3]->locationName);
+        $this->assertNull($assets[3]->solarSystemId);
+        $this->assertNull($assets[3]->solarSystemName);
     }
 
     public function testStationMissingFromSdeIsReportedInTheLogs(): void
@@ -297,7 +312,7 @@ class AssetsServiceNpcStationSdeTest extends TestCase
             $this->requestedGetEndpoints[] = $endpoint;
 
             return match ($endpoint) {
-                '/universe/stations/' . self::NEW_STATION_ID . '/' => [
+                '/universe/stations/' . self::NEW_STATION_ID . '/' => $this->newStationEsiResponse ?? [
                     'name' => self::NEW_STATION_ESI_NAME,
                     'system_id' => self::NEW_STATION_SYSTEM_ID,
                 ],

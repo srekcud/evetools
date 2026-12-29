@@ -250,7 +250,7 @@ class PlanetarySyncService
         $this->logger->warning('Planet missing from the SDE, read from ESI', ['planetId' => $planetId]);
 
         try {
-            return $this->planetaryService->fetchPlanetInfo($planetId)['name'];
+            return $this->planetaryService->fetchPlanetInfo($planetId)->name;
         } catch (\Throwable $e) {
             $this->logger->warning('Failed to resolve planet name', [
                 'planetId' => $planetId,

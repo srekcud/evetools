@@ -13,6 +13,7 @@ use App\Exception\EsiApiException;
 use App\Repository\Sde\InvTypeRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Repository\Sde\StaStationRepository;
+use App\Service\ESI\Dto\AssetLocationInfo;
 use App\Service\ESI\Structure\StructureResolver;
 use App\Service\TypeNameResolver;
 use App\Service\UnknownTypeName;
@@ -169,11 +170,11 @@ class AssetsService implements ResetInterface
                 typeName: $typeNames[$typeId] ?? null,
                 quantity: $raw['quantity'],
                 locationId: $locationId,
-                locationName: $info['name'] ?? "Location #{$locationId}",
+                locationName: $info === null ? "Location #{$locationId}" : $info->name,
                 locationType: $raw['location_type'],
                 locationFlag: $raw['location_flag'] ?? null,
-                solarSystemId: $info['solar_system_id'] ?? null,
-                solarSystemName: $info['solar_system_name'] ?? null,
+                solarSystemId: $info?->solarSystemId,
+                solarSystemName: $info?->solarSystemName,
                 itemName: $itemNames[$itemId] ?? null,
                 isSingleton: $singletonFlags[$itemId],
             );
@@ -188,10 +189,10 @@ class AssetsService implements ResetInterface
      * Returns null when the chain is broken or cyclic, so the caller keeps its generic fallback.
      *
      * @param array<int, array<string, mixed>> $rawAssetsByItemId
-     * @param array<int, array{name: string, solar_system_id: ?int, solar_system_name: ?string}> $locationInfo
+     * @param array<int, AssetLocationInfo> $locationInfo
      * @param array<int, string> $typeNames
      * @param array<int, string> $itemNames
-     * @return array{name: string, solar_system_id: ?int, solar_system_name: ?string}|null
+     * @return AssetLocationInfo|null
      */
     private function resolveContainerLocation(
         int $containerId,
@@ -199,7 +200,7 @@ class AssetsService implements ResetInterface
         array $locationInfo,
         array $typeNames,
         array $itemNames,
-    ): ?array {
+    ): ?AssetLocationInfo {
         $container = $rawAssetsByItemId[$containerId] ?? null;
         if ($container === null) {
             return $locationInfo[$containerId] ?? null;
@@ -240,24 +241,24 @@ class AssetsService implements ResetInterface
         $containerTypeId = $container['type_id'];
         $containerName = $itemNames[$containerId] ?? $typeNames[$containerTypeId] ?? UnknownTypeName::label($containerTypeId);
 
-        return [...$root, 'name' => "{$containerName} — {$root['name']}"];
+        return $root->withName("{$containerName} — {$root->name}");
     }
 
     /**
      * @param array<string, mixed> $topAsset
-     * @param array{name: string, solar_system_id: ?int, solar_system_name: ?string} $root
-     * @return array{name: string, solar_system_id: ?int, solar_system_name: ?string}|null
+     * @param AssetLocationInfo $root
+     * @return AssetLocationInfo|null
      */
-    private function assetSafetyOrigin(array $topAsset, array $root): ?array
+    private function assetSafetyOrigin(array $topAsset, AssetLocationInfo $root): ?AssetLocationInfo
     {
         if (($topAsset['location_flag'] ?? null) !== EveConstants::ASSET_SAFETY_LOCATION_FLAG
-            || !AssetLocationLabel::isUnknownOrigin($root['name'])
-            || $root['solar_system_name'] === null
+            || !AssetLocationLabel::isUnknownOrigin($root->name)
+            || $root->solarSystemName === null
         ) {
             return null;
         }
 
-        return [...$root, 'name' => AssetLocationLabel::assetSafety($root['solar_system_name'])];
+        return $root->withName(AssetLocationLabel::assetSafety($root->solarSystemName));
     }
 
     /**
@@ -270,25 +271,21 @@ class AssetsService implements ResetInterface
 
     /**
      * @param array<string, mixed> $structure
-     * @param array<int, array{name: string, solar_system_id: ?int, solar_system_name: ?string}> $locationInfo
+     * @param array<int, AssetLocationInfo> $locationInfo
      * @param array<int, string> $itemNames
-     * @return array{name: string, solar_system_id: ?int, solar_system_name: ?string}|null
+     * @return AssetLocationInfo|null
      */
-    private function resolveOwnedStructure(array $structure, array $locationInfo, array $itemNames): ?array
+    private function resolveOwnedStructure(array $structure, array $locationInfo, array $itemNames): ?AssetLocationInfo
     {
         $structureId = $structure['item_id'];
-        $structureName = $itemNames[$structureId] ?? ($locationInfo[$structureId]['name'] ?? null);
+        $structureName = $itemNames[$structureId] ?? ($locationInfo[$structureId] ?? null)?->name;
         if ($structureName === null) {
             return null;
         }
 
         $systemId = $structure['location_id'];
 
-        return [
-            'name' => $structureName,
-            'solar_system_id' => $systemId,
-            'solar_system_name' => $locationInfo[$systemId]['solar_system_name'] ?? null,
-        ];
+        return new AssetLocationInfo($structureName, $systemId, ($locationInfo[$systemId] ?? null)?->solarSystemName);
     }
 
     /**
@@ -491,7 +488,7 @@ class AssetsService implements ResetInterface
     /**
      * @param int[] $locationIds
      * @param int[] $solarSystemLocationIds
-     * @return array<int, array{name: string, solar_system_id: ?int, solar_system_name: ?string}>
+     * @return array<int, AssetLocationInfo>
      */
     private function resolveLocationInfo(array $locationIds, mixed $token, array $solarSystemLocationIds = []): array
     {
@@ -524,11 +521,7 @@ class AssetsService implements ResetInterface
         $sdeStations = $this->staStationRepository->findByStationIds($stationIds);
         foreach ($sdeStations as $stationId => $station) {
             $systemId = $station->getSolarSystem()->getSolarSystemId();
-            $info[$stationId] = [
-                'name' => $station->getStationName(),
-                'solar_system_id' => $systemId,
-                'solar_system_name' => null,
-            ];
+            $info[$stationId] = new AssetLocationInfo($station->getStationName(), $systemId, null);
             $solarSystemIds[$systemId] = true;
         }
 
@@ -543,11 +536,11 @@ class AssetsService implements ResetInterface
 
             try {
                 $data = $this->esiClient->get("/universe/stations/{$stationId}/");
-                $info[$stationId] = [
-                    'name' => $data['name'],
-                    'solar_system_id' => $data['system_id'] ?? null,
-                    'solar_system_name' => null,
-                ];
+                $info[$stationId] = new AssetLocationInfo(
+                    $data['name'] ?? throw new \UnexpectedValueException("ESI station {$stationId} response has no name"),
+                    $data['system_id'] ?? null,
+                    null,
+                );
                 if (isset($data['system_id'])) {
                     $solarSystemIds[$data['system_id']] = true;
                 }
@@ -555,17 +548,9 @@ class AssetsService implements ResetInterface
                 // Try universe/names as fallback
                 try {
                     $data = $this->esiClient->post('/universe/names/', [$stationId]);
-                    $info[$stationId] = [
-                        'name' => $data[0]['name'] ?? "Station #{$stationId}",
-                        'solar_system_id' => null,
-                        'solar_system_name' => null,
-                    ];
+                    $info[$stationId] = new AssetLocationInfo($data[0]['name'] ?? "Station #{$stationId}", null, null);
                 } catch (\Throwable) {
-                    $info[$stationId] = [
-                        'name' => "Station #{$stationId}",
-                        'solar_system_id' => null,
-                        'solar_system_name' => null,
-                    ];
+                    $info[$stationId] = new AssetLocationInfo("Station #{$stationId}", null, null);
                 }
             }
         }
@@ -574,8 +559,8 @@ class AssetsService implements ResetInterface
         foreach ($structureIds as $structureId) {
             $resolved = $this->resolveStructure($structureId, $token);
             $info[$structureId] = $resolved;
-            if ($resolved['solar_system_id'] !== null) {
-                $solarSystemIds[$resolved['solar_system_id']] = true;
+            if ($resolved->solarSystemId !== null) {
+                $solarSystemIds[$resolved->solarSystemId] = true;
             }
         }
 
@@ -583,25 +568,20 @@ class AssetsService implements ResetInterface
         if (!empty($solarSystemIds)) {
             $systemNames = $this->resolveSolarSystemNames(array_keys($solarSystemIds));
             foreach (array_keys($solarSystemLocations) as $systemId) {
-                $info[$systemId] = [
-                    'name' => $systemNames[$systemId] ?? "Solar system #{$systemId}",
-                    'solar_system_id' => $systemId,
-                    'solar_system_name' => null,
-                ];
+                $info[$systemId] = new AssetLocationInfo($systemNames[$systemId] ?? "Solar system #{$systemId}", $systemId, null);
             }
-            foreach ($info as $locationId => &$locationInfo) {
-                if ($locationInfo['solar_system_id'] !== null) {
-                    $locationInfo['solar_system_name'] = $systemNames[$locationInfo['solar_system_id']] ?? null;
+            foreach ($info as $locationId => $locationInfo) {
+                if ($locationInfo->solarSystemId !== null) {
+                    $info[$locationId] = $locationInfo->withSolarSystemName($systemNames[$locationInfo->solarSystemId] ?? null);
                 }
             }
-            unset($locationInfo);
         }
 
         foreach ($info as $locationId => $resolvedLocation) {
-            if (trim($resolvedLocation['name']) === '') {
-                $info[$locationId]['name'] = $locationId < self::FIRST_STRUCTURE_ID
-                    ? AssetLocationLabel::unknownStation($resolvedLocation['solar_system_name'])
-                    : AssetLocationLabel::unknownStructure($resolvedLocation['solar_system_name']);
+            if (trim($resolvedLocation->name) === '') {
+                $info[$locationId] = $resolvedLocation->withName($locationId < self::FIRST_STRUCTURE_ID
+                    ? AssetLocationLabel::unknownStation($resolvedLocation->solarSystemName)
+                    : AssetLocationLabel::unknownStructure($resolvedLocation->solarSystemName));
             }
         }
 
@@ -632,19 +612,15 @@ class AssetsService implements ResetInterface
     }
 
     /**
-     * @return array{name: string, solar_system_id: ?int, solar_system_name: ?string}
+     * @return AssetLocationInfo
      */
-    private function resolveStructure(int $structureId, mixed $token): array
+    private function resolveStructure(int $structureId, mixed $token): AssetLocationInfo
     {
         $resolution = $this->structureResolver->resolve($structureId, $token instanceof EveToken ? $token : null);
 
         $unresolvedName = EveConstants::UNRESOLVED_STRUCTURE_NAME_PREFIX . $structureId;
 
-        return [
-            'name' => $resolution->hasAnswered() ? ($resolution->name ?? '') : $unresolvedName,
-            'solar_system_id' => $resolution->solarSystemId,
-            'solar_system_name' => null,
-        ];
+        return new AssetLocationInfo($resolution->hasAnswered() ? ($resolution->name ?? '') : $unresolvedName, $resolution->solarSystemId, null);
     }
 
     public function reset(): void

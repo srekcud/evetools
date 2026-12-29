@@ -80,9 +80,9 @@ final class CorporationRoleAccessInspectorTest extends TestCase
                     ['characterId' => self::ALT_ID, 'name' => 'Aurel Kade', 'isMain' => false, 'state' => 'without_role', 'roles' => ['Auditor', 'Junior_Accountant']],
                 ],
             ],
-            [$state->status, $state->requiredRole, $state->characters],
+            [$state->status, $state->requiredRole, $state->characterRows()],
         );
-        self::assertSame($alt->getEveCharacterId(), $state->characters[1]['characterId']);
+        self::assertSame($alt->getEveCharacterId(), $state->characters[1]->characterId);
     }
 
     public function testTheExtractionsFeatureRequiresTheStationManagerRole(): void
@@ -100,7 +100,7 @@ final class CorporationRoleAccessInspectorTest extends TestCase
 
         $state = $this->inspector->inspect($this->user, self::CORPORATION, CorporationRoleFeature::MoonTax);
 
-        self::assertSame([CorporationRoleStatus::Held, []], [$state->status, $state->characters]);
+        self::assertSame([CorporationRoleStatus::Held, []], [$state->status, $state->characterRows()]);
     }
 
     public function testADirectorHoldsTheRoleImplicitly(): void
@@ -128,7 +128,7 @@ final class CorporationRoleAccessInspectorTest extends TestCase
                 ],
                 [],
             ],
-            [$state->status, $state->characters, $this->rolesReadFor],
+            [$state->status, $state->characterRows(), $this->rolesReadFor],
         );
     }
 
@@ -147,7 +147,7 @@ final class CorporationRoleAccessInspectorTest extends TestCase
                     ['characterId' => self::MAIN_ID, 'name' => 'Ilyra Voss', 'isMain' => false, 'state' => 'reconnect', 'roles' => null],
                 ],
             ],
-            [$state->status, $state->characters],
+            [$state->status, $state->characterRows()],
         );
     }
 
@@ -160,7 +160,7 @@ final class CorporationRoleAccessInspectorTest extends TestCase
 
         self::assertSame(
             [CorporationRoleStatus::EsiError, [['characterId' => self::MAIN_ID, 'name' => 'Ilyra Voss', 'isMain' => false, 'state' => 'unreadable', 'roles' => null]]],
-            [$state->status, $state->characters],
+            [$state->status, $state->characterRows()],
         );
     }
 
@@ -173,7 +173,7 @@ final class CorporationRoleAccessInspectorTest extends TestCase
 
         self::assertSame(
             [CorporationRoleStatus::RoleAbsent, [['characterId' => self::MAIN_ID, 'name' => 'Ilyra Voss', 'isMain' => false, 'state' => 'unknown', 'roles' => null]]],
-            [$state->status, $state->characters],
+            [$state->status, $state->characterRows()],
         );
     }
 
@@ -183,7 +183,7 @@ final class CorporationRoleAccessInspectorTest extends TestCase
 
         $state = $this->inspector->inspect($this->user, self::CORPORATION, CorporationRoleFeature::MoonTax);
 
-        self::assertSame([CorporationRoleStatus::RoleAbsent, []], [$state->status, $state->characters]);
+        self::assertSame([CorporationRoleStatus::RoleAbsent, []], [$state->status, $state->characterRows()]);
     }
 
     public function testAnInspectionRemembersTheHolderButARecheckReadsTheRolesAgain(): void

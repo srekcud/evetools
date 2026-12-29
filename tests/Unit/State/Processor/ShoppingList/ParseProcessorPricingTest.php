@@ -12,6 +12,7 @@ use App\Entity\Sde\InvType;
 use App\Entity\User;
 use App\Repository\Sde\InvTypeRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\ESI\Dto\PriceComparison;
 use App\Service\ESI\MarketService;
 use App\Service\ItemParserService;
 use App\State\Processor\ShoppingList\ParseProcessor;
@@ -322,20 +323,20 @@ final class ParseProcessorPricingTest extends TestCase
         if ($this->marketUnavailable) {
             $marketService->method('comparePrices')->willThrowException(new \RuntimeException('ESI unavailable'));
         } else {
-            $marketService->method('comparePrices')->willReturnCallback(function (array $typeIds, ?int $structureId): array {
+            $marketService->method('comparePrices')->willReturnCallback(function (array $typeIds, ?int $structureId): PriceComparison {
                 $this->structureIdPassedToTheMarket = $structureId;
 
-                return [
-                    'jita' => array_intersect_key($this->jitaPrices, array_flip($typeIds)),
-                    'jitaFromCache' => true,
-                    'jitaLastSync' => null,
-                    'structure' => array_intersect_key($this->structurePrices, array_flip($typeIds)),
-                    'structureId' => self::MARKET_STRUCTURE_ID,
-                    'structureName' => 'Market hub',
-                    'structureAccessible' => true,
-                    'structureFromCache' => true,
-                    'structureLastSync' => null,
-                ];
+                return new PriceComparison(
+                    array_intersect_key($this->jitaPrices, array_flip($typeIds)),
+                    true,
+                    null,
+                    array_intersect_key($this->structurePrices, array_flip($typeIds)),
+                    self::MARKET_STRUCTURE_ID,
+                    'Market hub',
+                    true,
+                    true,
+                    null,
+                );
             });
         }
 

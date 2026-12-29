@@ -13,6 +13,7 @@ use App\Entity\UserNotificationPreference;
 use App\Repository\PlanetaryColonyRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Repository\UserNotificationPreferenceRepository;
+use App\Service\ESI\Dto\PlanetInfo;
 use App\Service\ESI\PlanetaryService;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Notification\NotificationDispatcher;
@@ -43,6 +44,8 @@ final class PlanetarySyncServiceTest extends TestCase
 
     private const int PLANET_ID = 40009077;
     private const string PLANET_NAME = 'Planet I';
+    private const int SOLAR_SYSTEM_ID = 30002187;
+    private const int PLANET_TYPE_ID = 2016;
     private const string PILOT_NAME = 'Test Pilot';
     private const int EXTRACTOR_CONTROL_UNIT_TYPE_ID = 2848;
     private const string EXTRACTOR_CONTROL_UNIT_NAME = 'Barren Extractor Control Unit';
@@ -499,16 +502,16 @@ final class PlanetarySyncServiceTest extends TestCase
         $planetaryService->method('fetchColonies')->willReturn(array_map(fn (int $planetId): array => array_diff_key([
             'planet_id' => $planetId,
             'planet_type' => 'barren',
-            'solar_system_id' => 30002187,
+            'solar_system_id' => self::SOLAR_SYSTEM_ID,
             'upgrade_level' => $this->colonyUpgradeLevel,
             'num_pins' => count($pins),
             'last_update' => '2026-10-19T08:00:00Z',
         ], array_flip($this->omittedColonyFields)), $this->colonyPlanetIds));
         $planetaryService->method('fetchColonyDetail')->willReturn(['pins' => $pins, 'routes' => []]);
-        $planetaryService->method('fetchPlanetInfo')->willReturnCallback(function (): array {
+        $planetaryService->method('fetchPlanetInfo')->willReturnCallback(function (): PlanetInfo {
             $this->planetInfoCalls++;
 
-            return ['name' => self::PLANET_NAME];
+            return new PlanetInfo(self::PLANET_ID, self::PLANET_NAME, self::SOLAR_SYSTEM_ID, self::PLANET_TYPE_ID);
         });
 
         $celestialNameResolver = $this->createStub(SdeCelestialNameResolver::class);
