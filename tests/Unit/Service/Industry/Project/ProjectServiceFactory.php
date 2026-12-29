@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Unit\Service\Industry\Project;
+
+use App\Industry\Application\BomReconciliation;
+use App\Industry\Application\Decryptors;
+use App\Industry\Application\ProductionPlanning;
+use App\Industry\Application\UserProductionStructures;
+use App\Industry\Domain\BlueprintCatalog;
+use App\Repository\IndustryProjectContributionRepository;
+use App\Repository\IndustryUserSettingsRepository;
+use App\Repository\Sde\IndustryActivityProductRepository;
+use App\Repository\Sde\IndustryActivityRepository;
+use App\Service\Industry\Blueprint\OriginalBlueprintFinder;
+use App\Service\Industry\InventionService;
+use App\Service\Industry\Project\IndustryProjectService;
+use App\Service\Industry\Project\ProjectBomBuilder;
+use App\Service\Industry\Project\ProjectInventorSkills;
+use App\Service\Industry\Project\ProjectProductionPlanning;
+use App\Service\JitaMarketService;
+use Doctrine\ORM\EntityManagerInterface;
+
+final class ProjectServiceFactory
+{
+    public static function create(
+        ProductionPlanning $productionPlanning,
+        UserProductionStructures $userStructures,
+        JitaMarketService $jitaMarketService,
+        EntityManagerInterface $entityManager,
+        InventionService $inventionService,
+        IndustryActivityProductRepository $activityProductRepository,
+        IndustryActivityRepository $activityRepository,
+        IndustryProjectContributionRepository $contributionRepository,
+        IndustryUserSettingsRepository $settingsRepository,
+        OriginalBlueprintFinder $originalBlueprintFinder,
+        Decryptors $decryptors,
+        BlueprintCatalog $blueprintCatalog,
+        ProjectInventorSkills $inventorSkills,
+    ): IndustryProjectService {
+        $projectPlanning = new ProjectProductionPlanning(
+            $productionPlanning,
+            $userStructures,
+            $entityManager,
+            $inventionService,
+            $activityProductRepository,
+            $contributionRepository,
+            $settingsRepository,
+            $originalBlueprintFinder,
+            $decryptors,
+        );
+
+        $bomBuilder = new ProjectBomBuilder(
+            $projectPlanning,
+            $jitaMarketService,
+            $entityManager,
+            $inventionService,
+            $activityProductRepository,
+            $activityRepository,
+            $contributionRepository,
+            $originalBlueprintFinder,
+            $decryptors,
+            $blueprintCatalog,
+            $inventorSkills,
+            new BomReconciliation(),
+        );
+
+        return new IndustryProjectService(
+            $projectPlanning,
+            $bomBuilder,
+            $inventionService,
+            $decryptors,
+            $activityProductRepository,
+            $entityManager,
+        );
+    }
+}
