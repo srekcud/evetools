@@ -253,6 +253,74 @@ final class BomReconciliationTest extends TestCase
         self::assertSame([], $plan->removals);
     }
 
+    public function testMaterialLineFulfilledExactlyToTheNewRequiredQuantityIsUpdatedWhenTheFlagIsTrue(): void
+    {
+        $existing = [$this->existingMaterial('line-a', self::TRITANIUM_TYPE_ID, 'Tritanium', requiredQuantity: 200, fulfilledQuantity: 100)];
+        $planned = [new PlannedBomLine(BomLineKey::material(self::TRITANIUM_TYPE_ID), 'Tritanium', 1, 100)];
+
+        $plan = (new BomReconciliation())->decide($existing, $planned, true);
+
+        self::assertSame([['existingId' => 'line-a', 'plannedIndex' => 0]], $plan->updates);
+    }
+
+    public function testJobLineFulfilledAboveTheNewRequiredQuantityIsNotRefusedForItsFulfilledQuantity(): void
+    {
+        $key = BomLineKey::job(self::NITROGEN_FUEL_BLOCK_TYPE_ID, 'manufacturing', 'main', 10, 20);
+        $existing = [new ExistingBomLine('line-j', $key, 'Nitrogen Fuel Block', 10, 1000, 900, true, false, false, 0, null)];
+        $planned = [new PlannedBomLine($key, 'Nitrogen Fuel Block', 10, 100)];
+
+        $plan = (new BomReconciliation())->decide($existing, $planned, true);
+
+        self::assertSame([['existingId' => 'line-j', 'plannedIndex' => 0]], $plan->updates);
+    }
+
+    public function testJobLineLinkedAndMarkedExactlyOnItsPlannedRunsIsUpdatedWhenTheFlagIsTrue(): void
+    {
+        $key = BomLineKey::job(self::NITROGEN_FUEL_BLOCK_TYPE_ID, 'manufacturing', 'main', 10, 20);
+        $existing = [new ExistingBomLine('line-j', $key, 'Nitrogen Fuel Block', 10, 1000, 0, true, false, true, 10, 10)];
+        $planned = [new PlannedBomLine($key, 'Nitrogen Fuel Block', 10, 1000)];
+
+        $plan = (new BomReconciliation())->decide($existing, $planned, true);
+
+        self::assertSame([['existingId' => 'line-j', 'plannedIndex' => 0]], $plan->updates);
+    }
+
+    public function testMaterialLineIgnoresTheLinkedAndMarkedRunsWhenTheFlagIsTrue(): void
+    {
+        $existing = [new ExistingBomLine('line-a', BomLineKey::material(self::TRITANIUM_TYPE_ID), 'Tritanium', 1, 100, 0, false, false, false, 28, 28)];
+        $planned = [new PlannedBomLine(BomLineKey::material(self::TRITANIUM_TYPE_ID), 'Tritanium', 1, 100)];
+
+        $plan = (new BomReconciliation())->decide($existing, $planned, true);
+
+        self::assertSame([['existingId' => 'line-a', 'plannedIndex' => 0]], $plan->updates);
+    }
+
+    public function testJobLineWithoutMarkIsNotRefusedForMarkedRuns(): void
+    {
+        $key = BomLineKey::job(self::NITROGEN_FUEL_BLOCK_TYPE_ID, 'manufacturing', 'main', 10, 20);
+        $existing = [new ExistingBomLine('line-j', $key, 'Nitrogen Fuel Block', 10, 1000, 0, true, false, false, 0, null)];
+        $planned = [new PlannedBomLine($key, 'Nitrogen Fuel Block', 0, 0)];
+
+        $plan = (new BomReconciliation())->decide($existing, $planned, true);
+
+        self::assertSame([['existingId' => 'line-j', 'plannedIndex' => 0]], $plan->updates);
+    }
+
+    public function testSeveralPlannedLinesOfTheSameKeyWithoutExistingLineAreAllAddedByDecreasingRuns(): void
+    {
+        $key = BomLineKey::job(self::NITROGEN_FUEL_BLOCK_TYPE_ID, 'manufacturing', 'main', 10, 20);
+        $planned = [
+            new PlannedBomLine($key, 'Nitrogen Fuel Block', 3, 300),
+            new PlannedBomLine($key, 'Nitrogen Fuel Block', 8, 800),
+            new PlannedBomLine($key, 'Nitrogen Fuel Block', 5, 500),
+        ];
+
+        $plan = (new BomReconciliation())->decide([], $planned, false);
+
+        self::assertSame([1, 2, 0], $plan->additions);
+        self::assertSame([], $plan->updates);
+    }
+
     private function existingMaterial(
         string $id,
         int $typeId,
