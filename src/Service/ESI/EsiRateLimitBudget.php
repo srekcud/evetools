@@ -196,9 +196,9 @@ class EsiRateLimitBudget
     }
 
     /**
-     * @return list<array{group: string, remaining: int, limit: int, windowSeconds: int, observedAt: string, level: string}>
+     * @return list<array{group: string, remaining: int, limit: int, windowSeconds: int, observedAt: string, level: string}>|null
      */
-    public function snapshot(): array
+    public function snapshot(): ?array
     {
         $now = $this->clock->now()->getTimestamp();
 
@@ -226,7 +226,7 @@ class EsiRateLimitBudget
         } catch (\Throwable $e) {
             $this->logger->warning('ESI rate limit snapshot could not be read: {message}', ['message' => $e->getMessage()]);
 
-            return [];
+            return null;
         }
 
         usort($groupSnapshots, static fn (array $a, array $b): int => $a['remaining'] / $a['limit'] <=> $b['remaining'] / $b['limit']);
