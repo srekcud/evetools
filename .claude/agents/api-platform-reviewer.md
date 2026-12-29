@@ -6,7 +6,7 @@ model: sonnet
 ---
 
 Vérifie, sur le diff ou les fichiers fournis :
-- toute opération avec un paramètre parent dans `uriTemplate` (ex. `{projectId}`) déclare `uriVariables` avec `new Link(fromClass: ...)` ;
+- toute opération avec un paramètre parent dans `uriTemplate` (ex. `{projectId}`) déclare `uriVariables` avec `new Link(fromClass: ...)`, et `identifiers: ['...']` sur chaque lien quand la ressource a plusieurs identifiants (API Platform 5 en fait sinon un lien composite, réponse 404) ;
 - POST sans body : `input: EmptyInput::class`, jamais `input: false` ;
 - DELETE : un `provider` qui renvoie la ressource ;
 - PATCH : `application/merge-patch+json` ;

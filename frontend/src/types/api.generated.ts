@@ -8,7 +8,7 @@ export type paths = {
         };
         /**
          * Check if current user has admin access
-         * @description Retrieves a AdminStats resource.
+         * @description Check if current user has admin access
          */
         get: operations["api_adminaccess_get"];
         put?: never;
@@ -30,7 +30,7 @@ export type paths = {
         put?: never;
         /**
          * Check all active market price alerts
-         * @description Creates a AdminAction resource.
+         * @description Check all active market price alerts
          */
         post: operations["check_market_alerts"];
         delete?: never;
@@ -50,7 +50,7 @@ export type paths = {
         put?: never;
         /**
          * Clear application cache
-         * @description Creates a AdminAction resource.
+         * @description Clear application cache
          */
         post: operations["api_adminactionsclear-cache_post"];
         delete?: never;
@@ -70,7 +70,7 @@ export type paths = {
         put?: never;
         /**
          * Purge all failed messages
-         * @description Creates a AdminAction resource.
+         * @description Purge all failed messages
          */
         post: operations["api_adminactionspurge-failed_post"];
         delete?: never;
@@ -90,7 +90,7 @@ export type paths = {
         put?: never;
         /**
          * Purge market history older than 365 days
-         * @description Creates a AdminAction resource.
+         * @description Purge market history older than 365 days
          */
         post: operations["purge_market_history"];
         delete?: never;
@@ -110,7 +110,7 @@ export type paths = {
         put?: never;
         /**
          * Purge notifications older than 7 days
-         * @description Creates a AdminAction resource.
+         * @description Purge notifications older than 7 days
          */
         post: operations["purge_notifications"];
         delete?: never;
@@ -130,7 +130,7 @@ export type paths = {
         put?: never;
         /**
          * Retry failed messages
-         * @description Creates a AdminAction resource.
+         * @description Retry failed messages
          */
         post: operations["api_adminactionsretry-failed_post"];
         delete?: never;
@@ -150,7 +150,7 @@ export type paths = {
         put?: never;
         /**
          * Trigger the manual run of a tracked sync type
-         * @description Creates a AdminAction resource.
+         * @description Trigger the manual run of a tracked sync type
          */
         post: operations["trigger_sync"];
         delete?: never;
@@ -170,7 +170,7 @@ export type paths = {
         put?: never;
         /**
          * Trigger alert price refresh
-         * @description Creates a AdminAction resource.
+         * @description Trigger alert price refresh
          */
         post: operations["sync_alert_prices"];
         delete?: never;
@@ -190,7 +190,7 @@ export type paths = {
         put?: never;
         /**
          * Trigger Ansiblex sync
-         * @description Creates a AdminAction resource.
+         * @description Trigger Ansiblex sync
          */
         post: operations["sync_ansiblex"];
         delete?: never;
@@ -210,7 +210,7 @@ export type paths = {
         put?: never;
         /**
          * Trigger assets sync
-         * @description Creates a AdminAction resource.
+         * @description Trigger assets sync
          */
         post: operations["sync_assets"];
         delete?: never;
@@ -230,7 +230,7 @@ export type paths = {
         put?: never;
         /**
          * Trigger industry jobs sync
-         * @description Creates a AdminAction resource.
+         * @description Trigger industry jobs sync
          */
         post: operations["sync_industry"];
         delete?: never;
@@ -250,7 +250,7 @@ export type paths = {
         put?: never;
         /**
          * Trigger market sync (Jita + Structure)
-         * @description Creates a AdminAction resource.
+         * @description Trigger market sync (Jita + Structure)
          */
         post: operations["sync_market"];
         delete?: never;
@@ -270,7 +270,7 @@ export type paths = {
         put?: never;
         /**
          * Trigger mining ledger sync
-         * @description Creates a AdminAction resource.
+         * @description Trigger mining ledger sync
          */
         post: operations["sync_mining"];
         delete?: never;
@@ -290,7 +290,7 @@ export type paths = {
         put?: never;
         /**
          * Trigger Planetary Interaction sync
-         * @description Creates a AdminAction resource.
+         * @description Trigger Planetary Interaction sync
          */
         post: operations["sync_planetary"];
         delete?: never;
@@ -310,7 +310,7 @@ export type paths = {
         put?: never;
         /**
          * Trigger public contracts sync
-         * @description Creates a AdminAction resource.
+         * @description Trigger public contracts sync
          */
         post: operations["sync_public_contracts"];
         delete?: never;
@@ -330,7 +330,7 @@ export type paths = {
         put?: never;
         /**
          * Trigger PVE sync
-         * @description Creates a AdminAction resource.
+         * @description Trigger PVE sync
          */
         post: operations["sync_pve"];
         delete?: never;
@@ -350,7 +350,7 @@ export type paths = {
         put?: never;
         /**
          * Trigger wallet transactions sync
-         * @description Creates a AdminAction resource.
+         * @description Trigger wallet transactions sync
          */
         post: operations["sync_wallet"];
         delete?: never;
@@ -368,7 +368,7 @@ export type paths = {
         };
         /**
          * Get chart data for admin dashboard
-         * @description Retrieves a AdminChart resource.
+         * @description Get chart data for admin dashboard
          */
         get: operations["api_admincharts_get"];
         put?: never;
@@ -388,7 +388,7 @@ export type paths = {
         };
         /**
          * List the failed messages, optionally filtered by message class
-         * @description Retrieves a AdminFailedMessages resource.
+         * @description List the failed messages, optionally filtered by message class
          */
         get: operations["api_adminfailed-messages_get"];
         put?: never;
@@ -411,7 +411,7 @@ export type paths = {
         post?: never;
         /**
          * Remove a failed message without running it
-         * @description Removes the AdminFailedMessage resource.
+         * @description Remove a failed message without running it
          */
         delete: operations["api_adminfailed-messages_id_delete"];
         options?: never;
@@ -430,7 +430,7 @@ export type paths = {
         put?: never;
         /**
          * Send a failed message back to its original transport
-         * @description Creates a AdminFailedMessage resource.
+         * @description Send a failed message back to its original transport
          */
         post: operations["api_adminfailed-messages_idretry_post"];
         delete?: never;
@@ -450,7 +450,7 @@ export type paths = {
         put?: never;
         /**
          * Remove the failed messages of a message class without running them
-         * @description Creates a AdminFailedMessageClassAction resource.
+         * @description Remove the failed messages of a message class without running them
          */
         post: operations["api_adminfailed-messagesremove-class_post"];
         delete?: never;
@@ -470,7 +470,7 @@ export type paths = {
         put?: never;
         /**
          * Send the failed messages of a message class back to their original transport
-         * @description Creates a AdminFailedMessageClassAction resource.
+         * @description Send the failed messages of a message class back to their original transport
          */
         post: operations["api_adminfailed-messagesretry-class_post"];
         delete?: never;
@@ -488,7 +488,7 @@ export type paths = {
         };
         /**
          * Get queue status
-         * @description Retrieves a AdminQueue resource.
+         * @description Get queue status
          */
         get: operations["api_adminqueues_get"];
         put?: never;
@@ -508,7 +508,7 @@ export type paths = {
         };
         /**
          * Get the SDE cache usage
-         * @description Retrieves a SdeCacheUsage resource.
+         * @description Get the SDE cache usage
          */
         get: operations["api_adminsde-cache_get"];
         put?: never;
@@ -528,7 +528,7 @@ export type paths = {
         };
         /**
          * Get admin statistics
-         * @description Retrieves a AdminStats resource.
+         * @description Get admin statistics
          */
         get: operations["api_adminstats_get"];
         put?: never;
@@ -548,7 +548,7 @@ export type paths = {
         };
         /**
          * Get the admin global status
-         * @description Retrieves a AdminStatus resource.
+         * @description Get the admin global status
          */
         get: operations["api_adminstatus_get"];
         put?: never;
@@ -568,7 +568,7 @@ export type paths = {
         };
         /**
          * Search users by character name or EVE character id
-         * @description Retrieves the collection of AdminUserSearch resources.
+         * @description Search users by character name or EVE character id
          */
         get: operations["api_adminusers_get_collection"];
         put?: never;
@@ -588,7 +588,7 @@ export type paths = {
         };
         /**
          * Get the support sheet of a user
-         * @description Retrieves a AdminUserSheet resource.
+         * @description Get the support sheet of a user
          */
         get: operations["api_adminusers_userId_get"];
         put?: never;
@@ -610,7 +610,7 @@ export type paths = {
         put?: never;
         /**
          * Trigger a sync of one user
-         * @description Creates a AdminAction resource.
+         * @description Trigger a sync of one user
          */
         post: operations["trigger_user_sync"];
         delete?: never;
@@ -628,7 +628,7 @@ export type paths = {
         };
         /**
          * List user contracts with price comparison
-         * @description Retrieves a Contract resource.
+         * @description List user contracts with price comparison
          */
         get: operations["api_contracts_get"];
         put?: never;
@@ -648,7 +648,7 @@ export type paths = {
         };
         /**
          * List the data freshness of the global sync sources
-         * @description Retrieves the collection of DataFreshness resources.
+         * @description List the data freshness of the global sync sources
          */
         get: operations["api_data-freshness_get_collection"];
         put?: never;
@@ -668,7 +668,7 @@ export type paths = {
         };
         /**
          * List own escalations
-         * @description Retrieves the collection of Escalation resources.
+         * @description List own escalations
          */
         get: operations["api_escalations_get_collection"];
         put?: never;
@@ -706,7 +706,7 @@ export type paths = {
         head?: never;
         /**
          * Update an escalation
-         * @description Updates the Escalation resource.
+         * @description Update an escalation
          */
         patch: operations["api_escalations_id_patch"];
         trace?: never;
@@ -720,7 +720,7 @@ export type paths = {
         };
         /**
          * List corporation escalations
-         * @description Retrieves the collection of Escalation resources.
+         * @description List corporation escalations
          */
         get: operations["api_escalationscorp_get_collection"];
         put?: never;
@@ -740,7 +740,7 @@ export type paths = {
         };
         /**
          * List public escalations (no auth required)
-         * @description Retrieves the collection of Escalation resources.
+         * @description List public escalations (no auth required)
          */
         get: operations["api_escalationspublic_get_collection"];
         put?: never;
@@ -1012,7 +1012,7 @@ export type paths = {
         };
         /**
          * List the stock reserved, consumed or returned by my projects
-         * @description Retrieves the collection of FactoryProjectStock resources.
+         * @description List the stock reserved, consumed or returned by my projects
          */
         get: operations["api_industryfactoryproject-stock_get_collection"];
         put?: never;
@@ -1032,7 +1032,7 @@ export type paths = {
         };
         /**
          * List my stations for the Factory page
-         * @description Retrieves the collection of FactoryStation resources.
+         * @description List my stations for the Factory page
          */
         get: operations["api_industryfactorystations_get_collection"];
         put?: never;
@@ -2904,13 +2904,13 @@ export type paths = {
         };
         /**
          * List scanner favorites
-         * @description Retrieves the collection of ScannerFavorite resources.
+         * @description List scanner favorites
          */
         get: operations["api_industryscanner-favorites_get_collection"];
         put?: never;
         /**
          * Add scanner favorite
-         * @description Creates a ScannerFavorite resource.
+         * @description Add scanner favorite
          */
         post: operations["api_industryscanner-favorites_post"];
         delete?: never;
@@ -2928,14 +2928,14 @@ export type paths = {
         };
         /**
          * Get scanner favorite
-         * @description Retrieves a ScannerFavorite resource.
+         * @description Get scanner favorite
          */
         get: operations["api_industryscanner-favorites_typeId_get"];
         put?: never;
         post?: never;
         /**
          * Remove scanner favorite
-         * @description Removes the ScannerFavorite resource.
+         * @description Remove scanner favorite
          */
         delete: operations["api_industryscanner-favorites_typeId_delete"];
         options?: never;
@@ -2992,7 +2992,7 @@ export type paths = {
         };
         /**
          * Compare the sell markets of a type
-         * @description Retrieves a IndustrySellMarket resource.
+         * @description Compare the sell markets of a type
          */
         get: operations["api_industrysell-markets_typeId_get"];
         put?: never;
@@ -3036,13 +3036,13 @@ export type paths = {
         };
         /**
          * List my personal stock containers with their reading
-         * @description Retrieves the collection of PersonalStockContainer resources.
+         * @description List my personal stock containers with their reading
          */
         get: operations["api_industrysettingspersonal-stock-containers_get_collection"];
         put?: never;
         /**
          * Declare a corporation division container as personal stock; answers 404 when not visible, 422 when not a container, 409 when declared by another user or named like a project container
-         * @description Creates a PersonalStockContainer resource.
+         * @description Declare a corporation division container as personal stock; answers 404 when not visible, 422 when not a container, 409 when declared by another user or named like a project container
          */
         post: operations["api_industrysettingspersonal-stock-containers_post"];
         delete?: never;
@@ -3060,14 +3060,14 @@ export type paths = {
         };
         /**
          * Get a personal stock container (used for IRI resolution)
-         * @description Retrieves a PersonalStockContainer resource.
+         * @description Get a personal stock container (used for IRI resolution)
          */
         get: operations["api_industrysettingspersonal-stock-containers_id_get"];
         put?: never;
         post?: never;
         /**
          * Stop counting a container as personal stock
-         * @description Removes the PersonalStockContainer resource.
+         * @description Stop counting a container as personal stock
          */
         delete: operations["api_industrysettingspersonal-stock-containers_id_delete"];
         options?: never;
@@ -3424,7 +3424,7 @@ export type paths = {
         };
         /**
          * Ansiblex jump gates of the alliance of the main character
-         * @description Retrieves a IntelBridge resource.
+         * @description Ansiblex jump gates of the alliance of the main character
          */
         get: operations["api_intelbridges_get"];
         put?: never;
@@ -3444,7 +3444,7 @@ export type paths = {
         };
         /**
          * Solar systems and links around an origin system
-         * @description Retrieves a IntelMap resource.
+         * @description Solar systems and links around an origin system
          */
         get: operations["api_intelmap_get"];
         put?: never;
@@ -3464,7 +3464,7 @@ export type paths = {
         };
         /**
          * Identity, standing and zKillboard statistics of one pilot
-         * @description Retrieves a IntelPilotCard resource.
+         * @description Identity, standing and zKillboard statistics of one pilot
          */
         get: operations["api_intelpilotscard_get"];
         put?: never;
@@ -3484,7 +3484,7 @@ export type paths = {
         };
         /**
          * Danger score and standing of pilots from their public zKillboard statistics
-         * @description Retrieves a IntelPilotDanger resource.
+         * @description Danger score and standing of pilots from their public zKillboard statistics
          */
         get: operations["api_intelpilotsdanger_get"];
         put?: never;
@@ -3506,7 +3506,7 @@ export type paths = {
         put?: never;
         /**
          * Corporation and alliance of the pilots the EVE API recognises by name
-         * @description Creates a IntelPilotResolution resource.
+         * @description Corporation and alliance of the pilots the EVE API recognises by name
          */
         post: operations["api_intelpilotsresolve_post"];
         delete?: never;
@@ -3524,13 +3524,13 @@ export type paths = {
         };
         /**
          * Intel reports relayed to the corporation of the member during their lifetime
-         * @description Retrieves a IntelRelay resource.
+         * @description Intel reports relayed to the corporation of the member during their lifetime
          */
         get: operations["api_intelrelayreports_get"];
         put?: never;
         /**
          * Relay parsed intel reports to the corporation of the member
-         * @description Creates a IntelRelay resource.
+         * @description Relay parsed intel reports to the corporation of the member
          */
         post: operations["api_intelrelayreports_post"];
         delete?: never;
@@ -3548,7 +3548,7 @@ export type paths = {
         };
         /**
          * Shortest route between two solar systems and the shortest route that avoids some systems
-         * @description Retrieves a IntelRoute resource.
+         * @description Shortest route between two solar systems and the shortest route that avoids some systems
          */
         get: operations["api_intelroute_get"];
         put?: never;
@@ -3568,7 +3568,7 @@ export type paths = {
         };
         /**
          * Published ship names, for the chat log parser
-         * @description Retrieves a IntelShip resource.
+         * @description Published ship names, for the chat log parser
          */
         get: operations["api_intelships_get"];
         put?: never;
@@ -3588,7 +3588,7 @@ export type paths = {
         };
         /**
          * Every solar system id and name, for the chat log parser
-         * @description Retrieves a IntelSolarSystem resource.
+         * @description Every solar system id and name, for the chat log parser
          */
         get: operations["api_intelsolar-systems_get"];
         put?: never;
@@ -3608,7 +3608,7 @@ export type paths = {
         };
         /**
          * Ship, pod and NPC kills and jumps of the last hour for some solar systems
-         * @description Retrieves a IntelSystemStats resource.
+         * @description Ship, pod and NPC kills and jumps of the last hour for some solar systems
          */
         get: operations["api_intelsystem-stats_get"];
         put?: never;
@@ -3628,7 +3628,7 @@ export type paths = {
         };
         /**
          * Get combined ledger dashboard
-         * @description Retrieves a LedgerDashboard resource.
+         * @description Get combined ledger dashboard
          */
         get: operations["api_ledgerdashboard_get"];
         put?: never;
@@ -3648,7 +3648,7 @@ export type paths = {
         };
         /**
          * Get the industry revenue of the ledger
-         * @description Retrieves a LedgerIndustry resource.
+         * @description Get the industry revenue of the ledger
          */
         get: operations["api_ledgerindustry_get"];
         put?: never;
@@ -3668,7 +3668,7 @@ export type paths = {
         };
         /**
          * List mining entries
-         * @description Retrieves the collection of MiningEntry resources.
+         * @description List mining entries
          */
         get: operations["api_ledgerminingentries_get_collection"];
         put?: never;
@@ -3698,7 +3698,7 @@ export type paths = {
         head?: never;
         /**
          * Update mining entry usage
-         * @description Updates the MiningEntry resource.
+         * @description Update mining entry usage
          */
         patch: operations["api_ledgerminingentries_id_patch"];
         trace?: never;
@@ -3712,7 +3712,7 @@ export type paths = {
         };
         /**
          * Get mining statistics
-         * @description Retrieves a MiningStats resource.
+         * @description Get mining statistics
          */
         get: operations["api_ledgerminingstats_get"];
         put?: never;
@@ -3732,7 +3732,7 @@ export type paths = {
         };
         /**
          * Get mining statistics by ore type
-         * @description Retrieves a MiningStats resource.
+         * @description Get mining statistics by ore type
          */
         get: operations["api_ledgerminingstatsby-type_get"];
         put?: never;
@@ -3752,7 +3752,7 @@ export type paths = {
         };
         /**
          * Get daily mining statistics
-         * @description Retrieves a MiningStats resource.
+         * @description Get daily mining statistics
          */
         get: operations["api_ledgerminingstatsdaily_get"];
         put?: never;
@@ -3772,7 +3772,7 @@ export type paths = {
         };
         /**
          * Get mining revenue per usage with change, daily amounts and contributors
-         * @description Retrieves a MiningStats resource.
+         * @description Get mining revenue per usage with change, daily amounts and contributors
          */
         get: operations["api_ledgerminingstatsgrid_get"];
         put?: never;
@@ -3794,7 +3794,7 @@ export type paths = {
         put?: never;
         /**
          * Sync mining ledger from ESI
-         * @description Creates a MiningSync resource.
+         * @description Sync mining ledger from ESI
          */
         post: operations["api_ledgerminingsync_post"];
         delete?: never;
@@ -3812,7 +3812,7 @@ export type paths = {
         };
         /**
          * Get ledger settings
-         * @description Retrieves a LedgerSettings resource.
+         * @description Get ledger settings
          */
         get: operations["api_ledgersettings_get"];
         put?: never;
@@ -3822,7 +3822,7 @@ export type paths = {
         head?: never;
         /**
          * Update ledger settings
-         * @description Updates the LedgerSettings resource.
+         * @description Update ledger settings
          */
         patch: operations["api_ledgersettings_patch"];
         trace?: never;
@@ -3836,7 +3836,7 @@ export type paths = {
         };
         /**
          * Get combined daily ledger statistics (PVE + Mining)
-         * @description Retrieves a LedgerDashboard resource.
+         * @description Get combined daily ledger statistics (PVE + Mining)
          */
         get: operations["api_ledgerstatsdaily_get"];
         put?: never;
@@ -3856,7 +3856,7 @@ export type paths = {
         };
         /**
          * List alerts with current prices
-         * @description Retrieves the collection of MarketAlert resources.
+         * @description List alerts with current prices
          */
         get: operations["api_marketalerts_get_collection"];
         put?: never;
@@ -3880,7 +3880,7 @@ export type paths = {
         };
         /**
          * Get a single alert
-         * @description Retrieves a MarketAlert resource.
+         * @description Get a single alert
          */
         get: operations["api_marketalerts_id_get"];
         put?: never;
@@ -3894,7 +3894,7 @@ export type paths = {
         head?: never;
         /**
          * Update an alert threshold and direction, re-arming it when triggered
-         * @description Updates the MarketAlert resource.
+         * @description Update an alert threshold and direction, re-arming it when triggered
          */
         patch: operations["api_marketalerts_id_patch"];
         trace?: never;
@@ -3908,7 +3908,7 @@ export type paths = {
         };
         /**
          * List favorites with prices
-         * @description Retrieves the collection of MarketFavorite resources.
+         * @description List favorites with prices
          */
         get: operations["api_marketfavorites_get_collection"];
         put?: never;
@@ -3932,7 +3932,7 @@ export type paths = {
         };
         /**
          * Get a favorite (used for IRI resolution)
-         * @description Retrieves a MarketFavorite resource.
+         * @description Get a favorite (used for IRI resolution)
          */
         get: operations["api_marketfavorites_typeId_get"];
         put?: never;
@@ -3956,7 +3956,7 @@ export type paths = {
         };
         /**
          * List root market groups
-         * @description Retrieves the collection of MarketGroup resources.
+         * @description List root market groups
          */
         get: operations["api_marketgroups_get_collection"];
         put?: never;
@@ -3996,7 +3996,7 @@ export type paths = {
         };
         /**
          * Get full market detail for an item
-         * @description Retrieves a MarketTypeDetail resource.
+         * @description Get full market detail for an item
          */
         get: operations["api_markettypes_typeId_get"];
         put?: never;
@@ -4016,7 +4016,7 @@ export type paths = {
         };
         /**
          * Get price history for an item
-         * @description Retrieves a MarketHistory resource.
+         * @description Get price history for an item
          */
         get: operations["api_markettypes_typeIdhistory_get"];
         put?: never;
@@ -4180,13 +4180,13 @@ export type paths = {
         };
         /**
          * List the acknowledged bridge to-do lines
-         * @description Retrieves the collection of BridgeAcknowledgement resources.
+         * @description List the acknowledged bridge to-do lines
          */
         get: operations["api_mebridgeacknowledgements_get_collection"];
         put?: never;
         /**
          * Acknowledge a bridge to-do line at its current count
-         * @description Creates a BridgeAcknowledgement resource.
+         * @description Acknowledge a bridge to-do line at its current count
          */
         post: operations["api_mebridgeacknowledgements_post"];
         delete?: never;
@@ -4204,14 +4204,14 @@ export type paths = {
         };
         /**
          * Get an acknowledgement (used for IRI resolution)
-         * @description Retrieves a BridgeAcknowledgement resource.
+         * @description Get an acknowledgement (used for IRI resolution)
          */
         get: operations["api_mebridgeacknowledgements_itemKey_get"];
         put?: never;
         post?: never;
         /**
          * Remove an acknowledgement
-         * @description Removes the BridgeAcknowledgement resource.
+         * @description Remove an acknowledgement
          */
         delete: operations["api_mebridgeacknowledgements_itemKey_delete"];
         options?: never;
@@ -4268,7 +4268,7 @@ export type paths = {
         };
         /**
          * Get what changed in a character inventory since the previous sync
-         * @description Retrieves a CharacterAssetChanges resource.
+         * @description Get what changed in a character inventory since the previous sync
          */
         get: operations["api_mecharacters_characterIdassetschanges_get"];
         put?: never;
@@ -4288,7 +4288,7 @@ export type paths = {
         };
         /**
          * List the direct contents of a character asset container
-         * @description Retrieves a CharacterAssetContainerContents resource.
+         * @description List the direct contents of a character asset container
          */
         get: operations["api_mecharacters_characterIdassetscontainers_itemId_get"];
         put?: never;
@@ -4308,7 +4308,7 @@ export type paths = {
         };
         /**
          * Summarize character assets by location
-         * @description Retrieves a CharacterAssetLocations resource.
+         * @description Summarize character assets by location
          */
         get: operations["api_mecharacters_characterIdassetslocations_get"];
         put?: never;
@@ -4328,7 +4328,7 @@ export type paths = {
         };
         /**
          * List the root items of a character asset location
-         * @description Retrieves a CharacterAssetLocationContents resource.
+         * @description List the root items of a character asset location
          */
         get: operations["api_mecharacters_characterIdassetslocations_locationId_get"];
         put?: never;
@@ -4368,7 +4368,7 @@ export type paths = {
         };
         /**
          * Search character assets
-         * @description Retrieves a CharacterAssetSearch resource.
+         * @description Search character assets
          */
         get: operations["api_mecharacters_characterIdassetssearch_get"];
         put?: never;
@@ -4508,7 +4508,7 @@ export type paths = {
         };
         /**
          * Get what changed in the visible corporation divisions since the previous sync
-         * @description Retrieves a CorporationAssetChanges resource.
+         * @description Get what changed in the visible corporation divisions since the previous sync
          */
         get: operations["api_mecorporationassetschanges_get"];
         put?: never;
@@ -4528,7 +4528,7 @@ export type paths = {
         };
         /**
          * List the direct contents of a corporation asset container
-         * @description Retrieves a CorporationAssetContainerContents resource.
+         * @description List the direct contents of a corporation asset container
          */
         get: operations["api_mecorporationassetscontainers_itemId_get"];
         put?: never;
@@ -4548,7 +4548,7 @@ export type paths = {
         };
         /**
          * Summarize corporation assets by location
-         * @description Retrieves a CorporationAssetLocations resource.
+         * @description Summarize corporation assets by location
          */
         get: operations["api_mecorporationassetslocations_get"];
         put?: never;
@@ -4568,7 +4568,7 @@ export type paths = {
         };
         /**
          * List the root items of a corporation asset location
-         * @description Retrieves a CorporationAssetLocationContents resource.
+         * @description List the root items of a corporation asset location
          */
         get: operations["api_mecorporationassetslocations_locationId_get"];
         put?: never;
@@ -4608,7 +4608,7 @@ export type paths = {
         };
         /**
          * Search corporation assets
-         * @description Retrieves a CorporationAssetSearch resource.
+         * @description Search corporation assets
          */
         get: operations["api_mecorporationassetssearch_get"];
         put?: never;
@@ -4652,18 +4652,18 @@ export type paths = {
         };
         /**
          * Tell whether a Discord webhook is configured
-         * @description Retrieves a DiscordWebhook resource.
+         * @description Tell whether a Discord webhook is configured
          */
         get: operations["api_mediscord-webhook_get"];
         /**
          * Register or replace the Discord webhook
-         * @description Replaces the DiscordWebhook resource.
+         * @description Register or replace the Discord webhook
          */
         put: operations["api_mediscord-webhook_put"];
         post?: never;
         /**
          * Remove the Discord webhook
-         * @description Removes the DiscordWebhook resource.
+         * @description Remove the Discord webhook
          */
         delete: operations["api_mediscord-webhook_delete"];
         options?: never;
@@ -4682,7 +4682,7 @@ export type paths = {
         put?: never;
         /**
          * Send a test message to the Discord webhook
-         * @description Creates a DiscordWebhook resource.
+         * @description Send a test message to the Discord webhook
          */
         post: operations["api_mediscord-webhooktest_post"];
         delete?: never;
@@ -4720,12 +4720,12 @@ export type paths = {
         };
         /**
          * Get notification preferences
-         * @description Retrieves a NotificationPreferences resource.
+         * @description Get notification preferences
          */
         get: operations["api_menotification-preferences_get"];
         /**
          * Save notification preferences
-         * @description Replaces the NotificationPreferences resource.
+         * @description Save notification preferences
          */
         put: operations["api_menotification-preferences_put"];
         post?: never;
@@ -4744,7 +4744,7 @@ export type paths = {
         };
         /**
          * List notifications (paginated)
-         * @description Retrieves the collection of Notification resources.
+         * @description List notifications (paginated)
          */
         get: operations["api_menotifications_get_collection"];
         put?: never;
@@ -4767,7 +4767,7 @@ export type paths = {
         post?: never;
         /**
          * Delete a notification
-         * @description Removes the Notification resource.
+         * @description Delete a notification
          */
         delete: operations["api_menotifications_id_delete"];
         options?: never;
@@ -4790,7 +4790,7 @@ export type paths = {
         head?: never;
         /**
          * Mark a notification as read
-         * @description Updates the Notification resource.
+         * @description Mark a notification as read
          */
         patch: operations["api_menotifications_idread_patch"];
         trace?: never;
@@ -4806,7 +4806,7 @@ export type paths = {
         put?: never;
         /**
          * Delete all read notifications
-         * @description Creates a Notification resource.
+         * @description Delete all read notifications
          */
         post: operations["api_menotificationsclear-read_post"];
         delete?: never;
@@ -4826,7 +4826,7 @@ export type paths = {
         put?: never;
         /**
          * Mark all notifications as read
-         * @description Creates a Notification resource.
+         * @description Mark all notifications as read
          */
         post: operations["api_menotificationsread-all_post"];
         delete?: never;
@@ -4844,7 +4844,7 @@ export type paths = {
         };
         /**
          * Get unread notifications count
-         * @description Retrieves a NotificationUnreadCount resource.
+         * @description Get unread notifications count
          */
         get: operations["api_menotificationsunread-count_get"];
         put?: never;
@@ -4944,13 +4944,13 @@ export type paths = {
         };
         /**
          * List pinned containers
-         * @description Retrieves the collection of PinnedContainer resources.
+         * @description List pinned containers
          */
         get: operations["api_mepinned-containers_get_collection"];
         put?: never;
         /**
          * Pin a corporation container
-         * @description Creates a PinnedContainer resource.
+         * @description Pin a corporation container
          */
         post: operations["api_mepinned-containers_post"];
         delete?: never;
@@ -4968,14 +4968,14 @@ export type paths = {
         };
         /**
          * Get a pinned container (used for IRI resolution)
-         * @description Retrieves a PinnedContainer resource.
+         * @description Get a pinned container (used for IRI resolution)
          */
         get: operations["api_mepinned-containers_id_get"];
         put?: never;
         post?: never;
         /**
          * Unpin a container; a container pinned by an active project answers 409
-         * @description Removes the PinnedContainer resource.
+         * @description Unpin a container; a container pinned by an active project answers 409
          */
         delete: operations["api_mepinned-containers_id_delete"];
         options?: never;
@@ -4994,12 +4994,12 @@ export type paths = {
         put?: never;
         /**
          * Register a push subscription
-         * @description Creates a PushSubscription resource.
+         * @description Register a push subscription
          */
         post: operations["api_mepush-subscription_post"];
         /**
          * Unregister all push subscriptions
-         * @description Removes the PushSubscription resource.
+         * @description Unregister all push subscriptions
          */
         delete: operations["api_mepush-subscription_delete"];
         options?: never;
@@ -5016,7 +5016,7 @@ export type paths = {
         };
         /**
          * Get user settings
-         * @description Retrieves a UserSettings resource.
+         * @description Get user settings
          */
         get: operations["api_mesettings_get"];
         put?: never;
@@ -5026,7 +5026,7 @@ export type paths = {
         head?: never;
         /**
          * Update user settings
-         * @description Updates the UserSettings resource.
+         * @description Update user settings
          */
         patch: operations["api_mesettings_patch"];
         trace?: never;
@@ -5120,7 +5120,7 @@ export type paths = {
         };
         /**
          * List the boost ships with their compressors
-         * @description Retrieves the collection of MiningBoostShip resources.
+         * @description List the boost ships with their compressors
          */
         get: operations["api_mining-boost-ships_get_collection"];
         put?: never;
@@ -5598,7 +5598,7 @@ export type paths = {
         put?: never;
         /**
          * Close the active sites of a mining operation and open the next one
-         * @description Creates a MiningSite resource.
+         * @description Close the active sites of a mining operation and open the next one
          */
         post: operations["api_mining-operations_operationIdnext-site_post"];
         delete?: never;
@@ -5844,13 +5844,13 @@ export type paths = {
         };
         /**
          * List my mining sites
-         * @description Retrieves the collection of MiningSite resources.
+         * @description List my mining sites
          */
         get: operations["api_mining-sites_get_collection"];
         put?: never;
         /**
          * Create a mining site
-         * @description Creates a MiningSite resource.
+         * @description Create a mining site
          */
         post: operations["api_mining-sites_post"];
         delete?: never;
@@ -5868,7 +5868,7 @@ export type paths = {
         };
         /**
          * Get a mining site
-         * @description Retrieves a MiningSite resource.
+         * @description Get a mining site
          */
         get: operations["api_mining-sites_id_get"];
         put?: never;
@@ -5890,7 +5890,7 @@ export type paths = {
         put?: never;
         /**
          * Close a mining site
-         * @description Creates a MiningSite resource.
+         * @description Close a mining site
          */
         post: operations["api_mining-sites_idclose_post"];
         delete?: never;
@@ -5908,13 +5908,13 @@ export type paths = {
         };
         /**
          * List the scans of a mining site
-         * @description Retrieves the collection of MiningSiteScan resources.
+         * @description List the scans of a mining site
          */
         get: operations["api_mining-sites_siteIdscans_get_collection"];
         put?: never;
         /**
          * Record a scan of a mining site
-         * @description Creates a MiningSiteScan resource.
+         * @description Record a scan of a mining site
          */
         post: operations["api_mining-sites_siteIdscans_post"];
         delete?: never;
@@ -5932,14 +5932,14 @@ export type paths = {
         };
         /**
          * Get a scan of a mining site
-         * @description Retrieves a MiningSiteScan resource.
+         * @description Get a scan of a mining site
          */
         get: operations["api_mining-sites_siteIdscans_id_get"];
         put?: never;
         post?: never;
         /**
          * Hide a scan of a mining site from the estimates to come
-         * @description Removes the MiningSiteScan resource.
+         * @description Hide a scan of a mining site from the estimates to come
          */
         delete: operations["api_mining-sites_siteIdscans_id_delete"];
         options?: never;
@@ -5996,7 +5996,7 @@ export type paths = {
         };
         /**
          * Read the corporation role access of the user for a feature
-         * @description Retrieves a CorporationRoleAccess resource.
+         * @description Read the corporation role access of the user for a feature
          */
         get: operations["api_miningcorporation-role-access_corporationId_get"];
         put?: never;
@@ -6018,7 +6018,7 @@ export type paths = {
         put?: never;
         /**
          * Read the roles again, forgetting the remembered holder, and answer the fresh access
-         * @description Creates a CorporationRoleAccess resource.
+         * @description Read the roles again, forgetting the remembered holder, and answer the fresh access
          */
         post: operations["api_miningcorporation-role-access_corporationIdrecheck_post"];
         delete?: never;
@@ -6096,7 +6096,7 @@ export type paths = {
         };
         /**
          * Get the moon tax settings and the sync access of a corporation
-         * @description Retrieves a MoonTaxCorporation resource.
+         * @description Get the moon tax settings and the sync access of a corporation
          */
         get: operations["api_miningmoon-tax_corporationId_get"];
         put?: never;
@@ -6116,7 +6116,7 @@ export type paths = {
         };
         /**
          * List the miners of a moon chunk with their estimated tax
-         * @description Retrieves a MoonTaxChunkMiners resource.
+         * @description List the miners of a moon chunk with their estimated tax
          */
         get: operations["api_miningmoon-tax_corporationIdchunks_idminers_get"];
         put?: never;
@@ -6136,7 +6136,7 @@ export type paths = {
         };
         /**
          * List the recent donations of a corporation
-         * @description Retrieves the collection of MoonTaxDonationEntry resources.
+         * @description List the recent donations of a corporation
          */
         get: operations["api_miningmoon-tax_corporationIddonations_get_collection"];
         put?: never;
@@ -6158,7 +6158,7 @@ export type paths = {
         put?: never;
         /**
          * Attribute a donation to a miner
-         * @description Creates a MoonTaxDonation resource.
+         * @description Attribute a donation to a miner
          */
         post: operations["api_miningmoon-tax_corporationIddonations_journalIdattribute_post"];
         delete?: never;
@@ -6177,7 +6177,7 @@ export type paths = {
         get?: never;
         /**
          * Set the moon tax of a refinery
-         * @description Replaces the MoonTaxRefinery resource.
+         * @description Set the moon tax of a refinery
          */
         put: operations["api_miningmoon-tax_corporationIdrefineries_structureId_put"];
         post?: never;
@@ -6196,7 +6196,7 @@ export type paths = {
         };
         /**
          * List the moon tax statements of a corporation
-         * @description Retrieves the collection of MoonTaxStatement resources.
+         * @description List the moon tax statements of a corporation
          */
         get: operations["api_miningmoon-tax_corporationIdstatements_get_collection"];
         put?: never;
@@ -6218,7 +6218,7 @@ export type paths = {
         put?: never;
         /**
          * Cancel a moon tax statement
-         * @description Creates a MoonTaxStatement resource.
+         * @description Cancel a moon tax statement
          */
         post: operations["api_miningmoon-tax_corporationIdstatements_idcancel_post"];
         delete?: never;
@@ -6238,7 +6238,7 @@ export type paths = {
         put?: never;
         /**
          * Mark a moon tax statement as paid
-         * @description Creates a MoonTaxStatement resource.
+         * @description Mark a moon tax statement as paid
          */
         post: operations["api_miningmoon-tax_corporationIdstatements_idmark-paid_post"];
         delete?: never;
@@ -6258,7 +6258,7 @@ export type paths = {
         put?: never;
         /**
          * Trigger the moon tax sync of a corporation
-         * @description Creates a MoonTaxSync resource.
+         * @description Trigger the moon tax sync of a corporation
          */
         post: operations["api_miningmoon-tax_corporationIdsync_post"];
         delete?: never;
@@ -6276,7 +6276,7 @@ export type paths = {
         };
         /**
          * List my moon tax statements, with the period in progress as provisional
-         * @description Retrieves the collection of MoonTaxMine resources.
+         * @description List my moon tax statements, with the period in progress as provisional
          */
         get: operations["api_miningmoon-taxmine_get_collection"];
         put?: never;
@@ -6404,7 +6404,7 @@ export type paths = {
         };
         /**
          * List all PI colonies
-         * @description Retrieves the collection of PlanetaryColony resources.
+         * @description List all PI colonies
          */
         get: operations["api_planetary_get_collection"];
         put?: never;
@@ -6444,7 +6444,7 @@ export type paths = {
         };
         /**
          * Get PI input needs per colony, launchpad and user
-         * @description Retrieves a PlanetaryInputNeeds resource.
+         * @description Get PI input needs per colony, launchpad and user
          */
         get: operations["api_planetaryinput-needs_get"];
         put?: never;
@@ -6464,7 +6464,7 @@ export type paths = {
         };
         /**
          * List the public colony layouts, most recently published first
-         * @description Retrieves the collection of PlanetaryColonyLayoutLibrary resources.
+         * @description List the public colony layouts, most recently published first
          */
         get: operations["api_planetarylayout-library_get_collection"];
         put?: never;
@@ -6484,13 +6484,13 @@ export type paths = {
         };
         /**
          * List the colony layouts of the connected user
-         * @description Retrieves the collection of PlanetaryColonyLayout resources.
+         * @description List the colony layouts of the connected user
          */
         get: operations["api_planetarylayouts_get_collection"];
         put?: never;
         /**
          * Import a game template as a colony layout
-         * @description Creates a PlanetaryColonyLayout resource.
+         * @description Import a game template as a colony layout
          */
         post: operations["api_planetarylayouts_post"];
         delete?: never;
@@ -6508,21 +6508,21 @@ export type paths = {
         };
         /**
          * Get a colony layout of the connected user
-         * @description Retrieves a PlanetaryColonyLayout resource.
+         * @description Get a colony layout of the connected user
          */
         get: operations["api_planetarylayouts_id_get"];
         put?: never;
         post?: never;
         /**
          * Delete a colony layout
-         * @description Removes the PlanetaryColonyLayout resource.
+         * @description Delete a colony layout
          */
         delete: operations["api_planetarylayouts_id_delete"];
         options?: never;
         head?: never;
         /**
          * Rename and publish or unpublish a colony layout
-         * @description Updates the PlanetaryColonyLayout resource.
+         * @description Rename and publish or unpublish a colony layout
          */
         patch: operations["api_planetarylayouts_id_patch"];
         trace?: never;
@@ -6536,7 +6536,7 @@ export type paths = {
         };
         /**
          * Get the paid price of every PI input type from the wallet purchases
-         * @description Retrieves a PlanetaryPaidPrice resource.
+         * @description Get the paid price of every PI input type from the wallet purchases
          */
         get: operations["api_planetarypaid-prices_get"];
         put?: never;
@@ -6556,7 +6556,7 @@ export type paths = {
         };
         /**
          * Get PI storage stock and pending outputs per colony
-         * @description Retrieves a PlanetaryPendingStock resource.
+         * @description Get PI storage stock and pending outputs per colony
          */
         get: operations["api_planetarypending-stock_get"];
         put?: never;
@@ -6576,7 +6576,7 @@ export type paths = {
         };
         /**
          * Get the PI recipes from the SDE with the types and Jita prices they involve
-         * @description Retrieves a PlanetaryPlanner resource.
+         * @description Get the PI recipes from the SDE with the types and Jita prices they involve
          */
         get: operations["api_planetaryplanner_get"];
         put?: never;
@@ -6596,7 +6596,7 @@ export type paths = {
         };
         /**
          * Get the planets used, slots and extraction yields of the connected user
-         * @description Retrieves a PlanetaryPlannerAccount resource.
+         * @description Get the planets used, slots and extraction yields of the connected user
          */
         get: operations["api_planetaryplanneraccount_get"];
         put?: never;
@@ -6616,7 +6616,7 @@ export type paths = {
         };
         /**
          * Get the 30-day volume, average price and price trend of the P2 to P4 products
-         * @description Retrieves a PlanetaryPlannerMarket resource.
+         * @description Get the 30-day volume, average price and price trend of the P2 to P4 products
          */
         get: operations["api_planetaryplannermarket_get"];
         put?: never;
@@ -6636,7 +6636,7 @@ export type paths = {
         };
         /**
          * Get PI production breakdown by tier
-         * @description Retrieves a PlanetaryProduction resource.
+         * @description Get PI production breakdown by tier
          */
         get: operations["api_planetaryproduction_get"];
         put?: never;
@@ -6656,7 +6656,7 @@ export type paths = {
         };
         /**
          * Get the PI production profit per day by product
-         * @description Retrieves a PlanetaryProductionProfit resource.
+         * @description Get the PI production profit per day by product
          */
         get: operations["api_planetaryproduction-profit_get"];
         put?: never;
@@ -6676,7 +6676,7 @@ export type paths = {
         };
         /**
          * Get the PI products asked by the industry projects of the connected user
-         * @description Retrieves a PlanetaryProjectNeeds resource.
+         * @description Get the PI products asked by the industry projects of the connected user
          */
         get: operations["api_planetaryproject-needs_get"];
         put?: never;
@@ -6696,7 +6696,7 @@ export type paths = {
         };
         /**
          * Get realised PI revenue by tier and the production estimate
-         * @description Retrieves a PlanetaryRevenue resource.
+         * @description Get realised PI revenue by tier and the production estimate
          */
         get: operations["api_planetaryrevenue_get"];
         put?: never;
@@ -6716,7 +6716,7 @@ export type paths = {
         };
         /**
          * Get the planetary settings of the connected user
-         * @description Retrieves a PlanetarySettings resource.
+         * @description Get the planetary settings of the connected user
          */
         get: operations["api_planetarysettings_get"];
         put?: never;
@@ -6726,7 +6726,7 @@ export type paths = {
         head?: never;
         /**
          * Update the planetary settings of the connected user
-         * @description Updates the PlanetarySettings resource.
+         * @description Update the planetary settings of the connected user
          */
         patch: operations["api_planetarysettings_patch"];
         trace?: never;
@@ -6740,7 +6740,7 @@ export type paths = {
         };
         /**
          * List the candidate planetary home locations of the connected user
-         * @description Retrieves a PlanetaryHomeLocation resource.
+         * @description List the candidate planetary home locations of the connected user
          */
         get: operations["api_planetarysettingslocations_get"];
         put?: never;
@@ -6760,7 +6760,7 @@ export type paths = {
         };
         /**
          * Get the colony slots used and available per character and in total
-         * @description Retrieves a PlanetarySlots resource.
+         * @description Get the colony slots used and available per character and in total
          */
         get: operations["api_planetaryslots_get"];
         put?: never;
@@ -6780,7 +6780,7 @@ export type paths = {
         };
         /**
          * Get PI statistics and KPIs
-         * @description Retrieves a PlanetaryStats resource.
+         * @description Get PI statistics and KPIs
          */
         get: operations["api_planetarystats_get"];
         put?: never;
@@ -6800,7 +6800,7 @@ export type paths = {
         };
         /**
          * Get the PI input coverage and the purchases to make
-         * @description Retrieves a PlanetaryStock resource.
+         * @description Get the PI input coverage and the purchases to make
          */
         get: operations["api_planetarystock_get"];
         put?: never;
@@ -6820,7 +6820,7 @@ export type paths = {
         };
         /**
          * Get the price grid and the signals of the PI inputs
-         * @description Retrieves a PlanetaryStockPrice resource.
+         * @description Get the price grid and the signals of the PI inputs
          */
         get: operations["api_planetarystock-prices_get"];
         put?: never;
@@ -6840,7 +6840,7 @@ export type paths = {
         };
         /**
          * Get the stock of each character at the home location
-         * @description Retrieves a PlanetarySupplyHolders resource.
+         * @description Get the stock of each character at the home location
          */
         get: operations["api_planetarysupply-holders_get"];
         put?: never;
@@ -6862,7 +6862,7 @@ export type paths = {
         put?: never;
         /**
          * Sync planetary colonies from ESI
-         * @description Creates a PlanetaryColony resource.
+         * @description Sync planetary colonies from ESI
          */
         post: operations["api_planetarysync_post"];
         delete?: never;
@@ -6880,13 +6880,13 @@ export type paths = {
         };
         /**
          * List the saved PI plan templates of the connected user
-         * @description Retrieves the collection of PlanetaryPlanTemplate resources.
+         * @description List the saved PI plan templates of the connected user
          */
         get: operations["api_planetarytemplates_get_collection"];
         put?: never;
         /**
          * Save the current PI plan as a template
-         * @description Creates a PlanetaryPlanTemplate resource.
+         * @description Save the current PI plan as a template
          */
         post: operations["api_planetarytemplates_post"];
         delete?: never;
@@ -6904,21 +6904,21 @@ export type paths = {
         };
         /**
          * Get a saved PI plan template (used for IRI resolution)
-         * @description Retrieves a PlanetaryPlanTemplate resource.
+         * @description Get a saved PI plan template (used for IRI resolution)
          */
         get: operations["api_planetarytemplates_id_get"];
         put?: never;
         post?: never;
         /**
          * Delete a saved PI plan template
-         * @description Removes the PlanetaryPlanTemplate resource.
+         * @description Delete a saved PI plan template
          */
         delete: operations["api_planetarytemplates_id_delete"];
         options?: never;
         head?: never;
         /**
          * Follow or stop following a saved PI plan template
-         * @description Updates the PlanetaryPlanTemplate resource.
+         * @description Follow or stop following a saved PI plan template
          */
         patch: operations["api_planetarytemplates_id_patch"];
         trace?: never;
@@ -6932,13 +6932,13 @@ export type paths = {
         };
         /**
          * List PVE expenses
-         * @description Retrieves the collection of PveExpense resources.
+         * @description List PVE expenses
          */
         get: operations["api_pveexpenses_get_collection"];
         put?: never;
         /**
          * Create a PVE expense
-         * @description Creates a PveExpense resource.
+         * @description Create a PVE expense
          */
         post: operations["api_pveexpenses_post"];
         delete?: never;
@@ -6959,7 +6959,7 @@ export type paths = {
         post?: never;
         /**
          * Delete a PVE expense
-         * @description Removes the PveExpense resource.
+         * @description Delete a PVE expense
          */
         delete: operations["api_pveexpenses_id_delete"];
         options?: never;
@@ -6978,7 +6978,7 @@ export type paths = {
         put?: never;
         /**
          * Import scanned expenses
-         * @description Creates a PveExpense resource.
+         * @description Import scanned expenses
          */
         post: operations["api_pveimport-expenses_post"];
         delete?: never;
@@ -6998,7 +6998,7 @@ export type paths = {
         put?: never;
         /**
          * Import scanned loot contracts
-         * @description Creates a PveLootSale resource.
+         * @description Import scanned loot contracts
          */
         post: operations["api_pveimport-loot-contracts_post"];
         delete?: never;
@@ -7018,7 +7018,7 @@ export type paths = {
         put?: never;
         /**
          * Import scanned loot sales
-         * @description Creates a PveLootSale resource.
+         * @description Import scanned loot sales
          */
         post: operations["api_pveimport-loot-sales_post"];
         delete?: never;
@@ -7036,7 +7036,7 @@ export type paths = {
         };
         /**
          * Get PVE income data
-         * @description Retrieves a PveIncome resource.
+         * @description Get PVE income data
          */
         get: operations["api_pveincome_get"];
         put?: never;
@@ -7056,13 +7056,13 @@ export type paths = {
         };
         /**
          * List loot sales
-         * @description Retrieves the collection of PveLootSale resources.
+         * @description List loot sales
          */
         get: operations["api_pveloot-sales_get_collection"];
         put?: never;
         /**
          * Create a loot sale
-         * @description Creates a PveLootSale resource.
+         * @description Create a loot sale
          */
         post: operations["api_pveloot-sales_post"];
         delete?: never;
@@ -7083,7 +7083,7 @@ export type paths = {
         post?: never;
         /**
          * Delete a loot sale
-         * @description Removes the PveLootSale resource.
+         * @description Delete a loot sale
          */
         delete: operations["api_pveloot-sales_id_delete"];
         options?: never;
@@ -7102,7 +7102,7 @@ export type paths = {
         put?: never;
         /**
          * Scan contracts for expenses
-         * @description Creates a PveScanResult resource.
+         * @description Scan contracts for expenses
          */
         post: operations["api_pvescan-contracts_post"];
         delete?: never;
@@ -7122,7 +7122,7 @@ export type paths = {
         put?: never;
         /**
          * Scan for loot contracts
-         * @description Creates a PveScanResult resource.
+         * @description Scan for loot contracts
          */
         post: operations["api_pvescan-loot-contracts_post"];
         delete?: never;
@@ -7142,7 +7142,7 @@ export type paths = {
         put?: never;
         /**
          * Scan for loot sales
-         * @description Creates a PveScanResult resource.
+         * @description Scan for loot sales
          */
         post: operations["api_pvescan-loot-sales_post"];
         delete?: never;
@@ -7160,7 +7160,7 @@ export type paths = {
         };
         /**
          * Search for item types by name
-         * @description Retrieves the collection of PveTypeSearch resources.
+         * @description Search for item types by name
          */
         get: operations["api_pvesearch-types_get_collection"];
         put?: never;
@@ -7180,7 +7180,7 @@ export type paths = {
         };
         /**
          * Get PVE settings
-         * @description Retrieves a PveSettings resource.
+         * @description Get PVE settings
          */
         get: operations["api_pvesettings_get"];
         put?: never;
@@ -7202,7 +7202,7 @@ export type paths = {
         put?: never;
         /**
          * Add ammo type to settings
-         * @description Creates a PveAmmoType resource.
+         * @description Add ammo type to settings
          */
         post: operations["api_pvesettingsammo_post"];
         delete?: never;
@@ -7223,7 +7223,7 @@ export type paths = {
         post?: never;
         /**
          * Remove ammo type from settings
-         * @description Removes the PveAmmoType resource.
+         * @description Remove ammo type from settings
          */
         delete: operations["api_pvesettingsammo_id_delete"];
         options?: never;
@@ -7242,7 +7242,7 @@ export type paths = {
         put?: never;
         /**
          * Add loot type to settings
-         * @description Creates a PveLootType resource.
+         * @description Add loot type to settings
          */
         post: operations["api_pvesettingsloot_post"];
         delete?: never;
@@ -7263,7 +7263,7 @@ export type paths = {
         post?: never;
         /**
          * Remove loot type from settings
-         * @description Removes the PveLootType resource.
+         * @description Remove loot type from settings
          */
         delete: operations["api_pvesettingsloot_id_delete"];
         options?: never;
@@ -7282,7 +7282,7 @@ export type paths = {
         put?: never;
         /**
          * Reset declined contracts/transactions
-         * @description Creates a PveSettings resource.
+         * @description Reset declined contracts/transactions
          */
         post: operations["api_pvesettingsreset-declined_post"];
         delete?: never;
@@ -7300,7 +7300,7 @@ export type paths = {
         };
         /**
          * Get PVE statistics
-         * @description Retrieves a PveStats resource.
+         * @description Get PVE statistics
          */
         get: operations["api_pvestats_get"];
         put?: never;
@@ -7320,7 +7320,7 @@ export type paths = {
         };
         /**
          * Get daily PVE statistics
-         * @description Retrieves a PveStats resource.
+         * @description Get daily PVE statistics
          */
         get: operations["api_pvestatsdaily_get"];
         put?: never;
@@ -7340,7 +7340,7 @@ export type paths = {
         };
         /**
          * Get PVE revenue per source with change, daily amounts and contributors
-         * @description Retrieves a PveStats resource.
+         * @description Get PVE revenue per source with change, daily amounts and contributors
          */
         get: operations["api_pvestatsgrid_get"];
         put?: never;
@@ -7362,7 +7362,7 @@ export type paths = {
         put?: never;
         /**
          * Sync PVE data from ESI
-         * @description Creates a PveSync resource.
+         * @description Sync PVE data from ESI
          */
         post: operations["api_pvesync_post"];
         delete?: never;
@@ -7422,7 +7422,7 @@ export type paths = {
         put?: never;
         /**
          * Parse a shopping list and get prices
-         * @description Creates a ShoppingListParseResult resource.
+         * @description Parse a shopping list and get prices
          */
         post: operations["api_shopping-listparse_post"];
         delete?: never;
@@ -7440,7 +7440,7 @@ export type paths = {
         };
         /**
          * Search for structures by name
-         * @description Retrieves a ShoppingListStructureSearch resource.
+         * @description Search for structures by name
          */
         get: operations["api_shopping-listsearch-structures_get"];
         put?: never;
@@ -7502,7 +7502,7 @@ export type paths = {
         put?: never;
         /**
          * Sync structure market data
-         * @description Creates a ShoppingListSyncMarket resource.
+         * @description Sync structure market data
          */
         post: operations["api_shopping-listsync-structure-market_post"];
         delete?: never;
@@ -7545,29 +7545,47 @@ export type components = {
             /** @default  */
             type: string;
         };
+        AdminCharacterDto: {
+            characterName?: string | null;
+            eveCharacterId?: number;
+            hasUser?: boolean;
+        };
+        "AdminCharacterDto.jsonld": {
+            characterName?: string | null;
+            eveCharacterId?: number;
+            hasUser?: boolean;
+        };
         AdminCharactersDto: {
-            characters?: (string | null)[];
+            characters?: components["schemas"]["AdminCharacterDto"][];
             /** @default 0 */
             count: number;
         };
         "AdminCharactersDto.jsonld": {
-            characters?: (string | null)[];
+            characters?: components["schemas"]["AdminCharacterDto.jsonld"][];
             /** @default 0 */
             count: number;
         };
         /** @description Admin chart data */
         AdminChart: {
-            activity?: (string | null)[];
+            activity?: {
+                [key: string]: unknown;
+            };
             /** @default charts */
             id: string;
-            registrations?: (string | null)[];
+            registrations?: {
+                [key: string]: unknown;
+            };
         };
         /** @description Admin chart data */
         "AdminChart.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            activity?: (string | null)[];
+            activity?: {
+                [key: string]: unknown;
+            };
             /** @default charts */
             id: string;
-            registrations?: (string | null)[];
+            registrations?: {
+                [key: string]: unknown;
+            };
         };
         /** @description One failed message of the failed transport (admin only) */
         AdminFailedMessage: {
@@ -7602,15 +7620,15 @@ export type components = {
         };
         /** @description Failed messages of the failed transport, grouped by message class (admin only) */
         AdminFailedMessages: {
-            classes?: (string | null)[];
-            messages?: (string | null)[];
+            classes?: components["schemas"]["FailedMessageClassCountDto"][];
+            messages?: components["schemas"]["FailedMessageItemDto"][];
             /** @default 0 */
             total: number;
         };
         /** @description Failed messages of the failed transport, grouped by message class (admin only) */
         "AdminFailedMessages.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            classes?: (string | null)[];
-            messages?: (string | null)[];
+            classes?: components["schemas"]["FailedMessageClassCountDto.jsonld"][];
+            messages?: components["schemas"]["FailedMessageItemDto.jsonld"][];
             /** @default 0 */
             total: number;
         };
@@ -7618,13 +7636,17 @@ export type components = {
         AdminQueue: {
             /** @default queues */
             id: string;
-            queues?: (string | null)[];
+            queues?: {
+                [key: string]: unknown;
+            };
         };
         /** @description Admin queue status */
         "AdminQueue.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default queues */
             id: string;
-            queues?: (string | null)[];
+            queues?: {
+                [key: string]: unknown;
+            };
         };
         /** @description Admin statistics and access check */
         AdminStats: {
@@ -7633,7 +7655,7 @@ export type components = {
             characters?: components["schemas"]["CharacterStatsDto"];
             charactersToRepair?: components["schemas"]["CharactersToRepairDto"];
             esiErrorBudget?: components["schemas"]["EsiErrorBudgetDto"];
-            esiRateLimits?: (string | null)[];
+            esiRateLimits?: components["schemas"]["EsiRateLimitGroupDto"][];
             /** @default true */
             esiRateLimitsRead: boolean;
             /** @default stats */
@@ -7642,10 +7664,10 @@ export type components = {
             industryJobs?: components["schemas"]["IndustryJobsStatsDto"];
             market?: components["schemas"]["MarketStatsDto"];
             mercureCookie?: components["schemas"]["MercureCookieDto"];
-            moduleActiveUsers?: (string | null)[];
+            moduleActiveUsers?: components["schemas"]["ModuleActiveUsersDto"][];
             notifications?: components["schemas"]["NotificationStatsDto"];
             pve?: components["schemas"]["PveStatsDto"];
-            schedulerHealth?: (string | null)[];
+            schedulerHealth?: components["schemas"]["SchedulerHealthEntryDto"][];
             sdeBuild?: components["schemas"]["SdeBuildDto"];
             syncs?: components["schemas"]["SyncStatsDto"];
             tokens?: components["schemas"]["TokenStatsDto"];
@@ -7670,7 +7692,7 @@ export type components = {
             characters?: components["schemas"]["CharacterStatsDto.jsonld"];
             charactersToRepair?: components["schemas"]["CharactersToRepairDto.jsonld"];
             esiErrorBudget?: components["schemas"]["EsiErrorBudgetDto.jsonld"];
-            esiRateLimits?: (string | null)[];
+            esiRateLimits?: components["schemas"]["EsiRateLimitGroupDto.jsonld"][];
             /** @default true */
             esiRateLimitsRead: boolean;
             /** @default stats */
@@ -7679,10 +7701,10 @@ export type components = {
             industryJobs?: components["schemas"]["IndustryJobsStatsDto.jsonld"];
             market?: components["schemas"]["MarketStatsDto.jsonld"];
             mercureCookie?: components["schemas"]["MercureCookieDto.jsonld"];
-            moduleActiveUsers?: (string | null)[];
+            moduleActiveUsers?: components["schemas"]["ModuleActiveUsersDto.jsonld"][];
             notifications?: components["schemas"]["NotificationStatsDto.jsonld"];
             pve?: components["schemas"]["PveStatsDto.jsonld"];
-            schedulerHealth?: (string | null)[];
+            schedulerHealth?: components["schemas"]["SchedulerHealthEntryDto.jsonld"][];
             sdeBuild?: components["schemas"]["SdeBuildDto.jsonld"];
             syncs?: components["schemas"]["SyncStatsDto.jsonld"];
             tokens?: components["schemas"]["TokenStatsDto.jsonld"];
@@ -7694,7 +7716,7 @@ export type components = {
             id: string;
             /** @default ok */
             level: string;
-            rules?: (string | null)[];
+            rules?: components["schemas"]["AdminStatusRule"][];
         };
         /** @description Admin global status */
         "AdminStatus.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -7702,7 +7724,21 @@ export type components = {
             id: string;
             /** @default ok */
             level: string;
-            rules?: (string | null)[];
+            rules?: components["schemas"]["AdminStatusRule.jsonld"][];
+        };
+        AdminStatusRule: {
+            key?: string;
+            section?: string;
+            severity?: string;
+            threshold?: number | null;
+            value?: number;
+        };
+        "AdminStatusRule.jsonld": {
+            key?: string;
+            section?: string;
+            severity?: string;
+            threshold?: number | null;
+            value?: number;
         };
         /** @description Search users by character name or EVE character id (admin only) */
         AdminUserSearch: {
@@ -7726,23 +7762,51 @@ export type components = {
         };
         /** @description Support sheet of one user (admin only) */
         AdminUserSheet: {
-            characters?: (string | null)[];
+            characters?: components["schemas"]["AdminUserSheetCharacterDto"][];
             /** @default  */
             createdAt: string;
             lastLoginAt?: string | null;
-            syncs?: (string | null)[];
+            syncs?: components["schemas"]["AdminUserSheetSyncDto"][];
             /** @default  */
             userId: string;
         };
         /** @description Support sheet of one user (admin only) */
         "AdminUserSheet.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            characters?: (string | null)[];
+            characters?: components["schemas"]["AdminUserSheetCharacterDto.jsonld"][];
             /** @default  */
             createdAt: string;
             lastLoginAt?: string | null;
-            syncs?: (string | null)[];
+            syncs?: components["schemas"]["AdminUserSheetSyncDto.jsonld"][];
             /** @default  */
             userId: string;
+        };
+        AdminUserSheetCharacterDto: {
+            accessTokenExpiresAt?: string | null;
+            eveCharacterId?: number;
+            isMain?: boolean;
+            lastSyncAt?: string | null;
+            missingScopes?: unknown[];
+            name?: string;
+            tokenState?: string;
+        };
+        "AdminUserSheetCharacterDto.jsonld": {
+            accessTokenExpiresAt?: string | null;
+            eveCharacterId?: number;
+            isMain?: boolean;
+            lastSyncAt?: string | null;
+            missingScopes?: unknown[];
+            name?: string;
+            tokenState?: string;
+        };
+        AdminUserSheetSyncDto: {
+            lastDataAt?: string | null;
+            triggerable?: boolean;
+            type?: string;
+        };
+        "AdminUserSheetSyncDto.jsonld": {
+            lastDataAt?: string | null;
+            triggerable?: boolean;
+            type?: string;
         };
         /** @description Ansiblex jump gates */
         Ansiblex: {
@@ -7761,7 +7825,9 @@ export type components = {
             error?: string | null;
             message?: string | null;
             reason?: string | null;
-            stats?: (string | null)[] | null;
+            stats?: {
+                [key: string]: number;
+            } | null;
             status?: string;
             warning?: string | null;
         };
@@ -7770,7 +7836,9 @@ export type components = {
             error?: string | null;
             message?: string | null;
             reason?: string | null;
-            stats?: (string | null)[] | null;
+            stats?: {
+                [key: string]: number;
+            } | null;
             status?: string;
             warning?: string | null;
         };
@@ -7790,14 +7858,14 @@ export type components = {
         };
         /** @description Ansiblex jump gates adjacency graph for pathfinding */
         AnsiblexGraph: {
-            graph?: (string | null)[];
+            graph?: number[][];
             /** @default graph */
             id: string;
             totalSystems?: number;
         };
         /** @description Ansiblex jump gates adjacency graph for pathfinding */
         "AnsiblexGraph.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            graph?: (string | null)[];
+            graph?: number[][];
             /** @default graph */
             id: string;
             totalSystems?: number;
@@ -7818,14 +7886,126 @@ export type components = {
             allianceId?: number | null;
             allianceName?: string | null;
         };
+        AppraisalItemResource: {
+            avgDailyVolume?: number | null;
+            buyCoverage?: number | null;
+            buyPrice?: number | null;
+            buyPriceWeighted?: number | null;
+            buyTotal?: number | null;
+            buyTotalWeighted?: number | null;
+            priceSources?: {
+                buy: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                } | null;
+                buyWeighted: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                } | null;
+                sell: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                } | null;
+                sellWeighted: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                } | null;
+            } | unknown[];
+            /** @default 0 */
+            quantity: number;
+            sellCoverage?: number | null;
+            sellPrice?: number | null;
+            sellPriceWeighted?: number | null;
+            sellTotal?: number | null;
+            sellTotalWeighted?: number | null;
+            splitPrice?: number | null;
+            splitPriceWeighted?: number | null;
+            splitTotal?: number | null;
+            splitTotalWeighted?: number | null;
+            totalVolume?: number | null;
+            /** @default 0 */
+            typeId: number;
+            /** @default  */
+            typeName: string;
+            volume?: number | null;
+        };
+        "AppraisalItemResource.jsonld": {
+            avgDailyVolume?: number | null;
+            buyCoverage?: number | null;
+            buyPrice?: number | null;
+            buyPriceWeighted?: number | null;
+            buyTotal?: number | null;
+            buyTotalWeighted?: number | null;
+            priceSources?: {
+                buy: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                } | null;
+                buyWeighted: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                } | null;
+                sell: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                } | null;
+                sellWeighted: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                } | null;
+            } | unknown[];
+            /** @default 0 */
+            quantity: number;
+            sellCoverage?: number | null;
+            sellPrice?: number | null;
+            sellPriceWeighted?: number | null;
+            sellTotal?: number | null;
+            sellTotalWeighted?: number | null;
+            splitPrice?: number | null;
+            splitPriceWeighted?: number | null;
+            splitTotal?: number | null;
+            splitTotalWeighted?: number | null;
+            totalVolume?: number | null;
+            /** @default 0 */
+            typeId: number;
+            /** @default  */
+            typeName: string;
+            volume?: number | null;
+        };
         AppraisalResult: {
             /** @default appraise */
             id: string;
-            items?: (string | null)[];
-            missingVolumeTypeIds?: (string | null)[];
-            notFound?: (string | null)[];
+            items?: components["schemas"]["AppraisalItemResource"][];
+            missingVolumeTypeIds?: number[];
+            notFound?: string[];
             priceError?: string | null;
-            totals?: (string | null)[];
+            totals?: {
+                [key: string]: number | null;
+            };
         };
         "AppraisalResult.AppraiseInput": {
             /** @default  */
@@ -7834,23 +8014,87 @@ export type components = {
         "AppraisalResult.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default appraise */
             id: string;
-            items?: (string | null)[];
-            missingVolumeTypeIds?: (string | null)[];
-            notFound?: (string | null)[];
+            items?: components["schemas"]["AppraisalItemResource.jsonld"][];
+            missingVolumeTypeIds?: number[];
+            notFound?: string[];
             priceError?: string | null;
-            totals?: (string | null)[];
+            totals?: {
+                [key: string]: number | null;
+            };
         };
-        ArrayObject: {
-            readonly arrayCopy?: (string | null)[];
-            flags?: number;
-            iterator?: components["schemas"]["Iterator"];
-            iteratorClass?: string;
+        AssetBlueprintResource: {
+            materialEfficiency?: number | null;
+            runs?: number | null;
+            status?: string;
+            timeEfficiency?: number | null;
         };
-        "ArrayObject.jsonld": {
-            readonly arrayCopy?: (string | null)[];
-            flags?: number;
-            iterator?: components["schemas"]["Iterator.jsonld"];
-            iteratorClass?: string;
+        "AssetBlueprintResource.jsonld": {
+            materialEfficiency?: number | null;
+            runs?: number | null;
+            status?: string;
+            timeEfficiency?: number | null;
+        };
+        AssetBrowseItemResource: {
+            blueprint?: components["schemas"]["AssetBlueprintResource"] | null;
+            cachedAt?: string;
+            /** @default false */
+            canResolveItemName: boolean;
+            categoryId?: number | null;
+            /** @default 0 */
+            childCount: number;
+            divisionName?: string | null;
+            id?: string;
+            isSingleton?: boolean | null;
+            itemId?: number;
+            itemName?: string | null;
+            locationFlag?: string;
+            locationId?: number;
+            locationName?: string | null;
+            locationType?: string;
+            quantity?: number;
+            solarSystemId?: number | null;
+            solarSystemName?: string | null;
+            typeId?: number;
+            typeName?: string | null;
+        };
+        "AssetBrowseItemResource.jsonld": {
+            blueprint?: components["schemas"]["AssetBlueprintResource.jsonld"] | null;
+            cachedAt?: string;
+            /** @default false */
+            canResolveItemName: boolean;
+            categoryId?: number | null;
+            /** @default 0 */
+            childCount: number;
+            divisionName?: string | null;
+            id?: string;
+            isSingleton?: boolean | null;
+            itemId?: number;
+            itemName?: string | null;
+            locationFlag?: string;
+            locationId?: number;
+            locationName?: string | null;
+            locationType?: string;
+            quantity?: number;
+            solarSystemId?: number | null;
+            solarSystemName?: string | null;
+            typeId?: number;
+            typeName?: string | null;
+        };
+        AssetChangeResource: {
+            divisionName?: string | null;
+            locationId?: number;
+            locationName?: string;
+            quantityDelta?: number;
+            typeId?: number;
+            typeName?: string | null;
+        };
+        "AssetChangeResource.jsonld": {
+            divisionName?: string | null;
+            locationId?: number;
+            locationName?: string;
+            quantityDelta?: number;
+            typeId?: number;
+            typeName?: string | null;
         };
         AssetItemName: {
             /** @default  */
@@ -7866,6 +8110,98 @@ export type components = {
             itemName?: string | null;
             /** @default  */
             status: string;
+        };
+        AssetItemResource: {
+            blueprint?: components["schemas"]["AssetBlueprintResource"] | null;
+            cachedAt?: string;
+            /** @default false */
+            canResolveItemName: boolean;
+            categoryId?: number | null;
+            divisionName?: string | null;
+            id?: string;
+            isSingleton?: boolean | null;
+            itemId?: number;
+            itemName?: string | null;
+            locationFlag?: string;
+            locationId?: number;
+            locationName?: string | null;
+            locationType?: string;
+            quantity?: number;
+            solarSystemId?: number | null;
+            solarSystemName?: string | null;
+            typeId?: number;
+            typeName?: string | null;
+        };
+        "AssetItemResource.jsonld": {
+            blueprint?: components["schemas"]["AssetBlueprintResource.jsonld"] | null;
+            cachedAt?: string;
+            /** @default false */
+            canResolveItemName: boolean;
+            categoryId?: number | null;
+            divisionName?: string | null;
+            id?: string;
+            isSingleton?: boolean | null;
+            itemId?: number;
+            itemName?: string | null;
+            locationFlag?: string;
+            locationId?: number;
+            locationName?: string | null;
+            locationType?: string;
+            quantity?: number;
+            solarSystemId?: number | null;
+            solarSystemName?: string | null;
+            typeId?: number;
+            typeName?: string | null;
+        };
+        AssetSearchHitResource: {
+            blueprint?: components["schemas"]["AssetBlueprintResource"] | null;
+            cachedAt?: string;
+            /** @default false */
+            canResolveItemName: boolean;
+            categoryId?: number | null;
+            /** @default 0 */
+            childCount: number;
+            containerPath?: number[];
+            divisionName?: string | null;
+            id?: string;
+            isSingleton?: boolean | null;
+            itemId?: number;
+            itemName?: string | null;
+            locationFlag?: string;
+            locationId?: number;
+            locationName?: string | null;
+            locationType?: string;
+            quantity?: number;
+            rootLocationId?: number;
+            solarSystemId?: number | null;
+            solarSystemName?: string | null;
+            typeId?: number;
+            typeName?: string | null;
+        };
+        "AssetSearchHitResource.jsonld": {
+            blueprint?: components["schemas"]["AssetBlueprintResource.jsonld"] | null;
+            cachedAt?: string;
+            /** @default false */
+            canResolveItemName: boolean;
+            categoryId?: number | null;
+            /** @default 0 */
+            childCount: number;
+            containerPath?: number[];
+            divisionName?: string | null;
+            id?: string;
+            isSingleton?: boolean | null;
+            itemId?: number;
+            itemName?: string | null;
+            locationFlag?: string;
+            locationId?: number;
+            locationName?: string | null;
+            locationType?: string;
+            quantity?: number;
+            rootLocationId?: number;
+            solarSystemId?: number | null;
+            solarSystemName?: string | null;
+            typeId?: number;
+            typeName?: string | null;
         };
         AssetStatsDto: {
             /** @default 0 */
@@ -7890,7 +8226,7 @@ export type components = {
             cost?: number | null;
             endDate?: string;
             esiJobId?: number;
-            linkableBomLineIds?: (string | null)[];
+            linkableBomLineIds?: string[];
             /** @default 0 */
             linkedRuns: number;
             /** @default false */
@@ -7913,7 +8249,7 @@ export type components = {
             cost?: number | null;
             endDate?: string;
             esiJobId?: number;
-            linkableBomLineIds?: (string | null)[];
+            linkableBomLineIds?: string[];
             /** @default 0 */
             linkedRuns: number;
             /** @default false */
@@ -7931,14 +8267,46 @@ export type components = {
         };
         /** @description Blueprints owned by the user and by the corporation of the main character */
         BlueprintLibrary: {
-            blueprints?: (string | null)[];
+            blueprints?: {
+                count: number;
+                divisionName: string | null;
+                divisionNumber: number | null;
+                kind: string;
+                locationId: number;
+                me: number;
+                name: string;
+                ownerName: string | null;
+                productName: string | null;
+                productTypeId: number | null;
+                runs: number | null;
+                scope: string;
+                te: number;
+                typeId: number;
+                usedByRunningJob: boolean;
+            }[];
             corporationState?: string;
         };
         /** @description Blueprints owned by the user and by the corporation of the main character */
         "BlueprintLibrary.EmptyInput": Record<string, never>;
         /** @description Blueprints owned by the user and by the corporation of the main character */
         "BlueprintLibrary.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            blueprints?: (string | null)[];
+            blueprints?: {
+                count: number;
+                divisionName: string | null;
+                divisionNumber: number | null;
+                kind: string;
+                locationId: number;
+                me: number;
+                name: string;
+                ownerName: string | null;
+                productName: string | null;
+                productTypeId: number | null;
+                runs: number | null;
+                scope: string;
+                te: number;
+                typeId: number;
+                usedByRunningJob: boolean;
+            }[];
             corporationState?: string;
         };
         /** @description Blueprints owned by the user and by the corporation of the main character */
@@ -8054,7 +8422,7 @@ export type components = {
         };
         /** @description Changes between the last two asset syncs of a character */
         CharacterAssetChanges: {
-            changes?: (string | null)[];
+            changes?: components["schemas"]["AssetChangeResource"][];
             /** @default  */
             characterId: string;
             previousSyncedAt?: string | null;
@@ -8064,7 +8432,7 @@ export type components = {
         };
         /** @description Changes between the last two asset syncs of a character */
         "CharacterAssetChanges.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            changes?: (string | null)[];
+            changes?: components["schemas"]["AssetChangeResource.jsonld"][];
             /** @default  */
             characterId: string;
             previousSyncedAt?: string | null;
@@ -8076,24 +8444,24 @@ export type components = {
         CharacterAssetContainerContents: {
             characterId?: string;
             itemId?: number;
-            items?: (string | null)[];
+            items?: components["schemas"]["AssetBrowseItemResource"][];
         };
         /** @description Direct contents of one container of the assets of a character */
         "CharacterAssetContainerContents.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             characterId?: string;
             itemId?: number;
-            items?: (string | null)[];
+            items?: components["schemas"]["AssetBrowseItemResource.jsonld"][];
         };
         /** @description Root items of one location of the assets of a character */
         CharacterAssetLocationContents: {
             characterId?: string;
-            items?: (string | null)[];
+            items?: components["schemas"]["AssetBrowseItemResource"][];
             locationId?: number;
         };
         /** @description Root items of one location of the assets of a character */
         "CharacterAssetLocationContents.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             characterId?: string;
-            items?: (string | null)[];
+            items?: components["schemas"]["AssetBrowseItemResource.jsonld"][];
             locationId?: number;
         };
         /** @description One summary row per location of the assets of a character */
@@ -8104,7 +8472,9 @@ export type components = {
             lastSyncedAt?: string | null;
             /** @default 0 */
             locationCount: number;
-            locations?: (string | null)[];
+            locations?: {
+                [key: string]: unknown;
+            }[];
             /** @default 0 */
             systemCount: number;
             /** @default 0 */
@@ -8118,7 +8488,9 @@ export type components = {
             lastSyncedAt?: string | null;
             /** @default 0 */
             locationCount: number;
-            locations?: (string | null)[];
+            locations?: {
+                [key: string]: unknown;
+            }[];
             /** @default 0 */
             systemCount: number;
             /** @default 0 */
@@ -8127,7 +8499,7 @@ export type components = {
         /** @description Character assets inventory */
         CharacterAssets: {
             characterId?: string;
-            items?: (string | null)[];
+            items?: components["schemas"]["AssetItemResource"][];
             /** @default 0 */
             total: number;
         };
@@ -8136,7 +8508,7 @@ export type components = {
         /** @description Character assets inventory */
         "CharacterAssets.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             characterId?: string;
-            items?: (string | null)[];
+            items?: components["schemas"]["AssetItemResource.jsonld"][];
             /** @default 0 */
             total: number;
         };
@@ -8161,8 +8533,8 @@ export type components = {
         /** @description Search of the assets of a character by item, type, location or system name */
         CharacterAssetSearch: {
             characterId?: string;
-            hits?: (string | null)[];
-            locationIds?: (string | null)[];
+            hits?: components["schemas"]["AssetSearchHitResource"][];
+            locationIds?: number[];
             /** @default  */
             query: string;
             /** @default false */
@@ -8171,8 +8543,8 @@ export type components = {
         /** @description Search of the assets of a character by item, type, location or system name */
         "CharacterAssetSearch.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             characterId?: string;
-            hits?: (string | null)[];
-            locationIds?: (string | null)[];
+            hits?: components["schemas"]["AssetSearchHitResource.jsonld"][];
+            locationIds?: number[];
             /** @default  */
             query: string;
             /** @default false */
@@ -8221,14 +8593,32 @@ export type components = {
             withValidTokens: number;
         };
         CharactersToRepairDto: {
-            characters?: (string | null)[];
+            characters?: components["schemas"]["CharacterToRepairDto"][];
             /** @default 0 */
             count: number;
         };
         "CharactersToRepairDto.jsonld": {
-            characters?: (string | null)[];
+            characters?: components["schemas"]["CharacterToRepairDto.jsonld"][];
             /** @default 0 */
             count: number;
+        };
+        CharacterToRepairDto: {
+            characterName?: string;
+            eveCharacterId?: number;
+            missingScopes?: unknown[];
+            sinceAt?: string;
+            state?: string;
+            userId?: string | null;
+            userLastLoginAt?: string | null;
+        };
+        "CharacterToRepairDto.jsonld": {
+            characterName?: string;
+            eveCharacterId?: number;
+            missingScopes?: unknown[];
+            sinceAt?: string;
+            state?: string;
+            userId?: string | null;
+            userLastLoginAt?: string | null;
         };
         /** @description Unprocessable entity */
         ConstraintViolation: {
@@ -8278,31 +8668,155 @@ export type components = {
             }[];
         };
         /** @description User contracts with price comparison */
+        Contract: {
+            /** @default 0 */
+            acceptorId: number;
+            assigneeId?: number | null;
+            /** @default  */
+            availability: string;
+            avgSimilar?: number | null;
+            /** @default 0 */
+            contractId: number;
+            dateCompleted?: string | null;
+            dateExpired?: string | null;
+            /** @default  */
+            dateIssued: string;
+            delveDiff?: number | null;
+            delveDiffPercent?: number | null;
+            delveValue?: number | null;
+            /** @default false */
+            forCorporation: boolean;
+            isCompetitive?: boolean | null;
+            /** @default false */
+            isSeller: boolean;
+            /** @default 0 */
+            issuerId: number;
+            /** @default 0 */
+            itemCount: number;
+            items?: components["schemas"]["ContractItemResource"][];
+            jitaDiff?: number | null;
+            jitaDiffPercent?: number | null;
+            jitaValue?: number | null;
+            lowestSimilar?: number | null;
+            /** @default 0 */
+            price: number;
+            /** @default 0 */
+            reward: number;
+            similarCount?: number | null;
+            similarDiff?: number | null;
+            similarDiffPercent?: number | null;
+            /** @default  */
+            status: string;
+            /** @default  */
+            title: string;
+            /** @default  */
+            type: string;
+            /** @default 0 */
+            volume: number;
+        };
+        /** @description User contracts with price comparison */
         "Contract.ContractListResource": {
-            contracts?: (string | null)[];
+            contracts?: components["schemas"]["Contract"][];
             /** @default false */
             incomplete: boolean;
             /** @default true */
             publicComparisonAvailable: boolean;
             /** @default 0 */
             total: number;
-            unknownContractIds?: (string | null)[];
+            unknownContractIds?: number[];
         };
         /** @description User contracts with price comparison */
         "Contract.ContractListResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            contracts?: (string | null)[];
+            contracts?: components["schemas"]["Contract.jsonld"][];
             /** @default false */
             incomplete: boolean;
             /** @default true */
             publicComparisonAvailable: boolean;
             /** @default 0 */
             total: number;
-            unknownContractIds?: (string | null)[];
+            unknownContractIds?: number[];
+        };
+        /** @description User contracts with price comparison */
+        "Contract.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            /** @default 0 */
+            acceptorId: number;
+            assigneeId?: number | null;
+            /** @default  */
+            availability: string;
+            avgSimilar?: number | null;
+            /** @default 0 */
+            contractId: number;
+            dateCompleted?: string | null;
+            dateExpired?: string | null;
+            /** @default  */
+            dateIssued: string;
+            delveDiff?: number | null;
+            delveDiffPercent?: number | null;
+            delveValue?: number | null;
+            /** @default false */
+            forCorporation: boolean;
+            isCompetitive?: boolean | null;
+            /** @default false */
+            isSeller: boolean;
+            /** @default 0 */
+            issuerId: number;
+            /** @default 0 */
+            itemCount: number;
+            items?: components["schemas"]["ContractItemResource.jsonld"][];
+            jitaDiff?: number | null;
+            jitaDiffPercent?: number | null;
+            jitaValue?: number | null;
+            lowestSimilar?: number | null;
+            /** @default 0 */
+            price: number;
+            /** @default 0 */
+            reward: number;
+            similarCount?: number | null;
+            similarDiff?: number | null;
+            similarDiffPercent?: number | null;
+            /** @default  */
+            status: string;
+            /** @default  */
+            title: string;
+            /** @default  */
+            type: string;
+            /** @default 0 */
+            volume: number;
+        };
+        ContractItemResource: {
+            delvePrice?: number | null;
+            delveValue?: number | null;
+            /** @default true */
+            isIncluded: boolean;
+            /** @default false */
+            isSingleton: boolean;
+            jitaPrice?: number | null;
+            jitaValue?: number | null;
+            /** @default 0 */
+            quantity: number;
+            /** @default 0 */
+            typeId: number;
+            typeName?: string | null;
+        };
+        "ContractItemResource.jsonld": {
+            delvePrice?: number | null;
+            delveValue?: number | null;
+            /** @default true */
+            isIncluded: boolean;
+            /** @default false */
+            isSingleton: boolean;
+            jitaPrice?: number | null;
+            jitaValue?: number | null;
+            /** @default 0 */
+            quantity: number;
+            /** @default 0 */
+            typeId: number;
+            typeName?: string | null;
         };
         /** @description Corporation asset division visibility configuration */
         CorpAssetVisibility: {
-            accessibleDivisions?: (string | null)[];
-            allDivisions?: (string | null)[];
+            accessibleDivisions?: number[];
+            allDivisions?: string[];
             configuredByName?: string | null;
             /** @default false */
             directorConnected: boolean;
@@ -8310,17 +8824,23 @@ export type components = {
             id: string;
             /** @default false */
             isDirector: boolean;
-            players?: (string | null)[];
-            restrictedDivisions?: (string | null)[];
+            players?: {
+                id: string;
+                name: string;
+            }[];
+            restrictedDivisions?: {
+                id: string;
+                name: string;
+            }[][];
             /** @default true */
             shareBlueprintsOfHiddenDivisions: boolean;
             updatedAt?: string | null;
-            visibleDivisions?: (string | null)[];
+            visibleDivisions?: number[];
         };
         /** @description Corporation asset division visibility configuration */
         "CorpAssetVisibility.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            accessibleDivisions?: (string | null)[];
-            allDivisions?: (string | null)[];
+            accessibleDivisions?: number[];
+            allDivisions?: string[];
             configuredByName?: string | null;
             /** @default false */
             directorConnected: boolean;
@@ -8328,23 +8848,29 @@ export type components = {
             id: string;
             /** @default false */
             isDirector: boolean;
-            players?: (string | null)[];
-            restrictedDivisions?: (string | null)[];
+            players?: {
+                id: string;
+                name: string;
+            }[];
+            restrictedDivisions?: {
+                id: string;
+                name: string;
+            }[][];
             /** @default true */
             shareBlueprintsOfHiddenDivisions: boolean;
             updatedAt?: string | null;
-            visibleDivisions?: (string | null)[];
+            visibleDivisions?: number[];
         };
         /** @description Corporation asset division visibility configuration */
         "CorpAssetVisibility.UpdateCorpVisibilityInput": {
-            restrictedDivisions?: (string | null)[];
+            restrictedDivisions?: string[][];
             /** @default true */
             shareBlueprintsOfHiddenDivisions: boolean;
-            visibleDivisions?: (string | null)[];
+            visibleDivisions?: number[];
         };
         /** @description Changes between the last two asset syncs of the corporation divisions visible to the user */
         CorporationAssetChanges: {
-            changes?: (string | null)[];
+            changes?: components["schemas"]["AssetChangeResource"][];
             /** @default corporation */
             id: string;
             previousSyncedAt?: string | null;
@@ -8354,7 +8880,7 @@ export type components = {
         };
         /** @description Changes between the last two asset syncs of the corporation divisions visible to the user */
         "CorporationAssetChanges.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            changes?: (string | null)[];
+            changes?: components["schemas"]["AssetChangeResource.jsonld"][];
             /** @default corporation */
             id: string;
             previousSyncedAt?: string | null;
@@ -8365,21 +8891,21 @@ export type components = {
         /** @description Direct contents of one container of the corporation assets visible to the user */
         CorporationAssetContainerContents: {
             itemId?: number;
-            items?: (string | null)[];
+            items?: components["schemas"]["AssetBrowseItemResource"][];
         };
         /** @description Direct contents of one container of the corporation assets visible to the user */
         "CorporationAssetContainerContents.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             itemId?: number;
-            items?: (string | null)[];
+            items?: components["schemas"]["AssetBrowseItemResource.jsonld"][];
         };
         /** @description Root items of one location of the corporation assets visible to the user */
         CorporationAssetLocationContents: {
-            items?: (string | null)[];
+            items?: components["schemas"]["AssetBrowseItemResource"][];
             locationId?: number;
         };
         /** @description Root items of one location of the corporation assets visible to the user */
         "CorporationAssetLocationContents.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            items?: (string | null)[];
+            items?: components["schemas"]["AssetBrowseItemResource.jsonld"][];
             locationId?: number;
         };
         /** @description One summary row per location of the assets of the corporation visible to the user */
@@ -8391,7 +8917,9 @@ export type components = {
             lastSyncedAt?: string | null;
             /** @default 0 */
             locationCount: number;
-            locations?: (string | null)[];
+            locations?: {
+                [key: string]: unknown;
+            }[];
             nextRefreshAt?: string | null;
             /** @default 0 */
             systemCount: number;
@@ -8407,7 +8935,9 @@ export type components = {
             lastSyncedAt?: string | null;
             /** @default 0 */
             locationCount: number;
-            locations?: (string | null)[];
+            locations?: {
+                [key: string]: unknown;
+            }[];
             nextRefreshAt?: string | null;
             /** @default 0 */
             systemCount: number;
@@ -8418,7 +8948,7 @@ export type components = {
         CorporationAssets: {
             /** @default corporation */
             id: string;
-            items?: (string | null)[];
+            items?: components["schemas"]["AssetItemResource"][];
             nextRefreshAt?: string | null;
             /** @default 0 */
             total: number;
@@ -8429,7 +8959,7 @@ export type components = {
         "CorporationAssets.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default corporation */
             id: string;
-            items?: (string | null)[];
+            items?: components["schemas"]["AssetItemResource.jsonld"][];
             nextRefreshAt?: string | null;
             /** @default 0 */
             total: number;
@@ -8454,8 +8984,8 @@ export type components = {
         };
         /** @description Search of the corporation assets visible to the user by item, type, location or system name */
         CorporationAssetSearch: {
-            hits?: (string | null)[];
-            locationIds?: (string | null)[];
+            hits?: components["schemas"]["AssetSearchHitResource"][];
+            locationIds?: number[];
             /** @default  */
             query: string;
             /** @default false */
@@ -8463,23 +8993,63 @@ export type components = {
         };
         /** @description Search of the corporation assets visible to the user by item, type, location or system name */
         "CorporationAssetSearch.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            hits?: (string | null)[];
-            locationIds?: (string | null)[];
+            hits?: components["schemas"]["AssetSearchHitResource.jsonld"][];
+            locationIds?: number[];
             /** @default  */
             query: string;
             /** @default false */
             truncated: boolean;
         };
         CorporationMiningExtractions: {
-            corporations?: (string | null)[];
+            corporations?: {
+                access: string;
+                corporationId: number;
+                extractions: {
+                    [key: string]: number | string | null;
+                }[];
+                followedStructureIds: number[];
+                lastSuccessAt: string | null;
+            }[];
         };
         "CorporationMiningExtractions.EmptyInput": Record<string, never>;
         "CorporationMiningExtractions.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            corporations?: (string | null)[];
+            corporations?: {
+                access: string;
+                corporationId: number;
+                extractions: {
+                    [key: string]: number | string | null;
+                }[];
+                followedStructureIds: number[];
+                lastSuccessAt: string | null;
+            }[];
+        };
+        CorporationProjectErrorResource: {
+            characterName?: string | null;
+            /** @default  */
+            corporationName: string;
+            httpStatus?: number | null;
+            projectName?: string | null;
+            /** @default  */
+            reason: string;
+        };
+        "CorporationProjectErrorResource.jsonld": {
+            characterName?: string | null;
+            /** @default  */
+            corporationName: string;
+            httpStatus?: number | null;
+            projectName?: string | null;
+            /** @default  */
+            reason: string;
         };
         /** @description Whether a character of the user holds the corporation role a feature needs, and who was checked */
         CorporationRoleAccess: {
-            characters?: (string | null)[];
+            characters?: {
+                characterId: number;
+                isMain: boolean;
+                name: string;
+                roles: string[] | null;
+                state: string;
+            }[];
             corporationId?: number;
             requiredRole?: string;
             status?: string;
@@ -8488,22 +9058,86 @@ export type components = {
         "CorporationRoleAccess.EmptyInput": Record<string, never>;
         /** @description Whether a character of the user holds the corporation role a feature needs, and who was checked */
         "CorporationRoleAccess.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            characters?: (string | null)[];
+            characters?: {
+                characterId: number;
+                isMain: boolean;
+                name: string;
+                roles: string[] | null;
+                state: string;
+            }[];
             corporationId?: number;
             requiredRole?: string;
             status?: string;
         };
         /** @description Corporation shared structures */
+        CorporationStructure: {
+            /** @default false */
+            isCorporationOwned: boolean;
+            locationId?: number;
+            locationName?: string;
+            sharedConfig?: {
+                [key: string]: unknown;
+            } | null;
+            solarSystemId?: number | null;
+            solarSystemName?: string | null;
+            structureType?: string | null;
+        };
+        /** @description Corporation shared structures */
         "CorporationStructure.CorporationStructureListResource": {
             /** @default list */
             id: string;
-            structures?: (string | null)[];
+            structures?: components["schemas"]["CorporationStructure"][];
         };
         /** @description Corporation shared structures */
         "CorporationStructure.CorporationStructureListResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default list */
             id: string;
-            structures?: (string | null)[];
+            structures?: components["schemas"]["CorporationStructure.jsonld"][];
+        };
+        /** @description Corporation shared structures */
+        "CorporationStructure.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            /** @default false */
+            isCorporationOwned: boolean;
+            locationId?: number;
+            locationName?: string;
+            sharedConfig?: {
+                [key: string]: unknown;
+            } | null;
+            solarSystemId?: number | null;
+            solarSystemName?: string | null;
+            structureType?: string | null;
+        };
+        DailyStatsResource: {
+            /** @default 0 */
+            bounties: number;
+            /** @default  */
+            date: string;
+            /** @default 0 */
+            escalations: number;
+            /** @default 0 */
+            expenses: number;
+            /** @default 0 */
+            income: number;
+            /** @default 0 */
+            lootSales: number;
+            /** @default 0 */
+            profit: number;
+        };
+        "DailyStatsResource.jsonld": {
+            /** @default 0 */
+            bounties: number;
+            /** @default  */
+            date: string;
+            /** @default 0 */
+            escalations: number;
+            /** @default 0 */
+            expenses: number;
+            /** @default 0 */
+            income: number;
+            /** @default 0 */
+            lootSales: number;
+            /** @default 0 */
+            profit: number;
         };
         /** @description Last successful sync of the global data sources */
         DataFreshness: {
@@ -8520,6 +9154,146 @@ export type components = {
             lastRunFailed: boolean;
             lastSuccessAt?: string | null;
             source?: string;
+        };
+        DeclaredT2BlueprintCopyInput: {
+            productTypeId: number | null;
+            runs: number | null;
+        };
+        DetectedExpenseResource: {
+            characterId?: number | null;
+            /** @default 0 */
+            contractId: number;
+            /** @default  */
+            dateIssued: string;
+            /** @default 0 */
+            price: number;
+            /** @default 0 */
+            quantity: number;
+            /** @default  */
+            source: string;
+            /** @default 0 */
+            transactionId: number;
+            /** @default  */
+            type: string;
+            /** @default 0 */
+            typeId: number;
+            /** @default  */
+            typeName: string;
+        };
+        "DetectedExpenseResource.jsonld": {
+            characterId?: number | null;
+            /** @default 0 */
+            contractId: number;
+            /** @default  */
+            dateIssued: string;
+            /** @default 0 */
+            price: number;
+            /** @default 0 */
+            quantity: number;
+            /** @default  */
+            source: string;
+            /** @default 0 */
+            transactionId: number;
+            /** @default  */
+            type: string;
+            /** @default 0 */
+            typeId: number;
+            /** @default  */
+            typeName: string;
+        };
+        DetectedLootContractResource: {
+            characterId?: number | null;
+            /** @default  */
+            characterName: string;
+            /** @default 0 */
+            contractId: number;
+            /** @default 0 */
+            contractPrice: number;
+            /** @default  */
+            date: string;
+            /** @default  */
+            description: string;
+            items?: {
+                quantity: number;
+                typeId: number;
+                typeName: string | null;
+            }[];
+            /** @default 0 */
+            suggestedPrice: number;
+            /** @default 0 */
+            totalQuantity: number;
+        };
+        "DetectedLootContractResource.jsonld": {
+            characterId?: number | null;
+            /** @default  */
+            characterName: string;
+            /** @default 0 */
+            contractId: number;
+            /** @default 0 */
+            contractPrice: number;
+            /** @default  */
+            date: string;
+            /** @default  */
+            description: string;
+            items?: {
+                quantity: number;
+                typeId: number;
+                typeName: string | null;
+            }[];
+            /** @default 0 */
+            suggestedPrice: number;
+            /** @default 0 */
+            totalQuantity: number;
+        };
+        DetectedSaleResource: {
+            accountedQuantity?: number | null;
+            characterId?: number | null;
+            /** @default  */
+            characterName: string;
+            /** @default 0 */
+            contractId: number;
+            /** @default  */
+            dateIssued: string;
+            price?: number | null;
+            projectId?: string | null;
+            projectName?: string | null;
+            /** @default 0 */
+            quantity: number;
+            /** @default  */
+            source: string;
+            /** @default 0 */
+            transactionId: number;
+            /** @default  */
+            type: string;
+            /** @default 0 */
+            typeId: number;
+            /** @default  */
+            typeName: string;
+        };
+        "DetectedSaleResource.jsonld": {
+            accountedQuantity?: number | null;
+            characterId?: number | null;
+            /** @default  */
+            characterName: string;
+            /** @default 0 */
+            contractId: number;
+            /** @default  */
+            dateIssued: string;
+            price?: number | null;
+            projectId?: string | null;
+            projectName?: string | null;
+            /** @default 0 */
+            quantity: number;
+            /** @default  */
+            source: string;
+            /** @default 0 */
+            transactionId: number;
+            /** @default  */
+            type: string;
+            /** @default 0 */
+            typeId: number;
+            /** @default  */
+            typeName: string;
         };
         /** @description Discord webhook receiving the planetary alerts of the current user */
         DiscordWebhook: {
@@ -8632,8 +9406,8 @@ export type components = {
             visibility?: string;
         };
         EsiErrorBudgetDto: {
-            byFamily?: (string | null)[];
-            hourly?: (string | null)[];
+            byFamily?: components["schemas"]["EsiLimitedFamilyDto"][];
+            hourly?: components["schemas"]["EsiLimitedHourDto"][];
             /** @default 0 */
             hoursNotRead: number;
             /** @default unknown */
@@ -8648,8 +9422,8 @@ export type components = {
             windowEndsAt?: string | null;
         };
         "EsiErrorBudgetDto.jsonld": {
-            byFamily?: (string | null)[];
-            hourly?: (string | null)[];
+            byFamily?: components["schemas"]["EsiLimitedFamilyDto.jsonld"][];
+            hourly?: components["schemas"]["EsiLimitedHourDto.jsonld"][];
             /** @default 0 */
             hoursNotRead: number;
             /** @default unknown */
@@ -8662,6 +9436,42 @@ export type components = {
             remain?: number | null;
             resetSeconds?: number | null;
             windowEndsAt?: string | null;
+        };
+        EsiLimitedFamilyDto: {
+            family?: string;
+            limited420?: number;
+            limited429?: number;
+        };
+        "EsiLimitedFamilyDto.jsonld": {
+            family?: string;
+            limited420?: number;
+            limited429?: number;
+        };
+        EsiLimitedHourDto: {
+            hour?: string;
+            limited420?: number | null;
+            limited429?: number | null;
+        };
+        "EsiLimitedHourDto.jsonld": {
+            hour?: string;
+            limited420?: number | null;
+            limited429?: number | null;
+        };
+        EsiRateLimitGroupDto: {
+            group?: string;
+            level?: string;
+            limit?: number;
+            observedAt?: string;
+            remaining?: number;
+            windowSeconds?: number;
+        };
+        "EsiRateLimitGroupDto.jsonld": {
+            group?: string;
+            level?: string;
+            limit?: number;
+            observedAt?: string;
+            remaining?: number;
+            windowSeconds?: number;
         };
         /** @description Material reserved, consumed or returned by the projects of the user */
         FactoryProjectStock: {
@@ -8687,35 +9497,73 @@ export type components = {
         };
         /** @description Stations of the user with specialisation, cost index, access per character, lines in use and open projects */
         FactoryStation: {
-            access?: (string | null)[];
+            access?: {
+                characterId: number;
+                characterName: string;
+                status: string;
+            }[];
             id?: string;
             linesInUse?: number | null;
             locationId?: number | null;
             manufacturingCostIndex?: number | null;
             name?: string;
-            projects?: (string | null)[];
+            projects?: {
+                id: string;
+                name: string | null;
+            }[];
             reactionCostIndex?: number | null;
             securityType?: string;
             solarSystemId?: number | null;
             solarSystemName?: string | null;
-            specialisations?: (string | null)[];
+            specialisations?: string[];
             structureType?: string;
         };
         /** @description Stations of the user with specialisation, cost index, access per character, lines in use and open projects */
         "FactoryStation.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            access?: (string | null)[];
+            access?: {
+                characterId: number;
+                characterName: string;
+                status: string;
+            }[];
             id?: string;
             linesInUse?: number | null;
             locationId?: number | null;
             manufacturingCostIndex?: number | null;
             name?: string;
-            projects?: (string | null)[];
+            projects?: {
+                id: string;
+                name: string | null;
+            }[];
             reactionCostIndex?: number | null;
             securityType?: string;
             solarSystemId?: number | null;
             solarSystemName?: string | null;
-            specialisations?: (string | null)[];
+            specialisations?: string[];
             structureType?: string;
+        };
+        FailedMessageClassCountDto: {
+            count?: number;
+            messageClass?: string;
+        };
+        "FailedMessageClassCountDto.jsonld": {
+            count?: number;
+            messageClass?: string;
+        };
+        FailedMessageItemDto: {
+            exceptionClass?: string | null;
+            exceptionMessage?: string | null;
+            failedAt?: string | null;
+            id?: string;
+            messageClass?: string | null;
+            retryCount?: number | null;
+        };
+        "FailedMessageItemDto.jsonld": {
+            exceptionClass?: string | null;
+            exceptionMessage?: string | null;
+            failedAt?: string | null;
+            id?: string;
+            messageClass?: string | null;
+            retryCount?: number | null;
         };
         FollowedRefinery: {
             /** @default 0 */
@@ -8752,13 +9600,13 @@ export type components = {
                 "@id"?: string;
                 "@type"?: string;
                 /** Format: iri-reference */
-                first?: string;
+                first?: string | null;
                 /** Format: iri-reference */
-                last?: string;
+                last?: string | null;
                 /** Format: iri-reference */
-                next?: string;
+                next?: string | null;
                 /** Format: iri-reference */
-                previous?: string;
+                previous?: string | null;
             };
         };
         HydraCollectionBaseSchemaNoPagination: {
@@ -8803,7 +9651,9 @@ export type components = {
             targetStatus?: string | null;
             typeId?: number | null;
             typeName?: string | null;
-            undercutOrder?: (string | null)[] | null;
+            undercutOrder?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** @description Next action of each industry project of the connected pilot */
         "IndustryAction.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -8822,7 +9672,9 @@ export type components = {
             targetStatus?: string | null;
             typeId?: number | null;
             typeName?: string | null;
-            undercutOrder?: (string | null)[] | null;
+            undercutOrder?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** @description Batch profit scan for all manufacturable products */
         IndustryBatchScan: {
@@ -8831,7 +9683,12 @@ export type components = {
             bpcCostPerRun?: number | null;
             /** @default  */
             categoryLabel: string;
-            contractSales?: (string | null)[] | null;
+            contractSales?: {
+                confidence: string;
+                estimatedSales: number;
+                medianDaysToSell: number | null;
+                sellThroughRate: number | null;
+            } | null;
             dailyVolume?: number | null;
             exportCost?: number | null;
             /** @default  */
@@ -8846,10 +9703,29 @@ export type components = {
             materialCost?: number | null;
             /** @default 0 */
             meUsed: number;
-            missingPriceTypeIds?: (string | null)[];
+            missingPriceTypeIds?: number[];
             /** @default 0 */
             missingSkillCount: number;
-            priceSources?: (string | null)[];
+            priceSources?: {
+                assumptions: {
+                    materialEfficiency: number;
+                    runs: number;
+                };
+                materials: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                };
+                sale: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                };
+            } | unknown[];
             profitPerUnit?: number | null;
             sellPrice?: number | null;
             /** @default 0 */
@@ -8868,7 +9744,12 @@ export type components = {
             bpcCostPerRun?: number | null;
             /** @default  */
             categoryLabel: string;
-            contractSales?: (string | null)[] | null;
+            contractSales?: {
+                confidence: string;
+                estimatedSales: number;
+                medianDaysToSell: number | null;
+                sellThroughRate: number | null;
+            } | null;
             dailyVolume?: number | null;
             exportCost?: number | null;
             /** @default  */
@@ -8883,10 +9764,29 @@ export type components = {
             materialCost?: number | null;
             /** @default 0 */
             meUsed: number;
-            missingPriceTypeIds?: (string | null)[];
+            missingPriceTypeIds?: number[];
             /** @default 0 */
             missingSkillCount: number;
-            priceSources?: (string | null)[];
+            priceSources?: {
+                assumptions: {
+                    materialEfficiency: number;
+                    runs: number;
+                };
+                materials: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                };
+                sale: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                };
+            } | unknown[];
             profitPerUnit?: number | null;
             sellPrice?: number | null;
             /** @default 0 */
@@ -8900,43 +9800,123 @@ export type components = {
         };
         /** @description Industry production blacklist */
         IndustryBlacklist: {
-            categories?: (string | null)[];
+            categories?: {
+                [key: string]: unknown;
+            }[];
             /** @default false */
             excludeInvention: boolean;
-            groupIds?: (string | null)[];
+            groupIds?: number[];
             /** @default blacklist */
             id: string;
-            items?: (string | null)[];
+            items?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Industry production blacklist */
         "IndustryBlacklist.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            categories?: (string | null)[];
+            categories?: {
+                [key: string]: unknown;
+            }[];
             /** @default false */
             excludeInvention: boolean;
-            groupIds?: (string | null)[];
+            groupIds?: number[];
             /** @default blacklist */
             id: string;
-            items?: (string | null)[];
+            items?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Industry production blacklist */
         "IndustryBlacklist.UpdateBlacklistInput": {
             excludeInvention?: boolean | null;
-            groupIds?: (string | null)[] | null;
-            typeIds?: (string | null)[] | null;
+            groupIds?: number[] | null;
+            typeIds?: number[] | null;
         };
         /** @description Buy vs Build analysis for intermediate components */
         IndustryBuyVsBuild: {
             buildAllCost?: number | null;
-            buildTypeIds?: (string | null)[];
+            buildTypeIds?: number[];
             buyAllCost?: number | null;
-            buyTypeIds?: (string | null)[];
-            components?: (string | null)[];
+            buyTypeIds?: number[];
+            components?: {
+                buildCost: number | null;
+                buildJobInstallCost: number | null;
+                buildMaterials: {
+                    quantity: number;
+                    totalPrice: number | null;
+                    typeId: number;
+                    typeName: string | null;
+                    unitPrice: number | null;
+                }[];
+                buyCostJita: number | null;
+                buyCostJitaCoveragePercent: number | null;
+                buyCostStructure: number | null;
+                meUsed: number;
+                missingData: {
+                    reason: string;
+                    typeId: number | null;
+                }[];
+                priceSources: {
+                    build: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    };
+                    buyJita: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    };
+                    buyStructure: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    } | null;
+                };
+                quantity: number;
+                runs: number;
+                savings: number | null;
+                savingsPercent: number | null;
+                stage: string;
+                typeId: number;
+                typeName: string | null;
+                verdict: string;
+                warnings: {
+                    coveragePercent: number;
+                    reason: string;
+                    typeId: number;
+                }[];
+            }[];
             /** @default false */
             isT2: boolean;
             marginPercent?: number | null;
-            missingData?: (string | null)[];
+            missingData?: {
+                reason: string;
+                typeId: number | null;
+            }[];
             optimalMixCost?: number | null;
-            priceSources?: (string | null)[];
+            priceSources?: {
+                materials: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                };
+                sale: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                } | null;
+            } | unknown[];
             /** @default 1 */
             runs: number;
             sellPrice?: number | null;
@@ -8944,21 +9924,97 @@ export type components = {
             totalProductionCost?: number | null;
             typeId?: number;
             typeName?: string | null;
-            warnings?: (string | null)[];
+            warnings?: {
+                coveragePercent: number;
+                reason: string;
+                typeId: number;
+            }[];
         };
         /** @description Buy vs Build analysis for intermediate components */
         "IndustryBuyVsBuild.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             buildAllCost?: number | null;
-            buildTypeIds?: (string | null)[];
+            buildTypeIds?: number[];
             buyAllCost?: number | null;
-            buyTypeIds?: (string | null)[];
-            components?: (string | null)[];
+            buyTypeIds?: number[];
+            components?: {
+                buildCost: number | null;
+                buildJobInstallCost: number | null;
+                buildMaterials: {
+                    quantity: number;
+                    totalPrice: number | null;
+                    typeId: number;
+                    typeName: string | null;
+                    unitPrice: number | null;
+                }[];
+                buyCostJita: number | null;
+                buyCostJitaCoveragePercent: number | null;
+                buyCostStructure: number | null;
+                meUsed: number;
+                missingData: {
+                    reason: string;
+                    typeId: number | null;
+                }[];
+                priceSources: {
+                    build: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    };
+                    buyJita: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    };
+                    buyStructure: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    } | null;
+                };
+                quantity: number;
+                runs: number;
+                savings: number | null;
+                savingsPercent: number | null;
+                stage: string;
+                typeId: number;
+                typeName: string | null;
+                verdict: string;
+                warnings: {
+                    coveragePercent: number;
+                    reason: string;
+                    typeId: number;
+                }[];
+            }[];
             /** @default false */
             isT2: boolean;
             marginPercent?: number | null;
-            missingData?: (string | null)[];
+            missingData?: {
+                reason: string;
+                typeId: number | null;
+            }[];
             optimalMixCost?: number | null;
-            priceSources?: (string | null)[];
+            priceSources?: {
+                materials: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                };
+                sale: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                } | null;
+            } | unknown[];
             /** @default 1 */
             runs: number;
             sellPrice?: number | null;
@@ -8966,7 +10022,11 @@ export type components = {
             totalProductionCost?: number | null;
             typeId?: number;
             typeName?: string | null;
-            warnings?: (string | null)[];
+            warnings?: {
+                coveragePercent: number;
+                reason: string;
+                typeId: number;
+            }[];
         };
         /** @description Industry character skills */
         IndustryCharacterSkill: {
@@ -8984,15 +10044,23 @@ export type components = {
         };
         /** @description Industry character skills */
         "IndustryCharacterSkill.CharacterSkillCollectionResource": {
-            characters?: (string | null)[];
-            failedCharacters?: (string | null)[];
+            characters?: components["schemas"]["IndustryCharacterSkill"][];
+            failedCharacters?: {
+                characterName: string;
+                reason: string;
+                statusCode: number | null;
+            }[];
             /** @default 0 */
             syncedCount: number;
         };
         /** @description Industry character skills */
         "IndustryCharacterSkill.CharacterSkillCollectionResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            characters?: (string | null)[];
-            failedCharacters?: (string | null)[];
+            characters?: components["schemas"]["IndustryCharacterSkill.jsonld"][];
+            failedCharacters?: {
+                characterName: string;
+                reason: string;
+                statusCode: number | null;
+            }[];
             /** @default 0 */
             syncedCount: number;
         };
@@ -9036,8 +10104,13 @@ export type components = {
         IndustryOpportunities: {
             capitalCap?: number | null;
             capitalStructureName?: string | null;
-            freeSlots?: (string | null)[] | null;
-            rows?: (string | null)[];
+            freeSlots?: {
+                manufacturing: number;
+                reaction: number;
+            } | null;
+            rows?: {
+                [key: string]: unknown;
+            }[];
             /** @default false */
             salesFeesKnown: boolean;
             /** @default 0 */
@@ -9049,8 +10122,13 @@ export type components = {
         "IndustryOpportunities.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             capitalCap?: number | null;
             capitalStructureName?: string | null;
-            freeSlots?: (string | null)[] | null;
-            rows?: (string | null)[];
+            freeSlots?: {
+                manufacturing: number;
+                reaction: number;
+            } | null;
+            rows?: {
+                [key: string]: unknown;
+            }[];
             /** @default false */
             salesFeesKnown: boolean;
             /** @default 0 */
@@ -9060,18 +10138,200 @@ export type components = {
         };
         /** @description Pivot Advisor - find alternative products using shared components */
         IndustryPivotAdvisor: {
-            candidates?: (string | null)[];
-            matrix?: (string | null)[];
-            matrixProductIds?: (string | null)[];
-            sourceProduct?: (string | null)[];
+            candidates?: {
+                additionalCost: number | null;
+                coveragePercent: number | null;
+                dailyVolume: number | null;
+                estimatedProfit: number | null;
+                groupName: string;
+                marginPercent: number | null;
+                missingComponents: {
+                    cost: number | null;
+                    quantity: number;
+                    typeId: number;
+                    typeName: string | null;
+                }[];
+                missingPriceTypeIds: number[];
+                priceSources: {
+                    assumptions: {
+                        materialEfficiency: number;
+                        runs: number;
+                    };
+                    materials: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        side: string;
+                    };
+                    sale: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        side: string;
+                    } | null;
+                };
+                profitPerUnit: number | null;
+                score: number | null;
+                typeId: number;
+                typeName: string | null;
+                unknownReason: string | null;
+            }[];
+            matrix?: {
+                candidates: {
+                    needed: number;
+                    status: string;
+                }[];
+                inStock: number;
+                stockByStation: {
+                    locationId: number;
+                    locationName: string;
+                    quantity: number;
+                    systemName: string | null;
+                }[];
+                typeId: number;
+                typeName: string | null;
+            }[];
+            matrixProductIds?: number[];
+            sourceProduct?: {
+                dailyVolume: number | null;
+                groupName: string;
+                keyComponents: {
+                    inStock: number;
+                    stockByStation: {
+                        locationId: number;
+                        locationName: string;
+                        quantity: number;
+                        systemName: string | null;
+                    }[];
+                    typeId: number;
+                    typeName: string | null;
+                }[];
+                marginPercent: number | null;
+                missingPriceTypeIds?: number[];
+                priceSources?: {
+                    assumptions: {
+                        materialEfficiency: number;
+                        runs: number;
+                    };
+                    materials: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    };
+                    sale: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    } | null;
+                };
+                sellPrice: number | null;
+                typeId: number;
+                typeName: string | null;
+                unknownReason?: string | null;
+            } | unknown[];
             typeId?: number;
         };
         /** @description Pivot Advisor - find alternative products using shared components */
         "IndustryPivotAdvisor.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            candidates?: (string | null)[];
-            matrix?: (string | null)[];
-            matrixProductIds?: (string | null)[];
-            sourceProduct?: (string | null)[];
+            candidates?: {
+                additionalCost: number | null;
+                coveragePercent: number | null;
+                dailyVolume: number | null;
+                estimatedProfit: number | null;
+                groupName: string;
+                marginPercent: number | null;
+                missingComponents: {
+                    cost: number | null;
+                    quantity: number;
+                    typeId: number;
+                    typeName: string | null;
+                }[];
+                missingPriceTypeIds: number[];
+                priceSources: {
+                    assumptions: {
+                        materialEfficiency: number;
+                        runs: number;
+                    };
+                    materials: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        side: string;
+                    };
+                    sale: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        side: string;
+                    } | null;
+                };
+                profitPerUnit: number | null;
+                score: number | null;
+                typeId: number;
+                typeName: string | null;
+                unknownReason: string | null;
+            }[];
+            matrix?: {
+                candidates: {
+                    needed: number;
+                    status: string;
+                }[];
+                inStock: number;
+                stockByStation: {
+                    locationId: number;
+                    locationName: string;
+                    quantity: number;
+                    systemName: string | null;
+                }[];
+                typeId: number;
+                typeName: string | null;
+            }[];
+            matrixProductIds?: number[];
+            sourceProduct?: {
+                dailyVolume: number | null;
+                groupName: string;
+                keyComponents: {
+                    inStock: number;
+                    stockByStation: {
+                        locationId: number;
+                        locationName: string;
+                        quantity: number;
+                        systemName: string | null;
+                    }[];
+                    typeId: number;
+                    typeName: string | null;
+                }[];
+                marginPercent: number | null;
+                missingPriceTypeIds?: number[];
+                priceSources?: {
+                    assumptions: {
+                        materialEfficiency: number;
+                        runs: number;
+                    };
+                    materials: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    };
+                    sale: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    } | null;
+                };
+                sellPrice: number | null;
+                typeId: number;
+                typeName: string | null;
+                unknownReason?: string | null;
+            } | unknown[];
             typeId?: number;
         };
         /** @description Profit margin analysis for manufacturing/reaction items */
@@ -9079,21 +10339,87 @@ export type components = {
             brokerFeeRate?: number | null;
             costPerUnit?: number | null;
             dailyVolume?: number | null;
-            invention?: (string | null)[] | null;
+            invention?: {
+                [key: string]: unknown;
+            } | null;
             inventionCost?: number | null;
             /** @default false */
             isT2: boolean;
             jobInstallCost?: number | null;
-            jobInstallSteps?: (string | null)[];
-            margins?: (string | null)[];
+            jobInstallSteps?: {
+                activityType: string;
+                installCost: number | null;
+                missingData: {
+                    reason: string;
+                    typeId: number | null;
+                }[];
+                productName: string | null;
+                productTypeId: number;
+                runs: number;
+            }[];
+            margins?: {
+                [key: string]: {
+                    fees: number | null;
+                    margin: number | null;
+                    profit: number | null;
+                    revenue: number;
+                } | null;
+            };
             materialCost?: number | null;
-            materials?: (string | null)[];
-            missingData?: (string | null)[];
+            materials?: {
+                quantity: number;
+                totalPrice: number | null;
+                typeId: number;
+                typeName: string | null;
+                unitPrice: number | null;
+            }[];
+            missingData?: {
+                reason: string;
+                typeId: number | null;
+            }[];
             /** @default 1 */
             outputPerRun: number;
             /** @default 0 */
             outputQuantity: number;
-            priceSources?: (string | null)[];
+            priceSources?: {
+                materials: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                };
+                sale: {
+                    contractSell: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    };
+                    jitaSell: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    };
+                    structureBuy: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    };
+                    structureSell: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    };
+                };
+            } | unknown[];
             /** @default 1 */
             runs: number;
             salesTaxRate?: number | null;
@@ -9109,32 +10435,111 @@ export type components = {
              *       "structureName": ""
              *     }
              */
-            sellPrices: (string | null)[];
+            sellPrices: {
+                contractCount: number | null;
+                contractSell: number | null;
+                jitaSell: number | null;
+                jitaSellCoveragePercent: number | null;
+                structureBuy: number | null;
+                structureId: number;
+                structureName: string;
+                structureSell: number | null;
+            };
             totalCost?: number | null;
             typeId?: number;
             typeName?: string | null;
-            warnings?: (string | null)[];
+            warnings?: {
+                coveragePercent: number;
+                reason: string;
+                typeId: number;
+            }[];
         };
         /** @description Profit margin analysis for manufacturing/reaction items */
         "IndustryProfitMargin.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             brokerFeeRate?: number | null;
             costPerUnit?: number | null;
             dailyVolume?: number | null;
-            invention?: (string | null)[] | null;
+            invention?: {
+                [key: string]: unknown;
+            } | null;
             inventionCost?: number | null;
             /** @default false */
             isT2: boolean;
             jobInstallCost?: number | null;
-            jobInstallSteps?: (string | null)[];
-            margins?: (string | null)[];
+            jobInstallSteps?: {
+                activityType: string;
+                installCost: number | null;
+                missingData: {
+                    reason: string;
+                    typeId: number | null;
+                }[];
+                productName: string | null;
+                productTypeId: number;
+                runs: number;
+            }[];
+            margins?: {
+                [key: string]: {
+                    fees: number | null;
+                    margin: number | null;
+                    profit: number | null;
+                    revenue: number;
+                } | null;
+            };
             materialCost?: number | null;
-            materials?: (string | null)[];
-            missingData?: (string | null)[];
+            materials?: {
+                quantity: number;
+                totalPrice: number | null;
+                typeId: number;
+                typeName: string | null;
+                unitPrice: number | null;
+            }[];
+            missingData?: {
+                reason: string;
+                typeId: number | null;
+            }[];
             /** @default 1 */
             outputPerRun: number;
             /** @default 0 */
             outputQuantity: number;
-            priceSources?: (string | null)[];
+            priceSources?: {
+                materials: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                };
+                sale: {
+                    contractSell: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    };
+                    jitaSell: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    };
+                    structureBuy: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    };
+                    structureSell: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    };
+                };
+            } | unknown[];
             /** @default 1 */
             runs: number;
             salesTaxRate?: number | null;
@@ -9150,11 +10555,24 @@ export type components = {
              *       "structureName": ""
              *     }
              */
-            sellPrices: (string | null)[];
+            sellPrices: {
+                contractCount: number | null;
+                contractSell: number | null;
+                jitaSell: number | null;
+                jitaSellCoveragePercent: number | null;
+                structureBuy: number | null;
+                structureId: number;
+                structureName: string;
+                structureSell: number | null;
+            };
             totalCost?: number | null;
             typeId?: number;
             typeName?: string | null;
-            warnings?: (string | null)[];
+            warnings?: {
+                coveragePercent: number;
+                reason: string;
+                typeId: number;
+            }[];
         };
         /** @description Group industry collaborative projects */
         IndustryProject: {
@@ -9162,10 +10580,10 @@ export type components = {
             acceptsOutsideFavoriteSystem: boolean;
             /** @default 0 */
             approvedContributionValue: number | null;
-            blacklistGroupIds?: (string | null)[];
-            blacklistTypeIds?: (string | null)[];
+            blacklistGroupIds?: number[];
+            blacklistTypeIds?: number[];
             brokerFeePercent?: number | null;
-            containerNames?: (string | null)[];
+            containerNames?: string[];
             /** @default 0 */
             contributionsCount: number;
             createdAt?: string;
@@ -9174,8 +10592,16 @@ export type components = {
             /** @default 0 */
             fulfillmentPercent: number;
             id?: string;
-            items?: (string | null)[];
-            lineRentalRatesOverride?: (string | null)[] | null;
+            items?: {
+                meLevel: number;
+                runs: number;
+                teLevel: number;
+                typeId: number;
+                typeName: string;
+            }[];
+            lineRentalRatesOverride?: {
+                [key: string]: number;
+            } | null;
             /** @default 0 */
             membersCount: number;
             minimumOutsideSaving?: number;
@@ -9192,7 +10618,7 @@ export type components = {
             planStatus?: string;
             /** @default true */
             private: boolean;
-            producerCharacterIds?: (string | null)[] | null;
+            producerCharacterIds?: number[] | null;
             salesTaxPercent?: number | null;
             sellStructureId?: number | null;
             sellStructureName?: string | null;
@@ -9201,20 +10627,35 @@ export type components = {
             solo: boolean;
             status?: string;
             totalBomValue?: number | null;
-            workStations?: (string | null)[];
+            workStations?: {
+                [key: string]: {
+                    recommendedStructureId: string | null;
+                    structureId: string;
+                };
+            };
         };
         /** @description Group industry collaborative projects */
         "IndustryProject.CreateProjectInput": {
             /** @default false */
             acceptsOutsideFavoriteSystem: boolean;
-            blacklistCategoryKeys?: (string | null)[];
-            blacklistGroupIds?: (string | null)[];
-            blacklistTypeIds?: (string | null)[];
+            blacklistCategoryKeys?: string[];
+            blacklistGroupIds?: number[];
+            blacklistTypeIds?: number[];
             brokerFeePercent?: number | null;
-            containerNames?: (string | null)[];
+            containerNames?: string[];
             excludesInvention?: boolean | null;
-            items: (string | null)[];
-            lineRentalRatesOverride?: (string | null)[] | null;
+            items: {
+                inventionDecryptorTypeId?: number | null;
+                inventionSourceTypeId?: number | null;
+                meLevel: number;
+                runs: number;
+                teLevel: number;
+                typeId: number;
+                typeName: string;
+            }[];
+            lineRentalRatesOverride?: {
+                [key: string]: number;
+            } | null;
             /** @default 500000 */
             minimumOutsideSaving: number;
             name?: string | null;
@@ -9222,7 +10663,7 @@ export type components = {
             personalUse: boolean;
             /** @default true */
             private: boolean;
-            producerCharacterIds?: (string | null)[] | null;
+            producerCharacterIds?: number[] | null;
             salesTaxPercent?: number | null;
             sellStructureId?: number | null;
             /** Format: uuid */
@@ -9236,10 +10677,10 @@ export type components = {
             acceptsOutsideFavoriteSystem: boolean;
             /** @default 0 */
             approvedContributionValue: number | null;
-            blacklistGroupIds?: (string | null)[];
-            blacklistTypeIds?: (string | null)[];
+            blacklistGroupIds?: number[];
+            blacklistTypeIds?: number[];
             brokerFeePercent?: number | null;
-            containerNames?: (string | null)[];
+            containerNames?: string[];
             /** @default 0 */
             contributionsCount: number;
             createdAt?: string;
@@ -9248,8 +10689,16 @@ export type components = {
             /** @default 0 */
             fulfillmentPercent: number;
             id?: string;
-            items?: (string | null)[];
-            lineRentalRatesOverride?: (string | null)[] | null;
+            items?: {
+                meLevel: number;
+                runs: number;
+                teLevel: number;
+                typeId: number;
+                typeName: string;
+            }[];
+            lineRentalRatesOverride?: {
+                [key: string]: number;
+            } | null;
             /** @default 0 */
             membersCount: number;
             minimumOutsideSaving?: number;
@@ -9266,7 +10715,7 @@ export type components = {
             planStatus?: string;
             /** @default true */
             private: boolean;
-            producerCharacterIds?: (string | null)[] | null;
+            producerCharacterIds?: number[] | null;
             salesTaxPercent?: number | null;
             sellStructureId?: number | null;
             sellStructureName?: string | null;
@@ -9275,42 +10724,77 @@ export type components = {
             solo: boolean;
             status?: string;
             totalBomValue?: number | null;
-            workStations?: (string | null)[];
+            workStations?: {
+                [key: string]: {
+                    recommendedStructureId: string | null;
+                    structureId: string;
+                };
+            };
         };
         /** @description Group industry collaborative projects */
         "IndustryProject.UpdateProjectInput.jsonMergePatch": {
             acceptsOutsideFavoriteSystem?: boolean | null;
-            blacklistCategoryKeys?: (string | null)[] | null;
-            blacklistGroupIds?: (string | null)[] | null;
-            blacklistTypeIds?: (string | null)[] | null;
+            blacklistCategoryKeys?: string[] | null;
+            blacklistGroupIds?: number[] | null;
+            blacklistTypeIds?: number[] | null;
             brokerFeePercent?: number | null;
-            containerNames?: (string | null)[] | null;
+            containerNames?: string[] | null;
             excludesInvention?: boolean | null;
-            inventionDecryptors?: (string | null)[] | null;
+            inventionDecryptors?: (number | null)[] | null;
             /** Format: uuid */
             inventionInventorCharacterId?: string | null;
             minimumOutsideSaving?: number | null;
             name?: string | null;
             notes?: string | null;
             private?: boolean | null;
-            producerCharacterIds?: (string | null)[] | null;
+            producerCharacterIds?: number[] | null;
             salesTaxPercent?: number | null;
             sellStructureId?: number | null;
             /** @enum {string|null} */
             status?: "published" | "in_progress" | "selling" | "completed" | null;
-            workStations?: (string | null)[] | null;
+            workStations?: {
+                [key: string]: string | null;
+            } | null;
         };
         /** @description Finished contracts of the viewer characters that sold one item of a group industry project */
         IndustryProjectContractSuggestions: {
-            candidates?: (string | null)[];
+            candidates?: {
+                completedAt: string;
+                contractFees: number | null;
+                contractId: number;
+                price: number;
+                quantity: number;
+                sellerCharacterId: number;
+                sellerCharacterName: string;
+                typeId: number;
+                typeName: string;
+                unitPrice: number;
+            }[];
             projectId?: string;
-            unreadableCharacters?: (string | null)[];
+            unreadableCharacters?: {
+                characterId: number;
+                reason: string;
+            }[];
         };
         /** @description Finished contracts of the viewer characters that sold one item of a group industry project */
         "IndustryProjectContractSuggestions.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            candidates?: (string | null)[];
+            candidates?: {
+                completedAt: string;
+                contractFees: number | null;
+                contractId: number;
+                price: number;
+                quantity: number;
+                sellerCharacterId: number;
+                sellerCharacterName: string;
+                typeId: number;
+                typeName: string;
+                unitPrice: number;
+            }[];
             projectId?: string;
-            unreadableCharacters?: (string | null)[];
+            unreadableCharacters?: {
+                characterId: number;
+                reason: string;
+            }[];
         };
         /** @description Contributions to a group industry project */
         IndustryProjectContribution: {
@@ -9324,7 +10808,13 @@ export type components = {
             /** @default false */
             editableByViewer: boolean;
             estimatedValue?: number | null;
-            estimatedValueSource?: (string | null)[] | null;
+            estimatedValueSource?: {
+                coveragePercent: number | null;
+                market: string;
+                method: string;
+                percentile?: number;
+                side: string;
+            } | null;
             id?: string;
             isAutoDetected?: boolean;
             isVerified?: boolean;
@@ -9377,7 +10867,13 @@ export type components = {
             /** @default false */
             editableByViewer: boolean;
             estimatedValue?: number | null;
-            estimatedValueSource?: (string | null)[] | null;
+            estimatedValueSource?: {
+                coveragePercent: number | null;
+                market: string;
+                method: string;
+                percentile?: number;
+                side: string;
+            } | null;
             id?: string;
             isAutoDetected?: boolean;
             isVerified?: boolean;
@@ -9419,8 +10915,18 @@ export type components = {
         };
         /** @description Role, team, flow progress and awaited participants of each project of the connected pilot */
         IndustryProjectOverview: {
-            awaited?: (string | null)[];
-            flow?: (string | null)[] | null;
+            awaited?: {
+                count: number;
+                mine: boolean;
+                name: string;
+            }[];
+            flow?: {
+                done: number;
+                inProduction: number;
+                onSite: number;
+                out: number;
+                toBring: number;
+            } | null;
             flowReason?: string | null;
             /** @default 0 */
             flowUnknown: number;
@@ -9430,12 +10936,25 @@ export type components = {
             ownerName: string;
             /** @default  */
             projectId: string;
-            team?: (string | null)[];
+            team?: {
+                name: string;
+                role: string;
+            }[];
         };
         /** @description Role, team, flow progress and awaited participants of each project of the connected pilot */
         "IndustryProjectOverview.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            awaited?: (string | null)[];
-            flow?: (string | null)[] | null;
+            awaited?: {
+                count: number;
+                mine: boolean;
+                name: string;
+            }[];
+            flow?: {
+                done: number;
+                inProduction: number;
+                onSite: number;
+                out: number;
+                toBring: number;
+            } | null;
             flowReason?: string | null;
             /** @default 0 */
             flowUnknown: number;
@@ -9445,7 +10964,10 @@ export type components = {
             ownerName: string;
             /** @default  */
             projectId: string;
-            team?: (string | null)[];
+            team?: {
+                name: string;
+                role: string;
+            }[];
         };
         /** @description Sales recorded for a group industry project */
         IndustryProjectSale: {
@@ -9495,17 +11017,23 @@ export type components = {
         };
         /** @description Sales recorded for a group industry project */
         "IndustryProjectSale.RecordedSalesBatchResource": {
-            failures?: (string | null)[];
+            failures?: {
+                message: string;
+                transactionId: string;
+            }[];
             /** @default batch */
             id: string;
-            recorded?: (string | null)[];
+            recorded?: components["schemas"]["IndustryProjectSale"][];
         };
         /** @description Sales recorded for a group industry project */
         "IndustryProjectSale.RecordedSalesBatchResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            failures?: (string | null)[];
+            failures?: {
+                message: string;
+                transactionId: string;
+            }[];
             /** @default batch */
             id: string;
-            recorded?: (string | null)[];
+            recorded?: components["schemas"]["IndustryProjectSale.jsonld"][];
         };
         /** @description Sales recorded for a group industry project */
         "IndustryProjectSale.RecordSaleFromContractInput": {
@@ -9532,7 +11060,7 @@ export type components = {
         };
         /** @description Sales recorded for a group industry project */
         "IndustryProjectSale.RecordSalesFromWalletTransactionsInput": {
-            transactions?: (string | null)[];
+            transactions?: unknown[];
         };
         /** @description Sales recorded for a group industry project */
         "IndustryProjectSale.UpdateSaleInput.jsonMergePatch": {
@@ -9548,12 +11076,32 @@ export type components = {
         };
         /** @description Transfers between the members of a group industry project, payment reference and checks before closing */
         IndustryProjectSettlement: {
-            checks?: (string | null)[];
+            checks?: {
+                marginPercent: number | null;
+                pendingContributionCount: number;
+                transfersReceived: number | null;
+                transfersTotal: number | null;
+                unsoldProducts: {
+                    quantity: number;
+                    typeId: number;
+                    typeName: string;
+                }[];
+            };
             projectId?: string;
             reference?: string;
             /** @default 0 */
             roundingGap: number;
-            transfers?: (string | null)[] | null;
+            transfers?: {
+                amount: number;
+                canConfirm: boolean;
+                fromName: string | null;
+                fromParticipantId: string;
+                journalVerified: boolean;
+                received: boolean;
+                receivedAt: string | null;
+                toName: string | null;
+                toParticipantId: string;
+            }[] | null;
             transfersUnavailableReason?: string | null;
         };
         /** @description Transfers between the members of a group industry project, payment reference and checks before closing */
@@ -9562,26 +11110,52 @@ export type components = {
         };
         /** @description Transfers between the members of a group industry project, payment reference and checks before closing */
         "IndustryProjectSettlement.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            checks?: (string | null)[];
+            checks?: {
+                marginPercent: number | null;
+                pendingContributionCount: number;
+                transfersReceived: number | null;
+                transfersTotal: number | null;
+                unsoldProducts: {
+                    quantity: number;
+                    typeId: number;
+                    typeName: string;
+                }[];
+            };
             projectId?: string;
             reference?: string;
             /** @default 0 */
             roundingGap: number;
-            transfers?: (string | null)[] | null;
+            transfers?: {
+                amount: number;
+                canConfirm: boolean;
+                fromName: string | null;
+                fromParticipantId: string;
+                journalVerified: boolean;
+                received: boolean;
+                receivedAt: string | null;
+                toName: string | null;
+                toParticipantId: string;
+            }[] | null;
             transfersUnavailableReason?: string | null;
         };
         IndustryProjectTemplate: {
             /** @default false */
             acceptsOutsideFavoriteSystem: boolean;
-            blacklistGroupIds?: (string | null)[];
-            blacklistTypeIds?: (string | null)[];
+            blacklistGroupIds?: number[];
+            blacklistTypeIds?: number[];
             createdAt?: string;
             /** @default false */
             excludesInvention: boolean;
             id?: string;
             /** @default false */
             isOwn: boolean;
-            items?: (string | null)[];
+            items?: {
+                meLevel: number;
+                runs: number;
+                teLevel: number;
+                typeId: number;
+                typeName: string;
+            }[];
             /** @default 0 */
             minimumOutsideSaving: number;
             /** @default  */
@@ -9604,15 +11178,21 @@ export type components = {
         "IndustryProjectTemplate.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default false */
             acceptsOutsideFavoriteSystem: boolean;
-            blacklistGroupIds?: (string | null)[];
-            blacklistTypeIds?: (string | null)[];
+            blacklistGroupIds?: number[];
+            blacklistTypeIds?: number[];
             createdAt?: string;
             /** @default false */
             excludesInvention: boolean;
             id?: string;
             /** @default false */
             isOwn: boolean;
-            items?: (string | null)[];
+            items?: {
+                meLevel: number;
+                runs: number;
+                teLevel: number;
+                typeId: number;
+                typeName: string;
+            }[];
             /** @default 0 */
             minimumOutsideSaving: number;
             /** @default  */
@@ -9631,10 +11211,18 @@ export type components = {
         };
         /** @description Allocation of all the unclaimed container stock of a group industry project */
         IndustryProjectUnclaimedStockAllocation: {
-            allocated?: (string | null)[];
+            allocated?: {
+                bomItemId: string;
+                quantity: number;
+                typeName: string;
+            }[];
             mode?: string;
             projectId?: string;
-            skipped?: (string | null)[];
+            skipped?: {
+                bomItemId: string;
+                quantity: number;
+                typeName: string;
+            }[];
         };
         /** @description Allocation of all the unclaimed container stock of a group industry project */
         "IndustryProjectUnclaimedStockAllocation.AllocateAllUnclaimedStockInput": {
@@ -9645,14 +11233,36 @@ export type components = {
         };
         /** @description Allocation of all the unclaimed container stock of a group industry project */
         "IndustryProjectUnclaimedStockAllocation.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            allocated?: (string | null)[];
+            allocated?: {
+                bomItemId: string;
+                quantity: number;
+                typeName: string;
+            }[];
             mode?: string;
             projectId?: string;
-            skipped?: (string | null)[];
+            skipped?: {
+                bomItemId: string;
+                quantity: number;
+                typeName: string;
+            }[];
         };
         IndustrySellMarket: {
-            immediateSale?: (string | null)[] | null;
-            markets?: (string | null)[];
+            immediateSale?: {
+                averageUnitPrice: number | null;
+                coveragePercent: number | null;
+                netUnitPrice: number | null;
+            } | null;
+            markets?: {
+                coveragePercent: number | null;
+                dailyVolume: number | null;
+                daysToSell: number | null;
+                feeRate: number | null;
+                key: string;
+                name: string;
+                netUnitPrice: number | null;
+                unitPrice: number | null;
+                volumeKind: string;
+            }[];
             /** @default 0 */
             quantity: number;
             /** @default 0 */
@@ -9662,8 +11272,22 @@ export type components = {
             typeName?: string | null;
         };
         "IndustrySellMarket.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            immediateSale?: (string | null)[] | null;
-            markets?: (string | null)[];
+            immediateSale?: {
+                averageUnitPrice: number | null;
+                coveragePercent: number | null;
+                netUnitPrice: number | null;
+            } | null;
+            markets?: {
+                coveragePercent: number | null;
+                dailyVolume: number | null;
+                daysToSell: number | null;
+                feeRate: number | null;
+                key: string;
+                name: string;
+                netUnitPrice: number | null;
+                unitPrice: number | null;
+                volumeKind: string;
+            }[];
             /** @default 0 */
             quantity: number;
             /** @default 0 */
@@ -9703,11 +11327,11 @@ export type components = {
             /** @default 0 */
             reactionMaterialBonus: number;
             reactionTimeBonus?: number | null;
-            rigs?: (string | null)[];
+            rigs?: string[];
             securityType?: string;
             solarSystemId?: number | null;
             structureType?: string;
-            unrecognisedRigs?: (string | null)[];
+            unrecognisedRigs?: string[];
         };
         /** @description Industry structure configurations */
         "IndustryStructure.CreateStructureInput": {
@@ -9716,7 +11340,7 @@ export type components = {
             isDefault: boolean;
             locationId?: number | null;
             name: string;
-            rigs?: (string | null)[];
+            rigs?: string[];
             /**
              * @default nullsec
              * @enum {string}
@@ -9748,25 +11372,33 @@ export type components = {
             /** @default 0 */
             reactionMaterialBonus: number;
             reactionTimeBonus?: number | null;
-            rigs?: (string | null)[];
+            rigs?: string[];
             securityType?: string;
             solarSystemId?: number | null;
             structureType?: string;
-            unrecognisedRigs?: (string | null)[];
+            unrecognisedRigs?: string[];
         };
         /** @description Industry structure configurations */
         "IndustryStructure.StructureConfigListResource": {
             /** @default list */
             id: string;
-            rigOptions?: (string | null)[];
-            structures?: (string | null)[];
+            rigOptions?: {
+                [key: string]: {
+                    [key: string]: unknown;
+                }[];
+            };
+            structures?: components["schemas"]["IndustryStructure"][];
         };
         /** @description Industry structure configurations */
         "IndustryStructure.StructureConfigListResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default list */
             id: string;
-            rigOptions?: (string | null)[];
-            structures?: (string | null)[];
+            rigOptions?: {
+                [key: string]: {
+                    [key: string]: unknown;
+                }[];
+            };
+            structures?: components["schemas"]["IndustryStructure.jsonld"][];
         };
         /** @description Industry structure configurations */
         "IndustryStructure.UpdateStructureInput.jsonMergePatch": {
@@ -9774,7 +11406,7 @@ export type components = {
             isCorporationStructure?: boolean | null;
             isDefault?: boolean | null;
             name?: string | null;
-            rigs?: (string | null)[] | null;
+            rigs?: string[] | null;
             /** @enum {string|null} */
             securityType?: "highsec" | "lowsec" | "nullsec" | null;
             solarSystemId?: number | null;
@@ -9791,7 +11423,7 @@ export type components = {
             /** @default 0 */
             reactionMaterialBonus: number;
             reactionTimeBonus?: number | null;
-            unrecognisedRigs?: (string | null)[];
+            unrecognisedRigs?: string[];
         };
         /** @description Bonuses of a structure configuration not saved yet */
         "IndustryStructureBonusPreview.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -9803,11 +11435,11 @@ export type components = {
             /** @default 0 */
             reactionMaterialBonus: number;
             reactionTimeBonus?: number | null;
-            unrecognisedRigs?: (string | null)[];
+            unrecognisedRigs?: string[];
         };
         /** @description Bonuses of a structure configuration not saved yet */
         "IndustryStructureBonusPreview.StructureBonusPreviewInput": {
-            rigs?: (string | null)[];
+            rigs?: string[];
             /**
              * @default nullsec
              * @enum {string}
@@ -9825,7 +11457,15 @@ export type components = {
             format: string;
             /** @default export */
             id: string;
-            structures?: (string | null)[];
+            structures?: {
+                facilityTaxRate: number | null;
+                locationId: number | null;
+                name: string;
+                rigs: string[];
+                securityType: string;
+                solarSystemId: number | null;
+                structureType: string;
+            }[];
             /** @default 1 */
             version: number;
         };
@@ -9835,7 +11475,15 @@ export type components = {
             format: string;
             /** @default export */
             id: string;
-            structures?: (string | null)[];
+            structures?: {
+                facilityTaxRate: number | null;
+                locationId: number | null;
+                name: string;
+                rigs: string[];
+                securityType: string;
+                solarSystemId: number | null;
+                structureType: string;
+            }[];
             /** @default 1 */
             version: number;
         };
@@ -9843,7 +11491,13 @@ export type components = {
         IndustryStructureListImport: {
             /** @default false */
             applied: boolean;
-            entries?: (string | null)[];
+            entries?: {
+                errors: string[];
+                index: number;
+                locationId: number | null;
+                name: string;
+                status: string;
+            }[];
             /** @default import */
             id: string;
         };
@@ -9851,7 +11505,7 @@ export type components = {
         "IndustryStructureListImport.ImportStructureListInput": {
             /** @default false */
             dryRun: boolean;
-            entries?: (string | null)[];
+            entries?: unknown[];
             /** @default false */
             overwriteExisting: boolean;
         };
@@ -9859,7 +11513,13 @@ export type components = {
         "IndustryStructureListImport.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default false */
             applied: boolean;
-            entries?: (string | null)[];
+            entries?: {
+                errors: string[];
+                index: number;
+                locationId: number | null;
+                name: string;
+                status: string;
+            }[];
             /** @default import */
             id: string;
         };
@@ -9908,30 +11568,66 @@ export type components = {
         IndustryWorkshopProject: {
             corporationName?: string | null;
             engagedCapital?: number | null;
-            members?: (string | null)[];
-            phases?: (string | null)[];
+            members?: {
+                characterId: number | null;
+                characterName: string;
+                role: string;
+            }[];
+            phases?: {
+                blockedReason: {
+                    code: string;
+                    count: number;
+                } | null;
+                counter: {
+                    done: number;
+                    total: number;
+                };
+                key: string;
+                state: string;
+            }[];
             /**
              * @default {
              *       "amount": null,
              *       "status": "unknown"
              *     }
              */
-            profit: (string | null)[];
+            profit: {
+                amount: number | null;
+                status: string;
+            };
             projectId?: string;
         };
         /** @description Team, lifecycle phases, profit and engaged capital of each industry project of the connected pilot */
         "IndustryWorkshopProject.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             corporationName?: string | null;
             engagedCapital?: number | null;
-            members?: (string | null)[];
-            phases?: (string | null)[];
+            members?: {
+                characterId: number | null;
+                characterName: string;
+                role: string;
+            }[];
+            phases?: {
+                blockedReason: {
+                    code: string;
+                    count: number;
+                } | null;
+                counter: {
+                    done: number;
+                    total: number;
+                };
+                key: string;
+                state: string;
+            }[];
             /**
              * @default {
              *       "amount": null,
              *       "status": "unknown"
              *     }
              */
-            profit: (string | null)[];
+            profit: {
+                amount: number | null;
+                status: string;
+            };
             projectId?: string;
         };
         IntelBridge: {
@@ -10149,7 +11845,7 @@ export type components = {
             }[];
         };
         "IntelPilotResolution.ResolveIntelPilotsInput": {
-            names: (string | null)[] | null;
+            names: string[] | null;
         };
         "IntelRelay-intel_relay.reports": {
             reports: {
@@ -10176,7 +11872,7 @@ export type components = {
             }[];
         };
         "IntelRelay.RelayIntelReportsInput": {
-            reports?: (string | null)[];
+            reports?: unknown[];
         };
         IntelRoute: {
             /** @default route */
@@ -10270,11 +11966,11 @@ export type components = {
                 solarSystemId: number;
             }[];
         };
-        Iterator: Record<string, never>;
-        "Iterator.jsonld": Record<string, never>;
         /** @description Combined Ledger dashboard (PVE + Mining + Industry) */
         LedgerDashboard: {
-            expensesByType?: (string | null)[];
+            expensesByType?: {
+                [key: string]: number;
+            };
             /** @default dashboard */
             id: string;
             /**
@@ -10284,12 +11980,18 @@ export type components = {
              *       "unknownProjectCount": 0
              *     }
              */
-            industryBreakdown: (string | null)[];
+            industryBreakdown: {
+                profit: number;
+                projectCount: number;
+                unknownProjectCount: number;
+            };
             /** @default 0 */
             industryPercent: number | null;
             /** @default 0 */
             iskPerDay: number | null;
-            lastSync?: (string | null)[];
+            lastSync?: {
+                [key: string]: string | null;
+            };
             /**
              * @default {
              *       "sold": 0,
@@ -10298,12 +12000,19 @@ export type components = {
              *       "unknown": 0
              *     }
              */
-            miningBreakdown: (string | null)[];
+            miningBreakdown: {
+                corpProject: number | null;
+                industry: number | null;
+                sold: number | null;
+                unknown: number | null;
+            };
             /** @default 0 */
             miningPercent: number | null;
-            missingPriceTypeIds?: (string | null)[];
+            missingPriceTypeIds?: number[];
             oldestEntryDate?: string | null;
-            period?: (string | null)[];
+            period?: {
+                [key: string]: unknown;
+            };
             /**
              * @default {
              *       "bounties": 0,
@@ -10314,10 +12023,19 @@ export type components = {
              *       "escalations": 0
              *     }
              */
-            pveBreakdown: (string | null)[];
+            pveBreakdown: {
+                bounties: number;
+                corpProjects: number;
+                escalations: number;
+                ess: number;
+                lootSales: number;
+                missions: number;
+            };
             /** @default 0 */
             pvePercent: number | null;
-            settings?: (string | null)[];
+            settings?: {
+                [key: string]: unknown;
+            };
             /**
              * @default {
              *       "total": 0,
@@ -10328,11 +12046,20 @@ export type components = {
              *       "profit": 0
              *     }
              */
-            totals: (string | null)[];
+            totals: {
+                expenses: number;
+                industry: number;
+                mining: number | null;
+                profit: number | null;
+                pve: number;
+                total: number | null;
+            };
         };
         /** @description Combined Ledger dashboard (PVE + Mining + Industry) */
         "LedgerDashboard.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            expensesByType?: (string | null)[];
+            expensesByType?: {
+                [key: string]: number;
+            };
             /** @default dashboard */
             id: string;
             /**
@@ -10342,12 +12069,18 @@ export type components = {
              *       "unknownProjectCount": 0
              *     }
              */
-            industryBreakdown: (string | null)[];
+            industryBreakdown: {
+                profit: number;
+                projectCount: number;
+                unknownProjectCount: number;
+            };
             /** @default 0 */
             industryPercent: number | null;
             /** @default 0 */
             iskPerDay: number | null;
-            lastSync?: (string | null)[];
+            lastSync?: {
+                [key: string]: string | null;
+            };
             /**
              * @default {
              *       "sold": 0,
@@ -10356,12 +12089,19 @@ export type components = {
              *       "unknown": 0
              *     }
              */
-            miningBreakdown: (string | null)[];
+            miningBreakdown: {
+                corpProject: number | null;
+                industry: number | null;
+                sold: number | null;
+                unknown: number | null;
+            };
             /** @default 0 */
             miningPercent: number | null;
-            missingPriceTypeIds?: (string | null)[];
+            missingPriceTypeIds?: number[];
             oldestEntryDate?: string | null;
-            period?: (string | null)[];
+            period?: {
+                [key: string]: unknown;
+            };
             /**
              * @default {
              *       "bounties": 0,
@@ -10372,10 +12112,19 @@ export type components = {
              *       "escalations": 0
              *     }
              */
-            pveBreakdown: (string | null)[];
+            pveBreakdown: {
+                bounties: number;
+                corpProjects: number;
+                escalations: number;
+                ess: number;
+                lootSales: number;
+                missions: number;
+            };
             /** @default 0 */
             pvePercent: number | null;
-            settings?: (string | null)[];
+            settings?: {
+                [key: string]: unknown;
+            };
             /**
              * @default {
              *       "total": 0,
@@ -10386,43 +12135,100 @@ export type components = {
              *       "profit": 0
              *     }
              */
-            totals: (string | null)[];
+            totals: {
+                expenses: number;
+                industry: number;
+                mining: number | null;
+                profit: number | null;
+                pve: number;
+                total: number | null;
+            };
         };
         /** @description Combined Ledger dashboard (PVE + Mining + Industry) */
         "LedgerDashboard.LedgerDailyStatsResource": {
-            daily?: (string | null)[];
+            daily?: components["schemas"]["LedgerDayResource"][];
             /** @default ledger-daily-stats */
             id: string;
-            missingPriceTypeIds?: (string | null)[];
-            period?: (string | null)[];
+            missingPriceTypeIds?: number[];
+            period?: {
+                [key: string]: unknown;
+            };
         };
         /** @description Combined Ledger dashboard (PVE + Mining + Industry) */
         "LedgerDashboard.LedgerDailyStatsResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            daily?: (string | null)[];
+            daily?: components["schemas"]["LedgerDayResource.jsonld"][];
             /** @default ledger-daily-stats */
             id: string;
-            missingPriceTypeIds?: (string | null)[];
-            period?: (string | null)[];
+            missingPriceTypeIds?: number[];
+            period?: {
+                [key: string]: unknown;
+            };
+        };
+        LedgerDayResource: {
+            date?: string;
+            /** @default 0 */
+            expenses: number;
+            /** @default 0 */
+            mining: number | null;
+            /** @default 0 */
+            profit: number | null;
+            /** @default 0 */
+            pve: number;
+            /** @default 0 */
+            total: number | null;
+        };
+        "LedgerDayResource.jsonld": {
+            date?: string;
+            /** @default 0 */
+            expenses: number;
+            /** @default 0 */
+            mining: number | null;
+            /** @default 0 */
+            profit: number | null;
+            /** @default 0 */
+            pve: number;
+            /** @default 0 */
+            total: number | null;
         };
         /** @description Real profit of completed industry projects, by month and by product */
         LedgerIndustry: {
-            daily?: (string | null)[];
+            daily?: {
+                [key: string]: number;
+            };
             /** @default industry */
             id: string;
-            months?: (string | null)[];
-            period?: (string | null)[];
-            products?: (string | null)[];
-            totals?: (string | null)[];
+            months?: {
+                [key: string]: unknown;
+            }[];
+            period?: {
+                [key: string]: unknown;
+            };
+            products?: {
+                [key: string]: unknown;
+            }[];
+            totals?: {
+                [key: string]: unknown;
+            };
         };
         /** @description Real profit of completed industry projects, by month and by product */
         "LedgerIndustry.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            daily?: (string | null)[];
+            daily?: {
+                [key: string]: number;
+            };
             /** @default industry */
             id: string;
-            months?: (string | null)[];
-            period?: (string | null)[];
-            products?: (string | null)[];
-            totals?: (string | null)[];
+            months?: {
+                [key: string]: unknown;
+            }[];
+            period?: {
+                [key: string]: unknown;
+            };
+            products?: {
+                [key: string]: unknown;
+            }[];
+            totals?: {
+                [key: string]: unknown;
+            };
         };
         /** @description Ledger user settings */
         LedgerSettings: {
@@ -10430,8 +12236,8 @@ export type components = {
             autoSyncEnabled: boolean;
             /** @default pve */
             corpProjectAccounting: string;
-            defaultSoldTypeIds?: (string | null)[];
-            excludedTypeIds?: (string | null)[];
+            defaultSoldTypeIds?: number[];
+            excludedTypeIds?: number[];
             /** @default settings */
             id: string;
             lastMiningSyncAt?: string | null;
@@ -10443,8 +12249,8 @@ export type components = {
             autoSyncEnabled: boolean;
             /** @default pve */
             corpProjectAccounting: string;
-            defaultSoldTypeIds?: (string | null)[];
-            excludedTypeIds?: (string | null)[];
+            defaultSoldTypeIds?: number[];
+            excludedTypeIds?: number[];
             /** @default settings */
             id: string;
             lastMiningSyncAt?: string | null;
@@ -10454,17 +12260,23 @@ export type components = {
         LineRentalRates: {
             /** @default default */
             id: string;
-            rates?: (string | null)[];
+            rates?: {
+                [key: string]: number;
+            };
         };
         /** @description Default line rental rates for group industry projects */
         "LineRentalRates.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default default */
             id: string;
-            rates?: (string | null)[];
+            rates?: {
+                [key: string]: number;
+            };
         };
         /** @description Default line rental rates for group industry projects */
         "LineRentalRates.UpdateLineRentalRatesInput.jsonMergePatch": {
-            rates?: (string | null)[];
+            rates?: {
+                [key: string]: number;
+            };
         };
         /** @description Suggested value of the line rental of a bill of materials line, computed from the rate schedules */
         LineRentalSuggestion: {
@@ -10593,7 +12405,7 @@ export type components = {
         };
         /** @description Market price history for an item */
         MarketHistory: {
-            entries?: (string | null)[];
+            entries?: components["schemas"]["MarketHistoryEntryResource"][];
             latestDate?: string | null;
             /** @default false */
             refreshFailed: boolean;
@@ -10605,7 +12417,7 @@ export type components = {
         };
         /** @description Market price history for an item */
         "MarketHistory.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            entries?: (string | null)[];
+            entries?: components["schemas"]["MarketHistoryEntryResource.jsonld"][];
             latestDate?: string | null;
             /** @default false */
             refreshFailed: boolean;
@@ -10615,17 +12427,67 @@ export type components = {
             structureName?: string | null;
             typeId?: number;
         };
+        MarketHistoryEntryResource: {
+            average?: number | null;
+            buyMax?: number | null;
+            buyOrderCount?: number | null;
+            buyVolume?: number | null;
+            date?: string;
+            highest?: number | null;
+            lowest?: number | null;
+            orderCount?: number | null;
+            sellMin?: number | null;
+            sellOrderCount?: number | null;
+            sellVolume?: number | null;
+            volume?: number | null;
+        };
+        "MarketHistoryEntryResource.jsonld": {
+            average?: number | null;
+            buyMax?: number | null;
+            buyOrderCount?: number | null;
+            buyVolume?: number | null;
+            date?: string;
+            highest?: number | null;
+            lowest?: number | null;
+            orderCount?: number | null;
+            sellMin?: number | null;
+            sellOrderCount?: number | null;
+            sellVolume?: number | null;
+            volume?: number | null;
+        };
         /** @description Search marketable items with Jita prices */
         MarketSearch: {
             /** @default search */
             id: string;
-            results?: (string | null)[];
+            results?: components["schemas"]["MarketSearchItemResource"][];
         };
         /** @description Search marketable items with Jita prices */
         "MarketSearch.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default search */
             id: string;
-            results?: (string | null)[];
+            results?: components["schemas"]["MarketSearchItemResource.jsonld"][];
+        };
+        MarketSearchItemResource: {
+            avgDailyVolume?: number | null;
+            categoryName?: string | null;
+            change30d?: number | null;
+            groupName?: string | null;
+            jitaBuy?: number | null;
+            jitaSell?: number | null;
+            spread?: number | null;
+            typeId?: number;
+            typeName?: string;
+        };
+        "MarketSearchItemResource.jsonld": {
+            avgDailyVolume?: number | null;
+            categoryName?: string | null;
+            change30d?: number | null;
+            groupName?: string | null;
+            jitaBuy?: number | null;
+            jitaSell?: number | null;
+            spread?: number | null;
+            typeId?: number;
+            typeName?: string;
         };
         MarketStatsDto: {
             /** @default 0 */
@@ -10654,7 +12516,10 @@ export type components = {
         /** @description Full market detail for an item */
         MarketTypeDetail: {
             avgDailyVolume?: number | null;
-            buyOrders?: (string | null)[];
+            buyOrders?: {
+                price: number;
+                volume: number;
+            }[];
             categoryName?: string | null;
             change30d?: number | null;
             groupName?: string | null;
@@ -10664,21 +12529,38 @@ export type components = {
             isFavorite: boolean;
             jitaBuy?: number | null;
             jitaSell?: number | null;
-            sellOrders?: (string | null)[];
+            sellOrders?: {
+                price: number;
+                volume: number;
+            }[];
             spread?: number | null;
             structureBuy?: number | null;
-            structureBuyOrders?: (string | null)[];
+            structureBuyOrders?: {
+                price: number;
+                volume: number;
+            }[];
             structureName?: string | null;
-            structurePrices?: (string | null)[];
+            structurePrices?: {
+                buy: number | null;
+                sell: number | null;
+                structureId: number;
+                structureName: string;
+            }[];
             structureSell?: number | null;
-            structureSellOrders?: (string | null)[];
+            structureSellOrders?: {
+                price: number;
+                volume: number;
+            }[];
             typeId?: number;
             typeName?: string;
         };
         /** @description Full market detail for an item */
         "MarketTypeDetail.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             avgDailyVolume?: number | null;
-            buyOrders?: (string | null)[];
+            buyOrders?: {
+                price: number;
+                volume: number;
+            }[];
             categoryName?: string | null;
             change30d?: number | null;
             groupName?: string | null;
@@ -10688,22 +12570,44 @@ export type components = {
             isFavorite: boolean;
             jitaBuy?: number | null;
             jitaSell?: number | null;
-            sellOrders?: (string | null)[];
+            sellOrders?: {
+                price: number;
+                volume: number;
+            }[];
             spread?: number | null;
             structureBuy?: number | null;
-            structureBuyOrders?: (string | null)[];
+            structureBuyOrders?: {
+                price: number;
+                volume: number;
+            }[];
             structureName?: string | null;
-            structurePrices?: (string | null)[];
+            structurePrices?: {
+                buy: number | null;
+                sell: number | null;
+                structureId: number;
+                structureName: string;
+            }[];
             structureSell?: number | null;
-            structureSellOrders?: (string | null)[];
+            structureSellOrders?: {
+                price: number;
+                volume: number;
+            }[];
             typeId?: number;
             typeName?: string;
         };
         /** @description Result of the sync of the ESI jobs of the caller and of the matching of the jobs to the job lines of the project BOM */
         MatchJobsResult: {
-            failedCharacters?: (string | null)[];
-            failedLines?: (string | null)[];
-            jobMatches?: (string | null)[];
+            failedCharacters?: {
+                characterName: string;
+                reason: string;
+                statusCode: number | null;
+            }[];
+            failedLines?: {
+                reason: string;
+                typeId: number;
+                typeName: string;
+            }[];
+            jobMatches?: components["schemas"]["ProjectJobMatch"][];
             jobsCost?: number | null;
             /** @default 0 */
             syncedCharacters: number;
@@ -10712,9 +12616,17 @@ export type components = {
         "MatchJobsResult.EmptyInput": Record<string, never>;
         /** @description Result of the sync of the ESI jobs of the caller and of the matching of the jobs to the job lines of the project BOM */
         "MatchJobsResult.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            failedCharacters?: (string | null)[];
-            failedLines?: (string | null)[];
-            jobMatches?: (string | null)[];
+            failedCharacters?: {
+                characterName: string;
+                reason: string;
+                statusCode: number | null;
+            }[];
+            failedLines?: {
+                reason: string;
+                typeId: number;
+                typeName: string;
+            }[];
+            jobMatches?: components["schemas"]["ProjectJobMatch.jsonld"][];
             jobsCost?: number | null;
             /** @default 0 */
             syncedCharacters: number;
@@ -10724,7 +12636,11 @@ export type components = {
             id?: string;
             matchedQuantity?: number;
             matchedValue?: number | null;
-            matches?: (string | null)[];
+            matches?: {
+                date: string;
+                quantity: number;
+                unitPrice: number;
+            }[];
             unmatchedQuantity?: number;
         };
         /** @description Split of a material contribution between the units matched in the wallet of the contributor and the units still unmatched */
@@ -10732,7 +12648,11 @@ export type components = {
             id?: string;
             matchedQuantity?: number;
             matchedValue?: number | null;
-            matches?: (string | null)[];
+            matches?: {
+                date: string;
+                quantity: number;
+                unitPrice: number;
+            }[];
             unmatchedQuantity?: number;
         };
         MercureCookieDto: {
@@ -10740,7 +12660,7 @@ export type components = {
             limitBytes: number;
             /** @default 0 */
             nearLimitCount: number;
-            users?: (string | null)[];
+            users?: components["schemas"]["MercureCookieUserDto"][];
             /** @default 0 */
             warningThresholdBytes: number;
         };
@@ -10749,9 +12669,21 @@ export type components = {
             limitBytes: number;
             /** @default 0 */
             nearLimitCount: number;
-            users?: (string | null)[];
+            users?: components["schemas"]["MercureCookieUserDto.jsonld"][];
             /** @default 0 */
             warningThresholdBytes: number;
+        };
+        MercureCookieUserDto: {
+            cookieBytes?: number;
+            mainCharacterName?: string | null;
+            topicCount?: number;
+            userId?: string;
+        };
+        "MercureCookieUserDto.jsonld": {
+            cookieBytes?: number;
+            mainCharacterName?: string | null;
+            topicCount?: number;
+            userId?: string;
         };
         /** @description JWT token for Mercure subscriptions */
         MercureToken: {
@@ -10759,7 +12691,7 @@ export type components = {
             /** @default current */
             id: string;
             token?: string;
-            topics?: (string | null)[];
+            topics?: string[];
         };
         /** @description JWT token for Mercure subscriptions */
         "MercureToken.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -10767,11 +12699,15 @@ export type components = {
             /** @default current */
             id: string;
             token?: string;
-            topics?: (string | null)[];
+            topics?: string[];
         };
         /** @description Boost ships of a mining operation and the compressors they can mount, read from the SDE */
         MiningBoostShip: {
-            compressors?: (string | null)[];
+            compressors?: {
+                kind: string;
+                name: string;
+                typeId: number;
+            }[];
             /** @default  */
             name: string;
             /** @default 0 */
@@ -10779,11 +12715,29 @@ export type components = {
         };
         /** @description Boost ships of a mining operation and the compressors they can mount, read from the SDE */
         "MiningBoostShip.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            compressors?: (string | null)[];
+            compressors?: {
+                kind: string;
+                name: string;
+                typeId: number;
+            }[];
             /** @default  */
             name: string;
             /** @default 0 */
             typeId: number;
+        };
+        MiningDailyStatsResource: {
+            date?: string;
+            /** @default 0 */
+            totalQuantity: number;
+            /** @default 0 */
+            totalValue: number | null;
+        };
+        "MiningDailyStatsResource.jsonld": {
+            date?: string;
+            /** @default 0 */
+            totalQuantity: number;
+            /** @default 0 */
+            totalValue: number | null;
         };
         /** @description Mining ledger entries */
         MiningEntry: {
@@ -10815,7 +12769,12 @@ export type components = {
             unitValue?: number | null;
             /** @default unknown */
             usage: string;
-            valuationSource?: (string | null)[] | null;
+            valuationSource?: {
+                form: string;
+                market: string;
+                side: string;
+                structureName: string | null;
+            } | null;
         };
         /** @description Mining ledger entries */
         "MiningEntry.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -10847,14 +12806,21 @@ export type components = {
             unitValue?: number | null;
             /** @default unknown */
             usage: string;
-            valuationSource?: (string | null)[] | null;
+            valuationSource?: {
+                form: string;
+                market: string;
+                side: string;
+                structureName: string | null;
+            } | null;
         };
         /** @description Fleet storage recipient, corporation container and declarations of a mining operation */
         MiningFleetStorage: {
             /** @default false */
             available: boolean;
             containerName?: string | null;
-            declarations?: (string | null)[];
+            declarations?: {
+                [key: string]: unknown;
+            }[];
             /** @default false */
             editable: boolean;
             operationId?: string | null;
@@ -10866,7 +12832,9 @@ export type components = {
             /** @default false */
             available: boolean;
             containerName?: string | null;
-            declarations?: (string | null)[];
+            declarations?: {
+                [key: string]: unknown;
+            }[];
             /** @default false */
             editable: boolean;
             operationId?: string | null;
@@ -10883,14 +12851,18 @@ export type components = {
         "MiningFleetStorageDeclaration.DeclareMiningFleetStorageInput.jsonMergePatch": {
             /** @enum {string|null} */
             delivery?: "none" | "all" | "partial" | null;
-            quantities?: (string | null)[] | null;
+            quantities?: {
+                [key: string]: unknown;
+            }[] | null;
         };
         /** @description Fleet storage declaration of a participant of a mining operation */
         "MiningFleetStorageDeclaration.MiningFleetStorageResource": {
             /** @default false */
             available: boolean;
             containerName?: string | null;
-            declarations?: (string | null)[];
+            declarations?: {
+                [key: string]: unknown;
+            }[];
             /** @default false */
             editable: boolean;
             operationId?: string | null;
@@ -10902,7 +12874,9 @@ export type components = {
             /** @default false */
             available: boolean;
             containerName?: string | null;
-            declarations?: (string | null)[];
+            declarations?: {
+                [key: string]: unknown;
+            }[];
             /** @default false */
             editable: boolean;
             operationId?: string | null;
@@ -10914,7 +12888,9 @@ export type components = {
             /** Format: date-time */
             assetsReadAt?: string | null;
             containerName?: string | null;
-            lines?: (string | null)[];
+            lines?: {
+                [key: string]: unknown;
+            }[];
             operationId?: string | null;
             status?: string | null;
             unknownReason?: string | null;
@@ -10924,7 +12900,9 @@ export type components = {
             /** Format: date-time */
             assetsReadAt?: string | null;
             containerName?: string | null;
-            lines?: (string | null)[];
+            lines?: {
+                [key: string]: unknown;
+            }[];
             operationId?: string | null;
             status?: string | null;
             unknownReason?: string | null;
@@ -10933,7 +12911,7 @@ export type components = {
         MiningHaulerPlan: {
             boostShipName?: string | null;
             capacityM3?: number | null;
-            contributorNames?: (string | null)[];
+            contributorNames?: string[];
             /** Format: date-time */
             emptiedAt?: string | null;
             fillM3?: number | null;
@@ -10946,7 +12924,7 @@ export type components = {
             operationId?: string | null;
             /** @default true */
             originIsStart: boolean;
-            rawTypeIds?: (string | null)[];
+            rawTypeIds?: number[];
             share?: number | null;
             /** Format: date-time */
             siteEtaAt?: string | null;
@@ -10963,7 +12941,7 @@ export type components = {
         "MiningHaulerPlan.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             boostShipName?: string | null;
             capacityM3?: number | null;
-            contributorNames?: (string | null)[];
+            contributorNames?: string[];
             /** Format: date-time */
             emptiedAt?: string | null;
             fillM3?: number | null;
@@ -10976,7 +12954,7 @@ export type components = {
             operationId?: string | null;
             /** @default true */
             originIsStart: boolean;
-            rawTypeIds?: (string | null)[];
+            rawTypeIds?: number[];
             share?: number | null;
             /** Format: date-time */
             siteEtaAt?: string | null;
@@ -10992,10 +12970,19 @@ export type components = {
             /** Format: date-time */
             archivedAt?: string | null;
             archivedByName?: string | null;
-            archiveSummary?: (string | null)[] | null;
+            archiveSummary?: {
+                [key: string]: unknown;
+            } | null;
             /** @default 0 */
             charactersCount: number;
-            chunk?: (string | null)[] | null;
+            chunk?: {
+                chunkArrivalTime: string;
+                id: string;
+                moonId: number;
+                moonName: string | null;
+                structureId: number;
+                structureName: string | null;
+            } | null;
             chunkId?: string | null;
             corporationId?: number | null;
             /** Format: date-time */
@@ -11024,19 +13011,21 @@ export type components = {
             /** Format: date-time */
             startedAt?: string | null;
             status?: string | null;
-            valuationSettings?: (string | null)[] | null;
+            valuationSettings?: {
+                [key: string]: unknown;
+            } | null;
             visibility?: string | null;
         };
         /** @description Mining operations gathering the characters of several players */
         "MiningOperation.CreateMiningOperationInput": {
             /** @enum {integer|null} */
             boostShipTypeId?: 42244 | 28606 | 28352 | null;
-            characterIds?: (string | null)[];
+            characterIds?: string[];
             /** Format: uuid */
             chunkId?: string | null;
             /** @default  */
             label: string;
-            mountedCompressorKinds?: (string | null)[];
+            mountedCompressorKinds?: string[];
             /** Format: date-time */
             plannedStartAt: string | null;
             recurrence?: components["schemas"]["MiningOperationRecurrenceInput"] | null;
@@ -11058,10 +13047,19 @@ export type components = {
             /** Format: date-time */
             archivedAt?: string | null;
             archivedByName?: string | null;
-            archiveSummary?: (string | null)[] | null;
+            archiveSummary?: {
+                [key: string]: unknown;
+            } | null;
             /** @default 0 */
             charactersCount: number;
-            chunk?: (string | null)[] | null;
+            chunk?: {
+                chunkArrivalTime: string;
+                id: string;
+                moonId: number;
+                moonName: string | null;
+                structureId: number;
+                structureName: string | null;
+            } | null;
             chunkId?: string | null;
             corporationId?: number | null;
             /** Format: date-time */
@@ -11090,7 +13088,9 @@ export type components = {
             /** Format: date-time */
             startedAt?: string | null;
             status?: string | null;
-            valuationSettings?: (string | null)[] | null;
+            valuationSettings?: {
+                [key: string]: unknown;
+            } | null;
             visibility?: string | null;
         };
         /** @description Mining operations gathering the characters of several players */
@@ -11108,7 +13108,14 @@ export type components = {
         MiningOperationInvitation: {
             /** @default false */
             autoAccepted: boolean;
-            characters?: (string | null)[];
+            characters?: {
+                busyOperationLabel: string | null;
+                eligibility: string;
+                eveCharacterId: number;
+                id: string;
+                isMain: boolean;
+                name: string;
+            }[];
             code?: string | null;
             fleetStorageRecipientName?: string | null;
             label?: string | null;
@@ -11122,18 +13129,27 @@ export type components = {
             plannedStartAt?: string | null;
             splitMode?: string | null;
             status?: string | null;
-            valuationSettings?: (string | null)[] | null;
+            valuationSettings?: {
+                [key: string]: unknown;
+            } | null;
             visibility?: string | null;
         };
         /** @description Preview of a mining operation reached through its join code */
         "MiningOperationInvitation.JoinMiningOperationInput": {
-            characterIds?: (string | null)[];
+            characterIds?: string[];
         };
         /** @description Preview of a mining operation reached through its join code */
         "MiningOperationInvitation.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default false */
             autoAccepted: boolean;
-            characters?: (string | null)[];
+            characters?: {
+                busyOperationLabel: string | null;
+                eligibility: string;
+                eveCharacterId: number;
+                id: string;
+                isMain: boolean;
+                name: string;
+            }[];
             code?: string | null;
             fleetStorageRecipientName?: string | null;
             label?: string | null;
@@ -11147,12 +13163,16 @@ export type components = {
             plannedStartAt?: string | null;
             splitMode?: string | null;
             status?: string | null;
-            valuationSettings?: (string | null)[] | null;
+            valuationSettings?: {
+                [key: string]: unknown;
+            } | null;
             visibility?: string | null;
         };
         /** @description Mined quantities of a mining operation, from the ledger snapshots of its characters */
         MiningOperationLedger: {
-            compression?: (string | null)[];
+            compression?: {
+                [key: string]: unknown;
+            };
             /** Format: date-time */
             endedAt?: string | null;
             /** @default false */
@@ -11164,7 +13184,9 @@ export type components = {
             /** @default 0 */
             endSnapshotsTotal: number;
             operationId?: string | null;
-            participants?: (string | null)[];
+            participants?: {
+                [key: string]: unknown;
+            }[];
             solarSystemId?: number | null;
             solarSystemName?: string | null;
             /** Format: date-time */
@@ -11173,7 +13195,9 @@ export type components = {
         };
         /** @description Mined quantities of a mining operation, from the ledger snapshots of its characters */
         "MiningOperationLedger.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            compression?: (string | null)[];
+            compression?: {
+                [key: string]: unknown;
+            };
             /** Format: date-time */
             endedAt?: string | null;
             /** @default false */
@@ -11185,7 +13209,9 @@ export type components = {
             /** @default 0 */
             endSnapshotsTotal: number;
             operationId?: string | null;
-            participants?: (string | null)[];
+            participants?: {
+                [key: string]: unknown;
+            }[];
             solarSystemId?: number | null;
             solarSystemName?: string | null;
             /** Format: date-time */
@@ -11195,7 +13221,11 @@ export type components = {
         /** @description Members of a mining operation */
         MiningOperationMember: {
             characterName?: string | null;
-            characters?: (string | null)[];
+            characters?: {
+                eveCharacterId: number;
+                id: string;
+                name: string;
+            }[];
             corporationId?: number | null;
             /** Format: date-time */
             departedAt?: string | null;
@@ -11210,7 +13240,11 @@ export type components = {
         /** @description Members of a mining operation */
         "MiningOperationMember.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             characterName?: string | null;
-            characters?: (string | null)[];
+            characters?: {
+                eveCharacterId: number;
+                id: string;
+                name: string;
+            }[];
             corporationId?: number | null;
             /** Format: date-time */
             departedAt?: string | null;
@@ -11234,14 +13268,18 @@ export type components = {
             operationId?: string | null;
             /** Format: date-time */
             startAt?: string | null;
-            types?: (string | null)[];
+            types?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Miners needed to deplete a type of site before the next downtime, from the depleted sites of the user */
         "MiningOperationMinersEstimate.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             operationId?: string | null;
             /** Format: date-time */
             startAt?: string | null;
-            types?: (string | null)[];
+            types?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Rules that create a mining operation every week or at every chunk of a refinery */
         MiningOperationRecurrence: {
@@ -11277,7 +13315,9 @@ export type components = {
         };
         /** @description Share of the Stockpile mineral deficit covered by the ore a participant mined during an operation */
         MiningOperationStockpileCoverage: {
-            minerals?: (string | null)[];
+            minerals?: {
+                [key: string]: unknown;
+            }[];
             operationId?: string | null;
             reprocessYield?: number | null;
             state?: string | null;
@@ -11287,7 +13327,9 @@ export type components = {
         };
         /** @description Share of the Stockpile mineral deficit covered by the ore a participant mined during an operation */
         "MiningOperationStockpileCoverage.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            minerals?: (string | null)[];
+            minerals?: {
+                [key: string]: unknown;
+            }[];
             operationId?: string | null;
             reprocessYield?: number | null;
             state?: string | null;
@@ -11303,31 +13345,39 @@ export type components = {
             canComplete: boolean;
             /** @default false */
             canFreeze: boolean;
-            completionBlockers?: (string | null)[] | null;
+            completionBlockers?: string[] | null;
             corporationCut?: number | null;
             corporationRoundingAdjustment?: number | null;
             durationSeconds?: number | null;
             fleetStorageRecipientMemberId?: string | null;
             fleetStorageRecipientName?: string | null;
-            freezeBlockers?: (string | null)[];
+            freezeBlockers?: string[];
             /** @default false */
             frozen: boolean;
             iskPerHour?: number | null;
-            missingPriceTypeIds?: (string | null)[];
+            missingPriceTypeIds?: number[];
             operationId?: string | null;
-            participants?: (string | null)[];
+            participants?: {
+                [key: string]: unknown;
+            }[];
             /** Format: date-time */
             pricesReadAt?: string | null;
             /** Format: date-time */
             pricesSyncedAt?: string | null;
             roundingRemainder?: number | null;
-            settings?: (string | null)[];
+            settings?: {
+                [key: string]: unknown;
+            };
             /** Format: date-time */
             sharesFrozenAt?: string | null;
             splitMode?: string | null;
             status?: string | null;
             totalValue?: number | null;
-            unitPrices?: (string | null)[];
+            unitPrices?: {
+                typeId: number;
+                typeName: string | null;
+                unitPrice: number | null;
+            }[];
         };
         /** @description Valuation settings, mined values and shares of a mining operation */
         "MiningOperationValuation.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -11337,31 +13387,39 @@ export type components = {
             canComplete: boolean;
             /** @default false */
             canFreeze: boolean;
-            completionBlockers?: (string | null)[] | null;
+            completionBlockers?: string[] | null;
             corporationCut?: number | null;
             corporationRoundingAdjustment?: number | null;
             durationSeconds?: number | null;
             fleetStorageRecipientMemberId?: string | null;
             fleetStorageRecipientName?: string | null;
-            freezeBlockers?: (string | null)[];
+            freezeBlockers?: string[];
             /** @default false */
             frozen: boolean;
             iskPerHour?: number | null;
-            missingPriceTypeIds?: (string | null)[];
+            missingPriceTypeIds?: number[];
             operationId?: string | null;
-            participants?: (string | null)[];
+            participants?: {
+                [key: string]: unknown;
+            }[];
             /** Format: date-time */
             pricesReadAt?: string | null;
             /** Format: date-time */
             pricesSyncedAt?: string | null;
             roundingRemainder?: number | null;
-            settings?: (string | null)[];
+            settings?: {
+                [key: string]: unknown;
+            };
             /** Format: date-time */
             sharesFrozenAt?: string | null;
             splitMode?: string | null;
             status?: string | null;
             totalValue?: number | null;
-            unitPrices?: (string | null)[];
+            unitPrices?: {
+                typeId: number;
+                typeName: string | null;
+                unitPrice: number | null;
+            }[];
         };
         /** @description Valuation settings, mined values and shares of a mining operation */
         "MiningOperationValuation.UpdateMiningOperationValuationInput.jsonMergePatch": {
@@ -11371,7 +13429,7 @@ export type components = {
             /** @enum {integer|null} */
             boostShipTypeId?: 42244 | 28606 | 28352 | null;
             corporationCutPercent?: number | null;
-            mountedCompressorKinds?: (string | null)[];
+            mountedCompressorKinds?: string[];
             reprocessYield?: number | null;
             structureId?: number | null;
             structureName?: string | null;
@@ -11434,9 +13492,36 @@ export type components = {
             period: string;
             /** @default 0 */
             playedMinutes: number;
-            players?: (string | null)[];
-            ships?: (string | null)[];
-            sitesBySystem?: (string | null)[];
+            players?: {
+                hasUnknownValue: boolean;
+                minedValue: number | null;
+                minutes: number;
+                name: string;
+                operationsCount: number;
+            }[];
+            ships?: {
+                charactersCount: number;
+                isBooster: boolean;
+                iskPerHour: number | null;
+                minedValue: number | null;
+                minutes: number;
+                shipName: string | null;
+                shipTypeId: number;
+            }[];
+            sitesBySystem?: {
+                bestSite: {
+                    iskPerHour: number;
+                    label: string;
+                    observedSeconds: number;
+                } | null;
+                sitesCount: number;
+                solarSystemId: number;
+                solarSystemName: string | null;
+                unknownSites: {
+                    label: string;
+                    reason: string;
+                }[];
+            }[];
             /** @default 0 */
             sitesWithoutSystemCount: number;
             /** @default 0 */
@@ -11456,9 +13541,36 @@ export type components = {
             period: string;
             /** @default 0 */
             playedMinutes: number;
-            players?: (string | null)[];
-            ships?: (string | null)[];
-            sitesBySystem?: (string | null)[];
+            players?: {
+                hasUnknownValue: boolean;
+                minedValue: number | null;
+                minutes: number;
+                name: string;
+                operationsCount: number;
+            }[];
+            ships?: {
+                charactersCount: number;
+                isBooster: boolean;
+                iskPerHour: number | null;
+                minedValue: number | null;
+                minutes: number;
+                shipName: string | null;
+                shipTypeId: number;
+            }[];
+            sitesBySystem?: {
+                bestSite: {
+                    iskPerHour: number;
+                    label: string;
+                    observedSeconds: number;
+                } | null;
+                sitesCount: number;
+                solarSystemId: number;
+                solarSystemName: string | null;
+                unknownSites: {
+                    label: string;
+                    reason: string;
+                }[];
+            }[];
             /** @default 0 */
             sitesWithoutSystemCount: number;
             /** @default 0 */
@@ -11471,7 +13583,9 @@ export type components = {
             averageTrendRate?: number | null;
             /** Format: date-time */
             closedAt?: string | null;
-            compression?: (string | null)[] | null;
+            compression?: {
+                [key: string]: unknown;
+            } | null;
             /** Format: date-time */
             createdAt?: string | null;
             extractedValue?: number | null;
@@ -11488,7 +13602,7 @@ export type components = {
             /** Format: date-time */
             ledgerEta?: string | null;
             ledgerEtaUnknownReason?: string | null;
-            missingPriceTypeIds?: (string | null)[];
+            missingPriceTypeIds?: number[];
             observedSeconds?: number | null;
             operationId?: string | null;
             /** Format: date-time */
@@ -11516,7 +13630,9 @@ export type components = {
             averageTrendRate?: number | null;
             /** Format: date-time */
             closedAt?: string | null;
-            compression?: (string | null)[] | null;
+            compression?: {
+                [key: string]: unknown;
+            } | null;
             /** Format: date-time */
             createdAt?: string | null;
             extractedValue?: number | null;
@@ -11533,7 +13649,7 @@ export type components = {
             /** Format: date-time */
             ledgerEta?: string | null;
             ledgerEtaUnknownReason?: string | null;
-            missingPriceTypeIds?: (string | null)[];
+            missingPriceTypeIds?: number[];
             observedSeconds?: number | null;
             operationId?: string | null;
             /** Format: date-time */
@@ -11557,7 +13673,7 @@ export type components = {
         MiningSiteScan: {
             authorName?: string | null;
             id?: string | null;
-            missingPriceTypeIds?: (string | null)[];
+            missingPriceTypeIds?: number[];
             number?: number | null;
             /** Format: date-time */
             recentEta?: string | null;
@@ -11569,14 +13685,21 @@ export type components = {
             /** Format: date-time */
             trendEta?: string | null;
             typeCount?: number | null;
-            types?: (string | null)[];
-            valuationSource?: (string | null)[] | null;
+            types?: {
+                [key: string]: unknown;
+            }[];
+            valuationSource?: {
+                form: string;
+                market: string;
+                side: string;
+                structureName: string | null;
+            } | null;
         };
         /** @description Scans of a mining site with the depletion metrics announced at each scan */
         "MiningSiteScan.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             authorName?: string | null;
             id?: string | null;
-            missingPriceTypeIds?: (string | null)[];
+            missingPriceTypeIds?: number[];
             number?: number | null;
             /** Format: date-time */
             recentEta?: string | null;
@@ -11588,75 +13711,150 @@ export type components = {
             /** Format: date-time */
             trendEta?: string | null;
             typeCount?: number | null;
-            types?: (string | null)[];
-            valuationSource?: (string | null)[] | null;
+            types?: {
+                [key: string]: unknown;
+            }[];
+            valuationSource?: {
+                form: string;
+                market: string;
+                side: string;
+                structureName: string | null;
+            } | null;
         };
         /** @description Scans of a mining site with the depletion metrics announced at each scan */
         "MiningSiteScan.RecordMiningSiteScanInput": {
-            lines?: (string | null)[];
+            lines?: {
+                typeId: number;
+                units: number;
+            }[];
         };
         /** @description Mining statistics */
         MiningStats: {
-            byUsage?: (string | null)[];
+            byUsage?: {
+                [key: string]: {
+                    missingPriceTypeIds: number[];
+                    totalQuantity: number;
+                    totalValue: number | null;
+                };
+            };
             /** @default mining-stats */
             id: string;
             /** @default 0 */
             iskPerDay: number | null;
-            missingPriceTypeIds?: (string | null)[];
-            period?: (string | null)[];
-            totals?: (string | null)[];
-            valuationSource?: (string | null)[] | null;
+            missingPriceTypeIds?: number[];
+            period?: {
+                [key: string]: unknown;
+            };
+            totals?: {
+                totalQuantity?: number;
+                totalValue?: number | null;
+            };
+            valuationSource?: {
+                form: string;
+                market: string;
+                side: string;
+                structureName: string | null;
+            } | null;
         };
         /** @description Mining statistics */
         "MiningStats.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            byUsage?: (string | null)[];
+            byUsage?: {
+                [key: string]: {
+                    missingPriceTypeIds: number[];
+                    totalQuantity: number;
+                    totalValue: number | null;
+                };
+            };
             /** @default mining-stats */
             id: string;
             /** @default 0 */
             iskPerDay: number | null;
-            missingPriceTypeIds?: (string | null)[];
-            period?: (string | null)[];
-            totals?: (string | null)[];
-            valuationSource?: (string | null)[] | null;
+            missingPriceTypeIds?: number[];
+            period?: {
+                [key: string]: unknown;
+            };
+            totals?: {
+                totalQuantity?: number;
+                totalValue?: number | null;
+            };
+            valuationSource?: {
+                form: string;
+                market: string;
+                side: string;
+                structureName: string | null;
+            } | null;
         };
         /** @description Mining statistics */
         "MiningStats.MiningStatsByTypeResource": {
-            byType?: (string | null)[];
+            byType?: components["schemas"]["MiningTypeStatsResource"][];
             /** @default mining-stats-by-type */
             id: string;
-            period?: (string | null)[];
-            valuationSource?: (string | null)[] | null;
+            period?: {
+                [key: string]: unknown;
+            };
+            valuationSource?: {
+                form: string;
+                market: string;
+                side: string;
+                structureName: string | null;
+            } | null;
         };
         /** @description Mining statistics */
         "MiningStats.MiningStatsByTypeResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            byType?: (string | null)[];
+            byType?: components["schemas"]["MiningTypeStatsResource.jsonld"][];
             /** @default mining-stats-by-type */
             id: string;
-            period?: (string | null)[];
-            valuationSource?: (string | null)[] | null;
+            period?: {
+                [key: string]: unknown;
+            };
+            valuationSource?: {
+                form: string;
+                market: string;
+                side: string;
+                structureName: string | null;
+            } | null;
         };
         /** @description Mining statistics */
         "MiningStats.MiningStatsDailyResource": {
-            daily?: (string | null)[];
+            daily?: components["schemas"]["MiningDailyStatsResource"][];
             /** @default mining-stats-daily */
             id: string;
-            missingPriceTypeIds?: (string | null)[];
-            period?: (string | null)[];
+            missingPriceTypeIds?: number[];
+            period?: {
+                [key: string]: unknown;
+            };
         };
         /** @description Mining statistics */
         "MiningStats.MiningStatsDailyResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            daily?: (string | null)[];
+            daily?: components["schemas"]["MiningDailyStatsResource.jsonld"][];
             /** @default mining-stats-daily */
             id: string;
-            missingPriceTypeIds?: (string | null)[];
-            period?: (string | null)[];
+            missingPriceTypeIds?: number[];
+            period?: {
+                [key: string]: unknown;
+            };
         };
         /** @description Mining statistics */
         "MiningStats.MiningStatsGridResource": {
-            columns?: (string | null)[];
+            columns?: {
+                [key: string]: {
+                    change: number | null;
+                    contributors: {
+                        id: number;
+                        name: string;
+                        value: number;
+                    }[] | null;
+                    daily: {
+                        [key: string]: number;
+                    } | null;
+                    previous: number | null;
+                    quantity: number;
+                    value: number | null;
+                };
+            };
             /** @default false */
             corpProjectCountedInPve: boolean;
-            missingPriceTypeIds?: (string | null)[];
+            missingPriceTypeIds?: number[];
             /**
              * @default {
              *       "value": null,
@@ -11666,15 +13864,44 @@ export type components = {
              *       "contributors": []
              *     }
              */
-            net: (string | null)[];
-            period?: (string | null)[];
+            net: {
+                change: number | null;
+                contributors: {
+                    id: number;
+                    name: string;
+                    value: number;
+                }[];
+                daily: {
+                    [key: string]: number;
+                };
+                previous: number | null;
+                value: number | null;
+            };
+            period?: {
+                [key: string]: unknown;
+            };
         };
         /** @description Mining statistics */
         "MiningStats.MiningStatsGridResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            columns?: (string | null)[];
+            columns?: {
+                [key: string]: {
+                    change: number | null;
+                    contributors: {
+                        id: number;
+                        name: string;
+                        value: number;
+                    }[] | null;
+                    daily: {
+                        [key: string]: number;
+                    } | null;
+                    previous: number | null;
+                    quantity: number;
+                    value: number | null;
+                };
+            };
             /** @default false */
             corpProjectCountedInPve: boolean;
-            missingPriceTypeIds?: (string | null)[];
+            missingPriceTypeIds?: number[];
             /**
              * @default {
              *       "value": null,
@@ -11684,13 +13911,29 @@ export type components = {
              *       "contributors": []
              *     }
              */
-            net: (string | null)[];
-            period?: (string | null)[];
+            net: {
+                change: number | null;
+                contributors: {
+                    id: number;
+                    name: string;
+                    value: number;
+                }[];
+                daily: {
+                    [key: string]: number;
+                };
+                previous: number | null;
+                value: number | null;
+            };
+            period?: {
+                [key: string]: unknown;
+            };
         };
         /** @description Mining ledger synchronization */
         MiningSync: {
-            errors?: (string | null)[];
-            imported?: (string | null)[];
+            errors?: string[];
+            imported?: {
+                [key: string]: number;
+            };
             lastSyncAt?: string | null;
             /** @default  */
             message: string;
@@ -11701,13 +13944,31 @@ export type components = {
         "MiningSync.EmptyInput": Record<string, never>;
         /** @description Mining ledger synchronization */
         "MiningSync.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            errors?: (string | null)[];
-            imported?: (string | null)[];
+            errors?: string[];
+            imported?: {
+                [key: string]: number;
+            };
             lastSyncAt?: string | null;
             /** @default  */
             message: string;
             /** @default  */
             status: string;
+        };
+        MiningTypeStatsResource: {
+            /** @default 0 */
+            totalQuantity: number;
+            /** @default 0 */
+            totalValue: number | null;
+            typeId?: number;
+            typeName?: string | null;
+        };
+        "MiningTypeStatsResource.jsonld": {
+            /** @default 0 */
+            totalQuantity: number;
+            /** @default 0 */
+            totalValue: number | null;
+            typeId?: number;
+            typeName?: string | null;
         };
         MiningValuationProfile: {
             /** @default 0 */
@@ -11750,10 +14011,24 @@ export type components = {
             structureId?: number | null;
             structureName?: string | null;
         };
+        ModuleActiveUsersDto: {
+            activeLast7Days?: number | null;
+            activeLast30Days?: number | null;
+            module?: string;
+        };
+        "ModuleActiveUsersDto.jsonld": {
+            activeLast7Days?: number | null;
+            activeLast30Days?: number | null;
+            module?: string;
+        };
         MoonComposition: {
             /** @default 0 */
             corporationId: number;
-            lines?: (string | null)[];
+            lines?: {
+                share: number;
+                typeId: number;
+                typeName: string;
+            }[];
             /** @default 0 */
             moonId: number;
             /** Format: date-time */
@@ -11764,7 +14039,11 @@ export type components = {
         "MoonComposition.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default 0 */
             corporationId: number;
-            lines?: (string | null)[];
+            lines?: {
+                share: number;
+                typeId: number;
+                typeName: string;
+            }[];
             /** @default 0 */
             moonId: number;
             /** Format: date-time */
@@ -11775,7 +14054,21 @@ export type components = {
         /** @description Miners of a moon chunk with the tax of their records of the chunk and the statement of each period they touch */
         MoonTaxChunkMiners: {
             id?: string | null;
-            miners?: (string | null)[];
+            miners?: {
+                characterId: number;
+                characterName: string | null;
+                chunkTax: number | null;
+                statements: {
+                    paid: number | null;
+                    periodEnd: string;
+                    periodStart: string;
+                    reference: string | null;
+                    remaining: number | null;
+                    status: string | null;
+                    tax: number | null;
+                }[];
+                unknownTypeIds: number[];
+            }[];
             /** @default true */
             refineryOpen: boolean;
             /** @default current_prices */
@@ -11784,7 +14077,21 @@ export type components = {
         /** @description Miners of a moon chunk with the tax of their records of the chunk and the statement of each period they touch */
         "MoonTaxChunkMiners.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             id?: string | null;
-            miners?: (string | null)[];
+            miners?: {
+                characterId: number;
+                characterName: string | null;
+                chunkTax: number | null;
+                statements: {
+                    paid: number | null;
+                    periodEnd: string;
+                    periodStart: string;
+                    reference: string | null;
+                    remaining: number | null;
+                    status: string | null;
+                    tax: number | null;
+                }[];
+                unknownTypeIds: number[];
+            }[];
             /** @default true */
             refineryOpen: boolean;
             /** @default current_prices */
@@ -11798,11 +14105,24 @@ export type components = {
              *       "payments": "never_synced"
              *     }
              */
-            access: (string | null)[];
+            access: {
+                ledger: string;
+                payments: string;
+            };
             corporationId?: number;
             /** Format: date-time */
             observersSyncedAt?: string | null;
-            refineries?: (string | null)[];
+            refineries?: {
+                openToAlliance: boolean;
+                period: string;
+                rateR4: number;
+                rateR8: number;
+                rateR16: number;
+                rateR32: number;
+                rateR64: number;
+                structureId: number;
+                walletDivision: number;
+            }[];
             /** Format: date-time */
             walletSyncedAt?: string | null;
         };
@@ -11814,11 +14134,24 @@ export type components = {
              *       "payments": "never_synced"
              *     }
              */
-            access: (string | null)[];
+            access: {
+                ledger: string;
+                payments: string;
+            };
             corporationId?: number;
             /** Format: date-time */
             observersSyncedAt?: string | null;
-            refineries?: (string | null)[];
+            refineries?: {
+                openToAlliance: boolean;
+                period: string;
+                rateR4: number;
+                rateR8: number;
+                rateR16: number;
+                rateR32: number;
+                rateR64: number;
+                structureId: number;
+                walletDivision: number;
+            }[];
             /** Format: date-time */
             walletSyncedAt?: string | null;
         };
@@ -11894,7 +14227,7 @@ export type components = {
             status?: string;
             structureId?: number;
             tax?: number | null;
-            unknownTypeIds?: (string | null)[];
+            unknownTypeIds?: number[];
         };
         /** @description Moon tax statements of the characters of my account */
         "MoonTaxMine.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -11912,7 +14245,7 @@ export type components = {
             status?: string;
             structureId?: number;
             tax?: number | null;
-            unknownTypeIds?: (string | null)[];
+            unknownTypeIds?: number[];
         };
         /** @description Moon tax setting of a refinery known from the moon extractions */
         MoonTaxRefinery: {
@@ -11976,7 +14309,7 @@ export type components = {
             status?: string;
             structureId?: number;
             tax?: number | null;
-            unknownTypeIds?: (string | null)[];
+            unknownTypeIds?: number[];
         };
         /** @description Moon tax statements of a corporation, one per character, refinery and period */
         "MoonTaxStatement.csv": {
@@ -12002,7 +14335,7 @@ export type components = {
             status?: string;
             structureId?: number;
             tax?: number | null;
-            unknownTypeIds?: (string | null)[];
+            unknownTypeIds?: number[];
         };
         /** @description Moon tax statements of a corporation, one per character, refinery and period */
         "MoonTaxStatement.EmptyInput": Record<string, never>;
@@ -12030,7 +14363,7 @@ export type components = {
             status?: string;
             structureId?: number;
             tax?: number | null;
-            unknownTypeIds?: (string | null)[];
+            unknownTypeIds?: number[];
         };
         /** @description On-demand moon tax sync of a corporation */
         MoonTaxSync: {
@@ -12088,7 +14421,9 @@ export type components = {
         Notification: {
             category?: string;
             createdAt?: string;
-            data?: (string | null)[] | null;
+            data?: {
+                [key: string]: unknown;
+            } | null;
             id?: string;
             /** @default false */
             isRead: boolean;
@@ -12103,7 +14438,9 @@ export type components = {
         "Notification.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             category?: string;
             createdAt?: string;
-            data?: (string | null)[] | null;
+            data?: {
+                [key: string]: unknown;
+            } | null;
             id?: string;
             /** @default false */
             isRead: boolean;
@@ -12116,17 +14453,29 @@ export type components = {
         NotificationPreferences: {
             /** @default preferences */
             id: string;
-            preferences?: (string | null)[];
+            preferences?: {
+                category: string;
+                enabled: boolean;
+                pushEnabled: boolean;
+                thresholdMinutes: number | null;
+            }[];
         };
         /** @description User notification preferences by category */
         "NotificationPreferences.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default preferences */
             id: string;
-            preferences?: (string | null)[];
+            preferences?: {
+                category: string;
+                enabled: boolean;
+                pushEnabled: boolean;
+                thresholdMinutes: number | null;
+            }[];
         };
         /** @description User notification preferences by category */
         "NotificationPreferences.PreferencesInput": {
-            preferences?: (string | null)[];
+            preferences?: {
+                [key: string]: unknown;
+            }[];
         };
         NotificationStatsDto: {
             /** @default 0 */
@@ -12190,17 +14539,31 @@ export type components = {
         };
         OreSale: {
             operationId?: string | null;
-            rows?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
             structureId?: number | null;
-            totals?: (string | null)[];
-            unconvertedTypes?: (string | null)[];
+            totals?: {
+                [key: string]: unknown;
+            };
+            unconvertedTypes?: {
+                typeId: number;
+                typeName: string | null;
+            }[];
         };
         "OreSale.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             operationId?: string | null;
-            rows?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
             structureId?: number | null;
-            totals?: (string | null)[];
-            unconvertedTypes?: (string | null)[];
+            totals?: {
+                [key: string]: unknown;
+            };
+            unconvertedTypes?: {
+                typeId: number;
+                typeName: string | null;
+            }[];
         };
         OreValueTable: {
             /** @default ore-values */
@@ -12209,11 +14572,18 @@ export type components = {
             market: string;
             /** @default false */
             reprocessYieldKnown: boolean;
-            rows?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
             /** @default  */
             side: string;
             structureId?: number | null;
-            valuationSource?: (string | null)[] | null;
+            valuationSource?: {
+                form: string;
+                market: string;
+                side: string;
+                structureName: string | null;
+            } | null;
         };
         "OreValueTable.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default ore-values */
@@ -12222,27 +14592,34 @@ export type components = {
             market: string;
             /** @default false */
             reprocessYieldKnown: boolean;
-            rows?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
             /** @default  */
             side: string;
             structureId?: number | null;
-            valuationSource?: (string | null)[] | null;
+            valuationSource?: {
+                form: string;
+                market: string;
+                side: string;
+                structureName: string | null;
+            } | null;
         };
         /** @description Packaged (repackaged) volume per item type, refreshed weekly from ESI */
         PackagedVolumes: {
-            excludedTypeIds?: (string | null)[];
+            excludedTypeIds?: number[];
             /** @default packaged-volumes */
             id: string;
             refreshedAt?: string | null;
-            volumes?: (string | null)[];
+            volumes?: number[];
         };
         /** @description Packaged (repackaged) volume per item type, refreshed weekly from ESI */
         "PackagedVolumes.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            excludedTypeIds?: (string | null)[];
+            excludedTypeIds?: number[];
             /** @default packaged-volumes */
             id: string;
             refreshedAt?: string | null;
-            volumes?: (string | null)[];
+            volumes?: number[];
         };
         /** @description Containers of the corporation divisions the user declares as their own stock */
         PersonalStockContainer: {
@@ -12313,7 +14690,11 @@ export type components = {
             here?: boolean | null;
             /** @default  */
             id: string;
-            jobs?: (string | null)[];
+            jobs?: {
+                characterName: string | null;
+                count: number;
+                runs: number;
+            }[];
             /**
              * @default {
              *       "kind": "anywhere",
@@ -12324,12 +14705,22 @@ export type components = {
              *       "unknownReason": null
              *     }
              */
-            place: (string | null)[];
+            place: {
+                kind: string;
+                locationId: number | null;
+                name: string | null;
+                solarSystemId: number | null;
+                solarSystemName: string | null;
+                unknownReason: string | null;
+            };
             /** @default  */
             projectId: string;
             projectName?: string | null;
             quantity?: number | null;
-            reservedByOthers?: (string | null)[];
+            reservedByOthers?: {
+                characterName: string | null;
+                quantity: number;
+            }[];
             typeId?: number | null;
             typeName?: string | null;
         };
@@ -12342,7 +14733,11 @@ export type components = {
             here?: boolean | null;
             /** @default  */
             id: string;
-            jobs?: (string | null)[];
+            jobs?: {
+                characterName: string | null;
+                count: number;
+                runs: number;
+            }[];
             /**
              * @default {
              *       "kind": "anywhere",
@@ -12353,12 +14748,22 @@ export type components = {
              *       "unknownReason": null
              *     }
              */
-            place: (string | null)[];
+            place: {
+                kind: string;
+                locationId: number | null;
+                name: string | null;
+                solarSystemId: number | null;
+                solarSystemName: string | null;
+                unknownReason: string | null;
+            };
             /** @default  */
             projectId: string;
             projectName?: string | null;
             quantity?: number | null;
-            reservedByOthers?: (string | null)[];
+            reservedByOthers?: {
+                characterName: string | null;
+                quantity: number;
+            }[];
             typeId?: number | null;
             typeName?: string | null;
         };
@@ -12373,25 +14778,39 @@ export type components = {
             commandCenterUpgradable?: boolean | null;
             cpuMax?: number | null;
             cpuUsed?: number | null;
-            extractionBalance?: (string | null)[];
+            extractionBalance?: {
+                [key: string]: unknown;
+            }[];
             /** @default 0 */
             extractorCount: number;
             factoryAutonomyDays?: number | null;
             /** @default 0 */
             factoryCount: number;
-            factoryProgress?: (string | null)[] | null;
+            factoryProgress?: {
+                endsAt: string;
+                factoryCount: number;
+                finalProductName: string | null;
+                finalProductTypeId: number;
+                maxProducts: number;
+                remainingSeconds: number;
+                stockedFinalProduct: number;
+            } | null;
             factoryRefillBy?: string | null;
             id?: string;
             lastUpdate?: string;
             nearestExpiry?: string | null;
             numPins?: number;
-            pins?: (string | null)[];
+            pins?: {
+                [key: string]: unknown;
+            }[];
             planetId?: number;
             planetName?: string | null;
             planetType?: string;
             powergridMax?: number | null;
             powergridUsed?: number | null;
-            routes?: (string | null)[];
+            routes?: {
+                [key: string]: unknown;
+            }[];
             solarSystemId?: number;
             solarSystemName?: string | null;
             solarSystemSecurity?: number | null;
@@ -12414,25 +14833,39 @@ export type components = {
             commandCenterUpgradable?: boolean | null;
             cpuMax?: number | null;
             cpuUsed?: number | null;
-            extractionBalance?: (string | null)[];
+            extractionBalance?: {
+                [key: string]: unknown;
+            }[];
             /** @default 0 */
             extractorCount: number;
             factoryAutonomyDays?: number | null;
             /** @default 0 */
             factoryCount: number;
-            factoryProgress?: (string | null)[] | null;
+            factoryProgress?: {
+                endsAt: string;
+                factoryCount: number;
+                finalProductName: string | null;
+                finalProductTypeId: number;
+                maxProducts: number;
+                remainingSeconds: number;
+                stockedFinalProduct: number;
+            } | null;
             factoryRefillBy?: string | null;
             id?: string;
             lastUpdate?: string;
             nearestExpiry?: string | null;
             numPins?: number;
-            pins?: (string | null)[];
+            pins?: {
+                [key: string]: unknown;
+            }[];
             planetId?: number;
             planetName?: string | null;
             planetType?: string;
             powergridMax?: number | null;
             powergridUsed?: number | null;
-            routes?: (string | null)[];
+            routes?: {
+                [key: string]: unknown;
+            }[];
             solarSystemId?: number;
             solarSystemName?: string | null;
             solarSystemSecurity?: number | null;
@@ -12446,7 +14879,9 @@ export type components = {
         PlanetaryColonyLayout: {
             /** @default  */
             createdAt: string;
-            gameTemplate?: (string | null)[];
+            gameTemplate?: {
+                [key: string]: unknown;
+            };
             /** @default  */
             id: string;
             /** @default  */
@@ -12454,18 +14889,22 @@ export type components = {
             /** @default false */
             public: boolean;
             publishedAt?: string | null;
-            summary?: (string | null)[];
+            summary?: {
+                [key: string]: unknown;
+            };
         };
         /** @description Colony layouts imported by the user from game templates, summarized from the SDE at read time */
         "PlanetaryColonyLayout.CreateColonyLayoutInput": {
-            name?: string | null;
-            template?: string | null;
+            name?: unknown;
+            template?: unknown;
         };
         /** @description Colony layouts imported by the user from game templates, summarized from the SDE at read time */
         "PlanetaryColonyLayout.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default  */
             createdAt: string;
-            gameTemplate?: (string | null)[];
+            gameTemplate?: {
+                [key: string]: unknown;
+            };
             /** @default  */
             id: string;
             /** @default  */
@@ -12473,16 +14912,20 @@ export type components = {
             /** @default false */
             public: boolean;
             publishedAt?: string | null;
-            summary?: (string | null)[];
+            summary?: {
+                [key: string]: unknown;
+            };
         };
         /** @description Colony layouts imported by the user from game templates, summarized from the SDE at read time */
         "PlanetaryColonyLayout.UpdateColonyLayoutInput.jsonMergePatch": {
-            name?: string | null;
-            public?: string | null;
+            name?: unknown;
+            public?: unknown;
         };
         /** @description Public colony layouts published by the users, without any author information */
         PlanetaryColonyLayoutLibrary: {
-            gameTemplate?: (string | null)[];
+            gameTemplate?: {
+                [key: string]: unknown;
+            };
             /** @default  */
             id: string;
             /** @default false */
@@ -12491,11 +14934,15 @@ export type components = {
             name: string;
             /** @default  */
             publishedAt: string;
-            summary?: (string | null)[];
+            summary?: {
+                [key: string]: unknown;
+            };
         };
         /** @description Public colony layouts published by the users, without any author information */
         "PlanetaryColonyLayoutLibrary.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            gameTemplate?: (string | null)[];
+            gameTemplate?: {
+                [key: string]: unknown;
+            };
             /** @default  */
             id: string;
             /** @default false */
@@ -12504,41 +14951,67 @@ export type components = {
             name: string;
             /** @default  */
             publishedAt: string;
-            summary?: (string | null)[];
+            summary?: {
+                [key: string]: unknown;
+            };
         };
         /** @description Locations where the characters of the connected user hold assets, candidates for the planetary home location */
         PlanetaryHomeLocation: {
             /** @default locations */
             id: string;
-            locations?: (string | null)[];
+            locations?: {
+                locationId: number;
+                locationName: string;
+                solarSystemName: string | null;
+            }[];
         };
         /** @description Locations where the characters of the connected user hold assets, candidates for the planetary home location */
         "PlanetaryHomeLocation.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default locations */
             id: string;
-            locations?: (string | null)[];
+            locations?: {
+                locationId: number;
+                locationName: string;
+                solarSystemName: string | null;
+            }[];
         };
         /** @description Planetary Interaction input needs per colony, launchpad and user */
         PlanetaryInputNeeds: {
-            colonies?: (string | null)[];
+            colonies?: {
+                [key: string]: unknown;
+            }[];
             /** @default true */
             complete: boolean;
-            extractions?: (string | null)[];
+            extractions?: {
+                [key: string]: unknown;
+            }[];
             /** @default input-needs */
             id: string;
-            launchpads?: (string | null)[];
-            weekly?: (string | null)[];
+            launchpads?: {
+                [key: string]: unknown;
+            }[];
+            weekly?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Planetary Interaction input needs per colony, launchpad and user */
         "PlanetaryInputNeeds.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            colonies?: (string | null)[];
+            colonies?: {
+                [key: string]: unknown;
+            }[];
             /** @default true */
             complete: boolean;
-            extractions?: (string | null)[];
+            extractions?: {
+                [key: string]: unknown;
+            }[];
             /** @default input-needs */
             id: string;
-            launchpads?: (string | null)[];
-            weekly?: (string | null)[];
+            launchpads?: {
+                [key: string]: unknown;
+            }[];
+            weekly?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Paid price of the Planetary Interaction inputs, weighted average of the wallet purchases of the last 90 days */
         PlanetaryPaidPrice: {
@@ -12546,10 +15019,20 @@ export type components = {
             days: number;
             /** @default paid-prices */
             id: string;
-            prices?: (string | null)[];
+            prices?: {
+                paidPrice: number | null;
+                purchaseCount: number;
+                quantity: number;
+                typeId: number;
+                typeName: string | null;
+            }[];
             /** @default  */
             since: string;
-            unsyncedWallets?: (string | null)[];
+            unsyncedWallets?: {
+                characterId: number;
+                characterName: string;
+                status: string;
+            }[];
         };
         /** @description Paid price of the Planetary Interaction inputs, weighted average of the wallet purchases of the last 90 days */
         "PlanetaryPaidPrice.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -12557,34 +15040,59 @@ export type components = {
             days: number;
             /** @default paid-prices */
             id: string;
-            prices?: (string | null)[];
+            prices?: {
+                paidPrice: number | null;
+                purchaseCount: number;
+                quantity: number;
+                typeId: number;
+                typeName: string | null;
+            }[];
             /** @default  */
             since: string;
-            unsyncedWallets?: (string | null)[];
+            unsyncedWallets?: {
+                characterId: number;
+                characterName: string;
+                status: string;
+            }[];
         };
         /** @description Planetary Interaction pending stock in the storages of the colonies of the user */
         PlanetaryPendingStock: {
             /** @default true */
             complete: boolean;
-            customsOfficeStocks?: (string | null)[];
+            customsOfficeStocks?: {
+                [key: string]: unknown;
+            }[];
             /** @default pending-stock */
             id: string;
-            pendingOutputs?: (string | null)[];
-            storages?: (string | null)[];
+            pendingOutputs?: {
+                [key: string]: unknown;
+            }[];
+            storages?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Planetary Interaction pending stock in the storages of the colonies of the user */
         "PlanetaryPendingStock.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default true */
             complete: boolean;
-            customsOfficeStocks?: (string | null)[];
+            customsOfficeStocks?: {
+                [key: string]: unknown;
+            }[];
             /** @default pending-stock */
             id: string;
-            pendingOutputs?: (string | null)[];
-            storages?: (string | null)[];
+            pendingOutputs?: {
+                [key: string]: unknown;
+            }[];
+            storages?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Planetary Interaction schematics, types and Jita prices feeding the production planner */
         PlanetaryPlanner: {
-            extractionPlanetTypes?: (string | null)[];
+            extractionPlanetTypes?: {
+                planetTypes: string[];
+                typeId: number;
+            }[];
             /**
              * @default {
              *       "structureId": 0,
@@ -12592,18 +15100,82 @@ export type components = {
              *       "hasData": false
              *     }
              */
-            hub: (string | null)[];
+            hub: {
+                hasData: boolean;
+                structureId: number;
+                structureName: string;
+            };
             /** @default planner */
             id: string;
-            link?: (string | null)[] | null;
-            planetTypes?: (string | null)[];
-            prices?: (string | null)[];
-            recipes?: (string | null)[];
-            types?: (string | null)[];
+            link?: {
+                cpu: number;
+                cpuLevelModifier: number;
+                cpuPerKm: number;
+                pg: number;
+                pgLevelModifier: number;
+                pgPerKm: number;
+                typeId: number;
+            } | null;
+            planetTypes?: {
+                commandCenter: {
+                    cpu: number;
+                    pg: number;
+                };
+                facilities: {
+                    advanced: {
+                        cpu: number;
+                        pg: number;
+                        typeId: number;
+                    } | null;
+                    basic: {
+                        cpu: number;
+                        pg: number;
+                        typeId: number;
+                    } | null;
+                    highTech: {
+                        cpu: number;
+                        pg: number;
+                        typeId: number;
+                    } | null;
+                };
+                launchpad: {
+                    capacity: number;
+                    cpu: number;
+                    pg: number;
+                    typeId: number;
+                };
+                name: string;
+                typeId: number;
+            }[];
+            prices?: {
+                buy: number | null;
+                hub: number | null;
+                paid: number | null;
+                sell: number | null;
+                typeId: number;
+            }[];
+            recipes?: {
+                cycleSeconds: number;
+                inputs: {
+                    quantity: number;
+                    typeId: number;
+                }[];
+                outputQuantity: number;
+                outputTypeId: number;
+            }[];
+            types?: {
+                name: string;
+                tier: string;
+                typeId: number;
+                volume: number | null;
+            }[];
         };
         /** @description Planetary Interaction schematics, types and Jita prices feeding the production planner */
         "PlanetaryPlanner.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            extractionPlanetTypes?: (string | null)[];
+            extractionPlanetTypes?: {
+                planetTypes: string[];
+                typeId: number;
+            }[];
             /**
              * @default {
              *       "structureId": 0,
@@ -12611,19 +15183,89 @@ export type components = {
              *       "hasData": false
              *     }
              */
-            hub: (string | null)[];
+            hub: {
+                hasData: boolean;
+                structureId: number;
+                structureName: string;
+            };
             /** @default planner */
             id: string;
-            link?: (string | null)[] | null;
-            planetTypes?: (string | null)[];
-            prices?: (string | null)[];
-            recipes?: (string | null)[];
-            types?: (string | null)[];
+            link?: {
+                cpu: number;
+                cpuLevelModifier: number;
+                cpuPerKm: number;
+                pg: number;
+                pgLevelModifier: number;
+                pgPerKm: number;
+                typeId: number;
+            } | null;
+            planetTypes?: {
+                commandCenter: {
+                    cpu: number;
+                    pg: number;
+                };
+                facilities: {
+                    advanced: {
+                        cpu: number;
+                        pg: number;
+                        typeId: number;
+                    } | null;
+                    basic: {
+                        cpu: number;
+                        pg: number;
+                        typeId: number;
+                    } | null;
+                    highTech: {
+                        cpu: number;
+                        pg: number;
+                        typeId: number;
+                    } | null;
+                };
+                launchpad: {
+                    capacity: number;
+                    cpu: number;
+                    pg: number;
+                    typeId: number;
+                };
+                name: string;
+                typeId: number;
+            }[];
+            prices?: {
+                buy: number | null;
+                hub: number | null;
+                paid: number | null;
+                sell: number | null;
+                typeId: number;
+            }[];
+            recipes?: {
+                cycleSeconds: number;
+                inputs: {
+                    quantity: number;
+                    typeId: number;
+                }[];
+                outputQuantity: number;
+                outputTypeId: number;
+            }[];
+            types?: {
+                name: string;
+                tier: string;
+                typeId: number;
+                volume: number | null;
+            }[];
         };
         /** @description Planets used, planet slots per character and extraction yields of the connected user, for the production planner */
         PlanetaryPlannerAccount: {
-            characters?: (string | null)[];
-            extractionYields?: (string | null)[];
+            characters?: {
+                characterId: number;
+                characterName: string;
+                maxPlanets: number | null;
+                usedPlanets: number;
+            }[];
+            extractionYields?: {
+                perHourPerPlanet: number;
+                planets: number;
+                typeId: number;
+            }[];
             /**
              * @default {
              *       "P1": 0,
@@ -12632,7 +15274,12 @@ export type components = {
              *       "P4": 0
              *     }
              */
-            factories: (string | null)[];
+            factories: {
+                P1: number;
+                P2: number;
+                P3: number;
+                P4: number;
+            };
             /** @default account */
             id: string;
             /** @default 0 */
@@ -12640,8 +15287,17 @@ export type components = {
         };
         /** @description Planets used, planet slots per character and extraction yields of the connected user, for the production planner */
         "PlanetaryPlannerAccount.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            characters?: (string | null)[];
-            extractionYields?: (string | null)[];
+            characters?: {
+                characterId: number;
+                characterName: string;
+                maxPlanets: number | null;
+                usedPlanets: number;
+            }[];
+            extractionYields?: {
+                perHourPerPlanet: number;
+                planets: number;
+                typeId: number;
+            }[];
             /**
              * @default {
              *       "P1": 0,
@@ -12650,7 +15306,12 @@ export type components = {
              *       "P4": 0
              *     }
              */
-            factories: (string | null)[];
+            factories: {
+                P1: number;
+                P2: number;
+                P3: number;
+                P4: number;
+            };
             /** @default account */
             id: string;
             /** @default 0 */
@@ -12660,7 +15321,13 @@ export type components = {
         PlanetaryPlannerMarket: {
             /** @default market */
             id: string;
-            products?: (string | null)[];
+            products?: {
+                averageDailyVolume: number;
+                averagePrice: number;
+                lastDate: string;
+                priceChange: number | null;
+                typeId: number;
+            }[];
             /** @default 0 */
             regionId: number;
         };
@@ -12668,13 +15335,19 @@ export type components = {
         "PlanetaryPlannerMarket.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default market */
             id: string;
-            products?: (string | null)[];
+            products?: {
+                averageDailyVolume: number;
+                averagePrice: number;
+                lastDate: string;
+                priceChange: number | null;
+                typeId: number;
+            }[];
             /** @default 0 */
             regionId: number;
         };
         /** @description Planetary Interaction plans saved by the user, recomputed at today's prices by the planner */
         PlanetaryPlanTemplate: {
-            choices?: (string | null)[];
+            choices?: string[];
             /** @default  */
             createdAt: string;
             /** @default false */
@@ -12683,24 +15356,40 @@ export type components = {
             id: string;
             /** @default  */
             name: string;
-            productions?: (string | null)[];
-            settings?: (string | null)[];
+            productions?: {
+                targetPerDay: number;
+                typeId: number;
+            }[];
+            settings?: {
+                daysBetweenRounds?: number;
+                purchaseSource?: string;
+                saleSource?: string;
+                taxPercent?: number;
+            };
         };
         /** @description Planetary Interaction plans saved by the user, recomputed at today's prices by the planner */
         "PlanetaryPlanTemplate.CreatePlanTemplateInput": {
-            choices?: (string | null)[];
+            choices?: string[];
             /** @default  */
             name: string;
-            productions?: (string | null)[];
-            settings?: (string | null)[];
+            productions?: {
+                targetPerDay?: unknown;
+                typeId?: unknown;
+            }[];
+            settings?: {
+                daysBetweenRounds?: number;
+                purchaseSource?: string;
+                saleSource?: string;
+                taxPercent?: number;
+            };
         };
         /** @description Planetary Interaction plans saved by the user, recomputed at today's prices by the planner */
         "PlanetaryPlanTemplate.FollowPlanTemplateInput.jsonMergePatch": {
-            followed?: string | null;
+            followed?: unknown;
         };
         /** @description Planetary Interaction plans saved by the user, recomputed at today's prices by the planner */
         "PlanetaryPlanTemplate.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            choices?: (string | null)[];
+            choices?: string[];
             /** @default  */
             createdAt: string;
             /** @default false */
@@ -12709,14 +15398,24 @@ export type components = {
             id: string;
             /** @default  */
             name: string;
-            productions?: (string | null)[];
-            settings?: (string | null)[];
+            productions?: {
+                targetPerDay: number;
+                typeId: number;
+            }[];
+            settings?: {
+                daysBetweenRounds?: number;
+                purchaseSource?: string;
+                saleSource?: string;
+                taxPercent?: number;
+            };
         };
         /** @description Planetary Interaction production breakdown by tier */
         PlanetaryProduction: {
             /** @default production */
             id: string;
-            tiers?: (string | null)[];
+            tiers?: {
+                [key: string]: unknown;
+            }[];
             /** @default 0 */
             totalDailyIsk: number;
             /** @default 0 */
@@ -12726,7 +15425,9 @@ export type components = {
         "PlanetaryProduction.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default production */
             id: string;
-            tiers?: (string | null)[];
+            tiers?: {
+                [key: string]: unknown;
+            }[];
             /** @default 0 */
             totalDailyIsk: number;
             /** @default 0 */
@@ -12741,12 +15442,18 @@ export type components = {
              *       "hasData": false
              *     }
              */
-            hub: (string | null)[];
+            hub: {
+                hasData: boolean;
+                structureId: number;
+                structureName: string;
+            };
             /** @default production-profit */
             id: string;
             /** @default 0 */
             inputsIsk: number;
-            lines?: (string | null)[];
+            lines?: {
+                [key: string]: unknown;
+            }[];
             /** @default 0 */
             netProfitPerDay: number;
             /** @default 0 */
@@ -12760,17 +15467,28 @@ export type components = {
              *       "followedTemplateName": null
              *     }
              */
-            sources: (string | null)[];
+            sources: {
+                followedTemplateName: string | null;
+                purchase: string;
+                sale: string;
+            };
             /**
              * @default {
              *       "days": 0,
              *       "perDay": null
              *     }
              */
-            taxes: (string | null)[];
+            taxes: {
+                days: number;
+                perDay: number | null;
+            };
             /** @default 0 */
             unknownLineCount: number;
-            unsyncedWallets?: (string | null)[];
+            unsyncedWallets?: {
+                characterId: number;
+                characterName: string;
+                status: string;
+            }[];
         };
         /** @description Planetary Interaction production profit per day: outputs and inputs at the sources of the followed plan (hub and paid price by default), POCO taxes */
         "PlanetaryProductionProfit.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -12781,12 +15499,18 @@ export type components = {
              *       "hasData": false
              *     }
              */
-            hub: (string | null)[];
+            hub: {
+                hasData: boolean;
+                structureId: number;
+                structureName: string;
+            };
             /** @default production-profit */
             id: string;
             /** @default 0 */
             inputsIsk: number;
-            lines?: (string | null)[];
+            lines?: {
+                [key: string]: unknown;
+            }[];
             /** @default 0 */
             netProfitPerDay: number;
             /** @default 0 */
@@ -12800,29 +15524,44 @@ export type components = {
              *       "followedTemplateName": null
              *     }
              */
-            sources: (string | null)[];
+            sources: {
+                followedTemplateName: string | null;
+                purchase: string;
+                sale: string;
+            };
             /**
              * @default {
              *       "days": 0,
              *       "perDay": null
              *     }
              */
-            taxes: (string | null)[];
+            taxes: {
+                days: number;
+                perDay: number | null;
+            };
             /** @default 0 */
             unknownLineCount: number;
-            unsyncedWallets?: (string | null)[];
+            unsyncedWallets?: {
+                characterId: number;
+                characterName: string;
+                status: string;
+            }[];
         };
         /** @description PI products asked by the open industry projects of the connected user */
         PlanetaryProjectNeeds: {
             /** @default project-needs */
             id: string;
-            products?: (string | null)[];
+            products?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description PI products asked by the open industry projects of the connected user */
         "PlanetaryProjectNeeds.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default project-needs */
             id: string;
-            products?: (string | null)[];
+            products?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Realised Planetary Interaction revenue from wallet sales, next to the theoretical production */
         PlanetaryRevenue: {
@@ -12839,14 +15578,33 @@ export type components = {
              *       "unpricedTypeCount": 0
              *     }
              */
-            estimate: (string | null)[];
+            estimate: {
+                contributors: {
+                    characterId: number;
+                    characterName: string;
+                    value: number;
+                }[];
+                dailyIsk: number;
+                feeRate: number | null;
+                followedTemplateName: string | null;
+                periodIsk: number;
+                source: string;
+                unpricedTypeCount: number;
+            };
             /** @default revenue */
             id: string;
             /** @default  */
             periodEnd: string;
             realisedChange?: number | null;
-            realisedContributors?: (string | null)[];
-            realisedDaily?: (string | null)[];
+            realisedContributors?: {
+                characterId: number;
+                characterName: string;
+                value: number;
+            }[];
+            realisedDaily?: {
+                amount: number;
+                date: string;
+            }[];
             /** @default 0 */
             realisedIsk: number;
             /**
@@ -12856,10 +15614,52 @@ export type components = {
              *       "syncedAt": null
              *     }
              */
-            sellOrders: (string | null)[];
-            tiers?: (string | null)[];
-            toFix?: (string | null)[];
-            unsyncedWallets?: (string | null)[];
+            sellOrders: {
+                charactersToReconnect: string[];
+                orders: {
+                    bestPrice: number | null;
+                    characterName: string;
+                    locationId: number;
+                    marketName: string | null;
+                    orderId: number;
+                    price: number;
+                    rank: number | null;
+                    state: string;
+                    suggestedPrice: number | null;
+                    typeId: number;
+                    typeName: string;
+                    undercutSince: string | null;
+                    unknownReason: string | null;
+                    volumeRemain: number;
+                }[];
+                syncedAt: string | null;
+            };
+            tiers?: {
+                change: number | null;
+                contributors: {
+                    characterId: number;
+                    characterName: string;
+                    value: number;
+                }[];
+                daily: {
+                    amount: number;
+                    date: string;
+                }[];
+                realisedIsk: number;
+                tier: string;
+            }[];
+            toFix?: {
+                characterId: number;
+                characterName: string;
+                planetId: number;
+                planetName: string | null;
+                solarSystemName: string | null;
+            }[];
+            unsyncedWallets?: {
+                characterId: number;
+                characterName: string;
+                status: string;
+            }[];
         };
         /** @description Realised Planetary Interaction revenue from wallet sales, next to the theoretical production */
         "PlanetaryRevenue.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -12876,14 +15676,33 @@ export type components = {
              *       "unpricedTypeCount": 0
              *     }
              */
-            estimate: (string | null)[];
+            estimate: {
+                contributors: {
+                    characterId: number;
+                    characterName: string;
+                    value: number;
+                }[];
+                dailyIsk: number;
+                feeRate: number | null;
+                followedTemplateName: string | null;
+                periodIsk: number;
+                source: string;
+                unpricedTypeCount: number;
+            };
             /** @default revenue */
             id: string;
             /** @default  */
             periodEnd: string;
             realisedChange?: number | null;
-            realisedContributors?: (string | null)[];
-            realisedDaily?: (string | null)[];
+            realisedContributors?: {
+                characterId: number;
+                characterName: string;
+                value: number;
+            }[];
+            realisedDaily?: {
+                amount: number;
+                date: string;
+            }[];
             /** @default 0 */
             realisedIsk: number;
             /**
@@ -12893,16 +15712,58 @@ export type components = {
              *       "syncedAt": null
              *     }
              */
-            sellOrders: (string | null)[];
-            tiers?: (string | null)[];
-            toFix?: (string | null)[];
-            unsyncedWallets?: (string | null)[];
+            sellOrders: {
+                charactersToReconnect: string[];
+                orders: {
+                    bestPrice: number | null;
+                    characterName: string;
+                    locationId: number;
+                    marketName: string | null;
+                    orderId: number;
+                    price: number;
+                    rank: number | null;
+                    state: string;
+                    suggestedPrice: number | null;
+                    typeId: number;
+                    typeName: string;
+                    undercutSince: string | null;
+                    unknownReason: string | null;
+                    volumeRemain: number;
+                }[];
+                syncedAt: string | null;
+            };
+            tiers?: {
+                change: number | null;
+                contributors: {
+                    characterId: number;
+                    characterName: string;
+                    value: number;
+                }[];
+                daily: {
+                    amount: number;
+                    date: string;
+                }[];
+                realisedIsk: number;
+                tier: string;
+            }[];
+            toFix?: {
+                characterId: number;
+                characterName: string;
+                planetId: number;
+                planetName: string | null;
+                solarSystemName: string | null;
+            }[];
+            unsyncedWallets?: {
+                characterId: number;
+                characterName: string;
+                status: string;
+            }[];
         };
         /** @description Planetary settings of the connected user: home location, hub, coverage target and launchpad refill */
         PlanetarySettings: {
             /** @default 3 */
             coverageWeeks: number;
-            excludedTypeIds?: (string | null)[];
+            excludedTypeIds?: number[];
             homeLocationId?: number | null;
             readonly homeLocationName?: string | null;
             /** @default 0 */
@@ -12922,7 +15783,7 @@ export type components = {
         "PlanetarySettings.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default 3 */
             coverageWeeks: number;
-            excludedTypeIds?: (string | null)[];
+            excludedTypeIds?: number[];
             homeLocationId?: number | null;
             readonly homeLocationName?: string | null;
             /** @default 0 */
@@ -12942,7 +15803,7 @@ export type components = {
         "PlanetarySettings.jsonMergePatch": {
             /** @default 3 */
             coverageWeeks: number;
-            excludedTypeIds?: (string | null)[];
+            excludedTypeIds?: number[];
             homeLocationId?: number | null;
             readonly homeLocationName?: string | null;
             /** @default 0 */
@@ -12960,7 +15821,14 @@ export type components = {
         };
         /** @description Colony slots used and available per character, from the Interplanetary Consolidation skill */
         PlanetarySlots: {
-            characters?: (string | null)[];
+            characters?: {
+                characterId: number;
+                characterName: string;
+                coloniesUsed: number;
+                consolidationLevel: number | null;
+                isMain: boolean;
+                maxColonies: number | null;
+            }[];
             /** @default slots */
             id: string;
             totalMax?: number | null;
@@ -12969,7 +15837,14 @@ export type components = {
         };
         /** @description Colony slots used and available per character, from the Interplanetary Consolidation skill */
         "PlanetarySlots.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            characters?: (string | null)[];
+            characters?: {
+                characterId: number;
+                characterName: string;
+                coloniesUsed: number;
+                consolidationLevel: number | null;
+                isMain: boolean;
+                maxColonies: number | null;
+            }[];
             /** @default slots */
             id: string;
             totalMax?: number | null;
@@ -13025,7 +15900,7 @@ export type components = {
             corpUnknownReason?: string | null;
             /** @default 0 */
             coverageWeeks: number;
-            excludedTypeIds?: (string | null)[];
+            excludedTypeIds?: number[];
             homeLocationId?: number | null;
             homeLocationName?: string | null;
             /** @default 0 */
@@ -13034,7 +15909,9 @@ export type components = {
             hubStructureName: string;
             /** @default stock */
             id: string;
-            rows?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Coverage of the PI inputs by the stock of the connected user */
         "PlanetaryStock.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -13043,7 +15920,7 @@ export type components = {
             corpUnknownReason?: string | null;
             /** @default 0 */
             coverageWeeks: number;
-            excludedTypeIds?: (string | null)[];
+            excludedTypeIds?: number[];
             homeLocationId?: number | null;
             homeLocationName?: string | null;
             /** @default 0 */
@@ -13052,7 +15929,9 @@ export type components = {
             hubStructureName: string;
             /** @default stock */
             id: string;
-            rows?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Paid price, market prices, buy orders and signals of the PI inputs of the connected user */
         PlanetaryStockPrice: {
@@ -13066,8 +15945,14 @@ export type components = {
             id: string;
             /** @default 0 */
             paidPriceDays: number;
-            rows?: (string | null)[];
-            unsyncedWallets?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
+            unsyncedWallets?: {
+                characterId: number;
+                characterName: string;
+                status: string;
+            }[];
         };
         /** @description Paid price, market prices, buy orders and signals of the PI inputs of the connected user */
         "PlanetaryStockPrice.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -13081,12 +15966,29 @@ export type components = {
             id: string;
             /** @default 0 */
             paidPriceDays: number;
-            rows?: (string | null)[];
-            unsyncedWallets?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
+            unsyncedWallets?: {
+                characterId: number;
+                characterName: string;
+                status: string;
+            }[];
         };
         /** @description What each character of the connected user holds at the PI home location, for the input types of the launchpads */
         PlanetarySupplyHolders: {
-            characters?: (string | null)[];
+            characters?: {
+                assetsReadAt: string | null;
+                characterId: number;
+                characterName: string;
+                quantities: {
+                    quantity: number;
+                    typeId: number;
+                }[];
+                stale: boolean;
+                status: string;
+                unknownReason: string | null;
+            }[];
             homeLocationId?: number | null;
             homeLocationName?: string | null;
             /** @default supply-holders */
@@ -13094,7 +15996,18 @@ export type components = {
         };
         /** @description What each character of the connected user holds at the PI home location, for the input types of the launchpads */
         "PlanetarySupplyHolders.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            characters?: (string | null)[];
+            characters?: {
+                assetsReadAt: string | null;
+                characterId: number;
+                characterName: string;
+                quantities: {
+                    quantity: number;
+                    typeId: number;
+                }[];
+                stale: boolean;
+                status: string;
+                unknownReason: string | null;
+            }[];
             homeLocationId?: number | null;
             homeLocationName?: string | null;
             /** @default supply-holders */
@@ -13102,37 +16015,79 @@ export type components = {
         };
         /** @description Relics a product can be invented from */
         ProductRelics: {
-            relics?: (string | null)[];
+            relics?: {
+                baseProbability: number | null;
+                name: string | null;
+                runs: number;
+                typeId: number;
+            }[];
             typeId?: number;
         };
         /** @description Relics a product can be invented from */
         "ProductRelics.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            relics?: (string | null)[];
+            relics?: {
+                baseProbability: number | null;
+                name: string | null;
+                runs: number;
+                typeId: number;
+            }[];
             typeId?: number;
+        };
+        /** @description Search for manufacturable products */
+        ProductSearch: {
+            /** @default false */
+            isT2: boolean;
+            typeId?: number;
+            typeName?: string;
+        };
+        /** @description Search for manufacturable products */
+        "ProductSearch.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            /** @default false */
+            isT2: boolean;
+            typeId?: number;
+            typeName?: string;
         };
         /** @description Search for manufacturable products */
         "ProductSearch.ProductSearchListResource": {
             /** @default search */
             id: string;
-            results?: (string | null)[];
+            results?: components["schemas"]["ProductSearch"][];
         };
         /** @description Search for manufacturable products */
         "ProductSearch.ProductSearchListResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default search */
             id: string;
-            results?: (string | null)[];
+            results?: components["schemas"]["ProductSearch.jsonld"][];
         };
         /** @description Activity feed of an industry project: the latest recorded events and the ESI jobs running now */
         ProjectActivity: {
-            events?: (string | null)[];
+            events?: {
+                data: {
+                    [key: string]: unknown;
+                };
+                id: string;
+                kind: string;
+                occurredAt: string;
+            }[];
             id?: string;
-            runningJobs?: (string | null)[];
+            runningJobs?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Activity feed of an industry project: the latest recorded events and the ESI jobs running now */
         "ProjectActivity.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            events?: (string | null)[];
+            events?: {
+                data: {
+                    [key: string]: unknown;
+                };
+                id: string;
+                kind: string;
+                occurredAt: string;
+            }[];
             id?: string;
-            runningJobs?: (string | null)[];
+            runningJobs?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Bill of Materials for a group industry project */
         ProjectBomLine: {
@@ -13142,7 +16097,13 @@ export type components = {
             /** @default none */
             containerStockState: string;
             estimatedPrice?: number | null;
-            estimatedPriceSource?: (string | null)[] | null;
+            estimatedPriceSource?: {
+                coveragePercent: number | null;
+                market: string;
+                method: string;
+                percentile?: number;
+                side: string;
+            } | null;
             estimatedTotal?: number | null;
             expectedBlueprintCopies?: number | null;
             /** @default 0 */
@@ -13150,23 +16111,42 @@ export type components = {
             fulfilledQuantity?: number;
             fulfillmentPercent?: number;
             id?: string;
-            inventionConfidence?: (string | null)[] | null;
+            inventionConfidence?: {
+                attemptsFor80: number;
+                attemptsFor90: number;
+                chance: number;
+                neededCopies: number;
+            } | null;
             isFulfilled?: boolean;
             isJob?: boolean;
             jobGroup?: string | null;
-            jobMatches?: (string | null)[];
+            jobMatches?: {
+                [key: string]: unknown;
+            }[];
             launchPrice?: number | null;
             /** @default 0 */
             matchedRuns: number;
             meLevel?: number | null;
             parentTypeId?: number | null;
-            pendingContributions?: (string | null)[];
+            pendingContributions?: {
+                characterName: string | null;
+                isMine: boolean;
+                participantId: string;
+                quantity: number;
+            }[];
             /** @default 0 */
             purchasedQuantity: number;
-            purchases?: (string | null)[];
+            purchases?: {
+                [key: string]: unknown;
+            }[];
             remainingQuantity?: number;
             requiredQuantity?: number;
-            reservations?: (string | null)[];
+            reservations?: {
+                characterName: string | null;
+                isMine: boolean;
+                participantId: string;
+                quantity: number;
+            }[];
             /** @default 0 */
             reservedQuantity: number;
             runs?: number | null;
@@ -13184,7 +16164,13 @@ export type components = {
             /** @default none */
             containerStockState: string;
             estimatedPrice?: number | null;
-            estimatedPriceSource?: (string | null)[] | null;
+            estimatedPriceSource?: {
+                coveragePercent: number | null;
+                market: string;
+                method: string;
+                percentile?: number;
+                side: string;
+            } | null;
             estimatedTotal?: number | null;
             expectedBlueprintCopies?: number | null;
             /** @default 0 */
@@ -13192,23 +16178,42 @@ export type components = {
             fulfilledQuantity?: number;
             fulfillmentPercent?: number;
             id?: string;
-            inventionConfidence?: (string | null)[] | null;
+            inventionConfidence?: {
+                attemptsFor80: number;
+                attemptsFor90: number;
+                chance: number;
+                neededCopies: number;
+            } | null;
             isFulfilled?: boolean;
             isJob?: boolean;
             jobGroup?: string | null;
-            jobMatches?: (string | null)[];
+            jobMatches?: {
+                [key: string]: unknown;
+            }[];
             launchPrice?: number | null;
             /** @default 0 */
             matchedRuns: number;
             meLevel?: number | null;
             parentTypeId?: number | null;
-            pendingContributions?: (string | null)[];
+            pendingContributions?: {
+                characterName: string | null;
+                isMine: boolean;
+                participantId: string;
+                quantity: number;
+            }[];
             /** @default 0 */
             purchasedQuantity: number;
-            purchases?: (string | null)[];
+            purchases?: {
+                [key: string]: unknown;
+            }[];
             remainingQuantity?: number;
             requiredQuantity?: number;
-            reservations?: (string | null)[];
+            reservations?: {
+                characterName: string | null;
+                isMine: boolean;
+                participantId: string;
+                quantity: number;
+            }[];
             /** @default 0 */
             reservedQuantity: number;
             runs?: number | null;
@@ -13258,34 +16263,104 @@ export type components = {
         /** @description Production chain of a group industry project, derived from its BOM, linked jobs, contributions and sales */
         ProjectChain: {
             id?: string;
-            nodes?: (string | null)[];
+            nodes?: Record<string, never>[];
         };
         /** @description Production chain of a group industry project, derived from its BOM, linked jobs, contributions and sales */
         "ProjectChain.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             id?: string;
-            nodes?: (string | null)[];
+            nodes?: Record<string, never>[];
         };
         /** @description Phases and next action of an industry project */
         ProjectCockpit: {
-            nextAction?: (string | null)[];
-            phases?: (string | null)[];
-            priceAlert?: (string | null)[] | null;
+            nextAction?: {
+                blocked: boolean;
+                bomLineId: string | null;
+                code: string;
+                endsAt: string | null;
+                jobs: {
+                    characterName: string | null;
+                    count: number;
+                    runs: number;
+                }[];
+                quantity: number | null;
+                tab: string | null;
+                targetStatus: string | null;
+                typeId: number | null;
+                typeName: string | null;
+            };
+            phases?: {
+                blockedReason: {
+                    code: string;
+                    count: number;
+                } | null;
+                counter: {
+                    done: number;
+                    total: number;
+                };
+                key: string;
+                state: string;
+            }[];
+            priceAlert?: {
+                breakEvenPerUnit: number;
+                gapPerUnit: number;
+                jitaUnitPrice: number;
+                quantity: number;
+                typeId: number;
+                typeName: string;
+            } | null;
             projectId?: string;
             purchasesToDeliverCount?: number;
             purchasesToDeliverUnknownCount?: number;
             status?: string;
-            undercutOrders?: (string | null)[];
+            undercutOrders?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Phases and next action of an industry project */
         "ProjectCockpit.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            nextAction?: (string | null)[];
-            phases?: (string | null)[];
-            priceAlert?: (string | null)[] | null;
+            nextAction?: {
+                blocked: boolean;
+                bomLineId: string | null;
+                code: string;
+                endsAt: string | null;
+                jobs: {
+                    characterName: string | null;
+                    count: number;
+                    runs: number;
+                }[];
+                quantity: number | null;
+                tab: string | null;
+                targetStatus: string | null;
+                typeId: number | null;
+                typeName: string | null;
+            };
+            phases?: {
+                blockedReason: {
+                    code: string;
+                    count: number;
+                } | null;
+                counter: {
+                    done: number;
+                    total: number;
+                };
+                key: string;
+                state: string;
+            }[];
+            priceAlert?: {
+                breakEvenPerUnit: number;
+                gapPerUnit: number;
+                jitaUnitPrice: number;
+                quantity: number;
+                typeId: number;
+                typeName: string;
+            } | null;
             projectId?: string;
             purchasesToDeliverCount?: number;
             purchasesToDeliverUnknownCount?: number;
             status?: string;
-            undercutOrders?: (string | null)[];
+            undercutOrders?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description What a project container holds at its station, or why it cannot be read */
         ProjectContainerReading: {
@@ -13295,7 +16370,11 @@ export type components = {
             containerId: string;
             /** @default  */
             containerName: string;
-            items?: (string | null)[] | null;
+            items?: {
+                quantity: number;
+                typeId: number;
+                typeName: string | null;
+            }[] | null;
             locationId?: number | null;
             /** @default  */
             status: string;
@@ -13309,7 +16388,11 @@ export type components = {
             containerId: string;
             /** @default  */
             containerName: string;
-            items?: (string | null)[] | null;
+            items?: {
+                quantity: number;
+                typeId: number;
+                typeName: string | null;
+            }[] | null;
             locationId?: number | null;
             /** @default  */
             status: string;
@@ -13317,7 +16400,10 @@ export type components = {
         };
         /** @description Station of the plan of a project with its project container or the name proposed for one */
         ProjectContainerStation: {
-            container?: (string | null)[] | null;
+            container?: {
+                id: string;
+                name: string;
+            } | null;
             locationId?: number | null;
             proposedName?: string | null;
             solarSystemId?: number | null;
@@ -13328,7 +16414,10 @@ export type components = {
         };
         /** @description Station of the plan of a project with its project container or the name proposed for one */
         "ProjectContainerStation.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            container?: (string | null)[] | null;
+            container?: {
+                id: string;
+                name: string;
+            } | null;
             locationId?: number | null;
             proposedName?: string | null;
             solarSystemId?: number | null;
@@ -13339,7 +16428,7 @@ export type components = {
         };
         /** @description Station of the plan of a project with its project container or the name proposed for one */
         "ProjectContainerStation.PlaceProjectContainerInput": {
-            locationId: string | null;
+            locationId: unknown;
             name?: string | null;
         };
         /** @description Container verification results for a group industry project */
@@ -13349,13 +16438,17 @@ export type components = {
             bomItemId?: string;
             consumedQuantity?: number | null;
             containerQuantity?: number | null;
-            missingContainerNames?: (string | null)[];
+            missingContainerNames?: string[];
             requiredQuantity?: number;
             status?: string;
-            stockStations?: (string | null)[] | null;
+            stockStations?: {
+                locationId: number | null;
+                quantity: number;
+                stationName: string | null;
+            }[] | null;
             typeId?: number;
             typeName?: string;
-            unknownLineNames?: (string | null)[];
+            unknownLineNames?: string[];
             unknownReason?: string | null;
         };
         /** @description Container verification results for a group industry project */
@@ -13365,59 +16458,83 @@ export type components = {
             bomItemId?: string;
             consumedQuantity?: number | null;
             containerQuantity?: number | null;
-            missingContainerNames?: (string | null)[];
+            missingContainerNames?: string[];
             requiredQuantity?: number;
             status?: string;
-            stockStations?: (string | null)[] | null;
+            stockStations?: {
+                locationId: number | null;
+                quantity: number;
+                stationName: string | null;
+            }[] | null;
             typeId?: number;
             typeName?: string;
-            unknownLineNames?: (string | null)[];
+            unknownLineNames?: string[];
             unknownReason?: string | null;
         };
         /** @description Prefilled courier contract of the purchases of a project, linked contract and transport state of the purchased lines */
         ProjectCourier: {
-            candidates?: (string | null)[];
+            candidates?: {
+                [key: string]: unknown;
+            }[];
             canLink?: boolean;
             collateral?: number | null;
-            contract?: (string | null)[] | null;
+            contract?: {
+                [key: string]: unknown;
+            } | null;
             courierHubSolarSystemId?: number | null;
             courierHubSolarSystemName?: string | null;
             daysToComplete?: number;
             expirationDays?: number;
             id?: string;
             jumps?: number | null;
-            lines?: (string | null)[];
-            missingVolumeTypeIds?: (string | null)[];
+            lines?: {
+                [key: string]: unknown;
+            }[];
+            missingVolumeTypeIds?: number[];
             originSolarSystemId?: number | null;
             originSolarSystemName?: string | null;
-            otherOriginLines?: (string | null)[];
+            otherOriginLines?: {
+                [key: string]: unknown;
+            }[];
             quoteStatus?: string;
             reward?: number | null;
-            unknownOriginLines?: (string | null)[];
+            unknownOriginLines?: {
+                [key: string]: unknown;
+            }[];
             volumeCubicMeters?: number | null;
             workshopSolarSystemId?: number | null;
             workshopSolarSystemName?: string | null;
         };
         /** @description Prefilled courier contract of the purchases of a project, linked contract and transport state of the purchased lines */
         "ProjectCourier.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            candidates?: (string | null)[];
+            candidates?: {
+                [key: string]: unknown;
+            }[];
             canLink?: boolean;
             collateral?: number | null;
-            contract?: (string | null)[] | null;
+            contract?: {
+                [key: string]: unknown;
+            } | null;
             courierHubSolarSystemId?: number | null;
             courierHubSolarSystemName?: string | null;
             daysToComplete?: number;
             expirationDays?: number;
             id?: string;
             jumps?: number | null;
-            lines?: (string | null)[];
-            missingVolumeTypeIds?: (string | null)[];
+            lines?: {
+                [key: string]: unknown;
+            }[];
+            missingVolumeTypeIds?: number[];
             originSolarSystemId?: number | null;
             originSolarSystemName?: string | null;
-            otherOriginLines?: (string | null)[];
+            otherOriginLines?: {
+                [key: string]: unknown;
+            }[];
             quoteStatus?: string;
             reward?: number | null;
-            unknownOriginLines?: (string | null)[];
+            unknownOriginLines?: {
+                [key: string]: unknown;
+            }[];
             volumeCubicMeters?: number | null;
             workshopSolarSystemId?: number | null;
             workshopSolarSystemName?: string | null;
@@ -13444,7 +16561,19 @@ export type components = {
             marginPercent?: number | null;
             /** @default 0 */
             marketRevenue: number;
-            members?: (string | null)[];
+            members?: {
+                bpcCosts: number | null;
+                characterName: string | null;
+                courierCosts: number | null;
+                jobInstallCosts: number | null;
+                lineRentalCosts: number | null;
+                materialCosts: number | null;
+                memberId: string;
+                payoutTotal: number | null;
+                profitPart: number | null;
+                sharePercent: number | null;
+                totalCostsEngaged: number | null;
+            }[];
             netRevenue?: number | null;
             projectedMarginPercent?: number | null;
             salesTax?: number | null;
@@ -13453,9 +16582,24 @@ export type components = {
             surplusStored: boolean;
             totalProjectCost?: number | null;
             totalRevenue?: number;
-            unclaimedStockLines?: (string | null)[];
-            unmatchedSales?: (string | null)[];
-            unsoldProducts?: (string | null)[];
+            unclaimedStockLines?: {
+                bomLineId: string;
+                quantity: number;
+                typeId: number;
+                typeName: string;
+            }[];
+            unmatchedSales?: {
+                quantity: number;
+                revenue: number;
+                typeId: number;
+                typeName: string;
+            }[];
+            unsoldProducts?: {
+                lastUnitPrice: number | null;
+                typeId: number;
+                typeName: string;
+                unsoldQuantity: number;
+            }[];
         };
         /** @description Profit distribution calculation for a group industry project */
         "ProjectDistribution.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -13475,7 +16619,19 @@ export type components = {
             marginPercent?: number | null;
             /** @default 0 */
             marketRevenue: number;
-            members?: (string | null)[];
+            members?: {
+                bpcCosts: number | null;
+                characterName: string | null;
+                courierCosts: number | null;
+                jobInstallCosts: number | null;
+                lineRentalCosts: number | null;
+                materialCosts: number | null;
+                memberId: string;
+                payoutTotal: number | null;
+                profitPart: number | null;
+                sharePercent: number | null;
+                totalCostsEngaged: number | null;
+            }[];
             netRevenue?: number | null;
             projectedMarginPercent?: number | null;
             salesTax?: number | null;
@@ -13484,35 +16640,96 @@ export type components = {
             surplusStored: boolean;
             totalProjectCost?: number | null;
             totalRevenue?: number;
-            unclaimedStockLines?: (string | null)[];
-            unmatchedSales?: (string | null)[];
-            unsoldProducts?: (string | null)[];
+            unclaimedStockLines?: {
+                bomLineId: string;
+                quantity: number;
+                typeId: number;
+                typeName: string;
+            }[];
+            unmatchedSales?: {
+                quantity: number;
+                revenue: number;
+                typeId: number;
+                typeName: string;
+            }[];
+            unsoldProducts?: {
+                lastUnitPrice: number | null;
+                typeId: number;
+                typeName: string;
+                unsoldQuantity: number;
+            }[];
         };
         ProjectIntermediateStockProposal: {
             id?: string;
-            lines?: (string | null)[];
+            lines?: {
+                bomItemId: string;
+                containerQuantity: number | null;
+                demandQuantity: number;
+                personalQuantity: number;
+                plannedStationName: string | null;
+                proposedQuantity: number;
+                remainingQuantity: number;
+                stockByStation: {
+                    locationId: number;
+                    locationName: string;
+                    onSite: boolean | null;
+                    quantity: number;
+                    systemName: string | null;
+                }[];
+                stockQuantity: number;
+                typeId: number;
+                typeName: string;
+            }[];
             /** @default ready */
             state: string;
             unknownReason?: string | null;
         };
         "ProjectIntermediateStockProposal.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             id?: string;
-            lines?: (string | null)[];
+            lines?: {
+                bomItemId: string;
+                containerQuantity: number | null;
+                demandQuantity: number;
+                personalQuantity: number;
+                plannedStationName: string | null;
+                proposedQuantity: number;
+                remainingQuantity: number;
+                stockByStation: {
+                    locationId: number;
+                    locationName: string;
+                    onSite: boolean | null;
+                    quantity: number;
+                    systemName: string | null;
+                }[];
+                stockQuantity: number;
+                typeId: number;
+                typeName: string;
+            }[];
             /** @default ready */
             state: string;
             unknownReason?: string | null;
         };
         /** @description Decryptor comparison of the invented final products of an industry project, at the units, ME and TE of the project */
         ProjectInvention: {
-            appliedInventor?: (string | null)[] | null;
+            appliedInventor?: {
+                characterId: string;
+                characterName: string;
+            } | null;
             id?: string;
-            products?: (string | null)[];
+            products?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Decryptor comparison of the invented final products of an industry project, at the units, ME and TE of the project */
         "ProjectInvention.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            appliedInventor?: (string | null)[] | null;
+            appliedInventor?: {
+                characterId: string;
+                characterName: string;
+            } | null;
             id?: string;
-            products?: (string | null)[];
+            products?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description ESI job linked to a job line of the project BOM */
         ProjectJobMatch: {
@@ -13524,10 +16741,17 @@ export type components = {
             facilityId?: number | null;
             facilityName?: string | null;
             id?: string;
-            locations?: (string | null)[] | null;
+            locations?: {
+                blueprint: {
+                    [key: string]: unknown;
+                };
+                output: {
+                    [key: string]: unknown;
+                };
+            } | null;
             manual?: boolean;
             matchedAt?: string;
-            matchSignals?: (string | null)[] | null;
+            matchSignals?: string[] | null;
             runs?: number;
             startDate?: string | null;
             status?: string;
@@ -13549,10 +16773,17 @@ export type components = {
             facilityId?: number | null;
             facilityName?: string | null;
             id?: string;
-            locations?: (string | null)[] | null;
+            locations?: {
+                blueprint: {
+                    [key: string]: unknown;
+                };
+                output: {
+                    [key: string]: unknown;
+                };
+            } | null;
             manual?: boolean;
             matchedAt?: string;
-            matchSignals?: (string | null)[] | null;
+            matchSignals?: string[] | null;
             runs?: number;
             startDate?: string | null;
             status?: string;
@@ -13566,13 +16797,21 @@ export type components = {
         /** @description When the industry jobs of each accepted participant of a project were last synced */
         ProjectJobsSync: {
             id?: string;
-            installers?: (string | null)[];
+            installers?: {
+                isViewer: boolean;
+                lastSyncedAt: string | null;
+                name: string;
+            }[];
             intervalSeconds?: number;
         };
         /** @description When the industry jobs of each accepted participant of a project were last synced */
         "ProjectJobsSync.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             id?: string;
-            installers?: (string | null)[];
+            installers?: {
+                isViewer: boolean;
+                lastSyncedAt: string | null;
+                name: string;
+            }[];
             intervalSeconds?: number;
         };
         /** @description A blueprint attached to a job step of a project, with its position against the station of the step */
@@ -13587,7 +16826,11 @@ export type components = {
              *       "solarSystemName": null
              *     }
              */
-            blueprintPlace: (string | null)[];
+            blueprintPlace: {
+                locationId: number | null;
+                name: string | null;
+                solarSystemName: string | null;
+            };
             /** @default  */
             bomLineId: string;
             /** @default  */
@@ -13609,9 +16852,32 @@ export type components = {
              *       "unknownReason": null
              *     }
              */
-            stepPlace: (string | null)[];
+            stepPlace: {
+                kind: string;
+                locationId: number | null;
+                name: string | null;
+                solarSystemId: number | null;
+                solarSystemName: string | null;
+                unknownReason: string | null;
+            };
             timeEfficiency?: number | null;
-            transferToMake?: (string | null)[] | null;
+            transferToMake?: {
+                from: {
+                    locationId: number;
+                    name: string;
+                    solarSystemName: string | null;
+                };
+                itemId: number;
+                quantity: number;
+                to: {
+                    locationId: number;
+                    name: string | null;
+                    solarSystemId: number | null;
+                    solarSystemName: string | null;
+                };
+                typeId: number;
+                typeName: string;
+            } | null;
             typeId?: number | null;
             typeName?: string | null;
             unknownReason?: string | null;
@@ -13619,8 +16885,8 @@ export type components = {
         /** @description A blueprint attached to a job step of a project, with its position against the station of the step */
         "ProjectLineBlueprint.AttachLineBlueprintInput": {
             /** Format: uuid */
-            bomLineId: string | null;
-            itemId: string | null;
+            bomLineId: unknown;
+            itemId: unknown;
         };
         /** @description A blueprint attached to a job step of a project, with its position against the station of the step */
         "ProjectLineBlueprint.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -13634,7 +16900,11 @@ export type components = {
              *       "solarSystemName": null
              *     }
              */
-            blueprintPlace: (string | null)[];
+            blueprintPlace: {
+                locationId: number | null;
+                name: string | null;
+                solarSystemName: string | null;
+            };
             /** @default  */
             bomLineId: string;
             /** @default  */
@@ -13656,9 +16926,32 @@ export type components = {
              *       "unknownReason": null
              *     }
              */
-            stepPlace: (string | null)[];
+            stepPlace: {
+                kind: string;
+                locationId: number | null;
+                name: string | null;
+                solarSystemId: number | null;
+                solarSystemName: string | null;
+                unknownReason: string | null;
+            };
             timeEfficiency?: number | null;
-            transferToMake?: (string | null)[] | null;
+            transferToMake?: {
+                from: {
+                    locationId: number;
+                    name: string;
+                    solarSystemName: string | null;
+                };
+                itemId: number;
+                quantity: number;
+                to: {
+                    locationId: number;
+                    name: string | null;
+                    solarSystemId: number | null;
+                    solarSystemName: string | null;
+                };
+                typeId: number;
+                typeName: string;
+            } | null;
             typeId?: number | null;
             typeName?: string | null;
             unknownReason?: string | null;
@@ -13675,7 +16968,23 @@ export type components = {
             /** @default  */
             state: string;
             timeEfficiency?: number | null;
-            transferToMake?: (string | null)[] | null;
+            transferToMake?: {
+                from: {
+                    locationId: number;
+                    name: string;
+                    solarSystemName: string | null;
+                };
+                itemId: number;
+                quantity: number;
+                to: {
+                    locationId: number;
+                    name: string | null;
+                    solarSystemId: number | null;
+                    solarSystemName: string | null;
+                };
+                typeId: number;
+                typeName: string;
+            } | null;
             typeId?: number | null;
             typeName?: string | null;
             unknownReason?: string | null;
@@ -13692,7 +17001,23 @@ export type components = {
             /** @default  */
             state: string;
             timeEfficiency?: number | null;
-            transferToMake?: (string | null)[] | null;
+            transferToMake?: {
+                from: {
+                    locationId: number;
+                    name: string;
+                    solarSystemName: string | null;
+                };
+                itemId: number;
+                quantity: number;
+                to: {
+                    locationId: number;
+                    name: string | null;
+                    solarSystemId: number | null;
+                    solarSystemName: string | null;
+                };
+                typeId: number;
+                typeName: string;
+            } | null;
             typeId?: number | null;
             typeName?: string | null;
             unknownReason?: string | null;
@@ -13726,7 +17051,9 @@ export type components = {
             id?: string;
             importIskPerCubicMeterJump?: number;
             jumpBridgeIskPerCubicMeter?: number | null;
-            rows?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
             /** @default false */
             startedJobConsumptionUnknown: boolean;
             structureId?: number | null;
@@ -13743,7 +17070,13 @@ export type components = {
              *       "selected": null
              *     }
              */
-            totals: (string | null)[];
+            totals: {
+                best: number | null;
+                jitaWithImport: number | null;
+                selected: number | null;
+                structure: number | null;
+                structureDelivered: number | null;
+            };
         };
         /** @description Where to buy the materials still to source for a project: Jita with import or the preferred market structure of the reader */
         "ProjectMaterialSourcing.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -13754,7 +17087,9 @@ export type components = {
             id?: string;
             importIskPerCubicMeterJump?: number;
             jumpBridgeIskPerCubicMeter?: number | null;
-            rows?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
             /** @default false */
             startedJobConsumptionUnknown: boolean;
             structureId?: number | null;
@@ -13771,18 +17106,36 @@ export type components = {
              *       "selected": null
              *     }
              */
-            totals: (string | null)[];
+            totals: {
+                best: number | null;
+                jitaWithImport: number | null;
+                selected: number | null;
+                structure: number | null;
+                structureDelivered: number | null;
+            };
         };
         /** @description Cost of the mineral basket of a project bought as minerals or as compressed ore to reprocess */
         ProjectMineralPlan: {
             choice?: string;
             id?: string;
-            minerals?: (string | null)[];
-            oreMix?: (string | null)[] | null;
+            minerals?: {
+                deliveredCost: number | null;
+                missingData: {
+                    reason: string;
+                    typeId: number | null;
+                }[];
+                volume: number | null;
+            };
+            oreMix?: {
+                [key: string]: unknown;
+            } | null;
             /** @default false */
             startedJobConsumptionUnknown: boolean;
             unavailableReason?: string | null;
-            unknownFamilies?: (string | null)[];
+            unknownFamilies?: {
+                skillName: string | null;
+                skillTypeId: number;
+            }[];
             /** @default 0 */
             unpricedOreCount: number;
         };
@@ -13790,12 +17143,24 @@ export type components = {
         "ProjectMineralPlan.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             choice?: string;
             id?: string;
-            minerals?: (string | null)[];
-            oreMix?: (string | null)[] | null;
+            minerals?: {
+                deliveredCost: number | null;
+                missingData: {
+                    reason: string;
+                    typeId: number | null;
+                }[];
+                volume: number | null;
+            };
+            oreMix?: {
+                [key: string]: unknown;
+            } | null;
             /** @default false */
             startedJobConsumptionUnknown: boolean;
             unavailableReason?: string | null;
-            unknownFamilies?: (string | null)[];
+            unknownFamilies?: {
+                skillName: string | null;
+                skillTypeId: number;
+            }[];
             /** @default 0 */
             unpricedOreCount: number;
         };
@@ -13855,50 +17220,96 @@ export type components = {
         /** @description Earliest planning of the jobs of an industry project against the linked ESI jobs, one lane per character */
         ProjectPlanning: {
             anchor?: string;
-            characters?: (string | null)[];
-            delayCause?: (string | null)[] | null;
+            characters?: {
+                [key: string]: unknown;
+            }[];
+            delayCause?: {
+                kind: string;
+                lateSeconds: number;
+                names: string[];
+            } | null;
             delaySeconds?: number | null;
             expectedEnd?: string | null;
             id?: string;
-            jobs?: (string | null)[];
+            jobs?: {
+                [key: string]: unknown;
+            }[];
             /** @default false */
             lanesShown: boolean;
             plannedEnd?: string | null;
             structureTimeBonusIncluded?: boolean;
-            unscheduled?: (string | null)[];
+            unscheduled?: {
+                blueprintName: string | null;
+                lineId: string;
+                reason: string;
+                typeName: string;
+            }[];
         };
         /** @description Earliest planning of the jobs of an industry project against the linked ESI jobs, one lane per character */
         "ProjectPlanning.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             anchor?: string;
-            characters?: (string | null)[];
-            delayCause?: (string | null)[] | null;
+            characters?: {
+                [key: string]: unknown;
+            }[];
+            delayCause?: {
+                kind: string;
+                lateSeconds: number;
+                names: string[];
+            } | null;
             delaySeconds?: number | null;
             expectedEnd?: string | null;
             id?: string;
-            jobs?: (string | null)[];
+            jobs?: {
+                [key: string]: unknown;
+            }[];
             /** @default false */
             lanesShown: boolean;
             plannedEnd?: string | null;
             structureTimeBonusIncluded?: boolean;
-            unscheduled?: (string | null)[];
+            unscheduled?: {
+                blueprintName: string | null;
+                lineId: string;
+                reason: string;
+                typeName: string;
+            }[];
         };
         /** @description Several reads of the plan of a project, answered together */
         ProjectPlanReads: {
-            errors?: components["schemas"]["ArrayObject"];
+            errors?: {
+                [key: string]: string;
+            };
             id?: string;
-            sourcingDecisions?: (string | null)[] | null;
-            stationQuantities?: (string | null)[] | null;
-            transportLegs?: (string | null)[] | null;
-            workStations?: (string | null)[] | null;
+            sourcingDecisions?: {
+                [key: string]: unknown;
+            } | null;
+            stationQuantities?: {
+                [key: string]: unknown;
+            }[] | null;
+            transportLegs?: {
+                [key: string]: unknown;
+            } | null;
+            workStations?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** @description Several reads of the plan of a project, answered together */
         "ProjectPlanReads.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            errors?: components["schemas"]["ArrayObject.jsonld"];
+            errors?: {
+                [key: string]: string;
+            };
             id?: string;
-            sourcingDecisions?: (string | null)[] | null;
-            stationQuantities?: (string | null)[] | null;
-            transportLegs?: (string | null)[] | null;
-            workStations?: (string | null)[] | null;
+            sourcingDecisions?: {
+                [key: string]: unknown;
+            } | null;
+            stationQuantities?: {
+                [key: string]: unknown;
+            }[] | null;
+            transportLegs?: {
+                [key: string]: unknown;
+            } | null;
+            workStations?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** @description Purchase linked to a line of the project BOM */
         ProjectPurchase: {
@@ -13936,7 +17347,9 @@ export type components = {
             id?: string;
             /** @default 0 */
             purchaseCount: number;
-            rows?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
             stockState?: string;
         };
         /** @description Purchased materials of a project not yet delivered to its container, by place of purchase */
@@ -13944,78 +17357,212 @@ export type components = {
             id?: string;
             /** @default 0 */
             purchaseCount: number;
-            rows?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
             stockState?: string;
         };
         /** @description Reaction steps of an industry project: formula, base duration, produced quantity and surplus per reaction */
         ProjectReactionSteps: {
             id?: string;
-            steps?: (string | null)[];
+            steps?: Record<string, never>[];
         };
         /** @description Reaction steps of an industry project: formula, base duration, produced quantity and surplus per reaction */
         "ProjectReactionSteps.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             id?: string;
-            steps?: (string | null)[];
+            steps?: Record<string, never>[];
         };
         /** @description Real unit cost and margin of the last single-product projects finished less than a month ago, one per product */
         ProjectReferences: {
             /** @default project-references */
             id: string;
-            rows?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Real unit cost and margin of the last single-product projects finished less than a month ago, one per product */
         "ProjectReferences.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default project-references */
             id: string;
-            rows?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description ME research of the owned blueprints of a project, compared with its gain on the planned runs */
         ProjectResearch: {
             id?: string;
-            rows?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description ME research of the owned blueprints of a project, compared with its gain on the planned runs */
         "ProjectResearch.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             id?: string;
-            rows?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Wallet transactions that can be recorded as sales of a group industry project, with the state of the wallet readings */
         ProjectSaleSuggestionList: {
             id?: string;
-            suggestions?: (string | null)[];
-            walletReadings?: (string | null)[];
+            suggestions?: components["schemas"]["ProjectSaleSuggestionResource"][];
+            walletReadings?: components["schemas"]["WalletReadingResource"][];
         };
         /** @description Wallet transactions that can be recorded as sales of a group industry project, with the state of the wallet readings */
         "ProjectSaleSuggestionList.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             id?: string;
-            suggestions?: (string | null)[];
-            walletReadings?: (string | null)[];
+            suggestions?: components["schemas"]["ProjectSaleSuggestionResource.jsonld"][];
+            walletReadings?: components["schemas"]["WalletReadingResource.jsonld"][];
+        };
+        ProjectSaleSuggestionResource: {
+            date?: string;
+            locationId?: number;
+            possibleDuplicateSaleIds?: string[];
+            quantity?: number;
+            sellerCharacterId?: number;
+            sellerCharacterName?: string;
+            totalPrice?: number;
+            transactionId?: string;
+            typeId?: number;
+            typeName?: string;
+            unitPrice?: number;
+        };
+        "ProjectSaleSuggestionResource.jsonld": {
+            date?: string;
+            locationId?: number;
+            possibleDuplicateSaleIds?: string[];
+            quantity?: number;
+            sellerCharacterId?: number;
+            sellerCharacterName?: string;
+            totalPrice?: number;
+            transactionId?: string;
+            typeId?: number;
+            typeName?: string;
+            unitPrice?: number;
         };
         /** @description Net revenue forecast of what an industry project still has to sell */
         ProjectSellForecast: {
-            products?: (string | null)[];
+            products?: {
+                jita: {
+                    coveragePercent: number | null;
+                    daysToSell: number | null;
+                    feeRate: number | null;
+                    name: string;
+                    netRevenue: number | null;
+                    netUnitPrice: number | null;
+                    unitPrice: number | null;
+                };
+                quantity: number;
+                structure: {
+                    coveragePercent: number | null;
+                    daysToSell: number | null;
+                    feeRate: number | null;
+                    name: string;
+                    netRevenue: number | null;
+                    netUnitPrice: number | null;
+                    unitPrice: number | null;
+                } | null;
+                typeId: number;
+                typeName: string;
+            }[];
             projectId?: string;
-            sellStructure?: (string | null)[] | null;
-            totals?: (string | null)[];
+            sellStructure?: {
+                id: number;
+                name: string;
+            } | null;
+            totals?: {
+                jitaNetRevenue: number | null;
+                jitaProfit: number | null;
+                jitaUnknownProductCount: number;
+                remainingCost: number | null;
+                remainingCostUnknownLineCount: number;
+                structureNetRevenue: number | null;
+                structureProfit: number | null;
+                structureUnknownProductCount: number;
+            };
         };
         /** @description Net revenue forecast of what an industry project still has to sell */
         "ProjectSellForecast.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            products?: (string | null)[];
+            products?: {
+                jita: {
+                    coveragePercent: number | null;
+                    daysToSell: number | null;
+                    feeRate: number | null;
+                    name: string;
+                    netRevenue: number | null;
+                    netUnitPrice: number | null;
+                    unitPrice: number | null;
+                };
+                quantity: number;
+                structure: {
+                    coveragePercent: number | null;
+                    daysToSell: number | null;
+                    feeRate: number | null;
+                    name: string;
+                    netRevenue: number | null;
+                    netUnitPrice: number | null;
+                    unitPrice: number | null;
+                } | null;
+                typeId: number;
+                typeName: string;
+            }[];
             projectId?: string;
-            sellStructure?: (string | null)[] | null;
-            totals?: (string | null)[];
+            sellStructure?: {
+                id: number;
+                name: string;
+            } | null;
+            totals?: {
+                jitaNetRevenue: number | null;
+                jitaProfit: number | null;
+                jitaUnknownProductCount: number;
+                remainingCost: number | null;
+                remainingCostUnknownLineCount: number;
+                structureNetRevenue: number | null;
+                structureProfit: number | null;
+                structureUnknownProductCount: number;
+            };
         };
         /** @description Sell orders of the connected pilot for the products of an industry project, compared to the best price */
         ProjectSellOrders: {
-            charactersToReconnect?: (string | null)[];
-            orders?: (string | null)[];
+            charactersToReconnect?: string[];
+            orders?: {
+                bestPrice: number | null;
+                characterName: string;
+                locationId: number;
+                marketName: string | null;
+                orderId: number;
+                price: number;
+                rank: number | null;
+                state: string;
+                suggestedPrice: number | null;
+                typeId: number;
+                typeName: string;
+                undercutSince: string | null;
+                unknownReason: string | null;
+                volumeRemain: number;
+            }[];
             projectId?: string;
             syncedAt?: string | null;
         };
         /** @description Sell orders of the connected pilot for the products of an industry project, compared to the best price */
         "ProjectSellOrders.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            charactersToReconnect?: (string | null)[];
-            orders?: (string | null)[];
+            charactersToReconnect?: string[];
+            orders?: {
+                bestPrice: number | null;
+                characterName: string;
+                locationId: number;
+                marketName: string | null;
+                orderId: number;
+                price: number;
+                rank: number | null;
+                state: string;
+                suggestedPrice: number | null;
+                typeId: number;
+                typeName: string;
+                undercutSince: string | null;
+                unknownReason: string | null;
+                volumeRemain: number;
+            }[];
             projectId?: string;
             syncedAt?: string | null;
         };
@@ -14035,23 +17582,33 @@ export type components = {
         };
         /** @description Stations, blacklist and material markets of a project saved in one call, the bill of materials being rebuilt in the background */
         "ProjectSetup.SaveProjectSetupInput": {
-            blacklistTypeIds?: (string | null)[] | null;
-            markets?: (string | null)[];
-            workStations?: (string | null)[];
+            blacklistTypeIds?: number[] | null;
+            markets?: string[];
+            workStations?: {
+                [key: string]: string | null;
+            };
         };
         /** @description Bottom-up buy or build decision of every intermediate of a project, at the cost delivered to the station that consumes it */
         ProjectSourcingDecisions: {
-            boughtTypeIds?: (string | null)[];
+            boughtTypeIds?: number[];
             id?: string;
-            rows?: (string | null)[];
-            totals?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
+            totals?: {
+                [key: string]: unknown;
+            };
         };
         /** @description Bottom-up buy or build decision of every intermediate of a project, at the cost delivered to the station that consumes it */
         "ProjectSourcingDecisions.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            boughtTypeIds?: (string | null)[];
+            boughtTypeIds?: number[];
             id?: string;
-            rows?: (string | null)[];
-            totals?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
+            totals?: {
+                [key: string]: unknown;
+            };
         };
         /** @description How many accepted members can launch a job in each station of the project plan */
         ProjectStationAccess: {
@@ -14081,8 +17638,19 @@ export type components = {
         };
         /** @description Where the quantity of each type of the project BOM is, station by station */
         ProjectStationQuantities: {
-            lineIds?: (string | null)[];
-            stations?: (string | null)[] | null;
+            lineIds?: string[];
+            stations?: {
+                consumed: number;
+                inProduction: number;
+                inTransit: number | null;
+                locationId: number | null;
+                needed: number;
+                onSite: number | null;
+                out: number | null;
+                stationName: string | null;
+                toBring: number | null;
+                unknownReason: string | null;
+            }[] | null;
             /** @default 0 */
             typeId: number;
             /** @default  */
@@ -14091,8 +17659,19 @@ export type components = {
         };
         /** @description Where the quantity of each type of the project BOM is, station by station */
         "ProjectStationQuantities.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            lineIds?: (string | null)[];
-            stations?: (string | null)[] | null;
+            lineIds?: string[];
+            stations?: {
+                consumed: number;
+                inProduction: number;
+                inTransit: number | null;
+                locationId: number | null;
+                needed: number;
+                onSite: number | null;
+                out: number | null;
+                stationName: string | null;
+                toBring: number | null;
+                unknownReason: string | null;
+            }[] | null;
             /** @default 0 */
             typeId: number;
             /** @default  */
@@ -14109,7 +17688,11 @@ export type components = {
              *       "contractId": null
              *     }
              */
-            carrier: (string | null)[];
+            carrier: {
+                characterId: number | null;
+                contractId: number | null;
+                kind: string;
+            };
             /** @default  */
             declaredAt: string;
             declaredBy?: string | null;
@@ -14123,14 +17706,30 @@ export type components = {
              *       "stationName": null
              *     }
              */
-            from: (string | null)[];
+            from: {
+                locationId: number | null;
+                solarSystemId: number;
+                solarSystemName: string | null;
+                stationName: string | null;
+            };
             /** @default  */
             id: string;
             /** @default 0 */
             legCount: number;
             /** @default 0 */
             legIndex: number;
-            lines?: (string | null)[];
+            lines?: {
+                arrivalSource: string;
+                arrived: number | null;
+                departed: number | null;
+                departureSource: string;
+                inTransit: number | null;
+                quantity: number;
+                typeId: number;
+                typeName: string;
+                unknownReason: string | null;
+                volume: number | null;
+            }[];
             /** @default  */
             routeId: string;
             /** @default  */
@@ -14143,19 +17742,24 @@ export type components = {
              *       "stationName": null
              *     }
              */
-            to: (string | null)[];
+            to: {
+                locationId: number | null;
+                solarSystemId: number;
+                solarSystemName: string | null;
+                stationName: string | null;
+            };
             unknownReason?: string | null;
             volume?: number | null;
         };
         /** @description One leg of the movement of project items between two places, declared by a participant and followed through the project containers */
         "ProjectStationTransfer.DeclareStationTransferInput": {
-            carrierCharacterId?: string | null;
-            contractId?: string | null;
-            fromLocationId?: string | null;
-            fromSolarSystemId: string | null;
-            lines: string | null;
-            toLocationId?: string | null;
-            toSolarSystemId: string | null;
+            carrierCharacterId?: unknown;
+            contractId?: unknown;
+            fromLocationId?: unknown;
+            fromSolarSystemId: unknown;
+            lines: unknown[] | null;
+            toLocationId?: unknown;
+            toSolarSystemId: unknown;
         };
         /** @description One leg of the movement of project items between two places, declared by a participant and followed through the project containers */
         "ProjectStationTransfer.EmptyInput": Record<string, never>;
@@ -14169,7 +17773,11 @@ export type components = {
              *       "contractId": null
              *     }
              */
-            carrier: (string | null)[];
+            carrier: {
+                characterId: number | null;
+                contractId: number | null;
+                kind: string;
+            };
             /** @default  */
             declaredAt: string;
             declaredBy?: string | null;
@@ -14183,14 +17791,30 @@ export type components = {
              *       "stationName": null
              *     }
              */
-            from: (string | null)[];
+            from: {
+                locationId: number | null;
+                solarSystemId: number;
+                solarSystemName: string | null;
+                stationName: string | null;
+            };
             /** @default  */
             id: string;
             /** @default 0 */
             legCount: number;
             /** @default 0 */
             legIndex: number;
-            lines?: (string | null)[];
+            lines?: {
+                arrivalSource: string;
+                arrived: number | null;
+                departed: number | null;
+                departureSource: string;
+                inTransit: number | null;
+                quantity: number;
+                typeId: number;
+                typeName: string;
+                unknownReason: string | null;
+                volume: number | null;
+            }[];
             /** @default  */
             routeId: string;
             /** @default  */
@@ -14203,7 +17827,12 @@ export type components = {
              *       "stationName": null
              *     }
              */
-            to: (string | null)[];
+            to: {
+                locationId: number | null;
+                solarSystemId: number;
+                solarSystemName: string | null;
+                stationName: string | null;
+            };
             unknownReason?: string | null;
             volume?: number | null;
         };
@@ -14227,18 +17856,32 @@ export type components = {
         ProjectStructureHealth: {
             id?: string;
             lowFuelThresholdDays?: number;
-            rows?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Fuel and service state of the structures retained by the plan of a project */
         "ProjectStructureHealth.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             id?: string;
             lowFuelThresholdDays?: number;
-            rows?: (string | null)[];
+            rows?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Surplus of a completed industry project: approved material contributions above the required quantity, valued at the contribution price, and the intermediate surplus of its job lines (whole runs), not valued */
         ProjectSurplus: {
             id?: string;
-            lines?: (string | null)[];
+            lines?: {
+                contributedQuantity: number;
+                lineId: string;
+                requiredQuantity: number;
+                source: string;
+                surplusQuantity: number;
+                surplusValue: number | null;
+                typeId: number;
+                typeName: string;
+                unitPrice: number | null;
+            }[];
             /** @default false */
             stored: boolean;
             storedAt?: string | null;
@@ -14250,7 +17893,17 @@ export type components = {
         /** @description Surplus of a completed industry project: approved material contributions above the required quantity, valued at the contribution price, and the intermediate surplus of its job lines (whole runs), not valued */
         "ProjectSurplus.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             id?: string;
-            lines?: (string | null)[];
+            lines?: {
+                contributedQuantity: number;
+                lineId: string;
+                requiredQuantity: number;
+                source: string;
+                surplusQuantity: number;
+                surplusValue: number | null;
+                typeId: number;
+                typeName: string;
+                unitPrice: number | null;
+            }[];
             /** @default false */
             stored: boolean;
             storedAt?: string | null;
@@ -14259,17 +17912,35 @@ export type components = {
         };
         ProjectT2BlueprintCopyProposal: {
             id?: string;
-            lines?: (string | null)[];
+            lines?: {
+                availableRuns: number;
+                containerRuns: number | null;
+                declaredRuns: number;
+                manufacturingRuns: number;
+                personalRuns: number;
+                productTypeId: number;
+                proposedRuns: number;
+                typeName: string;
+            }[];
             /** @default ready */
             state: string;
             unknownReason?: string | null;
         };
         "ProjectT2BlueprintCopyProposal.DeclareT2BlueprintCopiesInput": {
-            copies: (string | null)[] | null;
+            copies: components["schemas"]["DeclaredT2BlueprintCopyInput"][] | null;
         };
         "ProjectT2BlueprintCopyProposal.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             id?: string;
-            lines?: (string | null)[];
+            lines?: {
+                availableRuns: number;
+                containerRuns: number | null;
+                declaredRuns: number;
+                manufacturingRuns: number;
+                personalRuns: number;
+                productTypeId: number;
+                proposedRuns: number;
+                typeName: string;
+            }[];
             /** @default ready */
             state: string;
             unknownReason?: string | null;
@@ -14278,27 +17949,101 @@ export type components = {
             /** @default false */
             excludesInvention: boolean;
             id?: string;
-            lines?: (string | null)[];
+            lines?: {
+                productTypeId: number;
+                runs: number;
+                typeName: string;
+            }[];
         };
         "ProjectT2BlueprintsToProvide.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default false */
             excludesInvention: boolean;
             id?: string;
-            lines?: (string | null)[];
+            lines?: {
+                productTypeId: number;
+                runs: number;
+                typeName: string;
+            }[];
         };
         /** @description The hauls to make between the stations of a project: what to carry, from where, to where */
         ProjectTransportLegs: {
             id?: string;
-            legs?: (string | null)[];
+            legs?: {
+                access: string;
+                arrival: {
+                    locationId: number | null;
+                    solarSystemId: number | null;
+                    solarSystemName: string | null;
+                    stationName: string | null;
+                };
+                carrierCharacterIds: number[];
+                departure: {
+                    locationId: number | null;
+                    solarSystemId: number | null;
+                    solarSystemName: string | null;
+                    stationName: string | null;
+                };
+                key: string;
+                lines: {
+                    quantity: number | null;
+                    readyAt: string | null;
+                    source: string;
+                    state: string;
+                    typeId: number;
+                    typeName: string;
+                    unitVolume: number | null;
+                    unknownReason: string | null;
+                    volume: number | null;
+                }[];
+                volume: number | null;
+            }[];
             personalStockUnknownReason?: string | null;
-            unreadable?: (string | null)[];
+            unreadable?: {
+                locationId: number | null;
+                reason: string;
+                typeId: number;
+                typeName: string;
+            }[];
         };
         /** @description The hauls to make between the stations of a project: what to carry, from where, to where */
         "ProjectTransportLegs.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             id?: string;
-            legs?: (string | null)[];
+            legs?: {
+                access: string;
+                arrival: {
+                    locationId: number | null;
+                    solarSystemId: number | null;
+                    solarSystemName: string | null;
+                    stationName: string | null;
+                };
+                carrierCharacterIds: number[];
+                departure: {
+                    locationId: number | null;
+                    solarSystemId: number | null;
+                    solarSystemName: string | null;
+                    stationName: string | null;
+                };
+                key: string;
+                lines: {
+                    quantity: number | null;
+                    readyAt: string | null;
+                    source: string;
+                    state: string;
+                    typeId: number;
+                    typeName: string;
+                    unitVolume: number | null;
+                    unknownReason: string | null;
+                    volume: number | null;
+                }[];
+                volume: number | null;
+            }[];
             personalStockUnknownReason?: string | null;
-            unreadable?: (string | null)[];
+            unreadable?: {
+                locationId: number | null;
+                reason: string;
+                typeId: number;
+                typeName: string;
+            }[];
         };
         /** @description On-demand wallet reading of the calling member characters, from a group industry project */
         ProjectWalletRefresh: {
@@ -14324,8 +18069,14 @@ export type components = {
             id: string;
             /** @default 0 */
             jumpBridgeIskPerCubicMeter: number;
-            structuresToSpecify?: (string | null)[];
-            workTypes?: (string | null)[];
+            structuresToSpecify?: {
+                id: string;
+                name: string;
+                structureType: string;
+            }[];
+            workTypes?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Station comparison for each type of work of the plan of the project */
         "ProjectWorkStations.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -14337,24 +18088,62 @@ export type components = {
             id: string;
             /** @default 0 */
             jumpBridgeIskPerCubicMeter: number;
-            structuresToSpecify?: (string | null)[];
-            workTypes?: (string | null)[];
+            structuresToSpecify?: {
+                id: string;
+                name: string;
+                structureType: string;
+            }[];
+            workTypes?: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description Purchase suggestions from wallet transactions matching the products of the project BOM lines */
         PurchaseSuggestionList: {
             id?: string;
-            suggestions?: (string | null)[];
+            suggestions?: components["schemas"]["PurchaseSuggestionResource"][];
             /** @default 0 */
             totalCount: number;
-            walletReadings?: (string | null)[];
+            walletReadings?: components["schemas"]["WalletReadingResource"][];
         };
         /** @description Purchase suggestions from wallet transactions matching the products of the project BOM lines */
         "PurchaseSuggestionList.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             id?: string;
-            suggestions?: (string | null)[];
+            suggestions?: components["schemas"]["PurchaseSuggestionResource.jsonld"][];
             /** @default 0 */
             totalCount: number;
-            walletReadings?: (string | null)[];
+            walletReadings?: components["schemas"]["WalletReadingResource.jsonld"][];
+        };
+        PurchaseSuggestionResource: {
+            /** @default false */
+            alreadyLinked: boolean;
+            characterName?: string;
+            date?: string;
+            locationId?: number | null;
+            quantity?: number;
+            /** @default 0 */
+            remainingQuantity: number;
+            totalPrice?: number;
+            transactionId?: number;
+            transactionUuid?: string;
+            typeId?: number;
+            typeName?: string | null;
+            unitPrice?: number;
+        };
+        "PurchaseSuggestionResource.jsonld": {
+            /** @default false */
+            alreadyLinked: boolean;
+            characterName?: string;
+            date?: string;
+            locationId?: number | null;
+            quantity?: number;
+            /** @default 0 */
+            remainingQuantity: number;
+            totalPrice?: number;
+            transactionId?: number;
+            transactionUuid?: string;
+            typeId?: number;
+            typeName?: string | null;
+            unitPrice?: number;
         };
         /** @description Web Push subscription management */
         PushSubscription: {
@@ -14393,6 +18182,16 @@ export type components = {
             /** @default  */
             typeName: string;
         };
+        PveCorporationStatsDto: {
+            corporationId?: number;
+            corporationName?: string;
+            total?: number;
+        };
+        "PveCorporationStatsDto.jsonld": {
+            corporationId?: number;
+            corporationName?: string;
+            total?: number;
+        };
         /** @description PVE expenses (fuel, ammo, beacons, etc.) */
         PveExpense: {
             /** @default 0 */
@@ -14421,8 +18220,19 @@ export type components = {
         };
         /** @description PVE expenses (fuel, ammo, beacons, etc.) */
         "PveExpense.ImportExpensesInput": {
-            declined?: (string | null)[];
-            expenses?: (string | null)[];
+            declined?: {
+                contractId?: number;
+                transactionId?: number;
+            }[];
+            expenses?: {
+                characterId?: number;
+                contractId?: number;
+                dateIssued: string;
+                price: number;
+                transactionId?: number;
+                type: string;
+                typeName: string;
+            }[];
         };
         /** @description PVE expenses (fuel, ammo, beacons, etc.) */
         "PveExpense.ImportResultResource": {
@@ -14457,27 +18267,47 @@ export type components = {
         };
         /** @description PVE income data (bounties, loot sales, expenses, profit) */
         PveIncome: {
-            bounties?: (string | null)[];
-            escalations?: (string | null)[];
-            expenses?: (string | null)[];
+            bounties?: {
+                [key: string]: unknown;
+            };
+            escalations?: {
+                [key: string]: unknown;
+            };
+            expenses?: {
+                [key: string]: unknown;
+            };
             /** @default income */
             id: string;
             lastSyncAt?: string | null;
-            lootSales?: (string | null)[];
-            period?: (string | null)[];
+            lootSales?: {
+                [key: string]: unknown;
+            };
+            period?: {
+                [key: string]: unknown;
+            };
             /** @default 0 */
             profit: number;
         };
         /** @description PVE income data (bounties, loot sales, expenses, profit) */
         "PveIncome.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            bounties?: (string | null)[];
-            escalations?: (string | null)[];
-            expenses?: (string | null)[];
+            bounties?: {
+                [key: string]: unknown;
+            };
+            escalations?: {
+                [key: string]: unknown;
+            };
+            expenses?: {
+                [key: string]: unknown;
+            };
             /** @default income */
             id: string;
             lastSyncAt?: string | null;
-            lootSales?: (string | null)[];
-            period?: (string | null)[];
+            lootSales?: {
+                [key: string]: unknown;
+            };
+            period?: {
+                [key: string]: unknown;
+            };
             /** @default 0 */
             profit: number;
         };
@@ -14505,13 +18335,38 @@ export type components = {
         };
         /** @description PVE loot sales */
         "PveLootSale.ImportLootContractsInput": {
-            contracts?: (string | null)[];
-            declined?: (string | null)[];
+            contracts?: {
+                characterId?: number;
+                contractId: number;
+                date: string;
+                description: string;
+                price: number;
+            }[];
+            declined?: {
+                contractId?: number;
+            }[];
         };
         /** @description PVE loot sales */
         "PveLootSale.ImportLootSalesInput": {
-            declined?: (string | null)[];
-            sales?: (string | null)[];
+            declined?: {
+                accountedQuantity?: number;
+                characterId?: number;
+                projectId?: string;
+                quantity?: number;
+                transactionId?: number;
+                type?: string;
+            }[];
+            sales?: {
+                accountedQuantity?: number;
+                characterId?: number;
+                dateIssued: string;
+                price: number;
+                projectId?: string;
+                quantity?: number;
+                transactionId?: number;
+                type?: string;
+                typeName: string;
+            }[];
         };
         /** @description PVE loot sales */
         "PveLootSale.ImportResultResource": {
@@ -14565,10 +18420,10 @@ export type components = {
         "PveScanResult.EmptyInput": Record<string, never>;
         /** @description PVE scan results for contracts and transactions */
         "PveScanResult.ScanContractsResultResource": {
-            detectedExpenses?: (string | null)[];
+            detectedExpenses?: components["schemas"]["DetectedExpenseResource"][];
             /** @default false */
             rateLimited: boolean;
-            readFailures?: (string | null)[];
+            readFailures?: components["schemas"]["ScanReadFailureResource"][];
             /** @default 0 */
             scannedContracts: number;
             /** @default 0 */
@@ -14576,10 +18431,10 @@ export type components = {
         };
         /** @description PVE scan results for contracts and transactions */
         "PveScanResult.ScanContractsResultResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            detectedExpenses?: (string | null)[];
+            detectedExpenses?: components["schemas"]["DetectedExpenseResource.jsonld"][];
             /** @default false */
             rateLimited: boolean;
-            readFailures?: (string | null)[];
+            readFailures?: components["schemas"]["ScanReadFailureResource.jsonld"][];
             /** @default 0 */
             scannedContracts: number;
             /** @default 0 */
@@ -14589,14 +18444,14 @@ export type components = {
         "PveScanResult.ScanLootContractsResultResource": {
             /** @default 0 */
             defaultPricePerItem: number;
-            detectedContracts?: (string | null)[];
+            detectedContracts?: components["schemas"]["DetectedLootContractResource"][];
             /** @default false */
             hasMore: boolean;
             /** @default 50 */
             maxPerScan: number;
             /** @default false */
             rateLimited: boolean;
-            readFailures?: (string | null)[];
+            readFailures?: components["schemas"]["ScanReadFailureResource"][];
             /** @default 0 */
             scannedContracts: number;
         };
@@ -14604,27 +18459,27 @@ export type components = {
         "PveScanResult.ScanLootContractsResultResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default 0 */
             defaultPricePerItem: number;
-            detectedContracts?: (string | null)[];
+            detectedContracts?: components["schemas"]["DetectedLootContractResource.jsonld"][];
             /** @default false */
             hasMore: boolean;
             /** @default 50 */
             maxPerScan: number;
             /** @default false */
             rateLimited: boolean;
-            readFailures?: (string | null)[];
+            readFailures?: components["schemas"]["ScanReadFailureResource.jsonld"][];
             /** @default 0 */
             scannedContracts: number;
         };
         /** @description PVE scan results for contracts and transactions */
         "PveScanResult.ScanLootSalesResultResource": {
-            charactersToReconnect?: (string | null)[];
-            corporationProjectErrors?: (string | null)[];
-            detectedSales?: (string | null)[];
+            charactersToReconnect?: string[];
+            corporationProjectErrors?: components["schemas"]["CorporationProjectErrorResource"][];
+            detectedSales?: components["schemas"]["DetectedSaleResource"][];
             /** @default false */
             noLootTypesConfigured: boolean;
             /** @default false */
             rateLimited: boolean;
-            readFailures?: (string | null)[];
+            readFailures?: components["schemas"]["ScanReadFailureResource"][];
             /** @default 0 */
             scannedContracts: number | null;
             /** @default 0 */
@@ -14634,14 +18489,14 @@ export type components = {
         };
         /** @description PVE scan results for contracts and transactions */
         "PveScanResult.ScanLootSalesResultResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            charactersToReconnect?: (string | null)[];
-            corporationProjectErrors?: (string | null)[];
-            detectedSales?: (string | null)[];
+            charactersToReconnect?: string[];
+            corporationProjectErrors?: components["schemas"]["CorporationProjectErrorResource.jsonld"][];
+            detectedSales?: components["schemas"]["DetectedSaleResource.jsonld"][];
             /** @default false */
             noLootTypesConfigured: boolean;
             /** @default false */
             rateLimited: boolean;
-            readFailures?: (string | null)[];
+            readFailures?: components["schemas"]["ScanReadFailureResource.jsonld"][];
             /** @default 0 */
             scannedContracts: number | null;
             /** @default 0 */
@@ -14651,26 +18506,26 @@ export type components = {
         };
         /** @description PVE settings (ammo types, loot types) */
         PveSettings: {
-            ammoTypes?: (string | null)[];
+            ammoTypes?: components["schemas"]["TypeResource"][];
             /** @default 0 */
             declinedContractsCount: number;
             /** @default 0 */
             declinedTransactionsCount: number;
-            lootTypes?: (string | null)[];
+            lootTypes?: components["schemas"]["TypeResource"][];
         };
         /** @description PVE settings (ammo types, loot types) */
         "PveSettings.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            ammoTypes?: (string | null)[];
+            ammoTypes?: components["schemas"]["TypeResource.jsonld"][];
             /** @default 0 */
             declinedContractsCount: number;
             /** @default 0 */
             declinedTransactionsCount: number;
-            lootTypes?: (string | null)[];
+            lootTypes?: components["schemas"]["TypeResource.jsonld"][];
         };
         /** @description PVE settings (ammo types, loot types) */
         "PveSettings.ResetDeclinedInput": {
-            keepContractIds?: (string | null)[];
-            keepTransactionIds?: (string | null)[];
+            keepContractIds?: number[];
+            keepTransactionIds?: number[];
         };
         /** @description PVE settings (ammo types, loot types) */
         "PveSettings.SuccessResource": {
@@ -14684,37 +18539,66 @@ export type components = {
         };
         /** @description PVE statistics */
         PveStats: {
-            expensesByType?: (string | null)[];
+            expensesByType?: {
+                [key: string]: number;
+            };
             /** @default stats */
             id: string;
             /** @default 0 */
             iskPerDay: number;
-            period?: (string | null)[];
-            totals?: (string | null)[];
+            period?: {
+                [key: string]: unknown;
+            };
+            totals?: {
+                [key: string]: number;
+            };
         };
         /** @description PVE statistics */
         "PveStats.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            expensesByType?: (string | null)[];
+            expensesByType?: {
+                [key: string]: number;
+            };
             /** @default stats */
             id: string;
             /** @default 0 */
             iskPerDay: number;
-            period?: (string | null)[];
-            totals?: (string | null)[];
+            period?: {
+                [key: string]: unknown;
+            };
+            totals?: {
+                [key: string]: number;
+            };
         };
         /** @description PVE statistics */
         "PveStats.StatsDailyResource": {
-            daily?: (string | null)[];
-            period?: (string | null)[];
+            daily?: components["schemas"]["DailyStatsResource"][];
+            period?: {
+                [key: string]: unknown;
+            };
         };
         /** @description PVE statistics */
         "PveStats.StatsDailyResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            daily?: (string | null)[];
-            period?: (string | null)[];
+            daily?: components["schemas"]["DailyStatsResource.jsonld"][];
+            period?: {
+                [key: string]: unknown;
+            };
         };
         /** @description PVE statistics */
         "PveStats.StatsGridResource": {
-            columns?: (string | null)[];
+            columns?: {
+                [key: string]: {
+                    change: number | null;
+                    contributors: {
+                        name: string;
+                        value: number;
+                    }[] | null;
+                    daily: {
+                        [key: string]: number;
+                    };
+                    previous: number;
+                    value: number;
+                };
+            };
             /**
              * @default {
              *       "value": 0,
@@ -14723,13 +18607,40 @@ export type components = {
              *       "daily": []
              *     }
              */
-            net: (string | null)[];
-            period?: (string | null)[];
-            scans?: (string | null)[];
+            net: {
+                change: number | null;
+                daily: {
+                    [key: string]: number;
+                };
+                previous: number;
+                value: number;
+            };
+            period?: {
+                [key: string]: unknown;
+            };
+            scans?: {
+                [key: string]: {
+                    lastScanAt: string | null;
+                    overdue: boolean;
+                };
+            };
         };
         /** @description PVE statistics */
         "PveStats.StatsGridResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            columns?: (string | null)[];
+            columns?: {
+                [key: string]: {
+                    change: number | null;
+                    contributors: {
+                        name: string;
+                        value: number;
+                    }[] | null;
+                    daily: {
+                        [key: string]: number;
+                    };
+                    previous: number;
+                    value: number;
+                };
+            };
             /**
              * @default {
              *       "value": 0,
@@ -14738,24 +18649,40 @@ export type components = {
              *       "daily": []
              *     }
              */
-            net: (string | null)[];
-            period?: (string | null)[];
-            scans?: (string | null)[];
+            net: {
+                change: number | null;
+                daily: {
+                    [key: string]: number;
+                };
+                previous: number;
+                value: number;
+            };
+            period?: {
+                [key: string]: unknown;
+            };
+            scans?: {
+                [key: string]: {
+                    lastScanAt: string | null;
+                    overdue: boolean;
+                };
+            };
         };
         PveStatsDto: {
-            byCorporation?: (string | null)[];
+            byCorporation?: components["schemas"]["PveCorporationStatsDto"][];
             /** @default 0 */
             totalIncome30d: number;
         };
         "PveStatsDto.jsonld": {
-            byCorporation?: (string | null)[];
+            byCorporation?: components["schemas"]["PveCorporationStatsDto.jsonld"][];
             /** @default 0 */
             totalIncome30d: number;
         };
         /** @description PVE data synchronization */
         PveSync: {
-            errors?: (string | null)[];
-            imported?: (string | null)[];
+            errors?: string[];
+            imported?: {
+                [key: string]: number;
+            };
             lastSyncAt?: string | null;
             /** @default  */
             message: string;
@@ -14766,8 +18693,10 @@ export type components = {
         "PveSync.EmptyInput": Record<string, never>;
         /** @description PVE data synchronization */
         "PveSync.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            errors?: (string | null)[];
-            imported?: (string | null)[];
+            errors?: string[];
+            imported?: {
+                [key: string]: number;
+            };
             lastSyncAt?: string | null;
             /** @default  */
             message: string;
@@ -14798,7 +18727,10 @@ export type components = {
             implantPercent?: number | null;
             location?: string | null;
             oreProcessingLevel?: number | null;
-            oreProcessingSkills?: (string | null)[];
+            oreProcessingSkills?: {
+                typeId: number;
+                typeName: string;
+            }[];
             oreProcessingSkillTypeId?: number | null;
             reprocessingEfficiencyLevel?: number | null;
             reprocessingLevel?: number | null;
@@ -14817,7 +18749,10 @@ export type components = {
             implantPercent?: number | null;
             location?: string | null;
             oreProcessingLevel?: number | null;
-            oreProcessingSkills?: (string | null)[];
+            oreProcessingSkills?: {
+                typeId: number;
+                typeName: string;
+            }[];
             oreProcessingSkillTypeId?: number | null;
             reprocessingEfficiencyLevel?: number | null;
             reprocessingLevel?: number | null;
@@ -14846,6 +18781,48 @@ export type components = {
         "ScannerFavorite.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             createdAt?: string;
             typeId?: number;
+        };
+        ScanReadFailureResource: {
+            /** @default  */
+            characterName: string;
+            contractId?: number | null;
+            httpStatus?: number | null;
+            /** @default  */
+            reason: string;
+        };
+        "ScanReadFailureResource.jsonld": {
+            /** @default  */
+            characterName: string;
+            contractId?: number | null;
+            httpStatus?: number | null;
+            /** @default  */
+            reason: string;
+        };
+        SchedulerHealthEntryDto: {
+            completedAt?: string | null;
+            expectedInterval?: number | null;
+            health?: string;
+            message?: string | null;
+            onDemand?: boolean;
+            runs?: unknown[];
+            startedAt?: string | null;
+            status?: string;
+            successRate24h?: number | null;
+            triggerable?: boolean;
+            type?: string;
+        };
+        "SchedulerHealthEntryDto.jsonld": {
+            completedAt?: string | null;
+            expectedInterval?: number | null;
+            health?: string;
+            message?: string | null;
+            onDemand?: boolean;
+            runs?: unknown[];
+            startedAt?: string | null;
+            status?: string;
+            successRate24h?: number | null;
+            triggerable?: boolean;
+            type?: string;
         };
         SdeBuildDto: {
             importedAt?: string | null;
@@ -14895,13 +18872,15 @@ export type components = {
         SharedShoppingList: {
             createdAt?: string;
             expiresAt?: string;
-            items?: (string | null)[];
-            notFound?: (string | null)[];
+            items?: components["schemas"]["ShoppingListItemResource"][];
+            notFound?: string[];
             shareUrl?: string | null;
             structureId?: number | null;
             structureName?: string | null;
             token?: string;
-            totals?: (string | null)[];
+            totals?: {
+                [key: string]: number | null;
+            };
             /** @default 1200 */
             transportCostPerM3: number;
         };
@@ -14909,33 +18888,77 @@ export type components = {
         "SharedShoppingList.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             createdAt?: string;
             expiresAt?: string;
-            items?: (string | null)[];
-            notFound?: (string | null)[];
+            items?: components["schemas"]["ShoppingListItemResource.jsonld"][];
+            notFound?: string[];
             shareUrl?: string | null;
             structureId?: number | null;
             structureName?: string | null;
             token?: string;
-            totals?: (string | null)[];
+            totals?: {
+                [key: string]: number | null;
+            };
             /** @default 1200 */
             transportCostPerM3: number;
         };
         /** @description Shared shopping lists with expiration */
         "SharedShoppingList.ShareListInput": {
-            items: (string | null)[];
-            notFound?: (string | null)[];
+            items: {
+                quantity: number;
+                typeId: number;
+                typeName: string;
+            }[];
+            notFound?: string[];
             structureId?: number | null;
             structureName?: string | null;
-            totals?: (string | null)[];
+            totals?: {
+                [key: string]: number | null;
+            };
             /** @default 800 */
             transportCostPerM3: number;
+        };
+        ShoppingListItemResource: {
+            bestLocation?: string | null;
+            bestTotal?: number | null;
+            importCost?: number | null;
+            jitaPrice?: number | null;
+            jitaTotal?: number | null;
+            jitaWithImport?: number | null;
+            /** @default 0 */
+            quantity: number;
+            structurePrice?: number | null;
+            structureTotal?: number | null;
+            totalVolume?: number | null;
+            /** @default 0 */
+            typeId: number;
+            /** @default  */
+            typeName: string;
+            volume?: number | null;
+        };
+        "ShoppingListItemResource.jsonld": {
+            bestLocation?: string | null;
+            bestTotal?: number | null;
+            importCost?: number | null;
+            jitaPrice?: number | null;
+            jitaTotal?: number | null;
+            jitaWithImport?: number | null;
+            /** @default 0 */
+            quantity: number;
+            structurePrice?: number | null;
+            structureTotal?: number | null;
+            totalVolume?: number | null;
+            /** @default 0 */
+            typeId: number;
+            /** @default  */
+            typeName: string;
+            volume?: number | null;
         };
         /** @description Parse a shopping list and get prices */
         ShoppingListParseResult: {
             /** @default parse */
             id: string;
-            items?: (string | null)[];
-            missingVolumeTypeIds?: (string | null)[];
-            notFound?: (string | null)[];
+            items?: components["schemas"]["ShoppingListItemResource"][];
+            missingVolumeTypeIds?: number[];
+            notFound?: string[];
             priceError?: string | null;
             /** @default false */
             structureAccessible: boolean;
@@ -14944,7 +18967,9 @@ export type components = {
             structureId?: number | null;
             structureLastSync?: string | null;
             structureName?: string | null;
-            totals?: (string | null)[];
+            totals?: {
+                [key: string]: number | null;
+            };
             /** @default 800 */
             transportCostPerM3: number;
         };
@@ -14952,9 +18977,9 @@ export type components = {
         "ShoppingListParseResult.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default parse */
             id: string;
-            items?: (string | null)[];
-            missingVolumeTypeIds?: (string | null)[];
-            notFound?: (string | null)[];
+            items?: components["schemas"]["ShoppingListItemResource.jsonld"][];
+            missingVolumeTypeIds?: number[];
+            notFound?: string[];
             priceError?: string | null;
             /** @default false */
             structureAccessible: boolean;
@@ -14963,7 +18988,9 @@ export type components = {
             structureId?: number | null;
             structureLastSync?: string | null;
             structureName?: string | null;
-            totals?: (string | null)[];
+            totals?: {
+                [key: string]: number | null;
+            };
             /** @default 800 */
             transportCostPerM3: number;
         };
@@ -14979,7 +19006,7 @@ export type components = {
         ShoppingListStructureSearch: {
             /** @default search */
             id: string;
-            results?: (string | null)[];
+            results?: components["schemas"]["StructureSearchResultResource"][];
             /** @default false */
             searchFailed: boolean;
         };
@@ -14987,7 +19014,7 @@ export type components = {
         "ShoppingListStructureSearch.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default search */
             id: string;
-            results?: (string | null)[];
+            results?: components["schemas"]["StructureSearchResultResource.jsonld"][];
             /** @default false */
             searchFailed: boolean;
         };
@@ -15036,7 +19063,9 @@ export type components = {
             /** @default  */
             characterId: string;
             iskPerHour?: number | null;
-            lines?: (string | null)[];
+            lines?: {
+                [key: string]: unknown;
+            }[];
             /**
              * @default {
              *       "from": "",
@@ -15044,14 +19073,20 @@ export type components = {
              *       "days": 0
              *     }
              */
-            period: (string | null)[];
+            period: {
+                days: number;
+                from: string;
+                to: string;
+            };
         };
         /** @description Monthly gain of the next level of each industry skill of a character */
         "SkillGains.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default  */
             characterId: string;
             iskPerHour?: number | null;
-            lines?: (string | null)[];
+            lines?: {
+                [key: string]: unknown;
+            }[];
             /**
              * @default {
              *       "from": "",
@@ -15059,41 +19094,85 @@ export type components = {
              *       "days": 0
              *     }
              */
-            period: (string | null)[];
+            period: {
+                days: number;
+                from: string;
+                to: string;
+            };
         };
         /** @description Skill training queue for user characters */
         SkillQueue: {
             /** @default current */
             id: string;
-            skillQueues?: (string | null)[];
+            skillQueues?: components["schemas"]["SkillQueueEntryResource"][];
         };
         /** @description Skill training queue for user characters */
         "SkillQueue.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default current */
             id: string;
-            skillQueues?: (string | null)[];
+            skillQueues?: components["schemas"]["SkillQueueEntryResource.jsonld"][];
+        };
+        SkillQueueEntryResource: {
+            characterId?: string;
+            finishDate?: string | null;
+            finishedLevel?: number | null;
+            queueSize?: number | null;
+            skillId?: number | null;
+            skillName?: string | null;
+            /** @default false */
+            unknown: boolean;
+        };
+        "SkillQueueEntryResource.jsonld": {
+            characterId?: string;
+            finishDate?: string | null;
+            finishedLevel?: number | null;
+            queueSize?: number | null;
+            skillId?: number | null;
+            skillName?: string | null;
+            /** @default false */
+            unknown: boolean;
         };
         /** @description Industry slot usage across all characters */
         SlotTracker: {
-            characters?: (string | null)[];
-            globalKpis?: (string | null)[];
+            characters?: {
+                [key: string]: unknown;
+            }[];
+            globalKpis?: {
+                [key: string]: {
+                    max: number;
+                    percent: number;
+                    used: number;
+                };
+            };
             jobsSyncedAt?: string | null;
             jobsSyncIntervalSeconds?: number;
             /** @default false */
             skillsMayBeStale: boolean;
-            timeline?: (string | null)[];
+            timeline?: {
+                [key: string]: unknown;
+            }[];
             /** @default 0 */
             unknownSkillsCharacterCount: number;
         };
         /** @description Industry slot usage across all characters */
         "SlotTracker.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            characters?: (string | null)[];
-            globalKpis?: (string | null)[];
+            characters?: {
+                [key: string]: unknown;
+            }[];
+            globalKpis?: {
+                [key: string]: {
+                    max: number;
+                    percent: number;
+                    used: number;
+                };
+            };
             jobsSyncedAt?: string | null;
             jobsSyncIntervalSeconds?: number;
             /** @default false */
             skillsMayBeStale: boolean;
-            timeline?: (string | null)[];
+            timeline?: {
+                [key: string]: unknown;
+            }[];
             /** @default 0 */
             unknownSkillsCharacterCount: number;
         };
@@ -15121,7 +19200,12 @@ export type components = {
         StartupRefresh: {
             /** @default false */
             applies: boolean;
-            syncs?: (string | null)[];
+            syncs?: {
+                expected: number;
+                lastReadAt: string | null;
+                status: string;
+                syncType: string;
+            }[];
         };
         /** @description Refresh of the data of the user when the app opens */
         "StartupRefresh.EmptyInput": Record<string, never>;
@@ -15129,7 +19213,12 @@ export type components = {
         "StartupRefresh.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default false */
             applies: boolean;
-            syncs?: (string | null)[];
+            syncs?: {
+                expected: number;
+                lastReadAt: string | null;
+                status: string;
+                syncType: string;
+            }[];
         };
         /** @description Import stockpile targets from a blueprint */
         StockpileImport: {
@@ -15161,18 +19250,62 @@ export type components = {
         /** @description Preview stockpile import from a blueprint */
         StockpileImportPreview: {
             estimatedCost?: number | null;
-            missingPriceTypeIds?: (string | null)[];
-            priceSources?: (string | null)[];
-            stages?: (string | null)[];
+            missingPriceTypeIds?: number[];
+            priceSources?: {
+                estimatedCost: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                } | null;
+            } | unknown[];
+            stages?: {
+                [key: string]: {
+                    priceSource: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    } | null;
+                    quantity: number;
+                    typeId: number;
+                    typeName: string;
+                    unitPrice: number | null;
+                }[];
+            };
             /** @default 0 */
             totalItems: number;
         };
         /** @description Preview stockpile import from a blueprint */
         "StockpileImportPreview.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             estimatedCost?: number | null;
-            missingPriceTypeIds?: (string | null)[];
-            priceSources?: (string | null)[];
-            stages?: (string | null)[];
+            missingPriceTypeIds?: number[];
+            priceSources?: {
+                estimatedCost: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                } | null;
+            } | unknown[];
+            stages?: {
+                [key: string]: {
+                    priceSource: {
+                        coveragePercent: number | null;
+                        market: string;
+                        method: string;
+                        percentile?: number;
+                        side: string;
+                    } | null;
+                    quantity: number;
+                    typeId: number;
+                    typeName: string;
+                    unitPrice: number | null;
+                }[];
+            };
             /** @default 0 */
             totalItems: number;
         };
@@ -15191,25 +19324,175 @@ export type components = {
         };
         /** @description Stockpile dashboard status with KPIs */
         StockpileStatus: {
-            failedProducts?: (string | null)[];
-            importsWithoutPlan?: (string | null)[];
-            kpis?: (string | null)[];
-            missingPriceTypeIds?: (string | null)[];
-            priceSources?: (string | null)[];
-            shoppingList?: (string | null)[];
-            stages?: (string | null)[];
+            failedProducts?: {
+                reason: string;
+                typeId: number;
+            }[];
+            importsWithoutPlan?: number[];
+            kpis?: {
+                bottleneck: {
+                    [key: string]: unknown;
+                } | null;
+                estOutput: {
+                    ready: number;
+                    readyNames: string[];
+                    total: number;
+                };
+                pipelineHealth: number;
+                totalInvested: number | null;
+            } | unknown[];
+            missingPriceTypeIds?: number[];
+            priceSources?: {
+                deficitCost: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                } | null;
+                stockValue: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                } | null;
+            } | unknown[];
+            shoppingList?: {
+                [key: string]: unknown;
+            }[];
+            stages?: {
+                [key: string]: {
+                    healthPercent: number;
+                    items: {
+                        deficit: number;
+                        deficitCost: number | null;
+                        id: string;
+                        locations: {
+                            locationId: number;
+                            locationName: string;
+                            quantity: number;
+                            systemName: string | null;
+                        }[];
+                        percent: number;
+                        priceSources: {
+                            deficit: {
+                                coveragePercent: number | null;
+                                market: string;
+                                method: string;
+                                percentile?: number;
+                                side: string;
+                            } | null;
+                            stock: {
+                                coveragePercent: number | null;
+                                market: string;
+                                method: string;
+                                percentile?: number;
+                                side: string;
+                            } | null;
+                        };
+                        remainingTargetQuantity: number;
+                        sourceProductTypeId: number | null;
+                        stage: string;
+                        status: string;
+                        stock: number;
+                        stockValue: number | null;
+                        suggestedProjectRuns: number | null;
+                        targetQuantity: number;
+                        typeId: number;
+                        typeName: string;
+                        unitPrice: number | null;
+                    }[];
+                    totalValue: number | null;
+                };
+            };
             /** @default 0 */
             targetCount: number;
         };
         /** @description Stockpile dashboard status with KPIs */
         "StockpileStatus.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            failedProducts?: (string | null)[];
-            importsWithoutPlan?: (string | null)[];
-            kpis?: (string | null)[];
-            missingPriceTypeIds?: (string | null)[];
-            priceSources?: (string | null)[];
-            shoppingList?: (string | null)[];
-            stages?: (string | null)[];
+            failedProducts?: {
+                reason: string;
+                typeId: number;
+            }[];
+            importsWithoutPlan?: number[];
+            kpis?: {
+                bottleneck: {
+                    [key: string]: unknown;
+                } | null;
+                estOutput: {
+                    ready: number;
+                    readyNames: string[];
+                    total: number;
+                };
+                pipelineHealth: number;
+                totalInvested: number | null;
+            } | unknown[];
+            missingPriceTypeIds?: number[];
+            priceSources?: {
+                deficitCost: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                } | null;
+                stockValue: {
+                    coveragePercent: number | null;
+                    market: string;
+                    method: string;
+                    percentile?: number;
+                    side: string;
+                } | null;
+            } | unknown[];
+            shoppingList?: {
+                [key: string]: unknown;
+            }[];
+            stages?: {
+                [key: string]: {
+                    healthPercent: number;
+                    items: {
+                        deficit: number;
+                        deficitCost: number | null;
+                        id: string;
+                        locations: {
+                            locationId: number;
+                            locationName: string;
+                            quantity: number;
+                            systemName: string | null;
+                        }[];
+                        percent: number;
+                        priceSources: {
+                            deficit: {
+                                coveragePercent: number | null;
+                                market: string;
+                                method: string;
+                                percentile?: number;
+                                side: string;
+                            } | null;
+                            stock: {
+                                coveragePercent: number | null;
+                                market: string;
+                                method: string;
+                                percentile?: number;
+                                side: string;
+                            } | null;
+                        };
+                        remainingTargetQuantity: number;
+                        sourceProductTypeId: number | null;
+                        stage: string;
+                        status: string;
+                        stock: number;
+                        stockValue: number | null;
+                        suggestedProjectRuns: number | null;
+                        targetQuantity: number;
+                        typeId: number;
+                        typeName: string;
+                        unitPrice: number | null;
+                    }[];
+                    totalValue: number | null;
+                };
+            };
             /** @default 0 */
             targetCount: number;
         };
@@ -15248,12 +19531,34 @@ export type components = {
             targetQuantity?: number;
         };
         /** @description Search structures via ESI */
+        StructureSearch: {
+            /** @default false */
+            isCorporationOwned: boolean;
+            locationId?: number;
+            locationName?: string;
+            solarSystemId?: number | null;
+            solarSystemName?: string | null;
+            structureType?: string | null;
+            typeId?: number | null;
+        };
+        /** @description Search structures via ESI */
+        "StructureSearch.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            /** @default false */
+            isCorporationOwned: boolean;
+            locationId?: number;
+            locationName?: string;
+            solarSystemId?: number | null;
+            solarSystemName?: string | null;
+            structureType?: string | null;
+            typeId?: number | null;
+        };
+        /** @description Search structures via ESI */
         "StructureSearch.StructureSearchListResource": {
             /** @default search */
             id: string;
             /** @default false */
             incomplete: boolean;
-            structures?: (string | null)[];
+            structures?: components["schemas"]["StructureSearch"][];
         };
         /** @description Search structures via ESI */
         "StructureSearch.StructureSearchListResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -15261,7 +19566,23 @@ export type components = {
             id: string;
             /** @default false */
             incomplete: boolean;
-            structures?: (string | null)[];
+            structures?: components["schemas"]["StructureSearch.jsonld"][];
+        };
+        StructureSearchResultResource: {
+            /** @default 0 */
+            id: number;
+            /** @default  */
+            name: string;
+            solarSystemId?: number | null;
+            typeId?: number | null;
+        };
+        "StructureSearchResultResource.jsonld": {
+            /** @default 0 */
+            id: number;
+            /** @default  */
+            name: string;
+            solarSystemId?: number | null;
+            typeId?: number | null;
         };
         SyncStatsDto: {
             /** @default 0 */
@@ -15307,11 +19628,30 @@ export type components = {
             /** @default 0 */
             total: number;
         };
+        TypeResource: {
+            /** @default 0 */
+            typeId: number;
+            typeName?: string | null;
+        };
+        "TypeResource.jsonld": {
+            /** @default 0 */
+            typeId: number;
+            typeName?: string | null;
+        };
         /** @description ESI jobs of the user that no project clearly wins, with the lines they can be assigned to */
         UnassignedJob: {
             activityId?: number;
             blueprintTypeId?: number;
-            candidates?: (string | null)[];
+            candidates?: {
+                lineId: string;
+                lineName: string;
+                oversized: boolean;
+                projectId: string;
+                projectName: string | null;
+                remainingRuns: number;
+                score: number;
+                signals: string[];
+            }[];
             characterName?: string;
             endDate?: string;
             esiJobId?: number;
@@ -15329,7 +19669,16 @@ export type components = {
         "UnassignedJob.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             activityId?: number;
             blueprintTypeId?: number;
-            candidates?: (string | null)[];
+            candidates?: {
+                lineId: string;
+                lineName: string;
+                oversized: boolean;
+                projectId: string;
+                projectName: string | null;
+                remainingRuns: number;
+                score: number;
+                signals: string[];
+            }[];
             characterName?: string;
             endDate?: string;
             esiJobId?: number;
@@ -15346,7 +19695,7 @@ export type components = {
             allianceId?: number | null;
             allianceName?: string | null;
             authStatus?: string;
-            characters?: (string | null)[];
+            characters?: components["schemas"]["Character"][];
             corporationId?: number | null;
             corporationName?: string | null;
             createdAt?: string;
@@ -15355,11 +19704,15 @@ export type components = {
             mainCharacter?: components["schemas"]["Character"] | null;
         };
         /** @description Current authenticated user information */
+        "User.DeleteAccountInput": {
+            confirmation?: string | null;
+        };
+        /** @description Current authenticated user information */
         "User.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             allianceId?: number | null;
             allianceName?: string | null;
             authStatus?: string;
-            characters?: (string | null)[];
+            characters?: components["schemas"]["Character.jsonld"][];
             corporationId?: number | null;
             corporationName?: string | null;
             createdAt?: string;
@@ -15375,7 +19728,10 @@ export type components = {
             effectiveMarketStructureName?: string;
             /** @default me */
             id: string;
-            marketStructures?: (string | null)[];
+            marketStructures?: {
+                id: number;
+                name: string;
+            }[];
             preferredMarketStructureId?: number | null;
             preferredMarketStructureName?: string | null;
             /** Format: date-time */
@@ -15390,7 +19746,10 @@ export type components = {
             effectiveMarketStructureName?: string;
             /** @default me */
             id: string;
-            marketStructures?: (string | null)[];
+            marketStructures?: {
+                id: number;
+                name: string;
+            }[];
             preferredMarketStructureId?: number | null;
             preferredMarketStructureName?: string | null;
             /** Format: date-time */
@@ -15429,7 +19788,7 @@ export type components = {
             incomplete: boolean;
             /** @default 0 */
             totalBalance: number;
-            wallets?: (string | null)[];
+            wallets?: components["schemas"]["WalletEntryResource"][];
         };
         /** @description Wallet balances for user characters */
         "Wallet.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -15439,7 +19798,33 @@ export type components = {
             incomplete: boolean;
             /** @default 0 */
             totalBalance: number;
-            wallets?: (string | null)[];
+            wallets?: components["schemas"]["WalletEntryResource.jsonld"][];
+        };
+        WalletEntryResource: {
+            balance?: number | null;
+            characterId?: string;
+            characterName?: string;
+            /** @default false */
+            isMain: boolean;
+        };
+        "WalletEntryResource.jsonld": {
+            balance?: number | null;
+            characterId?: string;
+            characterName?: string;
+            /** @default false */
+            isMain: boolean;
+        };
+        WalletReadingResource: {
+            characterName?: string;
+            nextReadAt?: string | null;
+            readAt?: string | null;
+            status?: string;
+        };
+        "WalletReadingResource.jsonld": {
+            characterName?: string;
+            nextReadAt?: string | null;
+            readAt?: string | null;
+            status?: string;
         };
     };
     responses: never;
@@ -17082,7 +21467,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description AdminAction identifier */
+                /** @description AdminUserSheetResource identifier */
                 userId: string;
             };
             cookie?: never;
@@ -17970,7 +22355,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description BpcPrice identifier */
-                blueprintTypeId: string;
+                blueprintTypeId: number;
             };
             cookie?: never;
         };
@@ -18016,7 +22401,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description BpcPrice identifier */
-                blueprintTypeId: string;
+                blueprintTypeId: number;
             };
             cookie?: never;
         };
@@ -18640,7 +23025,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description ProductRelics identifier */
-                typeId: string;
+                typeId: number;
             };
             cookie?: never;
         };
@@ -19290,7 +23675,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectActivity identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -19339,7 +23724,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                /** @description AvailableJob identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -19376,7 +23761,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectBomLine identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -19413,9 +23798,9 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectJobMatch identifier */
+                /** @description ProjectBomLineResource identifier */
                 lineId: string;
-                /** @description ProjectJobMatch identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -19478,9 +23863,9 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectBomLineMark identifier */
+                /** @description ProjectBomLineResource identifier */
                 lineId: string;
-                /** @description ProjectBomLineMark identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -19543,9 +23928,9 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectBomLineMark identifier */
+                /** @description ProjectBomLineResource identifier */
                 lineId: string;
-                /** @description ProjectBomLineMark identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -19588,9 +23973,9 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectPurchase identifier */
+                /** @description ProjectBomLineResource identifier */
                 lineId: string;
-                /** @description ProjectPurchase identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -19653,9 +24038,9 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectLineReservation identifier */
+                /** @description ProjectBomLineResource identifier */
                 lineId: string;
-                /** @description ProjectLineReservation identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -19718,9 +24103,9 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectLineReservation identifier */
+                /** @description ProjectBomLineResource identifier */
                 lineId: string;
-                /** @description ProjectLineReservation identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -19763,9 +24148,9 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectBomLineSourcingMarket identifier */
+                /** @description ProjectBomLineResource identifier */
                 lineId: string;
-                /** @description ProjectBomLineSourcingMarket identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -19828,9 +24213,9 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectBomLineSourcingMarket identifier */
+                /** @description ProjectBomLineResource identifier */
                 lineId: string;
-                /** @description ProjectBomLineSourcingMarket identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -19873,7 +24258,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectChain identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -19919,7 +24304,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectCockpit identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -19965,7 +24350,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectContainerReading identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20002,7 +24387,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectContainerStation identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20039,7 +24424,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectContainerVerification identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20076,7 +24461,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectContainerStation identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20139,7 +24524,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description IndustryProjectContractSuggestions identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20185,7 +24570,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description IndustryProjectContribution identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20222,7 +24607,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description IndustryProjectContribution identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20287,7 +24672,7 @@ export interface operations {
             path: {
                 /** @description IndustryProjectContribution identifier */
                 id: string;
-                /** @description IndustryProjectContribution identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20332,7 +24717,7 @@ export interface operations {
             path: {
                 /** @description IndustryProjectContribution identifier */
                 id: string;
-                /** @description IndustryProjectContribution identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20407,7 +24792,7 @@ export interface operations {
             path: {
                 /** @description IndustryProjectContribution identifier */
                 id: string;
-                /** @description IndustryProjectContribution identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20482,7 +24867,7 @@ export interface operations {
             path: {
                 /** @description IndustryProjectContribution identifier */
                 id: string;
-                /** @description IndustryProjectContribution identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20545,7 +24930,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description IndustryProjectContribution identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20608,7 +24993,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectCourier identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20654,7 +25039,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectCourier identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20717,7 +25102,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectCourier identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20760,7 +25145,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectDistribution identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20806,7 +25191,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectIntermediateStockProposal identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20854,7 +25239,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                /** @description ProjectInvention identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20902,7 +25287,7 @@ export interface operations {
             path: {
                 /** @description ProjectJobMatch identifier */
                 id: string;
-                /** @description ProjectJobMatch identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20945,7 +25330,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectJobsSync identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -20991,7 +25376,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectParticipant identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21051,7 +25436,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectLineBlueprintCandidate identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21088,7 +25473,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectLineBlueprint identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21125,7 +25510,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectLineBlueprint identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21190,7 +25575,7 @@ export interface operations {
             path: {
                 /** @description ProjectLineBlueprint identifier */
                 id: string;
-                /** @description ProjectLineBlueprint identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21235,7 +25620,7 @@ export interface operations {
             path: {
                 /** @description LineRentalSuggestion identifier */
                 id: string;
-                /** @description LineRentalSuggestion identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21281,7 +25666,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MatchJobsResult identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21344,7 +25729,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectMaterialSourcing identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21392,7 +25777,7 @@ export interface operations {
             path: {
                 /** @description MaterialValuePreview identifier */
                 id: string;
-                /** @description MaterialValuePreview identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21438,7 +25823,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectParticipant identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21477,7 +25862,7 @@ export interface operations {
             path: {
                 /** @description ProjectParticipant identifier */
                 id: string;
-                /** @description ProjectParticipant identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21522,7 +25907,7 @@ export interface operations {
             path: {
                 /** @description ProjectParticipant identifier */
                 id: string;
-                /** @description ProjectParticipant identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21595,7 +25980,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectMineralPlan identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21641,7 +26026,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectMineralPlanChoice identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21704,7 +26089,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description PlacedAction identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21741,7 +26126,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectPlanReads identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21787,7 +26172,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectPlanning identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21833,7 +26218,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description PurchaseSuggestionList identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21879,7 +26264,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectPurchasesToDeliver identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21927,7 +26312,7 @@ export interface operations {
             path: {
                 /** @description ProjectPurchase identifier */
                 id: string;
-                /** @description ProjectPurchase identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -21970,7 +26355,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectReactionSteps identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22016,7 +26401,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectResearch identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22062,7 +26447,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectSaleSuggestionList identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22108,7 +26493,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description IndustryProjectSale identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22145,7 +26530,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description IndustryProjectSale identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22210,7 +26595,7 @@ export interface operations {
             path: {
                 /** @description IndustryProjectSale identifier */
                 id: string;
-                /** @description IndustryProjectSale identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22255,7 +26640,7 @@ export interface operations {
             path: {
                 /** @description IndustryProjectSale identifier */
                 id: string;
-                /** @description IndustryProjectSale identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22328,7 +26713,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description IndustryProjectSale identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22391,7 +26776,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description IndustryProjectSale identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22454,7 +26839,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description IndustryProjectSale identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22517,7 +26902,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectSellForecast identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22563,7 +26948,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectSellOrders identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22609,7 +26994,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description IndustryProjectSettlement identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22655,7 +27040,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectSetup identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22718,7 +27103,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectSourcingDecisions identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22764,7 +27149,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectStationAccess identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22801,7 +27186,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectStationQuantities identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22838,7 +27223,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectStationTransfer identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22875,7 +27260,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectStationTransfer identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22940,7 +27325,7 @@ export interface operations {
             path: {
                 /** @description ProjectStationTransfer identifier */
                 id: string;
-                /** @description ProjectStationTransfer identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -22985,7 +27370,7 @@ export interface operations {
             path: {
                 /** @description ProjectStationTransfer identifier */
                 id: string;
-                /** @description ProjectStationTransfer identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -23048,7 +27433,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectStructureAccessRefresh identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -23111,7 +27496,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectStructureHealth identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -23157,7 +27542,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectSurplus identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -23203,7 +27588,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectSurplus identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -23266,7 +27651,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectT2BlueprintCopyProposal identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -23329,7 +27714,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectT2BlueprintCopyProposal identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -23375,7 +27760,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectT2BlueprintsToProvide identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -23421,11 +27806,11 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description IndustryProjectSettlement identifier */
+                /** @description ProjectParticipantResource identifier */
                 fromParticipantId: string;
-                /** @description IndustryProjectSettlement identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
-                /** @description IndustryProjectSettlement identifier */
+                /** @description ProjectParticipantResource identifier */
                 toParticipantId: string;
             };
             cookie?: never;
@@ -23488,7 +27873,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectTransportLegs identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -23534,7 +27919,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description IndustryProjectUnclaimedStockAllocation identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -23597,7 +27982,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectWalletRefresh identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -23660,7 +28045,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectWorkStations identifier */
+                /** @description IndustryProjectResource identifier */
                 projectId: string;
             };
             cookie?: never;
@@ -23932,7 +28317,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description ScannerFavorite identifier */
-                typeId: string;
+                typeId: number;
             };
             cookie?: never;
         };
@@ -23978,7 +28363,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description ScannerFavorite identifier */
-                typeId: string;
+                typeId: number;
             };
             cookie?: never;
         };
@@ -25381,8 +29766,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description ProjectJobMatch identifier */
-                esiJobId: string;
+                /** @description UnassignedJobResource identifier */
+                esiJobId: number;
             };
             cookie?: never;
         };
@@ -25445,7 +29830,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description UnassignedJob identifier */
-                esiJobId: string;
+                esiJobId: number;
             };
             cookie?: never;
         };
@@ -27085,7 +31470,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description MarketFavorite identifier */
-                typeId: string;
+                typeId: number;
             };
             cookie?: never;
         };
@@ -27131,7 +31516,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description MarketFavorite identifier */
-                typeId: string;
+                typeId: number;
             };
             cookie?: never;
         };
@@ -27256,7 +31641,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description MarketTypeDetail identifier */
-                typeId: string;
+                typeId: number;
             };
             cookie?: never;
         };
@@ -27305,7 +31690,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description MarketHistory identifier */
-                typeId: string;
+                typeId: number;
             };
             cookie?: never;
         };
@@ -27395,7 +31780,13 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        /** @description The updated User resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["User.DeleteAccountInput"];
+                "application/ld+json": components["schemas"]["User.DeleteAccountInput"];
+            };
+        };
         responses: {
             /** @description User resource deleted */
             204: {
@@ -28061,7 +32452,7 @@ export interface operations {
                 /** @description CharacterAssetContainerContents identifier */
                 characterId: string;
                 /** @description CharacterAssetContainerContents identifier */
-                itemId: string;
+                itemId: number;
             };
             cookie?: never;
         };
@@ -28155,7 +32546,7 @@ export interface operations {
                 /** @description CharacterAssetLocationContents identifier */
                 characterId: string;
                 /** @description CharacterAssetLocationContents identifier */
-                locationId: string;
+                locationId: number;
             };
             cookie?: never;
         };
@@ -28664,7 +33055,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description CorporationAssetContainerContents identifier */
-                itemId: string;
+                itemId: number;
             };
             cookie?: never;
         };
@@ -28757,7 +33148,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description CorporationAssetLocationContents identifier */
-                locationId: string;
+                locationId: number;
             };
             cookie?: never;
         };
@@ -31338,7 +35729,7 @@ export interface operations {
             path: {
                 /** @description MiningOperationCharacter identifier */
                 id: string;
-                /** @description MiningOperationCharacter identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -31400,7 +35791,7 @@ export interface operations {
             path: {
                 /** @description MiningOperationCharacter identifier */
                 id: string;
-                /** @description MiningOperationCharacter identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -31460,7 +35851,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MiningFleetStorage identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -31506,7 +35897,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MiningFleetStorage identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -31579,9 +35970,9 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MiningFleetStorageDeclaration identifier */
+                /** @description MiningOperationMemberResource identifier */
                 memberId: string;
-                /** @description MiningFleetStorageDeclaration identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -31654,7 +36045,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MiningFleetStorageVerification identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -31700,7 +36091,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MiningHaulerPlan identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -31746,7 +36137,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MiningHaulerPlan identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -31809,7 +36200,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MiningOperationLedger identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -31855,7 +36246,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MiningOperationMember identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -31894,7 +36285,7 @@ export interface operations {
             path: {
                 /** @description MiningOperationMember identifier */
                 id: string;
-                /** @description MiningOperationMember identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -31939,7 +36330,7 @@ export interface operations {
             path: {
                 /** @description MiningOperationMember identifier */
                 id: string;
-                /** @description MiningOperationMember identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -32012,7 +36403,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MiningOperationMinersEstimate identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -32058,7 +36449,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MiningSite identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -32121,7 +36512,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description OreSale identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -32167,7 +36558,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MiningPayment identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -32206,7 +36597,7 @@ export interface operations {
             path: {
                 /** @description MiningPayment identifier */
                 id: string;
-                /** @description MiningPayment identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -32279,7 +36670,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MiningOperationStockpileCoverage identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -32325,7 +36716,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MiningOperationValuation identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -32371,7 +36762,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MiningOperationValuation identifier */
+                /** @description MiningOperationResource identifier */
                 operationId: string;
             };
             cookie?: never;
@@ -32944,7 +37335,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MiningSiteScan identifier */
+                /** @description MiningSiteResource identifier */
                 siteId: string;
             };
             cookie?: never;
@@ -32981,7 +37372,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MiningSiteScan identifier */
+                /** @description MiningSiteResource identifier */
                 siteId: string;
             };
             cookie?: never;
@@ -33046,7 +37437,7 @@ export interface operations {
             path: {
                 /** @description MiningSiteScan identifier */
                 id: string;
-                /** @description MiningSiteScan identifier */
+                /** @description MiningSiteResource identifier */
                 siteId: string;
             };
             cookie?: never;
@@ -33094,7 +37485,7 @@ export interface operations {
             path: {
                 /** @description MiningSiteScan identifier */
                 id: string;
-                /** @description MiningSiteScan identifier */
+                /** @description MiningSiteResource identifier */
                 siteId: string;
             };
             cookie?: never;
@@ -33241,7 +37632,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description CorporationRoleAccess identifier */
-                corporationId: string;
+                corporationId: number;
             };
             cookie?: never;
         };
@@ -33287,7 +37678,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description CorporationRoleAccess identifier */
-                corporationId: string;
+                corporationId: number;
             };
             cookie?: never;
         };
@@ -33410,7 +37801,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description FollowedRefinery identifier */
-                structureId: string;
+                structureId: number;
             };
             cookie?: never;
         };
@@ -33513,7 +37904,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description MoonTaxCorporation identifier */
-                corporationId: string;
+                corporationId: number;
             };
             cookie?: never;
         };
@@ -33558,8 +37949,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MoonTaxChunkMiners identifier */
-                corporationId: string;
+                /** @description MoonTaxCorporationResource identifier */
+                corporationId: number;
                 /** @description MoonTaxChunkMiners identifier */
                 id: string;
             };
@@ -33606,8 +37997,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MoonTaxDonationEntry identifier */
-                corporationId: string;
+                /** @description MoonTaxCorporationResource identifier */
+                corporationId: number;
             };
             cookie?: never;
         };
@@ -33643,10 +38034,10 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
+                /** @description MoonTaxCorporationResource identifier */
+                corporationId: number;
                 /** @description MoonTaxDonation identifier */
-                corporationId: string;
-                /** @description MoonTaxDonation identifier */
-                journalId: string;
+                journalId: number;
             };
             cookie?: never;
         };
@@ -33708,10 +38099,10 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
+                /** @description MoonTaxCorporationResource identifier */
+                corporationId: number;
                 /** @description MoonTaxRefinery identifier */
-                corporationId: string;
-                /** @description MoonTaxRefinery identifier */
-                structureId: string;
+                structureId: number;
             };
             cookie?: never;
         };
@@ -33784,8 +38175,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MoonTaxStatement identifier */
-                corporationId: string;
+                /** @description MoonTaxCorporationResource identifier */
+                corporationId: number;
             };
             cookie?: never;
         };
@@ -33819,8 +38210,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MoonTaxStatement identifier */
-                corporationId: string;
+                /** @description MoonTaxCorporationResource identifier */
+                corporationId: number;
                 /** @description MoonTaxStatement identifier */
                 id: string;
             };
@@ -33884,8 +38275,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MoonTaxStatement identifier */
-                corporationId: string;
+                /** @description MoonTaxCorporationResource identifier */
+                corporationId: number;
                 /** @description MoonTaxStatement identifier */
                 id: string;
             };
@@ -33949,8 +38340,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description MoonTaxSync identifier */
-                corporationId: string;
+                /** @description MoonTaxCorporationResource identifier */
+                corporationId: number;
             };
             cookie?: never;
         };
@@ -36750,7 +41141,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description PveAmmoType identifier */
-                id: string;
+                id: number;
             };
             cookie?: never;
         };
@@ -36853,7 +41244,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description PveLootType identifier */
-                id: string;
+                id: number;
             };
             cookie?: never;
         };

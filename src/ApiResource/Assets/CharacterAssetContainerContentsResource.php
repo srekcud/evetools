@@ -7,6 +7,7 @@ namespace App\ApiResource\Assets;
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Link;
 use ApiPlatform\OpenApi\Model;
 use App\State\Provider\Assets\AssetContainerContentsProvider;
 
@@ -16,6 +17,10 @@ use App\State\Provider\Assets\AssetContainerContentsProvider;
     operations: [
         new Get(
             uriTemplate: '/me/characters/{characterId}/assets/containers/{itemId}',
+            uriVariables: [
+                'characterId' => new Link(fromClass: self::class, identifiers: ['characterId']),
+                'itemId' => new Link(fromClass: self::class, identifiers: ['itemId']),
+            ],
             provider: AssetContainerContentsProvider::class,
             openapi: new Model\Operation(summary: 'List the direct contents of a character asset container', tags: ['Inventory']),
         ),

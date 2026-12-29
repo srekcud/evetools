@@ -10,7 +10,7 @@ Application web d'utilitaires pour EVE Online :
 
 ## Stack Technique
 
-- **Backend**: Symfony 8.2 + API Platform 4.2
+- **Backend**: Symfony 8.2 + API Platform 5.1
 - **Frontend**: Vue.js 3.5 + Vite + Tailwind CSS 4
 - **Runtime**: FrankenPHP 8.5 Alpine
 - **Database**: PostgreSQL 16
@@ -137,7 +137,7 @@ make base-build            # image de base locale (dev)
 
 ### Règles API Platform — Sub-resources (OBLIGATOIRE)
 
-Toute opération utilisant un paramètre parent dans le `uriTemplate` (ex: `{projectId}`) **DOIT** déclarer `uriVariables` avec `Link`. Sans ça, API Platform 4 ne résout pas les variables et renvoie des erreurs 400.
+Toute opération utilisant un paramètre parent dans le `uriTemplate` (ex: `{projectId}`) **DOIT** déclarer `uriVariables` avec `Link`. Sans ça, API Platform 5 ne résout pas les variables et renvoie des erreurs 400, ou 404 quand la ressource a plusieurs identifiants : chaque variable reçoit alors un lien composite. Une ressource à plusieurs `#[ApiProperty(identifier: true)]` donne donc aussi `identifiers` à chaque lien (`new Link(fromClass: self::class, identifiers: ['characterId'])`), vérifié par `tests/Integration/ApiResource/UriVariableLinksTest.php`.
 
 ```php
 use ApiPlatform\Metadata\Link;
