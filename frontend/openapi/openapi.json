@@ -87110,6 +87110,8 @@
                 "description": "Stockpile dashboard status with KPIs",
                 "required": [
                     "targetCount",
+                    "assetsReadState",
+                    "assetsStaleAfterHours",
                     "stages",
                     "kpis",
                     "shoppingList",
@@ -87120,6 +87122,21 @@
                 "properties": {
                     "targetCount": {
                         "default": 0,
+                        "type": "integer"
+                    },
+                    "assetsReadState": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "ok",
+                            "stale",
+                            "never_synced",
+                            null
+                        ]
+                    },
+                    "assetsStaleAfterHours": {
                         "type": "integer"
                     },
                     "stages": {
@@ -88568,6 +88585,8 @@
                         "type": "object",
                         "required": [
                             "targetCount",
+                            "assetsReadState",
+                            "assetsStaleAfterHours",
                             "stages",
                             "kpis",
                             "shoppingList",
@@ -88578,6 +88597,21 @@
                         "properties": {
                             "targetCount": {
                                 "default": 0,
+                                "type": "integer"
+                            },
+                            "assetsReadState": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "ok",
+                                    "stale",
+                                    "never_synced",
+                                    null
+                                ]
+                            },
+                            "assetsStaleAfterHours": {
                                 "type": "integer"
                             },
                             "stages": {

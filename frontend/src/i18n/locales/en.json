@@ -2641,6 +2641,11 @@
         "buildable": "buildable"
       },
       "locationBreakdown": "Location Breakdown",
+      "assetsBanner": {
+        "neverSynced": "Your assets were never synchronised: the stock below is empty or incomplete.",
+        "stale": "Your last assets sync is older than {hours} hours: the stock below may be out of date.",
+        "refresh": "Refresh assets"
+      },
       "importWarnings": {
         "title": "Import warnings",
         "withoutPlan": "Reimport these products to take the stock of their intermediates into account:",

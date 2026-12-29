@@ -29,6 +29,12 @@ class StockpileStatusResource
     #[ApiProperty(required: true)]
     public int $targetCount = 0;
 
+    #[ApiProperty(required: true, schema: ['type' => ['string', 'null'], 'enum' => ['ok', 'stale', 'never_synced', null]])]
+    public ?string $assetsReadState = null;
+
+    #[ApiProperty(required: true)]
+    public int $assetsStaleAfterHours;
+
     /** @var array<string, array{items: list<array{id: string, typeId: int, typeName: string, targetQuantity: int, remainingTargetQuantity: int, stock: int, percent: float, status: string, unitPrice: float|null, stockValue: float|null, deficit: int, deficitCost: float|null, stage: string, sourceProductTypeId: int|null, locations: list<array{locationId: int, locationName: string, systemName: string|null, quantity: int}>, suggestedProjectRuns: int|null, priceSources: array{stock: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null, deficit: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null}}>, totalValue: float|null, healthPercent: float}> */
     #[ApiProperty(required: true, schema: StockpileSchema::STAGES_BY_NAME)]
     public array $stages = [];

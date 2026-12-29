@@ -142,6 +142,8 @@ export const RIFTER_TARGET = stockpileItem({ id: 'target-rifter', typeId: 587, t
 export const TRITANIUM_TARGET = stockpileItem({ id: 'target-tritanium', typeId: 34, typeName: 'Tritanium', targetQuantity: 900, stock: 100, deficit: 800 })
 
 export const STOCKPILE_STATUS: StockpileStatus = {
+  assetsReadState: 'ok',
+  assetsStaleAfterHours: 48,
   targetCount: 3,
   stages: {
     raw_material: stage([TRITANIUM_TARGET]),

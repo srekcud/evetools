@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import { useStockpileStore } from '@/stores/industry/stockpile'
@@ -72,6 +73,14 @@ const totalTargets = computed(() => {
   if (!stockpileStore.stockpileStatus) return 0
   return Object.values(stockpileStore.stockpileStatus.stages)
     .flatMap(s => s.items).length
+})
+
+const assetsBannerMessage = computed((): string | null => {
+  const status = stockpileStore.stockpileStatus
+  if (!status) return null
+  if (status.assetsReadState === 'never_synced') return t('industry.stockpile.assetsBanner.neverSynced')
+  if (status.assetsReadState === 'stale') return t('industry.stockpile.assetsBanner.stale', { hours: status.assetsStaleAfterHours })
+  return null
 })
 
 const hasBottleneck = computed(() => kpis.value?.bottleneck != null)
@@ -325,6 +334,16 @@ onMounted(async () => {
         </div>
       </div>
     </div>
+
+    <MissingVolumeWarning
+      v-if="assetsBannerMessage !== null"
+      data-testid="stockpile-assets-banner"
+      :message="assetsBannerMessage"
+    >
+      <RouterLink :to="{ name: 'assets' }" class="text-sm text-cyan-400 hover:text-cyan-300 underline shrink-0">
+        {{ t('industry.stockpile.assetsBanner.refresh') }}
+      </RouterLink>
+    </MissingVolumeWarning>
 
     <MissingVolumeWarning
       v-if="missingPriceTypeNames !== ''"

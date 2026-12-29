@@ -16,6 +16,7 @@ use App\Industry\Domain\Job;
 use App\Repository\IndustryStockpileImportRepository;
 use App\Repository\IndustryStockpileTargetRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
+use App\Service\Industry\Stock\AssetsReadState;
 use App\Service\Industry\Stock\PersonalStockReader;
 use App\Service\JitaMarketService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -146,7 +147,7 @@ class StockpileService
     /**
      * Compute the full stockpile status with KPIs for a user.
      *
-     * @return array{targetCount: int, stages: array<string, array{items: list<array{id: string, typeId: int, typeName: string, targetQuantity: int, remainingTargetQuantity: int, stock: int, percent: float, status: string, unitPrice: float|null, stockValue: float|null, deficit: int, deficitCost: float|null, stage: string, sourceProductTypeId: int|null, locations: list<array{locationId: int, locationName: string, systemName: string|null, quantity: int}>, suggestedProjectRuns: int|null, priceSources: array{stock: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null, deficit: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null}}>, totalValue: float|null, healthPercent: float}>, kpis: array{pipelineHealth: float, totalInvested: float|null, bottleneck: array<string, mixed>|null, estOutput: array{ready: int, total: int, readyNames: list<string>}}, shoppingList: list<array<string, mixed>>, importsWithoutPlan: list<int>, failedProducts: list<array{typeId: int, reason: string}>, missingPriceTypeIds: list<int>, priceSources: array{stockValue: array{market: string, side: string, method: string, coveragePercent: ?float}|null, deficitCost: array{market: string, side: string, method: string, coveragePercent: ?float}|null}}
+     * @return array{targetCount: int, assetsReadState: AssetsReadState|null, stages: array<string, array{items: list<array{id: string, typeId: int, typeName: string, targetQuantity: int, remainingTargetQuantity: int, stock: int, percent: float, status: string, unitPrice: float|null, stockValue: float|null, deficit: int, deficitCost: float|null, stage: string, sourceProductTypeId: int|null, locations: list<array{locationId: int, locationName: string, systemName: string|null, quantity: int}>, suggestedProjectRuns: int|null, priceSources: array{stock: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null, deficit: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null}}>, totalValue: float|null, healthPercent: float}>, kpis: array{pipelineHealth: float, totalInvested: float|null, bottleneck: array<string, mixed>|null, estOutput: array{ready: int, total: int, readyNames: list<string>}}, shoppingList: list<array<string, mixed>>, importsWithoutPlan: list<int>, failedProducts: list<array{typeId: int, reason: string}>, missingPriceTypeIds: list<int>, priceSources: array{stockValue: array{market: string, side: string, method: string, coveragePercent: ?float}|null, deficitCost: array{market: string, side: string, method: string, coveragePercent: ?float}|null}}
      */
     public function getStockpileStatus(User $user): array
     {
@@ -155,6 +156,7 @@ class StockpileService
         if (empty($targets)) {
             return [
                 'targetCount' => 0,
+                'assetsReadState' => null,
                 'stages' => self::EMPTY_STAGES,
                 'kpis' => [
                     'pipelineHealth' => 100.0,
@@ -170,7 +172,8 @@ class StockpileService
             ];
         }
 
-        $stockData = $this->personalStock->of($user)->locationsByTypeId;
+        $personalStock = $this->personalStock->of($user);
+        $stockData = $personalStock->locationsByTypeId;
         $assetQuantities = array_map(fn (array $data) => $data['total'], $stockData);
         $startingStockReduction = $this->reduceTargetsByStartingStock($user, $targets, $assetQuantities);
         $remainingTargetQuantities = $startingStockReduction['remainingTargetQuantities'];
@@ -302,6 +305,7 @@ class StockpileService
 
         return [
             'targetCount' => $totalTargets,
+            'assetsReadState' => $personalStock->assetsReadState,
             'stages' => $stages,
             'kpis' => [
                 'pipelineHealth' => $pipelineHealth,

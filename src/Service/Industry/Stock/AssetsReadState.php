@@ -6,6 +6,8 @@ namespace App\Service\Industry\Stock;
 
 enum AssetsReadState: string
 {
+    public const int STALE_AFTER_HOURS = 48;
+
     case Ok = 'ok';
     case Stale = 'stale';
     case NeverSynced = 'never_synced';

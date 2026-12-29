@@ -19618,6 +19618,9 @@ export type components = {
         };
         /** @description Stockpile dashboard status with KPIs */
         StockpileStatus: {
+            /** @enum {string|null} */
+            assetsReadState: "ok" | "stale" | "never_synced" | null;
+            assetsStaleAfterHours: number;
             failedProducts: {
                 reason: string;
                 typeId: number;
@@ -19919,6 +19922,9 @@ export type components = {
         };
         /** @description Stockpile dashboard status with KPIs */
         "StockpileStatus.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            /** @enum {string|null} */
+            assetsReadState: "ok" | "stale" | "never_synced" | null;
+            assetsStaleAfterHours: number;
             failedProducts: {
                 reason: string;
                 typeId: number;
