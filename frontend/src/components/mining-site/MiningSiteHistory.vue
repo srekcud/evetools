@@ -3,10 +3,12 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
 import { UNKNOWN_DASH, useMiningSiteFormat } from '@/composables/useMiningSiteFormat'
 import { useMiningSiteStore, type MiningSite } from '@/stores/miningSite'
 import { formatDuration } from '@/utils/formatDuration'
+import type { SkeletonColumn } from '@/utils/skeleton'
 import MiningSiteCreateModal from './MiningSiteCreateModal.vue'
 
 const COLUMNS = ['label', 'system', 'firstScan', 'lastScan', 'observed', 'volume', 'value', 'rate', 'status', 'operation', 'actions'] as const
@@ -17,6 +19,8 @@ const store = useMiningSiteStore()
 const { dateTimeText, wholeText, valueText } = useMiningSiteFormat()
 
 const loading = ref(true)
+const knownSiteCount = useLastKnownCount('mining-site-history', () => store.sites.length)
+const skeletonHeaders = computed<SkeletonColumn[]>(() => COLUMNS.map(column => ({ label: t(`miningSite.history.columns.${column}`), kind: column === 'label' ? 'lead' : 'value', align: column === 'actions' ? 'end' : 'start' })))
 const showCreation = ref(false)
 const siteToClose = ref<MiningSite | null>(null)
 const closing = ref(false)
@@ -114,8 +118,8 @@ onMounted(async () => {
 
     <p v-if="store.error !== null" class="eve-card mb-4 p-4 text-sm text-red-400" role="alert">{{ store.error }}</p>
 
-    <div v-if="loading" class="flex justify-center py-16">
-      <LoadingSpinner size="xl" class="text-cyan-400" />
+    <div v-if="loading" class="eve-card overflow-x-auto p-2">
+      <SkeletonRows :label="t('common.actions.loading')" :headers="skeletonHeaders" :count="knownSiteCount" compact />
     </div>
 
     <p v-else-if="store.sites.length === 0 && store.error === null" class="eve-card p-6 text-sm text-slate-300">{{ t('miningSite.history.empty') }}</p>

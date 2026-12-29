@@ -21,7 +21,8 @@ import {
 } from '@/composables/useCorporationMiningExtractions'
 import { useMoonChunkMiners } from '@/composables/useMoonChunkMiners'
 import { isBlocked, useCorporationRoleAccess, type CorporationRoleAccess } from '@/composables/useCorporationRoleAccess'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonCard from '@/components/common/SkeletonCard.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import UnknownValue from '@/components/common/UnknownValue.vue'
 import NewMiningOperationModal from '@/components/mining-operation/NewMiningOperationModal.vue'
@@ -55,6 +56,7 @@ const router = useRouter()
 const authStore = useAuthStore()
 const { corporations, isLoading, hasError, isRefreshing, syncProgress, timeMode, pendingFollowStructureId, hasFollowError, load, refresh, setRefineryFollowed } = useCorporationMiningExtractions()
 
+const knownCorporationCount = useLastKnownCount('moon-chunks-corporations', () => corporations.value.length)
 const { states: minersStates, load: loadMiners } = useMoonChunkMiners()
 const { accesses, recheckingIds, loadAll: loadAccesses, recheck } = useCorporationRoleAccess('extractions')
 
@@ -258,9 +260,7 @@ onUnmounted(() => {
 
     <ErrorBanner v-if="hasError" :message="t('ledger.mining.moonChunks.loadError')" />
 
-    <div v-if="isLoading && corporations.length === 0" class="flex justify-center py-12">
-      <LoadingSpinner size="lg" class="text-cyan-500" />
-    </div>
+    <SkeletonCard v-if="isLoading && corporations.length === 0" :label="t('common.actions.loading')" :count="knownCorporationCount" />
 
     <section
       v-for="entry in listedEntries"

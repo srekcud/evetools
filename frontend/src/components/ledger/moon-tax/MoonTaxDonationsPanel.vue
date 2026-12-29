@@ -6,7 +6,8 @@ import { useFormatters } from '@/composables/useFormatters'
 import { useMoonTaxDonations } from '@/composables/useMoonTaxDonations'
 import { withoutKey, type MoonTaxDonationEntry, type MoonTaxStatement } from '@/composables/useMoonTax'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
 
 interface MinerOption {
   characterId: number
@@ -34,6 +35,7 @@ type DonationFilter = typeof FILTERS[number]
 const { t } = useI18n()
 const { formatIsk } = useFormatters()
 const { donations, isLoading, hasLoadError, busyJournalId, rowErrors, load, attribute } = useMoonTaxDonations(props.corporationId)
+const knownDonationCount = useLastKnownCount('moon-tax-donations', () => donations.value.length)
 
 const filter = ref<DonationFilter>('unmatched')
 const chosenMiners = ref<Record<number, number>>({})
@@ -103,8 +105,8 @@ onMounted(() => {
 
     <ErrorBanner v-if="hasLoadError" data-donations-error :message="t('ledger.mining.moonTax.donations.loadError')" />
 
-    <div v-if="isLoading && donations.length === 0 && !hasLoadError" class="flex justify-center py-6">
-      <LoadingSpinner size="lg" class="text-cyan-500" />
+    <div v-if="isLoading && donations.length === 0 && !hasLoadError" class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+      <SkeletonRows :label="t('common.actions.loading')" :count="knownDonationCount" :lead="false" :columns="2" />
     </div>
 
     <p

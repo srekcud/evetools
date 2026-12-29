@@ -4,7 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { formatChunkTime, type CorporationMiningExtractions } from '@/composables/useCorporationMiningExtractions'
 import { MOON_TAX_WALLET_SCOPE, useMoonTaxCorporation, type MoonTaxRefinerySetting } from '@/composables/useMoonTax'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
 import MoonTaxDonationsPanel from './MoonTaxDonationsPanel.vue'
 import MoonTaxRefineryForm from './MoonTaxRefineryForm.vue'
 import MoonTaxStatementsTable from './MoonTaxStatementsTable.vue'
@@ -30,6 +31,8 @@ const FILTERS = ['all', 'late']
 const TOGGLE_CLASSES = 'px-3 py-1 rounded-sm border text-xs font-medium uppercase tracking-wider transition-colors'
 const ACTIVE_TOGGLE_CLASSES = 'border-cyan-500/60 bg-cyan-500/10 text-cyan-300'
 const IDLE_TOGGLE_CLASSES = 'border-slate-700 text-slate-400 hover:text-slate-200'
+
+const CORPORATION_SKELETON_ROWS = 3
 
 const { t, te } = useI18n()
 const {
@@ -59,6 +62,7 @@ const {
   exportCsv,
   requestSync,
 } = useMoonTaxCorporation(props.entry.corporationId)
+const knownStatementCount = useLastKnownCount('moon-tax-manager-statements', () => statements.value.length)
 
 const refineryIds = computed<number[]>(() => {
   const configuredIds = corporation.value?.refineries.map(setting => setting.structureId) ?? []
@@ -142,8 +146,8 @@ onMounted(() => {
       <ErrorBanner v-if="hasLoadError" :message="t('ledger.mining.moonTax.loadError')" />
       <ErrorBanner v-if="syncError !== null" :message="syncError" dismissible @dismiss="syncError = null" />
 
-      <div v-if="isLoading && corporation === null" class="flex justify-center py-8">
-        <LoadingSpinner size="lg" class="text-cyan-500" />
+      <div v-if="isLoading && corporation === null" class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+        <SkeletonRows :label="t('common.actions.loading')" :count="CORPORATION_SKELETON_ROWS" :lead="false" />
       </div>
 
       <template v-if="corporation !== null">
@@ -208,8 +212,8 @@ onMounted(() => {
         <ErrorBanner v-if="exportError !== null" :message="exportError" dismissible @dismiss="exportError = null" />
         <ErrorBanner v-if="hasStatementsError" :message="t('ledger.mining.moonTax.statementsLoadError')" />
 
-        <div v-if="isLoadingStatements && statements.length === 0" class="flex justify-center py-8">
-          <LoadingSpinner size="lg" class="text-cyan-500" />
+        <div v-if="isLoadingStatements && statements.length === 0" class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+          <SkeletonRows :label="t('common.actions.loading')" :count="knownStatementCount" :lead="false" :columns="2" />
         </div>
 
         <template v-if="statements.length > 0">
