@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Industry\Domain;
 
 use App\Industry\Domain\JobSplit;
+use App\Industry\Domain\LaunchJobGroup;
 use App\Industry\Domain\Runs;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -20,30 +21,30 @@ final class JobSplitTest extends TestCase
     {
         $groups = JobSplit::of(new Runs(693), new Runs(self::FORMULA_MAX_RUNS), []);
 
-        self::assertSame([['characterName' => null, 'runs' => 347, 'count' => 1], ['characterName' => null, 'runs' => 346, 'count' => 1]], $groups);
+        self::assertEquals([new LaunchJobGroup(null, 347, 1), new LaunchJobGroup(null, 346, 1)], $groups);
     }
 
     public function testRunsUnderTheCapStayOneJobWhenNoSlotIsFree(): void
     {
-        self::assertSame([['characterName' => null, 'runs' => 100, 'count' => 1]], JobSplit::of(new Runs(100), new Runs(self::FORMULA_MAX_RUNS), ['Alpha' => 0]));
+        self::assertEquals([new LaunchJobGroup(null, 100, 1)], JobSplit::of(new Runs(100), new Runs(self::FORMULA_MAX_RUNS), ['Alpha' => 0]));
     }
 
     public function testRunsAreSpreadEvenlyOverTheFreeSlotsOfOneCharacter(): void
     {
         $groups = JobSplit::of(new Runs(693), new Runs(self::FORMULA_MAX_RUNS), ['Alpha' => 6]);
 
-        self::assertSame([['characterName' => 'Alpha', 'runs' => 116, 'count' => 3], ['characterName' => 'Alpha', 'runs' => 115, 'count' => 3]], $groups);
+        self::assertEquals([new LaunchJobGroup('Alpha', 116, 3), new LaunchJobGroup('Alpha', 115, 3)], $groups);
     }
 
     public function testJobsGoFirstToTheCharacterWithTheMostFreeSlots(): void
     {
         $groups = JobSplit::of(new Runs(693), new Runs(self::FORMULA_MAX_RUNS), ['Alpha' => 2, 'Bravo' => 4]);
 
-        self::assertSame(
+        self::assertEquals(
             [
-                ['characterName' => 'Bravo', 'runs' => 116, 'count' => 3],
-                ['characterName' => 'Bravo', 'runs' => 115, 'count' => 1],
-                ['characterName' => 'Alpha', 'runs' => 115, 'count' => 2],
+                new LaunchJobGroup('Bravo', 116, 3),
+                new LaunchJobGroup('Bravo', 115, 1),
+                new LaunchJobGroup('Alpha', 115, 2),
             ],
             $groups,
         );
@@ -53,46 +54,46 @@ final class JobSplitTest extends TestCase
     {
         $groups = JobSplit::of(new Runs(1200), new Runs(self::FORMULA_MAX_RUNS), ['Alpha' => 2]);
 
-        self::assertSame([['characterName' => 'Alpha', 'runs' => 400, 'count' => 2], ['characterName' => null, 'runs' => 400, 'count' => 1]], $groups);
+        self::assertEquals([new LaunchJobGroup('Alpha', 400, 2), new LaunchJobGroup(null, 400, 1)], $groups);
     }
 
     public function testNeverMoreJobsThanRuns(): void
     {
-        self::assertSame([['characterName' => 'Alpha', 'runs' => 1, 'count' => 3]], JobSplit::of(new Runs(3), new Runs(self::FORMULA_MAX_RUNS), ['Alpha' => 10]));
+        self::assertEquals([new LaunchJobGroup('Alpha', 1, 3)], JobSplit::of(new Runs(3), new Runs(self::FORMULA_MAX_RUNS), ['Alpha' => 10]));
     }
 
     public function testSingleFreeSlotTakesTheWholeLineUnderTheCap(): void
     {
-        self::assertSame([['characterName' => 'Alpha', 'runs' => 100, 'count' => 1]], JobSplit::of(new Runs(100), new Runs(self::FORMULA_MAX_RUNS), ['Alpha' => 1]));
+        self::assertEquals([new LaunchJobGroup('Alpha', 100, 1)], JobSplit::of(new Runs(100), new Runs(self::FORMULA_MAX_RUNS), ['Alpha' => 1]));
     }
 
     public function testCharactersWithTheSameFreeSlotsAreOrderedByName(): void
     {
         $groups = JobSplit::of(new Runs(10), new Runs(self::FORMULA_MAX_RUNS), ['Bravo' => 1, 'Alpha' => 1]);
 
-        self::assertSame([['characterName' => 'Alpha', 'runs' => 5, 'count' => 1], ['characterName' => 'Bravo', 'runs' => 5, 'count' => 1]], $groups);
+        self::assertEquals([new LaunchJobGroup('Alpha', 5, 1), new LaunchJobGroup('Bravo', 5, 1)], $groups);
     }
 
     public function testCharactersWithoutPositiveFreeSlotsAreIgnored(): void
     {
         $groups = JobSplit::of(new Runs(10), new Runs(self::FORMULA_MAX_RUNS), ['Alpha' => -2, 'Bravo' => 3, 'Charlie' => 0]);
 
-        self::assertSame([['characterName' => 'Bravo', 'runs' => 4, 'count' => 1], ['characterName' => 'Bravo', 'runs' => 3, 'count' => 2]], $groups);
+        self::assertEquals([new LaunchJobGroup('Bravo', 4, 1), new LaunchJobGroup('Bravo', 3, 2)], $groups);
     }
 
     public function testJobSizeIsRoundedUpWhenRunsDoNotDivideEvenlyBetweenJobs(): void
     {
         $groups = JobSplit::of(new Runs(7), new Runs(self::FORMULA_MAX_RUNS), ['Alpha' => 3]);
 
-        self::assertSame([['characterName' => 'Alpha', 'runs' => 3, 'count' => 1], ['characterName' => 'Alpha', 'runs' => 2, 'count' => 2]], $groups);
+        self::assertEquals([new LaunchJobGroup('Alpha', 3, 1), new LaunchJobGroup('Alpha', 2, 2)], $groups);
     }
 
     public function testThreeCharactersWithTheSameFreeSlotsAreOrderedByName(): void
     {
         $groups = JobSplit::of(new Runs(3), new Runs(self::FORMULA_MAX_RUNS), ['Charlie' => 1, 'Bravo' => 1, 'Alpha' => 1]);
 
-        self::assertSame(
-            [['characterName' => 'Alpha', 'runs' => 1, 'count' => 1], ['characterName' => 'Bravo', 'runs' => 1, 'count' => 1], ['characterName' => 'Charlie', 'runs' => 1, 'count' => 1]],
+        self::assertEquals(
+            [new LaunchJobGroup('Alpha', 1, 1), new LaunchJobGroup('Bravo', 1, 1), new LaunchJobGroup('Charlie', 1, 1)],
             $groups,
         );
     }

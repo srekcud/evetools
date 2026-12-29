@@ -9,7 +9,7 @@ use App\Entity\User;
 
 final readonly class NoJobRunCaps implements JobRunCaps
 {
-    public function capsOf(IndustryProject $project, User $viewer, array $lines, array $maxRunsByLineId, array $freeSlots): array
+    public function capsOf(IndustryProject $project, User $viewer, array $lines, array $maxRunsByLineId, FreeJobSlotsByCharacter $freeSlots): array
     {
         return [];
     }

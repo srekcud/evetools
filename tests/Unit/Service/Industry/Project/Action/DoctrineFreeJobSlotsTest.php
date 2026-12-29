@@ -38,7 +38,10 @@ final class DoctrineFreeJobSlotsTest extends TestCase
             [self::ALPHA_EVE_ID => [$this->activeJob(self::MANUFACTURING_ACTIVITY), $this->activeJob(self::REACTION_ACTIVITY), $this->activeJob(self::REACTION_ACTIVITY), $this->activeJob(self::COPYING_ACTIVITY)]],
         );
 
-        self::assertSame(['manufacturing' => ['Alpha' => 4], 'reaction' => ['Alpha' => 1]], $slots->of(new IndustryProject(), new User()));
+        $free = $slots->of(new IndustryProject(), new User());
+
+        self::assertSame(['Alpha' => 4], $free->manufacturing);
+        self::assertSame(['Alpha' => 1], $free->reaction);
     }
 
     public function testJobThatEndedButIsStillActiveInTheCacheNoLongerHoldsASlot(): void
@@ -50,7 +53,7 @@ final class DoctrineFreeJobSlotsTest extends TestCase
             [self::ALPHA_EVE_ID => [$this->activeJob(self::MANUFACTURING_ACTIVITY, new \DateTimeImmutable('-1 hour'))]],
         );
 
-        self::assertSame(2, $slots->of(new IndustryProject(), new User())['manufacturing']['Alpha']);
+        self::assertSame(2, $slots->of(new IndustryProject(), new User())->manufacturing['Alpha']);
     }
 
     public function testFullyBusyCharacterHasNoFreeSlotNotANegativeOne(): void
@@ -62,7 +65,7 @@ final class DoctrineFreeJobSlotsTest extends TestCase
             [self::ALPHA_EVE_ID => [$this->activeJob(self::MANUFACTURING_ACTIVITY), $this->activeJob(self::MANUFACTURING_ACTIVITY)]],
         );
 
-        self::assertSame(0, $slots->of(new IndustryProject(), new User())['manufacturing']['Alpha']);
+        self::assertSame(0, $slots->of(new IndustryProject(), new User())->manufacturing['Alpha']);
     }
 
     public function testCharacterWhoseSkillsWereNeverSynchronisedIsLeftOutNotCountedAsFree(): void
@@ -71,7 +74,10 @@ final class DoctrineFreeJobSlotsTest extends TestCase
         $bravo = $this->character('Bravo', self::BRAVO_EVE_ID);
         $slots = $this->freeSlots([$alpha, $bravo], [self::ALPHA_EVE_ID => []], []);
 
-        self::assertSame(['manufacturing' => ['Alpha' => 1], 'reaction' => ['Alpha' => 1]], $slots->of(new IndustryProject(), new User()));
+        $free = $slots->of(new IndustryProject(), new User());
+
+        self::assertSame(['Alpha' => 1], $free->manufacturing);
+        self::assertSame(['Alpha' => 1], $free->reaction);
     }
 
     public function testOwnerWithChosenProducerCharactersOnlyEngagesThose(): void
@@ -85,7 +91,7 @@ final class DoctrineFreeJobSlotsTest extends TestCase
 
         $slots = $this->freeSlots([$alpha, $bravo, $charlie], $skills, [])->of($project, $owner);
 
-        self::assertSame(['Bravo'], array_keys($slots['manufacturing']));
+        self::assertSame(['Bravo'], array_keys($slots->manufacturing));
     }
 
     public function testViewerThatIsNotTheOwnerEngagesAllHisCharacters(): void
@@ -96,7 +102,7 @@ final class DoctrineFreeJobSlotsTest extends TestCase
 
         $slots = $this->freeSlots([$alpha, $bravo], [self::ALPHA_EVE_ID => [], self::BRAVO_EVE_ID => []], [])->of($project, new User());
 
-        self::assertSame(['Alpha', 'Bravo'], array_keys($slots['manufacturing']));
+        self::assertSame(['Alpha', 'Bravo'], array_keys($slots->manufacturing));
     }
 
     public function testTheCharactersOfTheViewerAreReadOnceForAllTheProjectsOfARequest(): void
@@ -113,7 +119,7 @@ final class DoctrineFreeJobSlotsTest extends TestCase
         $first = $slots->of(new IndustryProject(), $viewer);
         $second = $slots->of(new IndustryProject(), $viewer);
 
-        self::assertSame($first, $second);
+        self::assertEquals($first, $second);
     }
 
     public function testResetForgetsTheCharactersSoTheNextRequestReadsThemAgain(): void

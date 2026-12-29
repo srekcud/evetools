@@ -24,6 +24,7 @@ use App\Service\Industry\Project\Action\PlacedAction;
 use App\Service\Industry\Project\Action\PlacedActionCode;
 use App\Service\Industry\Project\Action\PlacedActionSorter;
 use App\Service\Industry\Project\Action\ProjectActionSource;
+use App\Service\Industry\Project\Action\ReservationHeldByOther;
 use App\Service\Industry\Project\Action\UserActionReader;
 use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Memory\ReadScopeMemory;
@@ -171,7 +172,7 @@ final class PlacedActionsProviderTest extends TestCase
 
     public function testReservedByOthersOfTheActionIsCopiedOnTheResource(): void
     {
-        $this->reservedByOthers = [['characterName' => 'Mira Kessel', 'quantity' => 3], ['characterName' => null, 'quantity' => 2]];
+        $this->reservedByOthers = [new ReservationHeldByOther('Mira Kessel', 3), new ReservationHeldByOther(null, 2)];
 
         $resources = $this->provider($this->reader)->provide(new GetCollection(uriTemplate: self::PROJECTS_URI));
 

@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\Industry\Project\Action;
 use App\Entity\IndustryProject;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
+use App\Industry\Domain\LaunchJobGroup;
 use App\Repository\Sde\IndustryBlueprintRepository;
 use App\Service\Industry\Project\Action\FreeJobSlots;
 use App\Service\Industry\Project\Action\LaunchJobSplitter;
@@ -33,7 +34,7 @@ final class LaunchJobSplitterTest extends TestCase
 
         $splits = $splitter->splitsOf($project, $owner, [$reaction => 693]);
 
-        self::assertSame([$reaction => [['characterName' => 'Bravo', 'runs' => 347, 'count' => 1], ['characterName' => 'Bravo', 'runs' => 346, 'count' => 1]]], $splits);
+        self::assertEquals([$reaction => [new LaunchJobGroup('Bravo', 347, 1), new LaunchJobGroup('Bravo', 346, 1)]], $splits);
     }
 
     #[Group('issue-1905')]
@@ -44,7 +45,7 @@ final class LaunchJobSplitterTest extends TestCase
 
         $splits = $splitter->splitsOf($project, $owner, [$reaction => 100]);
 
-        self::assertSame([$reaction => [['characterName' => 'Alpha', 'runs' => 34, 'count' => 1], ['characterName' => null, 'runs' => 33, 'count' => 2]]], $splits);
+        self::assertEquals([$reaction => [new LaunchJobGroup('Alpha', 34, 1), new LaunchJobGroup(null, 33, 2)]], $splits);
     }
 
     public function testLineWithoutKnownRunLimitHasNoSplit(): void

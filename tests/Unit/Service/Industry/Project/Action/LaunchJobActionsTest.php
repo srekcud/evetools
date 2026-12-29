@@ -8,6 +8,7 @@ use App\Industry\Application\PlannedCopyDurations;
 use App\Industry\Application\PlannedProduction;
 use App\Industry\Domain\ActivityKind;
 use App\Industry\Domain\Job;
+use App\Industry\Domain\LaunchJobGroup;
 use App\Industry\Domain\MaterialEfficiency;
 use App\Industry\Domain\Plan;
 use App\Industry\Domain\Quantity;
@@ -16,6 +17,7 @@ use App\Industry\Domain\TimeEfficiency;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectSaleRepository;
 use App\Repository\IndustryStructureConfigRepository;
+use App\Service\Industry\Project\Action\ReservationHeldByOther;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectChainBuilder;
 use App\Service\Industry\Project\ProjectChainLoader;
@@ -133,7 +135,7 @@ final class LaunchJobActionsTest extends TestCase
         $actions = $this->launchJobActions($owner, [], null, null, $catalog)->actionsOf($project, $owner);
 
         self::assertSame([[PlacedActionCode::LaunchJob, self::CRYSTALLITE_ALLOY_TYPE_ID, 693]], $this->codesWithTypeIdsAndQuantities($actions));
-        self::assertSame([['characterName' => null, 'runs' => 347, 'count' => 1], ['characterName' => null, 'runs' => 346, 'count' => 1]], $actions[0]->jobs);
+        self::assertEquals([new LaunchJobGroup(null, 347, 1), new LaunchJobGroup(null, 346, 1)], $actions[0]->jobs);
     }
 
     #[Group('issue-1737')]
@@ -146,7 +148,7 @@ final class LaunchJobActionsTest extends TestCase
 
         $actions = $this->launchJobActions($owner, [], null, null, $catalog)->actionsOf($project, $owner);
 
-        self::assertSame([['characterName' => null, 'runs' => 400, 'count' => 3]], $actions[0]->jobs);
+        self::assertEquals([new LaunchJobGroup(null, 400, 3)], $actions[0]->jobs);
     }
 
     #[Group('issue-1737')]
@@ -161,7 +163,7 @@ final class LaunchJobActionsTest extends TestCase
         $actions = $this->launchJobActions($owner, [], null, null, $catalog)->actionsOf($project, $owner);
 
         self::assertSame([[PlacedActionCode::LaunchJob, self::CRYSTALLITE_ALLOY_TYPE_ID, 800]], $this->codesWithTypeIdsAndQuantities($actions));
-        self::assertSame([['characterName' => null, 'runs' => 400, 'count' => 2]], $actions[0]->jobs);
+        self::assertEquals([new LaunchJobGroup(null, 400, 2)], $actions[0]->jobs);
     }
 
     #[Group('issue-1737')]
@@ -175,11 +177,11 @@ final class LaunchJobActionsTest extends TestCase
 
         $actions = $this->launchJobActions($owner, [], null, null, $catalog, $slots)->actionsOf($project, $owner);
 
-        self::assertSame(
+        self::assertEquals(
             [
-                ['characterName' => 'Bravo', 'runs' => 116, 'count' => 3],
-                ['characterName' => 'Bravo', 'runs' => 115, 'count' => 1],
-                ['characterName' => 'Alpha', 'runs' => 115, 'count' => 2],
+                new LaunchJobGroup('Bravo', 116, 3),
+                new LaunchJobGroup('Bravo', 115, 1),
+                new LaunchJobGroup('Alpha', 115, 2),
             ],
             $actions[0]->jobs,
         );
@@ -196,7 +198,7 @@ final class LaunchJobActionsTest extends TestCase
 
         $actions = $this->launchJobActions($owner, [], null, null, $catalog, $slots)->actionsOf($project, $owner);
 
-        self::assertSame([['characterName' => 'Alpha', 'runs' => 5, 'count' => 2]], $actions[0]->jobs);
+        self::assertEquals([new LaunchJobGroup('Alpha', 5, 2)], $actions[0]->jobs);
     }
 
     #[Group('issue-1737')]
@@ -210,7 +212,7 @@ final class LaunchJobActionsTest extends TestCase
 
         $actions = $this->launchJobActions($owner, [], null, null, $catalog, new InMemoryFreeJobSlots([], ['Alpha' => 3]))->actionsOf($project, $owner);
 
-        self::assertSame([['characterName' => 'Alpha', 'runs' => 200, 'count' => 3]], $actions[0]->jobs);
+        self::assertEquals([new LaunchJobGroup('Alpha', 200, 3)], $actions[0]->jobs);
     }
 
     #[Group('issue-1737')]
@@ -223,7 +225,7 @@ final class LaunchJobActionsTest extends TestCase
 
         $actions = $this->launchJobActions($owner, [], null, null, $catalog)->actionsOf($project, $owner);
 
-        self::assertSame([['characterName' => null, 'runs' => 120, 'count' => 1]], $actions[0]->jobs);
+        self::assertEquals([new LaunchJobGroup(null, 120, 1)], $actions[0]->jobs);
     }
 
     #[Group('issue-1737')]
@@ -429,7 +431,7 @@ final class LaunchJobActionsTest extends TestCase
         $actions = $this->launchJobActions($viewer, [])->actionsOf($project, $viewer);
 
         self::assertSame([[PlacedActionCode::LaunchJob, self::RAM_TYPE_ID, 9]], $this->codesWithTypeIdsAndQuantities($actions));
-        self::assertSame([['characterName' => 'Mira Kessel', 'quantity' => 3], ['characterName' => 'Torin Vael', 'quantity' => 4]], $actions[0]->reservedByOthers);
+        self::assertEquals([new ReservationHeldByOther('Mira Kessel', 3), new ReservationHeldByOther('Torin Vael', 4)], $actions[0]->reservedByOthers);
     }
 
     public function testJobLineReservedByAMemberWithoutUserIsNoActionForAViewerWithoutReservation(): void
@@ -534,7 +536,7 @@ final class LaunchJobActionsTest extends TestCase
 
         self::assertEquals(
             [
-                new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::LaunchJob, $ram->getId()->toRfc4122(), self::RAM_TYPE_ID, 'R.A.M.- Starship Tech', 9, $azbelPlace, StructureAccessStatus::Granted, [['characterName' => 'Mira Kessel', 'quantity' => 4]]),
+                new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::LaunchJob, $ram->getId()->toRfc4122(), self::RAM_TYPE_ID, 'R.A.M.- Starship Tech', 9, $azbelPlace, StructureAccessStatus::Granted, [new ReservationHeldByOther('Mira Kessel', 4)]),
                 $drakeAction(StructureAccessStatus::Granted),
                 $componentAction,
                 $ishtarAction,
