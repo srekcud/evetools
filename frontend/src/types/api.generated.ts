@@ -14870,6 +14870,7 @@ export type components = {
         /** @description An action of the connected pilot, with the place where it is done */
         PlacedAction: {
             access?: string | null;
+            activityType?: string | null;
             bomLineId?: string | null;
             /** @default  */
             code: string;
@@ -14913,6 +14914,7 @@ export type components = {
         /** @description An action of the connected pilot, with the place where it is done */
         "PlacedAction.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             access?: string | null;
+            activityType?: string | null;
             bomLineId?: string | null;
             /** @default  */
             code: string;

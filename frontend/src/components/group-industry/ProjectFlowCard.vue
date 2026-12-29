@@ -120,16 +120,27 @@ const remaining = computed(() => {
   return t('groupIndustry.flow.remaining', { time })
 })
 
+function withCount(text: string): string {
+  return props.card.count === undefined ? text : `${formatNumber(props.card.count, 0)} × ${text}`
+}
+
+const countsAttempts = computed(() => props.card.activity === 'invention' && props.card.state === 'toLaunch')
+
+const attemptsText = computed(() => {
+  if (!countsAttempts.value || props.card.quantity === null) return null
+  return withCount(t('groupIndustry.flow.attempts', { n: formatNumber(props.card.quantity, 0) }, props.card.quantity))
+})
+
 const quantityText = computed(() => {
-  if (props.card.quantity === null) return null
-  const quantity = formatNumber(props.card.quantity, 0)
-  return props.card.count === undefined ? quantity : `${formatNumber(props.card.count, 0)} × ${quantity}`
+  if (props.card.quantity === null || countsAttempts.value) return null
+  return withCount(formatNumber(props.card.quantity, 0))
 })
 
 const announcement = computed(() => [
   name.value,
   quantityText.value,
   t(`groupIndustry.flow.states.${props.card.state}`),
+  attemptsText.value,
   remaining.value,
 ].filter(part => part !== null).join(', '))
 </script>
@@ -183,6 +194,7 @@ const announcement = computed(() => [
       >{{ t('groupIndustry.flow.states.expected') }}</span>
       <span v-if="expectedWhy !== null" data-testid="flow-card-expected-why" :class="card.expected?.origin === 'out' ? 'text-amber-400' : ''">{{ expectedWhy }}</span>
       <span v-if="!isExpected" :class="STATE_TEXT_CLASSES[card.state]">{{ t(`groupIndustry.flow.states.${card.state}`) }}</span>
+      <span v-if="attemptsText !== null" data-testid="flow-card-attempts" class="whitespace-nowrap tabular-nums text-slate-300">{{ attemptsText }}</span>
       <span v-if="remaining !== null" data-testid="flow-card-remaining" class="tabular-nums text-sky-300">{{ remaining }}</span>
       <span v-if="reason !== null" class="italic text-slate-500">{{ reason }}</span>
     </div>

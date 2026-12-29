@@ -66,6 +66,7 @@ class PlacedActionsProvider implements ProviderInterface
         $resource->typeId = $action->typeId;
         $resource->typeName = $action->typeName;
         $resource->quantity = $action->quantity;
+        $resource->activityType = $action->activityType;
         $resource->reservedByOthers = array_map(static fn (ReservationHeldByOther $held): array => $held->toArray(), $action->reservedByOthers);
         $resource->jobs = LaunchJobGroupPresenter::toArrays($action->jobs);
         $resource->place = $action->place->toArray();

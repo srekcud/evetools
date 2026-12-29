@@ -97,7 +97,7 @@ final class PlacedActionsApiTest extends WebTestCase
             array_map(static fn (array $action): array => [$action['code'], $action['projectName'], $action['typeName'], $action['quantity'], $action['here']], $actions),
         );
         foreach ($actions as $action) {
-            self::assertSame(['access', 'bomLineId', 'code', 'here', 'id', 'jobs', 'place', 'projectId', 'projectName', 'quantity', 'reservedByOthers', 'typeId', 'typeName'], $this->sortedKeys($action));
+            self::assertSame(['access', 'activityType', 'bomLineId', 'code', 'here', 'id', 'jobs', 'place', 'projectId', 'projectName', 'quantity', 'reservedByOthers', 'typeId', 'typeName'], $this->sortedKeys($action));
             self::assertArrayHasKey('here', $action);
         }
         self::assertSame(
@@ -110,6 +110,7 @@ final class PlacedActionsApiTest extends WebTestCase
                 'typeId' => self::ISHTAR_TYPE_ID,
                 'typeName' => 'Ishtar',
                 'quantity' => self::ISHTAR_RUNS,
+                'activityType' => 'manufacturing',
                 'place' => ['kind' => 'station', 'locationId' => self::AZBEL_LOCATION_ID, 'name' => 'Azbel', 'solarSystemId' => self::PERIMETER_SYSTEM_ID, 'solarSystemName' => 'Perimeter', 'unknownReason' => null],
                 'here' => true,
                 'access' => 'unknown',

@@ -83,6 +83,7 @@ const STATIONS_UNAVAILABLE_REASON = 'plan_unavailable'
 const CALM_STATES: FlowCardState[] = ['onSite', 'consumed']
 const FULL_PROGRESS = 100
 const BLUEPRINT_ACTIVITIES: ActivityGroup[] = ['copy', 'invention']
+const JOB_ACTIVITIES: ActivityGroup[] = ['copy', 'invention', 'reaction', 'manufacturing']
 const EXPECTED_ORIGINS: FlowExpectedOrigin[] = ['out', 'inProduction', 'toLaunch', 'toBuy']
 const EXPECTED_ORIGIN_OF_STATE: Partial<Record<FlowCardState, FlowExpectedOrigin>> = { out: 'out', inProduction: 'inProduction', toLaunch: 'toLaunch', toBuy: 'toBuy' }
 const EXPECTED_SOURCE_COLUMNS: FlowColumn[] = ['onSite', 'inProduction', 'out']
@@ -160,6 +161,13 @@ function detailsOf(state: FlowCardState, line: BomItem | undefined, now: number)
     ...progressOf(state, line, now),
     expected: null,
   }
+}
+
+function withActionActivity(card: FlowCard, action: PlacedAction): FlowCard {
+  const activity = JOB_ACTIVITIES.find(known => known === action.activityType)
+  if (activity === undefined || activity === card.activity) return card
+  const source = activity === 'invention' ? 'invention' : activity === 'copy' ? 'blueprint' : card.source
+  return { ...card, activity, source, bpc: BLUEPRINT_ACTIVITIES.includes(activity) }
 }
 
 function stillLacks(station: StationQuantity): boolean {
@@ -275,20 +283,21 @@ export function buildFlowGrid({ quantities, actions, sales, project, bomItems, n
     const cell = row.cells[isPurchase ? 'onSite' : 'inProduction']
     const unknownReason = action.place.kind === 'unknown' ? action.place.unknownReason : null
     const key = `action:${action.id}`
-    const identicalLaunch = isPurchase ? undefined : cell.find(card => card.state === 'toLaunch' && card.typeId === action.typeId && card.quantity === action.quantity && card.unknownReason === unknownReason)
-    if (identicalLaunch !== undefined) {
-      identicalLaunch.count = (identicalLaunch.count ?? 1) + 1
-      identicalLaunch.memberKeys = [...(identicalLaunch.memberKeys ?? [identicalLaunch.key]), key]
-      continue
-    }
-    cell.push(detailed({
+    const actionCard = withActionActivity(detailed({
       key,
       typeId: action.typeId,
       typeName: action.typeName,
       quantity: action.quantity,
       state: isPurchase ? 'toBuy' : 'toLaunch',
       unknownReason,
-    }))
+    }), action)
+    const identicalLaunch = isPurchase ? undefined : cell.find(card => card.state === 'toLaunch' && card.typeId === action.typeId && card.quantity === action.quantity && card.unknownReason === unknownReason && card.activity === actionCard.activity)
+    if (identicalLaunch !== undefined) {
+      identicalLaunch.count = (identicalLaunch.count ?? 1) + 1
+      identicalLaunch.memberKeys = [...(identicalLaunch.memberKeys ?? [identicalLaunch.key]), key]
+      continue
+    }
+    cell.push(actionCard)
   }
 
   if (!project.personalUse) {

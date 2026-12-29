@@ -78,6 +78,7 @@ final readonly class LaunchJobActions implements ProjectActionSource
                 $candidate['access'],
                 $candidate['heldByOthers'],
                 $jobsByLineId[$line->getId()->toRfc4122()] ?? [],
+                $line->getActivityType(),
             );
         }
 

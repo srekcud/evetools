@@ -60,6 +60,8 @@ class PlacedActionResource
 
     public ?int $quantity = null;
 
+    public ?string $activityType = null;
+
     /**
      * @var array{kind: string, locationId: ?int, name: ?string, solarSystemId: ?int, solarSystemName: ?string, unknownReason: ?string}
      */

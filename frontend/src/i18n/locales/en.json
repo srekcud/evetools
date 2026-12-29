@@ -4200,6 +4200,7 @@
     },
     "flow": {
       "sectionTitle": "Flow",
+      "attempts": "{n} attempt | {n} attempts",
       "collapse": "Collapse the flow",
       "expand": "Expand the flow",
       "summaryLabel": "Cards per state",
@@ -6781,7 +6782,9 @@
     },
     "details": {
       "launch_job": "{n} run to launch | {n} runs to launch",
+      "launch_job_invention": "invention · {n} attempt | invention · {n} attempts",
       "launchJobUnknownRuns": "runs to define",
+      "launchJobInventionUnknownAttempts": "invention · attempts to define",
       "source_material": "{n} to buy",
       "review_contributions": "{n} contribution to review | {n} contributions to review",
       "review_join_requests": "{n} join request | {n} join requests"

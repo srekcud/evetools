@@ -12,6 +12,7 @@ import { actionRouteOf, placeMultibuy, projectMultibuys, reservedHoldersText, ty
 
 const COPIED_FEEDBACK_MS = 2000
 const KNOWN_UNKNOWN_REASONS = ['market_not_chosen', 'market_structure_unset', 'station_unresolved']
+const INVENTION_ACTIVITY = 'invention'
 const PLURAL_DETAIL_CODES: PlacedActionCode[] = ['launch_job', 'review_contributions', 'review_join_requests']
 
 const TYPED_ACTION_CODES: PlacedActionCode[] = ['launch_job', 'source_material']
@@ -145,14 +146,15 @@ function projectBuyLabel(projectBuy: ProjectMultibuy): string {
 }
 
 function detailOf(action: PlacedAction, count = 1): string {
+  const isInvention = action.code === 'launch_job' && action.activityType === INVENTION_ACTIVITY
   if (action.quantity === null) {
     if (action.code !== 'launch_job') {
       return ''
     }
-    const unknownRuns = t('industryTodo.details.launchJobUnknownRuns')
-    return count > 1 ? `${n(count)} × ${unknownRuns}` : unknownRuns
+    const unknownText = t(isInvention ? 'industryTodo.details.launchJobInventionUnknownAttempts' : 'industryTodo.details.launchJobUnknownRuns')
+    return count > 1 ? `${n(count)} × ${unknownText}` : unknownText
   }
-  const key = `industryTodo.details.${action.code}`
+  const key = isInvention ? 'industryTodo.details.launch_job_invention' : `industryTodo.details.${action.code}`
   const singleText = PLURAL_DETAIL_CODES.includes(action.code) ? t(key, { n: n(action.quantity) }, action.quantity) : t(key, { n: n(action.quantity) })
   return count > 1 ? `${n(count)} × ${singleText}` : singleText
 }

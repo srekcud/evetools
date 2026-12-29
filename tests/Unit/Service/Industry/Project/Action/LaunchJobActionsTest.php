@@ -118,6 +118,9 @@ final class LaunchJobActionsTest extends TestCase
                     5,
                     ActionPlace::station(self::AZBEL_LOCATION_ID, self::AZBEL_NAME, self::PERIMETER_SYSTEM_ID, self::PERIMETER_SYSTEM_NAME),
                     StructureAccessStatus::Unknown,
+                    [],
+                    [],
+                    'manufacturing',
                 ),
             ],
             $actions,
@@ -240,6 +243,26 @@ final class LaunchJobActionsTest extends TestCase
         $actions = $this->launchJobActions($owner, [], null, null, $catalog)->actionsOf($project, $owner);
 
         self::assertSame([[], []], array_map(static fn (PlacedAction $action): array => $action->jobs, $actions));
+    }
+
+    #[Group('issue-2018')]
+    public function testEachLaunchActionCarriesTheActivityOfItsLine(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Nomad batch', ProjectStatus::InProgress, $owner);
+        $invention = $this->jobOf($project, self::ISHTAR_TYPE_ID, 'Ishtar', 'blueprint', 16, 16, 0)->setActivityType('invention');
+        $manufacturing = $this->jobOf($project, self::DRAKE_TYPE_ID, 'Drake', 'final', 3, 3, 0)->setActivityType('manufacturing');
+
+        $actions = $this->launchJobActions($owner, [])->actionsOf($project, $owner);
+
+        $activityByLineId = [];
+        foreach ($actions as $action) {
+            $activityByLineId[$action->bomLineId] = $action->activityType;
+        }
+        self::assertSame(
+            [$invention->getId()->toRfc4122() => 'invention', $manufacturing->getId()->toRfc4122() => 'manufacturing'],
+            $activityByLineId,
+        );
     }
 
     #[Group('issue-1737')]
@@ -366,6 +389,9 @@ final class LaunchJobActionsTest extends TestCase
                     5,
                     ActionPlace::station(self::AZBEL_LOCATION_ID, self::AZBEL_NAME, self::PERIMETER_SYSTEM_ID, self::PERIMETER_SYSTEM_NAME),
                     $expectedAccess,
+                    [],
+                    [],
+                    'manufacturing',
                 ),
             ],
             $actions,
@@ -526,9 +552,9 @@ final class LaunchJobActionsTest extends TestCase
         $fortizarPlace = ActionPlace::station(self::JITA_FORTIZAR_STATION_ID, 'Fortizar', self::PERIMETER_SYSTEM_ID, self::PERIMETER_SYSTEM_NAME);
         $unresolvedPlace = ActionPlace::unknown(ActionPlace::UNKNOWN_STATION_UNRESOLVED);
         $projectId = $project->getId()->toRfc4122();
-        $componentAction = new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::LaunchJob, $component->getId()->toRfc4122(), self::COMPONENT_TYPE_ID, 'Composant X', 5, $fortizarPlace, null);
-        $ishtarAction = new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::LaunchJob, $ishtar->getId()->toRfc4122(), self::ISHTAR_TYPE_ID, 'Ishtar', 2, $unresolvedPlace, null);
-        $drakeAction = static fn (StructureAccessStatus $access): PlacedAction => new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::LaunchJob, $drake->getId()->toRfc4122(), self::DRAKE_TYPE_ID, 'Drake', 3, $azbelPlace, $access);
+        $componentAction = new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::LaunchJob, $component->getId()->toRfc4122(), self::COMPONENT_TYPE_ID, 'Composant X', 5, $fortizarPlace, null, [], [], 'manufacturing');
+        $ishtarAction = new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::LaunchJob, $ishtar->getId()->toRfc4122(), self::ISHTAR_TYPE_ID, 'Ishtar', 2, $unresolvedPlace, null, [], [], 'manufacturing');
+        $drakeAction = static fn (StructureAccessStatus $access): PlacedAction => new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::LaunchJob, $drake->getId()->toRfc4122(), self::DRAKE_TYPE_ID, 'Drake', 3, $azbelPlace, $access, [], [], 'manufacturing');
 
         $grantedActions = $launchJobActions->actionsOf($project, $grantedPilot);
         $deniedActions = $launchJobActions->actionsOf($project, $deniedPilot);
@@ -536,7 +562,7 @@ final class LaunchJobActionsTest extends TestCase
 
         self::assertEquals(
             [
-                new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::LaunchJob, $ram->getId()->toRfc4122(), self::RAM_TYPE_ID, 'R.A.M.- Starship Tech', 9, $azbelPlace, StructureAccessStatus::Granted, [new ReservationHeldByOther('Mira Kessel', 4)]),
+                new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::LaunchJob, $ram->getId()->toRfc4122(), self::RAM_TYPE_ID, 'R.A.M.- Starship Tech', 9, $azbelPlace, StructureAccessStatus::Granted, [new ReservationHeldByOther('Mira Kessel', 4)], [], 'manufacturing'),
                 $drakeAction(StructureAccessStatus::Granted),
                 $componentAction,
                 $ishtarAction,

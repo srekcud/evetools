@@ -69878,6 +69878,12 @@
                             "null"
                         ]
                     },
+                    "activityType": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "place": {
                         "default": {
                             "kind": "anywhere",
@@ -70042,6 +70048,12 @@
                             "quantity": {
                                 "type": [
                                     "integer",
+                                    "null"
+                                ]
+                            },
+                            "activityType": {
+                                "type": [
+                                    "string",
                                     "null"
                                 ]
                             },
