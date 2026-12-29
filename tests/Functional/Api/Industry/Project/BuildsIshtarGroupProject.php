@@ -11,6 +11,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectLifecycle;
 use App\Entity\Sde\IndustryActivity;
 use App\Entity\Sde\IndustryActivityMaterial;
 use App\Entity\Sde\IndustryActivityProduct;
@@ -139,7 +140,7 @@ trait BuildsIshtarGroupProject
 
     private function persistProject(string $name): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->owner)->setName($name)->setStatus(ProjectStatus::InProgress);
+        $project = (new IndustryProject())->setOwner($this->owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->em->persist($project);
 
         return $project;

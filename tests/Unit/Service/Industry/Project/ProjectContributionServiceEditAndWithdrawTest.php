@@ -8,6 +8,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -65,7 +66,7 @@ final class ProjectContributionServiceEditAndWithdrawTest extends TestCase
 
         $this->project = (new IndustryProject())->setOwner(new User());
         $this->project->enrolOwner();
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->contributor = (new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted);
         $this->project->addMember($this->contributor);
         $this->line = (new IndustryProjectBomLine())->setTypeId(self::TYPE_ID)->setTypeName('Tritanium')->setRequiredQuantity(self::REQUIRED_QUANTITY)->setIsJob(false)->setFulfilledQuantity(self::FULFILLED_QUANTITY);
@@ -203,7 +204,7 @@ final class ProjectContributionServiceEditAndWithdrawTest extends TestCase
     public function testNothingCanBeEditedOnACompletedProject(): void
     {
         $contribution = $this->pendingContribution(ContributionType::Material);
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         $this->expectException(\DomainException::class);
 
@@ -251,7 +252,7 @@ final class ProjectContributionServiceEditAndWithdrawTest extends TestCase
     public function testNothingCanBeWithdrawnOnACompletedProject(): void
     {
         $contribution = $this->pendingContribution(ContributionType::Material);
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         $this->expectException(\DomainException::class);
 

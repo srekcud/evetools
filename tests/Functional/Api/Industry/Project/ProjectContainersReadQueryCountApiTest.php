@@ -9,6 +9,7 @@ use App\Entity\CachedAsset;
 use App\Entity\CorpAssetVisibility;
 use App\Entity\EveToken;
 use App\Entity\IndustryProject;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -137,7 +138,7 @@ final class ProjectContainersReadQueryCountApiTest extends WebTestCase
 
     private function addProjectOwnedBy(User $projectOwner, string $name): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($projectOwner)->setName($name)->setStatus(ProjectStatus::InProgress);
+        $project = (new IndustryProject())->setOwner($projectOwner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $project->setContainerNames([self::CONTAINER_NAME]);
         $this->em->persist($project);
         $this->addMembership($project, $projectOwner, ParticipantRole::Owner, ParticipantStatus::Accepted);

@@ -8,6 +8,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -69,7 +70,7 @@ final class ProjectContributionServiceSoloCorrectionTest extends TestCase
         $this->owner = new User();
         $this->project = (new IndustryProject())->setOwner($this->owner);
         $this->project->enrolOwner();
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->ownerMembership = $this->project->getMembers()->first();
         $this->ownerMembership->setUser($this->owner);
         $this->line = $this->materialLine();
@@ -201,7 +202,7 @@ final class ProjectContributionServiceSoloCorrectionTest extends TestCase
     public function testNothingIsRevisableOnAProjectInTheSellingPhase(): void
     {
         $contribution = $this->approvedContribution($this->line, ContributionType::Material);
-        $this->project->setStatus(ProjectStatus::Selling);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $this->entityManager->expects(self::never())->method('remove');
 
         foreach ([fn () => $this->service->edit($contribution, 25, null, null), fn () => $this->service->withdraw($contribution)] as $correction) {

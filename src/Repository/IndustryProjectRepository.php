@@ -39,7 +39,7 @@ class IndustryProjectRepository extends ServiceEntityRepository
             ->setParameter('corpId', $corporationId);
 
         if (!empty($statuses)) {
-            $qb->andWhere('p.status IN (:statuses)')
+            $qb->andWhere('p.lifecycle.status IN (:statuses)')
                 ->setParameter('statuses', array_map(fn (ProjectStatus $s) => $s->value, $statuses));
         }
 
@@ -57,7 +57,7 @@ class IndustryProjectRepository extends ServiceEntityRepository
             ->join('p.members', 'm')
             ->where('m.user = :user')
             ->andWhere('m.status = :accepted')
-            ->andWhere('p.status != :completed')
+            ->andWhere('p.lifecycle.status != :completed')
             ->setParameter('user', $user)
             ->setParameter('accepted', ParticipantStatus::Accepted)
             ->setParameter('completed', ProjectStatus::Completed)
@@ -113,7 +113,7 @@ class IndustryProjectRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('p')
             ->where('p.owner = :user')
-            ->andWhere('p.status != :completed')
+            ->andWhere('p.lifecycle.status != :completed')
             ->setParameter('user', $user)
             ->setParameter('completed', ProjectStatus::Completed)
             ->getQuery()
@@ -129,7 +129,7 @@ class IndustryProjectRepository extends ServiceEntityRepository
             ->join('p.owner', 'owner')
             ->join('owner.mainCharacter', 'mc')
             ->where('mc.corporationId = :corporationId')
-            ->andWhere('p.status != :completed')
+            ->andWhere('p.lifecycle.status != :completed')
             ->setParameter('corporationId', $corporationId)
             ->setParameter('completed', ProjectStatus::Completed)
             ->getQuery()

@@ -18,6 +18,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectLifecycle;
 use App\Entity\ProjectSaleSettings;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
@@ -69,7 +70,7 @@ final class SaleFromWalletTransactionTest extends IntegrationTestCase
         $project = (new IndustryProject())
             ->setOwner($owner)
             ->setName('Sabre')
-            ->setStatus(ProjectStatus::Selling)
+            ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling))
             ->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 4.0));
         (new \ReflectionProperty(IndustryProject::class, 'createdAt'))->setValue($project, new \DateTimeImmutable('2026-10-20T10:00:00+00:00'));
         $this->em->persist($project);

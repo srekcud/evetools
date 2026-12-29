@@ -13,6 +13,7 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectLineBlueprint;
 use App\Entity\IndustryStructureConfig;
 use App\Entity\OwnedBlueprint;
+use App\Entity\ProjectLifecycle;
 use App\Entity\Sde\InvType;
 use App\Entity\Sde\MapConstellation;
 use App\Entity\Sde\MapRegion;
@@ -291,7 +292,7 @@ final class LineBlueprintsApiTest extends WebTestCase
         $this->persistBlueprint(self::OWNER_ATTACHED_BPC_ITEM_ID, self::ISHTAR_BLUEPRINT_TYPE_ID, self::COPY_QUANTITY, 12, 1, 2, $this->owner);
         $this->placeInStation(self::OWNER_ATTACHED_BPC_ITEM_ID, self::ISHTAR_BLUEPRINT_TYPE_ID, $this->owner, self::STEP_STATION_ID);
         $attached = $this->attach($this->ishtarJobLine, self::OWNER_ATTACHED_BPC_ITEM_ID, $this->owner, self::EARLIER_ATTACHED_AT);
-        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
 
         $this->actAs($this->owner);

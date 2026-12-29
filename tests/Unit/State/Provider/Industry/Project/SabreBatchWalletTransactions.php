@@ -9,6 +9,7 @@ use App\Entity\Character;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectLifecycle;
 use App\Enum\ProjectStatus;
 use App\Repository\CachedWalletTransactionRepository;
 use PHPUnit\Framework\MockObject\Stub;
@@ -40,7 +41,7 @@ trait SabreBatchWalletTransactions
     private function createSabreBatchWalletTransactions(): void
     {
         (new \ReflectionProperty(IndustryProject::class, 'createdAt'))->setValue($this->sabreBatch, new \DateTimeImmutable(self::SABRE_BATCH_CREATED_AT));
-        $this->sabreBatch->setStatus(ProjectStatus::Selling);
+        $this->sabreBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $this->addSabreBatchItem(self::SABRE_TYPE_ID, 'Sabre', 10);
         $this->manualSaleV = $this->addSabreBatchSale(0, 3, 61_250_000.0);
 
@@ -52,7 +53,7 @@ trait SabreBatchWalletTransactions
         $this->t6 = $this->walletTransaction(6_100_000_006, $this->oAlt, false, self::SABRE_TYPE_ID, 2, 60_500_000.0, '2026-10-25T20:00:00+00:00', self::JITA_STATION_ID);
         $this->t7 = $this->walletTransaction(6_100_000_007, $this->oAlt, false, self::SABRE_TYPE_ID, 12, 60_000_000.0, '2026-10-26T11:45:00+00:00', self::RENS_STATION_ID);
 
-        $cutlassBatch = (new IndustryProject())->setOwner($this->sabreBatchOwner)->setName('Cutlass batch')->setStatus(ProjectStatus::Selling);
+        $cutlassBatch = (new IndustryProject())->setOwner($this->sabreBatchOwner)->setName('Cutlass batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $this->saleOfAnotherProjectLinkedToT6 = $this->saleOf($cutlassBatch, self::SABRE_TYPE_ID, 2, 60_500_000.0);
     }
 

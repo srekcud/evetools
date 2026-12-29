@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Api\Industry\Project;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectProduct;
+use App\Entity\ProjectLifecycle;
 use App\Entity\Sde\DgmTypeAttribute;
 use App\Entity\Sde\InvGroup;
 use App\Entity\Sde\InvType;
@@ -61,7 +62,7 @@ final class ProjectInventionDecryptorApiTest extends WebTestCase
             self::ATTAINMENT_DECRYPTOR_TYPE_ID,
         );
         $this->soloIshtar = $this->persistProject('Solo Ishtar');
-        $this->soloIshtar->setStatus(ProjectStatus::Draft)->enrolOwner();
+        $this->soloIshtar->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft))->enrolOwner();
         $this->soloIshtar->addItem((new IndustryProjectProduct())
             ->setTypeId(self::ISHTAR_TYPE_ID)
             ->setTypeName('Ishtar')
@@ -159,7 +160,7 @@ final class ProjectInventionDecryptorApiTest extends WebTestCase
     #[Group('issue-1711')]
     public function testInventorOfACompletedProjectCannotBeChanged(): void
     {
-        $this->soloIshtar->setStatus(ProjectStatus::Completed);
+        $this->soloIshtar->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
 
         $this->patchInventionInventor((string) $this->owner->getMainCharacter()?->getId()?->toRfc4122());
@@ -170,7 +171,7 @@ final class ProjectInventionDecryptorApiTest extends WebTestCase
 
     public function testMemberWhoIsNeitherOwnerNorAdminCannotChooseTheDecryptor(): void
     {
-        $this->ishtarBatch->setStatus(ProjectStatus::Draft);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->em->flush();
 
         $this->actAs($this->member);
@@ -193,7 +194,7 @@ final class ProjectInventionDecryptorApiTest extends WebTestCase
 
     public function testChoiceOnACompletedProjectIsRefused(): void
     {
-        $this->soloIshtar->setStatus(ProjectStatus::Completed);
+        $this->soloIshtar->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
 
         $this->patchInventionDecryptors([self::ISHTAR_TYPE_ID => self::ATTAINMENT_DECRYPTOR_TYPE_ID]);

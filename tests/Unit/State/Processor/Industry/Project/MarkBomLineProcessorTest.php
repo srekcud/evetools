@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Post;
 use App\ApiResource\Input\Industry\Project\MarkBomLineInput;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\BomLineMarkState;
 use App\Enum\ProjectStatus;
@@ -109,7 +110,7 @@ final class MarkBomLineProcessorTest extends TestCase
 
     public function testCompletedProjectRefusesTheMark(): void
     {
-        $this->ishtarProject->setStatus(ProjectStatus::Completed);
+        $this->ishtarProject->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         self::assertSame(400, $this->statusOf(fn () => $this->mark($this->owner, $this->ramLine, 'done', 2)));
 

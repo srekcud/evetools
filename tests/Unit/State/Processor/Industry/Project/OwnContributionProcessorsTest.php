@@ -11,6 +11,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -106,7 +107,7 @@ final class OwnContributionProcessorsTest extends TestCase
         $this->contributorUser = new User();
         $this->project = (new IndustryProject())->setOwner($this->owner);
         $this->project->enrolOwner();
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->assignId($this->project);
         $projectRepository->method('find')->willReturn($this->project);
         $this->contributor = $this->addMember($this->contributorUser, ParticipantRole::Member);
@@ -241,7 +242,7 @@ final class OwnContributionProcessorsTest extends TestCase
         self::assertFalse($mapper->contributionToResource($contribution->setIsAutoDetected(true), $this->contributorUser)->editableByViewer);
 
         $contribution->setIsAutoDetected(false);
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         self::assertFalse($mapper->contributionToResource($contribution, $this->contributorUser)->editableByViewer);
     }
 

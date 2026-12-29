@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Service\Industry\Project\DistributionResult;
@@ -98,7 +99,7 @@ final class ProjectPriceAlertReaderTest extends TestCase
         $this->comparison->expects(self::never())->method('compareAt');
         $reader = new ProjectPriceAlertReader($distribution, $this->comparison, new UnsoldProductsOfProject(), new MockClock('2026-11-11 08:00:00'));
 
-        self::assertNull($reader->of($this->projectWithSoldUnits(10, 0)->setStatus(ProjectStatus::Completed)));
+        self::assertNull($reader->of($this->projectWithSoldUnits(10, 0)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed))));
     }
 
     public function testUnknownJitaPriceRaisesNoAlertInsteadOfAssumingZero(): void

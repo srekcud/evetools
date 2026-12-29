@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Repository;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectCourierContract;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectCourierContractRepository;
@@ -65,7 +66,7 @@ final class IndustryProjectCourierContractRepositoryTest extends IntegrationTest
         $owner = $this->createUser();
         $watched = $this->createProject($owner, 'Ishtar batch');
         $notified = $this->createProject($owner, 'Hecate batch');
-        $completed = $this->createProject($owner, 'Deimos batch')->setStatus(ProjectStatus::Completed);
+        $completed = $this->createProject($owner, 'Deimos batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->linkContract($watched);
         $this->linkContract($notified)->markFailureNotified(new \DateTimeImmutable('2026-11-06T10:00:00+00:00'));
         $this->linkContract($completed);
@@ -81,7 +82,7 @@ final class IndustryProjectCourierContractRepositoryTest extends IntegrationTest
 
     private function createProject(User $owner, string $name): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->setName($name)->setStatus(ProjectStatus::InProgress);
+        $project = (new IndustryProject())->setOwner($owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->em->persist($project);
 
         return $project;

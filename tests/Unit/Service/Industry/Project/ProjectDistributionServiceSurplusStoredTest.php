@@ -10,6 +10,7 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectLifecycle;
 use App\Entity\ProjectSaleSettings;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
@@ -45,7 +46,7 @@ final class ProjectDistributionServiceSurplusStoredTest extends TestCase
     protected function setUp(): void
     {
         $this->storer = new User();
-        $this->project = (new IndustryProject())->setOwner($this->storer)->setName('Hammerhead batch')->setStatus(ProjectStatus::Selling)->changeSaleSettings(ProjectSaleSettings::unset()->withFees(2.0, 3.0));
+        $this->project = (new IndustryProject())->setOwner($this->storer)->setName('Hammerhead batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling))->changeSaleSettings(ProjectSaleSettings::unset()->withFees(2.0, 3.0));
         $character = $this->createStub(Character::class);
         $character->method('getName')->willReturn('Ursula Kane');
         $user = $this->createStub(User::class);

@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\Character;
 use App\Entity\IndustryProject;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Service\Industry\Project\IndustryProjectService;
@@ -53,7 +54,7 @@ final class ProjectInventionInventorChoiceTest extends TestCase
     #[DataProvider('statusesOfAProjectInProgressProvider')]
     public function testBomOfAProjectThatHasLeftTheDraftRefusesToDropWorkedLines(ProjectStatus $status): void
     {
-        $project = (new IndustryProject())->setOwner($this->actor)->setStatus($status);
+        $project = (new IndustryProject())->setOwner($this->actor)->changeLifecycle(ProjectLifecycle::reaching($status));
         $this->projectService->expects(self::once())->method('buildBom')->with($project, $this->actor, true);
 
         $this->choice()->change($project, $this->actor, self::INVENTOR_ID);

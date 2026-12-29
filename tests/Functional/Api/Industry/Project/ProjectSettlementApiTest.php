@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Api\Industry\Project;
 use App\Entity\CachedWalletJournalEntry;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectTransferReceipt;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Enum\SaleChannel;
@@ -305,7 +306,7 @@ final class ProjectSettlementApiTest extends WebTestCase
     #[Group('issue-1218')]
     public function testCompletedProjectCockpitLeadsToTheTransfersUntilTheRecipientTicksThemThenToTheRecap(): void
     {
-        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
 
         $this->actAs($this->member);

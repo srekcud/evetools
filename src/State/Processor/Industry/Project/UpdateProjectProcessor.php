@@ -40,18 +40,6 @@ use Symfony\Component\Uid\Uuid;
  */
 class UpdateProjectProcessor implements ProcessorInterface
 {
-    private const array VALID_TRANSITIONS = [
-        'draft' => ['published', 'in_progress'],
-        'published' => ['in_progress'],
-        'in_progress' => ['selling'],
-        'selling' => ['completed'],
-    ];
-
-    private const array PERSONAL_USE_VALID_TRANSITIONS = [
-        ...self::VALID_TRANSITIONS,
-        'in_progress' => ['completed'],
-    ];
-
     public function __construct(
         private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryProjectRepository $projectRepository,
@@ -142,24 +130,23 @@ class UpdateProjectProcessor implements ProcessorInterface
             }
 
             $currentStatus = $project->getStatus()->value;
-            $transitions = $project->isPersonalUse() ? self::PERSONAL_USE_VALID_TRANSITIONS : self::VALID_TRANSITIONS;
-            $allowedTargets = $transitions[$currentStatus] ?? [];
+            $newStatus = ProjectStatus::tryFrom($data->status);
 
-            if (!in_array($data->status, $allowedTargets, true)) {
-                throw new BadRequestHttpException(
-                    sprintf('Cannot transition from "%s" to "%s"', $currentStatus, $data->status),
-                );
+            if (null === $newStatus) {
+                throw new BadRequestHttpException(sprintf('Cannot transition from "%s" to "%s"', $currentStatus, $data->status));
             }
 
-            $newStatus = ProjectStatus::from($data->status);
-            $project->setStatus($newStatus);
+            try {
+                $project->advanceTo($newStatus, new \DateTimeImmutable());
+            } catch (\DomainException $refusal) {
+                throw new BadRequestHttpException($refusal->getMessage(), $refusal);
+            }
 
             if ($newStatus === ProjectStatus::InProgress) {
                 $this->launchPrices->freeze($project);
             }
 
             if ($newStatus === ProjectStatus::Completed) {
-                $project->setCompletedAt(new \DateTimeImmutable());
                 $this->lineReservations->releaseAllOfProject($project);
                 $this->characterActiveProject->clearForProject($project);
             }

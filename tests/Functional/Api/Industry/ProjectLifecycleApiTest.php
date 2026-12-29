@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Api\Industry;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectLifecycle;
 use App\Enum\ContributionStatus;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -75,7 +76,7 @@ final class ProjectLifecycleApiTest extends WebTestCase
     #[DataProvider('statusChangesOfADraftProject')]
     public function testOwnerChangesTheStatusOfADraftProject(string $target, int $expectedStatusCode, string $expectedStatusOrDetail): void
     {
-        $this->hecateBatch->setStatus(ProjectStatus::Draft);
+        $this->hecateBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->em->flush();
 
         $this->actAs($this->owner);
@@ -96,7 +97,7 @@ final class ProjectLifecycleApiTest extends WebTestCase
     #[Group('issue-445')]
     public function testOwnerCannotChangeTheBlacklistOfAProjectThatIsNotADraft(): void
     {
-        $this->hecateBatch->setStatus(ProjectStatus::Published);
+        $this->hecateBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published));
         $this->hecateBatch->changeProductionSettings($this->hecateBatch->getProductionSettings()->withBlacklistGroupIds([334]));
         $this->em->flush();
 
@@ -111,7 +112,7 @@ final class ProjectLifecycleApiTest extends WebTestCase
 
     public function testSameCorporationJoinsByCodeAcceptedAndOtherCorporationPendingOnceTheOwnerOpensTheProject(): void
     {
-        $this->ishtarBatch->setStatus(ProjectStatus::Published);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published));
         $this->em->flush();
         $code = $this->ishtarBatch->getShortLinkCode();
 
@@ -133,7 +134,7 @@ final class ProjectLifecycleApiTest extends WebTestCase
 
     public function testJoiningAPrivateProjectByItsCodeIsNotFound(): void
     {
-        $this->ishtarBatch->setStatus(ProjectStatus::Published);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published));
         $this->em->flush();
 
         $this->actAs($this->ownerCorpmate);
@@ -145,7 +146,7 @@ final class ProjectLifecycleApiTest extends WebTestCase
 
     public function testOwnerClosingTheProjectAgainKeepsItsParticipantsButHidesItFromDiscoveryAndFromTheCode(): void
     {
-        $this->ishtarBatch->setStatus(ProjectStatus::Published)->setPrivate(false);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published))->setPrivate(false);
         $this->em->flush();
         $code = $this->ishtarBatch->getShortLinkCode();
         $newcomer = $this->persistPilot('Fenn Orr', self::FRESH_PILOT_CORPORATION_ID);
@@ -198,7 +199,7 @@ final class ProjectLifecycleApiTest extends WebTestCase
 
     public function testOwnerDeletesACompletedProject(): void
     {
-        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
         $projectId = $this->ishtarBatch->getId();
         $this->em->clear();
@@ -212,7 +213,7 @@ final class ProjectLifecycleApiTest extends WebTestCase
 
     public function testAcceptedMemberCannotDeleteACompletedProject(): void
     {
-        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
 
         $this->actAs($this->member);
@@ -225,7 +226,7 @@ final class ProjectLifecycleApiTest extends WebTestCase
 
     public function testOwnerDeletesADraftProjectWithoutContributionNorSale(): void
     {
-        $draft = $this->persistProject('Empty draft')->setStatus(ProjectStatus::Draft);
+        $draft = $this->persistProject('Empty draft')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->addMembership($draft, $this->owner, ParticipantRole::Owner, ParticipantStatus::Accepted);
         $this->em->flush();
         $draftUri = $this->projectUri($draft);

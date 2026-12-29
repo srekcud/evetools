@@ -78,7 +78,7 @@ final class DemoIndustry
         }
         $this->deriveContributions($project);
         $this->sell($project, $world->character(0), self::T2_PRODUCT_TYPE_ID, 3, '-1 day');
-        $project->setStatus(ProjectStatus::InProgress);
+        $project->advanceTo(ProjectStatus::InProgress, new \DateTimeImmutable());
         $this->entityManager->flush();
     }
 
@@ -96,8 +96,9 @@ final class DemoIndustry
         $this->deriveContributions($project);
         $this->sell($project, $world->character(1), self::COMPLETED_PRODUCT_TYPE_ID, 60, '-11 days');
         $this->sell($project, $world->character(1), self::COMPLETED_PRODUCT_TYPE_ID, 40, '-10 days');
-        $project->setStatus(ProjectStatus::Completed);
-        $project->setCompletedAt(new \DateTimeImmutable('-10 days'));
+        $project->advanceTo(ProjectStatus::InProgress, new \DateTimeImmutable());
+        $project->advanceTo(ProjectStatus::Selling, new \DateTimeImmutable());
+        $project->advanceTo(ProjectStatus::Completed, new \DateTimeImmutable('-10 days'));
         $this->entityManager->flush();
     }
 
@@ -121,7 +122,7 @@ final class DemoIndustry
             $this->buy($line, $contributors[$index % \count($contributors)], max(1, intdiv($line->getRequiredQuantity() * 3, 4)));
         }
         $this->deriveContributions($project);
-        $project->setStatus(ProjectStatus::InProgress);
+        $project->advanceTo(ProjectStatus::InProgress, new \DateTimeImmutable());
         $this->entityManager->flush();
     }
 

@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryStructureConfig;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\CachedAssetRepository;
@@ -54,7 +55,7 @@ final class IntermediateStockProposerByStationTest extends TestCase
         $this->stageCorporationAssets();
         $this->connectDirector();
         $this->owner = $this->userInTheCorporation();
-        $this->project = (new IndustryProject())->setOwner($this->owner)->setStatus(ProjectStatus::Draft);
+        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
 
         $assetRepository = $this->createStub(CachedAssetRepository::class);
         $assetRepository->method('hasPersonalAssetsOf')->willReturn(true);

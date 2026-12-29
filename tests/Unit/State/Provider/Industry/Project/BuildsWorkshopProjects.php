@@ -11,6 +11,7 @@ use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -29,7 +30,7 @@ trait BuildsWorkshopProjects
 
     private function workshopProject(?string $name, ProjectStatus $status, User $owner): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->setName($name)->setStatus($status);
+        $project = (new IndustryProject())->setOwner($owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::v4());
 
         return $project;

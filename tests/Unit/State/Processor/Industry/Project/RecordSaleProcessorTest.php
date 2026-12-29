@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Post;
 use App\ApiResource\Industry\Project\ProjectSaleResource;
 use App\ApiResource\Input\Industry\Project\RecordSaleInput;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectLifecycle;
 use App\Enum\ProjectStatus;
 use App\Enum\SaleChannel;
 use App\Service\Account\AuthenticatedUser;
@@ -77,7 +78,7 @@ class RecordSaleProcessorTest extends TestCase
     public function testAdminCannotRecordASaleOnACompletedProject(): void
     {
         $this->security->method('getUser')->willReturn($this->userWithProfile(self::ACCEPTED_ADMIN));
-        $this->sabreBatch->setStatus(ProjectStatus::Completed);
+        $this->sabreBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         $this->entityManager->expects($this->never())->method('flush');
         $this->hub->expects($this->never())->method('publish');
@@ -91,7 +92,7 @@ class RecordSaleProcessorTest extends TestCase
     public function testAdminRecordsASaleOnASellingProject(): void
     {
         $this->security->method('getUser')->willReturn($this->userWithProfile(self::ACCEPTED_ADMIN));
-        $this->sabreBatch->setStatus(ProjectStatus::Selling);
+        $this->sabreBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
 
         $this->entityManager->expects($this->once())->method('flush');
 
@@ -313,7 +314,7 @@ class RecordSaleProcessorTest extends TestCase
     public function testMemberRecordingOnACompletedProjectIsStillRefused(): void
     {
         $this->security->method('getUser')->willReturn($this->withCharacters($this->userWithProfile(self::ACCEPTED_MEMBER), $this->mMain));
-        $this->sabreBatch->setStatus(ProjectStatus::Completed);
+        $this->sabreBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         $outcome = $this->outcomeOf(fn () => $this->recordOrcaSale($this->sabreBatch->getId()));
 
@@ -326,7 +327,7 @@ class RecordSaleProcessorTest extends TestCase
         $this->security->method('getUser')->willReturn($this->withCharacters($this->userWithProfile(self::OWNER), $this->oMain, $this->oAlt));
 
         $outcome = $this->outcomeOf(function (): ProjectSaleResource {
-            $this->sabreBatch->setStatus(ProjectStatus::Completed);
+            $this->sabreBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
             return $this->processor->process($this->baseSabreSaleInput(['sellerCharacterId' => self::A_MAIN_EVE_CHARACTER_ID]), new Post(), [
                 'projectId' => $this->sabreBatch->getId()->toRfc4122(),
@@ -379,7 +380,7 @@ class RecordSaleProcessorTest extends TestCase
 
     private function recordBaseSabreSale(array $changes): ProjectSaleResource
     {
-        $this->sabreBatch->setStatus(ProjectStatus::Selling);
+        $this->sabreBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
 
         return $this->processor->process($this->baseSabreSaleInput($changes), new Post(), [
             'projectId' => $this->sabreBatch->getId()->toRfc4122(),
@@ -399,7 +400,7 @@ class RecordSaleProcessorTest extends TestCase
 
     private function recordIshtarSale(array $changes): ProjectSaleResource
     {
-        $this->sabreBatch->setStatus(ProjectStatus::Selling);
+        $this->sabreBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
 
         $input = new RecordSaleInput();
         $fields = array_merge(['typeId' => 0, 'typeName' => 'Ishtar', 'quantity' => 5, 'unitPrice' => 1200000.0], $changes);

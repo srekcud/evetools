@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\CachedAssetRepository;
@@ -47,7 +48,7 @@ final class IntermediateStockProposerPersonalStockContainersTest extends TestCas
         $this->stageCorporationAssets();
         $this->connectDirector();
         $this->owner = $this->userInTheCorporation();
-        $this->project = (new IndustryProject())->setOwner($this->owner)->setStatus(ProjectStatus::Draft);
+        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->officeAtJita = $this->cacheOffice(self::STATION_JITA, 'Jita IV', 'Jita');
         $this->hangarQuantities = [self::HYDROGEN_FUEL_BLOCK => self::HANGAR_HYDROGEN_FUEL_BLOCK];
 

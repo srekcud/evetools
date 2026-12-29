@@ -10,6 +10,7 @@ use App\ApiResource\Input\Industry\Project\RecordSaleFromWalletTransactionInput;
 use App\ApiResource\Input\Industry\Project\RecordSalesFromWalletTransactionsInput;
 use App\Entity\CachedWalletTransaction;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Event\GroupProjectEventPublished;
@@ -226,7 +227,7 @@ final class RecordSalesFromWalletTransactionsProcessorTest extends TestCase
     public function testACompletedProjectRefusesTheWholeRequest(): void
     {
         $this->actAsTheOwner();
-        $this->sabreBatch->setStatus(ProjectStatus::Completed);
+        $this->sabreBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         $outcome = $this->outcomeOf(fn () => $this->recordBatch([[$this->t1, null], [$this->t7, null]]));
 

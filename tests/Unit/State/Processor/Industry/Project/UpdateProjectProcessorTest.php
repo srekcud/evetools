@@ -6,6 +6,7 @@ namespace App\Tests\Unit\State\Processor\Industry\Project;
 
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Validator\Exception\ValidationException;
+use App\Entity\ProjectLifecycle;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\CharacterActiveProject;
 use App\Service\Industry\Project\LineReservationService;
@@ -145,7 +146,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-50')]
     public function testOwnerCannotChangeTheSellStructureOfACompletedProject(): void
     {
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->project->changeSaleSettings($this->project->getSaleSettings()->sellingAt(60003760, 'Jita 4-4'));
         $this->owner->method('getMarketStructures')->willReturn([['id' => 1042000000001, 'name' => 'Keepstar A']]);
         $this->entityManager->expects($this->never())->method('flush');
@@ -164,7 +165,7 @@ class UpdateProjectProcessorTest extends TestCase
 
     public function testOwnerCannotChangeTheSalesTaxOfACompletedProject(): void
     {
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $input = new UpdateProjectInput();
         $input->salesTaxPercent = 2.0;
 
@@ -175,7 +176,7 @@ class UpdateProjectProcessorTest extends TestCase
 
     public function testOwnerCannotChangeTheBrokerFeeOfACompletedProject(): void
     {
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $input = new UpdateProjectInput();
         $input->brokerFeePercent = 1.5;
 
@@ -186,7 +187,7 @@ class UpdateProjectProcessorTest extends TestCase
 
     public function testOwnerCanRenameACompletedProject(): void
     {
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $input = new UpdateProjectInput();
         $input->name = 'Rorqual batch';
 
@@ -203,7 +204,7 @@ class UpdateProjectProcessorTest extends TestCase
 
     public function testOwnerCanChangeTheSalesTaxOfASellingProject(): void
     {
-        $this->project->setStatus(ProjectStatus::Selling);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $input = new UpdateProjectInput();
         $input->salesTaxPercent = 2.0;
 
@@ -218,7 +219,7 @@ class UpdateProjectProcessorTest extends TestCase
 
     public function testOwnerCanChangeTheSalesTaxOfASellingProjectInTheSameUpdateThatCompletesIt(): void
     {
-        $this->project->setStatus(ProjectStatus::Selling);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $input = new UpdateProjectInput();
         $input->status = 'completed';
         $input->salesTaxPercent = 2.0;
@@ -466,7 +467,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-321')]
     public function testChangingTheSalesTaxPublishesFeesUpdatedWithTheNewAndThePreviousFees(): void
     {
-        $this->project->setStatus(ProjectStatus::Selling);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $input = new UpdateProjectInput();
         $input->salesTaxPercent = 2.0;
         $payloads = $this->capturePublishedPayloads();
@@ -495,7 +496,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-168')]
     public function testStatusChangeIsPublishedWithTheOldAndTheNewStatus(): void
     {
-        $this->project->setStatus(ProjectStatus::Published);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published));
         $input = new UpdateProjectInput();
         $input->status = 'in_progress';
         $payloads = $this->capturePublishedPayloads();
@@ -511,7 +512,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-1006')]
     public function testPublishedProjectStartingFreezesTheLaunchPrices(): void
     {
-        $this->project->setStatus(ProjectStatus::Published);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published));
         $input = new UpdateProjectInput();
         $input->status = 'in_progress';
         $this->launchPrices->expects($this->once())->method('freeze')->with($this->project);
@@ -532,7 +533,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-1006')]
     public function testMovingToSellingDoesNotFreezeTheLaunchPricesAgain(): void
     {
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $input = new UpdateProjectInput();
         $input->status = 'selling';
         $this->launchPrices->expects($this->never())->method('freeze');
@@ -553,7 +554,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-168')]
     public function testUpdateThatDoesNotChangeTheStatusPublishesNothing(): void
     {
-        $this->project->setStatus(ProjectStatus::Selling);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $input = new UpdateProjectInput();
         $input->name = 'Rorqual batch';
         $this->hub->expects($this->never())->method('publish');
@@ -564,7 +565,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-168')]
     public function testStatusCannotSkipAStepAndNothingIsChangedNorPublished(): void
     {
-        $this->project->setStatus(ProjectStatus::Published);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published));
         $input = new UpdateProjectInput();
         $input->status = 'selling';
         $this->entityManager->expects($this->never())->method('flush');
@@ -585,7 +586,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-362')]
     public function testDraftProjectCanBePublishedAndTheChangeIsPublishedWithTheOldAndTheNewStatus(): void
     {
-        $this->project->setStatus(ProjectStatus::Draft);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $input = new UpdateProjectInput();
         $input->status = 'published';
         $payloads = $this->capturePublishedPayloads();
@@ -601,7 +602,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-362')]
     public function testDraftProjectCanStartDirectlyInProgress(): void
     {
-        $this->project->setStatus(ProjectStatus::Draft);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $input = new UpdateProjectInput();
         $input->status = 'in_progress';
 
@@ -615,7 +616,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-362')]
     public function testDraftProjectCannotJumpToSellingAndNothingIsChangedNorPublished(): void
     {
-        $this->project->setStatus(ProjectStatus::Draft);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $input = new UpdateProjectInput();
         $input->status = 'selling';
         $this->entityManager->expects($this->never())->method('flush');
@@ -636,7 +637,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-1249')]
     public function testCompletingAProjectClearsTheCharactersDedicatedToIt(): void
     {
-        $this->project->setStatus(ProjectStatus::Selling);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $input = new UpdateProjectInput();
         $input->status = 'completed';
         $this->characterActiveProject->expects($this->once())->method('clearForProject')->with($this->project);
@@ -647,7 +648,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-1249')]
     public function testAnotherStatusChangeKeepsTheCharactersDedicatedToTheProject(): void
     {
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $input = new UpdateProjectInput();
         $input->status = 'selling';
         $this->characterActiveProject->expects($this->never())->method('clearForProject');
@@ -668,7 +669,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-362')]
     public function testSellingProjectCompletesWithTheCompletionDateAndCompletedProjectCannotBeReopened(): void
     {
-        $this->project->setStatus(ProjectStatus::Selling);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $completion = new UpdateProjectInput();
         $completion->status = 'completed';
 
@@ -694,7 +695,7 @@ class UpdateProjectProcessorTest extends TestCase
     public function testPersonalUseProjectInProgressCompletesWithTheCompletionDate(): void
     {
         $this->project->setPersonalUse(true);
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $input = new UpdateProjectInput();
         $input->status = 'completed';
         $payloads = $this->capturePublishedPayloads();
@@ -711,7 +712,7 @@ class UpdateProjectProcessorTest extends TestCase
     public function testPersonalUseProjectInProgressCannotMoveToSellingAndNothingIsChangedNorPublished(): void
     {
         $this->project->setPersonalUse(true);
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $input = new UpdateProjectInput();
         $input->status = 'selling';
         $this->entityManager->expects($this->never())->method('flush');
@@ -733,7 +734,7 @@ class UpdateProjectProcessorTest extends TestCase
     public function testPersonalUseProjectAlreadySellingStillCompletes(): void
     {
         $this->project->setPersonalUse(true);
-        $this->project->setStatus(ProjectStatus::Selling);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $input = new UpdateProjectInput();
         $input->status = 'completed';
 
@@ -746,7 +747,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-1210')]
     public function testProjectWithoutPersonalUseCannotCompleteDirectlyFromInProgress(): void
     {
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $input = new UpdateProjectInput();
         $input->status = 'completed';
 
@@ -762,6 +763,83 @@ class UpdateProjectProcessorTest extends TestCase
         self::assertSame(ProjectStatus::InProgress, $this->project->getStatus());
     }
 
+    #[Group('issue-1934')]
+    public function testAnUnknownStatusIsABadRequestWithTheCurrentStatusAndNothingIsChangedNorPublished(): void
+    {
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
+        $input = new UpdateProjectInput();
+        $input->status = 'foo';
+        $this->entityManager->expects($this->never())->method('flush');
+        $this->hub->expects($this->never())->method('publish');
+
+        $refusal = null;
+        try {
+            $this->update($input);
+        } catch (BadRequestHttpException $exception) {
+            $refusal = $exception;
+        }
+
+        self::assertInstanceOf(BadRequestHttpException::class, $refusal);
+        self::assertSame('Cannot transition from "draft" to "foo"', $refusal->getMessage());
+        self::assertSame(ProjectStatus::Draft, $this->project->getStatus());
+    }
+
+    #[Group('issue-1934')]
+    public function testPersonalUseCompletionFromInProgressStampsTheMomentOfTheUpdate(): void
+    {
+        $this->project->setPersonalUse(true);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $input = new UpdateProjectInput();
+        $input->status = 'completed';
+        $before = time();
+
+        $this->update($input);
+
+        self::assertEqualsWithDelta($before, $this->project->getCompletedAt()?->getTimestamp(), 60);
+    }
+
+    #[Group('issue-1934')]
+    public function testARefusedStatusKeepsTheCompletionDateOfACompletedProject(): void
+    {
+        $completedAt = new \DateTimeImmutable('2026-11-21T14:00:00+00:00');
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed, $completedAt));
+        $input = new UpdateProjectInput();
+        $input->status = 'selling';
+        $this->entityManager->expects($this->never())->method('flush');
+        $this->hub->expects($this->never())->method('publish');
+
+        $refusal = null;
+        try {
+            $this->update($input);
+        } catch (BadRequestHttpException $exception) {
+            $refusal = $exception;
+        }
+
+        self::assertInstanceOf(BadRequestHttpException::class, $refusal);
+        self::assertSame('Cannot transition from "completed" to "selling"', $refusal->getMessage());
+        self::assertSame(ProjectStatus::Completed, $this->project->getStatus());
+        self::assertSame($completedAt, $this->project->getCompletedAt());
+    }
+
+    #[Group('issue-1934')]
+    public function testARefusedStatusOfASellingProjectLeavesNoCompletionDate(): void
+    {
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
+        $input = new UpdateProjectInput();
+        $input->status = 'in_progress';
+
+        $refusal = null;
+        try {
+            $this->update($input);
+        } catch (BadRequestHttpException $exception) {
+            $refusal = $exception;
+        }
+
+        self::assertInstanceOf(BadRequestHttpException::class, $refusal);
+        self::assertSame(ProjectStatus::Selling, $this->project->getStatus());
+        self::assertNull($this->project->getCompletedAt());
+    }
+
     public static function everyProjectStatus(): iterable
     {
         foreach (ProjectStatus::cases() as $status) {
@@ -773,7 +851,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[DataProvider('everyProjectStatus')]
     public function testPrivateFlagIsModifiableInEveryStatusAndNothingElseChanges(ProjectStatus $status): void
     {
-        $this->project->setStatus($status)->setPrivate(true);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching($status))->setPrivate(true);
         $input = new UpdateProjectInput();
         $input->private = false;
         $payloads = $this->capturePublishedPayloads();
@@ -839,7 +917,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-445')]
     public function testOwnerChangesTheBlacklistOfADraftProjectAndTheBomIsRebuiltWithTheNewBlacklist(): void
     {
-        $this->project->setStatus(ProjectStatus::Draft);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $input = new UpdateProjectInput();
         $input->blacklistCategoryKeys = ['fuel_blocks'];
         $input->blacklistGroupIds = [999];
@@ -879,7 +957,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-445')]
     public function testTheBlacklistOfAProjectThatIsNotADraftIsRefusedAndNothingIsChanged(ProjectStatus $status): void
     {
-        $this->project->setStatus($status);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching($status));
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistGroupIds([334]));
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([34]));
         $input = new UpdateProjectInput();
@@ -963,7 +1041,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-1540')]
     public function testBlacklistTypesSentInAnotherOrderWithDuplicatesDoNotRebuildTheBomNorWriteAnything(): void
     {
-        $this->project->setStatus(ProjectStatus::Draft);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([20, 10]));
         $input = new UpdateProjectInput();
         $input->blacklistTypeIds = [10, 20, 10];
@@ -979,7 +1057,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-1540')]
     public function testBlacklistTypesMissingOneTypeOfTheProjectAreWrittenAndRebuildTheBomOnce(): void
     {
-        $this->project->setStatus(ProjectStatus::Draft);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([20]));
         $input = new UpdateProjectInput();
         $input->blacklistTypeIds = [10, 20];
@@ -994,7 +1072,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-1540')]
     public function testBlacklistGroupsResolvingToThoseOfTheProjectInAnotherOrderDoNotRebuildTheBom(): void
     {
-        $this->project->setStatus(ProjectStatus::Draft);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistGroupIds([1136, 999]));
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([34]));
         $input = new UpdateProjectInput();
@@ -1011,7 +1089,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-1540')]
     public function testBlacklistTypesIdenticalToThoseOfACompletedProjectAreStillRefusedWithABadRequest(): void
     {
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([34]));
         $input = new UpdateProjectInput();
         $input->blacklistTypeIds = [34];
@@ -1050,7 +1128,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-806')]
     public function testOwnerExcludesTheInventionOfADraftProjectAndTheBomIsRebuiltWithTheExclusion(): void
     {
-        $this->project->setStatus(ProjectStatus::Draft);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $input = new UpdateProjectInput();
         $input->excludesInvention = true;
 
@@ -1090,7 +1168,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-806')]
     public function testTheInventionExclusionOfAProjectThatIsNotADraftIsRefusedAndNothingIsChanged(ProjectStatus $status): void
     {
-        $this->project->setStatus($status);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching($status));
         $input = new UpdateProjectInput();
         $input->excludesInvention = true;
 
@@ -1133,7 +1211,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-343')]
     public function testTheBlacklistTypesOfAProjectThatIsNotADraftNorCompletedAreSavedAndTheBomIsRebuiltRefusingToDropWorkedLines(ProjectStatus $status): void
     {
-        $this->project->setStatus($status);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching($status));
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistGroupIds([334]));
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([34]));
         $input = new UpdateProjectInput();
@@ -1158,7 +1236,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-343')]
     public function testTheBlacklistTypesOfADraftProjectRebuildTheBomWithoutRefusingWorkedLines(): void
     {
-        $this->project->setStatus(ProjectStatus::Draft);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $input = new UpdateProjectInput();
         $input->blacklistTypeIds = [1001];
 
@@ -1172,7 +1250,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-343')]
     public function testTheBlacklistTypesOfACompletedProjectAreRefusedAndNothingIsChanged(): void
     {
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistGroupIds([334]));
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([34]));
         $input = new UpdateProjectInput();
@@ -1195,7 +1273,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-343')]
     public function testARebuildRefusedForAWorkedLineOfAProjectInProgressIsABadRequestWithTheMessageOfTheServiceAndRestoresTheBlacklist(): void
     {
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistGroupIds([334]));
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([34]));
         $input = new UpdateProjectInput();
@@ -1219,7 +1297,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-341')]
     public function testAcceptingTheOutsideOfTheFavoriteSystemIsSavedAndTheBomIsRebuiltRefusingToDropWorkedLinesOutsideTheDraft(ProjectStatus $status, bool $refusesToDropWorkedLines): void
     {
-        $this->project->setStatus($status);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching($status));
         $input = new UpdateProjectInput();
         $input->acceptsOutsideFavoriteSystem = true;
 
@@ -1243,7 +1321,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-341')]
     public function testGoingBackToTheFavoriteSystemAndChangingTheMinimumSavingAreSavedAndRebuildTheBom(): void
     {
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withAcceptsOutsideFavoriteSystem(true));
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withMinimumOutsideSaving(500_000.0));
         $back = new UpdateProjectInput();
@@ -1264,7 +1342,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-341')]
     public function testValuesEqualToTheCurrentPolicyDoNotRebuildTheBomAndAnUpdateWithoutThePolicyKeepsIt(): void
     {
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withAcceptsOutsideFavoriteSystem(true));
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withMinimumOutsideSaving(500_000.0));
         $same = new UpdateProjectInput();
@@ -1284,7 +1362,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-341')]
     public function testThePolicyOfACompletedProjectIsRefusedAndNothingIsChanged(): void
     {
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $input = new UpdateProjectInput();
         $input->acceptsOutsideFavoriteSystem = true;
         $input->minimumOutsideSaving = 1.0;
@@ -1306,7 +1384,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-341')]
     public function testARebuildRefusedForAWorkedLineIsABadRequestWithTheMessageOfTheServiceAndRestoresThePolicy(): void
     {
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $input = new UpdateProjectInput();
         $input->acceptsOutsideFavoriteSystem = true;
         $input->minimumOutsideSaving = 1.0;
@@ -1328,7 +1406,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-1934')]
     public function testARebuildRefusedForAWorkedLineGivesTheProjectBackTheVeryProductionSettingsItHeldBefore(): void
     {
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->project->changeProductionSettings(
             ProjectProductionSettings::defaults()
                 ->withMinimumOutsideSaving(125000.0)

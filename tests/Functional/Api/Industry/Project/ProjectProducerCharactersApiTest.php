@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Api\Industry\Project;
 
 use App\Entity\Character;
+use App\Entity\ProjectLifecycle;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
@@ -84,7 +85,7 @@ final class ProjectProducerCharactersApiTest extends WebTestCase
 
     public function testCompletedProjectRefusesAChangeOfProducerCharacters(): void
     {
-        $this->hecateBatch->setStatus(ProjectStatus::Completed);
+        $this->hecateBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
 
         $this->actAs($this->owner);

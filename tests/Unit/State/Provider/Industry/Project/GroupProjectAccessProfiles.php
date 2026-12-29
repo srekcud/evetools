@@ -6,6 +6,7 @@ namespace App\Tests\Unit\State\Provider\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -85,7 +86,7 @@ trait GroupProjectAccessProfiles
         $this->sabreBatch = (new IndustryProject());
         $this->sabreBatch->setOwner($this->sabreBatchOwner);
         $this->sabreBatch->setName('Sabre batch');
-        $this->sabreBatch->setStatus(ProjectStatus::InProgress);
+        $this->sabreBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->sabreBatch, Uuid::v4());
 
         if ($withOwnerMembership) {
@@ -160,7 +161,7 @@ trait GroupProjectAccessProfiles
 
     private function onCompletedSabreBatch(User $user): User
     {
-        $this->sabreBatch->setStatus(ProjectStatus::Completed);
+        $this->sabreBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         return $user;
     }
@@ -194,7 +195,7 @@ trait GroupProjectAccessProfiles
         $cutlassBatch = (new IndustryProject());
         $cutlassBatch->setOwner($this->userOfCorporation(self::FOREIGN_CORPORATION_ID));
         $cutlassBatch->setName('Cutlass batch');
-        $cutlassBatch->setStatus(ProjectStatus::InProgress);
+        $cutlassBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($cutlassBatch, Uuid::v4());
 
         $membership = new IndustryProjectParticipant();

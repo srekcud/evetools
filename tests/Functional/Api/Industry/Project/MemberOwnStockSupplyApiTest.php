@@ -9,6 +9,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectProduct;
+use App\Entity\ProjectLifecycle;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
 use App\Enum\ParticipantRole;
@@ -46,7 +47,7 @@ final class MemberOwnStockSupplyApiTest extends WebTestCase
         ]);
 
         $this->supplyBatch = $this->persistProject('Ishtar supply batch');
-        $this->supplyBatch->setStatus(ProjectStatus::Draft)->enrolOwner();
+        $this->supplyBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft))->enrolOwner();
         $this->addMembership($this->supplyBatch, $this->member, ParticipantRole::Member, ParticipantStatus::Accepted);
         $this->supplyBatch->addItem((new IndustryProjectProduct())
             ->setTypeId(self::ISHTAR_TYPE_ID)

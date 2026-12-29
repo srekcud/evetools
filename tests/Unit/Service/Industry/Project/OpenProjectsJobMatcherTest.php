@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectRepository;
@@ -269,7 +270,7 @@ final class OpenProjectsJobMatcherTest extends TestCase
 
     private function project(string $name, ProjectStatus $status = ProjectStatus::InProgress): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner(new User())->setName($name)->setStatus($status);
+        $project = (new IndustryProject())->setOwner(new User())->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         $project->addBomItem(
             (new IndustryProjectBomLine())
                 ->setTypeId(self::TRITANIUM_TYPE_ID)

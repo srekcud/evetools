@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -66,7 +67,7 @@ final class IntermediateStockProposerTest extends TestCase
     {
         $this->owner = new User();
         $this->member = new User();
-        $this->project = (new IndustryProject())->setOwner($this->owner)->setStatus(ProjectStatus::Draft);
+        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->containerStock = new ProjectContainerStock('no_container_name');
 
         $assetRepository = $this->createStub(CachedAssetRepository::class);
@@ -281,7 +282,7 @@ final class IntermediateStockProposerTest extends TestCase
         $this->component(self::HYDROGEN_FUEL_BLOCK, 'Hydrogen Fuel Block', 100);
         $this->addAcceptedMember();
         $this->memberPersonalQuantities = [self::HYDROGEN_FUEL_BLOCK => 30];
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         $proposal = $this->proposalOf($this->member);
 
@@ -292,7 +293,7 @@ final class IntermediateStockProposerTest extends TestCase
     {
         $this->component(self::HYDROGEN_FUEL_BLOCK, 'Hydrogen Fuel Block', 100);
         $this->personalQuantities = [self::HYDROGEN_FUEL_BLOCK => 30];
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         $proposal = $this->proposalOf();
 

@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Entity\IndustryProjectBomLine;
@@ -83,7 +84,7 @@ final class UnclaimedStockLinesTest extends TestCase
         $containerFulfillment->expects(self::never())->method('of');
         $contributions = $this->createMock(IndustryProjectContributionRepository::class);
         $contributions->expects(self::never())->method('sumClaimedMaterialQuantityByLine');
-        $project = (new IndustryProject())->setOwner(new User())->setStatus(ProjectStatus::Completed);
+        $project = (new IndustryProject())->setOwner(new User())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         self::assertSame([], (new UnclaimedStockLines($containerFulfillment, $contributions))->of($project));
     }
@@ -106,7 +107,7 @@ final class UnclaimedStockLinesTest extends TestCase
         $containerFulfillment->expects(self::never())->method('of');
         $contributions = $this->createMock(IndustryProjectContributionRepository::class);
         $contributions->expects(self::never())->method('sumClaimedMaterialQuantityByLine');
-        $project = (new IndustryProject())->setOwner(new User())->setStatus(ProjectStatus::InProgress);
+        $project = (new IndustryProject())->setOwner(new User())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $project->addBomItem($this->materialLine(self::TRITANIUM_TYPE_ID, 'Tritanium', 100));
 
         self::assertSame([], (new UnclaimedStockLines($containerFulfillment, $contributions))->of($project));
@@ -116,7 +117,7 @@ final class UnclaimedStockLinesTest extends TestCase
     public function testAProjectWithAPendingOrRemovedParticipantIsStillSolo(): void
     {
         $owner = new User();
-        $project = (new IndustryProject())->setOwner($owner)->setStatus(ProjectStatus::InProgress);
+        $project = (new IndustryProject())->setOwner($owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         foreach ([ParticipantStatus::Pending, ParticipantStatus::Removed] as $status) {
             $project->addMember((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus($status));
         }
@@ -241,7 +242,7 @@ final class UnclaimedStockLinesTest extends TestCase
 
     private static function groupProject(ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner(new User())->setStatus($status);
+        $project = (new IndustryProject())->setOwner(new User())->changeLifecycle(ProjectLifecycle::reaching($status));
         $project->addMember((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
 
         return $project;

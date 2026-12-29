@@ -8,6 +8,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectProduct;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -150,8 +151,7 @@ final class ProjectReferenceReaderTest extends TestCase
     private function completedProject(int $productTypeId, string $completedAgo, ?int $rootUnits): IndustryProject
     {
         $project = (new IndustryProject())
-            ->setStatus(ProjectStatus::Completed)
-            ->setCompletedAt($this->now->modify($completedAgo));
+            ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed, $this->now->modify($completedAgo)));
         $project->addItem((new IndustryProjectProduct())->setTypeId($productTypeId)->setTypeName('Product')->setRuns(1));
         if (null !== $rootUnits) {
             $project->addBomItem($this->jobLine($productTypeId, 'manufacturing', $rootUnits, parentTypeId: null));

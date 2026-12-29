@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\State\Processor\Industry\Project;
 
 use ApiPlatform\Metadata\Post;
+use App\Entity\ProjectLifecycle;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\LineReservationService;
 use App\ApiResource\Industry\Project\ProjectContributionResource;
@@ -284,7 +285,7 @@ class SubmitContributionProcessorTest extends TestCase
 
     public function testMaterialContributionOnACompletedProjectIsABadRequestAndNoContributionIsCreated(): void
     {
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         $this->entityManager->expects($this->never())->method('persist');
         $this->entityManager->expects($this->never())->method('flush');
@@ -298,7 +299,7 @@ class SubmitContributionProcessorTest extends TestCase
     #[Group('issue-363')]
     public function testMaterialContributionOnASellingProjectIsRecordedAsPending(): void
     {
-        $this->project->setStatus(ProjectStatus::Selling);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
 
         $this->entityManager->expects($this->once())->method('persist')->willReturnCallback(
             fn (IndustryProjectContribution $contribution) => $this->assignId($contribution),

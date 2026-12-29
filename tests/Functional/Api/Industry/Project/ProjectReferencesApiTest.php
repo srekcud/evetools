@@ -11,6 +11,7 @@ use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectLifecycle;
 use App\Entity\ProjectSaleSettings;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
@@ -152,9 +153,8 @@ final class ProjectReferencesApiTest extends WebTestCase
         $project = (new IndustryProject())
             ->setOwner($owner)
             ->setName('Ishtar batch')
-            ->setStatus(ProjectStatus::Completed)
-            ->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 4.0))
-            ->setCompletedAt(new \DateTimeImmutable($completedAgo));
+            ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed, new \DateTimeImmutable($completedAgo)))
+            ->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 4.0));
         $member = (new IndustryProjectParticipant())
             ->setUser($owner)
             ->setRole(ParticipantRole::Owner)

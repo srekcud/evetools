@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Api\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -195,7 +196,7 @@ final class ProjectSetupApiTest extends WebTestCase
 
     public function testCompletedProjectIsRefusedWithABadRequestAndKeepsItsMarkets(): void
     {
-        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
 
         $this->setupAs($this->owner, $this->ishtarBatch, ['markets' => [self::MORPHITE_TYPE_ID => 'structure']]);

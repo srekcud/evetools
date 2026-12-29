@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Industry\Project;
 
+use App\Entity\ProjectLifecycle;
 use App\Service\Industry\Project\StockNettedLines;
 use App\Entity\Character;
 use App\Entity\IndustryProject;
@@ -108,7 +109,7 @@ final class ProjectChainBuilderTest extends TestCase
     {
         $owner = $this->pilot('Aria Solberg', self::ARIA_EVE_CHARACTER_ID);
         (new \ReflectionProperty(User::class, 'id'))->setValue($owner, Uuid::fromString(self::OWNER_ID));
-        $this->project = (new IndustryProject())->setOwner($owner)->setStatus(ProjectStatus::InProgress);
+        $this->project = (new IndustryProject())->setOwner($owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->ownerParticipant = $this->participant($owner, ParticipantRole::Owner, ParticipantStatus::Accepted);
         $this->uriel = $this->participant($this->pilot('Uriel Kade', self::URIEL_EVE_CHARACTER_ID), ParticipantRole::Member, ParticipantStatus::Accepted);
         $this->vesna = $this->participant($this->pilot('Vesna Moor', self::VESNA_EVE_CHARACTER_ID), ParticipantRole::Member, ParticipantStatus::Accepted);
@@ -748,7 +749,7 @@ final class ProjectChainBuilderTest extends TestCase
 
     public function testSaleNodeOfACompletedProjectIsDone(): void
     {
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         $sale = $this->node($this->chainOfHammerheads(sales: [$this->sale(3, 700_000.0), $this->sale(2, 750_000.0)]), self::SALE_NODE_ID);
 

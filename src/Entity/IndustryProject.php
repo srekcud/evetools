@@ -40,8 +40,8 @@ class IndustryProject
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?IndustryProjectTemplate $template = null;
 
-    #[ORM\Column(type: 'string', length: 20, enumType: ProjectStatus::class)]
-    private ProjectStatus $status = ProjectStatus::Draft;
+    #[ORM\Embedded(class: ProjectLifecycle::class, columnPrefix: false)]
+    private ProjectLifecycle $lifecycle;
 
     #[ORM\Embedded(class: ProjectPlanComputation::class, columnPrefix: false)]
     private ProjectPlanComputation $planComputation;
@@ -76,12 +76,6 @@ class IndustryProject
 
     #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $updatedAt = null;
-
-    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
-    private ?\DateTimeImmutable $completedAt = null;
-
-    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
-    private ?\DateTimeImmutable $surplusStoredAt = null;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
@@ -121,6 +115,7 @@ class IndustryProject
         $this->id = Uuid::v7();
         $this->createdAt = new \DateTimeImmutable();
         $this->shortLinkCode = self::generateShortLinkCode();
+        $this->lifecycle = ProjectLifecycle::draft();
         $this->planComputation = ProjectPlanComputation::ready();
         $this->saleSettings = ProjectSaleSettings::unset();
         $this->productionSettings = ProjectProductionSettings::defaults();
@@ -421,18 +416,31 @@ class IndustryProject
 
     public function getStatus(): ProjectStatus
     {
-        return $this->status;
-    }
-
-    public function setStatus(ProjectStatus $status): static
-    {
-        $this->status = $status;
-        return $this;
+        return $this->lifecycle->getStatus();
     }
 
     public function isCompleted(): bool
     {
-        return $this->status === ProjectStatus::Completed;
+        return $this->lifecycle->isCompleted();
+    }
+
+    public function getLifecycle(): ProjectLifecycle
+    {
+        return $this->lifecycle;
+    }
+
+    public function advanceTo(ProjectStatus $target, \DateTimeImmutable $at): static
+    {
+        $this->lifecycle = $this->lifecycle->moveTo($target, $this->isPersonalUse(), $at);
+
+        return $this;
+    }
+
+    public function changeLifecycle(ProjectLifecycle $lifecycle): static
+    {
+        $this->lifecycle = $lifecycle;
+
+        return $this;
     }
 
     public function isPrivate(): bool
@@ -637,18 +645,12 @@ class IndustryProject
 
     public function getCompletedAt(): ?\DateTimeImmutable
     {
-        return $this->completedAt;
-    }
-
-    public function setCompletedAt(?\DateTimeImmutable $completedAt): static
-    {
-        $this->completedAt = $completedAt;
-        return $this;
+        return $this->lifecycle->getCompletedAt();
     }
 
     public function getSurplusStoredAt(): ?\DateTimeImmutable
     {
-        return $this->surplusStoredAt;
+        return $this->lifecycle->getSurplusStoredAt();
     }
 
     public function getSurplusStoredBy(): ?User
@@ -658,8 +660,8 @@ class IndustryProject
 
     public function markSurplusStored(User $user, \DateTimeImmutable $storedAt): static
     {
+        $this->lifecycle = $this->lifecycle->storingSurplus($storedAt);
         $this->surplusStoredBy = $user;
-        $this->surplusStoredAt = $storedAt;
 
         return $this;
     }

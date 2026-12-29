@@ -9,6 +9,7 @@ use App\ApiResource\Industry\Project\IndustryProjectResource;
 use App\Entity\Character;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -67,7 +68,7 @@ class JoinProjectProcessorTest extends TestCase
         $owner = $this->createStub(User::class);
         $owner->method('getCorporationId')->willReturn(self::OWNER_CORPORATION_ID);
 
-        $this->project = (new IndustryProject())->setStatus(ProjectStatus::Published)->setPrivate(false);
+        $this->project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published))->setPrivate(false);
         $this->project->setOwner($owner);
         $this->project->setShortLinkCode(self::SHORT_LINK_CODE);
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->project, Uuid::v4());
@@ -183,7 +184,7 @@ class JoinProjectProcessorTest extends TestCase
     #[Group('issue-362')]
     public function testPrivateDraftProjectIsNotFoundByItsCodeRatherThanClosedToNewMembers(): void
     {
-        $this->project->setPrivate(true)->setStatus(ProjectStatus::Draft);
+        $this->project->setPrivate(true)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->actAs('Corp Mate', self::OWNER_CORPORATION_ID);
 
         $this->expectException(NotFoundHttpException::class);
@@ -196,7 +197,7 @@ class JoinProjectProcessorTest extends TestCase
     #[Group('issue-1174')]
     public function testDraftProjectThatIsNotPrivateIsNotOpenToNewMembersYet(): void
     {
-        $this->project->setStatus(ProjectStatus::Draft);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->actAs('Corp Mate', self::OWNER_CORPORATION_ID);
         $this->entityManager->expects($this->never())->method('flush');
 
@@ -209,7 +210,7 @@ class JoinProjectProcessorTest extends TestCase
     #[Group('issue-1174')]
     public function testSellingProjectIsNoLongerAcceptingNewMembers(): void
     {
-        $this->project->setStatus(ProjectStatus::Selling);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $this->actAs('Corp Mate', self::OWNER_CORPORATION_ID);
         $this->entityManager->expects($this->never())->method('flush');
 
@@ -222,7 +223,7 @@ class JoinProjectProcessorTest extends TestCase
     #[Group('issue-362')]
     public function testInProgressProjectThatIsNotPrivateAcceptsAMemberOfTheOwnerCorporation(): void
     {
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->actAs('Corp Mate', self::OWNER_CORPORATION_ID);
         $this->assignIdsOnFlush();
 

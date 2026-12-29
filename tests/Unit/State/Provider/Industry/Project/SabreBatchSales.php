@@ -7,6 +7,7 @@ namespace App\Tests\Unit\State\Provider\Industry\Project;
 use App\Entity\Character;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectRepository;
@@ -54,7 +55,7 @@ trait SabreBatchSales
         $this->hecateBatch = (new IndustryProject());
         $this->hecateBatch->setOwner($this->sabreBatchOwner);
         $this->hecateBatch->setName('Hecate batch');
-        $this->hecateBatch->setStatus(ProjectStatus::Selling);
+        $this->hecateBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->hecateBatch, Uuid::v4());
     }
 

@@ -11,6 +11,7 @@ use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectPurchase;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -230,7 +231,7 @@ final class DerivedContributionServiceTest extends TestCase
     public function testCompletedProjectKeepsItsContributionsWhateverTheLinksBecome(): void
     {
         $this->linkPurchase($this->tritaniumLine, self::TRITANIUM_TYPE_ID, 400, 6.5, 'esi_wallet');
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         $this->service->refreshLine($this->tritaniumLine);
 

@@ -9,6 +9,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryStructureConfig;
 use App\Entity\IndustryUserSettings;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Message\ComputeProjectPlan;
@@ -366,7 +367,7 @@ final class ProjectPlanComputationApiTest extends WebTestCase
 
     private function makeDraft(): void
     {
-        $this->ishtarBatch->setStatus(ProjectStatus::Draft);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->em->flush();
     }
 

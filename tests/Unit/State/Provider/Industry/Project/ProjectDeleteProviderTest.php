@@ -11,6 +11,7 @@ use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -68,7 +69,7 @@ class ProjectDeleteProviderTest extends TestCase
 
     public function testOwnerCanDeleteAnInProgressProjectWithAnApprovedContribution(): void
     {
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->addContribution(ContributionStatus::Approved, 800);
 
         $resource = $this->provideFor($this->owner);
@@ -78,7 +79,7 @@ class ProjectDeleteProviderTest extends TestCase
 
     public function testOwnerCanDeleteAnInProgressProjectWhoseContributionsArePendingOrRejected(): void
     {
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->addContribution(ContributionStatus::Pending, 450);
         $this->addContribution(ContributionStatus::Rejected, 300);
 
@@ -89,7 +90,7 @@ class ProjectDeleteProviderTest extends TestCase
 
     public function testOwnerCanDeleteASellingProjectWithASale(): void
     {
-        $this->project->setStatus(ProjectStatus::Selling);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $this->addSale();
 
         $resource = $this->provideFor($this->owner);
@@ -99,7 +100,7 @@ class ProjectDeleteProviderTest extends TestCase
 
     public function testOwnerCanDeleteACompletedProjectWithAnApprovedContributionAndASale(): void
     {
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->addContribution(ContributionStatus::Approved, 800);
         $this->addSale();
 
@@ -110,7 +111,7 @@ class ProjectDeleteProviderTest extends TestCase
 
     public function testMemberCannotDeleteACompletedProject(): void
     {
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         $this->expectException(AccessDeniedHttpException::class);
 

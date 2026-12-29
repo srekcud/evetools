@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Entity\IndustryProjectBomLine;
@@ -93,7 +94,7 @@ final class UnclaimedStockGuardComponentJobTest extends TestCase
 
     private static function groupProject(ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner(new User())->setStatus($status);
+        $project = (new IndustryProject())->setOwner(new User())->changeLifecycle(ProjectLifecycle::reaching($status));
         $project->addMember((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
 
         return $project;

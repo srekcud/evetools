@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Entity;
 
 use App\Entity\IndustryProject;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
+use App\Enum\ProjectStatus;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -27,7 +29,7 @@ final class IndustryProjectSurplusStoredTest extends TestCase
         $storer = new User();
         $storedAt = new \DateTimeImmutable('2026-11-22T09:30:00+00:00');
 
-        $project = (new IndustryProject())->markSurplusStored($storer, $storedAt);
+        $project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling))->markSurplusStored($storer, $storedAt);
 
         self::assertSame($storedAt, $project->getSurplusStoredAt());
         self::assertSame($storer, $project->getSurplusStoredBy());

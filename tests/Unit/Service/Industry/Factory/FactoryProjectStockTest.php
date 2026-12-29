@@ -9,6 +9,7 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectProduct;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -209,7 +210,7 @@ final class FactoryProjectStockTest extends TestCase
 
     private function project(string $name, ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->user)->setName($name)->setStatus($status);
+        $project = (new IndustryProject())->setOwner($this->user)->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         $membership = (new IndustryProjectParticipant())->setUser($this->user)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted);
         $project->addMember($membership);
         $this->memberships[] = $membership;

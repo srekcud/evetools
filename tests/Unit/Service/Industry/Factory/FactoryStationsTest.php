@@ -10,6 +10,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryStructureConfig;
+use App\Entity\ProjectLifecycle;
 use App\Entity\Sde\MapSolarSystem;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
@@ -426,7 +427,7 @@ final class FactoryStationsTest extends TestCase
      */
     private function project(string $name, ProjectStatus $status, array $plannedIn): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->user)->setName($name)->setStatus($status);
+        $project = (new IndustryProject())->setOwner($this->user)->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         $membership = (new IndustryProjectParticipant())->setUser($this->user)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted);
         $project->addMember($membership);
         foreach ($plannedIn as $index => $config) {

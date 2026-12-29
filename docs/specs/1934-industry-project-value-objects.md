@@ -84,3 +84,52 @@ Les tests qui appellent un setter supprimé (`setBrokerFeePercent`, `setSalesTax
 ## Termes du glossaire ajoutés
 
 **Réglages de vente**, **Réglages de production**, **Calcul du plan** (définitions dans `docs/glossary.md`).
+
+# Lot 2 : cycle de vie du projet (`ProjectLifecycle`)
+
+Mode nuit, décisions D6 à D9 tranchées sur la recommandation. Le lot 1 (PR #1993) est fusionné ; ce lot extrait le **cycle de vie** et laisse l'identité et l'usage (`name`, `notes`, `private`, `personalUse`) au lot suivant.
+
+## Périmètre
+
+Embeddable immuable `ProjectLifecycle` (`final`, constructeur privé, propriétés non `readonly`, `columnPrefix: false`) sur les colonnes existantes `status`, `completed_at`, `surplus_stored_at`. **Aucune migration** (`doctrine:schema:validate` sans écart). `surplusStoredBy` reste sur l'entité (association). Les DQL passent aux chemins embarqués (`p.lifecycle.status`, `p.lifecycle.completedAt`) : `IndustryProjectRepository`, `IndustryProjectParticipantRepository`, `IndustryProjectCourierContractRepository` et tout autre repository trouvé par les tests d'intégration.
+
+## Règles
+
+7. **Transitions** (glossaire « Cycle de vie », déplacées de `UpdateProjectProcessor::VALID_TRANSITIONS`) : `draft` → `published` ou `in_progress` ; `published` → `in_progress` ; `in_progress` → `selling` ; `selling` → `completed` ; usage personnel : `in_progress` → `completed` à la place de `in_progress` → `selling` (pas de phase Vendre, #1210 ; `selling` → `completed` reste permis). `startSelling()` est le chemin hors usage personnel ; `moveTo` applique la table complète. Toute autre transition : `\DomainException` `Cannot transition from "<de>" to "<vers>"`.
+8. **Méthodes d'intention du VO** : `draft()`, `publish()`, `start()`, `startSelling()`, `complete(\DateTimeImmutable $at, bool $personalUse)` (pose `completedAt`), `moveTo(ProjectStatus $target, bool $personalUse, \DateTimeImmutable $at)` (même table, `draft` jamais cible), `reaching(ProjectStatus $status, ?\DateTimeImmutable $completedAt = null)` (restaure un état connu sans rejouer les transitions, pour les fixtures ; `$completedAt` refusé hors `completed`, jamais inventé).
+9. **Surplus rangé** (glossaire) : `canStoreSurplus()` vrai en `selling` et `completed` ; `storingSurplus(\DateTimeImmutable $at)` refuse (`\DomainException`) hors de ces statuts (`The surplus can be stored once the project is selling or completed`) et si déjà rangé (`The surplus is already stored`), sans annulation. `completedAt` et `surplusStoredAt` ne changent que par ces méthodes.
+10. **Entité** : getters conservés (`getStatus`, `isCompleted`, `getCompletedAt`, `getSurplusStoredAt`, `getSurplusStoredBy`) ; ajoutés `getLifecycle()`, `advanceTo(ProjectStatus $target, \DateTimeImmutable $at): static` (passe `isPersonalUse()` au VO), `changeLifecycle(ProjectLifecycle): static` (restauration d'un état connu, pour les fixtures de tests ; aucun appelant dans `src/`) ; `markSurplusStored(User, \DateTimeImmutable)` garde sa signature et délègue au VO. Supprimés : `setStatus`, `setCompletedAt`.
+11. **Appelants** : `UpdateProjectProcessor` appelle `advanceTo` (la garde `PlanComputationInProgress` et l'exécution de `freeze`/`releaseAllOfProject`/`clearForProject` restent dans le processor, message 400 inchangé, y compris pour un statut inconnu) ; `StoreSurplusProcessor` garde le contrôle `canStoreSurplus()` avant le calcul du surplus (ordre des 409 inchangé) et mappe la `\DomainException` du VO en 409 avec le même message ; `DemoIndustry` passe par `advanceTo`.
+
+## Exemples chiffrés
+
+| Entrée | Sortie |
+|---|---|
+| `draft()->start()->startSelling()->complete($t, false)` | `completed`, `completedAt` = `$t` |
+| `draft()->start()->complete($t, false)` | `DomainException` ; avec `true` : `completed` |
+| `draft()->moveTo(Selling, false, $t)`, `draft()->moveTo(Draft, …)`, `completed->moveTo(InProgress, …)` | `DomainException` `Cannot transition from "draft" to "selling"` etc. |
+| `draft()->publish()->start()` ; `draft()->start()->publish()` | `in_progress` ; `DomainException` |
+| `reaching(Selling)` ; `reaching(Completed, $t)` ; `reaching(Selling, $t)` | `selling` ; `completed` à `$t` ; `InvalidArgumentException` |
+| `draft()->storingSurplus($t)` ; `reaching(Selling)->storingSurplus($t)->storingSurplus($u)` | `DomainException` ; second appel `DomainException`, `surplusStoredAt` reste `$t` |
+| un projet existant en base (colonnes lues) | s'hydrate sans passer par les gardes (donnée ancienne : `completed` sans `completed_at`) |
+
+## Cas limites
+
+- `refresh()` réécrit l'embeddable : `StoreSurplusProcessor` relit `surplusStoredAt` après `refresh` (déjà le cas) ; jamais de VO gardé à travers un `refresh`.
+- Les index `industry_projects(status)` restent (nom de colonne inchangé).
+- `ProjectStatus::from()` d'un statut inconnu côté API reste un 400 `Cannot transition from "<courant>" to "<inconnu>"`.
+
+## Tests existants modifiés
+
+Les appels `setStatus(...)`, `setCompletedAt(...)` sur un `IndustryProject` passent à `advanceTo`/`changeLifecycle(ProjectLifecycle::reaching(...))`. Aucune assertion n'est affaiblie ni retirée ; `IndustryProjectSurplusStoredTest` et les tests de `markSurplusStored` préparent un projet `selling` (`reaching(Selling)`) car le VO exige ce statut. Les tests qui lisent `UpdateProjectProcessor::VALID_TRANSITIONS` n'existent pas (vérifié).
+
+## Hors périmètre
+
+`name`, `notes`, `private`, `personalUse`, `mineralPlan`, `template`, `owner`, `shortLinkCode`, `inventionInventor`, collections : restent sur l'entité (#1934 reste ouverte, `Part of`). Aucune suppression de réglage, colonne, route ou écran.
+
+## Décisions (nuit, lot 2)
+
+- D6. `surplusStoredBy` reste hors VO (un embeddable ne porte pas d'association) ; `markSurplusStored` coordonne les deux.
+- D7. Transitions dans le VO plutôt que dans le processor : c'est l'invariant visé par l'issue ; `PlanComputationInProgress` reste dans le processor (état d'un autre objet valeur, exception HTTP).
+- D8. `changeLifecycle` et `reaching` servent à restaurer un état connu (fixtures de tests) ; les chemins métier et la démo passent par `advanceTo`.
+- D9. Identité et usage reportés : ce lot migre déjà une centaine d'appels `setStatus` dans une cinquantaine de fichiers de tests, et le grep de `setName`/`setPrivate`/`setPersonalUse` ne distingue pas `Character::setName` ; un lot de plus.

@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\Industry\SellOrders;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -123,7 +124,7 @@ final class UserSellableProductTypesTest extends TestCase
 
     private function project(ProjectStatus $status, bool $personalUse): IndustryProject
     {
-        $project = (new IndustryProject())->setStatus($status)->setPersonalUse($personalUse);
+        $project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching($status))->setPersonalUse($personalUse);
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::v7());
 
         return $project;

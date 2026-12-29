@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -39,7 +40,7 @@ final class OwnStockSupplyGuardTest extends TestCase
     {
         $this->owner = new User();
         $this->member = new User();
-        $this->project = (new IndustryProject())->setOwner($this->owner)->setStatus(ProjectStatus::InProgress);
+        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->project->addMember((new IndustryProjectParticipant())->setUser($this->member)->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
         $this->finalProduct = $this->jobLine(self::FINAL_PRODUCT, 'Fernite Carbide', 'final', null, 10)->setFulfilledQuantity(0);
         $this->photonic = $this->jobLine(self::PHOTONIC_METAMATERIALS, 'Photonic Metamaterials', 'component', self::FINAL_PRODUCT, 10)
@@ -71,7 +72,7 @@ final class OwnStockSupplyGuardTest extends TestCase
 
     public function testSupplyIsRefusedOnceTheProjectIsSelling(): void
     {
-        $this->project->setStatus(ProjectStatus::Selling);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $guard = $this->guardOverTheStockOfTheMember();
 
         $failure = $this->failureOf(fn () => $guard->assertWithin($this->photonic, $this->member, 1));

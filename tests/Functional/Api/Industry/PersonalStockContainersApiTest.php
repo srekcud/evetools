@@ -10,6 +10,7 @@ use App\Entity\Character;
 use App\Entity\CorpAssetVisibility;
 use App\Entity\EveToken;
 use App\Entity\IndustryProject;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Service\ESI\EsiClient;
@@ -184,7 +185,7 @@ final class PersonalStockContainersApiTest extends WebTestCase
 
     public function testContainerNamedLikeAContainerOfAnOpenProjectAnswers409ProjectContainer(): void
     {
-        $this->em->persist((new IndustryProject())->setOwner($this->pilot)->setName('Ishtar run')->setStatus(ProjectStatus::InProgress)->setContainerNames(['Ishtar A']));
+        $this->em->persist((new IndustryProject())->setOwner($this->pilot)->setName('Ishtar run')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress))->setContainerNames(['Ishtar A']));
         $this->em->flush();
         $this->declareAndExpectCreated($this->pilot, self::PERSO_A_ITEM_ID);
 

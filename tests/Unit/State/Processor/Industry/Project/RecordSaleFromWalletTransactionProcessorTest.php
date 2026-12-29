@@ -9,6 +9,7 @@ use App\ApiResource\Industry\Project\ProjectSaleResource;
 use App\ApiResource\Input\Industry\Project\RecordSaleFromWalletTransactionInput;
 use App\Entity\CachedWalletTransaction;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectSaleRepository;
@@ -300,7 +301,7 @@ final class RecordSaleFromWalletTransactionProcessorTest extends TestCase
     public function testL9RecordingT7OnACompletedProjectIsRefused(): void
     {
         $this->actAsTheOwner();
-        $this->sabreBatch->setStatus(ProjectStatus::Completed);
+        $this->sabreBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         self::assertSame([self::COMPLETED_PROJECT_REFUSAL, 0, []], $this->refusalOf($this->t7));
     }
@@ -308,7 +309,7 @@ final class RecordSaleFromWalletTransactionProcessorTest extends TestCase
     public function testCompletedProjectIsRefusedBeforeTheTransactionIsLookedAt(): void
     {
         $this->actAsTheOwner();
-        $this->sabreBatch->setStatus(ProjectStatus::Completed);
+        $this->sabreBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         self::assertSame(
             [self::COMPLETED_PROJECT_REFUSAL, self::COMPLETED_PROJECT_REFUSAL],

@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Api\Industry\Project;
 
 use App\Entity\EveToken;
 use App\Entity\IndustryProjectCourierContract;
+use App\Entity\ProjectLifecycle;
 use App\Enum\ProjectStatus;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
@@ -107,7 +108,7 @@ final class ProjectCourierCostApiTest extends WebTestCase
     {
         $this->actAs($this->owner);
         $this->request('POST', $this->linkUri(), ['contractId' => self::COURIER_CONTRACT_ID]);
-        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
         $this->courierStatus = 'failed';
 

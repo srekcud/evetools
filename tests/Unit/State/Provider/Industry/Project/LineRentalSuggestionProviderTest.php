@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Get;
 use App\ApiResource\Industry\Project\LineRentalSuggestionResource;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Industry\Domain\LineRentalCategory;
@@ -52,7 +53,7 @@ final class LineRentalSuggestionProviderTest extends TestCase
         $hecateBatch = new IndustryProject();
         $hecateBatch->setOwner($this->sabreBatchOwner);
         $hecateBatch->setName('Hecate batch');
-        $hecateBatch->setStatus(ProjectStatus::InProgress);
+        $hecateBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($hecateBatch, Uuid::v4());
         $this->lineOfAnotherProject = $this->lineOf($hecateBatch, 2454, 'Hobgoblin II');
 

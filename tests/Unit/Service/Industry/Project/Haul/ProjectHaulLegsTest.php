@@ -10,6 +10,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryStructureConfig;
+use App\Entity\ProjectLifecycle;
 use App\Entity\Sde\MapSolarSystem;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
@@ -69,14 +70,14 @@ final class ProjectHaulLegsTest extends TestCase
         $character = (new Character())->setEveCharacterId(self::CHARACTER_ONE);
         (new \ReflectionProperty(Character::class, 'id'))->setValue($character, Uuid::v7());
         $this->viewer = (new User())->addCharacter($character);
-        $this->project = (new IndustryProject())->setOwner($this->viewer)->setName('Ishtar')->setStatus(ProjectStatus::InProgress);
+        $this->project = (new IndustryProject())->setOwner($this->viewer)->setName('Ishtar')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->structureA = (new IndustryStructureConfig())->setName('Azbel A')->setLocationId(self::STATION_A)->setSolarSystemId(30_000_001);
         $this->structureB = (new IndustryStructureConfig())->setName('Sotiyo B')->setLocationId(self::STATION_B)->setSolarSystemId(30_000_002);
     }
 
     public function testCompletedProjectHasNoLegNoUnreadableEntryAndNeverReadsPersonalAssets(): void
     {
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $assetRepository = $this->createMock(CachedAssetRepository::class);
         $assetRepository->expects(self::never())->method('hasPersonalAssetsOf');
         $assetRepository->expects(self::never())->method('getAggregatedQuantitiesByUser');

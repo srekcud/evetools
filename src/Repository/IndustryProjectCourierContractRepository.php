@@ -33,7 +33,7 @@ class IndustryProjectCourierContractRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('link')
             ->join('link.project', 'project')
             ->andWhere('link.failureNotifiedAt IS NULL')
-            ->andWhere('project.status != :completed')
+            ->andWhere('project.lifecycle.status != :completed')
             ->setParameter('completed', ProjectStatus::Completed)
             ->getQuery()
             ->getResult();
