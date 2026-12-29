@@ -32,6 +32,11 @@ final class EsiAdjustedPrices implements AdjustedPrices, ResetInterface
         return $this->adjustedPricesByTypeId[$typeId];
     }
 
+    public function adjustedPricesOf(array $typeIds): array
+    {
+        return [];
+    }
+
     private function readAdjustedPrice(int $typeId): ?Isk
     {
         $adjustedPrice = $this->esiCostIndexService->getAdjustedPrice($typeId);
