@@ -42,6 +42,58 @@ final class EsiRateLimitBudgetTest extends TestCase
         $this->rateLimitBudget = new EsiRateLimitBudget(new ArrayAdapter(clock: $this->clock), clock: $this->clock);
     }
 
+    public function testARateLimitedResponseWithoutAnyWaitIsKeptAsAnImmediateRetryDeadline(): void
+    {
+        $this->rateLimitBudget->record(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 429, $this->headers('assets', '150/15m', '0', '0'));
+
+        $bucket = $this->rateLimitBudget->bucketOf(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE);
+
+        $this->assertNotNull($bucket);
+        $this->assertSame($this->clock->now()->getTimestamp(), $bucket->retryUntil);
+    }
+
+    public function testTheSpendOfABatchIsTheNumberOfRequestsPlannedOnTheSameBucket(): void
+    {
+        $this->rateLimitBudget->record(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 200, $this->headers('assets', '150/15m', '22'));
+
+        $sevenRequests = $this->rateLimitBudget->delayBeforeBatch($this->plannedRequests(7, self::PILOT_A_SCOPE));
+        $eightRequests = $this->rateLimitBudget->delayBeforeBatch($this->plannedRequests(8, self::PILOT_A_SCOPE));
+
+        $this->assertNotNull($sevenRequests);
+        $this->assertFalse($sevenRequests->isPause);
+        $this->assertNotNull($eightRequests);
+        $this->assertTrue($eightRequests->isPause);
+    }
+
+    public function testTheSpendOfABatchIsNotSharedBetweenScopes(): void
+    {
+        $this->rateLimitBudget->record(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 200, $this->headers('assets', '150/15m', '22'));
+        $this->rateLimitBudget->record(self::ASSETS_ENDPOINT, self::PILOT_B_SCOPE, 200, $this->headers('assets', '150/15m', '150'));
+
+        $delay = $this->rateLimitBudget->delayBeforeBatch([
+            ...$this->plannedRequests(4, self::PILOT_A_SCOPE),
+            ...$this->plannedRequests(4, self::PILOT_B_SCOPE),
+        ]);
+
+        $this->assertNotNull($delay);
+        $this->assertFalse($delay->isPause);
+    }
+
+    public function testTheSpendOfABatchIsNotSharedBetweenGroups(): void
+    {
+        $this->rateLimitBudget->record(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 200, $this->headers('assets', '150/15m', '22'));
+        $this->rateLimitBudget->record(self::SKILLS_ENDPOINT, self::PILOT_A_SCOPE, 200, $this->headers('skills', '300/15m', '300'));
+
+        $delay = $this->rateLimitBudget->delayBeforeBatch([
+            ...$this->plannedRequests(4, self::PILOT_A_SCOPE),
+            ...array_map(static fn (int $index): EsiPlannedRequest => new EsiPlannedRequest('/characters/' . $index . '/skills/', self::PILOT_A_SCOPE), range(1, 4)),
+        ]);
+
+        $this->assertNotNull($delay);
+        $this->assertSame('assets', $delay->group);
+        $this->assertFalse($delay->isPause);
+    }
+
     public function testTheBucketIsStoredInTheCacheAsTheArrayShapeOfBeforeTheDto(): void
     {
         $cache = new ArrayAdapter(clock: $this->clock);
@@ -429,6 +481,14 @@ final class EsiRateLimitBudgetTest extends TestCase
         $this->assertNull($rateLimitBudget->bucketOf(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE));
         $this->assertNull($rateLimitBudget->estimatedRemaining(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE));
         $this->assertNull($rateLimitBudget->snapshot());
+    }
+
+    /**
+     * @return list<EsiPlannedRequest>
+     */
+    private function plannedRequests(int $count, string $scope): array
+    {
+        return array_map(static fn (int $index): EsiPlannedRequest => new EsiPlannedRequest('/characters/' . $index . '/assets/', $scope), range(1, $count));
     }
 
     /**
