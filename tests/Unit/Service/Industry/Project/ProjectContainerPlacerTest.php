@@ -36,7 +36,7 @@ final class ProjectContainerPlacerTest extends TestCase
         $this->project = $this->ownerWithProject('Ishtar');
         $this->stationA = $this->structure('A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID);
         $this->stationB = $this->structure('B', self::STATION_B_LOCATION_ID, self::AMARR_SOLAR_SYSTEM_ID);
-        $this->project->setWorkStations(['final_products' => $this->workStation($this->stationA)]);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withWorkStations(['final_products' => $this->workStation($this->stationA)]));
     }
 
     public function testCreatesTheContainerNamedAfterTheProposalWhenNoNameIsGiven(): void
@@ -94,10 +94,10 @@ final class ProjectContainerPlacerTest extends TestCase
 
     public function testCreatesASecondContainerWhenTheNameIsAlreadyUsedAtAnotherStation(): void
     {
-        $this->project->setWorkStations([
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withWorkStations([
             'final_products' => $this->workStation($this->stationA),
             'components' => $this->workStation($this->stationB),
-        ]);
+        ]));
         $this->project->getContainers()->add((new IndustryProjectContainer($this->project, 'Mats'))->locateAt(self::STATION_B_LOCATION_ID));
 
         $station = $this->placerWithStations([$this->stationA, $this->stationB])->place($this->project, self::STATION_A_LOCATION_ID, 'mats');

@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectSaleSettings;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectContributionRepository;
@@ -30,7 +31,7 @@ final class ProjectDistributionServiceUnmatchedSalesTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->project = (new IndustryProject())->setOwner(new User())->setName('Hammerhead batch')->setStatus(ProjectStatus::Selling)->setBrokerFeePercent(2.0)->setSalesTaxPercent(3.0);
+        $this->project = (new IndustryProject())->setOwner(new User())->setName('Hammerhead batch')->setStatus(ProjectStatus::Selling)->changeSaleSettings(ProjectSaleSettings::unset()->withFees(2.0, 3.0));
         $this->project->addBomItem(
             (new IndustryProjectBomLine())->setTypeId(self::HAMMERHEAD_II)->setTypeName('Hammerhead II')->setRequiredQuantity(100)->setIsJob(true)->setJobGroup('final'),
         );

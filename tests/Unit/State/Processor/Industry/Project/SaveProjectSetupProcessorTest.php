@@ -173,8 +173,8 @@ final class SaveProjectSetupProcessorTest extends TestCase
 
     public function testNothingToChangeRebuildsNothingAndAppliesNoMarket(): void
     {
-        $this->project->setWorkStations([self::COMPONENTS_WORK => ['structureId' => self::RIGGED_STRUCTURE_ID, 'recommendedStructureId' => null]]);
-        $this->project->setBlacklistTypeIds([self::TRITANIUM]);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withWorkStations([self::COMPONENTS_WORK => ['structureId' => self::RIGGED_STRUCTURE_ID, 'recommendedStructureId' => null]]));
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([self::TRITANIUM]));
         $input = new SaveProjectSetupInput();
         $input->workStations = [self::COMPONENTS_WORK => self::RIGGED_STRUCTURE_ID];
         $input->blacklistTypeIds = null;
@@ -190,8 +190,8 @@ final class SaveProjectSetupProcessorTest extends TestCase
 
     public function testSameStationsAndSameBlacklistInAnotherOrderRebuildNothingAndTheTwoMarketsAreApplied(): void
     {
-        $this->project->setWorkStations([self::COMPONENTS_WORK => ['structureId' => self::RIGGED_STRUCTURE_ID, 'recommendedStructureId' => null]]);
-        $this->project->setBlacklistTypeIds([self::NOCXIUM, self::ISHTAR]);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withWorkStations([self::COMPONENTS_WORK => ['structureId' => self::RIGGED_STRUCTURE_ID, 'recommendedStructureId' => null]]));
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([self::NOCXIUM, self::ISHTAR]));
         $tritanium = $this->materialLine(self::TRITANIUM);
         $morphite = $this->materialLine(self::MORPHITE);
         $input = new SaveProjectSetupInput();

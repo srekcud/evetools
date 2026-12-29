@@ -139,6 +139,6 @@ final class ProjectWorkStationChoicesTest extends TestCase
 
     private function storeTheStation(string $structureId): void
     {
-        $this->project->setWorkStations([self::COMPONENTS_WORK => ['structureId' => $structureId, 'recommendedStructureId' => null]]);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withWorkStations([self::COMPONENTS_WORK => ['structureId' => $structureId, 'recommendedStructureId' => null]]));
     }
 }

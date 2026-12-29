@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Get;
 use App\ApiResource\Industry\Project\ProjectDistributionResource;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectSaleSettings;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
 use App\Enum\ParticipantRole;
@@ -223,7 +224,7 @@ class ProjectDistributionProviderTest extends TestCase
     {
         $viewer = $this->userWithProfile(self::ACCEPTED_MEMBER);
         $this->security->method('getUser')->willReturn($viewer);
-        $this->sabreBatch->setBrokerFeePercent(3.6)->setSalesTaxPercent(3.6);
+        $this->sabreBatch->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.6, 3.6));
         $lineRenter = $this->addSabreBatchMembership($this->userOfCorporation(self::FOREIGN_CORPORATION_ID), ParticipantRole::Member, ParticipantStatus::Accepted);
         $freeLineRental = (new IndustryProjectContribution())
             ->setMember($lineRenter)
@@ -316,7 +317,7 @@ class ProjectDistributionProviderTest extends TestCase
     public function testApprovedContributionWithoutValueReachesTheApiAsAnUnknownCostMarginShareProfitPartAndPayoutWhileKnownRevenueIsKept(): void
     {
         $this->security->method('getUser')->willReturn($this->userWithProfile(self::ACCEPTED_MEMBER));
-        $this->sabreBatch->setBrokerFeePercent(2.0)->setSalesTaxPercent(3.0);
+        $this->sabreBatch->changeSaleSettings(ProjectSaleSettings::unset()->withFees(2.0, 3.0));
         $knownMaterial = (new IndustryProjectContribution())
             ->setMember($this->addSabreBatchMembership($this->userOfCorporation(self::FOREIGN_CORPORATION_ID), ParticipantRole::Member, ParticipantStatus::Accepted))
             ->setType(ContributionType::Material)

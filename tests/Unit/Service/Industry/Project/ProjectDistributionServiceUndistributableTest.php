@@ -9,6 +9,7 @@ use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectSaleSettings;
 use App\Entity\User;
 use App\Enum\ContributionType;
 use App\Repository\IndustryProjectContributionRepository;
@@ -194,8 +195,7 @@ final class ProjectDistributionServiceUndistributableTest extends TestCase
     {
         return (new IndustryProject())
             ->setName('Sabre batch')
-            ->setBrokerFeePercent($brokerFeePercent)
-            ->setSalesTaxPercent($salesTaxPercent);
+            ->changeSaleSettings(ProjectSaleSettings::unset()->withFees($brokerFeePercent, $salesTaxPercent));
     }
 
     private function member(string $characterName, string $memberId): IndustryProjectParticipant

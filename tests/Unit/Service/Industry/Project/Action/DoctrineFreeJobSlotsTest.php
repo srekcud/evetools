@@ -8,6 +8,7 @@ use App\Entity\CachedCharacterSkill;
 use App\Entity\CachedIndustryJob;
 use App\Entity\Character;
 use App\Entity\IndustryProject;
+use App\Entity\ProjectProductionSettings;
 use App\Entity\User;
 use App\Repository\CachedCharacterSkillRepository;
 use App\Repository\CachedIndustryJobRepository;
@@ -79,7 +80,7 @@ final class DoctrineFreeJobSlotsTest extends TestCase
         $bravo = $this->character('Bravo', self::BRAVO_EVE_ID);
         $charlie = $this->character('Charlie', self::CHARLIE_EVE_ID);
         $owner = new User();
-        $project = (new IndustryProject())->setOwner($owner)->setProducerCharacterIds([self::BRAVO_EVE_ID]);
+        $project = (new IndustryProject())->setOwner($owner)->changeProductionSettings(ProjectProductionSettings::defaults()->withProducerCharacterIds([self::BRAVO_EVE_ID]));
         $skills = [self::ALPHA_EVE_ID => [], self::BRAVO_EVE_ID => [], self::CHARLIE_EVE_ID => []];
 
         $slots = $this->freeSlots([$alpha, $bravo, $charlie], $skills, [])->of($project, $owner);
@@ -91,7 +92,7 @@ final class DoctrineFreeJobSlotsTest extends TestCase
     {
         $alpha = $this->character('Alpha', self::ALPHA_EVE_ID);
         $bravo = $this->character('Bravo', self::BRAVO_EVE_ID);
-        $project = (new IndustryProject())->setOwner(new User())->setProducerCharacterIds([self::CHARLIE_EVE_ID]);
+        $project = (new IndustryProject())->setOwner(new User())->changeProductionSettings(ProjectProductionSettings::defaults()->withProducerCharacterIds([self::CHARLIE_EVE_ID]));
 
         $slots = $this->freeSlots([$alpha, $bravo], [self::ALPHA_EVE_ID => [], self::BRAVO_EVE_ID => []], [])->of($project, new User());
 

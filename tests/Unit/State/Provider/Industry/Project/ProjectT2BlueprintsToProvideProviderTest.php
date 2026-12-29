@@ -56,7 +56,7 @@ final class ProjectT2BlueprintsToProvideProviderTest extends TestCase
 
     public function testProjectExcludingTheInventionListsEachInventedProductWithItsManufacturingRunsSortedByTypeName(): void
     {
-        $this->project->setExcludesInvention(true);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withExcludesInvention(true));
 
         $resource = $this->provide();
 
@@ -72,7 +72,7 @@ final class ProjectT2BlueprintsToProvideProviderTest extends TestCase
 
     public function testAcceptedMemberWhoIsNotTheOwnerReadsTheBlueprintCopiesToProvide(): void
     {
-        $this->project->setExcludesInvention(true);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withExcludesInvention(true));
         $this->actor = $this->member;
 
         self::assertCount(2, $this->provide()->lines);
@@ -80,7 +80,7 @@ final class ProjectT2BlueprintsToProvideProviderTest extends TestCase
 
     public function testUserWhoIsNotAParticipantIsRefused(): void
     {
-        $this->project->setExcludesInvention(true);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withExcludesInvention(true));
         $this->actor = $this->outsider;
 
         $this->expectException(AccessDeniedHttpException::class);

@@ -1238,7 +1238,7 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
     public function testBlacklistedIntermediateBecomesAMaterialOfTheBom(): void
     {
         $project = $this->projectOf([[self::HAIL_L, 1, 2, 4]]);
-        $project->setBlacklistTypeIds([self::FERNITE_CARBIDE]);
+        $project->changeProductionSettings($project->getProductionSettings()->withBlacklistTypeIds([self::FERNITE_CARBIDE]));
 
         $this->service->buildBom($project, $this->owner);
 
@@ -1251,7 +1251,7 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
     {
         $this->connection->method('fetchAllAssociative')->willReturn([['type_id' => (string) self::FULLERIDES]]);
         $project = $this->projectOf([[self::HAIL_L, 1, 2, 4]]);
-        $project->setBlacklistGroupIds([self::COMPOSITE_GROUP_ID]);
+        $project->changeProductionSettings($project->getProductionSettings()->withBlacklistGroupIds([self::COMPOSITE_GROUP_ID]));
 
         $this->service->buildBom($project, $this->owner);
 

@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectSaleSettings;
 use App\Entity\User;
 use App\Enum\SaleChannel;
 use App\Repository\CachedWalletJournalEntryRepository;
@@ -55,7 +56,7 @@ final class ProjectSettlementCalculatorUnclaimedStockTest extends TestCase
      */
     private function settlementOf(array $unclaimedLines, ?float $marginPercent): \App\Service\Industry\Project\ProjectSettlement
     {
-        $project = (new IndustryProject())->setOwner(new User())->setBrokerFeePercent(2.0)->setSalesTaxPercent(3.0);
+        $project = (new IndustryProject())->setOwner(new User())->changeSaleSettings(ProjectSaleSettings::unset()->withFees(2.0, 3.0));
         $sales = $this->createStub(IndustryProjectSaleRepository::class);
         $sales->method('findBy')->willReturn([(new IndustryProjectSale())->setTotalPrice(5_000.0)->setChannel(SaleChannel::Market)]);
 

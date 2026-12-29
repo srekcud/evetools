@@ -11,6 +11,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryUserSettings;
+use App\Entity\ProjectProductionSettings;
 use App\Entity\Sde\IndustryActivity;
 use App\Entity\Sde\IndustryActivityProduct;
 use App\Entity\Sde\InvType;
@@ -1485,7 +1486,7 @@ final class IndustryProjectServiceTest extends TestCase
     {
         $this->givenInventionOfHailLWithFortyPercentSuccessOverFourRuns();
         $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 10, hasCopyActivity: true);
-        $project = $this->projectWithItems([[self::HAIL_L, 'Hail L', 28]])->setExcludesInvention(true);
+        $project = $this->projectWithItems([[self::HAIL_L, 'Hail L', 28]])->changeProductionSettings(ProjectProductionSettings::defaults()->withExcludesInvention(true));
 
         $this->service()->buildBom($project, $this->createUser());
 
@@ -1580,7 +1581,7 @@ final class IndustryProjectServiceTest extends TestCase
     {
         $this->givenInventionOfHailLWithFortyPercentSuccessOverFourRuns();
         $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 40, hasCopyActivity: true);
-        $project = $this->projectWithItems([[self::HAIL_L, 'Hail L', 15]])->setExcludesInvention(true);
+        $project = $this->projectWithItems([[self::HAIL_L, 'Hail L', 15]])->changeProductionSettings(ProjectProductionSettings::defaults()->withExcludesInvention(true));
 
         $this->service()->buildBom($project, $this->createUser());
 
@@ -1593,7 +1594,7 @@ final class IndustryProjectServiceTest extends TestCase
     {
         $this->givenInventionOfHailLWithFortyPercentSuccessOverFourRuns(probability: null);
         $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 40);
-        $project = $this->projectWithItems([[self::HAIL_L, 'Hail L', 15]])->setExcludesInvention(true);
+        $project = $this->projectWithItems([[self::HAIL_L, 'Hail L', 15]])->changeProductionSettings(ProjectProductionSettings::defaults()->withExcludesInvention(true));
 
         $this->service()->buildBom($project, $this->createUser());
 
@@ -1605,12 +1606,12 @@ final class IndustryProjectServiceTest extends TestCase
     {
         $this->givenInventionOfHailLWithFortyPercentSuccessOverFourRuns();
         $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 40);
-        $project = $this->projectWithItems([[self::HAIL_L, 'Hail L', 15]])->setExcludesInvention(true);
+        $project = $this->projectWithItems([[self::HAIL_L, 'Hail L', 15]])->changeProductionSettings(ProjectProductionSettings::defaults()->withExcludesInvention(true));
         $project->replaceDeclaredBlueprintCopies([new IndustryProjectDeclaredBlueprintCopy(self::HAIL_L, 6)]);
 
         $this->service()->buildBom($project, $this->createUser());
         $jobLinesWhileExcluded = $this->jobLines($project);
-        $project->setExcludesInvention(false);
+        $project->changeProductionSettings($project->getProductionSettings()->withExcludesInvention(false));
         $this->service()->buildBom($project, $this->createUser());
 
         $this->assertSame([[self::HAIL_L, 'manufacturing', 'final', 15, 75_000, null]], $jobLinesWhileExcluded);
@@ -1625,7 +1626,7 @@ final class IndustryProjectServiceTest extends TestCase
         $this->givenRecipe(self::PROTOTYPE_AMMUNITION_L, 'Prototype Ammunition L', [self::MORPHITE => 7], outputPerRun: 100, maxProductionLimit: 40, hasCopyActivity: true);
         $this->givenRecipe(self::THRASHER, 'Thrasher', [self::TRITANIUM => 100, self::DATACORE_MECHANICAL_ENGINEERING => 50], hasCopyActivity: true);
         $project = $this->projectWithItems([[self::HAIL_L, 'Hail L', 3], [self::PROTOTYPE_AMMUNITION_L, 'Prototype Ammunition L', 4], [self::THRASHER, 'Thrasher', 6]])
-            ->setExcludesInvention(true);
+            ->changeProductionSettings(ProjectProductionSettings::defaults()->withExcludesInvention(true));
 
         $this->service()->buildBom($project, $this->createUser());
 
@@ -1849,7 +1850,7 @@ final class IndustryProjectServiceTest extends TestCase
         $this->givenInventionOfHailLAndPrototypeAmmunitionLForDecryptors();
         $this->givenDecryptorsOfTheSde();
         $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 40);
-        $project = $this->projectWithInventionDecryptors([[self::HAIL_L, 'Hail L', 200]], [self::HAIL_L => InMemoryDecryptors::ATTAINMENT])->setExcludesInvention(true);
+        $project = $this->projectWithInventionDecryptors([[self::HAIL_L, 'Hail L', 200]], [self::HAIL_L => InMemoryDecryptors::ATTAINMENT])->changeProductionSettings(ProjectProductionSettings::defaults()->withExcludesInvention(true));
 
         $this->service()->buildBom($project, $this->createUser());
 

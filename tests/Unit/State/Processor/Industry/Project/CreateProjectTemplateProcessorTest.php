@@ -10,6 +10,7 @@ use App\ApiResource\Input\Industry\Project\CreateProjectTemplateInput;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectTemplate;
+use App\Entity\ProjectProductionSettings;
 use App\Entity\User;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
@@ -52,10 +53,13 @@ final class CreateProjectTemplateProcessorTest extends TestCase
         $this->hammerheadBatch = (new IndustryProject())->setOwner($this->alice)->setName('Hammerhead batch');
         $this->hammerheadBatch->addItem($this->productOf(self::HAMMERHEAD_II_TYPE_ID, 'Hammerhead II', 10, 20, 50, 0));
         $this->hammerheadBatch->addItem($this->productOf(self::WARRIOR_II_TYPE_ID, 'Warrior II', 5, 10, 20, 1));
-        $this->hammerheadBatch->setBlacklistGroupIds([18]);
-        $this->hammerheadBatch->setBlacklistTypeIds([34]);
-        $this->hammerheadBatch->setAcceptsOutsideFavoriteSystem(true);
-        $this->hammerheadBatch->setMinimumOutsideSaving(5_000_000.0);
+        $this->hammerheadBatch->changeProductionSettings(
+            ProjectProductionSettings::defaults()
+                ->withBlacklistGroupIds([18])
+                ->withBlacklistTypeIds([34])
+                ->withAcceptsOutsideFavoriteSystem(true)
+                ->withMinimumOutsideSaving(5_000_000.0)
+        );
 
         $this->templateRepository = $this->createStub(IndustryProjectTemplateRepository::class);
         $this->templateRepository->method('countByOwner')->willReturnCallback(fn (): int => $this->templatesOfAlice);
@@ -88,7 +92,7 @@ final class CreateProjectTemplateProcessorTest extends TestCase
     #[Group('issue-806')]
     public function testTemplateCopiesTheInventionExclusionOfTheProjectAndExposesIt(): void
     {
-        $this->hammerheadBatch->setExcludesInvention(true);
+        $this->hammerheadBatch->changeProductionSettings($this->hammerheadBatch->getProductionSettings()->withExcludesInvention(true));
         $persisted = $this->capturePersistedTemplate();
 
         $resource = $this->process($this->alice, $this->inputFor('Hammerhead line', false));
@@ -101,7 +105,7 @@ final class CreateProjectTemplateProcessorTest extends TestCase
     #[Group('issue-50')]
     public function testTemplateCopiesTheSellStructureOfTheProjectAndExposesIt(): void
     {
-        $this->hammerheadBatch->setSellStructure(1042000000001, 'Keepstar A');
+        $this->hammerheadBatch->changeSaleSettings($this->hammerheadBatch->getSaleSettings()->sellingAt(1042000000001, 'Keepstar A'));
         $persisted = $this->capturePersistedTemplate();
 
         $resource = $this->process($this->alice, $this->inputFor('Hammerhead line', false));
@@ -125,8 +129,9 @@ final class CreateProjectTemplateProcessorTest extends TestCase
 
     public function testProjectWithAnEmptyBlacklistGivesATemplateWithEmptyListsNeverNull(): void
     {
-        $this->hammerheadBatch->setBlacklistGroupIds([]);
-        $this->hammerheadBatch->setBlacklistTypeIds([]);
+        $this->hammerheadBatch->changeProductionSettings(
+            $this->hammerheadBatch->getProductionSettings()->withBlacklistGroupIds([])->withBlacklistTypeIds([])
+        );
         $persisted = $this->capturePersistedTemplate();
 
         $resource = $this->process($this->alice, $this->inputFor('Hammerhead line', true));

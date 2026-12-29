@@ -289,7 +289,7 @@ final class ProjectSellForecastProviderTest extends TestCase
     private function stockSabreBatch(bool $withSellStructure = true): void
     {
         if ($withSellStructure) {
-            $this->sabreBatch->setSellStructure(self::SELL_STRUCTURE_ID, self::SELL_STRUCTURE_NAME);
+            $this->sabreBatch->changeSaleSettings($this->sabreBatch->getSaleSettings()->sellingAt(self::SELL_STRUCTURE_ID, self::SELL_STRUCTURE_NAME));
         }
         $this->sabreBatch->addBomItem($this->finalJobLine(self::SABRE_TYPE_ID, 'Sabre', 3));
         $this->sabreBatch->addBomItem($this->finalJobLine(self::HAMMERHEAD_TYPE_ID, 'Hammerhead II', 10));
