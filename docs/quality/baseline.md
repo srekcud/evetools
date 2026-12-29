@@ -156,7 +156,7 @@ npm --prefix frontend run test && npm --prefix frontend run lint && npm --prefix
 
 ## Passage en PHP 8.6 (2026-12-29, #1929)
 
-Mesures prises sur la branche du lot, image `dunglas/frankenphp:1.14-php8.6-alpine` (PHP 8.6.1, pcov 1.0.13-dev compilé depuis le commit `3795c08` de `krakjoe/pcov`), Symfony 8.2.2, API Platform 5.1.
+Mesures prises sur la branche du lot, image `dunglas/frankenphp:1.14-php8.6-alpine` (PHP 8.6.1, pcov 1.0.13-dev compilé depuis le commit `3795c08` de `krakjoe/pcov`), Symfony 8.2.2, API Platform 5.1, PHPUnit 13.5.7 et ParaTest 7.31 (aucune release de ParaTest compatible PHPUnit 12 n'accepte PHP 8.6).
 
 | Mesure | Résultat |
 |---|---|
