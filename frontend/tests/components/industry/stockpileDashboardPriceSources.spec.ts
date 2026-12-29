@@ -33,6 +33,8 @@ const MEXALLON_TARGET: StockpileItemStatus = {
 }
 
 const PRICED_STOCKPILE: StockpileStatus = {
+  assetsReadState: 'ok',
+  assetsStaleAfterHours: 48,
   targetCount: 1,
   stages: {
     raw_material: { items: [MEXALLON_TARGET], totalValue: 200, healthPercent: 40 },

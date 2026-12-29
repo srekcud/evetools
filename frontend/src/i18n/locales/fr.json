@@ -2641,6 +2641,11 @@
         "buildable": "constructibles"
       },
       "locationBreakdown": "Répartition par lieu",
+      "assetsBanner": {
+        "neverSynced": "Vos assets n'ont jamais été synchronisés : le stock ci-dessous est vide ou incomplet.",
+        "stale": "Votre dernière synchronisation des assets date de plus de {hours} h : le stock ci-dessous peut être périmé.",
+        "refresh": "Actualiser les assets"
+      },
       "importWarnings": {
         "title": "Avertissements d'import",
         "withoutPlan": "Réimporter ces produits pour tenir compte du stock de leurs intermédiaires :",

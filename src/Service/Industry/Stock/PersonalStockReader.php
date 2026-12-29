@@ -18,7 +18,6 @@ use App\Service\Industry\Project\ProjectContainerService;
 final readonly class PersonalStockReader
 {
     private const string REASON_STATION_UNRESOLVED = 'station_unresolved';
-    private const string ASSETS_STALE_AFTER = 'PT48H';
 
     public function __construct(
         private CachedAssetRepository $assetRepository,
@@ -52,7 +51,7 @@ final readonly class PersonalStockReader
 
     private function assetsReadStateOf(User $user): AssetsReadState
     {
-        $staleBefore = (new \DateTimeImmutable())->sub(new \DateInterval(self::ASSETS_STALE_AFTER));
+        $staleBefore = (new \DateTimeImmutable())->sub(new \DateInterval(sprintf('PT%dH', AssetsReadState::STALE_AFTER_HOURS)));
         $state = null;
 
         foreach ($user->getCharacters() as $character) {

@@ -552,8 +552,12 @@ export type BuyVsBuildComponentPriceSources = {
   buyStructure: PriceSource | null
 }
 
+export type AssetsReadState = 'ok' | 'stale' | 'never_synced'
+
 export type StockpileStatus = {
   targetCount: number
+  assetsReadState: AssetsReadState | null
+  assetsStaleAfterHours: number
   stages: Record<StockpileStage, StockpileStageStatus>
   kpis: StockpileKpis
   shoppingList: StockpileShoppingItem[]

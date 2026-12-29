@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\StockpileStatusResource;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Stock\AssetsReadState;
 use App\Service\Industry\StockpileService;
 
 /**
@@ -29,6 +30,8 @@ class StockpileStatusProvider implements ProviderInterface
 
         $resource = new StockpileStatusResource();
         $resource->targetCount = $status['targetCount'];
+        $resource->assetsReadState = $status['assetsReadState']?->value;
+        $resource->assetsStaleAfterHours = AssetsReadState::STALE_AFTER_HOURS;
         $resource->stages = $status['stages'];
         $resource->kpis = $status['kpis'];
         $resource->shoppingList = $status['shoppingList'];

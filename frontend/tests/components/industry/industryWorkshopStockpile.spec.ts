@@ -60,6 +60,8 @@ function stockpileItem(overrides: Partial<StockpileItemStatus> & Pick<StockpileI
 function stockpileStatus(items: Partial<Record<StockpileStage, StockpileItemStatus[]>>): StockpileStatus {
   const emptyStage = { items: [], totalValue: null, healthPercent: 100 }
   return {
+    assetsReadState: 'ok',
+    assetsStaleAfterHours: 48,
     targetCount: Object.values(items).flat().length,
     stages: {
       raw_material: { ...emptyStage, items: items.raw_material ?? [] },

@@ -45,6 +45,8 @@ const emptyStage: StockpileStageStatus = { items: [], totalValue: 0, healthPerce
 
 function stockpileStatus(importsWithoutPlan: number[], failedProducts: StockpileFailedProduct[]): StockpileStatus {
   return {
+    assetsReadState: 'ok',
+    assetsStaleAfterHours: 48,
     targetCount: 1,
     stages: {
       raw_material: emptyStage,

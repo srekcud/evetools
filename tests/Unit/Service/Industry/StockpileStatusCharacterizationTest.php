@@ -195,6 +195,7 @@ final class StockpileStatusCharacterizationTest extends TestCase
         self::assertSame(
             [
                 'targetCount' => 0,
+                'assetsReadState' => null,
                 'stages' => ['raw_material' => $emptyStage, 'intermediate' => $emptyStage, 'component' => $emptyStage, 'final_product' => $emptyStage],
                 'kpis' => [
                     'pipelineHealth' => 100.0,

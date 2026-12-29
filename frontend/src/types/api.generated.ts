@@ -19324,6 +19324,8 @@ export type components = {
         };
         /** @description Stockpile dashboard status with KPIs */
         StockpileStatus: {
+            assetsReadState?: string | null;
+            assetsStaleAfterHours?: number;
             failedProducts?: {
                 reason: string;
                 typeId: number;
@@ -19411,6 +19413,8 @@ export type components = {
         };
         /** @description Stockpile dashboard status with KPIs */
         "StockpileStatus.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            assetsReadState?: string | null;
+            assetsStaleAfterHours?: number;
             failedProducts?: {
                 reason: string;
                 typeId: number;

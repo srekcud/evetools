@@ -32,6 +32,8 @@ const NITROGEN_FUEL_BLOCK_PREVIEW: StockpileImportPreview = {
 }
 
 const EMPTY_STOCKPILE_STATUS: StockpileStatus = {
+  assetsReadState: 'ok',
+  assetsStaleAfterHours: 48,
   targetCount: 0,
   stages: {
     raw_material: { items: [], totalValue: 0, healthPercent: 100 },

@@ -53,6 +53,8 @@ const UNPRICED_COMPONENT_TARGET: StockpileItemStatus = {
 }
 
 const STOCKPILE_WITH_A_TARGET_WITHOUT_PRICE: StockpileStatus = {
+  assetsReadState: 'ok',
+  assetsStaleAfterHours: 48,
   targetCount: 2,
   stages: {
     raw_material: { items: [MEXALLON_TARGET], totalValue: 200, healthPercent: 40 },

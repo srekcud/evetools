@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\State\Provider\Industry;
 
 use ApiPlatform\Metadata\Get;
+use App\Entity\Character;
 use App\Entity\IndustryStockpileImport;
 use App\Entity\IndustryStockpileTarget;
 use App\Entity\User;
@@ -43,6 +44,9 @@ final class StockpileStatusProviderTest extends TestCase
 
     private const int TRITANIUM_TARGET = 1000;
     private const int PYERITE_TARGET = 600;
+    private const int STALE_AFTER_HOURS = 48;
+    private const int STALE_HOURS = 49;
+    private const int FRESH_HOURS = 47;
 
     private Security $security;
     private StockpileStatusProvider $provider;
@@ -237,6 +241,57 @@ final class StockpileStatusProviderTest extends TestCase
         self::assertSame([['typeId' => 4051, 'reason' => 'no_blueprint']], $resource->failedProducts);
     }
 
+    #[Group('issue-2006')]
+    public function testExposesTheNeverSyncedAssetsReadStateOfAPilotWhoseAssetsWereNeverRead(): void
+    {
+        $this->security->method('getUser')->willReturn($this->createMock(User::class));
+
+        $resource = $this->provider->provide(new Get());
+
+        self::assertSame('never_synced', $resource->assetsReadState);
+    }
+
+    #[Group('issue-2006')]
+    public function testExposesTheStaleAssetsReadStateWhenTheLastSyncIsOlderThanTheThreshold(): void
+    {
+        $this->security->method('getUser')->willReturn(self::pilotSyncedHoursAgo(self::STALE_HOURS));
+
+        $resource = $this->provider->provide(new Get());
+
+        self::assertSame('stale', $resource->assetsReadState);
+    }
+
+    #[Group('issue-2006')]
+    public function testExposesTheOkAssetsReadStateWhenTheLastSyncIsWithinTheThreshold(): void
+    {
+        $this->security->method('getUser')->willReturn(self::pilotSyncedHoursAgo(self::FRESH_HOURS));
+
+        $resource = $this->provider->provide(new Get());
+
+        self::assertSame('ok', $resource->assetsReadState);
+    }
+
+    #[Group('issue-2006')]
+    public function testExposesTheStaleThresholdInHoursNextToTheReadState(): void
+    {
+        $this->security->method('getUser')->willReturn(self::pilotSyncedHoursAgo(self::STALE_HOURS));
+
+        $resource = $this->provider->provide(new Get());
+
+        self::assertSame(self::STALE_AFTER_HOURS, $resource->assetsStaleAfterHours);
+    }
+
+    #[Group('issue-2006')]
+    public function testExposesNoAssetsReadStateForAPilotWithoutTargetBecauseNoStockFigureIsComputed(): void
+    {
+        $this->targets = [];
+        $this->security->method('getUser')->willReturn($this->createMock(User::class));
+
+        $resource = $this->provider->provide(new Get());
+
+        self::assertNull($resource->assetsReadState);
+    }
+
     public function testRejectsAnAnonymousRequest(): void
     {
         $this->security->method('getUser')->willReturn(null);
@@ -244,6 +299,19 @@ final class StockpileStatusProviderTest extends TestCase
         $this->expectException(UnauthorizedHttpException::class);
 
         $this->provider->provide(new Get());
+    }
+
+    private static function pilotSyncedHoursAgo(int $hours): User
+    {
+        $pilot = new User();
+        $pilot->addCharacter(
+            (new Character())
+                ->setEveCharacterId(2_132_400_001)
+                ->setName('Perso A')
+                ->setLastSyncAt(new \DateTimeImmutable('-'.$hours.' hours')),
+        );
+
+        return $pilot;
     }
 
     private static function withoutPriceSources(array $items): array

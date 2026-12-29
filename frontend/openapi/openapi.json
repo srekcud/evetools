@@ -85661,6 +85661,15 @@
                         "default": 0,
                         "type": "integer"
                     },
+                    "assetsReadState": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "assetsStaleAfterHours": {
+                        "type": "integer"
+                    },
                     "stages": {
                         "type": "object",
                         "additionalProperties": {
@@ -86071,6 +86080,15 @@
                         "properties": {
                             "targetCount": {
                                 "default": 0,
+                                "type": "integer"
+                            },
+                            "assetsReadState": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "assetsStaleAfterHours": {
                                 "type": "integer"
                             },
                             "stages": {
