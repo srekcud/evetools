@@ -14,7 +14,7 @@ import ProductSearch from '@/components/industry/ProductSearch.vue'
 import PartialPriceMarker from '@/components/industry/PartialPriceMarker.vue'
 import PartialPriceNotice from '@/components/industry/PartialPriceNotice.vue'
 import PriceSourceBadge from '@/components/industry/PriceSourceBadge.vue'
-import type { BuyVsBuildComponent, ProductionCostUnknownReason } from '@/stores/industry/types'
+import type { BuyVsBuildComponent, BuyVsBuildVerdict, ProductionCostUnknownReason } from '@/stores/industry/types'
 
 const props = defineProps<{
   initialTypeId?: number
@@ -94,7 +94,7 @@ watch(result, () => {
   userOverrides.value = new Map()
 })
 
-function effectiveVerdict(comp: BuyVsBuildComponent): BuyVsBuildComponent['verdict'] {
+function effectiveVerdict(comp: BuyVsBuildComponent): BuyVsBuildVerdict {
   return userOverrides.value.get(comp.typeId) ?? comp.verdict
 }
 
@@ -243,7 +243,7 @@ function stageLabelColor(stage: string): string {
   return 'text-slate-400'
 }
 
-function verdictClasses(verdict: BuyVsBuildComponent['verdict']): string {
+function verdictClasses(verdict: BuyVsBuildVerdict): string {
   switch (verdict) {
     case 'build': return 'bg-emerald-500/10 border border-emerald-500/20'
     case 'buy': return 'bg-amber-500/10 border border-amber-500/20'
@@ -252,7 +252,7 @@ function verdictClasses(verdict: BuyVsBuildComponent['verdict']): string {
   }
 }
 
-function verdictSavingsColor(verdict: BuyVsBuildComponent['verdict']): string {
+function verdictSavingsColor(verdict: BuyVsBuildVerdict): string {
   switch (verdict) {
     case 'build': return 'text-emerald-300/80'
     case 'buy': return 'text-amber-300/80'

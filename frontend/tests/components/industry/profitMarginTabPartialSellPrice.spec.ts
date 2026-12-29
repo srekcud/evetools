@@ -72,6 +72,8 @@ const SABRE_WITH_PARTIAL_JITA_SELL: ProfitMarginResult = {
   totalCost: 5_000,
   costPerUnit: 125,
   invention: {
+    relics: [],
+    selectedRelicTypeId: null,
     baseProbability: 0.34,
     unknownReason: null,
     datacores: ['Datacore - Mechanical Engineering'],

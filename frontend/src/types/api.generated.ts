@@ -9680,60 +9680,67 @@ export type components = {
         IndustryBatchScan: {
             /** @default manufacturing */
             activityType: string;
-            bpcCostPerRun?: number | null;
+            bpcCostPerRun: number | null;
             /** @default  */
             categoryLabel: string;
-            contractSales?: {
-                confidence: string;
+            contractSales: {
+                /** @enum {string} */
+                confidence: "low" | "medium";
                 estimatedSales: number;
                 medianDaysToSell: number | null;
                 sellThroughRate: number | null;
             } | null;
-            dailyVolume?: number | null;
-            exportCost?: number | null;
+            dailyVolume: number | null;
+            exportCost: number | null;
             /** @default  */
             groupName: string;
             /** @default true */
             hasAllSkills: boolean;
-            importCost?: number | null;
+            importCost: number | null;
             /** @default false */
             isFactionBlueprint: boolean;
-            iskPerDay?: number | null;
-            marginPercent?: number | null;
-            materialCost?: number | null;
+            iskPerDay: number | null;
+            marginPercent: number | null;
+            materialCost: number | null;
             /** @default 0 */
             meUsed: number;
-            missingPriceTypeIds?: number[];
+            missingPriceTypeIds: number[];
             /** @default 0 */
             missingSkillCount: number;
             priceSources?: {
-                assumptions: {
+                assumptions?: {
                     materialEfficiency: number;
                     runs: number;
                 };
-                materials: {
+                materials?: {
                     coveragePercent: number | null;
-                    market: string;
-                    method: string;
+                    /** @enum {string} */
+                    market: "jita" | "structure" | "contracts";
+                    /** @enum {string} */
+                    method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
-                    side: string;
+                    /** @enum {string} */
+                    side: "sell" | "buy";
                 };
-                sale: {
+                sale?: {
                     coveragePercent: number | null;
-                    market: string;
-                    method: string;
+                    /** @enum {string} */
+                    market: "jita" | "structure" | "contracts";
+                    /** @enum {string} */
+                    method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
-                    side: string;
-                };
-            } | unknown[];
-            profitPerUnit?: number | null;
-            sellPrice?: number | null;
+                    /** @enum {string} */
+                    side: "sell" | "buy";
+                } | null;
+            };
+            profitPerUnit: number | null;
+            sellPrice: number | null;
             /** @default 0 */
             teUsed: number;
-            typeId?: number;
-            typeName?: string | null;
-            unknownReason?: string | null;
-            unknownReasonStructureId?: string | null;
+            typeId: number;
+            typeName: string | null;
+            unknownReason: string | null;
+            unknownReasonStructureId: string | null;
             /** @default 0 */
             unknownSkillCount: number;
         };
@@ -9741,60 +9748,67 @@ export type components = {
         "IndustryBatchScan.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default manufacturing */
             activityType: string;
-            bpcCostPerRun?: number | null;
+            bpcCostPerRun: number | null;
             /** @default  */
             categoryLabel: string;
-            contractSales?: {
-                confidence: string;
+            contractSales: {
+                /** @enum {string} */
+                confidence: "low" | "medium";
                 estimatedSales: number;
                 medianDaysToSell: number | null;
                 sellThroughRate: number | null;
             } | null;
-            dailyVolume?: number | null;
-            exportCost?: number | null;
+            dailyVolume: number | null;
+            exportCost: number | null;
             /** @default  */
             groupName: string;
             /** @default true */
             hasAllSkills: boolean;
-            importCost?: number | null;
+            importCost: number | null;
             /** @default false */
             isFactionBlueprint: boolean;
-            iskPerDay?: number | null;
-            marginPercent?: number | null;
-            materialCost?: number | null;
+            iskPerDay: number | null;
+            marginPercent: number | null;
+            materialCost: number | null;
             /** @default 0 */
             meUsed: number;
-            missingPriceTypeIds?: number[];
+            missingPriceTypeIds: number[];
             /** @default 0 */
             missingSkillCount: number;
             priceSources?: {
-                assumptions: {
+                assumptions?: {
                     materialEfficiency: number;
                     runs: number;
                 };
-                materials: {
+                materials?: {
                     coveragePercent: number | null;
-                    market: string;
-                    method: string;
+                    /** @enum {string} */
+                    market: "jita" | "structure" | "contracts";
+                    /** @enum {string} */
+                    method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
-                    side: string;
+                    /** @enum {string} */
+                    side: "sell" | "buy";
                 };
-                sale: {
+                sale?: {
                     coveragePercent: number | null;
-                    market: string;
-                    method: string;
+                    /** @enum {string} */
+                    market: "jita" | "structure" | "contracts";
+                    /** @enum {string} */
+                    method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
-                    side: string;
-                };
-            } | unknown[];
-            profitPerUnit?: number | null;
-            sellPrice?: number | null;
+                    /** @enum {string} */
+                    side: "sell" | "buy";
+                } | null;
+            };
+            profitPerUnit: number | null;
+            sellPrice: number | null;
             /** @default 0 */
             teUsed: number;
-            typeId?: number;
-            typeName?: string | null;
-            unknownReason?: string | null;
-            unknownReasonStructureId?: string | null;
+            typeId: number;
+            typeName: string | null;
+            unknownReason: string | null;
+            unknownReasonStructureId: string | null;
             /** @default 0 */
             unknownSkillCount: number;
         };
@@ -9834,11 +9848,11 @@ export type components = {
         };
         /** @description Buy vs Build analysis for intermediate components */
         IndustryBuyVsBuild: {
-            buildAllCost?: number | null;
-            buildTypeIds?: number[];
-            buyAllCost?: number | null;
-            buyTypeIds?: number[];
-            components?: {
+            buildAllCost: number | null;
+            buildTypeIds: number[];
+            buyAllCost: number | null;
+            buyTypeIds: number[];
+            components: {
                 buildCost: number | null;
                 buildJobInstallCost: number | null;
                 buildMaterials: {
@@ -9859,24 +9873,33 @@ export type components = {
                 priceSources: {
                     build: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     };
                     buyJita: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     };
                     buyStructure: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     } | null;
                 };
                 quantity: number;
@@ -9886,7 +9909,8 @@ export type components = {
                 stage: string;
                 typeId: number;
                 typeName: string | null;
-                verdict: string;
+                /** @enum {string} */
+                verdict: "build" | "buy" | "unknown";
                 warnings: {
                     coveragePercent: number;
                     reason: string;
@@ -9895,36 +9919,46 @@ export type components = {
             }[];
             /** @default false */
             isT2: boolean;
-            marginPercent?: number | null;
-            missingData?: {
+            marginPercent: number | null;
+            missingData: {
                 reason: string;
                 typeId: number | null;
             }[];
-            optimalMixCost?: number | null;
+            optimalMixCost: number | null;
             priceSources?: {
-                materials: {
-                    coveragePercent: number | null;
-                    market: string;
-                    method: string;
-                    percentile?: number;
-                    side: string;
+                assumptions?: {
+                    materialEfficiency: number;
+                    runs: number;
                 };
-                sale: {
+                materials?: {
                     coveragePercent: number | null;
-                    market: string;
-                    method: string;
+                    /** @enum {string} */
+                    market: "jita" | "structure" | "contracts";
+                    /** @enum {string} */
+                    method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
-                    side: string;
+                    /** @enum {string} */
+                    side: "sell" | "buy";
+                };
+                sale?: {
+                    coveragePercent: number | null;
+                    /** @enum {string} */
+                    market: "jita" | "structure" | "contracts";
+                    /** @enum {string} */
+                    method: "weighted" | "lowest" | "median" | "percentile";
+                    percentile?: number;
+                    /** @enum {string} */
+                    side: "sell" | "buy";
                 } | null;
-            } | unknown[];
+            };
             /** @default 1 */
             runs: number;
-            sellPrice?: number | null;
-            sellStructureId?: number | null;
-            totalProductionCost?: number | null;
-            typeId?: number;
-            typeName?: string | null;
-            warnings?: {
+            sellPrice: number | null;
+            sellStructureId: number | null;
+            totalProductionCost: number | null;
+            typeId: number;
+            typeName: string | null;
+            warnings: {
                 coveragePercent: number;
                 reason: string;
                 typeId: number;
@@ -9932,11 +9966,11 @@ export type components = {
         };
         /** @description Buy vs Build analysis for intermediate components */
         "IndustryBuyVsBuild.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            buildAllCost?: number | null;
-            buildTypeIds?: number[];
-            buyAllCost?: number | null;
-            buyTypeIds?: number[];
-            components?: {
+            buildAllCost: number | null;
+            buildTypeIds: number[];
+            buyAllCost: number | null;
+            buyTypeIds: number[];
+            components: {
                 buildCost: number | null;
                 buildJobInstallCost: number | null;
                 buildMaterials: {
@@ -9957,24 +9991,33 @@ export type components = {
                 priceSources: {
                     build: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     };
                     buyJita: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     };
                     buyStructure: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     } | null;
                 };
                 quantity: number;
@@ -9984,7 +10027,8 @@ export type components = {
                 stage: string;
                 typeId: number;
                 typeName: string | null;
-                verdict: string;
+                /** @enum {string} */
+                verdict: "build" | "buy" | "unknown";
                 warnings: {
                     coveragePercent: number;
                     reason: string;
@@ -9993,36 +10037,46 @@ export type components = {
             }[];
             /** @default false */
             isT2: boolean;
-            marginPercent?: number | null;
-            missingData?: {
+            marginPercent: number | null;
+            missingData: {
                 reason: string;
                 typeId: number | null;
             }[];
-            optimalMixCost?: number | null;
+            optimalMixCost: number | null;
             priceSources?: {
-                materials: {
-                    coveragePercent: number | null;
-                    market: string;
-                    method: string;
-                    percentile?: number;
-                    side: string;
+                assumptions?: {
+                    materialEfficiency: number;
+                    runs: number;
                 };
-                sale: {
+                materials?: {
                     coveragePercent: number | null;
-                    market: string;
-                    method: string;
+                    /** @enum {string} */
+                    market: "jita" | "structure" | "contracts";
+                    /** @enum {string} */
+                    method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
-                    side: string;
+                    /** @enum {string} */
+                    side: "sell" | "buy";
+                };
+                sale?: {
+                    coveragePercent: number | null;
+                    /** @enum {string} */
+                    market: "jita" | "structure" | "contracts";
+                    /** @enum {string} */
+                    method: "weighted" | "lowest" | "median" | "percentile";
+                    percentile?: number;
+                    /** @enum {string} */
+                    side: "sell" | "buy";
                 } | null;
-            } | unknown[];
+            };
             /** @default 1 */
             runs: number;
-            sellPrice?: number | null;
-            sellStructureId?: number | null;
-            totalProductionCost?: number | null;
-            typeId?: number;
-            typeName?: string | null;
-            warnings?: {
+            sellPrice: number | null;
+            sellStructureId: number | null;
+            totalProductionCost: number | null;
+            typeId: number;
+            typeName: string | null;
+            warnings: {
                 coveragePercent: number;
                 reason: string;
                 typeId: number;
@@ -10138,7 +10192,7 @@ export type components = {
         };
         /** @description Pivot Advisor - find alternative products using shared components */
         IndustryPivotAdvisor: {
-            candidates?: {
+            candidates: {
                 additionalCost: number | null;
                 coveragePercent: number | null;
                 dailyVolume: number | null;
@@ -10153,21 +10207,29 @@ export type components = {
                 }[];
                 missingPriceTypeIds: number[];
                 priceSources: {
-                    assumptions: {
+                    assumptions?: {
                         materialEfficiency: number;
                         runs: number;
                     };
-                    materials: {
+                    materials?: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
-                        side: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
+                        percentile?: number;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     };
-                    sale: {
+                    sale?: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
-                        side: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
+                        percentile?: number;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     } | null;
                 };
                 profitPerUnit: number | null;
@@ -10176,11 +10238,14 @@ export type components = {
                 typeName: string | null;
                 unknownReason: string | null;
             }[];
-            matrix?: {
+            matrix: {
                 candidates: {
-                    needed: number;
-                    status: string;
-                }[];
+                    [key: string]: {
+                        needed: number;
+                        /** @enum {string} */
+                        status: "covered" | "partial" | "none";
+                    };
+                };
                 inStock: number;
                 stockByStation: {
                     locationId: number;
@@ -10191,8 +10256,8 @@ export type components = {
                 typeId: number;
                 typeName: string | null;
             }[];
-            matrixProductIds?: number[];
-            sourceProduct?: {
+            matrixProductIds: number[];
+            sourceProduct: {
                 dailyVolume: number | null;
                 groupName: string;
                 keyComponents: {
@@ -10209,35 +10274,41 @@ export type components = {
                 marginPercent: number | null;
                 missingPriceTypeIds?: number[];
                 priceSources?: {
-                    assumptions: {
+                    assumptions?: {
                         materialEfficiency: number;
                         runs: number;
                     };
-                    materials: {
+                    materials?: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     };
-                    sale: {
+                    sale?: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     } | null;
                 };
                 sellPrice: number | null;
                 typeId: number;
                 typeName: string | null;
                 unknownReason?: string | null;
-            } | unknown[];
-            typeId?: number;
+            };
+            typeId: number;
         };
         /** @description Pivot Advisor - find alternative products using shared components */
         "IndustryPivotAdvisor.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            candidates?: {
+            candidates: {
                 additionalCost: number | null;
                 coveragePercent: number | null;
                 dailyVolume: number | null;
@@ -10252,21 +10323,29 @@ export type components = {
                 }[];
                 missingPriceTypeIds: number[];
                 priceSources: {
-                    assumptions: {
+                    assumptions?: {
                         materialEfficiency: number;
                         runs: number;
                     };
-                    materials: {
+                    materials?: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
-                        side: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
+                        percentile?: number;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     };
-                    sale: {
+                    sale?: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
-                        side: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
+                        percentile?: number;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     } | null;
                 };
                 profitPerUnit: number | null;
@@ -10275,11 +10354,14 @@ export type components = {
                 typeName: string | null;
                 unknownReason: string | null;
             }[];
-            matrix?: {
+            matrix: {
                 candidates: {
-                    needed: number;
-                    status: string;
-                }[];
+                    [key: string]: {
+                        needed: number;
+                        /** @enum {string} */
+                        status: "covered" | "partial" | "none";
+                    };
+                };
                 inStock: number;
                 stockByStation: {
                     locationId: number;
@@ -10290,8 +10372,8 @@ export type components = {
                 typeId: number;
                 typeName: string | null;
             }[];
-            matrixProductIds?: number[];
-            sourceProduct?: {
+            matrixProductIds: number[];
+            sourceProduct: {
                 dailyVolume: number | null;
                 groupName: string;
                 keyComponents: {
@@ -10308,45 +10390,85 @@ export type components = {
                 marginPercent: number | null;
                 missingPriceTypeIds?: number[];
                 priceSources?: {
-                    assumptions: {
+                    assumptions?: {
                         materialEfficiency: number;
                         runs: number;
                     };
-                    materials: {
+                    materials?: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     };
-                    sale: {
+                    sale?: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     } | null;
                 };
                 sellPrice: number | null;
                 typeId: number;
                 typeName: string | null;
                 unknownReason?: string | null;
-            } | unknown[];
-            typeId?: number;
+            };
+            typeId: number;
         };
         /** @description Profit margin analysis for manufacturing/reaction items */
         IndustryProfitMargin: {
-            brokerFeeRate?: number | null;
-            costPerUnit?: number | null;
-            dailyVolume?: number | null;
-            invention?: {
-                [key: string]: unknown;
+            brokerFeeRate: number | null;
+            costPerUnit: number | null;
+            dailyVolume: number | null;
+            invention: {
+                baseProbability: number | null;
+                datacores: (string | null)[];
+                datacoresCostPerAttempt: number | null;
+                inventor: {
+                    characterId: string;
+                    characterName: string;
+                    skillsKnown: boolean;
+                } | null;
+                options: {
+                    bestMargin?: number | null;
+                    costPerUnit: number | null;
+                    costPerUnitDelta: number | null;
+                    decryptorCost: number | null;
+                    decryptorName: string | null;
+                    decryptorTypeId: number | null;
+                    expectedAttempts: number | null;
+                    inventionCost: number | null;
+                    manufacturingJobs: number;
+                    me: number;
+                    probability: number | null;
+                    runs: number;
+                    te: number;
+                    totalProductionCost: number | null;
+                }[];
+                relics: {
+                    baseProbability: number | null;
+                    name: string | null;
+                    runs: number;
+                    typeId: number;
+                }[];
+                selectedDecryptorName: string | null;
+                selectedDecryptorTypeId: number | null;
+                selectedRelicTypeId: number | null;
+                /** @enum {string|null} */
+                unknownReason: "missing_invention_probability" | "missing_market_price" | "missing_inventor_skills" | "relic_not_chosen" | null;
             } | null;
-            inventionCost?: number | null;
+            inventionCost: number | null;
             /** @default false */
             isT2: boolean;
-            jobInstallCost?: number | null;
-            jobInstallSteps?: {
+            jobInstallCost: number | null;
+            jobInstallSteps: {
                 activityType: string;
                 installCost: number | null;
                 missingData: {
@@ -10357,7 +10479,7 @@ export type components = {
                 productTypeId: number;
                 runs: number;
             }[];
-            margins?: {
+            margins: {
                 [key: string]: {
                     fees: number | null;
                     margin: number | null;
@@ -10365,15 +10487,15 @@ export type components = {
                     revenue: number;
                 } | null;
             };
-            materialCost?: number | null;
-            materials?: {
+            materialCost: number | null;
+            materials: {
                 quantity: number;
                 totalPrice: number | null;
                 typeId: number;
                 typeName: string | null;
                 unitPrice: number | null;
             }[];
-            missingData?: {
+            missingData: {
                 reason: string;
                 typeId: number | null;
             }[];
@@ -10382,47 +10504,62 @@ export type components = {
             /** @default 0 */
             outputQuantity: number;
             priceSources?: {
-                materials: {
+                materials?: {
                     coveragePercent: number | null;
-                    market: string;
-                    method: string;
+                    /** @enum {string} */
+                    market: "jita" | "structure" | "contracts";
+                    /** @enum {string} */
+                    method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
-                    side: string;
+                    /** @enum {string} */
+                    side: "sell" | "buy";
                 };
-                sale: {
-                    contractSell: {
+                sale?: {
+                    contractSell?: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     };
-                    jitaSell: {
+                    jitaSell?: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     };
-                    structureBuy: {
+                    structureBuy?: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     };
-                    structureSell: {
+                    structureSell?: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     };
                 };
-            } | unknown[];
+            };
             /** @default 1 */
             runs: number;
-            salesTaxRate?: number | null;
+            salesTaxRate: number | null;
             /**
              * @default {
              *       "jitaSell": null,
@@ -10445,10 +10582,10 @@ export type components = {
                 structureName: string;
                 structureSell: number | null;
             };
-            totalCost?: number | null;
-            typeId?: number;
-            typeName?: string | null;
-            warnings?: {
+            totalCost: number | null;
+            typeId: number;
+            typeName: string | null;
+            warnings: {
                 coveragePercent: number;
                 reason: string;
                 typeId: number;
@@ -10456,17 +10593,51 @@ export type components = {
         };
         /** @description Profit margin analysis for manufacturing/reaction items */
         "IndustryProfitMargin.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            brokerFeeRate?: number | null;
-            costPerUnit?: number | null;
-            dailyVolume?: number | null;
-            invention?: {
-                [key: string]: unknown;
+            brokerFeeRate: number | null;
+            costPerUnit: number | null;
+            dailyVolume: number | null;
+            invention: {
+                baseProbability: number | null;
+                datacores: (string | null)[];
+                datacoresCostPerAttempt: number | null;
+                inventor: {
+                    characterId: string;
+                    characterName: string;
+                    skillsKnown: boolean;
+                } | null;
+                options: {
+                    bestMargin?: number | null;
+                    costPerUnit: number | null;
+                    costPerUnitDelta: number | null;
+                    decryptorCost: number | null;
+                    decryptorName: string | null;
+                    decryptorTypeId: number | null;
+                    expectedAttempts: number | null;
+                    inventionCost: number | null;
+                    manufacturingJobs: number;
+                    me: number;
+                    probability: number | null;
+                    runs: number;
+                    te: number;
+                    totalProductionCost: number | null;
+                }[];
+                relics: {
+                    baseProbability: number | null;
+                    name: string | null;
+                    runs: number;
+                    typeId: number;
+                }[];
+                selectedDecryptorName: string | null;
+                selectedDecryptorTypeId: number | null;
+                selectedRelicTypeId: number | null;
+                /** @enum {string|null} */
+                unknownReason: "missing_invention_probability" | "missing_market_price" | "missing_inventor_skills" | "relic_not_chosen" | null;
             } | null;
-            inventionCost?: number | null;
+            inventionCost: number | null;
             /** @default false */
             isT2: boolean;
-            jobInstallCost?: number | null;
-            jobInstallSteps?: {
+            jobInstallCost: number | null;
+            jobInstallSteps: {
                 activityType: string;
                 installCost: number | null;
                 missingData: {
@@ -10477,7 +10648,7 @@ export type components = {
                 productTypeId: number;
                 runs: number;
             }[];
-            margins?: {
+            margins: {
                 [key: string]: {
                     fees: number | null;
                     margin: number | null;
@@ -10485,15 +10656,15 @@ export type components = {
                     revenue: number;
                 } | null;
             };
-            materialCost?: number | null;
-            materials?: {
+            materialCost: number | null;
+            materials: {
                 quantity: number;
                 totalPrice: number | null;
                 typeId: number;
                 typeName: string | null;
                 unitPrice: number | null;
             }[];
-            missingData?: {
+            missingData: {
                 reason: string;
                 typeId: number | null;
             }[];
@@ -10502,47 +10673,62 @@ export type components = {
             /** @default 0 */
             outputQuantity: number;
             priceSources?: {
-                materials: {
+                materials?: {
                     coveragePercent: number | null;
-                    market: string;
-                    method: string;
+                    /** @enum {string} */
+                    market: "jita" | "structure" | "contracts";
+                    /** @enum {string} */
+                    method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
-                    side: string;
+                    /** @enum {string} */
+                    side: "sell" | "buy";
                 };
-                sale: {
-                    contractSell: {
+                sale?: {
+                    contractSell?: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     };
-                    jitaSell: {
+                    jitaSell?: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     };
-                    structureBuy: {
+                    structureBuy?: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     };
-                    structureSell: {
+                    structureSell?: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     };
                 };
-            } | unknown[];
+            };
             /** @default 1 */
             runs: number;
-            salesTaxRate?: number | null;
+            salesTaxRate: number | null;
             /**
              * @default {
              *       "jitaSell": null,
@@ -10565,10 +10751,10 @@ export type components = {
                 structureName: string;
                 structureSell: number | null;
             };
-            totalCost?: number | null;
-            typeId?: number;
-            typeName?: string | null;
-            warnings?: {
+            totalCost: number | null;
+            typeId: number;
+            typeName: string | null;
+            warnings: {
                 coveragePercent: number;
                 reason: string;
                 typeId: number;
@@ -19249,25 +19435,79 @@ export type components = {
         };
         /** @description Preview stockpile import from a blueprint */
         StockpileImportPreview: {
-            estimatedCost?: number | null;
-            missingPriceTypeIds?: number[];
+            estimatedCost: number | null;
+            missingPriceTypeIds: number[];
             priceSources?: {
-                estimatedCost: {
+                estimatedCost?: {
                     coveragePercent: number | null;
-                    market: string;
-                    method: string;
+                    /** @enum {string} */
+                    market: "jita" | "structure" | "contracts";
+                    /** @enum {string} */
+                    method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
-                    side: string;
+                    /** @enum {string} */
+                    side: "sell" | "buy";
                 } | null;
-            } | unknown[];
-            stages?: {
-                [key: string]: {
+            };
+            stages: {
+                component: {
                     priceSource: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
+                    } | null;
+                    quantity: number;
+                    typeId: number;
+                    typeName: string;
+                    unitPrice: number | null;
+                }[];
+                final_product: {
+                    priceSource: {
+                        coveragePercent: number | null;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
+                        percentile?: number;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
+                    } | null;
+                    quantity: number;
+                    typeId: number;
+                    typeName: string;
+                    unitPrice: number | null;
+                }[];
+                intermediate: {
+                    priceSource: {
+                        coveragePercent: number | null;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
+                        percentile?: number;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
+                    } | null;
+                    quantity: number;
+                    typeId: number;
+                    typeName: string;
+                    unitPrice: number | null;
+                }[];
+                raw_material: {
+                    priceSource: {
+                        coveragePercent: number | null;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
+                        percentile?: number;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     } | null;
                     quantity: number;
                     typeId: number;
@@ -19280,25 +19520,79 @@ export type components = {
         };
         /** @description Preview stockpile import from a blueprint */
         "StockpileImportPreview.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            estimatedCost?: number | null;
-            missingPriceTypeIds?: number[];
+            estimatedCost: number | null;
+            missingPriceTypeIds: number[];
             priceSources?: {
-                estimatedCost: {
+                estimatedCost?: {
                     coveragePercent: number | null;
-                    market: string;
-                    method: string;
+                    /** @enum {string} */
+                    market: "jita" | "structure" | "contracts";
+                    /** @enum {string} */
+                    method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
-                    side: string;
+                    /** @enum {string} */
+                    side: "sell" | "buy";
                 } | null;
-            } | unknown[];
-            stages?: {
-                [key: string]: {
+            };
+            stages: {
+                component: {
                     priceSource: {
                         coveragePercent: number | null;
-                        market: string;
-                        method: string;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
-                        side: string;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
+                    } | null;
+                    quantity: number;
+                    typeId: number;
+                    typeName: string;
+                    unitPrice: number | null;
+                }[];
+                final_product: {
+                    priceSource: {
+                        coveragePercent: number | null;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
+                        percentile?: number;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
+                    } | null;
+                    quantity: number;
+                    typeId: number;
+                    typeName: string;
+                    unitPrice: number | null;
+                }[];
+                intermediate: {
+                    priceSource: {
+                        coveragePercent: number | null;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
+                        percentile?: number;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
+                    } | null;
+                    quantity: number;
+                    typeId: number;
+                    typeName: string;
+                    unitPrice: number | null;
+                }[];
+                raw_material: {
+                    priceSource: {
+                        coveragePercent: number | null;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
+                        percentile?: number;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
                     } | null;
                     quantity: number;
                     typeId: number;
@@ -19324,16 +19618,20 @@ export type components = {
         };
         /** @description Stockpile dashboard status with KPIs */
         StockpileStatus: {
-            assetsReadState?: string | null;
-            assetsStaleAfterHours?: number;
-            failedProducts?: {
+            /** @enum {string|null} */
+            assetsReadState: "ok" | "stale" | "never_synced" | null;
+            assetsStaleAfterHours: number;
+            failedProducts: {
                 reason: string;
                 typeId: number;
             }[];
-            importsWithoutPlan?: number[];
-            kpis?: {
+            importsWithoutPlan: number[];
+            kpis: {
                 bottleneck: {
-                    [key: string]: unknown;
+                    blocksProducts: number;
+                    percent: number;
+                    typeId: number;
+                    typeName: string;
                 } | null;
                 estOutput: {
                     ready: number;
@@ -19342,29 +19640,79 @@ export type components = {
                 };
                 pipelineHealth: number;
                 totalInvested: number | null;
-            } | unknown[];
-            missingPriceTypeIds?: number[];
+            };
+            missingPriceTypeIds: number[];
             priceSources?: {
-                deficitCost: {
+                deficitCost?: {
                     coveragePercent: number | null;
-                    market: string;
-                    method: string;
+                    /** @enum {string} */
+                    market: "jita" | "structure" | "contracts";
+                    /** @enum {string} */
+                    method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
-                    side: string;
+                    /** @enum {string} */
+                    side: "sell" | "buy";
                 } | null;
-                stockValue: {
+                stockValue?: {
                     coveragePercent: number | null;
-                    market: string;
-                    method: string;
+                    /** @enum {string} */
+                    market: "jita" | "structure" | "contracts";
+                    /** @enum {string} */
+                    method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
-                    side: string;
+                    /** @enum {string} */
+                    side: "sell" | "buy";
                 } | null;
-            } | unknown[];
-            shoppingList?: {
-                [key: string]: unknown;
+            };
+            shoppingList: {
+                deficit: number;
+                deficitCost: number | null;
+                id: string;
+                locations: {
+                    locationId: number;
+                    locationName: string;
+                    quantity: number;
+                    systemName: string | null;
+                }[];
+                percent: number;
+                priceSources: {
+                    deficit: {
+                        coveragePercent: number | null;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
+                        percentile?: number;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
+                    } | null;
+                    stock: {
+                        coveragePercent: number | null;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
+                        percentile?: number;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
+                    } | null;
+                };
+                remainingTargetQuantity: number;
+                sourceProductTypeId: number | null;
+                /** @enum {string} */
+                stage: "raw_material" | "intermediate" | "component" | "final_product";
+                /** @enum {string} */
+                status: "met" | "partial" | "critical";
+                stock: number;
+                stockValue: number | null;
+                suggestedProjectRuns: number | null;
+                targetQuantity: number;
+                typeId: number;
+                typeName: string;
+                unitPrice: number | null;
             }[];
-            stages?: {
-                [key: string]: {
+            stages: {
+                component: {
                     healthPercent: number;
                     items: {
                         deficit: number;
@@ -19380,23 +19728,184 @@ export type components = {
                         priceSources: {
                             deficit: {
                                 coveragePercent: number | null;
-                                market: string;
-                                method: string;
+                                /** @enum {string} */
+                                market: "jita" | "structure" | "contracts";
+                                /** @enum {string} */
+                                method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
-                                side: string;
+                                /** @enum {string} */
+                                side: "sell" | "buy";
                             } | null;
                             stock: {
                                 coveragePercent: number | null;
-                                market: string;
-                                method: string;
+                                /** @enum {string} */
+                                market: "jita" | "structure" | "contracts";
+                                /** @enum {string} */
+                                method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
-                                side: string;
+                                /** @enum {string} */
+                                side: "sell" | "buy";
                             } | null;
                         };
                         remainingTargetQuantity: number;
                         sourceProductTypeId: number | null;
-                        stage: string;
-                        status: string;
+                        /** @enum {string} */
+                        stage: "raw_material" | "intermediate" | "component" | "final_product";
+                        /** @enum {string} */
+                        status: "met" | "partial" | "critical";
+                        stock: number;
+                        stockValue: number | null;
+                        suggestedProjectRuns: number | null;
+                        targetQuantity: number;
+                        typeId: number;
+                        typeName: string;
+                        unitPrice: number | null;
+                    }[];
+                    totalValue: number | null;
+                };
+                final_product: {
+                    healthPercent: number;
+                    items: {
+                        deficit: number;
+                        deficitCost: number | null;
+                        id: string;
+                        locations: {
+                            locationId: number;
+                            locationName: string;
+                            quantity: number;
+                            systemName: string | null;
+                        }[];
+                        percent: number;
+                        priceSources: {
+                            deficit: {
+                                coveragePercent: number | null;
+                                /** @enum {string} */
+                                market: "jita" | "structure" | "contracts";
+                                /** @enum {string} */
+                                method: "weighted" | "lowest" | "median" | "percentile";
+                                percentile?: number;
+                                /** @enum {string} */
+                                side: "sell" | "buy";
+                            } | null;
+                            stock: {
+                                coveragePercent: number | null;
+                                /** @enum {string} */
+                                market: "jita" | "structure" | "contracts";
+                                /** @enum {string} */
+                                method: "weighted" | "lowest" | "median" | "percentile";
+                                percentile?: number;
+                                /** @enum {string} */
+                                side: "sell" | "buy";
+                            } | null;
+                        };
+                        remainingTargetQuantity: number;
+                        sourceProductTypeId: number | null;
+                        /** @enum {string} */
+                        stage: "raw_material" | "intermediate" | "component" | "final_product";
+                        /** @enum {string} */
+                        status: "met" | "partial" | "critical";
+                        stock: number;
+                        stockValue: number | null;
+                        suggestedProjectRuns: number | null;
+                        targetQuantity: number;
+                        typeId: number;
+                        typeName: string;
+                        unitPrice: number | null;
+                    }[];
+                    totalValue: number | null;
+                };
+                intermediate: {
+                    healthPercent: number;
+                    items: {
+                        deficit: number;
+                        deficitCost: number | null;
+                        id: string;
+                        locations: {
+                            locationId: number;
+                            locationName: string;
+                            quantity: number;
+                            systemName: string | null;
+                        }[];
+                        percent: number;
+                        priceSources: {
+                            deficit: {
+                                coveragePercent: number | null;
+                                /** @enum {string} */
+                                market: "jita" | "structure" | "contracts";
+                                /** @enum {string} */
+                                method: "weighted" | "lowest" | "median" | "percentile";
+                                percentile?: number;
+                                /** @enum {string} */
+                                side: "sell" | "buy";
+                            } | null;
+                            stock: {
+                                coveragePercent: number | null;
+                                /** @enum {string} */
+                                market: "jita" | "structure" | "contracts";
+                                /** @enum {string} */
+                                method: "weighted" | "lowest" | "median" | "percentile";
+                                percentile?: number;
+                                /** @enum {string} */
+                                side: "sell" | "buy";
+                            } | null;
+                        };
+                        remainingTargetQuantity: number;
+                        sourceProductTypeId: number | null;
+                        /** @enum {string} */
+                        stage: "raw_material" | "intermediate" | "component" | "final_product";
+                        /** @enum {string} */
+                        status: "met" | "partial" | "critical";
+                        stock: number;
+                        stockValue: number | null;
+                        suggestedProjectRuns: number | null;
+                        targetQuantity: number;
+                        typeId: number;
+                        typeName: string;
+                        unitPrice: number | null;
+                    }[];
+                    totalValue: number | null;
+                };
+                raw_material: {
+                    healthPercent: number;
+                    items: {
+                        deficit: number;
+                        deficitCost: number | null;
+                        id: string;
+                        locations: {
+                            locationId: number;
+                            locationName: string;
+                            quantity: number;
+                            systemName: string | null;
+                        }[];
+                        percent: number;
+                        priceSources: {
+                            deficit: {
+                                coveragePercent: number | null;
+                                /** @enum {string} */
+                                market: "jita" | "structure" | "contracts";
+                                /** @enum {string} */
+                                method: "weighted" | "lowest" | "median" | "percentile";
+                                percentile?: number;
+                                /** @enum {string} */
+                                side: "sell" | "buy";
+                            } | null;
+                            stock: {
+                                coveragePercent: number | null;
+                                /** @enum {string} */
+                                market: "jita" | "structure" | "contracts";
+                                /** @enum {string} */
+                                method: "weighted" | "lowest" | "median" | "percentile";
+                                percentile?: number;
+                                /** @enum {string} */
+                                side: "sell" | "buy";
+                            } | null;
+                        };
+                        remainingTargetQuantity: number;
+                        sourceProductTypeId: number | null;
+                        /** @enum {string} */
+                        stage: "raw_material" | "intermediate" | "component" | "final_product";
+                        /** @enum {string} */
+                        status: "met" | "partial" | "critical";
                         stock: number;
                         stockValue: number | null;
                         suggestedProjectRuns: number | null;
@@ -19413,16 +19922,20 @@ export type components = {
         };
         /** @description Stockpile dashboard status with KPIs */
         "StockpileStatus.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            assetsReadState?: string | null;
-            assetsStaleAfterHours?: number;
-            failedProducts?: {
+            /** @enum {string|null} */
+            assetsReadState: "ok" | "stale" | "never_synced" | null;
+            assetsStaleAfterHours: number;
+            failedProducts: {
                 reason: string;
                 typeId: number;
             }[];
-            importsWithoutPlan?: number[];
-            kpis?: {
+            importsWithoutPlan: number[];
+            kpis: {
                 bottleneck: {
-                    [key: string]: unknown;
+                    blocksProducts: number;
+                    percent: number;
+                    typeId: number;
+                    typeName: string;
                 } | null;
                 estOutput: {
                     ready: number;
@@ -19431,29 +19944,79 @@ export type components = {
                 };
                 pipelineHealth: number;
                 totalInvested: number | null;
-            } | unknown[];
-            missingPriceTypeIds?: number[];
+            };
+            missingPriceTypeIds: number[];
             priceSources?: {
-                deficitCost: {
+                deficitCost?: {
                     coveragePercent: number | null;
-                    market: string;
-                    method: string;
+                    /** @enum {string} */
+                    market: "jita" | "structure" | "contracts";
+                    /** @enum {string} */
+                    method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
-                    side: string;
+                    /** @enum {string} */
+                    side: "sell" | "buy";
                 } | null;
-                stockValue: {
+                stockValue?: {
                     coveragePercent: number | null;
-                    market: string;
-                    method: string;
+                    /** @enum {string} */
+                    market: "jita" | "structure" | "contracts";
+                    /** @enum {string} */
+                    method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
-                    side: string;
+                    /** @enum {string} */
+                    side: "sell" | "buy";
                 } | null;
-            } | unknown[];
-            shoppingList?: {
-                [key: string]: unknown;
+            };
+            shoppingList: {
+                deficit: number;
+                deficitCost: number | null;
+                id: string;
+                locations: {
+                    locationId: number;
+                    locationName: string;
+                    quantity: number;
+                    systemName: string | null;
+                }[];
+                percent: number;
+                priceSources: {
+                    deficit: {
+                        coveragePercent: number | null;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
+                        percentile?: number;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
+                    } | null;
+                    stock: {
+                        coveragePercent: number | null;
+                        /** @enum {string} */
+                        market: "jita" | "structure" | "contracts";
+                        /** @enum {string} */
+                        method: "weighted" | "lowest" | "median" | "percentile";
+                        percentile?: number;
+                        /** @enum {string} */
+                        side: "sell" | "buy";
+                    } | null;
+                };
+                remainingTargetQuantity: number;
+                sourceProductTypeId: number | null;
+                /** @enum {string} */
+                stage: "raw_material" | "intermediate" | "component" | "final_product";
+                /** @enum {string} */
+                status: "met" | "partial" | "critical";
+                stock: number;
+                stockValue: number | null;
+                suggestedProjectRuns: number | null;
+                targetQuantity: number;
+                typeId: number;
+                typeName: string;
+                unitPrice: number | null;
             }[];
-            stages?: {
-                [key: string]: {
+            stages: {
+                component: {
                     healthPercent: number;
                     items: {
                         deficit: number;
@@ -19469,23 +20032,184 @@ export type components = {
                         priceSources: {
                             deficit: {
                                 coveragePercent: number | null;
-                                market: string;
-                                method: string;
+                                /** @enum {string} */
+                                market: "jita" | "structure" | "contracts";
+                                /** @enum {string} */
+                                method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
-                                side: string;
+                                /** @enum {string} */
+                                side: "sell" | "buy";
                             } | null;
                             stock: {
                                 coveragePercent: number | null;
-                                market: string;
-                                method: string;
+                                /** @enum {string} */
+                                market: "jita" | "structure" | "contracts";
+                                /** @enum {string} */
+                                method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
-                                side: string;
+                                /** @enum {string} */
+                                side: "sell" | "buy";
                             } | null;
                         };
                         remainingTargetQuantity: number;
                         sourceProductTypeId: number | null;
-                        stage: string;
-                        status: string;
+                        /** @enum {string} */
+                        stage: "raw_material" | "intermediate" | "component" | "final_product";
+                        /** @enum {string} */
+                        status: "met" | "partial" | "critical";
+                        stock: number;
+                        stockValue: number | null;
+                        suggestedProjectRuns: number | null;
+                        targetQuantity: number;
+                        typeId: number;
+                        typeName: string;
+                        unitPrice: number | null;
+                    }[];
+                    totalValue: number | null;
+                };
+                final_product: {
+                    healthPercent: number;
+                    items: {
+                        deficit: number;
+                        deficitCost: number | null;
+                        id: string;
+                        locations: {
+                            locationId: number;
+                            locationName: string;
+                            quantity: number;
+                            systemName: string | null;
+                        }[];
+                        percent: number;
+                        priceSources: {
+                            deficit: {
+                                coveragePercent: number | null;
+                                /** @enum {string} */
+                                market: "jita" | "structure" | "contracts";
+                                /** @enum {string} */
+                                method: "weighted" | "lowest" | "median" | "percentile";
+                                percentile?: number;
+                                /** @enum {string} */
+                                side: "sell" | "buy";
+                            } | null;
+                            stock: {
+                                coveragePercent: number | null;
+                                /** @enum {string} */
+                                market: "jita" | "structure" | "contracts";
+                                /** @enum {string} */
+                                method: "weighted" | "lowest" | "median" | "percentile";
+                                percentile?: number;
+                                /** @enum {string} */
+                                side: "sell" | "buy";
+                            } | null;
+                        };
+                        remainingTargetQuantity: number;
+                        sourceProductTypeId: number | null;
+                        /** @enum {string} */
+                        stage: "raw_material" | "intermediate" | "component" | "final_product";
+                        /** @enum {string} */
+                        status: "met" | "partial" | "critical";
+                        stock: number;
+                        stockValue: number | null;
+                        suggestedProjectRuns: number | null;
+                        targetQuantity: number;
+                        typeId: number;
+                        typeName: string;
+                        unitPrice: number | null;
+                    }[];
+                    totalValue: number | null;
+                };
+                intermediate: {
+                    healthPercent: number;
+                    items: {
+                        deficit: number;
+                        deficitCost: number | null;
+                        id: string;
+                        locations: {
+                            locationId: number;
+                            locationName: string;
+                            quantity: number;
+                            systemName: string | null;
+                        }[];
+                        percent: number;
+                        priceSources: {
+                            deficit: {
+                                coveragePercent: number | null;
+                                /** @enum {string} */
+                                market: "jita" | "structure" | "contracts";
+                                /** @enum {string} */
+                                method: "weighted" | "lowest" | "median" | "percentile";
+                                percentile?: number;
+                                /** @enum {string} */
+                                side: "sell" | "buy";
+                            } | null;
+                            stock: {
+                                coveragePercent: number | null;
+                                /** @enum {string} */
+                                market: "jita" | "structure" | "contracts";
+                                /** @enum {string} */
+                                method: "weighted" | "lowest" | "median" | "percentile";
+                                percentile?: number;
+                                /** @enum {string} */
+                                side: "sell" | "buy";
+                            } | null;
+                        };
+                        remainingTargetQuantity: number;
+                        sourceProductTypeId: number | null;
+                        /** @enum {string} */
+                        stage: "raw_material" | "intermediate" | "component" | "final_product";
+                        /** @enum {string} */
+                        status: "met" | "partial" | "critical";
+                        stock: number;
+                        stockValue: number | null;
+                        suggestedProjectRuns: number | null;
+                        targetQuantity: number;
+                        typeId: number;
+                        typeName: string;
+                        unitPrice: number | null;
+                    }[];
+                    totalValue: number | null;
+                };
+                raw_material: {
+                    healthPercent: number;
+                    items: {
+                        deficit: number;
+                        deficitCost: number | null;
+                        id: string;
+                        locations: {
+                            locationId: number;
+                            locationName: string;
+                            quantity: number;
+                            systemName: string | null;
+                        }[];
+                        percent: number;
+                        priceSources: {
+                            deficit: {
+                                coveragePercent: number | null;
+                                /** @enum {string} */
+                                market: "jita" | "structure" | "contracts";
+                                /** @enum {string} */
+                                method: "weighted" | "lowest" | "median" | "percentile";
+                                percentile?: number;
+                                /** @enum {string} */
+                                side: "sell" | "buy";
+                            } | null;
+                            stock: {
+                                coveragePercent: number | null;
+                                /** @enum {string} */
+                                market: "jita" | "structure" | "contracts";
+                                /** @enum {string} */
+                                method: "weighted" | "lowest" | "median" | "percentile";
+                                percentile?: number;
+                                /** @enum {string} */
+                                side: "sell" | "buy";
+                            } | null;
+                        };
+                        remainingTargetQuantity: number;
+                        sourceProductTypeId: number | null;
+                        /** @enum {string} */
+                        stage: "raw_material" | "intermediate" | "component" | "final_product";
+                        /** @enum {string} */
+                        status: "met" | "partial" | "critical";
                         stock: number;
                         stockValue: number | null;
                         suggestedProjectRuns: number | null;

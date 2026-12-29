@@ -19,6 +19,7 @@ const RIFTER_TYPE_ID = 587
 const BREACHER_TYPE_ID = 598
 
 const SLASHER_WITHOUT_DAILY_VOLUME: BatchScanItem = {
+  contractSales: null,
   typeId: SLASHER_TYPE_ID,
   typeName: 'Slasher',
   groupName: 'Frigate',
@@ -44,6 +45,7 @@ const SLASHER_WITHOUT_DAILY_VOLUME: BatchScanItem = {
 }
 
 const RIFTER_WITH_DAILY_VOLUME: BatchScanItem = {
+  contractSales: null,
   typeId: RIFTER_TYPE_ID,
   typeName: 'Rifter',
   groupName: 'Frigate',

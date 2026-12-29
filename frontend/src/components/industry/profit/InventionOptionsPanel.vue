@@ -2,6 +2,7 @@
 import { useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
+import { useTypeNames } from '@/composables/useTypeNames'
 import type { InventionUnknownReason, ProfitMarginInventionOption, ProfitMarginRelic } from '@/stores/industry/types'
 
 const props = withDefaults(defineProps<{
@@ -32,10 +33,16 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const { formatCost, formatCostDelta, formatMargin } = useFormatters()
+const { typeNameLabel } = useTypeNames()
 const decryptorGroupName = `decryptor-${useId()}`
 
+function decryptorNameOf(option: ProfitMarginInventionOption): string {
+  if (option.decryptorName != null) return option.decryptorName
+  return option.decryptorTypeId == null ? t('industry.bpcKitTab.none') : typeNameLabel(null, option.decryptorTypeId)
+}
+
 function decryptorLabelOf(option: ProfitMarginInventionOption): string {
-  return option.decryptorTypeId == null ? t('industry.bpcKitTab.none') : option.decryptorName
+  return option.decryptorTypeId == null ? t('industry.bpcKitTab.none') : decryptorNameOf(option)
 }
 
 function isInventionBest(index: number): boolean {
@@ -94,7 +101,7 @@ function deltaColor(delta: number | null): string {
   return delta < 0 ? 'text-emerald-400' : 'text-red-400'
 }
 
-function marginColor(margin: number | null): string {
+function marginColor(margin: number | null | undefined): string {
   if (margin == null) return 'text-slate-500'
   return margin >= 0 ? 'text-emerald-400' : 'text-red-400'
 }
@@ -102,10 +109,10 @@ function marginColor(margin: number | null): string {
 function selectedDecryptorName(): string {
   if (props.selectedDecryptorTypeId !== undefined) {
     const chosenOption = props.options.find(option => option.decryptorTypeId === props.selectedDecryptorTypeId)
-    if (chosenOption != null) return chosenOption.decryptorName
+    if (chosenOption != null) return decryptorNameOf(chosenOption)
   }
   if (props.bestDecryptorIndex >= 0 && props.bestDecryptorIndex < props.options.length) {
-    return props.options[props.bestDecryptorIndex].decryptorName
+    return decryptorNameOf(props.options[props.bestDecryptorIndex])
   }
   return t('industry.bpcKitTab.none')
 }
@@ -224,7 +231,7 @@ function selectedDecryptorName(): string {
               </div>
               <div v-else class="flex items-center gap-2">
                 <span :class="isInventionBest(index) ? 'text-slate-100 font-semibold' : 'text-slate-200'">
-                  {{ option.decryptorName }}
+                  {{ decryptorNameOf(option) }}
                 </span>
                 <span
                   v-if="isInventionBest(index)"

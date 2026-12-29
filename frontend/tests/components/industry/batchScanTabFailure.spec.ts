@@ -19,6 +19,7 @@ const SCANNED_NAMES = ['Rifter', 'Merlin', 'Tristan']
 
 function scanItem(typeId: number, typeName: string, marginPercent: number, dailyVolume: number, sellPrice: number): BatchScanItem {
   return {
+    contractSales: null,
     typeId,
     typeName,
     groupName: 'Frigate',

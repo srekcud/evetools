@@ -28,6 +28,7 @@ const ISHTAR_BUY_VS_BUILD: BuyVsBuildResult = {
   marginPercent: 20.75,
   components: [
     {
+      priceSources: { build: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyJita: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyStructure: null },
       typeId: SUSTAINED_SHIELD_EMITTER_TYPE_ID,
       typeName: 'Sustained Shield Emitter',
       quantity: 8,

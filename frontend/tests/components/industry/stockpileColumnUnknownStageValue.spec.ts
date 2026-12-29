@@ -6,6 +6,8 @@ import StockpileColumn from '@/components/industry/StockpileColumn.vue'
 import type { StockpileItemStatus, StockpileStageStatus } from '@/stores/industry/types'
 
 const UNPRICED_COMPONENT_TARGET: StockpileItemStatus = {
+  priceSources: { stock: null, deficit: null },
+  stage: 'raw_material',
   deficit: 60,
   suggestedProjectRuns: null,
   id: '00000000-0000-4000-8000-000000057486',

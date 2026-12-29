@@ -6,10 +6,11 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
-        "php": ">=8.5",
+        "php": ">=8.6",
         "ext-amqp": "*",
         "ext-ctype": "*",
         "ext-iconv": "*",
+        "ext-mbstring": "*",
         "ext-redis": "*",
         "ext-sodium": "*",
         "api-platform/core": "^5.1",
@@ -48,7 +49,7 @@
         "symfony/yaml": "^8.2"
     },
     "require-dev": {
-        "brianium/paratest": "^7.19",
+        "brianium/paratest": "^7.31",
         "dama/doctrine-test-bundle": "^8.6",
         "deptrac/deptrac": "^4.7",
         "doctrine/doctrine-fixtures-bundle": "^4.0",
@@ -56,7 +57,7 @@
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-doctrine": "^2.0",
         "phpstan/phpstan-symfony": "^2.0",
-        "phpunit/phpunit": "^12.0",
+        "phpunit/phpunit": "^13.5",
         "symfony/browser-kit": "^8.2",
         "symfony/css-selector": "^8.2",
         "symfony/maker-bundle": "^1.62",
@@ -94,7 +95,8 @@
         "symfony/polyfill-php82": "*",
         "symfony/polyfill-php83": "*",
         "symfony/polyfill-php84": "*",
-        "symfony/polyfill-php85": "*"
+        "symfony/polyfill-php85": "*",
+        "symfony/polyfill-php86": "*"
     },
     "scripts": {
         "auto-scripts": {
