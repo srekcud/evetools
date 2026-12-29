@@ -6,6 +6,7 @@ namespace App\Industry\Infrastructure\Esi;
 
 use App\Industry\Application\AdjustedPricesSynchronizer;
 use App\Service\ESI\EsiClient;
+use App\Service\ESI\PublicEsiFetch;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -25,7 +26,7 @@ final readonly class EsiAdjustedPricesSynchronizer implements AdjustedPricesSync
         $this->logger->info('Fetching ESI adjusted prices');
 
         /** @var list<array{type_id: int, adjusted_price?: float, average_price?: float}> $prices */
-        $prices = EsiPublicFetch::get($this->esiClient, '/markets/prices/');
+        $prices = PublicEsiFetch::get($this->esiClient, '/markets/prices/');
 
         $count = 0;
         foreach ($prices as $entry) {

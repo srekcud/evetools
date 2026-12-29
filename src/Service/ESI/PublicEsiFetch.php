@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Industry\Infrastructure\Esi;
+namespace App\Service\ESI;
 
 use App\Exception\EsiApiException;
-use App\Service\ESI\EsiClient;
 
-final readonly class EsiPublicFetch
+final readonly class PublicEsiFetch
 {
     /**
      * @return array<mixed>

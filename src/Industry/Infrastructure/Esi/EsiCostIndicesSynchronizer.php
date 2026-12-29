@@ -6,6 +6,7 @@ namespace App\Industry\Infrastructure\Esi;
 
 use App\Industry\Application\CostIndicesSynchronizer;
 use App\Service\ESI\EsiClient;
+use App\Service\ESI\PublicEsiFetch;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -25,7 +26,7 @@ final readonly class EsiCostIndicesSynchronizer implements CostIndicesSynchroniz
         $this->logger->info('Fetching ESI system cost indices');
 
         /** @var list<array{solar_system_id: int, cost_indices: list<array{activity: string, cost_index: float}>}> $systems */
-        $systems = EsiPublicFetch::get($this->esiClient, '/industry/systems/');
+        $systems = PublicEsiFetch::get($this->esiClient, '/industry/systems/');
 
         $count = 0;
         foreach ($systems as $system) {
