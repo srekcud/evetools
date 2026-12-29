@@ -70,6 +70,10 @@ final class PlanetarySyncServiceTest extends TestCase
 
     private array $callLog = [];
 
+    private array $omittedColonyFields = [];
+
+    private int $colonyUpgradeLevel = 4;
+
     protected function setUp(): void
     {
         $this->clock = new MockClock();
@@ -394,6 +398,49 @@ final class PlanetarySyncServiceTest extends TestCase
         self::assertSame(self::PLANET_ID, $this->loggedWarnings[0]['planetId']);
     }
 
+    #[Group('issue-1966')]
+    public function testAColonyWithoutUpgradeLevelFailsTheSyncInsteadOfBeingStoredAtLevelZero(): void
+    {
+        $this->omittedColonyFields = ['upgrade_level'];
+
+        try {
+            $this->syncColonyWithPins([]);
+            self::fail('The sync must fail on a colony without upgrade_level');
+        } catch (\UnexpectedValueException $exception) {
+            self::assertStringContainsString('upgrade_level', $exception->getMessage());
+            self::assertStringContainsString((string) self::PLANET_ID, $exception->getMessage());
+        }
+
+        self::assertNull($this->syncedColony);
+    }
+
+    #[Group('issue-1966')]
+    public function testAColonyWithoutPinCountFailsTheSyncInsteadOfBeingStoredWithZeroPins(): void
+    {
+        $this->omittedColonyFields = ['num_pins'];
+
+        try {
+            $this->syncColonyWithPins([]);
+            self::fail('The sync must fail on a colony without num_pins');
+        } catch (\UnexpectedValueException $exception) {
+            self::assertStringContainsString('num_pins', $exception->getMessage());
+            self::assertStringContainsString((string) self::PLANET_ID, $exception->getMessage());
+        }
+
+        self::assertNull($this->syncedColony);
+    }
+
+    #[Group('issue-1966')]
+    public function testAColonyReportingLevelZeroAndNoPinIsStoredAsIs(): void
+    {
+        $this->colonyUpgradeLevel = 0;
+
+        $this->syncColonyWithPins([]);
+
+        self::assertSame(0, $this->syncedColony?->getUpgradeLevel());
+        self::assertSame(0, $this->syncedColony?->getNumPins());
+    }
+
     private function assertLevelForMinutesBeforeExpiry(int $minutes, string $expectedLevel): void
     {
         $this->clock = new MockClock('2026-11-10 12:00:00 UTC');
@@ -416,14 +463,14 @@ final class PlanetarySyncServiceTest extends TestCase
         $character->method('getName')->willReturn(self::PILOT_NAME);
 
         $planetaryService = $this->createStub(PlanetaryService::class);
-        $planetaryService->method('fetchColonies')->willReturn([[
+        $planetaryService->method('fetchColonies')->willReturn([array_diff_key([
             'planet_id' => self::PLANET_ID,
             'planet_type' => 'barren',
             'solar_system_id' => 30002187,
-            'upgrade_level' => 4,
+            'upgrade_level' => $this->colonyUpgradeLevel,
             'num_pins' => count($pins),
             'last_update' => '2026-10-19T08:00:00Z',
-        ]]);
+        ], array_flip($this->omittedColonyFields))]);
         $planetaryService->method('fetchColonyDetail')->willReturn(['pins' => $pins, 'routes' => []]);
         $planetaryService->method('fetchPlanetInfo')->willReturnCallback(function (): array {
             $this->planetInfoCalls++;
