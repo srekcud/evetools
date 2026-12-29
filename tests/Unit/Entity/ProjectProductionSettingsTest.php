@@ -261,6 +261,23 @@ final class ProjectProductionSettingsTest extends TestCase
         self::assertSame([[35], 1.0, true], [$changed->getBlacklistTypeIds(), $changed->getMinimumOutsideSaving(), $changed->isExcludesInvention()]);
     }
 
+    public function testEachChangeAppliedDirectlyToTheOriginalLeavesItUntouched(): void
+    {
+        $original = ProjectProductionSettings::defaults();
+
+        $original->withAcceptsOutsideFavoriteSystem(true);
+        $original->withMinimumOutsideSaving(1.0);
+        $original->withBlacklistGroupIds([18]);
+        $original->withBlacklistTypeIds([34]);
+        $original->withExcludesInvention(true);
+
+        self::assertFalse($original->isAcceptsOutsideFavoriteSystem());
+        self::assertSame(IndustryProject::DEFAULT_MINIMUM_OUTSIDE_SAVING, $original->getMinimumOutsideSaving());
+        self::assertSame([], $original->getBlacklistGroupIds());
+        self::assertSame([], $original->getBlacklistTypeIds());
+        self::assertFalse($original->isExcludesInvention());
+    }
+
     public function testARefusedChangeLeavesTheOriginalUntouched(): void
     {
         $original = ProjectProductionSettings::defaults()->withMinimumOutsideSaving(self::MINIMUM_OUTSIDE_SAVING_IN_ISK);
