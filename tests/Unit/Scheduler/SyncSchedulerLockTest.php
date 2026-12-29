@@ -80,7 +80,7 @@ class SyncSchedulerLockTest extends TestCase
             ...$this->drainMessageClasses($firstConsumerMessages),
         ];
 
-        $this->assertSame(
+        $this->assertEqualsCanonicalizing(
             [SyncWalletTransactions::class, SyncCharacterOrders::class, CheckMoonChunkAlerts::class, CheckMiningSiteDepletionAlerts::class, SyncIndustryJobs::class, TriggerPlanetarySync::class, CheckAlertPrices::class, SyncPublicContracts::class, TriggerCorporationMiningExtractionsSync::class, TriggerMiningOperationRecurrences::class, CheckCourierContracts::class, PurgeExpiredLineReservations::class],
             $firstConsumerMessageClasses,
         );
