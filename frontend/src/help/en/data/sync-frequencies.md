@@ -26,6 +26,7 @@ This table is generated from the code by `app:help:generate-tables`: do not edit
 | Ansiblex jump gates | 12 h |
 | Adjusted prices | 1 day |
 | Daily market volumes by region and PI product history | 1 day |
+| Deletion of accounts with no login for 6 months and of corporation data without an active character | 1 day |
 | Purge of expired shared shopping lists | 1 day |
 | Purge of market history | 1 day |
 | Purge of old notifications | 1 day |

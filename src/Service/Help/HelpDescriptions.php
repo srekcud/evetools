@@ -10,6 +10,7 @@ use App\Message\CheckMiningSiteDepletionAlerts;
 use App\Message\CheckMoonChunkAlerts;
 use App\Message\CheckSdeBuild;
 use App\Message\PurgeExpiredLineReservations;
+use App\Message\PurgeInactiveAccounts;
 use App\Message\PurgeExpiredSharedLists;
 use App\Message\PurgeOldMarketHistory;
 use App\Message\PurgeOldNotifications;
@@ -98,6 +99,7 @@ final readonly class HelpDescriptions
         PurgeOldMarketHistory::class => ['fr' => 'Purge de l\'historique de marché', 'en' => 'Purge of market history'],
         PurgeExpiredSharedLists::class => ['fr' => 'Purge des listes d\'achats partagées expirées', 'en' => 'Purge of expired shared shopping lists'],
         PurgeExpiredLineReservations::class => ['fr' => 'Purge des réservations de lignes expirées', 'en' => 'Purge of expired line reservations'],
+        PurgeInactiveAccounts::class => ['fr' => 'Suppression des comptes sans connexion depuis 6 mois et des données de corporation sans personnage actif', 'en' => 'Deletion of accounts with no login for 6 months and of corporation data without an active character'],
         CheckSdeBuild::class => ['fr' => 'Version du SDE (alerte aux admins, aucun import automatique)', 'en' => 'SDE build (admin alert, no automatic import)'],
         SyncPackagedVolumes::class => ['fr' => 'Volumes reconditionnés des types présents dans les inventaires', 'en' => 'Packaged volumes of the types found in inventories'],
     ];

@@ -120,6 +120,25 @@ class CharacterRepository extends ServiceEntityRepository
     }
 
     /**
+     * @return list<int>
+     */
+    public function findCorporationIdsWithActiveCharacter(\DateTimeImmutable $threshold): array
+    {
+        $rows = $this->createQueryBuilder('c')
+            ->select('DISTINCT c.corporationId AS corporationId')
+            ->join('c.eveToken', 't')
+            ->join('c.user', 'u')
+            ->where('c.authStatus = :validStatus')
+            ->andWhere('u.lastLoginAt >= :threshold OR (u.lastLoginAt IS NULL AND u.createdAt >= :threshold)')
+            ->setParameter('validStatus', AuthStatus::Valid)
+            ->setParameter('threshold', $threshold)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_values(array_map(intval(...), $rows));
+    }
+
+    /**
      * The character whose token syncs a structure market: it belongs to a user who requested the structure
      * (preferred or listed market structure, or no market structure at all for the default structure) and carries the
      * structure market scope. The most recently logged-in user wins.

@@ -42,6 +42,7 @@ class SyncTracker
         'market-history-purge' => 86400,
         'shared-lists-purge' => 86400,
         'line-reservations-purge' => 1800,
+        'inactive-accounts-purge' => 86400,
         'sde-build' => 86400,
         'packaged-volumes' => 604800,
     ];

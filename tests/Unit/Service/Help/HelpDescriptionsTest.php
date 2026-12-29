@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Service\Help;
 
 use App\Message\PurgeExpiredLineReservations;
+use App\Message\PurgeInactiveAccounts;
 use App\Message\SyncRegionalMarketVolumes;
 use App\Scheduler\SyncScheduler;
 use App\Service\ESI\AuthenticationService;
@@ -57,6 +58,15 @@ final class HelpDescriptionsTest extends TestCase
 
         self::assertSame('Purge des réservations de lignes expirées', $descriptions->syncLabel(PurgeExpiredLineReservations::class, 'fr'));
         self::assertSame('Purge of expired line reservations', $descriptions->syncLabel(PurgeExpiredLineReservations::class, 'en'));
+    }
+
+    #[Group('issue-1990')]
+    public function testInactiveAccountsPurgeIsLabelledInBothLanguages(): void
+    {
+        $descriptions = new HelpDescriptions();
+
+        self::assertSame('Suppression des comptes sans connexion depuis 6 mois et des données de corporation sans personnage actif', $descriptions->syncLabel(PurgeInactiveAccounts::class, 'fr'));
+        self::assertSame('Deletion of accounts with no login for 6 months and of corporation data without an active character', $descriptions->syncLabel(PurgeInactiveAccounts::class, 'en'));
     }
 
     #[Group('issue-1404')]

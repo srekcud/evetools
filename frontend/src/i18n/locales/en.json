@@ -3791,6 +3791,7 @@
         "market-history-purge": "Market history purge",
         "shared-lists-purge": "Shared lists purge",
         "line-reservations-purge": "Line reservations purge",
+        "inactive-accounts-purge": "Inactive accounts purge",
         "sde-build": "SDE build check",
         "packaged-volumes": "Packaged volumes",
         "assets": "Assets",

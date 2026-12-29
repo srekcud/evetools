@@ -41,10 +41,11 @@ Sylvain. Contact: infos@srekcud.be
 
 ### 7. Data Retention
 
-- Data is retained as long as your account is active
+- Data is retained as long as your account is active. An account with no login for 6 months is deleted automatically, without prior notice, as if you had deleted it yourself (see below)
 - You can delete your account at any time from the [Characters](/characters) page (Danger zone). Deletion is immediate.
 - Upon account deletion: your characters, EVE SSO tokens and all your personal data are erased, and the technical copies of your ESI data held in cache are deleted
 - Your approved contributions and the sales you recorded in other members' group projects are kept, without any link to you, and shown as "Deleted pilot"
+- Corporation data (corporation assets, moon extractions and observers, moon tax, synchronisation states) is erased once no active character of that corporation remains in EVE Tools, a character being active when its account logged in during the last 6 months and its EVE SSO token is valid
 - Your EVE SSO tokens are revoked with CCP on a best-effort basis; you can also revoke EVE Tools yourself from the authorized applications page of your EVE Online account
 
 ### 8. Browser Storage
