@@ -11,10 +11,6 @@ parameters:
         containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
     ignoreErrors:
         -
-            identifier: constructor.unusedParameter
-            path: src/Service/Industry/Project/IndustryProjectService.php
-            message: '#\$activityProductRepository#'
-        -
             identifier: classConstant.unused
             path: src/Industry/Infrastructure/Doctrine/ConfiguredProductionStructures.php
             message: '#UNSET_FACILITY_TAX_PERCENT#'
