@@ -5,12 +5,19 @@ declare(strict_types=1);
 namespace App\Service\Industry;
 
 use App\Entity\User;
+use App\Enum\IndustryActivityType;
+use App\Industry\Application\AdjustedPrices;
 use App\Industry\Application\CourierHub;
+use App\Industry\Application\InventedProducts;
+use App\Industry\Application\InventionCostPerRun;
+use App\Industry\Application\JobInstallCostEstimator;
+use App\Industry\Application\SystemCostIndices;
 use App\Industry\Domain\ActivityKind;
 use App\Industry\Domain\CharacterSkills;
+use App\Industry\Domain\InventionOutcome;
+use App\Industry\Domain\Isk;
 use App\Industry\Domain\MissingSkillsRule;
 use App\Industry\Domain\SkillCoverage;
-use App\Enum\IndustryActivityType;
 use App\Repository\CachedCharacterSkillRepository;
 use App\Repository\CachedStructureRepository;
 use App\Repository\IndustryBpcPriceRepository;
@@ -18,10 +25,10 @@ use App\Repository\Sde\IndustryActivityMaterialRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\IndustryActivitySkillRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
-use App\Service\Industry\SalesFees\SalesFees;
 use App\Service\Industry\ContractSales\ContractSalesAnalyzer;
 use App\Service\Industry\ContractSales\ContractSalesIndicators;
 use App\Service\Industry\ContractSales\ContractSalesReader;
+use App\Service\Industry\SalesFees\SalesFees;
 use App\Service\JitaMarketService;
 use App\Service\StructureMarketService;
 use App\Service\TypeNameResolver;
@@ -138,16 +145,18 @@ class BatchProfitScannerService
         private readonly IndustryActivityMaterialRepository $materialRepository,
         private readonly JitaMarketService $jitaMarketService,
         private readonly StructureMarketService $structureMarketService,
-        private readonly EsiCostIndexService $esiCostIndexService,
+        private readonly AdjustedPrices $adjustedPrices,
+        private readonly SystemCostIndices $systemCostIndices,
+        private readonly JobInstallCostEstimator $jobInstallCostEstimator,
         private readonly TypeNameResolver $typeNameResolver,
         private readonly EntityManagerInterface $entityManager,
         private readonly CachedStructureRepository $cachedStructureRepository,
         private readonly MapSolarSystemRepository $solarSystemRepository,
-        private readonly InventionService $inventionService,
+        private readonly InventedProducts $inventedProducts,
+        private readonly InventionCostPerRun $inventionCostPerRun,
         private readonly IndustryBpcPriceRepository $bpcPriceRepository,
         private readonly IndustryActivitySkillRepository $activitySkillRepository,
         private readonly CachedCharacterSkillRepository $characterSkillRepository,
-        private readonly JobInstallCostEstimator $jobInstallCostEstimator,
         private readonly FacilityTaxResolver $facilityTaxResolver,
         private readonly ContractSalesReader $contractSalesReader,
     ) {
@@ -183,7 +192,7 @@ class BatchProfitScannerService
         }
 
         // 2. Identify T2 products (those with an invention activity_id=8 path)
-        $t2ProductIds = $this->inventionService->identifyT2Products($allProducts);
+        $t2ProductIds = $this->inventedProducts->among($this->manufacturedProductTypeIds($allProducts));
 
         // 3. Load type metadata (group, category, volume) for filtering
         $productTypeIds = array_map(fn (array $p) => $p['productTypeId'], $allProducts);
@@ -308,11 +317,14 @@ class BatchProfitScannerService
                 $allMaterialTypeIds[$mat['materialTypeId']] = true;
             }
         }
-        $adjustedPrices = $this->esiCostIndexService->getAdjustedPrices(array_keys($allMaterialTypeIds));
+        $adjustedPrices = array_map(
+            static fn (Isk $adjustedPrice): float => $adjustedPrice->amount,
+            $this->adjustedPrices->adjustedPricesOf(array_keys($allMaterialTypeIds)),
+        );
 
         // Pre-load cost indices once (one solar system per activity for all products)
-        $manufacturingCostIndex = $this->esiCostIndexService->getCostIndex($solarSystemId, 'manufacturing');
-        $reactionCostIndex = $this->esiCostIndexService->getCostIndex($reactionSolarSystemId, 'reaction');
+        $manufacturingCostIndex = $this->systemCostIndices->costIndexOf($solarSystemId, ActivityKind::Manufacturing);
+        $reactionCostIndex = $this->systemCostIndices->costIndexOf($reactionSolarSystemId, ActivityKind::Reaction);
         $manufacturingStructure = $this->facilityTaxResolver->structureFor($user, $solarSystemId, ActivityKind::Manufacturing);
         $reactionStructure = $this->facilityTaxResolver->structureFor($user, $reactionSolarSystemId, ActivityKind::Reaction);
         $manufacturingFacilityTax = FacilityTaxResolver::percentOf($manufacturingStructure);
@@ -360,7 +372,7 @@ class BatchProfitScannerService
 
             $costIndex = $isReaction ? $reactionCostIndex : $manufacturingCostIndex;
             $facilityTax = $isReaction ? $reactionFacilityTax : $manufacturingFacilityTax;
-            $jobInstallEstimate = $this->jobInstallCostEstimator->estimate($materials, $adjustedPrices, $costIndex, 1, $activityType, $facilityTax, $isReaction ? $reactionStructure : $manufacturingStructure);
+            $jobInstallEstimate = $this->jobInstallCostEstimator->estimate($materials, $adjustedPrices, $costIndex, 1, $isReaction ? ActivityKind::Reaction : ActivityKind::Manufacturing, $facilityTax, $isReaction ? $reactionStructure : $manufacturingStructure);
             $jobInstallCost = $jobInstallEstimate['cost'];
 
             // Export cost: only when selling remotely (Jita), not at local structure
@@ -405,7 +417,7 @@ class BatchProfitScannerService
             $isInventionCostUnknown = false;
             $inventionUnknownReason = null;
             if ($isT2 && !$isSalePriceUnknown && !$isCostUnknown) {
-                $inventionCost = $this->inventionService->expectedCostPerRun($typeId, $solarSystemId, $manufacturingFacilityTax, $manufacturingStructure);
+                $inventionCost = $this->inventionCostPerRun->of($typeId, $solarSystemId, $manufacturingFacilityTax, $manufacturingStructure);
                 if ($inventionCost['cost'] === null) {
                     $isInventionCostUnknown = true;
                     $inventionUnknownReason = $inventionCost['unknownReason'];
@@ -460,7 +472,7 @@ class BatchProfitScannerService
                 $dailyVolume === null => self::UNKNOWN_REASON_MISSING_DAILY_VOLUME,
                 default => null,
             };
-            $unknownReasonStructureId = $unknownReason === EsiCostIndexService::UNKNOWN_REASON_MISSING_FACILITY_TAX
+            $unknownReasonStructureId = $unknownReason === JobInstallCostEstimator::UNKNOWN_REASON_MISSING_FACILITY_TAX
                 ? ($isReaction ? $reactionStructure : $manufacturingStructure)?->id
                 : null;
 
@@ -495,7 +507,7 @@ class BatchProfitScannerService
                 'unitCost' => $isCostUnknown ? null : round($totalCost / $outputPerRun, 2),
                 'teUsed' => match (true) {
                     $isReaction => self::REACTION_TIME_EFFICIENCY,
-                    $isT2 => InventionService::BASE_INVENTION_TE,
+                    $isT2 => InventionOutcome::BASE_TIME_EFFICIENCY,
                     default => self::ASSUMED_T1_TIME_EFFICIENCY,
                 },
                 'priceSources' => [
@@ -539,10 +551,27 @@ class BatchProfitScannerService
         return WeightedSellQuotes::read($this->jitaMarketService, $requests, $sellQuoteReading);
     }
 
+    /**
+     * @param list<array{blueprintTypeId: int, productTypeId: int, outputPerRun: int, activityId: int}> $products
+     *
+     * @return list<int>
+     */
+    private function manufacturedProductTypeIds(array $products): array
+    {
+        $manufacturedProductTypeIds = [];
+        foreach ($products as $product) {
+            if ($product['activityId'] === IndustryActivityType::Manufacturing->value) {
+                $manufacturedProductTypeIds[] = $product['productTypeId'];
+            }
+        }
+
+        return $manufacturedProductTypeIds;
+    }
+
     private static function assumedMaterialEfficiency(bool $isT2, bool $isReaction): int
     {
         return match (true) {
-            $isT2 => InventionService::BASE_INVENTION_ME,
+            $isT2 => InventionOutcome::BASE_MATERIAL_EFFICIENCY,
             $isReaction => 0,
             default => self::ASSUMED_T1_MATERIAL_EFFICIENCY,
         };

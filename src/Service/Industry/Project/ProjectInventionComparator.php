@@ -9,9 +9,9 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
 use App\Industry\Application\Decryptors;
 use App\Industry\Application\InventionCatalog;
+use App\Industry\Application\InventionCostPerRun;
 use App\Repository\IndustryUserSettingsRepository;
 use App\Service\Industry\AnalysisSolarSystems;
-use App\Service\Industry\InventionService;
 use App\Service\Industry\ProfitMarginService;
 
 final readonly class ProjectInventionComparator
@@ -76,7 +76,7 @@ final readonly class ProjectInventionComparator
             'ignoredEfficiency' => self::ignoredEfficiencyOf($product),
             'invention' => [
                 'baseProbability' => null,
-                'unknownReason' => InventionService::UNKNOWN_REASON_RELIC_NOT_CHOSEN,
+                'unknownReason' => InventionCostPerRun::UNKNOWN_REASON_RELIC_NOT_CHOSEN,
                 'datacores' => [],
                 'datacoresCostPerAttempt' => null,
                 'inventor' => null,
