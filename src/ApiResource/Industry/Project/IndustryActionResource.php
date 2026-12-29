@@ -75,6 +75,7 @@ class IndustryActionResource
     #[ApiProperty(required: true)]
     public ?float $breakEvenPerUnit = null;
 
+    /** @var array<string, mixed>|null */
     #[ApiProperty(required: true, schema: ['type' => ['object', 'null']] + ProjectSchema::SELL_ORDER)]
     public ?array $undercutOrder = null;
 }

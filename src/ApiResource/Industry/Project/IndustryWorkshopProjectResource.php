@@ -33,15 +33,25 @@ class IndustryWorkshopProjectResource
     #[ApiProperty(required: true, identifier: true)]
     public string $projectId;
 
+    /** @var list<array{characterId: int|null, characterName: string, role: string}> */
     #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectSchema::MEMBER])]
     public array $members = [];
 
     #[ApiProperty(required: true)]
     public ?string $corporationName = null;
 
+    /**
+     * @var list<array{
+     *     key: string,
+     *     state: string,
+     *     counter: array{done: int, total: int},
+     *     blockedReason: array{code: string, count: int}|null,
+     * }>
+     */
     #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectSchema::PHASE])]
     public array $phases = [];
 
+    /** @var array{amount: float|null, status: string} */
     #[ApiProperty(required: true, schema: ProjectSchema::PROFIT)]
     public array $profit = ['amount' => null, 'status' => 'unknown'];
 

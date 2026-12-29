@@ -15,6 +15,7 @@ class CharacterSkillCollectionResource
     #[ApiProperty(required: true)]
     public int $syncedCount = 0;
 
+    /** @var list<array{characterName: string, reason: string, statusCode: int|null}> */
     #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => CharacterSkillSchema::SYNC_FAILURE])]
     public array $failedCharacters = [];
 }

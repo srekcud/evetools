@@ -36,6 +36,7 @@ class BlacklistResource
     #[ApiProperty(required: true, identifier: true)]
     public string $id = 'blacklist';
 
+    /** @var list<array<string, mixed>> */
     #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => BlacklistSchema::CATEGORY])]
     public array $categories = [];
 
@@ -43,6 +44,7 @@ class BlacklistResource
     #[ApiProperty(required: true)]
     public array $groupIds = [];
 
+    /** @var list<array<string, mixed>> */
     #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => BlacklistSchema::ITEM])]
     public array $items = [];
 
