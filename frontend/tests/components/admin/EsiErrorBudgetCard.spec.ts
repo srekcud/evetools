@@ -98,7 +98,7 @@ describe('EsiErrorBudgetCard', () => {
 
     expect(wrapper.get('[data-testid="esi-budget-limited-420"]').text()).toBe('--')
     expect(wrapper.get('[data-testid="esi-budget-limited-429"]').text()).toBe('--')
-    expect(wrapper.get('[data-testid="esi-budget-hours-not-read"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="esi-budget-hours-not-read"]').exists()).toBe(true)
     expect(wrapper.find('.bg-slate-700').exists()).toBe(false)
     expect(wrapper.text()).not.toContain(messageOf('en', 'admin.esiBudget.noLimited'))
   })
