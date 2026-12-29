@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import UnknownValue from '@/components/common/UnknownValue.vue'
 import PartialPriceMarker from '@/components/industry/PartialPriceMarker.vue'
 import { useFormatters } from '@/composables/useFormatters'
@@ -56,8 +56,8 @@ watch(
       </p>
     </div>
 
-    <div v-if="isLoading" class="p-6 flex justify-center" data-testid="sell-forecast-loading">
-      <LoadingSpinner />
+    <div v-if="isLoading" data-testid="sell-forecast-loading">
+      <SkeletonRows :count="3" :columns="2" compact :label="t('common.status.loading')" />
     </div>
     <p v-else-if="hasError" class="p-4 text-sm text-red-400" data-testid="sell-forecast-error">
       {{ t('groupIndustry.sellForecast.loadError') }}

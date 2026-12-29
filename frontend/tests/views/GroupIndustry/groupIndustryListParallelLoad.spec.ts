@@ -117,7 +117,7 @@ beforeEach(() => {
 })
 
 describe('GroupIndustryList parallel load of the projects tab', () => {
-  it('requests the list, the available projects and the overview before the first one is answered and keeps the spinner until the three are done', async () => {
+  it('requests the list, the available projects and the overview before the first one is answered and keeps the skeleton until the three are done', async () => {
     const list = deferred<GroupProject[]>()
     const available = deferred<GroupProject[]>()
     const overview = deferred<ProjectOverview[]>()
@@ -131,18 +131,18 @@ describe('GroupIndustryList parallel load of the projects tab', () => {
     await flushPromises()
 
     expect(PROJECT_READ_URLS.map(readsOf)).toEqual([1, 1, 1])
-    expect(wrapper.find('loading-spinner-stub').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="skeleton-row"]').exists()).toBe(true)
 
     list.resolve([ISHTAR_PROJECT])
     available.resolve([HECATE_PROJECT])
     await flushPromises()
 
-    expect(wrapper.find('loading-spinner-stub').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="skeleton-row"]').exists()).toBe(true)
 
     overview.resolve([ISHTAR_OVERVIEW])
     await flushPromises()
 
-    expect(wrapper.find('loading-spinner-stub').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="skeleton-row"]').exists()).toBe(false)
     expect(wrapper.find('tr[data-project="project-ishtar"]').exists()).toBe(true)
   })
 
@@ -206,7 +206,7 @@ describe('GroupIndustryList parallel load of the projects tab', () => {
     await flushPromises()
 
     expect(PROJECT_READ_URLS.map(readsOf)).toEqual([2, 2, 2])
-    expect(wrapper.find('loading-spinner-stub').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="skeleton-row"]').exists()).toBe(true)
   })
 
   it('shows my projects without waiting for the available ones', async () => {
@@ -219,7 +219,7 @@ describe('GroupIndustryList parallel load of the projects tab', () => {
     const wrapper = mountList()
     await flushPromises()
 
-    expect(wrapper.find('loading-spinner-stub').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="skeleton-row"]').exists()).toBe(false)
     expect(wrapper.find('tr[data-project="project-ishtar"]').exists()).toBe(true)
   })
 })

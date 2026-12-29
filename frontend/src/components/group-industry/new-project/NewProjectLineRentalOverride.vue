@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import DataTable from '@/components/common/DataTable.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
-import { useId } from 'vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
+import { computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isValidLineRentalRate } from '@/composables/useNewProjectLineRental'
-import { lineRentalRateLabelKey, lineRentalRateUnitKey, type LineRentalRate } from '@/components/group-industry/lineRentalRates'
+import type { SkeletonColumn } from '@/utils/skeleton'
+import { defaultLineRentalRates, lineRentalRateLabelKey, lineRentalRateUnitKey, type LineRentalRate } from '@/components/group-industry/lineRentalRates'
 
 defineProps<{
   expanded: boolean
@@ -22,6 +23,14 @@ const rates = defineModel<LineRentalRate[]>('rates', { required: true })
 
 const { t } = useI18n()
 const lineRentalRateErrorIdPrefix = useId()
+
+const skeletonHeaders = computed<SkeletonColumn[]>(() => [
+  { label: t('groupIndustry.modals.lineRental.category'), width: '75%' },
+  { label: t('groupIndustry.modals.lineRental.rate'), align: 'end', width: '112px' },
+  { label: t('groupIndustry.modals.lineRental.unit'), width: '48px' },
+])
+
+const skeletonRowCount = defaultLineRentalRates().length
 
 function lineRentalRateErrorId(rateKey: string): string {
   return `${lineRentalRateErrorIdPrefix}-${rateKey}`
@@ -62,9 +71,7 @@ function lineRentalRateErrorId(rateKey: string): string {
       v-if="expanded"
       class="mt-3 bg-slate-800/50 rounded-xl border border-slate-700/50 overflow-hidden"
     >
-      <div v-if="loading" class="flex justify-center py-6">
-        <LoadingSpinner />
-      </div>
+      <SkeletonRows v-if="loading" :headers="skeletonHeaders" :count="skeletonRowCount" compact :label="t('common.status.loading')" />
       <p v-else-if="unavailable" class="px-4 py-3 text-xs text-amber-400">
         {{ t('groupIndustry.modals.newProject.lineRentalUnavailable') }}
       </p>

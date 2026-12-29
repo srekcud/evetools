@@ -3,7 +3,7 @@ import { ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DataTable from '@/components/common/DataTable.vue'
 import IskInput from '@/components/common/IskInput.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import SellMarketUnknownValue from '@/components/industry/SellMarketUnknownValue.vue'
 import { useFormatters } from '@/composables/useFormatters'
 import { useOpportunitiesStore } from '@/stores/industry/opportunities'
@@ -125,9 +125,7 @@ function rowKey(opportunity: ProductionOpportunity): string {
 
     <p v-if="store.error" data-testid="opportunities-error" class="px-4 py-3 text-sm text-red-400">{{ store.error }}</p>
 
-    <div v-else-if="store.loading && !store.result" class="flex justify-center py-6">
-      <LoadingSpinner />
-    </div>
+    <SkeletonRows v-else-if="store.loading && !store.result" :columns="3" compact :label="t('common.status.loading')" />
 
     <template v-else-if="store.result">
       <p v-if="!store.result.salesFeesKnown" data-testid="opportunities-fees-unknown" class="px-4 py-2 text-sm text-violet-300">

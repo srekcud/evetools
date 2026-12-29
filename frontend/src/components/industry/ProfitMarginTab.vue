@@ -2,6 +2,7 @@
 import DataTable from '@/components/common/DataTable.vue'
 import { ref, computed, watch, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useIndustryStore, type SearchResult, type ProfitMarginResult, type ProfitMarginInventionOption, type MarginEntry } from '@/stores/industry'
 import type { ProductionCostUnknownReason } from '@/stores/industry/types'
@@ -576,11 +577,8 @@ const suggestionGroups = computed(() => [
     </div>
 
     <!-- Loading state (initial) -->
-    <div v-if="loading && !result" class="text-center py-8 text-slate-500">
-      <svg class="w-6 h-6 animate-spin mx-auto mb-2 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-      </svg>
-      {{ t('common.status.loading') }}
+    <div v-if="loading && !result" class="bg-slate-900/50 rounded-xl border border-slate-800 overflow-hidden">
+      <SkeletonRows :count="6" :columns="4" :label="t('common.status.loading')" />
     </div>
 
     <!-- Results -->

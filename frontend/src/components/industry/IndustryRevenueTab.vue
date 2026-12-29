@@ -7,7 +7,7 @@ import type { RevenueTodoItem } from '@/types/revenueGrid'
 import { MULTI_PRODUCT_CONTRIBUTOR_ID, buildIndustryNetSeries, buildIndustryRevenueColumns, hasNoKnownProfit } from '@/utils/industryRevenueGrid'
 import IskAmount from '@/components/common/IskAmount.vue'
 import UnknownValue from '@/components/common/UnknownValue.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import RevenueLineGrid from '@/components/revenue/RevenueLineGrid.vue'
 import RevenueTodoPanel from '@/components/revenue/RevenueTodoPanel.vue'
 
@@ -58,8 +58,8 @@ function formatMonth(month: string): string {
 
 <template>
   <div class="space-y-4">
-    <div v-if="!industry" class="flex justify-center py-12">
-      <LoadingSpinner size="lg" class="text-cyan-500" />
+    <div v-if="!industry" class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+      <SkeletonRows :count="3" :columns="3" :label="t('common.status.loading')" />
     </div>
 
     <div

@@ -2,12 +2,14 @@
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
 import { useProjectTemplatesStore } from '@/stores/group-industry/templates'
 import type { ProjectTemplate } from '@/stores/group-industry/types'
 
 const { t } = useI18n()
 const store = useProjectTemplatesStore()
+const knownTemplateCount = useLastKnownCount('group-project-templates', () => store.templates.length)
 
 defineEmits<{
   use: [template: ProjectTemplate]
@@ -48,8 +50,8 @@ async function confirmDelete(): Promise<void> {
   <div data-testid="project-templates-panel">
     <p v-if="store.error" role="alert" class="mb-3 text-sm text-red-400">{{ store.error }}</p>
 
-    <div v-if="store.loading" class="flex justify-center py-8">
-      <LoadingSpinner />
+    <div v-if="store.loading" class="rounded-xl border border-slate-800 overflow-hidden">
+      <SkeletonRows :count="knownTemplateCount" :lead="false" :columns="1" :label="t('common.status.loading')" />
     </div>
 
     <p
