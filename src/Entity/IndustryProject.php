@@ -443,6 +443,51 @@ class IndustryProject
         return $this;
     }
 
+    public function getIdentity(): ProjectIdentity
+    {
+        return ProjectIdentity::unnamed();
+    }
+
+    public function getUsage(): ProjectUsage
+    {
+        return ProjectUsage::privateProject();
+    }
+
+    public function rename(?string $name): static
+    {
+        return $this;
+    }
+
+    public function writeNotes(?string $notes): static
+    {
+        return $this;
+    }
+
+    public function makePrivate(): static
+    {
+        return $this;
+    }
+
+    public function share(): static
+    {
+        return $this;
+    }
+
+    public function intendForPersonalUse(): static
+    {
+        return $this;
+    }
+
+    public function changeIdentity(ProjectIdentity $identity): static
+    {
+        return $this;
+    }
+
+    public function changeUsage(ProjectUsage $usage): static
+    {
+        return $this;
+    }
+
     public function isPrivate(): bool
     {
         return $this->private;
