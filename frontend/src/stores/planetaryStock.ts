@@ -27,6 +27,8 @@ export interface PlanetaryStock {
   coverageWeeks: number
   corpUnknownReason: string | null
   complete: boolean
+  assetsReadState: 'ok' | 'stale' | 'never_synced' | null
+  assetsStaleAfterHours: number
   excludedTypeIds: number[]
   rows: PlanetaryStockRow[]
 }

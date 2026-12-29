@@ -74052,6 +74052,22 @@
                         "default": false,
                         "type": "boolean"
                     },
+                    "assetsReadState": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "ok",
+                            "stale",
+                            "never_synced",
+                            null
+                        ]
+                    },
+                    "assetsStaleAfterHours": {
+                        "default": 0,
+                        "type": "integer"
+                    },
                     "excludedTypeIds": {
                         "type": "array",
                         "items": {
@@ -74065,7 +74081,11 @@
                             "additionalProperties": {}
                         }
                     }
-                }
+                },
+                "required": [
+                    "assetsReadState",
+                    "assetsStaleAfterHours"
+                ]
             },
             "PlanetaryStock.jsonld": {
                 "allOf": [
@@ -74113,6 +74133,22 @@
                                 "default": false,
                                 "type": "boolean"
                             },
+                            "assetsReadState": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "ok",
+                                    "stale",
+                                    "never_synced",
+                                    null
+                                ]
+                            },
+                            "assetsStaleAfterHours": {
+                                "default": 0,
+                                "type": "integer"
+                            },
                             "excludedTypeIds": {
                                 "type": "array",
                                 "items": {
@@ -74126,7 +74162,11 @@
                                     "additionalProperties": {}
                                 }
                             }
-                        }
+                        },
+                        "required": [
+                            "assetsReadState",
+                            "assetsStaleAfterHours"
+                        ]
                     }
                 ],
                 "description": "Coverage of the PI inputs by the stock of the connected user"

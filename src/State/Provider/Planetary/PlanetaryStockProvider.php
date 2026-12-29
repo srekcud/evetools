@@ -9,6 +9,8 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Planetary\PlanetarySettingsResource;
 use App\ApiResource\Planetary\PlanetaryStockResource;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Stock\AssetsReadState;
+use App\Service\Industry\Stock\PersonalStockReader;
 use App\Service\Planetary\Stock\PlanetaryStockReader;
 use App\Service\Planetary\Stock\PlanetaryStockRow;
 use App\Service\Planetary\Stock\PlanetaryStockSettings;
@@ -21,6 +23,7 @@ final readonly class PlanetaryStockProvider implements ProviderInterface
     public function __construct(
         private AuthenticatedUser $authenticatedUser,
         private PlanetaryStockReader $reader,
+        private PersonalStockReader $personalStockReader,
         private int $defaultMarketStructureId,
         private string $defaultMarketStructureName,
     ) {
@@ -41,6 +44,8 @@ final readonly class PlanetaryStockProvider implements ProviderInterface
         $resource->coverageWeeks = $settings->coverageWeeks;
         $resource->corpUnknownReason = $stock->corpUnknownReason;
         $resource->complete = $stock->complete;
+        $resource->assetsReadState = $this->personalStockReader->assetsReadStateOf($user)->value;
+        $resource->assetsStaleAfterHours = AssetsReadState::STALE_AFTER_HOURS;
         $resource->excludedTypeIds = $settings->excludedTypeIds;
         $resource->rows = array_map(
             static fn (PlanetaryStockRow $row): array => [

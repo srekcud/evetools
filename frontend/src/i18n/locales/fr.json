@@ -535,7 +535,10 @@
         "noHome": "Aucun lieu maison choisi : le stock à la maison et les achats sont inconnus tant que tu n'en choisis pas un dans les réglages ci-dessous.",
         "goToSettings": "Aller aux réglages",
         "corpUnknown": "Les conteneurs corpo que tu as déclarés n'ont pas pu être lus ({reason}) : la colonne corpo et les achats sont inconnus.",
-        "consumptionUnknown": "L'extraction de certaines entrées est inconnue : leur consommation, leur couverture et leurs achats sont inconnus."
+        "consumptionUnknown": "L'extraction de certaines entrées est inconnue : leur consommation, leur couverture et leurs achats sont inconnus.",
+        "assetsNeverSynced": "Tes assets n'ont jamais été synchronisés : le stock utilisé pour la couverture et les achats est vide ou incomplet.",
+        "assetsStale": "Ta dernière synchronisation des assets date de plus de {hours} h : le stock utilisé pour la couverture et les achats peut être périmé.",
+        "assetsRefresh": "Actualiser les assets"
       },
       "grid": {
         "title": "Couverture des entrées",

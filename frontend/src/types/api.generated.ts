@@ -16089,6 +16089,10 @@ export type components = {
         };
         /** @description Coverage of the PI inputs by the stock of the connected user */
         PlanetaryStock: {
+            /** @enum {string|null} */
+            assetsReadState: "ok" | "stale" | "never_synced" | null;
+            /** @default 0 */
+            assetsStaleAfterHours: number;
             /** @default false */
             complete: boolean;
             corpUnknownReason?: string | null;
@@ -16109,6 +16113,10 @@ export type components = {
         };
         /** @description Coverage of the PI inputs by the stock of the connected user */
         "PlanetaryStock.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            /** @enum {string|null} */
+            assetsReadState: "ok" | "stale" | "never_synced" | null;
+            /** @default 0 */
+            assetsStaleAfterHours: number;
             /** @default false */
             complete: boolean;
             corpUnknownReason?: string | null;
