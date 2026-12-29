@@ -28,22 +28,29 @@ use App\State\Provider\Industry\StructureSearchProvider;
             ),
         ),
     ],
+    normalizationContext: ['skip_null_values' => false],
     security: "is_granted('ROLE_USER')",
 )]
 class StructureSearchResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public int $locationId;
 
+    #[ApiProperty(required: true)]
     public string $locationName;
 
+    #[ApiProperty(required: true)]
     public ?int $solarSystemId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $solarSystemName = null;
 
+    #[ApiProperty(required: true)]
     public ?string $structureType = null;
 
+    #[ApiProperty(required: true)]
     public ?int $typeId = null;
 
+    #[ApiProperty(required: true)]
     public bool $isCorporationOwned = false;
 }

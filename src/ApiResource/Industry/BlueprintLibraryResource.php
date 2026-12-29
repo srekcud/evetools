@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ApiResource\Industry;
 
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Post;
@@ -45,8 +46,10 @@ use App\State\Provider\Industry\BlueprintLibraryProvider;
 )]
 class BlueprintLibraryResource
 {
+    #[ApiProperty(required: true, schema: BlueprintSchema::CORPORATION_STATE)]
     public string $corporationState;
 
     /** @var list<array{typeId: int, name: string, kind: string, me: int, te: int, runs: int|null, scope: string, ownerName: string|null, locationId: int, divisionNumber: int|null, divisionName: string|null, count: int, usedByRunningJob: bool, productTypeId: int|null, productName: string|null}> */
+    #[ApiProperty(required: true, schema: BlueprintSchema::ENTRIES)]
     public array $blueprints = [];
 }

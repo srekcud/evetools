@@ -41,6 +41,7 @@ const LEGACY_COMPLEX: StructureConfigRecord = {
   manufacturingTimeBonus: null,
   reactionTimeBonus: null,
   hullToSpecify: true,
+  unrecognisedRigs: [],
   facilityTaxRate: 1.5,
   createdAt: '2026-09-02T09:00:00+00:00',
 }

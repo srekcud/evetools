@@ -50,44 +50,61 @@ use App\State\Provider\Industry\StructureDeleteProvider;
             openapi: new Model\Operation(summary: 'Delete structure', description: 'Deletes a structure configuration', tags: ['Industry - Structures']),
         ),
     ],
+    normalizationContext: ['skip_null_values' => false],
     security: "is_granted('ROLE_USER')",
 )]
 class StructureConfigResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public string $name;
 
+    #[ApiProperty(required: true)]
     public ?int $locationId = null;
 
+    #[ApiProperty(required: true)]
     public ?int $solarSystemId = null;
 
+    #[ApiProperty(required: true, schema: StructureSchema::SECURITY_TYPE)]
     public string $securityType;
 
+    #[ApiProperty(required: true, schema: StructureSchema::STRUCTURE_TYPE)]
     public string $structureType;
 
     /** @var string[] */
+    #[ApiProperty(required: true)]
     public array $rigs = [];
 
+    #[ApiProperty(required: true)]
     public bool $isDefault = false;
 
+    #[ApiProperty(required: true)]
     public bool $isCorporationStructure = false;
 
+    #[ApiProperty(required: true)]
     public ?float $facilityTaxRate = null;
 
+    #[ApiProperty(required: true)]
     public float $manufacturingMaterialBonus = 0.0;
 
+    #[ApiProperty(required: true)]
     public float $reactionMaterialBonus = 0.0;
 
+    #[ApiProperty(required: true)]
     public ?float $manufacturingTimeBonus = null;
 
+    #[ApiProperty(required: true)]
     public ?float $reactionTimeBonus = null;
 
+    #[ApiProperty(required: true)]
     public bool $hullToSpecify = false;
 
     /** @var list<string> */
+    #[ApiProperty(required: true)]
     public array $unrecognisedRigs = [];
 
+    #[ApiProperty(required: true)]
     public string $createdAt;
 }

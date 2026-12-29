@@ -8267,11 +8267,12 @@ export type components = {
         };
         /** @description Blueprints owned by the user and by the corporation of the main character */
         BlueprintLibrary: {
-            blueprints?: {
+            blueprints: {
                 count: number;
                 divisionName: string | null;
                 divisionNumber: number | null;
-                kind: string;
+                /** @enum {string} */
+                kind: "bpo" | "bpc" | "bpr";
                 locationId: number;
                 me: number;
                 name: string;
@@ -8279,22 +8280,25 @@ export type components = {
                 productName: string | null;
                 productTypeId: number | null;
                 runs: number | null;
-                scope: string;
+                /** @enum {string} */
+                scope: "personal" | "corporation";
                 te: number;
                 typeId: number;
                 usedByRunningJob: boolean;
             }[];
-            corporationState?: string;
+            /** @enum {string} */
+            corporationState: "known" | "no_director" | "no_visibility";
         };
         /** @description Blueprints owned by the user and by the corporation of the main character */
         "BlueprintLibrary.EmptyInput": Record<string, never>;
         /** @description Blueprints owned by the user and by the corporation of the main character */
         "BlueprintLibrary.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            blueprints?: {
+            blueprints: {
                 count: number;
                 divisionName: string | null;
                 divisionNumber: number | null;
-                kind: string;
+                /** @enum {string} */
+                kind: "bpo" | "bpc" | "bpr";
                 locationId: number;
                 me: number;
                 name: string;
@@ -8302,12 +8306,14 @@ export type components = {
                 productName: string | null;
                 productTypeId: number | null;
                 runs: number | null;
-                scope: string;
+                /** @enum {string} */
+                scope: "personal" | "corporation";
                 te: number;
                 typeId: number;
                 usedByRunningJob: boolean;
             }[];
-            corporationState?: string;
+            /** @enum {string} */
+            corporationState: "known" | "no_director" | "no_visibility";
         };
         /** @description Blueprints owned by the user and by the corporation of the main character */
         "BlueprintLibrary.SyncStatusResource": {
@@ -9073,39 +9079,59 @@ export type components = {
         CorporationStructure: {
             /** @default false */
             isCorporationOwned: boolean;
-            locationId?: number;
-            locationName?: string;
-            sharedConfig?: {
-                [key: string]: unknown;
+            locationId: number;
+            locationName: string;
+            sharedConfig: {
+                facilityTaxRate: number | null;
+                hullToSpecify: boolean;
+                manufacturingMaterialBonus: number;
+                manufacturingTimeBonus: number | null;
+                reactionMaterialBonus: number;
+                reactionTimeBonus: number | null;
+                rigs: string[];
+                /** @enum {string} */
+                securityType: "highsec" | "lowsec" | "nullsec";
+                structureType: string;
+                unrecognisedRigs: string[];
             } | null;
-            solarSystemId?: number | null;
-            solarSystemName?: string | null;
-            structureType?: string | null;
+            solarSystemId: number | null;
+            solarSystemName: string | null;
+            structureType: string | null;
         };
         /** @description Corporation shared structures */
         "CorporationStructure.CorporationStructureListResource": {
             /** @default list */
             id: string;
-            structures?: components["schemas"]["CorporationStructure"][];
+            structures: components["schemas"]["CorporationStructure"][];
         };
         /** @description Corporation shared structures */
         "CorporationStructure.CorporationStructureListResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default list */
             id: string;
-            structures?: components["schemas"]["CorporationStructure.jsonld"][];
+            structures: components["schemas"]["CorporationStructure.jsonld"][];
         };
         /** @description Corporation shared structures */
         "CorporationStructure.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default false */
             isCorporationOwned: boolean;
-            locationId?: number;
-            locationName?: string;
-            sharedConfig?: {
-                [key: string]: unknown;
+            locationId: number;
+            locationName: string;
+            sharedConfig: {
+                facilityTaxRate: number | null;
+                hullToSpecify: boolean;
+                manufacturingMaterialBonus: number;
+                manufacturingTimeBonus: number | null;
+                reactionMaterialBonus: number;
+                reactionTimeBonus: number | null;
+                rigs: string[];
+                /** @enum {string} */
+                securityType: "highsec" | "lowsec" | "nullsec";
+                structureType: string;
+                unrecognisedRigs: string[];
             } | null;
-            solarSystemId?: number | null;
-            solarSystemName?: string | null;
-            structureType?: string | null;
+            solarSystemId: number | null;
+            solarSystemName: string | null;
+            structureType: string | null;
         };
         DailyStatsResource: {
             /** @default 0 */
@@ -9475,71 +9501,75 @@ export type components = {
         };
         /** @description Material reserved, consumed or returned by the projects of the user */
         FactoryProjectStock: {
-            id?: string;
-            projectId?: string;
-            projectName?: string | null;
-            projectStatus?: string;
-            quantity?: number;
-            state?: string;
-            typeId?: number;
-            typeName?: string;
+            id: string;
+            projectId: string;
+            projectName: string | null;
+            projectStatus: string;
+            quantity: number;
+            /** @enum {string} */
+            state: "reserved" | "consumed" | "returned";
+            typeId: number;
+            typeName: string;
         };
         /** @description Material reserved, consumed or returned by the projects of the user */
         "FactoryProjectStock.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            id?: string;
-            projectId?: string;
-            projectName?: string | null;
-            projectStatus?: string;
-            quantity?: number;
-            state?: string;
-            typeId?: number;
-            typeName?: string;
+            id: string;
+            projectId: string;
+            projectName: string | null;
+            projectStatus: string;
+            quantity: number;
+            /** @enum {string} */
+            state: "reserved" | "consumed" | "returned";
+            typeId: number;
+            typeName: string;
         };
         /** @description Stations of the user with specialisation, cost index, access per character, lines in use and open projects */
         FactoryStation: {
-            access?: {
+            access: {
                 characterId: number;
                 characterName: string;
-                status: string;
+                /** @enum {string} */
+                status: "granted" | "denied" | "unknown";
             }[];
-            id?: string;
-            linesInUse?: number | null;
-            locationId?: number | null;
-            manufacturingCostIndex?: number | null;
-            name?: string;
-            projects?: {
+            id: string;
+            linesInUse: number | null;
+            locationId: number | null;
+            manufacturingCostIndex: number | null;
+            name: string;
+            projects: {
                 id: string;
                 name: string | null;
             }[];
-            reactionCostIndex?: number | null;
-            securityType?: string;
-            solarSystemId?: number | null;
-            solarSystemName?: string | null;
-            specialisations?: string[];
-            structureType?: string;
+            reactionCostIndex: number | null;
+            securityType: string;
+            solarSystemId: number | null;
+            solarSystemName: string | null;
+            specialisations: ("manufacturing" | "reaction")[];
+            structureType: string;
         };
         /** @description Stations of the user with specialisation, cost index, access per character, lines in use and open projects */
         "FactoryStation.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            access?: {
+            access: {
                 characterId: number;
                 characterName: string;
-                status: string;
+                /** @enum {string} */
+                status: "granted" | "denied" | "unknown";
             }[];
-            id?: string;
-            linesInUse?: number | null;
-            locationId?: number | null;
-            manufacturingCostIndex?: number | null;
-            name?: string;
-            projects?: {
+            id: string;
+            linesInUse: number | null;
+            locationId: number | null;
+            manufacturingCostIndex: number | null;
+            name: string;
+            projects: {
                 id: string;
                 name: string | null;
             }[];
-            reactionCostIndex?: number | null;
-            securityType?: string;
-            solarSystemId?: number | null;
-            solarSystemName?: string | null;
-            specialisations?: string[];
-            structureType?: string;
+            reactionCostIndex: number | null;
+            securityType: string;
+            solarSystemId: number | null;
+            solarSystemName: string | null;
+            specialisations: ("manufacturing" | "reaction")[];
+            structureType: string;
         };
         FailedMessageClassCountDto: {
             count?: number;
@@ -10156,14 +10186,34 @@ export type components = {
         };
         /** @description Profitable products ranked by what the player can produce and sell in a week */
         IndustryOpportunities: {
-            capitalCap?: number | null;
-            capitalStructureName?: string | null;
-            freeSlots?: {
+            capitalCap: number | null;
+            capitalStructureName: string | null;
+            freeSlots: {
                 manufacturing: number;
                 reaction: number;
             } | null;
-            rows?: {
-                [key: string]: unknown;
+            rows: {
+                categoryLabel: string;
+                dailyVolume: number;
+                groupHint: boolean;
+                iskPerSlotHour: number | null;
+                /** @enum {string|null} */
+                limitedBy: "market" | "capital" | "slots" | null;
+                marginPercent: number | null;
+                /** @enum {string} */
+                market: "jita" | "capital";
+                missingSkills: {
+                    level: number;
+                    name: string | null;
+                    skillId: number;
+                }[];
+                profitPerUnit: number;
+                sellPrice: number;
+                typeId: number;
+                typeName: string | null;
+                unitCost: number;
+                weeklyProfit: number | null;
+                weeklyQuantity: number | null;
             }[];
             /** @default false */
             salesFeesKnown: boolean;
@@ -10174,14 +10224,34 @@ export type components = {
         };
         /** @description Profitable products ranked by what the player can produce and sell in a week */
         "IndustryOpportunities.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            capitalCap?: number | null;
-            capitalStructureName?: string | null;
-            freeSlots?: {
+            capitalCap: number | null;
+            capitalStructureName: string | null;
+            freeSlots: {
                 manufacturing: number;
                 reaction: number;
             } | null;
-            rows?: {
-                [key: string]: unknown;
+            rows: {
+                categoryLabel: string;
+                dailyVolume: number;
+                groupHint: boolean;
+                iskPerSlotHour: number | null;
+                /** @enum {string|null} */
+                limitedBy: "market" | "capital" | "slots" | null;
+                marginPercent: number | null;
+                /** @enum {string} */
+                market: "jita" | "capital";
+                missingSkills: {
+                    level: number;
+                    name: string | null;
+                    skillId: number;
+                }[];
+                profitPerUnit: number;
+                sellPrice: number;
+                typeId: number;
+                typeName: string | null;
+                unitCost: number;
+                weeklyProfit: number | null;
+                weeklyQuantity: number | null;
             }[];
             /** @default false */
             salesFeesKnown: boolean;
@@ -11439,21 +11509,23 @@ export type components = {
             }[];
         };
         IndustrySellMarket: {
-            immediateSale?: {
+            immediateSale: {
                 averageUnitPrice: number | null;
                 coveragePercent: number | null;
                 netUnitPrice: number | null;
-            } | null;
-            markets?: {
+            };
+            markets: {
                 coveragePercent: number | null;
                 dailyVolume: number | null;
                 daysToSell: number | null;
                 feeRate: number | null;
-                key: string;
+                /** @enum {string} */
+                key: "jita" | "capital";
                 name: string;
                 netUnitPrice: number | null;
                 unitPrice: number | null;
-                volumeKind: string;
+                /** @enum {string} */
+                volumeKind: "region_history" | "structure_estimate";
             }[];
             /** @default 0 */
             quantity: number;
@@ -11461,24 +11533,26 @@ export type components = {
             sellShareOfDailyVolume: number;
             /** @default 0 */
             typeId: number;
-            typeName?: string | null;
+            typeName: string | null;
         };
         "IndustrySellMarket.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            immediateSale?: {
+            immediateSale: {
                 averageUnitPrice: number | null;
                 coveragePercent: number | null;
                 netUnitPrice: number | null;
-            } | null;
-            markets?: {
+            };
+            markets: {
                 coveragePercent: number | null;
                 dailyVolume: number | null;
                 daysToSell: number | null;
                 feeRate: number | null;
-                key: string;
+                /** @enum {string} */
+                key: "jita" | "capital";
                 name: string;
                 netUnitPrice: number | null;
                 unitPrice: number | null;
-                volumeKind: string;
+                /** @enum {string} */
+                volumeKind: "region_history" | "structure_estimate";
             }[];
             /** @default 0 */
             quantity: number;
@@ -11486,7 +11560,7 @@ export type components = {
             sellShareOfDailyVolume: number;
             /** @default 0 */
             typeId: number;
-            typeName?: string | null;
+            typeName: string | null;
         };
         IndustryStatsDto: {
             /** @default 0 */
@@ -11502,28 +11576,30 @@ export type components = {
         };
         /** @description Industry structure configurations */
         IndustryStructure: {
-            createdAt?: string;
-            facilityTaxRate?: number | null;
+            createdAt: string;
+            facilityTaxRate: number | null;
             /** @default false */
             hullToSpecify: boolean;
-            id?: string;
+            id: string;
             /** @default false */
             isCorporationStructure: boolean;
             /** @default false */
             isDefault: boolean;
-            locationId?: number | null;
+            locationId: number | null;
             /** @default 0 */
             manufacturingMaterialBonus: number;
-            manufacturingTimeBonus?: number | null;
-            name?: string;
+            manufacturingTimeBonus: number | null;
+            name: string;
             /** @default 0 */
             reactionMaterialBonus: number;
-            reactionTimeBonus?: number | null;
-            rigs?: string[];
-            securityType?: string;
-            solarSystemId?: number | null;
-            structureType?: string;
-            unrecognisedRigs?: string[];
+            reactionTimeBonus: number | null;
+            rigs: string[];
+            /** @enum {string} */
+            securityType: "highsec" | "lowsec" | "nullsec";
+            solarSystemId: number | null;
+            /** @enum {string} */
+            structureType: "station" | "raitaru" | "azbel" | "sotiyo" | "athanor" | "tatara" | "engineering_complex" | "refinery";
+            unrecognisedRigs: string[];
         };
         /** @description Industry structure configurations */
         "IndustryStructure.CreateStructureInput": {
@@ -11547,50 +11623,98 @@ export type components = {
         };
         /** @description Industry structure configurations */
         "IndustryStructure.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            createdAt?: string;
-            facilityTaxRate?: number | null;
+            createdAt: string;
+            facilityTaxRate: number | null;
             /** @default false */
             hullToSpecify: boolean;
-            id?: string;
+            id: string;
             /** @default false */
             isCorporationStructure: boolean;
             /** @default false */
             isDefault: boolean;
-            locationId?: number | null;
+            locationId: number | null;
             /** @default 0 */
             manufacturingMaterialBonus: number;
-            manufacturingTimeBonus?: number | null;
-            name?: string;
+            manufacturingTimeBonus: number | null;
+            name: string;
             /** @default 0 */
             reactionMaterialBonus: number;
-            reactionTimeBonus?: number | null;
-            rigs?: string[];
-            securityType?: string;
-            solarSystemId?: number | null;
-            structureType?: string;
-            unrecognisedRigs?: string[];
+            reactionTimeBonus: number | null;
+            rigs: string[];
+            /** @enum {string} */
+            securityType: "highsec" | "lowsec" | "nullsec";
+            solarSystemId: number | null;
+            /** @enum {string} */
+            structureType: "station" | "raitaru" | "azbel" | "sotiyo" | "athanor" | "tatara" | "engineering_complex" | "refinery";
+            unrecognisedRigs: string[];
         };
         /** @description Industry structure configurations */
         "IndustryStructure.StructureConfigListResource": {
             /** @default list */
             id: string;
-            rigOptions?: {
-                [key: string]: {
-                    [key: string]: unknown;
+            rigOptions: {
+                manufacturing: {
+                    bonus: number;
+                    category: string;
+                    categoryBonuses?: {
+                        [key: string]: number;
+                    };
+                    costBonus?: number;
+                    name: string;
+                    /** @enum {string} */
+                    size: "M" | "L" | "XL";
+                    targetCategories: string[];
+                    timeBonus?: number;
+                }[];
+                reaction: {
+                    bonus: number;
+                    category: string;
+                    categoryBonuses?: {
+                        [key: string]: number;
+                    };
+                    costBonus?: number;
+                    name: string;
+                    /** @enum {string} */
+                    size: "M" | "L" | "XL";
+                    targetCategories: string[];
+                    timeBonus?: number;
                 }[];
             };
-            structures?: components["schemas"]["IndustryStructure"][];
+            structures: components["schemas"]["IndustryStructure"][];
         };
         /** @description Industry structure configurations */
         "IndustryStructure.StructureConfigListResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default list */
             id: string;
-            rigOptions?: {
-                [key: string]: {
-                    [key: string]: unknown;
+            rigOptions: {
+                manufacturing: {
+                    bonus: number;
+                    category: string;
+                    categoryBonuses?: {
+                        [key: string]: number;
+                    };
+                    costBonus?: number;
+                    name: string;
+                    /** @enum {string} */
+                    size: "M" | "L" | "XL";
+                    targetCategories: string[];
+                    timeBonus?: number;
+                }[];
+                reaction: {
+                    bonus: number;
+                    category: string;
+                    categoryBonuses?: {
+                        [key: string]: number;
+                    };
+                    costBonus?: number;
+                    name: string;
+                    /** @enum {string} */
+                    size: "M" | "L" | "XL";
+                    targetCategories: string[];
+                    timeBonus?: number;
                 }[];
             };
-            structures?: components["schemas"]["IndustryStructure.jsonld"][];
+            structures: components["schemas"]["IndustryStructure.jsonld"][];
         };
         /** @description Industry structure configurations */
         "IndustryStructure.UpdateStructureInput.jsonMergePatch": {
@@ -11611,11 +11735,11 @@ export type components = {
             hullToSpecify: boolean;
             /** @default 0 */
             manufacturingMaterialBonus: number;
-            manufacturingTimeBonus?: number | null;
+            manufacturingTimeBonus: number | null;
             /** @default 0 */
             reactionMaterialBonus: number;
-            reactionTimeBonus?: number | null;
-            unrecognisedRigs?: string[];
+            reactionTimeBonus: number | null;
+            unrecognisedRigs: string[];
         };
         /** @description Bonuses of a structure configuration not saved yet */
         "IndustryStructureBonusPreview.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -11623,11 +11747,11 @@ export type components = {
             hullToSpecify: boolean;
             /** @default 0 */
             manufacturingMaterialBonus: number;
-            manufacturingTimeBonus?: number | null;
+            manufacturingTimeBonus: number | null;
             /** @default 0 */
             reactionMaterialBonus: number;
-            reactionTimeBonus?: number | null;
-            unrecognisedRigs?: string[];
+            reactionTimeBonus: number | null;
+            unrecognisedRigs: string[];
         };
         /** @description Bonuses of a structure configuration not saved yet */
         "IndustryStructureBonusPreview.StructureBonusPreviewInput": {
@@ -11649,7 +11773,7 @@ export type components = {
             format: string;
             /** @default export */
             id: string;
-            structures?: {
+            structures: {
                 facilityTaxRate: number | null;
                 locationId: number | null;
                 name: string;
@@ -11667,7 +11791,7 @@ export type components = {
             format: string;
             /** @default export */
             id: string;
-            structures?: {
+            structures: {
                 facilityTaxRate: number | null;
                 locationId: number | null;
                 name: string;
@@ -11683,12 +11807,13 @@ export type components = {
         IndustryStructureListImport: {
             /** @default false */
             applied: boolean;
-            entries?: {
+            entries: {
                 errors: string[];
                 index: number;
                 locationId: number | null;
                 name: string;
-                status: string;
+                /** @enum {string} */
+                status: "create" | "update" | "skip" | "invalid";
             }[];
             /** @default import */
             id: string;
@@ -11705,12 +11830,13 @@ export type components = {
         "IndustryStructureListImport.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default false */
             applied: boolean;
-            entries?: {
+            entries: {
                 errors: string[];
                 index: number;
                 locationId: number | null;
                 name: string;
-                status: string;
+                /** @enum {string} */
+                status: "create" | "update" | "skip" | "invalid";
             }[];
             /** @default import */
             id: string;
@@ -11719,13 +11845,13 @@ export type components = {
         IndustryUserSettings: {
             /** @default 30000772 */
             courierHubSolarSystemId: number;
-            courierHubSolarSystemName?: string | null;
+            courierHubSolarSystemName: string | null;
             /** @default 800 */
             exportCostPerM3: number;
-            favoriteManufacturingSystemId?: number | null;
-            favoriteManufacturingSystemName?: string | null;
-            favoriteReactionSystemId?: number | null;
-            favoriteReactionSystemName?: string | null;
+            favoriteManufacturingSystemId: number | null;
+            favoriteManufacturingSystemName: string | null;
+            favoriteReactionSystemId: number | null;
+            favoriteReactionSystemName: string | null;
             /** @default 0 */
             jumpBridgeCostPerM3: number;
             /** @default 2 */
@@ -11735,13 +11861,13 @@ export type components = {
         "IndustryUserSettings.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default 30000772 */
             courierHubSolarSystemId: number;
-            courierHubSolarSystemName?: string | null;
+            courierHubSolarSystemName: string | null;
             /** @default 800 */
             exportCostPerM3: number;
-            favoriteManufacturingSystemId?: number | null;
-            favoriteManufacturingSystemName?: string | null;
-            favoriteReactionSystemId?: number | null;
-            favoriteReactionSystemName?: string | null;
+            favoriteManufacturingSystemId: number | null;
+            favoriteManufacturingSystemName: string | null;
+            favoriteReactionSystemId: number | null;
+            favoriteReactionSystemName: string | null;
             /** @default 0 */
             jumpBridgeCostPerM3: number;
             /** @default 2 */
@@ -14815,15 +14941,16 @@ export type components = {
         };
         /** @description Containers of the corporation divisions the user declares as their own stock */
         PersonalStockContainer: {
-            divisionName?: string | null;
-            id?: string;
-            itemCount?: number | null;
-            itemId?: number;
-            name?: string;
-            stationId?: number | null;
-            stationName?: string | null;
-            status?: string;
-            unknownReason?: string | null;
+            divisionName: string | null;
+            id: string;
+            itemCount: number | null;
+            itemId: number;
+            name: string;
+            stationId: number | null;
+            stationName: string | null;
+            /** @enum {string} */
+            status: "known" | "unknown";
+            unknownReason: string | null;
         };
         /** @description Containers of the corporation divisions the user declares as their own stock */
         "PersonalStockContainer.DeclarePersonalStockContainerInput": {
@@ -14831,15 +14958,16 @@ export type components = {
         };
         /** @description Containers of the corporation divisions the user declares as their own stock */
         "PersonalStockContainer.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            divisionName?: string | null;
-            id?: string;
-            itemCount?: number | null;
-            itemId?: number;
-            name?: string;
-            stationId?: number | null;
-            stationName?: string | null;
-            status?: string;
-            unknownReason?: string | null;
+            divisionName: string | null;
+            id: string;
+            itemCount: number | null;
+            itemId: number;
+            name: string;
+            stationId: number | null;
+            stationName: string | null;
+            /** @enum {string} */
+            status: "known" | "unknown";
+            unknownReason: string | null;
         };
         /** @description Corporation containers pinned by the user, and containers of active projects pinned automatically */
         PinnedContainer: {
@@ -19339,22 +19467,100 @@ export type components = {
             /** @enum {string|null} */
             assetsReadState: "ok" | "stale" | "never_synced" | null;
             assetsStaleAfterHours: number;
-            characters?: {
-                [key: string]: unknown;
+            characters: {
+                characterId: number;
+                characterName: string;
+                freeSlots: {
+                    /** @enum {string} */
+                    activityType: "manufacturing" | "reaction" | "science";
+                    count: number;
+                    suggestion: {
+                        project: {
+                            id: string;
+                            name: string | null;
+                        } | null;
+                        reason: string | null;
+                        runs: number | null;
+                        stockByStation?: {
+                            locationId: number;
+                            locationName: string;
+                            quantity: number;
+                            systemName: string | null;
+                        }[];
+                        typeId: number;
+                        typeName: string;
+                    } | null;
+                }[];
+                isMain: boolean;
+                jobs: {
+                    /** @enum {string} */
+                    activityType: "manufacturing" | "research_te" | "research_me" | "copying" | "reverse_engineering" | "invention" | "reaction" | "unknown";
+                    endDate: string;
+                    facilityName: string | null;
+                    jobId: number;
+                    productTypeId: number;
+                    productTypeName: string | null;
+                    progress: number;
+                    project: {
+                        id: string;
+                        name: string | null;
+                    } | null;
+                    runs: number;
+                    startDate: string;
+                    timeLeftSeconds: number;
+                }[];
+                jobsStale: boolean;
+                skillsUnknown: boolean;
+                slots: {
+                    manufacturing: {
+                        max: number | null;
+                        used: number;
+                    };
+                    reaction: {
+                        max: number | null;
+                        used: number;
+                    };
+                    science: {
+                        max: number | null;
+                        used: number;
+                    };
+                };
             }[];
-            globalKpis?: {
-                [key: string]: {
+            globalKpis: {
+                manufacturing: {
+                    max: number;
+                    percent: number;
+                    used: number;
+                };
+                reaction: {
+                    max: number;
+                    percent: number;
+                    used: number;
+                };
+                science: {
                     max: number;
                     percent: number;
                     used: number;
                 };
             };
-            jobsSyncedAt?: string | null;
-            jobsSyncIntervalSeconds?: number;
+            jobsSyncedAt: string | null;
+            jobsSyncIntervalSeconds: number;
             /** @default false */
             skillsMayBeStale: boolean;
-            timeline?: {
-                [key: string]: unknown;
+            timeline: {
+                /** @enum {string} */
+                activityType: "manufacturing" | "research_te" | "research_me" | "copying" | "reverse_engineering" | "invention" | "reaction" | "unknown";
+                characterName: string;
+                endDate: string;
+                jobId: number;
+                productTypeId: number;
+                productTypeName: string | null;
+                project: {
+                    id: string;
+                    name: string | null;
+                } | null;
+                runs: number;
+                timeLeftSeconds: number;
             }[];
             /** @default 0 */
             unknownSkillsCharacterCount: number;
@@ -19364,22 +19570,100 @@ export type components = {
             /** @enum {string|null} */
             assetsReadState: "ok" | "stale" | "never_synced" | null;
             assetsStaleAfterHours: number;
-            characters?: {
-                [key: string]: unknown;
+            characters: {
+                characterId: number;
+                characterName: string;
+                freeSlots: {
+                    /** @enum {string} */
+                    activityType: "manufacturing" | "reaction" | "science";
+                    count: number;
+                    suggestion: {
+                        project: {
+                            id: string;
+                            name: string | null;
+                        } | null;
+                        reason: string | null;
+                        runs: number | null;
+                        stockByStation?: {
+                            locationId: number;
+                            locationName: string;
+                            quantity: number;
+                            systemName: string | null;
+                        }[];
+                        typeId: number;
+                        typeName: string;
+                    } | null;
+                }[];
+                isMain: boolean;
+                jobs: {
+                    /** @enum {string} */
+                    activityType: "manufacturing" | "research_te" | "research_me" | "copying" | "reverse_engineering" | "invention" | "reaction" | "unknown";
+                    endDate: string;
+                    facilityName: string | null;
+                    jobId: number;
+                    productTypeId: number;
+                    productTypeName: string | null;
+                    progress: number;
+                    project: {
+                        id: string;
+                        name: string | null;
+                    } | null;
+                    runs: number;
+                    startDate: string;
+                    timeLeftSeconds: number;
+                }[];
+                jobsStale: boolean;
+                skillsUnknown: boolean;
+                slots: {
+                    manufacturing: {
+                        max: number | null;
+                        used: number;
+                    };
+                    reaction: {
+                        max: number | null;
+                        used: number;
+                    };
+                    science: {
+                        max: number | null;
+                        used: number;
+                    };
+                };
             }[];
-            globalKpis?: {
-                [key: string]: {
+            globalKpis: {
+                manufacturing: {
+                    max: number;
+                    percent: number;
+                    used: number;
+                };
+                reaction: {
+                    max: number;
+                    percent: number;
+                    used: number;
+                };
+                science: {
                     max: number;
                     percent: number;
                     used: number;
                 };
             };
-            jobsSyncedAt?: string | null;
-            jobsSyncIntervalSeconds?: number;
+            jobsSyncedAt: string | null;
+            jobsSyncIntervalSeconds: number;
             /** @default false */
             skillsMayBeStale: boolean;
-            timeline?: {
-                [key: string]: unknown;
+            timeline: {
+                /** @enum {string} */
+                activityType: "manufacturing" | "research_te" | "research_me" | "copying" | "reverse_engineering" | "invention" | "reaction" | "unknown";
+                characterName: string;
+                endDate: string;
+                jobId: number;
+                productTypeId: number;
+                productTypeName: string | null;
+                project: {
+                    id: string;
+                    name: string | null;
+                } | null;
+                runs: number;
+                timeLeftSeconds: number;
             }[];
             /** @default 0 */
             unknownSkillsCharacterCount: number;
@@ -20284,23 +20568,23 @@ export type components = {
         StructureSearch: {
             /** @default false */
             isCorporationOwned: boolean;
-            locationId?: number;
-            locationName?: string;
-            solarSystemId?: number | null;
-            solarSystemName?: string | null;
-            structureType?: string | null;
-            typeId?: number | null;
+            locationId: number;
+            locationName: string;
+            solarSystemId: number | null;
+            solarSystemName: string | null;
+            structureType: string | null;
+            typeId: number | null;
         };
         /** @description Search structures via ESI */
         "StructureSearch.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default false */
             isCorporationOwned: boolean;
-            locationId?: number;
-            locationName?: string;
-            solarSystemId?: number | null;
-            solarSystemName?: string | null;
-            structureType?: string | null;
-            typeId?: number | null;
+            locationId: number;
+            locationName: string;
+            solarSystemId: number | null;
+            solarSystemName: string | null;
+            structureType: string | null;
+            typeId: number | null;
         };
         /** @description Search structures via ESI */
         "StructureSearch.StructureSearchListResource": {
@@ -20308,7 +20592,7 @@ export type components = {
             id: string;
             /** @default false */
             incomplete: boolean;
-            structures?: components["schemas"]["StructureSearch"][];
+            structures: components["schemas"]["StructureSearch"][];
         };
         /** @description Search structures via ESI */
         "StructureSearch.StructureSearchListResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -20316,7 +20600,7 @@ export type components = {
             id: string;
             /** @default false */
             incomplete: boolean;
-            structures?: components["schemas"]["StructureSearch.jsonld"][];
+            structures: components["schemas"]["StructureSearch.jsonld"][];
         };
         StructureSearchResultResource: {
             /** @default 0 */

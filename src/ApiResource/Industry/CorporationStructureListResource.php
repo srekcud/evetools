@@ -8,9 +8,10 @@ use ApiPlatform\Metadata\ApiProperty;
 
 class CorporationStructureListResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id = 'list';
 
     /** @var CorporationStructureResource[] */
+    #[ApiProperty(required: true)]
     public array $structures = [];
 }

@@ -21,23 +21,30 @@ use App\State\Provider\Industry\CorporationStructureProvider;
             openapi: new Model\Operation(summary: 'Get corporation structures', description: 'Returns structures shared by corporation members', tags: ['Industry - Structures']),
         ),
     ],
+    normalizationContext: ['skip_null_values' => false],
     security: "is_granted('ROLE_USER')",
 )]
 class CorporationStructureResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public int $locationId;
 
+    #[ApiProperty(required: true)]
     public string $locationName;
 
+    #[ApiProperty(required: true)]
     public ?int $solarSystemId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $solarSystemName = null;
 
+    #[ApiProperty(required: true)]
     public bool $isCorporationOwned = false;
 
+    #[ApiProperty(required: true)]
     public ?string $structureType = null;
 
     /** @var array<string, mixed>|null */
+    #[ApiProperty(required: true, schema: StructureSchema::SHARED_CONFIG)]
     public ?array $sharedConfig = null;
 }

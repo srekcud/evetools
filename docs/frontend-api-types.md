@@ -46,8 +46,8 @@ public array $lines = [];
 - A docblock literal union (`'build'|'buy'`) does not produce an enum; only an explicit schema does.
 - `required: true` on a property is only true if the property is serialised when null. API Platform skips null properties by default: the resource declares `normalizationContext: ['skip_null_values' => false]` (a test per module checks it).
 - An array keyed by ids (`array<int, X>`) is documented as a list; declare it as `'type' => 'object', 'additionalProperties' => X`.
-- Shared shapes live in a final class of constants next to the resources (`PriceSourceSchema`, `StockpileSchema`, `AnalysisSchema` for Industry).
+- Shared shapes live in a final class of constants next to the resources (`PriceSourceSchema`, `StockpileSchema`, `AnalysisSchema`, `StructureSchema`, `SlotSchema`, `MarketSchema`, `BlueprintSchema`, `FactorySchema` for Industry). `deptrac` forbids `ApiResource` to read a `Service` constant: write the enum values in the schema.
 
-Modules generated so far: PVE (expenses, loot sales), Intel, Industry (profit margin, batch scan, buy vs build, pivot advisor, stockpile status and import preview). The other Industry resources and Group Industry still use handwritten types.
+Modules generated so far: PVE (expenses, loot sales), Intel, Industry (profit margin, batch scan, buy vs build, pivot advisor, stockpile status and import preview, structures and their import and export, corporation structures, blueprint library, slot tracker, sell markets, opportunities, factory stations and project stock, personal stock containers, user settings). The other Industry resources (blacklist, BPC prices, scanner favorites, stockpile targets, character skills, product search, projects) and Group Industry still use handwritten types.
 
 After editing a schema, delete `var/cache/prod` of the worktree before `api:openapi:export`: a stale prod cache serves the previous attributes and the export silently misses the change.

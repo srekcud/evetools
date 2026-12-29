@@ -19,6 +19,7 @@ const RAITARU_PREVIEW: StructureBonusPreview = {
   reactionMaterialBonus: 0,
   reactionTimeBonus: 0,
   hullToSpecify: false,
+  unrecognisedRigs: [],
 }
 
 function mountPreview() {

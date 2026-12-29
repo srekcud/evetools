@@ -44156,59 +44156,60 @@
             "BlueprintLibrary": {
                 "type": "object",
                 "description": "Blueprints owned by the user and by the corporation of the main character",
+                "required": [
+                    "corporationState",
+                    "blueprints"
+                ],
                 "properties": {
                     "corporationState": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "known",
+                            "no_director",
+                            "no_visibility"
+                        ]
                     },
                     "blueprints": {
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "typeId",
+                                "name",
+                                "kind",
+                                "me",
+                                "te",
+                                "runs",
+                                "scope",
+                                "ownerName",
+                                "locationId",
+                                "divisionNumber",
+                                "divisionName",
+                                "count",
+                                "usedByRunningJob",
+                                "productTypeId",
+                                "productName"
+                            ],
                             "properties": {
-                                "count": {
-                                    "type": "integer"
-                                },
-                                "divisionName": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
-                                },
-                                "divisionNumber": {
-                                    "type": [
-                                        "integer",
-                                        "null"
-                                    ]
-                                },
-                                "kind": {
-                                    "type": "string"
-                                },
-                                "locationId": {
-                                    "type": "integer"
-                                },
-                                "me": {
+                                "typeId": {
                                     "type": "integer"
                                 },
                                 "name": {
                                     "type": "string"
                                 },
-                                "ownerName": {
-                                    "type": [
-                                        "string",
-                                        "null"
+                                "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                        "bpo",
+                                        "bpc",
+                                        "bpr"
                                     ]
                                 },
-                                "productName": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                "me": {
+                                    "type": "integer"
                                 },
-                                "productTypeId": {
-                                    "type": [
-                                        "integer",
-                                        "null"
-                                    ]
+                                "te": {
+                                    "type": "integer"
                                 },
                                 "runs": {
                                     "type": [
@@ -44217,36 +44218,52 @@
                                     ]
                                 },
                                 "scope": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "enum": [
+                                        "personal",
+                                        "corporation"
+                                    ]
                                 },
-                                "te": {
+                                "ownerName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "locationId": {
                                     "type": "integer"
                                 },
-                                "typeId": {
+                                "divisionNumber": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "divisionName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "count": {
                                     "type": "integer"
                                 },
                                 "usedByRunningJob": {
                                     "type": "boolean"
+                                },
+                                "productTypeId": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "productName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
                                 }
-                            },
-                            "required": [
-                                "count",
-                                "divisionName",
-                                "divisionNumber",
-                                "kind",
-                                "locationId",
-                                "me",
-                                "name",
-                                "ownerName",
-                                "productName",
-                                "productTypeId",
-                                "runs",
-                                "scope",
-                                "te",
-                                "typeId",
-                                "usedByRunningJob"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     }
                 }
@@ -44341,59 +44358,60 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "corporationState",
+                            "blueprints"
+                        ],
                         "properties": {
                             "corporationState": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "known",
+                                    "no_director",
+                                    "no_visibility"
+                                ]
                             },
                             "blueprints": {
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "typeId",
+                                        "name",
+                                        "kind",
+                                        "me",
+                                        "te",
+                                        "runs",
+                                        "scope",
+                                        "ownerName",
+                                        "locationId",
+                                        "divisionNumber",
+                                        "divisionName",
+                                        "count",
+                                        "usedByRunningJob",
+                                        "productTypeId",
+                                        "productName"
+                                    ],
                                     "properties": {
-                                        "count": {
-                                            "type": "integer"
-                                        },
-                                        "divisionName": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "divisionNumber": {
-                                            "type": [
-                                                "integer",
-                                                "null"
-                                            ]
-                                        },
-                                        "kind": {
-                                            "type": "string"
-                                        },
-                                        "locationId": {
-                                            "type": "integer"
-                                        },
-                                        "me": {
+                                        "typeId": {
                                             "type": "integer"
                                         },
                                         "name": {
                                             "type": "string"
                                         },
-                                        "ownerName": {
-                                            "type": [
-                                                "string",
-                                                "null"
+                                        "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                                "bpo",
+                                                "bpc",
+                                                "bpr"
                                             ]
                                         },
-                                        "productName": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
+                                        "me": {
+                                            "type": "integer"
                                         },
-                                        "productTypeId": {
-                                            "type": [
-                                                "integer",
-                                                "null"
-                                            ]
+                                        "te": {
+                                            "type": "integer"
                                         },
                                         "runs": {
                                             "type": [
@@ -44402,36 +44420,52 @@
                                             ]
                                         },
                                         "scope": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "enum": [
+                                                "personal",
+                                                "corporation"
+                                            ]
                                         },
-                                        "te": {
+                                        "ownerName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "locationId": {
                                             "type": "integer"
                                         },
-                                        "typeId": {
+                                        "divisionNumber": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "divisionName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "count": {
                                             "type": "integer"
                                         },
                                         "usedByRunningJob": {
                                             "type": "boolean"
+                                        },
+                                        "productTypeId": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "productName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
                                         }
-                                    },
-                                    "required": [
-                                        "count",
-                                        "divisionName",
-                                        "divisionNumber",
-                                        "kind",
-                                        "locationId",
-                                        "me",
-                                        "name",
-                                        "ownerName",
-                                        "productName",
-                                        "productTypeId",
-                                        "runs",
-                                        "scope",
-                                        "te",
-                                        "typeId",
-                                        "usedByRunningJob"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             }
                         }
@@ -47021,6 +47055,15 @@
             "CorporationStructure": {
                 "type": "object",
                 "description": "Corporation shared structures",
+                "required": [
+                    "locationId",
+                    "locationName",
+                    "solarSystemId",
+                    "solarSystemName",
+                    "isCorporationOwned",
+                    "structureType",
+                    "sharedConfig"
+                ],
                 "properties": {
                     "locationId": {
                         "type": "integer"
@@ -47055,13 +47098,80 @@
                             "object",
                             "null"
                         ],
-                        "additionalProperties": {}
+                        "required": [
+                            "securityType",
+                            "structureType",
+                            "rigs",
+                            "facilityTaxRate",
+                            "manufacturingMaterialBonus",
+                            "reactionMaterialBonus",
+                            "manufacturingTimeBonus",
+                            "reactionTimeBonus",
+                            "unrecognisedRigs",
+                            "hullToSpecify"
+                        ],
+                        "properties": {
+                            "securityType": {
+                                "type": "string",
+                                "enum": [
+                                    "highsec",
+                                    "lowsec",
+                                    "nullsec"
+                                ]
+                            },
+                            "structureType": {
+                                "type": "string"
+                            },
+                            "rigs": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "facilityTaxRate": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "manufacturingMaterialBonus": {
+                                "type": "number"
+                            },
+                            "reactionMaterialBonus": {
+                                "type": "number"
+                            },
+                            "manufacturingTimeBonus": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "reactionTimeBonus": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "unrecognisedRigs": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "hullToSpecify": {
+                                "type": "boolean"
+                            }
+                        }
                     }
                 }
             },
             "CorporationStructure.CorporationStructureListResource": {
                 "type": "object",
                 "description": "Corporation shared structures",
+                "required": [
+                    "id",
+                    "structures"
+                ],
                 "properties": {
                     "id": {
                         "default": "list",
@@ -47082,6 +47192,10 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "structures"
+                        ],
                         "properties": {
                             "id": {
                                 "default": "list",
@@ -47105,6 +47219,15 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "locationId",
+                            "locationName",
+                            "solarSystemId",
+                            "solarSystemName",
+                            "isCorporationOwned",
+                            "structureType",
+                            "sharedConfig"
+                        ],
                         "properties": {
                             "locationId": {
                                 "type": "integer"
@@ -47139,7 +47262,70 @@
                                     "object",
                                     "null"
                                 ],
-                                "additionalProperties": {}
+                                "required": [
+                                    "securityType",
+                                    "structureType",
+                                    "rigs",
+                                    "facilityTaxRate",
+                                    "manufacturingMaterialBonus",
+                                    "reactionMaterialBonus",
+                                    "manufacturingTimeBonus",
+                                    "reactionTimeBonus",
+                                    "unrecognisedRigs",
+                                    "hullToSpecify"
+                                ],
+                                "properties": {
+                                    "securityType": {
+                                        "type": "string",
+                                        "enum": [
+                                            "highsec",
+                                            "lowsec",
+                                            "nullsec"
+                                        ]
+                                    },
+                                    "structureType": {
+                                        "type": "string"
+                                    },
+                                    "rigs": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "facilityTaxRate": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "manufacturingMaterialBonus": {
+                                        "type": "number"
+                                    },
+                                    "reactionMaterialBonus": {
+                                        "type": "number"
+                                    },
+                                    "manufacturingTimeBonus": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "reactionTimeBonus": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "unrecognisedRigs": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "hullToSpecify": {
+                                        "type": "boolean"
+                                    }
+                                }
                             }
                         }
                     }
@@ -48220,6 +48406,16 @@
             "FactoryProjectStock": {
                 "type": "object",
                 "description": "Material reserved, consumed or returned by the projects of the user",
+                "required": [
+                    "id",
+                    "projectId",
+                    "projectName",
+                    "projectStatus",
+                    "typeId",
+                    "typeName",
+                    "state",
+                    "quantity"
+                ],
                 "properties": {
                     "id": {
                         "type": "string"
@@ -48243,7 +48439,12 @@
                         "type": "string"
                     },
                     "state": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "reserved",
+                            "consumed",
+                            "returned"
+                        ]
                     },
                     "quantity": {
                         "type": "integer"
@@ -48257,6 +48458,16 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "projectId",
+                            "projectName",
+                            "projectStatus",
+                            "typeId",
+                            "typeName",
+                            "state",
+                            "quantity"
+                        ],
                         "properties": {
                             "id": {
                                 "type": "string"
@@ -48280,7 +48491,12 @@
                                 "type": "string"
                             },
                             "state": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "reserved",
+                                    "consumed",
+                                    "returned"
+                                ]
                             },
                             "quantity": {
                                 "type": "integer"
@@ -48293,6 +48509,21 @@
             "FactoryStation": {
                 "type": "object",
                 "description": "Stations of the user with specialisation, cost index, access per character, lines in use and open projects",
+                "required": [
+                    "id",
+                    "name",
+                    "structureType",
+                    "securityType",
+                    "locationId",
+                    "solarSystemId",
+                    "solarSystemName",
+                    "specialisations",
+                    "manufacturingCostIndex",
+                    "reactionCostIndex",
+                    "access",
+                    "linesInUse",
+                    "projects"
+                ],
                 "properties": {
                     "id": {
                         "type": "string"
@@ -48327,7 +48558,11 @@
                     "specialisations": {
                         "type": "array",
                         "items": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                                "manufacturing",
+                                "reaction"
+                            ]
                         }
                     },
                     "manufacturingCostIndex": {
@@ -48346,6 +48581,11 @@
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "characterId",
+                                "characterName",
+                                "status"
+                            ],
                             "properties": {
                                 "characterId": {
                                     "type": "integer"
@@ -48354,15 +48594,14 @@
                                     "type": "string"
                                 },
                                 "status": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "enum": [
+                                        "granted",
+                                        "denied",
+                                        "unknown"
+                                    ]
                                 }
-                            },
-                            "required": [
-                                "characterId",
-                                "characterName",
-                                "status"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     },
                     "linesInUse": {
@@ -48402,6 +48641,21 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "name",
+                            "structureType",
+                            "securityType",
+                            "locationId",
+                            "solarSystemId",
+                            "solarSystemName",
+                            "specialisations",
+                            "manufacturingCostIndex",
+                            "reactionCostIndex",
+                            "access",
+                            "linesInUse",
+                            "projects"
+                        ],
                         "properties": {
                             "id": {
                                 "type": "string"
@@ -48436,7 +48690,11 @@
                             "specialisations": {
                                 "type": "array",
                                 "items": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "enum": [
+                                        "manufacturing",
+                                        "reaction"
+                                    ]
                                 }
                             },
                             "manufacturingCostIndex": {
@@ -48455,6 +48713,11 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "characterId",
+                                        "characterName",
+                                        "status"
+                                    ],
                                     "properties": {
                                         "characterId": {
                                             "type": "integer"
@@ -48463,15 +48726,14 @@
                                             "type": "string"
                                         },
                                         "status": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "enum": [
+                                                "granted",
+                                                "denied",
+                                                "unknown"
+                                            ]
                                         }
-                                    },
-                                    "required": [
-                                        "characterId",
-                                        "characterName",
-                                        "status"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             },
                             "linesInUse": {
@@ -51104,6 +51366,15 @@
             "IndustryOpportunities": {
                 "type": "object",
                 "description": "Profitable products ranked by what the player can produce and sell in a week",
+                "required": [
+                    "capitalCap",
+                    "capitalStructureName",
+                    "freeSlots",
+                    "sellShareOfDailyVolume",
+                    "salesFeesKnown",
+                    "unknownProductCount",
+                    "rows"
+                ],
                 "properties": {
                     "capitalCap": {
                         "type": [
@@ -51122,6 +51393,10 @@
                             "object",
                             "null"
                         ],
+                        "required": [
+                            "manufacturing",
+                            "reaction"
+                        ],
                         "properties": {
                             "manufacturing": {
                                 "type": "integer"
@@ -51129,12 +51404,7 @@
                             "reaction": {
                                 "type": "integer"
                             }
-                        },
-                        "required": [
-                            "manufacturing",
-                            "reaction"
-                        ],
-                        "additionalProperties": false
+                        }
                     },
                     "sellShareOfDailyVolume": {
                         "default": 0,
@@ -51152,7 +51422,120 @@
                         "type": "array",
                         "items": {
                             "type": "object",
-                            "additionalProperties": {}
+                            "required": [
+                                "typeId",
+                                "typeName",
+                                "categoryLabel",
+                                "market",
+                                "sellPrice",
+                                "dailyVolume",
+                                "unitCost",
+                                "profitPerUnit",
+                                "marginPercent",
+                                "weeklyQuantity",
+                                "limitedBy",
+                                "weeklyProfit",
+                                "iskPerSlotHour",
+                                "missingSkills",
+                                "groupHint"
+                            ],
+                            "properties": {
+                                "typeId": {
+                                    "type": "integer"
+                                },
+                                "typeName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "categoryLabel": {
+                                    "type": "string"
+                                },
+                                "market": {
+                                    "type": "string",
+                                    "enum": [
+                                        "jita",
+                                        "capital"
+                                    ]
+                                },
+                                "sellPrice": {
+                                    "type": "number"
+                                },
+                                "dailyVolume": {
+                                    "type": "number"
+                                },
+                                "unitCost": {
+                                    "type": "number"
+                                },
+                                "profitPerUnit": {
+                                    "type": "number"
+                                },
+                                "marginPercent": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "weeklyQuantity": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "limitedBy": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        "market",
+                                        "capital",
+                                        "slots",
+                                        null
+                                    ]
+                                },
+                                "weeklyProfit": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "iskPerSlotHour": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "missingSkills": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "required": [
+                                            "skillId",
+                                            "name",
+                                            "level"
+                                        ],
+                                        "properties": {
+                                            "skillId": {
+                                                "type": "integer"
+                                            },
+                                            "name": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "level": {
+                                                "type": "integer"
+                                            }
+                                        }
+                                    }
+                                },
+                                "groupHint": {
+                                    "type": "boolean"
+                                }
+                            }
                         }
                     }
                 }
@@ -51164,6 +51547,15 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "capitalCap",
+                            "capitalStructureName",
+                            "freeSlots",
+                            "sellShareOfDailyVolume",
+                            "salesFeesKnown",
+                            "unknownProductCount",
+                            "rows"
+                        ],
                         "properties": {
                             "capitalCap": {
                                 "type": [
@@ -51182,6 +51574,10 @@
                                     "object",
                                     "null"
                                 ],
+                                "required": [
+                                    "manufacturing",
+                                    "reaction"
+                                ],
                                 "properties": {
                                     "manufacturing": {
                                         "type": "integer"
@@ -51189,12 +51585,7 @@
                                     "reaction": {
                                         "type": "integer"
                                     }
-                                },
-                                "required": [
-                                    "manufacturing",
-                                    "reaction"
-                                ],
-                                "additionalProperties": false
+                                }
                             },
                             "sellShareOfDailyVolume": {
                                 "default": 0,
@@ -51212,7 +51603,120 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
-                                    "additionalProperties": {}
+                                    "required": [
+                                        "typeId",
+                                        "typeName",
+                                        "categoryLabel",
+                                        "market",
+                                        "sellPrice",
+                                        "dailyVolume",
+                                        "unitCost",
+                                        "profitPerUnit",
+                                        "marginPercent",
+                                        "weeklyQuantity",
+                                        "limitedBy",
+                                        "weeklyProfit",
+                                        "iskPerSlotHour",
+                                        "missingSkills",
+                                        "groupHint"
+                                    ],
+                                    "properties": {
+                                        "typeId": {
+                                            "type": "integer"
+                                        },
+                                        "typeName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "categoryLabel": {
+                                            "type": "string"
+                                        },
+                                        "market": {
+                                            "type": "string",
+                                            "enum": [
+                                                "jita",
+                                                "capital"
+                                            ]
+                                        },
+                                        "sellPrice": {
+                                            "type": "number"
+                                        },
+                                        "dailyVolume": {
+                                            "type": "number"
+                                        },
+                                        "unitCost": {
+                                            "type": "number"
+                                        },
+                                        "profitPerUnit": {
+                                            "type": "number"
+                                        },
+                                        "marginPercent": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "weeklyQuantity": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "limitedBy": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "enum": [
+                                                "market",
+                                                "capital",
+                                                "slots",
+                                                null
+                                            ]
+                                        },
+                                        "weeklyProfit": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "iskPerSlotHour": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "missingSkills": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "skillId",
+                                                    "name",
+                                                    "level"
+                                                ],
+                                                "properties": {
+                                                    "skillId": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "level": {
+                                                        "type": "integer"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "groupHint": {
+                                            "type": "boolean"
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -56781,6 +57285,14 @@
             },
             "IndustrySellMarket": {
                 "type": "object",
+                "required": [
+                    "typeId",
+                    "typeName",
+                    "quantity",
+                    "sellShareOfDailyVolume",
+                    "markets",
+                    "immediateSale"
+                ],
                 "properties": {
                     "typeId": {
                         "default": 0,
@@ -56804,7 +57316,34 @@
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "key",
+                                "name",
+                                "unitPrice",
+                                "coveragePercent",
+                                "dailyVolume",
+                                "volumeKind",
+                                "feeRate",
+                                "netUnitPrice",
+                                "daysToSell"
+                            ],
                             "properties": {
+                                "key": {
+                                    "type": "string",
+                                    "enum": [
+                                        "jita",
+                                        "capital"
+                                    ]
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "unitPrice": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
                                 "coveragePercent": {
                                     "type": [
                                         "number",
@@ -56817,10 +57356,11 @@
                                         "null"
                                     ]
                                 },
-                                "daysToSell": {
-                                    "type": [
-                                        "number",
-                                        "null"
+                                "volumeKind": {
+                                    "type": "string",
+                                    "enum": [
+                                        "region_history",
+                                        "structure_estimate"
                                     ]
                                 },
                                 "feeRate": {
@@ -56829,46 +57369,27 @@
                                         "null"
                                     ]
                                 },
-                                "key": {
-                                    "type": "string"
-                                },
-                                "name": {
-                                    "type": "string"
-                                },
                                 "netUnitPrice": {
                                     "type": [
                                         "number",
                                         "null"
                                     ]
                                 },
-                                "unitPrice": {
+                                "daysToSell": {
                                     "type": [
                                         "number",
                                         "null"
                                     ]
-                                },
-                                "volumeKind": {
-                                    "type": "string"
                                 }
-                            },
-                            "required": [
-                                "coveragePercent",
-                                "dailyVolume",
-                                "daysToSell",
-                                "feeRate",
-                                "key",
-                                "name",
-                                "netUnitPrice",
-                                "unitPrice",
-                                "volumeKind"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     },
                     "immediateSale": {
-                        "type": [
-                            "object",
-                            "null"
+                        "type": "object",
+                        "required": [
+                            "averageUnitPrice",
+                            "coveragePercent",
+                            "netUnitPrice"
                         ],
                         "properties": {
                             "averageUnitPrice": {
@@ -56889,13 +57410,7 @@
                                     "null"
                                 ]
                             }
-                        },
-                        "required": [
-                            "averageUnitPrice",
-                            "coveragePercent",
-                            "netUnitPrice"
-                        ],
-                        "additionalProperties": false
+                        }
                     }
                 }
             },
@@ -56906,6 +57421,14 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "typeId",
+                            "typeName",
+                            "quantity",
+                            "sellShareOfDailyVolume",
+                            "markets",
+                            "immediateSale"
+                        ],
                         "properties": {
                             "typeId": {
                                 "default": 0,
@@ -56929,7 +57452,34 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "key",
+                                        "name",
+                                        "unitPrice",
+                                        "coveragePercent",
+                                        "dailyVolume",
+                                        "volumeKind",
+                                        "feeRate",
+                                        "netUnitPrice",
+                                        "daysToSell"
+                                    ],
                                     "properties": {
+                                        "key": {
+                                            "type": "string",
+                                            "enum": [
+                                                "jita",
+                                                "capital"
+                                            ]
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "unitPrice": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
                                         "coveragePercent": {
                                             "type": [
                                                 "number",
@@ -56942,10 +57492,11 @@
                                                 "null"
                                             ]
                                         },
-                                        "daysToSell": {
-                                            "type": [
-                                                "number",
-                                                "null"
+                                        "volumeKind": {
+                                            "type": "string",
+                                            "enum": [
+                                                "region_history",
+                                                "structure_estimate"
                                             ]
                                         },
                                         "feeRate": {
@@ -56954,46 +57505,27 @@
                                                 "null"
                                             ]
                                         },
-                                        "key": {
-                                            "type": "string"
-                                        },
-                                        "name": {
-                                            "type": "string"
-                                        },
                                         "netUnitPrice": {
                                             "type": [
                                                 "number",
                                                 "null"
                                             ]
                                         },
-                                        "unitPrice": {
+                                        "daysToSell": {
                                             "type": [
                                                 "number",
                                                 "null"
                                             ]
-                                        },
-                                        "volumeKind": {
-                                            "type": "string"
                                         }
-                                    },
-                                    "required": [
-                                        "coveragePercent",
-                                        "dailyVolume",
-                                        "daysToSell",
-                                        "feeRate",
-                                        "key",
-                                        "name",
-                                        "netUnitPrice",
-                                        "unitPrice",
-                                        "volumeKind"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             },
                             "immediateSale": {
-                                "type": [
-                                    "object",
-                                    "null"
+                                "type": "object",
+                                "required": [
+                                    "averageUnitPrice",
+                                    "coveragePercent",
+                                    "netUnitPrice"
                                 ],
                                 "properties": {
                                     "averageUnitPrice": {
@@ -57014,13 +57546,7 @@
                                             "null"
                                         ]
                                     }
-                                },
-                                "required": [
-                                    "averageUnitPrice",
-                                    "coveragePercent",
-                                    "netUnitPrice"
-                                ],
-                                "additionalProperties": false
+                                }
                             }
                         }
                     }
@@ -57055,6 +57581,25 @@
             "IndustryStructure": {
                 "type": "object",
                 "description": "Industry structure configurations",
+                "required": [
+                    "id",
+                    "name",
+                    "locationId",
+                    "solarSystemId",
+                    "securityType",
+                    "structureType",
+                    "rigs",
+                    "isDefault",
+                    "isCorporationStructure",
+                    "facilityTaxRate",
+                    "manufacturingMaterialBonus",
+                    "reactionMaterialBonus",
+                    "manufacturingTimeBonus",
+                    "reactionTimeBonus",
+                    "hullToSpecify",
+                    "unrecognisedRigs",
+                    "createdAt"
+                ],
                 "properties": {
                     "id": {
                         "type": "string"
@@ -57075,10 +57620,25 @@
                         ]
                     },
                     "securityType": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "highsec",
+                            "lowsec",
+                            "nullsec"
+                        ]
                     },
                     "structureType": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "station",
+                            "raitaru",
+                            "azbel",
+                            "sotiyo",
+                            "athanor",
+                            "tatara",
+                            "engineering_complex",
+                            "refinery"
+                        ]
                     },
                     "rigs": {
                         "type": "array",
@@ -57208,6 +57768,11 @@
             "IndustryStructure.StructureConfigListResource": {
                 "type": "object",
                 "description": "Industry structure configurations",
+                "required": [
+                    "id",
+                    "structures",
+                    "rigOptions"
+                ],
                 "properties": {
                     "id": {
                         "default": "list",
@@ -57221,11 +57786,110 @@
                     },
                     "rigOptions": {
                         "type": "object",
-                        "additionalProperties": {
-                            "type": "array",
-                            "items": {
-                                "type": "object",
-                                "additionalProperties": {}
+                        "required": [
+                            "manufacturing",
+                            "reaction"
+                        ],
+                        "properties": {
+                            "manufacturing": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "name",
+                                        "bonus",
+                                        "category",
+                                        "size",
+                                        "targetCategories"
+                                    ],
+                                    "properties": {
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "bonus": {
+                                            "type": "number"
+                                        },
+                                        "timeBonus": {
+                                            "type": "number"
+                                        },
+                                        "costBonus": {
+                                            "type": "number"
+                                        },
+                                        "categoryBonuses": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "number"
+                                            }
+                                        },
+                                        "category": {
+                                            "type": "string"
+                                        },
+                                        "size": {
+                                            "type": "string",
+                                            "enum": [
+                                                "M",
+                                                "L",
+                                                "XL"
+                                            ]
+                                        },
+                                        "targetCategories": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "reaction": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "name",
+                                        "bonus",
+                                        "category",
+                                        "size",
+                                        "targetCategories"
+                                    ],
+                                    "properties": {
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "bonus": {
+                                            "type": "number"
+                                        },
+                                        "timeBonus": {
+                                            "type": "number"
+                                        },
+                                        "costBonus": {
+                                            "type": "number"
+                                        },
+                                        "categoryBonuses": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "number"
+                                            }
+                                        },
+                                        "category": {
+                                            "type": "string"
+                                        },
+                                        "size": {
+                                            "type": "string",
+                                            "enum": [
+                                                "M",
+                                                "L",
+                                                "XL"
+                                            ]
+                                        },
+                                        "targetCategories": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -57238,6 +57902,11 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "structures",
+                            "rigOptions"
+                        ],
                         "properties": {
                             "id": {
                                 "default": "list",
@@ -57251,11 +57920,110 @@
                             },
                             "rigOptions": {
                                 "type": "object",
-                                "additionalProperties": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "object",
-                                        "additionalProperties": {}
+                                "required": [
+                                    "manufacturing",
+                                    "reaction"
+                                ],
+                                "properties": {
+                                    "manufacturing": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "name",
+                                                "bonus",
+                                                "category",
+                                                "size",
+                                                "targetCategories"
+                                            ],
+                                            "properties": {
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "bonus": {
+                                                    "type": "number"
+                                                },
+                                                "timeBonus": {
+                                                    "type": "number"
+                                                },
+                                                "costBonus": {
+                                                    "type": "number"
+                                                },
+                                                "categoryBonuses": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                "category": {
+                                                    "type": "string"
+                                                },
+                                                "size": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "M",
+                                                        "L",
+                                                        "XL"
+                                                    ]
+                                                },
+                                                "targetCategories": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "reaction": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "name",
+                                                "bonus",
+                                                "category",
+                                                "size",
+                                                "targetCategories"
+                                            ],
+                                            "properties": {
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "bonus": {
+                                                    "type": "number"
+                                                },
+                                                "timeBonus": {
+                                                    "type": "number"
+                                                },
+                                                "costBonus": {
+                                                    "type": "number"
+                                                },
+                                                "categoryBonuses": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                "category": {
+                                                    "type": "string"
+                                                },
+                                                "size": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "M",
+                                                        "L",
+                                                        "XL"
+                                                    ]
+                                                },
+                                                "targetCategories": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -57349,6 +58117,25 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "name",
+                            "locationId",
+                            "solarSystemId",
+                            "securityType",
+                            "structureType",
+                            "rigs",
+                            "isDefault",
+                            "isCorporationStructure",
+                            "facilityTaxRate",
+                            "manufacturingMaterialBonus",
+                            "reactionMaterialBonus",
+                            "manufacturingTimeBonus",
+                            "reactionTimeBonus",
+                            "hullToSpecify",
+                            "unrecognisedRigs",
+                            "createdAt"
+                        ],
                         "properties": {
                             "id": {
                                 "type": "string"
@@ -57369,10 +58156,25 @@
                                 ]
                             },
                             "securityType": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "highsec",
+                                    "lowsec",
+                                    "nullsec"
+                                ]
                             },
                             "structureType": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "station",
+                                    "raitaru",
+                                    "azbel",
+                                    "sotiyo",
+                                    "athanor",
+                                    "tatara",
+                                    "engineering_complex",
+                                    "refinery"
+                                ]
                             },
                             "rigs": {
                                 "type": "array",
@@ -57435,6 +58237,14 @@
             "IndustryStructureBonusPreview": {
                 "type": "object",
                 "description": "Bonuses of a structure configuration not saved yet",
+                "required": [
+                    "manufacturingMaterialBonus",
+                    "reactionMaterialBonus",
+                    "manufacturingTimeBonus",
+                    "reactionTimeBonus",
+                    "hullToSpecify",
+                    "unrecognisedRigs"
+                ],
                 "properties": {
                     "manufacturingMaterialBonus": {
                         "default": 0,
@@ -57510,6 +58320,14 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "manufacturingMaterialBonus",
+                            "reactionMaterialBonus",
+                            "manufacturingTimeBonus",
+                            "reactionTimeBonus",
+                            "hullToSpecify",
+                            "unrecognisedRigs"
+                        ],
                         "properties": {
                             "manufacturingMaterialBonus": {
                                 "default": 0,
@@ -57549,6 +58367,12 @@
             "IndustryStructureListExport": {
                 "type": "object",
                 "description": "Production structure list of the user, ready to be imported on another account",
+                "required": [
+                    "id",
+                    "format",
+                    "version",
+                    "structures"
+                ],
                 "properties": {
                     "id": {
                         "default": "export",
@@ -57566,30 +58390,24 @@
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "name",
+                                "locationId",
+                                "solarSystemId",
+                                "structureType",
+                                "securityType",
+                                "rigs",
+                                "facilityTaxRate"
+                            ],
                             "properties": {
-                                "facilityTaxRate": {
-                                    "type": [
-                                        "number",
-                                        "null"
-                                    ]
+                                "name": {
+                                    "type": "string"
                                 },
                                 "locationId": {
                                     "type": [
                                         "integer",
                                         "null"
                                     ]
-                                },
-                                "name": {
-                                    "type": "string"
-                                },
-                                "rigs": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    }
-                                },
-                                "securityType": {
-                                    "type": "string"
                                 },
                                 "solarSystemId": {
                                     "type": [
@@ -57599,18 +58417,23 @@
                                 },
                                 "structureType": {
                                     "type": "string"
+                                },
+                                "securityType": {
+                                    "type": "string"
+                                },
+                                "rigs": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "facilityTaxRate": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
                                 }
-                            },
-                            "required": [
-                                "facilityTaxRate",
-                                "locationId",
-                                "name",
-                                "rigs",
-                                "securityType",
-                                "solarSystemId",
-                                "structureType"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     }
                 }
@@ -57622,6 +58445,12 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "format",
+                            "version",
+                            "structures"
+                        ],
                         "properties": {
                             "id": {
                                 "default": "export",
@@ -57639,30 +58468,24 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "name",
+                                        "locationId",
+                                        "solarSystemId",
+                                        "structureType",
+                                        "securityType",
+                                        "rigs",
+                                        "facilityTaxRate"
+                                    ],
                                     "properties": {
-                                        "facilityTaxRate": {
-                                            "type": [
-                                                "number",
-                                                "null"
-                                            ]
+                                        "name": {
+                                            "type": "string"
                                         },
                                         "locationId": {
                                             "type": [
                                                 "integer",
                                                 "null"
                                             ]
-                                        },
-                                        "name": {
-                                            "type": "string"
-                                        },
-                                        "rigs": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            }
-                                        },
-                                        "securityType": {
-                                            "type": "string"
                                         },
                                         "solarSystemId": {
                                             "type": [
@@ -57672,18 +58495,23 @@
                                         },
                                         "structureType": {
                                             "type": "string"
+                                        },
+                                        "securityType": {
+                                            "type": "string"
+                                        },
+                                        "rigs": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "facilityTaxRate": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
                                         }
-                                    },
-                                    "required": [
-                                        "facilityTaxRate",
-                                        "locationId",
-                                        "name",
-                                        "rigs",
-                                        "securityType",
-                                        "solarSystemId",
-                                        "structureType"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             }
                         }
@@ -57694,6 +58522,11 @@
             "IndustryStructureListImport": {
                 "type": "object",
                 "description": "Outcome of an import of a production structure list",
+                "required": [
+                    "id",
+                    "applied",
+                    "entries"
+                ],
                 "properties": {
                     "id": {
                         "default": "import",
@@ -57707,15 +58540,19 @@
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "index",
+                                "name",
+                                "locationId",
+                                "status",
+                                "errors"
+                            ],
                             "properties": {
-                                "errors": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    }
-                                },
                                 "index": {
                                     "type": "integer"
+                                },
+                                "name": {
+                                    "type": "string"
                                 },
                                 "locationId": {
                                     "type": [
@@ -57723,21 +58560,22 @@
                                         "null"
                                     ]
                                 },
-                                "name": {
-                                    "type": "string"
-                                },
                                 "status": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "enum": [
+                                        "create",
+                                        "update",
+                                        "skip",
+                                        "invalid"
+                                    ]
+                                },
+                                "errors": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
                                 }
-                            },
-                            "required": [
-                                "errors",
-                                "index",
-                                "locationId",
-                                "name",
-                                "status"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     }
                 }
@@ -57767,6 +58605,11 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "applied",
+                            "entries"
+                        ],
                         "properties": {
                             "id": {
                                 "default": "import",
@@ -57780,15 +58623,19 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "index",
+                                        "name",
+                                        "locationId",
+                                        "status",
+                                        "errors"
+                                    ],
                                     "properties": {
-                                        "errors": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            }
-                                        },
                                         "index": {
                                             "type": "integer"
+                                        },
+                                        "name": {
+                                            "type": "string"
                                         },
                                         "locationId": {
                                             "type": [
@@ -57796,21 +58643,22 @@
                                                 "null"
                                             ]
                                         },
-                                        "name": {
-                                            "type": "string"
-                                        },
                                         "status": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "enum": [
+                                                "create",
+                                                "update",
+                                                "skip",
+                                                "invalid"
+                                            ]
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
                                         }
-                                    },
-                                    "required": [
-                                        "errors",
-                                        "index",
-                                        "locationId",
-                                        "name",
-                                        "status"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             }
                         }
@@ -57821,6 +58669,17 @@
             "IndustryUserSettings": {
                 "type": "object",
                 "description": "Industry user settings (favorite systems)",
+                "required": [
+                    "favoriteManufacturingSystemId",
+                    "favoriteManufacturingSystemName",
+                    "favoriteReactionSystemId",
+                    "favoriteReactionSystemName",
+                    "exportCostPerM3",
+                    "courierHubSolarSystemId",
+                    "courierHubSolarSystemName",
+                    "jumpBridgeCostPerM3",
+                    "maxJobDurationDays"
+                ],
                 "properties": {
                     "favoriteManufacturingSystemId": {
                         "type": [
@@ -57926,6 +58785,17 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "favoriteManufacturingSystemId",
+                            "favoriteManufacturingSystemName",
+                            "favoriteReactionSystemId",
+                            "favoriteReactionSystemName",
+                            "exportCostPerM3",
+                            "courierHubSolarSystemId",
+                            "courierHubSolarSystemName",
+                            "jumpBridgeCostPerM3",
+                            "maxJobDurationDays"
+                        ],
                         "properties": {
                             "favoriteManufacturingSystemId": {
                                 "type": [
@@ -69615,6 +70485,17 @@
             "PersonalStockContainer": {
                 "type": "object",
                 "description": "Containers of the corporation divisions the user declares as their own stock",
+                "required": [
+                    "id",
+                    "itemId",
+                    "name",
+                    "divisionName",
+                    "stationId",
+                    "stationName",
+                    "status",
+                    "unknownReason",
+                    "itemCount"
+                ],
                 "properties": {
                     "id": {
                         "type": "string"
@@ -69644,7 +70525,11 @@
                         ]
                     },
                     "status": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "known",
+                            "unknown"
+                        ]
                     },
                     "unknownReason": {
                         "type": [
@@ -69684,6 +70569,17 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "itemId",
+                            "name",
+                            "divisionName",
+                            "stationId",
+                            "stationName",
+                            "status",
+                            "unknownReason",
+                            "itemCount"
+                        ],
                         "properties": {
                             "id": {
                                 "type": "string"
@@ -69713,7 +70609,11 @@
                                 ]
                             },
                             "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "known",
+                                    "unknown"
+                                ]
                             },
                             "unknownReason": {
                                 "type": [
@@ -86025,42 +86925,452 @@
             "SlotTracker": {
                 "type": "object",
                 "description": "Industry slot usage across all characters",
+                "required": [
+                    "globalKpis",
+                    "characters",
+                    "timeline",
+                    "skillsMayBeStale",
+                    "unknownSkillsCharacterCount",
+                    "jobsSyncedAt",
+                    "jobsSyncIntervalSeconds",
+                    "assetsReadState",
+                    "assetsStaleAfterHours"
+                ],
                 "properties": {
                     "globalKpis": {
                         "type": "object",
-                        "additionalProperties": {
-                            "type": "object",
-                            "properties": {
-                                "max": {
-                                    "type": "integer"
-                                },
-                                "percent": {
-                                    "type": "number"
-                                },
-                                "used": {
-                                    "type": "integer"
+                        "required": [
+                            "manufacturing",
+                            "reaction",
+                            "science"
+                        ],
+                        "properties": {
+                            "manufacturing": {
+                                "type": "object",
+                                "required": [
+                                    "used",
+                                    "max",
+                                    "percent"
+                                ],
+                                "properties": {
+                                    "used": {
+                                        "type": "integer"
+                                    },
+                                    "max": {
+                                        "type": "integer"
+                                    },
+                                    "percent": {
+                                        "type": "number"
+                                    }
                                 }
                             },
-                            "required": [
-                                "max",
-                                "percent",
-                                "used"
-                            ],
-                            "additionalProperties": false
+                            "reaction": {
+                                "type": "object",
+                                "required": [
+                                    "used",
+                                    "max",
+                                    "percent"
+                                ],
+                                "properties": {
+                                    "used": {
+                                        "type": "integer"
+                                    },
+                                    "max": {
+                                        "type": "integer"
+                                    },
+                                    "percent": {
+                                        "type": "number"
+                                    }
+                                }
+                            },
+                            "science": {
+                                "type": "object",
+                                "required": [
+                                    "used",
+                                    "max",
+                                    "percent"
+                                ],
+                                "properties": {
+                                    "used": {
+                                        "type": "integer"
+                                    },
+                                    "max": {
+                                        "type": "integer"
+                                    },
+                                    "percent": {
+                                        "type": "number"
+                                    }
+                                }
+                            }
                         }
                     },
                     "characters": {
                         "type": "array",
                         "items": {
                             "type": "object",
-                            "additionalProperties": {}
+                            "required": [
+                                "characterId",
+                                "characterName",
+                                "isMain",
+                                "slots",
+                                "skillsUnknown",
+                                "jobsStale",
+                                "jobs",
+                                "freeSlots"
+                            ],
+                            "properties": {
+                                "characterId": {
+                                    "type": "integer"
+                                },
+                                "characterName": {
+                                    "type": "string"
+                                },
+                                "isMain": {
+                                    "type": "boolean"
+                                },
+                                "slots": {
+                                    "type": "object",
+                                    "required": [
+                                        "manufacturing",
+                                        "reaction",
+                                        "science"
+                                    ],
+                                    "properties": {
+                                        "manufacturing": {
+                                            "type": "object",
+                                            "required": [
+                                                "used",
+                                                "max"
+                                            ],
+                                            "properties": {
+                                                "used": {
+                                                    "type": "integer"
+                                                },
+                                                "max": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "reaction": {
+                                            "type": "object",
+                                            "required": [
+                                                "used",
+                                                "max"
+                                            ],
+                                            "properties": {
+                                                "used": {
+                                                    "type": "integer"
+                                                },
+                                                "max": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "science": {
+                                            "type": "object",
+                                            "required": [
+                                                "used",
+                                                "max"
+                                            ],
+                                            "properties": {
+                                                "used": {
+                                                    "type": "integer"
+                                                },
+                                                "max": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "skillsUnknown": {
+                                    "type": "boolean"
+                                },
+                                "jobsStale": {
+                                    "type": "boolean"
+                                },
+                                "jobs": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "required": [
+                                            "jobId",
+                                            "productTypeId",
+                                            "productTypeName",
+                                            "activityType",
+                                            "runs",
+                                            "progress",
+                                            "timeLeftSeconds",
+                                            "facilityName",
+                                            "startDate",
+                                            "endDate",
+                                            "project"
+                                        ],
+                                        "properties": {
+                                            "jobId": {
+                                                "type": "integer"
+                                            },
+                                            "productTypeId": {
+                                                "type": "integer"
+                                            },
+                                            "productTypeName": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "activityType": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "manufacturing",
+                                                    "research_te",
+                                                    "research_me",
+                                                    "copying",
+                                                    "reverse_engineering",
+                                                    "invention",
+                                                    "reaction",
+                                                    "unknown"
+                                                ]
+                                            },
+                                            "runs": {
+                                                "type": "integer"
+                                            },
+                                            "progress": {
+                                                "type": "number"
+                                            },
+                                            "timeLeftSeconds": {
+                                                "type": "integer"
+                                            },
+                                            "facilityName": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "startDate": {
+                                                "type": "string"
+                                            },
+                                            "endDate": {
+                                                "type": "string"
+                                            },
+                                            "project": {
+                                                "type": [
+                                                    "object",
+                                                    "null"
+                                                ],
+                                                "required": [
+                                                    "id",
+                                                    "name"
+                                                ],
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "freeSlots": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "required": [
+                                            "activityType",
+                                            "count",
+                                            "suggestion"
+                                        ],
+                                        "properties": {
+                                            "activityType": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "manufacturing",
+                                                    "reaction",
+                                                    "science"
+                                                ]
+                                            },
+                                            "count": {
+                                                "type": "integer"
+                                            },
+                                            "suggestion": {
+                                                "type": [
+                                                    "object",
+                                                    "null"
+                                                ],
+                                                "required": [
+                                                    "typeId",
+                                                    "typeName",
+                                                    "reason",
+                                                    "project",
+                                                    "runs"
+                                                ],
+                                                "properties": {
+                                                    "typeId": {
+                                                        "type": "integer"
+                                                    },
+                                                    "typeName": {
+                                                        "type": "string"
+                                                    },
+                                                    "reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "project": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "runs": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "stockByStation": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "locationId",
+                                                                "locationName",
+                                                                "systemName",
+                                                                "quantity"
+                                                            ],
+                                                            "properties": {
+                                                                "locationId": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "locationName": {
+                                                                    "type": "string"
+                                                                },
+                                                                "systemName": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "quantity": {
+                                                                    "type": "integer"
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     },
                     "timeline": {
                         "type": "array",
                         "items": {
                             "type": "object",
-                            "additionalProperties": {}
+                            "required": [
+                                "jobId",
+                                "characterName",
+                                "productTypeId",
+                                "productTypeName",
+                                "activityType",
+                                "runs",
+                                "timeLeftSeconds",
+                                "endDate",
+                                "project"
+                            ],
+                            "properties": {
+                                "jobId": {
+                                    "type": "integer"
+                                },
+                                "characterName": {
+                                    "type": "string"
+                                },
+                                "productTypeId": {
+                                    "type": "integer"
+                                },
+                                "productTypeName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "activityType": {
+                                    "type": "string",
+                                    "enum": [
+                                        "manufacturing",
+                                        "research_te",
+                                        "research_me",
+                                        "copying",
+                                        "reverse_engineering",
+                                        "invention",
+                                        "reaction",
+                                        "unknown"
+                                    ]
+                                },
+                                "runs": {
+                                    "type": "integer"
+                                },
+                                "timeLeftSeconds": {
+                                    "type": "integer"
+                                },
+                                "endDate": {
+                                    "type": "string"
+                                },
+                                "project": {
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ],
+                                    "required": [
+                                        "id",
+                                        "name"
+                                    ],
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
                         }
                     },
                     "skillsMayBeStale": {
@@ -86095,11 +87405,7 @@
                     "assetsStaleAfterHours": {
                         "type": "integer"
                     }
-                },
-                "required": [
-                    "assetsReadState",
-                    "assetsStaleAfterHours"
-                ]
+                }
             },
             "SlotTracker.jsonld": {
                 "allOf": [
@@ -86108,42 +87414,452 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "globalKpis",
+                            "characters",
+                            "timeline",
+                            "skillsMayBeStale",
+                            "unknownSkillsCharacterCount",
+                            "jobsSyncedAt",
+                            "jobsSyncIntervalSeconds",
+                            "assetsReadState",
+                            "assetsStaleAfterHours"
+                        ],
                         "properties": {
                             "globalKpis": {
                                 "type": "object",
-                                "additionalProperties": {
-                                    "type": "object",
-                                    "properties": {
-                                        "max": {
-                                            "type": "integer"
-                                        },
-                                        "percent": {
-                                            "type": "number"
-                                        },
-                                        "used": {
-                                            "type": "integer"
+                                "required": [
+                                    "manufacturing",
+                                    "reaction",
+                                    "science"
+                                ],
+                                "properties": {
+                                    "manufacturing": {
+                                        "type": "object",
+                                        "required": [
+                                            "used",
+                                            "max",
+                                            "percent"
+                                        ],
+                                        "properties": {
+                                            "used": {
+                                                "type": "integer"
+                                            },
+                                            "max": {
+                                                "type": "integer"
+                                            },
+                                            "percent": {
+                                                "type": "number"
+                                            }
                                         }
                                     },
-                                    "required": [
-                                        "max",
-                                        "percent",
-                                        "used"
-                                    ],
-                                    "additionalProperties": false
+                                    "reaction": {
+                                        "type": "object",
+                                        "required": [
+                                            "used",
+                                            "max",
+                                            "percent"
+                                        ],
+                                        "properties": {
+                                            "used": {
+                                                "type": "integer"
+                                            },
+                                            "max": {
+                                                "type": "integer"
+                                            },
+                                            "percent": {
+                                                "type": "number"
+                                            }
+                                        }
+                                    },
+                                    "science": {
+                                        "type": "object",
+                                        "required": [
+                                            "used",
+                                            "max",
+                                            "percent"
+                                        ],
+                                        "properties": {
+                                            "used": {
+                                                "type": "integer"
+                                            },
+                                            "max": {
+                                                "type": "integer"
+                                            },
+                                            "percent": {
+                                                "type": "number"
+                                            }
+                                        }
+                                    }
                                 }
                             },
                             "characters": {
                                 "type": "array",
                                 "items": {
                                     "type": "object",
-                                    "additionalProperties": {}
+                                    "required": [
+                                        "characterId",
+                                        "characterName",
+                                        "isMain",
+                                        "slots",
+                                        "skillsUnknown",
+                                        "jobsStale",
+                                        "jobs",
+                                        "freeSlots"
+                                    ],
+                                    "properties": {
+                                        "characterId": {
+                                            "type": "integer"
+                                        },
+                                        "characterName": {
+                                            "type": "string"
+                                        },
+                                        "isMain": {
+                                            "type": "boolean"
+                                        },
+                                        "slots": {
+                                            "type": "object",
+                                            "required": [
+                                                "manufacturing",
+                                                "reaction",
+                                                "science"
+                                            ],
+                                            "properties": {
+                                                "manufacturing": {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "used",
+                                                        "max"
+                                                    ],
+                                                    "properties": {
+                                                        "used": {
+                                                            "type": "integer"
+                                                        },
+                                                        "max": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    }
+                                                },
+                                                "reaction": {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "used",
+                                                        "max"
+                                                    ],
+                                                    "properties": {
+                                                        "used": {
+                                                            "type": "integer"
+                                                        },
+                                                        "max": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    }
+                                                },
+                                                "science": {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "used",
+                                                        "max"
+                                                    ],
+                                                    "properties": {
+                                                        "used": {
+                                                            "type": "integer"
+                                                        },
+                                                        "max": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "skillsUnknown": {
+                                            "type": "boolean"
+                                        },
+                                        "jobsStale": {
+                                            "type": "boolean"
+                                        },
+                                        "jobs": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "jobId",
+                                                    "productTypeId",
+                                                    "productTypeName",
+                                                    "activityType",
+                                                    "runs",
+                                                    "progress",
+                                                    "timeLeftSeconds",
+                                                    "facilityName",
+                                                    "startDate",
+                                                    "endDate",
+                                                    "project"
+                                                ],
+                                                "properties": {
+                                                    "jobId": {
+                                                        "type": "integer"
+                                                    },
+                                                    "productTypeId": {
+                                                        "type": "integer"
+                                                    },
+                                                    "productTypeName": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "activityType": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "manufacturing",
+                                                            "research_te",
+                                                            "research_me",
+                                                            "copying",
+                                                            "reverse_engineering",
+                                                            "invention",
+                                                            "reaction",
+                                                            "unknown"
+                                                        ]
+                                                    },
+                                                    "runs": {
+                                                        "type": "integer"
+                                                    },
+                                                    "progress": {
+                                                        "type": "number"
+                                                    },
+                                                    "timeLeftSeconds": {
+                                                        "type": "integer"
+                                                    },
+                                                    "facilityName": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "startDate": {
+                                                        "type": "string"
+                                                    },
+                                                    "endDate": {
+                                                        "type": "string"
+                                                    },
+                                                    "project": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "freeSlots": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "activityType",
+                                                    "count",
+                                                    "suggestion"
+                                                ],
+                                                "properties": {
+                                                    "activityType": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "manufacturing",
+                                                            "reaction",
+                                                            "science"
+                                                        ]
+                                                    },
+                                                    "count": {
+                                                        "type": "integer"
+                                                    },
+                                                    "suggestion": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "required": [
+                                                            "typeId",
+                                                            "typeName",
+                                                            "reason",
+                                                            "project",
+                                                            "runs"
+                                                        ],
+                                                        "properties": {
+                                                            "typeId": {
+                                                                "type": "integer"
+                                                            },
+                                                            "typeName": {
+                                                                "type": "string"
+                                                            },
+                                                            "reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "project": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "required": [
+                                                                    "id",
+                                                                    "name"
+                                                                ],
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "name": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                }
+                                                            },
+                                                            "runs": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "stockByStation": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "required": [
+                                                                        "locationId",
+                                                                        "locationName",
+                                                                        "systemName",
+                                                                        "quantity"
+                                                                    ],
+                                                                    "properties": {
+                                                                        "locationId": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "locationName": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "systemName": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "quantity": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             },
                             "timeline": {
                                 "type": "array",
                                 "items": {
                                     "type": "object",
-                                    "additionalProperties": {}
+                                    "required": [
+                                        "jobId",
+                                        "characterName",
+                                        "productTypeId",
+                                        "productTypeName",
+                                        "activityType",
+                                        "runs",
+                                        "timeLeftSeconds",
+                                        "endDate",
+                                        "project"
+                                    ],
+                                    "properties": {
+                                        "jobId": {
+                                            "type": "integer"
+                                        },
+                                        "characterName": {
+                                            "type": "string"
+                                        },
+                                        "productTypeId": {
+                                            "type": "integer"
+                                        },
+                                        "productTypeName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "activityType": {
+                                            "type": "string",
+                                            "enum": [
+                                                "manufacturing",
+                                                "research_te",
+                                                "research_me",
+                                                "copying",
+                                                "reverse_engineering",
+                                                "invention",
+                                                "reaction",
+                                                "unknown"
+                                            ]
+                                        },
+                                        "runs": {
+                                            "type": "integer"
+                                        },
+                                        "timeLeftSeconds": {
+                                            "type": "integer"
+                                        },
+                                        "endDate": {
+                                            "type": "string"
+                                        },
+                                        "project": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ],
+                                            "required": [
+                                                "id",
+                                                "name"
+                                            ],
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             },
                             "skillsMayBeStale": {
@@ -86178,11 +87894,7 @@
                             "assetsStaleAfterHours": {
                                 "type": "integer"
                             }
-                        },
-                        "required": [
-                            "assetsReadState",
-                            "assetsStaleAfterHours"
-                        ]
+                        }
                     }
                 ],
                 "description": "Industry slot usage across all characters"
@@ -90303,6 +92015,15 @@
             "StructureSearch": {
                 "type": "object",
                 "description": "Search structures via ESI",
+                "required": [
+                    "locationId",
+                    "locationName",
+                    "solarSystemId",
+                    "solarSystemName",
+                    "structureType",
+                    "typeId",
+                    "isCorporationOwned"
+                ],
                 "properties": {
                     "locationId": {
                         "type": "integer"
@@ -90343,6 +92064,11 @@
             "StructureSearch.StructureSearchListResource": {
                 "type": "object",
                 "description": "Search structures via ESI",
+                "required": [
+                    "id",
+                    "structures",
+                    "incomplete"
+                ],
                 "properties": {
                     "id": {
                         "default": "search",
@@ -90367,6 +92093,11 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "structures",
+                            "incomplete"
+                        ],
                         "properties": {
                             "id": {
                                 "default": "search",
@@ -90394,6 +92125,15 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "locationId",
+                            "locationName",
+                            "solarSystemId",
+                            "solarSystemName",
+                            "structureType",
+                            "typeId",
+                            "isCorporationOwned"
+                        ],
                         "properties": {
                             "locationId": {
                                 "type": "integer"

@@ -26,20 +26,27 @@ use App\State\Provider\Industry\FactoryProjectStockCollectionProvider;
 )]
 class FactoryProjectStockResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public string $projectId;
 
+    #[ApiProperty(required: true)]
     public ?string $projectName = null;
 
+    #[ApiProperty(required: true)]
     public string $projectStatus;
 
+    #[ApiProperty(required: true)]
     public int $typeId;
 
+    #[ApiProperty(required: true)]
     public string $typeName;
 
+    #[ApiProperty(required: true, schema: ['type' => 'string', 'enum' => ['reserved', 'consumed', 'returned']])]
     public string $state;
 
+    #[ApiProperty(required: true)]
     public int $quantity;
 }
