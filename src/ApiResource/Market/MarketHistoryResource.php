@@ -45,4 +45,8 @@ class MarketHistoryResource
 
     /** Structure name (when source=structure). */
     public ?string $structureName = null;
+
+    public ?string $latestDate = null;
+
+    public bool $refreshFailed = false;
 }

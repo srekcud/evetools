@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\State\Provider\ShoppingList;
 
+use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use App\Entity\Character;
 use App\Entity\EveToken;
@@ -17,6 +18,7 @@ use App\State\Provider\ShoppingList\StructureSearchProvider;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -66,6 +68,59 @@ final class StructureSearchProviderTest extends TestCase
         self::assertSame([], $results);
     }
 
+    #[Group('issue-1965')]
+    public function testAnEsiFailureOnTheSearchIsFlaggedNotShownAsAnEmptyResult(): void
+    {
+        $esiClient = $this->createStub(EsiClient::class);
+        $esiClient->method('get')->willThrowException(EsiApiException::fromResponse(503, 'ESI unavailable'));
+
+        $resource = $this->provider($esiClient, 'Perimeter')->provide(new Get());
+
+        $this->assertTrue($resource->searchFailed);
+        $this->assertSame([], $resource->results);
+    }
+
+    #[Group('issue-1965')]
+    public function testASearchThatMatchesNothingIsAnEmptyResultWithoutFailure(): void
+    {
+        $esiClient = $this->createStub(EsiClient::class);
+        $esiClient->method('get')->willReturn([]);
+
+        $resource = $this->provider($esiClient, 'Perimeter')->provide(new Get());
+
+        $this->assertFalse($resource->searchFailed);
+        $this->assertSame([], $resource->results);
+    }
+
+    #[Group('issue-1965')]
+    public function testASuccessfulSearchReturnsItsStructuresWithoutFailure(): void
+    {
+        $esiClient = $this->createStub(EsiClient::class);
+        $esiClient->method('get')->willReturnCallback(
+            static fn (string $endpoint): array => str_contains($endpoint, '/search/')
+                ? ['structure' => [self::ACCESSIBLE_STRUCTURE_ID]]
+                : ['name' => 'Perimeter - Keepstar', 'type_id' => 35834, 'solar_system_id' => 30000144],
+        );
+
+        $resource = $this->provider($esiClient, 'Perimeter')->provide(new Get());
+
+        $this->assertFalse($resource->searchFailed);
+        $this->assertCount(1, $resource->results);
+        $this->assertSame(self::ACCESSIBLE_STRUCTURE_ID, $resource->results[0]->id);
+        $this->assertSame('Perimeter - Keepstar', $resource->results[0]->name);
+    }
+
+    #[Group('issue-1965')]
+    public function testAQueryUnderTheMinimumLengthIsNotASearchFailure(): void
+    {
+        $esiClient = $this->createStub(EsiClient::class);
+
+        $resource = $this->provider($esiClient, 'Pe')->provide(new Get());
+
+        $this->assertFalse($resource->searchFailed);
+        $this->assertSame([], $resource->results);
+    }
+
     /**
      * @param array<int, array<string, mixed>|EsiApiException> $structureAnswers
      * @return list<\App\ApiResource\ShoppingList\StructureSearchResultResource>
@@ -87,6 +142,11 @@ final class StructureSearchProviderTest extends TestCase
             throw new \LogicException('Unexpected ESI endpoint ' . $endpoint);
         });
 
+        return $this->provider($esiClient, 'Azbel')->provide(new GetCollection())->results;
+    }
+
+    private function provider(EsiClient $esiClient, string $query): StructureSearchProvider
+    {
         $character = $this->createStub(Character::class);
         $character->method('getEveToken')->willReturn($this->createStub(EveToken::class));
         $character->method('getEveCharacterId')->willReturn(self::EVE_CHARACTER_ID);
@@ -95,16 +155,14 @@ final class StructureSearchProviderTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
         $requestStack = new RequestStack();
-        $requestStack->push(new Request(['q' => 'Azbel']));
+        $requestStack->push(new Request(['q' => $query]));
 
-        $provider = new StructureSearchProvider(
+        return new StructureSearchProvider(
             new AuthenticatedUser($security),
             $esiClient,
             new StructureResolver($esiClient, $this->createStub(CachedStructureRepository::class), $this->createStub(EntityManagerInterface::class), new NullLogger()),
             $requestStack,
             new NullLogger(),
         );
-
-        return $provider->provide(new GetCollection())->results;
     }
 }
