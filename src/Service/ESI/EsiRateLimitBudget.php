@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Service\ESI;
 
 use App\Entity\EveToken;
+use App\Service\ESI\Dto\EsiPlannedRequest;
+use App\Service\ESI\Dto\EsiRateLimitBucket;
+use App\Service\ESI\Dto\EsiRateLimitGroupSnapshot;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
@@ -94,14 +97,14 @@ class EsiRateLimitBudget
         }
 
         $retryAfter = $tooManyRequests ? self::parseCount($headers[self::RETRY_AFTER_HEADER][0] ?? null) : null;
-        $bucket = [
-            'group' => $group,
-            'limit' => $window['limit'],
-            'windowSeconds' => $window['windowSeconds'],
-            'remaining' => $remaining,
-            'observedAt' => $now,
-            'retryUntil' => $retryAfter !== null && $retryAfter >= 0 ? $now + $retryAfter : null,
-        ];
+        $bucket = new EsiRateLimitBucket(
+            $group,
+            $window['limit'],
+            $window['windowSeconds'],
+            $remaining,
+            $now,
+            $retryAfter !== null && $retryAfter >= 0 ? $now + $retryAfter : null,
+        );
 
         try {
             $this->store($endpoint, $scope, $bucket);
@@ -124,10 +127,7 @@ class EsiRateLimitBudget
         return $item->isHit() ? $item->get() : null;
     }
 
-    /**
-     * @return array{group: string, limit: int, windowSeconds: int, remaining: int, observedAt: int, retryUntil: ?int}|null
-     */
-    public function bucketOf(string $endpoint, ?string $scope): ?array
+    public function bucketOf(string $endpoint, ?string $scope): ?EsiRateLimitBucket
     {
         if ($scope === null) {
             return null;
@@ -155,28 +155,28 @@ class EsiRateLimitBudget
     }
 
     /**
-     * @param iterable<array{endpoint: string, scope: ?string}> $requests
+     * @param iterable<EsiPlannedRequest> $requests
      */
     public function delayBeforeBatch(iterable $requests): ?EsiRateLimitDelay
     {
         $planned = [];
         $groupByFamily = [];
         foreach ($requests as $request) {
-            if ($request['scope'] === null) {
+            if ($request->scope === null) {
                 continue;
             }
-            $family = EsiErrorBudget::familyOf($request['endpoint']);
+            $family = EsiErrorBudget::familyOf($request->endpoint);
             if (!array_key_exists($family, $groupByFamily)) {
-                $groupByFamily[$family] = $this->groupOf($request['endpoint']);
+                $groupByFamily[$family] = $this->groupOf($request->endpoint);
             }
             $group = $groupByFamily[$family];
             if ($group === null) {
                 continue;
             }
-            $planned[$group . '|' . $request['scope']] = [
+            $planned[$group . '|' . $request->scope] = [
                 'group' => $group,
-                'scope' => $request['scope'],
-                'count' => ($planned[$group . '|' . $request['scope']]['count'] ?? 0) + 1,
+                'scope' => $request->scope,
+                'count' => ($planned[$group . '|' . $request->scope]['count'] ?? 0) + 1,
             ];
         }
 
@@ -196,7 +196,7 @@ class EsiRateLimitBudget
     }
 
     /**
-     * @return list<array{group: string, remaining: int, limit: int, windowSeconds: int, observedAt: string, level: string}>|null
+     * @return list<EsiRateLimitGroupSnapshot>|null
      */
     public function snapshot(): ?array
     {
@@ -212,16 +212,16 @@ class EsiRateLimitBudget
                 }
                 /** @var array{group: string, limit: int, windowSeconds: int, remaining: int, observedAt: int} $lowest */
                 $lowest = $item->get();
-                $groupSnapshots[] = [
-                    'group' => $lowest['group'],
-                    'remaining' => $lowest['remaining'],
-                    'limit' => $lowest['limit'],
-                    'windowSeconds' => $lowest['windowSeconds'],
-                    'observedAt' => (new \DateTimeImmutable('@' . $lowest['observedAt']))->format('c'),
-                    'level' => $now - $lowest['observedAt'] > $lowest['windowSeconds']
+                $groupSnapshots[] = new EsiRateLimitGroupSnapshot(
+                    $lowest['group'],
+                    $lowest['remaining'],
+                    $lowest['limit'],
+                    $lowest['windowSeconds'],
+                    (new \DateTimeImmutable('@' . $lowest['observedAt']))->format('c'),
+                    $now - $lowest['observedAt'] > $lowest['windowSeconds']
                         ? 'unknown'
                         : self::levelOf($lowest['remaining'], $lowest['limit']),
-                ];
+                );
             }
         } catch (\Throwable $e) {
             $this->logger->warning('ESI rate limit snapshot could not be read: {message}', ['message' => $e->getMessage()]);
@@ -229,32 +229,29 @@ class EsiRateLimitBudget
             return null;
         }
 
-        usort($groupSnapshots, static fn (array $a, array $b): int => $a['remaining'] / $a['limit'] <=> $b['remaining'] / $b['limit']);
+        usort($groupSnapshots, static fn (EsiRateLimitGroupSnapshot $a, EsiRateLimitGroupSnapshot $b): int => $a->remaining / $a->limit <=> $b->remaining / $b->limit);
 
         return $groupSnapshots;
     }
 
-    /**
-     * @param array{group: string, limit: int, windowSeconds: int, remaining: int, observedAt: int, retryUntil: ?int} $bucket
-     */
-    private function delayOf(array $bucket, int $plannedSpend, float $recoverToRatio): ?EsiRateLimitDelay
+    private function delayOf(EsiRateLimitBucket $bucket, int $plannedSpend, float $recoverToRatio): ?EsiRateLimitDelay
     {
         $now = $this->nowSeconds();
-        if ($bucket['retryUntil'] !== null && $now >= $bucket['retryUntil']) {
+        if ($bucket->retryUntil !== null && $now >= $bucket->retryUntil) {
             return null;
         }
 
         $estimated = $this->estimate($bucket, $now);
         $projected = $estimated - $plannedSpend;
-        $limit = $bucket['limit'];
-        $retryWait = $bucket['retryUntil'] !== null ? $bucket['retryUntil'] - $now : 0.0;
+        $limit = $bucket->limit;
+        $retryWait = $bucket->retryUntil !== null ? $bucket->retryUntil - $now : 0.0;
 
         if ($retryWait > 0.0 || $projected < $limit * self::CRITICAL_BELOW_RATIO) {
-            $tokensPerSecond = $limit / $bucket['windowSeconds'];
+            $tokensPerSecond = $limit / $bucket->windowSeconds;
             $recoverySeconds = ($limit * $recoverToRatio - $projected) / $tokensPerSecond;
 
             return new EsiRateLimitDelay(
-                $bucket['group'],
+                $bucket->group,
                 min(max($retryWait, $recoverySeconds), self::MAX_PAUSE_SECONDS),
                 $estimated,
                 true,
@@ -264,7 +261,7 @@ class EsiRateLimitBudget
         $lowThreshold = $limit * self::LOW_BELOW_RATIO;
         if ($projected < $lowThreshold) {
             return new EsiRateLimitDelay(
-                $bucket['group'],
+                $bucket->group,
                 self::SLOW_DOWN_MAX_DELAY_MS * (1 - $projected / $lowThreshold) / 1000,
                 $estimated,
                 false,
@@ -283,26 +280,20 @@ class EsiRateLimitBudget
         return $candidate->seconds > $current->seconds;
     }
 
-    /**
-     * @param array{group: string, limit: int, windowSeconds: int, remaining: int, observedAt: int, retryUntil: ?int} $bucket
-     */
-    private function estimate(array $bucket, float $now): float
+    private function estimate(EsiRateLimitBucket $bucket, float $now): float
     {
-        if ($bucket['retryUntil'] !== null && $now < $bucket['retryUntil']) {
+        if ($bucket->retryUntil !== null && $now < $bucket->retryUntil) {
             return 0.0;
         }
 
-        $recovered = ($now - $bucket['observedAt']) * $bucket['limit'] / $bucket['windowSeconds'];
+        $recovered = ($now - $bucket->observedAt) * $bucket->limit / $bucket->windowSeconds;
 
-        return (float) min($bucket['limit'], $bucket['remaining'] + $recovered);
+        return (float) min($bucket->limit, $bucket->remaining + $recovered);
     }
 
-    /**
-     * @param array{group: string, limit: int, windowSeconds: int, remaining: int, observedAt: int, retryUntil: ?int} $bucket
-     */
-    private function store(string $endpoint, string $scope, array $bucket): void
+    private function store(string $endpoint, string $scope, EsiRateLimitBucket $bucket): void
     {
-        $group = $bucket['group'];
+        $group = $bucket->group;
         $bucketKey = $this->bucketKeyOf($group, $scope);
         $lowestKey = $this->lowestKeyOf($group);
         $items = iterator_to_array($this->cache->getItems([$bucketKey, $lowestKey, self::GROUPS_KEY]));
@@ -313,19 +304,19 @@ class EsiRateLimitBudget
 
         /** @var array{observedAt: int, remaining: int}|null $previous */
         $previous = $items[$bucketKey]->isHit() ? $items[$bucketKey]->get() : null;
-        if ($previous === null || $previous['observedAt'] < $bucket['observedAt'] || ($previous['observedAt'] === $bucket['observedAt'] && $bucket['remaining'] <= $previous['remaining'])) {
-            $bucketTtl = max($bucket['windowSeconds'], ($bucket['retryUntil'] ?? 0) - $bucket['observedAt']);
-            $this->cache->saveDeferred($items[$bucketKey]->set($bucket)->expiresAt($this->expiryAfter($bucketTtl)));
+        if ($previous === null || $previous['observedAt'] < $bucket->observedAt || ($previous['observedAt'] === $bucket->observedAt && $bucket->remaining <= $previous['remaining'])) {
+            $bucketTtl = max($bucket->windowSeconds, ($bucket->retryUntil ?? 0) - $bucket->observedAt);
+            $this->cache->saveDeferred($items[$bucketKey]->set($bucket->toCache())->expiresAt($this->expiryAfter($bucketTtl)));
         }
 
         if ($this->replacesLowest($items[$lowestKey], $bucket)) {
             $this->cache->saveDeferred($items[$lowestKey]->set([
                 'group' => $group,
-                'limit' => $bucket['limit'],
-                'windowSeconds' => $bucket['windowSeconds'],
-                'remaining' => $bucket['remaining'],
-                'observedAt' => $bucket['observedAt'],
-            ])->expiresAt($this->expiryAfter($bucket['windowSeconds'] * self::LOWEST_RETENTION_WINDOWS)));
+                'limit' => $bucket->limit,
+                'windowSeconds' => $bucket->windowSeconds,
+                'remaining' => $bucket->remaining,
+                'observedAt' => $bucket->observedAt,
+            ])->expiresAt($this->expiryAfter($bucket->windowSeconds * self::LOWEST_RETENTION_WINDOWS)));
         }
 
         /** @var list<string> $groups */
@@ -338,10 +329,7 @@ class EsiRateLimitBudget
         $this->cache->commit();
     }
 
-    /**
-     * @param array{limit: int, windowSeconds: int, remaining: int, observedAt: int, retryUntil: ?int} $bucket
-     */
-    private function replacesLowest(CacheItemInterface $lowestItem, array $bucket): bool
+    private function replacesLowest(CacheItemInterface $lowestItem, EsiRateLimitBucket $bucket): bool
     {
         if (!$lowestItem->isHit()) {
             return true;
@@ -350,14 +338,11 @@ class EsiRateLimitBudget
         /** @var array{windowSeconds: int, remaining: int, observedAt: int} $lowest */
         $lowest = $lowestItem->get();
 
-        return $bucket['remaining'] <= $lowest['remaining']
-            || $bucket['observedAt'] - $lowest['observedAt'] > $lowest['windowSeconds'];
+        return $bucket->remaining <= $lowest['remaining']
+            || $bucket->observedAt - $lowest['observedAt'] > $lowest['windowSeconds'];
     }
 
-    /**
-     * @return array{group: string, limit: int, windowSeconds: int, remaining: int, observedAt: int, retryUntil: ?int}|null
-     */
-    private function readBucket(string $group, string $scope): ?array
+    private function readBucket(string $group, string $scope): ?EsiRateLimitBucket
     {
         try {
             $item = $this->cache->getItem($this->bucketKeyOf($group, $scope));
@@ -367,8 +352,14 @@ class EsiRateLimitBudget
             return null;
         }
 
-        /** @var array{group: string, limit: int, windowSeconds: int, remaining: int, observedAt: int, retryUntil: ?int}|null */
-        return $item->isHit() ? $item->get() : null;
+        if (!$item->isHit()) {
+            return null;
+        }
+
+        /** @var array{group: string, limit: int, windowSeconds: int, remaining: int, observedAt: int, retryUntil: ?int} $cached */
+        $cached = $item->get();
+
+        return EsiRateLimitBucket::fromCache($cached);
     }
 
     /**

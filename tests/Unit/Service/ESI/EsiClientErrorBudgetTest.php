@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Service\ESI;
 
 use App\Exception\EsiApiException;
+use App\Service\ESI\Dto\EsiErrorBudgetFamilyCount;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\EsiErrorBudget;
 use App\Service\ESI\TokenManager;
@@ -35,8 +36,8 @@ final class EsiClientErrorBudgetTest extends TestCase
         $esiClient->get('/status/');
 
         $snapshot = $this->errorBudget->snapshot();
-        $this->assertSame(57, $snapshot['remain']);
-        $this->assertSame(33, $snapshot['resetSeconds']);
+        $this->assertSame(57, $snapshot->remain);
+        $this->assertSame(33, $snapshot->resetSeconds);
     }
 
     public function testResponseWithoutBudgetHeadersObservesNothing(): void
@@ -45,7 +46,7 @@ final class EsiClientErrorBudgetTest extends TestCase
 
         $esiClient->get('/status/');
 
-        $this->assertNull($this->errorBudget->snapshot()['remain']);
+        $this->assertNull($this->errorBudget->snapshot()->remain);
     }
 
     public function testErrorLimitedResponseIsCountedOnceThenReplayed(): void
@@ -55,11 +56,11 @@ final class EsiClientErrorBudgetTest extends TestCase
         $esiClient->get('/characters/123/assets/');
 
         $snapshot = $this->errorBudget->snapshot();
-        $this->assertSame(1, $snapshot['limited420']);
-        $this->assertSame(0, $snapshot['limited429']);
-        $this->assertSame(
-            [['family' => self::ASSETS_FAMILY, 'limited420' => 1, 'limited429' => 0]],
-            $snapshot['byFamily'],
+        $this->assertSame(1, $snapshot->limited420);
+        $this->assertSame(0, $snapshot->limited429);
+        $this->assertEquals(
+            [new EsiErrorBudgetFamilyCount(self::ASSETS_FAMILY, 1, 0)],
+            $snapshot->byFamily,
         );
     }
 
@@ -73,7 +74,7 @@ final class EsiClientErrorBudgetTest extends TestCase
         } catch (EsiApiException) {
         }
 
-        $this->assertSame(2, $this->errorBudget->snapshot()['limited429']);
+        $this->assertSame(2, $this->errorBudget->snapshot()->limited429);
     }
 
     public function testLimitedKeysOfABatchAreCountedOncePerResponse(): void
@@ -82,7 +83,7 @@ final class EsiClientErrorBudgetTest extends TestCase
 
         $esiClient->getBatch(['a' => '/characters/1/assets/', 'b' => '/characters/2/assets/']);
 
-        $this->assertSame(1, $this->errorBudget->snapshot()['limited420']);
+        $this->assertSame(1, $this->errorBudget->snapshot()->limited420);
     }
 
     public function testLimitedPageOfAPaginatedReadIsCounted(): void
@@ -95,7 +96,7 @@ final class EsiClientErrorBudgetTest extends TestCase
         } catch (EsiApiException) {
         }
 
-        $this->assertSame(2, $this->errorBudget->snapshot()['limited420']);
+        $this->assertSame(2, $this->errorBudget->snapshot()->limited420);
     }
 
     public function testNonLimitedFailureIsNotCounted(): void
@@ -109,8 +110,8 @@ final class EsiClientErrorBudgetTest extends TestCase
         }
 
         $snapshot = $this->errorBudget->snapshot();
-        $this->assertSame(0, $snapshot['limited420']);
-        $this->assertSame(0, $snapshot['limited429']);
+        $this->assertSame(0, $snapshot->limited420);
+        $this->assertSame(0, $snapshot->limited429);
     }
 
     /**

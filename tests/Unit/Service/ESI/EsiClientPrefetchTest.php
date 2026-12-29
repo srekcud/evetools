@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\ESI;
 use App\Entity\EveToken;
 use App\Exception\EsiApiException;
 use App\Exception\EveAuthRequiredException;
+use App\Service\ESI\Dto\EsiBatchRequest;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -118,7 +119,7 @@ final class EsiClientPrefetchTest extends TestCase
         $tokenManager->method('getValidAccessToken')->willThrowException(new EveAuthRequiredException('Reconnect the character'));
         $esiClient = $this->esiClientAnswering([], $tokenManager);
 
-        $esiClient->prefetch([['endpoint' => self::PATHS[0], 'token' => new EveToken()]]);
+        $esiClient->prefetch([new EsiBatchRequest(self::PATHS[0], new EveToken())]);
 
         self::assertSame([], $this->sentHeaders);
         $this->expectException(EveAuthRequiredException::class);
@@ -128,11 +129,11 @@ final class EsiClientPrefetchTest extends TestCase
     /**
      * @param list<string> $paths
      *
-     * @return list<array{endpoint: string, token: null}>
+     * @return list<EsiBatchRequest>
      */
     private function publicRequests(array $paths): array
     {
-        return array_map(static fn (string $path): array => ['endpoint' => $path, 'token' => null], $paths);
+        return array_map(static fn (string $path): EsiBatchRequest => new EsiBatchRequest($path, null), $paths);
     }
 
     /**

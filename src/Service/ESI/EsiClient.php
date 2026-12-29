@@ -7,6 +7,8 @@ namespace App\Service\ESI;
 use App\Entity\EveToken;
 use App\Exception\EsiApiException;
 use App\Exception\EveAuthRequiredException;
+use App\Service\ESI\Dto\EsiBatchRequest;
+use App\Service\ESI\Dto\EsiPlannedRequest;
 use App\Service\Timing\RequestTiming;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
@@ -140,8 +142,9 @@ class EsiClient
      * Get multiple scalar values concurrently, with the replay mechanism of getBatch().
      * Returns an array keyed by the request key, with null for failed requests.
      *
-     * @param array<string, array{endpoint: string, token: ?EveToken}> $requests
-     * @return array<string, mixed>
+     * @template TKey of array-key
+     * @param array<TKey, EsiBatchRequest> $requests
+     * @return array<TKey, mixed>
      */
     public function getScalarBatch(array $requests, int $timeout = 10): array
     {
@@ -171,33 +174,32 @@ class EsiClient
         $this->throttleIfNeeded();
 
         return $this->fetchBatch(
-            array_map(static fn (string $endpoint): array => ['endpoint' => $endpoint, 'token' => $token], $endpoints),
+            array_map(static fn (string $endpoint): EsiBatchRequest => new EsiBatchRequest($endpoint, $token), $endpoints),
             self::REQUEST_TIMEOUT,
             static fn (ResponseInterface $response): array => $response->toArray(),
         );
     }
 
     /**
-     * @param list<array{endpoint: string, token: ?EveToken}> $requests
+     * @param list<EsiBatchRequest> $requests
      */
     public function prefetch(array $requests): void
     {
         $missing = array_values(array_filter(
             $requests,
-            fn (array $request): bool => !$this->esiCache->hasItem($this->getCacheKey($request['endpoint'], $request['token'])),
+            fn (EsiBatchRequest $request): bool => !$this->esiCache->hasItem($this->getCacheKey($request->endpoint, $request->token)),
         ));
         if ($missing === []) {
             return;
         }
 
         $this->throttleIfNeeded();
-        $this->waitForGroupBudget($this->rateLimitBudget->delayBeforeBatch(array_map(
-            static fn (array $request): array => ['endpoint' => $request['endpoint'], 'scope' => EsiRateLimitBudget::scopeOf($request['token'])],
-            $missing,
-        )));
+        $this->waitForGroupBudget($this->delayBeforeBatchOf($missing));
 
         $launched = [];
-        foreach ($missing as ['endpoint' => $endpoint, 'token' => $token]) {
+        foreach ($missing as $request) {
+            $endpoint = $request->endpoint;
+            $token = $request->token;
             $cacheKey = $this->getCacheKey($endpoint, $token);
             $revalidationItem = $this->esiCache->getItem($this->getRevalidationCacheKey($cacheKey));
             /** @var array{data: array<mixed>, etag: string}|null $stale */
@@ -402,16 +404,13 @@ class EsiClient
      *
      * @template TKey of array-key
      * @template TValue
-     * @param array<TKey, array{endpoint: string, token: ?EveToken}> $requests
+     * @param array<TKey, EsiBatchRequest> $requests
      * @param \Closure(ResponseInterface): TValue $decode
      * @return array<TKey, TValue|null>
      */
     private function fetchBatch(array $requests, int $timeout, \Closure $decode): array
     {
-        $this->waitForGroupBudget($this->rateLimitBudget->delayBeforeBatch(array_map(
-            static fn (array $request): array => ['endpoint' => $request['endpoint'], 'scope' => EsiRateLimitBudget::scopeOf($request['token'])],
-            $requests,
-        )));
+        $this->waitForGroupBudget($this->delayBeforeBatchOf($requests));
 
         $results = $this->collectBatch($requests, $this->launchBatch($requests, $timeout), $decode, $retryDelays);
 
@@ -434,15 +433,28 @@ class EsiClient
     }
 
     /**
+     * @param iterable<EsiBatchRequest> $requests
+     */
+    private function delayBeforeBatchOf(iterable $requests): ?EsiRateLimitDelay
+    {
+        $planned = [];
+        foreach ($requests as $request) {
+            $planned[] = new EsiPlannedRequest($request->endpoint, EsiRateLimitBudget::scopeOf($request->token));
+        }
+
+        return $this->rateLimitBudget->delayBeforeBatch($planned);
+    }
+
+    /**
      * @template TKey of array-key
-     * @param array<TKey, array{endpoint: string, token: ?EveToken}> $requests
+     * @param array<TKey, EsiBatchRequest> $requests
      * @return array<TKey, ResponseInterface>
      */
     private function launchBatch(array $requests, int $timeout): array
     {
         $responses = [];
         foreach ($requests as $key => $request) {
-            $responses[$key] = $this->request('GET', $request['endpoint'], $request['token'], timeout: $timeout, throttle: false);
+            $responses[$key] = $this->request('GET', $request->endpoint, $request->token, timeout: $timeout, throttle: false);
         }
 
         return $responses;
@@ -454,7 +466,7 @@ class EsiClient
      *
      * @template TKey of array-key
      * @template TValue
-     * @param array<TKey, array{endpoint: string, token: ?EveToken}> $requests
+     * @param array<TKey, EsiBatchRequest> $requests
      * @param array<TKey, ResponseInterface> $responses
      * @param \Closure(ResponseInterface): TValue $decode
      * @param array<TKey, int>|null $retryDelays
@@ -470,11 +482,11 @@ class EsiClient
             try {
                 $statusCode = $response->getStatusCode();
                 if ($statusCode === 420 || $statusCode === 429) {
-                    $retryDelays[$key] = $this->retryDelaySeconds($response, $statusCode, $requests[$key]['endpoint'], $requests[$key]['token']);
+                    $retryDelays[$key] = $this->retryDelaySeconds($response, $statusCode, $requests[$key]->endpoint, $requests[$key]->token);
                     continue;
                 }
 
-                $this->processRateLimitHeaders($response, $requests[$key]['endpoint'], $requests[$key]['token']);
+                $this->processRateLimitHeaders($response, $requests[$key]->endpoint, $requests[$key]->token);
                 if ($statusCode >= 200 && $statusCode < 300) {
                     $results[$key] = $decode($response);
                 } else {
@@ -483,7 +495,7 @@ class EsiClient
                 }
             } catch (DecodingExceptionInterface $e) {
                 $this->logger->warning('ESI batched response for {endpoint} has an unusable JSON body, key ignored: {message}', [
-                    'endpoint' => $requests[$key]['endpoint'],
+                    'endpoint' => $requests[$key]->endpoint,
                     'message' => $e->getMessage(),
                 ]);
             } catch (TransportExceptionInterface) {
