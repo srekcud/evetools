@@ -19,6 +19,7 @@ const ROBOTICS_TYPE_ID = 9848
 const RIFTER_TYPE_ID = 587
 
 const SLASHER_WITH_UNKNOWN_IMPORT_COST: BatchScanItem = {
+  contractSales: null,
   typeId: SLASHER_TYPE_ID,
   typeName: 'Slasher',
   groupName: 'Frigate',
@@ -44,6 +45,7 @@ const SLASHER_WITH_UNKNOWN_IMPORT_COST: BatchScanItem = {
 }
 
 const ROBOTICS_WITH_UNKNOWN_EXPORT_COST: BatchScanItem = {
+  contractSales: null,
   typeId: ROBOTICS_TYPE_ID,
   typeName: 'Robotics',
   groupName: 'Construction Components',
@@ -69,6 +71,7 @@ const ROBOTICS_WITH_UNKNOWN_EXPORT_COST: BatchScanItem = {
 }
 
 const RIFTER_WITH_EVERY_VOLUME_KNOWN: BatchScanItem = {
+  contractSales: null,
   typeId: RIFTER_TYPE_ID,
   typeName: 'Rifter',
   groupName: 'Frigate',

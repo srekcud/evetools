@@ -19,6 +19,7 @@ const batchLabels = en.industry.scanner.batch
 
 function scanItem(overrides: Partial<Pick<BatchScanItem, 'hasAllSkills' | 'missingSkillCount' | 'unknownSkillCount'>>): BatchScanItem {
   return {
+    contractSales: null,
     typeId: SLASHER_TYPE_ID,
     typeName: 'Slasher',
     groupName: 'Frigate',

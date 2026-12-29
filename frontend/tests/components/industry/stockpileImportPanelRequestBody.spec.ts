@@ -21,10 +21,10 @@ const ME = 8
 
 const NITROGEN_FUEL_BLOCK_PREVIEW: StockpileImportPreview = {
   stages: {
-    raw_material: [{ typeId: COOLANT_TYPE_ID, typeName: 'Coolant', quantity: 63, unitPrice: 150 }],
+    raw_material: [{ priceSource: null, typeId: COOLANT_TYPE_ID, typeName: 'Coolant', quantity: 63, unitPrice: 150 }],
     intermediate: [],
     component: [],
-    final_product: [{ typeId: NITROGEN_FUEL_BLOCK.typeId, typeName: 'Nitrogen Fuel Block', quantity: 280, unitPrice: 600.5 }],
+    final_product: [{ priceSource: null, typeId: NITROGEN_FUEL_BLOCK.typeId, typeName: 'Nitrogen Fuel Block', quantity: 280, unitPrice: 600.5 }],
   },
   totalItems: 2,
   estimatedCost: 9450,

@@ -17,6 +17,7 @@ const BADGE = 'Faction BPC'
 const POPOVER = '[data-bpc-popover] [role="dialog"]'
 
 const FACTION_SHIP: BatchScanItem & { teUsed: number } = {
+  contractSales: null,
   typeId: FACTION_TYPE_ID,
   typeName: 'Vexor Navy Issue',
   groupName: 'Cruiser',

@@ -36,4 +36,12 @@ describe('generated API types', () => {
     }
     expect(pilotTypes).toContain("components['schemas']['IntelPilotResolution']")
   })
+
+  it('are the source of the Industry profit margin, batch scan, buy vs build, pivot advisor and stockpile shapes', () => {
+    const industryTypes = readFileSync(resolve(__dirname, '../../src/stores/industry/types.ts'), 'utf8')
+
+    for (const schema of ['IndustryProfitMargin', 'IndustryBatchScan', 'IndustryBuyVsBuild', 'IndustryPivotAdvisor', 'StockpileStatus', 'StockpileImportPreview']) {
+      expect(industryTypes).toContain(`Schemas['${schema}']`)
+    }
+  })
 })

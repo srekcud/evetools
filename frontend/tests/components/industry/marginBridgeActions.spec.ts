@@ -85,6 +85,8 @@ const SABRE_MARGIN: ProfitMarginResult = {
   isT2: true,
   runs: SABRE_RUNS,
   invention: {
+    relics: [],
+    selectedRelicTypeId: null,
     baseProbability: 0.34,
     unknownReason: null,
     datacores: ['Datacore - Mechanical Engineering'],

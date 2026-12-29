@@ -15,6 +15,7 @@ const CERAMIC_POWDER_TYPE_ID = 16660
 const HAIL_L_T1_BLUEPRINT_TYPE_ID = 2_000_000_001
 
 const FERNITE_CARBIDE_WITH_AN_UNKNOWN_INSTALL_COST: BuyVsBuildComponent = {
+  priceSources: { build: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyJita: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyStructure: null },
   typeId: FERNITE_CARBIDE_TYPE_ID,
   typeName: 'Fernite Carbide',
   quantity: 2940,
@@ -42,6 +43,7 @@ const FERNITE_CARBIDE_WITH_AN_UNKNOWN_INSTALL_COST: BuyVsBuildComponent = {
 }
 
 const RAM_WITH_A_KNOWN_INSTALL_COST: BuyVsBuildComponent = {
+  priceSources: { build: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyJita: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyStructure: null },
   typeId: RAM_AMMUNITION_TECH_TYPE_ID,
   typeName: 'R.A.M.- Ammunition Tech',
   quantity: 1,

@@ -22,6 +22,7 @@ const TRITANIUM_COVERAGE_PERCENT = 55
 const MORPHITE_COVERAGE_PERCENT = 20
 
 const MAGPULSE_THRUSTER_BOUGHT_AT_A_PARTIAL_JITA_PRICE: BuyVsBuildComponent = {
+  priceSources: { build: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyJita: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyStructure: null },
   typeId: MAGPULSE_THRUSTER_TYPE_ID,
   typeName: 'Magpulse Thruster',
   quantity: 10,
@@ -44,6 +45,7 @@ const MAGPULSE_THRUSTER_BOUGHT_AT_A_PARTIAL_JITA_PRICE: BuyVsBuildComponent = {
 }
 
 const SUSTAINED_SHIELD_EMITTER_BOUGHT_IN_STRUCTURE: BuyVsBuildComponent = {
+  priceSources: { build: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyJita: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyStructure: null },
   typeId: SUSTAINED_SHIELD_EMITTER_TYPE_ID,
   typeName: 'Sustained Shield Emitter',
   quantity: 10,
@@ -66,6 +68,7 @@ const SUSTAINED_SHIELD_EMITTER_BOUGHT_IN_STRUCTURE: BuyVsBuildComponent = {
 }
 
 const TITANIUM_CARBIDE_BUILT_FROM_A_PARTIAL_MATERIAL: BuyVsBuildComponent = {
+  priceSources: { build: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyJita: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyStructure: null },
   typeId: TITANIUM_CARBIDE_TYPE_ID,
   typeName: 'Titanium Carbide',
   quantity: 2_000,
@@ -142,7 +145,7 @@ function componentCard(wrapper: Wrapper, typeName: string) {
 }
 
 function priceLineOf(wrapper: Wrapper, typeName: string, label: string): string {
-  const line = componentCard(wrapper, typeName).findAll('div.flex.justify-between').find(candidate => candidate.find('span').text() === label)
+  const line = componentCard(wrapper, typeName).findAll('div.flex.justify-between').find(candidate => candidate.find('span.shrink-0').exists() && candidate.find('span.shrink-0').text() === label)
   expect(line, `${label} line of ${typeName}`).toBeDefined()
   return present(line).text()
 }

@@ -40,6 +40,8 @@ const QUEUE: IndustryAction[] = [
 
 function stockpileItem(overrides: Partial<StockpileItemStatus> & Pick<StockpileItemStatus, 'typeId' | 'typeName'>): StockpileItemStatus {
   return {
+    priceSources: { stock: null, deficit: null },
+    stage: 'raw_material',
     id: `target-${overrides.typeId}`,
     targetQuantity: 100,
     remainingTargetQuantity: 100,

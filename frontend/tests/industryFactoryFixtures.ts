@@ -115,6 +115,8 @@ export const SLOTS_URL = '/api/industry/slots'
 
 function stockpileItem(overrides: Partial<StockpileItemStatus> & Pick<StockpileItemStatus, 'id' | 'typeId' | 'typeName'>): StockpileItemStatus {
   return {
+    priceSources: { stock: null, deficit: null },
+    stage: 'raw_material',
     targetQuantity: 200,
     remainingTargetQuantity: 200,
     stock: 120,

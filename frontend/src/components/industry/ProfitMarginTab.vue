@@ -86,7 +86,10 @@ const noticeCoverages = computed((): Map<number, number> => {
 })
 
 const noticeTypeNames = computed((): Map<number, string> => {
-  const names = new Map((result.value?.materials ?? []).map(material => [material.typeId, material.typeName]))
+  const names = new Map<number, string>()
+  for (const material of result.value?.materials ?? []) {
+    if (material.typeName != null) names.set(material.typeId, material.typeName)
+  }
   if (result.value?.typeName != null) names.set(result.value.typeId, result.value.typeName)
   return names
 })

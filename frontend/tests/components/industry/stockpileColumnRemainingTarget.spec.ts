@@ -17,6 +17,8 @@ const FRAME_REMAINING_TARGET_QUANTITY = 10
 const FRAME_STOCK = 5
 
 const oreItem: ItemWithRemainingTarget = {
+  priceSources: { stock: null, deficit: null },
+  stage: 'raw_material',
   deficit: ORE_TARGET_QUANTITY - ORE_STOCK,
   suggestedProjectRuns: null,
   id: '00000000-0000-4000-8000-000000003003',
@@ -35,6 +37,8 @@ const oreItem: ItemWithRemainingTarget = {
 }
 
 const frameItem: ItemWithRemainingTarget = {
+  priceSources: { stock: null, deficit: null },
+  stage: 'raw_material',
   deficit: FRAME_TARGET_QUANTITY - FRAME_STOCK,
   suggestedProjectRuns: null,
   id: '00000000-0000-4000-8000-000000003002',

@@ -13,6 +13,7 @@ const PLASMA_THRUSTER_TYPE_ID = 11530
 const MEXALLON_TYPE_ID = 36
 
 const PLASMA_THRUSTER_WITHOUT_ANY_PRICE: BuyVsBuildComponent = {
+  priceSources: { build: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyJita: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyStructure: null },
   typeId: PLASMA_THRUSTER_TYPE_ID,
   typeName: 'Plasma Thruster',
   quantity: 10,
