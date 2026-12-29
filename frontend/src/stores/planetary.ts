@@ -365,8 +365,11 @@ export const usePlanetaryStore = defineStore('planetary', () => {
     }
   }
 
+  let lastSyncAtBeforeKept: string | null = null
+
   const keptColonies = useKeptAnswer<Colony[]>(showColonies, () => {
     colonies.value = []
+    lastSyncAt.value = lastSyncAtBeforeKept
   })
 
   const keptStats = useKeptAnswer<PlanetaryStats>(
@@ -392,7 +395,10 @@ export const usePlanetaryStore = defineStore('planetary', () => {
   )
 
   function showKeptAnswer(): void {
-    if (colonies.value.length === 0) keptColonies.showKept(COLONIES_ENDPOINT)
+    if (colonies.value.length === 0) {
+      lastSyncAtBeforeKept = lastSyncAt.value
+      keptColonies.showKept(COLONIES_ENDPOINT)
+    }
     if (stats.value === null) keptStats.showKept(STATS_ENDPOINT)
     if (slots.value === null) keptSlots.showKept(SLOTS_ENDPOINT)
   }
