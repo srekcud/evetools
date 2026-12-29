@@ -16,6 +16,7 @@ const WIDOW_RUNS = 10
 const ENTERED_ME = 2
 
 const MAGPULSE_THRUSTER_TO_BUILD: BuyVsBuildComponent = {
+  priceSources: { build: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyJita: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyStructure: null },
   typeId: MAGPULSE_THRUSTER_TYPE_ID,
   typeName: 'Magpulse Thruster',
   quantity: 2030,
@@ -36,6 +37,7 @@ const MAGPULSE_THRUSTER_TO_BUILD: BuyVsBuildComponent = {
 }
 
 const SUSTAINED_SHIELD_EMITTER_TO_BUY: BuyVsBuildComponent = {
+  priceSources: { build: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyJita: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyStructure: null },
   typeId: SUSTAINED_SHIELD_EMITTER_TYPE_ID,
   typeName: 'Sustained Shield Emitter',
   quantity: 4413,
@@ -56,6 +58,7 @@ const SUSTAINED_SHIELD_EMITTER_TO_BUY: BuyVsBuildComponent = {
 }
 
 const TITANIUM_CARBIDE_AT_A_LOSS: BuyVsBuildComponent = {
+  priceSources: { build: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyJita: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyStructure: null },
   typeId: TITANIUM_CARBIDE_TYPE_ID,
   typeName: 'Titanium Carbide',
   quantity: 20_000,
@@ -76,6 +79,7 @@ const TITANIUM_CARBIDE_AT_A_LOSS: BuyVsBuildComponent = {
 }
 
 const FERROGEL_WITHOUT_PRICE: BuyVsBuildComponent = {
+  priceSources: { build: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyJita: { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }, buyStructure: null },
   typeId: FERROGEL_TYPE_ID,
   typeName: 'Ferrogel',
   quantity: 90,

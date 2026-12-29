@@ -16,6 +16,8 @@ vi.mock(import('@/services/api'), async importOriginal => ({
 const KNOWN_DEFICIT_COST_TEXT = '400 ISK'
 
 const UNPRICED_COMPONENT_TARGET: StockpileItemStatus = {
+  priceSources: { stock: null, deficit: null },
+  stage: 'raw_material',
   deficit: 90,
   suggestedProjectRuns: null,
   id: '00000000-0000-4000-8000-000000057486',
@@ -34,6 +36,8 @@ const UNPRICED_COMPONENT_TARGET: StockpileItemStatus = {
 }
 
 const MEXALLON_TARGET: StockpileItemStatus = {
+  priceSources: { stock: null, deficit: null },
+  stage: 'raw_material',
   deficit: 8,
   suggestedProjectRuns: null,
   id: '00000000-0000-4000-8000-000000000036',

@@ -17,6 +17,8 @@ const MEXALLON_TYPE_ID = 36
 const UNPRICED_COMPONENT_TYPE_ID = 57486
 
 const MEXALLON_TARGET: StockpileItemStatus = {
+  priceSources: { stock: null, deficit: null },
+  stage: 'raw_material',
   deficit: 6,
   suggestedProjectRuns: null,
   id: '00000000-0000-4000-8000-000000000036',
@@ -35,6 +37,8 @@ const MEXALLON_TARGET: StockpileItemStatus = {
 }
 
 const UNPRICED_COMPONENT_TARGET: StockpileItemStatus = {
+  priceSources: { stock: null, deficit: null },
+  stage: 'raw_material',
   deficit: 60,
   suggestedProjectRuns: null,
   id: '00000000-0000-4000-8000-000000057486',
@@ -67,8 +71,8 @@ const STOCKPILE_WITH_A_TARGET_WITHOUT_PRICE: StockpileStatus = {
     estOutput: { ready: 0, total: 0, readyNames: [] },
   },
   shoppingList: [
-    { typeId: MEXALLON_TYPE_ID, typeName: 'Mexallon', stage: 'raw_material', stock: 4, targetQuantity: 10, deficit: 6, deficitCost: 300, percent: 40 },
-    { typeId: UNPRICED_COMPONENT_TYPE_ID, typeName: 'Unpriced Component', stage: 'component', stock: 40, targetQuantity: 100, deficit: 60, deficitCost: null, percent: 40 },
+    { typeId: MEXALLON_TYPE_ID, typeName: 'Mexallon', stage: 'raw_material', stock: 4, id: 'item-1', remainingTargetQuantity: 10, status: 'critical', unitPrice: null, stockValue: null, sourceProductTypeId: null, locations: [], suggestedProjectRuns: null, priceSources: { stock: null, deficit: null }, targetQuantity: 10, deficit: 6, deficitCost: 300, percent: 40 },
+    { typeId: UNPRICED_COMPONENT_TYPE_ID, typeName: 'Unpriced Component', stage: 'component', stock: 40, id: 'item-2', remainingTargetQuantity: 100, status: 'critical', unitPrice: null, stockValue: null, sourceProductTypeId: null, locations: [], suggestedProjectRuns: null, priceSources: { stock: null, deficit: null }, targetQuantity: 100, deficit: 60, deficitCost: null, percent: 40 },
   ],
   importsWithoutPlan: [],
   failedProducts: [],

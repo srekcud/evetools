@@ -166,6 +166,8 @@ const HAIL_L_WITH_AN_UNKNOWN_JOB_INSTALL_COST: ProfitMarginResult = {
   totalCost: null,
   costPerUnit: null,
   invention: {
+    relics: [],
+    selectedRelicTypeId: null,
     baseProbability: 0.34,
     unknownReason: null,
     datacores: ['Stub Datacore A', 'Stub Datacore B'],

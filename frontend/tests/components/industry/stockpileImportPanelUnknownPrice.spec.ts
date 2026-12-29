@@ -19,7 +19,7 @@ const STRONTIUM_CLATHRATES_TYPE_ID = 16275
 const NITROGEN_ISOTOPES_TYPE_ID = 17888
 
 function previewItem(typeId: number, typeName: string, quantity: number, unitPrice: number | null): StockpileImportPreviewItem {
-  return { typeId, typeName, quantity, unitPrice }
+  return { priceSource: null, typeId, typeName, quantity, unitPrice }
 }
 
 const NITROGEN_FUEL_BLOCK_PREVIEW_WITH_SEVEN_UNPRICED_TYPES: StockpileImportPreview = {

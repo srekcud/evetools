@@ -14,6 +14,7 @@ const C_J6MT_STRUCTURE_ID = 1_049_588_174_021
 const RIFTER_TYPE_ID = 587
 
 const RIFTER_WITHOUT_DAILY_VOLUME: BatchScanItem = {
+  contractSales: null,
   typeId: RIFTER_TYPE_ID,
   typeName: 'Rifter',
   groupName: 'Frigate',

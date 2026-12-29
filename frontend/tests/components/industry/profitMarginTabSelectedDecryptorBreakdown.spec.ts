@@ -87,6 +87,8 @@ const SABRE_MARGIN_RESULT: ProfitMarginResult = {
   totalCost: 131_000,
   costPerUnit: 3_275,
   invention: {
+    relics: [],
+    selectedRelicTypeId: null,
     baseProbability: 0.34,
     unknownReason: null,
     datacores: ['Datacore - Mechanical Engineering'],

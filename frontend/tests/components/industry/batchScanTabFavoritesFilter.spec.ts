@@ -27,6 +27,7 @@ const BELOW_MIN_MARGIN_PERCENT = 1
 
 function scannedProduct(typeId: number, overrides: Partial<BatchScanItem> = {}): BatchScanItem {
   return {
+    contractSales: null,
     typeId,
     typeName: `Product ${typeId}`,
     groupName: 'Frigate',

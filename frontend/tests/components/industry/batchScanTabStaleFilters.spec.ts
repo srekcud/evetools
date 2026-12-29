@@ -23,6 +23,7 @@ const LOWERED_MIN_DAILY_VOLUME = 1
 
 function scannedProduct(typeId: number, overrides: Partial<BatchScanItem> = {}): BatchScanItem {
   return {
+    contractSales: null,
     typeId,
     typeName: `Product ${typeId}`,
     groupName: 'Frigate',

@@ -1,7 +1,7 @@
 import { computed, type ComputedRef } from 'vue'
-import type { JobInstallCostUnknownReason, MissingData, MissingDataReason } from '@/stores/industry/types'
+import type { JobInstallCostUnknownReason, MissingData } from '@/stores/industry/types'
 
-const JOB_INSTALL_COST_UNKNOWN_REASONS: Partial<Record<MissingDataReason, JobInstallCostUnknownReason>> = {
+const JOB_INSTALL_COST_UNKNOWN_REASONS: Partial<Record<string, JobInstallCostUnknownReason>> = {
   cost_index: 'missing_cost_index',
   adjusted_price: 'missing_adjusted_price',
   facility_tax: 'missing_facility_tax',

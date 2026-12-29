@@ -18,6 +18,7 @@ const MIN_MARGIN_PARAMETER = 'minMargin'
 
 function scanItem(typeId: number, typeName: string, marginPercent: number | null): BatchScanItem {
   return {
+    contractSales: null,
     typeId,
     typeName,
     groupName: 'Frigate',

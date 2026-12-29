@@ -28,7 +28,7 @@ function createProject(): void {
         : {
             te: props.decryptor.te,
             decryptorTypeId: props.decryptor.decryptorTypeId,
-            decryptorName: props.decryptor.decryptorName,
+            ...(props.decryptor.decryptorName == null ? {} : { decryptorName: props.decryptor.decryptorName }),
           }),
     },
   }

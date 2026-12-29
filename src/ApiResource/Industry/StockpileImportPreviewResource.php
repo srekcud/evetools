@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ApiResource\Industry;
 
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
@@ -21,20 +22,26 @@ use App\State\Processor\Industry\StockpileImportPreviewProcessor;
             openapi: new Model\Operation(summary: 'Preview import', description: 'Preview targets that would be imported from a blueprint', tags: ['Industry - Stockpile']),
         ),
     ],
+    normalizationContext: ['skip_null_values' => false],
     security: "is_granted('ROLE_USER')",
 )]
 class StockpileImportPreviewResource
 {
     /** @var array<string, list<array{typeId: int, typeName: string, quantity: int, unitPrice: float|null, priceSource: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null}>> */
+    #[ApiProperty(required: true, schema: StockpileSchema::IMPORT_STAGES)]
     public array $stages = [];
 
+    #[ApiProperty(required: true)]
     public int $totalItems = 0;
 
+    #[ApiProperty(required: true)]
     public ?float $estimatedCost = null;
 
     /** @var list<int> */
+    #[ApiProperty(required: true)]
     public array $missingPriceTypeIds = [];
 
     /** @var array{estimatedCost: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null}|array{} */
+    #[ApiProperty(schema: PriceSourceSchema::STOCKPILE_IMPORT)]
     public array $priceSources = [];
 }

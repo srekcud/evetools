@@ -19,6 +19,7 @@ const JITA_VENUE = 'jita'
 const DAYS_PER_MONTH = 30
 
 const CAPITAL_BY_CONTRACT: BatchScanItem = {
+  contractSales: null,
   typeId: 19720,
   typeName: 'Revelation',
   groupName: 'Dreadnought',

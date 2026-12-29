@@ -2,6 +2,7 @@ import type { BatchScanItem } from '@/stores/industry/types'
 
 export function batchScanItem(overrides: Partial<BatchScanItem> = {}): BatchScanItem {
   return {
+    contractSales: null,
     typeId: 1,
     typeName: 'Rifter',
     groupName: 'Frigate',

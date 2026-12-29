@@ -26,6 +26,7 @@ const LIBRARY_ERROR = 'Blueprint library unavailable'
 
 function scannedProduct(typeId: number, overrides: Partial<ScannedProduct>): ScannedProduct {
   return {
+    contractSales: null,
     typeId,
     typeName: `Product ${typeId}`,
     groupName: 'Frigate',
