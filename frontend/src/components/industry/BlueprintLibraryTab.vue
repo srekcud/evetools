@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import CharacterSyncFailuresAlert from '@/components/industry/CharacterSyncFailuresAlert.vue'
@@ -148,8 +148,11 @@ watch(() => syncStore.getSyncProgress(SYNC_TYPE), (progress) => {
 })
 
 onMounted(() => {
+  store.showKeptLibrary()
   store.fetchLibrary()
 })
+
+onBeforeUnmount(() => store.dropKeptLibrary())
 </script>
 
 <template>
@@ -187,6 +190,8 @@ onMounted(() => {
       :failures="lastSyncFailures"
       @dismiss="lastSyncFailures = []"
     />
+
+    <p v-if="store.isShowingKept" data-testid="blueprints-refreshing" role="status" class="text-xs text-cyan-300">{{ t('industry.blueprints.refreshing') }}</p>
 
     <div v-if="store.loading && !store.library" class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
       <SkeletonRows :count="6" :columns="4" :label="t('common.actions.loading')" />

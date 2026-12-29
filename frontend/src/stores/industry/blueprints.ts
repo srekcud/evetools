@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiRequest } from '@/services/api'
+import { useKeptAnswer } from '@/composables/useKeptAnswer'
+import { INDUSTRY_BLUEPRINTS_ENDPOINT } from '@/services/keptEndpoints'
 import type { BlueprintLibrary } from './types'
 
 export const useBlueprintsStore = defineStore('industry-blueprints', () => {
@@ -10,11 +12,31 @@ export const useBlueprintsStore = defineStore('industry-blueprints', () => {
   const requestingRefresh = ref(false)
   const refreshError = ref<string | null>(null)
 
+  const kept = useKeptAnswer<BlueprintLibrary>(
+    answer => {
+      library.value = answer
+    },
+    () => {
+      library.value = null
+    },
+  )
+
+  function showKeptLibrary(): void {
+    if (library.value === null) kept.showKept(INDUSTRY_BLUEPRINTS_ENDPOINT, answer => answer.blueprints.length > 0)
+  }
+
+  function dropKeptLibrary(): void {
+    if (kept.isShowingKept.value) {
+      library.value = null
+      kept.dismiss()
+    }
+  }
+
   async function fetchLibrary(): Promise<void> {
     loading.value = true
     error.value = null
     try {
-      library.value = await apiRequest<BlueprintLibrary>('/industry/blueprints')
+      await kept.reread(INDUSTRY_BLUEPRINTS_ENDPOINT)
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Failed to fetch the blueprint library'
     } finally {
@@ -39,5 +61,8 @@ export const useBlueprintsStore = defineStore('industry-blueprints', () => {
     refreshError.value = null
   }
 
-  return { library, loading, error, requestingRefresh, refreshError, fetchLibrary, requestRefresh, clearErrors }
+  return {
+    library, isShowingKept: kept.isShowingKept, loading, error, requestingRefresh, refreshError,
+    showKeptLibrary, dropKeptLibrary, fetchLibrary, requestRefresh, clearErrors,
+  }
 })

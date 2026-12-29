@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import SkeletonCard from '@/components/common/SkeletonCard.vue'
 import { useLastKnownCount } from '@/composables/useLastKnownCount'
-import { computed, onMounted, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MainLayout from '@/layouts/MainLayout.vue'
 import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.vue'
@@ -28,8 +28,11 @@ const summary = computed(() => t('industryTodo.summary', {
 }))
 
 onMounted(() => {
+  placeActionsStore.showKeptAll()
   void placeActionsStore.fetchAll()
 })
+
+onBeforeUnmount(() => placeActionsStore.dropKept())
 
 watch(() => syncStore.getSyncProgress('industry-project'), () => {
   void placeActionsStore.fetchAll()
@@ -46,6 +49,7 @@ watch(() => syncStore.getSyncProgress('industry-project'), () => {
           <h2 class="font-display text-base font-semibold tracking-wide text-slate-100">{{ t('industryTodo.title') }}</h2>
           <span v-if="hasActions" class="text-xs text-slate-400">{{ summary }}</span>
         </div>
+        <p v-if="placeActionsStore.isShowingKept" data-testid="industry-todo-refreshing" role="status" class="px-3 pt-2 text-xs text-cyan-300">{{ t('industryTodo.refreshing') }}</p>
         <SkeletonCard v-if="isLoadingFirstRead" data-testid="todo-loading" :count="knownPlaceCount" :label="t('industryTodo.loading')" class="p-3" />
         <p v-else-if="isEmpty" data-testid="todo-empty" class="px-3 py-6 text-sm text-slate-400">{{ t('industryTodo.empty') }}</p>
         <TodoPlaceGroup v-for="group in groups" :key="group.key" :group="group" />

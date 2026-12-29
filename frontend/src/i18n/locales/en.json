@@ -2377,6 +2377,7 @@
       "reconnectLink": "Reconnect characters"
     },
     "blueprints": {
+      "refreshing": "Updating…",
       "title": "Blueprints",
       "subtitle": "Your BPOs and BPCs, and the corporation ones you can see.",
       "library": "Library",
@@ -6667,6 +6668,7 @@
     }
   },
   "industryFactory": {
+    "refreshing": "Updating…",
     "unnamedProject": "Unnamed project",
     "title": "Factory and stock",
     "stations": {
@@ -6770,6 +6772,7 @@
     }
   },
   "industryTodo": {
+    "refreshing": "Updating…",
     "title": "To do",
     "summary": "{actions} across {projects}, grouped by place",
     "actionsCount": "{n} action | {n} actions",

@@ -12,7 +12,10 @@ const store = useSlotsStore()
 
 const characters = computed(() => store.data?.characters ?? [])
 
-onMounted(() => store.fetchSlots())
+onMounted(() => {
+  store.showKeptAnswer()
+  void store.fetchSlots()
+})
 </script>
 
 <template>
