@@ -6,7 +6,8 @@ namespace App\Industry\Infrastructure\Esi;
 
 use App\Industry\Application\AdjustedPrices;
 use App\Industry\Domain\Isk;
-use App\Service\Industry\EsiCostIndexService;
+use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Service\ResetInterface;
 
 final class EsiAdjustedPrices implements AdjustedPrices, ResetInterface
@@ -14,8 +15,10 @@ final class EsiAdjustedPrices implements AdjustedPrices, ResetInterface
     /** @var array<int, Isk|null> by typeId */
     private array $adjustedPricesByTypeId = [];
 
-    public function __construct(private readonly EsiCostIndexService $esiCostIndexService)
-    {
+    public function __construct(
+        #[Autowire(service: 'esi_cost_index.cache')]
+        private readonly CacheItemPoolInterface $cache,
+    ) {
     }
 
     public function reset(): void
@@ -32,10 +35,28 @@ final class EsiAdjustedPrices implements AdjustedPrices, ResetInterface
         return $this->adjustedPricesByTypeId[$typeId];
     }
 
+    public function adjustedPricesOf(array $typeIds): array
+    {
+        $adjustedPrices = [];
+        foreach ($typeIds as $typeId) {
+            $adjustedPrice = $this->adjustedPriceOf($typeId);
+            if (null !== $adjustedPrice) {
+                $adjustedPrices[$typeId] = $adjustedPrice;
+            }
+        }
+
+        return $adjustedPrices;
+    }
+
     private function readAdjustedPrice(int $typeId): ?Isk
     {
-        $adjustedPrice = $this->esiCostIndexService->getAdjustedPrice($typeId);
-        if (null === $adjustedPrice || $adjustedPrice <= 0.0) {
+        $cacheItem = $this->cache->getItem(EsiCostIndexCacheKeys::adjustedPrice($typeId));
+        if (!$cacheItem->isHit()) {
+            return null;
+        }
+
+        $adjustedPrice = (float) $cacheItem->get();
+        if ($adjustedPrice <= 0.0) {
             return null;
         }
 

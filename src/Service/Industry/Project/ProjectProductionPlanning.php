@@ -10,6 +10,7 @@ use App\Entity\User;
 use App\Enum\IndustryActivityType;
 use App\Industry\Application\Decryptors;
 use App\Industry\Application\FavoriteSystems;
+use App\Industry\Application\InventionCatalog;
 use App\Industry\Application\OwnedBlueprintUse;
 use App\Industry\Application\PlannedProduction;
 use App\Industry\Application\ProductionPlanning;
@@ -32,7 +33,6 @@ use App\Repository\IndustryUserSettingsRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Service\Industry\Blueprint\OriginalBlueprintFinder;
 use App\Service\Industry\CourierHubSettings;
-use App\Service\Industry\InventionService;
 use Doctrine\ORM\EntityManagerInterface;
 
 class ProjectProductionPlanning
@@ -41,7 +41,7 @@ class ProjectProductionPlanning
         private readonly ProductionPlanning $productionPlanning,
         private readonly UserProductionStructures $userStructures,
         private readonly EntityManagerInterface $entityManager,
-        private readonly InventionService $inventionService,
+        private readonly InventionCatalog $inventionCatalog,
         private readonly IndustryActivityProductRepository $activityProductRepository,
         private readonly IndustryProjectContributionRepository $contributionRepository,
         private readonly IndustryUserSettingsRepository $settingsRepository,
@@ -144,11 +144,11 @@ class ProjectProductionPlanning
             if (isset($copyRuns[$productTypeId]) || ($declaredRunsByProductTypeId[$productTypeId] ?? 0) > 0) {
                 continue;
             }
-            $invention = $this->inventionService->getInventionData($productTypeId, $sourceTypeIds[$productTypeId] ?? null);
-            if (null === $invention || $invention['baseRuns'] <= 0) {
+            $invention = $this->inventionCatalog->inventionOf($productTypeId, $sourceTypeIds[$productTypeId] ?? null);
+            if (null === $invention) {
                 continue;
             }
-            $copyRuns[$productTypeId] = InventionOutcome::of(new Runs($invention['baseRuns']), $this->decryptorChosenFor($productTypeId, $decryptorTypeIds))->runs;
+            $copyRuns[$productTypeId] = InventionOutcome::of($invention->baseRuns, $this->decryptorChosenFor($productTypeId, $decryptorTypeIds))->runs;
         }
 
         return $copyRuns;

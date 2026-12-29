@@ -10,8 +10,9 @@ use App\Entity\IndustryProjectParticipant;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
+use App\Industry\Application\FacilityNames;
 use App\Service\Account\AuthenticatedUser;
-use App\Service\Industry\IndustryCalculationService;
+use App\Service\TypeNameResolver;
 use App\State\Provider\Industry\UnassignedJobsProvider;
 use App\Tests\Unit\State\Processor\Industry\GivesUnassignedJobsOnIshtarProjects;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -354,11 +355,12 @@ final class UnassignedJobsProviderTest extends TestCase
 
     private function listFor(User $user): array
     {
-        $calculationService = $this->createStub(IndustryCalculationService::class);
-        $calculationService->method('resolveTypeName')->willReturnCallback(
+        $typeNameResolver = $this->createStub(TypeNameResolver::class);
+        $typeNameResolver->method('findName')->willReturnCallback(
             static fn (int $typeId): ?string => [self::ISHTAR_TYPE_ID => 'Ishtar', self::RAM_TYPE_ID => 'R.A.M.- Starship Tech'][$typeId] ?? null,
         );
-        $calculationService->method('resolveFacilityName')->willReturnCallback(
+        $facilityNames = $this->createStub(FacilityNames::class);
+        $facilityNames->method('nameOf')->willReturnCallback(
             static fn (int $stationId): ?string => $stationId === self::JITA_STATION_ID ? self::JITA_STATION_NAME : null,
         );
 
@@ -366,7 +368,8 @@ final class UnassignedJobsProviderTest extends TestCase
             new AuthenticatedUser($this->securityOf($user)),
             $this->unassignedJobRepository(),
             $this->unassignedJobCandidates(),
-            $calculationService);
+            $typeNameResolver,
+            $facilityNames);
 
         return $provider->provide(new GetCollection());
     }

@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Service\Industry;
 
 use App\Entity\Sde\IndustryActivityProduct;
+use App\Industry\Application\InventedProducts;
+use App\Industry\Application\InventionCostPerRun;
+use App\Industry\Application\JobInstallCostEstimates;
+use App\Industry\Application\JobInstallCostEstimator;
+use App\Industry\Domain\ActivityKind;
 use App\Industry\Domain\SecurityClass;
 use App\Repository\CachedAssetRepository;
 use App\Repository\Sde\IndustryActivityMaterialRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Service\Industry\BatchProfitScannerService;
-use App\Service\Industry\EsiCostIndexService;
 use App\Service\Industry\FacilityTaxResolver;
-use App\Service\Industry\InventionService;
 use App\Service\Industry\PivotAdvisorService;
 use App\Service\Industry\SalesFees\SalesFees;
 use App\Service\JitaMarketService;
@@ -235,7 +238,7 @@ final class PivotAdvisorServiceUnknownJobInstallCostTest extends TestCase
                 'profitPerUnit' => null,
                 'estimatedProfit' => null,
                 'score' => null,
-                'unknownReason' => EsiCostIndexService::UNKNOWN_REASON_MISSING_COST_INDEX,
+                'unknownReason' => JobInstallCostEstimator::UNKNOWN_REASON_MISSING_COST_INDEX,
             ],
             [
                 ...self::CANDIDATE_W_FIGURED,
@@ -243,7 +246,7 @@ final class PivotAdvisorServiceUnknownJobInstallCostTest extends TestCase
                 'profitPerUnit' => null,
                 'estimatedProfit' => null,
                 'score' => null,
-                'unknownReason' => EsiCostIndexService::UNKNOWN_REASON_MISSING_COST_INDEX,
+                'unknownReason' => JobInstallCostEstimator::UNKNOWN_REASON_MISSING_COST_INDEX,
             ],
         ], array_map($this->withoutPriceSources(...), $result['candidates']));
     }
@@ -318,7 +321,7 @@ final class PivotAdvisorServiceUnknownJobInstallCostTest extends TestCase
             'sellPrice' => 4000.0,
             'dailyVolume' => 25.0,
             'keyComponents' => [['typeId' => self::COMPONENT_TWO, 'typeName' => 'Component Two', 'inStock' => 1, 'stockByStation' => []]],
-            'unknownReason' => EsiCostIndexService::UNKNOWN_REASON_MISSING_COST_INDEX,
+            'unknownReason' => JobInstallCostEstimator::UNKNOWN_REASON_MISSING_COST_INDEX,
             'missingPriceTypeIds' => [],
         ], $this->withoutPriceSources($result['sourceProduct']));
     }
@@ -339,7 +342,7 @@ final class PivotAdvisorServiceUnknownJobInstallCostTest extends TestCase
             'additionalCost' => 500.0,
             'estimatedProfit' => null,
             'score' => null,
-            'unknownReason' => EsiCostIndexService::UNKNOWN_REASON_MISSING_ADJUSTED_PRICE,
+            'unknownReason' => JobInstallCostEstimator::UNKNOWN_REASON_MISSING_ADJUSTED_PRICE,
             'missingPriceTypeIds' => [],
         ], $this->withoutPriceSources($this->candidateOf(self::CANDIDATE_V, $result)));
     }
@@ -408,7 +411,7 @@ final class PivotAdvisorServiceUnknownJobInstallCostTest extends TestCase
                 'additionalCost' => 250.0,
                 'estimatedProfit' => null,
                 'score' => null,
-                'unknownReason' => EsiCostIndexService::UNKNOWN_REASON_MISSING_COST_INDEX,
+                'unknownReason' => JobInstallCostEstimator::UNKNOWN_REASON_MISSING_COST_INDEX,
                 'missingPriceTypeIds' => [],
             ],
         ], array_map($this->withoutPriceSources(...), $result['candidates']));
@@ -442,7 +445,7 @@ final class PivotAdvisorServiceUnknownJobInstallCostTest extends TestCase
         $result = $this->analyzeSourceProductBuiltFromRawMaterialsOnly(['reaction' => self::REACTION_COST_INDEX]);
 
         $this->assertSame(
-            ['marginPercent' => null, 'unknownReason' => EsiCostIndexService::UNKNOWN_REASON_MISSING_COST_INDEX, 'missingPriceTypeIds' => []],
+            ['marginPercent' => null, 'unknownReason' => JobInstallCostEstimator::UNKNOWN_REASON_MISSING_COST_INDEX, 'missingPriceTypeIds' => []],
             $this->onlyKeys($result['sourceProduct'], 'marginPercent', 'unknownReason', 'missingPriceTypeIds'),
         );
     }
@@ -536,12 +539,12 @@ final class PivotAdvisorServiceUnknownJobInstallCostTest extends TestCase
         $jitaMarketService->method('getWeightedSellQuotesWithFallback')->willReturnCallback(SellQuoteCallbacks::completeQuotesAt($jitaPrices));
         $jitaMarketService->method('getCachedDailyVolumes')->willReturn(self::DAILY_VOLUMES);
 
-        $esiCostIndexService = $this->createStub(EsiCostIndexService::class);
-        $esiCostIndexService->method('estimateJobInstallCost')->willReturnCallback(
-            static fn (array $materials, int $runs, int $solarSystemId, string $activity, ?float $facilityTaxPercent = null): array => self::estimatedJobInstallCost(
+        $jobInstallCostEstimates = $this->createStub(JobInstallCostEstimates::class);
+        $jobInstallCostEstimates->method('estimate')->willReturnCallback(
+            static fn (array $materials, int $runs, int $solarSystemId, ActivityKind $activity, ?float $facilityTaxPercent = null): array => self::estimatedJobInstallCost(
                 $materials,
                 $runs,
-                $solarSystemId === self::SOLAR_SYSTEM_ID ? ($costIndexByActivity[$activity] ?? null) : null,
+                $solarSystemId === self::SOLAR_SYSTEM_ID ? ($costIndexByActivity[strtolower($activity->name)] ?? null) : null,
                 $facilityTaxPercent,
             ),
         );
@@ -558,18 +561,20 @@ final class PivotAdvisorServiceUnknownJobInstallCostTest extends TestCase
         $entityManager = $this->createStub(EntityManagerInterface::class);
         $entityManager->method('getConnection')->willReturn($connection);
 
-        $inventionService = $this->createStub(InventionService::class);
-        $inventionService->method('identifyT2Products')->willReturn([]);
+        $inventedProducts = $this->createStub(InventedProducts::class);
+        $inventedProducts->method('among')->willReturn([]);
+        $inventionCostPerRun = $this->createStub(InventionCostPerRun::class);
 
         $service = new PivotAdvisorService(
             $materialRepository,
             $productRepository,
             $this->personalStockReaderOn($assetRepository),
             $jitaMarketService,
-            $esiCostIndexService,
+            $jobInstallCostEstimates,
             $typeNameResolver,
             $entityManager,
-            $inventionService,
+            $inventedProducts,
+            $inventionCostPerRun,
             new FacilityTaxResolver(new InMemoryUserProductionStructures([self::USER_ID => $userStructures]), InMemorySystemCostIndices::none()),
         );
 
@@ -592,11 +597,11 @@ final class PivotAdvisorServiceUnknownJobInstallCostTest extends TestCase
         sort($missingAdjustedPriceTypeIds);
 
         if ($costIndex === null) {
-            return ['cost' => null, 'unknownReason' => EsiCostIndexService::UNKNOWN_REASON_MISSING_COST_INDEX, 'missingAdjustedPriceTypeIds' => $missingAdjustedPriceTypeIds];
+            return ['cost' => null, 'unknownReason' => JobInstallCostEstimator::UNKNOWN_REASON_MISSING_COST_INDEX, 'missingAdjustedPriceTypeIds' => $missingAdjustedPriceTypeIds];
         }
 
         if ($missingAdjustedPriceTypeIds !== []) {
-            return ['cost' => null, 'unknownReason' => EsiCostIndexService::UNKNOWN_REASON_MISSING_ADJUSTED_PRICE, 'missingAdjustedPriceTypeIds' => $missingAdjustedPriceTypeIds];
+            return ['cost' => null, 'unknownReason' => JobInstallCostEstimator::UNKNOWN_REASON_MISSING_ADJUSTED_PRICE, 'missingAdjustedPriceTypeIds' => $missingAdjustedPriceTypeIds];
         }
 
         if ($facilityTaxPercent === null) {

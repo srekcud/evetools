@@ -8,15 +8,15 @@ use ApiPlatform\Metadata\Get;
 use App\Entity\CachedCharacterSkill;
 use App\Entity\Character;
 use App\Entity\User;
+use App\Industry\Application\FacilityNames;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CachedCharacterSkillRepository;
 use App\Repository\CachedIndustryJobRepository;
 use App\Repository\CharacterRepository;
 use App\Repository\IndustryProjectJobMatchRepository;
 use App\Repository\IndustryStockpileTargetRepository;
-use App\Service\Account\AuthenticatedUser;
-use App\Service\Industry\IndustryCalculationService;
 use App\Scheduler\SyncScheduler;
+use App\Service\Account\AuthenticatedUser;
 use App\Service\Help\ScheduledSyncReader;
 use App\Service\Industry\Project\OpenProjectStepsToLaunch;
 use App\Service\Industry\SlotTrackerService;
@@ -72,7 +72,7 @@ final class SlotTrackerProviderTest extends TestCase
             $characterRepository,
             $jobRepository,
             $skillRepository,
-            $this->createMock(IndustryCalculationService::class),
+            $this->createMock(FacilityNames::class),
             $typeNameResolver,
             $stockpileTargetRepository,
             $this->personalStockReaderOn($this->createMock(CachedAssetRepository::class)),

@@ -20,8 +20,8 @@ use App\Exception\InventionDataMissingException;
 use App\Repository\CachedIndustryJobRepository;
 use App\Repository\IndustryProjectJobMatchRepository;
 use App\Service\Account\AuthenticatedUser;
-use App\Service\Industry\IndustryCalculationService;
 use App\Service\Industry\IndustryJobMatcher;
+use App\Service\TypeNameResolver;
 use App\State\Provider\Industry\AvailableJobsProvider;
 use App\Tests\Unit\State\Processor\Industry\TracksJobsAndPurchasesOnIshtarBom;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -308,8 +308,8 @@ final class AvailableJobsProviderTest extends TestCase
                 ));
             },
         );
-        $calculationService = $this->createStub(IndustryCalculationService::class);
-        $calculationService->method('resolveTypeName')->willReturnCallback(
+        $typeNameResolver = $this->createStub(TypeNameResolver::class);
+        $typeNameResolver->method('findName')->willReturnCallback(
             static fn (int $typeId): ?string => [self::ISHTAR_TYPE_ID => 'Ishtar', self::RAM_TYPE_ID => 'R.A.M.- Starship Tech'][$typeId] ?? null,
         );
 
@@ -331,7 +331,7 @@ final class AvailableJobsProviderTest extends TestCase
             new AuthenticatedUser($this->securityOf($user)),
             $this->projectRepository(),
             $jobRepository,
-            $calculationService,
+            $typeNameResolver,
             $this->accessChecker(),
             $this->jobMatchRepository(),
             $jobMatcher))->provide(new GetCollection(), ['projectId' => $project->getId()->toRfc4122()]);

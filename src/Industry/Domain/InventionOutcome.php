@@ -10,8 +10,8 @@ namespace App\Industry\Domain;
 final readonly class InventionOutcome
 {
     /** Game rule: an invented T2 BPC starts at ME 2 and TE 4, before the decryptor modifiers. */
-    private const int BASE_MATERIAL_EFFICIENCY = 2;
-    private const int BASE_TIME_EFFICIENCY = 4;
+    public const int BASE_MATERIAL_EFFICIENCY = 2;
+    public const int BASE_TIME_EFFICIENCY = 4;
 
     private function __construct(
         public Runs $runs,

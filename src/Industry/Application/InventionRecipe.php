@@ -26,4 +26,19 @@ final readonly class InventionRecipe
         public array $datacores,
     ) {
     }
+
+    /**
+     * @return list<RecipeMaterial>
+     */
+    public function datacoresWithoutRelic(): array
+    {
+        if (null !== $this->t1ProductTypeId) {
+            return $this->datacores;
+        }
+
+        return array_values(array_filter(
+            $this->datacores,
+            fn (RecipeMaterial $datacore): bool => $datacore->typeId !== $this->t1BlueprintTypeId,
+        ));
+    }
 }

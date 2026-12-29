@@ -10,6 +10,7 @@ use App\Industry\Application\CostMode;
 use App\Industry\Application\Decryptors;
 use App\Industry\Application\FavoriteSystems;
 use App\Industry\Application\InventionCost;
+use App\Industry\Application\InventionCostPerRun;
 use App\Industry\Application\InventionRecipe;
 use App\Industry\Application\InventionSkillLevels;
 use App\Industry\Application\JobCost;
@@ -355,20 +356,20 @@ class ProfitMarginService
 
     private function decryptorNameOf(?int $decryptorTypeId): ?string
     {
-        return null === $decryptorTypeId ? InventionService::NO_DECRYPTOR_NAME : $this->typeNameResolver->findName($decryptorTypeId);
+        return null === $decryptorTypeId ? InventionCostPerRun::NO_DECRYPTOR_NAME : $this->typeNameResolver->findName($decryptorTypeId);
     }
 
     private static function inventionUnknownReasonOf(InventionCost $invention): ?string
     {
         if (null === $invention->recipe->baseProbability) {
-            return InventionService::UNKNOWN_REASON_MISSING_PROBABILITY;
+            return InventionCostPerRun::UNKNOWN_REASON_MISSING_PROBABILITY;
         }
         if (null === $invention->chance) {
             return self::UNKNOWN_REASON_MISSING_INVENTOR_SKILLS;
         }
         $missingReasons = array_map(static fn (MissingData $missingData): string => $missingData->reason, $invention->total->missingData);
 
-        return \in_array(self::MARKET_PRICE_REASON, $missingReasons, true) ? InventionService::UNKNOWN_REASON_MISSING_MARKET_PRICE : null;
+        return \in_array(self::MARKET_PRICE_REASON, $missingReasons, true) ? InventionCostPerRun::UNKNOWN_REASON_MISSING_MARKET_PRICE : null;
     }
 
     /**

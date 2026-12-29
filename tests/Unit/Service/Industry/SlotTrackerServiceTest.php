@@ -10,13 +10,13 @@ use App\Entity\Character;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryStockpileTarget;
 use App\Entity\User;
+use App\Industry\Application\FacilityNames;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CachedCharacterSkillRepository;
 use App\Repository\CachedIndustryJobRepository;
 use App\Repository\CharacterRepository;
 use App\Repository\IndustryProjectJobMatchRepository;
 use App\Repository\IndustryStockpileTargetRepository;
-use App\Service\Industry\IndustryCalculationService;
 use App\Service\Industry\Project\OpenProjectStepsToLaunch;
 use App\Service\Industry\Project\StepToLaunch;
 use App\Service\Industry\SlotTrackerService;
@@ -39,7 +39,7 @@ class SlotTrackerServiceTest extends TestCase
     private CharacterRepository&MockObject $characterRepository;
     private CachedIndustryJobRepository&MockObject $jobRepository;
     private CachedCharacterSkillRepository&MockObject $skillRepository;
-    private IndustryCalculationService&MockObject $calculationService;
+    private FacilityNames&MockObject $facilityNames;
     private TypeNameResolver&MockObject $typeNameResolver;
     private IndustryStockpileTargetRepository&MockObject $stockpileTargetRepository;
     private CachedAssetRepository&MockObject $assetRepository;
@@ -56,7 +56,7 @@ class SlotTrackerServiceTest extends TestCase
         $this->characterRepository = $this->createMock(CharacterRepository::class);
         $this->jobRepository = $this->createMock(CachedIndustryJobRepository::class);
         $this->skillRepository = $this->createMock(CachedCharacterSkillRepository::class);
-        $this->calculationService = $this->createMock(IndustryCalculationService::class);
+        $this->facilityNames = $this->createMock(FacilityNames::class);
         $this->typeNameResolver = $this->createMock(TypeNameResolver::class);
         $this->stockpileTargetRepository = $this->createMock(IndustryStockpileTargetRepository::class);
         $this->assetRepository = $this->createMock(CachedAssetRepository::class);
@@ -75,7 +75,7 @@ class SlotTrackerServiceTest extends TestCase
             $this->characterRepository,
             $this->jobRepository,
             $this->skillRepository,
-            $this->calculationService,
+            $this->facilityNames,
             $this->typeNameResolver,
             $this->stockpileTargetRepository,
             $this->personalStockReaderOn($this->assetRepository),
@@ -300,7 +300,7 @@ class SlotTrackerServiceTest extends TestCase
             100 => 'Widget A', 101 => 'Widget B', 102 => 'Widget C', 103 => 'Widget D',
         ]);
         $this->stockpileTargetRepository->method('findByUser')->willReturn([]);
-        $this->calculationService->method('resolveFacilityName')->willReturn(null);
+        $this->facilityNames->method('nameOf')->willReturn(null);
 
         $result = $this->service->getSlotStatus($this->user);
 
@@ -350,7 +350,7 @@ class SlotTrackerServiceTest extends TestCase
         $this->skillRepository->method('findSlotSkillsForCharacter')->willReturn([]);
         $this->typeNameResolver->method('findNames')->willReturn([100 => 'A', 101 => 'B', 102 => 'C']);
         $this->stockpileTargetRepository->method('findByUser')->willReturn([]);
-        $this->calculationService->method('resolveFacilityName')->willReturn(null);
+        $this->facilityNames->method('nameOf')->willReturn(null);
 
         $result = $this->service->getSlotStatus($this->user);
 
@@ -417,7 +417,7 @@ class SlotTrackerServiceTest extends TestCase
         );
         $this->typeNameResolver->method('findNames')->willReturn([100 => 'Blueprint A', 101 => 'Blueprint B']);
         $this->stockpileTargetRepository->method('findByUser')->willReturn([]);
-        $this->calculationService->method('resolveFacilityName')->willReturn(null);
+        $this->facilityNames->method('nameOf')->willReturn(null);
 
         $result = $this->service->getSlotStatus($this->user);
 
@@ -449,7 +449,7 @@ class SlotTrackerServiceTest extends TestCase
         );
         $this->typeNameResolver->method('findNames')->willReturn([100 => 'A', 101 => 'B']);
         $this->stockpileTargetRepository->method('findByUser')->willReturn([]);
-        $this->calculationService->method('resolveFacilityName')->willReturn(null);
+        $this->facilityNames->method('nameOf')->willReturn(null);
 
         $result = $this->service->getSlotStatus($this->user);
 
@@ -481,7 +481,7 @@ class SlotTrackerServiceTest extends TestCase
         );
         $this->typeNameResolver->method('findNames')->willReturn([100 => 'Ferox', 101 => 'BP TE', 102 => 'BP ME']);
         $this->stockpileTargetRepository->method('findByUser')->willReturn([]);
-        $this->calculationService->method('resolveFacilityName')->willReturn(null);
+        $this->facilityNames->method('nameOf')->willReturn(null);
 
         $result = $this->service->getSlotStatus($this->user);
 
@@ -512,7 +512,7 @@ class SlotTrackerServiceTest extends TestCase
         );
         $this->typeNameResolver->method('findNames')->willReturn([34 => 'Tritanium', 35 => 'Pyerite']);
         $this->stockpileTargetRepository->method('findByUser')->willReturn([]);
-        $this->calculationService->method('resolveFacilityName')->willReturn(null);
+        $this->facilityNames->method('nameOf')->willReturn(null);
 
         $result = $this->service->getSlotStatus($this->user);
 
@@ -533,7 +533,7 @@ class SlotTrackerServiceTest extends TestCase
         );
         $this->typeNameResolver->method('findNames')->willReturn([36 => 'Mexallon']);
         $this->stockpileTargetRepository->method('findByUser')->willReturn([]);
-        $this->calculationService->method('resolveFacilityName')->willReturn(null);
+        $this->facilityNames->method('nameOf')->willReturn(null);
 
         $result = $this->service->getSlotStatus($this->user);
 
@@ -561,7 +561,7 @@ class SlotTrackerServiceTest extends TestCase
             array_combine(range(101, 105), array_map(fn ($i) => "Reaction $i", range(1, 5)))
         );
         $this->stockpileTargetRepository->method('findByUser')->willReturn([]);
-        $this->calculationService->method('resolveFacilityName')->willReturn(null);
+        $this->facilityNames->method('nameOf')->willReturn(null);
 
         $result = $this->service->getSlotStatus($this->user);
 
@@ -594,7 +594,7 @@ class SlotTrackerServiceTest extends TestCase
             array_combine(range(101, 103), ['Ship A', 'Ship B', 'Ship C'])
         );
         $this->stockpileTargetRepository->method('findByUser')->willReturn([]);
-        $this->calculationService->method('resolveFacilityName')->willReturn(null);
+        $this->facilityNames->method('nameOf')->willReturn(null);
 
         $result = $this->service->getSlotStatus($this->user);
 
@@ -1427,7 +1427,7 @@ class SlotTrackerServiceTest extends TestCase
             $this->characterRepository,
             $this->jobRepository,
             $this->skillRepository,
-            $this->calculationService,
+            $this->facilityNames,
             new TypeNameResolver($this->sdeTypeRepositoryKnowing($typeNamesByTypeId)),
             $this->stockpileTargetRepository,
             $this->personalStockReaderOn($this->assetRepository),
@@ -1442,7 +1442,7 @@ class SlotTrackerServiceTest extends TestCase
             $this->characterRepository,
             $this->jobRepository,
             $this->skillRepository,
-            $this->calculationService,
+            $this->facilityNames,
             new TypeNameResolver($this->sdeTypeRepositoryKnowingOnlyNitrogenFuelBlock()),
             $this->stockpileTargetRepository,
             $this->personalStockReaderOn($this->assetRepository),

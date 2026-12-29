@@ -2,20 +2,21 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Unit\Service\Industry;
+namespace App\Tests\Unit\Industry\Application;
 
+use App\Industry\Application\JobInstallCostEstimator;
 use App\Industry\Application\ProductionStructure;
 use App\Industry\Application\StructureType;
+use App\Industry\Domain\ActivityKind;
 use App\Industry\Domain\Multiplier;
 use App\Industry\Domain\SecurityClass;
-use App\Service\Industry\JobInstallCostEstimator;
 use App\Tests\Unit\Industry\Application\Double\ProductionStructures;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(JobInstallCostEstimator::class)]
-class JobInstallCostEstimatorTest extends TestCase
+final class JobInstallCostEstimatorTest extends TestCase
 {
     private const NITROGEN_FUEL_BLOCK_MATERIALS = [
         44 => 4,
@@ -65,7 +66,7 @@ class JobInstallCostEstimatorTest extends TestCase
             $this->nitrogenFuelBlockAdjustedPrices(),
             self::MANUFACTURING_COST_INDEX,
             1,
-            'manufacturing',
+            ActivityKind::Manufacturing,
             self::FACILITY_TAX_PERCENT,
         );
 
@@ -82,7 +83,7 @@ class JobInstallCostEstimatorTest extends TestCase
             $this->nitrogenFuelBlockAdjustedPrices(),
             self::MANUFACTURING_COST_INDEX,
             1,
-            'manufacturing',
+            ActivityKind::Manufacturing,
             self::FACILITY_TAX_PERCENT,
             $this->sotiyoWithLaboratoryRig(),
         );
@@ -93,8 +94,8 @@ class JobInstallCostEstimatorTest extends TestCase
     #[Group('issue-526')]
     public function testLaboratoryRigLowersTheCostIndexTermOfCopyingAndInvention(): void
     {
-        $copying = $this->estimator->estimate($this->nitrogenFuelBlockMaterials(), $this->nitrogenFuelBlockAdjustedPrices(), self::COPYING_COST_INDEX, 1, 'copying', self::FACILITY_TAX_PERCENT, $this->sotiyoWithLaboratoryRig());
-        $invention = $this->estimator->estimate($this->nitrogenFuelBlockMaterials(), $this->nitrogenFuelBlockAdjustedPrices(), self::INVENTION_COST_INDEX, 1, 'invention', self::FACILITY_TAX_PERCENT, $this->sotiyoWithLaboratoryRig());
+        $copying = $this->estimator->estimate($this->nitrogenFuelBlockMaterials(), $this->nitrogenFuelBlockAdjustedPrices(), self::COPYING_COST_INDEX, 1, ActivityKind::Copying, self::FACILITY_TAX_PERCENT, $this->sotiyoWithLaboratoryRig());
+        $invention = $this->estimator->estimate($this->nitrogenFuelBlockMaterials(), $this->nitrogenFuelBlockAdjustedPrices(), self::INVENTION_COST_INDEX, 1, ActivityKind::Invention, self::FACILITY_TAX_PERCENT, $this->sotiyoWithLaboratoryRig());
 
         $this->assertEqualsWithDelta(52.52825894, $copying['cost'], 1e-6);
         $this->assertEqualsWithDelta(67.05109016, $invention['cost'], 1e-6);
@@ -108,7 +109,7 @@ class JobInstallCostEstimatorTest extends TestCase
             $this->nitrogenFuelBlockAdjustedPrices(),
             self::MANUFACTURING_COST_INDEX,
             1,
-            'manufacturing',
+            ActivityKind::Manufacturing,
             null,
         );
 
@@ -125,7 +126,7 @@ class JobInstallCostEstimatorTest extends TestCase
             $this->nitrogenFuelBlockAdjustedPrices(),
             self::MANUFACTURING_COST_INDEX,
             1,
-            'manufacturing',
+            ActivityKind::Manufacturing,
             0.0,
         );
 
@@ -142,7 +143,7 @@ class JobInstallCostEstimatorTest extends TestCase
             $this->nitrogenFuelBlockAdjustedPrices(),
             null,
             1,
-            'manufacturing',
+            ActivityKind::Manufacturing,
             null,
         );
 
@@ -161,7 +162,7 @@ class JobInstallCostEstimatorTest extends TestCase
             $adjustedPrices,
             self::MANUFACTURING_COST_INDEX,
             1,
-            'manufacturing',
+            ActivityKind::Manufacturing,
             null,
         );
 
@@ -177,7 +178,7 @@ class JobInstallCostEstimatorTest extends TestCase
             $this->nitrogenFuelBlockAdjustedPrices(),
             self::REACTION_COST_INDEX,
             1,
-            'reaction',
+            ActivityKind::Reaction,
             self::FACILITY_TAX_PERCENT,
         );
 
@@ -193,7 +194,7 @@ class JobInstallCostEstimatorTest extends TestCase
             $this->nitrogenFuelBlockAdjustedPrices(),
             self::MANUFACTURING_COST_INDEX,
             3,
-            'manufacturing',
+            ActivityKind::Manufacturing,
             0.0,
         );
 
@@ -208,7 +209,7 @@ class JobInstallCostEstimatorTest extends TestCase
             [self::MORPHITE => self::MORPHITE_ADJUSTED_PRICE],
             self::INVENTION_COST_INDEX,
             1,
-            'invention',
+            ActivityKind::Invention,
             5.0,
         );
 
@@ -224,7 +225,7 @@ class JobInstallCostEstimatorTest extends TestCase
             $this->nitrogenFuelBlockAdjustedPrices(),
             null,
             1,
-            'manufacturing',
+            ActivityKind::Manufacturing,
             self::FACILITY_TAX_PERCENT,
         );
 
@@ -243,7 +244,7 @@ class JobInstallCostEstimatorTest extends TestCase
             $adjustedPrices,
             self::MANUFACTURING_COST_INDEX,
             1,
-            'manufacturing',
+            ActivityKind::Manufacturing,
             self::FACILITY_TAX_PERCENT,
         );
 
@@ -266,7 +267,7 @@ class JobInstallCostEstimatorTest extends TestCase
             $adjustedPrices,
             null,
             1,
-            'manufacturing',
+            ActivityKind::Manufacturing,
             self::FACILITY_TAX_PERCENT,
         );
 
@@ -282,7 +283,7 @@ class JobInstallCostEstimatorTest extends TestCase
             [self::MORPHITE => self::BLUEPRINT_MATERIAL_ADJUSTED_PRICE],
             self::COPYING_COST_INDEX,
             10,
-            'copying',
+            ActivityKind::Copying,
             0.0,
         );
 
@@ -298,7 +299,7 @@ class JobInstallCostEstimatorTest extends TestCase
             [self::MORPHITE => self::BLUEPRINT_MATERIAL_ADJUSTED_PRICE],
             self::COPYING_COST_INDEX,
             10,
-            'copying',
+            ActivityKind::Copying,
             5.0,
         );
 
@@ -307,11 +308,34 @@ class JobInstallCostEstimatorTest extends TestCase
 
     public function testBlueprintWithoutMaterialHasAnInstallCostOfZero(): void
     {
-        $estimate = $this->estimator->estimate([], [], self::MANUFACTURING_COST_INDEX, 1, 'manufacturing', self::FACILITY_TAX_PERCENT);
+        $estimate = $this->estimator->estimate([], [], self::MANUFACTURING_COST_INDEX, 1, ActivityKind::Manufacturing, self::FACILITY_TAX_PERCENT);
 
         $this->assertSame(0.0, $estimate['cost']);
         $this->assertNull($estimate['unknownReason']);
         $this->assertSame([], $estimate['missingAdjustedPriceTypeIds']);
+    }
+
+    public function testMaterialResearchActivityIsNotSupported(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unsupported install cost activity "ResearchMaterial".');
+
+        $this->estimator->estimate($this->nitrogenFuelBlockMaterials(), $this->nitrogenFuelBlockAdjustedPrices(), self::MANUFACTURING_COST_INDEX, 1, ActivityKind::ResearchMaterial, self::FACILITY_TAX_PERCENT);
+    }
+
+    public function testTimeResearchActivityIsNotSupported(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unsupported install cost activity "ResearchTime".');
+
+        $this->estimator->estimate($this->nitrogenFuelBlockMaterials(), $this->nitrogenFuelBlockAdjustedPrices(), self::MANUFACTURING_COST_INDEX, 1, ActivityKind::ResearchTime, self::FACILITY_TAX_PERCENT);
+    }
+
+    public function testUnknownReasonsAreCarriedByTheEstimator(): void
+    {
+        $this->assertSame('missing_cost_index', JobInstallCostEstimator::UNKNOWN_REASON_MISSING_COST_INDEX);
+        $this->assertSame('missing_adjusted_price', JobInstallCostEstimator::UNKNOWN_REASON_MISSING_ADJUSTED_PRICE);
+        $this->assertSame('missing_facility_tax', JobInstallCostEstimator::UNKNOWN_REASON_MISSING_FACILITY_TAX);
     }
 
     private function sotiyoWithLaboratoryRig(): ProductionStructure

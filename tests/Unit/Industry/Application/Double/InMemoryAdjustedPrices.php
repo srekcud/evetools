@@ -27,4 +27,17 @@ final readonly class InMemoryAdjustedPrices implements AdjustedPrices
 
         return new Isk($this->adjustedPrices[$typeId]);
     }
+
+    public function adjustedPricesOf(array $typeIds): array
+    {
+        $adjustedPrices = [];
+        foreach ($typeIds as $typeId) {
+            $adjustedPrice = $this->adjustedPriceOf($typeId);
+            if (null !== $adjustedPrice) {
+                $adjustedPrices[$typeId] = $adjustedPrice;
+            }
+        }
+
+        return $adjustedPrices;
+    }
 }

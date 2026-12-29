@@ -15,7 +15,7 @@ use App\Repository\CachedIndustryJobRepository;
 use App\Repository\IndustryProjectJobMatchRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
-use App\Service\Industry\IndustryCalculationService;
+use App\Service\TypeNameResolver;
 use App\Service\Industry\IndustryJobMatcher;
 use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\UuidOrNotFound;
@@ -30,7 +30,7 @@ class AvailableJobsProvider implements ProviderInterface
         private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryProjectRepository $projectRepository,
         private readonly CachedIndustryJobRepository $jobRepository,
-        private readonly IndustryCalculationService $calculationService,
+        private readonly TypeNameResolver $typeNameResolver,
         private readonly ProjectAccessChecker $accessChecker,
         private readonly IndustryProjectJobMatchRepository $jobMatchRepository,
         private readonly IndustryJobMatcher $jobMatcher,
@@ -119,7 +119,7 @@ class AvailableJobsProvider implements ProviderInterface
         $resource->esiJobId = $job->getJobId();
         $resource->blueprintTypeId = $job->getBlueprintTypeId();
         $resource->productTypeId = $job->getDisplayedTypeId();
-        $resource->productTypeName = $this->calculationService->resolveTypeName($job->getDisplayedTypeId());
+        $resource->productTypeName = $this->typeNameResolver->findName($job->getDisplayedTypeId());
         $resource->runs = $job->getRuns();
         $resource->cost = $job->getCost();
         $resource->status = $job->getStatus();

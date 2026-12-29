@@ -7,13 +7,13 @@ namespace App\Tests\Unit\State\Processor\Industry;
 use App\Entity\IndustryProjectJobMatch;
 use App\Entity\Sde\IndustryActivityProduct;
 use App\Enum\IndustryActivityType;
+use App\Industry\Application\FacilityNames;
 use App\Repository\CachedIndustryJobRepository;
 use App\Repository\IndustryProjectJobMatchRepository;
 use App\Repository\IndustryProjectLineReservationRepository;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\UnassignedJobRepository;
-use App\Service\Industry\IndustryCalculationService;
 use App\Service\Industry\IndustryJobMatcher;
 use App\Service\Industry\Project\ManualJobLinker;
 use App\Service\Industry\Project\ProjectContainerService;
@@ -76,7 +76,7 @@ trait BuildsManualJobLinker
         });
 
         $matcher = new IndustryJobMatcher(
-            $this->createStub(IndustryCalculationService::class),
+            $this->createStub(FacilityNames::class),
             $this->createStub(CachedIndustryJobRepository::class),
             $productRepository,
             $jobMatchRepository,

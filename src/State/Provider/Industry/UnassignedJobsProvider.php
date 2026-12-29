@@ -8,11 +8,12 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\UnassignedJobResource;
 use App\Entity\CachedIndustryJob;
+use App\Industry\Application\FacilityNames;
 use App\Repository\UnassignedJobRepository;
 use App\Service\Account\AuthenticatedUser;
-use App\Service\Industry\IndustryCalculationService;
 use App\Service\Industry\Project\AssignableCandidate;
 use App\Service\Industry\Project\UnassignedJobCandidates;
+use App\Service\TypeNameResolver;
 
 /**
  * @implements ProviderInterface<UnassignedJobResource>
@@ -23,7 +24,8 @@ class UnassignedJobsProvider implements ProviderInterface
         private readonly AuthenticatedUser $authenticatedUser,
         private readonly UnassignedJobRepository $unassignedJobRepository,
         private readonly UnassignedJobCandidates $candidates,
-        private readonly IndustryCalculationService $calculationService,
+        private readonly TypeNameResolver $typeNameResolver,
+        private readonly FacilityNames $facilityNames,
     ) {
     }
 
@@ -66,11 +68,11 @@ class UnassignedJobsProvider implements ProviderInterface
         $resource->characterName = $job->getCharacter()->getName();
         $resource->blueprintTypeId = $job->getBlueprintTypeId();
         $resource->productTypeId = $job->getDisplayedTypeId();
-        $resource->productTypeName = $this->calculationService->resolveTypeName($job->getDisplayedTypeId());
+        $resource->productTypeName = $this->typeNameResolver->findName($job->getDisplayedTypeId());
         $resource->runs = $job->getRuns();
         $resource->activityId = $job->getActivityId();
         $resource->stationId = $stationId;
-        $resource->stationName = $stationId === null ? null : $this->calculationService->resolveFacilityName($stationId);
+        $resource->stationName = $stationId === null ? null : $this->facilityNames->nameOf($stationId);
         $resource->startDate = $job->getStartDate()->format('c');
         $resource->endDate = $job->getEndDate()->format('c');
         $resource->status = $job->getStatus();

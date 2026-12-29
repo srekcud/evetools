@@ -27,6 +27,8 @@ use App\Enum\ProjectStatus;
 use App\Enum\IndustryActivityType;
 use App\Industry\Application\CourierHub;
 use App\Industry\Application\FavoriteSystems;
+use App\Industry\Application\InventionCatalog;
+use App\Industry\Application\InventionRecipe;
 use App\Industry\Application\ProductionPlanning;
 use App\Industry\Application\ProductionStructure;
 use App\Industry\Application\StructureType;
@@ -48,7 +50,6 @@ use App\Service\Industry\Blueprint\OriginalBlueprintFinder;
 use App\Service\Industry\Project\CreateProjectData;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\SellStructure;
-use App\Service\Industry\InventionService;
 use App\Service\JitaMarketService;
 use App\Tests\Unit\Industry\Application\Double\InMemoryAdjustedPrices;
 use App\Tests\Unit\Industry\Application\Double\InMemoryDecryptors;
@@ -144,7 +145,7 @@ final class IndustryProjectServiceTest extends TestCase
     private JitaMarketService&MockObject $jitaMarketService;
     private EntityManagerInterface&MockObject $entityManager;
     private Connection&Stub $connection;
-    private InventionService&Stub $inventionService;
+    private InventionCatalog&Stub $inventionCatalog;
     private InMemoryDecryptors $decryptors;
     private InventionSkillLevels $inventorLevels;
 
@@ -153,7 +154,7 @@ final class IndustryProjectServiceTest extends TestCase
         $this->jitaMarketService = $this->createMock(JitaMarketService::class);
         $this->costIndices = InMemorySystemCostIndices::none();
         $this->connection = $this->createStub(Connection::class);
-        $this->inventionService = $this->createStub(InventionService::class);
+        $this->inventionCatalog = $this->createStub(InventionCatalog::class);
         $this->decryptors = InMemoryDecryptors::none();
         $this->inventorLevels = InventionSkillLevels::none();
 
@@ -2099,7 +2100,7 @@ final class IndustryProjectServiceTest extends TestCase
             new InMemoryUserProductionStructures([self::OWNER_ID => $this->ownerStructures]),
             $this->jitaMarketService,
             $this->entityManager,
-            $this->inventionService,
+            $this->inventionCatalog,
             $this->activityProductRepository(),
             $this->activityRepository(),
             $this->createStub(IndustryProjectContributionRepository::class),
@@ -2266,28 +2267,24 @@ final class IndustryProjectServiceTest extends TestCase
         $this->givenRecipe(self::FIRST_TYPE_OF_THE_BLACKLISTED_GROUP, 'Grouped Component', [self::MEXALLON => 90]);
     }
 
+    /**
+     * @param array<int, int> $datacoreQuantitiesPerAttempt
+     */
+    private static function inventionOf(int $t1BlueprintTypeId, int $t1ProductTypeId, ?float $baseProbability, int $inventedBpcRuns, array $datacoreQuantitiesPerAttempt): InventionRecipe
+    {
+        $datacores = [];
+        foreach ($datacoreQuantitiesPerAttempt as $datacoreTypeId => $quantityPerAttempt) {
+            $datacores[] = new RecipeMaterial($datacoreTypeId, new Quantity($quantityPerAttempt));
+        }
+
+        return new InventionRecipe($t1BlueprintTypeId, $t1ProductTypeId, $baseProbability, new Runs($inventedBpcRuns), $datacores);
+    }
+
     private function givenInventedProducts(): void
     {
-        $this->inventionService->method('getInventionData')->willReturnCallback(static fn (int $t2TypeId): ?array => match ($t2TypeId) {
-            self::HAIL_L => [
-                't1BlueprintTypeId' => self::HAIL_L_T1_BLUEPRINT,
-                't2BlueprintTypeId' => self::HAIL_L + self::BLUEPRINT_TYPE_ID_OFFSET,
-                'probability' => 0.25,
-                'baseRuns' => 4,
-                'materials' => [
-                    ['typeId' => self::DATACORE_NUCLEAR_PHYSICS, 'typeName' => 'Datacore - Nuclear Physics', 'quantity' => 1],
-                    ['typeId' => self::DATACORE_MECHANICAL_ENGINEERING, 'typeName' => 'Datacore - Mechanical Engineering', 'quantity' => 2],
-                ],
-            ],
-            self::PROTOTYPE_AMMUNITION_L => [
-                't1BlueprintTypeId' => self::PROTOTYPE_AMMUNITION_L_T1_BLUEPRINT,
-                't2BlueprintTypeId' => self::PROTOTYPE_AMMUNITION_L + self::BLUEPRINT_TYPE_ID_OFFSET,
-                'probability' => 0.5,
-                'baseRuns' => 2,
-                'materials' => [
-                    ['typeId' => self::DATACORE_MECHANICAL_ENGINEERING, 'typeName' => 'Datacore - Mechanical Engineering', 'quantity' => 5],
-                ],
-            ],
+        $this->inventionCatalog->method('inventionOf')->willReturnCallback(static fn (int $t2TypeId): ?InventionRecipe => match ($t2TypeId) {
+            self::HAIL_L => self::inventionOf(self::HAIL_L_T1_BLUEPRINT, self::DEPLETED_URANIUM_L, 0.25, 4, [self::DATACORE_NUCLEAR_PHYSICS => 1, self::DATACORE_MECHANICAL_ENGINEERING => 2]),
+            self::PROTOTYPE_AMMUNITION_L => self::inventionOf(self::PROTOTYPE_AMMUNITION_L_T1_BLUEPRINT, self::PROTOTYPE_T1_AMMUNITION_L, 0.5, 2, [self::DATACORE_MECHANICAL_ENGINEERING => 5]),
             default => null,
         });
         $this->t1ProductByBlueprint = [
@@ -2300,26 +2297,9 @@ final class IndustryProjectServiceTest extends TestCase
 
     private function givenInventionOfHailLWithFortyPercentSuccessOverFourRuns(?float $probability = 0.4, bool $prototypeAmmunitionLFromTheSameT1Blueprint = false): void
     {
-        $this->inventionService->method('getInventionData')->willReturnCallback(static fn (int $t2TypeId): ?array => match ($t2TypeId) {
-            self::HAIL_L => [
-                't1BlueprintTypeId' => self::HAIL_L_T1_BLUEPRINT,
-                't2BlueprintTypeId' => self::HAIL_L + self::BLUEPRINT_TYPE_ID_OFFSET,
-                'probability' => $probability,
-                'baseRuns' => 4,
-                'materials' => [
-                    ['typeId' => self::DATACORE_NUCLEAR_PHYSICS, 'typeName' => 'Datacore - Nuclear Physics', 'quantity' => 1],
-                    ['typeId' => self::DATACORE_MECHANICAL_ENGINEERING, 'typeName' => 'Datacore - Mechanical Engineering', 'quantity' => 2],
-                ],
-            ],
-            self::PROTOTYPE_AMMUNITION_L => $prototypeAmmunitionLFromTheSameT1Blueprint ? [
-                't1BlueprintTypeId' => self::HAIL_L_T1_BLUEPRINT,
-                't2BlueprintTypeId' => self::PROTOTYPE_AMMUNITION_L + self::BLUEPRINT_TYPE_ID_OFFSET,
-                'probability' => 0.5,
-                'baseRuns' => 2,
-                'materials' => [
-                    ['typeId' => self::DATACORE_MECHANICAL_ENGINEERING, 'typeName' => 'Datacore - Mechanical Engineering', 'quantity' => 5],
-                ],
-            ] : null,
+        $this->inventionCatalog->method('inventionOf')->willReturnCallback(static fn (int $t2TypeId): ?InventionRecipe => match ($t2TypeId) {
+            self::HAIL_L => self::inventionOf(self::HAIL_L_T1_BLUEPRINT, self::DEPLETED_URANIUM_L, $probability, 4, [self::DATACORE_NUCLEAR_PHYSICS => 1, self::DATACORE_MECHANICAL_ENGINEERING => 2]),
+            self::PROTOTYPE_AMMUNITION_L => $prototypeAmmunitionLFromTheSameT1Blueprint ? self::inventionOf(self::HAIL_L_T1_BLUEPRINT, self::DEPLETED_URANIUM_L, 0.5, 2, [self::DATACORE_MECHANICAL_ENGINEERING => 5]) : null,
             default => null,
         });
         $this->t1ProductByBlueprint = [self::HAIL_L_T1_BLUEPRINT => self::DEPLETED_URANIUM_L];
@@ -2345,25 +2325,9 @@ final class IndustryProjectServiceTest extends TestCase
 
     private function givenInventionOfHailLAndPrototypeAmmunitionLForDecryptors(?float $probability = 0.34): void
     {
-        $this->inventionService->method('getInventionData')->willReturnCallback(static fn (int $t2TypeId): ?array => match ($t2TypeId) {
-            self::HAIL_L => [
-                't1BlueprintTypeId' => self::HAIL_L_T1_BLUEPRINT,
-                't2BlueprintTypeId' => self::HAIL_L + self::BLUEPRINT_TYPE_ID_OFFSET,
-                'probability' => $probability,
-                'baseRuns' => 10,
-                'materials' => [
-                    ['typeId' => self::DATACORE_NUCLEAR_PHYSICS, 'typeName' => 'Datacore - Nuclear Physics', 'quantity' => 2],
-                ],
-            ],
-            self::PROTOTYPE_AMMUNITION_L => [
-                't1BlueprintTypeId' => self::PROTOTYPE_AMMUNITION_L_T1_BLUEPRINT,
-                't2BlueprintTypeId' => self::PROTOTYPE_AMMUNITION_L + self::BLUEPRINT_TYPE_ID_OFFSET,
-                'probability' => 0.5,
-                'baseRuns' => 2,
-                'materials' => [
-                    ['typeId' => self::DATACORE_MECHANICAL_ENGINEERING, 'typeName' => 'Datacore - Mechanical Engineering', 'quantity' => 5],
-                ],
-            ],
+        $this->inventionCatalog->method('inventionOf')->willReturnCallback(static fn (int $t2TypeId): ?InventionRecipe => match ($t2TypeId) {
+            self::HAIL_L => self::inventionOf(self::HAIL_L_T1_BLUEPRINT, self::DEPLETED_URANIUM_L, $probability, 10, [self::DATACORE_NUCLEAR_PHYSICS => 2]),
+            self::PROTOTYPE_AMMUNITION_L => self::inventionOf(self::PROTOTYPE_AMMUNITION_L_T1_BLUEPRINT, self::PROTOTYPE_T1_AMMUNITION_L, 0.5, 2, [self::DATACORE_MECHANICAL_ENGINEERING => 5]),
             default => null,
         });
         $this->t1ProductByBlueprint = [

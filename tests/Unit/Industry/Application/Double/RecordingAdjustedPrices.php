@@ -21,4 +21,13 @@ final class RecordingAdjustedPrices implements AdjustedPrices
 
         return $this->prices->adjustedPriceOf($typeId);
     }
+
+    public function adjustedPricesOf(array $typeIds): array
+    {
+        foreach ($typeIds as $typeId) {
+            $this->requests[] = $typeId;
+        }
+
+        return $this->prices->adjustedPricesOf($typeIds);
+    }
 }

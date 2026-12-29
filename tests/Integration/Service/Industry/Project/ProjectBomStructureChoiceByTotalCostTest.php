@@ -20,12 +20,12 @@ use App\Entity\Sde\InvType;
 use App\Entity\Sde\MapSolarSystemJump;
 use App\Entity\User;
 use App\Enum\IndustryActivityType;
-use App\Service\Industry\EsiCostIndexService;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\JitaMarketService;
 use App\Tests\Integration\IntegrationTestCase;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\Group;
+use Psr\Cache\CacheItemPoolInterface;
 
 #[Group('issue-341')]
 final class ProjectBomStructureChoiceByTotalCostTest extends IntegrationTestCase
@@ -222,10 +222,14 @@ final class ProjectBomStructureChoiceByTotalCostTest extends IntegrationTestCase
 
         $adjustedPrices = [self::PLATING_TYPE_ID => self::PLATING_ADJUSTED_PRICE, self::ALLOY_TYPE_ID => self::ALLOY_ADJUSTED_PRICE];
         $costIndices = [self::FAVORITE_SYSTEM_ID => self::COST_INDEX, self::ONE_JUMP_SYSTEM_ID => self::COST_INDEX];
-        $esiCostIndex = $this->createStub(EsiCostIndexService::class);
-        $esiCostIndex->method('getAdjustedPrice')->willReturnCallback(static fn (int $typeId): ?float => $adjustedPrices[$typeId] ?? null);
-        $esiCostIndex->method('getCostIndex')->willReturnCallback(static fn (int $solarSystemId, string $activity): ?float => 'manufacturing' === $activity ? ($costIndices[$solarSystemId] ?? null) : null);
-        self::getContainer()->set(EsiCostIndexService::class, $esiCostIndex);
+        $esiCostIndexCache = self::getContainer()->get('esi_cost_index.cache');
+        $this->assertInstanceOf(CacheItemPoolInterface::class, $esiCostIndexCache);
+        foreach ($adjustedPrices as $typeId => $adjustedPrice) {
+            $esiCostIndexCache->save($esiCostIndexCache->getItem('esi_adjusted_price_' . $typeId)->set($adjustedPrice));
+        }
+        foreach ($costIndices as $solarSystemId => $costIndex) {
+            $esiCostIndexCache->save($esiCostIndexCache->getItem('esi_cost_index_' . $solarSystemId . '_manufacturing')->set($costIndex));
+        }
     }
 
     private function seedFrigateRecipe(): void

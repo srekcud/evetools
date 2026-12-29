@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace App\Service\Industry;
 
 use App\Entity\User;
+use App\Enum\IndustryActivityType;
+use App\Industry\Application\InventedProducts;
+use App\Industry\Application\InventionCostPerRun;
+use App\Industry\Application\JobInstallCostEstimates;
 use App\Industry\Application\ProductionStructure;
 use App\Industry\Domain\ActivityKind;
-use App\Enum\IndustryActivityType;
+use App\Industry\Domain\InventionOutcome;
 use App\Repository\Sde\IndustryActivityMaterialRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Service\Industry\SalesFees\SalesFees;
@@ -30,10 +34,11 @@ class PivotAdvisorService
         private readonly IndustryActivityProductRepository $productRepository,
         private readonly PersonalStockReader $personalStock,
         private readonly JitaMarketService $jitaMarketService,
-        private readonly EsiCostIndexService $esiCostIndexService,
+        private readonly JobInstallCostEstimates $jobInstallCostEstimates,
         private readonly TypeNameResolver $typeNameResolver,
         private readonly EntityManagerInterface $entityManager,
-        private readonly InventionService $inventionService,
+        private readonly InventedProducts $inventedProducts,
+        private readonly InventionCostPerRun $inventionCostPerRun,
         private readonly FacilityTaxResolver $facilityTaxResolver,
     ) {
     }
@@ -146,10 +151,10 @@ class PivotAdvisorService
         $dailyVolumes = $this->jitaMarketService->getCachedDailyVolumes($productTypeIds);
 
         // 8. Identify T2 products
-        $t2ProductIds = $this->inventionService->identifyT2Products($candidateProducts);
+        $t2ProductIds = $this->inventedProducts->among($this->manufacturedProductTypeIds($candidateProducts));
 
         // Also check if source is T2
-        $sourceIsT2 = $this->inventionService->isT2($sourceTypeId);
+        $sourceIsT2 = $this->inventedProducts->contains($sourceTypeId);
         $sourceIsReaction = $sourceActivityId === IndustryActivityType::Reaction->value;
 
         // Build buildable material type ID set for quick lookup
@@ -189,7 +194,7 @@ class PivotAdvisorService
             $materials = $this->pricedMaterialsPerRun($cpMaterials, $me, $quotes);
             $materialCost = $materials['cost'];
 
-            $jobInstallCost = $this->esiCostIndexService->estimateJobInstallCost($cpMaterials, 1, $solarSystemIdByActivity[$activityType], $activityType, $facilityTaxByActivity[$activityType], $structureByActivity[$activityType]);
+            $jobInstallCost = $this->jobInstallCostEstimates->estimate($cpMaterials, 1, $solarSystemIdByActivity[$activityType], $cpIsReaction ? ActivityKind::Reaction : ActivityKind::Manufacturing, $facilityTaxByActivity[$activityType], $structureByActivity[$activityType]);
             $totalCostWithInvention = $this->totalCostWithInvention(
                 $this->totalCostPerRun($materialCost, $jobInstallCost),
                 $cpIsT2,
@@ -466,7 +471,7 @@ class PivotAdvisorService
         $materials = $this->pricedMaterialsPerRun($sourceMaterials, $me, $quotes);
         $materialCost = $materials['cost'];
 
-        $jobInstallCost = $this->esiCostIndexService->estimateJobInstallCost($sourceMaterials, 1, $solarSystemIdByActivity[$activityType], $activityType, $facilityTaxByActivity[$activityType], $structureByActivity[$activityType]);
+        $jobInstallCost = $this->jobInstallCostEstimates->estimate($sourceMaterials, 1, $solarSystemIdByActivity[$activityType], $isReaction ? ActivityKind::Reaction : ActivityKind::Manufacturing, $facilityTaxByActivity[$activityType], $structureByActivity[$activityType]);
         $totalCostWithInvention = $this->totalCostWithInvention(
             $this->totalCostPerRun($materialCost, $jobInstallCost),
             $isT2,
@@ -581,13 +586,30 @@ class PivotAdvisorService
         ];
     }
 
+    /**
+     * @param list<array{blueprintTypeId: int, productTypeId: int, outputPerRun: int, activityId: int}> $products
+     *
+     * @return list<int>
+     */
+    private function manufacturedProductTypeIds(array $products): array
+    {
+        $manufacturedProductTypeIds = [];
+        foreach ($products as $product) {
+            if ($product['activityId'] === IndustryActivityType::Manufacturing->value) {
+                $manufacturedProductTypeIds[] = $product['productTypeId'];
+            }
+        }
+
+        return $manufacturedProductTypeIds;
+    }
+
     private function materialEfficiencyOf(bool $isT2, bool $isReaction): int
     {
         if ($isReaction) {
             return 0;
         }
 
-        return $isT2 ? InventionService::BASE_INVENTION_ME : 10;
+        return $isT2 ? InventionOutcome::BASE_MATERIAL_EFFICIENCY : 10;
     }
 
     /**
@@ -599,7 +621,7 @@ class PivotAdvisorService
             return ['totalCost' => $totalCost, 'unknownReason' => null];
         }
 
-        $inventionCost = $this->inventionService->expectedCostPerRun($typeId, $solarSystemId, $facilityTaxPercent, $structure);
+        $inventionCost = $this->inventionCostPerRun->of($typeId, $solarSystemId, $facilityTaxPercent, $structure);
 
         return [
             'totalCost' => $inventionCost['cost'] === null ? null : $totalCost + $inventionCost['cost'],
@@ -709,7 +731,7 @@ class PivotAdvisorService
         array $structureByActivity,
     ): array {
         $isReaction = $activityId === IndustryActivityType::Reaction->value;
-        $isT2 = $this->inventionService->isT2($sourceTypeId);
+        $isT2 = $this->inventedProducts->contains($sourceTypeId);
 
         $allTypeIds = [$sourceTypeId];
         foreach ($sourceMaterials as $mat) {

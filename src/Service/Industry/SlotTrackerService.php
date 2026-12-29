@@ -8,6 +8,7 @@ use App\Entity\CachedCharacterSkill;
 use App\Entity\CachedIndustryJob;
 use App\Entity\Character;
 use App\Entity\User;
+use App\Industry\Application\FacilityNames;
 use App\Repository\CachedCharacterSkillRepository;
 use App\Repository\CachedIndustryJobRepository;
 use App\Repository\CharacterRepository;
@@ -58,7 +59,7 @@ class SlotTrackerService
         private readonly CharacterRepository $characterRepository,
         private readonly CachedIndustryJobRepository $jobRepository,
         private readonly CachedCharacterSkillRepository $skillRepository,
-        private readonly IndustryCalculationService $calculationService,
+        private readonly FacilityNames $facilityNames,
         private readonly TypeNameResolver $typeNameResolver,
         private readonly IndustryStockpileTargetRepository $stockpileTargetRepository,
         private readonly PersonalStockReader $personalStock,
@@ -168,7 +169,7 @@ class SlotTrackerService
                     'runs' => $job->getRuns(),
                     'progress' => $progress,
                     'timeLeftSeconds' => $timeLeftSeconds,
-                    'facilityName' => $job->getStationId() !== null ? $this->calculationService->resolveFacilityName($job->getStationId()) : null,
+                    'facilityName' => $job->getStationId() !== null ? $this->facilityNames->nameOf($job->getStationId()) : null,
                     'startDate' => $job->getStartDate()->format(\DateTimeInterface::ATOM),
                     'endDate' => $job->getEndDate()->format(\DateTimeInterface::ATOM),
                     'project' => $projectLink,
