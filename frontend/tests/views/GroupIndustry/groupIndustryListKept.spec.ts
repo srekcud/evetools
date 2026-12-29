@@ -208,4 +208,22 @@ describe('GroupIndustryList kept projects', () => {
       skeleton: false,
     })
   })
+
+  it('takes the kept answers out of the store when the page closes before the fresh ones arrive, and keeps them for the next visit', async () => {
+    keepEverything()
+    const wrapper = openList()
+    await flushPromises()
+    const store = useGroupProjectStore()
+    expect(idsOf(store.myProjects)).toEqual(['project-ishtar', 'project-caracal', 'project-rifter'])
+
+    wrapper.unmount()
+
+    expect(store.myProjects).toEqual([])
+    expect(store.availableProjects).toEqual([])
+    expect(store.projectOverviews).toEqual([])
+    expect(store.isShowingKeptGroupList).toBe(false)
+    expect(idsOf(recallAnswer<GroupProject[]>(MY_PROJECTS_KEY) ?? [])).toEqual(['project-ishtar', 'project-caracal', 'project-rifter'])
+    expect(recallAnswer(OVERVIEWS_KEY)).toEqual(KEPT_OVERVIEWS)
+    expect(idsOf(recallAnswer<GroupProject[]>(AVAILABLE_KEY) ?? [])).toEqual(['project-vexor', 'project-omen'])
+  })
 })
