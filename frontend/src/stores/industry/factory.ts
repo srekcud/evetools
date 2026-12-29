@@ -1,11 +1,13 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { apiRequest } from '@/services/api'
+import { useKeptAnswer } from '@/composables/useKeptAnswer'
+import {
+  INDUSTRY_FACTORY_PROJECT_STOCK_ENDPOINT,
+  INDUSTRY_FACTORY_STATIONS_ENDPOINT,
+  INDUSTRY_PERSONAL_STOCK_CONTAINERS_ENDPOINT,
+} from '@/services/keptEndpoints'
 import type { FactoryProjectStockLine, FactoryStation, PersonalStockContainer } from './types'
-
-const STATIONS_ENDPOINT = '/industry/factory/stations'
-const PROJECT_STOCK_ENDPOINT = '/industry/factory/project-stock'
-const PERSONAL_CONTAINERS_ENDPOINT = '/industry/settings/personal-stock-containers'
 
 function messageOf(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback
@@ -19,11 +21,63 @@ export const useFactoryStore = defineStore('industry-factory', () => {
   const error = ref<string | null>(null)
   const declareError = ref<string | null>(null)
 
+  const keptStations = useKeptAnswer<FactoryStation[]>(
+    answer => {
+      stations.value = answer
+    },
+    () => {
+      stations.value = null
+    },
+  )
+
+  const keptProjectStock = useKeptAnswer<FactoryProjectStockLine[]>(
+    answer => {
+      projectStock.value = answer
+    },
+    () => {
+      projectStock.value = null
+    },
+  )
+
+  const keptPersonalContainers = useKeptAnswer<PersonalStockContainer[]>(
+    answer => {
+      personalContainers.value = answer
+    },
+    () => {
+      personalContainers.value = null
+    },
+  )
+
+  const isShowingKeptFactory = computed(() =>
+    keptStations.isShowingKept.value || keptProjectStock.isShowingKept.value || keptPersonalContainers.isShowingKept.value
+  )
+
+  function showKeptFactory(): void {
+    if (stations.value === null) keptStations.showKept(INDUSTRY_FACTORY_STATIONS_ENDPOINT)
+    if (projectStock.value === null) keptProjectStock.showKept(INDUSTRY_FACTORY_PROJECT_STOCK_ENDPOINT)
+    if (personalContainers.value === null) keptPersonalContainers.showKept(INDUSTRY_PERSONAL_STOCK_CONTAINERS_ENDPOINT)
+  }
+
+  function dropKeptFactory(): void {
+    if (keptStations.isShowingKept.value) {
+      stations.value = null
+      keptStations.dismiss()
+    }
+    if (keptProjectStock.isShowingKept.value) {
+      projectStock.value = null
+      keptProjectStock.dismiss()
+    }
+    if (keptPersonalContainers.isShowingKept.value) {
+      personalContainers.value = null
+      keptPersonalContainers.dismiss()
+    }
+  }
+
   async function fetchStations(): Promise<void> {
     loading.value = true
     error.value = null
     try {
-      stations.value = await apiRequest<FactoryStation[]>(STATIONS_ENDPOINT)
+      await keptStations.reread(INDUSTRY_FACTORY_STATIONS_ENDPOINT)
     } catch (e) {
       error.value = messageOf(e, 'Failed to fetch the stations')
     } finally {
@@ -34,7 +88,7 @@ export const useFactoryStore = defineStore('industry-factory', () => {
   async function fetchProjectStock(): Promise<void> {
     error.value = null
     try {
-      projectStock.value = await apiRequest<FactoryProjectStockLine[]>(PROJECT_STOCK_ENDPOINT)
+      await keptProjectStock.reread(INDUSTRY_FACTORY_PROJECT_STOCK_ENDPOINT)
     } catch (e) {
       error.value = messageOf(e, 'Failed to fetch the project stock')
     }
@@ -43,7 +97,7 @@ export const useFactoryStore = defineStore('industry-factory', () => {
   async function fetchPersonalContainers(): Promise<void> {
     error.value = null
     try {
-      personalContainers.value = await apiRequest<PersonalStockContainer[]>(PERSONAL_CONTAINERS_ENDPOINT)
+      await keptPersonalContainers.reread(INDUSTRY_PERSONAL_STOCK_CONTAINERS_ENDPOINT)
     } catch (e) {
       error.value = messageOf(e, 'Failed to fetch the personal stock containers')
     }
@@ -52,7 +106,7 @@ export const useFactoryStore = defineStore('industry-factory', () => {
   async function declareContainer(itemId: number): Promise<boolean> {
     declareError.value = null
     try {
-      await apiRequest(PERSONAL_CONTAINERS_ENDPOINT, { method: 'POST', body: JSON.stringify({ itemId }) })
+      await apiRequest(INDUSTRY_PERSONAL_STOCK_CONTAINERS_ENDPOINT, { method: 'POST', body: JSON.stringify({ itemId }) })
     } catch (e) {
       declareError.value = messageOf(e, 'Failed to declare the container')
       return false
@@ -64,7 +118,7 @@ export const useFactoryStore = defineStore('industry-factory', () => {
   async function removeContainer(id: string): Promise<void> {
     error.value = null
     try {
-      await apiRequest<null>(`${PERSONAL_CONTAINERS_ENDPOINT}/${id}`, { method: 'DELETE' })
+      await apiRequest<null>(`${INDUSTRY_PERSONAL_STOCK_CONTAINERS_ENDPOINT}/${id}`, { method: 'DELETE' })
     } catch (e) {
       error.value = messageOf(e, 'Failed to remove the container')
       return
@@ -73,7 +127,7 @@ export const useFactoryStore = defineStore('industry-factory', () => {
   }
 
   return {
-    stations, projectStock, personalContainers, loading, error, declareError,
-    fetchStations, fetchProjectStock, fetchPersonalContainers, declareContainer, removeContainer,
+    stations, projectStock, personalContainers, loading, error, declareError, isShowingKeptFactory,
+    showKeptFactory, dropKeptFactory, fetchStations, fetchProjectStock, fetchPersonalContainers, declareContainer, removeContainer,
   }
 })

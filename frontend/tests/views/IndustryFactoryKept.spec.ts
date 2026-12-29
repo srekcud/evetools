@@ -1,4 +1,4 @@
-import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
@@ -75,7 +75,7 @@ function openFactory(): VueWrapper {
   return mount(IndustryFactory, {
     global: {
       plugins: [pinia, createI18n({ legacy: false, locale: 'en', messages: { en } })],
-      stubs: { MainLayout: { template: '<div><slot /></div>' }, IndustryModuleTabs: true, RouterLink: true },
+      stubs: { MainLayout: { template: '<div><slot /></div>' }, IndustryModuleTabs: true, RouterLink: RouterLinkStub },
     },
   })
 }

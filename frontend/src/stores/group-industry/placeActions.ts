@@ -1,10 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { ApiError, apiRequest } from '@/services/api'
+import { useKeptAnswer } from '@/composables/useKeptAnswer'
+import { INDUSTRY_PLACE_ACTIONS_ENDPOINT } from '@/services/keptEndpoints'
 import { openActionRowCount } from '@/utils/identicalActions'
 import type { PlacedAction } from './types'
 
-const ALL_PROJECTS_PATH = '/industry/place-actions'
+const ALL_PROJECTS_PATH = INDUSTRY_PLACE_ACTIONS_ENDPOINT
 const COOLDOWN_STATUS = 429
 
 export type AccessCheckState = 'idle' | 'sending' | 'queued' | 'failed'
@@ -27,6 +29,26 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
   let runningCountRead: Promise<void> | null = null
   let countChangedSinceRead = false
   let heldPath: string | null = null
+
+  const kept = useKeptAnswer<PlacedAction[]>(
+    answer => {
+      actions.value = answer
+    },
+    () => {
+      actions.value = []
+    },
+  )
+
+  function showKeptAll(): void {
+    if (actions.value.length > 0) return
+    if (kept.showKept(ALL_PROJECTS_PATH)) heldPath = ALL_PROJECTS_PATH
+  }
+
+  function dropKept(): void {
+    if (!kept.isShowingKept.value) return
+    actions.value = []
+    kept.dismiss()
+  }
 
   async function readActions(path: string): Promise<PlacedAction[]> {
     const read = await apiRequest<PlacedAction[]>(path)
@@ -75,6 +97,7 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
     const request = ++latestRequest
     if (heldPath !== path) {
       actions.value = []
+      kept.dismiss()
       heldPath = path
     }
     loading.value = true
@@ -82,15 +105,18 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
     try {
       const read = await readActions(path)
       if (request === latestRequest) {
-        actions.value = read
         if (path === ALL_PROJECTS_PATH) {
+          kept.showFresh(ALL_PROJECTS_PATH, read)
           latestCountRequest++
           openActionCount.value = openActionRowCount(read)
           openActionCountFailed.value = false
+        } else {
+          actions.value = read
         }
       }
     } catch (e) {
       if (request === latestRequest) {
+        if (path === ALL_PROJECTS_PATH) kept.discard(ALL_PROJECTS_PATH)
         actions.value = []
         error.value = e instanceof Error ? e.message : 'Failed to fetch the actions'
         if (path === ALL_PROJECTS_PATH) {
@@ -137,8 +163,11 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
     error,
     openActionCount,
     openActionCountFailed,
+    isShowingKept: kept.isShowingKept,
     accessCheck,
     accessCheckFailure,
+    showKeptAll,
+    dropKept,
     fetchAll,
     fetchOfProject,
     fetchOpenActionCount,

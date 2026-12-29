@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import MainLayout from '@/layouts/MainLayout.vue'
 import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.vue'
 import FactoryBlueprints from '@/components/industry-factory/FactoryBlueprints.vue'
@@ -7,12 +9,38 @@ import FactoryPlayerLines from '@/components/industry-factory/FactoryPlayerLines
 import FactoryProjectStock from '@/components/industry-factory/FactoryProjectStock.vue'
 import FactoryStationsTable from '@/components/industry-factory/FactoryStationsTable.vue'
 import FactoryStockpile from '@/components/industry-factory/FactoryStockpile.vue'
+import { useBlueprintsStore } from '@/stores/industry/blueprints'
+import { useFactoryStore } from '@/stores/industry/factory'
+import { useSlotsStore } from '@/stores/industry/slots'
+import { useStockpileStore } from '@/stores/industry/stockpile'
+
+const { t } = useI18n()
+const factoryStore = useFactoryStore()
+const blueprintsStore = useBlueprintsStore()
+const slotsStore = useSlotsStore()
+const stockpileStore = useStockpileStore()
+
+const isShowingKept = computed(() =>
+  factoryStore.isShowingKeptFactory || blueprintsStore.isShowingKept || slotsStore.isShowingKept || stockpileStore.isShowingKept
+)
+
+onMounted(() => {
+  factoryStore.showKeptFactory()
+  blueprintsStore.showKeptLibrary()
+})
+
+onBeforeUnmount(() => {
+  factoryStore.dropKeptFactory()
+  blueprintsStore.dropKeptLibrary()
+})
 </script>
 
 <template>
   <MainLayout>
     <div>
       <IndustryModuleTabs active="factory" />
+
+      <p v-if="isShowingKept" data-testid="factory-refreshing" role="status" class="text-xs text-cyan-300 mb-4">{{ t('industryFactory.refreshing') }}</p>
 
       <FactoryStationsTable />
       <FactoryStockpile />

@@ -7,7 +7,7 @@ import fr from '@/i18n/locales/fr.json'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.vue'
 import { apiRequest } from '@/services/api'
-import { forgetAllAnswers } from '@/services/keptAnswers'
+import { forgetAllAnswers, forgetAnswer } from '@/services/keptAnswers'
 import type { PlacedAction } from '@/stores/group-industry/types'
 import IndustryTodo from '@/views/IndustryTodo.vue'
 import { deferred } from '../deferred'
@@ -132,6 +132,7 @@ describe('IndustryTodo view', () => {
 
     const firstVisit = await loadingCards()
     await mountWith([SOURCE_TRITANIUM_400_AT_JITA, LAUNCH_RAM_AT_AZBEL])
+    forgetAnswer('/industry/place-actions')
     const afterTwoPlaces = await loadingCards()
     forgetAllAnswers()
     localStorage.clear()
