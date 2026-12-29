@@ -60,6 +60,9 @@ const FRESH_READS: GatedRoutes = url => {
 }
 const FRESH_STATS_ONLY: GatedRoutes = url => (url === STATS_30_DAYS ? { body: stats(30, 1_300_000_000, 18_900) } : undefined)
 const ENTRIES_FAILING: GatedRoutes = url => (url === ENTRIES_30_DAYS ? { status: 500 } : undefined)
+const KEPT_WITHOUT_STATS: GatedRoutes = url => (url === STATS_30_DAYS ? undefined : KEPT_READS(url))
+const STATS_FAILING: GatedRoutes = url => (url === STATS_30_DAYS ? { status: 500 } : undefined)
+const GRID_FAILING: GatedRoutes = url => (url === GRID_30_DAYS ? { status: 500 } : undefined)
 const UNKNOWN_VALUE_READS: GatedRoutes = url => {
   if (url === ENTRIES_30_DAYS) return { body: KEPT_ROWS }
   if (url === STATS_30_DAYS) return { body: stats(30, null, 16_700) }
@@ -199,5 +202,53 @@ describe('MiningTab kept registry', () => {
     const wrapper = await visitThenReturn(30, UNKNOWN_VALUE_READS)
 
     expect(shown(wrapper)).toEqual({ ...KEPT, iskPerActiveDay: '?Unknown value' })
+  })
+
+  it('keeps the statistics cards loading while only the entries and the grid are kept', async () => {
+    const wrapper = await visitThenReturn(30, KEPT_WITHOUT_STATS)
+
+    const cards = shown(wrapper)
+
+    expect(cards.rows).toBe(3)
+    expect(cards.sold).toBe('500.00 M')
+    expect(cards.marker).toBe(true)
+    expect(cards.volume).toBe('')
+    expect(wrapper.find('.animate-pulse').exists()).toBe(true)
+  })
+
+  it('shows the error of the statistics read without the kept statistics when it fails, and keeps nothing for the next visit', async () => {
+    const wrapper = await visitThenReturn(30)
+
+    await serve(STATS_FAILING)
+
+    expect(useLedgerStore().error).toBe('API error: 500')
+    expect(useLedgerStore().miningStats).toBeNull()
+    expect(recallAnswer(STATS_30_DAYS.replace('/api', ''))).toBeUndefined()
+    expect(wrapper.find(MARKER).exists()).toBe(true)
+  })
+
+  it('shows the error of the revenue grid read without the kept grid when it fails, and keeps nothing for the next visit', async () => {
+    const wrapper = await visitThenReturn(30)
+
+    await serve(GRID_FAILING)
+
+    expect(useLedgerStore().error).toBe('API error: 500')
+    expect(useLedgerStore().miningGrid).toBeNull()
+    expect(recallAnswer(GRID_30_DAYS.replace('/api', ''))).toBeUndefined()
+    expect(wrapper.find('[data-cell="sold"]').exists()).toBe(false)
+  })
+
+  it('takes the kept answers out of the store when the tab closes before the fresh ones arrive, and keeps them for the next visit', async () => {
+    const wrapper = await visitThenReturn(30)
+    const store = useLedgerStore()
+    expect(store.miningGrid).not.toBeNull()
+
+    wrapper.unmount()
+
+    expect(store.miningEntries).toEqual([])
+    expect(store.miningStats).toBeNull()
+    expect(store.miningGrid).toBeNull()
+    expect(store.isShowingKeptMining).toBe(false)
+    expect(recallAnswer(GRID_30_DAYS.replace('/api', ''))).toEqual(grid(30, 500_000_000))
   })
 })

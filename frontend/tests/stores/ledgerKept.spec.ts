@@ -90,4 +90,19 @@ describe('ledger store kept mining answers', () => {
     expect(recallAnswer(ENTRIES_KEY)).toEqual(keptRows())
     expect(sessionStorage.getItem(STORAGE_ENTRIES_KEY)).toBe(keptInStorage)
   })
+
+  it('leaves the entries and the grid already loaded in the store untouched and shows nothing as kept', () => {
+    const store = useLedgerStore()
+    const loadedRows = keptRows().slice(0, 1)
+    store.miningEntries = loadedRows
+    store.miningStats = stats(2_000_000_000, 25_000)
+    rememberAnswer(ENTRIES_KEY, keptRows())
+    rememberAnswer(STATS_KEY, stats(1_200_000_000, 16_700))
+
+    store.showKeptMining(30)
+
+    expect(store.miningEntries).toEqual(loadedRows)
+    expect(store.miningStats).toEqual(stats(2_000_000_000, 25_000))
+    expect(store.isShowingKeptMining).toBe(false)
+  })
 })

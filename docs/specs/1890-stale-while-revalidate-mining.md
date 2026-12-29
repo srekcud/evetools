@@ -15,13 +15,14 @@ Onglet « Registre » de Mon minage (`MiningTab`), store `ledger` :
 
 1. À l'ouverture de l'onglet, la réponse gardée de chacune des trois lectures (clé = adresse complète, `days` compris) est affichée avant toute réponse du serveur ; les trois lectures sont toujours relancées.
 2. `data-testid="mining-refreshing"` affiche « Mise à jour… » (`ledger.mining.refreshing`, FR « Mise à jour… ») tant qu'au moins une des trois réponses affichées est gardée. Sans réponse gardée : le squelette et les indicateurs de chargement habituels, aucun marqueur.
-3. Tant que les statistiques affichées sont gardées, les cartes de statistiques montrent les chiffres gardés (pas d'indicateur de chargement à leur place) ; `iskPerActiveDay` et `activeDays` sont calculés comme avec une réponse fraîche (règle 8 du lot 2).
+3. Tant que la lecture est en cours et qu'une réponse gardée est affichée avec des statistiques non nulles, les cartes de statistiques montrent ces chiffres (pas d'indicateur de chargement à leur place) ; sans statistiques à montrer, l'indicateur de chargement reste ; `iskPerActiveDay` et `activeDays` sont calculés comme avec une réponse fraîche (règle 8 du lot 2).
 4. Une réponse gardée n'écrase jamais des données déjà chargées dans le store (la mémoire de la page prime) : une lecture n'est montrée depuis le gardé que si le store n'a rien pour elle (lignes vides, statistiques ou grille à `null`). Le marqueur ne s'affiche que si les données montrées viennent du gardé.
 5. Relecture réussie : données remplacées, marqueur disparu (par lecture). Relecture en échec : comportement d'erreur actuel (bandeau `error` du store), la réponse gardée n'est plus affichée (lignes vidées, statistiques ou grille à `null`), son entrée est effacée.
 6. Une réponse gardée n'est jamais partagée avec l'état affiché : `rememberAnswer` garde une copie profonde et `recallAnswer` en rend une copie. Muter l'état affiché (par exemple `updateMiningEntryUsage` qui remplace une ligne) ne modifie ni la mémoire gardée ni `sessionStorage` (suggestion du lot 2 : `fetchColonyDetail` mutait l'objet gardé des colonies).
-7. Un changement de période après ouverture garde le comportement actuel : les données déjà affichées restent pendant la relecture, sans marqueur de gardé.
+7. Un changement de période après ouverture garde le comportement actuel : les données déjà affichées restent pendant la relecture ; tant qu'elles viennent du gardé, le marqueur reste visible (il dit vrai : la lecture est en cours).
 8. La grille de revenus du Balance (`BalanceRevenueGrid`) n'affiche jamais de réponse gardée : seul `MiningTab` appelle l'affichage du gardé. Ses lectures de la grille Minage alimentent néanmoins la mémoire gardée (même clé, même réponse).
 9. `DataFreshness` de l'onglet reste calculé sur `settings.lastMiningSyncAt` lu en frais : aucune réponse gardée n'en fournit la valeur.
+10. À la fermeture de l'onglet, les réponses gardées encore affichées sont retirées de l'état du store (rien de gardé n'est visible ailleurs, Balance compris) ; les réponses gardées en mémoire et en `sessionStorage` restent pour la visite suivante.
 
 ## Exemples
 
