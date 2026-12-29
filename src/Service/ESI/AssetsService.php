@@ -7,17 +7,15 @@ namespace App\Service\ESI;
 use App\Constant\EveConstants;
 use App\Constant\NameableAssetType;
 use App\Dto\AssetDto;
-use App\Entity\CachedStructure;
 use App\Entity\Character;
 use App\Entity\EveToken;
 use App\Exception\EsiApiException;
-use App\Repository\CachedStructureRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Repository\Sde\StaStationRepository;
+use App\Service\ESI\Structure\StructureResolver;
 use App\Service\TypeNameResolver;
 use App\Service\UnknownTypeName;
-use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
@@ -26,13 +24,9 @@ class AssetsService implements ResetInterface
     private const int FIRST_STRUCTURE_ID = 1000000000000;
     private const int NAMES_CHUNK_SIZE = 1000;
     private const string NO_CUSTOM_NAME = 'None';
-    private const string UNRESOLVED_STRUCTURE_RETRY_DELAY = '6 hours';
     private const int NAMES_BISECTION_CALL_BUDGET = 50;
     private const int ESI_NOT_FOUND = 404;
     private const array ESI_LIMITED_STATUS_CODES = [420, 429];
-
-    /** @var array<int, array{name: string, solar_system_id: ?int, owner_id?: ?int, type_id?: ?int}> */
-    private array $structureCache = [];
 
     private int $nameBatchFailures = 0;
 
@@ -43,8 +37,7 @@ class AssetsService implements ResetInterface
     public function __construct(
         private readonly EsiClient $esiClient,
         private readonly MapSolarSystemRepository $solarSystemRepository,
-        private readonly CachedStructureRepository $cachedStructureRepository,
-        private readonly EntityManagerInterface $entityManager,
+        private readonly StructureResolver $structureResolver,
         private readonly LoggerInterface $logger,
         private readonly TypeNameResolver $typeNameResolver,
         private readonly StaStationRepository $staStationRepository,
@@ -525,20 +518,7 @@ class AssetsService implements ResetInterface
             }
         }
 
-        // Pre-load cached structures from database (only resolved ones)
-        if (!empty($structureIds)) {
-            $cachedStructures = $this->cachedStructureRepository->findByStructureIds($structureIds);
-            foreach ($cachedStructures as $structureId => $cached) {
-                if (!str_starts_with($cached->getName(), 'Structure #')) {
-                    $this->structureCache[$structureId] = [
-                        'name' => $cached->getName(),
-                        'solar_system_id' => $cached->getSolarSystemId(),
-                        'owner_id' => $cached->getOwnerCorporationId(),
-                        'type_id' => $cached->getTypeId(),
-                    ];
-                }
-            }
-        }
+        $this->structureResolver->warm($structureIds);
 
         // Resolve station info
         $sdeStations = $this->staStationRepository->findByStationIds($stationIds);
@@ -652,163 +632,23 @@ class AssetsService implements ResetInterface
     }
 
     /**
-     * Try to resolve a structure using the given token, then fallback to other tokens.
-     *
-     * @return array{name: string, solar_system_id: ?int, solar_system_name: ?string, owner_id: ?int, type_id: ?int}
+     * @return array{name: string, solar_system_id: ?int, solar_system_name: ?string}
      */
-    private function resolveStructure(int $structureId, mixed $primaryToken): array
+    private function resolveStructure(int $structureId, mixed $token): array
     {
-        // Check memory cache first — skip unresolved entries so we retry resolution
-        if (isset($this->structureCache[$structureId])) {
-            $cached = $this->structureCache[$structureId];
-            if (!str_starts_with($cached['name'], 'Structure #')) {
-                return [
-                    'name' => $cached['name'],
-                    'solar_system_id' => $cached['solar_system_id'],
-                    'solar_system_name' => null,
-                    'owner_id' => $cached['owner_id'] ?? null,
-                    'type_id' => $cached['type_id'] ?? null,
-                ];
-            }
-        }
+        $resolution = $this->structureResolver->resolve($structureId, $token instanceof EveToken ? $token : null);
 
-        // Check database cache — skip unresolved entries so we retry resolution
-        $dbCached = $this->cachedStructureRepository->findByStructureId($structureId);
-        if ($dbCached !== null && !str_starts_with($dbCached->getName(), 'Structure #')) {
-            $this->structureCache[$structureId] = [
-                'name' => $dbCached->getName(),
-                'solar_system_id' => $dbCached->getSolarSystemId(),
-                'owner_id' => $dbCached->getOwnerCorporationId(),
-                'type_id' => $dbCached->getTypeId(),
-            ];
-            return [
-                'name' => $dbCached->getName(),
-                'solar_system_id' => $dbCached->getSolarSystemId(),
-                'solar_system_name' => null,
-                'owner_id' => $dbCached->getOwnerCorporationId(),
-                'type_id' => $dbCached->getTypeId(),
-            ];
-        }
+        $unresolvedName = EveConstants::UNRESOLVED_STRUCTURE_NAME_PREFIX . $structureId;
 
-        $unresolvedData = [
-            'name' => "Structure #{$structureId}",
-            'solar_system_id' => null,
+        return [
+            'name' => $resolution->hasAnswered() ? ($resolution->name ?? '') : $unresolvedName,
+            'solar_system_id' => $resolution->solarSystemId,
             'solar_system_name' => null,
-            'owner_id' => null,
-            'type_id' => null,
         ];
-
-        if ($dbCached !== null && !$this->isResolutionRetryDue($dbCached)) {
-            return $unresolvedData;
-        }
-
-        // Try with primary token
-        $result = $this->tryResolveStructureWithToken($structureId, $primaryToken);
-        if ($result !== null) {
-            $this->cacheStructure($structureId, $result);
-            return [...$result, 'solar_system_name' => null];
-        }
-
-        // Could not resolve — only create a new "unresolved" cache entry if none exists yet
-        $this->logger->warning('Could not resolve structure', [
-            'structureId' => $structureId,
-        ]);
-
-        $unresolved = $this->cacheStructure($structureId, $unresolvedData);
-        if ($primaryToken instanceof EveToken) {
-            $unresolved->setLastResolutionAttemptAt(new \DateTimeImmutable());
-        }
-
-        return $unresolvedData;
-    }
-
-    private function isResolutionRetryDue(CachedStructure $unresolved): bool
-    {
-        $lastAttemptAt = $unresolved->getLastResolutionAttemptAt();
-        if ($lastAttemptAt === null) {
-            return true;
-        }
-
-        return $lastAttemptAt->modify('+' . self::UNRESOLVED_STRUCTURE_RETRY_DELAY) <= new \DateTimeImmutable();
-    }
-
-    /**
-     * Cache a resolved structure in memory and database.
-     *
-     * @param array{name: string, solar_system_id: ?int, owner_id: ?int, type_id: ?int} $data
-     */
-    private function cacheStructure(int $structureId, array $data): CachedStructure
-    {
-        // Memory cache
-        $this->structureCache[$structureId] = $data;
-
-        // Check if already in database (might have been loaded in batch earlier)
-        $existing = $this->cachedStructureRepository->findByStructureId($structureId);
-        if ($existing !== null) {
-            // Update if name, owner or type changed
-            $needsUpdate = $existing->getName() !== $data['name']
-                || $existing->getOwnerCorporationId() !== ($data['owner_id'] ?? null)
-                || $existing->getTypeId() !== ($data['type_id'] ?? null);
-            if ($needsUpdate) {
-                $existing->setName($data['name']);
-                $existing->setSolarSystemId($data['solar_system_id']);
-                $existing->setOwnerCorporationId($data['owner_id'] ?? null);
-                $existing->setTypeId($data['type_id'] ?? null);
-            }
-            return $existing;
-        }
-
-        // Database cache (persist for future requests/users)
-        $cached = new CachedStructure();
-        $cached->setStructureId($structureId);
-        $cached->setName($data['name']);
-        $cached->setSolarSystemId($data['solar_system_id']);
-        $cached->setOwnerCorporationId($data['owner_id'] ?? null);
-        $cached->setTypeId($data['type_id'] ?? null);
-
-        $this->entityManager->persist($cached);
-        // Note: flush will be called at the end of the sync process
-
-        return $cached;
-    }
-
-    /**
-     * @return array{name: string, solar_system_id: ?int, owner_id: ?int, type_id: ?int}|null
-     */
-    private function tryResolveStructureWithToken(int $structureId, mixed $token): ?array
-    {
-        if (!$token instanceof EveToken) {
-            return null;
-        }
-
-        $characterName = $token->getCharacter()?->getName() ?? 'unknown';
-
-        try {
-            $data = $this->esiClient->get("/universe/structures/{$structureId}/", $token);
-            $this->logger->info('Structure resolved', [
-                'structureId' => $structureId,
-                'name' => $data['name'],
-                'character' => $characterName,
-            ]);
-            return [
-                'name' => $data['name'],
-                'solar_system_id' => $data['solar_system_id'] ?? null,
-                'owner_id' => $data['owner_id'] ?? null,
-                'type_id' => $data['type_id'] ?? null,
-            ];
-        } catch (\Throwable $e) {
-            $this->logger->debug('Failed to resolve structure with token', [
-                'structureId' => $structureId,
-                'character' => $characterName,
-                'error' => $e->getMessage(),
-            ]);
-            return null;
-        }
     }
 
     public function reset(): void
     {
-        $this->structureCache = [];
         $this->nameBatchFailures = 0;
         $this->nameBisectionCallsLeft = self::NAMES_BISECTION_CALL_BUDGET;
         $this->nameResolutionLimited = false;

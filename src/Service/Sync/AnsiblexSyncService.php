@@ -9,6 +9,7 @@ use App\Entity\Character;
 use App\Repository\AnsiblexJumpGateRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Service\ESI\EsiClient;
+use App\Service\ESI\Structure\StructureResolver;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -24,6 +25,7 @@ class AnsiblexSyncService
         private readonly MapSolarSystemRepository $solarSystemRepository,
         private readonly LoggerInterface $logger,
         private readonly SyncRunFactory $syncRuns,
+        private readonly StructureResolver $structureResolver,
     ) {
     }
 
@@ -165,9 +167,9 @@ class AnsiblexSyncService
 
         if (!$sourceSystem || !$destSystem) {
             // Try to get structure info from ESI to get the solar system
-            $structureInfo = $this->getStructureInfo($structureId, $token);
-            if ($structureInfo && isset($structureInfo['solar_system_id'])) {
-                $sourceSystem = $this->solarSystemRepository->find($structureInfo['solar_system_id']);
+            $gateStructure = $this->structureResolver->fetch($structureId, $token);
+            if (null !== $gateStructure->solarSystemId) {
+                $sourceSystem = $this->solarSystemRepository->find($gateStructure->solarSystemId);
             }
 
             if (!$sourceSystem || !$destSystem) {
@@ -281,16 +283,6 @@ class AnsiblexSyncService
             ->setParameter('name', $name)
             ->getQuery()
             ->getOneOrNullResult();
-    }
-
-    /** @return array<string, mixed>|null */
-    private function getStructureInfo(int $structureId, \App\Entity\EveToken $token): ?array
-    {
-        try {
-            return $this->esiClient->get("/universe/structures/{$structureId}/", $token);
-        } catch (\Exception $e) {
-            return null;
-        }
     }
 
     /** @param list<int> $seenIds */
@@ -445,11 +437,9 @@ class AnsiblexSyncService
 
             if ($existing) {
                 // Gate exists, just update it
-                try {
-                    $structureInfo = $this->esiClient->get("/universe/structures/{$structureId}/", $token);
-                    $existing->setName($structureInfo['name'] ?? $existing->getName());
-                } catch (\Exception $e) {
-                    // Keep existing name if we can't fetch
+                $current = $this->structureResolver->fetch($structureId, $token);
+                if (null !== $current->name) {
+                    $existing->setName($current->name);
                 }
                 $existing->setIsActive(true);
                 $existing->touch();
@@ -457,15 +447,22 @@ class AnsiblexSyncService
             }
 
             // Get structure details for new gate
-            $structureInfo = $this->esiClient->get("/universe/structures/{$structureId}/", $token);
-
-            // Verify it's an Ansiblex Jump Bridge
-            if (($structureInfo['type_id'] ?? 0) !== self::ANSIBLEX_TYPE_ID) {
+            $structure = $this->structureResolver->fetch($structureId, $token);
+            if (null === $structure->name) {
+                $this->logger->warning('Failed to process discovered structure', [
+                    'structure_id' => $structureId,
+                    'status' => $structure->status->value,
+                ]);
                 return 'skipped';
             }
 
-            $name = $structureInfo['name'] ?? '';
-            $solarSystemId = $structureInfo['solar_system_id'] ?? null;
+            // Verify it's an Ansiblex Jump Bridge
+            if ($structure->typeId !== self::ANSIBLEX_TYPE_ID) {
+                return 'skipped';
+            }
+
+            $name = $structure->name;
+            $solarSystemId = $structure->solarSystemId;
 
             // Parse the name to get source and destination
             $systems = $this->parseAnsiblexName($name);
@@ -499,7 +496,7 @@ class AnsiblexSyncService
             }
 
             // Get owner alliance from structure info
-            $ownerId = $structureInfo['owner_id'] ?? null;
+            $ownerId = $structure->ownerCorporationId;
             $ownerAllianceId = $allianceId; // Use character's alliance as fallback
 
             // Create new gate

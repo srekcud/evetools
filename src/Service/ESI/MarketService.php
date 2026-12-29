@@ -7,7 +7,7 @@ namespace App\Service\ESI;
 use App\Constant\EveConstants;
 use App\Entity\EveToken;
 use App\Entity\User;
-use App\Exception\EsiApiException;
+use App\Service\ESI\Structure\StructureResolver;
 use App\Service\JitaMarketService;
 use App\Service\StructureMarketService;
 use Psr\Cache\CacheItemPoolInterface;
@@ -27,6 +27,7 @@ class MarketService
         private readonly LoggerInterface $logger,
         private readonly StructureMarketService $structureMarketService,
         private readonly JitaMarketService $jitaMarketService,
+        private readonly StructureResolver $structureResolver,
         private readonly int $defaultMarketStructureId,
         private readonly string $defaultMarketStructureName,
     ) {
@@ -255,26 +256,19 @@ class MarketService
             return $cacheItem->get();
         }
 
-        try {
-            $structure = $this->esiClient->get(
-                sprintf('/universe/structures/%d/', $structureId),
-                $token
-            );
-            $name = $structure['name'] ?? null;
-
-            if ($name !== null) {
-                $cacheItem->set($name);
-                $cacheItem->expiresAfter(86400); // Cache for 24 hours
-                $this->marketCache->save($cacheItem);
-            }
-
-            return $name;
-        } catch (EsiApiException $e) {
+        $structure = $this->structureResolver->fetch($structureId, $token);
+        if (!$structure->isResolved()) {
             $this->logger->warning('Failed to fetch structure name', [
                 'structureId' => $structureId,
-                'error' => $e->getMessage(),
+                'status' => $structure->status->value,
             ]);
             return null;
         }
+
+        $cacheItem->set($structure->name);
+        $cacheItem->expiresAfter(86400);
+        $this->marketCache->save($cacheItem);
+
+        return $structure->name;
     }
 }

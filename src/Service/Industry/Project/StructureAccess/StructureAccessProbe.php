@@ -6,17 +6,14 @@ namespace App\Service\Industry\Project\StructureAccess;
 
 use App\Entity\Character;
 use App\Enum\StructureAccessStatus;
-use App\Exception\EsiApiException;
-use App\Exception\EveAuthRequiredException;
-use App\Service\ESI\EsiClient;
+use App\Enum\StructureResolutionStatus;
+use App\Service\ESI\Structure\StructureResolver;
 
 final readonly class StructureAccessProbe
 {
     public const string REQUIRED_SCOPE = 'esi-universe.read_structures.v1';
 
-    private const int FORBIDDEN = 403;
-
-    public function __construct(private EsiClient $esiClient)
+    public function __construct(private StructureResolver $structureResolver)
     {
     }
 
@@ -27,18 +24,12 @@ final readonly class StructureAccessProbe
             return StructureAccessStatus::Unknown;
         }
 
-        $endpoint = sprintf('/universe/structures/%d/', $structureId);
+        $structure = $this->structureResolver->fetch($structureId, $token);
 
-        try {
-            $this->esiClient->get($endpoint, $token);
-        } catch (EsiApiException $answer) {
-            return self::FORBIDDEN === $answer->statusCode && $endpoint === $answer->endpoint
-                ? StructureAccessStatus::Denied
-                : StructureAccessStatus::Unknown;
-        } catch (EveAuthRequiredException|\RuntimeException|\JsonException) {
-            return StructureAccessStatus::Unknown;
-        }
-
-        return StructureAccessStatus::Granted;
+        return match (true) {
+            $structure->hasAnswered() => StructureAccessStatus::Granted,
+            StructureResolutionStatus::NoAccess === $structure->status => StructureAccessStatus::Denied,
+            default => StructureAccessStatus::Unknown,
+        };
     }
 }

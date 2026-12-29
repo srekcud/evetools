@@ -8,8 +8,10 @@ use App\Entity\Character;
 use App\Entity\EveToken;
 use App\Entity\User;
 use App\Repository\AnsiblexJumpGateRepository;
+use App\Repository\CachedStructureRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Service\ESI\EsiClient;
+use App\Service\ESI\Structure\StructureResolver;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Sync\AnsiblexSyncService;
 use App\Service\Sync\SyncRunFactory;
@@ -28,13 +30,16 @@ final class AnsiblexSyncServiceTest extends TestCase
 
     protected function setUp(): void
     {
+        $esiClient = $this->createStub(EsiClient::class);
+        $entityManager = $this->createStub(EntityManagerInterface::class);
         $this->service = new AnsiblexSyncService(
-            $this->createStub(EsiClient::class),
-            $this->createStub(EntityManagerInterface::class),
+            $esiClient,
+            $entityManager,
             $this->createStub(AnsiblexJumpGateRepository::class),
             $this->createStub(MapSolarSystemRepository::class),
             new NullLogger(),
             new SyncRunFactory(new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()), new NullLogger()),
+            new StructureResolver($esiClient, $this->createStub(CachedStructureRepository::class), $entityManager, new NullLogger()),
         );
     }
 

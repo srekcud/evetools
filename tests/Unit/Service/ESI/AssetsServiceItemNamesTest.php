@@ -14,6 +14,7 @@ use App\Repository\Sde\MapSolarSystemRepository;
 use App\Repository\Sde\StaStationRepository;
 use App\Service\ESI\AssetsService;
 use App\Service\ESI\EsiClient;
+use App\Service\ESI\Structure\StructureResolver;
 use App\Service\TypeNameResolver;
 use App\Tests\Unit\Support\StubsSdeTypeClassification;
 use Doctrine\ORM\EntityManagerInterface;
@@ -21,6 +22,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
+use Psr\Log\NullLogger;
 
 #[CoversClass(AssetsService::class)]
 #[Group('issue-670')]
@@ -151,11 +153,11 @@ final class AssetsServiceItemNamesTest extends TestCase
      */
     private function createAssetsService(array $rawAssets): AssetsService
     {
+        $structureEsiClient = $this->createEsiClient($rawAssets);
         return new AssetsService(
-            $this->createEsiClient($rawAssets),
+            $structureEsiClient,
             $this->createSolarSystemRepository(),
-            $this->createStub(CachedStructureRepository::class),
-            $this->createStub(EntityManagerInterface::class),
+            new StructureResolver($structureEsiClient, $this->createStub(CachedStructureRepository::class), $this->createStub(EntityManagerInterface::class), new NullLogger()),
             $this->createRecordingLogger(),
             new TypeNameResolver($this->createStub(InvTypeRepository::class)),
             $this->createStub(StaStationRepository::class),

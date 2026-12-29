@@ -14,6 +14,7 @@ use App\Repository\Sde\MapSolarSystemRepository;
 use App\Repository\Sde\StaStationRepository;
 use App\Service\ESI\AssetsService;
 use App\Service\ESI\EsiClient;
+use App\Service\ESI\Structure\StructureResolver;
 use App\Service\TypeNameResolver;
 use App\Tests\Unit\Support\StubsSdeTypeClassification;
 use Doctrine\ORM\EntityManagerInterface;
@@ -170,8 +171,7 @@ final class AssetsServiceItemNamesCostTest extends TestCase
         return new AssetsService(
             $esiClient,
             $this->createStub(MapSolarSystemRepository::class),
-            $this->createStub(CachedStructureRepository::class),
-            $this->createStub(EntityManagerInterface::class),
+            new StructureResolver($esiClient, $this->createStub(CachedStructureRepository::class), $this->createStub(EntityManagerInterface::class), new NullLogger()),
             new NullLogger(),
             new TypeNameResolver($this->createStub(InvTypeRepository::class)),
             $this->createStub(StaStationRepository::class),

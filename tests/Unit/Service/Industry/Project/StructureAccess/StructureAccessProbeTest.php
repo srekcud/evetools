@@ -31,6 +31,14 @@ final class StructureAccessProbeTest extends TestCase
         self::assertSame(['Authorization: Bearer '.self::ACCESS_TOKEN], $this->authorizations);
     }
 
+    public function testStructureAnsweredWithoutANameIsStillGranted(): void
+    {
+        $status = $this->probeAnswering(static fn (): MockResponse => new MockResponse('{"owner_id":98206101,"solar_system_id":30000144}'))
+            ->probe($this->characterOf(), self::KEEPSTAR_STRUCTURE_ID);
+
+        self::assertSame(StructureAccessStatus::Granted, $status);
+    }
+
     #[DataProvider('forbiddenCharactersWithTheirStatus')]
     public function testForbiddenAnswerIsDeniedOnlyForATokenWithTheStructureScope(bool $withScope, StructureAccessStatus $expected): void
     {

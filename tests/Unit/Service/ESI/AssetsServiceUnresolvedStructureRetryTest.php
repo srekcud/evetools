@@ -16,6 +16,7 @@ use App\Repository\Sde\MapSolarSystemRepository;
 use App\Repository\Sde\StaStationRepository;
 use App\Service\ESI\AssetsService;
 use App\Service\ESI\EsiClient;
+use App\Service\ESI\Structure\StructureResolver;
 use App\Service\TypeNameResolver;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -153,6 +154,20 @@ class AssetsServiceUnresolvedStructureRetryTest extends TestCase
         $this->assertSame([], $this->requestedStructureEndpoints);
     }
 
+    public function testKnownStructuresAreLoadedInOneQueryInsteadOfOneByOne(): void
+    {
+        $cached = new CachedStructure();
+        $cached->setStructureId(self::FOREIGN_STRUCTURE_ID);
+        $cached->setName(self::FOREIGN_STRUCTURE_NAME);
+        $repository = $this->createMock(CachedStructureRepository::class);
+        $repository->expects(self::once())->method('findByStructureIds')->with([self::FOREIGN_STRUCTURE_ID])->willReturn([self::FOREIGN_STRUCTURE_ID => $cached]);
+        $repository->expects(self::never())->method('findByStructureId');
+
+        $asset = $this->fetchAssetInForeignStructure($cached, $repository);
+
+        $this->assertSame(self::FOREIGN_STRUCTURE_NAME, $asset->locationName);
+    }
+
     private function unresolvedCachedStructure(?\DateTimeImmutable $lastAttempt): CachedStructure
     {
         $cached = new CachedStructure();
@@ -163,17 +178,17 @@ class AssetsServiceUnresolvedStructureRetryTest extends TestCase
         return $cached;
     }
 
-    private function fetchAssetInForeignStructure(?CachedStructure $cached): AssetDto
+    private function fetchAssetInForeignStructure(?CachedStructure $cached, ?CachedStructureRepository $repository = null): AssetDto
     {
         $character = $this->createStub(Character::class);
         $character->method('getEveToken')->willReturn($this->createStub(EveToken::class));
         $character->method('getCorporationId')->willReturn(self::CORPORATION_ID);
 
+        $structureEsiClient = $this->createEsiClient();
         $assetsService = new AssetsService(
-            $this->createEsiClient(),
+            $structureEsiClient,
             $this->createSolarSystemRepository(),
-            $this->createCachedStructureRepository($cached),
-            $this->createEntityManager(),
+            new StructureResolver($structureEsiClient, $repository ?? $this->createCachedStructureRepository($cached), $this->createEntityManager(), new NullLogger()),
             new NullLogger(),
             new TypeNameResolver($this->createSdeTypeRepositoryKnowingNoType()),
             $this->createStub(StaStationRepository::class),

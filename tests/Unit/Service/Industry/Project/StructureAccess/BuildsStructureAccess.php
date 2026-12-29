@@ -12,13 +12,16 @@ use App\Enum\StructureAccessSource;
 use App\Enum\StructureAccessStatus;
 use App\Repository\CachedIndustryJobRepository;
 use App\Exception\EveAuthRequiredException;
+use App\Repository\CachedStructureRepository;
 use App\Repository\CharacterStructureAccessRepository;
 use App\Service\ESI\EsiClient;
+use App\Service\ESI\Structure\StructureResolver;
 use App\Service\ESI\TokenManager;
 use App\Service\Industry\Project\StructureAccess\CharacterStructureAccessReader;
 use App\Service\Industry\Project\StructureAccess\MemberStructureAccess;
 use App\Service\Industry\Project\StructureAccess\StructureAccessProbe;
 use App\Service\Memory\ReadScopeMemory;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\Adapter\TagAwareAdapter;
@@ -175,8 +178,11 @@ trait BuildsStructureAccess
             return $answer();
         });
 
-        return new StructureAccessProbe(
+        return new StructureAccessProbe(new StructureResolver(
             new EsiClient($httpClient, new TagAwareAdapter(new ArrayAdapter()), $tokenManager, self::ESI_BASE_URL, new NullLogger(), new MockClock(self::PROBE_NOW)),
-        );
+            $this->createStub(CachedStructureRepository::class),
+            $this->createStub(EntityManagerInterface::class),
+            new NullLogger(),
+        ));
     }
 }
