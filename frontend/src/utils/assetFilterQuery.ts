@@ -65,3 +65,13 @@ export function readLastCharacterId(userId: string): string | null {
 export function rememberLastCharacterId(userId: string, characterId: string): void {
   localStorage.setItem(LAST_CHARACTER_STORAGE_PREFIX + userId, characterId)
 }
+
+export function initialAssetCharacterId(
+  characters: readonly { id: string, isMain: boolean }[],
+  urlCharacterId: string | null,
+  lastCharacterId: string | null,
+): string | null {
+  if (characters.length === 0) return null
+  const ownedId = (id: string | null) => id !== null && characters.some(character => character.id === id) ? id : null
+  return ownedId(urlCharacterId) ?? ownedId(lastCharacterId) ?? (characters.find(character => character.isMain) ?? characters[0]).id
+}

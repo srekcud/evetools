@@ -1,6 +1,7 @@
 import { onUnmounted, ref, shallowRef, type Ref } from 'vue'
 import { apiRequest } from '@/services/api'
 import { useKeptAnswer } from '@/composables/useKeptAnswer'
+import { assetsSummaryEndpoint } from '@/services/keptEndpoints'
 import { ASSET_SEARCH_MIN_LENGTH } from '@/constants/assetsConstants'
 import type { Asset, AssetSearchAnswer, AssetSummary } from '@/types'
 
@@ -119,7 +120,7 @@ export function useAssetBrowse(ownerPath: Ref<string | null>) {
   }
 
   function summaryEndpoint(): string {
-    return `${requirePath()}/locations`
+    return assetsSummaryEndpoint(requirePath())
   }
 
   function showKeptSummary(division: string): boolean {
