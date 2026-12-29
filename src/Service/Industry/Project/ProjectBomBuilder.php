@@ -71,7 +71,6 @@ class ProjectBomBuilder
     ) {
     }
 
-
     public function buildBom(IndustryProject $project, User $owner, bool $refuseToDropWorkedLines = false): void
     {
         if ($project->isCompleted()) {
@@ -161,17 +160,24 @@ class ProjectBomBuilder
         $contributedLineIds = $this->contributedLineIdsOf($project);
 
         $existingLines = [];
-        $existingSnapshots = [];
         foreach ($project->getBomItems() as $line) {
             $existingLines[$line->getId()->toRfc4122()] = $line;
-            $existingSnapshots[] = $this->existingSnapshotOf($line, isset($contributedLineIds[$line->getId()->toRfc4122()]), $refuseToDropWorkedLines);
         }
 
-        $plan = $this->bomReconciliation->decide(
-            $existingSnapshots,
-            array_map(fn (IndustryProjectBomLine $line): PlannedBomLine => new PlannedBomLine($this->lineKeyOf($line), $line->getTypeName(), $this->runsOf($line), $line->getRequiredQuantity()), $plannedLines),
-            $refuseToDropWorkedLines,
+        $plannedSnapshots = array_map(
+            fn (IndustryProjectBomLine $line): PlannedBomLine => new PlannedBomLine($this->lineKeyOf($line), $line->getTypeName(), $this->runsOf($line), $line->getRequiredQuantity()),
+            $plannedLines,
         );
+
+        $plan = $this->bomReconciliation->decide($this->existingSnapshotsOf($existingLines, $contributedLineIds, null), $plannedSnapshots, false);
+
+        if ($refuseToDropWorkedLines) {
+            $this->bomReconciliation->decide(
+                $this->existingSnapshotsOf($existingLines, $contributedLineIds, array_flip(array_column($plan->updates, 'existingId'))),
+                $plannedSnapshots,
+                true,
+            );
+        }
 
         foreach ($plan->updates as ['existingId' => $existingId, 'plannedIndex' => $plannedIndex]) {
             $this->updateLineInPlace($existingLines[$existingId], $plannedLines[$plannedIndex]);
@@ -184,13 +190,32 @@ class ProjectBomBuilder
         }
     }
 
-    private function existingSnapshotOf(IndustryProjectBomLine $line, bool $carriesContribution, bool $readsLinkedWork): ExistingBomLine
+    /**
+     * @param array<string, IndustryProjectBomLine> $existingLines
+     * @param array<string, int>                    $contributedLineIds
+     * @param array<string, int>|null               $matchedLineIds
+     *
+     * @return list<ExistingBomLine>
+     */
+    private function existingSnapshotsOf(array $existingLines, array $contributedLineIds, ?array $matchedLineIds): array
+    {
+        $snapshots = [];
+        foreach ($existingLines as $id => $line) {
+            $snapshots[] = $this->existingSnapshotOf($line, isset($contributedLineIds[$id]), null === $matchedLineIds ? null : isset($matchedLineIds[$id]));
+        }
+
+        return $snapshots;
+    }
+
+    private function existingSnapshotOf(IndustryProjectBomLine $line, bool $carriesContribution, ?bool $matchedByThePlan): ExistingBomLine
     {
         $hasLinkedWork = false;
         $linkedRuns = 0;
         $markedRuns = null;
-        if ($readsLinkedWork) {
+        if (false === $matchedByThePlan) {
             $hasLinkedWork = !$line->getJobMatches()->isEmpty() || !$line->getPurchases()->isEmpty() || null !== $line->getMark();
+        }
+        if (true === $matchedByThePlan) {
             $linkedRuns = array_sum(array_map(static fn (IndustryProjectJobMatch $match): int => $match->getRuns(), $line->getJobMatches()->toArray()));
             $markedRuns = $line->getMark()?->getRuns();
         }
@@ -224,11 +249,7 @@ class ProjectBomBuilder
 
     private function runsOf(IndustryProjectBomLine $line): int
     {
-        if (!$line->isJob()) {
-            return 0;
-        }
-
-        return $line->getRuns() ?? throw new \LogicException(\sprintf('The job line "%s" has no runs.', $line->getTypeName()));
+        return $line->getRuns() ?? 0;
     }
 
     private function lineKeyOf(IndustryProjectBomLine $line): string
@@ -237,14 +258,12 @@ class ProjectBomBuilder
             return BomLineKey::material($line->getTypeId());
         }
 
-        $missing = static fn (string $field): \LogicException => new \LogicException(\sprintf('The job line "%s" has no %s.', $line->getTypeName(), $field));
-
         return BomLineKey::job(
             $line->getTypeId(),
-            $line->getActivityType() ?? throw $missing('activity type'),
-            $line->getJobGroup() ?? throw $missing('job group'),
-            $line->getMeLevel() ?? throw $missing('ME level'),
-            $line->getTeLevel() ?? throw $missing('TE level'),
+            $line->getActivityType() ?? '',
+            $line->getJobGroup() ?? '',
+            $line->getMeLevel() ?? 0,
+            $line->getTeLevel() ?? 0,
         );
     }
 
