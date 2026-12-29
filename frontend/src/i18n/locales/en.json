@@ -3501,6 +3501,7 @@
     }
   },
   "contracts": {
+    "refreshing": "Updating…",
     "partialList": "Partial list: {count} contract could not be read | Partial list: {count} contract could not be read | Partial list: {count} contracts could not be read",
     "publicComparisonUnavailable": "Public contracts comparison unavailable (ESI) — verdict based on Jita",
     "filters": {
@@ -4055,6 +4056,7 @@
     }
   },
   "groupIndustry": {
+    "refreshing": "Updating…",
     "planBanner": {
       "computing": "Plan being computed.",
       "readOnly": "The project is read-only, the page updates by itself.",
@@ -6540,6 +6542,7 @@
     }
   },
   "market": {
+    "refreshing": "Updating…",
     "title": "Market Browser",
     "subtitle": "Real-time prices, history, and alerts",
     "categoryHideHint": "Right click or press Delete to hide this category",

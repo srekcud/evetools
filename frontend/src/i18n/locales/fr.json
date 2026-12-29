@@ -3501,6 +3501,7 @@
     }
   },
   "contracts": {
+    "refreshing": "Mise à jour…",
     "partialList": "Liste partielle : {count} contrat illisible | Liste partielle : {count} contrat illisible | Liste partielle : {count} contrats illisibles",
     "publicComparisonUnavailable": "Comparaison aux contrats publics indisponible (ESI) — verdict basé sur Jita",
     "filters": {
@@ -4055,6 +4056,7 @@
     }
   },
   "groupIndustry": {
+    "refreshing": "Mise à jour…",
     "planBanner": {
       "computing": "Calcul du plan en cours.",
       "readOnly": "Le projet est en lecture seule, la page se met à jour toute seule.",
@@ -6540,6 +6542,7 @@
     }
   },
   "market": {
+    "refreshing": "Mise à jour…",
     "title": "Navigateur Marché",
     "subtitle": "Prix temps réel, historique et alertes",
     "categoryHideHint": "Clic droit ou touche Suppr pour masquer cette catégorie",

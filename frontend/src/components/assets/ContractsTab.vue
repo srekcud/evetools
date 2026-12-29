@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { apiFailureMessage, apiRequest } from '@/services/api'
+import { apiFailureMessage } from '@/services/api'
+import { useKeptAnswer } from '@/composables/useKeptAnswer'
 import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
 import { useTypeNames } from '@/composables/useTypeNames'
@@ -101,19 +102,40 @@ function getAvailabilityColor(availability: string): string {
   return AVAILABILITY_COLORS[availability] ?? 'bg-slate-500/20 text-slate-400'
 }
 
+interface ContractsAnswer {
+  contracts: Contract[]
+  publicComparisonAvailable: boolean
+  incomplete: boolean
+  unknownContractIds: number[]
+}
+
+const keptContracts = useKeptAnswer<ContractsAnswer>(
+  answer => {
+    contracts.value = answer.contracts
+    publicComparisonAvailable.value = answer.publicComparisonAvailable
+    unknownContractCount.value = answer.incomplete ? answer.unknownContractIds.length : 0
+  },
+  () => {
+    contracts.value = []
+    publicComparisonAvailable.value = true
+    unknownContractCount.value = 0
+  },
+)
+
+function contractsEndpoint(): string {
+  const params = new URLSearchParams({ status: selectedStatus.value })
+  if (selectedAvailability.value !== 'all') {
+    params.set('availability', selectedAvailability.value)
+  }
+  return `/contracts?${params.toString()}`
+}
+
 async function fetchContracts() {
   isLoading.value = true
   error.value = ''
 
   try {
-    const params = new URLSearchParams({ status: selectedStatus.value })
-    if (selectedAvailability.value !== 'all') {
-      params.set('availability', selectedAvailability.value)
-    }
-    const data = await apiRequest<{ contracts: Contract[]; publicComparisonAvailable: boolean; incomplete: boolean; unknownContractIds: number[] }>(`/contracts?${params.toString()}`)
-    contracts.value = data.contracts
-    publicComparisonAvailable.value = data.publicComparisonAvailable
-    unknownContractCount.value = data.incomplete ? data.unknownContractIds.length : 0
+    await keptContracts.reread(contractsEndpoint())
   } catch (e: unknown) {
     error.value = apiFailureMessage(e, t('common.errors.loadFailed'))
     console.error(e)
@@ -174,6 +196,7 @@ const competitiveCount = computed(() => contracts.value.filter(c => c.isCompetit
 const nonCompetitiveCount = computed(() => contracts.value.filter(c => c.isCompetitive === false).length)
 
 onMounted(() => {
+  keptContracts.showKept(contractsEndpoint())
   fetchContracts()
 })
 
@@ -218,6 +241,8 @@ function onAvailabilityChange() {
 
   <!-- Error -->
   <ErrorBanner v-if="error" :message="error" class="mb-6" dismissible @dismiss="error = ''" />
+
+  <p v-if="keptContracts.isShowingKept.value" data-testid="contracts-refreshing" role="status" class="text-xs text-cyan-300 mb-4">{{ t('contracts.refreshing') }}</p>
 
   <!-- Loading -->
   <div v-if="isLoading && contracts.length === 0">

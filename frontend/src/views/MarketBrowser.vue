@@ -2,7 +2,7 @@
 import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import { useLastKnownCount } from '@/composables/useLastKnownCount'
 import type { SkeletonColumn } from '@/utils/skeleton'
-import { ref, computed, watch, onMounted, useId } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { useMarketStore, type MarketAlert, type MarketSearchItem, type UpdateAlertInput } from '@/stores/market'
@@ -75,8 +75,11 @@ const searchSkeletonHeaders: SkeletonColumn[] = [
   { label: '', align: 'end', width: '16px', cellClass: 'w-10' },
 ]
 
+onUnmounted(() => marketStore.dropKeptMarket())
+
 // Load root groups, favorites, alerts and settings on mount
 onMounted(async () => {
+  marketStore.showKeptMarket()
   dataFreshnessStore.fetchDataFreshness()
   marketStore.fetchRootGroups()
   marketStore.fetchFavorites()
@@ -196,6 +199,8 @@ const allButtonLabel = computed(() => {
           </div>
         </div>
       </div>
+
+      <p v-if="marketStore.isShowingKeptMarket" data-testid="market-refreshing" role="status" class="text-xs text-cyan-300">{{ t('market.refreshing') }}</p>
 
       <!-- Tab Navigation -->
       <div class="flex items-center gap-1 mb-6 border-b border-slate-800/50">

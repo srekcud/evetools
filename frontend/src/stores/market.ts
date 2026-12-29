@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { apiRequest } from '@/services/api'
+import { useKeptAnswer } from '@/composables/useKeptAnswer'
+import { MARKET_ALERTS_ENDPOINT, MARKET_FAVORITES_ENDPOINT } from '@/services/keptEndpoints'
 
 export interface MarketSearchItem {
   typeId: number
@@ -251,11 +253,47 @@ export const useMarketStore = defineStore('market', () => {
     }
   }
 
+  const keptFavorites = useKeptAnswer<MarketFavorite[]>(
+    answer => {
+      favorites.value = answer
+    },
+    () => {
+      favorites.value = []
+    },
+  )
+
+  const keptAlerts = useKeptAnswer<MarketAlert[]>(
+    answer => {
+      alerts.value = answer
+    },
+    () => {
+      alerts.value = []
+    },
+  )
+
+  const isShowingKeptMarket = computed(() => keptFavorites.isShowingKept.value || keptAlerts.isShowingKept.value)
+
+  function showKeptMarket(): void {
+    if (favorites.value.length === 0) keptFavorites.showKept(MARKET_FAVORITES_ENDPOINT)
+    if (alerts.value.length === 0) keptAlerts.showKept(MARKET_ALERTS_ENDPOINT)
+  }
+
+  function dropKeptMarket(): void {
+    if (keptFavorites.isShowingKept.value) {
+      favorites.value = []
+      keptFavorites.dismiss()
+    }
+    if (keptAlerts.isShowingKept.value) {
+      alerts.value = []
+      keptAlerts.dismiss()
+    }
+  }
+
   async function fetchFavorites(): Promise<void> {
     error.value = null
 
     try {
-      favorites.value = await apiRequest<MarketFavorite[]>('/market/favorites')
+      await keptFavorites.reread(MARKET_FAVORITES_ENDPOINT)
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Failed to load favorites'
     }
@@ -306,7 +344,7 @@ export const useMarketStore = defineStore('market', () => {
     error.value = null
 
     try {
-      alerts.value = await apiRequest<MarketAlert[]>('/market/alerts')
+      await keptAlerts.reread(MARKET_ALERTS_ENDPOINT)
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Failed to load alerts'
     }
@@ -425,6 +463,7 @@ export const useMarketStore = defineStore('market', () => {
     historyLatestDate,
     favorites,
     alerts,
+    isShowingKeptMarket,
     searchQuery,
     lastSearchedQuery,
     selectedTypeId,
@@ -442,6 +481,8 @@ export const useMarketStore = defineStore('market', () => {
     searchItems,
     fetchTypeDetail,
     fetchHistory,
+    showKeptMarket,
+    dropKeptMarket,
     fetchFavorites,
     addFavorite,
     removeFavorite,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -36,7 +36,8 @@ const myProjects = ref<GroupProject[]>([])
 const availableProjects = ref<GroupProject[]>([])
 const pendingTabs = ref<MainTab[]>([])
 const knownProjectCount = useLastKnownCount('group-projects', () => myProjects.value.length)
-const isLoading = computed(() => pendingTabs.value.includes(activeTab.value))
+const tabsShowingKept = ref<MainTab[]>([])
+const isLoading = computed(() => pendingTabs.value.includes(activeTab.value) && !tabsShowingKept.value.includes(activeTab.value))
 const error = ref<string | null>(null)
 const joinNotice = ref<string | null>(null)
 const joinFailure = ref<{ message: string; shortLinkCode: string } | null>(null)
@@ -141,6 +142,17 @@ async function fetchProjects() {
 
 function settleTab(tab: MainTab): void {
   pendingTabs.value = pendingTabs.value.filter(pending => pending !== tab)
+  tabsShowingKept.value = tabsShowingKept.value.filter(showing => showing !== tab)
+}
+
+function showKeptProjects(): void {
+  groupProjectStore.showKeptMyProjects()
+  groupProjectStore.showKeptOverviews()
+  groupProjectStore.showKeptAvailable()
+  myProjects.value = groupProjectStore.myProjects
+  availableProjects.value = groupProjectStore.availableProjects
+  if (groupProjectStore.isShowingKeptProjects && myProjects.value.length > 0) tabsShowingKept.value.push('my-projects')
+  if (groupProjectStore.isShowingKeptAvailable && availableProjects.value.length > 0) tabsShowingKept.value.push('available')
 }
 
 async function readMyProjects(): Promise<string | null> {
@@ -179,8 +191,11 @@ function consumeNavigationIntent() {
   }
 }
 
+onBeforeUnmount(() => groupProjectStore.dropKeptGroupList())
+
 onMounted(() => {
   consumeNavigationIntent()
+  showKeptProjects()
   fetchProjects()
   void unassignedJobsStore.load()
 })
@@ -285,6 +300,8 @@ onMounted(() => {
           {{ t('common.actions.retry') }}
         </button>
       </div>
+
+      <p v-if="groupProjectStore.isShowingKeptGroupList" data-testid="group-industry-refreshing" role="status" class="text-xs text-cyan-300 mb-4">{{ t('groupIndustry.refreshing') }}</p>
 
       <!-- Loading state -->
       <div v-if="isLoading" class="bg-slate-900/80 rounded-xl border border-slate-800 overflow-hidden">
