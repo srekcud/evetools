@@ -17,6 +17,7 @@ const KADOR_FORTRESS: StructureSearchResult = {
   solarSystemId: 30000144,
   solarSystemName: 'Perimeter',
   structureType: 'sotiyo',
+  typeId: 35827,
   isCorporationOwned: true,
 }
 
