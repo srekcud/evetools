@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import CorpVisibilityPanel from '@/components/assets/CorpVisibilityPanel.vue'
@@ -32,7 +32,7 @@ const { t } = useI18n()
 const router = useRouter()
 const { pilotName } = usePilotName()
 const authStore = useAuthStore()
-const { visibility, visibilityPanel, isDirector, loadFailed, isLoading, fetchVisibility, saveVisibility } = useCorporationAssetVisibility()
+const { visibility, visibilityPanel, isDirector, isShowingKept, loadFailed, isLoading, showKeptVisibility, dropKeptVisibility, fetchVisibility, saveVisibility } = useCorporationAssetVisibility()
 
 const divisions = computed(() => {
   const current = visibility.value
@@ -48,7 +48,12 @@ const divisions = computed(() => {
     .sort((a, b) => a.number - b.number)
 })
 
-onMounted(fetchVisibility)
+onMounted(() => {
+  showKeptVisibility()
+  void fetchVisibility()
+})
+
+onBeforeUnmount(dropKeptVisibility)
 
 function backToWorkshop() {
   router.push({ name: 'industry' })
@@ -83,8 +88,9 @@ function backToWorkshop() {
         <SkeletonRows :count="4" :columns="3" :label="t('common.status.loading')" />
       </div>
 
-      <LoadingOverlay v-else :loading="isLoading">
+      <LoadingOverlay v-else :loading="isLoading && !isShowingKept">
         <div class="space-y-6">
+          <p v-if="isShowingKept" data-testid="hangars-refreshing" role="status" class="text-xs text-cyan-300">{{ t('industry.hangars.refreshing') }}</p>
           <div
             v-if="!visibility.directorConnected"
             data-testid="hangars-no-director"
@@ -145,7 +151,7 @@ function backToWorkshop() {
           </section>
 
           <CorpVisibilityPanel
-            v-if="isDirector"
+            v-if="isDirector && !isShowingKept"
             ref="visibilityPanel"
             :visibility="visibility"
             @save="saveVisibility"

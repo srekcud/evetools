@@ -2009,6 +2009,7 @@
       }
     },
     "hangars": {
+      "refreshing": "Updating…",
       "kicker": "Production · {name}",
       "title": "Corp hangars",
       "subtitle": "Who sees which division of the corporation hangars in evetools.",
@@ -2027,6 +2028,7 @@
       "readOnlyHint": "Only a director changes the visibility; you see this setting read-only."
     },
     "skillGains": {
+      "refreshing": "Updating…",
       "kicker": "Production · {name}",
       "title": "Skills",
       "subtitle": "What each skill would earn on your projects.",
@@ -7949,6 +7951,7 @@
       }
     },
     "industry": {
+      "refreshing": "Updating…",
       "title": "Real profit",
       "rowLabel": "Industry",
       "rowSub": "no completed project | {count} completed project | {count} completed projects",

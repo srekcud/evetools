@@ -2009,6 +2009,7 @@
       }
     },
     "hangars": {
+      "refreshing": "Mise à jour…",
       "kicker": "Production · {name}",
       "title": "Hangars corpo",
       "subtitle": "Qui voit quelle division des hangars de la corporation dans evetools.",
@@ -2027,6 +2028,7 @@
       "readOnlyHint": "Seul un directeur modifie la visibilité ; vous voyez ce réglage en lecture."
     },
     "skillGains": {
+      "refreshing": "Mise à jour…",
       "kicker": "Production · {name}",
       "title": "Compétences",
       "subtitle": "Ce que chaque compétence rapporterait sur vos projets.",
@@ -7949,6 +7951,7 @@
       }
     },
     "industry": {
+      "refreshing": "Mise à jour…",
       "title": "Profit réel",
       "rowLabel": "Industrie",
       "rowSub": "aucun projet terminé | {count} projet terminé | {count} projets terminés",

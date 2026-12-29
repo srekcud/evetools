@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiRequest } from '@/services/api'
 import { useKeptAnswer } from '@/composables/useKeptAnswer'
-import { miningEntriesEndpoint, miningGridEndpoint, miningStatsEndpoint } from '@/services/keptEndpoints'
+import { ledgerIndustryEndpoint, miningEntriesEndpoint, miningGridEndpoint, miningStatsEndpoint } from '@/services/keptEndpoints'
 import type { ValuationSource } from '@/stores/miningValuationProfile'
 
 // Types
@@ -281,18 +281,28 @@ export const useLedgerStore = defineStore('ledger', () => {
 
   let latestIndustryRequest = 0
 
+  const keptIndustry = useKeptAnswer<LedgerIndustry>(
+    answer => {
+      industry.value = answer
+    },
+    () => {
+      industry.value = null
+    },
+  )
+
   async function fetchIndustry(days?: number) {
     const request = ++latestIndustryRequest
     error.value = null
+    const endpoint = ledgerIndustryEndpoint(days ?? selectedDays.value)
 
     try {
-      const d = days ?? selectedDays.value
-      const report = await apiRequest<LedgerIndustry>(`/ledger/industry?days=${d}`)
+      const report = await apiRequest<LedgerIndustry>(endpoint)
       if (request === latestIndustryRequest) {
-        industry.value = report
+        keptIndustry.showFresh(endpoint, report)
       }
     } catch (e) {
       if (request === latestIndustryRequest) {
+        keptIndustry.discard(endpoint)
         error.value = e instanceof Error ? e.message : 'Failed to fetch industry revenue'
       }
     }
@@ -502,6 +512,17 @@ export const useLedgerStore = defineStore('ledger', () => {
     }
   }
 
+  function showKeptIndustry(days: number): void {
+    if (industry.value === null) keptIndustry.showKept(ledgerIndustryEndpoint(days), report => report.months.length > 0)
+  }
+
+  function dropKeptIndustry(): void {
+    if (keptIndustry.isShowingKept.value) {
+      industry.value = null
+      keptIndustry.dismiss()
+    }
+  }
+
   function clearError() {
     error.value = null
   }
@@ -522,6 +543,7 @@ export const useLedgerStore = defineStore('ledger', () => {
     error,
     selectedDays,
     isShowingKeptMining,
+    isShowingKeptIndustry: keptIndustry.isShowingKept,
 
     // Computed
     hasData,
@@ -544,5 +566,7 @@ export const useLedgerStore = defineStore('ledger', () => {
     clearError,
     showKeptMining,
     dropKeptMining,
+    showKeptIndustry,
+    dropKeptIndustry,
   }
 })
