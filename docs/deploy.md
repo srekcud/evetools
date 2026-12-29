@@ -141,6 +141,10 @@ Le conteneur `app` sert PHP en mode worker (`frankenphp/Caddyfile`, bloc `php_se
 - Vérification locale de l'image : `tests/infra/verify-worker-mode.sh` (démarrage à froid, limite de boucle, reconnexion).
 - Le code est figé dans le worker : un changement de code passe par une nouvelle image et le recreate du conteneur, comme avant.
 
+## Cache navigateur du front
+
+Le proxy (`proxy/Caddyfile`, bloc de repli du front) pose `Cache-Control` : `public, max-age=31536000, immutable` sur `/assets/*` (noms hachés par Vite, seulement si le fichier existe), `public, max-age=2592000` sur `/fonts/*` (noms non hachés), `no-cache` sur tout le reste, `index.html`, ses replis SPA, `/auth/eve/callback` et `sw-notifications.js` compris. Un chunk disparu après un déploiement retombe sur `index.html` en `no-cache`, jamais en `immutable`. Vérification locale de l'image du proxy : `tests/infra/verify-proxy-cache-headers.sh` (`PROXY_IMAGE=<image>` pour réutiliser une image déjà construite), le conteneur jetable et ses volumes sont supprimés (#1887).
+
 ## Worker des syncs à la demande
 
 Deux workers consomment les messages Messenger :
