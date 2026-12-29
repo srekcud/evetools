@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiRequest, AUTH_LOGOUT_EVENT } from '@/services/api'
 import type { User } from '@/types'
+import { forgetAllAnswers } from '@/services/keptAnswers'
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(null)
@@ -54,6 +55,7 @@ export const useAuthStore = defineStore('auth', () => {
     token.value = null
     user.value = null
     localStorage.removeItem('jwt_token')
+    forgetAllAnswers()
   }
 
   async function init() {

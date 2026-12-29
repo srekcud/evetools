@@ -47,7 +47,8 @@ import {
 import { useMiningSiteStore } from '@/stores/miningSite'
 import { useSyncStore } from '@/stores/sync'
 import { formatWhole } from './miningOperationQuantity'
-import { formatDuration, formatEveClock, formatEveDateTime } from './miningOperationTime'
+import { formatEveClock, formatEveDateTime } from './miningOperationTime'
+import { formatDuration } from '@/utils/formatDuration'
 import { missingTypeNames, unknownParticipantNames } from './miningOperationValuation'
 
 type PendingConfirmation = 'renew' | 'delete' | 'end' | 'depart' | 'freeze' | 'settle' | 'complete' | 'remove' | 'leave' | null
@@ -194,7 +195,7 @@ const completedKpis = computed(() => {
   return [
     { label: t('miningOperation.shares.kpi.total'), value: current.totalValue === null ? null : formatWhole(current.totalValue, locale.value) },
     { label: t('miningOperation.shares.kpi.iskPerHour'), value: current.iskPerHour === null ? null : formatWhole(current.iskPerHour, locale.value) },
-    { label: t('miningOperation.shares.kpi.duration'), value: current.durationSeconds === null ? null : formatDuration(current.durationSeconds) },
+    { label: t('miningOperation.shares.kpi.duration'), value: current.durationSeconds === null ? null : formatDuration(current.durationSeconds, { style: 'clock' }) },
     { label: t('miningOperation.detail.participants'), value: String(currentOperation.participantsCount) },
   ]
 })

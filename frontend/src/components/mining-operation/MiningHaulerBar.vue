@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMiningHaulerText } from '@/composables/useMiningHaulerText'
 import type { MiningHaulerPlan } from '@/stores/miningOperation'
-import { formatDuration } from '@/views/MiningOperation/miningOperationTime'
+import { formatDuration } from '@/utils/formatDuration'
 
 type HaulerTone = 'red' | 'amber' | 'cyan'
 
@@ -27,7 +27,7 @@ const fill = computed(() => {
   if (props.plan.state !== 'known' || fillRatio === null || fullInMinutes === null || isFull === null) return null
   const percent = Math.min(PERCENT_MAX, Math.max(0, Math.round(fillRatio * PERCENT_MAX)))
   const tone: HaulerTone = isFull || fullInMinutes < RED_BELOW_MINUTES ? 'red' : fullInMinutes < AMBER_BELOW_MINUTES ? 'amber' : 'cyan'
-  const text = isFull ? t('miningOperation.haulerPlan.full') : t('miningOperation.haulerPlan.fill', { percent, time: formatDuration(Math.ceil(fullInMinutes) * SECONDS_PER_MINUTE) })
+  const text = isFull ? t('miningOperation.haulerPlan.full') : t('miningOperation.haulerPlan.fill', { percent, time: formatDuration(Math.ceil(fullInMinutes) * SECONDS_PER_MINUTE, { style: 'clock' }) })
   return { percent, tone, text }
 })
 const label = computed(() =>

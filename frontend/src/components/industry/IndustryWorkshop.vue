@@ -70,7 +70,20 @@ const { formatIsk, formatDateTime, formatTimeSince } = useFormatters()
 
 useIndustryJobsSync(() => slotsStore.fetchSlots())
 
+const isRefreshingKeptData = computed(() => [
+  actionsStore.isShowingKept,
+  slotsStore.isShowingKept,
+  groupProjectStore.isShowingKeptProjects,
+  stockpileStore.isShowingKept,
+  workshopProjectsStore.isShowingKept,
+].some(Boolean))
+
 onMounted(() => {
+  actionsStore.showKeptAnswer()
+  slotsStore.showKeptAnswer()
+  groupProjectStore.showKeptMyProjects()
+  stockpileStore.showKeptAnswer()
+  workshopProjectsStore.showKeptAnswer()
   void Promise.all([actionsStore.fetchActions(), slotsStore.fetchSlots(), groupProjectStore.fetchMyProjects(), stockpileStore.fetchStockpileStatus(), workshopProjectsStore.fetchWorkshopProjects()])
 })
 
@@ -354,6 +367,7 @@ function productSubline(project: GroupProject): string | null {
 <template>
   <div class="space-y-6">
     <nav :aria-label="t('industry.tabs.workshop')" class="flex flex-wrap items-center justify-end gap-2">
+      <p v-if="isRefreshingKeptData" data-testid="workshop-refreshing" role="status" class="mr-auto text-xs text-cyan-300">{{ t('industry.workshop.refreshing') }}</p>
       <button
         type="button"
         data-testid="workshop-link-skills"

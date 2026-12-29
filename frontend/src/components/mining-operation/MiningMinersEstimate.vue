@@ -3,7 +3,8 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { MiningMinersEstimate, MiningMinersEstimateType } from '@/stores/miningOperation'
 import { formatWhole } from '@/views/MiningOperation/miningOperationQuantity'
-import { formatDuration, formatEveClock, formatEveDate } from '@/views/MiningOperation/miningOperationTime'
+import { formatEveClock, formatEveDate } from '@/views/MiningOperation/miningOperationTime'
+import { formatDuration } from '@/utils/formatDuration'
 
 const SECONDS_PER_MINUTE = 60
 
@@ -19,7 +20,7 @@ function typeLabel(type: MiningMinersEstimateType): string {
 }
 
 function durationText(minutes: number): string {
-  return formatDuration(Math.round(minutes * SECONDS_PER_MINUTE))
+  return formatDuration(Math.round(minutes * SECONDS_PER_MINUTE), { style: 'clock' })
 }
 
 const neededText = computed(() => {

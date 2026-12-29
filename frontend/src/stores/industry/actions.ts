@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import { apiRequest } from '@/services/api'
+import { useKeptAnswer } from '@/composables/useKeptAnswer'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import { useSyncStore } from '@/stores/sync'
 import type { GroupProjectStatus, ProjectNextActionCode, ProjectNextActionTab, ProjectSellOrder } from '@/stores/group-industry/types'
@@ -32,6 +32,8 @@ export type IndustryAction = {
   undercutOrder: ProjectSellOrder | null
 }
 
+const ACTIONS_ENDPOINT = '/industry/actions'
+
 export const useIndustryActionsStore = defineStore('industry-actions', () => {
   const syncStore = useSyncStore()
   const actions = ref<IndustryAction[]>([])
@@ -39,12 +41,26 @@ export const useIndustryActionsStore = defineStore('industry-actions', () => {
   const error = ref<string | null>(null)
   const count = computed<number | null>(() => (isLoaded.value && error.value === null ? actions.value.length : null))
 
+  const kept = useKeptAnswer<IndustryAction[]>(
+    answer => {
+      actions.value = answer
+      isLoaded.value = true
+    },
+    () => {
+      actions.value = []
+      isLoaded.value = false
+    },
+  )
+
+  function showKeptAnswer(): void {
+    if (!isLoaded.value) kept.showKept(ACTIONS_ENDPOINT)
+  }
+
   let pendingRead: Promise<void> | null = null
 
   async function readActions(): Promise<void> {
     try {
-      actions.value = await apiRequest<IndustryAction[]>('/industry/actions')
-      isLoaded.value = true
+      await kept.reread(ACTIONS_ENDPOINT)
       error.value = null
     } catch (e) {
       actions.value = []
@@ -66,5 +82,5 @@ export const useIndustryActionsStore = defineStore('industry-actions', () => {
 
   useRefetchOnReconnect(fetchActions)
 
-  return { actions, isLoaded, error, count, fetchActions }
+  return { actions, isLoaded, isShowingKept: kept.isShowingKept, error, count, showKeptAnswer, fetchActions }
 })

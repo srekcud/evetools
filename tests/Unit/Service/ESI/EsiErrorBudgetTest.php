@@ -211,6 +211,81 @@ class EsiErrorBudgetTest extends TestCase
         $this->assertCount(2, $logger->warnings);
     }
 
+    public function testReadableHoursReportNoHourNotRead(): void
+    {
+        $budget = $this->budget();
+        $budget->recordLimitedResponse(420, '/status/');
+
+        $snapshot = $budget->snapshot();
+
+        $this->assertSame(0, $snapshot['hoursNotRead']);
+        $this->assertSame(1, $snapshot['limited420']);
+    }
+
+    public function testUnreadableHourIsUnknownInsteadOfZeroAndTheOtherHoursAreKept(): void
+    {
+        $budget = $this->budget();
+        $budget->recordLimitedResponse(420, '/status/');
+        $this->clock->sleep(3600);
+        $pool = $this->poolFailingOnHour('2026111110');
+        $partial = new EsiErrorBudget($pool, clock: $this->clock);
+
+        $snapshot = $partial->snapshot();
+
+        $this->assertSame(1, $snapshot['hoursNotRead']);
+        $this->assertSame(0, $snapshot['limited420']);
+        $this->assertSame(0, $snapshot['limited429']);
+        $unreadable = $snapshot['hourly'][self::HOURS_IN_WINDOW - 2];
+        $this->assertSame('2026-11-11T10:00:00+00:00', $unreadable['hour']);
+        $this->assertNull($unreadable['limited420']);
+        $this->assertNull($unreadable['limited429']);
+        $this->assertSame(0, $snapshot['hourly'][self::HOURS_IN_WINDOW - 1]['limited420']);
+    }
+
+    public function testReadableHoursStillCountWhenAnotherHourIsUnreadable(): void
+    {
+        $budget = $this->budget();
+        $budget->recordLimitedResponse(429, '/status/');
+        $this->clock->sleep(3600);
+        $budget->recordLimitedResponse(420, '/universe/types/34/');
+        $partial = new EsiErrorBudget($this->poolFailingOnHour('2026111110'), clock: $this->clock);
+
+        $snapshot = $partial->snapshot();
+
+        $this->assertSame(1, $snapshot['hoursNotRead']);
+        $this->assertSame(1, $snapshot['limited420']);
+        $this->assertSame(0, $snapshot['limited429']);
+        $this->assertSame('/universe/types/{id}/', $snapshot['byFamily'][0]['family']);
+    }
+
+    public function testEveryHourUnreadableGivesNullTotals(): void
+    {
+        $pool = $this->createStub(CacheItemPoolInterface::class);
+        $pool->method('getItem')->willThrowException(new \RuntimeException('redis down'));
+        $budget = new EsiErrorBudget($pool, clock: $this->clock);
+
+        $snapshot = $budget->snapshot();
+
+        $this->assertSame(self::HOURS_IN_WINDOW, $snapshot['hoursNotRead']);
+        $this->assertNull($snapshot['limited420']);
+        $this->assertNull($snapshot['limited429']);
+        $this->assertSame([], $snapshot['byFamily']);
+        $this->assertNull($snapshot['hourly'][0]['limited420']);
+        $this->assertSame('unknown', $snapshot['level']);
+    }
+
+    private function poolFailingOnHour(string $hourKeySuffix): CacheItemPoolInterface
+    {
+        $pool = $this->createStub(CacheItemPoolInterface::class);
+        $pool->method('getItem')->willReturnCallback(
+            fn (string $key) => $key === 'esi_limited_' . $hourKeySuffix
+                ? throw new \RuntimeException('redis down')
+                : $this->pool->getItem($key),
+        );
+
+        return $pool;
+    }
+
     private function budget(): EsiErrorBudget
     {
         return new EsiErrorBudget($this->pool, clock: $this->clock);

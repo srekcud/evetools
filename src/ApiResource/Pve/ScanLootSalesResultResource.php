@@ -22,4 +22,9 @@ class ScanLootSalesResultResource
 
     /** @var list<CorporationProjectErrorResource> */
     public array $corporationProjectErrors = [];
+
+    /** @var list<ScanReadFailureResource> */
+    public array $readFailures = [];
+
+    public bool $rateLimited = false;
 }

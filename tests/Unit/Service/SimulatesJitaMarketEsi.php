@@ -8,6 +8,7 @@ use App\Constant\EveConstants;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\Service\JitaMarketService;
+use App\Tests\Unit\Support\BuildsJitaMarketService;
 use Doctrine\DBAL\Connection;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\NullLogger;
@@ -16,6 +17,8 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 
 trait SimulatesJitaMarketEsi
 {
+    use BuildsJitaMarketService;
+
     private const string SIMULATED_ESI_BASE_URL = 'https://esi.test/latest';
     private const int PERIMETER_STATION_ID = 60011866;
     private const int SEEDED_MORPHITE = 11399;
@@ -53,12 +56,7 @@ trait SimulatesJitaMarketEsi
             new NullLogger(),
         );
 
-        return new JitaMarketService(
-            esiClient: $esiClient,
-            cache: $marketCache,
-            connection: $connection,
-            logger: new NullLogger(),
-        );
+        return $this->buildJitaMarketService($esiClient, $marketCache, $connection);
     }
 
     private function seedMainJitaOrderBooks(CacheItemPoolInterface $marketCache): void

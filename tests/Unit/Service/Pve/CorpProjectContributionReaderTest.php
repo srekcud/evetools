@@ -204,7 +204,8 @@ final class CorpProjectContributionReaderTest extends TestCase
         $this->assertSame(1, $reading->scannedProjects);
     }
 
-    public function testProjectWithoutDeliveredItemGivesAContributionOfNoType(): void
+    #[Group('issue-1966')]
+    public function testProjectWithoutDeliveredItemIsSkippedWithAnUnexpectedResponseInsteadOfBeingReadAsTypeZero(): void
     {
         $reading = $this->read(
             [
@@ -218,7 +219,11 @@ final class CorpProjectContributionReaderTest extends TestCase
             [$this->pilotOne()],
         );
 
-        $this->assertSame([[self::PROJECT_NAME, 'Pilot One', 0, 300, 2850.0]], $this->contributionRows($reading));
+        $this->assertSame([], $this->contributionRows($reading));
+        $this->assertSame([
+            [self::CORPORATION_NAME, self::PROJECT_NAME, null, 'unexpected_response', null],
+        ], $this->errorRows($reading));
+        $this->assertSame(1, $reading->scannedProjects);
     }
 
     public function testReaderRefusedOnTheProjectDetailReadsNoContributionOfThatProject(): void
