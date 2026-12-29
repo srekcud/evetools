@@ -282,6 +282,17 @@ final class EsiClientRateLimitTest extends TestCase
         }
     }
 
+    public function testPrefetchWaitsBeforeLaunchingWhenItsSpendWouldEmptyTheGroupBudget(): void
+    {
+        $this->seedBucket(self::PRICES_ENDPOINT, EsiRateLimitBudget::PUBLIC_SCOPE, 'prices', '150/15m', '3');
+        $esiClient = $this->esiClient([$this->response()]);
+
+        $esiClient->prefetch([new EsiBatchRequest(self::PRICES_ENDPOINT, null)]);
+
+        $this->assertCount(1, $this->requests);
+        $this->assertGreaterThan(0.0, $this->requests[0]['at']);
+    }
+
     public function testBatchWithinTheGroupBudgetIsLaunchedWithoutWaiting(): void
     {
         $this->seedBucket(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 'assets', '150/15m', '100');

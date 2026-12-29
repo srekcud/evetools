@@ -169,6 +169,36 @@ class EsiErrorBudgetTest extends TestCase
         $this->assertSame('2026-11-10T12:00:00+00:00', $hourly[0]->hour);
     }
 
+    public function testTheCountsOfOneFamilyAreSummedAcrossTheHours(): void
+    {
+        $budget = $this->budget();
+        $budget->recordLimitedResponse(420, '/status/');
+        $this->clock->sleep(3600);
+        $budget->recordLimitedResponse(420, '/status/');
+        $budget->recordLimitedResponse(429, '/status/');
+
+        $families = $budget->snapshot()->byFamily;
+
+        $this->assertEquals([new EsiErrorBudgetFamilyCount('/status/', 2, 1)], $families);
+    }
+
+    public function testFamiliesAreSortedByTheirTotalOfLimitedResponses(): void
+    {
+        $budget = $this->budget();
+        $budget->recordLimitedResponse(420, '/characters/1/skills/');
+        $budget->recordLimitedResponse(420, '/characters/1/skills/');
+        $budget->recordLimitedResponse(420, '/characters/1/skills/');
+        $budget->recordLimitedResponse(420, '/universe/types/34/');
+        $budget->recordLimitedResponse(429, '/universe/types/34/');
+        $budget->recordLimitedResponse(429, '/universe/types/34/');
+        $budget->recordLimitedResponse(429, '/universe/types/34/');
+        $budget->recordLimitedResponse(429, '/universe/types/34/');
+
+        $families = $budget->snapshot()->byFamily;
+
+        $this->assertSame(['/universe/types/{id}/', '/characters/{id}/skills/'], array_map(static fn (EsiErrorBudgetFamilyCount $family): string => $family->family, $families));
+    }
+
     public function testResponseLimitedTwentyThreeHoursAgoIsStillCounted(): void
     {
         $budget = $this->budget();
@@ -294,7 +324,6 @@ class EsiErrorBudgetTest extends TestCase
     }
 
     /**
-     * @param array{hour: string, limited420: int, limited429: int} $hour
      * @return array{limited420: int, limited429: int}
      */
     private function countsOf(EsiErrorBudgetHourCount $hour): array
