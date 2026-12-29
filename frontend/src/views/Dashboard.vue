@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { apiRequest } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 import { useSyncStore } from '@/stores/sync'
+import { useKeptAnswer } from '@/composables/useKeptAnswer'
 import { useNotificationFeed } from '@/composables/useNotificationFeed'
 import { useTodoItems, type TodoItem, type TodoLevel } from '@/composables/useTodoItems'
 import MainLayout from '@/layouts/MainLayout.vue'
@@ -36,15 +37,40 @@ const isAddingCharacter = ref(false)
 const walletLoadFailed = ref(false)
 const addCharacterFailed = ref(false)
 
+const WALLETS_ENDPOINT = '/me/wallets'
+const NET_WORTH_ENDPOINT = '/me/net-worth'
+
+type WalletsAnswer = { totalBalance?: number; incomplete?: boolean; wallets?: { balance: number | null }[] }
+
+const keptWallets = useKeptAnswer<WalletsAnswer>(
+  answer => {
+    totalBalance.value = answer.totalBalance ?? null
+    unknownBalanceCount.value = answer.incomplete
+      ? (answer.wallets ?? []).filter((wallet) => wallet.balance === null).length
+      : 0
+  },
+  () => {
+    totalBalance.value = null
+    unknownBalanceCount.value = 0
+  },
+)
+
+const keptNetWorth = useKeptAnswer<NetWorthFigures>(
+  answer => {
+    netWorth.value = answer
+  },
+  () => {
+    netWorth.value = null
+  },
+)
+
+const isRefreshingKeptData = computed(() => keptWallets.isShowingKept.value || keptNetWorth.isShowingKept.value)
+
 async function fetchWallets() {
-  isLoadingWallet.value = true
+  isLoadingWallet.value = !keptWallets.isShowingKept.value
   walletLoadFailed.value = false
   try {
-    const data = await apiRequest<{ totalBalance?: number; incomplete?: boolean; wallets?: { balance: number | null }[] }>('/me/wallets')
-    totalBalance.value = data.totalBalance ?? null
-    unknownBalanceCount.value = data.incomplete
-      ? (data.wallets ?? []).filter((wallet) => wallet.balance === null).length
-      : 0
+    await keptWallets.reread(WALLETS_ENDPOINT)
   } catch (e) {
     walletLoadFailed.value = true
     console.error('Failed to fetch wallets:', e)
@@ -54,10 +80,10 @@ async function fetchWallets() {
 }
 
 async function fetchNetWorth() {
-  isLoadingNetWorth.value = true
+  isLoadingNetWorth.value = !keptNetWorth.isShowingKept.value
   netWorthLoadFailed.value = false
   try {
-    netWorth.value = await apiRequest<NetWorthFigures>('/me/net-worth')
+    await keptNetWorth.reread(NET_WORTH_ENDPOINT)
   } catch (e) {
     netWorth.value = null
     netWorthLoadFailed.value = true
@@ -120,6 +146,8 @@ function getLevelDot(level: string): string {
 }
 
 onMounted(() => {
+  keptWallets.showKept(WALLETS_ENDPOINT)
+  keptNetWorth.showKept(NET_WORTH_ENDPOINT)
   fetchWallets()
   fetchNetWorth()
 })
@@ -128,6 +156,7 @@ onMounted(() => {
 <template>
   <MainLayout>
     <div class="space-y-6">
+    <p v-if="isRefreshingKeptData" data-testid="dashboard-refreshing" role="status" class="text-xs text-cyan-300">{{ t('dashboard.refreshing') }}</p>
     <section data-testid="dashboard-todo" class="relative bg-slate-900 rounded-2xl p-5 border border-slate-800" :class="{ 'hud-updated': todoUpdated }">
       <h3 class="text-sm font-semibold text-slate-200 uppercase tracking-wider mb-3">{{ t('dashboard.todo.title') }}</h3>
       <ul v-if="todoItems.length > 0" class="space-y-2">

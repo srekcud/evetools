@@ -362,6 +362,7 @@
     "netWorthLoadError": "The net worth could not be loaded",
     "walletLoadError": "The wallet could not be loaded",
     "addCharacterError": "The character could not be added",
+    "refreshing": "Updating…",
     "kpi": {
       "characters": "Characters",
       "linkedAccounts": "linked accounts",
@@ -1112,6 +1113,7 @@
       }
     },
     "loadingColonies": "Loading colonies...",
+    "refreshing": "Updating…",
     "noColonies": "No PI colonies",
     "noColoniesDescription": "No colonies detected. Click \"Sync\" to load your PI data from ESI, or verify your characters have the Planetary Interaction scope.",
     "kpi": {
@@ -7935,6 +7937,7 @@
     },
     "pve": {
       "title": "PVE revenue",
+      "refreshing": "Updating…",
       "columns": {
         "bounties": "Bounties",
         "ess": "ESS",

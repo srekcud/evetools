@@ -70,11 +70,15 @@ function load(): Promise<void> {
 }
 
 watch(() => [props.days, props.refreshToken], load)
-onMounted(load)
+onMounted(() => {
+  pveStore.showKeptGrid(props.days)
+  void load()
+})
 </script>
 
 <template>
   <div class="space-y-6">
+    <p v-if="pveStore.isShowingKept" data-testid="pve-revenue-refreshing" role="status" class="text-xs text-cyan-300">{{ t('revenue.pve.refreshing') }}</p>
     <RevenueLineGrid v-if="pveStore.grid && netSeries && period" :title="t('revenue.pve.title')" row-label="PVE" :columns="columns" :net="netSeries" :period="period" contributor-unit="characters" />
     <ErrorBanner v-else-if="pveStore.error" :message="pveStore.error" dismissible @dismiss="pveStore.clearError()" />
     <LoadingSpinner v-else />
