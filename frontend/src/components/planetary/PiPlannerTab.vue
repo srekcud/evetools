@@ -3,7 +3,7 @@ import { onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePlanetaryPlannerStore } from '@/stores/planetaryPlanner'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import PiPlannerFactoryGap from '@/components/planetary/PiPlannerFactoryGap.vue'
 import PiPlannerPlanets from '@/components/planetary/PiPlannerPlanets.vue'
 import PiPlannerProductions from '@/components/planetary/PiPlannerProductions.vue'
@@ -31,8 +31,8 @@ onMounted(() => {
 
     <ErrorBanner v-if="store.error" :message="store.error" dismissible @dismiss="store.clearError()" />
 
-    <div v-if="store.isLoading && store.catalog === null" class="flex justify-center py-12">
-      <LoadingSpinner size="lg" class="text-cyan-500" />
+    <div v-if="store.isLoading && store.catalog === null" class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+      <SkeletonRows :label="t('common.actions.loading')" :lead="false" />
     </div>
 
     <template v-else-if="store.catalog !== null">
