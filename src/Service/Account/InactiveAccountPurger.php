@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Account;
 
+use App\Dto\Account\InactiveAccount;
 use App\Entity\User;
 use App\Repository\CharacterRepository;
 use App\Repository\UserRepository;
@@ -34,11 +35,11 @@ class InactiveAccountPurger
         $failedAccounts = 0;
         if (!$dryRun) {
             foreach ($inactiveAccounts as $inactiveAccount) {
-                if ($this->delete($inactiveAccount)) {
-                    ++$deletedAccounts;
-                } else {
-                    ++$failedAccounts;
-                }
+                match ($this->delete($inactiveAccount, $threshold)) {
+                    InactiveAccountDeletionOutcome::Deleted => ++$deletedAccounts,
+                    InactiveAccountDeletionOutcome::Failed => ++$failedAccounts,
+                    InactiveAccountDeletionOutcome::Skipped => null,
+                };
             }
         }
 
@@ -59,17 +60,18 @@ class InactiveAccountPurger
         return $report;
     }
 
-    private function delete(InactiveAccount $inactiveAccount): bool
+    private function delete(InactiveAccount $inactiveAccount, \DateTimeImmutable $threshold): InactiveAccountDeletionOutcome
     {
         try {
             $user = $this->userRepository->find($inactiveAccount->userId);
-            if (!$user instanceof User) {
-                throw new \LogicException('The inactive account no longer exists.');
+            if (!$user instanceof User || $this->hasBeenActiveSince($user, $threshold)) {
+                return InactiveAccountDeletionOutcome::Skipped;
             }
 
             $this->accountDeletionService->delete($user);
+            $this->managerRegistry->getManager()->clear();
 
-            return true;
+            return InactiveAccountDeletionOutcome::Deleted;
         } catch (\Throwable $exception) {
             $this->logger->error('Inactive account deletion failed', [
                 'userId' => $inactiveAccount->userId,
@@ -77,7 +79,12 @@ class InactiveAccountPurger
             ]);
             $this->managerRegistry->resetManager();
 
-            return false;
+            return InactiveAccountDeletionOutcome::Failed;
         }
+    }
+
+    private function hasBeenActiveSince(User $user, \DateTimeImmutable $threshold): bool
+    {
+        return ($user->getLastLoginAt() ?? $user->getCreatedAt()) >= $threshold;
     }
 }

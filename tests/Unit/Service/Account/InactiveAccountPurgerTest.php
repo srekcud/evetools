@@ -8,11 +8,12 @@ use App\Entity\User;
 use App\Repository\CharacterRepository;
 use App\Repository\UserRepository;
 use App\Service\Account\AccountDeletionService;
-use App\Service\Account\InactiveAccount;
+use App\Dto\Account\InactiveAccount;
 use App\Service\Account\InactiveAccountPurger;
 use App\Service\Account\OrphanedCorporationDataPurger;
 use App\Service\Demo\DemoCast;
 use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\Persistence\ObjectManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Stub;
@@ -142,11 +143,56 @@ final class InactiveAccountPurgerTest extends TestCase
         $this->purger()->purge(false);
     }
 
+    public function testAnAccountThatLoggedInAgainAfterTheListWasBuiltIsNotDeleted(): void
+    {
+        $this->inactiveAccounts(self::FIRST_USER_ID, self::SECOND_USER_ID);
+        $this->usersById[self::SECOND_USER_ID]->setLastLoginAt(new \DateTimeImmutable('-1 day'));
+        $deleted = [];
+        $this->accountDeletionService->method('delete')->willReturnCallback(function (User $user) use (&$deleted): void {
+            $deleted[] = $user;
+        });
+        $this->corporationDataPurger->method('purge')->willReturn([]);
+
+        $report = $this->purger()->purge(false);
+
+        self::assertSame([$this->usersById[self::FIRST_USER_ID]], $deleted);
+        self::assertSame(1, $report->deletedAccounts);
+        self::assertSame(0, $report->failedAccounts);
+    }
+
+    public function testAnAccountDeletedByAnotherProcessIsSkippedWithoutBeingCountedAsFailed(): void
+    {
+        $this->inactiveAccounts(self::FIRST_USER_ID);
+        unset($this->usersById[self::FIRST_USER_ID]);
+        $accountDeletionService = $this->createMock(AccountDeletionService::class);
+        $accountDeletionService->expects(self::never())->method('delete');
+        $this->accountDeletionService = $accountDeletionService;
+        $this->corporationDataPurger->method('purge')->willReturn([]);
+
+        $report = $this->purger()->purge(false);
+
+        self::assertSame(0, $report->deletedAccounts);
+        self::assertSame(0, $report->failedAccounts);
+    }
+
+    public function testTheEntityManagerIsClearedAfterEachDeletedAccount(): void
+    {
+        $this->inactiveAccounts(self::FIRST_USER_ID, self::SECOND_USER_ID);
+        $this->corporationDataPurger->method('purge')->willReturn([]);
+        $objectManager = $this->createMock(ObjectManager::class);
+        $objectManager->expects(self::exactly(2))->method('clear');
+        $managerRegistry = $this->createStub(ManagerRegistry::class);
+        $managerRegistry->method('getManager')->willReturn($objectManager);
+        $this->managerRegistry = $managerRegistry;
+
+        $this->purger()->purge(false);
+    }
+
     private function inactiveAccounts(string ...$userIds): void
     {
         $accounts = [];
         foreach ($userIds as $userId) {
-            $user = new User();
+            $user = (new User())->setLastLoginAt(new \DateTimeImmutable('-8 months'));
             $idProperty = new \ReflectionProperty(User::class, 'id');
             $idProperty->setValue($user, Uuid::fromString($userId));
             $this->usersById[$userId] = $user;

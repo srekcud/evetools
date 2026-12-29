@@ -7,7 +7,7 @@ namespace App\Repository;
 use App\Entity\Character;
 use App\Entity\User;
 use App\Enum\AuthStatus;
-use App\Service\Account\InactiveAccount;
+use App\Dto\Account\InactiveAccount;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
