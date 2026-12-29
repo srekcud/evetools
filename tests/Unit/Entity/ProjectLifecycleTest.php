@@ -101,12 +101,15 @@ final class ProjectLifecycleTest extends TestCase
         self::assertSame($completedAt, $lifecycle->getCompletedAt());
     }
 
-    public function testAPersonalUseProjectInProgressMayStillStartSelling(): void
+    public function testAPersonalUseProjectInProgressCannotStartSelling(): void
     {
-        $lifecycle = ProjectLifecycle::draft()->start()->moveTo(ProjectStatus::Selling, true, new \DateTimeImmutable('2026-11-22T09:30:00+00:00'));
+        $inProgress = ProjectLifecycle::draft()->start();
 
-        self::assertSame(ProjectStatus::Selling, $lifecycle->getStatus());
-        self::assertNull($lifecycle->getCompletedAt());
+        $refusal = $this->refusalOf(static fn (): ProjectLifecycle => $inProgress->moveTo(ProjectStatus::Selling, true, new \DateTimeImmutable('2026-11-22T09:30:00+00:00')));
+
+        self::assertInstanceOf(\DomainException::class, $refusal);
+        self::assertSame('Cannot transition from "in_progress" to "selling"', $refusal->getMessage());
+        self::assertSame(ProjectStatus::InProgress, $inProgress->getStatus());
     }
 
     /** @return iterable<string, array{ProjectStatus, ProjectStatus, bool}> */
@@ -116,7 +119,6 @@ final class ProjectLifecycleTest extends TestCase
         yield 'draft to in progress' => [ProjectStatus::Draft, ProjectStatus::InProgress, false];
         yield 'published to in progress' => [ProjectStatus::Published, ProjectStatus::InProgress, false];
         yield 'in progress to selling' => [ProjectStatus::InProgress, ProjectStatus::Selling, false];
-        yield 'in progress to selling with personal use' => [ProjectStatus::InProgress, ProjectStatus::Selling, true];
         yield 'selling to completed' => [ProjectStatus::Selling, ProjectStatus::Completed, false];
         yield 'selling to completed with personal use' => [ProjectStatus::Selling, ProjectStatus::Completed, true];
         yield 'in progress to completed with personal use' => [ProjectStatus::InProgress, ProjectStatus::Completed, true];
@@ -154,6 +156,7 @@ final class ProjectLifecycleTest extends TestCase
         yield 'published to completed with personal use' => [ProjectStatus::Published, ProjectStatus::Completed, true];
         yield 'draft to selling with personal use' => [ProjectStatus::Draft, ProjectStatus::Selling, true];
         yield 'selling to in progress with personal use' => [ProjectStatus::Selling, ProjectStatus::InProgress, true];
+        yield 'in progress to selling with personal use' => [ProjectStatus::InProgress, ProjectStatus::Selling, true];
     }
 
     #[DataProvider('illegalMoves')]

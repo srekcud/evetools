@@ -101,7 +101,7 @@ final class DemoSeedCommandTest extends IntegrationTestCase
     {
         $this->seed();
 
-        $completed = $this->em->getRepository(IndustryProject::class)->findOneBy(['status' => ProjectStatus::Completed]);
+        $completed = $this->em->getRepository(IndustryProject::class)->findOneBy(['lifecycle.status' => ProjectStatus::Completed]);
         $distribution = self::getContainer()->get(ProjectDistributionService::class)->calculateDistribution($completed ?? self::fail('No completed project.'));
 
         self::assertGreaterThan(0.0, $distribution->totalProjectCost);

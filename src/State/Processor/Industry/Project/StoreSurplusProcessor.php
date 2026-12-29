@@ -7,7 +7,7 @@ namespace App\State\Processor\Industry\Project;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\Project\ProjectSurplusResource;
-use App\Enum\ProjectStatus;
+use App\Entity\ProjectLifecycle;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ProjectAccessChecker;
@@ -50,8 +50,8 @@ final readonly class StoreSurplusProcessor implements ProcessorInterface
             throw new AccessDeniedHttpException('Only the project owner or an admin can store the surplus');
         }
 
-        if (!in_array($project->getStatus(), [ProjectStatus::Selling, ProjectStatus::Completed], true)) {
-            throw new ConflictHttpException('The surplus can be stored once the project is selling or completed');
+        if (!$project->getLifecycle()->canStoreSurplus()) {
+            throw new ConflictHttpException(ProjectLifecycle::SURPLUS_STORING_REFUSAL);
         }
 
         if ([] === $this->surplusBuilder->build($project)->lines) {
@@ -60,11 +60,12 @@ final readonly class StoreSurplusProcessor implements ProcessorInterface
 
         $this->entityManager->wrapInTransaction(function () use ($project, $user): void {
             $this->entityManager->refresh($project, LockMode::PESSIMISTIC_WRITE);
-            if (null !== $project->getSurplusStoredAt()) {
-                throw new ConflictHttpException('The surplus is already stored');
-            }
 
-            $project->markSurplusStored($user, new \DateTimeImmutable());
+            try {
+                $project->markSurplusStored($user, new \DateTimeImmutable());
+            } catch (\DomainException $refusal) {
+                throw new ConflictHttpException($refusal->getMessage(), $refusal);
+            }
         });
 
         $this->mercurePublisher->publishGroupProjectEvent($project->getId()->toRfc4122(), 'surplus_stored', []);
