@@ -2725,7 +2725,7 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
 
         $blueprintCatalog = new SdeBlueprintCatalog($productRepository, $activityRepository, $this->materialRepositoryOnGoldenSde(), $this->blueprintRepositoryOnGoldenSde());
 
-        return new IndustryProjectService(
+        return ProjectServiceFactory::create(
             new ProductionPlanning(
                 $blueprintCatalog,
                 InMemorySystemCostIndices::none(),

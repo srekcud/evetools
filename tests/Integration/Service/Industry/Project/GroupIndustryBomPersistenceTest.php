@@ -33,6 +33,7 @@ use App\Service\Industry\InventionService;
 use App\Service\JitaMarketService;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tests\Integration\RecordsSqlQueries;
+use App\Tests\Unit\Service\Industry\Project\ProjectServiceFactory;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -87,7 +88,7 @@ final class GroupIndustryBomPersistenceTest extends IntegrationTestCase
             ),
         );
 
-        $this->service = new IndustryProjectService(
+        $this->service = ProjectServiceFactory::create(
             self::getContainer()->get(ProductionPlanning::class),
             self::getContainer()->get(UserProductionStructures::class),
             $jitaMarketService,

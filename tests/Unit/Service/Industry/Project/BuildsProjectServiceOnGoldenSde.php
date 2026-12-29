@@ -126,7 +126,7 @@ trait BuildsProjectServiceOnGoldenSde
 
         $this->blueprintCatalog = $blueprintCatalog = new SdeBlueprintCatalog($productRepository, $activityRepository, $this->materialRepositoryOnGoldenSde(), $this->blueprintRepositoryOnGoldenSde());
 
-        $this->projectService = new IndustryProjectService(
+        $this->projectService = ProjectServiceFactory::create(
             new ProductionPlanning(
                 $blueprintCatalog,
                 InMemorySystemCostIndices::none(),

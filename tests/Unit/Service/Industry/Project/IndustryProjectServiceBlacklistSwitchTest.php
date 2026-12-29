@@ -306,7 +306,7 @@ final class IndustryProjectServiceBlacklistSwitchTest extends TestCase
 
         $blueprintCatalog = new InMemoryBlueprintCatalog(...$recipes);
 
-        return new IndustryProjectService(
+        return ProjectServiceFactory::create(
             new ProductionPlanning(
                 $blueprintCatalog,
                 InMemorySystemCostIndices::none(),
