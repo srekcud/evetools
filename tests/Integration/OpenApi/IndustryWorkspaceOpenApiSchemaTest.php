@@ -126,7 +126,7 @@ final class IndustryWorkspaceOpenApiSchemaTest extends KernelTestCase
         $collection = $this->schemas()['IndustryCharacterSkill.CharacterSkillCollectionResource']['properties'];
         $failure = $collection['failedCharacters']['items'];
 
-        self::assertSame(['esi', 'manual'], $skill['source']['enum']);
+        self::assertSame(['esi', 'manual', 'none'], $skill['source']['enum']);
         self::assertSame(['characterName', 'reason', 'statusCode'], $failure['required']);
         self::assertSame(['integer', 'null'], $failure['properties']['statusCode']['type']);
         self::assertSame('integer', $failure['properties']['corporationId']['type']);

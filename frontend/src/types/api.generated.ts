@@ -10172,7 +10172,7 @@ export type components = {
             /** @default 0 */
             reactions: number;
             /** @enum {string} */
-            source: "esi" | "manual";
+            source: "esi" | "manual" | "none";
         };
         /** @description Industry character skills */
         "IndustryCharacterSkill.CharacterSkillCollectionResource": {
@@ -10214,7 +10214,7 @@ export type components = {
             /** @default 0 */
             reactions: number;
             /** @enum {string} */
-            source: "esi" | "manual";
+            source: "esi" | "manual" | "none";
         };
         /** @description Industry character skills */
         "IndustryCharacterSkill.UpdateCharacterSkillInput.jsonMergePatch": {

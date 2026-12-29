@@ -6,7 +6,7 @@ namespace App\ApiResource\Industry;
 
 final class CharacterSkillSchema
 {
-    public const array SOURCE = ['type' => 'string', 'enum' => ['esi', 'manual']];
+    public const array SOURCE = ['type' => 'string', 'enum' => ['esi', 'manual', 'none']];
 
     public const array SYNC_FAILURE = [
         'type' => 'object',

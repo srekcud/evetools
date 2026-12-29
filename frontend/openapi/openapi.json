@@ -51546,7 +51546,8 @@
                         "type": "string",
                         "enum": [
                             "esi",
-                            "manual"
+                            "manual",
+                            "none"
                         ]
                     },
                     "lastSyncAt": {
@@ -51755,7 +51756,8 @@
                                 "type": "string",
                                 "enum": [
                                     "esi",
-                                    "manual"
+                                    "manual",
+                                    "none"
                                 ]
                             },
                             "lastSyncAt": {
