@@ -4,7 +4,7 @@ Mode nuit : spec validée en autonomie, questions tranchées sur la recommandati
 
 ## Contexte
 
-`IndustryProject` a 98 méthodes publiques dont une majorité d'accesseurs. Des champs liés (vente, réglages de production, calcul du plan) sont des colonnes plates modifiées de l'extérieur par `UpdateProjectProcessor`, `IndustryProjectService::createProject`, `CreateProjectTemplateProcessor`, `ProjectWorkStationChoices`, `ComputeProjectPlanHandler`. Les invariants vivent dans ces appelants (ex. `ProjectFees` côté entrée API) et le retour arrière après un échec de `buildBom` se fait en rappelant deux setters avec les valeurs précédentes.
+`IndustryProject` a 98 méthodes publiques dont une majorité d'accesseurs. Des champs liés (vente, réglages de production, calcul du plan) sont des colonnes plates modifiées de l'extérieur par `UpdateProjectProcessor`, `IndustryProjectService::createProject`, `ProjectWorkStationChoices`, `ComputeProjectPlanHandler`. Les invariants vivent dans ces appelants (ex. `ProjectFees` côté entrée API) et le retour arrière après un échec de `buildBom` se fait en rappelant deux setters avec les valeurs précédentes.
 
 ## Périmètre du lot (trois concepts)
 
@@ -20,46 +20,46 @@ Chaque concept devient un embeddable Doctrine **immuable**, avec `columnPrefix: 
 
 ## Règles
 
-1. **Immuabilité** : un embeddable n'a aucun setter. Chaque changement renvoie une nouvelle instance (`with…`/`…At`/`…Nowhere`) et l'entité remplace la propriété. Le retour arrière d'un échec devient « garder l'instance précédente et la remettre ».
+1. **Immuabilité par l'API** : un embeddable n'a aucun setter, classe `final`, constructeur privé, propriétés non `readonly` (Doctrine `refresh()` réécrit l'embeddable ; `readonly` lèverait une `LogicException`). Chaque changement renvoie une nouvelle instance et l'entité remplace la propriété. Le retour arrière d'un échec devient « garder l'instance précédente et la remettre ». Ne jamais garder un VO à travers un `refresh()`.
 2. **Réglages de vente**
-   - R2a. Courtage et taxe de vente : chacun `null` (hérite du profil du vendeur) ou dans `[0, 100]`. Hors bornes : `InvalidArgumentException`.
-   - R2b. Courtage et taxe de vente tous deux renseignés : somme au plus `100` (règle de `ProjectFees`, reprise dans le VO ; `ProjectFees::MAXIMUM_PERCENT` reste la constante de référence, l'entrée API garde son message de validation).
-   - R2c. La structure de vente est un couple : `id` et `name` renseignés ensemble, ou tous deux `null` (`sellingNowhere()`). Un `name` sans `id`, ou l'inverse, est refusé.
+   - R2a. Courtage et taxe de vente : chacun `null` (hérite du profil du vendeur) ou fini dans `[0, 100]`. Hors bornes : `InvalidArgumentException`.
+   - R2b. Les deux changent ensemble par `withFees(?float $brokerFeePercent, ?float $salesTaxPercent)` (un 10/80 vers 80/10 est valide) ; tous deux renseignés : somme au plus `100`. La constante `MAXIMUM_PERCENT` vit dans `ProjectSaleSettings` (deptrac interdit `Entity` vers `ApiResource`) et `ProjectFees::MAXIMUM_PERCENT` la référence ; l'entrée API garde son message de validation.
+   - R2c. Structure de vente : `sellingAt(int $id, string $name)` avec `id > 0` (le nom, même vide, est un affichage) ; `sellingNowhere()` met `id` et `name` à `null`. Pas d'état « nom sans id ».
 3. **Réglages de production**
-   - R3a. `minimumOutsideSaving` : fini et `>= 0`, sinon `InvalidArgumentException`. Défaut `IndustryProject::DEFAULT_MINIMUM_OUTSIDE_SAVING` (constante inchangée).
-   - R3b. `blacklistGroupIds` et `blacklistTypeIds` : entiers `> 0`, sans doublon, ordre d'entrée conservé, réindexés (`array_values`). Un id `<= 0` est refusé.
-   - R3c. `workStations` : un tableau vide est stocké `null` et relu `[]` (comportement actuel de `setWorkStations`).
-   - R3d. `producerCharacterIds` : `null` (tous les personnages du propriétaire) ou liste d'entiers `> 0` sans doublon ; une liste vide est refusée (aucun producteur rendrait le plan impossible), le `null` seul veut dire « tous ».
-   - R3e. `lineRentalRatesOverride` : `null` ou carte `string => int >= 0`.
-4. **Calcul du plan** : machine à trois états `Ready` (défaut) → `Computing` → `Ready` ou `Failed`. `requestPlanComputation` fusionne `workStations`/`markets` sur le calcul en attente (`array_replace`) et garde `blacklistTypeIds` précédent si `null` ; `markReady` vide l'erreur et l'attente ; `failPlanComputation` garde l'erreur et vide l'attente ; `isAwaitingPlanComputation($requestId)` n'est vrai que si l'état est `Computing` avec cet identifiant. Comportement identique à l'actuel, déplacé dans le VO.
-5. **API de l'entité** : les getters publics existants (`getBrokerFeePercent`, `getWorkStations`, `getPlanStatus`…) restent, ils délèguent à l'embeddable : sérialiseurs, DQL de lecture et templates ne changent pas. Les setters des champs repris sont supprimés et remplacés par des méthodes d'intention : `changeSaleSettings(ProjectSaleSettings)`, `changeProductionSettings(ProjectProductionSettings)`, `getSaleSettings()`, `getProductionSettings()` ; les méthodes `requestPlanComputation`, `markPlanReady`, `failPlanComputation` gardent leur signature.
-6. **Valeurs par défaut** : un projet neuf a `ProjectSaleSettings::unset()` (tout `null`) et `ProjectProductionSettings::defaults()` (voir Exemples). Un projet hydraté depuis une ligne existante donne les mêmes valeurs qu'avant.
-
+   - R3a. `minimumOutsideSaving` : fini et `>= 0`, sinon `InvalidArgumentException`. Défaut `IndustryProject::DEFAULT_MINIMUM_OUTSIDE_SAVING` (constante inchangée sur l'entité).
+   - R3b. `blacklistGroupIds` et `blacklistTypeIds` : dédoublonnés, ordre d'entrée conservé, réindexés (`array_values`), **sans refus d'id** (les réglages du joueur peuvent contenir `0`, un refus bloquerait la création).
+   - R3c. `workStations` : un tableau vide est stocké `null` et relu `[]` (comportement actuel).
+   - R3d. `producerCharacterIds` : `null` (tous les personnages du propriétaire) ou liste non vide d'entiers `> 0` sans doublon ; `[]` est refusé (l'entrée API l'arrête déjà).
+   - R3e. `lineRentalRatesOverride` : `null` ou carte `string => int|float`, valeurs finies `>= 0` (l'écran accepte les décimales).
+4. **Calcul du plan** : machine `Ready` (défaut) → `Computing` → `Ready` ou `Failed`. `requestedWith(requestId, workStations, blacklistTypeIds, markets)` fusionne `workStations`/`markets` sur l'attente (`array_replace`) et garde le `blacklistTypeIds` précédent si `null` ; `ready()` vide erreur et attente ; `failed($error)` garde l'erreur et vide l'attente ; `isAwaiting($requestId)` n'est vrai que si `Computing` avec cet identifiant. Comportement identique à l'actuel, déplacé dans le VO.
+5. **API de l'entité** : les getters publics existants (`getBrokerFeePercent`, `getWorkStations`, `getPlanStatus`…) restent et délèguent à l'embeddable. Les setters des champs repris sont supprimés et remplacés par `getSaleSettings()`, `getProductionSettings()`, `changeSaleSettings(ProjectSaleSettings): static`, `changeProductionSettings(ProjectProductionSettings): static` ; `requestPlanComputation`, `markPlanReady`, `failPlanComputation` gardent leur signature.
+6. **Valeurs par défaut** : projet neuf = `ProjectSaleSettings::unset()`, `ProjectProductionSettings::defaults()`, `ProjectPlanComputation::ready()`. Un projet hydraté depuis une ligne existante (même tout-`NULL`) donne les mêmes valeurs qu'avant.
 ## Exemples chiffrés
 
 | Entrée | Sortie |
 |---|---|
 | `ProjectSaleSettings::unset()` | courtage `null`, taxe `null`, structure `null`/`null` |
-| `->withBrokerFee(3.0)->withSalesTax(4.5)` | `3.0` / `4.5` |
-| `->withBrokerFee(100.1)` | `InvalidArgumentException` |
-| `->withBrokerFee(60.0)->withSalesTax(40.1)` | `InvalidArgumentException` (somme 100,1) |
-| `->withBrokerFee(60.0)->withSalesTax(40.0)` | accepté (somme 100) |
-| `->sellingAt(60003760, 'Jita IV')` puis `->sellingNowhere()` | id/name `null` après le second appel |
-| `->sellingAt(0, 'x')` ou `->sellingAt(60003760, '')` | `InvalidArgumentException` |
-| `defaults()->withBlacklistTypeIds([34, 34, 35])` | `[34, 35]` |
-| `defaults()->withBlacklistGroupIds([5, -1])` | `InvalidArgumentException` |
-| `defaults()->withMinimumOutsideSaving(-0.01)` / `NAN` | `InvalidArgumentException` |
-| `defaults()->withWorkStations([])` | `getWorkStations() === []`, colonne stockée `null` |
-| `defaults()->withProducerCharacterIds([])` | `InvalidArgumentException` ; `null` accepté |
-| Plan : `requestPlanComputation('a', ['mfg' => 'S1'], [34], [])` puis `('b', ['react' => 'S2'], null, [])` | état `Computing`, attente `b`, stations `['mfg' => 'S1', 'react' => 'S2']`, `blacklistTypeIds` `[34]` |
-| Plan : `failPlanComputation('boom')` | `Failed`, erreur `boom`, plus d'attente |
+| `withFees(3.0, 4.5)` | `3.0` / `4.5` ; `withFees(0.0, 100.0)` et `withFees(null, 100.0)` acceptés |
+| `withFees(100.1, null)`, `withFees(-0.01, 1.0)`, `withFees(NAN, null)` | `InvalidArgumentException` |
+| `withFees(60.0, 40.1)` | `InvalidArgumentException` (somme 100,1) ; `withFees(60.0, 40.0)` accepté |
+| `withFees(10.0, 80.0)` puis `withFees(80.0, 10.0)` | accepté, `80.0` / `10.0` |
+| `sellingAt(60003760, 'Jita IV')` puis `sellingNowhere()` | id/name `null` après le second appel ; `sellingAt(60003760, '')` accepté ; `sellingAt(0, 'x')` refusé |
+| `defaults()->withBlacklistTypeIds([34, 34, 35, 0])` | `[34, 35, 0]` |
+| `defaults()->withMinimumOutsideSaving(-0.01)` / `NAN` / `INF` | `InvalidArgumentException` |
+| `defaults()->withWorkStations([])` | `getWorkStations() === []` |
+| `defaults()->withProducerCharacterIds([])` | `InvalidArgumentException` ; `null` accepté ; `[7, 7]` refusé ; `[0]` refusé |
+| `defaults()->withLineRentalRatesOverride(['mfg' => 1.5])` | accepté ; `['mfg' => -1]` refusé |
+| `ready()->requestedWith('a', ['mfg' => 'S1'], [34], [])->requestedWith('b', ['react' => 'S2'], null, [])` | `Computing`, `isAwaiting('b')` vrai, `isAwaiting('a')` faux, stations `['mfg' => 'S1', 'react' => 'S2']`, `blacklistTypeIds` `[34]` |
+| `…->failed('boom')` | `Failed`, erreur `boom`, plus d'attente |
+| PATCH des frais de 10/80 vers 80/10 sur un projet | accepté (test du processor) |
 
 ## Cas limites
 
 - Un projet existant en base dont tous les champs de vente sont `NULL` doit s'hydrater en `ProjectSaleSettings` non nul (vérifié par un test d'intégration : persister, vider l'identity map, relire).
 - Un projet existant avec `blacklist_type_ids` en doublon (donnée ancienne) s'hydrate sans exception : l'hydratation ne passe pas par les gardes (les gardes s'appliquent aux `with…`).
 - Le retour arrière de `changeTheStructurePolicy` et `changeTheBlacklists` (échec de `buildBom`) remet l'instance précédente ; aucune valeur intermédiaire n'est visible après l'exception.
-- La copie projet → modèle (`CreateProjectTemplateProcessor`) lit les getters, comportement inchangé.
+- `ComputeProjectPlanHandler` relit les réglages de production après `apply()` avant d'y changer la liste noire (sinon les stations seraient perdues).
+- `CreateProjectTemplateProcessor` écrit sur `IndustryProjectTemplate` : non concerné.
 
 ## Accès et fraîcheur
 
@@ -78,7 +78,8 @@ Les tests qui appellent un setter supprimé (`setBrokerFeePercent`, `setSalesTax
 - D1. Embeddables immuables à `columnPrefix: false` plutôt que colonnes préfixées : respecte « la migration garde les données » sans migration.
 - D2. Trois concepts seulement (vente, production, calcul du plan) pour une PR relisable ; le reste est noté sur l'issue, pas de `Closes`.
 - D3. Les getters existants sont conservés (appelés plus de 100 fois) ; seuls les setters des champs repris disparaissent.
-- D4. R3d (liste vide de producteurs refusée) est une règle nouvelle : à confirmer si un appelant envoie `[]` aujourd'hui (le test d'architecture le vérifie ; sinon la règle est retirée de la spec).
+- D4. Gardes vérifiées sur les appelants (note de câblage `.claude/tasks/1934-wiring.md`) : R2a, R2b, R3a, R3d gardées (déjà imposées par la validation d'entrée) ; R2c, R3b, R3e assouplies (réglages du joueur ou écran produisent des valeurs que l'entrée API laisse passer).
+- D5. `withFees` unique plutôt que deux `with…` : la règle de somme rendrait deux appels dépendants de l'ordre.
 
 ## Termes du glossaire ajoutés
 
