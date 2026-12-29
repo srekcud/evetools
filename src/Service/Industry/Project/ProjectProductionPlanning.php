@@ -4,13 +4,34 @@ declare(strict_types=1);
 
 namespace App\Service\Industry\Project;
 
+use App\Entity\IndustryProject;
+use App\Entity\IndustryProjectProduct;
+use App\Entity\User;
+use App\Enum\IndustryActivityType;
 use App\Industry\Application\Decryptors;
+use App\Industry\Application\FavoriteSystems;
+use App\Industry\Application\OwnedBlueprintUse;
+use App\Industry\Application\PlannedProduction;
 use App\Industry\Application\ProductionPlanning;
+use App\Industry\Application\ProductionPlanRequest;
+use App\Industry\Application\ProductionStructure;
+use App\Industry\Application\StructureSelectionPolicy;
 use App\Industry\Application\UserProductionStructures;
+use App\Industry\Domain\BlueprintEfficiency;
+use App\Industry\Domain\Decryptor;
+use App\Industry\Domain\InventionOutcome;
+use App\Industry\Domain\Isk;
+use App\Industry\Domain\MaterialEfficiency;
+use App\Industry\Domain\PlanTarget;
+use App\Industry\Domain\ProductionPlanner;
+use App\Industry\Domain\Quantity;
+use App\Industry\Domain\Runs;
+use App\Industry\Domain\TimeEfficiency;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryUserSettingsRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Service\Industry\Blueprint\OriginalBlueprintFinder;
+use App\Service\Industry\CourierHubSettings;
 use App\Service\Industry\InventionService;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -27,5 +48,288 @@ class ProjectProductionPlanning
         private readonly OriginalBlueprintFinder $originalBlueprintFinder,
         private readonly Decryptors $decryptors,
     ) {
+    }
+
+    public function planOf(IndustryProject $project, User $owner): PlannedProduction
+    {
+        return $this->planWithIntermediateStockOf($project, $owner, []);
+    }
+
+    /**
+     * @param array<int, int> $stockByTypeId
+     */
+    public function planWithIntermediateStockOf(IndustryProject $project, User $owner, array $stockByTypeId): PlannedProduction
+    {
+        $targetTypeIds = array_flip(array_map(static fn (IndustryProjectProduct $item): int => $item->getTypeId(), $project->getItems()->toArray()));
+        $startingStockByTypeId = $this->contributionRepository->findIntermediateStockByTypeId($project);
+        foreach (array_diff_key($stockByTypeId, $targetTypeIds) as $typeId => $quantity) {
+            $startingStockByTypeId[$typeId] = isset($startingStockByTypeId[$typeId]) ? max($startingStockByTypeId[$typeId], $quantity) : $quantity;
+        }
+
+        return $this->plannedProductionOf($project, $owner, $startingStockByTypeId, $this->ownedBlueprintsOf($owner));
+    }
+
+    /**
+     * @param array<int, int>               $stockByTypeId
+     * @param array<int, OwnedBlueprintUse> $ownedBlueprints by product typeId
+     */
+    public function plannedProductionOf(IndustryProject $project, User $owner, array $stockByTypeId, array $ownedBlueprints): PlannedProduction
+    {
+        return $this->plannedProductionWithBlacklistOf(
+            $project,
+            $owner,
+            $stockByTypeId,
+            $ownedBlueprints,
+            array_values($project->getBlacklistTypeIds()),
+        );
+    }
+
+    /**
+     * @param list<int> $boughtTypeIds types bought on top of the imposed purchases of the project groups, replacing the blacklisted types of the project
+     */
+    public function planWithPurchasesOf(IndustryProject $project, User $owner, array $boughtTypeIds): PlannedProduction
+    {
+        return $this->plannedProductionWithBlacklistOf(
+            $project,
+            $owner,
+            $this->contributionRepository->findIntermediateStockByTypeId($project),
+            $this->ownedBlueprintsOf($owner),
+            $boughtTypeIds,
+        );
+    }
+
+    /**
+     * @param array<int, int>               $stockByTypeId
+     * @param array<int, OwnedBlueprintUse> $ownedBlueprints by product typeId
+     * @param list<int>                     $blacklistTypeIds
+     */
+    private function plannedProductionWithBlacklistOf(IndustryProject $project, User $owner, array $stockByTypeId, array $ownedBlueprints, array $blacklistTypeIds): PlannedProduction
+    {
+        $blacklistedTypeIds = $this->resolveBlacklistedTypeIds($project->getBlacklistGroupIds(), $blacklistTypeIds);
+
+        $structures = $this->structuresOf($owner);
+
+        try {
+            return $this->productionPlanning->planWithStructuresOf(new ProductionPlanRequest(
+                $this->targetsOf($project, $stockByTypeId),
+                $structures,
+                $this->favoriteSystemsOf($owner),
+                $blacklistedTypeIds,
+                array_map(static fn (int $stock): Quantity => new Quantity($stock), $stockByTypeId),
+                new StructureSelectionPolicy($project->isAcceptsOutsideFavoriteSystem(), new Isk($project->getMinimumOutsideSaving())),
+                $ownedBlueprints,
+                $this->workStructuresOf($project, $structures),
+                $this->inventedCopyRunsOf($project),
+            ));
+        } catch (\DomainException $e) {
+            throw new \RuntimeException($e->getMessage(), 0, $e);
+        }
+    }
+
+    /**
+     * @return array<int, Runs> by product typeId
+     */
+    private function inventedCopyRunsOf(IndustryProject $project): array
+    {
+        if ($project->isExcludesInvention()) {
+            return [];
+        }
+
+        $declaredRunsByProductTypeId = $project->declaredRunsByProductTypeId();
+        $decryptorTypeIds = $project->inventionDecryptorsByProductTypeId();
+        $sourceTypeIds = $project->inventionSourcesByProductTypeId();
+        $copyRuns = [];
+        foreach ($project->getItems() as $item) {
+            $productTypeId = $item->getTypeId();
+            if (isset($copyRuns[$productTypeId]) || ($declaredRunsByProductTypeId[$productTypeId] ?? 0) > 0) {
+                continue;
+            }
+            $invention = $this->inventionService->getInventionData($productTypeId, $sourceTypeIds[$productTypeId] ?? null);
+            if (null === $invention || $invention['baseRuns'] <= 0) {
+                continue;
+            }
+            $copyRuns[$productTypeId] = InventionOutcome::of(new Runs($invention['baseRuns']), $this->decryptorChosenFor($productTypeId, $decryptorTypeIds))->runs;
+        }
+
+        return $copyRuns;
+    }
+
+    /**
+     * @param list<ProductionStructure> $structures
+     *
+     * @return array<string, ProductionStructure> by WorkType value, without the structures the owner no longer has
+     */
+    private function workStructuresOf(IndustryProject $project, array $structures): array
+    {
+        $structuresById = [];
+        foreach ($structures as $structure) {
+            $structuresById[$structure->id] = $structure;
+        }
+
+        $workStructures = [];
+        foreach ($project->getWorkStations() as $workType => $choice) {
+            if (isset($structuresById[$choice['structureId']])) {
+                $workStructures[$workType] = $structuresById[$choice['structureId']];
+            }
+        }
+
+        return $workStructures;
+    }
+
+    /**
+     * @return array<int, OwnedBlueprintUse> by product typeId
+     */
+    public function ownedBlueprintsOf(User $owner): array
+    {
+        $usesByBlueprint = $this->originalBlueprintFinder->bestUsesOwnedBy($owner);
+        if ([] === $usesByBlueprint) {
+            return [];
+        }
+
+        $products = $this->activityProductRepository->findProductsForBlueprints(
+            array_keys($usesByBlueprint),
+            [IndustryActivityType::Manufacturing->value, IndustryActivityType::Reaction->value],
+        );
+
+        $usesByProduct = [];
+        foreach ($products as $product) {
+            $use = $usesByBlueprint[$product->getTypeId()];
+            $productTypeId = $product->getProductTypeId();
+            if (!isset($usesByProduct[$productTypeId]) || $use->isBetterThan($usesByProduct[$productTypeId])) {
+                $usesByProduct[$productTypeId] = $use;
+            }
+        }
+
+        return $usesByProduct;
+    }
+
+    /**
+     * @return list<ProductionStructure>
+     */
+    public function structuresOf(User $owner): array
+    {
+        return $this->userStructures->configuredBy($this->idOf($owner));
+    }
+
+    public function favoriteSystemsOf(User $owner): FavoriteSystems
+    {
+        $settings = $this->settingsRepository->findOneBy(['user' => $owner]);
+
+        return new FavoriteSystems(
+            $settings?->getFavoriteManufacturingSystemId(),
+            $settings?->getFavoriteReactionSystemId(),
+            CourierHubSettings::resolve($settings),
+        );
+    }
+
+    /**
+     * @param array<int, int> $stockByTypeId
+     * @return list<PlanTarget>
+     */
+    private function targetsOf(IndustryProject $project, array $stockByTypeId): array
+    {
+        $targets = [];
+        foreach ($this->identicalProductGroupsOf($project) as $group) {
+            $runs = $this->runsLeftAfterStock($group, $stockByTypeId);
+            if (0 === $runs) {
+                continue;
+            }
+            $targets[] = new PlanTarget($group->typeId, new Runs($runs), $group->efficiency);
+        }
+
+        return $targets;
+    }
+
+    /**
+     * @return list<IdenticalProductGroup>
+     */
+    public function identicalProductGroupsOf(IndustryProject $project): array
+    {
+        $groups = [];
+        foreach ($project->getItems() as $item) {
+            $efficiency = $this->targetEfficiencyOf($item);
+            $key = \sprintf('%d:%d:%d', $item->getTypeId(), $efficiency->materialEfficiency->value, $efficiency->timeEfficiency->value);
+            $groups[$key] = new IdenticalProductGroup(
+                $item->getTypeId(),
+                $groups[$key]->typeName ?? $item->getTypeName(),
+                ($groups[$key]->runs ?? 0) + $item->getRuns(),
+                $efficiency,
+            );
+        }
+
+        return array_values($groups);
+    }
+
+    private function targetEfficiencyOf(IndustryProjectProduct $item): BlueprintEfficiency
+    {
+        $isReaction = $this->activityProductRepository->producerOf($item->getTypeId())->getActivityId() === IndustryActivityType::Reaction->value;
+        $materialEfficiency = $isReaction ? ProductionPlanner::REACTION_EFFICIENCY_LEVEL : $item->getMeLevel();
+        $timeEfficiency = $isReaction ? ProductionPlanner::REACTION_EFFICIENCY_LEVEL : $item->getTeLevel();
+
+        return new BlueprintEfficiency(new MaterialEfficiency($materialEfficiency), new TimeEfficiency($timeEfficiency));
+    }
+
+    /**
+     * @param array<int, int> $stockByTypeId
+     */
+    public function runsLeftAfterStock(IdenticalProductGroup $group, array $stockByTypeId): int
+    {
+        $unitsPerRun = $this->activityProductRepository->producerOf($group->typeId)->getQuantity();
+        $stock = isset($stockByTypeId[$group->typeId]) ? $stockByTypeId[$group->typeId] : 0;
+
+        return max(0, (int) ceil(($group->runs * $unitsPerRun - $stock) / $unitsPerRun));
+    }
+
+    public function isReaction(int $typeId): bool
+    {
+        return $this->activityProductRepository->producerOf($typeId)->getActivityId() === IndustryActivityType::Reaction->value;
+    }
+
+    /**
+     * @param array<int, int> $decryptorTypeIdByProductTypeId
+     */
+    private function decryptorChosenFor(int $productTypeId, array $decryptorTypeIdByProductTypeId): ?Decryptor
+    {
+        $decryptorTypeId = $decryptorTypeIdByProductTypeId[$productTypeId] ?? null;
+        if (null === $decryptorTypeId) {
+            return null;
+        }
+
+        return $this->decryptors->ofType($decryptorTypeId)
+            ?? throw new \RuntimeException(\sprintf('The decryptor %d chosen for the invention of type %d is not in the SDE.', $decryptorTypeId, $productTypeId));
+    }
+
+    /**
+     * Resolve blacklisted group IDs and type IDs into a flat array of type IDs.
+     * Same logic as IndustryBlacklistService but using project-level data instead of user data.
+     *
+     * @param int[] $groupIds
+     * @param int[] $typeIds
+     * @return list<int>
+     */
+    private function resolveBlacklistedTypeIds(array $groupIds, array $typeIds): array
+    {
+        $resolved = $typeIds;
+
+        if (!empty($groupIds)) {
+            $conn = $this->entityManager->getConnection();
+            $placeholders = implode(',', array_fill(0, count($groupIds), '?'));
+            $rows = $conn->fetchAllAssociative(
+                "SELECT type_id FROM sde_inv_types WHERE group_id IN ({$placeholders}) AND published = true",
+                array_values($groupIds),
+            );
+            foreach ($rows as $row) {
+                $resolved[] = (int) $row['type_id'];
+            }
+        }
+
+        return array_values(array_unique($resolved));
+    }
+
+    private function idOf(User $owner): string
+    {
+        $ownerId = $owner->getId() ?? throw new \LogicException('A user without id has no configured structure.');
+
+        return $ownerId->toRfc4122();
     }
 }
