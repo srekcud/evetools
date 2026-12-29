@@ -110,6 +110,7 @@ watch(miningEntries, () => {
 })
 
 // Initial fetch
+ledgerStore.showKeptMining(props.selectedDays)
 fetchMiningData()
 
 // Expose for parent
@@ -124,6 +125,7 @@ defineExpose({
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <p class="text-slate-400">{{ t('ledger.mining.subtitle') }}</p>
+        <p v-if="ledgerStore.isShowingKeptMining" data-testid="mining-refreshing" role="status" class="text-xs text-cyan-300">{{ t('ledger.mining.refreshing') }}</p>
         <DataFreshness
           class="mt-1"
           source="mining"
@@ -143,7 +145,7 @@ defineExpose({
       :isk-per-active-day="iskPerActiveDay"
       :active-days="activeDays"
       :mining-stats="miningStats"
-      :loading="ledgerStore.isLoading"
+      :loading="ledgerStore.isLoading && !ledgerStore.isShowingKeptMining"
       :main-system="mainSystem"
     />
 

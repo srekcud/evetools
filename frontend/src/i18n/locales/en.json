@@ -2813,6 +2813,7 @@
         "changeTitle": "Change the structure in Ore value"
       },
       "subtitle": "Mining history and valuation",
+      "refreshing": "Updating…",
       "lastSync": "Last sync:",
       "noSync": "Never synced",
       "ore": "Ore",
