@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import MainLayout from '@/layouts/MainLayout.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonCard from '@/components/common/SkeletonCard.vue'
 import MiningCharacterPicker from '@/components/mining-operation/MiningCharacterPicker.vue'
 import MiningValuationRules from '@/components/mining-operation/MiningValuationRules.vue'
 import { ApiError } from '@/services/api'
@@ -80,9 +80,7 @@ onMounted(loadInvitation)
 <template>
   <MainLayout>
     <div class="mx-auto max-w-2xl px-6 py-12">
-      <div v-if="state === 'loading'" class="flex justify-center py-16">
-        <LoadingSpinner size="xl" class="text-cyan-400" />
-      </div>
+      <SkeletonCard v-if="state === 'loading'" :label="t('common.actions.loading')" :count="1" />
 
       <div v-else-if="state === 'invalidLink'" class="eve-card p-8 text-center" role="alert">
         <p class="font-display text-lg font-semibold text-slate-100">{{ t('miningOperation.join.invalidLink') }}</p>

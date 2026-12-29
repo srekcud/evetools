@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import MainLayout from '@/layouts/MainLayout.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonCard from '@/components/common/SkeletonCard.vue'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
 import MiningClosingLedger from '@/components/mining-operation/MiningClosingLedger.vue'
 import MiningCompleteOperation from '@/components/mining-operation/MiningCompleteOperation.vue'
@@ -97,6 +97,8 @@ const companion = useMiningCompanionStore()
 
 const operationId = computed(() => String(route.params.id))
 const operation = computed(() => store.currentOperation)
+const OPERATION_SKELETON_CARDS = 2
+
 const loading = ref(true)
 const actionFailure = ref<string | null>(null)
 const confirmation = ref<PendingConfirmation>(null)
@@ -515,9 +517,7 @@ onBeforeUnmount(() => {
     <div class="mx-auto max-w-5xl px-6 py-8">
       <MiningModuleTabs active="operations" />
 
-      <div v-if="loading" class="flex justify-center py-16">
-        <LoadingSpinner size="xl" class="text-cyan-400" />
-      </div>
+      <SkeletonCard v-if="loading" :label="t('common.actions.loading')" :count="OPERATION_SKELETON_CARDS" />
 
       <p v-else-if="operation === null" class="eve-card p-8 text-center text-sm text-red-400" role="alert">{{ store.error }}</p>
 

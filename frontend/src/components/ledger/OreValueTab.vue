@@ -8,7 +8,8 @@ import { useReprocessingProfile } from '@/composables/useReprocessingProfile'
 import { useMiningValuationSettings } from '@/composables/useMiningValuationSettings'
 import { useMiningValuationProfileStore } from '@/stores/miningValuationProfile'
 import { type OreValueRow, type OreValueTableResponse } from '@/composables/useOreValueTable'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import OreValueTable from './OreValueTable.vue'
 import OreSalePanel from './OreSalePanel.vue'
@@ -25,6 +26,7 @@ const { market, side, exportTax, selectedStructureId } = useMiningValuationSetti
 const { profile, reprocessYield, hasError: hasProfileError, load: loadProfile, save: saveProfile, refresh: refreshProfile } = useReprocessingProfile()
 
 const rows = ref<OreValueRow[]>([])
+const knownRowCount = useLastKnownCount('ore-value-rows', () => rows.value.length)
 const usedReprocessYield = ref<number | null>(null)
 const isLoading = ref(false)
 const isProfileSettled = ref(false)
@@ -88,8 +90,8 @@ onMounted(async () => {
 
     <ReprocessingProfilePanel :profile="profile" :characters="characters" @save="saveProfile" @refresh="refreshProfile" />
 
-    <div v-if="isLoading && rows.length === 0" class="flex justify-center py-12">
-      <LoadingSpinner size="lg" class="text-cyan-500" />
+    <div v-if="isLoading && rows.length === 0" class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+      <SkeletonRows :label="t('common.actions.loading')" :count="knownRowCount" :columns="2" />
     </div>
     <p v-else-if="!isLoading && errorMessage === null && rows.length === 0" class="text-sm text-slate-500">
       {{ t('ledger.mining.oreValue.empty') }}

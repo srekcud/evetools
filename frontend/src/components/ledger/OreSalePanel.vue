@@ -7,7 +7,8 @@ import { useOreSale } from '@/composables/useOreSale'
 import { useToast } from '@/composables/useToast'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import IskAmount from '@/components/common/IskAmount.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
 import UnknownValue from '@/components/common/UnknownValue.vue'
 
 const { t } = useI18n()
@@ -17,6 +18,7 @@ const { showToast } = useToast()
 const props = defineProps<{ operationId?: string }>()
 
 const { sale, isLoading, hasError, notKnownYet, isEmpty, summary, load } = useOreSale(props.operationId)
+const knownSaleRowCount = useLastKnownCount('ore-sale-rows', () => (sale.value === null ? 0 : sale.value.rows.length))
 
 const hasStructure = computed(() => sale.value?.structureId != null)
 const unconvertedTypeNames = computed(() => (sale.value?.unconvertedTypes ?? []).map(type => type.typeName ?? String(type.typeId)))
@@ -43,8 +45,8 @@ onMounted(load)
 
     <ErrorBanner v-if="hasError" data-load-error :message="t('ledger.mining.oreSale.loadError')" />
 
-    <div v-if="isLoading && sale === null" class="flex justify-center py-8">
-      <LoadingSpinner size="lg" class="text-cyan-500" />
+    <div v-if="isLoading && sale === null" class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+      <SkeletonRows :label="t('common.actions.loading')" :count="knownSaleRowCount" :columns="2" />
     </div>
 
     <p v-else-if="notKnownYet" data-not-known-yet class="rounded-sm border border-amber-500/30 bg-amber-500/5 px-3 py-1.5 text-xs text-amber-200" role="status">
