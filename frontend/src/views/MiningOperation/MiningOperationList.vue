@@ -4,7 +4,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import MainLayout from '@/layouts/MainLayout.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
 import MiningOperationRecurrencesPanel from '@/components/mining-operation/MiningOperationRecurrencesPanel.vue'
 import MiningModuleTabs from '@/components/mining-module/MiningModuleTabs.vue'
 import SubTabs from '@/components/common/SubTabs.vue'
@@ -49,6 +50,7 @@ const OPERATIONS_BY_TAB = {
 } as const satisfies Record<ListTab, () => MiningOperation[]>
 
 const shownOperations = computed(() => OPERATIONS_BY_TAB[activeTab.value]())
+const knownOperationCount = useLastKnownCount('mining-operations', () => shownOperations.value.length)
 const subTabs = computed(() => LIST_TABS.map(tab => ({ id: tab, label: t(`miningOperation.tabs.${tab}`), count: tabCount(tab) })))
 const listedOperationIds = computed(() => [...store.myOperations, ...store.archivedOperations].map(operation => operation.id))
 const handledEvents = new Map<string, MiningOperationEvent>()
@@ -198,8 +200,8 @@ onMounted(loadLists)
 
       <ErrorBanner v-if="listError !== null" class="mb-6" :message="listError" dismissible @dismiss="listError = null" />
 
-      <div v-if="loading" class="flex justify-center py-16">
-        <LoadingSpinner size="xl" class="text-cyan-400" />
+      <div v-if="loading" class="eve-card">
+        <SkeletonRows :label="t('common.actions.loading')" :count="knownOperationCount" :lead="false" />
       </div>
 
       <p v-else-if="activeTab === 'available' && !hasKnownCorporation" class="eve-card p-6 text-sm text-slate-300">{{ t('miningOperation.list.noCorporation') }}</p>

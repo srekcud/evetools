@@ -5,7 +5,7 @@ import { useCorporationMiningExtractions } from '@/composables/useCorporationMin
 import { isBlocked, useCorporationRoleAccess, type CorporationRoleAccess } from '@/composables/useCorporationRoleAccess'
 import { useMoonTaxLabels, useMoonTaxMine } from '@/composables/useMoonTax'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import CorporationAccessLines from '@/components/ledger/CorporationAccessLines.vue'
 import MoonTaxManagerPanel from './MoonTaxManagerPanel.vue'
 import MoonTaxMinePanel from './MoonTaxMinePanel.vue'
@@ -13,6 +13,8 @@ import MoonTaxMinePanel from './MoonTaxMinePanel.vue'
 type MoonTaxView = 'manager' | 'miner'
 
 const views: MoonTaxView[] = ['manager', 'miner']
+
+const CORPORATION_SKELETON_ROWS = 3
 
 const { t } = useI18n()
 const { corporations, isLoading, hasError, load } = useCorporationMiningExtractions()
@@ -85,8 +87,8 @@ onMounted(() => {
     <template v-if="view === 'manager'">
       <ErrorBanner v-if="hasError" :message="t('ledger.mining.moonTax.corporationsLoadError')" />
 
-      <div v-if="(isLoading && corporations.length === 0) || isResolvingAccess" class="flex justify-center py-12">
-        <LoadingSpinner size="lg" class="text-cyan-500" />
+      <div v-if="(isLoading && corporations.length === 0) || isResolvingAccess" class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+        <SkeletonRows :label="t('common.actions.loading')" :count="CORPORATION_SKELETON_ROWS" :lead="false" />
       </div>
       <p v-else-if="!hasError && !isLoading && corporations.length === 0" data-empty-corporations class="text-sm text-slate-500">
         {{ t('ledger.mining.moonTax.noCorporation') }}

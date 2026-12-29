@@ -4,7 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { formatStatementPeriod, groupByCorporation, statementKey, type MoonTaxMineStatement } from '@/composables/useMoonTax'
 import { useAuthStore } from '@/stores/auth'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
 import MoonTaxAmountCell from './MoonTaxAmountCell.vue'
 import MoonTaxReferenceCell from './MoonTaxReferenceCell.vue'
 import MoonTaxStatusCell from './MoonTaxStatusCell.vue'
@@ -21,6 +22,7 @@ const COLUMNS = ['period', 'refinery', 'character', 'tax', 'paid', 'remaining', 
 const COPIED_FEEDBACK_MS = 2_000
 
 const { t } = useI18n()
+const knownStatementCount = useLastKnownCount('moon-tax-mine-statements', () => props.statements.length)
 const authStore = useAuthStore()
 
 const copiedReference = ref<string | null>(null)
@@ -65,8 +67,8 @@ onUnmounted(() => {
     <ErrorBanner v-if="hasError" :message="t('ledger.mining.moonTax.mineLoadError')" />
     <ErrorBanner v-if="hasCopyFailed" :message="t('ledger.mining.moonTax.copyFailed')" dismissible @dismiss="hasCopyFailed = false" />
 
-    <div v-if="isLoading && statements.length === 0" class="flex justify-center py-12">
-      <LoadingSpinner size="lg" class="text-cyan-500" />
+    <div v-if="isLoading && statements.length === 0" class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+      <SkeletonRows :label="t('common.actions.loading')" :count="knownStatementCount" :lead="false" :columns="2" />
     </div>
     <p v-else-if="!hasError && !isLoading && statements.length === 0" data-empty-mine class="text-sm text-slate-500">
       {{ t('ledger.mining.moonTax.emptyMine') }}

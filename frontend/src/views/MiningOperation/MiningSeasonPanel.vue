@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import { useMiningOperationStore, type MiningSeasonPeriod, type MiningSeasonSystemSites } from '@/stores/miningOperation'
 import { formatSeasonDuration } from './miningOperationSeason'
 import { formatWhole } from './miningOperationQuantity'
@@ -54,9 +54,12 @@ onMounted(reload)
 </script>
 
 <template>
-  <div v-if="season === null" class="flex justify-center py-16">
-    <p v-if="store.error !== null" class="eve-card p-6 text-sm text-red-400" role="alert">{{ store.error }}</p>
-    <LoadingSpinner v-else size="xl" class="text-cyan-400" />
+  <div v-if="season === null && store.error !== null" class="flex justify-center py-16">
+    <p class="eve-card p-6 text-sm text-red-400" role="alert">{{ store.error }}</p>
+  </div>
+
+  <div v-else-if="season === null" class="eve-card">
+    <SkeletonRows :label="t('common.actions.loading')" :lead="false" />
   </div>
 
   <div v-else>

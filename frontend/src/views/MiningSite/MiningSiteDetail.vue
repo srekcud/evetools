@@ -6,7 +6,7 @@ import MainLayout from '@/layouts/MainLayout.vue'
 import MiningModuleTabs from '@/components/mining-module/MiningModuleTabs.vue'
 import ValuationSourceLabel from '@/components/mining-module/ValuationSourceLabel.vue'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonCard from '@/components/common/SkeletonCard.vue'
 import MiningCompressionBanners from '@/components/mining-operation/MiningCompressionBanners.vue'
 import MiningSiteCurve from '@/components/mining-site/MiningSiteCurve.vue'
 import MiningSiteScanFeed from '@/components/mining-site/MiningSiteScanFeed.vue'
@@ -53,6 +53,8 @@ const { etaText, dateTimeText, wholeText, valueText, lastScanText } = useMiningS
 const { badges: compressionBadges } = useMiningCompression(() => site.value?.compression)
 
 const siteId = String(route.params.id)
+const SITE_SKELETON_CARDS = 2
+
 const loading = ref(true)
 const loadFailure = ref<string | null>(null)
 const closeFailure = ref<string | null>(null)
@@ -177,9 +179,7 @@ onBeforeUnmount(() => {
 
       <p v-if="loadFailure !== null" class="eve-card mb-4 p-4 text-sm text-red-400" role="alert">{{ loadFailure }}</p>
 
-      <div v-if="loading" class="flex justify-center py-16">
-        <LoadingSpinner size="xl" class="text-cyan-400" />
-      </div>
+      <SkeletonCard v-if="loading" :label="t('common.actions.loading')" :count="SITE_SKELETON_CARDS" />
 
       <div v-else-if="site !== null" class="space-y-6">
         <header class="eve-card p-5">

@@ -4,7 +4,7 @@ import { chunkDay } from '@/composables/useCorporationMiningExtractions'
 import { useFormatters } from '@/composables/useFormatters'
 import type { ChunkMiner, ChunkMinerStatement, ChunkMinersState } from '@/composables/useMoonChunkMiners'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import MoonTaxAmountCell from './moon-tax/MoonTaxAmountCell.vue'
 import MoonTaxStatusCell from './moon-tax/MoonTaxStatusCell.vue'
 
@@ -17,6 +17,8 @@ const NO_UNKNOWN_TYPES: number[] = []
 defineProps<{
   state: ChunkMinersState
 }>()
+
+const MINERS_SKELETON_ROWS = 3
 
 const { t, locale } = useI18n()
 const { formatIsk } = useFormatters()
@@ -36,8 +38,8 @@ function periodLabel(statement: ChunkMinerStatement): string {
 </script>
 
 <template>
-  <div v-if="state.kind === 'loading'" class="flex justify-center py-6">
-    <LoadingSpinner size="lg" class="text-cyan-500" />
+  <div v-if="state.kind === 'loading'" class="overflow-hidden rounded-sm border border-slate-800 bg-slate-900/60">
+    <SkeletonRows :label="t('common.actions.loading')" :count="MINERS_SKELETON_ROWS" :lead="false" compact />
   </div>
 
   <p v-else-if="state.kind === 'denied'" data-miners-denied role="status" class="rounded-sm border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-300">
