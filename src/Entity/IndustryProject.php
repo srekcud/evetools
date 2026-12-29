@@ -435,6 +435,21 @@ class IndustryProject
         return $this->status === ProjectStatus::Completed;
     }
 
+    public function getLifecycle(): ProjectLifecycle
+    {
+        return ProjectLifecycle::draft();
+    }
+
+    public function advanceTo(ProjectStatus $target, \DateTimeImmutable $at): static
+    {
+        return $this;
+    }
+
+    public function changeLifecycle(ProjectLifecycle $lifecycle): static
+    {
+        return $this;
+    }
+
     public function isPrivate(): bool
     {
         return $this->private;
