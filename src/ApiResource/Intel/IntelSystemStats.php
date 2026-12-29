@@ -30,9 +30,22 @@ use App\State\Provider\Intel\IntelSystemStatsProvider;
 )]
 final class IntelSystemStats
 {
+    private const array SYSTEM_SCHEMA = [
+        'type' => 'object',
+        'required' => ['solarSystemId', 'shipKills', 'podKills', 'npcKills', 'jumps'],
+        'properties' => [
+            'solarSystemId' => ['type' => 'integer'],
+            'shipKills' => ['type' => 'integer'],
+            'podKills' => ['type' => 'integer'],
+            'npcKills' => ['type' => 'integer'],
+            'jumps' => ['type' => 'integer'],
+        ],
+    ];
+
     #[ApiProperty(identifier: true)]
     public string $id = 'system-stats';
 
     /** @var list<array{solarSystemId: int, shipKills: int, podKills: int, npcKills: int, jumps: int}> */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => self::SYSTEM_SCHEMA])]
     public array $systems = [];
 }

@@ -1,43 +1,18 @@
+import type { components } from './api.generated'
+
 export type IntelMapRange = 2 | 3 | 5 | 8
 
-export type IntelMapSystem = {
-  solarSystemId: number
-  solarSystemName: string
-  security: number
-  regionId: number
-  regionName: string
-  x: number | null
-  z: number | null
-  jumps: number
-}
+export type IntelMapData = components['schemas']['IntelMap']
 
-export type IntelMapLink = {
-  fromSolarSystemId: number
-  toSolarSystemId: number
-  viaAnsiblex: boolean
-}
+export type IntelMapSystem = IntelMapData['systems'][number]
 
-export type IntelMapData = {
-  systems: IntelMapSystem[]
-  links: IntelMapLink[]
-}
+export type IntelMapLink = IntelMapData['links'][number]
 
-export type IntelRouteSystem = {
-  solarSystemId: number
-  solarSystemName: string
-  viaAnsiblexFromPrevious: boolean
-}
+export type IntelRouteData = components['schemas']['IntelRoute']
 
-export type IntelRoutePath = {
-  jumps: number
-  viaAnsiblexGate: boolean
-  systems: IntelRouteSystem[]
-}
+export type IntelRoutePath = NonNullable<IntelRouteData['shortest']>
 
-export type IntelRouteData = {
-  shortest: IntelRoutePath | null
-  retained: IntelRoutePath | null
-}
+export type IntelRouteSystem = IntelRoutePath['systems'][number]
 
 export type IntelRouteQuery = {
   fromSolarSystemId: number
@@ -46,34 +21,13 @@ export type IntelRouteQuery = {
   avoidSolarSystemIds: number[]
 }
 
-export type IntelSystemStat = {
-  solarSystemId: number
-  shipKills: number
-  podKills: number
-  npcKills: number
-  jumps: number
-}
+export type IntelSystemStat = components['schemas']['IntelSystemStats']['systems'][number]
 
-export type IntelBridgeEnd = {
-  solarSystemId: number
-  solarSystemName: string
-  regionName: string | null
-}
+export type IntelBridgesData = components['schemas']['IntelBridge']
 
-export type IntelBridge = {
-  structureId: number
-  name: string
-  source: IntelBridgeEnd
-  destination: IntelBridgeEnd
-  lastSeenAt: string | null
-  stale: boolean
-  jumpsFromOrigin: number | null
-}
+export type IntelBridge = IntelBridgesData['bridges'][number]
 
-export type IntelBridgesData = {
-  allianceId: number | null
-  bridges: IntelBridge[]
-}
+export type IntelBridgeEnd = IntelBridge['source']
 
 export type OwnCharacter = {
   eveCharacterId: number
@@ -84,7 +38,4 @@ export type OwnCharacter = {
   online: boolean | null
 }
 
-export type SolarSystemChoice = {
-  solarSystemId: number
-  solarSystemName: string
-}
+export type SolarSystemChoice = components['schemas']['IntelSolarSystem']['systems'][number]

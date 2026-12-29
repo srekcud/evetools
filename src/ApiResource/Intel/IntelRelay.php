@@ -49,6 +49,7 @@ final class IntelRelay
     public string $id = 'relay-reports';
 
     /** @var list<array<string, mixed>> */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ['type' => 'object', 'additionalProperties' => true]])]
     #[Groups([self::GROUP_REPORTS])]
     public array $reports = [];
 

@@ -26,4 +26,14 @@ describe('generated API types', () => {
     expect(pveTypes).toContain("components['schemas']['PveExpense']")
     expect(pveTypes).toContain("components['schemas']['PveLootSale']")
   })
+
+  it('are the source of the Intel map, route, bridge, system stat, solar system and pilot shapes', () => {
+    const intelTypes = readFileSync(resolve(__dirname, '../../src/types/intel.ts'), 'utf8')
+    const pilotTypes = readFileSync(resolve(__dirname, '../../src/intel/pilotRows.ts'), 'utf8')
+
+    for (const schema of ['IntelMap', 'IntelRoute', 'IntelSystemStats', 'IntelBridge', 'IntelSolarSystem']) {
+      expect(intelTypes).toContain(`components['schemas']['${schema}']`)
+    }
+    expect(pilotTypes).toContain("components['schemas']['IntelPilotResolution']")
+  })
 })

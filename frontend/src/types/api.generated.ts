@@ -9935,85 +9935,245 @@ export type components = {
             projectId?: string;
         };
         IntelBridge: {
-            allianceId?: number | null;
-            bridges?: (string | null)[];
+            allianceId: number | null;
+            bridges: {
+                destination: {
+                    regionName: string | null;
+                    solarSystemId: number;
+                    solarSystemName: string;
+                };
+                jumpsFromOrigin: number | null;
+                lastSeenAt: string | null;
+                name: string;
+                source: {
+                    regionName: string | null;
+                    solarSystemId: number;
+                    solarSystemName: string;
+                };
+                stale: boolean;
+                structureId: number;
+            }[];
             /** @default bridges */
             id: string;
         };
         "IntelBridge.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            allianceId?: number | null;
-            bridges?: (string | null)[];
+            allianceId: number | null;
+            bridges: {
+                destination: {
+                    regionName: string | null;
+                    solarSystemId: number;
+                    solarSystemName: string;
+                };
+                jumpsFromOrigin: number | null;
+                lastSeenAt: string | null;
+                name: string;
+                source: {
+                    regionName: string | null;
+                    solarSystemId: number;
+                    solarSystemName: string;
+                };
+                stale: boolean;
+                structureId: number;
+            }[];
             /** @default bridges */
             id: string;
         };
         IntelMap: {
             /** @default map */
             id: string;
-            links?: (string | null)[];
-            systems?: (string | null)[];
+            links: {
+                fromSolarSystemId: number;
+                toSolarSystemId: number;
+                viaAnsiblex: boolean;
+            }[];
+            systems: {
+                jumps: number;
+                regionId: number;
+                regionName: string;
+                security: number;
+                solarSystemId: number;
+                solarSystemName: string;
+                x: number | null;
+                z: number | null;
+            }[];
         };
         "IntelMap.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default map */
             id: string;
-            links?: (string | null)[];
-            systems?: (string | null)[];
+            links: {
+                fromSolarSystemId: number;
+                toSolarSystemId: number;
+                viaAnsiblex: boolean;
+            }[];
+            systems: {
+                jumps: number;
+                regionId: number;
+                regionName: string;
+                security: number;
+                solarSystemId: number;
+                solarSystemName: string;
+                x: number | null;
+                z: number | null;
+            }[];
         };
         IntelPilotCard: {
-            alliance?: (string | null)[] | null;
+            alliance: {
+                id: number;
+                name: string;
+            } | null;
             characterId?: number;
-            corporation?: (string | null)[];
+            corporation: {
+                id: number;
+                name: string;
+            };
             /** @default pilot-card */
             id: string;
             name?: string;
-            standing?: (string | null)[];
-            zkillboard?: (string | null)[];
+            standing: {
+                reason: string | null;
+                source: string | null;
+                state: string;
+                value: number | null;
+            };
+            zkillboard: {
+                hints: string[];
+                level: string | null;
+                recentKills: number | null;
+                retryAfterSeconds: number | null;
+                score: number | null;
+                shipsDestroyed: number | null;
+                shipsLost: number | null;
+                state: string;
+                topShips: {
+                    groupName: string;
+                    kills: number;
+                    shipName: string;
+                    shipTypeId: number;
+                }[];
+                url: string;
+            };
         };
         "IntelPilotCard.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            alliance?: (string | null)[] | null;
+            alliance: {
+                id: number;
+                name: string;
+            } | null;
             characterId?: number;
-            corporation?: (string | null)[];
+            corporation: {
+                id: number;
+                name: string;
+            };
             /** @default pilot-card */
             id: string;
             name?: string;
-            standing?: (string | null)[];
-            zkillboard?: (string | null)[];
+            standing: {
+                reason: string | null;
+                source: string | null;
+                state: string;
+                value: number | null;
+            };
+            zkillboard: {
+                hints: string[];
+                level: string | null;
+                recentKills: number | null;
+                retryAfterSeconds: number | null;
+                score: number | null;
+                shipsDestroyed: number | null;
+                shipsLost: number | null;
+                state: string;
+                topShips: {
+                    groupName: string;
+                    kills: number;
+                    shipName: string;
+                    shipTypeId: number;
+                }[];
+                url: string;
+            };
         };
         IntelPilotDanger: {
             /** @default pilot-danger */
             id: string;
-            pilots?: (string | null)[];
-            retryAfterSeconds?: number | null;
+            pilots: {
+                characterId: number;
+                level: string | null;
+                score: number | null;
+                shipsDestroyed: number | null;
+                shipsLost: number | null;
+                standing: {
+                    reason: string | null;
+                    source: string | null;
+                    state: string;
+                    value: number | null;
+                };
+                state: string;
+            }[];
+            retryAfterSeconds: number | null;
         };
         "IntelPilotDanger.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default pilot-danger */
             id: string;
-            pilots?: (string | null)[];
-            retryAfterSeconds?: number | null;
+            pilots: {
+                characterId: number;
+                level: string | null;
+                score: number | null;
+                shipsDestroyed: number | null;
+                shipsLost: number | null;
+                standing: {
+                    reason: string | null;
+                    source: string | null;
+                    state: string;
+                    value: number | null;
+                };
+                state: string;
+            }[];
+            retryAfterSeconds: number | null;
         };
         IntelPilotResolution: {
-            pilots?: (string | null)[];
+            pilots: {
+                allianceId: number | null;
+                allianceName: string | null;
+                characterId: number;
+                corporationId: number;
+                corporationName: string;
+                name: string;
+            }[];
         };
         "IntelPilotResolution.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            pilots?: (string | null)[];
+            pilots: {
+                allianceId: number | null;
+                allianceName: string | null;
+                characterId: number;
+                corporationId: number;
+                corporationName: string;
+                name: string;
+            }[];
         };
         "IntelPilotResolution.ResolveIntelPilotsInput": {
             names: (string | null)[] | null;
         };
         "IntelRelay-intel_relay.reports": {
-            reports?: (string | null)[];
+            reports: {
+                [key: string]: unknown;
+            }[];
         };
         "IntelRelay-intel_relay.reports_intel_relay.buffer": {
             /** @default 0 */
             lifetimeSeconds: number;
-            reports?: (string | null)[];
+            reports: {
+                [key: string]: unknown;
+            }[];
         };
         "IntelRelay.jsonld-intel_relay.reports": components["schemas"]["HydraItemBaseSchema"] & {
-            reports?: (string | null)[];
+            reports: {
+                [key: string]: unknown;
+            }[];
         };
         "IntelRelay.jsonld-intel_relay.reports_intel_relay.buffer": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default 0 */
             lifetimeSeconds: number;
-            reports?: (string | null)[];
+            reports: {
+                [key: string]: unknown;
+            }[];
         };
         "IntelRelay.RelayIntelReportsInput": {
             reports?: (string | null)[];
@@ -10021,44 +10181,94 @@ export type components = {
         IntelRoute: {
             /** @default route */
             id: string;
-            retained?: (string | null)[] | null;
-            shortest?: (string | null)[] | null;
+            retained: {
+                jumps: number;
+                systems: {
+                    solarSystemId: number;
+                    solarSystemName: string;
+                    viaAnsiblexFromPrevious: boolean;
+                }[];
+                viaAnsiblexGate: boolean;
+            } | null;
+            shortest: {
+                jumps: number;
+                systems: {
+                    solarSystemId: number;
+                    solarSystemName: string;
+                    viaAnsiblexFromPrevious: boolean;
+                }[];
+                viaAnsiblexGate: boolean;
+            } | null;
         };
         "IntelRoute.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default route */
             id: string;
-            retained?: (string | null)[] | null;
-            shortest?: (string | null)[] | null;
+            retained: {
+                jumps: number;
+                systems: {
+                    solarSystemId: number;
+                    solarSystemName: string;
+                    viaAnsiblexFromPrevious: boolean;
+                }[];
+                viaAnsiblexGate: boolean;
+            } | null;
+            shortest: {
+                jumps: number;
+                systems: {
+                    solarSystemId: number;
+                    solarSystemName: string;
+                    viaAnsiblexFromPrevious: boolean;
+                }[];
+                viaAnsiblexGate: boolean;
+            } | null;
         };
         IntelShip: {
             /** @default ships */
             id: string;
-            ships?: (string | null)[];
+            ships: string[];
         };
         "IntelShip.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default ships */
             id: string;
-            ships?: (string | null)[];
+            ships: string[];
         };
         IntelSolarSystem: {
             /** @default solar-systems */
             id: string;
-            systems?: (string | null)[];
+            systems: {
+                solarSystemId: number;
+                solarSystemName: string;
+            }[];
         };
         "IntelSolarSystem.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default solar-systems */
             id: string;
-            systems?: (string | null)[];
+            systems: {
+                solarSystemId: number;
+                solarSystemName: string;
+            }[];
         };
         IntelSystemStats: {
             /** @default system-stats */
             id: string;
-            systems?: (string | null)[];
+            systems: {
+                jumps: number;
+                npcKills: number;
+                podKills: number;
+                shipKills: number;
+                solarSystemId: number;
+            }[];
         };
         "IntelSystemStats.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default system-stats */
             id: string;
-            systems?: (string | null)[];
+            systems: {
+                jumps: number;
+                npcKills: number;
+                podKills: number;
+                shipKills: number;
+                solarSystemId: number;
+            }[];
         };
         /** @description Combined Ledger dashboard (PVE + Mining + Industry) */
         LedgerDashboard: {

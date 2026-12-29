@@ -30,6 +30,55 @@ use App\State\Provider\Intel\IntelPilotCardProvider;
 )]
 final class IntelPilotCard
 {
+    private const array ORGANISATION_SCHEMA = [
+        'type' => 'object',
+        'required' => ['id', 'name'],
+        'properties' => [
+            'id' => ['type' => 'integer'],
+            'name' => ['type' => 'string'],
+        ],
+    ];
+
+    private const array STANDING_SCHEMA = [
+        'type' => 'object',
+        'required' => ['state', 'value', 'source', 'reason'],
+        'properties' => [
+            'state' => ['type' => 'string'],
+            'value' => ['type' => ['number', 'null']],
+            'source' => ['type' => ['string', 'null']],
+            'reason' => ['type' => ['string', 'null']],
+        ],
+    ];
+
+    private const array ZKILLBOARD_SCHEMA = [
+        'type' => 'object',
+        'required' => ['state', 'retryAfterSeconds', 'score', 'level', 'shipsDestroyed', 'shipsLost', 'recentKills', 'topShips', 'hints', 'url'],
+        'properties' => [
+            'state' => ['type' => 'string'],
+            'retryAfterSeconds' => ['type' => ['integer', 'null']],
+            'score' => ['type' => ['integer', 'null']],
+            'level' => ['type' => ['string', 'null']],
+            'shipsDestroyed' => ['type' => ['integer', 'null']],
+            'shipsLost' => ['type' => ['integer', 'null']],
+            'recentKills' => ['type' => ['integer', 'null']],
+            'topShips' => [
+                'type' => 'array',
+                'items' => [
+                    'type' => 'object',
+                    'required' => ['shipTypeId', 'shipName', 'groupName', 'kills'],
+                    'properties' => [
+                        'shipTypeId' => ['type' => 'integer'],
+                        'shipName' => ['type' => 'string'],
+                        'groupName' => ['type' => 'string'],
+                        'kills' => ['type' => 'integer'],
+                    ],
+                ],
+            ],
+            'hints' => ['type' => 'array', 'items' => ['type' => 'string']],
+            'url' => ['type' => 'string'],
+        ],
+    ];
+
     #[ApiProperty(identifier: true)]
     public string $id = 'pilot-card';
 
@@ -38,14 +87,18 @@ final class IntelPilotCard
     public string $name;
 
     /** @var array{id: int, name: string} */
+    #[ApiProperty(required: true, schema: self::ORGANISATION_SCHEMA)]
     public array $corporation;
 
     /** @var array{id: int, name: string}|null */
+    #[ApiProperty(required: true, schema: [...self::ORGANISATION_SCHEMA, 'type' => ['object', 'null']])]
     public ?array $alliance = null;
 
     /** @var array{state: string, value: ?float, source: ?string, reason: ?string} */
+    #[ApiProperty(required: true, schema: self::STANDING_SCHEMA)]
     public array $standing;
 
     /** @var array{state: string, retryAfterSeconds: ?int, score: ?int, level: ?string, shipsDestroyed: ?int, shipsLost: ?int, recentKills: ?int, topShips: list<array{shipTypeId: int, shipName: string, groupName: string, kills: int}>, hints: list<string>, url: string} */
+    #[ApiProperty(required: true, schema: self::ZKILLBOARD_SCHEMA)]
     public array $zkillboard;
 }

@@ -33,12 +33,35 @@ use App\State\Provider\Intel\IntelRouteProvider;
 )]
 final class IntelRoute
 {
+    private const array PATH_SCHEMA = [
+        'type' => ['object', 'null'],
+        'required' => ['jumps', 'viaAnsiblexGate', 'systems'],
+        'properties' => [
+            'jumps' => ['type' => 'integer'],
+            'viaAnsiblexGate' => ['type' => 'boolean'],
+            'systems' => [
+                'type' => 'array',
+                'items' => [
+                    'type' => 'object',
+                    'required' => ['solarSystemId', 'solarSystemName', 'viaAnsiblexFromPrevious'],
+                    'properties' => [
+                        'solarSystemId' => ['type' => 'integer'],
+                        'solarSystemName' => ['type' => 'string'],
+                        'viaAnsiblexFromPrevious' => ['type' => 'boolean'],
+                    ],
+                ],
+            ],
+        ],
+    ];
+
     #[ApiProperty(identifier: true)]
     public string $id = 'route';
 
     /** @var array{jumps: int, viaAnsiblexGate: bool, systems: list<array{solarSystemId: int, solarSystemName: string, viaAnsiblexFromPrevious: bool}>}|null */
+    #[ApiProperty(required: true, schema: self::PATH_SCHEMA)]
     public ?array $shortest = null;
 
     /** @var array{jumps: int, viaAnsiblexGate: bool, systems: list<array{solarSystemId: int, solarSystemName: string, viaAnsiblexFromPrevious: bool}>}|null */
+    #[ApiProperty(required: true, schema: self::PATH_SCHEMA)]
     public ?array $retained = null;
 }
