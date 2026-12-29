@@ -69,7 +69,7 @@ class SlotTrackerService
     }
 
     /**
-     * @return array{globalKpis: array<string, array{used: int, max: int, percent: float}>, characters: list<array<string, mixed>>, timeline: list<array<string, mixed>>, skillsMayBeStale: bool, unknownSkillsCharacterCount: int, jobsSyncedAt: string|null}
+     * @return array{globalKpis: array<string, array{used: int, max: int, percent: float}>, characters: list<array<string, mixed>>, timeline: list<array<string, mixed>>, skillsMayBeStale: bool, unknownSkillsCharacterCount: int, jobsSyncedAt: string|null, assetsReadState: string|null}
      */
     public function getSlotStatus(User $user): array
     {
@@ -270,6 +270,7 @@ class SlotTrackerService
             'jobsSyncedAt' => $newestCachingOfEachCharacter === []
                 ? null
                 : min($newestCachingOfEachCharacter)->format(\DateTimeInterface::ATOM),
+            'assetsReadState' => $stockpileTargets === [] ? null : $personalStock->assetsReadState->value,
         ];
     }
 

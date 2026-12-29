@@ -10,6 +10,7 @@ use App\ApiResource\Industry\SlotTrackerResource;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Help\ScheduledSyncReader;
 use App\Service\Industry\SlotTrackerService;
+use App\Service\Industry\Stock\AssetsReadState;
 
 /**
  * @implements ProviderInterface<SlotTrackerResource>
@@ -37,6 +38,8 @@ class SlotTrackerProvider implements ProviderInterface
         $resource->unknownSkillsCharacterCount = $status['unknownSkillsCharacterCount'];
         $resource->jobsSyncedAt = $status['jobsSyncedAt'];
         $resource->jobsSyncIntervalSeconds = $this->scheduledSyncReader->industryJobsIntervalSeconds();
+        $resource->assetsReadState = $status['assetsReadState'];
+        $resource->assetsStaleAfterHours = AssetsReadState::STALE_AFTER_HOURS;
 
         return $resource;
     }

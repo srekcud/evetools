@@ -48,6 +48,8 @@ function slotsWith(freeSlots: FreeSlotEntry[]): SlotTrackerData {
   return {
     jobsSyncedAt: null,
     jobsSyncIntervalSeconds: 1800,
+    assetsReadState: 'ok',
+    assetsStaleAfterHours: 48,
     globalKpis: {
       manufacturing: { used: 8, max: 10, percent: 80 },
       reaction: { used: 4, max: 5, percent: 80 },

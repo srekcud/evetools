@@ -19328,6 +19328,9 @@ export type components = {
         };
         /** @description Industry slot usage across all characters */
         SlotTracker: {
+            /** @enum {string|null} */
+            assetsReadState: "ok" | "stale" | "never_synced" | null;
+            assetsStaleAfterHours: number;
             characters?: {
                 [key: string]: unknown;
             }[];
@@ -19350,6 +19353,9 @@ export type components = {
         };
         /** @description Industry slot usage across all characters */
         "SlotTracker.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            /** @enum {string|null} */
+            assetsReadState: "ok" | "stale" | "never_synced" | null;
+            assetsStaleAfterHours: number;
             characters?: {
                 [key: string]: unknown;
             }[];

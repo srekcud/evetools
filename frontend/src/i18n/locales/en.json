@@ -2206,6 +2206,11 @@
       "title": "Slot Tracker",
       "refresh": "Refresh",
       "lastSync": "Last sync",
+      "assetsBanner": {
+        "neverSynced": "Your assets were never synchronised: the stock behind the free-slot suggestions is empty or incomplete.",
+        "stale": "Your last assets sync is older than {hours} hours: the stock behind the free-slot suggestions may be out of date.",
+        "refresh": "Refresh assets"
+      },
       "jobsSyncEvery": "Jobs are read every {minutes} minutes",
       "jobsSyncNext": "next around {time}",
       "noJobs": "No active jobs",

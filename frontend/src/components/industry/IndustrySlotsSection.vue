@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import MissingVolumeWarning from '@/components/appraisal/MissingVolumeWarning.vue'
 import UnknownValue from '@/components/common/UnknownValue.vue'
 import CharacterSyncFailuresAlert from '@/components/industry/CharacterSyncFailuresAlert.vue'
 import PivotStockStations from '@/components/industry/PivotStockStations.vue'
@@ -167,6 +168,14 @@ const jobsSyncEveryMinutes = computed(() =>
   slotsStore.data ? slotsStore.data.jobsSyncIntervalSeconds / SECONDS_PER_MINUTE : null,
 )
 
+const assetsBannerMessage = computed((): string | null => {
+  const data = slotsStore.data
+  if (!data) return null
+  if (data.assetsReadState === 'never_synced') return t('industry.slots.assetsBanner.neverSynced')
+  if (data.assetsReadState === 'stale') return t('industry.slots.assetsBanner.stale', { hours: data.assetsStaleAfterHours })
+  return null
+})
+
 const nextJobsSyncAt = computed<string | null>(() => {
   const data = slotsStore.data
   if (!data || data.jobsSyncedAt === null) return null
@@ -286,6 +295,16 @@ onMounted(() => {
       :failures="lastJobsSyncFailures"
       @dismiss="dismissLastJobsSyncFailures"
     />
+
+    <MissingVolumeWarning
+      v-if="assetsBannerMessage !== null"
+      data-testid="slots-assets-banner"
+      :message="assetsBannerMessage"
+    >
+      <RouterLink :to="{ name: 'assets' }" class="text-sm text-cyan-400 hover:text-cyan-300 underline shrink-0">
+        {{ t('industry.slots.assetsBanner.refresh') }}
+      </RouterLink>
+    </MissingVolumeWarning>
 
     <!-- HEADER -->
     <div class="flex items-center justify-between card-enter" style="animation-delay: 0ms;">

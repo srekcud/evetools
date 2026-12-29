@@ -9,5 +9,7 @@ export function slotTrackerWithoutCharacters<Timeline>(timeline: Timeline[] = []
     unknownSkillsCharacterCount: 0,
     jobsSyncedAt,
     jobsSyncIntervalSeconds: 1800,
+    assetsReadState: 'ok',
+    assetsStaleAfterHours: 48,
   }
 }

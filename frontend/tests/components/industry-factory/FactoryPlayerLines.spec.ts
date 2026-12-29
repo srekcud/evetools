@@ -19,6 +19,8 @@ const SLOTS: SlotTrackerData = {
   unknownSkillsCharacterCount: 1,
   jobsSyncedAt: null,
   jobsSyncIntervalSeconds: 1800,
+  assetsReadState: 'ok',
+  assetsStaleAfterHours: 48,
 }
 
 describe('FactoryPlayerLines', () => {

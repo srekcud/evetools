@@ -86039,8 +86039,27 @@
                     },
                     "jobsSyncIntervalSeconds": {
                         "type": "integer"
+                    },
+                    "assetsReadState": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "ok",
+                            "stale",
+                            "never_synced",
+                            null
+                        ]
+                    },
+                    "assetsStaleAfterHours": {
+                        "type": "integer"
                     }
-                }
+                },
+                "required": [
+                    "assetsReadState",
+                    "assetsStaleAfterHours"
+                ]
             },
             "SlotTracker.jsonld": {
                 "allOf": [
@@ -86103,8 +86122,27 @@
                             },
                             "jobsSyncIntervalSeconds": {
                                 "type": "integer"
+                            },
+                            "assetsReadState": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "ok",
+                                    "stale",
+                                    "never_synced",
+                                    null
+                                ]
+                            },
+                            "assetsStaleAfterHours": {
+                                "type": "integer"
                             }
-                        }
+                        },
+                        "required": [
+                            "assetsReadState",
+                            "assetsStaleAfterHours"
+                        ]
                     }
                 ],
                 "description": "Industry slot usage across all characters"
