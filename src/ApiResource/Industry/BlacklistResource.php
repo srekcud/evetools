@@ -33,17 +33,21 @@ use App\State\Provider\Industry\BlacklistProvider;
 )]
 class BlacklistResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id = 'blacklist';
 
     /** @var list<array<string, mixed>> */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => BlacklistSchema::CATEGORY])]
     public array $categories = [];
 
     /** @var list<int> */
+    #[ApiProperty(required: true)]
     public array $groupIds = [];
 
     /** @var list<array<string, mixed>> */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => BlacklistSchema::ITEM])]
     public array $items = [];
 
+    #[ApiProperty(required: true)]
     public bool $excludeInvention = false;
 }

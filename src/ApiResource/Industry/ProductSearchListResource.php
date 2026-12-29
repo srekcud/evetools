@@ -8,9 +8,10 @@ use ApiPlatform\Metadata\ApiProperty;
 
 class ProductSearchListResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id = 'search';
 
     /** @var ProductSearchResource[] */
+    #[ApiProperty(required: true)]
     public array $results = [];
 }

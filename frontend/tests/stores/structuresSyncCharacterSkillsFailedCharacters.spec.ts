@@ -9,8 +9,8 @@ vi.mock(import('@/services/api'), async importOriginal => ({
 }))
 
 const SYNCED_SKILLS: CharacterSkill[] = [
-  { characterId: 2112000001, characterName: 'Pilot One', industry: 5, advancedIndustry: 4, reactions: 2, source: 'esi', lastSyncAt: '2026-10-29T09:15:00+00:00' },
-  { characterId: 2112000002, characterName: 'Pilot Two', industry: 3, advancedIndustry: 0, reactions: 1, source: 'manual', lastSyncAt: null },
+  { characterId: '6f1d0c1e-0000-4000-8000-000000000001', characterName: 'Pilot One', industry: 5, advancedIndustry: 4, reactions: 2, source: 'esi', lastSyncAt: '2026-10-29T09:15:00+00:00' },
+  { characterId: '6f1d0c1e-0000-4000-8000-000000000002', characterName: 'Pilot Two', industry: 3, advancedIndustry: 0, reactions: 1, source: 'manual', lastSyncAt: null },
 ]
 
 const FAILED_CHARACTERS: CharacterSyncFailure[] = [

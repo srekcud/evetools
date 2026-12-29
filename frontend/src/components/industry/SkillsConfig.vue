@@ -25,7 +25,7 @@ onMounted(() => {
 })
 
 function dedicableCharacterOf(skill: CharacterSkill): ActiveProjectCharacter | undefined {
-  return dedicableCharacters.value.find(character => character.eveCharacterId === skill.characterId)
+  return dedicableCharacters.value.find(character => character.id === skill.characterId)
 }
 
 async function syncAll() {

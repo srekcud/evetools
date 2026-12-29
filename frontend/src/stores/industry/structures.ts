@@ -13,7 +13,7 @@ import type {
   StructureImportOutcome,
   UserSettings,
   CharacterSkill,
-  CharacterSyncFailure,
+  CharacterSkillSync,
 } from './types'
 
 export const useStructuresStore = defineStore('industry-structures', () => {
@@ -140,7 +140,7 @@ export const useStructuresStore = defineStore('industry-structures', () => {
   // Character skills
   async function fetchCharacterSkills() {
     try {
-      const data = await apiRequest<{ characters: CharacterSkill[] }>('/industry/character-skills')
+      const data = await apiRequest<CharacterSkillSync>('/industry/character-skills')
       characterSkills.value = data.characters
     } catch (e) {
       console.error('Failed to fetch character skills:', e)
@@ -148,7 +148,7 @@ export const useStructuresStore = defineStore('industry-structures', () => {
   }
 
   async function syncCharacterSkills() {
-    const data = await apiRequest<{ characters: CharacterSkill[], failedCharacters: CharacterSyncFailure[] }>(
+    const data = await apiRequest<CharacterSkillSync>(
       '/industry/character-skills/sync',
       { method: 'POST', body: '{}' },
     )
@@ -156,7 +156,7 @@ export const useStructuresStore = defineStore('industry-structures', () => {
     return data.failedCharacters
   }
 
-  async function updateCharacterSkill(characterId: number, data: Partial<CharacterSkill>) {
+  async function updateCharacterSkill(characterId: string, data: Partial<CharacterSkill>) {
     const updated = await apiRequest<CharacterSkill>(
       `/industry/character-skills/${characterId}`,
       {

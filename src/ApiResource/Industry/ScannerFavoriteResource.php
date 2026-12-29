@@ -50,8 +50,9 @@ use App\State\Provider\Industry\ScannerFavoriteItemProvider;
 )]
 class ScannerFavoriteResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public int $typeId;
 
+    #[ApiProperty(required: true)]
     public string $createdAt;
 }

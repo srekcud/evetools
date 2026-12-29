@@ -31,10 +31,12 @@ use App\State\Provider\Industry\ManufacturableTypeProvider;
 )]
 class ManufacturableTypeResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public int $typeId;
 
+    #[ApiProperty(required: true)]
     public string $typeName;
 
+    #[ApiProperty(required: true)]
     public bool $isT2 = false;
 }

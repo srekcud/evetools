@@ -12,9 +12,9 @@ const BANNER = '[data-testid="skills-sync-failures"]'
 const EmptyView = { render: () => null }
 
 const CACHED_SKILLS: CharacterSkill[] = [
-  { characterId: 2112000001, characterName: 'Pilot One', industry: 5, advancedIndustry: 4, reactions: 3, source: 'esi', lastSyncAt: null },
-  { characterId: 2112000002, characterName: 'Pilot Two', industry: 3, advancedIndustry: 1, reactions: 0, source: 'manual', lastSyncAt: null },
-  { characterId: 2112000003, characterName: 'Pilot Three', industry: 4, advancedIndustry: 2, reactions: 5, source: 'esi', lastSyncAt: null },
+  { characterId: '6f1d0c1e-0000-4000-8000-000000000001', characterName: 'Pilot One', industry: 5, advancedIndustry: 4, reactions: 3, source: 'esi', lastSyncAt: null },
+  { characterId: '6f1d0c1e-0000-4000-8000-000000000002', characterName: 'Pilot Two', industry: 3, advancedIndustry: 1, reactions: 0, source: 'manual', lastSyncAt: null },
+  { characterId: '6f1d0c1e-0000-4000-8000-000000000003', characterName: 'Pilot Three', industry: 4, advancedIndustry: 2, reactions: 5, source: 'esi', lastSyncAt: null },
 ]
 
 async function mountAndSyncSkills(failedCharacters: CharacterSyncFailure[], locale: 'en' | 'fr' = 'en'): Promise<VueWrapper> {

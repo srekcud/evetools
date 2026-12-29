@@ -1,44 +1,13 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiRequest } from '@/services/api'
+import type { components } from '@/types/api.generated'
 
-export type SkillEffect =
-  | 'manufacturing_time'
-  | 'reaction_time'
-  | 'invention_chance'
-  | 'manufacturing_slot'
-  | 'reaction_slot'
-  | 'science_slot'
-
-export type SkillGainUnknownReason = 'skills_not_synchronized' | 'project_jobs_not_cached' | 'isk_per_hour_unknown'
-
-export type SkillTrainingUnknownReason =
-  | 'attributes_not_synchronized'
-  | 'skill_not_in_sde'
-  | 'skill_points_unknown'
-  | 'active_level_below_trained_level'
-  | 'max_level_reached'
-
-export interface SkillGainLine {
-  skillId: number
-  skillName: string | null
-  currentLevel: number
-  targetLevel: number
-  effect: SkillEffect
-  hoursSavedPerMonth: number | null
-  monthlyGain: number | null
-  gainUnknownReason: SkillGainUnknownReason | null
-  trainingSeconds: number | null
-  trainingUnknownReason: SkillTrainingUnknownReason | null
-  gainPerTrainingDay: number | null
-}
-
-export interface SkillGains {
-  characterId: string
-  period: { from: string; to: string; days: number }
-  iskPerHour: number | null
-  lines: SkillGainLine[]
-}
+export type SkillGains = components['schemas']['SkillGains']
+export type SkillGainLine = SkillGains['lines'][number]
+export type SkillEffect = SkillGainLine['effect']
+export type SkillGainUnknownReason = NonNullable<SkillGainLine['gainUnknownReason']>
+export type SkillTrainingUnknownReason = NonNullable<SkillGainLine['trainingUnknownReason']>
 
 export const useSkillGainsStore = defineStore('industry-skill-gains', () => {
   const skillGains = ref<SkillGains | null>(null)

@@ -17,7 +17,7 @@ const BLACKLIST_PATH = '/industry/blacklist'
 const EXCLUDE_INVENTION_SWITCH = '[data-testid="blacklist-exclude-invention"]'
 const SAVE_ERROR_EN = 'The blacklist change was not saved.'
 
-const KEEPING_INVENTION: BlacklistConfiguration = { categories: [], groupIds: [], items: [], excludeInvention: false }
+const KEEPING_INVENTION: BlacklistConfiguration = { id: 'blacklist', categories: [], groupIds: [], items: [], excludeInvention: false }
 const EXCLUDING_INVENTION: BlacklistConfiguration = { ...KEEPING_INVENTION, excludeInvention: true }
 
 const reads = apiOutcomesByPath()

@@ -4,24 +4,11 @@ import { useKeptAnswer } from '@/composables/useKeptAnswer'
 import { INDUSTRY_WORKSHOP_PROJECTS_ENDPOINT } from '@/services/keptEndpoints'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import { useSyncStore } from '@/stores/sync'
-import type { GroupMemberRole, ProjectPhase } from '@/stores/group-industry/types'
+import type { components } from '@/types/api.generated'
 
-export type WorkshopProjectProfitStatus = 'awaiting_sales' | 'forecast' | 'provisional' | 'final' | 'unknown'
-
-export type WorkshopProjectMember = {
-  characterId: number | null
-  characterName: string
-  role: GroupMemberRole
-}
-
-export type WorkshopProject = {
-  projectId: string
-  members: WorkshopProjectMember[]
-  corporationName: string | null
-  phases: ProjectPhase[]
-  profit: { amount: number | null; status: WorkshopProjectProfitStatus }
-  engagedCapital: number | null
-}
+export type WorkshopProject = components['schemas']['IndustryWorkshopProject']
+export type WorkshopProjectMember = WorkshopProject['members'][number]
+export type WorkshopProjectProfitStatus = WorkshopProject['profit']['status']
 
 export const useIndustryWorkshopProjectsStore = defineStore('industry-workshop-projects', () => {
   const syncStore = useSyncStore()

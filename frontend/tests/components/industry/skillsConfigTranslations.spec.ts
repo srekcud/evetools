@@ -20,8 +20,8 @@ const SKILL_HEADER_FIRST_COLUMN = 1
 const SKILL_HEADER_COUNT = 3
 
 const SKILLS: CharacterSkill[] = [
-  { characterId: 2112000001, characterName: 'Pilot One', industry: 5, advancedIndustry: 4, reactions: 3, source: 'esi', lastSyncAt: null },
-  { characterId: 2112000002, characterName: 'Pilot Two', industry: 3, advancedIndustry: 1, reactions: 0, source: 'manual', lastSyncAt: null },
+  { characterId: '6f1d0c1e-0000-4000-8000-000000000001', characterName: 'Pilot One', industry: 5, advancedIndustry: 4, reactions: 3, source: 'esi', lastSyncAt: null },
+  { characterId: '6f1d0c1e-0000-4000-8000-000000000002', characterName: 'Pilot Two', industry: 3, advancedIndustry: 1, reactions: 0, source: 'manual', lastSyncAt: null },
 ]
 
 function mountSkills(locale: TestLocale) {

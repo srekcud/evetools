@@ -42,21 +42,28 @@ use App\State\Provider\Industry\CharacterSkillCollectionProvider;
         ),
     ],
     security: "is_granted('ROLE_USER')",
+    normalizationContext: ['skip_null_values' => false],
 )]
 class CharacterSkillResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $characterId;
 
+    #[ApiProperty(required: true)]
     public string $characterName;
 
+    #[ApiProperty(required: true)]
     public int $industry = 0;
 
+    #[ApiProperty(required: true)]
     public int $advancedIndustry = 0;
 
+    #[ApiProperty(required: true)]
     public int $reactions = 0;
 
+    #[ApiProperty(required: true, schema: CharacterSkillSchema::SOURCE)]
     public string $source = 'manual';
 
+    #[ApiProperty(required: true)]
     public ?string $lastSyncAt = null;
 }
