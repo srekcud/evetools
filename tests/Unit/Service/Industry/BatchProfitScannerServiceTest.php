@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Industry;
 
+use App\Industry\Application\AdjustedPrices;
 use App\Industry\Application\CourierHub;
+use App\Industry\Application\InventedProducts;
+use App\Industry\Application\InventionCostPerRun;
+use App\Industry\Application\JobInstallCostEstimator;
+use App\Industry\Application\SystemCostIndices;
+use App\Industry\Domain\Isk;
 use App\Service\Industry\BatchProfitScannerService;
 use App\Service\Industry\ContractSales\ContractSalesReader;
-use App\Service\Industry\EsiCostIndexService;
 use App\Service\Industry\FacilityTaxResolver;
-use App\Service\Industry\InventionService;
-use App\Service\Industry\JobInstallCostEstimator;
 use App\Service\Industry\SalesFees\SalesFees;
 use App\Service\Industry\SellQuoteReading;
 use App\Service\JitaMarketService;
@@ -58,13 +61,15 @@ class BatchProfitScannerServiceTest extends TestCase
     private IndustryActivityMaterialRepository&MockObject $materialRepository;
     private JitaMarketService&MockObject $jitaMarketService;
     private StructureMarketService&MockObject $structureMarketService;
-    private EsiCostIndexService&MockObject $esiCostIndexService;
+    private AdjustedPrices&MockObject $adjustedPrices;
+    private SystemCostIndices&MockObject $systemCostIndices;
     private TypeNameResolver $typeNameResolver;
     private EntityManagerInterface&MockObject $entityManager;
     private Connection&MockObject $connection;
     private CachedStructureRepository&MockObject $cachedStructureRepository;
     private MapSolarSystemRepository&MockObject $solarSystemRepository;
-    private InventionService&MockObject $inventionService;
+    private InventedProducts&MockObject $inventedProducts;
+    private InventionCostPerRun&MockObject $inventionCostPerRun;
     private IndustryBpcPriceRepository&MockObject $bpcPriceRepository;
     private IndustryActivitySkillRepository&MockObject $activitySkillRepository;
     private CachedCharacterSkillRepository&MockObject $characterSkillRepository;
@@ -79,13 +84,15 @@ class BatchProfitScannerServiceTest extends TestCase
         $this->materialRepository = $this->createMock(IndustryActivityMaterialRepository::class);
         $this->jitaMarketService = $this->createMock(JitaMarketService::class);
         $this->structureMarketService = $this->createMock(StructureMarketService::class);
-        $this->esiCostIndexService = $this->createMock(EsiCostIndexService::class);
+        $this->adjustedPrices = $this->createMock(AdjustedPrices::class);
+        $this->systemCostIndices = $this->createMock(SystemCostIndices::class);
         $this->typeNameResolver = new TypeNameResolver($this->sdeTypeRepositoryKnowing(self::SCAN_SDE_TYPE_NAMES));
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->connection = $this->createMock(Connection::class);
         $this->cachedStructureRepository = $this->createMock(CachedStructureRepository::class);
         $this->solarSystemRepository = $this->createMock(MapSolarSystemRepository::class);
-        $this->inventionService = $this->createMock(InventionService::class);
+        $this->inventedProducts = $this->createMock(InventedProducts::class);
+        $this->inventionCostPerRun = $this->createMock(InventionCostPerRun::class);
         $this->bpcPriceRepository = $this->createMock(IndustryBpcPriceRepository::class);
         $this->activitySkillRepository = $this->createMock(IndustryActivitySkillRepository::class);
         $this->characterSkillRepository = $this->createMock(CachedCharacterSkillRepository::class);
@@ -93,26 +100,33 @@ class BatchProfitScannerServiceTest extends TestCase
         $this->entityManager->method('getConnection')->willReturn($this->connection);
 
         // Default: no T2 products, no faction detection, no BPC prices, no skills
-        $this->inventionService->method('identifyT2Products')->willReturn([]);
+        $this->inventedProducts->method('among')->willReturn([]);
         $this->productRepository->method('findFactionBlueprintIds')->willReturn([]);
         $this->bpcPriceRepository->method('findByUserIndexed')->willReturn([]);
         $this->activitySkillRepository->method('findSkillsForBlueprints')->willReturn([]);
 
-        $this->service = new BatchProfitScannerService(
+        $this->service = $this->scannerOnTheCurrentDoubles();
+    }
+
+    private function scannerOnTheCurrentDoubles(): BatchProfitScannerService
+    {
+        return new BatchProfitScannerService(
             $this->productRepository,
             $this->materialRepository,
             $this->jitaMarketService,
             $this->structureMarketService,
-            $this->esiCostIndexService,
+            $this->adjustedPrices,
+            $this->systemCostIndices,
+            new JobInstallCostEstimator(),
             $this->typeNameResolver,
             $this->entityManager,
             $this->cachedStructureRepository,
             $this->solarSystemRepository,
-            $this->inventionService,
+            $this->inventedProducts,
+            $this->inventionCostPerRun,
             $this->bpcPriceRepository,
             $this->activitySkillRepository,
             $this->characterSkillRepository,
-            new JobInstallCostEstimator(),
             new FacilityTaxResolver(new InMemoryUserProductionStructures(), InMemorySystemCostIndices::none()),
             $this->createStub(ContractSalesReader::class),
         );
@@ -168,8 +182,8 @@ class BatchProfitScannerServiceTest extends TestCase
 
         // Job install cost: EIV from pre-loaded adjusted prices, cost index pre-loaded per system
         // EIV = 1850000, costIndex = 0.01 => jobInstallCost = 1850000 * 0.01 = 18500
-        $this->esiCostIndexService->method('getAdjustedPrices')->willReturn([34 => 5.0, 35 => 12.0]);
-        $this->esiCostIndexService->method('getCostIndex')->willReturn(0.01);
+        $this->adjustedPrices->method('adjustedPricesOf')->willReturn([34 => new Isk(5.0), 35 => new Isk(12.0)]);
+        $this->systemCostIndices->method('costIndexOf')->willReturn(0.01);
 
         // exportCostPerM3 = 0 so importCost = 0
         $result = $this->service->scan('all', null, null, 'jita', null, self::SOLAR_SYSTEM_ID, new SalesFees(0.036, 0.036), $this->courierHubWithRate(0.0), null, self::SOLAR_SYSTEM_ID);
@@ -681,29 +695,13 @@ class BatchProfitScannerServiceTest extends TestCase
         ]);
 
         // Mark Jaguar as T2 via invention service
-        $this->inventionService = $this->createMock(InventionService::class);
-        $this->inventionService->method('identifyT2Products')->willReturn([11393 => true]);
-        $this->inventionService->method('expectedCostPerRun')->willReturn(['cost' => 187068.0, 'unknownReason' => null]);
+        $this->inventedProducts = $this->createMock(InventedProducts::class);
+        $this->inventedProducts->method('among')->willReturn([11393 => true]);
+        $this->inventionCostPerRun = $this->createMock(InventionCostPerRun::class);
+        $this->inventionCostPerRun->method('of')->willReturn(['cost' => 187068.0, 'unknownReason' => null]);
 
         // Rebuild service with the new invention mock
-        $this->service = new BatchProfitScannerService(
-            $this->productRepository,
-            $this->materialRepository,
-            $this->jitaMarketService,
-            $this->structureMarketService,
-            $this->esiCostIndexService,
-            $this->typeNameResolver,
-            $this->entityManager,
-            $this->cachedStructureRepository,
-            $this->solarSystemRepository,
-            $this->inventionService,
-            $this->bpcPriceRepository,
-            $this->activitySkillRepository,
-            $this->characterSkillRepository,
-            new JobInstallCostEstimator(),
-            new FacilityTaxResolver(new InMemoryUserProductionStructures(), InMemorySystemCostIndices::none()),
-            $this->createStub(ContractSalesReader::class),
-        );
+        $this->service = $this->scannerOnTheCurrentDoubles();
 
         $this->connection->method('fetchAllAssociative')->willReturnCallback(
             fn (string $sql): array => str_contains($sql, 'group_id')
@@ -755,7 +753,7 @@ class BatchProfitScannerServiceTest extends TestCase
     public function testScanAsksTheInventionCostOfTheManufacturingSystemOnlyForAT2Product(): void
     {
         $this->givenAScannedJaguarAtAnInventionCost(['cost' => 187068.0, 'unknownReason' => null]);
-        $this->inventionService->expects($this->once())->method('expectedCostPerRun')->with(11393, self::SOLAR_SYSTEM_ID, 0.25);
+        $this->inventionCostPerRun->expects($this->once())->method('of')->with(11393, self::SOLAR_SYSTEM_ID, 0.25);
 
         $this->service->scan('all', null, null, 'jita', null, self::SOLAR_SYSTEM_ID, new SalesFees(0.0, 0.0), $this->courierHubWithRate(0.0), null, self::SOLAR_SYSTEM_ID);
     }
@@ -789,7 +787,7 @@ class BatchProfitScannerServiceTest extends TestCase
         $this->givenJitaSellPrices([34 => 5.0, 587 => 5000000.0]);
         $this->jitaMarketService->method('getCachedDailyVolumes')->willReturn([587 => 10.0]);
         $this->givenZeroEstimatedItemValue();
-        $this->inventionService->expects($this->never())->method('expectedCostPerRun');
+        $this->inventionCostPerRun->expects($this->never())->method('of');
 
         $result = $this->service->scan('all', null, null, 'jita', null, self::SOLAR_SYSTEM_ID, new SalesFees(0.0, 0.0), $this->courierHubWithRate(0.0), null, self::SOLAR_SYSTEM_ID);
 
@@ -805,27 +803,11 @@ class BatchProfitScannerServiceTest extends TestCase
         $this->productRepository->method('findAllManufacturableProducts')->willReturn([
             ['blueprintTypeId' => 11400, 'productTypeId' => 11393, 'outputPerRun' => 1, 'activityId' => 1],
         ]);
-        $this->inventionService = $this->createMock(InventionService::class);
-        $this->inventionService->method('identifyT2Products')->willReturn([11393 => true]);
-        $this->inventionService->method('expectedCostPerRun')->willReturn($inventionCost);
-        $this->service = new BatchProfitScannerService(
-            $this->productRepository,
-            $this->materialRepository,
-            $this->jitaMarketService,
-            $this->structureMarketService,
-            $this->esiCostIndexService,
-            $this->typeNameResolver,
-            $this->entityManager,
-            $this->cachedStructureRepository,
-            $this->solarSystemRepository,
-            $this->inventionService,
-            $this->bpcPriceRepository,
-            $this->activitySkillRepository,
-            $this->characterSkillRepository,
-            new JobInstallCostEstimator(),
-            new FacilityTaxResolver(new InMemoryUserProductionStructures(), InMemorySystemCostIndices::none()),
-            $this->createStub(ContractSalesReader::class),
-        );
+        $this->inventedProducts = $this->createMock(InventedProducts::class);
+        $this->inventedProducts->method('among')->willReturn([11393 => true]);
+        $this->inventionCostPerRun = $this->createMock(InventionCostPerRun::class);
+        $this->inventionCostPerRun->method('of')->willReturn($inventionCost);
+        $this->service = $this->scannerOnTheCurrentDoubles();
         $this->connection->method('fetchAllAssociative')->willReturnCallback(
             fn (string $sql): array => str_contains($sql, 'group_id')
                 ? [['type_id' => 11393, 'group_id' => 324, 'group_name' => 'Assault Frigate', 'category_id' => 6, 'volume' => 28600.0]]
@@ -846,24 +828,7 @@ class BatchProfitScannerServiceTest extends TestCase
         // Mark blueprint 586 as faction
         $this->productRepository->method('findFactionBlueprintIds')->willReturn([586 => true]);
 
-        $this->service = new BatchProfitScannerService(
-            $this->productRepository,
-            $this->materialRepository,
-            $this->jitaMarketService,
-            $this->structureMarketService,
-            $this->esiCostIndexService,
-            $this->typeNameResolver,
-            $this->entityManager,
-            $this->cachedStructureRepository,
-            $this->solarSystemRepository,
-            $this->inventionService,
-            $this->bpcPriceRepository,
-            $this->activitySkillRepository,
-            $this->characterSkillRepository,
-            new JobInstallCostEstimator(),
-            new FacilityTaxResolver(new InMemoryUserProductionStructures(), InMemorySystemCostIndices::none()),
-            $this->createStub(ContractSalesReader::class),
-        );
+        $this->service = $this->scannerOnTheCurrentDoubles();
 
         $this->connection->method('fetchFirstColumn')->willReturn([]);
         $this->connection->method('fetchAllAssociative')->willReturnCallback(
@@ -904,24 +869,7 @@ class BatchProfitScannerServiceTest extends TestCase
         $this->activitySkillRepository = $this->createMock(IndustryActivitySkillRepository::class);
         $this->activitySkillRepository->method('findSkillsForBlueprints')->willReturn([]);
 
-        $this->service = new BatchProfitScannerService(
-            $this->productRepository,
-            $this->materialRepository,
-            $this->jitaMarketService,
-            $this->structureMarketService,
-            $this->esiCostIndexService,
-            $this->typeNameResolver,
-            $this->entityManager,
-            $this->cachedStructureRepository,
-            $this->solarSystemRepository,
-            $this->inventionService,
-            $this->bpcPriceRepository,
-            $this->activitySkillRepository,
-            $this->characterSkillRepository,
-            new JobInstallCostEstimator(),
-            new FacilityTaxResolver(new InMemoryUserProductionStructures(), InMemorySystemCostIndices::none()),
-            $this->createStub(ContractSalesReader::class),
-        );
+        $this->service = $this->scannerOnTheCurrentDoubles();
 
         $this->connection->method('fetchFirstColumn')->willReturn([]);
         $this->connection->method('fetchAllAssociative')->willReturnCallback(
@@ -1406,10 +1354,10 @@ class BatchProfitScannerServiceTest extends TestCase
 
     private function givenZeroEstimatedItemValue(): void
     {
-        $this->esiCostIndexService->method('getAdjustedPrices')->willReturnCallback(
-            static fn (array $typeIds): array => array_fill_keys($typeIds, 0.0),
+        $this->adjustedPrices->method('adjustedPricesOf')->willReturnCallback(
+            static fn (array $typeIds): array => array_fill_keys($typeIds, new Isk(0.0)),
         );
-        $this->esiCostIndexService->method('getCostIndex')->willReturn(0.0);
+        $this->systemCostIndices->method('costIndexOf')->willReturn(0.0);
     }
 
     /**
@@ -1469,27 +1417,11 @@ class BatchProfitScannerServiceTest extends TestCase
 
     private function scanT1T2AndReactionProducts(): array
     {
-        $this->inventionService = $this->createMock(InventionService::class);
-        $this->inventionService->method('identifyT2Products')->willReturn([self::JAGUAR_TYPE_ID => true]);
-        $this->inventionService->method('expectedCostPerRun')->willReturn(['cost' => 187068.0, 'unknownReason' => null]);
-        $scanner = new BatchProfitScannerService(
-            $this->productRepository,
-            $this->materialRepository,
-            $this->jitaMarketService,
-            $this->structureMarketService,
-            $this->esiCostIndexService,
-            $this->typeNameResolver,
-            $this->entityManager,
-            $this->cachedStructureRepository,
-            $this->solarSystemRepository,
-            $this->inventionService,
-            $this->bpcPriceRepository,
-            $this->activitySkillRepository,
-            $this->characterSkillRepository,
-            new JobInstallCostEstimator(),
-            new FacilityTaxResolver(new InMemoryUserProductionStructures(), InMemorySystemCostIndices::none()),
-            $this->createStub(ContractSalesReader::class),
-        );
+        $this->inventedProducts = $this->createMock(InventedProducts::class);
+        $this->inventedProducts->method('among')->willReturn([self::JAGUAR_TYPE_ID => true]);
+        $this->inventionCostPerRun = $this->createMock(InventionCostPerRun::class);
+        $this->inventionCostPerRun->method('of')->willReturn(['cost' => 187068.0, 'unknownReason' => null]);
+        $scanner = $this->scannerOnTheCurrentDoubles();
 
         $this->productRepository->method('findAllManufacturableProducts')->willReturn([
             ['blueprintTypeId' => self::RIFTER_BLUEPRINT_ID, 'productTypeId' => self::RIFTER_TYPE_ID, 'outputPerRun' => 1, 'activityId' => 1],

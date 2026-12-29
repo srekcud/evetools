@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Industry\Infrastructure\Esi;
 
 use App\Industry\Infrastructure\Esi\EsiAdjustedPrices;
+use App\Industry\Infrastructure\Esi\EsiAdjustedPricesSynchronizer;
 use App\Service\ESI\EsiClient;
-use App\Service\Industry\EsiCostIndexService;
 use App\Tests\Unit\Service\ReadCountingCachePool;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -26,7 +26,6 @@ final class EsiAdjustedPricesMemoizationTest extends TestCase
     private const string TYPE_WITHOUT_PRICE_KEY = 'esi_adjusted_price_990000001';
 
     private ReadCountingCachePool $costIndexCache;
-    private EsiCostIndexService $esiCostIndexService;
     private EsiAdjustedPrices $adjustedPrices;
 
     protected function setUp(): void
@@ -39,10 +38,9 @@ final class EsiAdjustedPricesMemoizationTest extends TestCase
                 ['type_id' => self::HOBGOBLIN_II, 'adjusted_price' => 412_345.67, 'average_price' => 398_000.0],
             ]],
         ]);
-        $this->esiCostIndexService = new EsiCostIndexService($esiClient, $this->costIndexCache, new NullLogger());
-        $this->esiCostIndexService->syncAdjustedPrices();
+        (new EsiAdjustedPricesSynchronizer($esiClient, $this->costIndexCache, new NullLogger()))->sync();
         $this->costIndexCache->resetReadCounts();
-        $this->adjustedPrices = new EsiAdjustedPrices($this->esiCostIndexService);
+        $this->adjustedPrices = new EsiAdjustedPrices($this->costIndexCache);
     }
 
     public function testIsResettableBetweenRequests(): void

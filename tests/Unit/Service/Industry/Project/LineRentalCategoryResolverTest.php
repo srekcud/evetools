@@ -7,10 +7,10 @@ namespace App\Tests\Unit\Service\Industry\Project;
 use App\Entity\Sde\InvCategory;
 use App\Entity\Sde\InvGroup;
 use App\Entity\Sde\InvType;
+use App\Industry\Application\InventedProducts;
 use App\Industry\Domain\LineRentalCategory;
 use App\Repository\IndustryRigCategoryRepository;
 use App\Repository\Sde\InvTypeRepository;
-use App\Service\Industry\InventionService;
 use App\Service\Industry\Project\LineRentalCategoryResolver;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -77,12 +77,12 @@ final class LineRentalCategoryResolverTest extends TestCase
             self::FORCE_AUXILIARY_GROUP_ID => 'capital_ship',
         ]);
 
-        $inventionService = $this->createStub(InventionService::class);
-        $inventionService->method('isT2')->willReturnCallback(
+        $inventedProducts = $this->createStub(InventedProducts::class);
+        $inventedProducts->method('contains')->willReturnCallback(
             static fn (int $typeId): bool => in_array($typeId, self::T2_TYPE_IDS, true),
         );
 
-        $this->resolver = new LineRentalCategoryResolver($this->invTypeRepository, $rigCategoryRepository, $inventionService);
+        $this->resolver = new LineRentalCategoryResolver($this->invTypeRepository, $rigCategoryRepository, $inventedProducts);
     }
 
     public function testT1ShipOutsideTheCapitalGroupsIsShipT1(): void

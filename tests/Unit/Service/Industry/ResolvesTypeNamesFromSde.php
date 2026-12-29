@@ -5,12 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Service\Industry;
 
 use App\Entity\Sde\InvType;
-use App\Repository\CachedStructureRepository;
-use App\Repository\IndustryStructureConfigRepository;
 use App\Repository\Sde\InvTypeRepository;
-use App\Repository\Sde\StaStationRepository;
-use App\Service\Industry\IndustryCalculationService;
-use App\Service\TypeNameResolver;
 
 trait ResolvesTypeNamesFromSde
 {
@@ -23,19 +18,6 @@ trait ResolvesTypeNamesFromSde
     private function sdeTypeRepositoryKnowingOnlyNitrogenFuelBlock(): InvTypeRepository
     {
         return $this->sdeTypeRepositoryKnowing([self::NITROGEN_FUEL_BLOCK_TYPE_ID => self::NITROGEN_FUEL_BLOCK_NAME]);
-    }
-
-    private function calculationServiceOnSdeKnowingOnlyNitrogenFuelBlock(): IndustryCalculationService
-    {
-        return $this->calculationServiceOnSdeKnowing([self::NITROGEN_FUEL_BLOCK_TYPE_ID => self::NITROGEN_FUEL_BLOCK_NAME]);
-    }
-
-    private function calculationServiceOnSdeKnowingNitrogenAndHydrogenFuelBlocks(): IndustryCalculationService
-    {
-        return $this->calculationServiceOnSdeKnowing([
-            self::NITROGEN_FUEL_BLOCK_TYPE_ID => self::NITROGEN_FUEL_BLOCK_NAME,
-            self::HYDROGEN_FUEL_BLOCK_TYPE_ID => self::HYDROGEN_FUEL_BLOCK_NAME,
-        ]);
     }
 
     private function sdeTypeRepositoryKnowing(array $typeNamesByTypeId): InvTypeRepository
@@ -54,20 +36,5 @@ trait ResolvesTypeNamesFromSde
         );
 
         return $invTypeRepository;
-    }
-
-    private function calculationServiceOnSdeKnowing(array $typeNamesByTypeId): IndustryCalculationService
-    {
-        return $this->calculationServiceOnSdeTypeRepository($this->sdeTypeRepositoryKnowing($typeNamesByTypeId));
-    }
-
-    private function calculationServiceOnSdeTypeRepository(InvTypeRepository $invTypeRepository): IndustryCalculationService
-    {
-        return new IndustryCalculationService(
-            new TypeNameResolver($invTypeRepository),
-            $this->createStub(IndustryStructureConfigRepository::class),
-            $this->createStub(StaStationRepository::class),
-            $this->createStub(CachedStructureRepository::class),
-        );
     }
 }

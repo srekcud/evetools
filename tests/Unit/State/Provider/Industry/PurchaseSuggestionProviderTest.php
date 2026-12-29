@@ -20,8 +20,8 @@ use App\Repository\CachedWalletTransactionRepository;
 use App\Repository\CharacterWalletReadingRepository;
 use App\Repository\IndustryProjectPurchaseRepository;
 use App\Service\Account\AuthenticatedUser;
-use App\Service\Industry\IndustryCalculationService;
 use App\Service\Sync\WalletReadingStateReader;
+use App\Service\TypeNameResolver;
 use App\State\Provider\Industry\PurchaseSuggestionProvider;
 use App\Tests\Unit\State\Processor\Industry\TracksJobsAndPurchasesOnIshtarBom;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -316,8 +316,8 @@ final class PurchaseSuggestionProviderTest extends TestCase
         );
         $readingRepository = $this->createStub(CharacterWalletReadingRepository::class);
         $readingRepository->method('findByCharacters')->willReturnCallback(fn (): array => $this->storedWalletReadings);
-        $calculationService = $this->createStub(IndustryCalculationService::class);
-        $calculationService->method('resolveTypeName')->willReturnCallback(
+        $typeNameResolver = $this->createStub(TypeNameResolver::class);
+        $typeNameResolver->method('findName')->willReturnCallback(
             static fn (int $typeId): ?string => [self::RAM_TYPE_ID => 'R.A.M.- Starship Tech', self::TRITANIUM_TYPE_ID => 'Tritanium'][$typeId] ?? null,
         );
 
@@ -325,7 +325,7 @@ final class PurchaseSuggestionProviderTest extends TestCase
             new AuthenticatedUser($this->securityOf($user)),
             $this->projectRepository(),
             $transactionRepository,
-            $calculationService,
+            $typeNameResolver,
             $purchaseRepository,
             $this->accessChecker(),
             new WalletReadingStateReader($readingRepository)))->provide(new Get(), ['projectId' => $project->getId()->toRfc4122()]);

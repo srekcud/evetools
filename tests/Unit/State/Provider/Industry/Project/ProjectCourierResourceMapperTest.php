@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\State\Provider\Industry\Project;
 
 use App\Entity\IndustryProject;
-use App\Service\Industry\IndustryCalculationService;
+use App\Industry\Application\FacilityNames;
 use App\Service\Industry\Project\Courier\CourierCandidate;
 use App\Service\Industry\Project\Courier\CourierContract;
 use App\Service\Industry\Project\Courier\CourierContractState;
@@ -37,8 +37,8 @@ final class ProjectCourierResourceMapperTest extends TestCase
 
     protected function setUp(): void
     {
-        $calculationService = $this->createStub(IndustryCalculationService::class);
-        $calculationService->method('resolveFacilityName')->willReturnCallback(
+        $facilityNames = $this->createStub(FacilityNames::class);
+        $facilityNames->method('nameOf')->willReturnCallback(
             static fn (int $locationId): ?string => match ($locationId) {
                 self::JITA_STATION => self::JITA_STATION_NAME,
                 self::WORKSHOP_STRUCTURE => self::WORKSHOP_NAME,
@@ -49,7 +49,7 @@ final class ProjectCourierResourceMapperTest extends TestCase
         $typeNameResolver->method('findNames')->willReturnCallback(
             static fn (array $typeIds): array => array_intersect_key([self::TRITANIUM => 'Tritanium', self::NOCXIUM => 'Nocxium'], array_flip($typeIds)),
         );
-        $this->mapper = new ProjectCourierResourceMapper($typeNameResolver, $calculationService);
+        $this->mapper = new ProjectCourierResourceMapper($typeNameResolver, $facilityNames);
     }
 
     public function testCandidatesCarryTheNamesOfTheirStartAndEndLocations(): void

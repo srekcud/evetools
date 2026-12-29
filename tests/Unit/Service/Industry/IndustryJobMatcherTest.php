@@ -19,13 +19,13 @@ use App\Enum\IndustryActivityType;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
+use App\Industry\Application\FacilityNames;
 use App\Repository\CachedIndustryJobRepository;
 use App\Repository\IndustryProjectJobMatchRepository;
 use App\Repository\IndustryProjectLineReservationRepository;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\UnassignedJobRepository;
-use App\Service\Industry\IndustryCalculationService;
 use App\Service\Industry\IndustryJobMatcher;
 use App\Service\Industry\LineMatchFailure;
 use App\Service\Industry\Project\ProjectContainerScope;
@@ -151,8 +151,8 @@ final class IndustryJobMatcherTest extends TestCase
             },
         );
 
-        $calculationService = $this->createStub(IndustryCalculationService::class);
-        $calculationService->method('resolveFacilityName')->willReturnCallback(
+        $facilityNames = $this->createStub(FacilityNames::class);
+        $facilityNames->method('nameOf')->willReturnCallback(
             static fn (int $stationId): string => 'Sotiyo '.$stationId,
         );
 
@@ -203,7 +203,7 @@ final class IndustryJobMatcherTest extends TestCase
         );
 
         $this->matcher = new IndustryJobMatcher(
-            $calculationService,
+            $facilityNames,
             $this->jobRepository,
             $this->productRepository,
             $this->jobMatchRepository,

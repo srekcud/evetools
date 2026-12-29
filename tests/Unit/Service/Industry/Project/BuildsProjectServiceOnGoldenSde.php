@@ -18,6 +18,7 @@ use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
 use App\Enum\IndustryActivityType;
+use App\Industry\Application\InventionCatalog;
 use App\Industry\Application\ProductionPlanning;
 use App\Industry\Domain\BlueprintCatalog;
 use App\Industry\Infrastructure\Sde\SdeBlueprintCatalog;
@@ -29,7 +30,6 @@ use App\Repository\Sde\IndustryActivityRepository;
 use App\Repository\Sde\IndustryBlueprintRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Service\Industry\Blueprint\OriginalBlueprintFinder;
-use App\Service\Industry\InventionService;
 use App\Service\Industry\InventorSkills;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectInventorSkills;
@@ -121,8 +121,8 @@ trait BuildsProjectServiceOnGoldenSde
 
         $productRepository = $this->productRepositoryOnGoldenSde();
         $activityRepository = $this->activityRepositoryOnGoldenSde();
-        $inventionService = $this->createStub(InventionService::class);
-        $inventionService->method('getInventionData')->willReturn(null);
+        $inventionCatalog = $this->createStub(InventionCatalog::class);
+        $inventionCatalog->method('inventionOf')->willReturn(null);
 
         $this->blueprintCatalog = $blueprintCatalog = new SdeBlueprintCatalog($productRepository, $activityRepository, $this->materialRepositoryOnGoldenSde(), $this->blueprintRepositoryOnGoldenSde());
 
@@ -135,7 +135,7 @@ trait BuildsProjectServiceOnGoldenSde
             new InMemoryUserProductionStructures([self::OWNER_ID => []]),
             $jitaMarket,
             $this->entityManager,
-            $inventionService,
+            $inventionCatalog,
             $productRepository,
             $activityRepository,
             $this->contributionRepository,

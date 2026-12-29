@@ -11,10 +11,10 @@ use App\Entity\CorpAssetVisibility;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectJobMatch;
 use App\Entity\User;
+use App\Industry\Application\FacilityNames;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CachedIndustryJobRepository;
 use App\Repository\CorpAssetVisibilityRepository;
-use App\Service\Industry\IndustryCalculationService;
 use App\Service\Industry\Project\ProjectContainerScope;
 use App\Service\Industry\Project\ProjectContainerService;
 use App\Service\Industry\Project\ProjectJobLocationResolver;
@@ -140,8 +140,8 @@ final class ProjectJobLocationResolverTest extends TestCase
         $containerService = $this->createStub(ProjectContainerService::class);
         $containerService->method('containerScopeOf')->willReturnCallback(fn (): ProjectContainerScope => $this->scope);
 
-        $calculationService = $this->createStub(IndustryCalculationService::class);
-        $calculationService->method('resolveFacilityName')->willReturnCallback(
+        $facilityNames = $this->createStub(FacilityNames::class);
+        $facilityNames->method('nameOf')->willReturnCallback(
             static fn (int $locationId): ?string => match ($locationId) {
                 self::HANGAR_STATION => 'Jita IV - Moon 4 - Caldari Navy Assembly Plant',
                 self::STRUCTURE => 'Perimeter - Tranquility Trading Tower',
@@ -154,7 +154,7 @@ final class ProjectJobLocationResolverTest extends TestCase
             fn (int $corporationId): ?CorpAssetVisibility => $this->visibility?->getCorporationId() === $corporationId ? $this->visibility : null,
         );
 
-        $this->resolver = new ProjectJobLocationResolver($jobRepository, $assetRepository, $containerService, $calculationService, $visibilityRepository);
+        $this->resolver = new ProjectJobLocationResolver($jobRepository, $assetRepository, $containerService, $facilityNames, $visibilityRepository);
     }
 
     public function testBlueprintInTheProjectContainerAndOutputInASubContainerAreBothInside(): void

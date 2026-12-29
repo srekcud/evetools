@@ -14,9 +14,11 @@ use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
+use App\Industry\Application\InventionCatalog;
+use App\Industry\Application\InventionRecipe;
+use App\Industry\Domain\Runs;
 use App\Repository\OwnedBlueprintRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
-use App\Service\Industry\InventionService;
 use App\Service\Industry\Project\InventedProductsReader;
 use App\Service\Industry\Project\ProjectContainerService;
 use App\Service\Industry\Project\ProjectContainerStock;
@@ -71,10 +73,10 @@ final class T2BlueprintCopyProposerTest extends TestCase
         $containerService = $this->createStub(ProjectContainerService::class);
         $containerService->method('containerStockOf')->willReturnCallback(fn (): ProjectContainerStock => $this->containerStock);
 
-        $inventionService = $this->createStub(InventionService::class);
-        $inventionService->method('getInventionData')->willReturnCallback(static fn (int $productTypeId): ?array => match ($productTypeId) {
-            self::ISHTAR => ['t1BlueprintTypeId' => 11_000, 't2BlueprintTypeId' => self::ISHTAR_BLUEPRINT, 'probability' => 0.3, 'baseRuns' => 10, 'materials' => []],
-            self::HAIL_L => ['t1BlueprintTypeId' => 898, 't2BlueprintTypeId' => self::HAIL_L_BLUEPRINT, 'probability' => 0.4, 'baseRuns' => 4, 'materials' => []],
+        $inventionCatalog = $this->createStub(InventionCatalog::class);
+        $inventionCatalog->method('inventionOf')->willReturnCallback(static fn (int $productTypeId): ?InventionRecipe => match ($productTypeId) {
+            self::ISHTAR => new InventionRecipe(11_000, 11_001, 0.3, new Runs(10), []),
+            self::HAIL_L => new InventionRecipe(898, 197, 0.4, new Runs(4), []),
             default => null,
         });
 
@@ -87,7 +89,7 @@ final class T2BlueprintCopyProposerTest extends TestCase
             })
             ->setProductTypeId($productTypeId));
 
-        $this->proposer = new T2BlueprintCopyProposer($blueprintRepository, $containerService, new InventedProductsReader($inventionService), $activityProductRepository);
+        $this->proposer = new T2BlueprintCopyProposer($blueprintRepository, $containerService, new InventedProductsReader($inventionCatalog), $activityProductRepository);
     }
 
     public function testPersonalCopiesAndContainerCopiesAddUpToTheAvailableRunsAndTheProposalIsTheManufacturingRunsAtMost(): void

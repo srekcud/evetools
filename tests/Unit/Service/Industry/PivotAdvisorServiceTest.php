@@ -6,13 +6,15 @@ namespace App\Tests\Unit\Service\Industry;
 
 use App\Entity\Sde\IndustryActivityProduct;
 use App\Entity\User;
+use App\Industry\Application\InventedProducts;
+use App\Industry\Application\InventionCostPerRun;
+use App\Industry\Application\JobInstallCostEstimates;
 use App\Industry\Application\ProductionStructure;
+use App\Industry\Domain\ActivityKind;
 use App\Repository\CachedAssetRepository;
 use App\Repository\Sde\IndustryActivityMaterialRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
-use App\Service\Industry\EsiCostIndexService;
 use App\Service\Industry\FacilityTaxResolver;
-use App\Service\Industry\InventionService;
 use App\Service\Industry\PivotAdvisorService;
 use App\Service\Industry\SalesFees\SalesFees;
 use App\Service\JitaMarketService;
@@ -41,12 +43,13 @@ class PivotAdvisorServiceTest extends TestCase
     private IndustryActivityProductRepository&MockObject $productRepository;
     private CachedAssetRepository&MockObject $assetRepository;
     private JitaMarketService&MockObject $jitaMarketService;
-    private EsiCostIndexService&MockObject $esiCostIndexService;
+    private JobInstallCostEstimates&MockObject $jobInstallCostEstimates;
     private TypeNameResolver&MockObject $typeNameResolver;
     private EntityManagerInterface&MockObject $entityManager;
     private Connection&MockObject $connection;
     private User&MockObject $user;
-    private InventionService&MockObject $inventionService;
+    private InventedProducts&MockObject $inventedProducts;
+    private InventionCostPerRun&MockObject $inventionCostCalculator;
     private PivotAdvisorService $service;
     private array $inventionCostPerRun = ['cost' => 0.0, 'unknownReason' => null];
     private array $inventionCostRequests = [];
@@ -83,29 +86,31 @@ class PivotAdvisorServiceTest extends TestCase
         $this->productRepository = $this->createMock(IndustryActivityProductRepository::class);
         $this->assetRepository = $this->createMock(CachedAssetRepository::class);
         $this->jitaMarketService = $this->createMock(JitaMarketService::class);
-        $this->esiCostIndexService = $this->createMock(EsiCostIndexService::class);
+        $this->jobInstallCostEstimates = $this->createMock(JobInstallCostEstimates::class);
         $this->typeNameResolver = $this->createMock(TypeNameResolver::class);
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->connection = $this->createMock(Connection::class);
         $this->user = $this->createMock(User::class);
         $this->user->method('getId')->willReturn(Uuid::fromString(self::USER_ID));
 
-        $this->inventionService = $this->createMock(InventionService::class);
+        $this->inventedProducts = $this->createMock(InventedProducts::class);
+        $this->inventionCostCalculator = $this->createMock(InventionCostPerRun::class);
 
         $this->entityManager->method('getConnection')->willReturn($this->connection);
 
         // Default: no T2 products
-        $this->inventionService->method('identifyT2Products')->willReturn([]);
+        $this->inventedProducts->method('among')->willReturn([]);
 
         $this->service = new PivotAdvisorService(
             $this->materialRepository,
             $this->productRepository,
             $this->personalStockReaderOn($this->assetRepository),
             $this->jitaMarketService,
-            $this->esiCostIndexService,
+            $this->jobInstallCostEstimates,
             $this->typeNameResolver,
             $this->entityManager,
-            $this->inventionService,
+            $this->inventedProducts,
+            $this->inventionCostCalculator,
             new FacilityTaxResolver(new InMemoryUserProductionStructures(), InMemorySystemCostIndices::none()),
         );
     }
@@ -952,10 +957,11 @@ class PivotAdvisorServiceTest extends TestCase
             $this->productRepository,
             $this->personalStockReaderOn($this->assetRepository),
             $this->jitaMarketService,
-            $this->esiCostIndexService,
+            $this->jobInstallCostEstimates,
             new TypeNameResolver($this->sdeTypeRepositoryKnowing($typeNamesByTypeId)),
             $this->entityManager,
-            $this->inventionService,
+            $this->inventedProducts,
+            $this->inventionCostCalculator,
             new FacilityTaxResolver($productionStructures, InMemorySystemCostIndices::none()),
         );
     }
@@ -1100,7 +1106,7 @@ class PivotAdvisorServiceTest extends TestCase
     }
 
     #[Group('issue-293')]
-    public function testSourceProductDeclaredT2ByTheInventionServiceHasAMarginApplyingMe2RoundedUpPerMaterial(): void
+    public function testSourceProductDeclaredInventedByTheInventedProductsHasAMarginApplyingMe2RoundedUpPerMaterial(): void
     {
         $result = $this->analyzeT1T2AndReactionCandidates(self::SOURCE_PRODUCT);
 
@@ -1108,7 +1114,7 @@ class PivotAdvisorServiceTest extends TestCase
     }
 
     #[Group('issue-293')]
-    public function testSourceProductBuiltFromRawMaterialsOnlyHasAMarginApplyingMe10WhenTheInventionServiceDoesNotDeclareItT2(): void
+    public function testSourceProductBuiltFromRawMaterialsOnlyHasAMarginApplyingMe10WhenTheInventedProductsDoNotDeclareIt(): void
     {
         $result = $this->analyzeSourceProductBuiltFromRawMaterialsOnly();
 
@@ -1116,7 +1122,7 @@ class PivotAdvisorServiceTest extends TestCase
     }
 
     #[Group('issue-293')]
-    public function testSourceProductBuiltFromRawMaterialsOnlyDeclaredT2ByTheInventionServiceHasAMarginApplyingMe2(): void
+    public function testSourceProductBuiltFromRawMaterialsOnlyDeclaredInventedByTheInventedProductsHasAMarginApplyingMe2(): void
     {
         $result = $this->analyzeSourceProductBuiltFromRawMaterialsOnly(self::SOURCE_PRODUCT);
 
@@ -1140,7 +1146,7 @@ class PivotAdvisorServiceTest extends TestCase
         $this->jitaMarketService->method('getCachedDailyVolumes')->willReturn([self::SOURCE_PRODUCT => 10.0]);
         $this->connection->method('fetchAllAssociative')->willReturn([]);
         $this->givenAJobInstallCostPerRunOf(0.0);
-        $this->givenProductTypeIdsDeclaredT2ByTheInventionService($productTypeIdsDeclaredT2);
+        $this->givenProductTypeIdsDeclaredInventedByTheInventedProducts($productTypeIdsDeclaredT2);
 
         return $this->pivotAdvisorOnSdeKnowing([])->analyze(
             self::SOURCE_PRODUCT,
@@ -1152,17 +1158,17 @@ class PivotAdvisorServiceTest extends TestCase
         );
     }
 
-    private function givenProductTypeIdsDeclaredT2ByTheInventionService(array $productTypeIdsDeclaredT2): void
+    private function givenProductTypeIdsDeclaredInventedByTheInventedProducts(array $productTypeIdsDeclaredT2): void
     {
-        $this->inventionService->method('expectedCostPerRun')->willReturnCallback(
-            function (int $typeId, int $solarSystemId, ?float $facilityTaxPercent, ?ProductionStructure $structure = null): array {
+        $this->inventionCostCalculator->method('of')->willReturnCallback(
+            function (int $typeId, int $solarSystemId, ?float $facilityTaxPercent, ?ProductionStructure $structure, ?int $sourceBlueprintTypeId = null): array {
                 $this->inventionCostStructureIds[] = $structure?->id;
                 $this->inventionCostRequests[] = [$typeId, $solarSystemId, $facilityTaxPercent];
 
                 return $this->inventionCostPerRun;
             },
         );
-        $this->inventionService->method('isT2')->willReturnCallback(
+        $this->inventedProducts->method('contains')->willReturnCallback(
             static fn (int $productTypeId): bool => in_array($productTypeId, $productTypeIdsDeclaredT2, true),
         );
     }
@@ -1352,9 +1358,10 @@ class PivotAdvisorServiceTest extends TestCase
         $this->connection->method('fetchAllAssociative')->willReturn([]);
         $this->givenAJobInstallCostPerRunOf(0.0);
 
-        $this->inventionService = $this->createMock(InventionService::class);
-        $this->inventionService->method('identifyT2Products')->willReturn([self::CANDIDATE_2 => true]);
-        $this->givenProductTypeIdsDeclaredT2ByTheInventionService($productTypeIdsDeclaredT2);
+        $this->inventedProducts = $this->createMock(InventedProducts::class);
+        $this->inventedProducts->method('among')->willReturn([self::CANDIDATE_2 => true]);
+        $this->inventionCostCalculator = $this->createMock(InventionCostPerRun::class);
+        $this->givenProductTypeIdsDeclaredInventedByTheInventedProducts($productTypeIdsDeclaredT2);
 
         return $this->pivotAdvisorOnSdeKnowing([], $this->structuresOfTheUser ?? new InMemoryUserProductionStructures())->analyze(
             self::SOURCE_PRODUCT,
@@ -1416,8 +1423,9 @@ class PivotAdvisorServiceTest extends TestCase
             public array $requestsWithSolarSystem = [];
             public array $structureIdsByActivity = [];
         };
-        $this->esiCostIndexService->method('estimateJobInstallCost')->willReturnCallback(
-            function (array $materials, int $runs, int $solarSystemId, string $activity, ?float $facilityTaxPercent, ?ProductionStructure $structure = null) use ($recorder): array {
+        $this->jobInstallCostEstimates->method('estimate')->willReturnCallback(
+            function (array $materials, int $runs, int $solarSystemId, ActivityKind $activityKind, ?float $facilityTaxPercent, ?ProductionStructure $structure = null) use ($recorder): array {
+                $activity = strtolower($activityKind->name);
                 $recorder->structureIdsByActivity[] = [$activity, $structure?->id];
                 $recorder->requests[] = [$activity, $facilityTaxPercent];
                 $recorder->requestsWithSolarSystem[] = [$solarSystemId, $activity, $facilityTaxPercent];
@@ -1447,7 +1455,7 @@ class PivotAdvisorServiceTest extends TestCase
 
     private function givenAJobInstallCostPerRunOf(float $jobInstallCostPerRun): void
     {
-        $this->esiCostIndexService->method('estimateJobInstallCost')->willReturn(
+        $this->jobInstallCostEstimates->method('estimate')->willReturn(
             ['cost' => $jobInstallCostPerRun, 'unknownReason' => null, 'missingAdjustedPriceTypeIds' => []],
         );
     }

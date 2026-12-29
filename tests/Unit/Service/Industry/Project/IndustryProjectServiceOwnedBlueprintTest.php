@@ -11,6 +11,7 @@ use App\Entity\Sde\IndustryActivityProduct;
 use App\Entity\Sde\InvType;
 use App\Entity\User;
 use App\Enum\IndustryActivityType;
+use App\Industry\Application\InventionCatalog;
 use App\Industry\Application\ProductionPlanning;
 use App\Industry\Application\StructureTotalCostComparator;
 use App\Industry\Domain\ActivityKind;
@@ -25,7 +26,6 @@ use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\IndustryActivityRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Service\Industry\Blueprint\OriginalBlueprintFinder;
-use App\Service\Industry\InventionService;
 use App\Service\Industry\Project\CreateProjectData;
 use App\Service\Industry\InventorSkills;
 use App\Service\Industry\Project\IndustryProjectService;
@@ -160,7 +160,7 @@ final class IndustryProjectServiceOwnedBlueprintTest extends TestCase
             new InMemoryUserProductionStructures([self::OWNER_ID => []]),
             $this->createMock(JitaMarketService::class),
             $this->entityManager(),
-            $this->createStub(InventionService::class),
+            $this->createStub(InventionCatalog::class),
             $this->activityProductRepository(),
             $this->activityRepository(),
             $this->createStub(IndustryProjectContributionRepository::class),

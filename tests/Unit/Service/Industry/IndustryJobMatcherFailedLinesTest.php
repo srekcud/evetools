@@ -12,13 +12,13 @@ use App\Entity\Sde\IndustryActivityProduct;
 use App\Entity\User;
 use App\Enum\IndustryActivityType;
 use App\Exception\ProducerMissingFromSdeException;
+use App\Industry\Application\FacilityNames;
 use App\Repository\CachedIndustryJobRepository;
 use App\Repository\IndustryProjectJobMatchRepository;
 use App\Repository\IndustryProjectLineReservationRepository;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\UnassignedJobRepository;
-use App\Service\Industry\IndustryCalculationService;
 use App\Service\Industry\IndustryJobMatcher;
 use App\Service\Industry\LineMatchFailure;
 use App\Service\Industry\Project\ProjectContainerScope;
@@ -89,7 +89,7 @@ final class IndustryJobMatcherFailedLinesTest extends TestCase
         $reservationRepository->method('findByProject')->willReturn([]);
 
         $this->matcher = new IndustryJobMatcher(
-            $this->createStub(IndustryCalculationService::class),
+            $this->createStub(FacilityNames::class),
             $jobRepository,
             $productRepository,
             $jobMatchRepository,
