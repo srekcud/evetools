@@ -30,6 +30,6 @@ import type { components } from '@/types/api.generated'
 export type Expense = components['schemas']['PveExpense']
 ```
 
-## Limit: array and object properties
+## Array and object properties
 
-API Platform does not read the array shapes written in the `@var` docblocks of the DTOs, so a property such as `/** @var list<array{...}> */ public array $bridges` is documented as an array of `string | null`. A handwritten type can be replaced by the generated one only when the resource properties are scalars or references to another resource. For the others, the property needs an explicit JSON schema on the PHP side first (`#[ApiProperty(jsonSchemaContext: [...])]`) before its handwritten type goes.
+API Platform 5.1 reads the array shapes written in the `@var` docblocks of the DTOs: `/** @var list<array{typeId: int, typeName: ?string}> */` gives a typed object in the schema, with its `required` keys. A handwritten type can be replaced by the generated one when the docblock describes the whole shape. A property declared as `array<mixed>`, or as an array without a docblock, still needs a precise docblock or an explicit JSON schema (`#[ApiProperty(jsonSchemaContext: [...])]`) first.

@@ -7,6 +7,7 @@ namespace App\ApiResource\Assets;
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Link;
 use ApiPlatform\OpenApi\Model;
 use App\State\Provider\Assets\AssetLocationContentsProvider;
 
@@ -16,6 +17,10 @@ use App\State\Provider\Assets\AssetLocationContentsProvider;
     operations: [
         new Get(
             uriTemplate: '/me/characters/{characterId}/assets/locations/{locationId}',
+            uriVariables: [
+                'characterId' => new Link(fromClass: self::class, identifiers: ['characterId']),
+                'locationId' => new Link(fromClass: self::class, identifiers: ['locationId']),
+            ],
             provider: AssetLocationContentsProvider::class,
             openapi: new Model\Operation(summary: 'List the root items of a character asset location', tags: ['Inventory']),
         ),
