@@ -29,6 +29,7 @@ const LAUNCHED_JOB: ChainJob = {
   endDate: '2026-11-21T10:00:00+00:00',
   cost: 1_200_000,
   facilityName: 'Sotiyo Forge',
+  locations: null,
 }
 
 function jobLine(id: string, status: ChainStatus, jobs: ChainJob[] = []): ChainNode {

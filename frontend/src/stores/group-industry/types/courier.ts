@@ -1,3 +1,5 @@
+import type { components } from '@/types/api.generated'
+
 export type CourierQuoteStatus = 'ready' | 'no_purchases' | 'volume_unknown' | 'workshop_unknown' | 'route_unknown'
 
 export type CourierTransportState = 'not_shipped' | 'waiting' | 'in_transit' | 'delivered' | 'failed' | 'unknown'
@@ -72,27 +74,8 @@ export interface ProjectCourier {
   unknownOriginLines: CourierUnknownOriginLine[]
 }
 
-export type PurchaseDeliveryState = 'missing' | 'partial' | 'delivered' | 'unknown'
-
-export type PurchaseOriginKind = 'jita' | 'other' | 'unknown'
-
-export type ContainerStockState = 'known' | 'unknown' | 'none'
-
-export interface PurchaseToDeliverRow {
-  bomLineId: string
-  typeId: number
-  typeName: string | null
-  originKind: PurchaseOriginKind
-  solarSystemId: number | null
-  solarSystemName: string | null
-  purchasedQuantity: number
-  missingQuantity: number | null
-  deliveryState: PurchaseDeliveryState
-}
-
-export interface ProjectPurchasesToDeliver {
-  id: string
-  stockState: ContainerStockState
-  purchaseCount: number
-  rows: PurchaseToDeliverRow[]
-}
+export type ProjectPurchasesToDeliver = components['schemas']['ProjectPurchasesToDeliver']
+export type PurchaseToDeliverRow = ProjectPurchasesToDeliver['rows'][number]
+export type PurchaseDeliveryState = PurchaseToDeliverRow['deliveryState']
+export type PurchaseOriginKind = PurchaseToDeliverRow['originKind']
+export type ContainerStockState = ProjectPurchasesToDeliver['stockState']

@@ -9,6 +9,16 @@ export const STRUCTURE_ID = 1035466543993
 export const STRUCTURE_NAME = 'Perimeter - Tranquility Trading Tower'
 export const STRUCTURE_SYNCED_AT = '2026-11-08T10:00:00+00:00'
 
+const UNREAD_BY_THE_VIEW = {
+  lineId: null,
+  chosenMarket: null,
+  selectedTotal: null,
+  structureBridgeTotal: null,
+  structureDeliveredTotal: null,
+  structureAvailableQuantity: null,
+  structureStock: 'unknown',
+} as const
+
 export const TRITANIUM_AT_JITA: MaterialSourcingRow = {
   typeId: TRITANIUM_TYPE_ID,
   typeName: 'Tritanium',
@@ -21,6 +31,8 @@ export const TRITANIUM_AT_JITA: MaterialSourcingRow = {
   structureTotal: 120000,
   bestTotal: 96000,
   side: 'jita',
+  market: 'jita',
+  ...UNREAD_BY_THE_VIEW,
   structureFallback: false,
   saving: 24000,
   missingData: [],
@@ -39,6 +51,8 @@ export const MORPHITE_AT_STRUCTURE: MaterialSourcingRow = {
   structureTotal: 2499000,
   bestTotal: 2499000,
   side: 'structure',
+  market: 'structure',
+  ...UNREAD_BY_THE_VIEW,
   structureFallback: false,
   saving: 151410,
   missingData: [],
@@ -57,6 +71,8 @@ export const NOCXIUM_UNKNOWN: MaterialSourcingRow = {
   structureTotal: null,
   bestTotal: null,
   side: 'unknown',
+  market: 'unknown',
+  ...UNREAD_BY_THE_VIEW,
   structureFallback: false,
   saving: null,
   missingData: [{ reason: 'market_price', typeId: NOCXIUM_TYPE_ID }],
@@ -75,6 +91,8 @@ export const MEXALLON_FALLBACK_TO_JITA: MaterialSourcingRow = {
   structureTotal: null,
   bestTotal: 10300,
   side: 'jita',
+  market: 'jita',
+  ...UNREAD_BY_THE_VIEW,
   structureFallback: true,
   saving: null,
   missingData: [],
@@ -96,9 +114,10 @@ export function projectMaterialSourcing(
     structureName: STRUCTURE_NAME,
     structureSynced: true,
     structureLastSync: STRUCTURE_SYNCED_AT,
-    totals: { jitaWithImport: 2746710, structure: 2619000, best: 2595300 },
+    totals: { jitaWithImport: 2746710, structure: 2619000, structureDelivered: 2619000, best: 2595300, selected: 2595300 },
     rows,
     hasReservations: true,
+    startedJobConsumptionUnknown: false,
     ...overrides,
   }
 }

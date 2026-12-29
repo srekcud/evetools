@@ -97,6 +97,7 @@ function product(overrides: Partial<ProjectInventionProduct> = {}): ProjectInven
     te: 4,
     selectedDecryptorTypeId: null,
     planningFallback: 'none',
+    ignoredEfficiency: null,
     invention: {
       baseProbability: 0.34,
       unknownReason: null,

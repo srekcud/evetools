@@ -130,7 +130,7 @@ function locationsOf(blueprint: JobLocation, output: JobLocation): JobLocations 
 }
 
 function jobWith(esiJobId: number, locations?: JobLocations | null) {
-  const job = { esiJobId, status: 'active', runs: 10, characterName: 'Wenzel Roth', endDate: null, cost: null, facilityName: null }
+  const job = { esiJobId, status: 'active', runs: 10, characterName: 'Wenzel Roth', endDate: null, cost: null, facilityName: null, locations: null }
   return locations === undefined ? job : { ...job, locations }
 }
 
@@ -772,7 +772,7 @@ describe('ProductionChain end of a copy job', () => {
   it('shows the ESI end date of a copy with a linked job and not its planned duration', async () => {
     const wrapper = await mountChain([copyWith('copy-launched', {
       status: 'active',
-      jobs: [{ esiJobId: 920_001, status: 'active', runs: 600, characterName: 'Aurelie Vanth', endDate: '2026-11-12T18:00:00+00:00', cost: 1_250_000, facilityName: 'Sotiyo Gamma' }],
+      jobs: [{ esiJobId: 920_001, status: 'active', runs: 600, characterName: 'Aurelie Vanth', endDate: '2026-11-12T18:00:00+00:00', cost: 1_250_000, facilityName: 'Sotiyo Gamma', locations: null }],
       plannedCopyDuration: { seconds: 31_873, missingData: [], characterName: 'Aurelie Vanth' },
     })])
     await openTree(wrapper)

@@ -1,3 +1,5 @@
+import type { components } from '@/types/api.generated'
+
 export interface StationQuantity {
   locationId: number | null
   stationName: string | null
@@ -17,38 +19,6 @@ export interface TypeStationQuantities {
   lineIds: string[]
   unknownReason: string | null
   stations: StationQuantity[] | null
-}
-
-export type StructureHealthState = 'ok' | 'low-fuel' | 'offline-service' | 'unknown'
-
-export interface StructureHealthRow {
-  structureId: string
-  name: string
-  kind: string
-  state: StructureHealthState
-  fuelDays: number | null
-  offlineServices: string[]
-  facilityTaxPercent: number | null
-}
-
-export interface ProjectStructureHealth {
-  id: string
-  lowFuelThresholdDays: number
-  rows: StructureHealthRow[]
-}
-
-export interface ProjectReferenceRow {
-  productTypeId: number
-  projectId: string
-  completedAt: string
-  units: number | null
-  unitCost: number | null
-  marginPercent: number | null
-}
-
-export interface ProjectReferences {
-  id: string
-  rows: ProjectReferenceRow[]
 }
 
 export interface ProjectSurplusLine {
@@ -72,25 +42,13 @@ export interface ProjectSurplus {
   lines: ProjectSurplusLine[]
 }
 
-export interface ProjectActivityEvent {
-  id: string
-  kind: string
-  occurredAt: string
-  data: Record<string, unknown>
-}
+export type ProjectStructureHealth = components['schemas']['ProjectStructureHealth']
+export type StructureHealthRow = ProjectStructureHealth['rows'][number]
+export type StructureHealthState = StructureHealthRow['state']
 
-export interface ProjectRunningJob {
-  characterName: string
-  typeId: number
-  typeName: string
-  jobCount: number
-  runs: number
-  startedAt: string | null
-  endsAt: string
-  cost: number | null
-}
+export type ProjectReferences = components['schemas']['ProjectReferences']
+export type ProjectReferenceRow = ProjectReferences['rows'][number]
 
-export interface ProjectActivity {
-  events: ProjectActivityEvent[]
-  runningJobs: ProjectRunningJob[]
-}
+export type ProjectActivity = components['schemas']['ProjectActivity']
+export type ProjectActivityEvent = ProjectActivity['events'][number]
+export type ProjectRunningJob = ProjectActivity['runningJobs'][number]

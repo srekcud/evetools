@@ -40,6 +40,7 @@ function product(planningFallback: PlanningFallback): ProjectInventionProduct {
     te: 4,
     selectedDecryptorTypeId: null,
     planningFallback,
+    ignoredEfficiency: null,
     invention: { baseProbability: 0.34, unknownReason: null, datacores: [], datacoresCostPerAttempt: 74_000, inventor: null, options: [] },
   }
 }

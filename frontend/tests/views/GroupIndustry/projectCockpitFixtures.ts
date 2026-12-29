@@ -194,6 +194,7 @@ export const NYX_INVENTION_PRODUCTS: ProjectInventionProduct[] = [{
   te: 4,
   selectedDecryptorTypeId: null,
   planningFallback: 'none',
+  ignoredEfficiency: null,
   invention: {
     baseProbability: 0.34,
     unknownReason: null,

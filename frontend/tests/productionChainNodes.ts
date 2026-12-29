@@ -70,8 +70,8 @@ export const HAMMERHEAD_I = chainNode({
   realCost: 214_000,
   suppliers: [{ participantId: 'participant-wenzel', characterName: 'Wenzel Roth', type: 'job_install', quantity: 50 }],
   jobs: [
-    { esiJobId: 910_001, status: 'delivered', runs: 25, characterName: 'Wenzel Roth', endDate: '2026-11-02T09:10:00+00:00', cost: 100_000, facilityName: 'Raitaru Alpha' },
-    { esiJobId: 910_002, status: 'delivered', runs: 25, characterName: 'Wenzel Roth', endDate: '2026-11-03T14:30:00+00:00', cost: 114_000, facilityName: 'Raitaru Alpha' },
+    { esiJobId: 910_001, status: 'delivered', runs: 25, characterName: 'Wenzel Roth', endDate: '2026-11-02T09:10:00+00:00', cost: 100_000, facilityName: 'Raitaru Alpha', locations: null },
+    { esiJobId: 910_002, status: 'delivered', runs: 25, characterName: 'Wenzel Roth', endDate: '2026-11-03T14:30:00+00:00', cost: 114_000, facilityName: 'Raitaru Alpha', locations: null },
   ],
   structures: ['Raitaru Alpha'],
   plannedStructure: { name: 'Azbel Beta', status: 'best_in_favorite_system' },

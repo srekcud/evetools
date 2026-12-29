@@ -97,6 +97,7 @@ export function mineralPlanOf(projectId: string, overrides: Partial<ProjectMiner
     unavailableReason: null,
     unpricedOreCount: 0,
     unknownFamilies: [],
+    startedJobConsumptionUnknown: false,
     ...overrides,
   }
 }

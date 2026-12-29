@@ -72,7 +72,7 @@ function dateTimeText(value: string | null): string {
 
 function countdownText(job: ProjectRunningJob): string {
   const display = jobDisplayOf({ status: RUNNING_JOB_STATUS, endDate: job.endsAt }, now.value)
-  const countdown = display.state === 'running' && display.remainingMs !== null ? formatCountdown(job.endsAt, now.value) : null
+  const countdown = display.state === 'running' && display.remainingMs !== null && job.endsAt !== null ? formatCountdown(job.endsAt, now.value) : null
   return countdown ?? jobDisplayLabel(display.state)
 }
 
@@ -149,7 +149,7 @@ function eventTime(event: ProjectActivityEvent): string {
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
               <p data-testid="journal-product" class="truncate text-sm font-semibold text-slate-100" :title="job.typeName">{{ job.typeName }}</p>
-              <p data-testid="journal-pilot" class="truncate text-xs text-slate-400" :title="job.characterName">{{ job.characterName }}</p>
+              <p data-testid="journal-pilot" class="truncate text-xs text-slate-400" :title="job.characterName ?? undefined">{{ job.characterName }}</p>
             </div>
             <p data-testid="journal-countdown" class="font-mono text-lg tabular-nums text-cyan-400 shrink-0">{{ countdownText(job) }}</p>
           </div>
@@ -160,7 +160,7 @@ function eventTime(event: ProjectActivityEvent): string {
             <dt class="text-slate-500">{{ t('groupIndustry.journal.cost') }}</dt>
             <dd data-testid="journal-cost" class="text-right" :class="job.cost === null ? 'text-amber-400' : 'text-slate-300'">{{ job.cost === null ? t('groupIndustry.journal.unknownCost') : formatIskFull(job.cost) }}</dd>
             <dt class="text-slate-500">{{ t('groupIndustry.journal.ends') }}</dt>
-            <dd class="text-slate-300 text-right">{{ formatDateTime(job.endsAt) }}</dd>
+            <dd class="text-slate-300 text-right">{{ dateTimeText(job.endsAt) }}</dd>
           </dl>
         </li>
       </ul>
