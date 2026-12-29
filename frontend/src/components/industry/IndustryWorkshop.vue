@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SkeletonKpi from '@/components/common/SkeletonKpi.vue'
 import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import { useLastKnownCount } from '@/composables/useLastKnownCount'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -132,6 +133,9 @@ const runningJobsCount = computed<number | null>(() =>
     ? null
     : slotsStore.data.characters.flatMap(character => character.jobs).filter(job => job.timeLeftSeconds > 0).length,
 )
+
+const isSlotsLoading = computed(() => slotsStore.data === null && slotsStore.error === null)
+const isWorkshopProjectsLoading = computed(() => !workshopProjectsStore.isLoaded && workshopProjectsStore.error === null)
 
 const manufacturingSlots = computed(() => slotsStore.data?.globalKpis.manufacturing ?? null)
 
@@ -414,7 +418,8 @@ function productSubline(project: GroupProject): string | null {
     </nav>
 
     <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      <WorkshopKpiCard test-id="workshop-kpi-jobs" :label="t('industry.workshop.kpis.jobs.label')">
+      <SkeletonKpi v-if="isSlotsLoading" data-testid="workshop-kpi-jobs" :label="t('industry.workshop.kpis.jobs.label')" />
+      <WorkshopKpiCard v-else test-id="workshop-kpi-jobs" :label="t('industry.workshop.kpis.jobs.label')">
         <UnknownValue v-if="runningJobsCount === null" />
         <span v-else class="text-cyan-400">{{ runningJobsCount }}</span>
         <template #meta>
@@ -422,7 +427,8 @@ function productSubline(project: GroupProject): string | null {
         </template>
       </WorkshopKpiCard>
 
-      <WorkshopKpiCard test-id="workshop-kpi-slots" :label="t('industry.workshop.kpis.slots.label')">
+      <SkeletonKpi v-if="isSlotsLoading" data-testid="workshop-kpi-slots" :label="t('industry.workshop.kpis.slots.label')" />
+      <WorkshopKpiCard v-else test-id="workshop-kpi-slots" :label="t('industry.workshop.kpis.slots.label')">
         <UnknownValue v-if="manufacturingSlots === null" />
         <template v-else>
           <span class="text-white">{{ manufacturingSlots.max - manufacturingSlots.used }}</span>
@@ -443,7 +449,8 @@ function productSubline(project: GroupProject): string | null {
         </template>
       </WorkshopKpiCard>
 
-      <WorkshopKpiCard test-id="workshop-kpi-capital" :label="t('industry.workshop.kpis.capital.label')">
+      <SkeletonKpi v-if="isWorkshopProjectsLoading" data-testid="workshop-kpi-capital" :label="t('industry.workshop.kpis.capital.label')" />
+      <WorkshopKpiCard v-else test-id="workshop-kpi-capital" :label="t('industry.workshop.kpis.capital.label')">
         <UnknownValue v-if="!workshopProjectsStore.isLoaded || kpis.capital.amount === null" />
         <span v-else class="text-white">{{ formatIsk(kpis.capital.amount) }}</span>
         <template #meta>
@@ -454,7 +461,8 @@ function productSubline(project: GroupProject): string | null {
         </template>
       </WorkshopKpiCard>
 
-      <WorkshopKpiCard test-id="workshop-kpi-profit" :label="t('industry.workshop.kpis.profit.label')">
+      <SkeletonKpi v-if="isWorkshopProjectsLoading" data-testid="workshop-kpi-profit" :label="t('industry.workshop.kpis.profit.label')" />
+      <WorkshopKpiCard v-else test-id="workshop-kpi-profit" :label="t('industry.workshop.kpis.profit.label')">
         <UnknownValue v-if="!workshopProjectsStore.isLoaded || kpis.profit.amount === null" />
         <span v-else :class="expectedProfitClass">{{ signedIsk(kpis.profit.amount) }}</span>
         <template #meta>
