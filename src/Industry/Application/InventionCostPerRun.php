@@ -39,10 +39,16 @@ readonly class InventionCostPerRun
             return ['cost' => null, 'unknownReason' => self::UNKNOWN_REASON_MISSING_PROBABILITY];
         }
 
-        $sellPrices = $this->sellPrices->sellPricesOf(array_map(static fn (RecipeMaterial $datacore): int => $datacore->typeId, $invention->datacores));
+        $baseProbability = $invention->baseProbability;
+        if (null === $baseProbability) {
+            return ['cost' => null, 'unknownReason' => self::UNKNOWN_REASON_MISSING_PROBABILITY];
+        }
+
+        $datacores = $invention->datacoresWithoutRelic();
+        $sellPrices = $this->sellPrices->sellPricesOf(array_map(static fn (RecipeMaterial $datacore): int => $datacore->typeId, $datacores));
         $hasMissingMarketPrice = false;
         $datacoreCost = 0.0;
-        foreach ($invention->datacores as $datacore) {
+        foreach ($datacores as $datacore) {
             $unitPrice = $sellPrices[$datacore->typeId] ?? null;
             if (null === $unitPrice) {
                 $hasMissingMarketPrice = true;
@@ -67,11 +73,6 @@ readonly class InventionCostPerRun
             $facilityTaxPercent,
             $structure,
         );
-
-        $baseProbability = $invention->baseProbability;
-        if (null === $baseProbability) {
-            return ['cost' => null, 'unknownReason' => self::UNKNOWN_REASON_MISSING_PROBABILITY];
-        }
 
         $copyCost = $copyEstimate['cost'];
         $inventionInstallCost = $inventionInstallEstimate['cost'];
