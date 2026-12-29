@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Unit\State\Provider\Admin;
 
 use ApiPlatform\Metadata\Get;
+use App\ApiResource\Admin\EsiLimitedFamilyDto;
+use App\ApiResource\Admin\EsiLimitedHourDto;
 use App\Entity\Character;
 use App\Entity\User;
 use App\Repository\SdeBuildStateRepository;
@@ -50,6 +52,8 @@ class AdminStatsProviderEsiErrorBudgetTest extends TestCase
         $this->assertSame('/characters/{id}/assets/', $budget->byFamily[0]->family);
         $this->assertSame(1, $budget->byFamily[0]->limited420);
         $this->assertSame(1, $budget->byFamily[0]->limited429);
+        $this->assertContainsOnlyInstancesOf(EsiLimitedFamilyDto::class, $budget->byFamily);
+        $this->assertContainsOnlyInstancesOf(EsiLimitedHourDto::class, $budget->hourly);
     }
 
     public function testStatsExposeAnUnknownBudgetBeforeAnyObservation(): void

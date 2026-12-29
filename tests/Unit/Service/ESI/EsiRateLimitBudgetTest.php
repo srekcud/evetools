@@ -94,6 +94,73 @@ final class EsiRateLimitBudgetTest extends TestCase
         $this->assertFalse($delay->isPause);
     }
 
+    public function testAnOkBucketNeverDelaysARequest(): void
+    {
+        $this->rateLimitBudget->record(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 200, $this->headers('assets', '150/15m', '100'));
+
+        $this->assertNull($this->rateLimitBudget->delayBeforeRequest(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE));
+    }
+
+    public function testARetryDeadlineInTheFutureIsWaitedWhenTheWindowRecoversFaster(): void
+    {
+        $this->rateLimitBudget->record(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 429, $this->headers('assets', '150/1m', '0', '30'));
+
+        $delay = $this->rateLimitBudget->delayBeforeRequest(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE);
+
+        $this->assertNotNull($delay);
+        $this->assertTrue($delay->isPause);
+        $this->assertEqualsWithDelta(30.0, $delay->seconds, 0.001);
+    }
+
+    public function testAnEmptyBucketIsPausedUntilTheWindowRecoversTwentyPercent(): void
+    {
+        $this->rateLimitBudget->record(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 429, $this->headers('assets', '150/15m', '0', '5'));
+
+        $delay = $this->rateLimitBudget->delayBeforeRequest(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE);
+
+        $this->assertNotNull($delay);
+        $this->assertEqualsWithDelta(EsiRateLimitBudget::MAX_PAUSE_SECONDS, $delay->seconds, 0.001);
+    }
+
+    public function testNoDelayOnceTheRetryDeadlineIsReached(): void
+    {
+        $this->rateLimitBudget->record(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 429, $this->headers('assets', '150/15m', '0', '30'));
+        $this->clock->sleep(30);
+
+        $this->assertNull($this->rateLimitBudget->delayBeforeRequest(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE));
+    }
+
+    public function testTheLaterOfTwoEqualObservationsKeepsItsRetryDeadline(): void
+    {
+        $this->rateLimitBudget->record(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 429, $this->headers('assets', '150/15m', '0', '30'));
+        $this->rateLimitBudget->record(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 429, $this->headers('assets', '150/15m', '0', '60'));
+
+        $bucket = $this->rateLimitBudget->bucketOf(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE);
+
+        $this->assertNotNull($bucket);
+        $this->assertSame($this->clock->now()->getTimestamp() + 60, $bucket->retryUntil);
+    }
+
+    public function testABucketWaitingForALongRetryDeadlineOutlivesItsWindow(): void
+    {
+        $this->rateLimitBudget->record(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 429, $this->headers('assets', '150/15m', '0', '2000'));
+        $this->clock->sleep(1000);
+
+        $this->assertNotNull($this->rateLimitBudget->bucketOf(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE));
+    }
+
+    public function testTheLowestObservationIsKeptUntilTheWindowHasPassedItsEntireLength(): void
+    {
+        $this->rateLimitBudget->record(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 200, $this->headers('assets', '150/15m', '5'));
+        $this->clock->sleep(self::ASSETS_WINDOW_SECONDS);
+        $this->rateLimitBudget->record(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 200, $this->headers('assets', '150/15m', '100'));
+
+        $snapshot = $this->rateLimitBudget->snapshot();
+
+        $this->assertNotNull($snapshot);
+        $this->assertSame(5, $snapshot[0]->remaining);
+    }
+
     public function testTheBucketIsStoredInTheCacheAsTheArrayShapeOfBeforeTheDto(): void
     {
         $cache = new ArrayAdapter(clock: $this->clock);
