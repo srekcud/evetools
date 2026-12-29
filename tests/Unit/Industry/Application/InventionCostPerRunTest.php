@@ -232,23 +232,23 @@ final class InventionCostPerRunTest extends TestCase
     }
 
     #[Group('issue-1752')]
-    public function testChosenRelicGivesItsOwnRunsAndProbabilityAndIsPricedLikeADatacoreWithoutAnyCopyMaterial(): void
+    public function testChosenRelicGivesItsOwnRunsAndProbabilityWithoutPricingTheRelicNorAnyCopyMaterial(): void
     {
         $sellPrices = new RecordingJitaSellPrices($this->sellPrices());
 
         $result = $this->inventionCostPerRun(catalog: $this->catalogInventingTheSabreFromRelics(), sellPrices: $sellPrices)
             ->of(self::SABRE, self::AMARR, self::FACILITY_TAX_PERCENT, null, self::RELIC_WRECKED);
 
-        $this->assertEqualsWithDelta(1231945.1, $result['cost'], self::DELTA);
+        $this->assertEqualsWithDelta(231945.1, $result['cost'], self::DELTA);
         $this->assertNull($result['unknownReason']);
         $this->assertSame(
-            [[self::RELIC_WRECKED, self::DATACORE_MECHANICAL_ENGINEERING, self::DATACORE_MINMATAR_STARSHIP_ENGINEERING]],
+            [[self::DATACORE_MECHANICAL_ENGINEERING, self::DATACORE_MINMATAR_STARSHIP_ENGINEERING]],
             $sellPrices->requests,
         );
     }
 
     #[Group('issue-1752')]
-    public function testChosenRelicWithoutMarketPriceLeavesTheCostUnknown(): void
+    public function testChosenRelicWithoutMarketPriceDoesNotLeaveTheCostUnknown(): void
     {
         $sellPrices = new InMemoryJitaSellPrices([
             self::DATACORE_MECHANICAL_ENGINEERING => 41300.0,
@@ -258,7 +258,8 @@ final class InventionCostPerRunTest extends TestCase
         $result = $this->inventionCostPerRun(catalog: $this->catalogInventingTheSabreFromRelics(), sellPrices: $sellPrices)
             ->of(self::SABRE, self::AMARR, self::FACILITY_TAX_PERCENT, null, self::RELIC_WRECKED);
 
-        $this->assertSame(['cost' => null, 'unknownReason' => self::MISSING_MARKET_PRICE], $result);
+        $this->assertEqualsWithDelta(231945.1, $result['cost'], self::DELTA);
+        $this->assertNull($result['unknownReason']);
     }
 
     #[Group('issue-1752')]
