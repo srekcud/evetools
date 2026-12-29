@@ -29,17 +29,17 @@ final class ProjectUsage
 
     public function shared(): self
     {
-        return $this;
+        return new self(false, $this->personalUse);
     }
 
     public function madePrivate(): self
     {
-        return $this;
+        return new self(true, $this->personalUse);
     }
 
     public function forPersonalUse(): self
     {
-        return $this;
+        return new self($this->private, true);
     }
 
     public function isPrivate(): bool

@@ -33,8 +33,11 @@ class IndustryProject
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private User $owner;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private ?string $name = null;
+    #[ORM\Embedded(class: ProjectIdentity::class, columnPrefix: false)]
+    private ProjectIdentity $identity;
+
+    #[ORM\Embedded(class: ProjectUsage::class, columnPrefix: false)]
+    private ProjectUsage $usage;
 
     #[ORM\ManyToOne(targetEntity: IndustryProjectTemplate::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
@@ -61,15 +64,6 @@ class IndustryProject
 
     #[ORM\Column(type: 'string', length: 20, nullable: true)]
     private ?string $mineralPlan = null;
-
-    #[ORM\Column(type: 'boolean', options: ['default' => true])]
-    private bool $private = true;
-
-    #[ORM\Column(type: 'boolean', options: ['default' => false])]
-    private bool $personalUse = false;
-
-    #[ORM\Column(type: 'text', nullable: true)]
-    private ?string $notes = null;
 
     #[ORM\Column(type: 'datetime_immutable')]
     private \DateTimeImmutable $createdAt;
@@ -115,6 +109,8 @@ class IndustryProject
         $this->id = Uuid::v7();
         $this->createdAt = new \DateTimeImmutable();
         $this->shortLinkCode = self::generateShortLinkCode();
+        $this->identity = ProjectIdentity::unnamed();
+        $this->usage = ProjectUsage::privateProject();
         $this->lifecycle = ProjectLifecycle::draft();
         $this->planComputation = ProjectPlanComputation::ready();
         $this->saleSettings = ProjectSaleSettings::unset();
@@ -151,14 +147,7 @@ class IndustryProject
 
     public function isPersonalUse(): bool
     {
-        return $this->personalUse;
-    }
-
-    public function setPersonalUse(bool $personalUse): static
-    {
-        $this->personalUse = $personalUse;
-
-        return $this;
+        return $this->usage->isPersonalUse();
     }
 
     public function getSellStructureId(): ?int
@@ -311,13 +300,14 @@ class IndustryProject
 
     public function getName(): ?string
     {
-        return $this->name;
+        return $this->identity->getName();
     }
 
     public function getDisplayName(): ?string
     {
-        if (null !== $this->name && '' !== trim($this->name)) {
-            return $this->name;
+        $name = $this->identity->getName();
+        if (null !== $name && '' !== trim($name)) {
+            return $name;
         }
 
         $runsByType = [];
@@ -336,12 +326,6 @@ class IndustryProject
         $otherTypeCount = \count($runsByType) - 1;
 
         return 0 === $otherTypeCount ? $label : sprintf('%s +%d', $label, $otherTypeCount);
-    }
-
-    public function setName(?string $name): static
-    {
-        $this->name = $name;
-        return $this;
     }
 
     public function getPlanStatus(): PlanStatus
@@ -431,7 +415,7 @@ class IndustryProject
 
     public function advanceTo(ProjectStatus $target, \DateTimeImmutable $at): static
     {
-        $this->lifecycle = $this->lifecycle->moveTo($target, $this->isPersonalUse(), $at);
+        $this->lifecycle = $this->lifecycle->moveTo($target, $this->usage->isPersonalUse(), $at);
 
         return $this;
     }
@@ -445,58 +429,70 @@ class IndustryProject
 
     public function getIdentity(): ProjectIdentity
     {
-        return ProjectIdentity::unnamed();
+        return $this->identity;
     }
 
     public function getUsage(): ProjectUsage
     {
-        return ProjectUsage::privateProject();
+        return $this->usage;
     }
 
     public function rename(?string $name): static
     {
+        $this->identity = $this->identity->renamed($name);
+
         return $this;
     }
 
     public function writeNotes(?string $notes): static
     {
+        $this->identity = $this->identity->withNotes($notes);
+
         return $this;
     }
 
     public function makePrivate(): static
     {
+        $this->usage = $this->usage->madePrivate();
+
         return $this;
     }
 
     public function share(): static
     {
+        $this->usage = $this->usage->shared();
+
         return $this;
     }
 
     public function intendForPersonalUse(): static
     {
+        if (ProjectStatus::Draft !== $this->lifecycle->getStatus()) {
+            throw new \DomainException('Personal use is chosen when the project is created');
+        }
+
+        $this->usage = $this->usage->forPersonalUse();
+
         return $this;
     }
 
     public function changeIdentity(ProjectIdentity $identity): static
     {
+        $this->identity = $identity;
+
         return $this;
     }
 
     public function changeUsage(ProjectUsage $usage): static
     {
+        $this->usage = $usage;
+
         return $this;
     }
 
     public function isPrivate(): bool
     {
-        return $this->private;
-    }
-
-    public function setPrivate(bool $private): static
-    {
-        $this->private = $private;
-        return $this;
+        return $this->usage->isPrivate();
     }
 
     public function isAcceptsOutsideFavoriteSystem(): bool
@@ -663,13 +659,7 @@ class IndustryProject
 
     public function getNotes(): ?string
     {
-        return $this->notes;
-    }
-
-    public function setNotes(?string $notes): static
-    {
-        $this->notes = $notes;
-        return $this;
+        return $this->identity->getNotes();
     }
 
     public function getCreatedAt(): \DateTimeImmutable

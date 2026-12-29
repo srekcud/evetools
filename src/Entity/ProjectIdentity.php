@@ -26,12 +26,12 @@ final class ProjectIdentity
 
     public function renamed(?string $name): self
     {
-        return new self($name, $this->notes);
+        return new self(self::normalizedName($name), $this->notes);
     }
 
     public function withNotes(?string $notes): self
     {
-        return new self($this->name, $notes);
+        return new self($this->name, '' === $notes ? null : $notes);
     }
 
     public function getName(): ?string
@@ -42,5 +42,24 @@ final class ProjectIdentity
     public function getNotes(): ?string
     {
         return $this->notes;
+    }
+
+    private static function normalizedName(?string $name): ?string
+    {
+        if (null === $name) {
+            return null;
+        }
+
+        $trimmed = trim($name);
+
+        if ('' === $trimmed) {
+            return null;
+        }
+
+        if (mb_strlen($trimmed) > self::MAXIMUM_NAME_LENGTH) {
+            throw new \InvalidArgumentException(sprintf('A project name holds at most %d characters.', self::MAXIMUM_NAME_LENGTH));
+        }
+
+        return $trimmed;
     }
 }
