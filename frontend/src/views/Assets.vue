@@ -1,34 +1,27 @@
 <script setup lang="ts">
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
-import { ref, computed, nextTick, onMounted, onUnmounted, watch, defineAsyncComponent } from 'vue'
+import { ref, computed, nextTick, onMounted, watch, defineAsyncComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
-import { readAssetFilterQuery, readLastCharacterId, rememberLastCharacterId, writeAssetFilterQuery } from '@/utils/assetFilterQuery'
-import type { AssetLocationSort } from '@/utils/assetFilterQuery'
-import type { AssetItemSort } from '@/utils/assetItemSort'
-import { isUnresolvedLocationName, isUnresolvedStructureName } from '@/utils/assetLocation'
-import { summarizeAssetSafetyLocations, summarizeAssetSafetyVolumes } from '@/utils/assetSafety'
-import { useAuthStore } from '@/stores/auth'
-import { useSyncStore } from '@/stores/sync'
-import { usePilotName } from '@/composables/usePilotName'
-import { useFormatters } from '@/composables/useFormatters'
-import { ApiError, apiRequest, carriesServerMessage } from '@/services/api'
-import { SYNC_EVENT_TIMEOUT_MS } from '@/constants/syncConstants'
-import { ASSET_SEARCH_DEBOUNCE_MS, ASSET_SEARCH_MIN_LENGTH, AUTO_EXPAND_MAX_LOCATIONS, COLLAPSE_LOCATIONS_ROW_THRESHOLD, SEARCH_REVEAL_CONTAINER_LIMIT } from '@/constants/assetsConstants'
-import { useTypeNames } from '@/composables/useTypeNames'
+import { useAssetBrowse } from '@/composables/useAssetBrowse'
 import { useAssetChanges } from '@/composables/useAssetChanges'
-import { useAssetBrowse, type AssetSearchState } from '@/composables/useAssetBrowse'
-import { normalizeSearchText } from '@/utils/commandPaletteSearch'
-import { filterTypeGroups, groupAssetsByType, summarizeTypeGroupsVolume, typeGroupLocationNames } from '@/utils/assetsByType'
-import { summarizeSelection, summarizeTypeSelection } from '@/utils/assetSelection'
+import { useAssetExpansion } from '@/composables/useAssetExpansion'
+import { useAssetFilterOptions } from '@/composables/useAssetFilterOptions'
+import { useAssetFilters } from '@/composables/useAssetFilters'
+import { useAssetGrouping } from '@/composables/useAssetGrouping'
+import { useAssetSafety } from '@/composables/useAssetSafety'
+import { useAssetSearch } from '@/composables/useAssetSearch'
+import { useAssetSelection } from '@/composables/useAssetSelection'
+import { useAssetsLoader } from '@/composables/useAssetsLoader'
+import { useAssetsRefresh } from '@/composables/useAssetsRefresh'
 import { useCorporationAssetVisibility, type CorporationVisibilityPayload } from '@/composables/useCorporationAssetVisibility'
-import { usePinnedContainers } from '@/composables/usePinnedContainers'
 import { usePackagedVolumes } from '@/composables/usePackagedVolumes'
-import { summarizeVolume, type VolumeSummary } from '@/utils/assetVolume'
-import { locateContainer, projectPinnedFirst } from '@/utils/pinnedContainers'
+import { usePinnedContainers } from '@/composables/usePinnedContainers'
+import { locateContainer } from '@/utils/pinnedContainers'
+import { syncedAtFreshness } from '@/utils/dataFreshness'
 import MainLayout from '@/layouts/MainLayout.vue'
+import DataFreshness from '@/components/common/DataFreshness.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
-import SyncProgressBar from '@/components/common/SyncProgressBar.vue'
+import SyncButton from '@/components/common/SyncButton.vue'
 import AssetsFilterBar from '@/components/assets/AssetsFilterBar.vue'
 import AssetsStatsCards from '@/components/assets/AssetsStatsCards.vue'
 import AssetSafetyBlock from '@/components/assets/AssetSafetyBlock.vue'
@@ -36,75 +29,35 @@ import AssetChangesPanel from '@/components/assets/AssetChangesPanel.vue'
 import AssetLocationGroup from '@/components/assets/AssetLocationGroup.vue'
 import AssetTypeView from '@/components/assets/AssetTypeView.vue'
 import AssetSelectionBar from '@/components/assets/AssetSelectionBar.vue'
+import AssetSortControls from '@/components/assets/AssetSortControls.vue'
+import AssetsEmptyState from '@/components/assets/AssetsEmptyState.vue'
+import AssetsSharedDivisionsNotice from '@/components/assets/AssetsSharedDivisionsNotice.vue'
+import AssetsSyncProgressCard from '@/components/assets/AssetsSyncProgressCard.vue'
 import CorpVisibilityPanel from '@/components/assets/CorpVisibilityPanel.vue'
 import PinnedContainersPanel from '@/components/assets/PinnedContainersPanel.vue'
 import PatrimoineModuleTabs from '@/components/patrimoine/PatrimoineModuleTabs.vue'
-import type { Asset, AssetLocationSummaryRow } from '@/types'
-
-interface DivisionCount {
-  name: string
-  count: number
-}
-
-interface LocationSummary {
-  locationId: number
-  locationType: string
-  locationName: string
-  solarSystemName: string | null
-  assets: Asset[]
-  totalQuantity: number
-  shipCount: number
-  divisions: DivisionCount[]
-  volume: VolumeSummary | null
-  contentsLoaded: boolean
-  isLoadingContents: boolean
-}
-import { useFlash } from '@/composables/useUpdateFlash'
-import DataFreshness from '@/components/common/DataFreshness.vue'
-import SyncButton from '@/components/common/SyncButton.vue'
-import { syncedAtFreshness } from '@/utils/dataFreshness'
-import { formatEveClock } from '@/views/MiningOperation/miningOperationTime'
 
 const AssetDistributionChart = defineAsyncComponent(() => import('@/components/assets/AssetDistributionChart.vue'))
 
 const { t } = useI18n()
-const { formatDate } = useFormatters()
-const route = useRoute()
-const router = useRouter()
-const { pilotName } = usePilotName()
-const authStore = useAuthStore()
-const { typeNameLabel } = useTypeNames()
-const syncStore = useSyncStore()
 
-const user = computed(() => authStore.user)
-const characters = computed(() => user.value?.characters || [])
-const urlFilters = readAssetFilterQuery(route.query)
+const {
+  characters,
+  selectedCharacterId,
+  searchQuery,
+  viewMode,
+  groupBy,
+  selectedSolarSystem,
+  selectedLocation,
+  selectedDivision,
+  locationSort,
+  itemSort,
+  clearFilters,
+  syncOwnerAndQuery,
+} = useAssetFilters()
 
-// State
-const selectedCharacterId = ref<string | null>(null)
-const isLoading = ref(false)
-const isReloading = ref(false)
-const hasLoadedCurrentOwner = ref(false)
-let fetchSequence = 0
-let loadedDivision = ''
-let searchTimeoutId: ReturnType<typeof setTimeout> | null = null
-const isRefreshing = ref(false)
 const error = ref('')
-const refreshNotice = ref('')
 const nextRefreshAt = ref<string | null>(null)
-const now = ref(Date.now())
-const searchQuery = ref(urlFilters.search)
-const viewMode = ref(urlFilters.viewMode)
-const groupBy = ref<'location' | 'type'>('location')
-const selectedSolarSystem = ref<string>(urlFilters.solarSystem)
-const selectedLocation = ref<string>(urlFilters.location)
-const selectedDivision = ref<string>(urlFilters.division)
-const expandedContainers = ref<Set<number>>(new Set())
-const collapsedLocations = ref<Set<string>>(new Set())
-const selectedLocationNames = ref<Set<string>>(new Set())
-const selectedTypeIds = ref<Set<number>>(new Set())
-const locationSort = ref<AssetLocationSort>(urlFilters.locationSort)
-const itemSort = ref<AssetItemSort>(urlFilters.itemSort)
 
 const { visibility, visibilityPanel, isDirector, saveError: visibilitySaveError, fetchVisibility, saveVisibility, clearVisibility } = useCorporationAssetVisibility()
 
@@ -142,37 +95,11 @@ const summaryLocations = computed(() => summary.value?.locations ?? [])
 const { catalog: packagedVolumeCatalog, unavailable: packagedVolumesUnavailable, fetchPackagedVolumes } = usePackagedVolumes()
 const { entries: pinnedEntries, pinnedItemIds, projectPinnedItemIds, fetchPinned, pin: pinContainer, unpin: unpinContainer, clearPinned } = usePinnedContainers()
 
-const refreshBlockedUntil = computed(() =>
-  isCorpView.value && nextRefreshAt.value !== null && Date.parse(nextRefreshAt.value) > now.value
-    ? nextRefreshAt.value
-    : null
-)
-
-const refreshBlockedLabel = computed(() =>
-  refreshBlockedUntil.value === null
-    ? undefined
-    : t('assets.refreshAvailableAt', { time: formatEveClock(refreshBlockedUntil.value) }),
-)
-
-let cooldownTimeoutId: ReturnType<typeof setTimeout> | null = null
-
-function stopCooldownTimeout() {
-  if (cooldownTimeoutId === null) return
-  clearTimeout(cooldownTimeoutId)
-  cooldownTimeoutId = null
+function reportLoadFailure(failure: unknown) {
+  error.value = t('assets.loadFailed')
+  console.error(failure)
 }
 
-function scheduleCooldownEnd() {
-  stopCooldownTimeout()
-  now.value = Date.now()
-  if (nextRefreshAt.value === null) return
-  const remainingMs = Date.parse(nextRefreshAt.value) - now.value
-  if (remainingMs <= 0) return
-  cooldownTimeoutId = setTimeout(scheduleCooldownEnd, remainingMs)
-}
-
-watch(nextRefreshAt, scheduleCooldownEnd)
-onUnmounted(stopCooldownTimeout)
 const noDivisionsShared = computed(() =>
   isCorpView.value
   && !isDirector.value
@@ -188,314 +115,96 @@ const hasSharedDivisions = computed(() =>
   && visibility.value.accessibleDivisions.length > 0
 )
 
-const sharedDivisionNames = computed(() => {
-  const currentVisibility = visibility.value
-  if (!currentVisibility) return []
-  return currentVisibility.accessibleDivisions
-    .map(num => currentVisibility.allDivisions[num])
-    .filter((name): name is string => name != null)
-    .sort((a, b) => a.localeCompare(b))
-})
-
-const solarSystems = computed(() => {
-  const systems = new Set<string>()
-  for (const location of fullSummary.value?.locations ?? []) {
-    if (location.solarSystemName) {
-      systems.add(location.solarSystemName)
-    }
-  }
-  return Array.from(systems).sort()
-})
-
-const divisions = computed(() => {
-  const counts = new Map<string, number>()
-  for (const location of fullSummary.value?.locations ?? []) {
-    for (const division of location.divisions) {
-      counts.set(division.name, (counts.get(division.name) ?? 0) + division.count)
-    }
-  }
-  return Array.from(counts, ([name, rowCount]) => ({ name, rowCount })).sort((a, b) => a.name.localeCompare(b.name))
-})
-
-function isInSelectedDivision(asset: Asset): boolean {
-  return !selectedDivision.value || asset.divisionName === selectedDivision.value
-}
-
-function locationOptionLabel(locationName: string, solarSystemName: string | null): string {
-  if (isUnresolvedStructureName(locationName)) {
-    return solarSystemName
-      ? t('assets.unknownStructure', { system: solarSystemName })
-      : t('assets.unknownStructureNoSystem')
-  }
-  if (isUnresolvedLocationName(locationName)) {
-    return solarSystemName
-      ? t('assets.unknownLocation', { system: solarSystemName })
-      : t('assets.unknownLocationNoSystem')
-  }
-  return locationName
-}
-
-const locations = computed(() => {
-  const locs = new Map<string, { solarSystemName: string | null }>()
-  for (const location of fullSummary.value?.locations ?? []) {
-    if (!locs.has(location.locationName)) {
-      locs.set(location.locationName, { solarSystemName: location.solarSystemName })
-    }
-  }
-
-  let result = Array.from(locs.entries()).map(([name, data]) => ({
-    name,
-    label: locationOptionLabel(name, data.solarSystemName),
-    solarSystemName: data.solarSystemName
-  }))
-
-  if (selectedSolarSystem.value) {
-    result = result.filter(loc => loc.solarSystemName === selectedSolarSystem.value)
-  }
-
-  return result.sort((a, b) => a.label.localeCompare(b.label))
-})
-
-const poolAssets = computed(() => [
-  ...Array.from(rootRows.value.values()).flat(),
-  ...Array.from(childRows.value.values()).flat(),
-])
-
-const typeViewAssets = computed(() => {
-  if (selectedDivision.value === '') {
-    return poolAssets.value
-  }
-  const assets = Array.from(rootRows.value.values()).flat().filter(isInSelectedDivision)
-  const queue = [...assets]
-  for (let index = 0; index < queue.length; index++) {
-    const contents = childRows.value.get(queue[index].itemId)
-    if (contents !== undefined) {
-      assets.push(...contents)
-      queue.push(...contents)
-    }
-  }
-  return assets
-})
-
-const assetsByItemId = computed(() => new Map(poolAssets.value.map(a => [a.itemId, a])))
+const { solarSystems, divisions, locations } = useAssetFilterOptions(fullSummary, selectedSolarSystem)
 
 function applyResolvedItemName(itemId: number, itemName: string): void {
   replaceRow(itemId, { itemName, canResolveItemName: false })
 }
 
-const normalizedSearchQuery = computed(() => normalizeSearchText(searchQuery.value))
+const {
+  expandedContainers,
+  collapsedLocations,
+  toggleContainer,
+  toggleLocation,
+  expandContainers,
+  reopenLocation,
+  loadExpandedLocations,
+  applyDefaultOpenState,
+  resetExpansion,
+} = useAssetExpansion({ fullSummary, summaryLocations, loadLocation, loadContainer, reportLoadFailure })
 
-function containsQuery(text: string, query: string): boolean {
-  return normalizeSearchText(text).includes(query)
-}
-
-function matchesLocationRow(location: AssetLocationSummaryRow, query: string): boolean {
-  return containsQuery(location.locationName, query) ||
-    (location.solarSystemName !== null && containsQuery(location.solarSystemName, query))
-}
-
-const activeSearch = computed<AssetSearchState | null>(() =>
-  searchQuery.value.trim().length >= ASSET_SEARCH_MIN_LENGTH ? serverSearch.value : null,
-)
-
-const searchIsTruncated = computed(() => activeSearch.value?.truncated === true)
-
-function matchedThroughSearch(rows: Asset[], state: AssetSearchState): Asset[] {
-  return rows.filter(row => state.hitItemIds.has(row.itemId) || state.pathItemIds.has(row.itemId))
-}
-
-function showsEverythingInContainer(containerId: number, state: AssetSearchState): boolean {
-  const locationId = locationOfItem.value.get(containerId)
-  return state.hitItemIds.has(containerId) || (locationId !== undefined && state.locationIds.has(locationId))
-}
-
-const visibleContainerContents = computed(() => {
-  const state = activeSearch.value
-  if (state === null || isTypeView.value) {
-    return childRows.value
-  }
-  const visible = new Map<number, Asset[]>()
-  for (const [containerId, rows] of childRows.value) {
-    visible.set(containerId, showsEverythingInContainer(containerId, state) ? rows : matchedThroughSearch(rows, state))
-  }
-  return visible
+const {
+  normalizedSearchQuery,
+  activeSearch,
+  searchIsTruncated,
+  visibleContainerContents,
+  searchOnServer,
+  stopSearchTimeout,
+} = useAssetSearch({
+  searchQuery,
+  isTypeView,
+  serverSearch,
+  summaryLocations,
+  locationOfItem,
+  childRows,
+  runSearch,
+  loadLocation,
+  loadContainer,
+  reopenLocation,
+  expandContainers,
+  reportLoadFailure,
 })
 
-function getContentsOfItem(itemId: number): Asset[] {
-  return visibleContainerContents.value.get(itemId) ?? []
-}
-
-async function openContainer(itemId: number) {
-  try {
-    await loadContainer(itemId)
-  } catch (e) {
-    error.value = t('assets.loadFailed')
-    console.error(e)
-  }
-}
-
-function toggleContainer(itemId: number) {
-  if (expandedContainers.value.has(itemId)) {
-    expandedContainers.value.delete(itemId)
-  } else {
-    expandedContainers.value.add(itemId)
-    void openContainer(itemId)
-  }
-  expandedContainers.value = new Set(expandedContainers.value)
-}
-
-function toggleLocationSelection(locationName: string) {
-  const next = new Set(selectedLocationNames.value)
-  if (!next.delete(locationName)) {
-    next.add(locationName)
-  }
-  selectedLocationNames.value = next
-}
-
-function clearLocationSelection() {
-  selectedLocationNames.value = new Set()
-}
-
-function toggleTypeSelection(typeId: number) {
-  const next = new Set(selectedTypeIds.value)
-  if (!next.delete(typeId)) {
-    next.add(typeId)
-  }
-  selectedTypeIds.value = next
-}
-
-function clearTypeSelection() {
-  selectedTypeIds.value = new Set()
-}
-
-async function loadExpandedLocations() {
-  const pending = summaryLocations.value.filter(location => !collapsedLocations.value.has(location.locationName))
-  try {
-    await Promise.all(pending.map(location => loadLocation(location.locationId)))
-  } catch (e) {
-    error.value = t('assets.loadFailed')
-    console.error(e)
-  }
-}
-
-function toggleLocation(locationName: string) {
-  if (collapsedLocations.value.has(locationName)) {
-    collapsedLocations.value.delete(locationName)
-    void loadExpandedLocations()
-  } else {
-    collapsedLocations.value.add(locationName)
-  }
-  collapsedLocations.value = new Set(collapsedLocations.value)
-}
-
-function compareDivisions(a: DivisionCount, b: DivisionCount): number {
-  return b.count - a.count || a.name.localeCompare(b.name)
-}
-
-function compareLocations(a: LocationSummary, b: LocationSummary): number {
-  if (locationSort.value === 'volume' && a.volume !== null && b.volume !== null) {
-    return b.volume.cubicMeters - a.volume.cubicMeters || a.locationName.localeCompare(b.locationName)
-  }
-  if (locationSort.value !== 'name') {
-    return b.totalQuantity - a.totalQuantity || a.locationName.localeCompare(b.locationName)
-  }
-  return a.locationName.localeCompare(b.locationName)
-}
-
-const visibleLocationRows = computed(() => {
-  let rows = summaryLocations.value
-  if (selectedSolarSystem.value) {
-    rows = rows.filter(row => row.solarSystemName === selectedSolarSystem.value)
-  }
-  if (selectedLocation.value) {
-    rows = rows.filter(row => row.locationName === selectedLocation.value)
-  }
-  const state = activeSearch.value
-  if (state !== null) {
-    return rows.filter(row => state.locationIds.has(row.locationId) || state.rootLocationIds.has(row.locationId))
-  }
-  const query = normalizedSearchQuery.value
-  if (query !== '' && !isTypeView.value) {
-    return rows.filter(row => matchesLocationRow(row, query))
-  }
-  return rows
+const {
+  isInSelectedDivision,
+  typeViewAssets,
+  assetsByItemId,
+  getContentsOfItem,
+  assetsByLocation,
+  typeGroups,
+  largestLocationQuantity,
+} = useAssetGrouping({
+  rootRows,
+  childRows,
+  summaryLocations,
+  loadingLocationIds,
+  fullListLoaded,
+  packagedVolumeCatalog,
+  projectPinnedItemIds,
+  activeSearch,
+  normalizedSearchQuery,
+  visibleContainerContents,
+  searchQuery,
+  isTypeView,
+  selectedDivision,
+  selectedSolarSystem,
+  selectedLocation,
+  locationSort,
 })
 
-function rowsOfLocation(row: AssetLocationSummaryRow): Asset[] {
-  let rows = rootRows.value.get(row.locationId) ?? []
-  if (selectedDivision.value) {
-    rows = rows.filter(isInSelectedDivision)
-  }
-  const state = activeSearch.value
-  if (state !== null && !state.locationIds.has(row.locationId)) {
-    rows = matchedThroughSearch(rows, state)
-  }
-  return projectPinnedFirst(rows, projectPinnedItemIds.value)
-}
-
-const assetsByLocation = computed<LocationSummary[]>(() => {
-  const catalog = fullListLoaded.value ? packagedVolumeCatalog.value : null
-  return visibleLocationRows.value.map((row) => {
-    const locationAssets = rowsOfLocation(row)
-    return {
-      locationId: row.locationId,
-      locationType: row.locationType,
-      locationName: row.locationName,
-      solarSystemName: row.solarSystemName,
-      assets: locationAssets,
-      totalQuantity: row.itemCount,
-      shipCount: row.shipCount,
-      divisions: selectedDivision.value ? [] : [...row.divisions].sort(compareDivisions),
-      volume: catalog === null ? null : summarizeVolume(locationAssets, getContentsOfItem, catalog),
-      contentsLoaded: rootRows.value.has(row.locationId),
-      isLoadingContents: loadingLocationIds.value.has(row.locationId),
-    }
-  }).sort(compareLocations)
+const {
+  selectedLocationNames,
+  selectedTypeIds,
+  toggleLocationSelection,
+  clearLocationSelection,
+  toggleTypeSelection,
+  clearTypeSelection,
+  selectedLocations,
+  selectionSummary,
+  selectionVolume,
+  selectedTypeGroups,
+  typeSelectionSummary,
+  typeSelectionVolume,
+  typeSelectionLocationNames,
+} = useAssetSelection({
+  assetsByLocation,
+  typeGroups,
+  typeViewAssets,
+  visibleContainerContents,
+  fullListLoaded,
+  packagedVolumeCatalog,
+  getContentsOfItem,
 })
-
-const typeGroups = computed(() => {
-  if (!isTypeView.value || !fullListLoaded.value) {
-    return []
-  }
-  return filterTypeGroups(
-    groupAssetsByType(typeViewAssets.value, asset => typeNameLabel(asset.typeName, asset.typeId)),
-    { solarSystem: selectedSolarSystem.value, location: selectedLocation.value, searchQuery: searchQuery.value },
-  )
-})
-
-const selectedLocations = computed(() =>
-  assetsByLocation.value.filter(location => selectedLocationNames.value.has(location.locationName)),
-)
-
-const selectionSummary = computed(() =>
-  fullListLoaded.value ? summarizeSelection(selectedLocations.value, visibleContainerContents.value) : null,
-)
-
-const selectionVolume = computed(() =>
-  !fullListLoaded.value || packagedVolumeCatalog.value === null
-    ? null
-    : summarizeVolume(selectedLocations.value.flatMap(location => location.assets), getContentsOfItem, packagedVolumeCatalog.value),
-)
-
-const selectedTypeGroups = computed(() =>
-  typeGroups.value.filter(group => selectedTypeIds.value.has(group.typeId)),
-)
-
-const unnamedTypeIds = computed(() =>
-  new Set(typeViewAssets.value.filter(asset => asset.typeName === null).map(asset => asset.typeId)),
-)
-
-const typeSelectionSummary = computed(() => summarizeTypeSelection(selectedTypeGroups.value, unnamedTypeIds.value))
-
-const typeSelectionVolume = computed(() =>
-  packagedVolumeCatalog.value === null ? null : summarizeTypeGroupsVolume(selectedTypeGroups.value, packagedVolumeCatalog.value),
-)
-
-const typeSelectionLocationNames = computed(() => typeGroupLocationNames(selectedTypeGroups.value))
-
-const largestLocationQuantity = computed(() =>
-  assetsByLocation.value.reduce((largest, location) => Math.max(largest, location.totalQuantity), 0),
-)
 
 const lastSyncedAt = computed(() => fullSummary.value?.lastSyncedAt ?? null)
 
@@ -507,103 +216,22 @@ async function ensureFullList() {
   try {
     await loadFullList()
   } catch (e) {
-    error.value = t('assets.loadFailed')
-    console.error(e)
+    reportLoadFailure(e)
   }
 }
 
-async function openLocationRow(row: AssetLocationSummaryRow) {
-  const reopened = new Set(collapsedLocations.value)
-  reopened.delete(row.locationName)
-  collapsedLocations.value = reopened
-  await loadLocation(row.locationId)
-}
-
-async function openHitContainers(locationId: number, state: AssetSearchState, opened: Set<number>) {
-  const budgetLeft = () => SEARCH_REVEAL_CONTAINER_LIMIT - opened.size
-  for (const path of state.pathsByLocation.get(locationId) ?? []) {
-    for (const containerId of path) {
-      if (opened.has(containerId)) {
-        continue
-      }
-      if (budgetLeft() <= 0) {
-        return
-      }
-      opened.add(containerId)
-      await loadContainer(containerId)
-    }
-  }
-}
-
-async function revealSearchMatches() {
-  const state = activeSearch.value
-  if (state === null) {
-    return
-  }
-  const throughContent = summaryLocations.value
-    .filter(row => state.rootLocationIds.has(row.locationId) && !state.locationIds.has(row.locationId))
-    .slice(0, AUTO_EXPAND_MAX_LOCATIONS)
-  const openedContainers = new Set<number>()
-  try {
-    await Promise.all(throughContent.map(openLocationRow))
-    for (const row of throughContent) {
-      await openHitContainers(row.locationId, state, openedContainers)
-    }
-  } catch (e) {
-    error.value = t('assets.loadFailed')
-    console.error(e)
-    return
-  }
-  expandedContainers.value = new Set([...expandedContainers.value, ...openedContainers])
-}
-
-async function searchOnServer(query: string) {
-  try {
-    await runSearch(query)
-    await revealSearchMatches()
-  } catch (e) {
-    error.value = t('assets.loadFailed')
-    console.error(e)
-  }
-}
-
-function stopSearchTimeout() {
-  if (searchTimeoutId === null) return
-  clearTimeout(searchTimeoutId)
-  searchTimeoutId = null
-}
-
-watch(searchQuery, (query) => {
-  stopSearchTimeout()
-  if (query.trim().length < ASSET_SEARCH_MIN_LENGTH) {
-    void searchOnServer(query)
-    return
-  }
-  searchTimeoutId = setTimeout(() => {
-    searchTimeoutId = null
-    void searchOnServer(query)
-  }, ASSET_SEARCH_DEBOUNCE_MS)
-})
-
-onUnmounted(stopSearchTimeout)
-
-const assetSafetyLocations = computed(() => summarizeAssetSafetyLocations(summaryLocations.value))
-const assetSafetyNeedsVolume = computed(() => assetSafetyLocations.value.length > 0 && packagedVolumeCatalog.value !== null)
-
-const assetSafetyVolumes = computed(() => {
-  const catalog = packagedVolumeCatalog.value
-  if (!fullListLoaded.value || catalog === null) {
-    return null
-  }
-  return summarizeAssetSafetyVolumes(
-    summaryLocations.value,
-    locationId => {
-      const rows = rootRows.value.get(locationId) ?? []
-      return selectedDivision.value ? rows.filter(isInSelectedDivision) : rows
-    },
-    itemId => childRows.value.get(itemId) ?? [],
-    catalog,
-  )
+const { assetSafetyLocations, assetSafetyNeedsVolume, assetSafetyVolumes, showAssetSafetyContent } = useAssetSafety({
+  summaryLocations,
+  rootRows,
+  childRows,
+  fullListLoaded,
+  packagedVolumeCatalog,
+  selectedDivision,
+  selectedSolarSystem,
+  selectedLocation,
+  isInSelectedDivision,
+  reopenLocation,
+  loadExpandedLocations,
 })
 
 watch([isTypeView, selectedLocationNames, locationSort, itemSort, assetSafetyNeedsVolume], () => {
@@ -613,113 +241,37 @@ watch([isTypeView, selectedLocationNames, locationSort, itemSort, assetSafetyNee
   }
 }, { immediate: true })
 
-// Reset location filter when solar system changes
 watch(selectedSolarSystem, () => {
   selectedLocation.value = ''
 })
 
-async function showAssetSafetyContent(locationName: string) {
-  const location = assetSafetyLocations.value.find(candidate => candidate.locationName === locationName)
-  if (location === undefined) {
-    return
-  }
-  selectedSolarSystem.value = location.solarSystemName
-  await nextTick()
-  selectedLocation.value = locationName
-  const reopened = new Set(collapsedLocations.value)
-  reopened.delete(locationName)
-  collapsedLocations.value = reopened
-  await loadExpandedLocations()
-}
-
-// Stats
 const totalItems = computed(() => summary.value?.itemCount ?? 0)
 const totalTypes = computed(() => summary.value?.typeCount ?? 0)
 const totalLocations = computed(() => summary.value?.locationCount ?? 0)
 const totalSystems = computed(() => summary.value?.systemCount ?? 0)
 const hasNoAssets = computed(() => (fullSummary.value?.locations.length ?? 0) === 0)
 
-// Fetch assets
-function dropFiltersMissingFromSummary() {
-  if (selectedSolarSystem.value && !solarSystems.value.includes(selectedSolarSystem.value)) {
-    selectedSolarSystem.value = ''
-  }
-  if (selectedLocation.value && !locations.value.some(location => location.name === selectedLocation.value)) {
-    selectedLocation.value = ''
-  }
-  if (selectedDivision.value && !divisions.value.some(division => division.name === selectedDivision.value)) {
-    selectedDivision.value = ''
-  }
-}
-
-function applyDefaultOpenState(alreadyShown: ReadonlySet<string> = new Set()) {
-  const rows = fullSummary.value?.locations ?? []
-  const itemCount = fullSummary.value?.itemCount ?? 0
-  if (rows.length <= AUTO_EXPAND_MAX_LOCATIONS && itemCount <= COLLAPSE_LOCATIONS_ROW_THRESHOLD) {
-    return
-  }
-  collapsedLocations.value = new Set(
-    rows.map(row => row.locationName).filter(name => !alreadyShown.has(name) || collapsedLocations.value.has(name)),
-  )
-}
-
-async function fetchAssets() {
-  if (viewMode.value === 'character' && !selectedCharacterId.value) return
-
-  const sequence = ++fetchSequence
-  const isReload = hasLoadedCurrentOwner.value
-  const isShowingKept = !isReload && showKeptSummary(selectedDivision.value)
-  isLoading.value = !isReload && !isShowingKept
-  isReloading.value = isReload || isShowingKept
-  if (isShowingKept) applyDefaultOpenState()
-  const keptLocationNames = new Set(isShowingKept ? fullSummary.value?.locations.map(row => row.locationName) : [])
-  error.value = ''
-
-  const isCorporationRequest = viewMode.value === 'corporation'
-  if (isCorporationRequest) {
-    void fetchPinned()
-  }
-
-  try {
-    loadedDivision = selectedDivision.value
-    await loadSummary(loadedDivision)
-    if (sequence !== fetchSequence) return
-    nextRefreshAt.value = isCorporationRequest ? (fullSummary.value?.nextRefreshAt ?? null) : null
-    hasLoadedCurrentOwner.value = true
-    dropFiltersMissingFromSummary()
-    if (isReload) {
-      await reloadLoaded()
-    } else {
-      applyDefaultOpenState(keptLocationNames)
-    }
-    if (sequence !== fetchSequence) return
-    await loadExpandedLocations()
-    if (searchQuery.value.trim().length >= ASSET_SEARCH_MIN_LENGTH) {
-      await searchOnServer(searchQuery.value)
-    }
-  } catch (e) {
-    if (sequence !== fetchSequence) return
-    error.value = t('assets.loadFailed')
-    console.error(e)
-  } finally {
-    if (sequence === fetchSequence) {
-      isLoading.value = false
-      isReloading.value = false
-    }
-  }
-}
-
-watch(selectedDivision, async (division) => {
-  if (!hasLoadedCurrentOwner.value || division === loadedDivision) {
-    return
-  }
-  loadedDivision = division
-  try {
-    await loadSummary(division)
-  } catch (e) {
-    error.value = t('assets.loadFailed')
-    console.error(e)
-  }
+const { isLoading, isReloading, fetchAssets, resetLoading } = useAssetsLoader({
+  viewMode,
+  selectedCharacterId,
+  searchQuery,
+  selectedSolarSystem,
+  selectedLocation,
+  selectedDivision,
+  solarSystems,
+  locations,
+  divisions,
+  fullSummary,
+  nextRefreshAt,
+  error,
+  showKeptSummary,
+  loadSummary,
+  reloadLoaded,
+  fetchPinned,
+  applyDefaultOpenState,
+  loadExpandedLocations,
+  searchOnServer,
+  reportLoadFailure,
 })
 
 async function onTogglePin(itemId: number) {
@@ -745,10 +297,8 @@ async function openPinnedContainer(itemId: number) {
   selectedSolarSystem.value = ''
   selectedLocation.value = ''
   await nextTick()
-  const reopenedLocations = new Set(collapsedLocations.value)
-  reopenedLocations.delete(located.locationName)
-  collapsedLocations.value = reopenedLocations
-  expandedContainers.value = new Set([...expandedContainers.value, ...located.containerItemIds])
+  reopenLocation(located.locationName)
+  expandContainers(located.containerItemIds)
   await nextTick()
   document.querySelector(`[data-asset-item-id="${itemId}"]`)?.scrollIntoView?.({ block: 'center' })
 }
@@ -768,179 +318,28 @@ async function onSaveVisibility(payload: CorporationVisibilityPayload) {
   }
 }
 
-// Sync progress
-const currentSyncType = computed(() =>
-  viewMode.value === 'character' ? 'character-assets' : 'corporation-assets'
-)
+const {
+  isRefreshing,
+  refreshNotice,
+  refreshBlockedUntil,
+  refreshBlockedLabel,
+  currentSyncProgress,
+  assetsUpdated,
+  refreshAssets,
+} = useAssetsRefresh({ viewMode, selectedCharacterId, isCorpView, hasNoAssets, error, nextRefreshAt, fetchAssets, loadAssetChanges })
 
-const currentSyncProgress = computed(() =>
-  syncStore.getSyncProgress(currentSyncType.value)
-)
-const { isFlashing: assetsUpdated, flash: flashAssets } = useFlash()
-
-let syncTimeoutId: ReturnType<typeof setTimeout> | null = null
-
-function stopSyncTimeout() {
-  if (syncTimeoutId === null) return
-  clearTimeout(syncTimeoutId)
-  syncTimeoutId = null
-}
-
-function startSyncTimeout() {
-  stopSyncTimeout()
-  syncTimeoutId = setTimeout(giveUpWaitingForSync, SYNC_EVENT_TIMEOUT_MS)
-}
-
-async function giveUpWaitingForSync() {
-  syncTimeoutId = null
-  isRefreshing.value = false
-  syncStore.clearSyncStatus(currentSyncType.value)
-  await fetchAssets()
-  error.value = t('assets.syncNoAnswer')
-}
-
-watch(isRefreshing, (refreshing) => {
-  if (refreshing && syncStore.isConnected) {
-    startSyncTimeout()
-  } else {
-    stopSyncTimeout()
-  }
-})
-
-onUnmounted(stopSyncTimeout)
-
-watch(
-  () => currentSyncProgress.value,
-  (progress) => {
-    if (!progress) return
-    if (progress.status === 'completed') {
-      stopSyncTimeout()
-      fetchAssets().then(flashAssets)
-      void loadAssetChanges()
-      isRefreshing.value = false
-      syncStore.clearSyncStatus(currentSyncType.value)
-    } else if (progress.status === 'error') {
-      stopSyncTimeout()
-      error.value = progress.message || t('common.errors.syncFailed')
-      isRefreshing.value = false
-      syncStore.clearSyncStatus(currentSyncType.value)
-    } else if (progress.status === 'started' || progress.status === 'in_progress') {
-      isRefreshing.value = true
-      startSyncTimeout()
-    }
-  }
-)
-
-// Refresh assets
-async function refreshAssets() {
-  if (viewMode.value === 'character' && !selectedCharacterId.value) return
-
-  isRefreshing.value = true
-  error.value = ''
-  refreshNotice.value = ''
-
-  try {
-    const endpoint = viewMode.value === 'character'
-      ? `/me/characters/${selectedCharacterId.value}/assets/refresh`
-      : '/me/corporation/assets/refresh'
-
-    const data = await apiRequest<{ status?: string; error?: string; nextRefreshAt?: string | null }>(endpoint, {
-      method: 'POST',
-      body: JSON.stringify({}),
-    })
-
-    if (data.status === 'error') {
-      error.value = data.error || t('assets.refreshFailed')
-      isRefreshing.value = false
-    } else if (data.status === 'up_to_date') {
-      nextRefreshAt.value = data.nextRefreshAt ?? null
-      isRefreshing.value = false
-    } else if (data.status === 'in_progress') {
-      refreshNotice.value = t('assets.syncAlreadyRunning')
-      isRefreshing.value = false
-    } else if (data.status === 'pending') {
-      if (!syncStore.isConnected) {
-        let attempts = 0
-        const maxAttempts = 12
-        const poll = async () => {
-          attempts++
-          await fetchAssets()
-          const hasRecentData = !hasNoAssets.value
-          if (hasRecentData || attempts >= maxAttempts) {
-            isRefreshing.value = false
-          } else {
-            setTimeout(poll, 5000)
-          }
-        }
-        setTimeout(poll, 3000)
-      }
-    } else {
-      await fetchAssets()
-      isRefreshing.value = false
-    }
-  } catch (e) {
-    const hasReadableMessage = e instanceof Error && !(e instanceof ApiError && !carriesServerMessage(e))
-    error.value = hasReadableMessage ? e.message : t('assets.refreshFailed')
-    isRefreshing.value = false
-  }
-}
-
-function clearFilters() {
-  selectedSolarSystem.value = ''
-  selectedLocation.value = ''
-  selectedDivision.value = ''
-  searchQuery.value = ''
-}
-
-function initialCharacterId(): string | null {
-  const available = characters.value
-  if (available.length === 0) return null
-  const ownedId = (id: string | null) => id !== null && available.some(c => c.id === id) ? id : null
-  const lastCharacterId = user.value ? readLastCharacterId(user.value.id) : null
-  return ownedId(urlFilters.characterId) ?? ownedId(lastCharacterId) ?? (available.find(c => c.isMain) ?? available[0]).id
-}
-
-watch(characters, () => {
-  if (!selectedCharacterId.value) {
-    selectedCharacterId.value = initialCharacterId()
-  }
-}, { immediate: true })
-
-watch(selectedCharacterId, (characterId) => {
-  if (characterId && user.value) {
-    rememberLastCharacterId(user.value.id, characterId)
-  }
-}, { immediate: true })
-
-watch([viewMode, selectedCharacterId, searchQuery, selectedSolarSystem, selectedLocation, selectedDivision, locationSort, itemSort], () => {
-  router.replace({
-    query: writeAssetFilterQuery(route.query, {
-      viewMode: viewMode.value,
-      characterId: selectedCharacterId.value,
-      search: searchQuery.value,
-      solarSystem: selectedSolarSystem.value,
-      location: selectedLocation.value,
-      division: selectedDivision.value,
-      locationSort: locationSort.value,
-      itemSort: itemSort.value,
-    }),
-  })
-}, { immediate: true })
+syncOwnerAndQuery()
 
 watch([selectedCharacterId, viewMode], (_current, previous) => {
   const previousView = previous?.[1]
   const isFirstOwnerResolution = (previous?.[0] ?? null) === null && (previousView === undefined || previousView === viewMode.value)
-  fetchSequence++
+  resetLoading()
   resetBrowse()
   stopSearchTimeout()
   clearLocationSelection()
   clearTypeSelection()
   nextRefreshAt.value = null
-  hasLoadedCurrentOwner.value = false
-  isReloading.value = false
-  isLoading.value = false
-  expandedContainers.value = new Set()
-  collapsedLocations.value = new Set()
+  resetExpansion()
   if (!isFirstOwnerResolution) {
     selectedSolarSystem.value = ''
     selectedLocation.value = ''
@@ -978,13 +377,7 @@ watch([selectedCharacterId, viewMode], (_current, previous) => {
 
         <!-- Sync progress bar (Mercure real-time) -->
         <div v-if="currentSyncProgress && (currentSyncProgress.status === 'started' || currentSyncProgress.status === 'in_progress')">
-          <div class="bg-slate-900 rounded-lg p-4 border border-slate-800">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-sm text-slate-300">{{ currentSyncProgress.message || t('assets.syncing') }}</span>
-              <span v-if="currentSyncProgress.progress !== null" class="text-sm text-cyan-400 font-mono">{{ currentSyncProgress.progress }}%</span>
-            </div>
-            <SyncProgressBar :progress="currentSyncProgress.progress" :label="currentSyncProgress.message || t('assets.syncing')" />
-          </div>
+          <AssetsSyncProgressCard :progress="currentSyncProgress" />
         </div>
 
         <!-- Corp visibility panel (Director only) -->
@@ -996,31 +389,7 @@ watch([selectedCharacterId, viewMode], (_current, previous) => {
         />
 
         <!-- Shared divisions info (non-director, read-only) -->
-        <div v-if="hasSharedDivisions" class="bg-slate-900 rounded-lg border border-slate-800 px-4 py-3">
-          <div class="flex items-center gap-3">
-            <svg class="w-5 h-5 text-cyan-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
-            <div class="flex-1 min-w-0">
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span class="text-sm font-medium text-slate-200">{{ t('assets.visibility.sharedDivisions') }}</span>
-                <div class="flex flex-wrap gap-1.5">
-                  <span
-                    v-for="name in sharedDivisionNames"
-                    :key="name"
-                    class="inline-flex px-2 py-0.5 rounded text-xs font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20"
-                  >
-                    {{ name }}
-                  </span>
-                </div>
-              </div>
-              <p v-if="visibility?.updatedAt" class="text-xs text-slate-500 mt-1">
-                {{ t('assets.visibility.configuredBy', { name: pilotName(visibility.configuredByName) }) }}
-                <span> &mdash; {{ formatDate(visibility.updatedAt, { withTime: true }) }}</span>
-              </p>
-            </div>
-          </div>
-        </div>
+        <AssetsSharedDivisionsNotice v-if="hasSharedDivisions && visibility" :visibility="visibility" />
 
         <!-- Error message -->
         <ErrorBanner v-if="error" :message="error" dismissible @dismiss="error = ''" />
@@ -1099,30 +468,12 @@ watch([selectedCharacterId, viewMode], (_current, previous) => {
           <LoadingSkeleton v-if="isLoading" shape="cards" :count="5" :label="t('assets.loading')" />
 
           <!-- Empty state -->
-          <div v-else-if="hasNoAssets" class="text-center py-20">
-            <template v-if="isRefreshing">
-              <svg class="w-16 h-16 mx-auto text-cyan-500 mb-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-              </svg>
-              <p class="text-slate-300 font-medium mb-2">{{ t('assets.syncInProgress') }}</p>
-              <p class="text-slate-500 text-sm max-w-md mx-auto">
-                {{ t('assets.syncDescription') }}
-              </p>
-            </template>
-            <template v-else>
-              <svg class="w-16 h-16 mx-auto text-slate-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-              </svg>
-              <p class="text-slate-500 mb-4">{{ t('assets.noAssets') }}</p>
-              <button
-                @click="refreshAssets"
-                :disabled="isRefreshing || refreshBlockedUntil !== null"
-                class="text-cyan-400 hover:underline text-sm"
-              >
-                {{ t('assets.refreshFromEve') }}
-              </button>
-            </template>
-          </div>
+          <AssetsEmptyState
+            v-else-if="hasNoAssets"
+            :is-refreshing="isRefreshing"
+            :refresh-disabled="isRefreshing || refreshBlockedUntil !== null"
+            @refresh="refreshAssets"
+          />
 
           <LoadingSkeleton v-else-if="isTypeView && !fullListLoaded" data-testid="assets-type-loading" shape="rows" :count="8" :label="t('assets.loading')" />
 
@@ -1148,30 +499,11 @@ watch([selectedCharacterId, viewMode], (_current, previous) => {
           <!-- Assets by location -->
           <div v-else class="relative rounded-xl space-y-4" :class="{ 'hud-updated': assetsUpdated }">
             <PinnedContainersPanel v-if="isCorpView" :entries="pinnedEntries" @open="openPinnedContainer" />
-            <div class="flex items-center justify-end gap-2">
-              <label for="assets-location-sort" class="text-xs text-slate-500">{{ t('assets.sort.label') }}</label>
-              <select
-                id="assets-location-sort"
-                v-model="locationSort"
-                data-testid="location-sort"
-                class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200"
-              >
-                <option value="items">{{ t('assets.sort.items') }}</option>
-                <option value="name">{{ t('assets.sort.name') }}</option>
-                <option v-if="packagedVolumeCatalog !== null" value="volume">{{ t('assets.sort.volume') }}</option>
-              </select>
-              <label for="assets-item-sort" class="text-xs text-slate-500">{{ t('assets.itemSort.label') }}</label>
-              <select
-                id="assets-item-sort"
-                v-model="itemSort"
-                data-testid="item-sort"
-                class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200"
-              >
-                <option value="name">{{ t('assets.itemSort.name') }}</option>
-                <option value="quantity">{{ t('assets.itemSort.quantity') }}</option>
-                <option v-if="packagedVolumeCatalog !== null" value="volume">{{ t('assets.itemSort.volume') }}</option>
-              </select>
-            </div>
+            <AssetSortControls
+              v-model:location-sort="locationSort"
+              v-model:item-sort="itemSort"
+              :volume-available="packagedVolumeCatalog !== null"
+            />
             <p
               v-if="packagedVolumesUnavailable"
               data-testid="packaged-volumes-notice"
