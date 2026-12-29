@@ -583,6 +583,26 @@ class IndustryProject
         return $this;
     }
 
+    public function getSaleSettings(): ProjectSaleSettings
+    {
+        return ProjectSaleSettings::unset();
+    }
+
+    public function changeSaleSettings(ProjectSaleSettings $saleSettings): static
+    {
+        return $this;
+    }
+
+    public function getProductionSettings(): ProjectProductionSettings
+    {
+        return ProjectProductionSettings::defaults();
+    }
+
+    public function changeProductionSettings(ProjectProductionSettings $productionSettings): static
+    {
+        return $this;
+    }
+
     public function getShortLinkCode(): string
     {
         return $this->shortLinkCode;
