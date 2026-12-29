@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import CharacterSyncFailuresAlert from '@/components/industry/CharacterSyncFailuresAlert.vue'
 import SyncErrorAlert from '@/components/industry/SyncErrorAlert.vue'
 import { useEveImages } from '@/composables/useEveImages'
@@ -187,8 +188,8 @@ onMounted(() => {
       @dismiss="lastSyncFailures = []"
     />
 
-    <div v-if="store.loading && !store.library" class="bg-slate-900 rounded-xl border border-slate-800 p-8 flex items-center justify-center text-slate-400 text-sm">
-      {{ t('common.actions.loading') }}
+    <div v-if="store.loading && !store.library" class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+      <SkeletonRows :count="6" :columns="4" :label="t('common.actions.loading')" />
     </div>
 
     <div v-else-if="store.error && !store.library" data-testid="blueprints-load-error" class="bg-slate-900 rounded-xl border border-red-800/30 p-6 text-center">

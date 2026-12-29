@@ -2,7 +2,8 @@
 import { computed, ref, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DataTable from '@/components/common/DataTable.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
 import { useFormatters } from '@/composables/useFormatters'
 import WalletReadingChips from '@/components/group-industry/WalletReadingChips.vue'
 import { useGroupDistributionStore } from '@/stores/group-industry/distribution'
@@ -16,6 +17,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const store = useGroupDistributionStore()
+const knownSuggestionCount = useLastKnownCount('group-sale-suggestions', () => store.saleSuggestions.length)
 const syncStore = useSyncStore()
 const { formatNumber, formatDate, formatIsk } = useFormatters()
 
@@ -177,8 +179,8 @@ onMounted(() => {
       <p v-if="isReadingWallet" data-testid="wallet-reading-in-progress" class="text-xs text-cyan-400">{{ t('groupIndustry.walletReading.inProgress') }}</p>
     </div>
 
-    <div v-if="store.loadingSaleSuggestions" class="flex items-center justify-center py-12">
-      <LoadingSpinner size="lg" class="text-cyan-400" />
+    <div v-if="store.loadingSaleSuggestions" class="bg-slate-900/80 rounded-xl border border-slate-800 overflow-hidden">
+      <SkeletonRows :count="knownSuggestionCount" :columns="3" :label="t('common.status.loading')" />
     </div>
 
     <div

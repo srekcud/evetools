@@ -8,7 +8,9 @@ import { useEveImages } from '@/composables/useEveImages'
 import { usePilotName } from '@/composables/usePilotName'
 import type { GroupMember, GroupMemberRole } from '@/stores/group-industry/types'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
+import type { SkeletonColumn } from '@/utils/skeleton'
 
 const props = defineProps<{
   projectId: string
@@ -34,6 +36,17 @@ const currentCharacterId = computed(() => authStore.user?.mainCharacter?.eveChar
 const acceptedMembers = computed(() =>
   store.members.filter(m => m.status === 'accepted'),
 )
+
+const knownMemberCount = useLastKnownCount('group-members', () => acceptedMembers.value.length)
+
+const skeletonHeaders = computed<SkeletonColumn[]>(() => [
+  { label: t('groupIndustry.members.columns.character'), kind: 'lead' },
+  { label: t('groupIndustry.members.columns.corporation'), width: '70%' },
+  { label: t('groupIndustry.members.columns.role'), width: '48px' },
+  { label: t('groupIndustry.members.columns.status'), width: '56px' },
+  { label: t('groupIndustry.members.columns.joined'), width: '72px' },
+  { label: t('groupIndustry.members.columns.actions'), width: '48px' },
+])
 
 // Confirm modal state
 const confirmModal = ref({
@@ -150,8 +163,8 @@ onMounted(() => {
 
 <template>
   <!-- Loading -->
-  <div v-if="store.loadingMembers" class="flex items-center justify-center py-12">
-    <LoadingSpinner size="lg" class="text-cyan-400" />
+  <div v-if="store.loadingMembers" class="bg-slate-900/80 rounded-xl border border-slate-800 overflow-hidden mb-6">
+    <SkeletonRows :headers="skeletonHeaders" :count="knownMemberCount" :label="t('common.status.loading')" />
   </div>
 
   <!-- Members Table -->
