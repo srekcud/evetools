@@ -123,6 +123,35 @@ final class SkillQueueProviderTest extends TestCase
         $this->assertSame([self::FAILING_CHARACTER_UUID], $unknownCharacterIds);
     }
 
+    public function testUnsavedCharacterWhoseEsiReadFailsIsReportedAsUnknownWithAnEmptyCharacterId(): void
+    {
+        $character = new Character();
+        $character->setEveCharacterId(self::FAILING_EVE_CHARACTER_ID);
+        $token = new EveToken();
+        $token->setAccessTokenExpiresAt(new \DateTimeImmutable('+1 hour'));
+        $character->setEveToken($token);
+        $user = new User();
+        $user->addCharacter($character);
+
+        $security = $this->createStub(Security::class);
+        $security->method('getUser')->willReturn($user);
+
+        $esiClient = $this->createStub(EsiClient::class);
+        $esiClient->method('get')->willThrowException(new \RuntimeException('ESI unavailable'));
+
+        $provider = new SkillQueueProvider(
+            new AuthenticatedUser($security),
+            $esiClient,
+            $this->createStub(TokenManager::class),
+            new TypeNameResolver($this->sdeTypeRepositoryKnowing([])));
+
+        $skillQueue = $provider->provide(new Get());
+
+        $this->assertCount(1, $skillQueue->skillQueues);
+        $this->assertSame('', $skillQueue->skillQueues[0]->characterId);
+        $this->assertTrue($skillQueue->skillQueues[0]->unknown);
+    }
+
     private function provideForReadableAndFailingCharacters(callable $esiGet, ?int $eveCharacterIdWithFailingToken = null): SkillQueueResource
     {
         $user = new User();
