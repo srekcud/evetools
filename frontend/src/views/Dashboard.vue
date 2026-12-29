@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { apiRequest } from '@/services/api'
+import { DASHBOARD_NET_WORTH_ENDPOINT, DASHBOARD_WALLETS_ENDPOINT } from '@/services/keptEndpoints'
 import { useAuthStore } from '@/stores/auth'
 import { useSyncStore } from '@/stores/sync'
 import { useKeptAnswer } from '@/composables/useKeptAnswer'
@@ -37,8 +38,6 @@ const isAddingCharacter = ref(false)
 const walletLoadFailed = ref(false)
 const addCharacterFailed = ref(false)
 
-const WALLETS_ENDPOINT = '/me/wallets'
-const NET_WORTH_ENDPOINT = '/me/net-worth'
 
 type WalletsAnswer = { totalBalance?: number; incomplete?: boolean; wallets?: { balance: number | null }[] }
 
@@ -70,7 +69,7 @@ async function fetchWallets() {
   isLoadingWallet.value = !keptWallets.isShowingKept.value
   walletLoadFailed.value = false
   try {
-    await keptWallets.reread(WALLETS_ENDPOINT)
+    await keptWallets.reread(DASHBOARD_WALLETS_ENDPOINT)
   } catch (e) {
     walletLoadFailed.value = true
     console.error('Failed to fetch wallets:', e)
@@ -83,7 +82,7 @@ async function fetchNetWorth() {
   isLoadingNetWorth.value = !keptNetWorth.isShowingKept.value
   netWorthLoadFailed.value = false
   try {
-    await keptNetWorth.reread(NET_WORTH_ENDPOINT)
+    await keptNetWorth.reread(DASHBOARD_NET_WORTH_ENDPOINT)
   } catch (e) {
     netWorth.value = null
     netWorthLoadFailed.value = true
@@ -146,8 +145,8 @@ function getLevelDot(level: string): string {
 }
 
 onMounted(() => {
-  keptWallets.showKept(WALLETS_ENDPOINT)
-  keptNetWorth.showKept(NET_WORTH_ENDPOINT)
+  keptWallets.showKept(DASHBOARD_WALLETS_ENDPOINT)
+  keptNetWorth.showKept(DASHBOARD_NET_WORTH_ENDPOINT)
   fetchWallets()
   fetchNetWorth()
 })

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiRequest } from '@/services/api'
 import { useKeptAnswer } from '@/composables/useKeptAnswer'
+import { INDUSTRY_MY_PROJECTS_ENDPOINT } from '@/services/keptEndpoints'
 import { createSharedInFlightReads, type SharedReadOptions } from './sharedInFlightReads'
 import type {
   AllocateAllUnclaimedStockInput,
@@ -28,8 +29,6 @@ function createLatestRequest(): { begin: () => number, isLatest: (request: numbe
   let latest = 0
   return { begin: () => ++latest, isLatest: request => request === latest }
 }
-
-const MY_PROJECTS_ENDPOINT = '/industry/projects'
 
 export const useGroupProjectStore = defineStore('group-project', () => {
   const shareRead = createSharedInFlightReads()
@@ -69,7 +68,7 @@ export const useGroupProjectStore = defineStore('group-project', () => {
   )
 
   function showKeptAnswer(): void {
-    if (myProjects.value.length === 0) keptMyProjects.showKept(MY_PROJECTS_ENDPOINT)
+    if (myProjects.value.length === 0) keptMyProjects.showKept(INDUSTRY_MY_PROJECTS_ENDPOINT)
   }
 
   async function fetchMyProjects(): Promise<string | null> {
@@ -77,7 +76,7 @@ export const useGroupProjectStore = defineStore('group-project', () => {
     error.value = null
     let failure: string | null = null
     try {
-      await keptMyProjects.reread(MY_PROJECTS_ENDPOINT)
+      await keptMyProjects.reread(INDUSTRY_MY_PROJECTS_ENDPOINT)
     } catch (e) {
       failure = e instanceof Error ? e.message : 'Failed to fetch projects'
       error.value = failure

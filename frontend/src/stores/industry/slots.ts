@@ -1,9 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { useKeptAnswer } from '@/composables/useKeptAnswer'
+import { INDUSTRY_SLOTS_ENDPOINT } from '@/services/keptEndpoints'
 import type { SlotTrackerData } from './types'
-
-const SLOTS_ENDPOINT = '/industry/slots'
 
 export const useSlotsStore = defineStore('industry-slots', () => {
   const data = ref<SlotTrackerData | null>(null)
@@ -21,14 +20,14 @@ export const useSlotsStore = defineStore('industry-slots', () => {
   )
 
   function showKeptAnswer(): void {
-    if (data.value === null) kept.showKept(SLOTS_ENDPOINT)
+    if (data.value === null) kept.showKept(INDUSTRY_SLOTS_ENDPOINT)
   }
 
   async function fetchSlots(): Promise<void> {
     loading.value = true
     error.value = null
     try {
-      await kept.reread(SLOTS_ENDPOINT)
+      await kept.reread(INDUSTRY_SLOTS_ENDPOINT)
       lastFetchAt.value = new Date()
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Failed to fetch slot data'

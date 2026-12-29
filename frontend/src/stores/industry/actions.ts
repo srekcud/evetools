@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { useKeptAnswer } from '@/composables/useKeptAnswer'
+import { INDUSTRY_ACTIONS_ENDPOINT } from '@/services/keptEndpoints'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import { useSyncStore } from '@/stores/sync'
 import type { GroupProjectStatus, ProjectNextActionCode, ProjectNextActionTab, ProjectSellOrder } from '@/stores/group-industry/types'
@@ -32,8 +33,6 @@ export type IndustryAction = {
   undercutOrder: ProjectSellOrder | null
 }
 
-const ACTIONS_ENDPOINT = '/industry/actions'
-
 export const useIndustryActionsStore = defineStore('industry-actions', () => {
   const syncStore = useSyncStore()
   const actions = ref<IndustryAction[]>([])
@@ -53,14 +52,14 @@ export const useIndustryActionsStore = defineStore('industry-actions', () => {
   )
 
   function showKeptAnswer(): void {
-    if (!isLoaded.value) kept.showKept(ACTIONS_ENDPOINT)
+    if (!isLoaded.value) kept.showKept(INDUSTRY_ACTIONS_ENDPOINT)
   }
 
   let pendingRead: Promise<void> | null = null
 
   async function readActions(): Promise<void> {
     try {
-      await kept.reread(ACTIONS_ENDPOINT)
+      await kept.reread(INDUSTRY_ACTIONS_ENDPOINT)
       error.value = null
     } catch (e) {
       actions.value = []

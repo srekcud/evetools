@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import { useKeptAnswer } from '@/composables/useKeptAnswer'
+import { INDUSTRY_WORKSHOP_PROJECTS_ENDPOINT } from '@/services/keptEndpoints'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import { useSyncStore } from '@/stores/sync'
 import type { GroupMemberRole, ProjectPhase } from '@/stores/group-industry/types'
@@ -22,8 +23,6 @@ export type WorkshopProject = {
   engagedCapital: number | null
 }
 
-const WORKSHOP_PROJECTS_ENDPOINT = '/industry/workshop-projects'
-
 export const useIndustryWorkshopProjectsStore = defineStore('industry-workshop-projects', () => {
   const syncStore = useSyncStore()
   const rows = ref<WorkshopProject[]>([])
@@ -42,12 +41,12 @@ export const useIndustryWorkshopProjectsStore = defineStore('industry-workshop-p
   )
 
   function showKeptAnswer(): void {
-    if (!isLoaded.value) kept.showKept(WORKSHOP_PROJECTS_ENDPOINT)
+    if (!isLoaded.value) kept.showKept(INDUSTRY_WORKSHOP_PROJECTS_ENDPOINT)
   }
 
   async function fetchWorkshopProjects(): Promise<void> {
     try {
-      await kept.reread(WORKSHOP_PROJECTS_ENDPOINT)
+      await kept.reread(INDUSTRY_WORKSHOP_PROJECTS_ENDPOINT)
       error.value = null
     } catch (e) {
       rows.value = []

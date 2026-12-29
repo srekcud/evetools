@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiRequest } from '@/services/api'
 import { useKeptAnswer } from '@/composables/useKeptAnswer'
+import { PLANETARY_COLONIES_ENDPOINT, PLANETARY_SLOTS_ENDPOINT, PLANETARY_STATS_ENDPOINT } from '@/services/keptEndpoints'
 import type { ProjectSellOrder } from '@/stores/group-industry/types'
 
 // ========== Types ==========
@@ -303,10 +304,6 @@ export interface ProductionTier {
 
 // ========== Store ==========
 
-const COLONIES_ENDPOINT = '/planetary'
-const STATS_ENDPOINT = '/planetary/stats'
-const SLOTS_ENDPOINT = '/planetary/slots'
-
 export const usePlanetaryStore = defineStore('planetary', () => {
   // State
   const colonies = ref<Colony[]>([])
@@ -397,10 +394,10 @@ export const usePlanetaryStore = defineStore('planetary', () => {
   function showKeptAnswer(): void {
     if (colonies.value.length === 0) {
       lastSyncAtBeforeKept = lastSyncAt.value
-      keptColonies.showKept(COLONIES_ENDPOINT)
+      keptColonies.showKept(PLANETARY_COLONIES_ENDPOINT)
     }
-    if (stats.value === null) keptStats.showKept(STATS_ENDPOINT)
-    if (slots.value === null) keptSlots.showKept(SLOTS_ENDPOINT)
+    if (stats.value === null) keptStats.showKept(PLANETARY_STATS_ENDPOINT)
+    if (slots.value === null) keptSlots.showKept(PLANETARY_SLOTS_ENDPOINT)
   }
 
   async function fetchColonies(): Promise<void> {
@@ -408,7 +405,7 @@ export const usePlanetaryStore = defineStore('planetary', () => {
     error.value = null
 
     try {
-      await keptColonies.reread(COLONIES_ENDPOINT)
+      await keptColonies.reread(PLANETARY_COLONIES_ENDPOINT)
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Erreur lors du chargement des colonies'
     } finally {
@@ -437,7 +434,7 @@ export const usePlanetaryStore = defineStore('planetary', () => {
     error.value = null
 
     try {
-      await keptStats.reread(STATS_ENDPOINT)
+      await keptStats.reread(PLANETARY_STATS_ENDPOINT)
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Erreur lors du chargement des statistiques'
     }
@@ -447,7 +444,7 @@ export const usePlanetaryStore = defineStore('planetary', () => {
     error.value = null
 
     try {
-      await keptSlots.reread(SLOTS_ENDPOINT)
+      await keptSlots.reread(PLANETARY_SLOTS_ENDPOINT)
     } catch (e) {
       slots.value = null
       error.value = e instanceof Error ? e.message : 'Erreur lors du chargement des emplacements'

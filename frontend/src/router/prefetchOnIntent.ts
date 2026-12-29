@@ -1,4 +1,6 @@
 import type { Router } from 'vue-router'
+import { warmRead } from '@/services/warmReads'
+import { WARMED_READS } from '@/router/warmedReads'
 
 const INTENT_EVENTS = ['pointerover', 'focusin'] as const
 
@@ -15,12 +17,18 @@ export function prefetchRouteChunksOnIntent(router: Router): () => void {
     const path = internalPathOf(event)
     if (path === null) return
 
-    router.resolve(path).matched
+    const target = router.resolve(path)
+
+    target.matched
       .flatMap(record => Object.values(record.components ?? {}))
       .filter((component): component is ChunkLoader => typeof component === 'function')
       .forEach((load) => {
         load().catch((error: unknown) => console.warn('Could not prefetch the page:', error))
       })
+
+    if (typeof target.name === 'string' && target.name !== router.currentRoute.value.name) {
+      WARMED_READS[target.name]?.forEach(warmRead)
+    }
   }
 
   INTENT_EVENTS.forEach(event => document.addEventListener(event, prefetch))
