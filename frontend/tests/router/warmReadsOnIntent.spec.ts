@@ -45,7 +45,7 @@ beforeEach(async () => {
       { path: '/industry', name: 'industry', component: view },
       { path: '/dashboard', name: 'dashboard', component: view },
       { path: '/planetary', name: 'planetary', component: view },
-      { path: '/assets', name: 'assets', component: view },
+      { path: '/characters', name: 'characters', component: view },
     ],
   })
   const { prefetchRouteChunksOnIntent } = await import('@/router/prefetchOnIntent')
@@ -83,7 +83,7 @@ describe('main read warm-up on intent', () => {
   })
 
   it('reads nothing for a page that keeps no first answer', () => {
-    hover('/assets')
+    hover('/characters')
 
     expect(apiRequest).not.toHaveBeenCalled()
   })

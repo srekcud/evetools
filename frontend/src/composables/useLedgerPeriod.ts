@@ -12,10 +12,14 @@ export function daysSinceOldestEntry(oldestEntryDate: string | null | undefined)
   return Math.ceil((Date.now() - oldestEntryStart.getTime()) / MILLISECONDS_PER_DAY) + 1
 }
 
+export function storedLedgerPeriodDays(): number {
+  const stored = localStorage.getItem(LEDGER_PERIOD_STORAGE_KEY)
+  return stored === null || stored === '' ? DEFAULT_PERIOD_DAYS : parseInt(stored)
+}
+
 export function useLedgerPeriod() {
   const { t } = useI18n()
-  const stored = localStorage.getItem(LEDGER_PERIOD_STORAGE_KEY)
-  const selectedDays = ref(stored === null || stored === '' ? DEFAULT_PERIOD_DAYS : parseInt(stored))
+  const selectedDays = ref(storedLedgerPeriodDays())
 
   const periodOptions = computed(() => PRESET_DAYS.map(days => ({ value: days, label: t('ledger.period.nDays', { n: days }) })))
 

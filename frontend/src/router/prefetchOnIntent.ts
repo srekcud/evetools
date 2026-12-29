@@ -1,6 +1,6 @@
 import type { Router } from 'vue-router'
 import { warmRead } from '@/services/warmReads'
-import { WARMED_READS } from '@/router/warmedReads'
+import { warmedReadsOf } from '@/router/warmedReads'
 
 const INTENT_EVENTS = ['pointerover', 'focusin'] as const
 
@@ -26,8 +26,8 @@ export function prefetchRouteChunksOnIntent(router: Router): () => void {
         load().catch((error: unknown) => console.warn('Could not prefetch the page:', error))
       })
 
-    if (typeof target.name === 'string' && target.name !== router.currentRoute.value.name) {
-      WARMED_READS[target.name]?.forEach(warmRead)
+    if (target.name !== router.currentRoute.value.name) {
+      warmedReadsOf(target).forEach(warmRead)
     }
   }
 

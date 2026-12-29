@@ -8,3 +8,31 @@ export const PLANETARY_STATS_ENDPOINT = '/planetary/stats'
 export const PLANETARY_SLOTS_ENDPOINT = '/planetary/slots'
 export const DASHBOARD_WALLETS_ENDPOINT = '/me/wallets'
 export const DASHBOARD_NET_WORTH_ENDPOINT = '/me/net-worth'
+export const CORPORATION_ASSETS_PATH = '/me/corporation/assets'
+
+export function characterAssetsPath(characterId: string): string {
+  return `/me/characters/${characterId}/assets`
+}
+
+export function assetsSummaryEndpoint(ownerPath: string): string {
+  return `${ownerPath}/locations`
+}
+
+export function miningEntriesEndpoint(days: number, typeId?: number, usage?: string): string {
+  let url = `/ledger/mining/entries?days=${days}`
+  if (typeId) url += `&typeId=${typeId}`
+  if (usage) url += `&usage=${usage}`
+  return url
+}
+
+export function miningStatsEndpoint(days: number): string {
+  return `/ledger/mining/stats?days=${days}`
+}
+
+export function miningGridEndpoint(days: number): string {
+  return `/ledger/mining/stats/grid?days=${days}`
+}
+
+export function pveGridEndpoint(days: number): string {
+  return `/pve/stats/grid?days=${days}`
+}

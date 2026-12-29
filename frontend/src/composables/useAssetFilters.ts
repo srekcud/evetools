@@ -2,6 +2,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import {
+  initialAssetCharacterId,
   readAssetFilterQuery,
   readLastCharacterId,
   rememberLastCharacterId,
@@ -39,11 +40,8 @@ export function useAssetFilters() {
   }
 
   function initialCharacterId(): string | null {
-    const available = characters.value
-    if (available.length === 0) return null
-    const ownedId = (id: string | null) => id !== null && available.some(c => c.id === id) ? id : null
     const lastCharacterId = user.value ? readLastCharacterId(user.value.id) : null
-    return ownedId(urlFilters.characterId) ?? ownedId(lastCharacterId) ?? (available.find(c => c.isMain) ?? available[0]).id
+    return initialAssetCharacterId(characters.value, urlFilters.characterId, lastCharacterId)
   }
 
   function syncOwnerAndQuery() {

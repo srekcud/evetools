@@ -18,6 +18,7 @@ import { useAssetsRefresh } from '@/composables/useAssetsRefresh'
 import { useCorporationAssetVisibility, type CorporationVisibilityPayload } from '@/composables/useCorporationAssetVisibility'
 import { usePackagedVolumes } from '@/composables/usePackagedVolumes'
 import { usePinnedContainers } from '@/composables/usePinnedContainers'
+import { CORPORATION_ASSETS_PATH, characterAssetsPath } from '@/services/keptEndpoints'
 import { locateContainer } from '@/utils/pinnedContainers'
 import { syncedAtFreshness } from '@/utils/dataFreshness'
 import MainLayout from '@/layouts/MainLayout.vue'
@@ -67,8 +68,8 @@ const isCorpView = computed(() => viewMode.value === 'corporation')
 const isTypeView = computed(() => groupBy.value === 'type')
 
 const ownerPath = computed(() => {
-  if (isCorpView.value) return '/me/corporation/assets'
-  return selectedCharacterId.value ? `/me/characters/${selectedCharacterId.value}/assets` : null
+  if (isCorpView.value) return CORPORATION_ASSETS_PATH
+  return selectedCharacterId.value ? characterAssetsPath(selectedCharacterId.value) : null
 })
 
 const {
