@@ -52,6 +52,7 @@
         # Let frontend handle the OAuth callback
         root * /srv/frontend
         rewrite * /index.html
+        header Cache-Control "no-cache"
         file_server
     }
 
@@ -75,7 +76,22 @@
     # Frontend - serve static files (fallback)
     handle {
         root * /srv/frontend
-        try_files {path} /index.html
-        file_server
+
+        @hashedAssets {
+            path /assets/*
+            file
+        }
+        @fonts {
+            path /fonts/*
+            file
+        }
+
+        route {
+            header Cache-Control "no-cache"
+            header @hashedAssets Cache-Control "public, max-age=31536000, immutable"
+            header @fonts Cache-Control "public, max-age=2592000"
+            try_files {path} /index.html
+            file_server
+        }
     }
 }
