@@ -632,7 +632,7 @@ class AssetsService implements ResetInterface
     }
 
     /**
-     * @return array{name: string, solar_system_id: ?int, solar_system_name: ?string, owner_id: ?int, type_id: ?int}
+     * @return array{name: string, solar_system_id: ?int, solar_system_name: ?string}
      */
     private function resolveStructure(int $structureId, mixed $token): array
     {
@@ -644,8 +644,6 @@ class AssetsService implements ResetInterface
             'name' => $resolution->hasAnswered() ? ($resolution->name ?? '') : $unresolvedName,
             'solar_system_id' => $resolution->solarSystemId,
             'solar_system_name' => null,
-            'owner_id' => $resolution->ownerCorporationId,
-            'type_id' => $resolution->typeId,
         ];
     }
 
