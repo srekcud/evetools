@@ -142,6 +142,30 @@ final class ProjectSurplusStorageApiTest extends WebTestCase
         self::assertSame([], $this->publishedUpdates);
     }
 
+    #[Group('issue-1934')]
+    public function testDraftProjectIsRefusedForItsStatusBeforeTheSurplusIsEvenComputed(): void
+    {
+        $this->actAs($this->owner);
+        $this->request('POST', $this->storageUri($this->hecateBatch));
+
+        self::assertSame([409, 'The surplus can be stored once the project is selling or completed'], $this->errorDetail());
+        $this->em->clear();
+        self::assertNull($this->em->find(IndustryProject::class, $this->hecateBatch->getId())->getSurplusStoredAt());
+        self::assertSame([], $this->publishedUpdates);
+    }
+
+    #[Group('issue-1934')]
+    public function testSecondStorageOfTheSurplusIsAConflictWithItsOwnMessage(): void
+    {
+        $this->ishtarBatch->markSurplusStored($this->owner, new \DateTimeImmutable(self::STORED_AT));
+        $this->em->flush();
+
+        $this->actAs($this->owner);
+        $this->request('POST', $this->storageUri($this->ishtarBatch));
+
+        self::assertSame([409, 'The surplus is already stored'], $this->errorDetail());
+    }
+
     public function testProjectWithoutAnySurplusLineCannotStoreIt(): void
     {
         $this->hecateBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));

@@ -763,6 +763,83 @@ class UpdateProjectProcessorTest extends TestCase
         self::assertSame(ProjectStatus::InProgress, $this->project->getStatus());
     }
 
+    #[Group('issue-1934')]
+    public function testAnUnknownStatusIsABadRequestWithTheCurrentStatusAndNothingIsChangedNorPublished(): void
+    {
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
+        $input = new UpdateProjectInput();
+        $input->status = 'foo';
+        $this->entityManager->expects($this->never())->method('flush');
+        $this->hub->expects($this->never())->method('publish');
+
+        $refusal = null;
+        try {
+            $this->update($input);
+        } catch (BadRequestHttpException $exception) {
+            $refusal = $exception;
+        }
+
+        self::assertInstanceOf(BadRequestHttpException::class, $refusal);
+        self::assertSame('Cannot transition from "draft" to "foo"', $refusal->getMessage());
+        self::assertSame(ProjectStatus::Draft, $this->project->getStatus());
+    }
+
+    #[Group('issue-1934')]
+    public function testPersonalUseCompletionFromInProgressStampsTheMomentOfTheUpdate(): void
+    {
+        $this->project->setPersonalUse(true);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $input = new UpdateProjectInput();
+        $input->status = 'completed';
+        $before = time();
+
+        $this->update($input);
+
+        self::assertEqualsWithDelta($before, $this->project->getCompletedAt()?->getTimestamp(), 60);
+    }
+
+    #[Group('issue-1934')]
+    public function testARefusedStatusKeepsTheCompletionDateOfACompletedProject(): void
+    {
+        $completedAt = new \DateTimeImmutable('2026-11-21T14:00:00+00:00');
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed, $completedAt));
+        $input = new UpdateProjectInput();
+        $input->status = 'selling';
+        $this->entityManager->expects($this->never())->method('flush');
+        $this->hub->expects($this->never())->method('publish');
+
+        $refusal = null;
+        try {
+            $this->update($input);
+        } catch (BadRequestHttpException $exception) {
+            $refusal = $exception;
+        }
+
+        self::assertInstanceOf(BadRequestHttpException::class, $refusal);
+        self::assertSame('Cannot transition from "completed" to "selling"', $refusal->getMessage());
+        self::assertSame(ProjectStatus::Completed, $this->project->getStatus());
+        self::assertSame($completedAt, $this->project->getCompletedAt());
+    }
+
+    #[Group('issue-1934')]
+    public function testARefusedStatusOfASellingProjectLeavesNoCompletionDate(): void
+    {
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
+        $input = new UpdateProjectInput();
+        $input->status = 'in_progress';
+
+        $refusal = null;
+        try {
+            $this->update($input);
+        } catch (BadRequestHttpException $exception) {
+            $refusal = $exception;
+        }
+
+        self::assertInstanceOf(BadRequestHttpException::class, $refusal);
+        self::assertSame(ProjectStatus::Selling, $this->project->getStatus());
+        self::assertNull($this->project->getCompletedAt());
+    }
+
     public static function everyProjectStatus(): iterable
     {
         foreach (ProjectStatus::cases() as $status) {
