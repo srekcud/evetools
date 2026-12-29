@@ -55,7 +55,7 @@ final class IntermediateStockProposerByStationTest extends TestCase
         $this->stageCorporationAssets();
         $this->connectDirector();
         $this->owner = $this->userInTheCorporation();
-        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
+        $this->project = (new IndustryProject($this->owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
 
         $assetRepository = $this->createStub(CachedAssetRepository::class);
         $assetRepository->method('hasPersonalAssetsOf')->willReturn(true);
@@ -190,7 +190,7 @@ final class IntermediateStockProposerByStationTest extends TestCase
     {
         $ishtar = $this->ownerStructure('Ishtar', self::STATION_ISHTAR);
         $this->component(self::CRYSTALLINE_CARBONIDE, 'Crystalline Carbonide', 50, plannedStructure: $ishtar);
-        $this->project->setContainerNames(['Build 1166']);
+        $this->project->declareContainers(['Build 1166']);
         $this->projectContainerStock = new ProjectContainerStock(null, [self::CRYSTALLINE_CARBONIDE => 26]);
 
         $proposalLine = $this->theOnlyLine();
@@ -252,7 +252,7 @@ final class IntermediateStockProposerByStationTest extends TestCase
             ->setRequiredQuantity($requiredQuantity)
             ->setFulfilledQuantity(0)
             ->setPlannedStructureId($plannedStructure);
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $line;
     }

@@ -115,7 +115,7 @@ class JoinProjectProcessor implements ProcessorInterface
         $isSameCorp = $userCorpId !== null && $ownerCorpId !== null && $userCorpId === $ownerCorpId;
 
         $member->setStatus($isSameCorp ? ParticipantStatus::Accepted : ParticipantStatus::Pending);
-        $project->addMember($member);
+        $project->enrol($member);
 
         return $member;
     }

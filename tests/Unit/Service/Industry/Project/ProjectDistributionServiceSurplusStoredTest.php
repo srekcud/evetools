@@ -46,14 +46,14 @@ final class ProjectDistributionServiceSurplusStoredTest extends TestCase
     protected function setUp(): void
     {
         $this->storer = new User();
-        $this->project = (new IndustryProject())->setOwner($this->storer)->rename('Hammerhead batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling))->changeSaleSettings(ProjectSaleSettings::unset()->withFees(2.0, 3.0));
+        $this->project = (new IndustryProject($this->storer))->rename('Hammerhead batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling))->changeSaleSettings(ProjectSaleSettings::unset()->withFees(2.0, 3.0));
         $character = $this->createStub(Character::class);
         $character->method('getName')->willReturn('Ursula Kane');
         $user = $this->createStub(User::class);
         $user->method('getMainCharacter')->willReturn($character);
         $this->member = (new IndustryProjectParticipant())->setUser($user)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted);
         (new \ReflectionProperty(IndustryProjectParticipant::class, 'id'))->setValue($this->member, Uuid::v4());
-        $this->project->addMember($this->member);
+        $this->project->enrol($this->member);
     }
 
     public function testStoredSurplusIsCountedAtItsTotalValueWhileThePayoutsAndTheMarginAreUnchanged(): void
@@ -86,7 +86,7 @@ final class ProjectDistributionServiceSurplusStoredTest extends TestCase
     public function testStoredSurplusMadeOnlyOfProductionSurplusIsWorthZero(): void
     {
         $this->contribute($this->materialLine(self::PYERITE, 'Pyerite', 950), 950, 7_600.0);
-        $this->project->addBomItem(
+        $this->project->addBomLine(
             (new IndustryProjectBomLine())->setTypeId(self::RAM_STARSHIP_TECH)->setTypeName('R.A.M.- Starship Tech')->setRequiredQuantity(300)->setIsJob(true)->setJobGroup('component')->setSurplusQuantity(12),
         );
         $this->project->markSurplusStored($this->storer, new \DateTimeImmutable('2026-11-22T09:30:00+00:00'));
@@ -110,7 +110,7 @@ final class ProjectDistributionServiceSurplusStoredTest extends TestCase
     private function materialLine(int $typeId, string $typeName, int $requiredQuantity): IndustryProjectBomLine
     {
         $line = (new IndustryProjectBomLine())->setTypeId($typeId)->setTypeName($typeName)->setRequiredQuantity($requiredQuantity)->setIsJob(false);
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $line;
     }
@@ -126,7 +126,7 @@ final class ProjectDistributionServiceSurplusStoredTest extends TestCase
             ->setStatus(ContributionStatus::Approved)
             ->setIsAutoDetected(false)
             ->setIsVerified(false);
-        $this->project->addContribution($contribution);
+        $this->project->receiveContribution($contribution);
         $this->contributions[] = $contribution;
     }
 

@@ -65,12 +65,12 @@ final class ProjectContributionServiceWalletPurchaseTest extends TestCase
             $this->paidPurchases,
         );
 
-        $this->project = (new IndustryProject())->setOwner(new User());
+        $this->project = new IndustryProject(new User());
         $this->project->enrolOwner();
         $this->member = (new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted);
-        $this->project->addMember($this->member);
+        $this->project->enrol($this->member);
         $this->line = (new IndustryProjectBomLine())->setTypeId(self::TRITANIUM_TYPE_ID)->setTypeName('Tritanium')->setRequiredQuantity(10000)->setIsJob(false);
-        $this->project->addBomItem($this->line);
+        $this->project->addBomLine($this->line);
     }
 
     public function testWalletPurchaseFullyMatchedIsValuedAtThePaidPriceAndLinksTheTransactionToTheLine(): void

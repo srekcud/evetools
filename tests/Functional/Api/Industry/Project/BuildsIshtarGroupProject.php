@@ -96,7 +96,7 @@ trait BuildsIshtarGroupProject
         $this->ownerCorpmate = $this->persistPilot('Corin Vale', self::OWNER_CORPORATION_ID);
 
         $this->ishtarBatch = $this->persistProject('Ishtar batch');
-        $this->ishtarBatch->setContainerNames([self::CONTAINER_NAME])->changeSaleSettings($this->ishtarBatch->getSaleSettings()->withFees(3.0, 4.5));
+        $this->ishtarBatch->declareContainers([self::CONTAINER_NAME])->changeSaleSettings($this->ishtarBatch->getSaleSettings()->withFees(3.0, 4.5));
         $this->ownerMembership = $this->addMembership($this->ishtarBatch, $this->owner, ParticipantRole::Owner, ParticipantStatus::Accepted);
         $this->memberMembership = $this->addMembership($this->ishtarBatch, $this->member, ParticipantRole::Member, ParticipantStatus::Accepted);
         $this->pendingMembership = $this->addMembership($this->ishtarBatch, $this->pendingMember, ParticipantRole::Member, ParticipantStatus::Pending);
@@ -140,7 +140,7 @@ trait BuildsIshtarGroupProject
 
     private function persistProject(string $name): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $project = (new IndustryProject($this->owner))->rename($name)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->em->persist($project);
 
         return $project;
@@ -149,7 +149,7 @@ trait BuildsIshtarGroupProject
     private function addMembership(IndustryProject $project, User $user, ParticipantRole $role, ParticipantStatus $status): IndustryProjectParticipant
     {
         $membership = (new IndustryProjectParticipant())->setUser($user)->setRole($role)->setStatus($status);
-        $project->addMember($membership);
+        $project->enrol($membership);
 
         return $membership;
     }
@@ -162,7 +162,7 @@ trait BuildsIshtarGroupProject
             ->setRequiredQuantity($requiredQuantity)
             ->setEstimatedPrice($bomPrice)
             ->setIsJob(false);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }
@@ -180,7 +180,7 @@ trait BuildsIshtarGroupProject
             ->setMeLevel($meLevel)
             ->setTeLevel($teLevel)
             ->setParentTypeId($parentTypeId);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }
@@ -201,7 +201,7 @@ trait BuildsIshtarGroupProject
             ->setRuns($line->getRuns())
             ->setMeLevel($line->getMeLevel())
             ->setTeLevel($line->getTeLevel());
-        $line->getProject()->addItem($product);
+        $line->getProject()->addProduct($product);
         $this->em->persist($product);
     }
 
@@ -233,7 +233,7 @@ trait BuildsIshtarGroupProject
         if ($status === ContributionStatus::Approved) {
             $contribution->setReviewedBy($this->owner)->setReviewedAt(new \DateTimeImmutable(self::REVIEWED_AT));
         }
-        $membership->getProject()->addContribution($contribution);
+        $membership->getProject()->receiveContribution($contribution);
 
         return $contribution;
     }
@@ -249,7 +249,7 @@ trait BuildsIshtarGroupProject
             ->setVenue($venue)
             ->setSoldAt(new \DateTimeImmutable($soldAt))
             ->setRecordedBy($this->owner);
-        $project->addSale($sale);
+        $project->recordSale($sale);
 
         return $sale;
     }

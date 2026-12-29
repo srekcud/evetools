@@ -96,7 +96,7 @@ final class IndustryProjectContributionRepositoryClaimedQuantityTest extends Int
 
     private function createProject(): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->createUser());
+        $project = new IndustryProject($this->createUser());
         $this->em->persist($project);
 
         return $project;
@@ -108,7 +108,7 @@ final class IndustryProjectContributionRepositoryClaimedQuantityTest extends Int
             ->setUser($project->getOwner())
             ->setRole(ParticipantRole::Owner)
             ->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($member);
+        $project->enrol($member);
 
         return $member;
     }
@@ -120,14 +120,14 @@ final class IndustryProjectContributionRepositoryClaimedQuantityTest extends Int
             ->setTypeName('Material '.$typeId)
             ->setRequiredQuantity(100)
             ->setIsJob(false);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }
 
     private function addContribution(IndustryProjectParticipant $member, IndustryProjectBomLine $line, ContributionType $type, int $quantity, ContributionStatus $status): void
     {
-        $member->getProject()->addContribution(
+        $member->getProject()->receiveContribution(
             (new IndustryProjectContribution())
                 ->setMember($member)
                 ->setBomItem($line)

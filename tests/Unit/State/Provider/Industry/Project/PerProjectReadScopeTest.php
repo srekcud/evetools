@@ -68,7 +68,7 @@ final class PerProjectReadScopeTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($this->createStub(User::class));
         $projectRepository = $this->createStub(IndustryProjectRepository::class);
-        $projectRepository->method('find')->willReturn(new IndustryProject());
+        $projectRepository->method('find')->willReturn(new IndustryProject(new User()));
         $accessChecker = $this->createStub(ProjectAccessChecker::class);
         $accessChecker->method('assertAcceptedMember')->willReturnCallback(function (): void {
             $this->probe();

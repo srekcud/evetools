@@ -76,7 +76,7 @@ final class AllocateUnclaimedStockProcessorTest extends TestCase
         $this->memberUser = new User();
         $this->actingUser = $this->owner;
 
-        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $this->project = (new IndustryProject($this->owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->assignId($this->project);
         $this->project->enrolOwner();
         $this->ownerParticipant = $this->project->getOwnerParticipant();
@@ -85,7 +85,7 @@ final class AllocateUnclaimedStockProcessorTest extends TestCase
         $this->pendingMember = $this->addParticipant(new User(), ParticipantStatus::Pending);
         $this->line = (new IndustryProjectBomLine())->setTypeId(34)->setTypeName('Tritanium')->setRequiredQuantity(100)->setIsJob(false)->setLaunchPrice(self::LAUNCH_PRICE);
         $this->assignId($this->line);
-        $this->project->addBomItem($this->line);
+        $this->project->addBomLine($this->line);
 
         $this->security = $this->createStub(Security::class);
         $this->security->method('getUser')->willReturnCallback(fn (): ?User => $this->actingUser);
@@ -107,7 +107,7 @@ final class AllocateUnclaimedStockProcessorTest extends TestCase
             function (object $entity): void {
                 if ($entity instanceof IndustryProjectContribution) {
                     $this->assignId($entity);
-                    $this->project->addContribution($entity);
+                    $this->project->receiveContribution($entity);
                 }
             },
         );
@@ -289,7 +289,7 @@ final class AllocateUnclaimedStockProcessorTest extends TestCase
     {
         $participant = (new IndustryProjectParticipant())->setUser($user)->setRole($role)->setStatus($status);
         $this->assignId($participant);
-        $this->project->addMember($participant);
+        $this->project->enrol($participant);
 
         return $participant;
     }

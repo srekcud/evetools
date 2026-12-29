@@ -66,14 +66,14 @@ final class DerivedContributionServiceTest extends TestCase
         $this->owner = new User();
         $this->successor = new User();
 
-        $this->project = (new IndustryProject())->setOwner($this->owner);
+        $this->project = new IndustryProject($this->owner);
         $this->project->enrolOwner();
         $this->ownerParticipant = $this->project->getMembers()->first();
         $this->successorParticipant = (new IndustryProjectParticipant())
             ->setUser($this->successor)
             ->setRole(ParticipantRole::Member)
             ->setStatus(ParticipantStatus::Accepted);
-        $this->project->addMember($this->successorParticipant);
+        $this->project->enrol($this->successorParticipant);
 
         $this->tritaniumLine = (new IndustryProjectBomLine())
             ->setTypeId(self::TRITANIUM_TYPE_ID)
@@ -81,7 +81,7 @@ final class DerivedContributionServiceTest extends TestCase
             ->setRequiredQuantity(self::TRITANIUM_LINE_QUANTITY)
             ->setEstimatedPrice(5.5)
             ->setIsJob(false);
-        $this->project->addBomItem($this->tritaniumLine);
+        $this->project->addBomLine($this->tritaniumLine);
         $this->ishtarLine = (new IndustryProjectBomLine())
             ->setTypeId(self::ISHTAR_TYPE_ID)
             ->setTypeName('Ishtar')
@@ -90,13 +90,13 @@ final class DerivedContributionServiceTest extends TestCase
             ->setJobGroup('final')
             ->setActivityType('manufacturing')
             ->setRuns(5);
-        $this->project->addBomItem($this->ishtarLine);
+        $this->project->addBomLine($this->ishtarLine);
 
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->entityManager->method('persist')->willReturnCallback(function (object $entity): void {
             if ($entity instanceof IndustryProjectContribution) {
                 $this->persistedContributions[] = $entity;
-                $this->project->addContribution($entity);
+                $this->project->receiveContribution($entity);
             }
         });
         $this->entityManager->method('remove')->willReturnCallback(function (object $entity): void {
@@ -132,7 +132,7 @@ final class DerivedContributionServiceTest extends TestCase
             ->setJobGroup('blueprint')
             ->setActivityType($activityType)
             ->setRuns(5);
-        $this->project->addBomItem($blueprintLine);
+        $this->project->addBomLine($blueprintLine);
         $this->linkJob($blueprintLine, 9_001, 5, 120_000.0);
 
         $this->service->refreshLine($blueprintLine);
@@ -315,7 +315,7 @@ final class DerivedContributionServiceTest extends TestCase
             ->setJobGroup('final')
             ->setActivityType('manufacturing')
             ->setRuns(10);
-        $this->project->addBomItem($secondIshtarLine);
+        $this->project->addBomLine($secondIshtarLine);
         $this->linkJob($this->ishtarLine, 7_250_300_001, 10, 500_000.0);
         $this->linkJob($secondIshtarLine, 7_250_300_001, 10, 500_000.0);
 
@@ -599,7 +599,7 @@ final class DerivedContributionServiceTest extends TestCase
             ->setStatus(ContributionStatus::Approved)
             ->setIsAutoDetected(false)
             ->setIsVerified(false);
-        $this->project->addContribution($manual);
+        $this->project->receiveContribution($manual);
         $this->tritaniumLine->setFulfilledQuantity(self::MANUALLY_DEPOSITED_QUANTITY);
 
         return $manual;

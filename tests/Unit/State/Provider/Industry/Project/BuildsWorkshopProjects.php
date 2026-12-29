@@ -30,7 +30,7 @@ trait BuildsWorkshopProjects
 
     private function workshopProject(?string $name, ProjectStatus $status, User $owner): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = (new IndustryProject($owner))->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::v4());
 
         return $project;
@@ -40,14 +40,14 @@ trait BuildsWorkshopProjects
     {
         $membership = (new IndustryProjectParticipant())->setUser($user)->setRole($role)->setStatus($status);
         (new \ReflectionProperty(IndustryProjectParticipant::class, 'id'))->setValue($membership, Uuid::v4());
-        $project->addMember($membership);
+        $project->enrol($membership);
 
         return $membership;
     }
 
     private function productOf(IndustryProject $project, int $typeId, string $typeName, int $runs): void
     {
-        $project->addItem((new IndustryProjectProduct())->setTypeId($typeId)->setTypeName($typeName)->setRuns($runs));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId($typeId)->setTypeName($typeName)->setRuns($runs));
     }
 
     private function materialOf(IndustryProject $project, int $typeId, string $typeName, int $requiredQuantity, int $fulfilledQuantity): IndustryProjectBomLine
@@ -67,12 +67,12 @@ trait BuildsWorkshopProjects
 
     private function saleOf(IndustryProject $project, int $typeId, string $typeName, int $quantity): void
     {
-        $project->addSale((new IndustryProjectSale())->setTypeId($typeId)->setTypeName($typeName)->setQuantity($quantity)->setUnitPrice(1_000_000.0));
+        $project->recordSale((new IndustryProjectSale())->setTypeId($typeId)->setTypeName($typeName)->setQuantity($quantity)->setUnitPrice(1_000_000.0));
     }
 
     private function contributionOf(IndustryProject $project, IndustryProjectParticipant $contributor, int $quantity, ContributionStatus $status): void
     {
-        $project->addContribution(
+        $project->receiveContribution(
             (new IndustryProjectContribution())
                 ->setMember($contributor)
                 ->setType(ContributionType::Material)
@@ -94,7 +94,7 @@ trait BuildsWorkshopProjects
             ->setActivityType($isJob ? 'manufacturing' : null)
             ->setRuns($runs);
         (new \ReflectionProperty(IndustryProjectBomLine::class, 'id'))->setValue($line, Uuid::v4());
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }

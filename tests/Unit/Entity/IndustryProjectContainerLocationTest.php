@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Entity;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectContainer;
+use App\Entity\User;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -19,14 +20,14 @@ final class IndustryProjectContainerLocationTest extends TestCase
 
     public function testNewContainerHasNoLocation(): void
     {
-        $container = new IndustryProjectContainer(new IndustryProject(), 'Mats');
+        $container = new IndustryProjectContainer(new IndustryProject(new User()), 'Mats');
 
         self::assertNull($container->getLocationId());
     }
 
     public function testLocateAtStoresTheLocationAndReturnsTheSameContainer(): void
     {
-        $container = new IndustryProjectContainer(new IndustryProject(), 'Mats');
+        $container = new IndustryProjectContainer(new IndustryProject(new User()), 'Mats');
 
         $returned = $container->locateAt(self::ISHTAR_STATION_LOCATION_ID);
 
@@ -36,11 +37,11 @@ final class IndustryProjectContainerLocationTest extends TestCase
 
     public function testSetContainerNamesKeepsTheLocationOfAContainerWhoseNameStays(): void
     {
-        $project = (new IndustryProject())->setContainerNames(['Mats', 'Fuel']);
+        $project = (new IndustryProject(new User()))->declareContainers(['Mats', 'Fuel']);
         $project->getContainers()->first()->locateAt(self::ISHTAR_STATION_LOCATION_ID);
         $matsContainer = $project->getContainers()->first();
 
-        $project->setContainerNames(['Mats']);
+        $project->declareContainers(['Mats']);
 
         self::assertCount(1, $project->getContainers());
         self::assertSame($matsContainer, $project->getContainers()->first());
@@ -49,11 +50,11 @@ final class IndustryProjectContainerLocationTest extends TestCase
 
     public function testSetContainerNamesLosesTheLocationOfAContainerWhoseNameDisappears(): void
     {
-        $project = (new IndustryProject())->setContainerNames(['Mats']);
+        $project = (new IndustryProject(new User()))->declareContainers(['Mats']);
         $project->getContainers()->first()->locateAt(self::ISHTAR_STATION_LOCATION_ID);
 
-        $project->setContainerNames(['Fuel']);
-        $project->setContainerNames(['Mats']);
+        $project->declareContainers(['Fuel']);
+        $project->declareContainers(['Mats']);
 
         self::assertCount(1, $project->getContainers());
         self::assertNull($project->getContainers()->first()->getLocationId());

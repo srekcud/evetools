@@ -139,8 +139,7 @@ class ProjectBomProviderTest extends TestCase
 
         $this->security->method('getUser')->willReturn($user);
 
-        $project = (new IndustryProject());
-        $project->setOwner($owner);
+        $project = new IndustryProject($owner);
         $this->projectRepository->method('find')->willReturn($project);
         $this->memberRepository->method('findOneBy')->willReturn(null);
 
@@ -158,8 +157,7 @@ class ProjectBomProviderTest extends TestCase
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
 
-        $project = (new IndustryProject());
-        $project->setOwner($user);
+        $project = new IndustryProject($user);
         $this->projectRepository->method('find')->willReturn($project);
         $this->bomItemRepository->method('findBy')->willReturn([]);
 
@@ -175,8 +173,7 @@ class ProjectBomProviderTest extends TestCase
 
         $this->security->method('getUser')->willReturn($user);
 
-        $project = (new IndustryProject());
-        $project->setOwner($owner);
+        $project = new IndustryProject($owner);
         $this->projectRepository->method('find')->willReturn($project);
 
         $member = new IndustryProjectParticipant();
@@ -199,8 +196,7 @@ class ProjectBomProviderTest extends TestCase
 
         $this->security->method('getUser')->willReturn($corpmate);
 
-        $project = (new IndustryProject());
-        $project->setOwner($owner);
+        $project = new IndustryProject($owner);
         $this->projectRepository->method('find')->willReturn($project);
         $this->memberRepository->method('findOneBy')->willReturn(null);
         $this->bomItemRepository->method('findBy')->willReturn([]);
@@ -222,7 +218,7 @@ class ProjectBomProviderTest extends TestCase
         $alt = (new Character())->setEveCharacterId(2120000002)->setName('O-Alt');
         $owner = (new User())->addCharacter($main)->addCharacter($alt)->setMainCharacter($main);
         $member = $this->createUserStub(98000099);
-        $project = (new IndustryProject())->setOwner($owner);
+        $project = new IndustryProject($owner);
         $this->projectRepository->method('find')->willReturn($project);
         $participant = (new IndustryProjectParticipant())->setUser($member)->setProject($project)->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted);
         $this->memberRepository->method('findOneBy')->willReturn($participant);
@@ -252,11 +248,11 @@ class ProjectBomProviderTest extends TestCase
         $member = (new User())->addCharacter($memberMain)->setMainCharacter($memberMain);
         (new \ReflectionProperty(User::class, 'id'))->setValue($owner, Uuid::v4());
         (new \ReflectionProperty(User::class, 'id'))->setValue($member, Uuid::v4());
-        $project = (new IndustryProject())->setOwner($owner);
+        $project = new IndustryProject($owner);
         $project->enrolOwner();
         $ownerParticipant = $project->getMembers()->first();
         $memberParticipant = (new IndustryProjectParticipant())->setUser($member)->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($memberParticipant);
+        $project->enrol($memberParticipant);
         $this->projectRepository->method('find')->willReturn($project);
         $this->memberRepository->method('findOneBy')->willReturn($memberParticipant);
         $line = $this->createBomItem(35, 'Pyerite', 5000, 0, 6.0, false, null, null, null, null, null, null);
@@ -284,8 +280,7 @@ class ProjectBomProviderTest extends TestCase
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
 
-        $project = (new IndustryProject());
-        $project->setOwner($user);
+        $project = new IndustryProject($user);
         $this->projectRepository->method('find')->willReturn($project);
 
         $bomItem = $this->createBomItem(34, 'Tritanium', 1000, 500, 5.5, false, null, null, null, null, null, null);
@@ -314,8 +309,7 @@ class ProjectBomProviderTest extends TestCase
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
 
-        $project = (new IndustryProject());
-        $project->setOwner($user);
+        $project = new IndustryProject($user);
         $this->projectRepository->method('find')->willReturn($project);
 
         $bomItem = $this->createBomItem(
@@ -342,8 +336,7 @@ class ProjectBomProviderTest extends TestCase
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
 
-        $project = (new IndustryProject());
-        $project->setOwner($user);
+        $project = new IndustryProject($user);
         $this->projectRepository->method('find')->willReturn($project);
 
         $bomItem = $this->createBomItem(34, 'Tritanium', 1000, 0, null, false, null, null, null, null, null, null);
@@ -381,8 +374,7 @@ class ProjectBomProviderTest extends TestCase
     {
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
-        $project = (new IndustryProject());
-        $project->setOwner($user);
+        $project = new IndustryProject($user);
         $this->projectRepository->method('find')->willReturn($project);
         $this->bomItemRepository->method('findBy')->willReturn([$bomItem]);
 
@@ -588,9 +580,9 @@ class ProjectBomProviderTest extends TestCase
     {
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
-        $project = (new IndustryProject())->setOwner($user)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = (new IndustryProject($user))->changeLifecycle(ProjectLifecycle::reaching($status));
         if ($group) {
-            $project->addMember((new \App\Entity\IndustryProjectParticipant())->setUser($this->createUserStub())->setRole(\App\Enum\ParticipantRole::Member)->setStatus(\App\Enum\ParticipantStatus::Accepted));
+            $project->enrol((new \App\Entity\IndustryProjectParticipant())->setUser($this->createUserStub())->setRole(\App\Enum\ParticipantRole::Member)->setStatus(\App\Enum\ParticipantStatus::Accepted));
         }
         $this->projectRepository->method('find')->willReturn($project);
         $line = $this->createBomItem(11478, 'R.A.M.- Starship Tech', $required, 0, null, $isJob, $isJob ? $jobGroup : null, null, null, null, null, null);
@@ -617,7 +609,7 @@ class ProjectBomProviderTest extends TestCase
     {
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
-        $project = (new IndustryProject())->setOwner($user);
+        $project = new IndustryProject($user);
         $this->projectRepository->method('find')->willReturn($project);
         $line = $this->createBomItem(11478, 'R.A.M.- Starship Tech', $required, $contributed, null, $isJob, $isJob ? $jobGroup : null, null, null, null, null, null);
         $this->bomItemRepository->method('findBy')->willReturn([$line]);
@@ -673,7 +665,7 @@ class ProjectBomProviderTest extends TestCase
     {
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
-        $this->projectRepository->method('find')->willReturn((new IndustryProject())->setOwner($user));
+        $this->projectRepository->method('find')->willReturn(new IndustryProject($user));
         $this->bomItemRepository->method('findBy')->willReturn([
             $this->createBomItem(self::FEROX, 'Ferox', 7, 0, null, true, 'final', 'manufacturing', null, 10, 20, 7),
             $this->createBomItem(self::NOCXIUM_ATOMS, 'Nocxium Atoms', 3, 0, null, true, 'component', 'reaction', null, null, null, 3),
@@ -856,11 +848,11 @@ class ProjectBomProviderTest extends TestCase
         $otherMain = (new Character())->setEveCharacterId(2981000012)->setName('Cora Vance');
         $otherUser = (new User())->addCharacter($otherMain)->setMainCharacter($otherMain);
         (new \ReflectionProperty(User::class, 'id'))->setValue($otherUser, Uuid::v4());
-        $project = (new IndustryProject())->setOwner($viewer);
+        $project = new IndustryProject($viewer);
         $project->enrolOwner();
         $mine = $project->getOwnerParticipant();
         $other = (new IndustryProjectParticipant())->setUser($otherUser)->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($other);
+        $project->enrol($other);
         $line = $this->createBomItem(self::FEROX, 'Ferox', $required, $fulfilled, null, false, null, null, null, null, null, null);
 
         return ['viewer' => $viewer, 'mine' => $mine, 'other' => $other, 'project' => $project, 'line' => $line, 'lines' => [$line]];
@@ -909,7 +901,7 @@ class ProjectBomProviderTest extends TestCase
     {
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
-        $this->projectRepository->method('find')->willReturn((new IndustryProject())->setOwner($user));
+        $this->projectRepository->method('find')->willReturn(new IndustryProject($user));
         $line = $this->createBomItem(self::HAIL_L, 'Hail L', 59, 0, null, true, 'blueprint', 'invention', null, 0, 0, 59);
         $line->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(7_316_001)->setStatus('delivered')->setRuns(59)->setSuccessfulRuns(21));
         $this->bomItemRepository->method('findBy')->willReturn([$line]);
@@ -933,11 +925,11 @@ class ProjectBomProviderTest extends TestCase
     {
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
-        $project = (new IndustryProject())->setOwner($user);
+        $project = new IndustryProject($user);
         $manufacturing = $this->createBomItem(self::HAIL_L, 'Hail L', 30, 0, null, true, 'component', 'manufacturing', null, 0, 0, 30);
         $invention = $this->createBomItem(self::HAIL_L, 'Hail L', 8, 0, null, true, 'blueprint', 'invention', null, 0, 0, 8);
-        $project->addBomItem($manufacturing);
-        $project->addBomItem($invention);
+        $project->addBomLine($manufacturing);
+        $project->addBomLine($invention);
         $this->projectRepository->method('find')->willReturn($project);
         $this->bomItemRepository->method('findBy')->willReturn([$manufacturing, $invention]);
         $provider = $this->providerExpectingCopiesFrom($this->expectedCopiesOfHailL());
@@ -958,11 +950,11 @@ class ProjectBomProviderTest extends TestCase
     {
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
-        $project = (new IndustryProject())->setOwner($user);
+        $project = new IndustryProject($user);
         $manufacturing = $this->createBomItem(self::HAIL_L, 'Hail L', 30, 0, null, true, 'component', 'manufacturing', null, 0, 0, 30);
         $invention = $this->createBomItem(self::HAIL_L, 'Hail L', 8, 0, null, true, 'blueprint', 'invention', null, 0, 0, 8);
-        $project->addBomItem($manufacturing);
-        $project->addBomItem($invention);
+        $project->addBomLine($manufacturing);
+        $project->addBomLine($invention);
         $this->projectRepository->method('find')->willReturn($project);
         $this->bomItemRepository->method('findBy')->willReturn([$manufacturing, $invention]);
         $provider = $this->providerExpectingCopiesFrom($this->expectedCopiesOfHailL());
@@ -1013,7 +1005,7 @@ class ProjectBomProviderTest extends TestCase
     {
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
-        $this->projectRepository->method('find')->willReturn((new IndustryProject())->setOwner($user));
+        $this->projectRepository->method('find')->willReturn(new IndustryProject($user));
         $this->bomItemRepository->method('findBy')->willReturn([$line]);
 
         return $this->provider->provide(new GetCollection(), ['projectId' => Uuid::v4()->toString()])[0];
@@ -1074,8 +1066,8 @@ class ProjectBomProviderTest extends TestCase
     {
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
-        $project = (new IndustryProject())->setOwner($user)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
-        $project->addMember((new \App\Entity\IndustryProjectParticipant())->setUser($this->createUserStub())->setRole(\App\Enum\ParticipantRole::Member)->setStatus(\App\Enum\ParticipantStatus::Accepted));
+        $project = (new IndustryProject($user))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $project->enrol((new \App\Entity\IndustryProjectParticipant())->setUser($this->createUserStub())->setRole(\App\Enum\ParticipantRole::Member)->setStatus(\App\Enum\ParticipantStatus::Accepted));
         $this->projectRepository->method('find')->willReturn($project);
         $crystalliteAlloy = $this->createBomItem(self::CRYSTALLITE_ALLOY, 'Crystallite Alloy', 1_000, 0, 120.0, true, 'component', 'reaction', null, 0, 0, 5);
         $cobalt = $this->createBomItem(self::COBALT, 'Cobalt', 500, 0, 4.5, false, null, null, null, null, null, null);
@@ -1115,12 +1107,12 @@ class ProjectBomProviderTest extends TestCase
     {
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
-        $project = (new IndustryProject())->setOwner($user)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $project = (new IndustryProject($user))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->projectRepository->method('find')->willReturn($project);
         $crystalliteAlloy = $this->createBomItem(self::CRYSTALLITE_ALLOY, 'Crystallite Alloy', 1_000, 0, 120.0, true, 'component', 'reaction', null, 0, 0, 5);
         $cobalt = $this->createBomItem(self::COBALT, 'Cobalt', 500, 0, 4.5, false, null, null, null, null, null, null);
-        $project->addBomItem($crystalliteAlloy);
-        $project->addBomItem($cobalt);
+        $project->addBomLine($crystalliteAlloy);
+        $project->addBomLine($cobalt);
         $this->bomItemRepository->method('findBy')->willReturn([clone $crystalliteAlloy, clone $cobalt]);
         $projectService = $this->createStub(IndustryProjectService::class);
         $projectService->method('planOf')->willReturn(new PlannedProduction(self::planOf([self::CRYSTALLITE_ALLOY => self::intermediateOf(1_000, 0, 200, [self::reactionJobOf(self::CRYSTALLITE_ALLOY, 5)])], [self::COBALT => 500]), []));

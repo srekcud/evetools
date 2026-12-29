@@ -29,12 +29,12 @@ final readonly class ProjectInventionInventorChoice
             return;
         }
 
-        $project->setInventionInventor($requested);
+        $project->chooseInventionInventor($requested);
 
         try {
             $this->projectService->buildBom($project, $project->getOwner(), refuseToDropWorkedLines: ProjectStatus::Draft !== $project->getStatus());
         } catch (\RuntimeException $e) {
-            $project->setInventionInventor($previous);
+            $project->chooseInventionInventor($previous);
 
             throw new \InvalidArgumentException($e->getMessage(), 0, $e);
         }

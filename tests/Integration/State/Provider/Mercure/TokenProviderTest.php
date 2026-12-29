@@ -33,11 +33,10 @@ final class TokenProviderTest extends IntegrationTestCase
     {
         $owner = $this->createUser();
         $owner->setMainCharacter($this->createCharacter($owner, 'Kaelen Voss')->setCorporationId(98_362_201));
-        $groupProject = (new IndustryProject())
-            ->setOwner($owner)
+        $groupProject = (new IndustryProject($owner))
             ->rename('Sabre by items')
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published))
-            ->addItem(
+            ->addProduct(
                 (new IndustryProjectProduct())
                     ->setTypeId(22456)
                     ->setTypeName('Sabre')
@@ -45,7 +44,7 @@ final class TokenProviderTest extends IntegrationTestCase
                     ->setTeLevel(20)
                     ->setRuns(5),
             );
-        $groupProject->addMember($this->ownerParticipant($owner));
+        $groupProject->enrol($this->ownerParticipant($owner));
         $this->em->persist($groupProject);
         $this->em->flush();
         $ownerId = (string) $owner->getId();
@@ -70,17 +69,17 @@ final class TokenProviderTest extends IntegrationTestCase
         $otherOwner->setMainCharacter($this->createCharacter($otherOwner, 'Brann Holt')->setCorporationId(98_362_202));
 
         $soloProject = $this->projectOf($owner, 'Solo Rifter', ProjectStatus::Draft);
-        $soloProject->addMember($this->ownerParticipant($owner));
-        $groupProject = $this->projectOf($owner, 'Group Sabre', ProjectStatus::InProgress)->addItem(
+        $soloProject->enrol($this->ownerParticipant($owner));
+        $groupProject = $this->projectOf($owner, 'Group Sabre', ProjectStatus::InProgress)->addProduct(
             (new IndustryProjectProduct())->setTypeId(22456)->setTypeName('Sabre')->setMeLevel(10)->setTeLevel(20)->setRuns(5),
         );
-        $groupProject->addMember($this->ownerParticipant($owner));
-        $groupProject->addMember($this->participantOf($otherOwner, ParticipantRole::Member, ParticipantStatus::Accepted));
+        $groupProject->enrol($this->ownerParticipant($owner));
+        $groupProject->enrol($this->participantOf($otherOwner, ParticipantRole::Member, ParticipantStatus::Accepted));
         $pendingProject = $this->projectOf($otherOwner, 'Pending Hecate', ProjectStatus::Published);
-        $pendingProject->addMember($this->ownerParticipant($otherOwner));
-        $pendingProject->addMember($this->participantOf($owner, ParticipantRole::Member, ParticipantStatus::Pending));
+        $pendingProject->enrol($this->ownerParticipant($otherOwner));
+        $pendingProject->enrol($this->participantOf($owner, ParticipantRole::Member, ParticipantStatus::Pending));
         $strangerProject = $this->projectOf($otherOwner, 'Stranger Cutlass', ProjectStatus::Published);
-        $strangerProject->addMember($this->ownerParticipant($otherOwner));
+        $strangerProject->enrol($this->ownerParticipant($otherOwner));
         $this->em->flush();
         $ownerId = (string) $owner->getId();
         $expected = [
@@ -247,7 +246,7 @@ final class TokenProviderTest extends IntegrationTestCase
         $user->setMainCharacter($this->createCharacter($user, 'Mira Tolland')->setCorporationId(98_613_201));
         for ($index = 0; $index < $projectCount; ++$index) {
             $project = $this->projectOf($user, sprintf('Project %d', $index), ProjectStatus::InProgress);
-            $project->addMember($this->ownerParticipant($user));
+            $project->enrol($this->ownerParticipant($user));
         }
         $this->em->flush();
         $userId = (string) $user->getId();
@@ -303,7 +302,7 @@ final class TokenProviderTest extends IntegrationTestCase
 
     private function projectOf(User $owner, string $name, ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = (new IndustryProject($owner))->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         $this->em->persist($project);
 
         return $project;

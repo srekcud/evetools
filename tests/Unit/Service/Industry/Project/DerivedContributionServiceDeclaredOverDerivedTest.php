@@ -71,7 +71,7 @@ final class DerivedContributionServiceDeclaredOverDerivedTest extends TestCase
         $this->participant = $this->userNamed(self::PARTICIPANT_NAME, 2_510_000_002);
         $this->admin = $this->userNamed(self::ADMIN_NAME, 2_510_000_003);
 
-        $this->project = (new IndustryProject())->setOwner($this->owner)->rename(self::PROJECT_NAME);
+        $this->project = (new IndustryProject($this->owner))->rename(self::PROJECT_NAME);
         $this->project->enrolOwner();
         $this->ownerParticipant = $this->project->getMembers()->first();
         $this->participantMember = $this->enrol($this->participant, ParticipantRole::Member, ParticipantStatus::Accepted);
@@ -87,12 +87,12 @@ final class DerivedContributionServiceDeclaredOverDerivedTest extends TestCase
             ->setJobGroup('final')
             ->setActivityType('manufacturing')
             ->setRuns(5);
-        $this->project->addBomItem($this->ishtarLine);
+        $this->project->addBomLine($this->ishtarLine);
 
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->entityManager->method('persist')->willReturnCallback(function (object $entity): void {
             if ($entity instanceof IndustryProjectContribution) {
-                $this->project->addContribution($entity);
+                $this->project->receiveContribution($entity);
             }
         });
         $this->entityManager->method('remove')->willReturnCallback(function (object $entity): void {
@@ -358,7 +358,7 @@ final class DerivedContributionServiceDeclaredOverDerivedTest extends TestCase
     private function enrol(User $user, ParticipantRole $role, ParticipantStatus $status): IndustryProjectParticipant
     {
         $member = (new IndustryProjectParticipant())->setUser($user)->setRole($role)->setStatus($status);
-        $this->project->addMember($member);
+        $this->project->enrol($member);
 
         return $member;
     }
@@ -371,7 +371,7 @@ final class DerivedContributionServiceDeclaredOverDerivedTest extends TestCase
             ->setRequiredQuantity($requiredQuantity)
             ->setEstimatedPrice(5.5)
             ->setIsJob(false);
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $line;
     }
@@ -393,7 +393,7 @@ final class DerivedContributionServiceDeclaredOverDerivedTest extends TestCase
             ->setStatus($status)
             ->setIsAutoDetected(false)
             ->setIsVerified(false);
-        $this->project->addContribution($contribution);
+        $this->project->receiveContribution($contribution);
 
         return $contribution;
     }

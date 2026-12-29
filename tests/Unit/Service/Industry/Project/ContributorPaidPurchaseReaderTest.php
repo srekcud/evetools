@@ -38,11 +38,11 @@ final class ContributorPaidPurchaseReaderTest extends TestCase
         $user->addCharacter($this->firstCharacter);
         $user->addCharacter($this->secondCharacter);
 
-        $this->project = (new IndustryProject())->setOwner(new User());
+        $this->project = new IndustryProject(new User());
         $this->member = (new IndustryProjectParticipant())->setUser($user);
-        $this->project->addMember($this->member);
+        $this->project->enrol($this->member);
         $this->line = (new IndustryProjectBomLine())->setTypeId(self::TRITANIUM_TYPE_ID)->setTypeName('Tritanium')->setRequiredQuantity(1000);
-        $this->project->addBomItem($this->line);
+        $this->project->addBomLine($this->line);
     }
 
     public function testBuysOfAllTheCharactersOfTheMemberAddUpIntoOneQuantityAndOneTotalPrice(): void
@@ -111,7 +111,7 @@ final class ContributorPaidPurchaseReaderTest extends TestCase
     public function testMemberWithoutUserHasNoPaidPrice(): void
     {
         $orphan = new IndustryProjectParticipant();
-        $this->project->addMember($orphan);
+        $this->project->enrol($orphan);
 
         $this->assertNull($this->readerReturning([], [])->read($orphan, self::TRITANIUM_TYPE_ID));
     }

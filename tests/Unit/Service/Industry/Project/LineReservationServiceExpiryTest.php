@@ -35,12 +35,12 @@ final class LineReservationServiceExpiryTest extends TestCase
 
     protected function setUp(): void
     {
-        $project = (new IndustryProject())->setOwner(new User());
+        $project = new IndustryProject(new User());
         $this->line = (new IndustryProjectBomLine())
             ->setTypeId(self::FEROX_TYPE_ID)
             ->setTypeName('Ferox')
             ->setRequiredQuantity(self::FEROX_REQUIRED_QUANTITY);
-        $project->addBomItem($this->line);
+        $project->addBomLine($this->line);
         $this->sana = $this->acceptedParticipantOf($project);
         $this->maya = $this->acceptedParticipantOf($project);
 
@@ -120,7 +120,7 @@ final class LineReservationServiceExpiryTest extends TestCase
             ->setUser(new User())
             ->setRole(ParticipantRole::Member)
             ->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($participant);
+        $project->enrol($participant);
 
         return $participant;
     }

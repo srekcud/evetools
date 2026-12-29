@@ -68,7 +68,7 @@ final class ProjectContainerPlacerTest extends TestCase
 
     public function testLocatesTheExistingContainerOfTheSameNameWithoutLocationInsteadOfDuplicatingIt(): void
     {
-        $this->project->setContainerNames(['Mats']);
+        $this->project->declareContainers(['Mats']);
         $existingContainer = $this->project->getContainers()->first();
 
         $station = $this->placerWithStations([$this->stationA])->place($this->project, self::STATION_A_LOCATION_ID, 'mats');

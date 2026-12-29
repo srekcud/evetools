@@ -41,8 +41,7 @@ class ProjectDeleteProviderTest extends TestCase
     {
         $this->owner = $this->createStub(User::class);
 
-        $this->project = (new IndustryProject());
-        $this->project->setOwner($this->owner);
+        $this->project = new IndustryProject($this->owner);
         $this->assignId($this->project);
 
         $this->contributor = new IndustryProjectParticipant();
@@ -50,14 +49,14 @@ class ProjectDeleteProviderTest extends TestCase
         $this->contributor->setRole(ParticipantRole::Member);
         $this->contributor->setStatus(ParticipantStatus::Accepted);
         $this->assignId($this->contributor);
-        $this->project->addMember($this->contributor);
+        $this->project->enrol($this->contributor);
 
         $this->tritanium = new IndustryProjectBomLine();
         $this->tritanium->setTypeId(34);
         $this->tritanium->setTypeName('Tritanium');
         $this->tritanium->setRequiredQuantity(12000);
         $this->assignId($this->tritanium);
-        $this->project->addBomItem($this->tritanium);
+        $this->project->addBomLine($this->tritanium);
     }
 
     public function testOwnerCanDeleteAPublishedProjectWithoutContributionNorSale(): void
@@ -126,7 +125,7 @@ class ProjectDeleteProviderTest extends TestCase
         $adminMember->setRole(ParticipantRole::Admin);
         $adminMember->setStatus(ParticipantStatus::Accepted);
         $this->assignId($adminMember);
-        $this->project->addMember($adminMember);
+        $this->project->enrol($adminMember);
 
         $this->expectException(AccessDeniedHttpException::class);
         $this->expectExceptionMessage('Only the project owner can delete this project');
@@ -173,7 +172,7 @@ class ProjectDeleteProviderTest extends TestCase
         $contribution->setIsAutoDetected(false);
         $contribution->setIsVerified(false);
         $this->assignId($contribution);
-        $this->project->addContribution($contribution);
+        $this->project->receiveContribution($contribution);
     }
 
     private function addSale(): void
@@ -187,7 +186,7 @@ class ProjectDeleteProviderTest extends TestCase
         $sale->setSoldAt(new \DateTimeImmutable('2026-10-21T09:15:00+00:00'));
         $sale->setRecordedBy($this->owner);
         $this->assignId($sale);
-        $this->project->addSale($sale);
+        $this->project->recordSale($sale);
     }
 
     private function provideFor(User $user): IndustryProjectResource

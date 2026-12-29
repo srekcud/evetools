@@ -168,8 +168,8 @@ final class PersonalStockContainerDeclarerTest extends TestCase
     public function testContainerNamedLikeAContainerOfAnOpenProjectOfMineIsRefused(): void
     {
         $persoA = $this->cacheContainer(self::PERSO_A, $this->officeAtJita);
-        $project = (new IndustryProject())->setOwner($this->user);
-        $project->addContainerAt(' perso A ', self::STATION_JITA);
+        $project = new IndustryProject($this->user);
+        $project->placeContainerAt(' perso A ', self::STATION_JITA);
         $this->projects->method('findOpenOwnedBy')->willReturn([$project]);
         $this->entityManager->expects(self::never())->method('persist');
 
@@ -181,8 +181,8 @@ final class PersonalStockContainerDeclarerTest extends TestCase
     public function testContainerNamedLikeAContainerOfAProjectIParticipateInIsRefused(): void
     {
         $persoA = $this->cacheContainer(self::PERSO_A, $this->officeAtJita);
-        $project = (new IndustryProject())->setOwner(new User());
-        $project->addContainerAt(self::PERSO_A, self::STATION_JITA);
+        $project = new IndustryProject(new User());
+        $project->placeContainerAt(self::PERSO_A, self::STATION_JITA);
         $this->projects->method('findOpenOfAcceptedParticipant')->willReturn([$project]);
         $this->entityManager->expects(self::never())->method('persist');
 
@@ -194,8 +194,8 @@ final class PersonalStockContainerDeclarerTest extends TestCase
     public function testContainerWithAnotherNameThanTheProjectContainersIsDeclared(): void
     {
         $persoA = $this->cacheContainer(self::PERSO_A, $this->officeAtJita);
-        $project = (new IndustryProject())->setOwner($this->user);
-        $project->addContainerAt('Ishtar A', self::STATION_JITA);
+        $project = new IndustryProject($this->user);
+        $project->placeContainerAt('Ishtar A', self::STATION_JITA);
         $this->projects->method('findOpenOwnedBy')->willReturn([$project]);
         $this->entityManager->expects(self::once())->method('persist');
 

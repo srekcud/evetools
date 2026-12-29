@@ -14,8 +14,7 @@ final class IndustryProjectIdentityAndUsageMappingTest extends IntegrationTestCa
 {
     public function testTheNameNotesAndUsageSurviveAPersistAndAReadAfterClearingTheIdentityMap(): void
     {
-        $project = (new IndustryProject())
-            ->setOwner($this->createUser())
+        $project = (new IndustryProject($this->createUser()))
             ->rename('  Ishtar batch ')
             ->writeNotes("Keep\nfuel")
             ->share()
@@ -36,7 +35,7 @@ final class IndustryProjectIdentityAndUsageMappingTest extends IntegrationTestCa
 
     public function testAFreshProjectIsReadBackUnnamedPrivateAndNotForPersonalUse(): void
     {
-        $project = (new IndustryProject())->setOwner($this->createUser());
+        $project = new IndustryProject($this->createUser());
         $this->em->persist($project);
         $this->flushAndClear();
 
@@ -51,7 +50,7 @@ final class IndustryProjectIdentityAndUsageMappingTest extends IntegrationTestCa
     public function testANameOf255CharactersSurvivesAPersistAndARead(): void
     {
         $name = str_repeat('é', 255);
-        $project = (new IndustryProject())->setOwner($this->createUser())->rename($name);
+        $project = (new IndustryProject($this->createUser()))->rename($name);
         $this->em->persist($project);
         $this->flushAndClear();
 
@@ -62,7 +61,7 @@ final class IndustryProjectIdentityAndUsageMappingTest extends IntegrationTestCa
 
     public function testARowWhoseNameHasSurroundingSpacesIsReadBackWithoutExceptionAndWithoutTrimming(): void
     {
-        $project = (new IndustryProject())->setOwner($this->createUser())->rename('Ishtar batch');
+        $project = (new IndustryProject($this->createUser()))->rename('Ishtar batch');
         $this->em->persist($project);
         $this->flushAndClear();
         $this->updateRow($project, "name = '  x  '");
@@ -74,7 +73,7 @@ final class IndustryProjectIdentityAndUsageMappingTest extends IntegrationTestCa
 
     public function testARowWhoseNameIsBlankIsReadBackWithoutExceptionAndKeepsItsProductDerivedDisplayName(): void
     {
-        $project = (new IndustryProject())->setOwner($this->createUser())->rename('Ishtar batch');
+        $project = (new IndustryProject($this->createUser()))->rename('Ishtar batch');
         $this->em->persist($project);
         $this->flushAndClear();
         $this->updateRow($project, "name = '   '");
@@ -87,8 +86,7 @@ final class IndustryProjectIdentityAndUsageMappingTest extends IntegrationTestCa
 
     public function testTheIdentityAndUsageAreStoredInTheNameNotesPrivateAndPersonalUseColumns(): void
     {
-        $project = (new IndustryProject())
-            ->setOwner($this->createUser())
+        $project = (new IndustryProject($this->createUser()))
             ->rename('Ishtar batch')
             ->writeNotes('Haul to Jita')
             ->changeUsage(ProjectUsage::reaching(false, true));
@@ -110,8 +108,8 @@ final class IndustryProjectIdentityAndUsageMappingTest extends IntegrationTestCa
     public function testAProjectIsFoundByItsEmbeddedIdentityName(): void
     {
         $owner = $this->createUser();
-        $wanted = (new IndustryProject())->setOwner($owner)->rename('Ishtar batch');
-        $other = (new IndustryProject())->setOwner($owner)->rename('Nomad batch');
+        $wanted = (new IndustryProject($owner))->rename('Ishtar batch');
+        $other = (new IndustryProject($owner))->rename('Nomad batch');
         $this->em->persist($wanted);
         $this->em->persist($other);
         $this->flushAndClear();
@@ -125,8 +123,8 @@ final class IndustryProjectIdentityAndUsageMappingTest extends IntegrationTestCa
     public function testADqlQueryOnTheEmbeddedPrivateFlagFindsTheSharedProjectOnly(): void
     {
         $owner = $this->createUser();
-        $shared = (new IndustryProject())->setOwner($owner)->rename('Shared batch')->share();
-        $private = (new IndustryProject())->setOwner($owner)->rename('Private batch')->makePrivate();
+        $shared = (new IndustryProject($owner))->rename('Shared batch')->share();
+        $private = (new IndustryProject($owner))->rename('Private batch')->makePrivate();
         $this->em->persist($shared);
         $this->em->persist($private);
         $this->flushAndClear();
@@ -141,7 +139,7 @@ final class IndustryProjectIdentityAndUsageMappingTest extends IntegrationTestCa
 
     public function testASqlUpdateOfTheIdentityAndUsageColumnsIsSeenByTheProjectAfterARefresh(): void
     {
-        $project = (new IndustryProject())->setOwner($this->createUser());
+        $project = new IndustryProject($this->createUser());
         $this->em->persist($project);
         $this->em->flush();
         $this->updateRow($project, "name = 'Renamed', notes = 'Refreshed notes', private = false, personal_use = true");

@@ -19,8 +19,7 @@ final class IndustryProjectLifecycleMappingTest extends IntegrationTestCase
     public function testACompletedProjectWithItsStoredSurplusSurvivesAPersistAndAReadAfterClearingTheIdentityMap(): void
     {
         $storer = $this->createUser();
-        $project = (new IndustryProject())
-            ->setOwner($this->createUser())
+        $project = (new IndustryProject($this->createUser()))
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed, new \DateTimeImmutable(self::COMPLETED_AT)))
             ->markSurplusStored($storer, new \DateTimeImmutable(self::SURPLUS_STORED_AT));
         $this->em->persist($project);
@@ -38,7 +37,7 @@ final class IndustryProjectLifecycleMappingTest extends IntegrationTestCase
 
     public function testAFreshProjectIsReadBackAsADraftWithNoDates(): void
     {
-        $project = (new IndustryProject())->setOwner($this->createUser());
+        $project = new IndustryProject($this->createUser());
         $this->em->persist($project);
         $this->flushAndClear();
 
@@ -51,8 +50,7 @@ final class IndustryProjectLifecycleMappingTest extends IntegrationTestCase
 
     public function testASellingProjectIsReadBackWithoutCompletionDate(): void
     {
-        $project = (new IndustryProject())
-            ->setOwner($this->createUser())
+        $project = (new IndustryProject($this->createUser()))
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $this->em->persist($project);
         $this->flushAndClear();
@@ -66,8 +64,7 @@ final class IndustryProjectLifecycleMappingTest extends IntegrationTestCase
 
     public function testARowCompletedWithoutCompletionDateIsReadBackWithoutException(): void
     {
-        $project = (new IndustryProject())
-            ->setOwner($this->createUser())
+        $project = (new IndustryProject($this->createUser()))
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed, new \DateTimeImmutable(self::COMPLETED_AT)));
         $this->em->persist($project);
         $this->flushAndClear();
@@ -82,8 +79,7 @@ final class IndustryProjectLifecycleMappingTest extends IntegrationTestCase
 
     public function testTheLifecycleIsStoredInTheStatusCompletedAtAndSurplusStoredAtColumns(): void
     {
-        $project = (new IndustryProject())
-            ->setOwner($this->createUser())
+        $project = (new IndustryProject($this->createUser()))
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed, new \DateTimeImmutable(self::COMPLETED_AT)))
             ->markSurplusStored($this->createUser(), new \DateTimeImmutable(self::SURPLUS_STORED_AT));
         $this->em->persist($project);
@@ -102,7 +98,7 @@ final class IndustryProjectLifecycleMappingTest extends IntegrationTestCase
 
     public function testASqlUpdateOfTheLifecycleColumnsIsSeenByTheProjectAfterARefresh(): void
     {
-        $project = (new IndustryProject())->setOwner($this->createUser());
+        $project = new IndustryProject($this->createUser());
         $this->em->persist($project);
         $this->em->flush();
         $this->updateRow($project, "status = 'selling', surplus_stored_at = '" . self::SURPLUS_STORED_AT . "'");

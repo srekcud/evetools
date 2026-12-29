@@ -68,7 +68,7 @@ final class ProjectReferenceReaderTest extends TestCase
     public function testProjectWithSeveralProductsIsNeverAReference(): void
     {
         $project = $this->completedProject(self::ISHTAR, '-5 days', self::ISHTAR_UNITS);
-        $project->addItem((new IndustryProjectProduct())->setTypeId(self::HECATE)->setTypeName('Hecate')->setRuns(1));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId(self::HECATE)->setTypeName('Hecate')->setRuns(1));
 
         $references = $this->readWith([[$project, $this->distribution(self::ISHTAR_TOTAL_COST, self::ISHTAR_MARGIN_PERCENT)]]);
 
@@ -130,9 +130,9 @@ final class ProjectReferenceReaderTest extends TestCase
     public function testOnlyTheRootManufacturingLineOfTheProductGivesTheUnits(): void
     {
         $project = $this->completedProject(self::ISHTAR, '-5 days', self::ISHTAR_UNITS);
-        $project->addBomItem($this->jobLine(self::ISHTAR, 'reaction', 5_000, parentTypeId: null));
-        $project->addBomItem($this->jobLine(self::ISHTAR, 'manufacturing', 7_000, parentTypeId: self::HECATE));
-        $project->addBomItem($this->jobLine(self::HECATE, 'manufacturing', 9_000, parentTypeId: null));
+        $project->addBomLine($this->jobLine(self::ISHTAR, 'reaction', 5_000, parentTypeId: null));
+        $project->addBomLine($this->jobLine(self::ISHTAR, 'manufacturing', 7_000, parentTypeId: self::HECATE));
+        $project->addBomLine($this->jobLine(self::HECATE, 'manufacturing', 9_000, parentTypeId: null));
 
         $references = $this->readWith([[$project, $this->distribution(self::ISHTAR_TOTAL_COST, self::ISHTAR_MARGIN_PERCENT)]]);
 
@@ -150,11 +150,11 @@ final class ProjectReferenceReaderTest extends TestCase
 
     private function completedProject(int $productTypeId, string $completedAgo, ?int $rootUnits): IndustryProject
     {
-        $project = (new IndustryProject())
+        $project = (new IndustryProject(new User()))
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed, $this->now->modify($completedAgo)));
-        $project->addItem((new IndustryProjectProduct())->setTypeId($productTypeId)->setTypeName('Product')->setRuns(1));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId($productTypeId)->setTypeName('Product')->setRuns(1));
         if (null !== $rootUnits) {
-            $project->addBomItem($this->jobLine($productTypeId, 'manufacturing', $rootUnits, parentTypeId: null));
+            $project->addBomLine($this->jobLine($productTypeId, 'manufacturing', $rootUnits, parentTypeId: null));
         }
 
         return $project;
@@ -215,7 +215,7 @@ final class ProjectReferenceReaderTest extends TestCase
             ->setUser($this->reader)
             ->setRole(ParticipantRole::Owner)
             ->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($member);
+        $project->enrol($member);
 
         return $member;
     }

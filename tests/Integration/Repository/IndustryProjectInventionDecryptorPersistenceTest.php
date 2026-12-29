@@ -21,11 +21,11 @@ final class IndustryProjectInventionDecryptorPersistenceTest extends Integration
 
     public function testInventionDecryptorsOfTheProductsAreStoredAndOnlyTheNonNullChoicesAreReadByProductTypeId(): void
     {
-        $project = (new IndustryProject())->setOwner($this->createUser())->rename('Decryptor choices');
+        $project = (new IndustryProject($this->createUser()))->rename('Decryptor choices');
         $project->enrolOwner();
-        $project->addItem($this->productOf(self::HAIL_L, 'Hail L', self::ATTAINMENT, 0));
-        $project->addItem($this->productOf(self::PROTOTYPE_AMMUNITION_L, 'Prototype Ammunition L', self::AUGMENTATION, 1));
-        $project->addItem($this->productOf(self::RIFTER, 'Rifter', null, 2));
+        $project->addProduct($this->productOf(self::HAIL_L, 'Hail L', self::ATTAINMENT, 0));
+        $project->addProduct($this->productOf(self::PROTOTYPE_AMMUNITION_L, 'Prototype Ammunition L', self::AUGMENTATION, 1));
+        $project->addProduct($this->productOf(self::RIFTER, 'Rifter', null, 2));
         $this->em->persist($project);
         $this->flushAndClear();
 
@@ -43,10 +43,10 @@ final class IndustryProjectInventionDecryptorPersistenceTest extends Integration
 
     public function testRemovedChoiceIsStoredAsNullAndLeavesTheReadMapOfTheOtherProducts(): void
     {
-        $project = (new IndustryProject())->setOwner($this->createUser())->rename('Decryptor choices');
+        $project = (new IndustryProject($this->createUser()))->rename('Decryptor choices');
         $project->enrolOwner();
-        $project->addItem($this->productOf(self::HAIL_L, 'Hail L', self::ATTAINMENT, 0));
-        $project->addItem($this->productOf(self::PROTOTYPE_AMMUNITION_L, 'Prototype Ammunition L', self::AUGMENTATION, 1));
+        $project->addProduct($this->productOf(self::HAIL_L, 'Hail L', self::ATTAINMENT, 0));
+        $project->addProduct($this->productOf(self::PROTOTYPE_AMMUNITION_L, 'Prototype Ammunition L', self::AUGMENTATION, 1));
         $this->em->persist($project);
         $this->flushAndClear();
 

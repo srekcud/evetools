@@ -111,9 +111,9 @@ final class UnclaimedStockGuardTest extends TestCase
      */
     private function guardFor(ProjectStatus $status, ProjectLineFulfillments $fulfillments, int $claimedQuantity, bool $group = true): array
     {
-        $project = $group ? self::groupProject($status) : (new IndustryProject())->setOwner(new User())->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = $group ? self::groupProject($status) : (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching($status));
         $line = (new IndustryProjectBomLine())->setTypeId(self::TRITANIUM_TYPE_ID)->setTypeName('Tritanium')->setRequiredQuantity(self::REQUIRED_QUANTITY)->setIsJob(false);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         $containerFulfillment = $this->createStub(ProjectContainerFulfillment::class);
         $containerFulfillment->method('of')->willReturn($fulfillments);
@@ -125,8 +125,8 @@ final class UnclaimedStockGuardTest extends TestCase
 
     private static function groupProject(ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner(new User())->changeLifecycle(ProjectLifecycle::reaching($status));
-        $project->addMember((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
+        $project = (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project->enrol((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
 
         return $project;
     }

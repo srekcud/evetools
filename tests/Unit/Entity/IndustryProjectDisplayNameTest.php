@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Entity;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
+use App\Entity\User;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -21,7 +22,7 @@ final class IndustryProjectDisplayNameTest extends TestCase
 
     public function testNamedProjectKeepsItsNameWhateverItsProducts(): void
     {
-        $project = (new IndustryProject())->rename('Fuel batch');
+        $project = (new IndustryProject(new User()))->rename('Fuel batch');
         $this->product($project, self::RIFTER, 'Rifter', 2);
 
         self::assertSame('Fuel batch', $project->getDisplayName());
@@ -30,7 +31,7 @@ final class IndustryProjectDisplayNameTest extends TestCase
     #[DataProvider('absentNames')]
     public function testProjectWithoutAUsableNameIsLabelledByItsFirstProduct(?string $name): void
     {
-        $project = (new IndustryProject())->rename($name);
+        $project = (new IndustryProject(new User()))->rename($name);
         $this->product($project, self::NOMAD, 'Nomad', 3);
 
         self::assertSame('3x Nomad', $project->getDisplayName());
@@ -48,7 +49,7 @@ final class IndustryProjectDisplayNameTest extends TestCase
 
     public function testRunsOfTheLinesOfTheSameTypeAreAddedWithAThousandsSeparator(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
         $this->product($project, self::NOMAD, 'Nomad', 600);
         $this->product($project, self::NOMAD, 'Nomad', 600);
 
@@ -57,7 +58,7 @@ final class IndustryProjectDisplayNameTest extends TestCase
 
     public function testOtherTypesAreCountedAfterTheFirstOne(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
         $this->product($project, self::RIFTER, 'Rifter', 2);
         $this->product($project, self::MERLIN, 'Merlin', 1);
         $this->product($project, self::NOMAD, 'Nomad', 4);
@@ -68,11 +69,11 @@ final class IndustryProjectDisplayNameTest extends TestCase
 
     public function testUnnamedProjectWithoutProductHasNoDisplayName(): void
     {
-        self::assertNull((new IndustryProject())->getDisplayName());
+        self::assertNull((new IndustryProject(new User()))->getDisplayName());
     }
 
     private function product(IndustryProject $project, int $typeId, string $typeName, int $runs): void
     {
-        $project->addItem((new IndustryProjectProduct())->setTypeId($typeId)->setTypeName($typeName)->setRuns($runs));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId($typeId)->setTypeName($typeName)->setRuns($runs));
     }
 }

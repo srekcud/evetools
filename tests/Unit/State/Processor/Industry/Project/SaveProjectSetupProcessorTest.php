@@ -94,7 +94,7 @@ final class SaveProjectSetupProcessorTest extends TestCase
         $this->outsider = $this->userWithId();
         $this->actor = $this->owner;
 
-        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
+        $this->project = (new IndustryProject($this->owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->foundProject = $this->project;
         $this->membershipOf($this->owner, ParticipantRole::Owner, ParticipantStatus::Accepted);
         $this->membershipOf($this->member, ParticipantRole::Member, ParticipantStatus::Accepted);
@@ -378,13 +378,13 @@ final class SaveProjectSetupProcessorTest extends TestCase
 
     private function membershipOf(User $user, ParticipantRole $role, ParticipantStatus $status): void
     {
-        $this->project->addMember((new IndustryProjectParticipant())->setUser($user)->setRole($role)->setStatus($status));
+        $this->project->enrol((new IndustryProjectParticipant())->setUser($user)->setRole($role)->setStatus($status));
     }
 
     private function materialLine(int $typeId): IndustryProjectBomLine
     {
         $line = (new IndustryProjectBomLine())->setTypeId($typeId)->setIsJob(false);
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $line;
     }

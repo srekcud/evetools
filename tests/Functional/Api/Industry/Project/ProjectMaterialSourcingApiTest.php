@@ -487,7 +487,7 @@ final class ProjectMaterialSourcingApiTest extends WebTestCase
         ] as $typeId => $typeName) {
             $this->em->persist((new InvType())->setTypeId($typeId)->setTypeName($typeName)->setGroup($group));
         }
-        $this->ishtarBatch->addItem((new IndustryProjectProduct())
+        $this->ishtarBatch->addProduct((new IndustryProjectProduct())
             ->setTypeId(self::ISHTAR_TYPE_ID)
             ->setTypeName('Ishtar')
             ->setMeLevel(4)

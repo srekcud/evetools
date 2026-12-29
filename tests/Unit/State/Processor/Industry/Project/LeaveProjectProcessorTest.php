@@ -54,8 +54,7 @@ class LeaveProjectProcessorTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->project = (new IndustryProject());
-        $this->project->setOwner($this->createStub(User::class));
+        $this->project = new IndustryProject($this->createStub(User::class));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->project, Uuid::v4());
 
         $this->security = $this->createStub(Security::class);
@@ -149,8 +148,7 @@ class LeaveProjectProcessorTest extends TestCase
     public function testMembershipOnAnotherProjectDoesNotAllowLeavingThisOne(): void
     {
         $user = $this->actAs('Wandering Pilot');
-        $otherProject = (new IndustryProject());
-        $otherProject->setOwner($this->createStub(User::class));
+        $otherProject = new IndustryProject($this->createStub(User::class));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($otherProject, Uuid::v4());
         $otherMembership = $this->addMembership($user, ParticipantRole::Member, ParticipantStatus::Accepted, $otherProject);
 
@@ -291,7 +289,7 @@ class LeaveProjectProcessorTest extends TestCase
         $membership->setRole($role);
         $membership->setStatus($status);
         (new \ReflectionProperty(IndustryProjectParticipant::class, 'id'))->setValue($membership, Uuid::v4());
-        ($project ?? $this->project)->addMember($membership);
+        ($project ?? $this->project)->enrol($membership);
         $this->memberships[] = $membership;
 
         return $membership;

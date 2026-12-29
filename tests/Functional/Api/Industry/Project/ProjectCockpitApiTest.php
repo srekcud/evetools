@@ -18,7 +18,7 @@ final class ProjectCockpitApiTest extends WebTestCase
     protected function setUp(): void
     {
         $this->setUpIshtarGroupProject();
-        $this->ishtarBatch->addItem((new IndustryProjectProduct())->setTypeId(self::ISHTAR_TYPE_ID)->setTypeName('Ishtar')->setRuns(self::ISHTAR_RUNS));
+        $this->ishtarBatch->addProduct((new IndustryProjectProduct())->setTypeId(self::ISHTAR_TYPE_ID)->setTypeName('Ishtar')->setRuns(self::ISHTAR_RUNS));
         $this->hecateBatch->makePrivate();
         $this->em->flush();
     }

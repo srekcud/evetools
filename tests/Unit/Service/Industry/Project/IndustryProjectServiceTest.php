@@ -898,7 +898,7 @@ final class IndustryProjectServiceTest extends TestCase
         $project = $this->projectWithItems([[self::THRASHER, 'Thrasher', 28]]);
         $this->service()->buildBom($project, $this->createUser());
         foreach ($this->jobBomItemsOfActivity($project, 'copy') as $copy) {
-            $project->removeBomItem($copy);
+            $project->dropBomLine($copy);
         }
         $copyBuiltBeforeTheMaxRuns = (new IndustryProjectBomLine())
             ->setTypeId(self::THRASHER)
@@ -911,7 +911,7 @@ final class IndustryProjectServiceTest extends TestCase
             ->setRuns(28)
             ->setRequiredQuantity(28);
         $copyBuiltBeforeTheMaxRuns->setMark(new IndustryProjectBomLineMark(BomLineMarkState::Done, 28, new \DateTimeImmutable('2026-11-27T18:00:00+00:00')));
-        $project->addBomItem($copyBuiltBeforeTheMaxRuns);
+        $project->addBomLine($copyBuiltBeforeTheMaxRuns);
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('The line "Thrasher" has 28 runs marked, more than the 10 the plan now needs.');
@@ -1766,7 +1766,7 @@ final class IndustryProjectServiceTest extends TestCase
         $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 40);
         $this->inventorLevels = new InventionSkillLevels(4, 4, 4);
         $project = $this->projectWithInventionDecryptors([[self::HAIL_L, 'Hail L', 200]], []);
-        $project->setInventionInventor(new Character());
+        $project->chooseInventionInventor(new Character());
 
         $this->service()->buildBom($project, $this->createUser());
 
@@ -1784,7 +1784,7 @@ final class IndustryProjectServiceTest extends TestCase
         $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 40);
         $this->inventorLevels = new InventionSkillLevels(4, null, 4);
         $project = $this->projectWithInventionDecryptors([[self::HAIL_L, 'Hail L', 200]], []);
-        $project->setInventionInventor(new Character());
+        $project->chooseInventionInventor(new Character());
 
         $this->service()->buildBom($project, $this->createUser());
 
@@ -1799,7 +1799,7 @@ final class IndustryProjectServiceTest extends TestCase
         $this->givenRecipe(self::HAIL_L, 'Hail L', [self::MORPHITE => 15], outputPerRun: 5000, maxProductionLimit: 40);
         $this->inventorLevels = new InventionSkillLevels(5, 5, 5);
         $project = $this->projectWithInventionDecryptors([[self::HAIL_L, 'Hail L', 200]], [self::HAIL_L => InMemoryDecryptors::ATTAINMENT]);
-        $project->setInventionInventor(new Character());
+        $project->chooseInventionInventor(new Character());
 
         $this->service()->buildBom($project, $this->createUser());
 
@@ -2359,9 +2359,9 @@ final class IndustryProjectServiceTest extends TestCase
 
     private function projectWithItems(array $items): IndustryProject
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
         foreach ($items as $index => [$typeId, $typeName, $runs]) {
-            $project->addItem((new IndustryProjectProduct())
+            $project->addProduct((new IndustryProjectProduct())
                 ->setTypeId($typeId)
                 ->setTypeName($typeName)
                 ->setRuns($runs)

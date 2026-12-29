@@ -102,7 +102,7 @@ trait SeedsHaulBetweenTwoStations
             ->setRuns(self::RAM_RUNS)
             ->setMeLevel(10)
             ->setTeLevel(20);
-        $this->ishtarBatch->addItem($product);
+        $this->ishtarBatch->addProduct($product);
         $this->ramJobLine->setJobGroup('final')->setPlannedStructureId($builtAt->getId()->toRfc4122());
     }
 

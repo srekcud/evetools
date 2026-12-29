@@ -293,8 +293,8 @@ final class PlanetaryProjectNeedsApiTest extends WebTestCase
 
     private function projectOf(User $owner, string $name, ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
-        $project->addMember((new IndustryProjectParticipant())->setUser($owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted));
+        $project = (new IndustryProject($owner))->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project->enrol((new IndustryProjectParticipant())->setUser($owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted));
         $this->em->persist($project);
 
         return $project;
@@ -302,12 +302,12 @@ final class PlanetaryProjectNeedsApiTest extends WebTestCase
 
     private function memberOf(IndustryProject $project, User $user, ParticipantStatus $status): void
     {
-        $project->addMember((new IndustryProjectParticipant())->setUser($user)->setRole(ParticipantRole::Member)->setStatus($status));
+        $project->enrol((new IndustryProjectParticipant())->setUser($user)->setRole(ParticipantRole::Member)->setStatus($status));
     }
 
     private function materialLine(IndustryProject $project, int $typeId, string $typeName, int $requiredQuantity, int $fulfilledQuantity): void
     {
-        $project->addBomItem(
+        $project->addBomLine(
             (new IndustryProjectBomLine())
                 ->setTypeId($typeId)
                 ->setTypeName($typeName)
@@ -319,7 +319,7 @@ final class PlanetaryProjectNeedsApiTest extends WebTestCase
 
     private function jobLine(IndustryProject $project, int $typeId, string $typeName, int $requiredQuantity): void
     {
-        $project->addBomItem(
+        $project->addBomLine(
             (new IndustryProjectBomLine())
                 ->setTypeId($typeId)
                 ->setTypeName($typeName)

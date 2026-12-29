@@ -42,7 +42,7 @@ final class SetCharacterActiveProjectProcessorTest extends TestCase
         $this->caller = new User();
         $this->character = $this->characterOf($this->caller, 'Aria Solberg');
         $this->characterOfAnotherUser = $this->characterOf(new User(), 'Kel Dorn');
-        $this->project = (new IndustryProject())->rename('Orca batch');
+        $this->project = (new IndustryProject(new User()))->rename('Orca batch');
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->project, Uuid::v7());
 
         $security = $this->createStub(Security::class);

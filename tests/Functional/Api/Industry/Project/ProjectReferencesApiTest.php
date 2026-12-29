@@ -95,7 +95,7 @@ final class ProjectReferencesApiTest extends WebTestCase
     public function testAcceptedParticipantReadsTheReferenceOfTheProjectHeContributedTo(): void
     {
         $project = $this->completedIshtarProject($this->maren, completedAgo: '-5 days');
-        $project->addMember((new IndustryProjectParticipant())
+        $project->enrol((new IndustryProjectParticipant())
             ->setUser($this->brann)
             ->setRole(ParticipantRole::Member)
             ->setStatus(ParticipantStatus::Accepted));
@@ -109,7 +109,7 @@ final class ProjectReferencesApiTest extends WebTestCase
     public function testPendingParticipantDoesNotReadTheReference(): void
     {
         $project = $this->completedIshtarProject($this->maren, completedAgo: '-5 days');
-        $project->addMember((new IndustryProjectParticipant())
+        $project->enrol((new IndustryProjectParticipant())
             ->setUser($this->brann)
             ->setRole(ParticipantRole::Member)
             ->setStatus(ParticipantStatus::Pending));
@@ -150,8 +150,7 @@ final class ProjectReferencesApiTest extends WebTestCase
 
     private function completedIshtarProject(User $owner, string $completedAgo): IndustryProject
     {
-        $project = (new IndustryProject())
-            ->setOwner($owner)
+        $project = (new IndustryProject($owner))
             ->rename('Ishtar batch')
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed, new \DateTimeImmutable($completedAgo)))
             ->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 4.0));
@@ -159,9 +158,9 @@ final class ProjectReferencesApiTest extends WebTestCase
             ->setUser($owner)
             ->setRole(ParticipantRole::Owner)
             ->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($member);
-        $project->addItem((new IndustryProjectProduct())->setTypeId(self::ISHTAR)->setTypeName('Ishtar')->setRuns(self::ISHTAR_UNITS));
-        $project->addBomItem((new IndustryProjectBomLine())
+        $project->enrol($member);
+        $project->addProduct((new IndustryProjectProduct())->setTypeId(self::ISHTAR)->setTypeName('Ishtar')->setRuns(self::ISHTAR_UNITS));
+        $project->addBomLine((new IndustryProjectBomLine())
             ->setTypeId(self::ISHTAR)
             ->setTypeName('Ishtar')
             ->setRequiredQuantity(self::ISHTAR_UNITS)
@@ -169,15 +168,15 @@ final class ProjectReferencesApiTest extends WebTestCase
             ->setActivityType('manufacturing')
             ->setParentTypeId(null));
         $bomLine = (new IndustryProjectBomLine())->setTypeId(34)->setTypeName('Tritanium')->setRequiredQuantity(1000);
-        $project->addBomItem($bomLine);
-        $project->addContribution((new IndustryProjectContribution())
+        $project->addBomLine($bomLine);
+        $project->receiveContribution((new IndustryProjectContribution())
             ->setMember($member)
             ->setBomItem($bomLine)
             ->setType(ContributionType::Material)
             ->setQuantity(1000)
             ->setEstimatedValue(2_000_000.0)
             ->setStatus(ContributionStatus::Approved));
-        $project->addSale((new IndustryProjectSale())
+        $project->recordSale((new IndustryProjectSale())
             ->setTypeId(self::ISHTAR)
             ->setTypeName('Ishtar')
             ->setQuantity(10)

@@ -57,7 +57,7 @@ trait MarksJobLinesOnIshtarBom
         foreach ([$this->owner, $this->admin, $this->pendingUser, $this->reservingMember, $this->bystanderMember, $this->stranger] as $user) {
             (new \ReflectionProperty(User::class, 'id'))->setValue($user, Uuid::v7());
         }
-        $this->ishtarProject->addMember(
+        $this->ishtarProject->enrol(
             (new IndustryProjectParticipant())->setUser($this->pendingUser)->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Pending),
         );
         $this->participate($this->ishtarProject, $this->reservingMember, ParticipantRole::Member);

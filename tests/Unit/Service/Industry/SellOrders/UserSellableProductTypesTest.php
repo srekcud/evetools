@@ -125,7 +125,7 @@ final class UserSellableProductTypesTest extends TestCase
 
     private function project(ProjectStatus $status, bool $personalUse): IndustryProject
     {
-        $project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching($status))->changeUsage(ProjectUsage::reaching(true, $personalUse));
+        $project = (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching($status))->changeUsage(ProjectUsage::reaching(true, $personalUse));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::v7());
 
         return $project;
@@ -133,7 +133,7 @@ final class UserSellableProductTypesTest extends TestCase
 
     private function line(IndustryProject $project, int $typeId, string $name, ?string $jobGroup, bool $isJob = true): void
     {
-        $project->addBomItem(
+        $project->addBomLine(
             (new IndustryProjectBomLine())
                 ->setTypeId($typeId)
                 ->setTypeName($name)

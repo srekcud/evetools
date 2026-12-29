@@ -63,7 +63,7 @@ final class IndustryProjectActivityRepositoryTest extends IntegrationTestCase
 
     private function createProject(): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->createUser())->rename('Rifter batch');
+        $project = (new IndustryProject($this->createUser()))->rename('Rifter batch');
         $this->em->persist($project);
 
         return $project;

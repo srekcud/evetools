@@ -28,7 +28,7 @@ final class ProjectContractFeesApiTest extends WebTestCase
     protected function setUp(): void
     {
         $this->setUpIshtarGroupProject();
-        $this->ishtarBatch->addItem((new IndustryProjectProduct())->setTypeId(self::ISHTAR_TYPE_ID)->setTypeName('Ishtar')->setRuns(self::ISHTAR_RUNS));
+        $this->ishtarBatch->addProduct((new IndustryProjectProduct())->setTypeId(self::ISHTAR_TYPE_ID)->setTypeName('Ishtar')->setRuns(self::ISHTAR_RUNS));
         $this->em->remove($this->ishtarSale);
         $this->em->flush();
         $sale = $this->addSale($this->ishtarBatch, self::ISHTAR_TYPE_ID, 'Ishtar', 2, self::CONTRACT_PRICE / 2, 'Contract', '2026-11-09T18:00:00+00:00')

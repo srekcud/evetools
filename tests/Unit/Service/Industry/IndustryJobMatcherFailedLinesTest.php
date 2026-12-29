@@ -236,11 +236,11 @@ final class IndustryJobMatcherFailedLinesTest extends TestCase
 
     private function project(IndustryProjectBomLine ...$lines): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->owner);
+        $project = new IndustryProject($this->owner);
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::fromString(self::PROJECT_ID));
         (new \ReflectionProperty(IndustryProject::class, 'createdAt'))->setValue($project, new \DateTimeImmutable('2026-11-01 10:00:00 +00:00'));
         foreach ($lines as $line) {
-            $project->addBomItem($line);
+            $project->addBomLine($line);
         }
 
         return $project;

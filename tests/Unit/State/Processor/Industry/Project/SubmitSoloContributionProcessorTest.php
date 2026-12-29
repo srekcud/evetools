@@ -72,8 +72,7 @@ class SubmitSoloContributionProcessorTest extends TestCase
         $ownerMain = (new Character())->setEveCharacterId(2120000101)->setName(self::OWNER_PILOT_NAME);
         $this->owner->addCharacter($ownerMain)->setMainCharacter($ownerMain);
 
-        $this->project = new IndustryProject();
-        $this->project->setOwner($this->owner);
+        $this->project = new IndustryProject($this->owner);
         $this->assignId($this->project);
         $this->project->enrolOwner();
         $this->assignId($this->project->getMembers()->first());
@@ -84,7 +83,7 @@ class SubmitSoloContributionProcessorTest extends TestCase
         $this->zydrine->setRequiredQuantity(25);
         $this->zydrine->setEstimatedPrice(self::ZYDRINE_BOM_PRICE);
         $this->assignId($this->zydrine);
-        $this->project->addBomItem($this->zydrine);
+        $this->project->addBomLine($this->zydrine);
 
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($this->owner);
@@ -115,7 +114,7 @@ class SubmitSoloContributionProcessorTest extends TestCase
             function (object $entity): void {
                 if ($entity instanceof IndustryProjectContribution) {
                     $this->assignId($entity);
-                    $this->project->addContribution($entity);
+                    $this->project->receiveContribution($entity);
                     $this->persistedContribution = $entity;
                 }
             },
@@ -231,7 +230,7 @@ class SubmitSoloContributionProcessorTest extends TestCase
         $participant->setRole($role);
         $participant->setStatus($status);
         $this->assignId($participant);
-        $this->project->addMember($participant);
+        $this->project->enrol($participant);
     }
 
     private function deleteProvider(): ProjectDeleteProvider

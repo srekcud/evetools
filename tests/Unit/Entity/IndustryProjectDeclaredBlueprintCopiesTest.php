@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Entity;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectDeclaredBlueprintCopy;
+use App\Entity\User;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -21,7 +22,7 @@ final class IndustryProjectDeclaredBlueprintCopiesTest extends TestCase
 
     public function testProjectWithoutDeclarationReportsNoDeclaredRuns(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         self::assertSame([], $project->declaredRunsByProductTypeId());
         self::assertCount(0, $project->getDeclaredBlueprintCopies());
@@ -29,7 +30,7 @@ final class IndustryProjectDeclaredBlueprintCopiesTest extends TestCase
 
     public function testDeclaredRunsAreReportedByProductTypeId(): void
     {
-        $project = (new IndustryProject())->replaceDeclaredBlueprintCopies([
+        $project = (new IndustryProject(new User()))->replaceDeclaredBlueprintCopies([
             new IndustryProjectDeclaredBlueprintCopy(self::ISHTAR, 13),
             new IndustryProjectDeclaredBlueprintCopy(self::HAIL_L, 6),
         ]);
@@ -39,7 +40,7 @@ final class IndustryProjectDeclaredBlueprintCopiesTest extends TestCase
 
     public function testReplacingTheDeclarationsDropsThePreviousOnesAndLinksTheNewOnesToTheProject(): void
     {
-        $project = (new IndustryProject())->replaceDeclaredBlueprintCopies([
+        $project = (new IndustryProject(new User()))->replaceDeclaredBlueprintCopies([
             new IndustryProjectDeclaredBlueprintCopy(self::ISHTAR, 13),
             new IndustryProjectDeclaredBlueprintCopy(self::HAIL_L, 6),
         ]);
@@ -54,7 +55,7 @@ final class IndustryProjectDeclaredBlueprintCopiesTest extends TestCase
 
     public function testReplacingWithAnEmptyListRemovesEveryDeclaration(): void
     {
-        $project = (new IndustryProject())->replaceDeclaredBlueprintCopies([new IndustryProjectDeclaredBlueprintCopy(self::ISHTAR, 13)]);
+        $project = (new IndustryProject(new User()))->replaceDeclaredBlueprintCopies([new IndustryProjectDeclaredBlueprintCopy(self::ISHTAR, 13)]);
 
         $project->replaceDeclaredBlueprintCopies([]);
 

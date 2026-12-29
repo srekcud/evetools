@@ -64,10 +64,10 @@ final class ContainerDeliveryConfirmerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->project = (new IndustryProject())->setOwner(new User());
+        $this->project = new IndustryProject(new User());
         $this->project->enrolOwner();
         $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
-        $this->project->addMember(
+        $this->project->enrol(
             (new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Admin)->setStatus(ParticipantStatus::Accepted),
         );
         $this->tritaniumLine = $this->materialLine(self::TRITANIUM_TYPE_ID, 'Tritanium', 5_000);
@@ -292,7 +292,7 @@ final class ContainerDeliveryConfirmerTest extends TestCase
     {
         $this->stockOf([self::MEXALLON_TYPE_ID => 100]);
         $jobLine = (new IndustryProjectBomLine())->setTypeId(self::MEXALLON_TYPE_ID)->setTypeName('Mexallon')->setRequiredQuantity(100)->setIsJob(true)->setJobGroup('final')->setActivityType('manufacturing')->setRuns(100);
-        $this->project->addBomItem($jobLine);
+        $this->project->addBomLine($jobLine);
         $this->proposal($jobLine, 100);
 
         $confirmedCount = $this->confirmer->confirmProject($this->project);
@@ -351,10 +351,10 @@ final class ContainerDeliveryConfirmerTest extends TestCase
     {
         $this->stockOf([self::TRITANIUM_TYPE_ID => 100]);
         $this->proposal($this->tritaniumLine, 100);
-        $secondProject = (new IndustryProject())->setOwner(new User())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $secondProject = (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $secondProject->enrolOwner();
         $secondLine = (new IndustryProjectBomLine())->setTypeId(self::TRITANIUM_TYPE_ID)->setTypeName('Tritanium')->setRequiredQuantity(900)->setIsJob(false);
-        $secondProject->addBomItem($secondLine);
+        $secondProject->addBomLine($secondLine);
         $secondProposal = $this->proposalOf($secondProject, $secondLine, 70);
         $projectRepository = $this->createMock(IndustryProjectRepository::class);
         $projectRepository->expects($this->once())->method('findOpenOwnedByCorporation')->with(self::CORPORATION_ID)->willReturn([$this->project, $secondProject]);
@@ -412,7 +412,7 @@ final class ContainerDeliveryConfirmerTest extends TestCase
     private function materialLine(int $typeId, string $typeName, int $requiredQuantity): IndustryProjectBomLine
     {
         $line = (new IndustryProjectBomLine())->setTypeId($typeId)->setTypeName($typeName)->setRequiredQuantity($requiredQuantity)->setIsJob(false);
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $line;
     }
@@ -437,7 +437,7 @@ final class ContainerDeliveryConfirmerTest extends TestCase
             $proposal,
             (new \DateTimeImmutable(self::FIRST_PROPOSAL_DATE))->modify(sprintf('+%d minutes', $minutesAfterTheFirstProposal)),
         );
-        $project->addContribution($proposal);
+        $project->receiveContribution($proposal);
 
         return $proposal;
     }

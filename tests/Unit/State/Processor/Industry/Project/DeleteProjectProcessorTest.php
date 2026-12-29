@@ -6,6 +6,7 @@ namespace App\Tests\Unit\State\Processor\Industry\Project;
 
 use ApiPlatform\Metadata\Delete;
 use App\Entity\IndustryProject;
+use App\Entity\User;
 use App\Repository\IndustryProjectRepository;
 use App\State\Processor\Industry\Project\DeleteProjectProcessor;
 use Doctrine\ORM\EntityManagerInterface;
@@ -19,7 +20,7 @@ class DeleteProjectProcessorTest extends TestCase
     public function testRemovesAndFlushesTheProjectFoundByItsId(): void
     {
         $projectId = Uuid::v4();
-        $project = (new IndustryProject());
+        $project = new IndustryProject(new User());
         $projectRepository = $this->createStub(IndustryProjectRepository::class);
         $projectRepository->method('find')->willReturnCallback(
             static fn (Uuid $id): ?IndustryProject => $id->equals($projectId) ? $project : null,

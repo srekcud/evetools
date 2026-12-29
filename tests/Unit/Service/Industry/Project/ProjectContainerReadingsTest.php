@@ -28,7 +28,7 @@ final class ProjectContainerReadingsTest extends TestCase
         $this->cacheItem(self::TRITANIUM, 50, $ishtarA, 'Tritanium');
         $this->cacheItem(self::PYERITE, 10, $ishtarA, 'Pyerite');
         $project = $this->project();
-        $container = $project->addContainerAt(self::ISHTAR_A, self::STATION_A);
+        $container = $project->placeContainerAt(self::ISHTAR_A, self::STATION_A);
 
         $readings = $this->readings->of($project);
 
@@ -167,8 +167,8 @@ final class ProjectContainerReadingsTest extends TestCase
         $this->cacheContainer(self::ISHTAR_A, $this->cacheOffice($structure, 'item'));
         $this->cacheContainer(self::ISHTAR_B, $this->cacheOffice($structure, 'item'));
         $project = $this->project();
-        $project->addContainerAt(self::ISHTAR_A, $structure);
-        $project->addContainerAt(self::ISHTAR_B, $structure);
+        $project->placeContainerAt(self::ISHTAR_A, $structure);
+        $project->placeContainerAt(self::ISHTAR_B, self::STATION_B);
         $this->itemIdLookups = 0;
 
         $this->readings->of($project);
@@ -304,8 +304,8 @@ final class ProjectContainerReadingsTest extends TestCase
         $ishtarB = $this->cacheContainer(self::ISHTAR_B, $this->officeAtStationB);
         $this->cacheItem(self::PYERITE, 12, $ishtarB, 'Pyerite');
         $project = $this->project();
-        $project->addContainerAt(self::ISHTAR_B, self::STATION_B);
-        $project->addContainerAt(self::ISHTAR_A, self::STATION_A);
+        $project->placeContainerAt(self::ISHTAR_B, self::STATION_B);
+        $project->placeContainerAt(self::ISHTAR_A, self::STATION_A);
 
         $readings = $this->readings->of($project);
 
@@ -325,8 +325,8 @@ final class ProjectContainerReadingsTest extends TestCase
         $bulk = $this->cacheContainer('Vrac', $this->officeAtStationA);
         $this->cacheItem(self::PYERITE, 3, $bulk, 'Pyerite');
         $project = $this->project();
-        $project->addContainerAt(self::ISHTAR_A, self::STATION_A);
-        $project->setContainerNames([self::ISHTAR_A, 'Vrac']);
+        $project->placeContainerAt(self::ISHTAR_A, self::STATION_A);
+        $project->declareContainers([self::ISHTAR_A, 'Vrac']);
 
         $readings = $this->readings->of($project);
 
@@ -461,7 +461,7 @@ final class ProjectContainerReadingsTest extends TestCase
         $this->cacheStockP(self::STATION_A, [self::TRITANIUM => 10]);
         $this->cacheStockP(self::STATION_B, [self::TRITANIUM => 50]);
         $project = $this->projectWithUnlocatedStockP();
-        $project->addContainerAt(self::MAG_A, self::STATION_A);
+        $project->placeContainerAt(self::MAG_A, self::STATION_A);
 
         $readings = $this->readings->byStation($project);
 
@@ -480,7 +480,7 @@ final class ProjectContainerReadingsTest extends TestCase
         $this->cacheContainer(self::MAG_A, $this->officeAtStationB);
         $this->cacheStockP(self::STATION_A, [self::TRITANIUM => 10]);
         $project = $this->projectWithUnlocatedStockP();
-        $project->addContainerAt(self::MAG_A, self::STATION_A);
+        $project->placeContainerAt(self::MAG_A, self::STATION_A);
 
         $readings = $this->readings->byStation($project);
 
@@ -507,7 +507,7 @@ final class ProjectContainerReadingsTest extends TestCase
     {
         $this->cacheStockP(self::STATION_A, [self::TRITANIUM => 30]);
         $project = $this->projectWithUnlocatedStockP();
-        $project->setContainerNames([self::STOCK_P, 'Absent']);
+        $project->declareContainers([self::STOCK_P, 'Absent']);
 
         $readings = $this->readings->byStation($project);
 
@@ -545,7 +545,7 @@ final class ProjectContainerReadingsTest extends TestCase
         $this->cacheItem(self::PYERITE, 5, $stockQ, 'Pyerite');
         $this->cacheItem(self::TRITANIUM, 4, $stockQ, 'Tritanium');
         $project = $this->project();
-        $project->setContainerNames([self::STOCK_Q, self::STOCK_P]);
+        $project->declareContainers([self::STOCK_Q, self::STOCK_P]);
 
         $readings = $this->readings->byStation($project);
 
@@ -589,7 +589,7 @@ final class ProjectContainerReadingsTest extends TestCase
         $unresolvedQ = $this->cacheContainer(self::STOCK_Q, 1_129_399_999_998);
         $this->cacheItem(self::ZYDRINE, 20, $unresolvedQ, 'Zydrine');
         $project = $this->project();
-        $project->setContainerNames([self::STOCK_P, self::STOCK_Q]);
+        $project->declareContainers([self::STOCK_P, self::STOCK_Q]);
 
         $readings = $this->readings->byStation($project);
 

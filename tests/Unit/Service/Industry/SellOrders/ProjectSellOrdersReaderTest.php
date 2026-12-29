@@ -50,7 +50,7 @@ final class ProjectSellOrdersReaderTest extends TestCase
         $this->viewer = new User();
         $this->viewer->addCharacter($this->main);
         $this->viewer->addCharacter($this->alt);
-        $this->project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling))->changeUsage(ProjectUsage::privateProject());
+        $this->project = (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling))->changeUsage(ProjectUsage::privateProject());
         $this->finalJob(self::HAMMERHEAD_TYPE_ID, 'Hammerhead II');
         $this->finalJob(self::SABRE_TYPE_ID, 'Sabre');
     }
@@ -228,7 +228,7 @@ final class ProjectSellOrdersReaderTest extends TestCase
 
     private function finalJob(int $typeId, string $name): void
     {
-        $this->project->addBomItem(
+        $this->project->addBomLine(
             (new IndustryProjectBomLine())->setTypeId($typeId)->setTypeName($name)->setIsJob(true)->setJobGroup('final')->setRequiredQuantity(5),
         );
     }

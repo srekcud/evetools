@@ -33,20 +33,20 @@ final class IndustryProjectContributionWalletProofTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->project = (new IndustryProject())->setOwner(new User());
+        $this->project = new IndustryProject(new User());
         $this->project->enrolOwner();
         $this->ownerParticipant = $this->project->getMembers()->first();
         $this->memberParticipant = (new IndustryProjectParticipant())
             ->setUser(new User())
             ->setRole(ParticipantRole::Member)
             ->setStatus(ParticipantStatus::Accepted);
-        $this->project->addMember($this->memberParticipant);
+        $this->project->enrol($this->memberParticipant);
         $this->line = (new IndustryProjectBomLine())
             ->setTypeId(self::TRITANIUM_TYPE_ID)
             ->setTypeName('Tritanium')
             ->setRequiredQuantity(1_000)
             ->setIsJob(false);
-        $this->project->addBomItem($this->line);
+        $this->project->addBomLine($this->line);
     }
 
     public function testDetectedContributionFullyBackedByWalletTransactions(): void
@@ -144,7 +144,7 @@ final class IndustryProjectContributionWalletProofTest extends TestCase
             ->setEstimatedValue(1_000.0)
             ->setStatus(ContributionStatus::Pending)
             ->setIsAutoDetected($detected);
-        $this->project->addContribution($contribution);
+        $this->project->receiveContribution($contribution);
 
         return $contribution;
     }

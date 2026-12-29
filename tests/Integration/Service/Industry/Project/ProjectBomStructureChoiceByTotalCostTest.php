@@ -155,12 +155,11 @@ final class ProjectBomStructureChoiceByTotalCostTest extends IntegrationTestCase
 
     private function frigateProject(bool $acceptsOutsideFavoriteSystem, float $minimumOutsideSaving): IndustryProject
     {
-        return (new IndustryProject())
-            ->setOwner($this->pilot)
+        return (new IndustryProject($this->pilot))
             ->changeProductionSettings(ProjectProductionSettings::defaults()
                 ->withAcceptsOutsideFavoriteSystem($acceptsOutsideFavoriteSystem)
                 ->withMinimumOutsideSaving($minimumOutsideSaving))
-            ->addItem((new IndustryProjectProduct())
+            ->addProduct((new IndustryProjectProduct())
                 ->setTypeId(self::FRIGATE_TYPE_ID)
                 ->setTypeName('Test Frigate')
                 ->setMeLevel(0)

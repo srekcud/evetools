@@ -53,7 +53,7 @@ trait SabreBatchWalletTransactions
         $this->t6 = $this->walletTransaction(6_100_000_006, $this->oAlt, false, self::SABRE_TYPE_ID, 2, 60_500_000.0, '2026-10-25T20:00:00+00:00', self::JITA_STATION_ID);
         $this->t7 = $this->walletTransaction(6_100_000_007, $this->oAlt, false, self::SABRE_TYPE_ID, 12, 60_000_000.0, '2026-10-26T11:45:00+00:00', self::RENS_STATION_ID);
 
-        $cutlassBatch = (new IndustryProject())->setOwner($this->sabreBatchOwner)->rename('Cutlass batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
+        $cutlassBatch = (new IndustryProject($this->sabreBatchOwner))->rename('Cutlass batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $this->saleOfAnotherProjectLinkedToT6 = $this->saleOf($cutlassBatch, self::SABRE_TYPE_ID, 2, 60_500_000.0);
     }
 
@@ -61,7 +61,7 @@ trait SabreBatchWalletTransactions
     {
         $item = (new IndustryProjectProduct())->setTypeId($typeId)->setTypeName($typeName)->setMeLevel($meLevel)->setRuns(1);
         (new \ReflectionProperty(IndustryProjectProduct::class, 'id'))->setValue($item, Uuid::v4());
-        $this->sabreBatch->addItem($item);
+        $this->sabreBatch->addProduct($item);
 
         return $item;
     }
@@ -82,7 +82,7 @@ trait SabreBatchWalletTransactions
             ->setSoldAt(new \DateTimeImmutable('2026-10-24T22:00:00+00:00'))
             ->setRecordedBy($this->sabreBatchOwner);
         (new \ReflectionProperty(IndustryProjectSale::class, 'id'))->setValue($sale, Uuid::v4());
-        $project->addSale($sale);
+        $project->recordSale($sale);
 
         return $sale;
     }

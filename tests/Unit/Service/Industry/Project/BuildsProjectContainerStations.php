@@ -21,7 +21,7 @@ trait BuildsProjectContainerStations
 
     private function ownerWithProject(?string $projectName): IndustryProject
     {
-        return (new IndustryProject())->setOwner(new User())->rename($projectName);
+        return (new IndustryProject(new User()))->rename($projectName);
     }
 
     private function structure(string $name, ?int $locationId, ?int $solarSystemId): IndustryStructureConfig

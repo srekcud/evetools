@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\State\Provider\Industry\Project;
 
 use App\Entity\IndustryProject;
+use App\Entity\User;
 use App\Industry\Application\FacilityNames;
 use App\Service\Industry\Project\Courier\CourierCandidate;
 use App\Service\Industry\Project\Courier\CourierContract;
@@ -55,7 +56,7 @@ final class ProjectCourierResourceMapperTest extends TestCase
     public function testCandidatesCarryTheNamesOfTheirStartAndEndLocations(): void
     {
         $resource = $this->mapper->toResource(
-            new IndustryProject(),
+            new IndustryProject(new User()),
             $this->overview(null, [new CourierCandidate($this->contract(self::JITA_STATION, self::WORKSHOP_STRUCTURE), true)]),
         );
 
@@ -71,7 +72,7 @@ final class ProjectCourierResourceMapperTest extends TestCase
     public function testTheLinkedContractCarriesTheNamesOfItsStartAndEndLocations(): void
     {
         $resource = $this->mapper->toResource(
-            new IndustryProject(),
+            new IndustryProject(new User()),
             $this->overview($this->linkedContract(self::JITA_STATION, self::WORKSHOP_STRUCTURE), []),
         );
 
@@ -84,7 +85,7 @@ final class ProjectCourierResourceMapperTest extends TestCase
     public function testAnUnknownLocationNameIsNullAndItsIdIsKept(): void
     {
         $resource = $this->mapper->toResource(
-            new IndustryProject(),
+            new IndustryProject(new User()),
             $this->overview(null, [new CourierCandidate($this->contract(self::JITA_STATION, self::UNKNOWN_STRUCTURE), false)]),
         );
 
@@ -97,7 +98,7 @@ final class ProjectCourierResourceMapperTest extends TestCase
     public function testAMissingLocationHasNoNameAndNoLookup(): void
     {
         $resource = $this->mapper->toResource(
-            new IndustryProject(),
+            new IndustryProject(new User()),
             $this->overview($this->linkedContract(null, null), []),
         );
 
@@ -113,7 +114,7 @@ final class ProjectCourierResourceMapperTest extends TestCase
     public function testTheFiguresOfTheContractRowsAreUnchanged(): void
     {
         $resource = $this->mapper->toResource(
-            new IndustryProject(),
+            new IndustryProject(new User()),
             $this->overview(null, [new CourierCandidate($this->contract(self::JITA_STATION, self::WORKSHOP_STRUCTURE), true)]),
         );
 
@@ -130,7 +131,7 @@ final class ProjectCourierResourceMapperTest extends TestCase
     public function testOtherOriginLinesCarryTheSolarSystemTheTypeNameAndTheQuantity(): void
     {
         $resource = $this->mapper->toResource(
-            new IndustryProject(),
+            new IndustryProject(new User()),
             $this->overview(null, [], [
                 new CourierOtherOriginLine(30_002_187, 'Amarr', self::TRITANIUM, 500),
                 new CourierOtherOriginLine(30_002_510, null, self::UNNAMED_TYPE, 7),
@@ -150,7 +151,7 @@ final class ProjectCourierResourceMapperTest extends TestCase
     public function testUnknownOriginLinesCarryTheTypeNameAndTheQuantity(): void
     {
         $resource = $this->mapper->toResource(
-            new IndustryProject(),
+            new IndustryProject(new User()),
             $this->overview(null, [], [], [
                 new CourierUnknownOriginLine(self::TRITANIUM, 500),
                 new CourierUnknownOriginLine(self::NOCXIUM, 100),
@@ -171,7 +172,7 @@ final class ProjectCourierResourceMapperTest extends TestCase
     #[Group('issue-1286')]
     public function testResourceCarriesTheCourierHubAsTheDestinationNextToTheWorkshop(): void
     {
-        $resource = $this->mapper->toResource(new IndustryProject(), $this->overview(null, []));
+        $resource = $this->mapper->toResource(new IndustryProject(new User()), $this->overview(null, []));
 
         self::assertSame(
             [30_000_142, 'Jita', 30_000_772, 'C-J6MT', 30_000_144, 'Perimeter'],
@@ -190,7 +191,7 @@ final class ProjectCourierResourceMapperTest extends TestCase
     public function testWithoutAnOriginTheResourceKeepsNullOriginAndEmptyLists(): void
     {
         $resource = $this->mapper->toResource(
-            new IndustryProject(),
+            new IndustryProject(new User()),
             new CourierOverview(
                 new CourierQuote(null, null, null, null, 'no_purchases', []),
                 null, null, null, null, 30_000_144, 'Perimeter', true, null, [], [], [], [],

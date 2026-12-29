@@ -427,11 +427,11 @@ final class FactoryStationsTest extends TestCase
      */
     private function project(string $name, ProjectStatus $status, array $plannedIn): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->user)->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = (new IndustryProject($this->user))->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         $membership = (new IndustryProjectParticipant())->setUser($this->user)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($membership);
+        $project->enrol($membership);
         foreach ($plannedIn as $index => $config) {
-            $project->addBomItem(
+            $project->addBomLine(
                 (new IndustryProjectBomLine())
                     ->setTypeId(587 + $index)
                     ->setTypeName('Rifter')

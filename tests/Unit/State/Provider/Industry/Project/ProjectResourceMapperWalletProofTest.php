@@ -29,10 +29,10 @@ final class ProjectResourceMapperWalletProofTest extends TestCase
     protected function setUp(): void
     {
         $this->mapper = new ProjectResourceMapper();
-        $this->project = (new IndustryProject())->setOwner(new User());
+        $this->project = new IndustryProject(new User());
         $this->project->enrolOwner();
         $this->line = (new IndustryProjectBomLine())->setTypeId(34)->setTypeName('Tritanium')->setRequiredQuantity(1_000)->setIsJob(false);
-        $this->project->addBomItem($this->line);
+        $this->project->addBomLine($this->line);
     }
 
     public function testMaterialContributionExposesItsWalletBackedQuantity(): void
@@ -63,7 +63,7 @@ final class ProjectResourceMapperWalletProofTest extends TestCase
             ->setEstimatedValue(1_000.0)
             ->setStatus(ContributionStatus::Pending)
             ->setIsAutoDetected(true);
-        $this->project->addContribution($contribution);
+        $this->project->receiveContribution($contribution);
         (new \ReflectionProperty(IndustryProjectContribution::class, 'id'))->setValue($contribution, Uuid::v4());
 
         return $contribution;

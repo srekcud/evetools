@@ -560,7 +560,7 @@ final class LineBlueprintsApiTest extends WebTestCase
         $this->em->clear();
 
         $project = $this->em->find(IndustryProject::class, $projectId);
-        $project->removeBomItem($this->em->find(IndustryProjectBomLine::class, $ramLineId));
+        $project->dropBomLine($this->em->find(IndustryProjectBomLine::class, $ramLineId));
         $this->em->flush();
 
         self::assertSame([self::OWNER_BPC_ITEM_ID], array_map(static fn (IndustryProjectLineBlueprint $blueprint): int => $blueprint->getItemId(), $this->storedBlueprints()));

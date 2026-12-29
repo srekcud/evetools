@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\User;
 use App\Service\Industry\Project\ProjectLaunchPriceFreezer;
 use App\Service\JitaMarketService;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -23,7 +24,7 @@ final class ProjectLaunchPriceFreezerComponentJobTest extends TestCase
 
     public function testComponentJobLineIsFrozenAtItsJitaFifthPercentilePriceWithTheMaterials(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
         $material = $this->line($project, self::TRITANIUM, false, null);
         $component = $this->line($project, self::HYDROGEN_FUEL_BLOCK, true, 'component');
         $market = $this->createMock(JitaMarketService::class);
@@ -40,7 +41,7 @@ final class ProjectLaunchPriceFreezerComponentJobTest extends TestCase
 
     public function testFinalAndBlueprintJobLinesAreStillNeverFrozen(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
         $final = $this->line($project, self::FEROX, true, 'final');
         $blueprint = $this->line($project, 1_000_000 + self::FEROX, true, 'blueprint');
         $market = $this->createStub(JitaMarketService::class);
@@ -54,7 +55,7 @@ final class ProjectLaunchPriceFreezerComponentJobTest extends TestCase
 
     public function testComponentJobLineWithoutAJitaPriceStaysUnknown(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
         $component = $this->line($project, self::HYDROGEN_FUEL_BLOCK, true, 'component');
         $market = $this->createStub(JitaMarketService::class);
         $market->method('getCheapestPercentilePrices')->willReturn([self::HYDROGEN_FUEL_BLOCK => null]);
@@ -67,7 +68,7 @@ final class ProjectLaunchPriceFreezerComponentJobTest extends TestCase
     private function line(IndustryProject $project, int $typeId, bool $isJob, ?string $jobGroup): IndustryProjectBomLine
     {
         $line = (new IndustryProjectBomLine())->setTypeId($typeId)->setTypeName('Line '.$typeId)->setRequiredQuantity(100)->setIsJob($isJob)->setJobGroup($jobGroup);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }

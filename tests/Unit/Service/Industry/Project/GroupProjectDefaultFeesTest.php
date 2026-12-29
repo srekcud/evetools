@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\ApiResource\Industry\Project\IndustryProjectResource;
 use App\Entity\IndustryProject;
+use App\Entity\User;
 use App\Service\Industry\Project\CreateProjectData;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -28,7 +29,7 @@ final class GroupProjectDefaultFeesTest extends TestCase
 
     public function testNewProjectHasNoFee(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         self::assertNull($project->getBrokerFeePercent());
         self::assertNull($project->getSalesTaxPercent());

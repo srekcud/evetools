@@ -71,7 +71,7 @@ final class CheckCourierContractsHandlerTest extends TestCase
             ->setAccessTokenExpiresAt(new \DateTimeImmutable('+1 hour'))
             ->setScopes(['esi-contracts.read_character_contracts.v1'])));
         $link = (new IndustryProjectCourierContract())
-            ->setProject((new IndustryProject())->setOwner($owner)->rename('Ishtar batch'))
+            ->setProject((new IndustryProject($owner))->rename('Ishtar batch'))
             ->setContractId(self::FAILED_CONTRACT_ID)
             ->setCharacterId(self::AMBER_PILOT_ID);
 

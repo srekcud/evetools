@@ -58,13 +58,13 @@ final class ProjectContributionServiceConfirmDeliveryTest extends TestCase
         );
 
         $owner = new User();
-        $this->project = (new IndustryProject())->setOwner($owner);
+        $this->project = new IndustryProject($owner);
         $this->project->enrolOwner();
         $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->contributor = (new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted);
-        $this->project->addMember($this->contributor);
+        $this->project->enrol($this->contributor);
         $this->line = (new IndustryProjectBomLine())->setTypeId(35)->setTypeName('Pyerite')->setRequiredQuantity(1000)->setIsJob(false)->setFulfilledQuantity(self::FULFILLED_QUANTITY);
-        $this->project->addBomItem($this->line);
+        $this->project->addBomLine($this->line);
     }
 
     public function testConfirmingADeliveryApprovesTheProposalWithoutAReviewer(): void
@@ -160,7 +160,7 @@ final class ProjectContributionServiceConfirmDeliveryTest extends TestCase
             ->setEstimatedValue(280.0)
             ->setStatus(ContributionStatus::Pending)
             ->setIsAutoDetected(true);
-        $this->project->addContribution($proposal);
+        $this->project->receiveContribution($proposal);
 
         return $proposal;
     }

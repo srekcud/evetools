@@ -2146,7 +2146,7 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
         $isotopes->setFulfilledQuantity(300);
         $pendingJob = $this->contribution($project, $member, $this->jobsOf($project, self::NITROGEN_FUEL_BLOCK, 'manufacturing')[0], ContributionType::JobInstall, 1, ContributionStatus::Pending);
         $project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
-        $project->addItem((new IndustryProjectProduct())->setTypeId(self::MORPHITE)->setTypeName('Morphite')->setRuns(1)->setMeLevel(0)->setTeLevel(0)->setSortOrder(1));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId(self::MORPHITE)->setTypeName('Morphite')->setRuns(1)->setMeLevel(0)->setTeLevel(0)->setSortOrder(1));
         $linesBeforeRebuild = $project->getBomItems()->toArray();
         $statesBeforeRebuild = $this->lineStates($project);
         $pricingCallsBeforeRebuild = $this->pricedTypeIds;
@@ -2197,7 +2197,7 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
         $isotopes = $this->bomItemsOf($project, self::NITROGEN_ISOTOPES)[0];
         $approvedIsotopes = $this->contribution($project, new IndustryProjectParticipant(), $isotopes, ContributionType::Material, 300, ContributionStatus::Approved);
         $isotopes->setFulfilledQuantity(300);
-        $project->addItem((new IndustryProjectProduct())->setTypeId(self::MORPHITE)->setTypeName('Morphite')->setRuns(1)->setMeLevel(0)->setTeLevel(0)->setSortOrder(1));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId(self::MORPHITE)->setTypeName('Morphite')->setRuns(1)->setMeLevel(0)->setTeLevel(0)->setSortOrder(1));
         $linesBeforeRebuild = $project->getBomItems()->toArray();
         $statesBeforeRebuild = $this->lineStates($project);
 
@@ -2372,9 +2372,9 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
 
     private function projectOf(array $items): IndustryProject
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
         foreach ($items as $index => [$typeId, $runs, $me, $te]) {
-            $project->addItem((new IndustryProjectProduct())
+            $project->addProduct((new IndustryProjectProduct())
                 ->setTypeId($typeId)
                 ->setTypeName($this->sde['typeNames'][(string) $typeId])
                 ->setRuns($runs)
@@ -2588,7 +2588,7 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
             ->setRequiredQuantity($requiredQuantity)
             ->setFulfilledQuantity($fulfilledQuantity)
             ->setIsJob(false);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }
@@ -2605,7 +2605,7 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
             ->setMeLevel($me)
             ->setTeLevel($te)
             ->setRuns($runs);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }
@@ -2640,7 +2640,7 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
             ->setQuantity($quantity)
             ->setEstimatedValue(0.0)
             ->setStatus($status);
-        $project->addContribution($contribution);
+        $project->receiveContribution($contribution);
         $this->persistLine($bomItem);
 
         return $contribution;

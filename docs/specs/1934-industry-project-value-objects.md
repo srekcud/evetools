@@ -197,3 +197,56 @@ Les ~94 appels `setName` sur un `IndustryProject`, 15 `setPrivate`, 11 `setPerso
 - D11. `personalUse` vit dans `ProjectUsage`, pas dans `ProjectLifecycle` : déplacer la colonne casserait les signatures et les tests du lot 2, et `reaching()` du cycle de vie remettrait le drapeau à faux.
 - D12. Le rognage du nom devient celui du VO : un nom à la création est désormais rogné et un nom blanc devient `null` (l'affichage ignorait déjà les noms blancs via `getDisplayName`). Seul écart visible, volontaire, sans test existant qui l'attende (vérifié par grep).
 - D13. Garde « usage personnel au statut `draft` seulement » portée par l'entité, qui connaît le cycle de vie, plutôt que par `ProjectUsage`.
+
+# Lot 4 : associations et collections (dernier lot)
+
+Mode nuit, décisions D14 à D18 tranchées sur la recommandation. Lots 1 à 3 fusionnés (#1993, #2032, #2033). Il reste sur l'entité des associations et des collections : un objet valeur embarqué ne s'y prête pas. Ce lot remplace leurs setters, adders et removers publics par des méthodes d'intention. **Aucune migration** (colonnes et tables inchangées, `doctrine:schema:validate` sans écart).
+
+## Règles
+
+18. **Association fixée à la création** : `new IndustryProject(User $owner, ?IndustryProjectTemplate $template = null)`. `setOwner` et `setTemplate` disparaissent ; le propriétaire ne change ensuite que par `transferOwnershipTo` (inchangé). Un projet hydraté depuis la base ne passe pas par le constructeur.
+19. **Code d'invitation** : le constructeur le génère, une seule fois ; `setShortLinkCode` disparaît. Les tests qui ont besoin d'un code connu l'écrivent par `ReflectionProperty`, comme ils le font déjà pour `id` et `createdAt`.
+20. **Plan de minerai** : `chooseMineralPlan(MineralPlan): static` lève `\DomainException` (`The project is completed, the plan of its minerals can no longer be chosen`) quand le projet est terminé. `ChooseMineralPlanProcessor` garde sa garde et son 400 avant la lecture du plan (ordre des messages inchangé), l'entité porte l'invariant.
+21. **Inventeur** : `chooseInventionInventor(?Character): static` (`null` = aucun inventeur) remplace `setInventionInventor`. Pas d'invariant ajouté : l'appartenance du personnage reste vérifiée par `ProjectInventionInventorChoice`, qui rappelle la méthode avec l'inventeur précédent quand `buildBom` échoue.
+22. **Dernière modification** : `markUpdated(\DateTimeImmutable $at): static` lève `\DomainException` quand `$at` précède la création du projet ; `setUpdatedAt` disparaît.
+23. **Participants** : `enrol(IndustryProjectParticipant): static` remplace `addMember`. Idempotent pour la même instance, pose les deux côtés de l'association, et lève `\DomainException` (`The user already takes part in the project`) quand un autre participant du projet a le même utilisateur (contrainte unique `project_id, user_id` de la table). Un participant sans utilisateur (compte supprimé) n'est jamais comparé. `enrolOwner()` passe par `enrol`.
+24. **Containers** : `declareContainers(list<string>): static` remplace `setContainerNames` (même réconciliation : rognage, doublons insensibles à la casse, containers gardés par nom) ; `placeContainerAt(string $name, int $locationId): IndustryProjectContainer` remplace `addContainerAt` et lève `\DomainException` (`The project already has a container at this location`) si un container du projet est déjà à ce lieu (glossaire « Container de projet », contrainte unique `project_id, location_id`).
+25. **Autres collections** (renommées d'après le glossaire, mêmes comportements : idempotentes, deux côtés posés) : `addItem` devient `addProduct`, `addBomItem` devient `addBomLine`, `removeBomItem` devient `dropBomLine`, `addContribution` devient `receiveContribution`, `addSale` devient `recordSale`. `replaceDeclaredBlueprintCopies` et `markSurplusStored` sont déjà des méthodes d'intention : gardés.
+26. **Bilan** : plus aucun setter public de champ métier sur `IndustryProject` ; les getters ne changent pas de nom (`getItems`, `getMembers`, `getBomItems` : hors périmètre, appelés des centaines de fois).
+
+## Exemples chiffrés
+
+| Entrée | Sortie |
+|---|---|
+| `new IndustryProject($owner)` | `getOwner() === $owner`, `getTemplate()` nul, code de 10 caractères hexadécimaux |
+| `new IndustryProject($owner, $template)` | `getTemplate() === $template` |
+| deux `new IndustryProject($owner)` | deux codes d'invitation différents |
+| projet `in_progress` : `chooseMineralPlan(OreMix)` ; projet `completed` : même appel | `getMineralPlan()` vaut `OreMix` ; `DomainException`, plan inchangé |
+| `markUpdated($createdAt)` ; `markUpdated($createdAt->modify('-1 second'))` | accepté ; `DomainException`, `getUpdatedAt()` inchangé |
+| `enrol($a)` deux fois ; `enrol($a)` puis `enrol($b)` du même utilisateur | un seul participant ; `DomainException`, `$b` non rattaché |
+| `enrol` de deux participants sans utilisateur | acceptés |
+| `placeContainerAt('Hangar', 60003760)` puis `placeContainerAt('Autre', 60003760)` | second appel `DomainException` ; lieux différents acceptés |
+| `declareContainers(['A', ' a ', 'B'])` | deux containers `A` et `B` |
+| `addBomLine($l)` deux fois puis `dropBomLine($l)` | une ligne, puis zéro ; `$l->getProject()` vaut le projet |
+
+## Cas limites
+
+- Les tests qui construisaient `new IndustryProject()` sans propriétaire en reçoivent un (`new User()`) : aucune assertion ne lit un propriétaire absent.
+- `refresh()` et l'hydratation ne passent ni par le constructeur ni par les gardes : les données anciennes (deux participants du même utilisateur impossibles par la table, containers sans lieu) se chargent sans exception.
+- Les setters des entités enfants (`IndustryProjectParticipant::setProject`, `IndustryProjectBomLine::setProject`…) restent publics : les adders les appellent ; hors périmètre (autres entités).
+
+## Tests existants modifiés
+
+Par script puis PHPStan niveau 2 sur `tests/` : `setOwner` après construction passe au constructeur, `setTemplate`, `setShortLinkCode`, `setUpdatedAt`, `setMineralPlan`, `setInventionInventor`, `setContainerNames`, `addContainerAt`, `addMember`, `addItem`, `addBomItem`, `removeBomItem`, `addContribution`, `addSale` passent aux méthodes d'intention. Aucune assertion n'est affaiblie ni retirée ; un test qui ajoutait deux participants du même utilisateur ou deux containers au même lieu est un test sur une donnée que la table refuse : il est corrigé et journalisé.
+
+## Hors périmètre
+
+Les getters, les setters des entités enfants, `IndustryProjectTemplate`, tout champ déjà extrait aux lots 1 à 3. Aucune suppression de réglage, colonne, route ou écran ; aucun changement d'API HTTP ni de front.
+
+## Décisions (nuit, lot 4)
+
+- D14. Owner et template au constructeur plutôt qu'une fabrique : un seul point de création en production (`IndustryProjectService::createProject`), et un projet sans propriétaire n'a pas de sens (colonne `NOT NULL`).
+- D15. `chooseInventionInventor` est un renommage sans invariant : la seule règle (personnage du joueur qui agit) vit dans `ProjectInventionInventorChoice`, qui connaît l'acteur, pas l'entité. Question laissée à Sylvain : l'entité devrait-elle exiger un personnage du propriétaire ? Le setter est gardé sous un nom d'intention.
+- D16. `enrol` et `placeContainerAt` reprennent les contraintes uniques de la base : une `DomainException` précoce vaut mieux qu'une violation d'unicité au flush.
+- D17. `enrolOwner()` reste explicite (pas dans le constructeur) : des centaines de tests construisent un projet sans participant propriétaire et comptent ensuite les participants, l'y mettre d'office changerait leurs effectifs.
+- D18. Les adders sans invariant propre (`addProduct`, `addBomLine`, `receiveContribution`, `recordSale`) sont renommés d'après le glossaire sans garde ajoutée : la cohérence des deux côtés y est déjà posée, et les règles de statut vivent dans les processors qui les appellent.

@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectSale;
+use App\Entity\User;
 use App\Service\Industry\Project\UnmatchedSale;
 use App\Service\Industry\Project\UnmatchedSalesOfProject;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -105,9 +106,9 @@ final class UnmatchedSalesOfProjectTest extends TestCase
 
     private function projectOf(IndustryProjectBomLine ...$lines): IndustryProject
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
         foreach ($lines as $line) {
-            $project->addBomItem($line);
+            $project->addBomLine($line);
         }
 
         return $project;

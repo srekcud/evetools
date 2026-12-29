@@ -112,9 +112,9 @@ final class MercureCookieSizeMonitorTest extends IntegrationTestCase
         $user = $this->createUser();
         $user->setMainCharacter($this->createCharacter($user, $characterName)->setCorporationId(98_649_201));
         for ($index = 0; $index < $projectCount; ++$index) {
-            $project = (new IndustryProject())->setOwner($user)->rename(sprintf('Project %d', $index))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+            $project = (new IndustryProject($user))->rename(sprintf('Project %d', $index))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
             $this->em->persist($project);
-            $project->addMember(
+            $project->enrol(
                 (new IndustryProjectParticipant())
                     ->setUser($user)
                     ->setRole(ParticipantRole::Owner)

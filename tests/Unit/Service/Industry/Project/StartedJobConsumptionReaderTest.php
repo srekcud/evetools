@@ -95,7 +95,7 @@ final class StartedJobConsumptionReaderTest extends TestCase
         $owner = new User();
         (new \ReflectionProperty(User::class, 'id'))->setValue($owner, Uuid::fromString('01970000-0000-7000-8000-000000001140'));
 
-        return (new IndustryProject())->setOwner($owner);
+        return new IndustryProject($owner);
     }
 
     private function reactionLine(): IndustryProjectBomLine

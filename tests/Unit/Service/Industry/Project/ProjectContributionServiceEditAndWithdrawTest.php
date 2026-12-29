@@ -64,13 +64,13 @@ final class ProjectContributionServiceEditAndWithdrawTest extends TestCase
             $this->createStub(ContributorPaidPurchaseReader::class),
         );
 
-        $this->project = (new IndustryProject())->setOwner(new User());
+        $this->project = new IndustryProject(new User());
         $this->project->enrolOwner();
         $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->contributor = (new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted);
-        $this->project->addMember($this->contributor);
+        $this->project->enrol($this->contributor);
         $this->line = (new IndustryProjectBomLine())->setTypeId(self::TYPE_ID)->setTypeName('Tritanium')->setRequiredQuantity(self::REQUIRED_QUANTITY)->setIsJob(false)->setFulfilledQuantity(self::FULFILLED_QUANTITY);
-        $this->project->addBomItem($this->line);
+        $this->project->addBomLine($this->line);
     }
 
     public function testEditingTheQuantityOfAPendingMaterialContributionRevaluesItAtTheDepositDayPrice(): void
@@ -270,7 +270,7 @@ final class ProjectContributionServiceEditAndWithdrawTest extends TestCase
             ->setEstimatedValue(self::PENDING_VALUE)
             ->setStatus(ContributionStatus::Pending)
             ->setNote('original note');
-        $this->project->addContribution($contribution);
+        $this->project->receiveContribution($contribution);
 
         return $contribution;
     }

@@ -48,7 +48,7 @@ final class IntermediateStockProposerPersonalStockContainersTest extends TestCas
         $this->stageCorporationAssets();
         $this->connectDirector();
         $this->owner = $this->userInTheCorporation();
-        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
+        $this->project = (new IndustryProject($this->owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->officeAtJita = $this->cacheOffice(self::STATION_JITA, 'Jita IV', 'Jita');
         $this->hangarQuantities = [self::HYDROGEN_FUEL_BLOCK => self::HANGAR_HYDROGEN_FUEL_BLOCK];
 
@@ -113,7 +113,7 @@ final class IntermediateStockProposerPersonalStockContainersTest extends TestCas
         $line = $this->jobLine(self::HYDROGEN_FUEL_BLOCK, 'Hydrogen Fuel Block', 'component', self::FINAL_PRODUCT, 10)
             ->setRequiredQuantity(self::REQUIRED_HYDROGEN_FUEL_BLOCK)
             ->setFulfilledQuantity(0);
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $line;
     }

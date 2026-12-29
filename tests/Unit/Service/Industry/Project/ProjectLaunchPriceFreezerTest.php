@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\User;
 use App\Service\Industry\Project\ProjectLaunchPriceFreezer;
 use App\Service\JitaMarketService;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -23,7 +24,7 @@ final class ProjectLaunchPriceFreezerTest extends TestCase
 
     public function testEachMaterialLineIsFrozenAtItsJitaFifthPercentilePrice(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
         $tritanium = $this->materialLine($project, self::TRITANIUM, 1000);
         $pyerite = $this->materialLine($project, self::PYERITE, 500);
         $market = $this->createMock(JitaMarketService::class);
@@ -40,9 +41,9 @@ final class ProjectLaunchPriceFreezerTest extends TestCase
 
     public function testJobLinesAreNeverFrozen(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
         $job = (new IndustryProjectBomLine())->setTypeId(self::FEROX)->setTypeName('Ferox')->setRequiredQuantity(1)->setIsJob(true);
-        $project->addBomItem($job);
+        $project->addBomLine($job);
         $market = $this->createStub(JitaMarketService::class);
         $market->method('getCheapestPercentilePrices')->willReturn([self::FEROX => 99.0]);
 
@@ -53,7 +54,7 @@ final class ProjectLaunchPriceFreezerTest extends TestCase
 
     public function testMaterialWithoutAJitaPriceStaysUnknownAndTheOthersAreFrozen(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
         $tritanium = $this->materialLine($project, self::TRITANIUM, 1000);
         $pyerite = $this->materialLine($project, self::PYERITE, 500);
         $market = $this->createStub(JitaMarketService::class);
@@ -67,7 +68,7 @@ final class ProjectLaunchPriceFreezerTest extends TestCase
 
     public function testZeroJitaPriceIsNeverFrozen(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
         $tritanium = $this->materialLine($project, self::TRITANIUM, 1000);
         $market = $this->createStub(JitaMarketService::class);
         $market->method('getCheapestPercentilePrices')->willReturn([self::TRITANIUM => 0.0]);
@@ -79,7 +80,7 @@ final class ProjectLaunchPriceFreezerTest extends TestCase
 
     public function testAFrozenPriceIsNeverRewritten(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
         $tritanium = $this->materialLine($project, self::TRITANIUM, 1000);
         $tritanium->setLaunchPrice(5.25);
         $market = $this->createStub(JitaMarketService::class);
@@ -95,13 +96,13 @@ final class ProjectLaunchPriceFreezerTest extends TestCase
         $market = $this->createMock(JitaMarketService::class);
         $market->expects($this->never())->method('getCheapestPercentilePrices');
 
-        (new ProjectLaunchPriceFreezer($market))->freeze(new IndustryProject());
+        (new ProjectLaunchPriceFreezer($market))->freeze(new IndustryProject(new User()));
     }
 
     private function materialLine(IndustryProject $project, int $typeId, int $quantity): IndustryProjectBomLine
     {
         $line = (new IndustryProjectBomLine())->setTypeId($typeId)->setTypeName('Material '.$typeId)->setRequiredQuantity($quantity)->setIsJob(false);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }

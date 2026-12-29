@@ -82,7 +82,7 @@ final class UnclaimedStockGuardComponentJobTest extends TestCase
             ->setIsJob(true)
             ->setJobGroup($jobGroup)
             ->setActivityType('manufacturing');
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         $containerFulfillment = $this->createStub(ProjectContainerFulfillment::class);
         $containerFulfillment->method('of')->willReturn(new ProjectLineFulfillments(ContainerStockState::Known, [self::HYDROGEN_FUEL_BLOCK => 80]));
@@ -94,8 +94,8 @@ final class UnclaimedStockGuardComponentJobTest extends TestCase
 
     private static function groupProject(ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner(new User())->changeLifecycle(ProjectLifecycle::reaching($status));
-        $project->addMember((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
+        $project = (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project->enrol((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
 
         return $project;
     }

@@ -177,7 +177,7 @@ final class IndustryActionsProviderTest extends TestCase
     public function testUnnamedProjectIsNamedByItsProductsInTheWorkshopQueue(): void
     {
         $unnamedBatch = $this->ownedProject(null, ProjectStatus::Draft);
-        $unnamedBatch->addItem((new IndustryProjectProduct())->setTypeId(34_328)->setTypeName('Nomad')->setRuns(3));
+        $unnamedBatch->addProduct((new IndustryProjectProduct())->setTypeId(34_328)->setTypeName('Nomad')->setRuns(3));
         $this->memberOfProjects($unnamedBatch);
 
         self::assertSame(['3x Nomad'], array_map(static fn (IndustryActionResource $entry): ?string => $entry->projectName, $this->provide()));

@@ -1243,16 +1243,14 @@ final class ProjectContainerServiceTest extends TestCase
 
     private function projectUsingContainers(array $containerNames, ?User $owner = null): IndustryProject
     {
-        return (new IndustryProject())
-            ->setOwner($owner ?? $this->ownerOfCorporation(self::CORPORATION_ID))
-            ->setContainerNames($containerNames);
+        return (new IndustryProject($owner ?? $this->ownerOfCorporation(self::CORPORATION_ID)))
+            ->declareContainers($containerNames);
     }
 
     private function projectUsingContainer(?string $containerName, ?User $owner = null): IndustryProject
     {
-        return (new IndustryProject())
-            ->setOwner($owner ?? $this->ownerOfCorporation(self::CORPORATION_ID))
-            ->setContainerNames(null === $containerName ? [] : [$containerName]);
+        return (new IndustryProject($owner ?? $this->ownerOfCorporation(self::CORPORATION_ID)))
+            ->declareContainers(null === $containerName ? [] : [$containerName]);
     }
 
     private function ownerOfCorporation(?int $corporationId): User

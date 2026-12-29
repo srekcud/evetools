@@ -68,7 +68,7 @@ final class ProjectContributionServiceSoloCorrectionTest extends TestCase
         );
 
         $this->owner = new User();
-        $this->project = (new IndustryProject())->setOwner($this->owner);
+        $this->project = new IndustryProject($this->owner);
         $this->project->enrolOwner();
         $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->ownerMembership = $this->project->getMembers()->first();
@@ -223,7 +223,7 @@ final class ProjectContributionServiceSoloCorrectionTest extends TestCase
             ->setRequiredQuantity(self::REQUIRED_QUANTITY)
             ->setIsJob(false)
             ->setFulfilledQuantity(self::SUPPLIED_BY_OTHERS + self::SUPPLIED_QUANTITY);
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $line;
     }
@@ -239,7 +239,7 @@ final class ProjectContributionServiceSoloCorrectionTest extends TestCase
             ->setActivityType('manufacturing')
             ->setRuns(1)
             ->setFulfilledQuantity(self::SUPPLIED_BY_OTHERS + self::SUPPLIED_QUANTITY);
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $line;
     }
@@ -256,7 +256,7 @@ final class ProjectContributionServiceSoloCorrectionTest extends TestCase
             ->setStatus(ContributionStatus::Approved)
             ->setIsAutoDetected(false)
             ->setValueSource(ContributionValueSource::JitaPrice);
-        $this->project->addContribution($contribution);
+        $this->project->receiveContribution($contribution);
 
         return $contribution;
     }

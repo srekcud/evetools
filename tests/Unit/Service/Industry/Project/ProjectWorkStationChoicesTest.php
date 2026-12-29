@@ -31,7 +31,7 @@ final class ProjectWorkStationChoicesTest extends TestCase
     protected function setUp(): void
     {
         $this->owner = new User();
-        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
+        $this->project = (new IndustryProject($this->owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->projectService = $this->createMock(IndustryProjectService::class);
         $this->choices = $this->workStationChoicesOver($this->projectService);
     }

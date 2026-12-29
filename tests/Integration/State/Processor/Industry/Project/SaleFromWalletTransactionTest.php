@@ -67,15 +67,14 @@ final class SaleFromWalletTransactionTest extends IntegrationTestCase
         $oMain = $this->createCharacter($owner, 'O-Main')->setEveCharacterId(2120000001);
         $oAlt = $this->createCharacter($owner, 'O-Alt')->setEveCharacterId(2120000002);
         $owner->setMainCharacter($oMain);
-        $project = (new IndustryProject())
-            ->setOwner($owner)
+        $project = (new IndustryProject($owner))
             ->rename('Sabre')
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling))
             ->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 4.0));
         (new \ReflectionProperty(IndustryProject::class, 'createdAt'))->setValue($project, new \DateTimeImmutable('2026-10-20T10:00:00+00:00'));
         $this->em->persist($project);
-        $project->addMember((new IndustryProjectParticipant())->setUser($owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted));
-        $project->addItem((new IndustryProjectProduct())->setTypeId(self::SABRE_TYPE_ID)->setTypeName('Sabre')->setMeLevel(10)->setRuns(1));
+        $project->enrol((new IndustryProjectParticipant())->setUser($owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId(self::SABRE_TYPE_ID)->setTypeName('Sabre')->setMeLevel(10)->setRuns(1));
         $manualSaleV = (new IndustryProjectSale())
             ->setTypeId(0)
             ->setTypeName('Sabre')
@@ -84,7 +83,7 @@ final class SaleFromWalletTransactionTest extends IntegrationTestCase
             ->recalculateTotalPrice()
             ->setSoldAt(new \DateTimeImmutable('2026-10-24T22:00:00+00:00'))
             ->setRecordedBy($owner);
-        $project->addSale($manualSaleV);
+        $project->recordSale($manualSaleV);
         $t1 = $this->transaction(6_100_000_001, $oMain, 3, 61_250_000.0, '2026-10-24T21:05:00+00:00');
         $t7 = $this->transaction(6_100_000_007, $oAlt, 12, 60_000_000.0, '2026-10-26T11:45:00+00:00');
         $this->em->flush();
@@ -143,8 +142,8 @@ final class SaleFromWalletTransactionTest extends IntegrationTestCase
         $project = $this->em->find(IndustryProject::class, $this->projectId);
         $t1 = $this->em->find(CachedWalletTransaction::class, $this->t1Id);
         \assert($project instanceof IndustryProject && $t1 instanceof CachedWalletTransaction);
-        $project->addSale($this->saleLinkedTo($t1, $project->getOwner()));
-        $project->addSale($this->saleLinkedTo($t1, $project->getOwner()));
+        $project->recordSale($this->saleLinkedTo($t1, $project->getOwner()));
+        $project->recordSale($this->saleLinkedTo($t1, $project->getOwner()));
 
         $this->expectException(UniqueConstraintViolationException::class);
 

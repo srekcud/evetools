@@ -70,7 +70,7 @@ final class RecordSaleFromWalletTransactionProcessorTest extends TestCase
         $entityManager->method('persist')->willReturnCallback(function (IndustryProjectSale $sale): void {
             (new \ReflectionProperty(IndustryProjectSale::class, 'id'))->setValue($sale, Uuid::v4());
             $this->persistedSales[] = $sale;
-            $this->sabreBatch->addSale($sale);
+            $this->sabreBatch->recordSale($sale);
         });
         $entityManager->method('flush')->willReturnCallback(function (): void {
             if ($this->flushFailure !== null) {

@@ -49,13 +49,13 @@ final class ProjectStockNettingTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->project = (new IndustryProject())->setOwner(new User());
+        $this->project = new IndustryProject(new User());
         $this->crystalliteAlloy = (new IndustryProjectBomLine())->setTypeId(self::CRYSTALLITE_ALLOY)->setTypeName('Crystallite Alloy')->setIsJob(true)->setJobGroup('component')->setActivityType('reaction')->setRuns(5)->setRequiredQuantity(1_000);
         $this->cobalt = (new IndustryProjectBomLine())->setTypeId(self::COBALT)->setTypeName('Cobalt')->setIsJob(false)->setRequiredQuantity(500);
         $this->cadmium = (new IndustryProjectBomLine())->setTypeId(self::CADMIUM)->setTypeName('Cadmium')->setIsJob(false)->setRequiredQuantity(450);
-        $this->project->addBomItem($this->crystalliteAlloy);
-        $this->project->addBomItem($this->cobalt);
-        $this->project->addBomItem($this->cadmium);
+        $this->project->addBomLine($this->crystalliteAlloy);
+        $this->project->addBomLine($this->cobalt);
+        $this->project->addBomLine($this->cadmium);
     }
 
     public function testContainerStockOfAnIntermediateAsksTheNetPlanWithThatStockAndReducesTheLines(): void

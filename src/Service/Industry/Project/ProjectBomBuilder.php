@@ -185,10 +185,10 @@ class ProjectBomBuilder
             $this->updateLineInPlace($existingLines[$existingId], $plannedLines[$plannedIndex]);
         }
         foreach ($plan->additions as $plannedIndex) {
-            $project->addBomItem($plannedLines[$plannedIndex]);
+            $project->addBomLine($plannedLines[$plannedIndex]);
         }
         foreach ($plan->removals as $existingId) {
-            $project->removeBomItem($existingLines[$existingId]);
+            $project->dropBomLine($existingLines[$existingId]);
         }
     }
 

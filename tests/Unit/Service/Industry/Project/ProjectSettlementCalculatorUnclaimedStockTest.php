@@ -56,7 +56,7 @@ final class ProjectSettlementCalculatorUnclaimedStockTest extends TestCase
      */
     private function settlementOf(array $unclaimedLines, ?float $marginPercent): \App\Service\Industry\Project\ProjectSettlement
     {
-        $project = (new IndustryProject())->setOwner(new User())->changeSaleSettings(ProjectSaleSettings::unset()->withFees(2.0, 3.0));
+        $project = (new IndustryProject(new User()))->changeSaleSettings(ProjectSaleSettings::unset()->withFees(2.0, 3.0));
         $sales = $this->createStub(IndustryProjectSaleRepository::class);
         $sales->method('findBy')->willReturn([(new IndustryProjectSale())->setTotalPrice(5_000.0)->setChannel(SaleChannel::Market)]);
 

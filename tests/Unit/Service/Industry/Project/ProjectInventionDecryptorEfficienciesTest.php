@@ -156,9 +156,9 @@ final class ProjectInventionDecryptorEfficienciesTest extends TestCase
     private function projectOf(array $items): IndustryProject
     {
         $names = [self::HAIL_L => 'Hail L', self::PROTOTYPE_AMMUNITION_L => 'Prototype Ammunition L', self::RIFTER => 'Rifter'];
-        $project = (new IndustryProject())->setOwner($this->owner);
+        $project = new IndustryProject($this->owner);
         foreach ($items as [$typeId, $meLevel, $teLevel, $decryptorTypeId]) {
-            $project->addItem(
+            $project->addProduct(
                 (new IndustryProjectProduct())
                     ->setTypeId($typeId)
                     ->setTypeName($names[$typeId])

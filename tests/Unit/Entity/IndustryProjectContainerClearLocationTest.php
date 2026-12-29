@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Entity;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectContainer;
+use App\Entity\User;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -18,7 +19,7 @@ final class IndustryProjectContainerClearLocationTest extends TestCase
 
     public function testClearLocationRemovesTheLocationAndReturnsTheSameContainer(): void
     {
-        $container = (new IndustryProjectContainer(new IndustryProject(), 'Mats'))->locateAt(self::FORGE_STATION_LOCATION_ID);
+        $container = (new IndustryProjectContainer(new IndustryProject(new User()), 'Mats'))->locateAt(self::FORGE_STATION_LOCATION_ID);
 
         $returned = $container->clearLocation();
 
@@ -28,7 +29,7 @@ final class IndustryProjectContainerClearLocationTest extends TestCase
 
     public function testClearLocationKeepsTheName(): void
     {
-        $container = (new IndustryProjectContainer(new IndustryProject(), 'Mats'))->locateAt(self::FORGE_STATION_LOCATION_ID);
+        $container = (new IndustryProjectContainer(new IndustryProject(new User()), 'Mats'))->locateAt(self::FORGE_STATION_LOCATION_ID);
 
         $container->clearLocation();
 
@@ -37,7 +38,7 @@ final class IndustryProjectContainerClearLocationTest extends TestCase
 
     public function testClearLocationOnAContainerWithoutLocationLeavesItWithout(): void
     {
-        $container = new IndustryProjectContainer(new IndustryProject(), 'Mats');
+        $container = new IndustryProjectContainer(new IndustryProject(new User()), 'Mats');
 
         $container->clearLocation();
 
@@ -46,7 +47,7 @@ final class IndustryProjectContainerClearLocationTest extends TestCase
 
     public function testAContainerCanBeLocatedAgainAfterItsLocationWasCleared(): void
     {
-        $container = (new IndustryProjectContainer(new IndustryProject(), 'Mats'))->locateAt(self::FORGE_STATION_LOCATION_ID);
+        $container = (new IndustryProjectContainer(new IndustryProject(new User()), 'Mats'))->locateAt(self::FORGE_STATION_LOCATION_ID);
 
         $container->clearLocation()->locateAt(60_008_494);
 

@@ -386,8 +386,7 @@ final class ProjectCollectionProviderTest extends IntegrationTestCase
 
     private function createProject(User $owner, string $name): IndustryProject
     {
-        $project = (new IndustryProject())
-            ->setOwner($owner)
+        $project = (new IndustryProject($owner))
             ->rename($name);
         $this->em->persist($project);
 
@@ -400,14 +399,14 @@ final class ProjectCollectionProviderTest extends IntegrationTestCase
             ->setUser($user)
             ->setRole($role)
             ->setStatus($status);
-        $project->addMember($member);
+        $project->enrol($member);
 
         return $member;
     }
 
     private function addContribution(IndustryProjectParticipant $member, ContributionType $type, ?float $estimatedValue, ContributionStatus $status): void
     {
-        $member->getProject()->addContribution(
+        $member->getProject()->receiveContribution(
             (new IndustryProjectContribution())
                 ->setMember($member)
                 ->setType($type)
@@ -419,7 +418,7 @@ final class ProjectCollectionProviderTest extends IntegrationTestCase
 
     private function addItem(IndustryProject $project, int $typeId, string $typeName, int $meLevel, int $teLevel, int $runs): void
     {
-        $project->addItem(
+        $project->addProduct(
             (new IndustryProjectProduct())
                 ->setTypeId($typeId)
                 ->setTypeName($typeName)
@@ -438,7 +437,7 @@ final class ProjectCollectionProviderTest extends IntegrationTestCase
             ->setRequiredQuantity($requiredQuantity)
             ->setFulfilledQuantity($fulfilledQuantity)
             ->setEstimatedPrice($estimatedPrice);
-        $project->addBomItem($bomItem);
+        $project->addBomLine($bomItem);
 
         return $bomItem;
     }

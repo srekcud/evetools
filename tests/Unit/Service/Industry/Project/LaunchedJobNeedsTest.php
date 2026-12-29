@@ -158,7 +158,7 @@ final class LaunchedJobNeedsTest extends TestCase
         );
         $rigCategories = new InMemoryRigCategories(reaction: [self::REACTION_PRODUCT => self::RIG_CATEGORY]);
 
-        return (new LaunchedJobNeeds($catalog, $this->structures, $rigCategories))->of((new IndustryProject())->setOwner($owner), $lines);
+        return (new LaunchedJobNeeds($catalog, $this->structures, $rigCategories))->of(new IndustryProject($owner), $lines);
     }
 
     private function recipe(int $productTypeId, ActivityKind $activity, array $baseQuantitiesByTypeId): Recipe

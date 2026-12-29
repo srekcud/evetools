@@ -62,7 +62,7 @@ final class ProjectPlanningInputLoaderProducerCharactersTest extends TestCase
     {
         $owner = $this->createStub(User::class);
         $owner->method('getId')->willReturn(Uuid::fromString(self::OWNER_ID));
-        $project = (new IndustryProject())->setOwner($owner)->changeProductionSettings(ProjectProductionSettings::defaults()->withProducerCharacterIds($producerCharacterIds));
+        $project = (new IndustryProject($owner))->changeProductionSettings(ProjectProductionSettings::defaults()->withProducerCharacterIds($producerCharacterIds));
         $bomLineRepository = $this->createStub(IndustryProjectBomLineRepository::class);
         $bomLineRepository->method('findBy')->willReturn([]);
         $characterRepository = $this->createStub(CharacterRepository::class);

@@ -55,8 +55,7 @@ final class ProjectContributionServiceSoleReviewingOwnerTest extends TestCase
         );
 
         $this->owner = $this->createStub(User::class);
-        $this->project = new IndustryProject();
-        $this->project->setOwner($this->owner);
+        $this->project = new IndustryProject($this->owner);
         $this->ownerMember = $this->addMember($this->owner, ParticipantRole::Owner);
 
         $this->line = new IndustryProjectBomLine();
@@ -136,7 +135,7 @@ final class ProjectContributionServiceSoleReviewingOwnerTest extends TestCase
         $member->setUser($user);
         $member->setRole($role);
         $member->setStatus($status);
-        $this->project->addMember($member);
+        $this->project->enrol($member);
 
         return $member;
     }

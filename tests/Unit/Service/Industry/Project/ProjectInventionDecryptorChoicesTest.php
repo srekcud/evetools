@@ -141,7 +141,7 @@ final class ProjectInventionDecryptorChoicesTest extends TestCase
     public function testTwoItemsOfTheSameProductGetTheSameChoiceAndGoBackTogetherWhenTheBomRefuses(): void
     {
         $project = $this->projectOf();
-        $project->addItem((new IndustryProjectProduct())->setTypeId(self::HAIL_L)->setTypeName('Hail L')->setRuns(5));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId(self::HAIL_L)->setTypeName('Hail L')->setRuns(5));
         $this->projectService->method('buildBom')->willThrowException(new \RuntimeException('Refused.'));
 
         try {
@@ -157,7 +157,7 @@ final class ProjectInventionDecryptorChoicesTest extends TestCase
     public function testTwoItemsOfTheSameProductAllGetTheChoice(): void
     {
         $project = $this->projectOf();
-        $project->addItem((new IndustryProjectProduct())->setTypeId(self::HAIL_L)->setTypeName('Hail L')->setRuns(5));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId(self::HAIL_L)->setTypeName('Hail L')->setRuns(5));
 
         $this->choices()->change($project, [self::HAIL_L => InMemoryDecryptors::ATTAINMENT]);
 
@@ -198,7 +198,7 @@ final class ProjectInventionDecryptorChoicesTest extends TestCase
     public function testTwoItemsOfTheSameProductAllLoseTheirEfficienciesIgnored(): void
     {
         $project = $this->projectOf();
-        $project->addItem((new IndustryProjectProduct())->setTypeId(self::HAIL_L)->setTypeName('Hail L')->setRuns(5)->setIgnoredMeLevel(6)->setIgnoredTeLevel(12));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId(self::HAIL_L)->setTypeName('Hail L')->setRuns(5)->setIgnoredMeLevel(6)->setIgnoredTeLevel(12));
         $this->givenAGap($project, self::HAIL_L, 5, 10);
 
         $this->choices()->change($project, [self::HAIL_L => InMemoryDecryptors::AUGMENTATION]);
@@ -276,9 +276,9 @@ final class ProjectInventionDecryptorChoicesTest extends TestCase
 
     private function projectOf(array $decryptorByProductTypeId = []): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->owner);
+        $project = new IndustryProject($this->owner);
         foreach ([self::HAIL_L => 'Hail L', self::PROTOTYPE_AMMUNITION_L => 'Prototype Ammunition L', self::RIFTER => 'Rifter'] as $typeId => $typeName) {
-            $project->addItem(
+            $project->addProduct(
                 (new IndustryProjectProduct())
                     ->setTypeId($typeId)
                     ->setTypeName($typeName)

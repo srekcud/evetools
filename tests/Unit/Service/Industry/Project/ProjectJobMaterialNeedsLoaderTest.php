@@ -42,7 +42,7 @@ final class ProjectJobMaterialNeedsLoaderTest extends TestCase
     public function testNeedsAreReadFromThePlanOfTheProjectOwner(): void
     {
         $owner = new User();
-        $project = (new IndustryProject())->setOwner($owner);
+        $project = new IndustryProject($owner);
         $line = $this->jobLine(self::PRODUCT, 'Product', 'final', null, runs: 10);
         $job = new Job(self::PRODUCT, ActivityKind::Manufacturing, new Runs(10), new MaterialEfficiency(10), new TimeEfficiency(20), [self::TRITANIUM => new Quantity(500)]);
         $service = $this->createMock(IndustryProjectService::class);
@@ -55,7 +55,7 @@ final class ProjectJobMaterialNeedsLoaderTest extends TestCase
 
     public function testNeedsAreUnknownWhenThePlanCannotBeComputed(): void
     {
-        $project = (new IndustryProject())->setOwner(new User());
+        $project = new IndustryProject(new User());
         $service = $this->createStub(IndustryProjectService::class);
         $service->method('planOf')->willThrowException(new \RuntimeException('No blueprint or reaction found for product type ID 449301'));
 
@@ -101,7 +101,7 @@ final class ProjectJobMaterialNeedsLoaderTest extends TestCase
     {
         $owner = new User();
         (new \ReflectionProperty(User::class, 'id'))->setValue($owner, Uuid::fromString('01970000-0000-7000-8000-000000001825'));
-        $project = (new IndustryProject())->setOwner($owner);
+        $project = new IndustryProject($owner);
         $waiting = $this->jobLine(self::PRODUCT, 'Waiting product', 'final', null, runs: 10);
         $launched = $this->jobLine(self::PRODUCT + 1, 'Launched product', 'final', null, runs: 4);
         $launched->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(1_825_201)->setStatus(CachedIndustryJob::STATUS_ACTIVE)->setRuns(4));
@@ -136,7 +136,7 @@ final class ProjectJobMaterialNeedsLoaderTest extends TestCase
 
     private function projectWithId(string $id): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner(new User());
+        $project = new IndustryProject(new User());
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::fromString($id));
 
         return $project;

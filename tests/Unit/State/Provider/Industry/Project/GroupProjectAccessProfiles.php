@@ -83,8 +83,7 @@ trait GroupProjectAccessProfiles
     {
         $this->sabreBatchOwner = $this->userOfCorporation($ownerCorporationId);
 
-        $this->sabreBatch = (new IndustryProject());
-        $this->sabreBatch->setOwner($this->sabreBatchOwner);
+        $this->sabreBatch = new IndustryProject($this->sabreBatchOwner);
         $this->sabreBatch->rename('Sabre batch');
         $this->sabreBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->sabreBatch, Uuid::v4());
@@ -181,7 +180,7 @@ trait GroupProjectAccessProfiles
         $membership->setRole($role);
         $membership->setStatus($status);
         (new \ReflectionProperty(IndustryProjectParticipant::class, 'id'))->setValue($membership, Uuid::v4());
-        $this->sabreBatch->addMember($membership);
+        $this->sabreBatch->enrol($membership);
 
         $this->sabreBatchMemberships[] = $membership;
 
@@ -192,8 +191,7 @@ trait GroupProjectAccessProfiles
     {
         $user = $this->userOfCorporation($corporationId);
 
-        $cutlassBatch = (new IndustryProject());
-        $cutlassBatch->setOwner($this->userOfCorporation(self::FOREIGN_CORPORATION_ID));
+        $cutlassBatch = new IndustryProject($this->userOfCorporation(self::FOREIGN_CORPORATION_ID));
         $cutlassBatch->rename('Cutlass batch');
         $cutlassBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($cutlassBatch, Uuid::v4());
@@ -203,7 +201,7 @@ trait GroupProjectAccessProfiles
         $membership->setRole($role);
         $membership->setStatus($status);
         (new \ReflectionProperty(IndustryProjectParticipant::class, 'id'))->setValue($membership, Uuid::v4());
-        $cutlassBatch->addMember($membership);
+        $cutlassBatch->enrol($membership);
 
         $this->sabreBatchMemberships[] = $membership;
 

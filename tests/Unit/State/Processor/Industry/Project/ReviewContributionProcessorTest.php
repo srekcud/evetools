@@ -115,8 +115,7 @@ class ReviewContributionProcessorTest extends TestCase
             new MercurePublisherService($this->hub, new NullLogger()));
 
         $this->owner = $this->createStub(User::class);
-        $this->project = (new IndustryProject());
-        $this->project->setOwner($this->owner);
+        $this->project = new IndustryProject($this->owner);
         $this->assignId($this->project);
         $this->projectRepository->method('find')->willReturn($this->project);
 
@@ -335,8 +334,7 @@ class ReviewContributionProcessorTest extends TestCase
 
     public function testContributionOfAnotherProjectIsNotFound(): void
     {
-        $otherProject = (new IndustryProject());
-        $otherProject->setOwner($this->createStub(User::class));
+        $otherProject = new IndustryProject($this->createStub(User::class));
         $contributor = $this->addMember($this->createStub(User::class), ParticipantRole::Member);
         $contribution = $this->pendingContributionOf($contributor);
         $contribution->setProject($otherProject);
@@ -683,7 +681,7 @@ class ReviewContributionProcessorTest extends TestCase
         $member->setRole($role);
         $member->setStatus($status);
         $this->assignId($member);
-        $this->project->addMember($member);
+        $this->project->enrol($member);
         $this->members[] = $member;
 
         return $member;
@@ -710,14 +708,14 @@ class ReviewContributionProcessorTest extends TestCase
     {
         $declared = $this->pendingContributionOf($contributor);
         $declared->setStatus(ContributionStatus::Approved);
-        $this->project->addContribution($declared);
+        $this->project->receiveContribution($declared);
 
         $derived = $this->pendingContributionOf($contributor);
         $derived->setStatus(ContributionStatus::Approved);
         $derived->setIsAutoDetected(true);
         $derived->setIsVerified(true);
         $derived->setQuantity(600);
-        $this->project->addContribution($derived);
+        $this->project->receiveContribution($derived);
 
         return $declared;
     }

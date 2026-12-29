@@ -49,9 +49,9 @@ final class SaleSellerCharacterRemovalTest extends IntegrationTestCase
         $oMain = $this->createCharacter($owner, 'O-Main')->setEveCharacterId(self::O_MAIN_EVE_CHARACTER_ID);
         $oAlt = $this->createCharacter($owner, 'O-Alt')->setEveCharacterId(self::O_ALT_EVE_CHARACTER_ID);
         $owner->setMainCharacter($oMain);
-        $project = (new IndustryProject())->setOwner($owner)->rename('Sabre')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
+        $project = (new IndustryProject($owner))->rename('Sabre')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $this->em->persist($project);
-        $project->addMember((new IndustryProjectParticipant())->setUser($owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted));
+        $project->enrol((new IndustryProjectParticipant())->setUser($owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted));
         $saleSoldByTheAlt = $this->addSale($project, $owner, 3, 61_250_000.0, '2026-10-24T21:05:00+00:00')->setSeller($oAlt);
         $saleSoldByTheMain = $this->addSale($project, $owner, 2, 60_000_000.0, '2026-10-23T19:10:00+00:00')->setSeller($oMain);
         $this->em->flush();
@@ -175,7 +175,7 @@ final class SaleSellerCharacterRemovalTest extends IntegrationTestCase
             ->setVenue('Jita IV - Moon 4')
             ->setSoldAt(new \DateTimeImmutable($soldAt))
             ->setRecordedBy($recordedBy);
-        $project->addSale($sale);
+        $project->recordSale($sale);
 
         return $sale;
     }

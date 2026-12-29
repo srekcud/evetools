@@ -177,10 +177,9 @@ final class ProjectJobLocationTargetedReadTest extends IntegrationTestCase
 
     private function projectUsingContainer(array $containerNames): IndustryProject
     {
-        $project = (new IndustryProject())
-            ->setOwner($this->em->getReference(User::class, $this->owner->getId()))
+        $project = (new IndustryProject($this->em->getReference(User::class, $this->owner->getId())))
             ->rename('Hull run')
-            ->setContainerNames($containerNames);
+            ->declareContainers($containerNames);
         $this->em->persist($project);
         $this->flushAndClear();
 

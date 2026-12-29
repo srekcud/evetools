@@ -54,9 +54,9 @@ final class IndustryWorkshopProjectsApiTest extends WebTestCase
         $this->setUpIshtarGroupProject();
         $this->recordEsiRequestsInsteadOfSendingThem();
         $this->seedNoJitaSellOrderFor(self::HECATE_TYPE_ID);
-        $this->ishtarBatch->addItem((new IndustryProjectProduct())->setTypeId(self::ISHTAR_TYPE_ID)->setTypeName('Ishtar')->setRuns(self::ISHTAR_RUNS));
+        $this->ishtarBatch->addProduct((new IndustryProjectProduct())->setTypeId(self::ISHTAR_TYPE_ID)->setTypeName('Ishtar')->setRuns(self::ISHTAR_RUNS));
 
-        $this->outsiderBatch = (new IndustryProject())->setOwner($this->outsider)->rename('Outsider batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $this->outsiderBatch = (new IndustryProject($this->outsider))->rename('Outsider batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->em->persist($this->outsiderBatch);
         $this->addMembership($this->outsiderBatch, $this->outsider, ParticipantRole::Owner, ParticipantStatus::Accepted);
 

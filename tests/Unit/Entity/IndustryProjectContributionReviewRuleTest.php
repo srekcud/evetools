@@ -33,7 +33,7 @@ final class IndustryProjectContributionReviewRuleTest extends TestCase
         $this->owner = new User();
         $this->admin = new User();
         $this->contributor = new User();
-        $this->project = (new IndustryProject())->setOwner($this->owner);
+        $this->project = new IndustryProject($this->owner);
         $this->ownerMembership = $this->membership($this->owner, ParticipantRole::Owner, ParticipantStatus::Accepted);
         $this->contributorMembership = $this->membership($this->contributor, ParticipantRole::Member, ParticipantStatus::Accepted);
     }
@@ -122,7 +122,7 @@ final class IndustryProjectContributionReviewRuleTest extends TestCase
     private function membership(User $user, ParticipantRole $role, ParticipantStatus $status): IndustryProjectParticipant
     {
         $membership = (new IndustryProjectParticipant())->setUser($user)->setRole($role)->setStatus($status);
-        $this->project->addMember($membership);
+        $this->project->enrol($membership);
 
         return $membership;
     }
@@ -135,7 +135,7 @@ final class IndustryProjectContributionReviewRuleTest extends TestCase
             ->setQuantity(1)
             ->setEstimatedValue(1_000.0)
             ->setStatus($status);
-        $this->project->addContribution($contribution);
+        $this->project->receiveContribution($contribution);
 
         return $contribution;
     }

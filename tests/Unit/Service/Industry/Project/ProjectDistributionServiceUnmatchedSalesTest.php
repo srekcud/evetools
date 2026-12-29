@@ -32,8 +32,8 @@ final class ProjectDistributionServiceUnmatchedSalesTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->project = (new IndustryProject())->setOwner(new User())->rename('Hammerhead batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling))->changeSaleSettings(ProjectSaleSettings::unset()->withFees(2.0, 3.0));
-        $this->project->addBomItem(
+        $this->project = (new IndustryProject(new User()))->rename('Hammerhead batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling))->changeSaleSettings(ProjectSaleSettings::unset()->withFees(2.0, 3.0));
+        $this->project->addBomLine(
             (new IndustryProjectBomLine())->setTypeId(self::HAMMERHEAD_II)->setTypeName('Hammerhead II')->setRequiredQuantity(100)->setIsJob(true)->setJobGroup('final'),
         );
     }

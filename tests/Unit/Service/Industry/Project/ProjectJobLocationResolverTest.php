@@ -555,7 +555,7 @@ final class ProjectJobLocationResolverTest extends TestCase
     {
         $ownerCharacter = (new Character())->setCorporationId($ownerCorporationId);
 
-        return (new IndustryProject())->setOwner((new User())->setMainCharacter($ownerCharacter));
+        return new IndustryProject((new User())->setMainCharacter($ownerCharacter));
     }
 
     private function sidesOf(): array

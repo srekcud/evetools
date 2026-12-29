@@ -77,7 +77,7 @@ final class LineRentalSuggesterTest extends TestCase
         $this->otherMemberMain = $this->character(self::OTHER_MEMBER_CHARACTER_ID, 'M-Main');
         $this->otherMember->addCharacter($this->otherMemberMain);
 
-        $this->project = new IndustryProject();
+        $this->project = new IndustryProject(new User());
         $this->line = $this->lineOf(self::PULSE_LASER_II_TYPE_ID, 'Pulse Laser II');
     }
 

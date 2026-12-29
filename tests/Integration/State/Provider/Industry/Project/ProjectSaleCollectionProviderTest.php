@@ -84,7 +84,7 @@ final class ProjectSaleCollectionProviderTest extends IntegrationTestCase
     public function testSalesAreListedMostRecentFirstWithTheNameOfTheirRecorder(): void
     {
         $owner = $this->createUserWithMainCharacter('Aria Solberg');
-        $project = (new IndustryProject())->setOwner($owner)->rename('Sabre doctrine');
+        $project = (new IndustryProject($owner))->rename('Sabre doctrine');
         $this->em->persist($project);
         $this->addMember($project, $owner, ParticipantRole::Owner);
         $adminWithoutMainCharacter = $this->createUser();
@@ -165,7 +165,7 @@ final class ProjectSaleCollectionProviderTest extends IntegrationTestCase
         $admin = $this->createUser();
         $aMain = $this->createCharacter($admin, 'A-Main')->setEveCharacterId(2120000011);
         $admin->setMainCharacter($aMain);
-        $project = (new IndustryProject())->setOwner($owner)->rename('Sabre');
+        $project = (new IndustryProject($owner))->rename('Sabre');
         $this->em->persist($project);
         $this->addMember($project, $owner, ParticipantRole::Owner);
         $this->addMember($project, $admin, ParticipantRole::Admin);
@@ -240,7 +240,7 @@ final class ProjectSaleCollectionProviderTest extends IntegrationTestCase
     {
         $owner = $this->createUserWithMainCharacter(sprintf('Owner of %s', $prefix));
         $viewer = $this->createUserWithMainCharacter(sprintf('Viewer of %s', $prefix));
-        $project = (new IndustryProject())->setOwner($owner)->rename(sprintf('%s project', $prefix));
+        $project = (new IndustryProject($owner))->rename(sprintf('%s project', $prefix));
         $this->em->persist($project);
         $this->addMember($project, $owner, ParticipantRole::Owner);
         $this->addMember($project, $viewer, ParticipantRole::Member);
@@ -299,7 +299,7 @@ final class ProjectSaleCollectionProviderTest extends IntegrationTestCase
     {
         $owner = $this->createUserWithMainCharacter(sprintf('Owner of %s', $prefix));
         $viewer = $this->createUserWithMainCharacter(sprintf('Viewer of %s', $prefix));
-        $project = (new IndustryProject())->setOwner($owner)->rename(sprintf('%s project', $prefix));
+        $project = (new IndustryProject($owner))->rename(sprintf('%s project', $prefix));
         $this->em->persist($project);
         $this->addMember($project, $owner, ParticipantRole::Owner);
         $this->addMember($project, $viewer, ParticipantRole::Member);
@@ -368,7 +368,7 @@ final class ProjectSaleCollectionProviderTest extends IntegrationTestCase
             ->setUser($user)
             ->setRole($role)
             ->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($member);
+        $project->enrol($member);
 
         return $member;
     }
@@ -386,7 +386,7 @@ final class ProjectSaleCollectionProviderTest extends IntegrationTestCase
         if ($recordedBy !== null) {
             $sale->setRecordedBy($recordedBy);
         }
-        $project->addSale($sale);
+        $project->recordSale($sale);
 
         return $sale;
     }

@@ -43,7 +43,7 @@ final class DoctrineChainSkillHoldersTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->project = (new IndustryProject())->setOwner(new User());
+        $this->project = new IndustryProject(new User());
         $this->installer = (new Character())->setName('installer');
         $this->reserver = (new Character())->setName('reserver');
         $this->candidate = (new Character())->setName('candidate');

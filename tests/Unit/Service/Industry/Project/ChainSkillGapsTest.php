@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 use App\Entity\IndustryProject;
 use App\Entity\Sde\IndustryActivityProduct;
 use App\Entity\Sde\InvType;
+use App\Entity\User;
 use App\Industry\Application\InventionCatalog;
 use App\Industry\Application\InventionRecipe;
 use App\Industry\Domain\CharacterSkills;
@@ -46,7 +47,7 @@ final class ChainSkillGapsTest extends TestCase
     public function testStepNoCandidateCanRunIsFlaggedWithTheSkillsItLacks(): void
     {
         $gaps = $this->gaps(new InMemoryChainSkillHolders([], [CharacterSkills::synchronised([self::MECHANICAL_ENGINEERING => 3, self::ADVANCED_INDUSTRY => 5])]))
-            ->of(new IndustryProject(), [$this->node('node-ishtar', 'manufacturing', self::ISHTAR)]);
+            ->of(new IndustryProject(new User()), [$this->node('node-ishtar', 'manufacturing', self::ISHTAR)]);
 
         self::assertSame(
             ['node-ishtar' => [['skillId' => self::MECHANICAL_ENGINEERING, 'skillName' => 'Mechanical Engineering', 'requiredLevel' => 5, 'heldLevel' => 3]]],
@@ -59,7 +60,7 @@ final class ChainSkillGapsTest extends TestCase
         $gaps = $this->gaps(new InMemoryChainSkillHolders([], [
             CharacterSkills::synchronised([]),
             CharacterSkills::synchronised([self::MECHANICAL_ENGINEERING => 5, self::ADVANCED_INDUSTRY => 4]),
-        ]))->of(new IndustryProject(), [$this->node('node-ishtar', 'manufacturing', self::ISHTAR)]);
+        ]))->of(new IndustryProject(new User()), [$this->node('node-ishtar', 'manufacturing', self::ISHTAR)]);
 
         self::assertSame([], $gaps);
     }
@@ -71,7 +72,7 @@ final class ChainSkillGapsTest extends TestCase
             [CharacterSkills::synchronised([self::MECHANICAL_ENGINEERING => 5, self::ADVANCED_INDUSTRY => 5])],
         );
 
-        $gaps = $this->gaps($holders)->of(new IndustryProject(), [
+        $gaps = $this->gaps($holders)->of(new IndustryProject(new User()), [
             $this->node('node-ishtar', 'manufacturing', self::ISHTAR),
             $this->node('node-ishtar-other', 'manufacturing', self::ISHTAR),
         ]);
@@ -83,7 +84,7 @@ final class ChainSkillGapsTest extends TestCase
     public function testSkillsOfACharacterNeverSynchronisedAreUnknownNotZero(): void
     {
         $gaps = $this->gaps(new InMemoryChainSkillHolders([], [CharacterSkills::neverSynchronised()]))
-            ->of(new IndustryProject(), [$this->node('node-ishtar', 'manufacturing', self::ISHTAR)]);
+            ->of(new IndustryProject(new User()), [$this->node('node-ishtar', 'manufacturing', self::ISHTAR)]);
 
         self::assertSame(
             [
@@ -97,14 +98,14 @@ final class ChainSkillGapsTest extends TestCase
     public function testSkillAbsentFromASynchronisedCharacterIsHeldAtLevelZero(): void
     {
         $gaps = $this->gaps(new InMemoryChainSkillHolders([], [CharacterSkills::synchronised([self::ADVANCED_INDUSTRY => 4])]))
-            ->of(new IndustryProject(), [$this->node('node-ishtar', 'manufacturing', self::ISHTAR)]);
+            ->of(new IndustryProject(new User()), [$this->node('node-ishtar', 'manufacturing', self::ISHTAR)]);
 
         self::assertSame(0, $gaps['node-ishtar'][0]['heldLevel']);
     }
 
     public function testNoCandidateAndNoAssignedCharacterMeansNothingToFlag(): void
     {
-        $gaps = $this->gaps(new InMemoryChainSkillHolders())->of(new IndustryProject(), [$this->node('node-ishtar', 'manufacturing', self::ISHTAR)]);
+        $gaps = $this->gaps(new InMemoryChainSkillHolders())->of(new IndustryProject(new User()), [$this->node('node-ishtar', 'manufacturing', self::ISHTAR)]);
 
         self::assertSame([], $gaps);
     }
@@ -112,7 +113,7 @@ final class ChainSkillGapsTest extends TestCase
     public function testReactionStepReadsTheSkillsOfItsFormula(): void
     {
         $gaps = $this->gaps(new InMemoryChainSkillHolders([], [CharacterSkills::synchronised([self::REACTIONS => 2])]))
-            ->of(new IndustryProject(), [$this->node('node-nocxium', 'reaction', self::NOCXIUM_ATOMS)]);
+            ->of(new IndustryProject(new User()), [$this->node('node-nocxium', 'reaction', self::NOCXIUM_ATOMS)]);
 
         self::assertSame([['skillId' => self::REACTIONS, 'skillName' => 'Reactions', 'requiredLevel' => 3, 'heldLevel' => 2]], $gaps['node-nocxium']);
     }
@@ -120,7 +121,7 @@ final class ChainSkillGapsTest extends TestCase
     public function testCopyStepReadsTheCopyingSkillsOfTheBlueprintItCopies(): void
     {
         $gaps = $this->gaps(new InMemoryChainSkillHolders([], [CharacterSkills::synchronised([])]))
-            ->of(new IndustryProject(), [$this->node('node-ishtar-copy', 'copy', self::ISHTAR)]);
+            ->of(new IndustryProject(new User()), [$this->node('node-ishtar-copy', 'copy', self::ISHTAR)]);
 
         self::assertSame([['skillId' => self::SCIENCE, 'skillName' => 'Science', 'requiredLevel' => 1, 'heldLevel' => 0]], $gaps['node-ishtar-copy']);
     }
@@ -128,14 +129,14 @@ final class ChainSkillGapsTest extends TestCase
     public function testInventionStepReadsTheInventionSkillsOfTheT1BlueprintItStartsFrom(): void
     {
         $gaps = $this->gaps(new InMemoryChainSkillHolders([], [CharacterSkills::synchronised([])]))
-            ->of(new IndustryProject(), [$this->node('node-hammerhead-invention', 'invention', self::HAMMERHEAD_II)]);
+            ->of(new IndustryProject(new User()), [$this->node('node-hammerhead-invention', 'invention', self::HAMMERHEAD_II)]);
 
         self::assertSame([['skillId' => self::SCIENCE, 'skillName' => 'Science', 'requiredLevel' => 2, 'heldLevel' => 0]], $gaps['node-hammerhead-invention']);
     }
 
     public function testNodesWithoutJobAreNeverFlagged(): void
     {
-        $gaps = $this->gaps(new InMemoryChainSkillHolders([], [CharacterSkills::synchronised([])]))->of(new IndustryProject(), [
+        $gaps = $this->gaps(new InMemoryChainSkillHolders([], [CharacterSkills::synchronised([])]))->of(new IndustryProject(new User()), [
             $this->node('node-tritanium', null, 34),
             $this->node('sale', null, null),
         ]);
@@ -146,7 +147,7 @@ final class ChainSkillGapsTest extends TestCase
     public function testStepWithoutKnownBlueprintIsNotFlagged(): void
     {
         $gaps = $this->gaps(new InMemoryChainSkillHolders([], [CharacterSkills::synchronised([])]))
-            ->of(new IndustryProject(), [$this->node('node-raw', 'manufacturing', 99001)]);
+            ->of(new IndustryProject(new User()), [$this->node('node-raw', 'manufacturing', 99001)]);
 
         self::assertSame([], $gaps);
     }
@@ -154,7 +155,7 @@ final class ChainSkillGapsTest extends TestCase
     public function testSkillWithoutNameInTheSdeKeepsItsIdentifier(): void
     {
         $gaps = $this->gaps(new InMemoryChainSkillHolders([], [CharacterSkills::synchronised([])]))
-            ->of(new IndustryProject(), [$this->node('node-mystery', 'manufacturing', 77001)]);
+            ->of(new IndustryProject(new User()), [$this->node('node-mystery', 'manufacturing', 77001)]);
 
         self::assertSame([['skillId' => self::UNKNOWN_SKILL, 'skillName' => null, 'requiredLevel' => 1, 'heldLevel' => 0]], $gaps['node-mystery']);
     }

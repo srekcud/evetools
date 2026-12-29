@@ -372,8 +372,7 @@ class UpdateParticipantProcessorTest extends TestCase
     public function testMemberOfAnotherProjectIsNotFound(): void
     {
         $this->actAs($this->adminA);
-        $otherProject = (new IndustryProject());
-        $otherProject->setOwner($this->userOfCorporation(self::FOREIGN_CORPORATION_ID));
+        $otherProject = new IndustryProject($this->userOfCorporation(self::FOREIGN_CORPORATION_ID));
         $otherProjectAdmin = $this->addSabreBatchMembership($this->userOfCorporation(self::FOREIGN_CORPORATION_ID), ParticipantRole::Admin, ParticipantStatus::Accepted);
         $otherProjectAdmin->setProject($otherProject);
 

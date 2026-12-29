@@ -169,10 +169,9 @@ final class VisibleNamedContainersAgainstFullHangarTest extends IntegrationTestC
 
     private function projectUsingProjContainer(): IndustryProject
     {
-        $project = (new IndustryProject())
-            ->setOwner($this->em->getReference(User::class, $this->owner->getId()))
+        $project = (new IndustryProject($this->em->getReference(User::class, $this->owner->getId())))
             ->rename('Hull run')
-            ->setContainerNames([self::PROJECT_CONTAINER_NAME]);
+            ->declareContainers([self::PROJECT_CONTAINER_NAME]);
         $this->em->persist($project);
         $this->flushAndClear();
 

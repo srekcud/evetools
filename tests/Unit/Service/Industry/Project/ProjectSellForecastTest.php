@@ -572,12 +572,12 @@ final class ProjectSellForecastTest extends TestCase
      */
     private function projectWithoutSellStructure(array $lines, array $sales = []): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->owner);
+        $project = new IndustryProject($this->owner);
         foreach ($lines as $line) {
-            $project->addBomItem($line);
+            $project->addBomLine($line);
         }
         foreach ($sales as $sale) {
-            $project->addSale($sale);
+            $project->recordSale($sale);
         }
 
         return $project;

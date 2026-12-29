@@ -33,7 +33,7 @@ final class ProjectActivityRecorderTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->project = (new IndustryProject())->setOwner(new User())->rename('Ishtar batch');
+        $this->project = (new IndustryProject(new User()))->rename('Ishtar batch');
         $this->foundProject = $this->project;
         $this->logger = new BufferingLogger();
 

@@ -235,7 +235,7 @@ final class CharacterActiveProjectTest extends IntegrationTestCase
 
     private function createProject(string $name, User $owner, ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = (new IndustryProject($owner))->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         $this->em->persist($project);
 
         return $project;
@@ -243,7 +243,7 @@ final class CharacterActiveProjectTest extends IntegrationTestCase
 
     private function enrol(IndustryProject $project, User $user, ParticipantRole $role, ParticipantStatus $status): void
     {
-        $project->addMember(
+        $project->enrol(
             (new IndustryProjectParticipant())->setUser($user)->setRole($role)->setStatus($status),
         );
     }

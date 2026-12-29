@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Entity;
 
 use App\Entity\IndustryProject;
 use App\Entity\ProjectProductionSettings;
+use App\Entity\User;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -20,12 +21,12 @@ final class IndustryProjectWorkStationsTest extends TestCase
 
     public function testNewProjectHasNoWorkStationChoice(): void
     {
-        $this->assertSame([], (new IndustryProject())->getWorkStations());
+        $this->assertSame([], (new IndustryProject(new User()))->getWorkStations());
     }
 
     public function testWorkStationChoicesAreKeptWithTheirRecommendedStructureAtTheTimeOfTheChoice(): void
     {
-        $project = (new IndustryProject())->changeProductionSettings(ProjectProductionSettings::defaults()->withWorkStations([
+        $project = (new IndustryProject(new User()))->changeProductionSettings(ProjectProductionSettings::defaults()->withWorkStations([
             'components' => ['structureId' => self::AZBEL_ID, 'recommendedStructureId' => self::SOTIYO_ID],
             'reaction' => ['structureId' => self::TATARA_ID, 'recommendedStructureId' => null],
         ]));
@@ -41,7 +42,7 @@ final class IndustryProjectWorkStationsTest extends TestCase
 
     public function testRemovingEveryChoiceLeavesNoWorkStationChoice(): void
     {
-        $project = (new IndustryProject())->changeProductionSettings(ProjectProductionSettings::defaults()->withWorkStations(['components' => ['structureId' => self::AZBEL_ID, 'recommendedStructureId' => null]]));
+        $project = (new IndustryProject(new User()))->changeProductionSettings(ProjectProductionSettings::defaults()->withWorkStations(['components' => ['structureId' => self::AZBEL_ID, 'recommendedStructureId' => null]]));
 
         $project->changeProductionSettings($project->getProductionSettings()->withWorkStations([]));
 

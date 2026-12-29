@@ -49,8 +49,7 @@ class ProjectParticipantCollectionProviderTest extends TestCase
     protected function setUp(): void
     {
         $this->owner = $this->createStub(User::class);
-        $this->project = (new IndustryProject());
-        $this->project->setOwner($this->owner);
+        $this->project = new IndustryProject($this->owner);
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->project, Uuid::v4());
 
         $security = $this->createStub(Security::class);
@@ -183,7 +182,7 @@ class ProjectParticipantCollectionProviderTest extends TestCase
         $membership->setRole($role);
         $membership->setStatus($status);
         (new \ReflectionProperty(IndustryProjectParticipant::class, 'id'))->setValue($membership, Uuid::fromString($memberId));
-        $this->project->addMember($membership);
+        $this->project->enrol($membership);
 
         $this->memberships[] = $membership;
 

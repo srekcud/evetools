@@ -754,7 +754,7 @@ class SlotTrackerServiceTest extends TestCase
     #[Group('issue-539')]
     public function testJobMatchedToAVisibleProjectExposesTheProjectIdAndNameOnTheCharacterJobAndTheTimelineEntry(): void
     {
-        $project = (new IndustryProject())->rename('Rifter batch');
+        $project = (new IndustryProject(new User()))->rename('Rifter batch');
         $this->characterRepository->method('findByUser')->willReturn([$this->createCharacterMock(1001, 'Pilot', true)]);
         $this->jobRepository->method('findActiveJobsByCharacter')->willReturn([
             $this->createJobMock(11, self::RIFTER_TYPE_ID, self::MANUFACTURING_ACTIVITY_ID, 3, '2026-02-23 00:00:00', '2099-01-01 00:00:00'),
@@ -785,7 +785,7 @@ class SlotTrackerServiceTest extends TestCase
     #[Group('issue-539')]
     public function testJobWithoutAVisibleProjectMatchHasANullProjectOnTheCharacterJobAndTheTimelineEntry(): void
     {
-        $project = (new IndustryProject())->rename('Rifter batch');
+        $project = (new IndustryProject(new User()))->rename('Rifter batch');
         $this->characterRepository->method('findByUser')->willReturn([$this->createCharacterMock(1001, 'Pilot', true)]);
         $this->jobRepository->method('findActiveJobsByCharacter')->willReturn([
             $this->createJobMock(11, self::RIFTER_TYPE_ID, self::MANUFACTURING_ACTIVITY_ID, 3, '2026-02-23 00:00:00', '2099-01-01 00:00:00'),
@@ -810,7 +810,7 @@ class SlotTrackerServiceTest extends TestCase
     #[Group('issue-539')]
     public function testJobMatchedToAnUnnamedProjectExposesItsIdWithANullName(): void
     {
-        $unnamedProject = new IndustryProject();
+        $unnamedProject = new IndustryProject(new User());
         $this->characterRepository->method('findByUser')->willReturn([$this->createCharacterMock(1001, 'Pilot', true)]);
         $this->jobRepository->method('findActiveJobsByCharacter')->willReturn([
             $this->createJobMock(11, self::RIFTER_TYPE_ID, self::MANUFACTURING_ACTIVITY_ID, 3, '2026-02-23 00:00:00', '2099-01-01 00:00:00'),

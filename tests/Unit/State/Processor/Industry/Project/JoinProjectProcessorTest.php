@@ -68,9 +68,8 @@ class JoinProjectProcessorTest extends TestCase
         $owner = $this->createStub(User::class);
         $owner->method('getCorporationId')->willReturn(self::OWNER_CORPORATION_ID);
 
-        $this->project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published))->share();
-        $this->project->setOwner($owner);
-        $this->project->setShortLinkCode(self::SHORT_LINK_CODE);
+        $this->project = (new IndustryProject($owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published))->share();
+        (new \ReflectionProperty(IndustryProject::class, 'shortLinkCode'))->setValue($this->project, self::SHORT_LINK_CODE);
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->project, Uuid::v4());
 
         $this->security = $this->createStub(Security::class);
@@ -434,7 +433,7 @@ class JoinProjectProcessorTest extends TestCase
         $membership->setRole($role);
         $membership->setStatus($status);
         (new \ReflectionProperty(IndustryProjectParticipant::class, 'id'))->setValue($membership, Uuid::v4());
-        $this->project->addMember($membership);
+        $this->project->enrol($membership);
 
         $this->memberships[] = $membership;
 

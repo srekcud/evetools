@@ -171,13 +171,13 @@ final class UnlocatedContainerHaulLegsTest extends TestCase
     {
         $this->cacheStockP(self::STATION_A, [self::TRITANIUM => 30]);
         $project = $this->projectWithJobAtStationA();
-        $project->addBomItem($this->materialLine(self::DECRYPTOR_TYPE_ID, 'Attainment Decryptor', 3, 0));
-        $project->addBomItem($this->materialLine(self::CHOSEN_RELIC_TYPE_ID, 'Malfunctioning Hull Section', 3, 0));
-        $project->addBomItem(
+        $project->addBomLine($this->materialLine(self::DECRYPTOR_TYPE_ID, 'Attainment Decryptor', 3, 0));
+        $project->addBomLine($this->materialLine(self::CHOSEN_RELIC_TYPE_ID, 'Malfunctioning Hull Section', 3, 0));
+        $project->addBomLine(
             $this->jobLine(self::ISHTAR_TYPE_ID, 'Ishtar', 'blueprint', null, 3, 'invention', 0, 0)
                 ->setPlannedStructureId($this->planStructureA->getId()->toRfc4122()),
         );
-        $project->addItem(
+        $project->addProduct(
             (new IndustryProjectProduct())
                 ->setTypeId(self::ISHTAR_TYPE_ID)
                 ->setTypeName('Ishtar')
@@ -265,8 +265,8 @@ final class UnlocatedContainerHaulLegsTest extends TestCase
             ->setPlannedStructureId($this->planStructureA->getId()->toRfc4122())
             ->setMeLevel(0)
             ->setTeLevel(0);
-        $project->addBomItem($this->materialLine(self::TRITANIUM, 'Tritanium', 100, 0));
-        $project->addBomItem($job);
+        $project->addBomLine($this->materialLine(self::TRITANIUM, 'Tritanium', 100, 0));
+        $project->addBomLine($job);
 
         return $project;
     }
@@ -387,7 +387,7 @@ final class UnlocatedContainerHaulLegsTest extends TestCase
         $this->cacheStockP(self::STATION_A, [self::TRITANIUM => 30]);
         $this->cacheStockP(self::STATION_B, [self::TRITANIUM => 50]);
         $project = $this->projectWithUnlocatedStockP();
-        $project->addBomItem($this->materialLine(self::TRITANIUM, 'Tritanium', 100, 0));
+        $project->addBomLine($this->materialLine(self::TRITANIUM, 'Tritanium', 100, 0));
         $projectService = $this->createStub(IndustryProjectService::class);
         $projectService->method('favoriteSystemsOf')->willReturn(new FavoriteSystems(null, null, new CourierHub(self::SOLAR_SYSTEM_ID, 800.0, 400.0)));
         $solarSystemRepository = $this->createStub(MapSolarSystemRepository::class);
@@ -421,7 +421,7 @@ final class UnlocatedContainerHaulLegsTest extends TestCase
     {
         $this->cacheStockP(self::STATION_A, [self::TRITANIUM => 80]);
         $project = $this->projectWithUnlocatedStockP();
-        $project->addBomItem($this->materialLine(self::TRITANIUM, 'Tritanium', 100, 0));
+        $project->addBomLine($this->materialLine(self::TRITANIUM, 'Tritanium', 100, 0));
         $owner = $project->getOwner();
         $transfer = new IndustryProjectStationTransfer(
             $project,

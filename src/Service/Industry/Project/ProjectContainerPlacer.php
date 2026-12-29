@@ -38,7 +38,7 @@ final readonly class ProjectContainerPlacer
 
         $unlocatedSameNameContainer = $this->unlocatedContainerNamed($project, $containerName);
         if (null === $unlocatedSameNameContainer) {
-            $project->addContainerAt($containerName, $locationId);
+            $project->placeContainerAt($containerName, $locationId);
         } else {
             $unlocatedSameNameContainer->locateAt($locationId);
         }

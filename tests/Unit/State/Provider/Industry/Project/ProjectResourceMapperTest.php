@@ -109,7 +109,7 @@ class ProjectResourceMapperTest extends TestCase
     public function testContributionOfADeletedAccountHasNoMemberCharacterName(): void
     {
         $contribution = (new IndustryProjectContribution())
-            ->setProject((new IndustryProject())->setOwner(new User()))
+            ->setProject(new IndustryProject(new User()))
             ->setMember($this->anonymizedMember())
             ->setType(ContributionType::Material)
             ->setQuantity(12_000)
@@ -128,7 +128,7 @@ class ProjectResourceMapperTest extends TestCase
     public function testContributionWithAnUnknownValueIsMappedWithANullValueNotZero(): void
     {
         $contribution = (new IndustryProjectContribution())
-            ->setProject((new IndustryProject())->setOwner(new User()))
+            ->setProject(new IndustryProject(new User()))
             ->setMember($this->anonymizedMember())
             ->setType(ContributionType::JobInstall)
             ->setQuantity(5)
@@ -271,7 +271,7 @@ class ProjectResourceMapperTest extends TestCase
 
     private function projectOf(User $owner): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner);
+        $project = new IndustryProject($owner);
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::v4());
 
         return $project;
@@ -279,13 +279,13 @@ class ProjectResourceMapperTest extends TestCase
 
     private function addParticipant(IndustryProject $project, User $user, ParticipantRole $role, ParticipantStatus $status): void
     {
-        $project->addMember((new IndustryProjectParticipant())->setUser($user)->setRole($role)->setStatus($status));
+        $project->enrol((new IndustryProjectParticipant())->setUser($user)->setRole($role)->setStatus($status));
     }
 
     private function contributionOf(ContributionType $type, ?float $estimatedValue): IndustryProjectContribution
     {
         $contribution = (new IndustryProjectContribution())
-            ->setProject((new IndustryProject())->setOwner(new User()))
+            ->setProject(new IndustryProject(new User()))
             ->setMember($this->anonymizedMember())
             ->setType($type)
             ->setQuantity(5)

@@ -109,7 +109,7 @@ final class ProjectChainBuilderTest extends TestCase
     {
         $owner = $this->pilot('Aria Solberg', self::ARIA_EVE_CHARACTER_ID);
         (new \ReflectionProperty(User::class, 'id'))->setValue($owner, Uuid::fromString(self::OWNER_ID));
-        $this->project = (new IndustryProject())->setOwner($owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $this->project = (new IndustryProject($owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->ownerParticipant = $this->participant($owner, ParticipantRole::Owner, ParticipantStatus::Accepted);
         $this->uriel = $this->participant($this->pilot('Uriel Kade', self::URIEL_EVE_CHARACTER_ID), ParticipantRole::Member, ParticipantStatus::Accepted);
         $this->vesna = $this->participant($this->pilot('Vesna Moor', self::VESNA_EVE_CHARACTER_ID), ParticipantRole::Member, ParticipantStatus::Accepted);
@@ -1250,7 +1250,7 @@ final class ProjectChainBuilderTest extends TestCase
     private function participant(User $user, ParticipantRole $role, ParticipantStatus $status): IndustryProjectParticipant
     {
         $participant = (new IndustryProjectParticipant())->setUser($user)->setRole($role)->setStatus($status);
-        $this->project->addMember($participant);
+        $this->project->enrol($participant);
 
         return $participant;
     }

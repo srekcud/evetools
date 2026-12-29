@@ -9,6 +9,7 @@ use App\Entity\IndustryProjectProduct;
 use App\Entity\ProjectIdentity;
 use App\Entity\ProjectLifecycle;
 use App\Entity\ProjectUsage;
+use App\Entity\User;
 use App\Enum\ProjectStatus;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -23,7 +24,7 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
 
     public function testANewProjectIsUnnamedPrivateAndNotForPersonalUse(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         self::assertNull($project->getName());
         self::assertNull($project->getNotes());
@@ -36,7 +37,7 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
 
     public function testRenamingTrimsTheNameAndReturnsTheProject(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         $returned = $project->rename('  Ishtar batch ');
 
@@ -47,7 +48,7 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
 
     public function testRenamingToABlankNameGivesNoName(): void
     {
-        $project = (new IndustryProject())->rename('Ishtar batch');
+        $project = (new IndustryProject(new User()))->rename('Ishtar batch');
 
         $project->rename('   ');
 
@@ -56,7 +57,7 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
 
     public function testRenamingTo256CharactersIsRefusedAndKeepsTheCurrentName(): void
     {
-        $project = (new IndustryProject())->rename('Ishtar batch');
+        $project = (new IndustryProject(new User()))->rename('Ishtar batch');
 
         $refusal = $this->refusalOf(static fn (): IndustryProject => $project->rename(str_repeat('a', 256)));
 
@@ -68,14 +69,14 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
     {
         $name = str_repeat('a', 255);
 
-        $project = (new IndustryProject())->rename($name);
+        $project = (new IndustryProject(new User()))->rename($name);
 
         self::assertSame($name, $project->getName());
     }
 
     public function testRenamingKeepsTheNotes(): void
     {
-        $project = (new IndustryProject())->writeNotes("Keep\nfuel");
+        $project = (new IndustryProject(new User()))->writeNotes("Keep\nfuel");
 
         $project->rename('Ishtar batch');
 
@@ -85,7 +86,7 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
 
     public function testWritingNotesKeepsTheNameAndReturnsTheProject(): void
     {
-        $project = (new IndustryProject())->rename('Ishtar batch');
+        $project = (new IndustryProject(new User()))->rename('Ishtar batch');
 
         $returned = $project->writeNotes("Keep\nfuel");
 
@@ -96,7 +97,7 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
 
     public function testWritingEmptyNotesGivesNoNotes(): void
     {
-        $project = (new IndustryProject())->writeNotes('Keep fuel');
+        $project = (new IndustryProject(new User()))->writeNotes('Keep fuel');
 
         $project->writeNotes('');
 
@@ -105,7 +106,7 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
 
     public function testSharingAProjectMakesItNotPrivateAndMakingItPrivateAgainRestoresIt(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         $returnedBySharing = $project->share();
         $isPrivateWhenShared = $project->isPrivate();
@@ -119,7 +120,7 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
 
     public function testSharingAProjectLeavesItsPersonalUseAlone(): void
     {
-        $project = (new IndustryProject())->intendForPersonalUse();
+        $project = (new IndustryProject(new User()))->intendForPersonalUse();
 
         $project->share();
 
@@ -129,7 +130,7 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
 
     public function testADraftProjectCanBeIntendedForPersonalUse(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         $returned = $project->intendForPersonalUse();
 
@@ -140,7 +141,7 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
 
     public function testAProjectInProgressCannotBeIntendedForPersonalUseAnymore(): void
     {
-        $project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $project = (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
 
         $refusal = $this->refusalOf(static fn (): IndustryProject => $project->intendForPersonalUse());
 
@@ -153,7 +154,7 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
     public function testAPersonalUseProjectInProgressCompletesDirectlyFromItsUsage(): void
     {
         $completedAt = new \DateTimeImmutable('2026-12-29T10:00:00+00:00');
-        $project = (new IndustryProject())
+        $project = (new IndustryProject(new User()))
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress))
             ->changeUsage(ProjectUsage::reaching(true, true));
 
@@ -165,7 +166,7 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
 
     public function testAProjectInProgressWithoutPersonalUseCannotCompleteDirectly(): void
     {
-        $project = (new IndustryProject())
+        $project = (new IndustryProject(new User()))
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress))
             ->changeUsage(ProjectUsage::reaching(true, false));
 
@@ -177,7 +178,7 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
 
     public function testChangingTheUsageRestoresAKnownStateOnAnEngagedProject(): void
     {
-        $project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $project = (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
 
         $returned = $project->changeUsage(ProjectUsage::reaching(false, true));
 
@@ -189,7 +190,7 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
 
     public function testChangingTheIdentityRestoresAKnownNameAndNotes(): void
     {
-        $project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $project = (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $identity = ProjectIdentity::unnamed()->renamed('Ishtar batch')->withNotes("Keep\nfuel");
 
         $returned = $project->changeIdentity($identity);
@@ -202,7 +203,7 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
 
     public function testTheDisplayNameIsDerivedFromTheProductsWhenTheNameIsBlank(): void
     {
-        $project = (new IndustryProject())->rename('   ');
+        $project = (new IndustryProject(new User()))->rename('   ');
         $this->product($project, self::NOMAD, 'Nomad', 3);
 
         self::assertSame('3x Nomad', $project->getDisplayName());
@@ -210,7 +211,7 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
 
     public function testTheDisplayNameIsTheTrimmedNameWhenTheProjectIsNamed(): void
     {
-        $project = (new IndustryProject())->rename('  Ishtar batch ');
+        $project = (new IndustryProject(new User()))->rename('  Ishtar batch ');
         $this->product($project, self::NOMAD, 'Nomad', 3);
 
         self::assertSame('Ishtar batch', $project->getDisplayName());
@@ -218,7 +219,7 @@ final class IndustryProjectIdentityAndUsageTest extends TestCase
 
     private function product(IndustryProject $project, int $typeId, string $typeName, int $runs): void
     {
-        $project->addItem((new IndustryProjectProduct())->setTypeId($typeId)->setTypeName($typeName)->setRuns($runs));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId($typeId)->setTypeName($typeName)->setRuns($runs));
     }
 
     private function refusalOf(callable $action): \Throwable

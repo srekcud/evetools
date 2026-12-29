@@ -224,7 +224,7 @@ final class ProjectParticipantCollectionProviderTest extends IntegrationTestCase
 
     private function createProject(User $owner, string $name): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->rename($name);
+        $project = (new IndustryProject($owner))->rename($name);
         $this->em->persist($project);
 
         return $project;
@@ -236,14 +236,14 @@ final class ProjectParticipantCollectionProviderTest extends IntegrationTestCase
             ->setUser($user)
             ->setRole($role)
             ->setStatus($status);
-        $project->addMember($member);
+        $project->enrol($member);
 
         return $member;
     }
 
     private function addContribution(IndustryProject $project, IndustryProjectParticipant $member, float $estimatedValue, ContributionStatus $status): void
     {
-        $project->addContribution(
+        $project->receiveContribution(
             (new IndustryProjectContribution())
                 ->setMember($member)
                 ->setType(ContributionType::LineRental)

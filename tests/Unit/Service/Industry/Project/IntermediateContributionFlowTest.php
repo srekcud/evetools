@@ -80,7 +80,7 @@ final class IntermediateContributionFlowTest extends TestCase
             ->setQuantity(30)
             ->setEstimatedValue(0.0)
             ->setStatus(ContributionStatus::Pending);
-        $project->addContribution($pending);
+        $project->receiveContribution($pending);
         $this->contributions[] = $pending;
 
         $this->contributionService->approve($pending, $this->owner);
@@ -239,7 +239,7 @@ final class IntermediateContributionFlowTest extends TestCase
             ->setUser($this->createStub(User::class))
             ->setRole(ParticipantRole::Member)
             ->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($member);
+        $project->enrol($member);
 
         return $member;
     }

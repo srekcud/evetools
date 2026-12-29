@@ -70,7 +70,7 @@ final class ProjectHaulLegsTest extends TestCase
         $character = (new Character())->setEveCharacterId(self::CHARACTER_ONE);
         (new \ReflectionProperty(Character::class, 'id'))->setValue($character, Uuid::v7());
         $this->viewer = (new User())->addCharacter($character);
-        $this->project = (new IndustryProject())->setOwner($this->viewer)->rename('Ishtar')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $this->project = (new IndustryProject($this->viewer))->rename('Ishtar')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->structureA = (new IndustryStructureConfig())->setName('Azbel A')->setLocationId(self::STATION_A)->setSolarSystemId(30_000_001);
         $this->structureB = (new IndustryStructureConfig())->setName('Sotiyo B')->setLocationId(self::STATION_B)->setSolarSystemId(30_000_002);
     }
@@ -172,7 +172,7 @@ final class ProjectHaulLegsTest extends TestCase
                     ->setEndDate(null === $endDate ? null : new \DateTimeImmutable($endDate)),
             );
         }
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
     }
 
     private function reader(CachedAssetRepository $assetRepository): ProjectHaulLegs

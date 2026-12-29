@@ -40,14 +40,14 @@ final class OwnStockSupplyGuardTest extends TestCase
     {
         $this->owner = new User();
         $this->member = new User();
-        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
-        $this->project->addMember((new IndustryProjectParticipant())->setUser($this->member)->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
+        $this->project = (new IndustryProject($this->owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $this->project->enrol((new IndustryProjectParticipant())->setUser($this->member)->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
         $this->finalProduct = $this->jobLine(self::FINAL_PRODUCT, 'Fernite Carbide', 'final', null, 10)->setFulfilledQuantity(0);
         $this->photonic = $this->jobLine(self::PHOTONIC_METAMATERIALS, 'Photonic Metamaterials', 'component', self::FINAL_PRODUCT, 10)
             ->setRequiredQuantity(300_000)
             ->setFulfilledQuantity(0);
-        $this->project->addBomItem($this->finalProduct);
-        $this->project->addBomItem($this->photonic);
+        $this->project->addBomLine($this->finalProduct);
+        $this->project->addBomLine($this->photonic);
     }
 
     public function testSupplyUpToTheOwnStockOfTheContributorIsAccepted(): void

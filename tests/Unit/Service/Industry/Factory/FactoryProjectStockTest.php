@@ -169,7 +169,7 @@ final class FactoryProjectStockTest extends TestCase
     public function testProjectWithAnEmptyNameIsNamedByItsProductsOnItsStockLines(): void
     {
         $project = $this->project('', ProjectStatus::Completed);
-        $project->addItem((new IndustryProjectProduct())->setTypeId(34_328)->setTypeName('Nomad')->setRuns(3));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId(34_328)->setTypeName('Nomad')->setRuns(3));
         $this->contribute($project, $this->materialLine($project, self::TRITANIUM, 'Tritanium', 100), 100);
 
         $lines = $this->factoryProjectStock()->of($this->user);
@@ -210,9 +210,9 @@ final class FactoryProjectStockTest extends TestCase
 
     private function project(string $name, ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->user)->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = (new IndustryProject($this->user))->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         $membership = (new IndustryProjectParticipant())->setUser($this->user)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($membership);
+        $project->enrol($membership);
         $this->memberships[] = $membership;
 
         return $project;
@@ -221,7 +221,7 @@ final class FactoryProjectStockTest extends TestCase
     private function materialLine(IndustryProject $project, int $typeId, string $typeName, int $requiredQuantity): IndustryProjectBomLine
     {
         $line = (new IndustryProjectBomLine())->setTypeId($typeId)->setTypeName($typeName)->setRequiredQuantity($requiredQuantity)->setIsJob(false);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }
@@ -235,7 +235,7 @@ final class FactoryProjectStockTest extends TestCase
             ->setIsJob(true)
             ->setJobGroup('component')
             ->setSurplusQuantity($surplusQuantity);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }
@@ -247,7 +247,7 @@ final class FactoryProjectStockTest extends TestCase
         ContributionStatus $status = ContributionStatus::Approved,
         ContributionType $type = ContributionType::Material,
     ): void {
-        $project->addContribution(
+        $project->receiveContribution(
             (new IndustryProjectContribution())
                 ->setMember($this->memberships[0])
                 ->setBomItem($line)
