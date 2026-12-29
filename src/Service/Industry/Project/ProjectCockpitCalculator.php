@@ -102,6 +102,7 @@ final readonly class ProjectCockpitCalculator
             $phases,
             $this->nextAction($input, $uncoveredMaterials, $undeliveredJobs, $unitsLeftToSell, $isSourcingPhase, $purchasesToDeliverCount),
             $purchasesToDeliverCount,
+            $input->purchasesToDeliverUnknownCount,
         );
     }
 

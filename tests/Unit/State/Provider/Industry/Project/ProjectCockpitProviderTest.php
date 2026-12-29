@@ -160,6 +160,7 @@ final class ProjectCockpitProviderTest extends TestCase
                 'jobs' => [],
             ],
             'purchasesToDeliverCount' => 0,
+            'purchasesToDeliverUnknownCount' => 0,
             'priceAlert' => null,
             'undercutOrders' => [],
         ], get_object_vars($cockpit));

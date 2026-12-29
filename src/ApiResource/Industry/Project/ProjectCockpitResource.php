@@ -66,6 +66,8 @@ class ProjectCockpitResource
 
     public int $purchasesToDeliverCount;
 
+    public int $purchasesToDeliverUnknownCount;
+
     /**
      * @var array{
      *     typeId: int,

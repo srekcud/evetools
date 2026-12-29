@@ -90,6 +90,7 @@ class ProjectCockpitProvider implements ProviderInterface
             'jobs' => $this->launchJobsOf($project, $user, $cockpit->nextAction),
         ];
         $resource->purchasesToDeliverCount = $cockpit->purchasesToDeliverCount;
+        $resource->purchasesToDeliverUnknownCount = $cockpit->purchasesToDeliverUnknownCount;
         $resource->priceAlert = $priceAlert === null ? null : [
             'typeId' => $priceAlert->typeId,
             'typeName' => $priceAlert->typeName,

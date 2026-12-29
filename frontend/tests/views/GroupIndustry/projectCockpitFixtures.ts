@@ -166,7 +166,7 @@ export function nextAction(overrides: Partial<ProjectNextAction> & Pick<ProjectN
 }
 
 export function cockpitOf(status: GroupProjectStatus, action: ProjectNextAction, phases: ProjectPhase[] = supplyRail(), priceAlert: ProjectPriceAlert | null = null, undercutOrders: ProjectSellOrder[] = [], purchasesToDeliverCount = 0): ProjectCockpit {
-  return { projectId: PROJECT_ID, status, phases, nextAction: action, purchasesToDeliverCount, priceAlert, undercutOrders }
+  return { projectId: PROJECT_ID, status, phases, nextAction: action, purchasesToDeliverCount, purchasesToDeliverUnknownCount: 0, priceAlert, undercutOrders }
 }
 
 export type CockpitAnswers = {

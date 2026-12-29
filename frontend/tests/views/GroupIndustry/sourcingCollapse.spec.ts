@@ -18,19 +18,27 @@ function memoryStorage(initial: Record<string, string> = {}): Storage {
 
 describe('sourcing completeness', () => {
   it('is complete when every material line is fulfilled', () => {
-    expect(isSourcingComplete([{ isFulfilled: true }, { isFulfilled: true }], 0)).toBe(true)
+    expect(isSourcingComplete([{ isFulfilled: true }, { isFulfilled: true }], 0, 0)).toBe(true)
   })
 
   it('is not complete while one material line is still open', () => {
-    expect(isSourcingComplete([{ isFulfilled: true }, { isFulfilled: false }], 0)).toBe(false)
+    expect(isSourcingComplete([{ isFulfilled: true }, { isFulfilled: false }], 0, 0)).toBe(false)
   })
 
   it('is not complete while a purchased line is still to be delivered to the container', () => {
-    expect(isSourcingComplete([{ isFulfilled: true }, { isFulfilled: true }], 2)).toBe(false)
+    expect(isSourcingComplete([{ isFulfilled: true }, { isFulfilled: true }], 2, 0)).toBe(false)
+  })
+
+  it('is not complete while a purchased line has an unknown quantity left to deliver', () => {
+    expect(isSourcingComplete([{ isFulfilled: true }, { isFulfilled: true }], 0, 1)).toBe(false)
+  })
+
+  it('is not complete while the unknown purchase count is itself not loaded', () => {
+    expect(isSourcingComplete([{ isFulfilled: true }], 0, null)).toBe(false)
   })
 
   it('is not complete for a project without material line', () => {
-    expect(isSourcingComplete([], 0)).toBe(false)
+    expect(isSourcingComplete([], 0, 0)).toBe(false)
   })
 })
 

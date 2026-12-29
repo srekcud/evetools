@@ -156,7 +156,7 @@ class IndustryProjectParticipantRepository extends ServiceEntityRepository
 
         $this->loadProjectCollection($projects, 'sales');
         $this->loadProjectCollection($projects, 'contributions');
-        $this->loadBomLineCollections($projects);
+        $this->loadBomLineCollections($projects, ['jobMatches', 'marks', 'purchases']);
     }
 
     /**

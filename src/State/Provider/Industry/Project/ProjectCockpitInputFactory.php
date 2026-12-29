@@ -17,6 +17,7 @@ use App\Service\Industry\Project\SettlementTransfer;
 
 final readonly class ProjectCockpitInputFactory
 {
+    private const int NONE = 0;
     private const array RUNNING_JOB_STATUSES = [CachedIndustryJob::STATUS_ACTIVE, CachedIndustryJob::STATUS_PAUSED, CachedIndustryJob::STATUS_READY];
 
     public function create(IndustryProject $project, User $user, ?ProjectLineFulfillments $fulfillments = null, ?ProjectSettlement $settlement = null): ProjectCockpitInput
@@ -35,6 +36,7 @@ final readonly class ProjectCockpitInputFactory
             $this->purchasesToDeliverCount($project, $fulfillments),
             $project->isPersonalUse(),
             $fulfillments->isConsumptionUnknown(),
+            $this->purchasesToDeliverUnknownCount($project, $fulfillments),
         );
     }
 
@@ -51,8 +53,31 @@ final readonly class ProjectCockpitInputFactory
     {
         return \count(array_filter(
             $project->getBomItems()->toArray(),
-            static fn (IndustryProjectBomLine $line): bool => ($fulfillments->missingPurchasedQuantityOf($line) ?? 0) > 0,
+            static function (IndustryProjectBomLine $line) use ($fulfillments): bool {
+                $missingQuantity = $fulfillments->missingPurchasedQuantityOf($line);
+
+                return null !== $missingQuantity && $missingQuantity > self::NONE;
+            },
         ));
+    }
+
+    private function purchasesToDeliverUnknownCount(IndustryProject $project, ProjectLineFulfillments $fulfillments): int
+    {
+        return \count(array_filter(
+            $project->getBomItems()->toArray(),
+            fn (IndustryProjectBomLine $line): bool => $this->hasPurchase($line) && null === $fulfillments->missingPurchasedQuantityOf($line),
+        ));
+    }
+
+    private function hasPurchase(IndustryProjectBomLine $line): bool
+    {
+        foreach ($line->getPurchases() as $purchase) {
+            if ($purchase->getQuantity() > self::NONE) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function toCockpitBomLine(IndustryProjectBomLine $line, ProjectLineFulfillments $fulfillments): CockpitBomLine

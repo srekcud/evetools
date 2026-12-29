@@ -435,6 +435,74 @@ final class ProjectCockpitInputFactoryTest extends TestCase
         self::assertSame(0, $input->purchasesToDeliverCount);
     }
 
+    #[Group('issue-1962')]
+    public function testBoughtLinesAreCountedAsUnknownWhenTheContainerStockIsUnknown(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Sabre batch', ProjectStatus::InProgress, $owner);
+        $this->purchaseOn($this->materialOf($project, self::TRITANIUM_TYPE_ID, 'Tritanium', 1_000, 1_000), 1_000);
+        $this->purchaseOn($this->materialOf($project, self::ISOGEN_TYPE_ID, 'Isogen', 500, 500), 500);
+        $this->materialOf($project, 35, 'Pyerite', 300, 0);
+
+        $input = (new ProjectCockpitInputFactory())->create($project, $owner);
+
+        self::assertSame(0, $input->purchasesToDeliverCount);
+        self::assertSame(2, $input->purchasesToDeliverUnknownCount);
+    }
+
+    #[Group('issue-1962')]
+    public function testKnownContainerStockLeavesNoUnknownPurchaseLine(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Sabre batch', ProjectStatus::InProgress, $owner);
+        $this->purchaseOn($this->materialOf($project, self::TRITANIUM_TYPE_ID, 'Tritanium', 1_000, 1_000), 1_000);
+        $fulfillments = new ProjectLineFulfillments(ContainerStockState::Known, [self::TRITANIUM_TYPE_ID => 400]);
+
+        $input = (new ProjectCockpitInputFactory())->create($project, $owner, $fulfillments);
+
+        self::assertSame(1, $input->purchasesToDeliverCount);
+        self::assertSame(0, $input->purchasesToDeliverUnknownCount);
+    }
+
+    #[Group('issue-1962')]
+    public function testKnownAndUnknownPurchaseLinesAreCountedApart(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Sabre batch', ProjectStatus::InProgress, $owner);
+        $this->purchaseOn($this->materialOf($project, self::TRITANIUM_TYPE_ID, 'Tritanium', 1_000, 1_000), 1_000);
+        $this->purchaseOn($this->jobOf($project, self::SABRE_TYPE_ID, 'Sabre', 'final', 5, 5, 0), 5);
+        $fulfillments = new ProjectLineFulfillments(ContainerStockState::Known, [self::TRITANIUM_TYPE_ID => 400]);
+
+        $input = (new ProjectCockpitInputFactory())->create($project, $owner, $fulfillments);
+
+        self::assertSame(1, $input->purchasesToDeliverCount);
+        self::assertSame(1, $input->purchasesToDeliverUnknownCount);
+    }
+
+    #[Group('issue-1962')]
+    public function testLinesWithoutPurchaseAreNotCountedAsUnknown(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Sabre batch', ProjectStatus::InProgress, $owner);
+        $this->materialOf($project, self::TRITANIUM_TYPE_ID, 'Tritanium', 1_000, 0);
+
+        $input = (new ProjectCockpitInputFactory())->create($project, $owner);
+
+        self::assertSame(0, $input->purchasesToDeliverUnknownCount);
+    }
+
+    #[Group('issue-1962')]
+    public function testLinesWithOnlyAnEmptyPurchaseAreNotCountedAsUnknown(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Sabre batch', ProjectStatus::InProgress, $owner);
+        $this->purchaseOn($this->materialOf($project, self::TRITANIUM_TYPE_ID, 'Tritanium', 1_000, 0), 0);
+
+        $input = (new ProjectCockpitInputFactory())->create($project, $owner);
+
+        self::assertSame(0, $input->purchasesToDeliverUnknownCount);
+    }
+
     #[Group('issue-1210')]
     public function testInputCarriesThePersonalUseOfTheProject(): void
     {
