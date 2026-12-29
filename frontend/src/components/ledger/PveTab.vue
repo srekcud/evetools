@@ -12,6 +12,7 @@ import ContractScanDialog from '@/components/ledger/pve/ContractScanDialog.vue'
 import LootSaleScanDialog from '@/components/ledger/pve/LootSaleScanDialog.vue'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import UnknownValue from '@/components/common/UnknownValue.vue'
 import DataFreshness from '@/components/common/DataFreshness.vue'
 import SyncButton from '@/components/common/SyncButton.vue'
@@ -338,11 +339,8 @@ defineExpose({
     </div>
 
     <!-- Loading -->
-    <div v-if="isLoading" class="flex flex-col items-center justify-center py-20">
-      <svg class="w-10 h-10 animate-spin text-cyan-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-      </svg>
-      <p class="text-slate-400">{{ t('common.status.loading') }}</p>
+    <div v-if="isLoading" class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+      <SkeletonRows :count="pveData?.bounties.entries.length" :columns="2" :label="t('common.status.loading')" />
     </div>
 
     <template v-else-if="pveData">

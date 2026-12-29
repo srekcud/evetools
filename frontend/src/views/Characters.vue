@@ -5,6 +5,7 @@ import { apiFailureMessage, apiRequest } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 import MainLayout from '@/layouts/MainLayout.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
+import SkeletonCard from '@/components/common/SkeletonCard.vue'
 import MainCharacterCard from '@/components/characters/MainCharacterCard.vue'
 import CharacterCard from '@/components/characters/CharacterCard.vue'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
@@ -256,13 +257,7 @@ async function reauthorize(character: Character) {
       <ErrorBanner v-if="error" :message="error" class="mb-6" dismissible @dismiss="error = ''" />
 
       <!-- Loading state -->
-      <div v-if="isPageLoading" class="flex flex-col items-center justify-center py-24">
-        <div class="relative">
-          <div class="w-16 h-16 border-4 border-cyan-500/20 border-t-cyan-500 rounded-full animate-spin"></div>
-          <div class="absolute inset-0 w-16 h-16 border-4 border-transparent border-b-cyan-400/50 rounded-full animate-spin" style="animation-direction: reverse; animation-duration: 1.5s;"></div>
-        </div>
-        <p class="text-slate-400 mt-6 animate-pulse">{{ t('characters.loading') }}</p>
-      </div>
+      <SkeletonCard v-if="isPageLoading" :count="characters.length" :body-rows="1" :label="t('characters.loading')" />
 
       <template v-else>
         <!-- Main Character Card -->

@@ -6,6 +6,7 @@ import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
 import { useTypeNames } from '@/composables/useTypeNames'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import SyncButton from '@/components/common/SyncButton.vue'
 
 const { t } = useI18n()
@@ -219,12 +220,11 @@ function onAvailabilityChange() {
   <ErrorBanner v-if="error" :message="error" class="mb-6" dismissible @dismiss="error = ''" />
 
   <!-- Loading -->
-  <div v-if="isLoading && contracts.length === 0" class="flex flex-col items-center justify-center py-20">
-    <svg class="w-10 h-10 animate-spin text-cyan-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-    </svg>
-    <p class="text-slate-400">{{ t('contracts.loading') }}</p>
-    <p class="text-slate-500 text-sm mt-1">{{ t('contracts.loadingHint') }}</p>
+  <div v-if="isLoading && contracts.length === 0">
+    <div class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+      <SkeletonRows :columns="3" :label="t('contracts.loading')" />
+    </div>
+    <p class="text-slate-500 text-sm mt-3 text-center">{{ t('contracts.loadingHint') }}</p>
   </div>
 
   <template v-else>

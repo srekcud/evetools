@@ -3,7 +3,7 @@ import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useCorporationAssetVisibility } from '@/composables/useCorporationAssetVisibility'
 import CorpVisibilityPanel from '@/components/assets/CorpVisibilityPanel.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import StartupRefreshSettings from '@/components/settings/StartupRefreshSettings.vue'
 
 const { t } = useI18n()
@@ -19,9 +19,8 @@ onMounted(async () => {
 <template>
   <div class="space-y-3">
     <StartupRefreshSettings />
-    <div v-if="isLoading" class="flex items-center gap-2 text-sm text-slate-500 py-2">
-      <LoadingSpinner size="sm" class="text-cyan-500" />
-      {{ t('settings.account.loading') }}
+    <div v-if="isLoading" class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+      <SkeletonRows :count="2" :lead="false" :label="t('settings.account.loading')" />
     </div>
     <p v-else-if="loadFailed" data-testid="settings-account-load-error" class="text-sm text-amber-500">{{ t('settings.account.loadError') }}</p>
     <CorpVisibilityPanel
