@@ -88,4 +88,17 @@ describe('kept answers', () => {
     localStorage.setItem('jwt_token', 'token-a')
     expect(keptAfterwards()).toEqual(NOTHING_KEPT)
   })
+
+  it('are copied on the way in and on the way out so the displayed state never shares them', () => {
+    const answer = [{ id: 'sabre', lines: [{ typeId: 34 }] }]
+    rememberAnswer(KEY, answer)
+    answer[0].lines[0].typeId = 35
+
+    const recalled = recallAnswer<typeof answer>(KEY) as typeof answer
+    expect(recalled[0].lines[0].typeId).toBe(34)
+    recalled[0].lines[0].typeId = 36
+    recalled.push({ id: 'widow', lines: [] })
+
+    expect(recallAnswer(KEY)).toEqual([{ id: 'sabre', lines: [{ typeId: 34 }] }])
+  })
 })

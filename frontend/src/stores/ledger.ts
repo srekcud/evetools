@@ -452,6 +452,10 @@ export const useLedgerStore = defineStore('ledger', () => {
     selectedDays.value = days
   }
 
+  const isShowingKeptMining = ref(false)
+
+  function showKeptMining(_days: number): void {}
+
   function clearError() {
     error.value = null
   }
@@ -471,6 +475,7 @@ export const useLedgerStore = defineStore('ledger', () => {
     isSyncing,
     error,
     selectedDays,
+    isShowingKeptMining,
 
     // Computed
     hasData,
@@ -491,5 +496,6 @@ export const useLedgerStore = defineStore('ledger', () => {
     syncMining,
     setSelectedDays,
     clearError,
+    showKeptMining,
   }
 })
