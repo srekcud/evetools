@@ -33,16 +33,18 @@ use App\State\Provider\Industry\Project\ProjectActivityProvider;
 )]
 class ProjectActivityResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
     /**
      * @var list<array{id: string, kind: string, occurredAt: string, data: array<string, mixed>}>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectViewSchema::ACTIVITY_EVENT])]
     public array $events = [];
 
     /**
      * @var list<array<string, mixed>>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectViewSchema::RUNNING_JOB])]
     public array $runningJobs = [];
 }

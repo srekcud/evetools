@@ -40,7 +40,7 @@ use App\State\Provider\Industry\ProfitMarginProvider;
 )]
 class ProfitMarginResource
 {
-    private const array INVENTION_SCHEMA = [
+    public const array INVENTION_SCHEMA = [
         'type' => ['object', 'null'],
         'required' => [
             'relics', 'selectedRelicTypeId', 'baseProbability', 'unknownReason', 'datacores', 'datacoresCostPerAttempt',

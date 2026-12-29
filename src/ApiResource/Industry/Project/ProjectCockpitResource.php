@@ -33,9 +33,10 @@ use App\State\Provider\Industry\Project\ProjectCockpitProvider;
 )]
 class ProjectCockpitResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $projectId;
 
+    #[ApiProperty(required: true, schema: ['type' => 'string', 'enum' => ProjectSchema::STATUSES])]
     public string $status;
 
     /**
@@ -46,6 +47,7 @@ class ProjectCockpitResource
      *     blockedReason: array{code: string, count: int}|null,
      * }>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectSchema::PHASE])]
     public array $phases;
 
     /**
@@ -62,10 +64,13 @@ class ProjectCockpitResource
      *     jobs: list<array{characterName: string|null, runs: int, count: int}>,
      * }
      */
+    #[ApiProperty(required: true, schema: ProjectViewSchema::NEXT_ACTION)]
     public array $nextAction;
 
+    #[ApiProperty(required: true)]
     public int $purchasesToDeliverCount;
 
+    #[ApiProperty(required: true)]
     public int $purchasesToDeliverUnknownCount;
 
     /**
@@ -78,10 +83,12 @@ class ProjectCockpitResource
      *     gapPerUnit: float,
      * }|null
      */
+    #[ApiProperty(required: true, schema: ProjectViewSchema::PRICE_ALERT)]
     public ?array $priceAlert = null;
 
     /**
      * @var list<array<string, mixed>>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectSchema::SELL_ORDER])]
     public array $undercutOrders = [];
 }

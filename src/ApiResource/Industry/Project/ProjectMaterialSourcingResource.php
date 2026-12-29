@@ -33,36 +33,48 @@ use App\State\Provider\Industry\Project\ProjectMaterialSourcingProvider;
 )]
 class ProjectMaterialSourcingResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public float $importIskPerCubicMeterJump;
 
+    #[ApiProperty(required: true)]
     public ?float $courierIskPerCubicMeter = null;
 
+    #[ApiProperty(required: true)]
     public ?float $jumpBridgeIskPerCubicMeter = null;
 
+    #[ApiProperty(required: true)]
     public ?string $courierHubSolarSystemName = null;
 
+    #[ApiProperty(required: true)]
     public ?int $structureId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $structureName = null;
 
+    #[ApiProperty(required: true)]
     public bool $structureSynced = false;
 
+    #[ApiProperty(required: true)]
     public ?string $structureLastSync = null;
 
+    #[ApiProperty(required: true)]
     public bool $hasReservations = false;
 
+    #[ApiProperty(required: true)]
     public bool $startedJobConsumptionUnknown = false;
 
     /**
      * @var array{jitaWithImport: ?float, structure: ?float, structureDelivered: ?float, best: ?float, selected: ?float}
      */
+    #[ApiProperty(required: true, schema: ProjectViewSchema::SOURCING_TOTALS)]
     public array $totals = ['jitaWithImport' => null, 'structure' => null, 'structureDelivered' => null, 'best' => null, 'selected' => null];
 
     /**
      * @var list<array<string, mixed>>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectViewSchema::SOURCING_ROW])]
     public array $rows = [];
 }

@@ -29,11 +29,12 @@ use App\State\Provider\Industry\Project\ProjectReferencesProvider;
 )]
 class ProjectReferencesResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id = 'project-references';
 
     /**
      * @var list<array<string, mixed>>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectViewSchema::PROJECT_REFERENCE_ROW])]
     public array $rows = [];
 }

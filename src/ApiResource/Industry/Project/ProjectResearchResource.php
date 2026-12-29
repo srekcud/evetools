@@ -33,11 +33,12 @@ use App\State\Provider\Industry\Project\ProjectResearchProvider;
 )]
 class ProjectResearchResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
     /**
      * @var list<array<string, mixed>>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectViewSchema::RESEARCH_ROW])]
     public array $rows = [];
 }

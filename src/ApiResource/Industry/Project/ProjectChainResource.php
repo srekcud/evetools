@@ -33,11 +33,12 @@ use App\State\Provider\Industry\Project\ProjectChainProvider;
 )]
 class ProjectChainResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
     /**
      * @var list<object>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectViewSchema::CHAIN_NODE])]
     public array $nodes = [];
 }

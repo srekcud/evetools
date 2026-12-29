@@ -33,15 +33,18 @@ use App\State\Provider\Industry\Project\ProjectPurchasesToDeliverProvider;
 )]
 class ProjectPurchasesToDeliverResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true, schema: ['type' => 'string', 'enum' => ProjectViewSchema::CONTAINER_STOCK_STATES])]
     public string $stockState;
 
+    #[ApiProperty(required: true)]
     public int $purchaseCount = 0;
 
     /**
      * @var list<array<string, mixed>>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectViewSchema::PURCHASE_TO_DELIVER_ROW])]
     public array $rows = [];
 }

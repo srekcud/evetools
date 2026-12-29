@@ -36,16 +36,18 @@ use App\State\Provider\Industry\Project\ProjectInventionProvider;
 )]
 class ProjectInventionResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
     /**
      * @var array{characterId: string, characterName: string}|null
      */
+    #[ApiProperty(required: true, schema: ProjectViewSchema::APPLIED_INVENTOR)]
     public ?array $appliedInventor = null;
 
     /**
      * @var list<array<string, mixed>>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectViewSchema::INVENTION_PRODUCT])]
     public array $products = [];
 }
