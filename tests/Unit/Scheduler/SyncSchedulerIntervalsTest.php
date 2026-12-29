@@ -11,6 +11,7 @@ use App\Message\CheckMoonChunkAlerts;
 use App\Message\CheckSdeBuild;
 use App\Message\PurgeExpiredLineReservations;
 use App\Message\PurgeExpiredSharedLists;
+use App\Message\PurgeInactiveAccounts;
 use App\Message\PurgeOldMarketHistory;
 use App\Message\PurgeOldNotifications;
 use App\Message\SyncAdjustedPrices;
@@ -81,12 +82,14 @@ class SyncSchedulerIntervalsTest extends TestCase
         PurgeOldMarketHistory::class => 'market-history-purge',
         PurgeExpiredSharedLists::class => 'shared-lists-purge',
         PurgeExpiredLineReservations::class => 'line-reservations-purge',
+        PurgeInactiveAccounts::class => 'inactive-accounts-purge',
     ];
 
     private const DAILY_PURGE_MESSAGES = [
         PurgeOldNotifications::class,
         PurgeOldMarketHistory::class,
         PurgeExpiredSharedLists::class,
+        PurgeInactiveAccounts::class,
     ];
 
     private const FIVE_MINUTES_IN_SECONDS = 300;
@@ -122,6 +125,7 @@ class SyncSchedulerIntervalsTest extends TestCase
             'corporation-mining-extractions' => 1800,
             'cost-indices' => 7200,
             'courier-contracts' => 1800,
+            'inactive-accounts-purge' => 86400,
             'industry' => 1800,
             'line-reservations-purge' => 1800,
             'market-history-purge' => 86400,

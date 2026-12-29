@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Admin;
 
 use App\Message\CheckSdeBuild;
 use App\Message\PurgeExpiredLineReservations;
+use App\Message\PurgeInactiveAccounts;
 use App\Message\SyncCostIndices;
 use App\Message\SyncPackagedVolumes;
 use App\Message\SyncWalletTransactions;
@@ -82,6 +83,13 @@ class TriggerableSyncsTest extends TestCase
     {
         $this->assertTrue(TriggerableSyncs::isTriggerable('line-reservations-purge'));
         $this->assertEquals([new PurgeExpiredLineReservations()], TriggerableSyncs::messagesFor('line-reservations-purge'));
+    }
+
+    #[Group('issue-1990')]
+    public function testInactiveAccountsPurgeDispatchesItsOwnMessage(): void
+    {
+        $this->assertTrue(TriggerableSyncs::isTriggerable('inactive-accounts-purge'));
+        $this->assertEquals([new PurgeInactiveAccounts()], TriggerableSyncs::messagesFor('inactive-accounts-purge'));
     }
 
     public function testSdeBuildDispatchesItsOwnMessage(): void

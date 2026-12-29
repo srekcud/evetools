@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\Character;
 use App\Entity\User;
 use App\Enum\AuthStatus;
+use App\Service\Account\InactiveAccount;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -84,6 +85,38 @@ class UserRepository extends ServiceEntityRepository
             ->setParameter('threshold', $threshold)
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * @param list<int> $excludedEveCharacterIds users owning one of these EVE characters are never listed
+     *
+     * @return list<InactiveAccount>
+     */
+    public function findInactiveAccounts(\DateTimeImmutable $threshold, array $excludedEveCharacterIds): array
+    {
+        $rows = $this->createQueryBuilder('u')
+            ->select('u.id AS userId', 'u.lastLoginAt AS lastLoginAt', 'u.createdAt AS createdAt', 'COUNT(c.id) AS characterCount')
+            ->leftJoin('u.characters', 'c')
+            ->where('u.lastLoginAt < :threshold OR (u.lastLoginAt IS NULL AND u.createdAt < :threshold)')
+            ->andWhere(sprintf(
+                'NOT EXISTS (SELECT excluded.id FROM %s excluded WHERE excluded.user = u AND excluded.eveCharacterId IN (:excludedEveCharacterIds))',
+                Character::class,
+            ))
+            ->groupBy('u.id')
+            ->orderBy('u.createdAt', 'ASC')
+            ->setParameter('threshold', $threshold)
+            ->setParameter('excludedEveCharacterIds', $excludedEveCharacterIds)
+            ->getQuery()
+            ->getResult();
+
+        return array_values(array_map(
+            static fn (array $row): InactiveAccount => new InactiveAccount(
+                $row['userId']->toRfc4122(),
+                $row['lastLoginAt'] ?? $row['createdAt'],
+                (int) $row['characterCount'],
+            ),
+            $rows,
+        ));
     }
 
     /**

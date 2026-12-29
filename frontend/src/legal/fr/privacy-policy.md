@@ -41,10 +41,11 @@ Sylvain. Contact : infos@srekcud.be
 
 ### 7. Conservation des données
 
-- Les données sont conservées tant que votre compte est actif
+- Les données sont conservées tant que votre compte est actif. Un compte sans connexion depuis 6 mois est supprimé automatiquement, sans avertissement préalable, comme si vous l'aviez supprimé vous-même (voir ci-dessous)
 - Vous pouvez supprimer votre compte à tout moment depuis la page [Personnages](/characters) (zone de danger). La suppression est immédiate.
 - À la suppression du compte : vos personnages, vos jetons EVE SSO et toutes vos données personnelles sont effacés, et les copies techniques de vos données ESI conservées en cache sont supprimées
 - Vos contributions approuvées et les ventes que vous avez enregistrées dans les projets de groupe d'autres membres sont conservées, sans aucun lien avec vous, et affichées comme « Pilote supprimé »
+- Les données de corporation (assets de corporation, extractions et observateurs lunaires, taxe lunaire, états de synchronisation) sont effacées dès qu'aucun personnage actif de cette corporation ne reste dans EVE Tools, un personnage étant actif quand son compte s'est connecté au cours des 6 derniers mois et que son jeton EVE SSO est valide
 - Vos jetons EVE SSO sont révoqués auprès de CCP au mieux de nos moyens ; vous pouvez aussi révoquer vous-même EVE Tools depuis la page des applications autorisées de votre compte EVE Online
 
 ### 8. Stockage dans le navigateur
