@@ -48,6 +48,29 @@ const NET_WORTH_FAILING: GatedRoutes = url => {
   return undefined
 }
 
+const WALLETS_ONLY_KEPT: GatedRoutes = url => {
+  if (url === WALLETS) return { body: wallets(800_000_000) }
+  if (url === NET_WORTH) return { body: netWorth(0, 0, 0) }
+  return undefined
+}
+
+const WALLETS_ONLY_FRESH: GatedRoutes = url => {
+  if (url === WALLETS) return { body: wallets(900_000_000) }
+  return undefined
+}
+
+const NET_WORTH_ONLY_FRESH: GatedRoutes = url => {
+  if (url === WALLETS) return { body: wallets(900_000_000) }
+  if (url === NET_WORTH) return { body: netWorth(0, 0, 0) }
+  return undefined
+}
+
+const WALLETS_FAILING: GatedRoutes = url => {
+  if (url === WALLETS) return { status: 500 }
+  if (url === NET_WORTH) return { body: netWorth(0, 0, 0) }
+  return undefined
+}
+
 let backend: ReturnType<typeof gatedBackend>
 let current: VueWrapper | null = null
 
@@ -147,5 +170,46 @@ describe('Dashboard kept figures', () => {
     localStorage.setItem('jwt_token', 'token-b')
 
     expect(shown(await openPage())).toEqual(WAITING_FIRST_ANSWER)
+  })
+
+  it('shows the kept wallets of 800.00 M with the marker before the answer, then the fresh 900.00 M without the marker', async () => {
+    await openPage()
+    await serve(WALLETS_ONLY_KEPT)
+    const wrapper = await openPage()
+    expect(shown(wrapper)).toEqual({ total: '800.00 M', marker: true, spinner: false })
+
+    await serve(NET_WORTH_ONLY_FRESH)
+
+    expect(shown(wrapper)).toEqual({ total: '900.00 M', marker: false, spinner: false })
+  })
+
+  it('keeps the marker while the net worth is still kept after the wallets answered, and drops it when the net worth answers', async () => {
+    await openPage()
+    await serve(WALLETS_ONLY_KEPT)
+    const wrapper = await openPage()
+
+    await serve(WALLETS_ONLY_FRESH)
+
+    expect(shown(wrapper)).toEqual({ total: '900.00 M', marker: true, spinner: false })
+
+    await serve(NET_WORTH_ONLY_FRESH)
+
+    expect(shown(wrapper)).toEqual({ total: '900.00 M', marker: false, spinner: false })
+  })
+
+  it('shows the wallet failure without the kept 800.00 M when the wallets reread fails, and keeps no wallets for the next visit', async () => {
+    await openPage()
+    await serve(WALLETS_ONLY_KEPT)
+    const wrapper = await openPage()
+    expect(shown(wrapper)).toEqual({ total: '800.00 M', marker: true, spinner: false })
+
+    await serve(WALLETS_FAILING)
+
+    expect(wrapper.find('[data-testid="dashboard-wallet-error"]').exists()).toBe(true)
+    expect(wrapper.find(CARD).text()).not.toContain('800.00 M')
+    expect(shown(wrapper).total).toBe('0')
+    const next = await openPage()
+    expect(next.find(`${CARD} ${SPINNER}`).exists()).toBe(true)
+    expect(next.find(CARD).text()).not.toContain('800.00 M')
   })
 })
