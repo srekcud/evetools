@@ -18,7 +18,7 @@ final class IndustryProjectSurplusStoredTest extends TestCase
 {
     public function testNewProjectHasNoStoredSurplus(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         self::assertNull($project->getSurplusStoredAt());
         self::assertNull($project->getSurplusStoredBy());
@@ -29,7 +29,7 @@ final class IndustryProjectSurplusStoredTest extends TestCase
         $storer = new User();
         $storedAt = new \DateTimeImmutable('2026-11-22T09:30:00+00:00');
 
-        $project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling))->markSurplusStored($storer, $storedAt);
+        $project = (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling))->markSurplusStored($storer, $storedAt);
 
         self::assertSame($storedAt, $project->getSurplusStoredAt());
         self::assertSame($storer, $project->getSurplusStoredBy());

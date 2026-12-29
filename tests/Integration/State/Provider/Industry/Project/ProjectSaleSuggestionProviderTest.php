@@ -82,13 +82,13 @@ final class ProjectSaleSuggestionProviderTest extends IntegrationTestCase
         }
         $owner->setMainCharacter($characters[0]);
 
-        $project = (new IndustryProject())->setOwner($owner)->rename(sprintf('%s project', $prefix))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
+        $project = (new IndustryProject($owner))->rename(sprintf('%s project', $prefix))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         (new \ReflectionProperty(IndustryProject::class, 'createdAt'))->setValue($project, new \DateTimeImmutable('2026-10-20T10:00:00+00:00'));
         $this->em->persist($project);
-        $project->addMember((new IndustryProjectParticipant())->setUser($owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted));
-        $project->addItem((new IndustryProjectProduct())->setTypeId(self::SABRE_TYPE_ID)->setTypeName('Sabre')->setMeLevel(10)->setRuns(1));
-        $project->addSale($this->manualSale($owner, 3, 61_250_000.0));
-        $project->addSale($this->manualSale($owner, 2, 60_000_000.0));
+        $project->enrol((new IndustryProjectParticipant())->setUser($owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId(self::SABRE_TYPE_ID)->setTypeName('Sabre')->setMeLevel(10)->setRuns(1));
+        $project->recordSale($this->manualSale($owner, 3, 61_250_000.0));
+        $project->recordSale($this->manualSale($owner, 2, 60_000_000.0));
 
         foreach ($characters as $characterIndex => $character) {
             for ($transactionIndex = 1; $transactionIndex <= self::TRANSACTIONS_PER_CHARACTER; ++$transactionIndex) {

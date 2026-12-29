@@ -29,11 +29,11 @@ final class ProjectResourceMapperDuplicateContributionTest extends TestCase
     protected function setUp(): void
     {
         $this->mapper = new ProjectResourceMapper();
-        $this->project = (new IndustryProject())->setOwner(new User());
+        $this->project = new IndustryProject(new User());
         $this->project->enrolOwner();
         $this->ownerParticipant = $this->project->getMembers()->first();
         $this->tritaniumLine = (new IndustryProjectBomLine())->setTypeId(34)->setTypeName('Tritanium')->setRequiredQuantity(1_000)->setIsJob(false);
-        $this->project->addBomItem($this->tritaniumLine);
+        $this->project->addBomLine($this->tritaniumLine);
     }
 
     public function testApprovedDeclaredContributionDoublingADerivedOneIsFlaggedAsDuplicate(): void
@@ -71,7 +71,7 @@ final class ProjectResourceMapperDuplicateContributionTest extends TestCase
             ->setStatus($status)
             ->setIsAutoDetected($isAutoDetected);
         (new \ReflectionProperty(IndustryProjectContribution::class, 'id'))->setValue($contribution, Uuid::v4());
-        $this->project->addContribution($contribution);
+        $this->project->receiveContribution($contribution);
 
         return $contribution;
     }

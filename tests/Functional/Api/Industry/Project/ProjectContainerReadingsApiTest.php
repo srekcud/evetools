@@ -29,8 +29,8 @@ final class ProjectContainerReadingsApiTest extends WebTestCase
     protected function setUp(): void
     {
         $this->setUpIshtarGroupProject();
-        $this->ishtarBatch->addContainerAt('Ishtar A', self::STATION_A);
-        $this->ishtarBatch->addContainerAt('Ishtar B', self::STATION_B);
+        $this->ishtarBatch->placeContainerAt('Ishtar A', self::STATION_A);
+        $this->ishtarBatch->placeContainerAt('Ishtar B', self::STATION_B);
         $this->connectDirectorOfTheOwnerCorporation();
         $this->em->persist((new CorpAssetVisibility())->setCorporationId(self::OWNER_CORPORATION_ID)->setVisibleDivisions([2])->setConfiguredBy($this->owner));
         $this->persistCorporationAsset(self::OFFICE_ITEM_ID, self::OFFICE_TYPE_ID, 1, self::STATION_A, 'station', EveConstants::OFFICE_LOCATION_FLAG, null);

@@ -44,7 +44,7 @@ final class ProjectContractSalesApiTest extends WebTestCase
     protected function setUp(): void
     {
         $this->setUpIshtarGroupProject();
-        $this->ishtarBatch->addItem((new IndustryProjectProduct())->setTypeId(self::ISHTAR_TYPE_ID)->setTypeName('Ishtar')->setRuns(self::ISHTAR_RUNS));
+        $this->ishtarBatch->addProduct((new IndustryProjectProduct())->setTypeId(self::ISHTAR_TYPE_ID)->setTypeName('Ishtar')->setRuns(self::ISHTAR_RUNS));
         $ownerCharacter = $this->owner->getMainCharacter();
         $ownerCharacter->setEveCharacterId(self::OWNER_EVE_CHARACTER_ID)->setEveToken((new EveToken())
             ->setAccessToken('access-owner')

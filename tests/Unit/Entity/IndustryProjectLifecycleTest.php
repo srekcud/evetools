@@ -19,7 +19,7 @@ final class IndustryProjectLifecycleTest extends TestCase
 {
     public function testANewProjectIsADraftWithNoCompletionDate(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         self::assertSame(ProjectStatus::Draft, $project->getStatus());
         self::assertFalse($project->isCompleted());
@@ -29,7 +29,7 @@ final class IndustryProjectLifecycleTest extends TestCase
 
     public function testAdvancingAProjectMovesItAlongTheLifecycleAndReturnsTheProject(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         $returned = $project->advanceTo(ProjectStatus::Published, new \DateTimeImmutable('2026-11-22T09:30:00+00:00'));
 
@@ -42,7 +42,7 @@ final class IndustryProjectLifecycleTest extends TestCase
     public function testAdvancingASellingProjectToCompletedStampsTheCompletionDate(): void
     {
         $completedAt = new \DateTimeImmutable('2026-11-22T09:30:00+00:00');
-        $project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
+        $project = (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
 
         $project->advanceTo(ProjectStatus::Completed, $completedAt);
 
@@ -54,7 +54,7 @@ final class IndustryProjectLifecycleTest extends TestCase
 
     public function testAProjectInProgressCannotCompleteDirectlyUnlessItIsForPersonalUse(): void
     {
-        $project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $project = (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $lifecycleBefore = $project->getLifecycle();
 
         $refusal = null;
@@ -74,7 +74,7 @@ final class IndustryProjectLifecycleTest extends TestCase
     public function testAPersonalUseProjectInProgressCompletesDirectly(): void
     {
         $completedAt = new \DateTimeImmutable('2026-11-23T18:05:00+00:00');
-        $project = (new IndustryProject())
+        $project = (new IndustryProject(new User()))
             ->changeUsage(ProjectUsage::reaching(true, true))
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
 
@@ -88,7 +88,7 @@ final class IndustryProjectLifecycleTest extends TestCase
     {
         $completedAt = new \DateTimeImmutable('2026-11-21T14:00:00+00:00');
         $restored = ProjectLifecycle::reaching(ProjectStatus::Completed, $completedAt);
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         $returned = $project->changeLifecycle($restored);
 
@@ -103,7 +103,7 @@ final class IndustryProjectLifecycleTest extends TestCase
     {
         $storer = new User();
         $storedAt = new \DateTimeImmutable('2026-11-22T09:30:00+00:00');
-        $project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
+        $project = (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
 
         $returned = $project->markSurplusStored($storer, $storedAt);
 
@@ -116,7 +116,7 @@ final class IndustryProjectLifecycleTest extends TestCase
 
     public function testMarkingTheSurplusStoredOfADraftProjectIsRefusedAndKeepsNeitherDateNorUser(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         $refusal = null;
         try {
@@ -135,7 +135,7 @@ final class IndustryProjectLifecycleTest extends TestCase
     {
         $firstStorer = new User();
         $firstStoredAt = new \DateTimeImmutable('2026-11-22T09:30:00+00:00');
-        $project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
+        $project = (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $project->markSurplusStored($firstStorer, $firstStoredAt);
 
         $refusal = null;
@@ -154,7 +154,7 @@ final class IndustryProjectLifecycleTest extends TestCase
     public function testMarkingTheSurplusStoredOfACompletedProjectKeepsItsCompletionDate(): void
     {
         $completedAt = new \DateTimeImmutable('2026-11-21T14:00:00+00:00');
-        $project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed, $completedAt));
+        $project = (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed, $completedAt));
 
         $project->markSurplusStored(new User(), new \DateTimeImmutable('2026-11-22T09:30:00+00:00'));
 

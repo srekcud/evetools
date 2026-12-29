@@ -43,13 +43,13 @@ final class ProjectResourceMapperProjectTest extends TestCase
         $this->mapper = new ProjectResourceMapper();
 
         $owner = new User();
-        $this->project = ((new IndustryProject())->addItem((new IndustryProjectProduct())->setTypeId(587)->setTypeName('Sabre')->setRuns(1)))->setOwner($owner)->rename('Sabre batch');
+        $this->project = (new IndustryProject($owner))->addProduct((new IndustryProjectProduct())->setTypeId(587)->setTypeName('Sabre')->setRuns(1))->rename('Sabre batch');
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->project, Uuid::v4());
         $this->ownerMembership = (new IndustryProjectParticipant())
             ->setUser($owner)
             ->setRole(ParticipantRole::Owner)
             ->setStatus(ParticipantStatus::Accepted);
-        $this->project->addMember($this->ownerMembership);
+        $this->project->enrol($this->ownerMembership);
     }
 
     #[Group('issue-50')]
@@ -338,7 +338,7 @@ final class ProjectResourceMapperProjectTest extends TestCase
 
     private function addMaterial(int $typeId, ?float $estimatedPrice, int $requiredQuantity, int $fulfilledQuantity = 0): void
     {
-        $this->project->addBomItem(
+        $this->project->addBomLine(
             (new IndustryProjectBomLine())
                 ->setTypeId($typeId)
                 ->setTypeName(sprintf('Material %d', $typeId))
@@ -350,7 +350,7 @@ final class ProjectResourceMapperProjectTest extends TestCase
 
     private function addJobLine(int $typeId, int $requiredQuantity, int $fulfilledQuantity, ?float $estimatedPrice): void
     {
-        $this->project->addBomItem(
+        $this->project->addBomLine(
             (new IndustryProjectBomLine())
                 ->setTypeId($typeId)
                 ->setTypeName(sprintf('Job %d', $typeId))
@@ -370,14 +370,14 @@ final class ProjectResourceMapperProjectTest extends TestCase
             ->setUser(new User())
             ->setRole(ParticipantRole::Member)
             ->setStatus(ParticipantStatus::Accepted);
-        $this->project->addMember($member);
+        $this->project->enrol($member);
 
         return $member;
     }
 
     private function addContribution(IndustryProjectParticipant $member, ContributionType $type, ?float $estimatedValue, ContributionStatus $status): void
     {
-        $this->project->addContribution(
+        $this->project->receiveContribution(
             (new IndustryProjectContribution())
                 ->setMember($member)
                 ->setType($type)

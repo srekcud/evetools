@@ -224,8 +224,8 @@ final class ProjectSellForecastProviderTest extends TestCase
     {
         $this->createSabreBatch();
         $this->stockSabreBatch();
-        $this->sabreBatch->addSale($this->sale(self::HAMMERHEAD_TYPE_ID, 6));
-        $this->sabreBatch->addSale($this->sale(self::SABRE_TYPE_ID, 3));
+        $this->sabreBatch->recordSale($this->sale(self::HAMMERHEAD_TYPE_ID, 6));
+        $this->sabreBatch->recordSale($this->sale(self::SABRE_TYPE_ID, 3));
         $this->security->method('getUser')->willReturn($this->sabreBatchOwner);
         $this->comparison->expects(self::never())->method('compareAt');
 
@@ -291,10 +291,10 @@ final class ProjectSellForecastProviderTest extends TestCase
         if ($withSellStructure) {
             $this->sabreBatch->changeSaleSettings($this->sabreBatch->getSaleSettings()->sellingAt(self::SELL_STRUCTURE_ID, self::SELL_STRUCTURE_NAME));
         }
-        $this->sabreBatch->addBomItem($this->finalJobLine(self::SABRE_TYPE_ID, 'Sabre', 3));
-        $this->sabreBatch->addBomItem($this->finalJobLine(self::HAMMERHEAD_TYPE_ID, 'Hammerhead II', 10));
-        $this->sabreBatch->addBomItem($this->materialLine(self::TRITANIUM_TYPE_ID, 1_000, 400, 5.5));
-        $this->sabreBatch->addSale($this->sale(self::HAMMERHEAD_TYPE_ID, 4));
+        $this->sabreBatch->addBomLine($this->finalJobLine(self::SABRE_TYPE_ID, 'Sabre', 3));
+        $this->sabreBatch->addBomLine($this->finalJobLine(self::HAMMERHEAD_TYPE_ID, 'Hammerhead II', 10));
+        $this->sabreBatch->addBomLine($this->materialLine(self::TRITANIUM_TYPE_ID, 1_000, 400, 5.5));
+        $this->sabreBatch->recordSale($this->sale(self::HAMMERHEAD_TYPE_ID, 4));
     }
 
     private function materialLine(int $typeId, int $requiredQuantity, int $fulfilledQuantity, float $estimatedPrice): IndustryProjectBomLine

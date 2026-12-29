@@ -106,8 +106,8 @@ final class JoinGroupProjectByCodeTest extends IntegrationTestCase
     {
         $project = $this->em->getRepository(IndustryProject::class)->findOneBy(['identity.name' => 'Open published']);
         \assert($project instanceof IndustryProject);
-        $project->addBomItem((new IndustryProjectBomLine())->setTypeId(34)->setTypeName('Tritanium')->setRequiredQuantity(5_000)->setFulfilledQuantity(1_000));
-        $project->addBomItem((new IndustryProjectBomLine())->setTypeId(35)->setTypeName('Pyerite')->setRequiredQuantity(200)->setFulfilledQuantity(200));
+        $project->addBomLine((new IndustryProjectBomLine())->setTypeId(34)->setTypeName('Tritanium')->setRequiredQuantity(5_000)->setFulfilledQuantity(1_000));
+        $project->addBomLine((new IndustryProjectBomLine())->setTypeId(35)->setTypeName('Pyerite')->setRequiredQuantity(200)->setFulfilledQuantity(200));
         $this->em->flush();
         $this->em->clear();
 
@@ -210,17 +210,16 @@ final class JoinGroupProjectByCodeTest extends IntegrationTestCase
 
     private function project(User $owner, string $name, ProjectStatus $status, bool $private, string $code, bool $withProduct = true): IndustryProject
     {
-        $project = (new IndustryProject())
-            ->setOwner($owner)
+        $project = (new IndustryProject($owner))
             ->rename($name)
             ->changeLifecycle(ProjectLifecycle::reaching($status))
-            ->changeUsage(ProjectUsage::reaching($private, false))
-            ->setShortLinkCode($code);
+            ->changeUsage(ProjectUsage::reaching($private, false));
+        (new \ReflectionProperty(IndustryProject::class, 'shortLinkCode'))->setValue($project, $code);
         if ($withProduct) {
-            $project->addItem((new IndustryProjectProduct())->setTypeId(22456)->setTypeName('Sabre')->setMeLevel(10)->setTeLevel(20)->setRuns(5));
+            $project->addProduct((new IndustryProjectProduct())->setTypeId(22456)->setTypeName('Sabre')->setMeLevel(10)->setTeLevel(20)->setRuns(5));
         }
         $this->em->persist($project);
-        $project->addMember((new IndustryProjectParticipant())->setUser($owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted));
+        $project->enrol((new IndustryProjectParticipant())->setUser($owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted));
 
         return $project;
     }

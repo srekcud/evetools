@@ -62,10 +62,9 @@ class UpdateProjectProcessorTest extends TestCase
     {
         $this->owner = $this->createStub(User::class);
 
-        $this->project = (new IndustryProject());
-        $this->project->setOwner($this->owner);
+        $this->project = new IndustryProject($this->owner);
         $this->project->rename('Orca batch');
-        $this->project->setContainerNames(['GI Orca hangar']);
+        $this->project->declareContainers(['GI Orca hangar']);
         $this->project->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 3.6));
         $this->assignId($this->project);
 

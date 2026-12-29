@@ -49,7 +49,7 @@ final class MemberOwnStockSupplyApiTest extends WebTestCase
         $this->supplyBatch = $this->persistProject('Ishtar supply batch');
         $this->supplyBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft))->enrolOwner();
         $this->addMembership($this->supplyBatch, $this->member, ParticipantRole::Member, ParticipantStatus::Accepted);
-        $this->supplyBatch->addItem((new IndustryProjectProduct())
+        $this->supplyBatch->addProduct((new IndustryProjectProduct())
             ->setTypeId(self::ISHTAR_TYPE_ID)
             ->setTypeName('Ishtar')
             ->setMeLevel(4)

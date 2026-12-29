@@ -94,7 +94,7 @@ final class ProjectWorkStationsApiTest extends WebTestCase
         ]);
         $this->soloIshtar = $this->persistProject('Solo Ishtar');
         $this->soloIshtar->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft))->enrolOwner();
-        $this->soloIshtar->addItem((new IndustryProjectProduct())
+        $this->soloIshtar->addProduct((new IndustryProjectProduct())
             ->setTypeId(self::ISHTAR_TYPE_ID)
             ->setTypeName('Ishtar')
             ->setMeLevel(4)
@@ -775,7 +775,7 @@ final class ProjectWorkStationsApiTest extends WebTestCase
         ] as $typeId => [$typeName, $cubicMeters]) {
             $this->em->persist((new InvType())->setTypeId($typeId)->setTypeName($typeName)->setVolume($cubicMeters)->setGroup($group));
         }
-        $this->ishtarBatch->addItem((new IndustryProjectProduct())
+        $this->ishtarBatch->addProduct((new IndustryProjectProduct())
             ->setTypeId(self::ISHTAR_TYPE_ID)
             ->setTypeName('Ishtar')
             ->setMeLevel(4)

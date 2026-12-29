@@ -40,7 +40,7 @@ final class IndustryProjectBomLineRepositoryJobLinesTest extends IntegrationTest
         $this->addJobLine($project, self::SABRE, 'final', 'manufacturing', 5, [[1_140_303, CachedIndustryJob::STATUS_DELIVERED, 5]]);
         $this->addJobLine($project, self::SABRE_BLUEPRINT, 'blueprint', 'copy', 1, [[1_140_304, CachedIndustryJob::STATUS_ACTIVE, 1]]);
         $this->addJobLine($project, self::SABRE_BLUEPRINT, 'blueprint', 'invention', 1, [[1_140_305, CachedIndustryJob::STATUS_ACTIVE, 1]]);
-        $project->addBomItem((new IndustryProjectBomLine())->setTypeId(self::TRITANIUM)->setTypeName('Tritanium')->setRequiredQuantity(500)->setIsJob(false));
+        $project->addBomLine((new IndustryProjectBomLine())->setTypeId(self::TRITANIUM)->setTypeName('Tritanium')->setRequiredQuantity(500)->setIsJob(false));
         $otherProject = $this->createProject('Other run');
         $this->addJobLine($otherProject, self::OTHER_PROJECT_REACTION, 'component', 'reaction', 4, [[1_140_306, CachedIndustryJob::STATUS_ACTIVE, 4]]);
         $this->flushAndClear();
@@ -88,7 +88,7 @@ final class IndustryProjectBomLineRepositoryJobLinesTest extends IntegrationTest
 
     private function createProject(string $name): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->createUser())->rename($name);
+        $project = (new IndustryProject($this->createUser()))->rename($name);
         $this->em->persist($project);
 
         return $project;
@@ -104,7 +104,7 @@ final class IndustryProjectBomLineRepositoryJobLinesTest extends IntegrationTest
             ->setJobGroup($jobGroup)
             ->setActivityType($activityType)
             ->setRuns($runs);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
         foreach ($matches as [$esiJobId, $status, $matchRuns]) {
             $line->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId($esiJobId)->setStatus($status)->setRuns($matchRuns));
         }

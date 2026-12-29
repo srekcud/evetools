@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Entity;
 use App\Entity\IndustryProject;
 use App\Entity\ProjectProductionSettings;
 use App\Entity\ProjectSaleSettings;
+use App\Entity\User;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -20,7 +21,7 @@ final class IndustryProjectSettingsChangeTest extends TestCase
 
     public function testANewProjectHoldsUnsetSaleSettingsAndDefaultProductionSettings(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         self::assertNull($project->getSaleSettings()->getBrokerFeePercent());
         self::assertNull($project->getSaleSettings()->getSellStructureId());
@@ -30,7 +31,7 @@ final class IndustryProjectSettingsChangeTest extends TestCase
 
     public function testChangingTheSaleSettingsIsReadBackByTheSaleGettersOfTheProject(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         $project->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 4.5)->sellingAt(self::JITA_STRUCTURE_ID, 'Jita IV'));
 
@@ -44,7 +45,7 @@ final class IndustryProjectSettingsChangeTest extends TestCase
     public function testChangingTheProductionSettingsIsReadBackByTheProductionGettersOfTheProject(): void
     {
         $workStations = ['manufacturing' => ['structureId' => '1042000000001', 'recommendedStructureId' => null]];
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         $project->changeProductionSettings(
             ProjectProductionSettings::defaults()
@@ -70,7 +71,7 @@ final class IndustryProjectSettingsChangeTest extends TestCase
 
     public function testChangingTheSaleSettingsDoesNotTouchTheProductionSettings(): void
     {
-        $project = (new IndustryProject())
+        $project = (new IndustryProject(new User()))
             ->changeProductionSettings(ProjectProductionSettings::defaults()->withBlacklistTypeIds([34]));
 
         $project->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 4.5));
@@ -80,7 +81,7 @@ final class IndustryProjectSettingsChangeTest extends TestCase
 
     public function testChangingTheProductionSettingsDoesNotTouchTheSaleSettings(): void
     {
-        $project = (new IndustryProject())
+        $project = (new IndustryProject(new User()))
             ->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 4.5));
 
         $project->changeProductionSettings(ProjectProductionSettings::defaults()->withBlacklistTypeIds([34]));
@@ -90,7 +91,7 @@ final class IndustryProjectSettingsChangeTest extends TestCase
 
     public function testTheChangeMethodsReturnTheProjectSoThatTheyCanBeChained(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         $returned = $project
             ->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 4.5))
@@ -103,7 +104,7 @@ final class IndustryProjectSettingsChangeTest extends TestCase
 
     public function testPuttingThePreviousProductionSettingsBackRestoresEveryValueOfTheProject(): void
     {
-        $project = (new IndustryProject())->changeProductionSettings(
+        $project = (new IndustryProject(new User()))->changeProductionSettings(
             ProjectProductionSettings::defaults()->withBlacklistGroupIds([334])->withBlacklistTypeIds([34])->withExcludesInvention(true),
         );
         $previous = $project->getProductionSettings();
@@ -121,7 +122,7 @@ final class IndustryProjectSettingsChangeTest extends TestCase
 
     public function testPuttingThePreviousSaleSettingsBackRestoresTheFeesAndTheSellStructure(): void
     {
-        $project = (new IndustryProject())->changeSaleSettings(
+        $project = (new IndustryProject(new User()))->changeSaleSettings(
             ProjectSaleSettings::unset()->withFees(3.0, 4.5)->sellingAt(self::JITA_STRUCTURE_ID, 'Jita IV'),
         );
         $previous = $project->getSaleSettings();
@@ -141,8 +142,8 @@ final class IndustryProjectSettingsChangeTest extends TestCase
 
     public function testTwoProjectsDoNotShareTheirSettings(): void
     {
-        $first = (new IndustryProject())->changeProductionSettings(ProjectProductionSettings::defaults()->withBlacklistTypeIds([34]));
-        $second = new IndustryProject();
+        $first = (new IndustryProject(new User()))->changeProductionSettings(ProjectProductionSettings::defaults()->withBlacklistTypeIds([34]));
+        $second = new IndustryProject(new User());
 
         self::assertSame([34], $first->getBlacklistTypeIds());
         self::assertSame([], $second->getBlacklistTypeIds());

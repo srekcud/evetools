@@ -82,8 +82,7 @@ class ContainerVerificationProviderTest extends TestCase
 
         $this->security->method('getUser')->willReturn($user);
 
-        $project = (new IndustryProject());
-        $project->setOwner($owner);
+        $project = new IndustryProject($owner);
         $this->projectRepository->method('find')->willReturn($project);
         $this->memberRepository->method('findOneBy')->willReturn(null);
 
@@ -101,8 +100,7 @@ class ContainerVerificationProviderTest extends TestCase
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
 
-        $project = (new IndustryProject());
-        $project->setOwner($user);
+        $project = new IndustryProject($user);
         $this->projectRepository->method('find')->willReturn($project);
         $this->containerService->method('verifyContainer')->willReturn([]);
 
@@ -118,8 +116,7 @@ class ContainerVerificationProviderTest extends TestCase
 
         $this->security->method('getUser')->willReturn($user);
 
-        $project = (new IndustryProject());
-        $project->setOwner($owner);
+        $project = new IndustryProject($owner);
         $this->projectRepository->method('find')->willReturn($project);
 
         $member = new IndustryProjectParticipant();
@@ -142,8 +139,7 @@ class ContainerVerificationProviderTest extends TestCase
 
         $this->security->method('getUser')->willReturn($user);
 
-        $project = (new IndustryProject());
-        $project->setOwner($owner);
+        $project = new IndustryProject($owner);
         $this->projectRepository->method('find')->willReturn($project);
 
         $member = new IndustryProjectParticipant();
@@ -170,8 +166,7 @@ class ContainerVerificationProviderTest extends TestCase
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
 
-        $project = (new IndustryProject());
-        $project->setOwner($user);
+        $project = new IndustryProject($user);
         $this->projectRepository->method('find')->willReturn($project);
 
         $resource = new ProjectContainerVerificationResource();

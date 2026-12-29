@@ -51,12 +51,12 @@ final class PendingContributionRevaluerTest extends TestCase
     protected function setUp(): void
     {
         $this->contributor = new User();
-        $project = (new IndustryProject())->setOwner(new User());
+        $project = new IndustryProject(new User());
         $project->enrolOwner();
         $this->member = (new IndustryProjectParticipant())->setUser($this->contributor)->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($this->member);
+        $project->enrol($this->member);
         $this->line = (new IndustryProjectBomLine())->setTypeId(self::TRITANIUM_TYPE_ID)->setTypeName('Tritanium')->setRequiredQuantity(10000)->setIsJob(false);
-        $project->addBomItem($this->line);
+        $project->addBomLine($this->line);
 
         $this->contribution = (new IndustryProjectContribution())
             ->setProject($project)

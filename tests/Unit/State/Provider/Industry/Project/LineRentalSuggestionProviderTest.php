@@ -50,8 +50,7 @@ final class LineRentalSuggestionProviderTest extends TestCase
 
         $this->pulseLaserLine = $this->lineOf($this->sabreBatch, 3057, 'Pulse Laser II');
 
-        $hecateBatch = new IndustryProject();
-        $hecateBatch->setOwner($this->sabreBatchOwner);
+        $hecateBatch = new IndustryProject($this->sabreBatchOwner);
         $hecateBatch->rename('Hecate batch');
         $hecateBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($hecateBatch, Uuid::v4());

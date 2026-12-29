@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Entity;
 
 use App\Entity\IndustryProject;
 use App\Entity\ProjectProductionSettings;
+use App\Entity\User;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -17,14 +18,14 @@ final class IndustryProjectOutsideFavoriteSystemOptionTest extends TestCase
 
     public function testProjectRefusesAStructureOutsideTheFavoriteSystemByDefault(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         $this->assertFalse($project->isAcceptsOutsideFavoriteSystem());
     }
 
     public function testMinimumOutsideSavingDefaultsToFiveHundredThousandIsk(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         $this->assertSame(self::DEFAULT_MINIMUM_OUTSIDE_SAVING_IN_ISK, IndustryProject::DEFAULT_MINIMUM_OUTSIDE_SAVING);
         $this->assertSame(self::DEFAULT_MINIMUM_OUTSIDE_SAVING_IN_ISK, $project->getMinimumOutsideSaving());
@@ -32,7 +33,7 @@ final class IndustryProjectOutsideFavoriteSystemOptionTest extends TestCase
 
     public function testOutsideFavoriteSystemOptionKeepsTheValuesItIsGiven(): void
     {
-        $project = (new IndustryProject())
+        $project = (new IndustryProject(new User()))
             ->changeProductionSettings(
                 ProjectProductionSettings::defaults()
                     ->withAcceptsOutsideFavoriteSystem(true)

@@ -105,7 +105,7 @@ final class OwnContributionProcessorsTest extends TestCase
 
         $this->owner = new User();
         $this->contributorUser = new User();
-        $this->project = (new IndustryProject())->setOwner($this->owner);
+        $this->project = new IndustryProject($this->owner);
         $this->project->enrolOwner();
         $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->assignId($this->project);
@@ -113,7 +113,7 @@ final class OwnContributionProcessorsTest extends TestCase
         $this->contributor = $this->addMember($this->contributorUser, ParticipantRole::Member);
         $this->line = (new IndustryProjectBomLine())->setTypeId(34)->setTypeName('Tritanium')->setRequiredQuantity(1000)->setIsJob(false)->setFulfilledQuantity(0);
         $this->assignId($this->line);
-        $this->project->addBomItem($this->line);
+        $this->project->addBomLine($this->line);
     }
 
     public function testTheContributorEditsTheirPendingContributionAndTheProjectIsNotified(): void
@@ -218,7 +218,7 @@ final class OwnContributionProcessorsTest extends TestCase
     public function testAContributionOfAnotherProjectIsNotFound(): void
     {
         $contribution = $this->pendingContributionOf($this->contributor);
-        $contribution->setProject((new IndustryProject())->setOwner(new User()));
+        $contribution->setProject(new IndustryProject(new User()));
 
         $this->assertBothRefusedFor($this->contributorUser, $contribution, NotFoundHttpException::class);
     }
@@ -318,7 +318,7 @@ final class OwnContributionProcessorsTest extends TestCase
             ->setEstimatedValue(500.0)
             ->setStatus(ContributionStatus::Pending);
         $this->assignId($contribution);
-        $this->project->addContribution($contribution);
+        $this->project->receiveContribution($contribution);
 
         return $contribution;
     }
@@ -327,7 +327,7 @@ final class OwnContributionProcessorsTest extends TestCase
     {
         $member = (new IndustryProjectParticipant())->setUser($user)->setRole($role)->setStatus(ParticipantStatus::Accepted);
         $this->assignId($member);
-        $this->project->addMember($member);
+        $this->project->enrol($member);
 
         return $member;
     }

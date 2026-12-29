@@ -62,12 +62,12 @@ final class ProjectContributionServiceUnclaimedStockTest extends TestCase
         );
 
         $this->owner = new User();
-        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $this->project = (new IndustryProject($this->owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->project->enrolOwner();
         $this->member = (new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted);
-        $this->project->addMember($this->member);
+        $this->project->enrol($this->member);
         $this->line = (new IndustryProjectBomLine())->setTypeId(self::TRITANIUM_TYPE_ID)->setTypeName('Tritanium')->setRequiredQuantity(100)->setIsJob(false)->setLaunchPrice(self::TRITANIUM_LAUNCH_PRICE);
-        $this->project->addBomItem($this->line);
+        $this->project->addBomLine($this->line);
     }
 
     public function testClaimIsValuedAtTheFrozenLaunchPriceWithoutReadingJitaNorTheWallet(): void
@@ -209,7 +209,7 @@ final class ProjectContributionServiceUnclaimedStockTest extends TestCase
             ->setIsJob(true)
             ->setJobGroup('component')
             ->setActivityType('manufacturing');
-        $this->project->addBomItem($component);
+        $this->project->addBomLine($component);
 
         return $component;
     }
@@ -217,7 +217,7 @@ final class ProjectContributionServiceUnclaimedStockTest extends TestCase
     public function testAllocationOnAJobLineIsRefused(): void
     {
         $jobLine = (new IndustryProjectBomLine())->setTypeId(11478)->setTypeName('R.A.M.- Starship Tech')->setRequiredQuantity(100)->setIsJob(true);
-        $this->project->addBomItem($jobLine);
+        $this->project->addBomLine($jobLine);
 
         $this->expectException(\DomainException::class);
 

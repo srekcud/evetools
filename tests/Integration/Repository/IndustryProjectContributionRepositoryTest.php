@@ -380,14 +380,14 @@ final class IndustryProjectContributionRepositoryTest extends IntegrationTestCas
             ->setJobGroup('component')
             ->setActivityType($activityType)
             ->setRuns(1);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }
 
     private function addJobInstallContributionOn(IndustryProjectParticipant $member, IndustryProjectBomLine $line): void
     {
-        $member->getProject()->addContribution(
+        $member->getProject()->receiveContribution(
             (new IndustryProjectContribution())
                 ->setMember($member)
                 ->setBomItem($line)
@@ -400,7 +400,7 @@ final class IndustryProjectContributionRepositoryTest extends IntegrationTestCas
 
     private function createProject(string $name): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->createUser())->rename($name);
+        $project = (new IndustryProject($this->createUser()))->rename($name);
         $this->em->persist($project);
 
         return $project;
@@ -412,7 +412,7 @@ final class IndustryProjectContributionRepositoryTest extends IntegrationTestCas
             ->setUser($role === ParticipantRole::Owner ? $project->getOwner() : $this->createUser())
             ->setRole($role)
             ->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($member);
+        $project->enrol($member);
 
         return $member;
     }
@@ -424,7 +424,7 @@ final class IndustryProjectContributionRepositoryTest extends IntegrationTestCas
             ->setTypeName($typeName)
             ->setRequiredQuantity($requiredQuantity)
             ->setIsJob(false);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }
@@ -438,14 +438,14 @@ final class IndustryProjectContributionRepositoryTest extends IntegrationTestCas
             ->setQuantity($line->getRequiredQuantity())
             ->setEstimatedValue(0.0)
             ->setStatus($status);
-        $member->getProject()->addContribution($contribution);
+        $member->getProject()->receiveContribution($contribution);
 
         return $contribution;
     }
 
     private function addContribution(IndustryProjectParticipant $member, ContributionType $type, ?float $estimatedValue, ContributionStatus $status): void
     {
-        $member->getProject()->addContribution(
+        $member->getProject()->receiveContribution(
             (new IndustryProjectContribution())
                 ->setMember($member)
                 ->setType($type)

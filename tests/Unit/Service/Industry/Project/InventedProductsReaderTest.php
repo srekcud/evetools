@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
+use App\Entity\User;
 use App\Industry\Application\InventionCatalog;
 use App\Industry\Application\InventionRecipe;
 use App\Industry\Domain\Runs;
@@ -31,12 +32,12 @@ final class InventedProductsReaderTest extends TestCase
             self::HAIL_L => new InventionRecipe(898, 197, 0.4, new Runs(4), []),
             default => null,
         });
-        $project = new IndustryProject();
-        $project->addBomItem($this->jobLine(self::ISHTAR, 'Ishtar', 'final', null, 6));
-        $project->addBomItem($this->jobLine(self::ISHTAR, 'Ishtar', 'component', self::HAIL_L, 9));
-        $project->addBomItem($this->jobLine(self::HAIL_L, 'Hail L', 'final', null, 4));
-        $project->addBomItem($this->jobLine(self::HAIL_L, 'Hail L', 'blueprint', null, 3, 'invention'));
-        $project->addBomItem($this->jobLine(self::RIFTER, 'Rifter', 'final', null, 20));
+        $project = new IndustryProject(new User());
+        $project->addBomLine($this->jobLine(self::ISHTAR, 'Ishtar', 'final', null, 6));
+        $project->addBomLine($this->jobLine(self::ISHTAR, 'Ishtar', 'component', self::HAIL_L, 9));
+        $project->addBomLine($this->jobLine(self::HAIL_L, 'Hail L', 'final', null, 4));
+        $project->addBomLine($this->jobLine(self::HAIL_L, 'Hail L', 'blueprint', null, 3, 'invention'));
+        $project->addBomLine($this->jobLine(self::RIFTER, 'Rifter', 'final', null, 20));
 
         $inventedProducts = (new InventedProductsReader($inventionCatalog))->inventedProductsOf($project);
 

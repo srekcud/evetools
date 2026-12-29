@@ -250,7 +250,7 @@ final class TransferLegStateCalculatorTest extends TestCase
 
     private function leg(int $legIndex, TransferCarrierKind $kind, TransferEndpoint $from, TransferEndpoint $to, array $lines): IndustryProjectStationTransfer
     {
-        return new IndustryProjectStationTransfer(new IndustryProject(), new User(), Uuid::v7(), $legIndex, $kind, $from, $to, $lines, new \DateTimeImmutable(self::DECLARED_AT));
+        return new IndustryProjectStationTransfer(new IndustryProject(new User()), new User(), Uuid::v7(), $legIndex, $kind, $from, $to, $lines, new \DateTimeImmutable(self::DECLARED_AT));
     }
 
     private function compute(IndustryProjectStationTransfer $leg, array $readings, ?TransferLegState $previous = null): TransferLegState

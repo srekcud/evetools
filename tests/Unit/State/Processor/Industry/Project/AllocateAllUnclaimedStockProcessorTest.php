@@ -59,7 +59,7 @@ final class AllocateAllUnclaimedStockProcessorTest extends TestCase
         $this->owner = new User();
         $this->memberUser = new User();
         $this->actingUser = $this->owner;
-        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $this->project = (new IndustryProject($this->owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->assignId($this->project);
         $this->project->enrolOwner();
         $this->assignId($this->project->getOwnerParticipant());
@@ -184,7 +184,7 @@ final class AllocateAllUnclaimedStockProcessorTest extends TestCase
     {
         $participant = (new IndustryProjectParticipant())->setUser($user)->setRole($role)->setStatus($status);
         $this->assignId($participant);
-        $this->project->addMember($participant);
+        $this->project->enrol($participant);
 
         return $participant;
     }

@@ -21,7 +21,7 @@ final class IndustryProjectSettingsPersistenceTest extends IntegrationTestCase
     public function testSaleAndProductionSettingsSurviveAPersistAndAReadAfterClearingTheIdentityMap(): void
     {
         $workStations = ['manufacturing' => ['structureId' => '1042000000001', 'recommendedStructureId' => '1042000000002']];
-        $project = (new IndustryProject())->setOwner($this->createUser());
+        $project = new IndustryProject($this->createUser());
         $project
             ->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 4.5)->sellingAt(self::JITA_STRUCTURE_ID, 'Jita IV'))
             ->changeProductionSettings(
@@ -63,7 +63,7 @@ final class IndustryProjectSettingsPersistenceTest extends IntegrationTestCase
 
     public function testAFreshProjectIsReadBackWithTheDefaultSettings(): void
     {
-        $project = (new IndustryProject())->setOwner($this->createUser());
+        $project = new IndustryProject($this->createUser());
         $this->em->persist($project);
         $this->flushAndClear();
 
@@ -78,7 +78,7 @@ final class IndustryProjectSettingsPersistenceTest extends IntegrationTestCase
 
     public function testARowWhoseSaleColumnsAreAllNullIsReadBackAsNonNullSaleSettingsWithNullValues(): void
     {
-        $project = (new IndustryProject())->setOwner($this->createUser());
+        $project = new IndustryProject($this->createUser());
         $project->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 4.5)->sellingAt(self::JITA_STRUCTURE_ID, 'Jita IV'));
         $this->em->persist($project);
         $this->flushAndClear();
@@ -97,7 +97,7 @@ final class IndustryProjectSettingsPersistenceTest extends IntegrationTestCase
 
     public function testARowWithADuplicateTypeBlacklistIsReadBackAsStoredWithoutException(): void
     {
-        $project = (new IndustryProject())->setOwner($this->createUser());
+        $project = new IndustryProject($this->createUser());
         $this->em->persist($project);
         $this->flushAndClear();
         $this->updateRow($project, "blacklist_type_ids = '[34,34]'::json, blacklist_group_ids = '[0,334,334]'::json");
@@ -111,7 +111,7 @@ final class IndustryProjectSettingsPersistenceTest extends IntegrationTestCase
 
     public function testASqlUpdateOfAColumnIsSeenByTheProjectAfterARefreshWithoutException(): void
     {
-        $project = (new IndustryProject())->setOwner($this->createUser());
+        $project = new IndustryProject($this->createUser());
         $project
             ->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 4.5))
             ->changeProductionSettings(ProjectProductionSettings::defaults()->withMinimumOutsideSaving(self::MINIMUM_OUTSIDE_SAVING_IN_ISK)->withBlacklistTypeIds([34]));
@@ -130,7 +130,7 @@ final class IndustryProjectSettingsPersistenceTest extends IntegrationTestCase
 
     public function testAComputingPlanIsReadBackAsTheComputingEnumWithItsPendingRequest(): void
     {
-        $project = (new IndustryProject())->setOwner($this->createUser());
+        $project = new IndustryProject($this->createUser());
         $project->requestPlanComputation('a', ['manufacturing' => 'S1'], [34], [10000002 => 'jita']);
         $this->em->persist($project);
         $this->flushAndClear();
@@ -145,7 +145,7 @@ final class IndustryProjectSettingsPersistenceTest extends IntegrationTestCase
 
     public function testARowStoredAsComputingIsReadBackAsTheComputingEnum(): void
     {
-        $project = (new IndustryProject())->setOwner($this->createUser());
+        $project = new IndustryProject($this->createUser());
         $this->em->persist($project);
         $this->flushAndClear();
         $this->updateRow($project, "plan_status = 'computing', pending_plan = '{\"requestId\":\"r1\",\"workStations\":{},\"blacklistTypeIds\":null,\"markets\":{}}'::json");

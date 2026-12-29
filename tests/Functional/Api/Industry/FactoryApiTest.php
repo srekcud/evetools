@@ -118,7 +118,7 @@ final class FactoryApiTest extends WebTestCase
                 ->setStationId(self::RAITARU_STRUCTURE_ID),
         );
         $rifterBatch = $this->projectOf($this->pilot, 'Rifter batch', ProjectStatus::InProgress);
-        $rifterBatch->addBomItem(
+        $rifterBatch->addBomLine(
             (new IndustryProjectBomLine())
                 ->setTypeId(587)
                 ->setTypeName('Rifter')
@@ -237,8 +237,8 @@ final class FactoryApiTest extends WebTestCase
 
     private function projectOf(User $owner, string $name, ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
-        $project->addMember((new IndustryProjectParticipant())->setUser($owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted));
+        $project = (new IndustryProject($owner))->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project->enrol((new IndustryProjectParticipant())->setUser($owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted));
         $this->em->persist($project);
 
         return $project;
@@ -247,14 +247,14 @@ final class FactoryApiTest extends WebTestCase
     private function materialLine(IndustryProject $project, int $typeId, string $typeName, int $requiredQuantity): IndustryProjectBomLine
     {
         $line = (new IndustryProjectBomLine())->setTypeId($typeId)->setTypeName($typeName)->setRequiredQuantity($requiredQuantity)->setIsJob(false);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }
 
     private function contribute(IndustryProject $project, IndustryProjectBomLine $line, int $quantity, ContributionStatus $status): void
     {
-        $project->addContribution(
+        $project->receiveContribution(
             (new IndustryProjectContribution())
                 ->setMember($project->getMembers()->first())
                 ->setBomItem($line)

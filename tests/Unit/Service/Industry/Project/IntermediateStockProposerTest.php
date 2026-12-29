@@ -67,7 +67,7 @@ final class IntermediateStockProposerTest extends TestCase
     {
         $this->owner = new User();
         $this->member = new User();
-        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
+        $this->project = (new IndustryProject($this->owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->containerStock = new ProjectContainerStock('no_container_name');
 
         $assetRepository = $this->createStub(CachedAssetRepository::class);
@@ -112,7 +112,7 @@ final class IntermediateStockProposerTest extends TestCase
     public function testPersonalAndContainerStockAddUp(): void
     {
         $fernite = $this->component(self::FERNITE_ALLOY, 'Fernite Alloy', 100);
-        $this->project->setContainerNames([self::CONTAINER_NAME]);
+        $this->project->declareContainers([self::CONTAINER_NAME]);
         $this->personalQuantities = [self::FERNITE_ALLOY => 30];
         $this->containerStock = new ProjectContainerStock(null, [self::FERNITE_ALLOY => 50]);
 
@@ -125,7 +125,7 @@ final class IntermediateStockProposerTest extends TestCase
     public function testProposedQuantityIsCappedByTheRemainingQuantityOfTheLine(): void
     {
         $ceramic = $this->component(self::CERAMIC_POWDER, 'Ceramic Powder', 120, 20);
-        $this->project->setContainerNames([self::CONTAINER_NAME]);
+        $this->project->declareContainers([self::CONTAINER_NAME]);
         $this->personalQuantities = [self::CERAMIC_POWDER => 90];
         $this->containerStock = new ProjectContainerStock(null, [self::CERAMIC_POWDER => 60]);
 
@@ -169,8 +169,8 @@ final class IntermediateStockProposerTest extends TestCase
 
     public function testFinalProductAndBlueprintLinesAreNeverListed(): void
     {
-        $this->project->addBomItem($this->jobLine(self::FINAL_PRODUCT, 'Fernite Carbide', 'final', null, 10));
-        $this->project->addBomItem($this->jobLine(self::FERNITE_ALLOY, 'Fernite Alloy Blueprint', 'blueprint', self::FINAL_PRODUCT, 2, 'copy'));
+        $this->project->addBomLine($this->jobLine(self::FINAL_PRODUCT, 'Fernite Carbide', 'final', null, 10));
+        $this->project->addBomLine($this->jobLine(self::FERNITE_ALLOY, 'Fernite Alloy Blueprint', 'blueprint', self::FINAL_PRODUCT, 2, 'copy'));
         $witness = $this->component(self::CERAMIC_POWDER, 'Ceramic Powder', 40);
         $this->personalQuantities = [self::FINAL_PRODUCT => 8, self::FERNITE_ALLOY => 5, self::CERAMIC_POWDER => 25];
 
@@ -201,7 +201,7 @@ final class IntermediateStockProposerTest extends TestCase
     public function testNamedContainerThatCannotBeFoundMakesTheProposalUnknownWithoutLines(): void
     {
         $this->component(self::HYDROGEN_FUEL_BLOCK, 'Hydrogen Fuel Block', 100);
-        $this->project->setContainerNames([self::CONTAINER_NAME]);
+        $this->project->declareContainers([self::CONTAINER_NAME]);
         $this->personalQuantities = [self::HYDROGEN_FUEL_BLOCK => 30];
         $this->containerStock = new ProjectContainerStock('container_not_found');
 
@@ -226,7 +226,7 @@ final class IntermediateStockProposerTest extends TestCase
     {
         $photonic = $this->component(self::PHOTONIC_METAMATERIALS, 'Photonic Metamaterials', 300_000);
         $this->addAcceptedMember();
-        $this->project->setContainerNames([self::CONTAINER_NAME]);
+        $this->project->declareContainers([self::CONTAINER_NAME]);
         $this->memberPersonalQuantities = [self::PHOTONIC_METAMATERIALS => 90_000];
         $this->containerStock = new ProjectContainerStock(null, [self::PHOTONIC_METAMATERIALS => 40_000]);
 
@@ -302,7 +302,7 @@ final class IntermediateStockProposerTest extends TestCase
 
     public function testParentsComeBeforeTheirChildrenThenLinesAreSortedByTypeName(): void
     {
-        $this->project->addBomItem($this->jobLine(self::FINAL_PRODUCT, 'Fernite Carbide', 'final', null, 10));
+        $this->project->addBomLine($this->jobLine(self::FINAL_PRODUCT, 'Fernite Carbide', 'final', null, 10));
         $robotics = $this->component(self::ROBOTICS, 'Robotics', 20, parentTypeId: self::FINAL_PRODUCT);
         $this->component(self::NITROGEN_FUEL_BLOCK, 'Nitrogen Fuel Block', 30, parentTypeId: self::ROBOTICS);
         $this->component(self::CERAMIC_POWDER, 'Ceramic Powder', 40, parentTypeId: self::ROBOTICS);
@@ -362,7 +362,7 @@ final class IntermediateStockProposerTest extends TestCase
 
     private function addAcceptedMember(): void
     {
-        $this->project->addMember(
+        $this->project->enrol(
             (new IndustryProjectParticipant())->setUser($this->member)->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted),
         );
     }
@@ -372,7 +372,7 @@ final class IntermediateStockProposerTest extends TestCase
         $line = $this->jobLine($typeId, $typeName, 'component', $parentTypeId, 10)
             ->setRequiredQuantity($requiredQuantity)
             ->setFulfilledQuantity($fulfilledQuantity);
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $line;
     }

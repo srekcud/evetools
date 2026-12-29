@@ -47,15 +47,15 @@ final class UnclaimedStockBulkAllocatorTest extends TestCase
     protected function setUp(): void
     {
         $this->owner = new User();
-        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $this->project = (new IndustryProject($this->owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->ownerParticipant = (new IndustryProjectParticipant())->setUser($this->owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted);
         $this->member = (new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted);
-        $this->project->addMember($this->ownerParticipant);
-        $this->project->addMember($this->member);
+        $this->project->enrol($this->ownerParticipant);
+        $this->project->enrol($this->member);
         $this->tritanium = (new IndustryProjectBomLine())->setTypeId(self::TRITANIUM_TYPE_ID)->setTypeName('Tritanium')->setRequiredQuantity(100)->setIsJob(false)->setLaunchPrice(5.0);
         $this->pyerite = (new IndustryProjectBomLine())->setTypeId(self::PYERITE_TYPE_ID)->setTypeName('Pyerite')->setRequiredQuantity(40)->setIsJob(false)->setLaunchPrice(null);
-        $this->project->addBomItem($this->tritanium);
-        $this->project->addBomItem($this->pyerite);
+        $this->project->addBomLine($this->tritanium);
+        $this->project->addBomLine($this->pyerite);
 
         $this->unclaimedLines = $this->createStub(UnclaimedStockLines::class);
         $this->unclaimedLines->method('of')->willReturn([

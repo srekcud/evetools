@@ -63,7 +63,7 @@ final class ProjectInventionDecryptorApiTest extends WebTestCase
         );
         $this->soloIshtar = $this->persistProject('Solo Ishtar');
         $this->soloIshtar->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft))->enrolOwner();
-        $this->soloIshtar->addItem((new IndustryProjectProduct())
+        $this->soloIshtar->addProduct((new IndustryProjectProduct())
             ->setTypeId(self::ISHTAR_TYPE_ID)
             ->setTypeName('Ishtar')
             ->setMeLevel(4)

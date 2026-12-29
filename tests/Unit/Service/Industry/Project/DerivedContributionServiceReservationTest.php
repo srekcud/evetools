@@ -59,19 +59,19 @@ final class DerivedContributionServiceReservationTest extends TestCase
         $this->installerUser = new User();
         $this->installerUser->addCharacter((new Character())->setEveCharacterId(2_202_000_002)->setName(self::INSTALLER_CHARACTER_NAME));
 
-        $this->project = (new IndustryProject())->setOwner($this->owner);
+        $this->project = new IndustryProject($this->owner);
         $this->project->enrolOwner();
         $this->ownerParticipant = $this->project->getMembers()->first();
         $this->installerParticipant = (new IndustryProjectParticipant())
             ->setUser($this->installerUser)
             ->setRole(ParticipantRole::Member)
             ->setStatus(ParticipantStatus::Accepted);
-        $this->project->addMember($this->installerParticipant);
+        $this->project->enrol($this->installerParticipant);
 
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->entityManager->method('persist')->willReturnCallback(function (object $entity): void {
             if ($entity instanceof IndustryProjectContribution) {
-                $this->project->addContribution($entity);
+                $this->project->receiveContribution($entity);
             }
         });
         $this->entityManager->method('remove')->willReturnCallback(function (object $entity): void {
@@ -262,7 +262,7 @@ final class DerivedContributionServiceReservationTest extends TestCase
             ->setTypeName('Tritanium')
             ->setRequiredQuantity(1_000)
             ->setIsJob(false);
-        $this->project->addBomItem($tritaniumLine);
+        $this->project->addBomLine($tritaniumLine);
         $this->reserve($tritaniumLine, $this->ownerParticipant, 800);
         $tritaniumLine->addPurchase(
             (new IndustryProjectPurchase())
@@ -374,7 +374,7 @@ final class DerivedContributionServiceReservationTest extends TestCase
             ->setJobGroup('final')
             ->setActivityType($activityType)
             ->setRuns($runs);
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $line;
     }

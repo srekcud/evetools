@@ -62,7 +62,7 @@ final class T2BlueprintCopyProposerTest extends TestCase
         $character = (new Character())->setEveCharacterId(2_112_804_001)->setName('Aria Solberg')->setCorporationId(self::OWNER_CORPORATION_ID);
         $this->owner = (new User())->addCharacter($character);
         $this->owner->setMainCharacter($character);
-        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
+        $this->project = (new IndustryProject($this->owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->containerStock = new ProjectContainerStock('no_container_name');
 
         $blueprintRepository = $this->createStub(OwnedBlueprintRepository::class);
@@ -96,8 +96,8 @@ final class T2BlueprintCopyProposerTest extends TestCase
     public function testPersonalCopiesAndContainerCopiesAddUpToTheAvailableRunsAndTheProposalIsTheManufacturingRunsAtMost(): void
     {
         $this->manufacturing(self::ISHTAR, 'Ishtar', 15);
-        $this->project->addBomItem($this->jobLine(self::ISHTAR, 'Ishtar', 'blueprint', null, 10, 'invention'));
-        $this->project->setContainerNames([self::CONTAINER_NAME]);
+        $this->project->addBomLine($this->jobLine(self::ISHTAR, 'Ishtar', 'blueprint', null, 10, 'invention'));
+        $this->project->declareContainers([self::CONTAINER_NAME]);
         $this->personalBlueprints = [$this->personalCopy(self::ISHTAR_BLUEPRINT, 4), $this->personalCopy(self::ISHTAR_BLUEPRINT, 6)];
         $inContainer = $this->corporationCopy(self::ISHTAR_BLUEPRINT, 3);
         $this->containerStock = new ProjectContainerStock(null, [], [$inContainer->getItemId()]);
@@ -140,7 +140,7 @@ final class T2BlueprintCopyProposerTest extends TestCase
     public function testCorporationCopyOutsideTheContainerOfTheProjectIsNotCounted(): void
     {
         $this->manufacturing(self::ISHTAR, 'Ishtar', 15);
-        $this->project->setContainerNames([self::CONTAINER_NAME]);
+        $this->project->declareContainers([self::CONTAINER_NAME]);
         $this->personalBlueprints = [$this->personalCopy(self::ISHTAR_BLUEPRINT, 2)];
         $inContainer = $this->corporationCopy(self::ISHTAR_BLUEPRINT, 3);
         $this->corporationCopy(self::ISHTAR_BLUEPRINT, 9);
@@ -152,7 +152,7 @@ final class T2BlueprintCopyProposerTest extends TestCase
     public function testContainerWithoutAnyCopyGivesZeroContainerRunsAndTheProposalIsNotUnknown(): void
     {
         $this->manufacturing(self::ISHTAR, 'Ishtar', 15);
-        $this->project->setContainerNames([self::CONTAINER_NAME]);
+        $this->project->declareContainers([self::CONTAINER_NAME]);
         $this->personalBlueprints = [$this->personalCopy(self::ISHTAR_BLUEPRINT, 5)];
         $this->corporationCopy(self::ISHTAR_BLUEPRINT, 9);
         $this->containerStock = new ProjectContainerStock(null, [], []);
@@ -229,7 +229,7 @@ final class T2BlueprintCopyProposerTest extends TestCase
     public function testBlueprintsNeverSyncedComeBeforeTheReasonOfTheContainer(): void
     {
         $this->manufacturing(self::ISHTAR, 'Ishtar', 15);
-        $this->project->setContainerNames([self::CONTAINER_NAME]);
+        $this->project->declareContainers([self::CONTAINER_NAME]);
         $this->containerStock = new ProjectContainerStock('container_not_found');
 
         $proposal = $this->proposalOf();
@@ -240,7 +240,7 @@ final class T2BlueprintCopyProposerTest extends TestCase
     public function testNamedContainerThatCannotBeFoundMakesTheProposalUnknownWithoutLines(): void
     {
         $this->manufacturing(self::ISHTAR, 'Ishtar', 15);
-        $this->project->setContainerNames([self::CONTAINER_NAME]);
+        $this->project->declareContainers([self::CONTAINER_NAME]);
         $this->personalBlueprints = [$this->personalCopy(self::ISHTAR_BLUEPRINT, 8)];
         $this->containerStock = new ProjectContainerStock('container_not_found');
 
@@ -263,7 +263,7 @@ final class T2BlueprintCopyProposerTest extends TestCase
     {
         $this->manufacturing(self::ISHTAR, 'Ishtar', 15);
         $this->personalBlueprints = [$this->personalCopy(self::ISHTAR_BLUEPRINT, 8)];
-        $this->project->addMember(
+        $this->project->enrol(
             (new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted),
         );
 
@@ -300,7 +300,7 @@ final class T2BlueprintCopyProposerTest extends TestCase
     {
         $this->manufacturing(self::ISHTAR, 'Ishtar', 15);
         $this->project->changeProductionSettings($this->project->getProductionSettings()->withExcludesInvention(true));
-        $this->project->addMember(
+        $this->project->enrol(
             (new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted),
         );
 
@@ -316,7 +316,7 @@ final class T2BlueprintCopyProposerTest extends TestCase
 
     private function manufacturing(int $typeId, string $typeName, int $runs): void
     {
-        $this->project->addBomItem($this->jobLine($typeId, $typeName, 'final', null, $runs));
+        $this->project->addBomLine($this->jobLine($typeId, $typeName, 'final', null, $runs));
     }
 
     private function personalCopy(int $blueprintTypeId, int $runs): OwnedBlueprint

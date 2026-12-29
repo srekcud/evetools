@@ -31,7 +31,7 @@ final class ProjectResourceMapperPendingContributionTest extends TestCase
     protected function setUp(): void
     {
         $this->mapper = new ProjectResourceMapper();
-        $this->project = (new IndustryProject())->setOwner(new User())->rename('Sabre batch');
+        $this->project = (new IndustryProject(new User()))->rename('Sabre batch');
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->project, Uuid::v4());
         $this->ownerMembership = $this->membership(ParticipantRole::Owner, ParticipantStatus::Accepted);
         $this->adminMembership = $this->membership(ParticipantRole::Admin, ParticipantStatus::Accepted);
@@ -57,11 +57,11 @@ final class ProjectResourceMapperPendingContributionTest extends TestCase
     public function testOwnerWhoSubmittedThePendingContributionsWhileAnotherAdminCouldReviewSeesNoneToReview(): void
     {
         $owner = new User();
-        $project = (new IndustryProject())->setOwner($owner);
+        $project = new IndustryProject($owner);
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::v4());
         $ownerMembership = (new IndustryProjectParticipant())->setUser($owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($ownerMembership);
-        $project->addMember((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Admin)->setStatus(ParticipantStatus::Accepted));
+        $project->enrol($ownerMembership);
+        $project->enrol((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Admin)->setStatus(ParticipantStatus::Accepted));
         $this->contribute($project, $ownerMembership);
         $this->contribute($project, $ownerMembership);
 
@@ -72,10 +72,10 @@ final class ProjectResourceMapperPendingContributionTest extends TestCase
     public function testSoleReviewingOwnerSeesHisOwnPendingContributionsToReview(): void
     {
         $owner = new User();
-        $project = (new IndustryProject())->setOwner($owner);
+        $project = new IndustryProject($owner);
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::v4());
         $ownerMembership = (new IndustryProjectParticipant())->setUser($owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($ownerMembership);
+        $project->enrol($ownerMembership);
         $this->contribute($project, $ownerMembership);
 
         self::assertSame(1, $this->mapper->projectToResource($project, $ownerMembership)->pendingContributionCount);
@@ -83,10 +83,10 @@ final class ProjectResourceMapperPendingContributionTest extends TestCase
 
     public function testOwnerOfAProjectWithoutPendingContributionSeesZero(): void
     {
-        $project = (new IndustryProject())->setOwner(new User());
+        $project = new IndustryProject(new User());
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::v4());
         $ownerMembership = (new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($ownerMembership);
+        $project->enrol($ownerMembership);
 
         self::assertSame(0, $this->mapper->projectToResource($project, $ownerMembership)->pendingContributionCount);
     }
@@ -130,10 +130,10 @@ final class ProjectResourceMapperPendingContributionTest extends TestCase
     #[Group('issue-1008')]
     public function testContributionsCountIsZeroForAProjectWithoutContribution(): void
     {
-        $project = (new IndustryProject())->setOwner(new User());
+        $project = new IndustryProject(new User());
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::v4());
         $ownerMembership = (new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($ownerMembership);
+        $project->enrol($ownerMembership);
 
         self::assertSame(0, $this->mapper->projectToResource($project, $ownerMembership)->contributionsCount);
     }
@@ -149,14 +149,14 @@ final class ProjectResourceMapperPendingContributionTest extends TestCase
     private function membership(ParticipantRole $role, ParticipantStatus $status): IndustryProjectParticipant
     {
         $membership = (new IndustryProjectParticipant())->setUser(new User())->setRole($role)->setStatus($status);
-        $this->project->addMember($membership);
+        $this->project->enrol($membership);
 
         return $membership;
     }
 
     private function contribute(IndustryProject $project, IndustryProjectParticipant $member): void
     {
-        $project->addContribution(
+        $project->receiveContribution(
             (new IndustryProjectContribution())
                 ->setMember($member)
                 ->setType(ContributionType::Material)
@@ -168,7 +168,7 @@ final class ProjectResourceMapperPendingContributionTest extends TestCase
 
     private function addContribution(IndustryProjectParticipant $member, ContributionStatus $status): void
     {
-        $this->project->addContribution(
+        $this->project->receiveContribution(
             (new IndustryProjectContribution())
                 ->setMember($member)
                 ->setType(ContributionType::Material)

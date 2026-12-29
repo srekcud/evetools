@@ -43,7 +43,7 @@ final class ProjectInventionInventorChoiceTest extends TestCase
 
     public function testApplyingACharacterOfTheActorStoresItAndRebuildsTheBomOfADraft(): void
     {
-        $project = (new IndustryProject())->setOwner($this->actor);
+        $project = new IndustryProject($this->actor);
         $this->projectService->expects(self::once())->method('buildBom')->with($project, $this->actor, false);
 
         $this->choice()->change($project, $this->actor, self::INVENTOR_ID);
@@ -54,7 +54,7 @@ final class ProjectInventionInventorChoiceTest extends TestCase
     #[DataProvider('statusesOfAProjectInProgressProvider')]
     public function testBomOfAProjectThatHasLeftTheDraftRefusesToDropWorkedLines(ProjectStatus $status): void
     {
-        $project = (new IndustryProject())->setOwner($this->actor)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = (new IndustryProject($this->actor))->changeLifecycle(ProjectLifecycle::reaching($status));
         $this->projectService->expects(self::once())->method('buildBom')->with($project, $this->actor, true);
 
         $this->choice()->change($project, $this->actor, self::INVENTOR_ID);
@@ -70,7 +70,7 @@ final class ProjectInventionInventorChoiceTest extends TestCase
 
     public function testEmptyIdRemovesTheInventorAndRebuildsTheBom(): void
     {
-        $project = (new IndustryProject())->setOwner($this->actor)->setInventionInventor($this->inventor);
+        $project = (new IndustryProject($this->actor))->chooseInventionInventor($this->inventor);
         $this->projectService->expects(self::once())->method('buildBom');
 
         $this->choice()->change($project, $this->actor, '');
@@ -80,18 +80,18 @@ final class ProjectInventionInventorChoiceTest extends TestCase
 
     public function testSameInventorAndRemovalOfAMissingInventorSkipTheBom(): void
     {
-        $project = (new IndustryProject())->setOwner($this->actor)->setInventionInventor($this->inventor);
+        $project = (new IndustryProject($this->actor))->chooseInventionInventor($this->inventor);
         $this->projectService->expects(self::never())->method('buildBom');
 
         $this->choice()->change($project, $this->actor, self::INVENTOR_ID);
-        $this->choice()->change((new IndustryProject())->setOwner($this->actor), $this->actor, '');
+        $this->choice()->change(new IndustryProject($this->actor), $this->actor, '');
 
         self::assertSame($this->inventor, $project->getInventionInventor());
     }
 
     public function testCharacterOfAnotherUserIsRefusedAndNothingIsChanged(): void
     {
-        $project = (new IndustryProject())->setOwner($this->actor)->setInventionInventor($this->inventor);
+        $project = (new IndustryProject($this->actor))->chooseInventionInventor($this->inventor);
         $this->projectService->expects(self::never())->method('buildBom');
 
         try {
@@ -104,7 +104,7 @@ final class ProjectInventionInventorChoiceTest extends TestCase
 
     public function testIdThatIsNotAUuidIsRefused(): void
     {
-        $project = (new IndustryProject())->setOwner($this->actor);
+        $project = new IndustryProject($this->actor);
         $this->projectService->expects(self::never())->method('buildBom');
 
         $this->expectException(\InvalidArgumentException::class);
@@ -114,7 +114,7 @@ final class ProjectInventionInventorChoiceTest extends TestCase
 
     public function testBomThatRefusesTheChangeRestoresThePreviousInventorAndRaisesItsMessage(): void
     {
-        $project = (new IndustryProject())->setOwner($this->actor)->setInventionInventor($this->inventor);
+        $project = (new IndustryProject($this->actor))->chooseInventionInventor($this->inventor);
         $this->projectService->method('buildBom')->willThrowException(new \RuntimeException('A worked line would disappear.'));
 
         try {

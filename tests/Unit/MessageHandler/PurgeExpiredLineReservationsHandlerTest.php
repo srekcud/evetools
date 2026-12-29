@@ -212,13 +212,13 @@ final class PurgeExpiredLineReservationsHandlerTest extends TestCase
     {
         $owner = $this->userWithMainCharacter($ownerFirstName.' Owner');
 
-        return (new IndustryProject())->setOwner($owner);
+        return new IndustryProject($owner);
     }
 
     private function lineOf(IndustryProject $project, int $typeId, string $typeName): IndustryProjectBomLine
     {
         $line = (new IndustryProjectBomLine())->setTypeId($typeId)->setTypeName($typeName)->setRequiredQuantity(10);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }
@@ -229,7 +229,7 @@ final class PurgeExpiredLineReservationsHandlerTest extends TestCase
             ->setUser($this->userWithMainCharacter($characterName))
             ->setRole(ParticipantRole::Member)
             ->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($participant);
+        $project->enrol($participant);
 
         return $participant;
     }

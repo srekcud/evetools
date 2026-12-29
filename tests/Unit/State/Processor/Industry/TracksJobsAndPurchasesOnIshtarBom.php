@@ -81,7 +81,7 @@ trait TracksJobsAndPurchasesOnIshtarBom
 
     private function projectOfTheOwner(string $name): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->owner)->rename($name);
+        $project = (new IndustryProject($this->owner))->rename($name);
         (new \ReflectionProperty(IndustryProject::class, 'createdAt'))->setValue($project, new \DateTimeImmutable('2026-11-01T10:00:00+00:00'));
 
         return $project;
@@ -90,7 +90,7 @@ trait TracksJobsAndPurchasesOnIshtarBom
     private function participate(IndustryProject $project, User $user, ParticipantRole $role): void
     {
         $participant = (new IndustryProjectParticipant())->setUser($user)->setRole($role)->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($participant);
+        $project->enrol($participant);
         $this->participants[] = $participant;
     }
 
@@ -104,7 +104,7 @@ trait TracksJobsAndPurchasesOnIshtarBom
             ->setJobGroup($jobGroup)
             ->setActivityType('manufacturing')
             ->setRuns($runs);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }
@@ -117,7 +117,7 @@ trait TracksJobsAndPurchasesOnIshtarBom
             ->setRequiredQuantity($quantity)
             ->setEstimatedPrice(4.25)
             ->setIsJob(false);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }

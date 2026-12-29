@@ -75,8 +75,7 @@ class ProjectContributionServiceTest extends TestCase
             $this->createStub(ContributorPaidPurchaseReader::class),
         );
 
-        $this->project = new IndustryProject();
-        $this->project->setOwner($this->createMock(User::class));
+        $this->project = new IndustryProject($this->createMock(User::class));
 
         $this->member = $this->memberOfTheProject();
 
@@ -779,7 +778,7 @@ class ProjectContributionServiceTest extends TestCase
             ->setQuantity($quantity)
             ->setStatus($status)
             ->setIsAutoDetected($isAutoDetected);
-        $this->project->addContribution($contribution);
+        $this->project->receiveContribution($contribution);
 
         return $contribution;
     }

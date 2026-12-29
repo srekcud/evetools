@@ -120,7 +120,7 @@ final class IndustryProjectJobMatchRepositoryTest extends IntegrationTestCase
 
     private function createProject(string $name, User $owner): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->rename($name);
+        $project = (new IndustryProject($owner))->rename($name);
         $this->em->persist($project);
 
         return $project;
@@ -128,7 +128,7 @@ final class IndustryProjectJobMatchRepositoryTest extends IntegrationTestCase
 
     private function enrol(IndustryProject $project, User $user, ParticipantStatus $status): void
     {
-        $project->addMember(
+        $project->enrol(
             (new IndustryProjectParticipant())->setUser($user)->setRole(ParticipantRole::Member)->setStatus($status),
         );
     }
@@ -140,7 +140,7 @@ final class IndustryProjectJobMatchRepositoryTest extends IntegrationTestCase
             ->setTypeName('Rifter')
             ->setRequiredQuantity(3)
             ->setIsJob(true);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
         $line->addJobMatch(
             (new IndustryProjectJobMatch())
                 ->setEsiJobId($esiJobId)

@@ -206,7 +206,7 @@ final class ProjectMineralPlanApiTest extends WebTestCase
 
     public function testChoiceStoredOnTheProjectIsReadBackWhileTheOreMixPlanStaysAvailable(): void
     {
-        $this->ishtarBatch->setMineralPlan(MineralPlan::OreMix);
+        $this->ishtarBatch->chooseMineralPlan(MineralPlan::OreMix);
         $this->em->flush();
 
         $body = $this->readPlanAs($this->member);

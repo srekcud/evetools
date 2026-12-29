@@ -168,7 +168,7 @@ class ProjectProviderTest extends TestCase
 
     private function addSabreBatchContribution(IndustryProjectParticipant $member, ContributionType $type, float $estimatedValue, ContributionStatus $status): void
     {
-        $this->sabreBatch->addContribution(
+        $this->sabreBatch->receiveContribution(
             (new IndustryProjectContribution())
                 ->setMember($member)
                 ->setType($type)
@@ -180,7 +180,7 @@ class ProjectProviderTest extends TestCase
 
     private function addSabreBatchMaterial(int $typeId, float $estimatedPrice, int $requiredQuantity, int $fulfilledQuantity): void
     {
-        $this->sabreBatch->addBomItem(
+        $this->sabreBatch->addBomLine(
             (new IndustryProjectBomLine())
                 ->setTypeId($typeId)
                 ->setTypeName(sprintf('Material %d', $typeId))

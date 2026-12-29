@@ -49,8 +49,7 @@ final class ProjectTemplateApiTest extends WebTestCase
         $this->bob = $this->persistPilot('Bob Lenoir', self::ALICE_CORPORATION_ID);
         $this->carol = $this->persistPilot('Carol Dumas', self::CAROL_CORPORATION_ID);
 
-        $this->hammerheadBatch = (new IndustryProject())
-            ->setOwner($this->alice)
+        $this->hammerheadBatch = (new IndustryProject($this->alice))
             ->rename('Hammerhead batch')
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress))
             ->changeProductionSettings(ProjectProductionSettings::defaults()
@@ -59,8 +58,8 @@ final class ProjectTemplateApiTest extends WebTestCase
                 ->withAcceptsOutsideFavoriteSystem(true)
                 ->withMinimumOutsideSaving(5_000_000.0));
         $this->hammerheadBatch->enrolOwner();
-        $this->hammerheadBatch->addItem($this->product(self::HAMMERHEAD_II_TYPE_ID, 'Hammerhead II', 10, 20, 50, 0));
-        $this->hammerheadBatch->addItem($this->product(self::WARRIOR_II_TYPE_ID, 'Warrior II', 5, 10, 20, 1));
+        $this->hammerheadBatch->addProduct($this->product(self::HAMMERHEAD_II_TYPE_ID, 'Hammerhead II', 10, 20, 50, 0));
+        $this->hammerheadBatch->addProduct($this->product(self::WARRIOR_II_TYPE_ID, 'Warrior II', 5, 10, 20, 1));
         $this->em->persist($this->hammerheadBatch);
 
         $this->sharedTemplate = $this->persistTemplate($this->alice, 'Hammerhead line', true);

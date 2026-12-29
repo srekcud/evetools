@@ -260,17 +260,17 @@ final class ProjectCockpitProviderTest extends TestCase
 
     private function stockSabreBatch(): void
     {
-        $this->sabreBatch->addItem((new IndustryProjectProduct())->setTypeId(self::SABRE_TYPE_ID)->setTypeName('Sabre')->setRuns(self::SABRE_RUNS));
+        $this->sabreBatch->addProduct((new IndustryProjectProduct())->setTypeId(self::SABRE_TYPE_ID)->setTypeName('Sabre')->setRuns(self::SABRE_RUNS));
 
-        $this->sabreBatch->addBomItem($this->bomLine(self::TRITANIUM_TYPE_ID, 'Tritanium', 40_000, 40_000, false, null, null));
-        $this->sabreBatch->addBomItem($this->bomLine(self::ISOGEN_TYPE_ID, 'Isogen', 2_600, 2_650, false, null, null));
-        $this->sabreBatch->addBomItem($this->bomLine(self::SABRE_BLUEPRINT_TYPE_ID, 'Sabre Blueprint', self::SABRE_RUNS, self::SABRE_RUNS, true, 'blueprint', self::SABRE_RUNS));
+        $this->sabreBatch->addBomLine($this->bomLine(self::TRITANIUM_TYPE_ID, 'Tritanium', 40_000, 40_000, false, null, null));
+        $this->sabreBatch->addBomLine($this->bomLine(self::ISOGEN_TYPE_ID, 'Isogen', 2_600, 2_650, false, null, null));
+        $this->sabreBatch->addBomLine($this->bomLine(self::SABRE_BLUEPRINT_TYPE_ID, 'Sabre Blueprint', self::SABRE_RUNS, self::SABRE_RUNS, true, 'blueprint', self::SABRE_RUNS));
         $this->sabreJobLine = $this->bomLine(self::SABRE_TYPE_ID, 'Sabre', self::SABRE_RUNS, 0, true, 'final', self::SABRE_RUNS);
         $this->sabreJobLine->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(612_336_001)->setRuns(2)->setStatus('active'));
-        $this->sabreBatch->addBomItem($this->sabreJobLine);
+        $this->sabreBatch->addBomLine($this->sabreJobLine);
 
-        $this->sabreBatch->addSale((new IndustryProjectSale())->setTypeId(self::SABRE_TYPE_ID)->setTypeName('Sabre')->setQuantity(1)->setUnitPrice(62_000_000.0));
-        $this->sabreBatch->addSale((new IndustryProjectSale())->setTypeId(self::ISOGEN_TYPE_ID)->setTypeName('Isogen')->setQuantity(50)->setUnitPrice(60.0));
+        $this->sabreBatch->recordSale((new IndustryProjectSale())->setTypeId(self::SABRE_TYPE_ID)->setTypeName('Sabre')->setQuantity(1)->setUnitPrice(62_000_000.0));
+        $this->sabreBatch->recordSale((new IndustryProjectSale())->setTypeId(self::ISOGEN_TYPE_ID)->setTypeName('Isogen')->setQuantity(50)->setUnitPrice(60.0));
 
         $contributor = $this->addSabreBatchMembership($this->userOfCorporation(self::FOREIGN_CORPORATION_ID), ParticipantRole::Member, ParticipantStatus::Accepted);
         $this->addSabreBatchContribution($contributor, 1_200, ContributionStatus::Pending);
@@ -297,7 +297,7 @@ final class ProjectCockpitProviderTest extends TestCase
 
     private function addSabreBatchContribution(IndustryProjectParticipant $contributor, int $quantity, ContributionStatus $status): void
     {
-        $this->sabreBatch->addContribution(
+        $this->sabreBatch->receiveContribution(
             (new IndustryProjectContribution())
                 ->setMember($contributor)
                 ->setType(ContributionType::Material)

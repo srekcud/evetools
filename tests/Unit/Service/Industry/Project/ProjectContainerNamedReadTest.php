@@ -117,7 +117,7 @@ final class ProjectContainerNamedReadTest extends TestCase
         $this->cacheNoise();
         $this->cacheStockP(self::STATION_A, [self::PYERITE => 50]);
         $project = $this->projectWithUnlocatedStockP();
-        $project->setContainerNames([self::STOCK_P, self::GHOST]);
+        $project->declareContainers([self::STOCK_P, self::GHOST]);
 
         $stock = $this->containerService->containerStockOf($project);
 

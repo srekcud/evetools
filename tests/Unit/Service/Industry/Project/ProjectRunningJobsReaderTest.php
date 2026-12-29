@@ -40,8 +40,8 @@ final class ProjectRunningJobsReaderTest extends TestCase
         $this->member = $this->userWithMainCharacter(self::MEMBER_PILOT, 2_112_321_202);
         $this->member->addCharacter((new Character())->setName(self::MEMBER_ALT)->setEveCharacterId(2_112_321_203));
 
-        $this->project = (new IndustryProject())->setOwner($this->owner)->rename('Ishtar batch');
-        $this->project->addMember(
+        $this->project = (new IndustryProject($this->owner))->rename('Ishtar batch');
+        $this->project->enrol(
             (new IndustryProjectParticipant())->setUser($this->member)->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted),
         );
         $this->ishtarLine = $this->jobLine(self::ISHTAR_TYPE_ID, 'Ishtar');
@@ -195,7 +195,7 @@ final class ProjectRunningJobsReaderTest extends TestCase
             ->setJobGroup('final')
             ->setActivityType('manufacturing')
             ->setRuns(10);
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $line;
     }

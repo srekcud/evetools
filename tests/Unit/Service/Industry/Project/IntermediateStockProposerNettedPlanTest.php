@@ -49,7 +49,7 @@ final class IntermediateStockProposerNettedPlanTest extends TestCase
     {
         $this->setUpGoldenSde();
         $this->project = $this->soloProjectOf([[self::FERNITE_CARBIDE, 10, self::PROJECT_MATERIAL_EFFICIENCY, self::PROJECT_TIME_EFFICIENCY]]);
-        $this->project->setContainerNames(['Fernite stock']);
+        $this->project->declareContainers(['Fernite stock']);
         $this->projectService->buildBom($this->project, $this->owner);
     }
 

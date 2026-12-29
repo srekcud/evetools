@@ -116,11 +116,11 @@ final class SubmitOwnStockSupplyProcessorTest extends TestCase
     {
         $this->owner = new User();
         $this->contributor = $group ? new User() : $this->owner;
-        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $this->project = (new IndustryProject($this->owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->assignId($this->project);
         $this->project->enrolOwner();
         if ($group) {
-            $this->project->addMember(
+            $this->project->enrol(
                 (new IndustryProjectParticipant())->setUser($this->contributor)->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted),
             );
         }
@@ -133,8 +133,8 @@ final class SubmitOwnStockSupplyProcessorTest extends TestCase
 
         $this->photonic = $this->jobLine(self::PHOTONIC_METAMATERIALS, 'Photonic Metamaterials', 'component', self::FINAL_PRODUCT, 10)->setRequiredQuantity(300_000);
         $this->tritanium = $this->materialLine(self::TRITANIUM, 'Tritanium', 12_000, 0);
-        $this->project->addBomItem($this->photonic);
-        $this->project->addBomItem($this->tritanium);
+        $this->project->addBomLine($this->photonic);
+        $this->project->addBomLine($this->tritanium);
 
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($this->contributor);

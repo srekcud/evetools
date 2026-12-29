@@ -405,7 +405,7 @@ class CreateProjectProcessorTest extends TestCase
                 self::assertSame($this->owner, $owner);
                 $this->createdProjectData = $data;
 
-                return (new IndustryProject())->addItem((new IndustryProjectProduct())->setTypeId(587)->setTypeName('Sabre')->setRuns(1));
+                return (new IndustryProject(new User()))->addProduct((new IndustryProjectProduct())->setTypeId(587)->setTypeName('Sabre')->setRuns(1));
             },
         );
 

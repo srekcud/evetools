@@ -101,7 +101,7 @@ final class OpenProjectsJobMatcherTest extends TestCase
     {
         $project = $this->project('Ishtar batch');
         foreach (['copy' => 10, 'invention' => 3] as $activityType => $runs) {
-            $project->addBomItem(
+            $project->addBomLine(
                 (new IndustryProjectBomLine())
                     ->setTypeId(self::ISHTAR_TYPE_ID)
                     ->setTypeName('Ishtar '.$activityType)
@@ -270,15 +270,15 @@ final class OpenProjectsJobMatcherTest extends TestCase
 
     private function project(string $name, ProjectStatus $status = ProjectStatus::InProgress): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner(new User())->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
-        $project->addBomItem(
+        $project = (new IndustryProject(new User()))->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project->addBomLine(
             (new IndustryProjectBomLine())
                 ->setTypeId(self::TRITANIUM_TYPE_ID)
                 ->setTypeName('Tritanium')
                 ->setRequiredQuantity(1_000)
                 ->setIsJob(false),
         );
-        $project->addBomItem(
+        $project->addBomLine(
             (new IndustryProjectBomLine())
                 ->setTypeId(self::ISHTAR_TYPE_ID)
                 ->setTypeName('Ishtar')

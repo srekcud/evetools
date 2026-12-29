@@ -261,10 +261,9 @@ final class ProjectContainerServiceTest extends IntegrationTestCase
 
     private function createProjectUsingBuildContainer(): IndustryProject
     {
-        $project = (new IndustryProject())
-            ->setOwner($this->em->getReference(User::class, $this->owner->getId()))
+        $project = (new IndustryProject($this->em->getReference(User::class, $this->owner->getId())))
             ->rename('Hull run')
-            ->setContainerNames([self::BUILD_CONTAINER_NAME]);
+            ->declareContainers([self::BUILD_CONTAINER_NAME]);
         $this->em->persist($project);
         $this->addMaterial($project, self::TRITANIUM, 'Tritanium', self::TRITANIUM_REQUIRED);
         $this->addMaterial($project, self::PYERITE, 'Pyerite', self::PYERITE_REQUIRED);
@@ -283,7 +282,7 @@ final class ProjectContainerServiceTest extends IntegrationTestCase
             ->setTypeName($typeName)
             ->setRequiredQuantity($requiredQuantity)
             ->setIsJob(false);
-        $project->addBomItem($material);
+        $project->addBomLine($material);
         $this->em->persist($material);
     }
 
@@ -297,7 +296,7 @@ final class ProjectContainerServiceTest extends IntegrationTestCase
             ->setJobGroup($jobGroup)
             ->setActivityType($activityType)
             ->setRuns(1);
-        $project->addBomItem($jobLine);
+        $project->addBomLine($jobLine);
         $this->em->persist($jobLine);
     }
 

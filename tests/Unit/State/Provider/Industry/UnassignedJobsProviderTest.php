@@ -159,7 +159,7 @@ final class UnassignedJobsProviderTest extends TestCase
     public function testACandidateOfAProjectWhereTheUserIsNeitherOwnerNorAcceptedParticipantIsDroppedAndAJobWithNoneLeftIsNotListed(): void
     {
         $pendingRequest = (new IndustryProjectParticipant())->setUser($this->owner)->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Pending);
-        $this->strangersProject->addMember($pendingRequest);
+        $this->strangersProject->enrol($pendingRequest);
         $this->participants[] = $pendingRequest;
         $this->givenUnassignedJob(
             self::ISHTAR_JOB_ID,

@@ -39,7 +39,7 @@ final class LineReservationServiceOwnerLinesTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->project = (new IndustryProject())->setOwner(new User());
+        $this->project = new IndustryProject(new User());
         $this->project->enrolOwner();
         $this->owner = $this->project->getOwnerParticipant();
 
@@ -75,7 +75,7 @@ final class LineReservationServiceOwnerLinesTest extends TestCase
     public function testAFulfilledLineAndALineCoveredByStockAreNotReserved(): void
     {
         $this->addLine(self::FEROX_TYPE_ID, self::FEROX_REQUIRED_QUANTITY, self::FEROX_REQUIRED_QUANTITY);
-        $this->project->addBomItem((new IndustryProjectBomLine())
+        $this->project->addBomLine((new IndustryProjectBomLine())
             ->setTypeId(self::MORPHITE_TYPE_ID)
             ->setTypeName('Morphite')
             ->setRequiredQuantity(self::MORPHITE_REQUIRED_QUANTITY)
@@ -112,7 +112,7 @@ final class LineReservationServiceOwnerLinesTest extends TestCase
             ->setTypeName(sprintf('Type %d', $typeId))
             ->setRequiredQuantity($requiredQuantity)
             ->setFulfilledQuantity($fulfilledQuantity);
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $line;
     }

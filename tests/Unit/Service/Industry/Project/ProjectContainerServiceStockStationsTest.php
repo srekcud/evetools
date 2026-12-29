@@ -163,7 +163,7 @@ final class ProjectContainerServiceStockStationsTest extends TestCase
 
     private function soleLine(): ProjectContainerVerificationResource
     {
-        $project = (new IndustryProject())->setOwner($this->ownerOfCorporation())->setContainerNames([self::CONTAINER_NAME]);
+        $project = (new IndustryProject($this->ownerOfCorporation()))->declareContainers([self::CONTAINER_NAME]);
         $lines = $this->service->verifyContainer($project);
         self::assertCount(1, $lines);
 

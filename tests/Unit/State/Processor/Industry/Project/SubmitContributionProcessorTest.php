@@ -80,12 +80,10 @@ class SubmitContributionProcessorTest extends TestCase
         $contributor = $this->createStub(User::class);
         $this->contributor = $contributor;
 
-        $this->project = (new IndustryProject());
-        $this->project->setOwner($this->createStub(User::class));
+        $this->project = new IndustryProject($this->createStub(User::class));
         $this->assignId($this->project);
 
-        $this->otherProject = (new IndustryProject());
-        $this->otherProject->setOwner($this->createStub(User::class));
+        $this->otherProject = new IndustryProject($this->createStub(User::class));
         $this->assignId($this->otherProject);
 
         $member = new IndustryProjectParticipant();

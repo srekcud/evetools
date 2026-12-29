@@ -403,10 +403,10 @@ final class GroupIndustryBomPersistenceTest extends IntegrationTestCase
 
     private function projectRecordedWithTheBomOfOneRunForTwentyFiveRuns(): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->owner)->rename('Fuel run recorded before the plan');
+        $project = (new IndustryProject($this->owner))->rename('Fuel run recorded before the plan');
         $ownerMember = (new IndustryProjectParticipant())->setUser($this->owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($ownerMember);
-        $project->addItem((new IndustryProjectProduct())
+        $project->enrol($ownerMember);
+        $project->addProduct((new IndustryProjectProduct())
             ->setTypeId(self::NITROGEN_FUEL_BLOCK)
             ->setTypeName('Nitrogen Fuel Block')
             ->setMeLevel(10)
@@ -441,7 +441,7 @@ final class GroupIndustryBomPersistenceTest extends IntegrationTestCase
             ->setTeLevel(0)
             ->setRuns(1);
         foreach ([$isotopes, $finalJob, $copyJob] as $bomItem) {
-            $project->addBomItem($bomItem);
+            $project->addBomLine($bomItem);
         }
         $this->contribution($project, $ownerMember, $isotopes, ContributionType::Material, 300, ContributionStatus::Approved);
         $this->contribution($project, $ownerMember, $finalJob, ContributionType::JobInstall, 1, ContributionStatus::Pending);
@@ -504,7 +504,7 @@ final class GroupIndustryBomPersistenceTest extends IntegrationTestCase
         int $quantity,
         ContributionStatus $status,
     ): void {
-        $project->addContribution((new IndustryProjectContribution())
+        $project->receiveContribution((new IndustryProjectContribution())
             ->setMember($member)
             ->setBomItem($bomItem)
             ->setType($type)

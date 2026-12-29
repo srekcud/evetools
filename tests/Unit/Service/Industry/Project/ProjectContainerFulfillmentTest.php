@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Industry\Project;
 
+use App\Entity\User;
 use App\Tests\Unit\Service\Industry\Project\Double\NoStockNetting;
 use App\Entity\CachedIndustryJob;
 use App\Entity\IndustryProject;
@@ -96,7 +97,7 @@ final class ProjectContainerFulfillmentTest extends TestCase
     {
         $startedLine = $this->startedReactionLine();
         $consumption = StartedJobConsumption::of([$startedLine], [self::lineId($startedLine) => [self::CADMIUM => self::CADMIUM_CONSUMED]]);
-        $fulfillments = (new ProjectContainerFulfillment($this->containerService(new ProjectContainerStock('container_not_found')), $this->readerAnswering($consumption), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject());
+        $fulfillments = (new ProjectContainerFulfillment($this->containerService(new ProjectContainerStock('container_not_found')), $this->readerAnswering($consumption), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject(new User()));
         $line = $this->cadmiumLine(0);
 
         self::assertSame(ContainerStockState::Unknown, $fulfillments->stateOf($line));
@@ -110,7 +111,7 @@ final class ProjectContainerFulfillmentTest extends TestCase
     {
         $startedLine = $this->startedReactionLine();
         $consumption = StartedJobConsumption::of([$startedLine], [self::lineId($startedLine) => [self::CADMIUM => self::CADMIUM_CONSUMED]]);
-        $fulfillments = (new ProjectContainerFulfillment($this->containerService(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME)), $this->readerAnswering($consumption), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject());
+        $fulfillments = (new ProjectContainerFulfillment($this->containerService(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME)), $this->readerAnswering($consumption), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject(new User()));
         $line = $this->cadmiumLine(0);
 
         self::assertSame(ContainerStockState::None, $fulfillments->stateOf($line));
@@ -122,7 +123,7 @@ final class ProjectContainerFulfillmentTest extends TestCase
     #[Group('issue-1784')]
     public function testUnknownConsumptionOfTheStartedJobsIsAnExplicitUnknownWhenTheProjectHasNoContainerName(): void
     {
-        $fulfillments = (new ProjectContainerFulfillment($this->containerService(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME)), $this->readerAnswering(StartedJobConsumption::unknown()), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject());
+        $fulfillments = (new ProjectContainerFulfillment($this->containerService(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME)), $this->readerAnswering(StartedJobConsumption::unknown()), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject(new User()));
         $line = $this->cadmiumLine(500);
 
         self::assertSame(ContainerStockState::Unknown, $fulfillments->state());
@@ -136,7 +137,7 @@ final class ProjectContainerFulfillmentTest extends TestCase
         $startedLine = $this->startedReactionLine();
         $line = $this->cadmiumLine(500);
         $fulfillments = (new ProjectContainerFulfillment($this->containerService(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME)), $this->readerNeverAsked(), new ReadScopeMemory(), new NoStockNetting()))
-            ->ofWithJobMaterialNeeds(new IndustryProject(), [$startedLine, $line], null);
+            ->ofWithJobMaterialNeeds(new IndustryProject(new User()), [$startedLine, $line], null);
 
         self::assertSame(ContainerStockState::Unknown, $fulfillments->stateOf($line));
         self::assertSame(500, $fulfillments->fulfilledOf($line));
@@ -158,7 +159,7 @@ final class ProjectContainerFulfillmentTest extends TestCase
     {
         $startedLine = $this->startedReactionLine();
         $consumption = StartedJobConsumption::of([$startedLine], [self::lineId($startedLine) => [self::CADMIUM => self::CADMIUM_CONSUMED]]);
-        $fulfillments = (new ProjectContainerFulfillment($this->containerService($this->cadmiumStock()), $this->readerAnswering($consumption), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject());
+        $fulfillments = (new ProjectContainerFulfillment($this->containerService($this->cadmiumStock()), $this->readerAnswering($consumption), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject(new User()));
         $line = $this->cadmiumLine(0);
 
         self::assertSame(ContainerStockState::Known, $fulfillments->stateOf($line));
@@ -170,7 +171,7 @@ final class ProjectContainerFulfillmentTest extends TestCase
     #[Group('issue-1140')]
     public function testUnknownConsumptionOfTheStartedJobsMakesTheReadableContainerUnknownNeverAPlausibleCoverage(): void
     {
-        $fulfillments = (new ProjectContainerFulfillment($this->containerService($this->cadmiumStock()), $this->readerAnswering(StartedJobConsumption::unknown()), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject());
+        $fulfillments = (new ProjectContainerFulfillment($this->containerService($this->cadmiumStock()), $this->readerAnswering(StartedJobConsumption::unknown()), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject(new User()));
         $line = $this->cadmiumLine(500);
 
         self::assertSame(ContainerStockState::Unknown, $fulfillments->state());
@@ -186,7 +187,7 @@ final class ProjectContainerFulfillmentTest extends TestCase
         $startedLine = $this->startedReactionLine();
         $line = $this->cadmiumLine(0);
         $fulfillments = (new ProjectContainerFulfillment($this->containerService($this->cadmiumStock()), $this->readerNeverAsked(), new ReadScopeMemory(), new NoStockNetting()))
-            ->ofWithJobMaterialNeeds(new IndustryProject(), [$startedLine, $line], [self::lineId($startedLine) => [self::CADMIUM => self::CADMIUM_CONSUMED]]);
+            ->ofWithJobMaterialNeeds(new IndustryProject(new User()), [$startedLine, $line], [self::lineId($startedLine) => [self::CADMIUM => self::CADMIUM_CONSUMED]]);
 
         self::assertSame(ContainerStockState::Known, $fulfillments->stateOf($line));
         self::assertSame(self::CADMIUM_IN_CONTAINER, $fulfillments->containerQuantityOf($line));
@@ -200,7 +201,7 @@ final class ProjectContainerFulfillmentTest extends TestCase
         $startedLine = $this->startedReactionLine();
         $line = $this->cadmiumLine(500);
         $fulfillments = (new ProjectContainerFulfillment($this->containerService($this->cadmiumStock()), $this->readerNeverAsked(), new ReadScopeMemory(), new NoStockNetting()))
-            ->ofWithJobMaterialNeeds(new IndustryProject(), [$startedLine, $line], null);
+            ->ofWithJobMaterialNeeds(new IndustryProject(new User()), [$startedLine, $line], null);
 
         self::assertSame(ContainerStockState::Unknown, $fulfillments->stateOf($line));
         self::assertNull($fulfillments->containerQuantityOf($line));
@@ -213,7 +214,7 @@ final class ProjectContainerFulfillmentTest extends TestCase
         $cancelledLine = $this->startedReactionLine(CachedIndustryJob::STATUS_CANCELLED);
         $line = $this->cadmiumLine(0);
         $fulfillments = (new ProjectContainerFulfillment($this->containerService($this->cadmiumStock()), $this->readerNeverAsked(), new ReadScopeMemory(), new NoStockNetting()))
-            ->ofWithJobMaterialNeeds(new IndustryProject(), [$cancelledLine, $line], null);
+            ->ofWithJobMaterialNeeds(new IndustryProject(new User()), [$cancelledLine, $line], null);
 
         self::assertSame(ContainerStockState::Known, $fulfillments->stateOf($line));
         self::assertSame(self::CADMIUM_IN_CONTAINER, $fulfillments->fulfilledOf($line));
@@ -227,7 +228,7 @@ final class ProjectContainerFulfillmentTest extends TestCase
         $startedCopy->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(1_140_302)->setStatus(CachedIndustryJob::STATUS_ACTIVE)->setRuns(5));
         $line = $this->materialLine(self::SILICON, 'Silicon', 2_000, 0);
         $fulfillments = (new ProjectContainerFulfillment($this->containerService(new ProjectContainerStock(null, [self::SILICON => 800])), $this->readerNeverAsked(), new ReadScopeMemory(), new NoStockNetting()))
-            ->ofWithJobMaterialNeeds(new IndustryProject(), [$startedCopy, $line], null);
+            ->ofWithJobMaterialNeeds(new IndustryProject(new User()), [$startedCopy, $line], null);
 
         self::assertSame(ContainerStockState::Known, $fulfillments->stateOf($line));
         self::assertSame(800, $fulfillments->fulfilledOf($line));
@@ -239,7 +240,7 @@ final class ProjectContainerFulfillmentTest extends TestCase
         $startedLine = $this->startedReactionLine();
         $line = $this->cadmiumLine(500);
         $fulfillments = (new ProjectContainerFulfillment($this->containerService(new ProjectContainerStock('no_director')), $this->readerNeverAsked(), new ReadScopeMemory(), new NoStockNetting()))
-            ->ofWithJobMaterialNeeds(new IndustryProject(), [$startedLine, $line], [self::lineId($startedLine) => [self::CADMIUM => self::CADMIUM_CONSUMED]]);
+            ->ofWithJobMaterialNeeds(new IndustryProject(new User()), [$startedLine, $line], [self::lineId($startedLine) => [self::CADMIUM => self::CADMIUM_CONSUMED]]);
 
         self::assertSame(ContainerStockState::Unknown, $fulfillments->stateOf($line));
         self::assertNull($fulfillments->containerQuantityOf($line));
@@ -260,7 +261,7 @@ final class ProjectContainerFulfillmentTest extends TestCase
     #[DataProvider('containerStocks')]
     public function testUnknownConsumptionLeavesTheQuantityToSourceUnknownWhateverTheContainer(ProjectContainerStock $stock): void
     {
-        $fulfillments = (new ProjectContainerFulfillment($this->containerService($stock), $this->readerAnswering(StartedJobConsumption::unknown()), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject());
+        $fulfillments = (new ProjectContainerFulfillment($this->containerService($stock), $this->readerAnswering(StartedJobConsumption::unknown()), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject(new User()));
         $line = $this->cadmiumLine(500);
 
         self::assertTrue($fulfillments->isConsumptionUnknown());
@@ -282,7 +283,7 @@ final class ProjectContainerFulfillmentTest extends TestCase
         $startedLine = $this->startedReactionLine();
         $line = $this->cadmiumLine(500);
         $fulfillments = (new ProjectContainerFulfillment($this->containerService(new ProjectContainerStock('no_director')), $this->readerNeverAsked(), new ReadScopeMemory(), new NoStockNetting()))
-            ->ofWithJobMaterialNeeds(new IndustryProject(), [$startedLine, $line], [self::lineId($startedLine) => [self::CADMIUM => self::CADMIUM_CONSUMED]]);
+            ->ofWithJobMaterialNeeds(new IndustryProject(new User()), [$startedLine, $line], [self::lineId($startedLine) => [self::CADMIUM => self::CADMIUM_CONSUMED]]);
 
         self::assertFalse($fulfillments->isConsumptionUnknown());
         self::assertSame(self::CADMIUM_REQUIRED - self::CADMIUM_CONSUMED, $fulfillments->sourceableQuantityOf($line));
@@ -293,7 +294,7 @@ final class ProjectContainerFulfillmentTest extends TestCase
         $containerService = $this->createStub(ProjectContainerService::class);
         $containerService->method('containerStockOf')->willReturn($stock);
 
-        return (new ProjectContainerFulfillment($containerService, $this->readerOfNoStartedJob(), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject());
+        return (new ProjectContainerFulfillment($containerService, $this->readerOfNoStartedJob(), new ReadScopeMemory(), new NoStockNetting()))->of(new IndustryProject(new User()));
     }
 
     private function containerService(ProjectContainerStock $stock): ProjectContainerService

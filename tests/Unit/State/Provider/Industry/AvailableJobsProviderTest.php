@@ -288,7 +288,7 @@ final class AvailableJobsProviderTest extends TestCase
         $pending = new User();
         $this->characterOf($pending, $characterName);
         $request = (new IndustryProjectParticipant())->setUser($pending)->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Pending);
-        $this->ishtarProject->addMember($request);
+        $this->ishtarProject->enrol($request);
         $this->participants[] = $request;
 
         return $pending;

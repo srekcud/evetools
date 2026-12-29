@@ -42,25 +42,25 @@ final class DerivedContributionServiceMemberBuyerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->project = (new IndustryProject())->setOwner(new User());
+        $this->project = new IndustryProject(new User());
         $this->project->enrolOwner();
         $this->ownerParticipant = $this->project->getMembers()->first();
         $this->memberParticipant = (new IndustryProjectParticipant())
             ->setUser(new User())
             ->setRole(ParticipantRole::Member)
             ->setStatus(ParticipantStatus::Accepted);
-        $this->project->addMember($this->memberParticipant);
+        $this->project->enrol($this->memberParticipant);
         $this->line = (new IndustryProjectBomLine())
             ->setTypeId(self::PYERITE_TYPE_ID)
             ->setTypeName('Pyerite')
             ->setRequiredQuantity(self::PYERITE_LINE_QUANTITY)
             ->setIsJob(false);
-        $this->project->addBomItem($this->line);
+        $this->project->addBomLine($this->line);
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('persist')->willReturnCallback(function (object $entity): void {
             if ($entity instanceof IndustryProjectContribution) {
-                $this->project->addContribution($entity);
+                $this->project->receiveContribution($entity);
             }
         });
         $entityManager->method('remove')->willReturnCallback(function (object $entity): void {
@@ -180,7 +180,7 @@ final class DerivedContributionServiceMemberBuyerTest extends TestCase
             ->setQuantity(100)
             ->setEstimatedValue(750.0)
             ->setStatus(ContributionStatus::Pending);
-        $this->project->addContribution($declared);
+        $this->project->receiveContribution($declared);
         $this->linkPurchase($this->memberParticipant, 100, 7.5)->setContribution($declared);
 
         $this->service->refreshLine($this->line);

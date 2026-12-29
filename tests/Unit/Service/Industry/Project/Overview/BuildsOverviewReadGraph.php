@@ -232,7 +232,7 @@ trait BuildsOverviewReadGraph
         foreach ($members as $member) {
             $this->membershipOf($project, $member, ParticipantRole::Member, ParticipantStatus::Accepted);
         }
-        $project->setContainerNames([self::CONTAINER_NAME]);
+        $project->declareContainers([self::CONTAINER_NAME]);
         $this->materialOf($project, self::TRITANIUM_TYPE_ID, 'Tritanium', $tritaniumRequired, 100)->setSourcingMarket(SourcingMarket::Jita);
         $this->materialOf($project, self::PYERITE_TYPE_ID, 'Pyerite', $pyeriteRequired, 0)->setSourcingMarket(SourcingMarket::Jita);
         for ($index = 0; $index < $extraMaterialLineCount; ++$index) {

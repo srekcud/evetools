@@ -47,13 +47,12 @@ trait SabreBatchSales
             ->setRecordedBy($recorder);
         (new \ReflectionProperty(IndustryProjectSale::class, 'id'))->setValue($this->sabreSale, Uuid::v4());
         (new \ReflectionProperty(IndustryProjectSale::class, 'createdAt'))->setValue($this->sabreSale, new \DateTimeImmutable(self::SABRE_SALE_CREATED_AT));
-        $this->sabreBatch->addSale($this->sabreSale);
+        $this->sabreBatch->recordSale($this->sabreSale);
     }
 
     private function createHecateBatchOfTheSabreBatchOwner(): void
     {
-        $this->hecateBatch = (new IndustryProject());
-        $this->hecateBatch->setOwner($this->sabreBatchOwner);
+        $this->hecateBatch = new IndustryProject($this->sabreBatchOwner);
         $this->hecateBatch->rename('Hecate batch');
         $this->hecateBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->hecateBatch, Uuid::v4());

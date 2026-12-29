@@ -74,7 +74,7 @@ final class CourierOverviewBuilderTest extends TestCase
     protected function setUp(): void
     {
         $this->owner = new User();
-        $this->project = (new IndustryProject())->setOwner($this->owner);
+        $this->project = new IndustryProject($this->owner);
 
         $linkRepository = $this->createStub(IndustryProjectCourierContractRepository::class);
         $linkRepository->method('findOneByProject')->willReturn(null);
@@ -360,7 +360,7 @@ final class CourierOverviewBuilderTest extends TestCase
     private function buy(int $typeId, int $quantity, float $totalPrice, ?int $locationId): IndustryProjectBomLine
     {
         $line = (new IndustryProjectBomLine())->setTypeId($typeId)->setTypeName('Type '.$typeId)->setRequiredQuantity($quantity)->setIsJob(false);
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $this->buyOn($line, $quantity, $totalPrice, $locationId);
     }

@@ -338,7 +338,7 @@ final class ProjectInventionComparatorTest extends TestCase
             [self::ISHTAR, 'Ishtar', 2, 4, 8],
             [self::HAMMERHEAD_II, 'Hammerhead II', 50, 2, 4],
         ]);
-        $project->setInventionInventor(new Character());
+        $project->chooseInventionInventor(new Character());
         $this->settings->method('findOneBy')->willReturn(null);
         $this->profitMargin->method('analyzeInvention')->willReturnCallback(
             fn (int $typeId): array => $this->analysisOf($typeId, []),
@@ -383,9 +383,9 @@ final class ProjectInventionComparatorTest extends TestCase
      */
     private function projectOf(array $products): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->owner);
+        $project = new IndustryProject($this->owner);
         foreach ($products as [$typeId, $name, $runs, $meLevel, $teLevel]) {
-            $project->addItem(
+            $project->addProduct(
                 (new IndustryProjectProduct())->setTypeId($typeId)->setTypeName($name)->setRuns($runs)->setMeLevel($meLevel)->setTeLevel($teLevel),
             );
         }

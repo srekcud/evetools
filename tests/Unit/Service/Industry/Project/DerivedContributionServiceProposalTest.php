@@ -41,19 +41,19 @@ final class DerivedContributionServiceProposalTest extends TestCase
     protected function setUp(): void
     {
         $owner = new User();
-        $this->project = (new IndustryProject())->setOwner($owner);
+        $this->project = new IndustryProject($owner);
         $this->project->enrolOwner();
         $this->ownerParticipant = $this->project->getMembers()->first();
-        $this->project->addMember(
+        $this->project->enrol(
             (new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Admin)->setStatus(ParticipantStatus::Accepted),
         );
         $this->line = (new IndustryProjectBomLine())->setTypeId(self::TRITANIUM_TYPE_ID)->setTypeName('Tritanium')->setRequiredQuantity(1000)->setIsJob(false);
-        $this->project->addBomItem($this->line);
+        $this->project->addBomLine($this->line);
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('persist')->willReturnCallback(function (object $entity): void {
             if ($entity instanceof IndustryProjectContribution) {
-                $this->project->addContribution($entity);
+                $this->project->receiveContribution($entity);
             }
         });
         $entityManager->method('remove')->willReturnCallback(function (object $entity): void {
@@ -158,7 +158,7 @@ final class DerivedContributionServiceProposalTest extends TestCase
     public function testDerivedJobInstallOfAGroupProjectStaysApprovedAtOnce(): void
     {
         $job = (new IndustryProjectBomLine())->setTypeId(12005)->setTypeName('Ishtar')->setRequiredQuantity(5)->setIsJob(true)->setJobGroup('final')->setActivityType('manufacturing')->setRuns(5);
-        $this->project->addBomItem($job);
+        $this->project->addBomLine($job);
         $job->addJobMatch((new \App\Entity\IndustryProjectJobMatch())->setEsiJobId(1)->setRuns(5)->setCost(1000.0));
 
         $this->service->refreshLine($job);
@@ -170,7 +170,7 @@ final class DerivedContributionServiceProposalTest extends TestCase
     public function testBoughtComponentOfAJobLineStaysApprovedAtOnceEvenInAGroupProject(): void
     {
         $component = (new IndustryProjectBomLine())->setTypeId(11399)->setTypeName('Morphite')->setRequiredQuantity(100)->setIsJob(true)->setJobGroup('component')->setActivityType('manufacturing')->setRuns(2);
-        $this->project->addBomItem($component);
+        $this->project->addBomLine($component);
         $component->addPurchase((new IndustryProjectPurchase())->setTypeId(11399)->setQuantity(30)->setUnitPrice(10.0)->setTotalPrice(300.0)->setSource('manual'));
 
         $this->service->refreshLine($component);

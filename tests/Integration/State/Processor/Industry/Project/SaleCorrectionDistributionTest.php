@@ -91,7 +91,7 @@ final class SaleCorrectionDistributionTest extends IntegrationTestCase
     public function testProjectInProgressBecomesDeletableOnceItsOnlySaleIsDeleted(): void
     {
         $owner = $this->createUserWithMainCharacter('Aria Solberg');
-        $project = (new IndustryProject())->setOwner($owner)->rename('Hecate batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $project = (new IndustryProject($owner))->rename('Hecate batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->em->persist($project);
         $this->addMember($project, $owner, ParticipantRole::Owner);
         $sabreSale = $this->addSale($project, $owner, 'Sabre', quantity: 2, unitPrice: 900000.0);
@@ -110,8 +110,7 @@ final class SaleCorrectionDistributionTest extends IntegrationTestCase
     private function createSellingSabreDoctrineProject(): void
     {
         $owner = $this->createUserWithMainCharacter('Aria Solberg');
-        $project = (new IndustryProject())
-            ->setOwner($owner)
+        $project = (new IndustryProject($owner))
             ->rename('Sabre doctrine')
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling))
             ->changeSaleSettings(ProjectSaleSettings::unset()->withFees(self::BROKER_FEE_PERCENT, self::SALES_TAX_PERCENT));
@@ -256,7 +255,7 @@ final class SaleCorrectionDistributionTest extends IntegrationTestCase
             ->setUser($user)
             ->setRole($role)
             ->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($member);
+        $project->enrol($member);
 
         return $member;
     }
@@ -267,7 +266,7 @@ final class SaleCorrectionDistributionTest extends IntegrationTestCase
             ->setTypeId($typeId)
             ->setTypeName($typeName)
             ->setRequiredQuantity(1000000);
-        $project->addBomItem($bomItem);
+        $project->addBomLine($bomItem);
 
         return $bomItem;
     }
@@ -281,7 +280,7 @@ final class SaleCorrectionDistributionTest extends IntegrationTestCase
             ->setQuantity(1000)
             ->setEstimatedValue($estimatedValue)
             ->setStatus(ContributionStatus::Approved);
-        $project->addContribution($contribution);
+        $project->receiveContribution($contribution);
     }
 
     private function addSale(IndustryProject $project, User $recordedBy, string $typeName, int $quantity, float $unitPrice): IndustryProjectSale
@@ -295,7 +294,7 @@ final class SaleCorrectionDistributionTest extends IntegrationTestCase
             ->setVenue('Jita IV - Moon 4')
             ->setSoldAt(new \DateTimeImmutable('2026-10-20T18:30:00+00:00'))
             ->setRecordedBy($recordedBy);
-        $project->addSale($sale);
+        $project->recordSale($sale);
 
         return $sale;
     }

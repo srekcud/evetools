@@ -260,8 +260,7 @@ final class CompletedProjectFiguresLoaderIntegrationTest extends IntegrationTest
         ?string $completedAt = self::COMPLETED_IN_PERIOD,
         ?float $brokerFeePercent = self::BROKER_FEE_PERCENT,
     ): IndustryProject {
-        $project = (new IndustryProject())
-            ->setOwner($owner)
+        $project = (new IndustryProject($owner))
             ->rename($productName . ' batch')
             ->changeLifecycle(ProjectLifecycle::reaching($status, $completedAt === null ? null : new \DateTimeImmutable($completedAt)))
             ->changeSaleSettings(ProjectSaleSettings::unset()->withFees($brokerFeePercent, self::SALES_TAX_PERCENT));
@@ -273,7 +272,7 @@ final class CompletedProjectFiguresLoaderIntegrationTest extends IntegrationTest
 
     private function product(IndustryProject $project, string $typeName, int $typeId): void
     {
-        $project->addItem(
+        $project->addProduct(
             (new IndustryProjectProduct())
                 ->setTypeId($typeId)
                 ->setTypeName($typeName)
@@ -289,14 +288,14 @@ final class CompletedProjectFiguresLoaderIntegrationTest extends IntegrationTest
         ParticipantStatus $status = ParticipantStatus::Accepted,
     ): IndustryProjectParticipant {
         $member = (new IndustryProjectParticipant())->setUser($user)->setRole($role)->setStatus($status);
-        $project->addMember($member);
+        $project->enrol($member);
 
         return $member;
     }
 
     private function sale(IndustryProject $project, User $recordedBy, int $quantity, float $unitPrice): void
     {
-        $project->addSale((new IndustryProjectSale())
+        $project->recordSale((new IndustryProjectSale())
             ->setTypeId(0)
             ->setTypeName('Sale')
             ->setQuantity($quantity)
@@ -313,8 +312,8 @@ final class CompletedProjectFiguresLoaderIntegrationTest extends IntegrationTest
             ->setTypeId(self::TRITANIUM)
             ->setTypeName('Tritanium')
             ->setRequiredQuantity(1000);
-        $project->addBomItem($bomLine);
-        $project->addContribution((new IndustryProjectContribution())
+        $project->addBomLine($bomLine);
+        $project->receiveContribution((new IndustryProjectContribution())
             ->setMember($member)
             ->setBomItem($bomLine)
             ->setType($type)
@@ -330,7 +329,7 @@ final class CompletedProjectFiguresLoaderIntegrationTest extends IntegrationTest
             ->setTypeName($typeName)
             ->setRequiredQuantity(1)
             ->setIsJob(true);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }

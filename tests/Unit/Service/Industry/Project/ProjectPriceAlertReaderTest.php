@@ -148,8 +148,8 @@ final class ProjectPriceAlertReaderTest extends TestCase
 
     private function projectWithSoldUnits(int $units, int $sold): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner(new User());
-        $project->addBomItem(
+        $project = new IndustryProject(new User());
+        $project->addBomLine(
             (new IndustryProjectBomLine())
                 ->setTypeId(self::HAMMERHEAD_TYPE_ID)
                 ->setTypeName('Hammerhead II')
@@ -159,7 +159,7 @@ final class ProjectPriceAlertReaderTest extends TestCase
                 ->setRuns($units),
         );
         if ($sold > 0) {
-            $project->addSale(
+            $project->recordSale(
                 (new IndustryProjectSale())
                     ->setTypeId(self::HAMMERHEAD_TYPE_ID)
                     ->setTypeName('Hammerhead II')

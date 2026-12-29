@@ -73,7 +73,7 @@ final class ProjectDistributionProviderTest extends IntegrationTestCase
     public function testMemberWithoutMainCharacterIsPaidUnderAnUnknownName(): void
     {
         $owner = $this->createUserWithMainCharacter('Aria Solberg');
-        $project = (new IndustryProject())->setOwner($owner)->rename('Sabre doctrine')->changeSaleSettings(ProjectSaleSettings::unset()->withFees(0.0, 0.0));
+        $project = (new IndustryProject($owner))->rename('Sabre doctrine')->changeSaleSettings(ProjectSaleSettings::unset()->withFees(0.0, 0.0));
         $this->em->persist($project);
         $ownerMember = $this->addMember($project, $owner, ParticipantRole::Owner);
         $memberWithoutMainCharacter = $this->addMember($project, $this->createUser(), ParticipantRole::Member);
@@ -108,10 +108,10 @@ final class ProjectDistributionProviderTest extends IntegrationTestCase
     public function testSaleWhoseOnlyApprovedContributionIsAFreeLineRentalIsUndistributable(): void
     {
         $owner = $this->createUserWithMainCharacter('Aria Solberg');
-        $project = (new IndustryProject())->setOwner($owner)->rename('Sabre doctrine')->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.6, 3.6));
+        $project = (new IndustryProject($owner))->rename('Sabre doctrine')->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.6, 3.6));
         $this->em->persist($project);
         $ownerMember = $this->addMember($project, $owner, ParticipantRole::Owner);
-        $project->addContribution(
+        $project->receiveContribution(
             (new IndustryProjectContribution())
                 ->setMember($ownerMember)
                 ->setType(ContributionType::LineRental)
@@ -162,7 +162,7 @@ final class ProjectDistributionProviderTest extends IntegrationTestCase
     {
         $owner = $this->createUserWithMainCharacter(sprintf('Owner of %s', $prefix));
         $viewer = $this->createUserWithMainCharacter(sprintf('Viewer of %s', $prefix));
-        $project = (new IndustryProject())->setOwner($owner)->rename(sprintf('%s project', $prefix));
+        $project = (new IndustryProject($owner))->rename(sprintf('%s project', $prefix));
         $this->em->persist($project);
         $this->addMember($project, $owner, ParticipantRole::Owner);
         $this->addMember($project, $viewer, ParticipantRole::Member);
@@ -219,7 +219,7 @@ final class ProjectDistributionProviderTest extends IntegrationTestCase
             ->setUser($user)
             ->setRole($role)
             ->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($member);
+        $project->enrol($member);
 
         return $member;
     }
@@ -230,7 +230,7 @@ final class ProjectDistributionProviderTest extends IntegrationTestCase
             ->setTypeId($typeId)
             ->setTypeName($typeName)
             ->setRequiredQuantity(1_000_000);
-        $project->addBomItem($bomItem);
+        $project->addBomLine($bomItem);
 
         return $bomItem;
     }
@@ -244,7 +244,7 @@ final class ProjectDistributionProviderTest extends IntegrationTestCase
             ->setQuantity(1_000)
             ->setEstimatedValue($estimatedValue)
             ->setStatus(ContributionStatus::Approved);
-        $project->addContribution($contribution);
+        $project->receiveContribution($contribution);
     }
 
     private function addSale(IndustryProject $project, User $recordedBy, int $quantity, float $unitPrice): void
@@ -258,6 +258,6 @@ final class ProjectDistributionProviderTest extends IntegrationTestCase
             ->setVenue('Jita IV - Moon 4')
             ->setSoldAt(new \DateTimeImmutable('2026-10-20T18:30:00+00:00'))
             ->setRecordedBy($recordedBy);
-        $project->addSale($sale);
+        $project->recordSale($sale);
     }
 }

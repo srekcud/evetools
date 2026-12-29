@@ -57,7 +57,7 @@ final class DeclareT2BlueprintCopiesProcessorTest extends TestCase
     {
         $this->owner = new User();
         $this->actor = $this->owner;
-        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
+        $this->project = (new IndustryProject($this->owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->foundProject = $this->project;
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->projectService = $this->createMock(IndustryProjectService::class);

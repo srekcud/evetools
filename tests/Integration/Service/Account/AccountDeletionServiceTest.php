@@ -249,7 +249,7 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
         $this->addMember($project, $kaelen, ParticipantRole::Owner, ParticipantStatus::Accepted, '2025-12-01 09:00:00');
         $this->addMember($project, $brann, ParticipantRole::Admin, ParticipantStatus::Accepted, '2026-01-03 09:00:00');
         $line = (new IndustryProjectBomLine())->setTypeId(11_399)->setTypeName('Morphite')->setRequiredQuantity(675)->setEstimatedPrice(9_800.0);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
         $line->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(900_001)->setStatus('active')->setRuns(3)->setCharacterName('Kaelen Voss')->setMatchedAt(new \DateTimeImmutable('2026-02-01 10:00:00')));
         $line->addPurchase((new IndustryProjectPurchase())->setTypeId(11_399)->setQuantity(50)->setUnitPrice(9_800.0)->setTotalPrice(490_000.0)->setSource('manual'));
         $this->em->flush();
@@ -273,8 +273,8 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
         $brannMember = $this->addMember($project, $brann, ParticipantRole::Admin, ParticipantStatus::Accepted, '2026-01-03 09:00:00');
         $tritaniumLine = (new IndustryProjectBomLine())->setTypeId(34)->setTypeName('Tritanium')->setRequiredQuantity(1_000)->setEstimatedPrice(5.5)->setFulfilledQuantity(1_100);
         $ishtarLine = (new IndustryProjectBomLine())->setTypeId(12_005)->setTypeName('Ishtar')->setRequiredQuantity(5)->setIsJob(true)->setJobGroup('final')->setActivityType('manufacturing')->setRuns(5);
-        $project->addBomItem($tritaniumLine);
-        $project->addBomItem($ishtarLine);
+        $project->addBomLine($tritaniumLine);
+        $project->addBomLine($ishtarLine);
         $tritaniumLine->addPurchase((new IndustryProjectPurchase())->setTypeId(34)->setQuantity(400)->setUnitPrice(6.5)->setTotalPrice(2_600.0)->setSource('manual'));
         $tritaniumLine->addPurchase((new IndustryProjectPurchase())->setTypeId(34)->setQuantity(600)->setUnitPrice(6.0)->setTotalPrice(3_600.0)->setSource('manual'));
         $ishtarLine->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(900_363)->setStatus('active')->setRuns(3)->setCost(214_000.0)->setMatchedAt(new \DateTimeImmutable('2026-02-01 10:00:00')));
@@ -338,8 +338,8 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
         $project = $this->createProject($kaelen, 'Hulk for the corp');
         $kaelenMember = $this->addMember($project, $kaelen, ParticipantRole::Owner, ParticipantStatus::Accepted, '2025-12-01 09:00:00');
         $this->addMember($project, $dorn, ParticipantRole::Member, ParticipantStatus::Pending, '2026-01-01 09:00:00');
-        $project->addItem((new IndustryProjectProduct())->setTypeId(22_544)->setTypeName('Hulk')->setRuns(3));
-        $project->addBomItem((new IndustryProjectBomLine())->setTypeId(11_399)->setTypeName('Morphite')->setRequiredQuantity(675)->setEstimatedPrice(9_800.0));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId(22_544)->setTypeName('Hulk')->setRuns(3));
+        $project->addBomLine((new IndustryProjectBomLine())->setTypeId(11_399)->setTypeName('Morphite')->setRequiredQuantity(675)->setEstimatedPrice(9_800.0));
         $this->addContribution($project, $kaelenMember, 2_400_000.0, ContributionStatus::Approved, ContributionType::Material, 40_000);
         $this->addSale($project, $kaelen, 22_544, 'Hulk', 3, 390_000_000.0);
         $this->em->flush();
@@ -362,8 +362,8 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
         $kaelen = $this->createAccount('Kaelen Voss', 'refresh-token-kaelen-main');
         $soloProject = $this->createProject($kaelen, 'Rifter by steps');
         $this->addMember($soloProject, $kaelen, ParticipantRole::Owner, ParticipantStatus::Accepted, '2025-12-01 09:00:00');
-        $soloProject->addItem((new IndustryProjectProduct())->setTypeId(587)->setTypeName('Rifter')->setRuns(10));
-        $soloProject->addItem((new IndustryProjectProduct())->setTypeId(34)->setTypeName('Tritanium')->setRuns(1));
+        $soloProject->addProduct((new IndustryProjectProduct())->setTypeId(587)->setTypeName('Rifter')->setRuns(10));
+        $soloProject->addProduct((new IndustryProjectProduct())->setTypeId(34)->setTypeName('Tritanium')->setRuns(1));
         $this->em->flush();
         $soloProjectId = (string) $soloProject->getId();
         self::assertSame(2, $this->countWhereIn('industry_project_products', 'project_id', [$soloProjectId]));
@@ -489,7 +489,7 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
         $kaelen = $this->createAccount('Kaelen Voss', 'refresh-token-kaelen-main');
         $brann = $this->createAccount('Brann Holt', 'refresh-token-brann-main');
         $project = $this->createProject($brann, 'Sabre doctrine');
-        $project->addItem((new IndustryProjectProduct())->setTypeId(587)->setTypeName('Sabre')->setRuns(1));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId(587)->setTypeName('Sabre')->setRuns(1));
         $this->addMember($project, $brann, ParticipantRole::Owner, ParticipantStatus::Accepted, '2025-12-01 09:00:00');
         $this->addMember($project, $kaelen, ParticipantRole::Admin, ParticipantStatus::Accepted, '2026-01-02 09:00:00');
         $sale = $this->addSale($project, $kaelen, 22_456, 'Sabre', 100, 50_000.0);
@@ -517,7 +517,7 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
         $kaelen = $this->createAccount('Kaelen Voss', 'refresh-token-kaelen-main');
         $brann = $this->createAccount('Brann Holt', 'refresh-token-brann-main');
         $project = $this->createProject($brann, 'Sabre');
-        $project->addItem((new IndustryProjectProduct())->setTypeId(587)->setTypeName('Sabre')->setRuns(1));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId(587)->setTypeName('Sabre')->setRuns(1));
         $this->addMember($project, $brann, ParticipantRole::Owner, ParticipantStatus::Accepted, '2025-12-01 09:00:00');
         $this->addMember($project, $kaelen, ParticipantRole::Admin, ParticipantStatus::Accepted, '2026-01-02 09:00:00');
         $sale = $this->addSale($project, $kaelen, 0, 'Sabre', 3, 61_250_000.0)->setSeller($this->mainCharacterOf($kaelen));
@@ -553,7 +553,7 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
         $kaelen = $this->createAccount('Kaelen Voss', 'refresh-token-kaelen-main');
         $brann = $this->createAccount('Brann Holt', 'refresh-token-brann-main');
         $project = $this->createProject($brann, 'Sabre');
-        $project->addItem((new IndustryProjectProduct())->setTypeId(587)->setTypeName('Sabre')->setRuns(1));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId(587)->setTypeName('Sabre')->setRuns(1));
         $this->addMember($project, $brann, ParticipantRole::Owner, ParticipantStatus::Accepted, '2025-12-01 09:00:00');
         $this->addMember($project, $kaelen, ParticipantRole::Admin, ParticipantStatus::Accepted, '2026-01-02 09:00:00');
         $t5 = (new CachedWalletTransaction())
@@ -900,7 +900,7 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
 
     private function createProject(User $owner, string $name): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->rename($name);
+        $project = (new IndustryProject($owner))->rename($name);
         $this->em->persist($project);
 
         return $project;
@@ -910,7 +910,7 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
     {
         $member = (new IndustryProjectParticipant())->setUser($user)->setRole($role)->setStatus($status);
         (new \ReflectionProperty(IndustryProjectParticipant::class, 'joinedAt'))->setValue($member, new \DateTimeImmutable($joinedAt));
-        $project->addMember($member);
+        $project->enrol($member);
 
         return $member;
     }
@@ -929,7 +929,7 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
             ->setQuantity($quantity)
             ->setEstimatedValue($estimatedValue)
             ->setStatus($status);
-        $project->addContribution($contribution);
+        $project->receiveContribution($contribution);
 
         return $contribution;
     }
@@ -945,7 +945,7 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
             ->setVenue('Jita 4-4')
             ->setSoldAt(new \DateTimeImmutable('2026-02-10 20:00:00'))
             ->setRecordedBy($recordedBy);
-        $project->addSale($sale);
+        $project->recordSale($sale);
 
         return $sale;
     }
@@ -1234,8 +1234,8 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
             ->setUser($user)
             ->setName(sprintf('Plan template %d', $seed))
             ->setProductions([['typeId' => 9_830 + $seed, 'targetPerDay' => 24 * $seed]]));
-        $this->em->persist((new IndustryProject())->setOwner($user)
-            ->addItem((new IndustryProjectProduct())->setTypeId(22_444 + $seed)->setTypeName(sprintf('Seeded product %d', $seed))->setRuns(10 * $seed)));
+        $this->em->persist((new IndustryProject($user))
+            ->addProduct((new IndustryProjectProduct())->setTypeId(22_444 + $seed)->setTypeName(sprintf('Seeded product %d', $seed))->setRuns(10 * $seed)));
         $this->em->persist((new IndustryUserSettings())
             ->setUser($user)
             ->setExportCostPerM3(100.0 * $seed));

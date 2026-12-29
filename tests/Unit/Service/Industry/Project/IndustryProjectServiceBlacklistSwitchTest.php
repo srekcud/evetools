@@ -203,8 +203,8 @@ final class IndustryProjectServiceBlacklistSwitchTest extends TestCase
 
     private function projectBuiltWithoutBlacklist(): IndustryProject
     {
-        $project = new IndustryProject();
-        $project->addItem((new IndustryProjectProduct())
+        $project = new IndustryProject(new User());
+        $project->addProduct((new IndustryProjectProduct())
             ->setTypeId(self::RIFTER)
             ->setTypeName('Rifter')
             ->setRuns(5)

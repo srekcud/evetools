@@ -131,7 +131,7 @@ final class ProjectContainerStationsTest extends TestCase
         $project = $this->ownerWithProject('Ishtar');
         $stationA = $this->structure('A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID);
         $project->changeProductionSettings($project->getProductionSettings()->withWorkStations(['final_products' => $this->workStation($stationA)]));
-        $project->setContainerNames(['Ishtar A']);
+        $project->declareContainers(['Ishtar A']);
 
         $stations = $this->stationsOf([$stationA])->of($project);
 
@@ -156,7 +156,7 @@ final class ProjectContainerStationsTest extends TestCase
         $project = $this->ownerWithProject('Ishtar');
         $stationA = $this->structure('A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID);
         $project->changeProductionSettings($project->getProductionSettings()->withWorkStations(['final_products' => $this->workStation($stationA)]));
-        $project->setContainerNames(['ishtar a', 'Ishtar A 2']);
+        $project->declareContainers(['ishtar a', 'Ishtar A 2']);
 
         $stations = $this->stationsOf([$stationA])->of($project);
 

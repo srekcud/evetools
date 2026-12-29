@@ -28,7 +28,7 @@ final class CharacterCollectionProviderActiveProjectTest extends TestCase
         $dedicated = $this->characterOf($user, 'Aria Solberg');
         $free = $this->characterOf($user, 'Aria Alt');
         $user->setMainCharacter($dedicated);
-        $project = (new IndustryProject())->rename('Orca batch');
+        $project = (new IndustryProject(new User()))->rename('Orca batch');
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::v7());
         $dedicated->setActiveProject($project);
 

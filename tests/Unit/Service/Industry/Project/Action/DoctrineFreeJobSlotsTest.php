@@ -38,7 +38,7 @@ final class DoctrineFreeJobSlotsTest extends TestCase
             [self::ALPHA_EVE_ID => [$this->activeJob(self::MANUFACTURING_ACTIVITY), $this->activeJob(self::REACTION_ACTIVITY), $this->activeJob(self::REACTION_ACTIVITY), $this->activeJob(self::COPYING_ACTIVITY)]],
         );
 
-        $free = $slots->of(new IndustryProject(), new User());
+        $free = $slots->of(new IndustryProject(new User()), new User());
 
         self::assertSame(['Alpha' => 4], $free->manufacturing);
         self::assertSame(['Alpha' => 1], $free->reaction);
@@ -53,7 +53,7 @@ final class DoctrineFreeJobSlotsTest extends TestCase
             [self::ALPHA_EVE_ID => [$this->activeJob(self::MANUFACTURING_ACTIVITY, new \DateTimeImmutable('-1 hour'))]],
         );
 
-        self::assertSame(2, $slots->of(new IndustryProject(), new User())->manufacturing['Alpha']);
+        self::assertSame(2, $slots->of(new IndustryProject(new User()), new User())->manufacturing['Alpha']);
     }
 
     public function testFullyBusyCharacterHasNoFreeSlotNotANegativeOne(): void
@@ -65,7 +65,7 @@ final class DoctrineFreeJobSlotsTest extends TestCase
             [self::ALPHA_EVE_ID => [$this->activeJob(self::MANUFACTURING_ACTIVITY), $this->activeJob(self::MANUFACTURING_ACTIVITY)]],
         );
 
-        self::assertSame(0, $slots->of(new IndustryProject(), new User())->manufacturing['Alpha']);
+        self::assertSame(0, $slots->of(new IndustryProject(new User()), new User())->manufacturing['Alpha']);
     }
 
     public function testCharacterWhoseSkillsWereNeverSynchronisedIsLeftOutNotCountedAsFree(): void
@@ -74,7 +74,7 @@ final class DoctrineFreeJobSlotsTest extends TestCase
         $bravo = $this->character('Bravo', self::BRAVO_EVE_ID);
         $slots = $this->freeSlots([$alpha, $bravo], [self::ALPHA_EVE_ID => []], []);
 
-        $free = $slots->of(new IndustryProject(), new User());
+        $free = $slots->of(new IndustryProject(new User()), new User());
 
         self::assertSame(['Alpha' => 1], $free->manufacturing);
         self::assertSame(['Alpha' => 1], $free->reaction);
@@ -86,7 +86,7 @@ final class DoctrineFreeJobSlotsTest extends TestCase
         $bravo = $this->character('Bravo', self::BRAVO_EVE_ID);
         $charlie = $this->character('Charlie', self::CHARLIE_EVE_ID);
         $owner = new User();
-        $project = (new IndustryProject())->setOwner($owner)->changeProductionSettings(ProjectProductionSettings::defaults()->withProducerCharacterIds([self::BRAVO_EVE_ID]));
+        $project = (new IndustryProject($owner))->changeProductionSettings(ProjectProductionSettings::defaults()->withProducerCharacterIds([self::BRAVO_EVE_ID]));
         $skills = [self::ALPHA_EVE_ID => [], self::BRAVO_EVE_ID => [], self::CHARLIE_EVE_ID => []];
 
         $slots = $this->freeSlots([$alpha, $bravo, $charlie], $skills, [])->of($project, $owner);
@@ -98,7 +98,7 @@ final class DoctrineFreeJobSlotsTest extends TestCase
     {
         $alpha = $this->character('Alpha', self::ALPHA_EVE_ID);
         $bravo = $this->character('Bravo', self::BRAVO_EVE_ID);
-        $project = (new IndustryProject())->setOwner(new User())->changeProductionSettings(ProjectProductionSettings::defaults()->withProducerCharacterIds([self::CHARLIE_EVE_ID]));
+        $project = (new IndustryProject(new User()))->changeProductionSettings(ProjectProductionSettings::defaults()->withProducerCharacterIds([self::CHARLIE_EVE_ID]));
 
         $slots = $this->freeSlots([$alpha, $bravo], [self::ALPHA_EVE_ID => [], self::BRAVO_EVE_ID => []], [])->of($project, new User());
 
@@ -116,8 +116,8 @@ final class DoctrineFreeJobSlotsTest extends TestCase
         $slots = new DoctrineFreeJobSlots($characterRepository, $skillRepository, $jobRepository);
         $viewer = new User();
 
-        $first = $slots->of(new IndustryProject(), $viewer);
-        $second = $slots->of(new IndustryProject(), $viewer);
+        $first = $slots->of(new IndustryProject(new User()), $viewer);
+        $second = $slots->of(new IndustryProject(new User()), $viewer);
 
         self::assertEquals($first, $second);
     }
@@ -129,9 +129,9 @@ final class DoctrineFreeJobSlotsTest extends TestCase
         $slots = new DoctrineFreeJobSlots($characterRepository, $this->createStub(CachedCharacterSkillRepository::class), $this->createStub(CachedIndustryJobRepository::class));
         $viewer = new User();
 
-        $slots->of(new IndustryProject(), $viewer);
+        $slots->of(new IndustryProject(new User()), $viewer);
         $slots->reset();
-        $slots->of(new IndustryProject(), $viewer);
+        $slots->of(new IndustryProject(new User()), $viewer);
     }
 
     private function character(string $name, int $eveCharacterId): Character

@@ -41,7 +41,7 @@ final class ProjectSurplusBuilderTest extends TestCase
     protected function setUp(): void
     {
         $this->builder = new ProjectSurplusBuilder();
-        $this->project = (new IndustryProject())->setOwner(new User())->rename('Ishtar batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
+        $this->project = (new IndustryProject(new User()))->rename('Ishtar batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->owner = $this->participant(ParticipantRole::Owner);
         $this->member = $this->participant(ParticipantRole::Member);
     }
@@ -311,7 +311,7 @@ final class ProjectSurplusBuilderTest extends TestCase
     private function participant(ParticipantRole $role): IndustryProjectParticipant
     {
         $participant = (new IndustryProjectParticipant())->setUser(new User())->setRole($role)->setStatus(ParticipantStatus::Accepted);
-        $this->project->addMember($participant);
+        $this->project->enrol($participant);
 
         return $participant;
     }
@@ -319,7 +319,7 @@ final class ProjectSurplusBuilderTest extends TestCase
     private function materialLine(int $typeId, string $typeName, int $requiredQuantity): IndustryProjectBomLine
     {
         $line = (new IndustryProjectBomLine())->setTypeId($typeId)->setTypeName($typeName)->setRequiredQuantity($requiredQuantity)->setIsJob(false);
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $line;
     }
@@ -327,7 +327,7 @@ final class ProjectSurplusBuilderTest extends TestCase
     private function jobLine(int $typeId, string $typeName, int $requiredQuantity): IndustryProjectBomLine
     {
         $line = (new IndustryProjectBomLine())->setTypeId($typeId)->setTypeName($typeName)->setRequiredQuantity($requiredQuantity)->setIsJob(true)->setJobGroup('component');
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $line;
     }
@@ -340,7 +340,7 @@ final class ProjectSurplusBuilderTest extends TestCase
         ?float $estimatedValue,
         ContributionStatus $status = ContributionStatus::Approved,
     ): void {
-        $this->project->addContribution(
+        $this->project->receiveContribution(
             (new IndustryProjectContribution())
                 ->setMember($participant)
                 ->setBomItem($line)

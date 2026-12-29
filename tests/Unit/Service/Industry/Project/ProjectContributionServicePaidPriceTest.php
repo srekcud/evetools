@@ -62,12 +62,12 @@ final class ProjectContributionServicePaidPriceTest extends TestCase
             $this->paidPurchases,
         );
 
-        $project = (new IndustryProject())->setOwner(new User());
+        $project = new IndustryProject(new User());
         $project->enrolOwner();
         $this->member = (new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($this->member);
+        $project->enrol($this->member);
         $this->line = (new IndustryProjectBomLine())->setTypeId(self::TRITANIUM_TYPE_ID)->setTypeName('Tritanium')->setRequiredQuantity(10000)->setIsJob(false);
-        $project->addBomItem($this->line);
+        $project->addBomLine($this->line);
     }
 
     public function testPurchasesCoveringTheWholeDepositValueItAtThePaidPriceWithoutReadingJita(): void

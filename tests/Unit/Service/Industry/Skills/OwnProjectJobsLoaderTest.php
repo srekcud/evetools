@@ -117,9 +117,9 @@ final class OwnProjectJobsLoaderTest extends TestCase
 
     private function project(array $links): IndustryProjectParticipant
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
         $bomLine = new IndustryProjectBomLine();
-        $project->addBomItem($bomLine);
+        $project->addBomLine($bomLine);
         foreach ($links as [$esiJobId, $characterName]) {
             $bomLine->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId($esiJobId)->setCharacterName($characterName));
         }

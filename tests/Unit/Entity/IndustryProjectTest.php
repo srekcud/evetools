@@ -24,12 +24,12 @@ final class IndustryProjectTest extends TestCase
     {
         $formerOwner = new User();
         $newOwner = new User();
-        $project = (new IndustryProject())->setOwner($formerOwner);
+        $project = new IndustryProject($formerOwner);
         $participant = (new IndustryProjectParticipant())
             ->setUser($newOwner)
             ->setRole(ParticipantRole::Admin)
             ->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($participant);
+        $project->enrol($participant);
 
         $project->transferOwnershipTo($participant);
 
@@ -39,8 +39,8 @@ final class IndustryProjectTest extends TestCase
 
     public function testNewProjectIsADraftWithAUuidV7AndItsOwnInvitationCodeOfTenHexadecimalCharacters(): void
     {
-        $project = new IndustryProject();
-        $otherProject = new IndustryProject();
+        $project = new IndustryProject(new User());
+        $otherProject = new IndustryProject(new User());
 
         self::assertInstanceOf(UuidV7::class, $project->getId());
         self::assertSame(ProjectStatus::Draft, $project->getStatus());
@@ -51,7 +51,7 @@ final class IndustryProjectTest extends TestCase
 
     public function testNewProjectIsPrivateByDefaultAndItsPrivacyCanBeLifted(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
         self::assertTrue($project->isPrivate());
 
         $project->share();
@@ -63,7 +63,7 @@ final class IndustryProjectTest extends TestCase
 
     public function testProjectHasNoStepsAndDoesNotTakeItsProductFromItsFirstItem(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         self::assertFalse(method_exists($project, 'getSteps'));
         self::assertFalse(method_exists($project, 'takeProductFromFirstItem'));
@@ -71,7 +71,7 @@ final class IndustryProjectTest extends TestCase
 
     public function testProjectHasNoRoutePredicateToTellASoloProjectFromAGroupOne(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         self::assertFalse(method_exists($project, 'isPlannedBySteps'));
         self::assertFalse(method_exists($project, 'isPlannedByStepsAndOwnedBy'));
@@ -80,9 +80,9 @@ final class IndustryProjectTest extends TestCase
     #[Group('issue-1490')]
     public function testInventionSourcesByProductTypeIdListsOnlyTheProductsWithAChosenRelic(): void
     {
-        $project = new IndustryProject();
-        $project->addItem((new IndustryProjectProduct())->setTypeId(990_006)->setTypeName('Tactical Destroyer')->setInventionSourceTypeId(990_009));
-        $project->addItem((new IndustryProjectProduct())->setTypeId(990_008)->setTypeName('Subsystem'));
+        $project = new IndustryProject(new User());
+        $project->addProduct((new IndustryProjectProduct())->setTypeId(990_006)->setTypeName('Tactical Destroyer')->setInventionSourceTypeId(990_009));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId(990_008)->setTypeName('Subsystem'));
 
         self::assertSame([990_006 => 990_009], $project->inventionSourcesByProductTypeId());
     }

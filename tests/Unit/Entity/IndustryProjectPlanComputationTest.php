@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Entity;
 
 use App\Entity\IndustryProject;
+use App\Entity\User;
 use App\Enum\PlanStatus;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -18,7 +19,7 @@ final class IndustryProjectPlanComputationTest extends TestCase
 
     public function testANewProjectHasAReadyPlanWithNoErrorAndNothingPending(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         self::assertSame(PlanStatus::Ready, $project->getPlanStatus());
         self::assertFalse($project->isPlanComputing());
@@ -30,7 +31,7 @@ final class IndustryProjectPlanComputationTest extends TestCase
 
     public function testRequestingAComputationMergesTheSecondRequestIntoTheFirstOne(): void
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
 
         $returned = $project
             ->requestPlanComputation('a', ['manufacturing' => 'S1'], [34], [self::THE_FORGE_REGION_ID => 'jita'])
@@ -48,7 +49,7 @@ final class IndustryProjectPlanComputationTest extends TestCase
 
     public function testFailingKeepsTheErrorAndClearsWhatWasPending(): void
     {
-        $project = (new IndustryProject())->requestPlanComputation('a', ['manufacturing' => 'S1'], [34], []);
+        $project = (new IndustryProject(new User()))->requestPlanComputation('a', ['manufacturing' => 'S1'], [34], []);
 
         $returned = $project->failPlanComputation('boom');
 
@@ -62,7 +63,7 @@ final class IndustryProjectPlanComputationTest extends TestCase
 
     public function testMarkingThePlanReadyAfterAComputationClearsTheErrorAndWhatWasPending(): void
     {
-        $project = (new IndustryProject())
+        $project = (new IndustryProject(new User()))
             ->requestPlanComputation('a', ['manufacturing' => 'S1'], [34], [self::THE_FORGE_REGION_ID => 'jita'])
             ->failPlanComputation('boom')
             ->requestPlanComputation('b', ['reaction' => 'S2'], [35], []);
@@ -81,7 +82,7 @@ final class IndustryProjectPlanComputationTest extends TestCase
 
     public function testMarkingThePlanReadyAfterAFailureClearsTheError(): void
     {
-        $project = (new IndustryProject())->requestPlanComputation('a', [], null, [])->failPlanComputation('boom');
+        $project = (new IndustryProject(new User()))->requestPlanComputation('a', [], null, [])->failPlanComputation('boom');
 
         $project->markPlanReady();
 
@@ -91,7 +92,7 @@ final class IndustryProjectPlanComputationTest extends TestCase
 
     public function testRequestingAgainAfterAFailureClearsTheErrorAndStartsFromAnEmptyPending(): void
     {
-        $project = (new IndustryProject())
+        $project = (new IndustryProject(new User()))
             ->requestPlanComputation('a', ['manufacturing' => 'S1'], [34], [])
             ->failPlanComputation('boom')
             ->requestPlanComputation('b', ['reaction' => 'S2'], null, []);

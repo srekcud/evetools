@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\User;
 use App\Service\Industry\Project\RemainingBomCost;
 use App\Service\Industry\Project\RemainingCost;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -125,9 +126,9 @@ final class RemainingBomCostTest extends TestCase
 
     private function projectOf(IndustryProjectBomLine ...$lines): IndustryProject
     {
-        $project = new IndustryProject();
+        $project = new IndustryProject(new User());
         foreach ($lines as $line) {
-            $project->addBomItem($line);
+            $project->addBomLine($line);
         }
 
         return $project;

@@ -41,7 +41,7 @@ final class ProjectPlanningInputLoaderStockCoveredLineTest extends TestCase
     {
         $owner = $this->createStub(User::class);
         $owner->method('getId')->willReturn(Uuid::fromString(self::OWNER_ID));
-        $project = (new IndustryProject())->setOwner($owner);
+        $project = new IndustryProject($owner);
         $coveredHydrogenFuelBlock = (new IndustryProjectBomLine())
             ->setProject($project)
             ->setTypeId(self::HYDROGEN_FUEL_BLOCK)

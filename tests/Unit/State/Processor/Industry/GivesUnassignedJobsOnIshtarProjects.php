@@ -72,7 +72,7 @@ trait GivesUnassignedJobsOnIshtarProjects
 
     private function projectOf(User $owner, string $name, ProjectStatus $status): IndustryProject
     {
-        return (new IndustryProject())->setOwner($owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        return (new IndustryProject($owner))->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
     }
 
     private function allProjects(): array

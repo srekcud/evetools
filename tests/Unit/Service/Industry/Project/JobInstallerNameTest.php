@@ -42,7 +42,7 @@ final class JobInstallerNameTest extends TestCase
 
     public function testAnotherPlayerSeesAnUnknownPilotWhenTheOwnerHasNoMainCharacter(): void
     {
-        $project = (new IndustryProject())->setOwner(new User());
+        $project = new IndustryProject(new User());
 
         self::assertSame('Unknown', JobInstallerName::seenBy('O-Alt', $project, new User()));
     }
@@ -93,7 +93,7 @@ final class JobInstallerNameTest extends TestCase
         $main = (new Character())->setEveCharacterId(2120000011)->setName('P-Main');
         $alt = (new Character())->setEveCharacterId(2120000012)->setName('P-Alt');
         $participant = (new User())->addCharacter($main)->addCharacter($alt)->setMainCharacter($main);
-        $project->addMember(
+        $project->enrol(
             (new IndustryProjectParticipant())
                 ->setUser($participant)
                 ->setRole(ParticipantRole::Member)
@@ -112,6 +112,6 @@ final class JobInstallerNameTest extends TestCase
         $alt = (new Character())->setEveCharacterId(2120000002)->setName('O-Alt');
         $owner = (new User())->addCharacter($main)->addCharacter($alt)->setMainCharacter($main);
 
-        return [$owner, (new IndustryProject())->setOwner($owner)];
+        return [$owner, new IndustryProject($owner)];
     }
 }

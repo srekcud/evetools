@@ -10,6 +10,7 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectPurchase;
 use App\Entity\Sde\MapSolarSystem;
 use App\Entity\Sde\StaStation;
+use App\Entity\User;
 use App\Repository\CachedStructureRepository;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
@@ -48,7 +49,7 @@ final class PurchasesToDeliverBuilderTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->project = new IndustryProject();
+        $this->project = new IndustryProject(new User());
         $this->fulfillments = new ProjectLineFulfillments(ContainerStockState::Known, []);
 
         $containerFulfillment = $this->createStub(ProjectContainerFulfillment::class);
@@ -233,7 +234,7 @@ final class PurchasesToDeliverBuilderTest extends TestCase
 
     public function testProjectWithoutPurchasesHasNothingToDeliver(): void
     {
-        $this->project->addBomItem((new IndustryProjectBomLine())->setTypeId(self::TRITANIUM)->setTypeName('Tritanium')->setRequiredQuantity(10)->setIsJob(false));
+        $this->project->addBomLine((new IndustryProjectBomLine())->setTypeId(self::TRITANIUM)->setTypeName('Tritanium')->setRequiredQuantity(10)->setIsJob(false));
 
         $result = $this->deliveries();
 
@@ -273,7 +274,7 @@ final class PurchasesToDeliverBuilderTest extends TestCase
     private function buy(int $typeId, int $quantity, ?int $locationId): IndustryProjectBomLine
     {
         $line = (new IndustryProjectBomLine())->setTypeId($typeId)->setTypeName('Type '.$typeId)->setRequiredQuantity($quantity)->setIsJob(false);
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $this->buyOn($line, $quantity, $locationId);
     }

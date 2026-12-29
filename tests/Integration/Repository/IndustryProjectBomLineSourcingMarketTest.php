@@ -72,7 +72,7 @@ final class IndustryProjectBomLineSourcingMarketTest extends IntegrationTestCase
             ->setTypeName('Material '.$typeId)
             ->setRequiredQuantity(100 + $typeId)
             ->setIsJob(false);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
         $this->em->flush();
 
         return $line;
@@ -80,7 +80,7 @@ final class IndustryProjectBomLineSourcingMarketTest extends IntegrationTestCase
 
     private function persistedProject(): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->createUser())->rename('Sourcing market run');
+        $project = (new IndustryProject($this->createUser()))->rename('Sourcing market run');
         $this->em->persist($project);
 
         return $project;

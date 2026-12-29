@@ -610,7 +610,7 @@ final class AutomaticPurchaseLinkerTest extends TestCase
             ->setTypeName('Material')
             ->setRequiredQuantity($quantity)
             ->setIsJob(false);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }

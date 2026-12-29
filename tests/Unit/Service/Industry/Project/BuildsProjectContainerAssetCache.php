@@ -178,7 +178,7 @@ trait BuildsProjectContainerAssetCache
     private function projectWithUnlocatedStockP(): IndustryProject
     {
         $project = $this->project();
-        $project->setContainerNames([self::STOCK_P]);
+        $project->declareContainers([self::STOCK_P]);
 
         return $project;
     }
@@ -199,7 +199,7 @@ trait BuildsProjectContainerAssetCache
             $this->corporationMember(self::CORPORATION_ID, ['Director']);
         }
 
-        return (new IndustryProject())->setOwner($owner);
+        return new IndustryProject($owner);
     }
 
     private function projectWithContainerAt(string $name, int $locationId, bool $withoutAssets = false): IndustryProject
@@ -208,7 +208,7 @@ trait BuildsProjectContainerAssetCache
             $this->cachedAssets = [];
         }
         $project = $this->project();
-        $project->addContainerAt($name, $locationId);
+        $project->placeContainerAt($name, $locationId);
 
         return $project;
     }

@@ -189,7 +189,7 @@ final class ProjectPlanningInputLoaderCopyAndInventionTest extends TestCase
         $owner = $this->createStub(User::class);
         $owner->method('getId')->willReturn(Uuid::fromString(self::OWNER_ID));
 
-        return (new IndustryProject())->setOwner($owner);
+        return new IndustryProject($owner);
     }
 
     private function bomLine(IndustryProject $project, int $typeId, string $typeName, string $activityType, int $runs, ?int $parentTypeId, ?string $plannedStructureId): IndustryProjectBomLine

@@ -166,8 +166,7 @@ final class LedgerIndustryApiTest extends WebTestCase
         float $contributionValue = 2_000_000.0,
         ?float $brokerFeePercent = 3.0,
     ): void {
-        $project = (new IndustryProject())
-            ->setOwner($owner)
+        $project = (new IndustryProject($owner))
             ->rename($productName . ' batch')
             ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed, new \DateTimeImmutable('-5 days')))
             ->changeSaleSettings(ProjectSaleSettings::unset()->withFees($brokerFeePercent, 4.0));
@@ -175,18 +174,18 @@ final class LedgerIndustryApiTest extends WebTestCase
             ->setUser($owner)
             ->setRole(ParticipantRole::Owner)
             ->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($member);
-        $project->addItem((new IndustryProjectProduct())->setTypeId($productTypeId)->setTypeName($productName)->setRuns(1));
+        $project->enrol($member);
+        $project->addProduct((new IndustryProjectProduct())->setTypeId($productTypeId)->setTypeName($productName)->setRuns(1));
         $bomLine = (new IndustryProjectBomLine())->setTypeId(34)->setTypeName('Tritanium')->setRequiredQuantity(1000);
-        $project->addBomItem($bomLine);
-        $project->addContribution((new IndustryProjectContribution())
+        $project->addBomLine($bomLine);
+        $project->receiveContribution((new IndustryProjectContribution())
             ->setMember($member)
             ->setBomItem($bomLine)
             ->setType(ContributionType::Material)
             ->setQuantity(1000)
             ->setEstimatedValue($contributionValue)
             ->setStatus(ContributionStatus::Approved));
-        $project->addSale((new IndustryProjectSale())
+        $project->recordSale((new IndustryProjectSale())
             ->setTypeId(0)
             ->setTypeName('Sale')
             ->setQuantity(10)

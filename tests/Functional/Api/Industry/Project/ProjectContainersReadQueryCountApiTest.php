@@ -138,8 +138,8 @@ final class ProjectContainersReadQueryCountApiTest extends WebTestCase
 
     private function addProjectOwnedBy(User $projectOwner, string $name): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($projectOwner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
-        $project->setContainerNames([self::CONTAINER_NAME]);
+        $project = (new IndustryProject($projectOwner))->rename($name)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $project->declareContainers([self::CONTAINER_NAME]);
         $this->em->persist($project);
         $this->addMembership($project, $projectOwner, ParticipantRole::Owner, ParticipantStatus::Accepted);
         if ($projectOwner !== $this->owner) {

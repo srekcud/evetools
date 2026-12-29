@@ -273,7 +273,7 @@ final class IndustryJobMatcherTest extends TestCase
     {
         $ishtarLine = $this->jobLine(self::ISHTAR_TYPE_ID, 'Ishtar', 'final', self::ISHTAR_FINAL_LINE_RUNS, 'manufacturing');
         $project = $this->project($ishtarLine);
-        $this->jobsMatchedToProjects[] = [new IndustryProject(), 7_362_023];
+        $this->jobsMatchedToProjects[] = [new IndustryProject(new User()), 7_362_023];
         $this->jobsMatchedToProjects[] = [$project, 7_362_022];
         $this->givenJobs(
             self::ISHTAR_BLUEPRINT_TYPE_ID,
@@ -1507,7 +1507,7 @@ final class IndustryJobMatcherTest extends TestCase
         $lineOfNewer = $this->jobLine(self::ISHTAR_TYPE_ID, 'Ishtar', 'final', 10, 'manufacturing');
         $older = $this->projectCreatedAt(self::OLDER_PROJECT_CREATED_AT, $lineOfOlder);
         $newer = $this->projectCreatedAt(self::NEWER_PROJECT_CREATED_AT, $lineOfNewer);
-        $completed = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
+        $completed = (new IndustryProject($this->owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->altCharacter->setActiveProject($completed);
         $this->givenJobs(self::ISHTAR_BLUEPRINT_TYPE_ID, $this->job(7_249_031, 5, '2026-11-02 08:00:00', $this->altCharacter));
 
@@ -1680,7 +1680,7 @@ final class IndustryJobMatcherTest extends TestCase
         $ishtarLine = $this->jobLine(self::ISHTAR_TYPE_ID, 'Ishtar', 'final', self::ISHTAR_FINAL_LINE_RUNS, 'manufacturing');
         $job = $this->job(7_247_051, 5, '2026-11-02 08:00:00');
         $this->givenJobs(self::ISHTAR_BLUEPRINT_TYPE_ID, $job);
-        $this->jobsMatchedToProjects[] = [new IndustryProject(), 7_247_051];
+        $this->jobsMatchedToProjects[] = [new IndustryProject(new User()), 7_247_051];
         $stored = $this->givenStoredUnassignedJob($job);
 
         $this->matcher->matchOpenProjects([$this->project($ishtarLine)]);
@@ -1816,7 +1816,7 @@ final class IndustryJobMatcherTest extends TestCase
             ->setUser($user)
             ->setRole(ParticipantRole::Member)
             ->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($participant);
+        $project->enrol($participant);
 
         return $participant;
     }
@@ -1923,7 +1923,7 @@ final class IndustryJobMatcherTest extends TestCase
             ->setUser((new User())->addCharacter($character))
             ->setRole(ParticipantRole::Member)
             ->setStatus($status);
-        $project->addMember($participant);
+        $project->enrol($participant);
 
         return $participant;
     }
@@ -1972,11 +1972,11 @@ final class IndustryJobMatcherTest extends TestCase
 
     private function projectCreatedAt(string $createdAt, IndustryProjectBomLine ...$lines): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $project = (new IndustryProject($this->owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->projectsInPlay[] = $project;
         (new \ReflectionProperty(IndustryProject::class, 'createdAt'))->setValue($project, new \DateTimeImmutable($createdAt.' +00:00'));
         foreach ($lines as $line) {
-            $project->addBomItem($line);
+            $project->addBomLine($line);
         }
 
         return $project;

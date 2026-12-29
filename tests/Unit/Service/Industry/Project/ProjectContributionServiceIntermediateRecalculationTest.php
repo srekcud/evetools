@@ -72,7 +72,7 @@ final class ProjectContributionServiceIntermediateRecalculationTest extends Test
 
         $this->owner = $this->createStub(User::class);
         $this->reviewer = $this->createStub(User::class);
-        $this->project = (new IndustryProject())->setOwner($this->owner);
+        $this->project = new IndustryProject($this->owner);
         $this->project->enrolOwner();
         $this->ownerParticipant = $this->project->getMembers()->first();
 
@@ -164,7 +164,7 @@ final class ProjectContributionServiceIntermediateRecalculationTest extends Test
             ->setQuantity($quantity)
             ->setEstimatedValue(0.0)
             ->setStatus($status);
-        $this->project->addContribution($contribution);
+        $this->project->receiveContribution($contribution);
 
         return $contribution;
     }

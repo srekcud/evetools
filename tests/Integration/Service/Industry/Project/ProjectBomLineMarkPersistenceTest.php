@@ -82,7 +82,7 @@ final class ProjectBomLineMarkPersistenceTest extends IntegrationTestCase
     private function persistedJobLine(int $runs): IndustryProjectBomLine
     {
         $owner = $this->createUser();
-        $project = (new IndustryProject())->setOwner($owner)->rename('Hammerhead batch');
+        $project = (new IndustryProject($owner))->rename('Hammerhead batch');
         $this->em->persist($project);
         $line = (new IndustryProjectBomLine())
             ->setTypeId(self::HAMMERHEAD_I)
@@ -92,7 +92,7 @@ final class ProjectBomLineMarkPersistenceTest extends IntegrationTestCase
             ->setJobGroup('component')
             ->setActivityType('manufacturing')
             ->setRuns($runs);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
         $this->em->persist($line);
 
         return $line;

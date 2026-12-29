@@ -66,7 +66,7 @@ final class CachedProjectPriceAlertReaderTest extends TestCase
 
         $cached = $this->cachedReader();
         $cached->of($project);
-        $project->addSale($this->sale(1));
+        $project->recordSale($this->sale(1));
         $cached->of($project);
     }
 
@@ -119,8 +119,8 @@ final class CachedProjectPriceAlertReaderTest extends TestCase
 
     private function projectWithSoldUnits(int $units, int $sold): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner(new User());
-        $project->addBomItem(
+        $project = new IndustryProject(new User());
+        $project->addBomLine(
             (new IndustryProjectBomLine())
                 ->setTypeId(self::HAMMERHEAD_TYPE_ID)
                 ->setTypeName('Hammerhead II')
@@ -129,7 +129,7 @@ final class CachedProjectPriceAlertReaderTest extends TestCase
                 ->setJobGroup('final')
                 ->setRuns($units),
         );
-        $project->addSale($this->sale($sold));
+        $project->recordSale($this->sale($sold));
 
         return $project;
     }

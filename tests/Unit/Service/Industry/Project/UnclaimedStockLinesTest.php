@@ -84,7 +84,7 @@ final class UnclaimedStockLinesTest extends TestCase
         $containerFulfillment->expects(self::never())->method('of');
         $contributions = $this->createMock(IndustryProjectContributionRepository::class);
         $contributions->expects(self::never())->method('sumClaimedMaterialQuantityByLine');
-        $project = (new IndustryProject())->setOwner(new User())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
+        $project = (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         self::assertSame([], (new UnclaimedStockLines($containerFulfillment, $contributions))->of($project));
     }
@@ -107,8 +107,8 @@ final class UnclaimedStockLinesTest extends TestCase
         $containerFulfillment->expects(self::never())->method('of');
         $contributions = $this->createMock(IndustryProjectContributionRepository::class);
         $contributions->expects(self::never())->method('sumClaimedMaterialQuantityByLine');
-        $project = (new IndustryProject())->setOwner(new User())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
-        $project->addBomItem($this->materialLine(self::TRITANIUM_TYPE_ID, 'Tritanium', 100));
+        $project = (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $project->addBomLine($this->materialLine(self::TRITANIUM_TYPE_ID, 'Tritanium', 100));
 
         self::assertSame([], (new UnclaimedStockLines($containerFulfillment, $contributions))->of($project));
     }
@@ -117,15 +117,15 @@ final class UnclaimedStockLinesTest extends TestCase
     public function testAProjectWithAPendingOrRemovedParticipantIsStillSolo(): void
     {
         $owner = new User();
-        $project = (new IndustryProject())->setOwner($owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
+        $project = (new IndustryProject($owner))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         foreach ([ParticipantStatus::Pending, ParticipantStatus::Removed] as $status) {
-            $project->addMember((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus($status));
+            $project->enrol((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus($status));
         }
         $containerFulfillment = $this->createStub(ProjectContainerFulfillment::class);
         $containerFulfillment->method('of')->willReturn(new ProjectLineFulfillments(ContainerStockState::Known, [self::TRITANIUM_TYPE_ID => 80]));
         $contributions = $this->createStub(IndustryProjectContributionRepository::class);
         $contributions->method('sumClaimedMaterialQuantityByLine')->willReturn([]);
-        $project->addBomItem($this->materialLine(self::TRITANIUM_TYPE_ID, 'Tritanium', 100));
+        $project->addBomLine($this->materialLine(self::TRITANIUM_TYPE_ID, 'Tritanium', 100));
 
         self::assertSame([], (new UnclaimedStockLines($containerFulfillment, $contributions))->of($project));
     }
@@ -136,8 +136,8 @@ final class UnclaimedStockLinesTest extends TestCase
         $project = self::groupProject(ProjectStatus::InProgress);
         $tritanium = $this->materialLine(self::TRITANIUM_TYPE_ID, 'Tritanium', 100);
         $pyerite = $this->materialLine(self::PYERITE_TYPE_ID, 'Pyerite', 40);
-        $project->addBomItem($tritanium);
-        $project->addBomItem($pyerite);
+        $project->addBomLine($tritanium);
+        $project->addBomLine($pyerite);
         $grossPlan = new Plan([], [self::TRITANIUM_TYPE_ID => new Quantity(100), self::PYERITE_TYPE_ID => new Quantity(40)], []);
         $nettedPlan = new Plan([], [self::TRITANIUM_TYPE_ID => new Quantity(60)], []);
         $containerFulfillment = $this->createStub(ProjectContainerFulfillment::class);
@@ -197,7 +197,7 @@ final class UnclaimedStockLinesTest extends TestCase
             ->setIsJob(true)
             ->setJobGroup('component')
             ->setActivityType('reaction');
-        $project->addBomItem($component);
+        $project->addBomLine($component);
         if ($linkedRuns > 0) {
             $component->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(1)->setRuns($linkedRuns)->setStatus('delivered'));
         }
@@ -221,7 +221,7 @@ final class UnclaimedStockLinesTest extends TestCase
         $mexallon = $this->materialLine(self::MEXALLON_TYPE_ID, 'Mexallon', 10);
         $hammerhead = (new IndustryProjectBomLine())->setTypeId(self::HAMMERHEAD_TYPE_ID)->setTypeName('Hammerhead II')->setRequiredQuantity(100)->setIsJob(true);
         foreach ($withMaterials ? [$tritanium, $pyerite, $mexallon, $hammerhead] : [$hammerhead] as $line) {
-            $project->addBomItem($line);
+            $project->addBomLine($line);
         }
 
         $containerFulfillment = $this->createStub(ProjectContainerFulfillment::class);
@@ -242,8 +242,8 @@ final class UnclaimedStockLinesTest extends TestCase
 
     private static function groupProject(ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner(new User())->changeLifecycle(ProjectLifecycle::reaching($status));
-        $project->addMember((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
+        $project = (new IndustryProject(new User()))->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project->enrol((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
 
         return $project;
     }

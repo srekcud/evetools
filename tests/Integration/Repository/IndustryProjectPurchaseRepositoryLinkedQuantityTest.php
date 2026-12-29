@@ -120,10 +120,10 @@ final class IndustryProjectPurchaseRepositoryLinkedQuantityTest extends Integrat
 
     private function lineOfANewProject(string $name, int $typeId): IndustryProjectBomLine
     {
-        $project = (new IndustryProject())->setOwner($this->createUser())->rename($name);
+        $project = (new IndustryProject($this->createUser()))->rename($name);
         $this->em->persist($project);
         $line = (new IndustryProjectBomLine())->setTypeId($typeId)->setTypeName('Type '.$typeId)->setRequiredQuantity(500)->setIsJob(false);
-        $project->addBomItem($line);
+        $project->addBomLine($line);
 
         return $line;
     }

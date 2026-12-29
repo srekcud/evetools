@@ -58,7 +58,7 @@ final class DerivedContributionServiceCourierTest extends TestCase
     protected function setUp(): void
     {
         $this->owner = new User();
-        $this->project = (new IndustryProject())->setOwner($this->owner);
+        $this->project = new IndustryProject($this->owner);
         $this->project->enrolOwner();
         $this->ownerParticipant = $this->project->getMembers()->first();
         $this->tritaniumLine = (new IndustryProjectBomLine())
@@ -66,13 +66,13 @@ final class DerivedContributionServiceCourierTest extends TestCase
             ->setTypeName('Tritanium')
             ->setRequiredQuantity(1_000)
             ->setIsJob(false);
-        $this->project->addBomItem($this->tritaniumLine);
+        $this->project->addBomLine($this->tritaniumLine);
 
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->entityManager->method('persist')->willReturnCallback(function (object $entity): void {
             if ($entity instanceof IndustryProjectContribution) {
                 $this->persistedContributions[] = $entity;
-                $this->project->addContribution($entity);
+                $this->project->receiveContribution($entity);
             }
         });
         $this->entityManager->method('remove')->willReturnCallback(function (object $entity): void {
@@ -248,7 +248,7 @@ final class DerivedContributionServiceCourierTest extends TestCase
             ->setQuantity(250)
             ->setEstimatedValue(900.0)
             ->setStatus(ContributionStatus::Approved);
-        $this->project->addContribution($manual);
+        $this->project->receiveContribution($manual);
         $lineDerived = (new IndustryProjectContribution())
             ->setProject($this->project)
             ->setMember($this->ownerParticipant)
@@ -258,7 +258,7 @@ final class DerivedContributionServiceCourierTest extends TestCase
             ->setEstimatedValue(self::TRITANIUM_PURCHASE_TOTAL)
             ->setStatus(ContributionStatus::Approved)
             ->setIsAutoDetected(true);
-        $this->project->addContribution($lineDerived);
+        $this->project->receiveContribution($lineDerived);
         $this->service->syncCourier($this->project, $this->linkedContract(CourierContractState::Delivered, self::COURIER_REWARD));
 
         $this->service->syncCourier($this->project, null);
@@ -273,7 +273,7 @@ final class DerivedContributionServiceCourierTest extends TestCase
             ->setUser(new User())
             ->setRole(ParticipantRole::Member)
             ->setStatus(ParticipantStatus::Accepted);
-        $this->project->addMember($successor);
+        $this->project->enrol($successor);
 
         $this->service->syncCourier($this->project, $this->linkedContract(CourierContractState::Delivered, self::COURIER_REWARD));
 

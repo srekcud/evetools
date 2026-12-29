@@ -170,7 +170,7 @@ final class ProjectContainerServiceContainerStockTest extends TestCase
         $owner = $this->createStub(User::class);
         $owner->method('getCorporationId')->willReturn(self::CORPORATION_ID);
 
-        return (new IndustryProject())->setOwner($owner)->setContainerNames($containerNames);
+        return (new IndustryProject($owner))->declareContainers($containerNames);
     }
 
     private function projectUsingContainer(?string $containerName): IndustryProject
@@ -178,7 +178,7 @@ final class ProjectContainerServiceContainerStockTest extends TestCase
         $owner = $this->createStub(User::class);
         $owner->method('getCorporationId')->willReturn(self::CORPORATION_ID);
 
-        return (new IndustryProject())->setOwner($owner)->setContainerNames(null === $containerName ? [] : [$containerName]);
+        return (new IndustryProject($owner))->declareContainers(null === $containerName ? [] : [$containerName]);
     }
 
     private function cache(int $typeId, int $quantity, int $locationId, string $locationFlag, ?string $itemName): int

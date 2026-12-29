@@ -75,8 +75,8 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
     public function testJobMaterialNeedsAreMappedFromThePlanAlreadyComputedAndHandedToTheContainerFulfillment(): void
     {
         $owner = $this->pilot();
-        $project = (new IndustryProject())->setOwner($owner)->rename('Cadmium batch');
-        $project->addMember((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
+        $project = (new IndustryProject($owner))->rename('Cadmium batch');
+        $project->enrol((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
         $job = $this->reactionLine();
         $cadmium = (new IndustryProjectBomLine())
             ->setTypeId(self::CADMIUM)
@@ -127,7 +127,7 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
     {
         $owner = $this->pilot();
         (new \ReflectionProperty(User::class, 'id'))->setValue($owner, Uuid::fromString('01970000-0000-7000-8000-000000001825'));
-        $project = (new IndustryProject())->setOwner($owner)->rename('Cadmium batch');
+        $project = (new IndustryProject($owner))->rename('Cadmium batch');
         $job = $this->reactionLine();
         $job->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(1_825_401)->setStatus(CachedIndustryJob::STATUS_ACTIVE)->setRuns(self::REACTION_RUNS));
         $planJob = new Job(self::HAMMERHEAD_II, ActivityKind::Reaction, new Runs(self::REACTION_RUNS), new MaterialEfficiency(0), new TimeEfficiency(0), [self::CADMIUM => new Quantity(self::CADMIUM_NEED)]);
@@ -169,7 +169,7 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
     public function testSoloProjectListsEveryMaterialLineStillToSourceWithoutAnyReservation(): void
     {
         $owner = $this->pilot();
-        $project = (new IndustryProject())->setOwner($owner)->rename('Cadmium batch');
+        $project = (new IndustryProject($owner))->rename('Cadmium batch');
 
         $sourcing = $this->sourcingOf($project, $owner, [$this->cadmiumLine()]);
 
@@ -182,7 +182,7 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
     public function testSoloProjectNeverReportsMissingReservations(): void
     {
         $owner = $this->pilot();
-        $project = (new IndustryProject())->setOwner($owner)->rename('Cadmium batch');
+        $project = (new IndustryProject($owner))->rename('Cadmium batch');
 
         $sourcing = $this->sourcingOf($project, $owner, [$this->cadmiumLine()]);
 
@@ -193,8 +193,8 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
     public function testGroupProjectKeepsListingOnlyTheLinesTheReaderReserved(): void
     {
         $owner = $this->pilot();
-        $project = (new IndustryProject())->setOwner($owner)->rename('Cadmium batch');
-        $project->addMember((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
+        $project = (new IndustryProject($owner))->rename('Cadmium batch');
+        $project->enrol((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
 
         $sourcing = $this->sourcingOf($project, $owner, [$this->cadmiumLine()]);
 
@@ -215,7 +215,7 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
     public function testStructureSystemIsReadFromTheCachedStructureAndTheBridgeAndTheStockAreCarriedToTheRow(): void
     {
         $owner = $this->pilotWithMarketStructure();
-        $project = (new IndustryProject())->setOwner($owner)->rename('Cadmium batch');
+        $project = (new IndustryProject($owner))->rename('Cadmium batch');
         $line = $this->cadmiumLine();
 
         $sourcing = $this->sourcingOf(
@@ -241,7 +241,7 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
     public function testStoredSourcingMarketOfTheLineIsPresentedAsTheChosenAndEffectiveMarketOfTheRow(): void
     {
         $owner = $this->pilotWithMarketStructure();
-        $project = (new IndustryProject())->setOwner($owner)->rename('Cadmium batch');
+        $project = (new IndustryProject($owner))->rename('Cadmium batch');
         $line = $this->cadmiumLine()->setSourcingMarket(SourcingMarket::Jita);
 
         $sourcing = $this->sourcingOf(
@@ -262,7 +262,7 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
     public function testStructureNotResolvedInTheCacheHasAnUnknownBridgeAndTheRowFallsBackToJita(): void
     {
         $owner = $this->pilotWithMarketStructure();
-        $project = (new IndustryProject())->setOwner($owner)->rename('Cadmium batch');
+        $project = (new IndustryProject($owner))->rename('Cadmium batch');
 
         $sourcing = $this->sourcingOf(
             $project,
@@ -283,7 +283,7 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
     public function testStructureAbsentFromTheCachedStructuresHasAnUnknownBridge(): void
     {
         $owner = $this->pilotWithMarketStructure();
-        $project = (new IndustryProject())->setOwner($owner)->rename('Cadmium batch');
+        $project = (new IndustryProject($owner))->rename('Cadmium batch');
         $cachedStructures = $this->createStub(CachedStructureRepository::class);
         $cachedStructures->method('findByStructureId')->willReturn(null);
 
@@ -349,7 +349,7 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
     public function testUnknownConsumptionIsAnnouncedAndTheRowsAreKept(): void
     {
         $owner = $this->pilot();
-        $project = (new IndustryProject())->setOwner($owner)->rename('Cadmium batch');
+        $project = (new IndustryProject($owner))->rename('Cadmium batch');
 
         $unknown = $this->sourcingOf($project, $owner, [$this->cadmiumLine()], fulfillments: ProjectLineFulfillments::ofUnknownConsumption());
         $known = $this->sourcingOf($project, $owner, [$this->cadmiumLine()]);

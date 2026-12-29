@@ -343,8 +343,7 @@ final class AvailableProjectsProviderTest extends IntegrationTestCase
 
     private function createProject(User $owner, string $name, ProjectStatus $status, bool $private = false): IndustryProject
     {
-        $project = (new IndustryProject())
-            ->setOwner($owner)
+        $project = (new IndustryProject($owner))
             ->rename($name)
             ->changeLifecycle(ProjectLifecycle::reaching($status))
             ->changeUsage(ProjectUsage::reaching($private, false));
@@ -359,14 +358,14 @@ final class AvailableProjectsProviderTest extends IntegrationTestCase
             ->setUser($user)
             ->setRole($role)
             ->setStatus($status);
-        $project->addMember($member);
+        $project->enrol($member);
 
         return $member;
     }
 
     private function addContribution(IndustryProjectParticipant $member, ContributionType $type, ?float $estimatedValue, ContributionStatus $status): void
     {
-        $member->getProject()->addContribution(
+        $member->getProject()->receiveContribution(
             (new IndustryProjectContribution())
                 ->setMember($member)
                 ->setType($type)
@@ -378,7 +377,7 @@ final class AvailableProjectsProviderTest extends IntegrationTestCase
 
     private function addItem(IndustryProject $project, int $typeId, string $typeName, int $runs): void
     {
-        $project->addItem(
+        $project->addProduct(
             (new IndustryProjectProduct())
                 ->setTypeId($typeId)
                 ->setTypeName($typeName)
@@ -391,7 +390,7 @@ final class AvailableProjectsProviderTest extends IntegrationTestCase
 
     private function addBomItem(IndustryProject $project, int $typeId, string $typeName, int $requiredQuantity, int $fulfilledQuantity, float $estimatedPrice): void
     {
-        $project->addBomItem(
+        $project->addBomLine(
             (new IndustryProjectBomLine())
                 ->setTypeId($typeId)
                 ->setTypeName($typeName)

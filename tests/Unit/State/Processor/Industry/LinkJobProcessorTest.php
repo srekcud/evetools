@@ -104,7 +104,7 @@ final class LinkJobProcessorTest extends TestCase
         $pending = new User();
         $this->givenJob(self::PENDING_ISHTAR_JOB_ID, $this->characterOf($pending, 'Cyra Lune'), self::ISHTAR_BLUEPRINT_TYPE_ID, 2);
         $request = (new IndustryProjectParticipant())->setUser($pending)->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Pending);
-        $this->ishtarProject->addMember($request);
+        $this->ishtarProject->enrol($request);
         $this->participants[] = $request;
 
         self::assertSame(

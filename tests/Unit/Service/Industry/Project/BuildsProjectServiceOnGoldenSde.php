@@ -149,10 +149,10 @@ trait BuildsProjectServiceOnGoldenSde
 
     private function soloProjectOf(array $items): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->owner);
+        $project = new IndustryProject($this->owner);
         $project->enrolOwner();
         foreach ($items as $index => [$typeId, $runs, $me, $te]) {
-            $project->addItem((new IndustryProjectProduct())
+            $project->addProduct((new IndustryProjectProduct())
                 ->setTypeId($typeId)
                 ->setTypeName($this->sde['typeNames'][(string) $typeId])
                 ->setRuns($runs)
@@ -243,7 +243,7 @@ trait BuildsProjectServiceOnGoldenSde
             ->setQuantity($quantity)
             ->setEstimatedValue(0.0)
             ->setStatus(ContributionStatus::Approved);
-        $project->addContribution($contribution);
+        $project->receiveContribution($contribution);
         $this->contributions[] = $contribution;
         $line->setFulfilledQuantity($line->getFulfilledQuantity() + $quantity);
 

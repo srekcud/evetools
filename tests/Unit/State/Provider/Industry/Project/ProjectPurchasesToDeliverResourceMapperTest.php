@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\State\Provider\Industry\Project;
 
 use App\Entity\IndustryProject;
+use App\Entity\User;
 use App\Service\Industry\Project\ContainerStockState;
 use App\Service\Industry\Project\PurchaseDeliveryState;
 use App\Service\Industry\Project\PurchaseOriginKind;
@@ -33,7 +34,7 @@ final class ProjectPurchasesToDeliverResourceMapperTest extends TestCase
         );
         $mapper = new ProjectPurchasesToDeliverResourceMapper($typeNameResolver);
 
-        $resource = $mapper->toResource(new IndustryProject(), new PurchasesToDeliver(ContainerStockState::Unknown, 2, [
+        $resource = $mapper->toResource(new IndustryProject(new User()), new PurchasesToDeliver(ContainerStockState::Unknown, 2, [
             new PurchaseToDeliver(self::BOM_LINE_ID, self::TRITANIUM, PurchaseOriginKind::Other, self::HUB, 'C-J6MT', 1_000, null, PurchaseDeliveryState::Unknown),
             new PurchaseToDeliver(self::BOM_LINE_ID, self::UNNAMED_TYPE, PurchaseOriginKind::Unknown, null, null, 5, 5, PurchaseDeliveryState::Missing),
         ]));

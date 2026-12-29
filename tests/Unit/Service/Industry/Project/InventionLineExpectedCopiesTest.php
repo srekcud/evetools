@@ -58,7 +58,7 @@ final class InventionLineExpectedCopiesTest extends TestCase
     public function testInventorOfTheProjectRaisesTheProbabilityOfTheInventionLine(): void
     {
         $project = $this->projectOf();
-        $project->setInventionInventor(new Character());
+        $project->chooseInventionInventor(new Character());
         $this->inventorLevels = new InventionSkillLevels(4, 4, 4);
         $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 44);
 
@@ -71,7 +71,7 @@ final class InventionLineExpectedCopiesTest extends TestCase
     public function testInventorWithUnknownSkillsKeepsTheProbabilityWithoutSkills(): void
     {
         $project = $this->projectOf();
-        $project->setInventionInventor(new Character());
+        $project->chooseInventionInventor(new Character());
         $this->inventorLevels = new InventionSkillLevels(4, null, 4);
         $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 59);
 
@@ -139,7 +139,7 @@ final class InventionLineExpectedCopiesTest extends TestCase
     public function testConfidenceCountsTheCopiesWantedFromTheManufacturingRunsOfTheProduct(): void
     {
         $project = $this->projectManufacturing(self::HAIL_L, 30);
-        $project->addBomItem($this->line(self::RIFTER, IndustryProjectBomLine::ACTIVITY_MANUFACTURING, 500));
+        $project->addBomLine($this->line(self::RIFTER, IndustryProjectBomLine::ACTIVITY_MANUFACTURING, 500));
         $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 8);
 
         $confidence = $this->expectedCopies()->confidenceOf($project, $line);
@@ -154,7 +154,7 @@ final class InventionLineExpectedCopiesTest extends TestCase
     public function testConfidenceAddsUpTheRunsOfEveryManufacturingLineOfTheProduct(): void
     {
         $project = $this->projectManufacturing(self::HAIL_L, 20);
-        $project->addBomItem($this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_MANUFACTURING, 10));
+        $project->addBomLine($this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_MANUFACTURING, 10));
         $line = $this->line(self::HAIL_L, IndustryProjectBomLine::ACTIVITY_INVENTION, 8);
 
         $confidence = $this->expectedCopies()->confidenceOf($project, $line);
@@ -280,7 +280,7 @@ final class InventionLineExpectedCopiesTest extends TestCase
     private function projectManufacturing(int $typeId, int $runs, ?int $decryptorTypeIdOfHailL = null): IndustryProject
     {
         $project = $this->projectOf($decryptorTypeIdOfHailL);
-        $project->addBomItem($this->line($typeId, IndustryProjectBomLine::ACTIVITY_MANUFACTURING, $runs));
+        $project->addBomLine($this->line($typeId, IndustryProjectBomLine::ACTIVITY_MANUFACTURING, $runs));
 
         return $project;
     }
@@ -319,8 +319,8 @@ final class InventionLineExpectedCopiesTest extends TestCase
 
     private function projectOf(?int $decryptorTypeIdOfHailL = null): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner(new User());
-        $project->addItem(
+        $project = new IndustryProject(new User());
+        $project->addProduct(
             (new IndustryProjectProduct())
                 ->setTypeId(self::HAIL_L)
                 ->setTypeName('Hail L')

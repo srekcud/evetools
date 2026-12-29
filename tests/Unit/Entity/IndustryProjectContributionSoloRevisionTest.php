@@ -29,12 +29,12 @@ final class IndustryProjectContributionSoloRevisionTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->project = (new IndustryProject())->setOwner(new User());
+        $this->project = new IndustryProject(new User());
         $this->project->enrolOwner();
         $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->ownerMembership = $this->project->getMembers()->first();
         $this->line = (new IndustryProjectBomLine())->setTypeId(38)->setTypeName('Nocxium')->setRequiredQuantity(100)->setIsJob(false)->setFulfilledQuantity(100);
-        $this->project->addBomItem($this->line);
+        $this->project->addBomLine($this->line);
     }
 
     public function testAnApprovedMaterialContributionOfASoloProjectCanBeRevisedByItsContributor(): void
@@ -55,7 +55,7 @@ final class IndustryProjectContributionSoloRevisionTest extends TestCase
     public function testAnApprovedContributionIsLockedOnceAnotherMemberHasJoined(): void
     {
         $contribution = $this->contribution(ContributionStatus::Approved);
-        $this->project->addMember((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
+        $this->project->enrol((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
 
         self::assertFalse($contribution->isEditableByItsContributor());
     }
@@ -97,7 +97,7 @@ final class IndustryProjectContributionSoloRevisionTest extends TestCase
             ->setEstimatedValue(600.0)
             ->setStatus($status)
             ->setIsAutoDetected(false);
-        $this->project->addContribution($contribution);
+        $this->project->receiveContribution($contribution);
 
         return $contribution;
     }

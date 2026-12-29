@@ -67,7 +67,7 @@ final class GroupSaleApiTest extends WebTestCase
             ->setVenue('Amarr VIII (Oris)')
             ->setSoldAt(new \DateTimeImmutable('2026-10-21T16:45:00+00:00'))
             ->setRecordedBy($this->admin);
-        $this->sabreDoctrine->addSale($this->sabreSale);
+        $this->sabreDoctrine->recordSale($this->sabreSale);
         $this->em->flush();
     }
 
@@ -524,7 +524,7 @@ final class GroupSaleApiTest extends WebTestCase
     private function persistWalletSale(User $seller, int $transactionId, int $quantity, float $unitPrice): CachedWalletTransaction
     {
         if ($this->sabreDoctrine->getItems()->isEmpty()) {
-            $this->sabreDoctrine->addItem((new IndustryProjectProduct())->setTypeId(22456)->setTypeName('Sabre')->setMeLevel(10)->setRuns(1));
+            $this->sabreDoctrine->addProduct((new IndustryProjectProduct())->setTypeId(22456)->setTypeName('Sabre')->setMeLevel(10)->setRuns(1));
         }
         $sellerCharacter = $seller->getMainCharacter();
         \assert($sellerCharacter instanceof Character);
@@ -571,7 +571,7 @@ final class GroupSaleApiTest extends WebTestCase
 
     private function persistProject(string $name, ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->addItem((new IndustryProjectProduct())->setTypeId(22456)->setTypeName('Sabre')->setMeLevel(10)->setRuns(1))->setOwner($this->owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
+        $project = (new IndustryProject($this->owner))->addProduct((new IndustryProjectProduct())->setTypeId(22456)->setTypeName('Sabre')->setMeLevel(10)->setRuns(1))->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         $this->em->persist($project);
 
         return $project;
@@ -579,7 +579,7 @@ final class GroupSaleApiTest extends WebTestCase
 
     private function addMembership(IndustryProject $project, User $user, ParticipantRole $role): void
     {
-        $project->addMember(
+        $project->enrol(
             (new IndustryProjectParticipant())->setUser($user)->setRole($role)->setStatus(ParticipantStatus::Accepted),
         );
     }

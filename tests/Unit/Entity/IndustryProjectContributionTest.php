@@ -29,14 +29,14 @@ final class IndustryProjectContributionTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->project = (new IndustryProject())->setOwner(new User());
+        $this->project = new IndustryProject(new User());
         $this->project->enrolOwner();
         $this->ownerParticipant = $this->project->getMembers()->first();
         $this->otherParticipant = (new IndustryProjectParticipant())
             ->setUser(new User())
             ->setRole(ParticipantRole::Member)
             ->setStatus(ParticipantStatus::Accepted);
-        $this->project->addMember($this->otherParticipant);
+        $this->project->enrol($this->otherParticipant);
         $this->tritaniumLine = $this->lineOf(34, 'Tritanium');
         $this->pyeriteLine = $this->lineOf(35, 'Pyerite');
     }
@@ -110,7 +110,7 @@ final class IndustryProjectContributionTest extends TestCase
             ->setTypeName($typeName)
             ->setRequiredQuantity(1_000)
             ->setIsJob(false);
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $line;
     }
@@ -131,7 +131,7 @@ final class IndustryProjectContributionTest extends TestCase
             ->setQuantity($quantity)
             ->setStatus($status)
             ->setIsAutoDetected($isAutoDetected);
-        $this->project->addContribution($contribution);
+        $this->project->receiveContribution($contribution);
 
         return $contribution;
     }

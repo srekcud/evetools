@@ -67,7 +67,7 @@ final class ReviewActionsTest extends TestCase
     {
         $owner = $this->pilot();
         $project = $this->workshopProject(null, ProjectStatus::InProgress, $owner);
-        $project->addItem((new IndustryProjectProduct())->setTypeId(34_328)->setTypeName('Nomad')->setRuns(3));
+        $project->addProduct((new IndustryProjectProduct())->setTypeId(34_328)->setTypeName('Nomad')->setRuns(3));
         $this->membershipOf($project, $owner, ParticipantRole::Owner, ParticipantStatus::Accepted);
         $this->membershipOf($project, $this->pilot(), ParticipantRole::Member, ParticipantStatus::Pending);
 

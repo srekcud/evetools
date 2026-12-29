@@ -44,10 +44,10 @@ final class CachedWalletTransactionRepositoryTest extends IntegrationTestCase
         $this->aMain = $this->createCharacter($admin, 'A-Main')->setEveCharacterId(2120000011);
         $admin->setMainCharacter($this->aMain);
 
-        $this->sabreProject = (new IndustryProject())->setOwner($owner)->rename('Sabre')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
+        $this->sabreProject = (new IndustryProject($owner))->rename('Sabre')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         (new \ReflectionProperty(IndustryProject::class, 'createdAt'))->setValue($this->sabreProject, new \DateTimeImmutable(self::SABRE_PROJECT_CREATED_AT));
         $this->em->persist($this->sabreProject);
-        $cutlassProject = (new IndustryProject())->setOwner($owner)->rename('Cutlass')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
+        $cutlassProject = (new IndustryProject($owner))->rename('Cutlass')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $this->em->persist($cutlassProject);
 
         $this->transaction(6_100_000_001, $this->oMain, false, self::SABRE_TYPE_ID, 3, 61_250_000.0, '2026-10-24T21:05:00+00:00');
@@ -176,7 +176,7 @@ final class CachedWalletTransactionRepositoryTest extends IntegrationTestCase
             ->recalculateTotalPrice()
             ->setSoldAt(new \DateTimeImmutable('2026-10-25T20:00:00+00:00'))
             ->setRecordedBy($project->getOwner());
-        $project->addSale($sale);
+        $project->recordSale($sale);
 
         return $sale;
     }

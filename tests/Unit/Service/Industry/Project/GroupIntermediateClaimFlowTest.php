@@ -133,7 +133,7 @@ final class GroupIntermediateClaimFlowTest extends TestCase
             ->setUser($this->createStub(User::class))
             ->setRole(ParticipantRole::Member)
             ->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($member);
+        $project->enrol($member);
         $hydrogenFuelBlock = $this->lineOf($project, self::HYDROGEN_FUEL_BLOCK, 'manufacturing', 'component');
         $hydrogenFuelBlock->setLaunchPrice(self::HYDROGEN_FUEL_BLOCK_LAUNCH_PRICE);
 

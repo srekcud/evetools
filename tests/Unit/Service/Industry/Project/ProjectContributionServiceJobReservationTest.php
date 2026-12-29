@@ -67,7 +67,7 @@ final class ProjectContributionServiceJobReservationTest extends TestCase
         $installerUser = new User();
         $installerUser->addCharacter((new Character())->setEveCharacterId(2_323_000_002)->setName(self::INSTALLER_CHARACTER_NAME));
 
-        $this->project = (new IndustryProject())->setOwner($this->owner);
+        $this->project = new IndustryProject($this->owner);
         $this->project->enrolOwner();
         $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->ownerParticipant = $this->project->getMembers()->first();
@@ -75,12 +75,12 @@ final class ProjectContributionServiceJobReservationTest extends TestCase
             ->setUser($installerUser)
             ->setRole(ParticipantRole::Member)
             ->setStatus(ParticipantStatus::Accepted);
-        $this->project->addMember($this->installerParticipant);
+        $this->project->enrol($this->installerParticipant);
 
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->entityManager->method('persist')->willReturnCallback(function (object $entity): void {
             if ($entity instanceof IndustryProjectContribution && !$this->project->getContributions()->contains($entity)) {
-                $this->project->addContribution($entity);
+                $this->project->receiveContribution($entity);
             }
         });
         $this->entityManager->method('remove')->willReturnCallback(function (object $entity): void {
@@ -236,7 +236,7 @@ final class ProjectContributionServiceJobReservationTest extends TestCase
             ->setTypeName('Tritanium')
             ->setRequiredQuantity(1_000)
             ->setIsJob(false);
-        $this->project->addBomItem($tritaniumLine);
+        $this->project->addBomLine($tritaniumLine);
         $this->reserve($tritaniumLine, $this->installerParticipant, 800);
         $contribution = $this->manualContribution($tritaniumLine, ContributionType::Material, 300, $this->installerParticipant);
 
@@ -266,7 +266,7 @@ final class ProjectContributionServiceJobReservationTest extends TestCase
             ->setJobGroup('final')
             ->setActivityType('manufacturing')
             ->setRuns(self::HOBGOBLIN_RUNS);
-        $this->project->addBomItem($line);
+        $this->project->addBomLine($line);
 
         return $line;
     }
@@ -291,7 +291,7 @@ final class ProjectContributionServiceJobReservationTest extends TestCase
             ->setIsAutoDetected(false)
             ->setIsVerified(false)
             ->setAwaitingQuantity(0);
-        $this->project->addContribution($contribution);
+        $this->project->receiveContribution($contribution);
 
         return $contribution;
     }

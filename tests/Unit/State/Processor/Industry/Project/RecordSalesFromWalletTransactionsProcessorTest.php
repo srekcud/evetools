@@ -67,7 +67,7 @@ final class RecordSalesFromWalletTransactionsProcessorTest extends TestCase
         $entityManager->method('persist')->willReturnCallback(function (IndustryProjectSale $sale): void {
             (new \ReflectionProperty(IndustryProjectSale::class, 'id'))->setValue($sale, Uuid::v4());
             $this->persistedSales[] = $sale;
-            $this->sabreBatch->addSale($sale);
+            $this->sabreBatch->recordSale($sale);
         });
         $hub = $this->createStub(HubInterface::class);
         $hub->method('publish')->willReturnCallback(function (Update $update): string {

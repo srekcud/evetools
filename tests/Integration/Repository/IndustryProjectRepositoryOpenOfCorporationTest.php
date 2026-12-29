@@ -52,6 +52,6 @@ final class IndustryProjectRepositoryOpenOfCorporationTest extends IntegrationTe
 
     private function createProject(string $name, User $owner, ProjectStatus $status): void
     {
-        $this->em->persist((new IndustryProject())->setOwner($owner)->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status)));
+        $this->em->persist((new IndustryProject($owner))->rename($name)->changeLifecycle(ProjectLifecycle::reaching($status)));
     }
 }

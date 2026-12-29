@@ -64,7 +64,7 @@ final class ProjectContributionCollectionProviderTest extends IntegrationTestCas
         $dornWithoutMainCharacter = $this->createUser();
         $viewer = $this->createUserWithMainCharacter('Kaelen Voss');
 
-        $project = (new IndustryProject())->setOwner($aria)->rename('Sabre doctrine');
+        $project = (new IndustryProject($aria))->rename('Sabre doctrine');
         $this->em->persist($project);
         $ariaMember = $this->addMember($project, $aria, ParticipantRole::Owner);
         $brannMember = $this->addMember($project, $brann, ParticipantRole::Admin);
@@ -87,7 +87,7 @@ final class ProjectContributionCollectionProviderTest extends IntegrationTestCas
         $this->addContribution('mexallon', $project, $ariaMember, $mexallon, ContributionType::Material, quantity: 50_000, estimatedValue: 2_500_000.0, status: ContributionStatus::Approved, reviewedBy: $brann)
             ->setIsVerified(true);
 
-        $otherProject = (new IndustryProject())->setOwner($brann)->rename('Other project');
+        $otherProject = (new IndustryProject($brann))->rename('Other project');
         $this->em->persist($otherProject);
         $otherMember = $this->addMember($otherProject, $brann, ParticipantRole::Owner);
         $this->addContribution('otherProject', $otherProject, $otherMember, null, ContributionType::LineRental, quantity: 1, estimatedValue: 1_000_000.0, status: ContributionStatus::Pending, reviewedBy: null);
@@ -314,7 +314,7 @@ final class ProjectContributionCollectionProviderTest extends IntegrationTestCas
     {
         $owner = $this->createUserWithMainCharacter(sprintf('Owner of %s', $prefix));
         $viewer = $this->createUserWithMainCharacter(sprintf('Viewer of %s', $prefix));
-        $project = (new IndustryProject())->setOwner($owner)->rename(sprintf('%s project', $prefix));
+        $project = (new IndustryProject($owner))->rename(sprintf('%s project', $prefix));
         $this->em->persist($project);
         $this->addMember($project, $owner, ParticipantRole::Owner);
         $this->addMember($project, $viewer, ParticipantRole::Member);
@@ -383,7 +383,7 @@ final class ProjectContributionCollectionProviderTest extends IntegrationTestCas
             ->setUser($user)
             ->setRole($role)
             ->setStatus(ParticipantStatus::Accepted);
-        $project->addMember($member);
+        $project->enrol($member);
 
         return $member;
     }
@@ -394,7 +394,7 @@ final class ProjectContributionCollectionProviderTest extends IntegrationTestCas
             ->setTypeId($typeId)
             ->setTypeName($typeName)
             ->setRequiredQuantity(1_000_000);
-        $project->addBomItem($bomItem);
+        $project->addBomLine($bomItem);
 
         return $bomItem;
     }
@@ -419,7 +419,7 @@ final class ProjectContributionCollectionProviderTest extends IntegrationTestCas
             ->setStatus($status)
             ->setReviewedBy($reviewedBy)
             ->setReviewedAt($reviewedBy !== null ? new \DateTimeImmutable('2026-09-01 12:00:00') : null);
-        $project->addContribution($contribution);
+        $project->receiveContribution($contribution);
         $this->em->flush();
         $this->contributionIds[$label] = (string) $contribution->getId();
 

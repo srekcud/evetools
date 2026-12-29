@@ -85,7 +85,7 @@ final class ProjectPlanReadsApiTest extends WebTestCase
 
     public function testImpossiblePlanIsReportedPerPartAndTheOtherPartsAreStillRead(): void
     {
-        $this->ishtarBatch->addItem((new IndustryProjectProduct())
+        $this->ishtarBatch->addProduct((new IndustryProjectProduct())
             ->setTypeId(self::TRITANIUM_TYPE_ID)
             ->setTypeName('Tritanium')
             ->setRuns(1)
