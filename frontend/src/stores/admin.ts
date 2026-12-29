@@ -93,8 +93,8 @@ export interface AdminEsiErrorBudgetFamily {
 
 export interface AdminEsiErrorBudgetHour {
   hour: string
-  limited420: number
-  limited429: number
+  limited420: number | null
+  limited429: number | null
 }
 
 export interface AdminEsiErrorBudget {
@@ -103,8 +103,9 @@ export interface AdminEsiErrorBudget {
   observedAt: string | null
   windowEndsAt: string | null
   level: 'unknown' | 'ok' | 'low' | 'critical'
-  limited420: number
-  limited429: number
+  limited420: number | null
+  limited429: number | null
+  hoursNotRead: number
   byFamily: AdminEsiErrorBudgetFamily[]
   hourly: AdminEsiErrorBudgetHour[]
 }
@@ -207,6 +208,7 @@ export interface AdminStats {
   esiErrorBudget: AdminEsiErrorBudget
   sdeBuild: AdminSdeBuild
   esiRateLimits: AdminEsiRateLimitGroup[]
+  esiRateLimitsRead: boolean
   mercureCookie: AdminMercureCookie
   charactersToRepair: AdminCharactersToRepair
   adminCharacters: AdminCharacters

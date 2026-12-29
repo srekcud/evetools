@@ -9,6 +9,7 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Pve\CorporationProjectErrorResource;
 use App\ApiResource\Pve\DetectedSaleResource;
 use App\ApiResource\Pve\ScanLootSalesResultResource;
+use App\ApiResource\Pve\ScanReadFailureResource;
 use App\Entity\User;
 use App\Enum\PveIncomeType;
 use App\Repository\PveIncomeRepository;
@@ -20,8 +21,10 @@ use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\Service\Pve\CorpProjectContribution;
 use App\Service\Pve\CorpProjectContributionReader;
+use App\Service\Pve\CorpProjectContributionReading;
 use App\Service\Pve\CorporationProjectReadError;
 use App\Service\Pve\RequestedDays;
+use App\Service\Pve\ScanReadFailures;
 use App\Service\UnknownTypeName;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -64,11 +67,16 @@ class ScanLootSalesProcessor implements ProcessorInterface
         $detectedSales = [];
         $scannedTransactions = 0;
         $scannedContracts = 0;
+        $readFailures = new ScanReadFailures();
 
         $charactersReadForLootSales = $lootTypeIds === [] ? [] : $user->getCharacters();
 
         // Scan market transactions
         foreach ($charactersReadForLootSales as $character) {
+            if ($readFailures->isRateLimited()) {
+                break;
+            }
+
             $token = $character->getEveToken();
             if ($token === null) {
                 continue;
@@ -131,13 +139,18 @@ class ScanLootSalesProcessor implements ProcessorInterface
 
                     $detectedSales[] = $sale;
                 }
-            } catch (\Throwable) {
+            } catch (\Throwable $failure) {
+                $readFailures->record($failure, $character->getName());
                 continue;
             }
         }
 
         // Scan contracts for loot sales
         foreach ($charactersReadForLootSales as $character) {
+            if ($readFailures->isRateLimited()) {
+                break;
+            }
+
             $token = $character->getEveToken();
             if ($token === null) {
                 continue;
@@ -201,7 +214,11 @@ class ScanLootSalesProcessor implements ProcessorInterface
                             "/characters/{$character->getEveCharacterId()}/contracts/{$contract['contract_id']}/items/",
                             $token
                         );
-                    } catch (\Throwable) {
+                    } catch (\Throwable $failure) {
+                        $readFailures->record($failure, $character->getName(), (int) $contract['contract_id']);
+                        if ($readFailures->isRateLimited()) {
+                            break;
+                        }
                         continue;
                     }
 
@@ -252,12 +269,15 @@ class ScanLootSalesProcessor implements ProcessorInterface
 
                     $detectedSales[] = $sale;
                 }
-            } catch (\Throwable) {
+            } catch (\Throwable $failure) {
+                $readFailures->record($failure, $character->getName());
                 continue;
             }
         }
 
-        $corpProjectReading = $this->corpProjectContributionReader->read($user, $from);
+        $corpProjectReading = $readFailures->isRateLimited()
+            ? new CorpProjectContributionReading(scannedProjects: null)
+            : $this->corpProjectContributionReader->read($user, $from);
 
         foreach ($corpProjectReading->contributions as $contribution) {
             $typeName = $contribution->typeId > 0
@@ -287,6 +307,8 @@ class ScanLootSalesProcessor implements ProcessorInterface
         $resource->scannedContracts = $lootTypeIds === [] ? null : $scannedContracts;
         $resource->scannedProjects = $corpProjectReading->scannedProjects;
         $resource->detectedSales = $detectedSales;
+        $resource->readFailures = array_map(ScanReadFailureResource::fromFailure(...), $readFailures->all());
+        $resource->rateLimited = $readFailures->isRateLimited();
         $resource->noLootTypesConfigured = $lootTypeIds === [];
         $resource->charactersToReconnect = $this->namesOfCharactersToReconnect($user, $corpProjectReading->refusedCharacterIds);
         $resource->corporationProjectErrors = array_map(

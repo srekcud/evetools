@@ -74,6 +74,7 @@ Elle se calcule sur le diff de la branche (`git diff main...HEAD`), jamais sur l
 2. Fusion fast-forward dans `main`. Si le checkout principal est sur `main` : `git -C /home/sdu/Documents/projects/perso/evetools merge --ff-only <branche>`. Sinon (autre branche courante, constaté le 2026-11-03), n'y touche pas : depuis ton worktree, `git fetch . <branche>:main` (refus automatique si ce n'est pas un fast-forward).
 3. Après la fusion et les gates verts, **si la technicité du lot (section 4) l'autorise** : `git push origin main` (fast-forward seulement, jamais `--force`, jamais de tag). Sinon, laisse `main` local et note-le dans le journal. Si le push est rejeté, ne résous rien : note-le dans le journal et dans le rapport.
 4. Si la technicité l'autorise, ferme chaque issue dont le correctif est entièrement dans `main` : `zsh -ic 'gh issue close <n> --reason completed --comment "Corrigé dans main (<sha>) : <une ligne>."'` (commentaire en français, sans attribution IA). Une issue partielle, ou dont une décision reste ouverte, reste ouverte avec un commentaire qui dit ce qui reste. Vérifie l'état avec `gh issue view <n> --json state` avant et après (le push d'un autre thread ou une fermeture manuelle est possible).
+5. Nettoyage, seulement quand tous les commits du lot sont dans `origin/main` (`git cherry origin/main <branche>` ne liste aucune ligne `+`, ou la PR du lot est fusionnée et sa pointe est celle de la branche) : copie les notes non suivies de `.claude/tasks/` du worktree dans `.claude/tasks/archive/` du checkout principal, puis `git worktree remove <worktree>` (sans `--force` ; s'il refuse, liste ce qui reste au journal et laisse le worktree), `git branch -D <branche>` et `git push origin --delete <branche>` si elle existe sur le remote. PR encore ouverte ou lot gardé en `main` local : ne retire rien et note-le au journal.
 
 Le mode nuit est le mode par défaut : les gates 🚦 de `/spec` et `/tdd-red` sont validés en autonomie. Ils restent à Sylvain seulement en mode jour, s'il le demande (consigne ou brief du thread). `circuit:decision`, la technicité (section 4) et la fusion des PR ne changent pas.
 
@@ -87,4 +88,4 @@ Décision de Sylvain (2026-11-04) : une issue coûtait environ 1,2 M de tokens d
 
 ## 6. Rapport final (10 lignes max, en français)
 
-Une ligne par issue du groupe : fermée (commit), caduque (preuve), en attente de décision, bloquée (raison). Dis si `main` est poussé (dernier commit). Puis les actions prod (migration, commande console).
+Une ligne par issue du groupe : fermée (commit), caduque (preuve), en attente de décision, bloquée (raison). Dis si `main` est poussé (dernier commit) et si le worktree et la branche du lot sont retirés. Puis les actions prod (migration, commande console).

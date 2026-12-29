@@ -28,7 +28,7 @@ const scannerStore = useScannerStore()
 const industryStore = useIndustryStore()
 const structuresStore = useStructuresStore()
 const blueprintsStore = useBlueprintsStore()
-const { formatIsk, formatNumber, formatDateTime } = useFormatters()
+const { formatIsk, formatNumber, formatDateTime, formatMargin } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
 const { typeNameLabel } = useTypeNames()
 
@@ -375,11 +375,6 @@ function unknownCostTooltip(item: BatchScanItem): string {
   if (item.missingPriceTypeIds.length === 0) return reason
   const types = item.missingPriceTypeIds.map(typeId => `Type #${typeId}`).join(', ')
   return `${reason}\n${t('industry.inventionUnknown.missingPriceTypes', { types })}`
-}
-
-function formatMargin(percent: number): string {
-  const sign = percent >= 0 ? '+' : ''
-  return `${sign}${percent.toFixed(1)}%`
 }
 
 function categoryBadgeClasses(label: string): string {

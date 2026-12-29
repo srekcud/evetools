@@ -7,7 +7,7 @@ import en from '@/i18n/locales/en.json'
 import Appraisal from '@/views/Appraisal.vue'
 import Contracts from '@/views/Contracts.vue'
 import MarketBrowser from '@/views/MarketBrowser.vue'
-import { apiRequest, authFetch } from '@/services/api'
+import { apiRequest } from '@/services/api'
 
 const route = reactive<{ query: LocationQuery }>({ query: {} })
 
@@ -20,7 +20,6 @@ vi.mock(import('vue-router'), async importOriginal => ({
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
   apiRequest: vi.fn(),
-  authFetch: vi.fn(),
 }))
 
 const COMMERCE_NAVIGATION_SELECTOR = 'nav[aria-label="Commerce"]'
@@ -68,8 +67,6 @@ beforeEach(() => {
     if (['/market/groups', '/market/favorites', '/market/alerts'].includes(endpoint)) return []
     return null
   })
-  vi.mocked(authFetch).mockReset()
-  vi.mocked(authFetch).mockResolvedValue(new Response('{}', { status: 200 }))
 })
 
 describe('Commerce module tabs in the module pages', () => {

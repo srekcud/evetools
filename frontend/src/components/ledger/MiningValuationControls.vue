@@ -5,8 +5,8 @@ import FormField from '@/components/common/FormField.vue'
 import { VOLUME_UNIT } from '@/composables/useFormatters'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import StructureSearch from '@/components/common/StructureSearch.vue'
-import { readStructureSearchResults } from '@/services/structureSearch'
-import { useAuthStore } from '@/stores/auth'
+import { apiRequest } from '@/services/api'
+import { searchStructureResults } from '@/services/structureSearch'
 import type { SelectedStructure } from '@/composables/useMiningValuationSettings'
 
 interface StructureSearchResult {
@@ -29,19 +29,12 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const authStore = useAuthStore()
 
 const isSyncingStructure = ref(false)
 const hasSyncFailed = ref(false)
 
 async function searchStructures(query: string): Promise<StructureSearchResult[]> {
-  const response = await fetch(`/api/shopping-list/search-structures?q=${encodeURIComponent(query)}`, {
-    headers: {
-      'Authorization': `Bearer ${authStore.token}`,
-      'Accept': 'application/json',
-    },
-  })
-  return readStructureSearchResults(response)
+  return searchStructureResults(query)
 }
 
 function selectStructure(structure: StructureSearchResult) {
@@ -57,16 +50,10 @@ async function syncStructureMarket() {
   isSyncingStructure.value = true
   hasSyncFailed.value = false
   try {
-    const response = await fetch('/api/shopping-list/sync-structure-market', {
+    await apiRequest('/shopping-list/sync-structure-market', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${authStore.token}`,
-        'Accept': 'application/json',
-      },
       body: JSON.stringify({ structureId: props.structure.id }),
     })
-    if (!response.ok) throw new Error('Sync failed')
   } catch {
     hasSyncFailed.value = true
   } finally {

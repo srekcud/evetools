@@ -5,8 +5,7 @@ import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import StructureSearch from '@/components/common/StructureSearch.vue'
 import MiningBoostFitField, { type MiningBoostFit } from '@/components/mining-operation/MiningBoostFitField.vue'
 import { useReprocessingProfile } from '@/composables/useReprocessingProfile'
-import { authFetch } from '@/services/api'
-import { readStructureSearchResults } from '@/services/structureSearch'
+import { searchStructureResults } from '@/services/structureSearch'
 import type {
   MiningOperationMember,
   MiningSplitMode,
@@ -135,8 +134,7 @@ function resetFromSettings(): void {
 }
 
 async function searchStructures(query: string): Promise<StructureSearchResult[]> {
-  const response = await authFetch(`/api/shopping-list/search-structures?q=${encodeURIComponent(query)}`)
-  return readStructureSearchResults(response)
+  return searchStructureResults(query)
 }
 
 function selectStructure(structure: StructureSearchResult): void {

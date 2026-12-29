@@ -1,5 +1,5 @@
 import { createPinia, setActivePinia } from 'pinia'
-import { apiRequest, authFetch } from '@/services/api'
+import { apiRequest } from '@/services/api'
 import { deferred, type Deferred } from '../deferred'
 
 let answers: Deferred<Response>[]
@@ -71,12 +71,9 @@ describe('identical reads in flight', () => {
     expect(answers).toHaveLength(2)
   })
 
-  it.each([
-    ['apiRequest', () => apiRequest('/industry/projects', { method: 'POST' })],
-    ['authFetch', () => authFetch('/api/industry/projects', { method: 'POST' })],
-  ])('does not serve a read started before a write made through %s', async (_name, write) => {
+  it('does not serve a read started before a write', async () => {
     void apiRequest('/industry/projects')
-    const written = write()
+    const written = apiRequest('/industry/projects', { method: 'POST' })
 
     void apiRequest('/industry/projects')
     expect(answers).toHaveLength(3)

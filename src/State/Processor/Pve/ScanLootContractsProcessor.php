@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Pve\DetectedLootContractResource;
 use App\ApiResource\Pve\ScanLootContractsResultResource;
+use App\ApiResource\Pve\ScanReadFailureResource;
 use App\Entity\UserPveSettings;
 use App\Repository\PveIncomeRepository;
 use App\Repository\Sde\InvTypeRepository;
@@ -16,6 +17,7 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\Service\Pve\RequestedDays;
+use App\Service\Pve\ScanReadFailures;
 use App\Service\UnknownTypeName;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -55,8 +57,13 @@ class ScanLootContractsProcessor implements ProcessorInterface
 
         $detectedContracts = [];
         $scannedContracts = 0;
+        $readFailures = new ScanReadFailures();
 
         foreach ($user->getCharacters() as $character) {
+            if ($readFailures->isRateLimited()) {
+                break;
+            }
+
             $token = $character->getEveToken();
             if ($token === null) {
                 continue;
@@ -110,7 +117,11 @@ class ScanLootContractsProcessor implements ProcessorInterface
                             "/characters/{$characterId}/contracts/{$contractId}/items/",
                             $token
                         );
-                    } catch (\Throwable) {
+                    } catch (\Throwable $failure) {
+                        $readFailures->record($failure, $character->getName(), $contractId);
+                        if ($readFailures->isRateLimited()) {
+                            break;
+                        }
                         continue;
                     }
 
@@ -155,7 +166,8 @@ class ScanLootContractsProcessor implements ProcessorInterface
 
                     $detectedContracts[] = $detected;
                 }
-            } catch (\Throwable) {
+            } catch (\Throwable $failure) {
+                $readFailures->record($failure, $character->getName());
                 continue;
             }
         }
@@ -163,6 +175,8 @@ class ScanLootContractsProcessor implements ProcessorInterface
         $resource = new ScanLootContractsResultResource();
         $resource->scannedContracts = $scannedContracts;
         $resource->detectedContracts = $detectedContracts;
+        $resource->readFailures = array_map(ScanReadFailureResource::fromFailure(...), $readFailures->all());
+        $resource->rateLimited = $readFailures->isRateLimited();
         $resource->defaultPricePerItem = $defaultPricePerItem;
         $resource->hasMore = count($detectedContracts) >= self::MAX_LOOT_CONTRACTS_PER_SCAN;
         $resource->maxPerScan = self::MAX_LOOT_CONTRACTS_PER_SCAN;

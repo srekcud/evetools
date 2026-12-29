@@ -2,7 +2,7 @@
 import { ref, computed, watch, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
-import { useAuthStore } from '@/stores/auth'
+import { apiRequest } from '@/services/api'
 import type { Escalation, CreateEscalationInput } from '@/stores/escalation'
 import { ESCALATION_SITES, SUGGESTED_PRICES } from '@/constants/escalationConstants'
 import { useEscalationTimers } from '@/composables/useEscalationTimers'
@@ -14,7 +14,6 @@ const typeFieldId = useId()
 const systemFieldId = useId()
 const priceFieldId = useId()
 const notesFieldId = useId()
-const authStore = useAuthStore()
 const { timerBarColor, timerTextColor } = useEscalationTimers()
 
 interface Character {
@@ -218,24 +217,16 @@ function onSystemSearch(query: string): void {
 
   searchTimeout = setTimeout(async () => {
     try {
-      const response = await fetch(`/api/sde/solar-systems?q=${encodeURIComponent(query)}`, {
-        headers: {
-          'Authorization': `Bearer ${authStore.token}`,
-          'Accept': 'application/ld+json',
-        },
+      const items = await apiRequest<Record<string, unknown>[]>(`/sde/solar-systems?q=${encodeURIComponent(query)}`, {
+        headers: { 'Accept': 'application/ld+json' },
       })
-
-      if (response.ok) {
-        const data = await response.json()
-        const items = data['member'] ?? []
-        systemSearchResults.value = items.slice(0, 8).map((s: Record<string, unknown>) => ({
-          name: (s.solarSystemName as string) ?? '',
-          sec: (s.security as number) ?? 0,
-          region: (s.regionName as string) ?? '',
-          id: (s.solarSystemId as number) ?? 0,
-        }))
-        showSystemDropdown.value = systemSearchResults.value.length > 0
-      }
+      systemSearchResults.value = items.slice(0, 8).map((s: Record<string, unknown>) => ({
+        name: (s.solarSystemName as string) ?? '',
+        sec: (s.security as number) ?? 0,
+        region: (s.regionName as string) ?? '',
+        id: (s.solarSystemId as number) ?? 0,
+      }))
+      showSystemDropdown.value = systemSearchResults.value.length > 0
     } catch {
       systemSearchResults.value = []
       showSystemDropdown.value = false
