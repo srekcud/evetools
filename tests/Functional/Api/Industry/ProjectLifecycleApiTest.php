@@ -191,10 +191,10 @@ final class ProjectLifecycleApiTest extends WebTestCase
         $this->request('DELETE', '/api/industry/projects/'.$projectId->toRfc4122());
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(0, $this->em->getRepository(IndustryProject::class)->count(['name' => 'Ishtar batch']));
+        self::assertSame(0, $this->em->getRepository(IndustryProject::class)->count(['identity.name' => 'Ishtar batch']));
         self::assertSame(0, $this->em->getRepository(IndustryProjectSale::class)->count(['typeName' => 'Ishtar']));
         self::assertSame(0, $this->em->getRepository(IndustryProjectContribution::class)->count(['status' => ContributionStatus::Approved]));
-        self::assertSame(1, $this->em->getRepository(IndustryProject::class)->count(['name' => 'Hecate batch']));
+        self::assertSame(1, $this->em->getRepository(IndustryProject::class)->count(['identity.name' => 'Hecate batch']));
     }
 
     public function testOwnerDeletesACompletedProject(): void
@@ -208,7 +208,7 @@ final class ProjectLifecycleApiTest extends WebTestCase
         $this->request('DELETE', '/api/industry/projects/'.$projectId->toRfc4122());
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(0, $this->em->getRepository(IndustryProject::class)->count(['name' => 'Ishtar batch']));
+        self::assertSame(0, $this->em->getRepository(IndustryProject::class)->count(['identity.name' => 'Ishtar batch']));
     }
 
     public function testAcceptedMemberCannotDeleteACompletedProject(): void
@@ -221,7 +221,7 @@ final class ProjectLifecycleApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(403);
         self::assertSame([403, 'Only the project owner can delete this project'], $this->errorDetail());
-        self::assertSame(1, $this->em->getRepository(IndustryProject::class)->count(['name' => 'Ishtar batch']));
+        self::assertSame(1, $this->em->getRepository(IndustryProject::class)->count(['identity.name' => 'Ishtar batch']));
     }
 
     public function testOwnerDeletesADraftProjectWithoutContributionNorSale(): void
@@ -235,6 +235,6 @@ final class ProjectLifecycleApiTest extends WebTestCase
         $this->request('DELETE', $draftUri);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(0, $this->em->getRepository(IndustryProject::class)->count(['name' => 'Empty draft']));
+        self::assertSame(0, $this->em->getRepository(IndustryProject::class)->count(['identity.name' => 'Empty draft']));
     }
 }
