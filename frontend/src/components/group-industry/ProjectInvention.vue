@@ -17,7 +17,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { formatIsk } = useFormatters()
+const { formatCost, formatCostDelta } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
 const authStore = useAuthStore()
 const inventionStore = useGroupInventionStore()
@@ -47,15 +47,6 @@ function formatProbability(probability: number | null): string {
 
 function formatAttempts(attempts: number | null): string {
   return attempts === null ? t('industry.inventionUnknown.label') : attempts.toFixed(1)
-}
-
-function formatCost(cost: number | null): string {
-  return cost === null ? t('industry.inventionUnknown.label') : formatIsk(cost)
-}
-
-function formatDelta(delta: number | null): string {
-  if (delta === null || delta === 0) return '—'
-  return `${delta > 0 ? '+' : ''}${formatIsk(delta)}`
 }
 
 function deltaColor(delta: number | null): string {
@@ -255,7 +246,7 @@ watch([() => props.projectId, selectedInventorId], () => inventionStore.fetchInv
                 <td class="py-2.5 px-3 text-right font-mono text-slate-300">{{ formatCost(option.inventionCost) }}</td>
                 <td class="py-2.5 px-3 text-right font-mono text-slate-300">{{ formatCost(option.totalProductionCost) }}</td>
                 <td class="py-2.5 px-3 text-right font-mono text-slate-100 font-semibold">{{ formatCost(option.costPerUnit) }}</td>
-                <td class="py-2.5 px-3 text-right font-mono" :class="deltaColor(option.costPerUnitDelta)">{{ formatDelta(option.costPerUnitDelta) }}</td>
+                <td class="py-2.5 px-3 text-right font-mono" :class="deltaColor(option.costPerUnitDelta)">{{ formatCostDelta(option.costPerUnitDelta) }}</td>
                 <td class="py-2.5 px-3 text-right">
                   <button
                     v-if="props.canEdit && !isUsedInPlan(product, option)"

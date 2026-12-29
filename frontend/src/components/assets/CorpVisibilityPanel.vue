@@ -2,6 +2,7 @@
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePilotName } from '@/composables/usePilotName'
+import { useFormatters } from '@/composables/useFormatters'
 import type { CorpAssetVisibility } from '@/types'
 import type { CorporationVisibilityPayload } from '@/composables/useCorporationAssetVisibility'
 
@@ -14,6 +15,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { formatDate } = useFormatters()
 const { pilotName } = usePilotName()
 
 const isExpanded = ref(false)
@@ -142,16 +144,6 @@ function togglePanel() {
   if (isExpanded.value) {
     resetSelections()
   }
-}
-
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
 }
 
 defineExpose({ onSaveComplete, onSaveError })
@@ -334,7 +326,7 @@ defineExpose({ onSaveComplete, onSaveError })
             {{ t('assets.visibility.configuredBy', { name: pilotName(props.visibility.configuredByName) }) }}
           </div>
           <div v-if="props.visibility.updatedAt">
-            {{ t('assets.visibility.lastUpdate') }}: {{ formatDate(props.visibility.updatedAt) }}
+            {{ t('assets.visibility.lastUpdate') }}: {{ formatDate(props.visibility.updatedAt, { withTime: true }) }}
           </div>
         </div>
         <button

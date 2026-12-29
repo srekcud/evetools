@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { authFetch, safeJsonParse } from '@/services/api'
+import { ApiError, apiFailureMessage, apiRequest } from '@/services/api'
 import MainLayout from '@/layouts/MainLayout.vue'
 import CommerceModuleTabs from '@/components/commerce/CommerceModuleTabs.vue'
 import DataFreshnessList from '@/components/common/DataFreshnessList.vue'
@@ -279,15 +279,13 @@ async function analyze(): Promise<void> {
 
   try {
     // Call both endpoints in parallel
-    const [appraisalRes, shoppingRes] = await Promise.all([
-      authFetch('/api/shopping-list/appraise', {
+    const [appraisalAttempt, shoppingAttempt] = await Promise.allSettled([
+      apiRequest<AppraisalResponse>('/shopping-list/appraise', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: inputText.value }),
       }),
-      authFetch('/api/shopping-list/parse', {
+      apiRequest<ShoppingResponse>('/shopping-list/parse', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           text: inputText.value,
           transportCost: transportCostPerM3.value,
@@ -296,15 +294,17 @@ async function analyze(): Promise<void> {
       }),
     ])
 
-    if (!appraisalRes.ok) {
-      const data = await safeJsonParse<{ error?: string }>(appraisalRes).catch(() => ({}))
-      throw new Error((data as { error?: string }).error || 'Appraisal failed')
+    if (appraisalAttempt.status === 'rejected') {
+      error.value = apiFailureMessage(appraisalAttempt.reason, 'Appraisal failed')
+      return
     }
 
-    appraisalResult.value = await safeJsonParse<AppraisalResponse>(appraisalRes)
+    appraisalResult.value = appraisalAttempt.value
 
-    if (shoppingRes.ok) {
-      shoppingResult.value = await safeJsonParse<ShoppingResponse>(shoppingRes)
+    if (shoppingAttempt.status === 'fulfilled') {
+      shoppingResult.value = shoppingAttempt.value
+    } else if (!(shoppingAttempt.reason instanceof ApiError)) {
+      throw shoppingAttempt.reason
     }
 
     // Format detection feedback
@@ -334,21 +334,15 @@ async function syncStructureMarket(): Promise<void> {
 
   isSyncing.value = true
   try {
-    const response = await authFetch('/api/shopping-list/sync-structure-market', {
+    await apiRequest('/shopping-list/sync-structure-market', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ structureId }),
     })
-
-    if (!response.ok) {
-      const data = await safeJsonParse<{ error?: string }>(response).catch(() => ({}))
-      throw new Error((data as { error?: string }).error || 'Sync failed')
-    }
 
     // Re-analyze after sync
     await analyze()
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Sync failed'
+    error.value = apiFailureMessage(e, 'Sync failed')
   } finally {
     isSyncing.value = false
   }
@@ -361,9 +355,8 @@ async function shareAppraisal(): Promise<void> {
   shareUrl.value = null
 
   try {
-    const response = await authFetch('/api/shopping-list/share', {
+    const data = await apiRequest<{ shareUrl: string }>('/shopping-list/share', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         items: appraisalResult.value.items,
         notFound: appraisalResult.value.notFound,
@@ -374,12 +367,6 @@ async function shareAppraisal(): Promise<void> {
       }),
     })
 
-    if (!response.ok) {
-      const data = await safeJsonParse<{ error?: string }>(response).catch(() => ({}))
-      throw new Error((data as { error?: string }).error || 'Failed to create share link')
-    }
-
-    const data = await safeJsonParse<{ shareUrl: string }>(response)
     shareUrl.value = data.shareUrl
 
     // Auto-copy to clipboard
@@ -387,7 +374,7 @@ async function shareAppraisal(): Promise<void> {
       navigator.clipboard.writeText(data.shareUrl)
     }
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Failed to share'
+    error.value = apiFailureMessage(e, 'Failed to share')
   } finally {
     isSharing.value = false
   }

@@ -6,15 +6,17 @@ namespace App\Tests\Unit\Service;
 
 use App\Service\ESI\EsiClient;
 use App\Service\JitaMarketService;
+use App\Tests\Unit\Support\BuildsJitaMarketService;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
 #[CoversClass(JitaMarketService::class)]
 final class JitaMarketServiceSyncedTypesTest extends TestCase
 {
+    use BuildsJitaMarketService;
+
     private const int DECRYPTOR = 34201;
     private const int RELIC = 34202;
     private const int TRITANIUM = 34;
@@ -41,7 +43,7 @@ final class JitaMarketServiceSyncedTypesTest extends TestCase
             },
         );
 
-        $result = (new JitaMarketService($esiClient, new ArrayAdapter(), $connection, new NullLogger()))->syncJitaMarket();
+        $result = $this->buildJitaMarketService($esiClient, new ArrayAdapter(), $connection)->syncJitaMarket();
 
         $this->assertTrue($result['success']);
         $this->assertEqualsCanonicalizing([self::TRITANIUM, self::DECRYPTOR, self::RELIC], $requestedTypeIds);

@@ -249,7 +249,13 @@ final readonly class CorpProjectContributionReader
             );
         }
 
-        $typeId = $projectDetails['configuration']['deliver_item']['items'][0]['type_id'] ?? 0;
+        $typeId = $projectDetails['configuration']['deliver_item']['items'][0]['type_id'] ?? null;
+        if (!is_int($typeId)) {
+            return new CorpProjectContributionReading(
+                errors: [...$errors, $this->readError($corporationName, $projectName, null, new \UnexpectedValueException("ESI project {$projectId} has no deliver item type"))],
+                scannedProjects: 1,
+            );
+        }
         $rewardPerContribution = $projectDetails['contribution']['reward_per_contribution'] ?? null;
         $rewardPerContribution = $rewardPerContribution === null ? null : (float) $rewardPerContribution;
 

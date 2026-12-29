@@ -318,7 +318,7 @@ watch(
 
         <SdeBuildCard v-if="stats?.sdeBuild" :build="stats.sdeBuild" />
 
-        <EsiRateLimitCard v-if="stats?.esiRateLimits" :groups="stats.esiRateLimits" />
+        <EsiRateLimitCard v-if="stats?.esiRateLimits" :groups="stats.esiRateLimits" :read="stats.esiRateLimitsRead" />
 
         <MercureCookieCard v-if="stats?.mercureCookie" :mercure-cookie="stats.mercureCookie" />
       </template>

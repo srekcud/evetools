@@ -15,7 +15,7 @@ import { useEscalationStore, type Escalation } from '@/stores/escalation'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { GroupProject } from '@/stores/group-industry/types'
 import type { StructureConfig as StructureConfigRecord } from '@/stores/industry/types'
-import { apiRequest, authFetch } from '@/services/api'
+import { apiRequest } from '@/services/api'
 
 const route = reactive<{ params: Record<string, string>; query: Record<string, string> }>({ params: { id: 'group-project' }, query: {} })
 
@@ -28,7 +28,6 @@ vi.mock(import('vue-router'), async importOriginal => ({
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
   apiRequest: vi.fn(),
-  authFetch: vi.fn(),
 }))
 
 type Locale = 'en' | 'fr'
@@ -81,10 +80,6 @@ function buttonsWithoutAccessibleName(wrapper: VueWrapper): string[] {
     .map(({ button }) => button.outerHTML.slice(0, 600))
 }
 
-function jsonResponse(body: unknown): Response {
-  return new Response(JSON.stringify(body), { status: 200 })
-}
-
 const STRUCTURE: StructureConfigRecord = {
   id: 'structure',
   name: 'Raitaru in Jita',
@@ -121,13 +116,12 @@ const PVE_SETTINGS = {
 }
 
 function respondToPveRequests() {
-  vi.mocked(authFetch).mockImplementation(async (input, init) => {
-    const url = String(input)
-    if (url.startsWith('/api/pve/income')) return jsonResponse(PVE_INCOME)
-    if (url.startsWith('/api/pve/expenses')) return jsonResponse(PVE_EXPENSES)
-    if (url === '/api/pve/settings') return jsonResponse(PVE_SETTINGS)
-    if (url === '/api/pve/sync' && init?.method === 'POST') return jsonResponse({ status: 'partial', message: 'wallet unavailable' })
-    return jsonResponse({})
+  vi.mocked(apiRequest).mockImplementation(async (endpoint: string, init?: RequestInit) => {
+    if (endpoint.startsWith('/pve/income')) return PVE_INCOME
+    if (endpoint.startsWith('/pve/expenses')) return PVE_EXPENSES
+    if (endpoint === '/pve/settings') return PVE_SETTINGS
+    if (endpoint === '/pve/sync' && init?.method === 'POST') return { status: 'partial', message: 'wallet unavailable' }
+    return undefined
   })
 }
 
@@ -355,7 +349,6 @@ enableAutoUnmount(afterEach)
 beforeEach(() => {
   setActivePinia(createPinia())
   vi.mocked(apiRequest).mockReset()
-  vi.mocked(authFetch).mockReset()
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
 })
 

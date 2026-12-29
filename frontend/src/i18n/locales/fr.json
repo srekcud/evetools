@@ -1506,6 +1506,9 @@
     "lootScanSummary": "{transactions} transactions, {contracts} contrats, {projects} projets scannés - {detected} ventes détectées",
     "lootScanSummaryUnknownProjects": "{transactions} transactions, {contracts} contrats, projets : inconnu - {detected} ventes détectées",
     "charactersToReconnect": "{count} personnage à reconnecter, ignoré par le scan : {names} | {count} personnages à reconnecter, ignorés par le scan : {names}",
+    "scanReadFailures": "{count} élément n'a pas pu être lu, relance le scan | {count} éléments n'ont pas pu être lus, relance le scan",
+    "scanReadFailureCharacters": "Personnages concernés : {names}",
+    "scanRateLimited": "Limite de requêtes ESI atteinte, le scan s'est arrêté. Relance le scan dans quelques minutes.",
     "reconnectCharactersLink": "Reconnecter des personnages",
     "lootScanSummaryNoLootTypes": "{contracts} contrats, {projects} projets scannés - {detected} ventes détectées",
     "lootScanSummaryNoLootTypesUnknownProjects": "{contracts} contrats, projets : inconnu - {detected} ventes détectées",
@@ -2051,6 +2054,7 @@
       "hint": "Hors implants et hors coût des datacores. Temps : heures de slot libérées valorisées à l'ISK/h de vos projets des 30 derniers jours. Un slot de plus compte comme un slot moyen de sa catégorie."
     },
     "workshop": {
+      "refreshing": "Mise à jour…",
       "kpis": {
         "jobs": {
           "label": "Jobs en cours",
@@ -3903,6 +3907,8 @@
       "hourly": "420/429 par heure, 24 dernières heures (rouge : 420, ambre : 429)",
       "family": "Famille d'endpoint",
       "noLimited": "Aucun 420 ni 429 sur les 24 dernières heures",
+      "hoursNotRead": "Chiffres partiels : {count} lectures horaires ont échoué, ces heures sont inconnues",
+      "hourNotRead": "heure non lue",
       "level": {
         "unknown": "Inconnu",
         "ok": "Sain",
@@ -3931,7 +3937,8 @@
       "group": "Groupe de routes",
       "remaining": "Restant / limite",
       "level": "Niveau",
-      "empty": "Aucun budget de groupe observé pour l'instant"
+      "empty": "Aucun budget de groupe observé pour l'instant",
+      "unread": "Les budgets de groupes n'ont pas pu être lus dans le cache"
     },
     "charts": {
       "registrations": "Inscriptions",

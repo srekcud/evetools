@@ -1,5 +1,6 @@
 import { onUnmounted, ref, shallowRef, type Ref } from 'vue'
 import { apiRequest } from '@/services/api'
+import { useKeptAnswer } from '@/composables/useKeptAnswer'
 import { ASSET_SEARCH_MIN_LENGTH } from '@/constants/assetsConstants'
 import type { Asset, AssetSearchAnswer, AssetSummary } from '@/types'
 
@@ -55,6 +56,15 @@ export function useAssetBrowse(ownerPath: Ref<string | null>) {
   const isLoadingFullList = ref(false)
   const search = ref<AssetSearchState | null>(null)
 
+  const keptSummary = useKeptAnswer<AssetSummary>(
+    answer => {
+      summary.value = answer
+    },
+    () => {
+      summary.value = null
+    },
+  )
+
   let generation = 0
   let searchSequence = 0
   let summarySequence = 0
@@ -108,20 +118,29 @@ export function useAssetBrowse(ownerPath: Ref<string | null>) {
     locationOfItem.value = next
   }
 
+  function summaryEndpoint(): string {
+    return `${requirePath()}/locations`
+  }
+
+  function showKeptSummary(division: string): boolean {
+    return division === '' && keptSummary.showKept(summaryEndpoint())
+  }
+
   async function loadSummary(division: string): Promise<void> {
     const startedIn = generation
     const sequence = ++summarySequence
-    const base = requirePath()
+    const endpoint = summaryEndpoint()
     try {
       const [full, filtered] = await Promise.all([
-        read<AssetSummary>(`${base}/locations`),
-        division === '' ? Promise.resolve(null) : read<AssetSummary>(`${base}/locations?divisionName=${encodeURIComponent(division)}`),
+        read<AssetSummary>(endpoint),
+        division === '' ? Promise.resolve(null) : read<AssetSummary>(`${endpoint}?divisionName=${encodeURIComponent(division)}`),
       ])
       if (startedIn !== generation || sequence !== summarySequence) return
-      summary.value = full
+      keptSummary.showFresh(endpoint, full)
       divisionSummary.value = filtered
     } catch (error) {
       if (isAbort(error, startedIn)) return
+      keptSummary.discard(endpoint)
       throw error
     }
   }
@@ -290,6 +309,7 @@ export function useAssetBrowse(ownerPath: Ref<string | null>) {
     controllers.forEach(controller => controller.abort())
     controllers.clear()
     inflight.clear()
+    keptSummary.dismiss()
     summary.value = null
     divisionSummary.value = null
     rootRows.value = new Map()
@@ -338,6 +358,7 @@ export function useAssetBrowse(ownerPath: Ref<string | null>) {
     fullListLoaded,
     isLoadingFullList,
     search,
+    showKeptSummary,
     loadSummary,
     loadLocation,
     loadContainer,

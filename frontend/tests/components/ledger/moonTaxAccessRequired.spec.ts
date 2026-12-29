@@ -22,7 +22,6 @@ import {
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
   apiRequest: vi.fn(),
-  authFetch: vi.fn(),
 }))
 
 enableAutoUnmount(afterEach)

@@ -12,4 +12,9 @@ class ScanContractsResultResource
 
     /** @var DetectedExpenseResource[] */
     public array $detectedExpenses = [];
+
+    /** @var list<ScanReadFailureResource> */
+    public array $readFailures = [];
+
+    public bool $rateLimited = false;
 }

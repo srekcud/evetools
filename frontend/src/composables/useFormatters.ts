@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { formatDuration as formatDurationValue, type DurationOptions } from '@/utils/formatDuration'
 
 // Module-level shared ref for date format (shared across all components)
 export const dateFormat = ref<'eu' | 'us'>(
@@ -9,6 +10,9 @@ export const dateFormat = ref<'eu' | 'us'>(
 export const VOLUME_UNIT = 'm³'
 export const EVE_TIME_SUFFIX = 'EVE'
 
+const UNKNOWN_VALUE_KEY = 'industry.inventionUnknown.label'
+const EMPTY_DELTA = '—'
+const PERCENT_DECIMALS = 1
 const MS_PER_MINUTE = 60_000
 const MINUTES_PER_HOUR = 60
 const HOURS_PER_DAY = 24
@@ -63,7 +67,16 @@ export function useFormatters() {
     return amount.toLocaleString(getLocaleStr(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ISK'
   }
 
-  function formatDate(dateStr: string): string {
+  function formatDate(dateStr: string, options: { withTime?: boolean } = {}): string {
+    if (options.withTime) {
+      return new Date(dateStr).toLocaleDateString(getDateLocaleStr(), {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    }
     return new Date(dateStr).toLocaleDateString(getDateLocaleStr(), {
       day: '2-digit',
       month: '2-digit',
@@ -96,18 +109,8 @@ export function useFormatters() {
     return t('common.time.daysAgo', { days: Math.floor(hours / HOURS_PER_DAY) })
   }
 
-  function formatDuration(seconds: number): string {
-    if (seconds < 60) return `${seconds}s`
-    const minutes = Math.floor(seconds / 60)
-    if (minutes < 60) return `${minutes}m`
-    const hours = Math.floor(minutes / 60)
-    const remainingMinutes = minutes % 60
-    if (hours < 24) {
-      return remainingMinutes > 0 ? `${hours}h ${remainingMinutes}m` : `${hours}h`
-    }
-    const days = Math.floor(hours / 24)
-    const remainingHours = hours % 24
-    return remainingHours > 0 ? `${days}d ${remainingHours}h` : `${days}d`
+  function formatDuration(seconds: number | null | undefined, options?: DurationOptions): string {
+    return formatDurationValue(seconds, options)
   }
 
   function formatNumber(value: number | undefined | null, decimals = 2): string {
@@ -118,6 +121,29 @@ export function useFormatters() {
   function formatVolume(value: number | undefined | null, decimals = 2): string {
     if (value === undefined || value === null) return '---'
     return `${formatNumber(value, decimals)} ${VOLUME_UNIT}`
+  }
+
+  function unknownLabel(): string {
+    return t(UNKNOWN_VALUE_KEY)
+  }
+
+  function formatCost(cost: number | undefined | null): string {
+    return cost == null ? unknownLabel() : formatIsk(cost)
+  }
+
+  function formatCostDelta(delta: number | undefined | null): string {
+    if (delta == null || delta === 0) return EMPTY_DELTA
+    return `${delta > 0 ? '+' : ''}${formatIsk(delta)}`
+  }
+
+  function formatMargin(percent: number | undefined | null): string {
+    if (percent == null) return unknownLabel()
+    return `${percent >= 0 ? '+' : ''}${percent.toFixed(PERCENT_DECIMALS)}%`
+  }
+
+  function formatPercent(percent: number | undefined | null): string {
+    if (percent == null) return unknownLabel()
+    return `${percent.toFixed(PERCENT_DECIMALS)}%`
   }
 
   // Alias for backward compatibility
@@ -135,6 +161,10 @@ export function useFormatters() {
     formatTime,
     formatTimeSince,
     formatDuration,
+    formatCost,
+    formatCostDelta,
+    formatMargin,
+    formatPercent,
     formatNumber,
     formatVolume,
     dateFormat,

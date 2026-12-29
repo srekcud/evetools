@@ -5,7 +5,7 @@ import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import StructureSearch from '@/components/common/StructureSearch.vue'
 import MiningBoostFitField, { type MiningBoostFit } from '@/components/mining-operation/MiningBoostFitField.vue'
 import { useReprocessingProfile } from '@/composables/useReprocessingProfile'
-import { authFetch, safeJsonParse } from '@/services/api'
+import { apiRequest } from '@/services/api'
 import type {
   MiningOperationMember,
   MiningSplitMode,
@@ -134,11 +134,7 @@ function resetFromSettings(): void {
 }
 
 async function searchStructures(query: string): Promise<StructureSearchResult[]> {
-  const response = await authFetch(`/api/shopping-list/search-structures?q=${encodeURIComponent(query)}`)
-  if (!response.ok) {
-    throw new Error(`Structure search failed with status ${response.status}`)
-  }
-  return (await safeJsonParse<{ results: StructureSearchResult[] }>(response)).results
+  return (await apiRequest<{ results: StructureSearchResult[] }>(`/shopping-list/search-structures?q=${encodeURIComponent(query)}`)).results
 }
 
 function selectStructure(structure: StructureSearchResult): void {

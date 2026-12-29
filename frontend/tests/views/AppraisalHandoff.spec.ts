@@ -4,17 +4,17 @@ import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
 import Appraisal from '@/views/Appraisal.vue'
 import AppraisalInputPanel from '@/components/appraisal/AppraisalInputPanel.vue'
-import { apiRequest, authFetch } from '@/services/api'
+import { apiRequest } from '@/services/api'
 import { useAppraisalHandoffStore } from '@/stores/appraisalHandoff'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
   apiRequest: vi.fn(),
-  authFetch: vi.fn(),
 }))
 
 const SENT_TEXT = 'Tritanium\t1250000\nMorphite\t37'
-const APPRAISE_ENDPOINT = '/api/shopping-list/appraise'
+const APPRAISE_ENDPOINT = '/shopping-list/appraise'
+const PARSE_ENDPOINT = '/shopping-list/parse'
 
 const APPRAISAL_RESPONSE = {
   items: [
@@ -31,9 +31,7 @@ const APPRAISAL_RESPONSE = {
   missingVolumeTypeIds: [],
 }
 
-function jsonResponse(body: unknown): Response {
-  return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
-}
+const PARSE_RESPONSE = { items: [], notFound: [], totals: { jitaWithImport: 0, structure: 0, best: 0, volume: 0 }, transportCostPerM3: 1200, structureId: null, structureName: null, priceError: null, structureAccessible: true, structureFromCache: false, structureLastSync: null }
 
 async function mountAppraisal(): Promise<VueWrapper> {
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
@@ -55,7 +53,7 @@ async function mountAppraisal(): Promise<VueWrapper> {
 }
 
 function appraiseCallCount(): number {
-  return vi.mocked(authFetch).mock.calls.filter(([input]) => String(input) === APPRAISE_ENDPOINT).length
+  return vi.mocked(apiRequest).mock.calls.filter(([endpoint]) => endpoint === APPRAISE_ENDPOINT).length
 }
 
 enableAutoUnmount(afterEach)
@@ -65,12 +63,9 @@ beforeEach(() => {
   vi.mocked(apiRequest).mockReset()
   vi.mocked(apiRequest).mockImplementation(async (endpoint: string) => {
     if (endpoint === '/industry/settings') return { exportCostPerM3: 800 }
+    if (endpoint === APPRAISE_ENDPOINT) return APPRAISAL_RESPONSE
+    if (endpoint === PARSE_ENDPOINT) return PARSE_RESPONSE
     return []
-  })
-  vi.mocked(authFetch).mockReset()
-  vi.mocked(authFetch).mockImplementation(async (input: RequestInfo | URL) => {
-    if (String(input) === APPRAISE_ENDPOINT) return jsonResponse(APPRAISAL_RESPONSE)
-    return jsonResponse({ items: [], notFound: [], totals: { jitaWithImport: 0, structure: 0, best: 0, volume: 0 }, transportCostPerM3: 1200, structureId: null, structureName: null, priceError: null, structureAccessible: true, structureFromCache: false, structureLastSync: null })
   })
 })
 
@@ -99,7 +94,7 @@ describe('Appraisal transport cost', () => {
 
     await mountAppraisal()
 
-    const parseCall = vi.mocked(authFetch).mock.calls.find(([input]) => String(input) === '/api/shopping-list/parse')
+    const parseCall = vi.mocked(apiRequest).mock.calls.find(([endpoint]) => endpoint === PARSE_ENDPOINT)
     expect(JSON.parse(String(parseCall?.[1]?.body)).transportCost).toBe(800)
   })
 })
