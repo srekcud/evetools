@@ -2,9 +2,8 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiRequest } from '@/services/api'
 import { useKeptAnswer } from '@/composables/useKeptAnswer'
+import { INDUSTRY_STOCKPILE_STATUS_ENDPOINT } from '@/services/keptEndpoints'
 import type { StockpileTarget, StockpileStatus, StockpileImportPreview } from './types'
-
-const STOCKPILE_STATUS_ENDPOINT = '/industry/stockpile-status'
 
 export const useStockpileStore = defineStore('industry-stockpile', () => {
   const targets = ref<StockpileTarget[]>([])
@@ -51,14 +50,14 @@ export const useStockpileStore = defineStore('industry-stockpile', () => {
   )
 
   function showKeptAnswer(): void {
-    if (stockpileStatus.value === null) keptStatus.showKept(STOCKPILE_STATUS_ENDPOINT)
+    if (stockpileStatus.value === null) keptStatus.showKept(INDUSTRY_STOCKPILE_STATUS_ENDPOINT)
   }
 
   async function fetchStockpileStatus(): Promise<void> {
     statusLoading.value = true
     error.value = null
     try {
-      await keptStatus.reread(STOCKPILE_STATUS_ENDPOINT)
+      await keptStatus.reread(INDUSTRY_STOCKPILE_STATUS_ENDPOINT)
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Failed to fetch stockpile status'
     } finally {
