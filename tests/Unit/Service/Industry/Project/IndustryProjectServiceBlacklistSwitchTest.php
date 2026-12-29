@@ -13,6 +13,7 @@ use App\Entity\IndustryProjectPurchase;
 use App\Entity\Sde\IndustryActivityProduct;
 use App\Entity\Sde\InvType;
 use App\Entity\User;
+use App\Industry\Application\InventionCatalog;
 use App\Industry\Application\ProductionPlanning;
 use App\Industry\Application\StructureTotalCostComparator;
 use App\Industry\Domain\ActivityKind;
@@ -33,7 +34,6 @@ use App\Service\Industry\InventorSkills;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectInventorSkills;
 use App\Tests\Unit\Industry\Application\Double\InMemoryDecryptors;
-use App\Service\Industry\InventionService;
 use App\Service\JitaMarketService;
 use App\Tests\Unit\Industry\Application\Double\InMemoryAdjustedPrices;
 use App\Tests\Unit\Industry\Application\Double\InMemoryItemVolumes;
@@ -316,7 +316,7 @@ final class IndustryProjectServiceBlacklistSwitchTest extends TestCase
             new InMemoryUserProductionStructures([self::OWNER_ID => []]),
             $this->createStub(JitaMarketService::class),
             $entityManager,
-            $this->createStub(InventionService::class),
+            $this->createStub(InventionCatalog::class),
             $activityProductRepository,
             $this->createStub(IndustryActivityRepository::class),
             $contributionRepository,

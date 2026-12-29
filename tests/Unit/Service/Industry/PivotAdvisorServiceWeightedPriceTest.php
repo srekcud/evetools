@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Service\Industry;
 
 use App\Entity\Sde\IndustryActivityProduct;
+use App\Industry\Application\InventedProducts;
+use App\Industry\Application\InventionCostPerRun;
+use App\Industry\Application\JobInstallCostEstimates;
 use App\Repository\CachedAssetRepository;
 use App\Repository\Sde\IndustryActivityMaterialRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Service\Industry\BatchProfitScannerService;
-use App\Service\Industry\EsiCostIndexService;
 use App\Service\Industry\FacilityTaxResolver;
-use App\Service\Industry\InventionService;
 use App\Service\Industry\PivotAdvisorService;
 use App\Service\Industry\SalesFees\SalesFees;
 use App\Service\JitaMarketService;
@@ -477,8 +478,8 @@ final class PivotAdvisorServiceWeightedPriceTest extends TestCase
         $jitaMarketService->expects($bestOrderReadAllowed ? $this->any() : $this->never())->method('getPricesWithFallback');
         $jitaMarketService->method('getCachedDailyVolumes')->willReturn(self::DAILY_VOLUMES);
 
-        $esiCostIndexService = $this->createStub(EsiCostIndexService::class);
-        $esiCostIndexService->method('estimateJobInstallCost')->willReturn(
+        $jobInstallCostEstimates = $this->createStub(JobInstallCostEstimates::class);
+        $jobInstallCostEstimates->method('estimate')->willReturn(
             ['cost' => self::JOB_INSTALL_COST_PER_RUN, 'unknownReason' => null, 'missingAdjustedPriceTypeIds' => []],
         );
 
@@ -490,18 +491,20 @@ final class PivotAdvisorServiceWeightedPriceTest extends TestCase
         $entityManager = $this->createStub(EntityManagerInterface::class);
         $entityManager->method('getConnection')->willReturn($connection);
 
-        $inventionService = $this->createStub(InventionService::class);
-        $inventionService->method('identifyT2Products')->willReturn([]);
+        $inventedProducts = $this->createStub(InventedProducts::class);
+        $inventedProducts->method('among')->willReturn([]);
+        $inventionCostPerRun = $this->createStub(InventionCostPerRun::class);
 
         $service = new PivotAdvisorService(
             $materialRepository,
             $productRepository,
             $this->personalStockReaderOn($assetRepository),
             $jitaMarketService,
-            $esiCostIndexService,
+            $jobInstallCostEstimates,
             $typeNameResolver,
             $entityManager,
-            $inventionService,
+            $inventedProducts,
+            $inventionCostPerRun,
             new FacilityTaxResolver(new InMemoryUserProductionStructures(), InMemorySystemCostIndices::none()),
         );
 

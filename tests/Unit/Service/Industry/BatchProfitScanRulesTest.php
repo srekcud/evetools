@@ -17,15 +17,19 @@ use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\IndustryActivitySkillRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Service\JitaMarketService;
+use App\Industry\Application\AdjustedPrices;
 use App\Industry\Application\CourierHub;
+use App\Industry\Application\InventedProducts;
+use App\Industry\Application\InventionCostPerRun;
+use App\Industry\Application\JobInstallCostEstimator;
+use App\Industry\Application\SystemCostIndices;
+use App\Industry\Domain\ActivityKind;
+use App\Industry\Domain\Isk;
 use App\Service\Industry\BatchProfitScannerService;
 use App\Service\Industry\ContractSales\ContractSalesConfidence;
 use App\Service\Industry\ContractSales\ContractSalesIndicators;
 use App\Service\Industry\ContractSales\ContractSalesReader;
-use App\Service\Industry\EsiCostIndexService;
 use App\Service\Industry\FacilityTaxResolver;
-use App\Service\Industry\InventionService;
-use App\Service\Industry\JobInstallCostEstimator;
 use App\Service\Industry\SalesFees\SalesFees;
 use App\Tests\Unit\Service\Industry\Double\SellQuoteCallbacks;
 use App\Service\StructureMarketService;
@@ -1607,14 +1611,18 @@ class BatchProfitScanRulesTest extends TestCase
             fn (int $structureId, array $typeIds): array => $this->onlyRequested($this->structurePrices[$structureId] ?? [], $typeIds),
         );
 
-        $esiCostIndexService = $this->createStub(EsiCostIndexService::class);
-        $esiCostIndexService->method('getAdjustedPrices')->willReturnCallback(
-            fn (array $typeIds): array => $this->onlyRequested($this->adjustedPrices, $typeIds),
+        $adjustedPrices = $this->createStub(AdjustedPrices::class);
+        $adjustedPrices->method('adjustedPricesOf')->willReturnCallback(
+            fn (array $typeIds): array => array_map(
+                static fn (float $adjustedPrice): Isk => new Isk($adjustedPrice),
+                $this->onlyRequested($this->adjustedPrices, $typeIds),
+            ),
         );
-        $esiCostIndexService->method('getCostIndex')->willReturnCallback(
-            fn (int $solarSystemId, string $activity): ?float => match ($solarSystemId) {
-                self::SOLAR_SYSTEM_ID => $this->costIndices[$activity],
-                self::REACTION_SOLAR_SYSTEM_ID => $this->reactionSystemCostIndices[$activity],
+        $systemCostIndices = $this->createStub(SystemCostIndices::class);
+        $systemCostIndices->method('costIndexOf')->willReturnCallback(
+            fn (int $solarSystemId, ActivityKind $activity): ?float => match ($solarSystemId) {
+                self::SOLAR_SYSTEM_ID => $this->costIndices[strtolower($activity->name)],
+                self::REACTION_SOLAR_SYSTEM_ID => $this->reactionSystemCostIndices[strtolower($activity->name)],
                 default => null,
             },
         );
@@ -1643,11 +1651,12 @@ class BatchProfitScanRulesTest extends TestCase
             fn (mixed $solarSystemId): ?MapSolarSystem => $this->solarSystems[$solarSystemId] ?? null,
         );
 
-        $inventionService = $this->createStub(InventionService::class);
-        $inventionService->method('identifyT2Products')->willReturnCallback(
-            fn (array $products): array => array_intersect_key($this->t2ProductIds, array_flip(array_column($products, 'productTypeId'))),
+        $inventedProducts = $this->createStub(InventedProducts::class);
+        $inventedProducts->method('among')->willReturnCallback(
+            fn (array $productTypeIds): array => array_intersect_key($this->t2ProductIds, array_flip($productTypeIds)),
         );
-        $inventionService->method('expectedCostPerRun')->willReturn(['cost' => 0.0, 'unknownReason' => null]);
+        $inventionCostPerRun = $this->createStub(InventionCostPerRun::class);
+        $inventionCostPerRun->method('of')->willReturn(['cost' => 0.0, 'unknownReason' => null]);
 
         $activitySkillRepository = $this->createStub(IndustryActivitySkillRepository::class);
         $activitySkillRepository->method('findSkillsForBlueprints')->willReturnCallback(
@@ -1667,16 +1676,18 @@ class BatchProfitScanRulesTest extends TestCase
             $materialRepository,
             $jitaMarketService,
             $structureMarketService,
-            $esiCostIndexService,
+            $adjustedPrices,
+            $systemCostIndices,
+            new JobInstallCostEstimator(),
             $typeNameResolver,
             $entityManager,
             $cachedStructureRepository,
             $solarSystemRepository,
-            $inventionService,
+            $inventedProducts,
+            $inventionCostPerRun,
             $this->createStub(IndustryBpcPriceRepository::class),
             $activitySkillRepository,
             $characterSkillRepository,
-            new JobInstallCostEstimator(),
             new FacilityTaxResolver(new InMemoryUserProductionStructures($this->structuresByUserId), InMemorySystemCostIndices::none()),
             $this->contractSalesReader(),
         );

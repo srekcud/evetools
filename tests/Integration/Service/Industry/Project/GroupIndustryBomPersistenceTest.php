@@ -17,6 +17,7 @@ use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
+use App\Industry\Application\InventionCatalog;
 use App\Industry\Application\ProductionPlanning;
 use App\Industry\Application\UserProductionStructures;
 use App\Industry\Domain\BlueprintCatalog;
@@ -29,7 +30,6 @@ use App\Service\Industry\Project\CreateProjectData;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectInventorSkills;
 use App\Tests\Unit\Industry\Application\Double\InMemoryDecryptors;
-use App\Service\Industry\InventionService;
 use App\Service\JitaMarketService;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tests\Integration\RecordsSqlQueries;
@@ -93,7 +93,7 @@ final class GroupIndustryBomPersistenceTest extends IntegrationTestCase
             self::getContainer()->get(UserProductionStructures::class),
             $jitaMarketService,
             $this->em,
-            self::getContainer()->get(InventionService::class),
+            self::getContainer()->get(InventionCatalog::class),
             self::getContainer()->get(IndustryActivityProductRepository::class),
             self::getContainer()->get(IndustryActivityRepository::class),
             self::getContainer()->get(IndustryProjectContributionRepository::class),

@@ -25,12 +25,16 @@ use App\Exception\InventionProbabilityMissingException;
 use App\Exception\TypeMissingFromSdeException;
 use App\Industry\Application\CostMode;
 use App\Industry\Application\FavoriteSystems;
+use App\Industry\Application\InventionCatalog;
+use App\Industry\Application\InventionRecipe;
 use App\Industry\Application\LeafCost;
 use App\Industry\Application\ProductionCostCalculator;
 use App\Industry\Application\ProductionCostRequest;
 use App\Industry\Application\ProductionPlanning;
 use App\Industry\Domain\BlueprintEfficiency;
 use App\Industry\Domain\MaterialEfficiency;
+use App\Industry\Domain\Quantity;
+use App\Industry\Domain\RecipeMaterial;
 use App\Industry\Domain\Runs;
 use App\Industry\Domain\SecurityClass;
 use App\Industry\Domain\TimeEfficiency;
@@ -48,7 +52,6 @@ use App\Service\Industry\InventorSkills;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectInventorSkills;
 use App\Tests\Unit\Industry\Application\Double\InMemoryDecryptors;
-use App\Service\Industry\InventionService;
 use App\Service\JitaMarketService;
 use App\Tests\Unit\Industry\Application\Double\InMemoryAdjustedPrices;
 use App\Tests\Unit\Industry\Application\Double\InMemoryInventionCatalog;
@@ -933,13 +936,7 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
         $this->addTacticalDestroyerInventedFromARelic();
         $this->addManufacturingRecipe(self::STRATEGIC_CRUISER_SUBSYSTEM, 'Strategic Cruiser Subsystem', 1, [(string) self::MORPHITE => 9]);
         $this->sde['typeNames'][(string) self::MALFUNCTIONING_HULL_SECTION] = 'Malfunctioning Hull Section';
-        $this->otherInventions[self::STRATEGIC_CRUISER_SUBSYSTEM] = [
-            't1BlueprintTypeId' => self::MALFUNCTIONING_HULL_SECTION,
-            't2BlueprintTypeId' => self::STRATEGIC_CRUISER_SUBSYSTEM + self::BLUEPRINT_TYPE_ID_OFFSET,
-            'probability' => 0.21,
-            'baseRuns' => 10,
-            'materials' => [['typeId' => self::DATACORE_NUCLEAR_PHYSICS, 'typeName' => 'Datacore - Nuclear Physics', 'quantity' => 5]],
-        ];
+        $this->otherInventions[self::STRATEGIC_CRUISER_SUBSYSTEM] = self::inventionFromARelic(self::MALFUNCTIONING_HULL_SECTION, 0.21, 10, [self::DATACORE_NUCLEAR_PHYSICS => 5]);
         $project = $this->projectOf([[self::TACTICAL_DESTROYER, 20, 0, 0], [self::STRATEGIC_CRUISER_SUBSYSTEM, 10, 0, 0]]);
 
         $this->service->buildBom($project, $this->owner);
@@ -2707,9 +2704,9 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
             $hailLInventedBpcRuns,
             [self::DATACORE_NUCLEAR_PHYSICS => self::NUCLEAR_PHYSICS_PER_ATTEMPT, self::DATACORE_MECHANICAL_ENGINEERING => self::MECHANICAL_ENGINEERING_PER_ATTEMPT],
         );
-        $inventionService = $this->createStub(InventionService::class);
-        $inventionService->method('getInventionData')->willReturnCallback(
-            function (int $t2TypeId, ?int $sourceBlueprintTypeId = null) use ($hailLInvention): ?array {
+        $inventionCatalog = $this->createStub(InventionCatalog::class);
+        $inventionCatalog->method('inventionOf')->willReturnCallback(
+            function (int $t2TypeId, ?int $sourceBlueprintTypeId = null) use ($hailLInvention): ?InventionRecipe {
                 if (null !== $sourceBlueprintTypeId) {
                     return $this->inventionsBySource[$t2TypeId][$sourceBlueprintTypeId]
                         ?? throw new \InvalidArgumentException(sprintf('Blueprint %d does not invent product %d.', $sourceBlueprintTypeId, $t2TypeId));
@@ -2734,7 +2731,7 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
             $this->userStructures,
             $this->jitaMarketService,
             $this->entityManager,
-            $inventionService,
+            $inventionCatalog,
             $productRepository,
             $activityRepository,
             $this->contributionRepositoryOnTheContributionsOfTheProject(),
@@ -2894,23 +2891,36 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
         return $typeRepository;
     }
 
-    private static function inventionFromDepletedUraniumL(int $t2TypeId, ?float $baseProbability, int $inventedBpcRuns, array $datacoreQuantitiesPerAttempt): array
+    private static function inventionFromDepletedUraniumL(int $t2TypeId, ?float $baseProbability, int $inventedBpcRuns, array $datacoreQuantitiesPerAttempt): InventionRecipe
     {
-        return [
-            't1BlueprintTypeId' => self::DEPLETED_URANIUM_L_BLUEPRINT,
-            't2BlueprintTypeId' => $t2TypeId + self::BLUEPRINT_TYPE_ID_OFFSET,
-            'probability' => $baseProbability,
-            'baseRuns' => $inventedBpcRuns,
-            'materials' => array_map(
-                static fn (int $datacoreTypeId, int $quantityPerAttempt): array => [
-                    'typeId' => $datacoreTypeId,
-                    'typeName' => self::INVENTION_TYPE_NAMES[$datacoreTypeId],
-                    'quantity' => $quantityPerAttempt,
-                ],
-                array_keys($datacoreQuantitiesPerAttempt),
-                $datacoreQuantitiesPerAttempt,
-            ),
-        ];
+        return new InventionRecipe(
+            self::DEPLETED_URANIUM_L_BLUEPRINT,
+            self::DEPLETED_URANIUM_L,
+            $baseProbability,
+            new Runs($inventedBpcRuns),
+            self::datacoresOf($datacoreQuantitiesPerAttempt),
+        );
+    }
+
+    private static function inventionFromARelic(int $relicTypeId, float $baseProbability, int $inventedBpcRuns, array $datacoreQuantitiesPerAttempt): InventionRecipe
+    {
+        return new InventionRecipe(
+            $relicTypeId,
+            null,
+            $baseProbability,
+            new Runs($inventedBpcRuns),
+            [new RecipeMaterial($relicTypeId, new Quantity(1)), ...self::datacoresOf($datacoreQuantitiesPerAttempt)],
+        );
+    }
+
+    private static function datacoresOf(array $datacoreQuantitiesPerAttempt): array
+    {
+        $datacores = [];
+        foreach ($datacoreQuantitiesPerAttempt as $datacoreTypeId => $quantityPerAttempt) {
+            $datacores[] = new RecipeMaterial($datacoreTypeId, new Quantity($quantityPerAttempt));
+        }
+
+        return $datacores;
     }
 
     private function addManufacturingRecipe(int $productTypeId, string $typeName, int $outputPerRun, array $materials): void
@@ -2931,16 +2941,12 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
     {
         $this->addManufacturingRecipe(self::TACTICAL_DESTROYER, 'Tactical Destroyer', 1, [(string) self::MORPHITE => 6]);
         $this->sde['typeNames'][(string) self::INTACT_HULL_SECTION] = 'Intact Hull Section';
-        $this->otherInventions[self::TACTICAL_DESTROYER] = [
-            't1BlueprintTypeId' => self::INTACT_HULL_SECTION,
-            't2BlueprintTypeId' => self::TACTICAL_DESTROYER + self::BLUEPRINT_TYPE_ID_OFFSET,
-            'probability' => 0.26,
-            'baseRuns' => 20,
-            'materials' => [
-                ['typeId' => self::DATACORE_NUCLEAR_PHYSICS, 'typeName' => 'Datacore - Nuclear Physics', 'quantity' => 2],
-                ['typeId' => self::DATACORE_MECHANICAL_ENGINEERING, 'typeName' => 'Datacore - Mechanical Engineering', 'quantity' => 3],
-            ],
-        ];
+        $this->otherInventions[self::TACTICAL_DESTROYER] = self::inventionFromARelic(
+            self::INTACT_HULL_SECTION,
+            0.26,
+            20,
+            [self::DATACORE_NUCLEAR_PHYSICS => 2, self::DATACORE_MECHANICAL_ENGINEERING => 3],
+        );
     }
 
     private function addTacticalDestroyerInventedFromTwoRelics(): void
@@ -2948,13 +2954,12 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
         $this->addTacticalDestroyerInventedFromARelic();
         $this->sde['typeNames'][(string) self::MALFUNCTIONING_HULL_SECTION] = 'Malfunctioning Hull Section';
         $this->inventionsBySource[self::TACTICAL_DESTROYER][self::INTACT_HULL_SECTION] = $this->otherInventions[self::TACTICAL_DESTROYER];
-        $this->inventionsBySource[self::TACTICAL_DESTROYER][self::MALFUNCTIONING_HULL_SECTION] = [
-            't1BlueprintTypeId' => self::MALFUNCTIONING_HULL_SECTION,
-            't2BlueprintTypeId' => self::TACTICAL_DESTROYER + self::BLUEPRINT_TYPE_ID_OFFSET,
-            'probability' => 0.21,
-            'baseRuns' => 10,
-            'materials' => [['typeId' => self::DATACORE_NUCLEAR_PHYSICS, 'typeName' => 'Datacore - Nuclear Physics', 'quantity' => 5]],
-        ];
+        $this->inventionsBySource[self::TACTICAL_DESTROYER][self::MALFUNCTIONING_HULL_SECTION] = self::inventionFromARelic(
+            self::MALFUNCTIONING_HULL_SECTION,
+            0.21,
+            10,
+            [self::DATACORE_NUCLEAR_PHYSICS => 5],
+        );
     }
 
     private function inventionFailure(IndustryProjectService $service): array

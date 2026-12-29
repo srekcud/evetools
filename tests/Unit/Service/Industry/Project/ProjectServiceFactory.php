@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Industry\Application\BomReconciliation;
 use App\Industry\Application\Decryptors;
+use App\Industry\Application\InventionCatalog;
 use App\Industry\Application\ProductionPlanning;
 use App\Industry\Application\UserProductionStructures;
 use App\Industry\Domain\BlueprintCatalog;
@@ -14,7 +15,6 @@ use App\Repository\IndustryUserSettingsRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\IndustryActivityRepository;
 use App\Service\Industry\Blueprint\OriginalBlueprintFinder;
-use App\Service\Industry\InventionService;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectBomBuilder;
 use App\Service\Industry\Project\ProjectInventorSkills;
@@ -29,7 +29,7 @@ final class ProjectServiceFactory
         UserProductionStructures $userStructures,
         JitaMarketService $jitaMarketService,
         EntityManagerInterface $entityManager,
-        InventionService $inventionService,
+        InventionCatalog $inventionCatalog,
         IndustryActivityProductRepository $activityProductRepository,
         IndustryActivityRepository $activityRepository,
         IndustryProjectContributionRepository $contributionRepository,
@@ -43,7 +43,7 @@ final class ProjectServiceFactory
             $productionPlanning,
             $userStructures,
             $entityManager,
-            $inventionService,
+            $inventionCatalog,
             $activityProductRepository,
             $contributionRepository,
             $settingsRepository,
@@ -55,7 +55,7 @@ final class ProjectServiceFactory
             $projectPlanning,
             $jitaMarketService,
             $entityManager,
-            $inventionService,
+            $inventionCatalog,
             $activityProductRepository,
             $activityRepository,
             $contributionRepository,
@@ -69,7 +69,7 @@ final class ProjectServiceFactory
         return new IndustryProjectService(
             $projectPlanning,
             $bomBuilder,
-            $inventionService,
+            $inventionCatalog,
             $decryptors,
             $activityProductRepository,
             $entityManager,

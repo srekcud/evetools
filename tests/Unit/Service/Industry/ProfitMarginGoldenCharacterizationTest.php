@@ -23,8 +23,6 @@ use App\Industry\Infrastructure\Market\JitaMarketPrices;
 use App\Industry\Infrastructure\Sde\SdeBlueprintCatalog;
 use App\Industry\Infrastructure\Sde\SdeInventionCatalog;
 use App\Repository\CachedStructureRepository;
-use App\Service\ESI\EsiClient;
-use App\Service\Industry\EsiCostIndexService;
 use App\Service\Industry\IndustryBlacklistService;
 use App\Service\Industry\InventorSkills;
 use App\Service\Industry\ProfitMarginService;
@@ -36,7 +34,6 @@ use App\Service\TypeNameResolver;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Uid\Uuid;
 
@@ -1100,7 +1097,7 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
     ): array {
         $productRepository = $this->sdeProductRepository();
         $materialRepository = $this->sdeMaterialRepository();
-        $costIndexService = new EsiCostIndexService($this->createStub(EsiClient::class), $this->costIndexCache(), new NullLogger());
+        $costIndexCache = $this->costIndexCache();
         $jitaMarketService = $this->jitaMarketService($typeId);
         $typeNameResolver = new TypeNameResolver($this->sdeInvTypeRepository());
 
@@ -1133,8 +1130,8 @@ class ProfitMarginGoldenCharacterizationTest extends TestCase
                 new SdeBlueprintCatalog($productRepository, $this->sdeActivityTimeRepository(), $materialRepository, $this->sdeBlueprintRepository()),
                 new SdeInventionCatalog($productRepository, $materialRepository),
                 new JitaMarketPrices($jitaMarketService),
-                new EsiAdjustedPrices($costIndexService),
-                new EsiSystemCostIndices($costIndexService),
+                new EsiAdjustedPrices($costIndexCache),
+                new EsiSystemCostIndices($costIndexCache),
                 $this->rigCategories(),
             ),
             $this->userProductionStructures(),

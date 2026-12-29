@@ -9,13 +9,14 @@ use App\Industry\Application\ProductionCostCalculator;
 use App\Industry\Application\RigCategories;
 use App\Industry\Application\UserProductionStructures;
 use App\Industry\Infrastructure\Esi\EsiAdjustedPrices;
+use App\Industry\Infrastructure\Esi\EsiAdjustedPricesSynchronizer;
+use App\Industry\Infrastructure\Esi\EsiCostIndicesSynchronizer;
 use App\Industry\Infrastructure\Esi\EsiSystemCostIndices;
 use App\Industry\Infrastructure\Market\JitaMarketPrices;
 use App\Industry\Infrastructure\Sde\SdeBlueprintCatalog;
 use App\Industry\Infrastructure\Sde\SdeInventionCatalog;
 use App\Service\ESI\EsiClient;
 use App\Service\Industry\BuyVsBuildService;
-use App\Service\Industry\EsiCostIndexService;
 use App\Service\JitaMarketService;
 use App\Service\StructureMarketService;
 use App\Service\TypeNameResolver;
@@ -49,15 +50,15 @@ trait BuildsBuyVsBuildOnGoldenSde
         $materialRepository = $this->sdeMaterialRepository();
         $blueprintCatalog = new SdeBlueprintCatalog($productRepository, $this->sdeActivityTimeRepository(), $materialRepository, $this->sdeBlueprintRepository());
         $jitaMarketService = $this->jitaMarketServiceAt($jitaPrices, $jitaCoverages, $jitaSellBooks, $saleQuotes);
-        $esiCostIndexService = $this->esiCostIndexServiceSyncedWith($adjustedPrices, $costIndices);
+        $esiCostIndexCache = $this->esiCostIndexCacheSyncedWith($adjustedPrices, $costIndices);
 
         return new BuyVsBuildService(
             new ProductionCostCalculator(
                 $blueprintCatalog,
                 new SdeInventionCatalog($productRepository, $materialRepository),
                 new JitaMarketPrices($jitaMarketService),
-                new EsiAdjustedPrices($esiCostIndexService),
-                new EsiSystemCostIndices($esiCostIndexService),
+                new EsiAdjustedPrices($esiCostIndexCache),
+                new EsiSystemCostIndices($esiCostIndexCache),
                 $this->rigCategoriesWithoutAny(),
             ),
             $blueprintCatalog,
@@ -170,7 +171,7 @@ trait BuildsBuyVsBuildOnGoldenSde
         return $productionStructures;
     }
 
-    private function esiCostIndexServiceSyncedWith(array $adjustedPrices, array $costIndices): EsiCostIndexService
+    private function esiCostIndexCacheSyncedWith(array $adjustedPrices, array $costIndices): ArrayAdapter
     {
         $esiAdjustedPrices = [];
         foreach ($adjustedPrices as $typeId => $adjustedPrice) {
@@ -191,10 +192,10 @@ trait BuildsBuyVsBuildOnGoldenSde
             '/industry/systems/' => $esiSystems,
         });
 
-        $esiCostIndexService = new EsiCostIndexService($esiClient, new ArrayAdapter(), new NullLogger());
-        $esiCostIndexService->syncAdjustedPrices();
-        $esiCostIndexService->syncCostIndices();
+        $esiCostIndexCache = new ArrayAdapter();
+        (new EsiAdjustedPricesSynchronizer($esiClient, $esiCostIndexCache, new NullLogger()))->sync();
+        (new EsiCostIndicesSynchronizer($esiClient, $esiCostIndexCache, new NullLogger()))->sync();
 
-        return $esiCostIndexService;
+        return $esiCostIndexCache;
     }
 }

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Industry\Infrastructure\Esi;
 
 use App\Industry\Domain\ActivityKind;
+use App\Industry\Infrastructure\Esi\EsiCostIndicesSynchronizer;
 use App\Industry\Infrastructure\Esi\EsiSystemCostIndices;
 use App\Service\ESI\EsiClient;
-use App\Service\Industry\EsiCostIndexService;
 use App\Tests\Unit\Service\ReadCountingCachePool;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -51,10 +51,9 @@ final class EsiSystemCostIndicesMemoizationTest extends TestCase
                 ],
             ]],
         ]);
-        $esiCostIndexService = new EsiCostIndexService($esiClient, $this->costIndexCache, new NullLogger());
-        $esiCostIndexService->syncCostIndices();
+        (new EsiCostIndicesSynchronizer($esiClient, $this->costIndexCache, new NullLogger()))->sync();
         $this->costIndexCache->resetReadCounts();
-        $this->costIndices = new EsiSystemCostIndices($esiCostIndexService);
+        $this->costIndices = new EsiSystemCostIndices($this->costIndexCache);
     }
 
     public function testIsResettableBetweenRequests(): void
