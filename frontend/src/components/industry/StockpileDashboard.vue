@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import { useStockpileStore } from '@/stores/industry/stockpile'
 import type { StockpileStage } from '@/stores/industry/types'
 import { CHART_COLORS } from '@/utils/chartColors'
@@ -149,14 +150,8 @@ onMounted(async () => {
 <template>
   <!-- Loading state -->
   <div v-if="stockpileStore.statusLoading && !stockpileStore.stockpileStatus" class="space-y-6">
-    <div class="bg-slate-900 rounded-xl border border-slate-800 p-8 flex items-center justify-center">
-      <div class="flex items-center gap-3 text-slate-400">
-        <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-        </svg>
-        <span class="text-sm">{{ t('common.actions.loading') }}</span>
-      </div>
+    <div class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+      <SkeletonRows :count="6" :columns="4" :label="t('common.actions.loading')" />
     </div>
   </div>
 

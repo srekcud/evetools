@@ -97,7 +97,7 @@ class SlotTrackerService
         $stockpileTargets = $this->stockpileTargetRepository->findByUser($user);
         $personalStock = !empty($stockpileTargets)
             ? $this->personalStock->of($user)
-            : new PersonalStock([], [], []);
+            : PersonalStock::unread();
 
         // Build per-character data
         $globalUsed = ['manufacturing' => 0, 'reaction' => 0, 'science' => 0];

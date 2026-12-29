@@ -32,21 +32,22 @@ final class DoctrineFreeJobSlots implements FreeJobSlots, ResetInterface
         $this->slotsByViewer = [];
     }
 
-    public function of(IndustryProject $project, User $viewer): array
+    public function of(IndustryProject $project, User $viewer): FreeJobSlotsByCharacter
     {
         $producerCharacterIds = $project->getProducerCharacterIds();
         $restrictToProducers = null !== $producerCharacterIds && self::sameUser($project->getOwner(), $viewer);
 
-        $free = [self::MANUFACTURING => [], self::REACTION => []];
+        $manufacturing = [];
+        $reaction = [];
         foreach ($this->slotsOf($viewer) as $character) {
             if ($restrictToProducers && !\in_array($character['eveCharacterId'], $producerCharacterIds, true)) {
                 continue;
             }
-            $free[self::MANUFACTURING][$character['name']] = $character[self::MANUFACTURING];
-            $free[self::REACTION][$character['name']] = $character[self::REACTION];
+            $manufacturing[$character['name']] = $character[self::MANUFACTURING];
+            $reaction[$character['name']] = $character[self::REACTION];
         }
 
-        return $free;
+        return new FreeJobSlotsByCharacter($manufacturing, $reaction);
     }
 
     /**

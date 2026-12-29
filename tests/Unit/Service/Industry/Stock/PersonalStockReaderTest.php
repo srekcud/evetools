@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Industry\Stock;
 
+use App\Entity\Character;
 use App\Entity\User;
+use App\Service\Industry\Stock\AssetsReadState;
 use App\Service\Industry\Stock\PersonalStockContainerContents;
 use App\Service\Industry\Stock\PersonalStockContainerReading;
 use App\Service\Industry\Stock\PersonalStockReader;
@@ -26,6 +28,7 @@ final class PersonalStockReaderTest extends TestCase
     private const string PERSO_A = 'Perso A';
     private const string PERSO_B = 'Perso B';
     private const int STALE_HOURS = 49;
+    private const int FRESH_HOURS = 47;
     private const int HANGAR_TRITANIUM = 10;
 
     private User $user;
@@ -41,6 +44,77 @@ final class PersonalStockReaderTest extends TestCase
         $this->officeAtAmarr = $this->cacheOffice(self::STATION_AMARR, 'Amarr VIII', 'Amarr');
         $this->hangarQuantities = [self::TRITANIUM => self::HANGAR_TRITANIUM];
         $this->hangarLocations = [self::TRITANIUM => self::jitaHangarLocation(self::HANGAR_TRITANIUM)];
+    }
+
+    #[Group('issue-2005')]
+    public function testACharacterNeverSyncedGivesTheNeverSyncedState(): void
+    {
+        $stock = $this->personalStockReader->of($this->user);
+
+        self::assertSame(AssetsReadState::NeverSynced, $stock->assetsReadState);
+    }
+
+    #[Group('issue-2005')]
+    public function testACharacterSyncedWithinTheThresholdGivesTheOkState(): void
+    {
+        $this->user->getMainCharacter()->setLastSyncAt(new \DateTimeImmutable('-'.self::FRESH_HOURS.' hours'));
+
+        $stock = $this->personalStockReader->of($this->user);
+
+        self::assertSame(AssetsReadState::Ok, $stock->assetsReadState);
+    }
+
+    #[Group('issue-2005')]
+    public function testACharacterSyncedBeyondTheThresholdGivesTheStaleState(): void
+    {
+        $this->user->getMainCharacter()->setLastSyncAt(new \DateTimeImmutable('-'.self::STALE_HOURS.' hours'));
+
+        $stock = $this->personalStockReader->of($this->user);
+
+        self::assertSame(AssetsReadState::Stale, $stock->assetsReadState);
+    }
+
+    #[Group('issue-2005')]
+    public function testWithSeveralCharactersAFreshAndAStaleOneGiveTheStaleStateWorstWins(): void
+    {
+        $this->user->getMainCharacter()->setLastSyncAt(new \DateTimeImmutable('-'.self::FRESH_HOURS.' hours'));
+        $this->addCharacterSyncedAt(new \DateTimeImmutable('-'.self::STALE_HOURS.' hours'));
+
+        $stock = $this->personalStockReader->of($this->user);
+
+        self::assertSame(AssetsReadState::Stale, $stock->assetsReadState);
+    }
+
+    #[Group('issue-2005')]
+    public function testWithSeveralCharactersAStaleAndANeverSyncedOneGiveTheNeverSyncedStateWorstWins(): void
+    {
+        $this->user->getMainCharacter()->setLastSyncAt(new \DateTimeImmutable('-'.self::STALE_HOURS.' hours'));
+        $this->addCharacterSyncedAt(null);
+
+        $stock = $this->personalStockReader->of($this->user);
+
+        self::assertSame(AssetsReadState::NeverSynced, $stock->assetsReadState);
+    }
+
+    #[Group('issue-2005')]
+    public function testWithSeveralFreshCharactersTheStateIsOk(): void
+    {
+        $this->user->getMainCharacter()->setLastSyncAt(new \DateTimeImmutable('-'.self::FRESH_HOURS.' hours'));
+        $this->addCharacterSyncedAt(new \DateTimeImmutable('-'.self::FRESH_HOURS.' hours'));
+
+        $stock = $this->personalStockReader->of($this->user);
+
+        self::assertSame(AssetsReadState::Ok, $stock->assetsReadState);
+    }
+
+    #[Group('issue-2005')]
+    public function testTheStateDoesNotChangeAnyQuantity(): void
+    {
+        $this->user->getMainCharacter()->setLastSyncAt(new \DateTimeImmutable('-'.self::STALE_HOURS.' hours'));
+
+        $stock = $this->personalStockReader->of($this->user);
+
+        self::assertSame([self::TRITANIUM => self::HANGAR_TRITANIUM], $stock->quantitiesByTypeId);
     }
 
     #[Group('issue-1827')]
@@ -490,5 +564,16 @@ final class PersonalStockReaderTest extends TestCase
         self::assertCount(1, $readings);
 
         return $readings[0];
+    }
+
+    private function addCharacterSyncedAt(?\DateTimeImmutable $syncedAt): void
+    {
+        $this->user->addCharacter(
+            (new Character())
+                ->setEveCharacterId(2_132_400_002)
+                ->setName('Alt')
+                ->setCorporationId(self::STAGED_CORPORATION_ID)
+                ->setLastSyncAt($syncedAt),
+        );
     }
 }

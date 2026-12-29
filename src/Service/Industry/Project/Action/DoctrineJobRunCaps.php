@@ -41,9 +41,9 @@ final class DoctrineJobRunCaps implements JobRunCaps, ResetInterface
         $this->skillLevelsByViewer = [];
     }
 
-    public function capsOf(IndustryProject $project, User $viewer, array $lines, array $maxRunsByLineId, array $freeSlots): array
+    public function capsOf(IndustryProject $project, User $viewer, array $lines, array $maxRunsByLineId, FreeJobSlotsByCharacter $freeSlots): array
     {
-        if ([] === $freeSlots['manufacturing'] && [] === $freeSlots['reaction']) {
+        if ($freeSlots->isEmpty()) {
             return [];
         }
 
@@ -56,7 +56,7 @@ final class DoctrineJobRunCaps implements JobRunCaps, ResetInterface
                 continue;
             }
 
-            $names = self::launchingCharactersOf($freeSlots['reaction' === $line->activity ? 'reaction' : 'manufacturing']);
+            $names = self::launchingCharactersOf($freeSlots->of('reaction' === $line->activity));
             $runsByCharacter = [];
             foreach ($names as $name) {
                 if (isset($skillLevelsByName[$name])) {

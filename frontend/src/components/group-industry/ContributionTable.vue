@@ -8,7 +8,9 @@ import { useAnnouncer } from '@/composables/useAnnouncer'
 import { usePilotName } from '@/composables/usePilotName'
 import type { GroupContribution, ContributionType, ContributionStatus, EditContributionInput } from '@/stores/group-industry/types'
 import IskInput from '@/components/common/IskInput.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
+import type { SkeletonColumn } from '@/utils/skeleton'
 import UnknownContributionValue from '@/components/group-industry/UnknownContributionValue.vue'
 import PriceSourceBadge from '@/components/industry/PriceSourceBadge.vue'
 
@@ -24,6 +26,19 @@ const { announce } = useAnnouncer()
 const { formatIsk, formatNumber } = useFormatters()
 const { getCharacterPortraitUrl, getTypeIconUrl, onImageError } = useEveImages()
 const { pilotName } = usePilotName()
+
+const knownContributionCount = useLastKnownCount('group-contributions', () => store.contributions.length)
+
+const skeletonHeaders = computed<SkeletonColumn[]>(() => [
+  { label: t('groupIndustry.contributions.table.columns.character'), kind: 'lead' },
+  { label: t('groupIndustry.contributions.table.columns.type'), width: '56px' },
+  { label: t('groupIndustry.contributions.table.columns.item'), width: '80%' },
+  { label: t('groupIndustry.contributions.table.columns.quantity'), align: 'end', width: '40px' },
+  { label: t('groupIndustry.contributions.table.columns.valuation'), align: 'end', width: '72px' },
+  { label: t('groupIndustry.contributions.table.columns.method'), width: '64px' },
+  { label: t('groupIndustry.contributions.table.columns.status'), width: '56px' },
+  { label: t('groupIndustry.contributions.table.columns.actions'), width: '48px' },
+])
 
 type WalletProofFilter = 'all' | 'backed' | 'none'
 type WalletProofState = 'complete' | 'partial' | 'none'
@@ -282,8 +297,8 @@ onMounted(() => {
   </div>
 
   <!-- Loading -->
-  <div v-if="store.loading" class="flex items-center justify-center py-12">
-    <LoadingSpinner size="lg" class="text-cyan-400" />
+  <div v-if="store.loading" class="bg-slate-900/80 rounded-xl border border-slate-800 overflow-hidden">
+    <SkeletonRows :headers="skeletonHeaders" :count="knownContributionCount" :label="t('common.status.loading')" />
   </div>
 
   <!-- Empty state -->

@@ -10,7 +10,10 @@ import { useFormatters } from '@/composables/useFormatters'
 import type { GroupSale, RecordSaleInput, SaleChannel, UpdateSaleInput } from '@/stores/group-industry/types'
 import IskInput from '@/components/common/IskInput.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import UnknownValue from '@/components/common/UnknownValue.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
+import type { SkeletonColumn } from '@/utils/skeleton'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
 
 const { t } = useI18n()
@@ -31,6 +34,18 @@ const props = defineProps<{
 
 const store = useGroupDistributionStore()
 const mayRecord = computed(() => props.isCompleted !== true && (props.isAdmin || props.canRecord === true))
+const knownSaleCount = useLastKnownCount('group-sales', () => store.sales.length)
+
+const skeletonHeaders = computed<SkeletonColumn[]>(() => [
+  { label: t('groupIndustry.sales.form.columns.date'), width: '72px' },
+  { label: t('groupIndustry.sales.item'), kind: 'lead' },
+  { label: t('groupIndustry.sales.sellerColumn'), width: '70%' },
+  { label: t('groupIndustry.sales.form.columns.quantity'), align: 'end', width: '40px' },
+  { label: t('groupIndustry.sales.form.columns.unitPrice'), align: 'end', width: '64px' },
+  { label: t('groupIndustry.sales.form.columns.revenue'), align: 'end', width: '72px' },
+  { label: t('groupIndustry.sales.channelColumn'), width: '56px' },
+  { label: t('groupIndustry.sales.form.columns.venue'), width: '64px' },
+])
 const projectStore = useGroupProjectStore()
 const authStore = useAuthStore()
 const { formatNumber, formatDate } = useFormatters()
@@ -196,8 +211,8 @@ onMounted(() => {
     </div>
 
     <!-- Loading -->
-    <div v-if="store.loadingSales" class="flex items-center justify-center py-12">
-      <LoadingSpinner size="lg" class="text-cyan-400" />
+    <div v-if="store.loadingSales" class="bg-slate-900/80 rounded-xl border border-slate-800 overflow-hidden">
+      <SkeletonRows :headers="skeletonHeaders" :count="knownSaleCount" :label="t('common.status.loading')" />
     </div>
 
     <!-- Empty state -->

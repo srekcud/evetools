@@ -15,7 +15,13 @@ final readonly class PersonalStock
         public array $quantitiesByTypeId,
         public array $locationsByTypeId,
         public array $containers,
+        public AssetsReadState $assetsReadState,
     ) {
+    }
+
+    public static function unread(): self
+    {
+        return new self([], [], [], AssetsReadState::NeverSynced);
     }
 
     /**

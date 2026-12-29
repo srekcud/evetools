@@ -10,7 +10,9 @@ use App\ApiResource\Industry\Project\PlacedActionResource;
 use App\Enum\StructureAccessStatus;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Project\Action\LaunchJobGroupPresenter;
 use App\Service\Industry\Project\Action\LocatedAction;
+use App\Service\Industry\Project\Action\ReservationHeldByOther;
 use App\Service\Industry\Project\Action\UserActionReader;
 use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\UuidOrNotFound;
@@ -64,8 +66,8 @@ class PlacedActionsProvider implements ProviderInterface
         $resource->typeId = $action->typeId;
         $resource->typeName = $action->typeName;
         $resource->quantity = $action->quantity;
-        $resource->reservedByOthers = $action->reservedByOthers;
-        $resource->jobs = $action->jobs;
+        $resource->reservedByOthers = array_map(static fn (ReservationHeldByOther $held): array => $held->toArray(), $action->reservedByOthers);
+        $resource->jobs = LaunchJobGroupPresenter::toArrays($action->jobs);
         $resource->place = $action->place->toArray();
         $resource->here = $located->here;
         $resource->access = match ($action->access) {

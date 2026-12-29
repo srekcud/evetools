@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import UnknownValue from '@/components/common/UnknownValue.vue'
 import { useFormatters } from '@/composables/useFormatters'
 import { useGroupContractSalesStore } from '@/stores/group-industry/contractSales'
@@ -43,8 +43,8 @@ onMounted(() => {
     <h2 class="text-lg font-semibold text-slate-100 mb-1">{{ t('groupIndustry.contractSales.title') }}</h2>
     <p class="mb-4 text-xs text-slate-400">{{ t('groupIndustry.contractSales.hint') }}</p>
 
-    <div v-if="store.loading && store.suggestions === null" class="flex items-center justify-center py-8">
-      <LoadingSpinner size="lg" class="text-cyan-400" />
+    <div v-if="store.loading && store.suggestions === null" class="bg-slate-900/80 rounded-xl border border-slate-800 overflow-hidden">
+      <SkeletonRows :count="3" :columns="2" :label="t('common.status.loading')" />
     </div>
     <p v-else-if="store.error" class="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400" role="alert">{{ store.error }}</p>
 

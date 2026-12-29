@@ -13,6 +13,7 @@ use App\Service\Industry\Project\Action\ActionPlace;
 use App\Service\Industry\Project\Action\PlacedAction;
 use App\Service\Industry\Project\Action\PlacedActionCode;
 use App\Service\Industry\Project\Action\ProjectLineReservations;
+use App\Service\Industry\Project\Action\ReservationHeldByOther;
 use App\Service\Industry\Project\Action\SourceMaterialActions;
 use App\Service\Industry\Project\ContainerStockState;
 use App\Service\Industry\Project\ProjectContainerFulfillment;
@@ -194,7 +195,7 @@ final class SourceMaterialActionsTest extends TestCase
         $actions = $this->sourceMaterialActions()->actionsOf($project, $viewer);
 
         self::assertSame([[self::TRITANIUM_TYPE_ID, 250]], $this->typeIdsWithQuantities($actions));
-        self::assertSame([['characterName' => 'Mira Kessel', 'quantity' => 150]], $actions[0]->reservedByOthers);
+        self::assertEquals([new ReservationHeldByOther('Mira Kessel', 150)], $actions[0]->reservedByOthers);
     }
 
     public function testReservationsOfSeveralOtherMembersAreAllSubtractedAndListedInReservationOrder(): void
@@ -210,7 +211,7 @@ final class SourceMaterialActionsTest extends TestCase
         $actions = $this->sourceMaterialActions()->actionsOf($project, $viewer);
 
         self::assertSame([[self::TRITANIUM_TYPE_ID, 150]], $this->typeIdsWithQuantities($actions));
-        self::assertSame([['characterName' => 'Mira Kessel', 'quantity' => 150], ['characterName' => 'Kaelen Dray', 'quantity' => 100]], $actions[0]->reservedByOthers);
+        self::assertEquals([new ReservationHeldByOther('Mira Kessel', 150), new ReservationHeldByOther('Kaelen Dray', 100)], $actions[0]->reservedByOthers);
     }
 
     public function testLineReservedInFullByAnotherMemberIsNoActionForTheViewer(): void
@@ -259,7 +260,7 @@ final class SourceMaterialActionsTest extends TestCase
         $actions = $this->sourceMaterialActions()->actionsOf($project, $viewer);
 
         self::assertSame([[self::TRITANIUM_TYPE_ID, 250]], $this->typeIdsWithQuantities($actions));
-        self::assertSame([['characterName' => 'Mira Kessel', 'quantity' => 150]], $actions[0]->reservedByOthers);
+        self::assertEquals([new ReservationHeldByOther('Mira Kessel', 150)], $actions[0]->reservedByOthers);
     }
 
     public function testReservationOfALineDoesNotChangeTheActionsOfTheOtherLines(): void
@@ -286,7 +287,7 @@ final class SourceMaterialActionsTest extends TestCase
         $actions = $this->sourceMaterialActions()->actionsOf($project, $viewer);
 
         self::assertSame([[self::ZYDRINE_TYPE_ID, 50]], $this->typeIdsWithQuantities($actions));
-        self::assertSame([['characterName' => null, 'quantity' => 30]], $actions[0]->reservedByOthers);
+        self::assertEquals([new ReservationHeldByOther(null, 30)], $actions[0]->reservedByOthers);
     }
 
     public function testReservationsAreReadOnceForTheWholeProject(): void
@@ -340,22 +341,22 @@ final class SourceMaterialActionsTest extends TestCase
 
         self::assertEquals(
             [
-                $jitaAction(280, [['characterName' => 'Torin Vael', 'quantity' => 120]]),
-                new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::SourceMaterial, $inStructure->getId()->toRfc4122(), self::PYERITE_TYPE_ID, 'Pyerite', 700, $structurePlace, null, [['characterName' => 'Torin Vael', 'quantity' => 200]]),
+                $jitaAction(280, [new ReservationHeldByOther('Torin Vael', 120)]),
+                new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::SourceMaterial, $inStructure->getId()->toRfc4122(), self::PYERITE_TYPE_ID, 'Pyerite', 700, $structurePlace, null, [new ReservationHeldByOther('Torin Vael', 200)]),
             ],
             $holderActions,
         );
         self::assertEquals(
             [
-                $jitaAction(370, [['characterName' => 'Unknown', 'quantity' => 30]]),
+                $jitaAction(370, [new ReservationHeldByOther('Unknown', 30)]),
                 new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::SourceMaterial, $inStructure->getId()->toRfc4122(), self::PYERITE_TYPE_ID, 'Pyerite', 900, ActionPlace::unknown(ActionPlace::UNKNOWN_MARKET_STRUCTURE_UNSET), null, []),
             ],
             $otherActions,
         );
         self::assertEquals(
             [
-                $jitaAction(250, [['characterName' => 'Torin Vael', 'quantity' => 120], ['characterName' => 'Unknown', 'quantity' => 30]]),
-                new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::SourceMaterial, $inStructure->getId()->toRfc4122(), self::PYERITE_TYPE_ID, 'Pyerite', 700, ActionPlace::unknown(ActionPlace::UNKNOWN_MARKET_STRUCTURE_UNSET), null, [['characterName' => 'Torin Vael', 'quantity' => 200]]),
+                $jitaAction(250, [new ReservationHeldByOther('Torin Vael', 120), new ReservationHeldByOther('Unknown', 30)]),
+                new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::SourceMaterial, $inStructure->getId()->toRfc4122(), self::PYERITE_TYPE_ID, 'Pyerite', 700, ActionPlace::unknown(ActionPlace::UNKNOWN_MARKET_STRUCTURE_UNSET), null, [new ReservationHeldByOther('Torin Vael', 200)]),
             ],
             $bystanderActions,
         );

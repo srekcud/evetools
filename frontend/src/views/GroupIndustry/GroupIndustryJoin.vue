@@ -4,7 +4,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import MainLayout from '@/layouts/MainLayout.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import { provideSkeletonReveal } from '@/composables/useSkeletonReveal'
 import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.vue'
 import { groupProjectLabel } from '@/utils/groupProjectLabel'
 import type { GroupProject } from '@/stores/group-industry/types'
@@ -15,6 +16,7 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const store = useGroupProjectStore()
+provideSkeletonReveal()
 
 type JoinState = 'loading' | 'pending' | 'error'
 
@@ -69,8 +71,10 @@ onMounted(async () => {
       <p class="mb-3 text-center text-xs font-semibold uppercase tracking-widest text-cyan-400">{{ t('groupIndustry.join.moduleLabel') }}</p>
       <!-- Loading -->
       <div v-if="state === 'loading'" class="text-center">
-        <div class="bg-slate-900/80 rounded-2xl border border-slate-800 p-12">
-          <LoadingSpinner size="xl" class="text-cyan-400 mx-auto mb-4" />
+        <div role="status" class="bg-slate-900/80 rounded-2xl border border-slate-800 p-12">
+          <div class="mx-auto mb-4 w-10" aria-hidden="true">
+            <SkeletonBlock width="40px" :height="40" round fixed />
+          </div>
           <h2 class="text-lg font-semibold text-slate-100 mb-2">{{ t('groupIndustry.join.joining') }}</h2>
           <p class="text-sm text-slate-500">{{ t('groupIndustry.join.joiningWait') }}</p>
         </div>

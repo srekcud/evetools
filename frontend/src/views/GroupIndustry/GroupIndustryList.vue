@@ -16,7 +16,8 @@ import ProjectsOverviewTable from '@/components/group-industry/ProjectsOverviewT
 import AvailableProjectCard from '@/components/group-industry/AvailableProjectCard.vue'
 import NewProjectModal from '@/components/group-industry/NewProjectModal.vue'
 import LineRentalModal from '@/components/group-industry/LineRentalModal.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
 import { joinOutcome } from '@/views/GroupIndustry/joinOutcome'
 import type { GroupProject, GroupProjectStatus } from '@/stores/group-industry/types'
 import type { ProjectPrefill, ProjectPrefillItem } from '@/stores/industry/types'
@@ -34,6 +35,7 @@ const unassignedJobsStore = useUnassignedJobsStore()
 const myProjects = ref<GroupProject[]>([])
 const availableProjects = ref<GroupProject[]>([])
 const pendingTabs = ref<MainTab[]>([])
+const knownProjectCount = useLastKnownCount('group-projects', () => myProjects.value.length)
 const isLoading = computed(() => pendingTabs.value.includes(activeTab.value))
 const error = ref<string | null>(null)
 const joinNotice = ref<string | null>(null)
@@ -285,8 +287,8 @@ onMounted(() => {
       </div>
 
       <!-- Loading state -->
-      <div v-if="isLoading" class="flex items-center justify-center py-20">
-        <LoadingSpinner size="lg" />
+      <div v-if="isLoading" class="bg-slate-900/80 rounded-xl border border-slate-800 overflow-hidden">
+        <SkeletonRows :count="knownProjectCount" :columns="4" :label="t('common.status.loading')" />
       </div>
 
       <!-- Error state -->

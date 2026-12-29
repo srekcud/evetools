@@ -12,7 +12,7 @@ final class JobSplit
      *
      * @param array<string, int> $freeSlotsByCharacterName
      *
-     * @return list<array{characterName: string|null, runs: int, count: int}>
+     * @return list<LaunchJobGroup>
      */
     public static function of(Runs $remaining, Runs $cap, array $freeSlotsByCharacterName, ?Runs $durationCap = null): array
     {
@@ -39,6 +39,6 @@ final class JobSplit
             $groups[] = ['characterName' => $characterName, 'runs' => $runs->value, 'count' => 1];
         }
 
-        return $groups;
+        return array_map(static fn (array $group): LaunchJobGroup => new LaunchJobGroup($group['characterName'], $group['runs'], $group['count']), $groups);
     }
 }

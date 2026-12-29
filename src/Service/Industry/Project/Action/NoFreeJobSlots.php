@@ -9,8 +9,8 @@ use App\Entity\User;
 
 final readonly class NoFreeJobSlots implements FreeJobSlots
 {
-    public function of(IndustryProject $project, User $viewer): array
+    public function of(IndustryProject $project, User $viewer): FreeJobSlotsByCharacter
     {
-        return ['manufacturing' => [], 'reaction' => []];
+        return new FreeJobSlotsByCharacter();
     }
 }

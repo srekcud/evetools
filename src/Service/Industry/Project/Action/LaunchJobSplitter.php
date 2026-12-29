@@ -8,6 +8,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\User;
 use App\Industry\Domain\JobSplit;
+use App\Industry\Domain\LaunchJobGroup;
 use App\Industry\Domain\Runs;
 use App\Repository\Sde\IndustryBlueprintRepository;
 
@@ -23,7 +24,7 @@ final readonly class LaunchJobSplitter
     /**
      * @param array<string, int> $remainingRunsByLineId
      *
-     * @return array<string, list<array{characterName: string|null, runs: int, count: int}>> jobs of each line that has a known max runs per job
+     * @return array<string, list<LaunchJobGroup>> jobs of each line that has a known max runs per job
      */
     public function splitsOf(IndustryProject $project, User $viewer, array $remainingRunsByLineId): array
     {
@@ -57,11 +58,10 @@ final readonly class LaunchJobSplitter
         $splits = [];
         foreach ($splittableLines as $line) {
             $lineId = $line->getId()->toRfc4122();
-            $category = IndustryProjectBomLine::ACTIVITY_REACTION === $line->getActivityType() ? 'reaction' : 'manufacturing';
             $splits[$lineId] = JobSplit::of(
                 new Runs($remainingRunsByLineId[$lineId]),
                 new Runs($maxRunsByLineId[$lineId]),
-                $freeSlots[$category],
+                $freeSlots->of(IndustryProjectBomLine::ACTIVITY_REACTION === $line->getActivityType()),
                 $durationCaps[$lineId] ?? null,
             );
         }

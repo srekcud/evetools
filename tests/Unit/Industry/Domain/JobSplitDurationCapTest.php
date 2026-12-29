@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Industry\Domain;
 
 use App\Industry\Domain\JobSplit;
+use App\Industry\Domain\LaunchJobGroup;
 use App\Industry\Domain\Runs;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -23,7 +24,7 @@ final class JobSplitDurationCapTest extends TestCase
     {
         $groups = JobSplit::of(new Runs($remaining), new Runs($blueprintCap), ['Alpha' => $freeSlots], new Runs($durationCap));
 
-        self::assertSame($expected, $groups);
+        self::assertSame($expected, array_map(static fn (LaunchJobGroup $group): array => $group->toArray(), $groups));
     }
 
     /**

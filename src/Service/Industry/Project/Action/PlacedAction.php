@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace App\Service\Industry\Project\Action;
 
 use App\Enum\StructureAccessStatus;
+use App\Industry\Domain\LaunchJobGroup;
 
 final readonly class PlacedAction
 {
     private const string NO_LINE = '-';
 
     /**
-     * @param list<array{characterName: ?string, quantity: int}> $reservedByOthers
-     * @param list<array{characterName: string|null, runs: int, count: int}> $jobs the jobs a launch of the quantity is split into, under the max runs of the blueprint and over the free slots
+     * @param list<ReservationHeldByOther> $reservedByOthers
+     * @param list<LaunchJobGroup> $jobs the jobs a launch of the quantity is split into, under the max runs of the blueprint and over the free slots
      */
     public function __construct(
         public string $projectId,

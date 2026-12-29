@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import LoadingOverlay from '@/components/common/LoadingOverlay.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.vue'
 import IndustryPageBreadcrumb from '@/components/industry-module/IndustryPageBreadcrumb.vue'
 import SellMarketUnknownValue from '@/components/industry/SellMarketUnknownValue.vue'
@@ -79,8 +79,8 @@ function backToWorkshop() {
 
       <ErrorBanner v-else-if="skillGainsStore.error !== null" :message="skillGainsStore.error" />
 
-      <div v-else-if="skillGainsStore.skillGains === null" class="flex justify-center py-12">
-        <LoadingSpinner size="lg" class="text-cyan-500" />
+      <div v-else-if="skillGainsStore.skillGains === null" class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+        <SkeletonRows :count="5" :columns="3" :label="t('common.status.loading')" />
       </div>
 
       <LoadingOverlay v-else :loading="skillGainsStore.isLoading">
