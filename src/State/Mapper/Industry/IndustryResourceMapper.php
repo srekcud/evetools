@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\State\Provider\Industry;
+namespace App\State\Mapper\Industry;
 
 use App\ApiResource\Industry\CharacterSkillResource;
 use App\ApiResource\Industry\StructureConfigResource;

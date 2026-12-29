@@ -16,7 +16,6 @@ use App\Repository\UserPveSettingsRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
-use App\Service\Mercure\MercurePublisherService;
 use App\Service\Pve\CorpProjectContribution;
 use App\Service\Pve\CorpProjectContributionReader;
 use App\Service\UnknownTypeName;
@@ -59,7 +58,7 @@ class PveSyncService implements ResetInterface
         private readonly InvTypeRepository $invTypeRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly LoggerInterface $logger,
-        private readonly MercurePublisherService $mercurePublisher,
+        private readonly SyncRunFactory $syncRuns,
         private readonly CorpProjectContributionReader $corpProjectContributionReader,
     ) {
     }
@@ -149,71 +148,33 @@ class PveSyncService implements ResetInterface
             'tokenizedCharacters' => $tokenizedCharacters,
         ];
 
-        // Notify sync started
-        if ($userId !== null) {
-            $this->mercurePublisher->syncStarted($userId, 'pve', 'Syncing PVE data...');
-        }
+        $run = $this->syncRuns->startForUser($userId, 'pve', 'Syncing PVE data...');
 
-        try {
-            try {
-                if ($userId !== null) {
-                    $this->mercurePublisher->syncProgress($userId, 'pve', 10, 'Fetching bounties...');
-                }
+        return $run->guard(function () use ($user, $run, $results, $tokenizedCharacters): array {
+            $run->step(10, 'Fetching bounties...', 'bounties', 'Failed to sync bounties', function () use ($user, &$results): void {
                 $results['bounties'] = $this->syncWalletJournal($user);
-            } catch (\Throwable $e) {
-                $results['errors'][] = 'bounties: ' . $e->getMessage();
-                $this->logger->error('Failed to sync bounties', ['error' => $e->getMessage()]);
-            }
-
-            try {
-                if ($userId !== null) {
-                    $this->mercurePublisher->syncProgress($userId, 'pve', 35, 'Fetching loot sales...');
-                }
+            });
+            $run->step(35, 'Fetching loot sales...', 'lootSales', 'Failed to sync loot sales', function () use ($user, &$results): void {
                 $results['lootSales'] = $this->syncLootSalesFromTransactions($user);
-            } catch (\Throwable $e) {
-                $results['errors'][] = 'lootSales: ' . $e->getMessage();
-                $this->logger->error('Failed to sync loot sales', ['error' => $e->getMessage()]);
-            }
-
-            try {
-                if ($userId !== null) {
-                    $this->mercurePublisher->syncProgress($userId, 'pve', 60, 'Analyzing loot contracts...');
-                }
+            });
+            $run->step(60, 'Analyzing loot contracts...', 'lootContracts', 'Failed to sync loot contracts', function () use ($user, &$results): void {
                 $results['lootContracts'] = $this->syncLootFromContracts($user);
-            } catch (\Throwable $e) {
-                $results['errors'][] = 'lootContracts: ' . $e->getMessage();
-                $this->logger->error('Failed to sync loot contracts', ['error' => $e->getMessage()]);
-            }
-
-            try {
-                if ($userId !== null) {
-                    $this->mercurePublisher->syncProgress($userId, 'pve', 75, 'Fetching corporation projects...');
-                }
+            });
+            $run->step(75, 'Fetching corporation projects...', 'corpProjects', 'Failed to sync corporation projects', function () use ($user, &$results): void {
                 $results['corpProjects'] = $this->syncCorpProjectContributions($user);
-            } catch (\Throwable $e) {
-                $results['errors'][] = 'corpProjects: ' . $e->getMessage();
-                $this->logger->error('Failed to sync corporation projects', ['error' => $e->getMessage()]);
-            }
-            array_push($results['errors'], ...$this->corpProjectReadErrors);
-
-            try {
-                if ($userId !== null) {
-                    $this->mercurePublisher->syncProgress($userId, 'pve', 85, 'Fetching expenses...');
-                }
+            });
+            $run->addStepErrors($this->corpProjectReadErrors);
+            $run->step(85, 'Fetching expenses...', 'expenses', 'Failed to sync expenses', function () use ($user, &$results): void {
                 $results['expenses'] = $this->syncExpensesFromTransactions($user);
-            } catch (\Throwable $e) {
-                $results['errors'][] = 'expenses: ' . $e->getMessage();
-                $this->logger->error('Failed to sync expenses', ['error' => $e->getMessage()]);
-            }
+            });
+            $results['errors'] = $run->stepErrors();
 
             $failedCharacters = $this->countFailedCharacters();
             $results['failedCharacters'] = $failedCharacters;
 
             if (self::allCharactersFailed($failedCharacters, $tokenizedCharacters)) {
                 // Not rethrown and last sync time untouched: the next scheduled run retries
-                if ($userId !== null) {
-                    $this->mercurePublisher->syncError($userId, 'pve', self::allCharactersFailedMessage($tokenizedCharacters));
-                }
+                $run->fail(self::allCharactersFailedMessage($tokenizedCharacters));
 
                 return $results;
             }
@@ -223,35 +184,27 @@ class PveSyncService implements ResetInterface
             $settings->setLastSyncAt(new \DateTimeImmutable());
             $this->entityManager->flush();
 
-            // Notify sync completed
-            if ($userId !== null) {
-                $totalImported = $results['bounties'] + $results['lootSales'] + $results['lootContracts'] + $results['expenses'];
-                $message = sprintf(
-                    '%d bounties, %d sales, %d contracts, %d expenses',
-                    $results['bounties'],
-                    $results['lootSales'],
-                    $results['lootContracts'],
-                    $results['expenses']
-                ) . self::failedCharactersSuffix($failedCharacters, $tokenizedCharacters);
-                $this->mercurePublisher->syncCompleted($userId, 'pve', $message, [
-                    'bounties' => $results['bounties'],
-                    'lootSales' => $results['lootSales'],
-                    'lootContracts' => $results['lootContracts'],
-                    'corpProjects' => $results['corpProjects'],
-                    'expenses' => $results['expenses'],
-                    'totalImported' => $totalImported,
-                    'errors' => count($results['errors']),
-                    'failedCharacters' => $failedCharacters,
-                ]);
-            }
+            $totalImported = $results['bounties'] + $results['lootSales'] + $results['lootContracts'] + $results['expenses'];
+            $message = sprintf(
+                '%d bounties, %d sales, %d contracts, %d expenses',
+                $results['bounties'],
+                $results['lootSales'],
+                $results['lootContracts'],
+                $results['expenses']
+            ) . self::failedCharactersSuffix($failedCharacters, $tokenizedCharacters);
+            $run->complete($message, [
+                'bounties' => $results['bounties'],
+                'lootSales' => $results['lootSales'],
+                'lootContracts' => $results['lootContracts'],
+                'corpProjects' => $results['corpProjects'],
+                'expenses' => $results['expenses'],
+                'totalImported' => $totalImported,
+                'errors' => count($results['errors']),
+                'failedCharacters' => $failedCharacters,
+            ]);
 
             return $results;
-        } catch (\Throwable $e) {
-            if ($userId !== null) {
-                $this->mercurePublisher->syncError($userId, 'pve', $e->getMessage());
-            }
-            throw $e;
-        }
+        });
     }
 
     public function syncWalletJournal(User $user): int

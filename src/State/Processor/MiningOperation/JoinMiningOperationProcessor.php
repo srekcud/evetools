@@ -17,7 +17,7 @@ use App\Service\MiningOperation\MiningOperationLifecycle;
 use App\Service\MiningOperation\MiningOperationNotifier;
 use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\MiningOperation\PersistedUuid;
-use App\State\Provider\MiningOperation\MiningOperationResourceMapper;
+use App\State\Mapper\MiningOperation\MiningOperationResourceMapper;
 
 /**
  * @implements ProcessorInterface<JoinMiningOperationInput, MiningOperationInvitationResource>

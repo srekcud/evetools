@@ -12,6 +12,7 @@ use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\Contract\ContractSaleCandidate;
 use App\Service\Industry\Project\Contract\ContractSaleReader;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\UuidOrNotFound;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

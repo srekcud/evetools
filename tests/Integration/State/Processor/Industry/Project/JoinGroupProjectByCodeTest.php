@@ -24,7 +24,7 @@ use App\Service\Industry\Project\JoinRequestNotifier;
 use App\Service\Industry\Project\LineReservationService;
 use App\Service\Notification\NotificationDispatcher;
 use App\State\Processor\Industry\Project\JoinProjectProcessor;
-use App\State\Provider\Industry\Project\ProjectResourceMapper;
+use App\State\Mapper\Industry\Project\ProjectResourceMapper;
 use App\Tests\Integration\IntegrationTestCase;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;

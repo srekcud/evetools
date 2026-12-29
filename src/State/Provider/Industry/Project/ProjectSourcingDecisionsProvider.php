@@ -15,6 +15,7 @@ use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\DeliveredSourcingPresenter;
 use App\Service\Industry\Project\IndustryProjectService;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Industry\Project\ProjectSourcingChoices;
 use App\Service\Memory\ReadScopeMemory;
 use App\Service\TypeNameResolver;

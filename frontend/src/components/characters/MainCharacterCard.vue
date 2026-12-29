@@ -17,14 +17,17 @@ interface Character {
   lastSyncAt: string | null
 }
 
-interface SkillQueue {
-  characterId: string
-  skillId: number
-  skillName: string | null
-  finishedLevel: number | null
-  finishDate: string
-  queueSize: number
-}
+type SkillQueue =
+  | { characterId: string, unknown: true }
+  | {
+    characterId: string
+    unknown: false
+    skillId: number
+    skillName: string | null
+    finishedLevel: number | null
+    finishDate: string
+    queueSize: number
+  }
 
 const props = defineProps<{
   character: Character
@@ -108,7 +111,8 @@ function romanLevel(level: number | null): string {
             </div>
             <div>
               <p class="text-xs text-slate-500 uppercase tracking-wide">{{ t('characters.skillTraining') }}</p>
-              <template v-if="props.skillQueue">
+              <p v-if="props.skillQueue?.unknown" class="text-sm text-slate-400 italic">{{ t('characters.skillQueueUnknown') }}</p>
+              <template v-else-if="props.skillQueue">
                 <p class="text-sm text-slate-200">
                   {{ typeNameLabel(props.skillQueue.skillName, props.skillQueue.skillId) }}
                   <span class="text-amber-400">{{ romanLevel(props.skillQueue.finishedLevel) }}</span>

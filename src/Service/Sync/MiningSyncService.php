@@ -13,7 +13,6 @@ use App\Service\TypeNameResolver;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\MarketService;
 use App\Service\ESI\TokenManager;
-use App\Service\Mercure\MercurePublisherService;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Service\ResetInterface;
@@ -38,7 +37,7 @@ class MiningSyncService implements ResetInterface
         private readonly MapSolarSystemRepository $solarSystemRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly LoggerInterface $logger,
-        private readonly MercurePublisherService $mercurePublisher,
+        private readonly SyncRunFactory $syncRuns,
     ) {
     }
 
@@ -81,27 +80,20 @@ class MiningSyncService implements ResetInterface
      */
     public function syncAll(User $user): array
     {
-        $userId = $user->getId()?->toRfc4122();
-        $results = [
-            'imported' => 0,
-            'updated' => 0,
-            'pricesUpdated' => 0,
-            'errors' => [],
-        ];
+        $run = $this->syncRuns->startForUser($user->getId()?->toRfc4122(), 'mining', 'Syncing mining ledger...');
 
-        // Notify sync started
-        if ($userId !== null) {
-            $this->mercurePublisher->syncStarted($userId, 'mining', 'Syncing mining ledger...');
-        }
+        return $run->guard(function () use ($user, $run): array {
+            $results = [
+                'imported' => 0,
+                'updated' => 0,
+                'pricesUpdated' => 0,
+                'errors' => [],
+            ];
+            $tokenizedCharacters = 0;
+            $failedCharacters = 0;
 
-        $tokenizedCharacters = 0;
-        $failedCharacters = 0;
-
-        try {
             try {
-                if ($userId !== null) {
-                    $this->mercurePublisher->syncProgress($userId, 'mining', 10, 'Fetching mining data...');
-                }
+                $run->progress(10, 'Fetching mining data...');
 
                 // Sync mining entries from all characters
                 foreach ($user->getCharacters() as $character) {
@@ -144,10 +136,7 @@ class MiningSyncService implements ResetInterface
                 // Flush pending entries
                 $this->entityManager->flush();
 
-                // Update prices
-                if ($userId !== null) {
-                    $this->mercurePublisher->syncProgress($userId, 'mining', 70, 'Updating Jita prices...');
-                }
+                $run->progress(70, 'Updating Jita prices...');
                 $results['pricesUpdated'] = $this->updatePrices($user);
 
             } catch (\Throwable $e) {
@@ -155,11 +144,15 @@ class MiningSyncService implements ResetInterface
                 $this->logger->error('Failed to sync mining', ['error' => $e->getMessage()]);
 
                 // Not rethrown: the next scheduled run retries, a Messenger retry would not do better
-                return $this->failSync($userId, $e->getMessage(), $results);
+                $run->fail($e->getMessage());
+
+                return $results;
             }
 
             if ($failedCharacters > 0 && $failedCharacters === $tokenizedCharacters) {
-                return $this->failSync($userId, sprintf('Sync failed for all %d characters', $tokenizedCharacters), $results);
+                $run->fail(sprintf('Sync failed for all %d characters', $tokenizedCharacters));
+
+                return $results;
             }
 
             // Update last sync time
@@ -167,25 +160,22 @@ class MiningSyncService implements ResetInterface
             $settings->setLastMiningSyncAt(new \DateTimeImmutable());
             $this->entityManager->flush();
 
-            // Notify sync completed
-            if ($userId !== null) {
-                $message = sprintf(
-                    '%d imported, %d updated, %d prices refreshed',
-                    $results['imported'],
-                    $results['updated'],
-                    $results['pricesUpdated']
-                );
-                if ($failedCharacters > 0) {
-                    $message .= sprintf(' (%d of %d characters failed)', $failedCharacters, $tokenizedCharacters);
-                }
-                $this->mercurePublisher->syncCompleted($userId, 'mining', $message, [
-                    'imported' => $results['imported'],
-                    'updated' => $results['updated'],
-                    'pricesUpdated' => $results['pricesUpdated'],
-                    'errors' => count($results['errors']),
-                    'failedCharacters' => $failedCharacters,
-                ]);
+            $message = sprintf(
+                '%d imported, %d updated, %d prices refreshed',
+                $results['imported'],
+                $results['updated'],
+                $results['pricesUpdated']
+            );
+            if ($failedCharacters > 0) {
+                $message .= sprintf(' (%d of %d characters failed)', $failedCharacters, $tokenizedCharacters);
             }
+            $run->complete($message, [
+                'imported' => $results['imported'],
+                'updated' => $results['updated'],
+                'pricesUpdated' => $results['pricesUpdated'],
+                'errors' => count($results['errors']),
+                'failedCharacters' => $failedCharacters,
+            ]);
 
             $this->logger->info('Mining sync completed', [
                 'user' => $user->getId(),
@@ -196,27 +186,7 @@ class MiningSyncService implements ResetInterface
             ]);
 
             return $results;
-        } catch (\Throwable $e) {
-            if ($userId !== null) {
-                $this->mercurePublisher->syncError($userId, 'mining', $e->getMessage());
-            }
-            throw $e;
-        }
-    }
-
-    /**
-     * Reports the failure without touching the last sync time, so the next scheduled run retries.
-     *
-     * @param array{imported: int, updated: int, pricesUpdated: int, errors: string[]} $results
-     * @return array{imported: int, updated: int, pricesUpdated: int, errors: string[]}
-     */
-    private function failSync(?string $userId, string $errorMessage, array $results): array
-    {
-        if ($userId !== null) {
-            $this->mercurePublisher->syncError($userId, 'mining', $errorMessage);
-        }
-
-        return $results;
+        });
     }
 
     /**

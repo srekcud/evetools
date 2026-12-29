@@ -16,6 +16,7 @@ use App\Service\Industry\PartialPricePresenter;
 use App\Service\UuidOrNotFound;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use App\Service\Industry\Project\ProjectAccessChecker;
 
 /**
  * @implements ProviderInterface<ProjectSellForecastResource>

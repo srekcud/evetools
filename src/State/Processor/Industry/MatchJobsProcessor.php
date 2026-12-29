@@ -17,12 +17,12 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\IndustryJobMatcher;
 use App\Service\Industry\LineMatchFailure;
 use App\Service\Industry\Project\DerivedContributionService;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Industry\Project\ProjectJobActivityRecorder;
 use App\Service\Sync\CharacterSyncFailure;
 use App\Service\Sync\CharacterSyncIsolation;
 use App\Service\Sync\IndustryJobSyncService;
 use App\Service\UuidOrNotFound;
-use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

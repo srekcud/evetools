@@ -9,7 +9,7 @@ use App\Entity\MiningSiteScan;
 use App\Repository\MiningSiteScanRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Service\MiningSite\MiningSiteHistorySummarizer;
-use App\State\Provider\MiningSite\MiningSiteResourceMapper;
+use App\State\Mapper\MiningSite\MiningSiteResourceMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;

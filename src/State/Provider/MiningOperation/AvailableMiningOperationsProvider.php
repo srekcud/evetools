@@ -10,6 +10,7 @@ use App\ApiResource\MiningOperation\MiningOperationResource;
 use App\Entity\MiningOperation;
 use App\Repository\MiningOperationRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\State\Mapper\MiningOperation\MiningOperationResourceMapper;
 
 /**
  * @implements ProviderInterface<MiningOperationResource>

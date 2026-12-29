@@ -16,7 +16,7 @@ use App\Repository\MiningSiteScanRepository;
 use App\Service\MiningSite\MiningSiteScanHider;
 use App\Service\MiningSite\MiningSiteScanRecorder;
 use App\Service\MiningSite\ScanLine;
-use App\State\Provider\MiningSite\MiningSiteResourceMapper;
+use App\State\Mapper\MiningSite\MiningSiteResourceMapper;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tests\Integration\MiningOperation\PersistsMiningOperations;
 use PHPUnit\Framework\Attributes\CoversClass;

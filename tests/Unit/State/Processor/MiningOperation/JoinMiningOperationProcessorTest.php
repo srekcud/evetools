@@ -18,7 +18,7 @@ use App\Service\Mercure\MercurePublisherService;
 use App\Service\MiningOperation\MiningOperationEnrolment;
 use App\Service\MiningOperation\MiningPresenceResolver;
 use App\State\Processor\MiningOperation\JoinMiningOperationProcessor;
-use App\State\Provider\MiningOperation\MiningOperationResourceMapper;
+use App\State\Mapper\MiningOperation\MiningOperationResourceMapper;
 use App\Tests\Unit\Service\MiningOperation\BuildsLedgerSnapshots;
 use App\Tests\Unit\Service\MiningOperation\BuildsSpodumainOperation;
 use App\Tests\Unit\Service\MiningOperation\RecordsMiningOperationNotifications;

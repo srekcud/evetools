@@ -12,7 +12,7 @@ use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
-use App\State\Provider\Industry\Project\ProjectResourceMapper;
+use App\State\Mapper\Industry\Project\ProjectResourceMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;

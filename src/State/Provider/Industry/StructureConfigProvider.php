@@ -10,6 +10,7 @@ use App\ApiResource\Industry\StructureConfigResource;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\UuidOrNotFound;
+use App\State\Mapper\Industry\IndustryResourceMapper;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**

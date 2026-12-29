@@ -12,6 +12,7 @@ use App\Enum\PveIncomeType;
 use App\Repository\PveIncomeRepository;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Sync\PveSyncService;
+use App\Service\Sync\SyncRunFactory;
 use App\Tests\Unit\State\Processor\Pve\CorpProjectsEsiSimulation;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -651,7 +652,7 @@ final class PveSyncServiceCorpProjectsTest extends TestCase
             $incomeRepository,
             $this->settings,
             $entityManager,
-            new MercurePublisherService($hub, new NullLogger()),
+            new SyncRunFactory(new MercurePublisherService($hub, new NullLogger()), $this->logger),
             $this->logger,
         );
     }

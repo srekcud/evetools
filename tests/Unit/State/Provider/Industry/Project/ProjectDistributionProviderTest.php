@@ -22,7 +22,7 @@ use App\Service\Industry\Project\UnclaimedStockLine;
 use App\Service\Industry\Project\UnmatchedSale;
 use App\Service\Industry\Project\UnsoldProduct;
 use App\State\Provider\Industry\Project\ProjectDistributionProvider;
-use App\State\Provider\Industry\Project\ProjectAccessChecker;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;

@@ -14,7 +14,7 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\MarketAlertPriceResolver;
 use App\Service\MarketAlertRules;
 use App\Service\UuidOrNotFound;
-use App\State\Provider\Market\MarketAlertResourceMapper;
+use App\State\Mapper\Market\MarketAlertResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;

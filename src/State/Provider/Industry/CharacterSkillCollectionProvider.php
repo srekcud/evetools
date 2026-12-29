@@ -9,6 +9,7 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\CharacterSkillCollectionResource;
 use App\Repository\CachedCharacterSkillRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\State\Mapper\Industry\IndustryResourceMapper;
 
 /**
  * @implements ProviderInterface<CharacterSkillCollectionResource>

@@ -44,7 +44,7 @@ use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
 use App\Service\Industry\Project\ProjectLineFulfillments;
 use App\Service\Memory\ReadScopeMemory;
 use App\Tests\Unit\Service\Industry\Project\BuildsLaunchedJobNeeds;
-use App\State\Provider\Industry\Project\ProjectAccessChecker;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectMaterialSourcingProvider;
 use App\Tests\Unit\Industry\Application\Double\InMemoryItemVolumes;
 use App\Tests\Unit\Industry\Application\Double\InMemoryJumpDistances;

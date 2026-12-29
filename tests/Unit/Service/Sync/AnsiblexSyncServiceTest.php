@@ -14,6 +14,7 @@ use App\Service\ESI\EsiClient;
 use App\Service\ESI\Structure\StructureResolver;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Sync\AnsiblexSyncService;
+use App\Service\Sync\SyncRunFactory;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -37,7 +38,7 @@ final class AnsiblexSyncServiceTest extends TestCase
             $this->createStub(AnsiblexJumpGateRepository::class),
             $this->createStub(MapSolarSystemRepository::class),
             new NullLogger(),
-            new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()),
+            new SyncRunFactory(new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()), new NullLogger()),
             new StructureResolver($esiClient, $this->createStub(CachedStructureRepository::class), $entityManager, new NullLogger()),
         );
     }

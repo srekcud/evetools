@@ -15,6 +15,7 @@ use App\Service\ESI\MarketService;
 use App\Service\ESI\TokenManager;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Sync\MiningSyncService;
+use App\Service\Sync\SyncRunFactory;
 use App\Service\TypeNameResolver;
 use App\Tests\Integration\IntegrationTestCase;
 use PHPUnit\Framework\Attributes\Group;
@@ -126,7 +127,7 @@ final class MiningSyncPriceHistoryTest extends IntegrationTestCase
             $container->get(MapSolarSystemRepository::class),
             $this->em,
             new NullLogger(),
-            new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()),
+            new SyncRunFactory(new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()), new NullLogger()),
         );
     }
 

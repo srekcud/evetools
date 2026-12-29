@@ -13,6 +13,7 @@ use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningSite\MiningSiteCompressionReport;
 use App\Service\MiningSite\MiningSiteLedgerEtaReader;
 use App\Service\MiningSite\MiningSiteRequest;
+use App\State\Mapper\MiningSite\MiningSiteResourceMapper;
 
 /**
  * @implements ProviderInterface<MiningSiteResource>

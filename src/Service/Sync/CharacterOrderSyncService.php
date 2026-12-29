@@ -19,9 +19,7 @@ use App\Service\Industry\SellOrders\SellOrderBooks;
 use App\Service\Industry\SellOrders\UndercutAssessor;
 use App\Service\Industry\SellOrders\UndercutSince;
 use App\Service\Industry\SellOrders\UserSellableProductTypes;
-use App\Service\Mercure\MercurePublisherService;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\Clock\ClockInterface;
 
 class CharacterOrderSyncService
@@ -37,8 +35,7 @@ class CharacterOrderSyncService
         private readonly UndercutAssessor $assessor,
         private readonly EntityManagerInterface $entityManager,
         private readonly ClockInterface $clock,
-        private readonly LoggerInterface $logger,
-        private readonly MercurePublisherService $mercurePublisher,
+        private readonly SyncRunFactory $syncRuns,
     ) {
     }
 
@@ -46,34 +43,29 @@ class CharacterOrderSyncService
     {
         $userId = $user->getId()?->toRfc4122() ?? throw new \LogicException('Cannot sync character orders of a user without id');
 
-        $this->mercurePublisher->syncStarted($userId, self::SYNC_TYPE, 'Fetching orders...');
+        $run = $this->syncRuns->startForUser($userId, self::SYNC_TYPE, 'Fetching orders...');
 
-        try {
-            $syncedCharacters = $this->syncCharacters($user);
+        $run->guard(function () use ($user, $run): void {
+            $syncedCharacters = $this->syncCharacters($user, $run);
             $failures = $syncedCharacters['failures'];
 
             if ($failures !== [] && $syncedCharacters['synced'] === 0) {
-                $this->mercurePublisher->syncError($userId, self::SYNC_TYPE, 'No orders could be synced', ['failedCharacters' => $failures]);
+                $run->fail('No orders could be synced', ['failedCharacters' => $failures]);
 
                 return;
             }
 
-            $this->mercurePublisher->syncCompleted(
-                $userId,
-                self::SYNC_TYPE,
+            $run->complete(
                 \sprintf('%d characters synced', $syncedCharacters['synced']),
                 ['characters' => $syncedCharacters['synced'], 'failedCharacters' => $failures],
             );
-        } catch (\Throwable $e) {
-            $this->mercurePublisher->syncError($userId, self::SYNC_TYPE, $e->getMessage());
-            throw $e;
-        }
+        });
     }
 
     /**
      * @return array{synced: int, failures: list<array<string, mixed>>}
      */
-    private function syncCharacters(User $user): array
+    private function syncCharacters(User $user, SyncRun $run): array
     {
         $characters = array_values(array_filter($user->getCharacters()->getValues(), $this->canReadOrders(...)));
         $productTypeIds = $this->sellableProductTypes->of($user);
@@ -81,13 +73,15 @@ class CharacterOrderSyncService
         $ordersByCharacter = [];
         $failures = [];
         foreach ($characters as $character) {
-            try {
+            $read = $run->isolateCharacter($character, 'Failed to read character orders', function () use ($character, $productTypeIds): array {
                 $orders = $this->ordersService->getOrders($character);
-                $ordersByCharacter[] = [$character, $this->productSellOrdersOf($orders, $productTypeIds), $orders->buyOrders];
-            } catch (\Throwable $e) {
-                $failure = CharacterSyncFailure::fromThrowable($character, $e);
-                $this->logger->warning('Failed to read character orders', $failure->logContext($e->getMessage()));
-                $failures[] = $failure->toArray();
+
+                return [$character, $this->productSellOrdersOf($orders, $productTypeIds), $orders->buyOrders];
+            });
+            if ($read instanceof CharacterSyncFailure) {
+                $failures[] = $read->toArray();
+            } else {
+                $ordersByCharacter[] = $read;
             }
         }
 

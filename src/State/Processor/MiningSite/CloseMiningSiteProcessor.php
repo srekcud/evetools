@@ -15,7 +15,7 @@ use App\Repository\MiningSiteRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningSite\MiningSiteRequest;
-use App\State\Provider\MiningSite\MiningSiteResourceMapper;
+use App\State\Mapper\MiningSite\MiningSiteResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;

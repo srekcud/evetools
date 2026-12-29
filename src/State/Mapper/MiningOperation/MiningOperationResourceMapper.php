@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\State\Provider\MiningOperation;
+namespace App\State\Mapper\MiningOperation;
 
 use App\ApiResource\MiningOperation\MiningFleetStorageResource;
 use App\ApiResource\MiningOperation\MiningFleetStorageVerificationResource;

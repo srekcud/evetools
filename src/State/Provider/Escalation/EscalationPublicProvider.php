@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Escalation\EscalationResource;
 use App\Repository\EscalationRepository;
+use App\State\Mapper\Escalation\EscalationResourceMapper;
 
 /**
  * @implements ProviderInterface<EscalationResource>

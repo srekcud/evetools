@@ -11,6 +11,7 @@ use App\Repository\IndustryProjectSaleRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ResolvesSaleOfProject;
+use App\Service\Industry\Project\ProjectAccessChecker;
 
 /**
  * @implements ProviderInterface<ProjectSaleResource>

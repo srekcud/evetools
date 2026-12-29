@@ -8,7 +8,6 @@ use App\Entity\UnassignedJob;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectBomLineRepository;
-use App\State\Provider\Industry\Project\ProjectAccessChecker;
 
 class UnassignedJobCandidates
 {

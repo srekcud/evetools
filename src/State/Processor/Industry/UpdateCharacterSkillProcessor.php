@@ -13,7 +13,7 @@ use App\Repository\CachedCharacterSkillRepository;
 use App\Repository\CharacterRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\UuidOrNotFound;
-use App\State\Provider\Industry\IndustryResourceMapper;
+use App\State\Mapper\Industry\IndustryResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

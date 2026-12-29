@@ -9,6 +9,7 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Notification\NotificationResource;
 use App\Repository\NotificationRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\State\Mapper\Notification\NotificationResourceMapper;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Uid\Uuid;

@@ -15,7 +15,7 @@ use App\Service\Industry\Project\Courier\CourierOverview;
 use App\Service\Industry\Project\Courier\CourierQuote;
 use App\Service\Industry\Project\Courier\CourierUnknownOriginLine;
 use App\Service\TypeNameResolver;
-use App\State\Provider\Industry\Project\ProjectCourierResourceMapper;
+use App\State\Mapper\Industry\Project\ProjectCourierResourceMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;

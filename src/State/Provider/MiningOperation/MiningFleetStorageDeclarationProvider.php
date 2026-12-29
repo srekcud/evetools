@@ -13,6 +13,7 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\TypeNameResolver;
+use App\State\Mapper\MiningOperation\MiningOperationResourceMapper;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**

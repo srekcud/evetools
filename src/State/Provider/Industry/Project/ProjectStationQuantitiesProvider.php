@@ -10,6 +10,7 @@ use App\ApiResource\Industry\Project\ProjectStationQuantitiesResource;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Industry\Project\ProjectStationQuantities;
 use App\Service\Industry\Project\StationQuantity;
 use App\Service\Industry\Project\TypeStationQuantities;

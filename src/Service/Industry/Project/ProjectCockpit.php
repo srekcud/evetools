@@ -16,6 +16,7 @@ final readonly class ProjectCockpit
         public array $phases,
         public CockpitNextAction $nextAction,
         public int $purchasesToDeliverCount,
+        public int $purchasesToDeliverUnknownCount = 0,
     ) {
     }
 }

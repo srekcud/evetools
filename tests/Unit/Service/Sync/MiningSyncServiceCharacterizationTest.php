@@ -18,6 +18,7 @@ use App\Service\ESI\MarketService;
 use App\Service\ESI\TokenManager;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Sync\MiningSyncService;
+use App\Service\Sync\SyncRunFactory;
 use App\Service\TypeNameResolver;
 use App\Tests\Unit\Service\Industry\ResolvesTypeNamesFromSde;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -149,7 +150,7 @@ final class MiningSyncServiceCharacterizationTest extends TestCase
             $solarSystemRepository,
             $this->entityManager,
             new NullLogger(),
-            new MercurePublisherService($hub, new NullLogger()),
+            new SyncRunFactory(new MercurePublisherService($hub, new NullLogger()), new NullLogger()),
         );
     }
 
@@ -527,7 +528,7 @@ final class MiningSyncServiceCharacterizationTest extends TestCase
             $this->createStub(MapSolarSystemRepository::class),
             $this->entityManager,
             new NullLogger(),
-            new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()),
+            new SyncRunFactory(new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()), new NullLogger()),
         );
     }
 

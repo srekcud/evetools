@@ -15,6 +15,7 @@ use App\Service\Industry\Project\Haul\HaulLine;
 use App\Service\Industry\Project\Haul\HaulPlace;
 use App\Service\Industry\Project\Haul\HaulUnreadable;
 use App\Service\Industry\Project\Haul\ProjectHaulLegs;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Memory\ReadScopeMemory;
 use App\Service\UuidOrNotFound;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

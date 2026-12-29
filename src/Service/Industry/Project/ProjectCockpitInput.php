@@ -24,6 +24,7 @@ final readonly class ProjectCockpitInput
         public int $purchasesToDeliverCount = 0,
         public bool $personalUse = false,
         public bool $materialConsumptionUnknown = false,
+        public int $purchasesToDeliverUnknownCount = 0,
     ) {
     }
 }

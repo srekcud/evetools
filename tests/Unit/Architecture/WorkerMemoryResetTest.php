@@ -36,6 +36,7 @@ final class WorkerMemoryResetTest extends TestCase
         'App\\Service\\Industry\\Project\\Blueprint\\BlueprintStationLocator' => 'built with new for one read, never shared',
         'App\\Service\\Industry\\Project\\Haul\\HaulLegDraft' => 'built with new for one read, never shared',
         'App\\Service\\Planetary\\PlanetaryProductionCosting' => 'built with new for one read, never shared',
+        'App\\Service\\Sync\\SyncRun' => 'built by SyncRunFactory for one sync run, never shared',
     ];
 
     /**

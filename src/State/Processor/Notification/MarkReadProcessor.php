@@ -9,7 +9,7 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Notification\NotificationResource;
 use App\Repository\NotificationRepository;
 use App\Service\Account\AuthenticatedUser;
-use App\State\Provider\Notification\NotificationResourceMapper;
+use App\State\Mapper\Notification\NotificationResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

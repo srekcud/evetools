@@ -14,7 +14,7 @@ use App\Repository\CachedStructureRepository;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\ProductionStructureRigsValidator;
-use App\State\Provider\Industry\IndustryResourceMapper;
+use App\State\Mapper\Industry\IndustryResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 

@@ -10,7 +10,9 @@ use App\ApiResource\Industry\Project\ProjectLineBlueprintCandidateResource;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\Blueprint\LineBlueprintPositions;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\UuidOrNotFound;
+use App\State\Mapper\Industry\Project\ProjectLineBlueprintResourceMapper;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**

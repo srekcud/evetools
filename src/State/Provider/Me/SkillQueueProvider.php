@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Me\SkillQueueEntryResource;
 use App\ApiResource\Me\SkillQueueResource;
+use App\Entity\Character;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
@@ -79,13 +80,22 @@ class SkillQueueProvider implements ProviderInterface
                     $queues[] = $entry;
                 }
             } catch (\Throwable) {
-                continue;
+                $queues[] = $this->unknownEntryFor($character);
             }
         }
 
         $resource->skillQueues = $queues;
 
         return $resource;
+    }
+
+    private function unknownEntryFor(Character $character): SkillQueueEntryResource
+    {
+        $entry = new SkillQueueEntryResource();
+        $entry->characterId = $character->getId()?->toRfc4122() ?? '';
+        $entry->unknown = true;
+
+        return $entry;
     }
 
     private function resolveTypeName(int $typeId): ?string

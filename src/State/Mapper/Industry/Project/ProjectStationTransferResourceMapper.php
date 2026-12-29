@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\State\Provider\Industry\Project;
+namespace App\State\Mapper\Industry\Project;
 
 use App\ApiResource\Industry\Project\ProjectStationTransferResource;
 use App\Entity\IndustryProject;
