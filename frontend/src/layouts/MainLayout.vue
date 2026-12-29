@@ -11,7 +11,7 @@ import { useAdminStore } from '@/stores/admin'
 import { useIndustryActionsStore } from '@/stores/industry/actions'
 import BaseModal from '@/components/common/BaseModal.vue'
 import LoadingOverlay from '@/components/common/LoadingOverlay.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import CommandPalette from '@/components/common/CommandPalette.vue'
 import AccountMenu from '@/components/layout/AccountMenu.vue'
 import SidebarSupportLinks from '@/components/layout/SidebarSupportLinks.vue'
@@ -338,9 +338,7 @@ const logout = async () => {
         </template>
 
         <div class="flex-1 overflow-y-auto p-6">
-          <div v-if="loadingReleaseNotes" class="flex items-center justify-center py-8">
-            <LoadingSpinner size="lg" class="text-cyan-500" />
-          </div>
+          <SkeletonRows v-if="loadingReleaseNotes" :count="6" :lead="false" :label="t('common.status.loading')" />
           <pre v-else class="text-sm text-slate-300 whitespace-pre-wrap font-mono leading-relaxed">{{ releaseNotes }}</pre>
         </div>
 

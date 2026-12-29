@@ -7,7 +7,7 @@ import { safeJsonParse } from '@/services/api'
 import { internalRedirectTarget, LOGIN_REDIRECT_STORAGE_KEY, rememberRedirectTarget, takeRedirectTarget } from '@/utils/loginRedirect'
 import LegalFooter from '@/components/LegalFooter.vue'
 import { APP_VERSION } from '@/version'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 
 const { t } = useI18n()
@@ -215,8 +215,10 @@ async function loginWithEve() {
       <ErrorBanner v-if="error" :message="error" class="mb-6" />
 
       <!-- Loading state -->
-      <div v-if="isLoading" class="flex flex-col items-center gap-4">
-        <LoadingSpinner size="xl" class="text-eve-accent" />
+      <div v-if="isLoading" role="status" class="flex flex-col items-center gap-4">
+        <div aria-hidden="true" class="max-w-full">
+          <SkeletonBlock width="270px" :height="45" />
+        </div>
         <p class="text-eve-text">{{ t('auth.connectingToEve') }}</p>
       </div>
 

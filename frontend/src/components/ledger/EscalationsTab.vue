@@ -7,8 +7,8 @@ import { useEscalationTimers } from '@/composables/useEscalationTimers'
 import { useEscalationHelpers } from '@/composables/useEscalationHelpers'
 import { useToast } from '@/composables/useToast'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import EscalationKpiCards from '@/components/escalation/EscalationKpiCards.vue'
 import EscalationFilters from '@/components/escalation/EscalationFilters.vue'
 import EscalationRow from '@/components/escalation/EscalationRow.vue'
@@ -353,11 +353,8 @@ onUnmounted(() => {
     />
 
     <!-- Loading State -->
-    <div v-if="escalationStore.isLoading" class="flex items-center justify-center py-16">
-      <div class="flex items-center gap-3">
-        <LoadingSpinner size="md" class="text-cyan-400" />
-        <span class="text-slate-400">{{ t('escalations.loading') }}</span>
-      </div>
+    <div v-if="escalationStore.isLoading" class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+      <SkeletonRows :count="allEscalations.length" :columns="3" :label="t('escalations.loading')" />
     </div>
 
     <!-- Error State -->

@@ -5,7 +5,7 @@ import { useRoute } from 'vue-router'
 import { safeJsonParse } from '@/services/api'
 import { useFormatters } from '@/composables/useFormatters'
 import AppraisalResults from '@/components/appraisal/AppraisalResults.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import type { AppraisalItem, AppraisalTotals } from '@/components/appraisal/AppraisalResults.vue'
 
 interface SharedListResponse {
@@ -82,8 +82,8 @@ async function loadSharedList() {
       </div>
 
       <!-- Loading -->
-      <div v-if="isLoading" class="flex justify-center py-20">
-        <LoadingSpinner size="lg" class="text-cyan-500" />
+      <div v-if="isLoading" class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+        <SkeletonRows :columns="2" :label="t('common.status.loading')" />
       </div>
 
       <!-- Error -->

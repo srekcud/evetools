@@ -22,8 +22,8 @@ import FailedMessagesCard from '@/components/admin/FailedMessagesCard.vue'
 import PveCorpRevenue from '@/components/admin/PveCorpRevenue.vue'
 import ModuleActiveUsersCard from '@/components/admin/ModuleActiveUsersCard.vue'
 import type { MaintenanceActionKey } from '@/components/admin/maintenanceActionKeys'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 
 const AdminChartsGrid = defineAsyncComponent(() => import('@/components/admin/AdminChartsGrid.vue'))
 
@@ -221,8 +221,8 @@ watch(
 <template>
   <MainLayout>
     <!-- Loading state -->
-    <div v-if="isCheckingAccess || adminStore.isLoading" class="flex justify-center items-center py-20">
-      <LoadingSpinner size="lg" class="text-cyan-500" />
+    <div v-if="isCheckingAccess || adminStore.isLoading" class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+      <SkeletonRows :columns="3" :label="t('common.status.loading')" />
     </div>
 
     <!-- Error state -->
