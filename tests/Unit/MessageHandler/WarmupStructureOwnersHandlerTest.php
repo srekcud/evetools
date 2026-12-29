@@ -9,6 +9,7 @@ use App\Entity\CachedStructure;
 use App\Entity\Character;
 use App\Entity\EveToken;
 use App\Entity\User;
+use App\Enum\StructureResolutionStatus;
 use App\Exception\EsiApiException;
 use App\Message\WarmupStructureOwnersMessage;
 use App\MessageHandler\WarmupStructureOwnersHandler;
@@ -18,10 +19,12 @@ use App\Repository\CharacterRepository;
 use App\Repository\UserRepository;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\Structure\StructureResolver;
+use App\Tests\Unit\Support\RecordingLogger;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 #[CoversClass(WarmupStructureOwnersHandler::class)]
@@ -98,8 +101,52 @@ final class WarmupStructureOwnersHandlerTest extends TestCase
         $this->handler($esiClient, $entityManager, [self::FIRST_STRUCTURE_ID, self::SECOND_STRUCTURE_ID])(new WarmupStructureOwnersMessage(self::USER_ID));
     }
 
+    public function testOwnersAreFlushedEveryTenStructuresAndOnceAtTheEnd(): void
+    {
+        $structureIds = range(self::FIRST_STRUCTURE_ID, self::FIRST_STRUCTURE_ID + 20);
+        $esiClient = $this->createStub(EsiClient::class);
+        $esiClient->method('get')->willReturn(['name' => 'Jita - Azbel One', 'owner_id' => self::OWNER_CORPORATION_ID]);
+        $persistedCount = 0;
+        $persistedCountAtEachFlush = [];
+        $entityManager = $this->createStub(EntityManagerInterface::class);
+        $entityManager->method('persist')->willReturnCallback(static function () use (&$persistedCount): void {
+            ++$persistedCount;
+        });
+        $entityManager->method('flush')->willReturnCallback(static function () use (&$persistedCount, &$persistedCountAtEachFlush): void {
+            $persistedCountAtEachFlush[] = $persistedCount;
+        });
+        $logger = new RecordingLogger();
+
+        $this->handler($esiClient, $entityManager, $structureIds, $logger)(new WarmupStructureOwnersMessage(self::USER_ID));
+
+        self::assertSame([10, 20, 21], $persistedCountAtEachFlush);
+        self::assertContains(['info', 'Structure owner warmup completed', ['userId' => self::USER_ID, 'fetched' => 21, 'total' => 21]], $logger->records);
+    }
+
+    public function testAStructureThatCouldNotBeReadIsTracedWithItsVerdict(): void
+    {
+        $esiClient = $this->createStub(EsiClient::class);
+        $esiClient->method('get')->willThrowException(EsiApiException::forbidden('Forbidden', '/universe/structures/' . self::FIRST_STRUCTURE_ID . '/'));
+        $logger = new RecordingLogger();
+
+        $this->handler($esiClient, $this->createStub(EntityManagerInterface::class), [self::FIRST_STRUCTURE_ID], $logger)(new WarmupStructureOwnersMessage(self::USER_ID));
+
+        self::assertContains(['debug', 'Could not fetch structure owner during warmup', ['structureId' => self::FIRST_STRUCTURE_ID, 'status' => StructureResolutionStatus::NoAccess->value]], $logger->records);
+    }
+
+    public function testTheRateLimitThatStoppedTheWarmupIsReportedAsAWarning(): void
+    {
+        $esiClient = $this->createStub(EsiClient::class);
+        $esiClient->method('get')->willThrowException(EsiApiException::fromResponse(420, 'Error limited', '/universe/structures/' . self::FIRST_STRUCTURE_ID . '/'));
+        $logger = new RecordingLogger();
+
+        $this->handler($esiClient, $this->createStub(EntityManagerInterface::class), [self::FIRST_STRUCTURE_ID], $logger)(new WarmupStructureOwnersMessage(self::USER_ID));
+
+        self::assertContains(['warning', 'Rate limited during warmup, stopping', ['userId' => self::USER_ID, 'structureId' => self::FIRST_STRUCTURE_ID]], $logger->records);
+    }
+
     /** @param list<int> $structureIds */
-    private function handler(EsiClient $esiClient, EntityManagerInterface $entityManager, array $structureIds): WarmupStructureOwnersHandler
+    private function handler(EsiClient $esiClient, EntityManagerInterface $entityManager, array $structureIds, LoggerInterface $logger = new NullLogger()): WarmupStructureOwnersHandler
     {
         $character = $this->createStub(Character::class);
         $character->method('getEveToken')->willReturn($this->createStub(EveToken::class));
@@ -131,7 +178,7 @@ final class WarmupStructureOwnersHandlerTest extends TestCase
             $structureRepository,
             new StructureResolver($esiClient, $structureRepository, $entityManager, new NullLogger()),
             $entityManager,
-            new NullLogger(),
+            $logger,
         );
     }
 }

@@ -129,6 +129,18 @@ class StructureSearchProviderTest extends TestCase
         $this->assertTrue($result->incomplete);
     }
 
+    public function testAnUnreadableStructureDoesNotHideTheOnesAfterIt(): void
+    {
+        $this->givenEsiResolves([
+            self::OTHER_STRUCTURE_ID => EsiApiException::forbidden(),
+            self::ACCESSIBLE_STRUCTURE_ID => $this->azbelInfo('Accessible Azbel'),
+        ]);
+
+        $result = $this->provider->provide(new GetCollection());
+
+        $this->assertSame([self::ACCESSIBLE_STRUCTURE_ID], $this->locationIdsOf($result));
+    }
+
     #[DataProvider('transientEsiErrors')]
     public function testTransientEsiErrorOnEveryStructureIsNotAnEmptyCompleteResult(EsiApiException $transientError): void
     {

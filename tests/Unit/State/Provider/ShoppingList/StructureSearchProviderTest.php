@@ -47,6 +47,16 @@ final class StructureSearchProviderTest extends TestCase
         self::assertSame(self::SOLAR_SYSTEM_ID, $results[0]->solarSystemId);
     }
 
+    public function testAnUnreadableStructureDoesNotHideTheOnesAfterIt(): void
+    {
+        $results = $this->search([
+            self::FORBIDDEN_STRUCTURE_ID => EsiApiException::forbidden('Forbidden', '/universe/structures/' . self::FORBIDDEN_STRUCTURE_ID . '/'),
+            self::ACCESSIBLE_STRUCTURE_ID => ['name' => 'Jita - Azbel One', 'solar_system_id' => self::SOLAR_SYSTEM_ID, 'type_id' => self::AZBEL_TYPE_ID],
+        ]);
+
+        self::assertSame([self::ACCESSIBLE_STRUCTURE_ID], array_column($results, 'id'));
+    }
+
     public function testAStructureWithoutAnExplicitNameIsNotOfferedUnderAPlaceholderName(): void
     {
         $results = $this->search([

@@ -154,6 +154,20 @@ class AssetsServiceUnresolvedStructureRetryTest extends TestCase
         $this->assertSame([], $this->requestedStructureEndpoints);
     }
 
+    public function testKnownStructuresAreLoadedInOneQueryInsteadOfOneByOne(): void
+    {
+        $cached = new CachedStructure();
+        $cached->setStructureId(self::FOREIGN_STRUCTURE_ID);
+        $cached->setName(self::FOREIGN_STRUCTURE_NAME);
+        $repository = $this->createMock(CachedStructureRepository::class);
+        $repository->expects(self::once())->method('findByStructureIds')->with([self::FOREIGN_STRUCTURE_ID])->willReturn([self::FOREIGN_STRUCTURE_ID => $cached]);
+        $repository->expects(self::never())->method('findByStructureId');
+
+        $asset = $this->fetchAssetInForeignStructure($cached, $repository);
+
+        $this->assertSame(self::FOREIGN_STRUCTURE_NAME, $asset->locationName);
+    }
+
     private function unresolvedCachedStructure(?\DateTimeImmutable $lastAttempt): CachedStructure
     {
         $cached = new CachedStructure();
@@ -164,7 +178,7 @@ class AssetsServiceUnresolvedStructureRetryTest extends TestCase
         return $cached;
     }
 
-    private function fetchAssetInForeignStructure(?CachedStructure $cached): AssetDto
+    private function fetchAssetInForeignStructure(?CachedStructure $cached, ?CachedStructureRepository $repository = null): AssetDto
     {
         $character = $this->createStub(Character::class);
         $character->method('getEveToken')->willReturn($this->createStub(EveToken::class));
@@ -174,7 +188,7 @@ class AssetsServiceUnresolvedStructureRetryTest extends TestCase
         $assetsService = new AssetsService(
             $structureEsiClient,
             $this->createSolarSystemRepository(),
-            new StructureResolver($structureEsiClient, $this->createCachedStructureRepository($cached), $this->createEntityManager(), new NullLogger()),
+            new StructureResolver($structureEsiClient, $repository ?? $this->createCachedStructureRepository($cached), $this->createEntityManager(), new NullLogger()),
             new NullLogger(),
             new TypeNameResolver($this->createSdeTypeRepositoryKnowingNoType()),
             $this->createStub(StaStationRepository::class),

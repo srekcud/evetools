@@ -13,11 +13,13 @@ use App\Repository\CachedStructureRepository;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\Structure\StructureResolution;
 use App\Service\ESI\Structure\StructureResolver;
+use App\Tests\Unit\Support\RecordingLogger;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 #[CoversClass(StructureResolver::class)]
@@ -349,6 +351,75 @@ final class StructureResolverTest extends TestCase
         $this->resolver()->remember(self::STRUCTURE_ID, StructureResolution::unresolved(StructureResolutionStatus::NoAccess));
     }
 
+    public function testFetchReadsNumericStringsOfTheEsiAsIntegers(): void
+    {
+        $this->esiClient->method('get')->willReturn([
+            'name' => self::STRUCTURE_NAME,
+            'solar_system_id' => (string) self::SOLAR_SYSTEM_ID,
+            'owner_id' => (string) self::OWNER_CORPORATION_ID,
+            'type_id' => (string) self::AZBEL_TYPE_ID,
+        ]);
+
+        $structure = $this->resolver()->fetch(self::STRUCTURE_ID, $this->token);
+
+        self::assertSame(self::SOLAR_SYSTEM_ID, $structure->solarSystemId);
+        self::assertSame(self::OWNER_CORPORATION_ID, $structure->ownerCorporationId);
+        self::assertSame(self::AZBEL_TYPE_ID, $structure->typeId);
+    }
+
+    public function testARefusalOfTheEsiIsTracedWithItsVerdict(): void
+    {
+        $this->esiClient->method('get')->willThrowException(EsiApiException::forbidden('Forbidden', self::STRUCTURE_ENDPOINT));
+        $logger = new RecordingLogger();
+
+        $this->resolver($logger)->fetch(self::STRUCTURE_ID, $this->token);
+
+        self::assertSame([['debug', 'Structure not resolved', ['structureId' => self::STRUCTURE_ID, 'status' => StructureResolutionStatus::NoAccess->value, 'error' => 'Forbidden']]], $logger->records);
+    }
+
+    public function testATransportFailureIsTracedAsUnavailable(): void
+    {
+        $this->esiClient->method('get')->willThrowException(new \RuntimeException('connection reset'));
+        $logger = new RecordingLogger();
+
+        $this->resolver($logger)->fetch(self::STRUCTURE_ID, $this->token);
+
+        self::assertSame([['debug', 'Structure not resolved', ['structureId' => self::STRUCTURE_ID, 'status' => StructureResolutionStatus::Unavailable->value, 'error' => 'connection reset']]], $logger->records);
+    }
+
+    public function testAStructureThatCannotBeResolvedIsReportedAsAWarning(): void
+    {
+        $logger = new RecordingLogger();
+
+        $this->resolver($logger)->resolve(self::STRUCTURE_ID, null);
+
+        self::assertSame([['warning', 'Could not resolve structure', ['structureId' => self::STRUCTURE_ID]]], $logger->records);
+    }
+
+    public function testAFailedRetryMarksTheExistingPlaceholderRowWithoutCreatingAnother(): void
+    {
+        $this->esiClient->method('get')->willThrowException(EsiApiException::forbidden('Forbidden', self::STRUCTURE_ENDPOINT));
+        $unresolved = $this->row('Structure #' . self::STRUCTURE_ID)->setLastResolutionAttemptAt(new \DateTimeImmutable('-7 hours'));
+        $this->repository->method('findByStructureId')->willReturn($unresolved);
+        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager->expects(self::never())->method('persist');
+        $before = new \DateTimeImmutable();
+
+        (new StructureResolver($this->esiClient, $this->repository, $entityManager, new NullLogger()))->resolve(self::STRUCTURE_ID, $this->token);
+
+        self::assertGreaterThanOrEqual($before, $unresolved->getLastResolutionAttemptAt());
+    }
+
+    public function testAStoredBlankNameIsServedAsUnnamed(): void
+    {
+        $this->repository->method('findByStructureId')->willReturn($this->row('  '));
+
+        $structure = $this->resolver()->resolve(self::STRUCTURE_ID, $this->token);
+
+        self::assertSame(StructureResolutionStatus::Unnamed, $structure->status);
+        self::assertNull($structure->name);
+    }
+
     public function testResetForgetsWhatWasServedFromMemory(): void
     {
         $repository = $this->createMock(CachedStructureRepository::class);
@@ -367,9 +438,9 @@ final class StructureResolverTest extends TestCase
         StructureResolution::unresolved(StructureResolutionStatus::Resolved);
     }
 
-    private function resolver(): StructureResolver
+    private function resolver(LoggerInterface $logger = new NullLogger()): StructureResolver
     {
-        return new StructureResolver($this->esiClient, $this->repository, $this->entityManager, new NullLogger());
+        return new StructureResolver($this->esiClient, $this->repository, $this->entityManager, $logger);
     }
 
     /** @return array<string, mixed> */
