@@ -105,6 +105,15 @@ describe('MineralPlanPanel', () => {
     expect([pressed(wrapper, 'minerals'), pressed(wrapper, 'ore-mix')]).toEqual(['true', 'false'])
   })
 
+  it('marks a mineral bought directly with no known market as unknown', async () => {
+    const wrapper = await mountPanel([mineralPlanOf(PROJECT_ID, { oreMix: oreMixOf({ direct: [{ ...MEXALLON_DIRECT_LINE, market: 'unknown' }] }) })])
+
+    const market = wrapper.get(`[data-testid="mineral-plan-direct-${MEXALLON_TYPE_ID}-market"]`)
+
+    expect(market.text()).toContain(text('groupIndustry.materialSourcing.side.unknown'))
+    expect(market.classes()).toContain('border-dashed')
+  })
+
   it('lists the ore to buy with lots, quantity, volume, delivered cost and market, the minerals bought as they are, and the surplus with its value and the indicative net cost', async () => {
     const wrapper = await mountPanel([mineralPlanOf(PROJECT_ID)])
 
