@@ -5,9 +5,11 @@ import { useGroupProjectStore } from '@/stores/group-industry/project'
 import { useGroupStationQuantitiesStore } from '@/stores/group-industry/stationQuantities'
 import { useEveImages } from '@/composables/useEveImages'
 import { useFormatters } from '@/composables/useFormatters'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
 import MultibuyBridgeActions from '@/components/appraisal/MultibuyBridgeActions.vue'
 import IskAmount from '@/components/common/IskAmount.vue'
 import OpenInGameButton from '@/components/common/OpenInGameButton.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import UnknownValue from '@/components/common/UnknownValue.vue'
 import PriceSourceBadge from '@/components/industry/PriceSourceBadge.vue'
 import ContainerLineStations from './ContainerLineStations.vue'
@@ -17,6 +19,7 @@ import LinePurchases from './LinePurchases.vue'
 import LineReservation from './LineReservation.vue'
 import type { BomItem, ContainerVerification, ContainerVerificationStatus, TypeStationQuantities } from '@/stores/group-industry/types'
 import { CHART_COLORS } from '@/utils/chartColors'
+import type { SkeletonColumn } from '@/utils/skeleton'
 
 const { t } = useI18n()
 const projectStore = useGroupProjectStore()
@@ -29,9 +32,21 @@ const emit = defineEmits<{
   contribute: [bomItem: BomItem]
 }>()
 
+const skeletonHeaders = computed<SkeletonColumn[]>(() => [
+  { label: '', kind: 'thumb' },
+  { label: t('groupIndustry.bom.item'), width: '55%' },
+  { label: t('groupIndustry.bom.required'), align: 'end', width: '48px' },
+  { label: t('groupIndustry.bom.fulfilled'), align: 'end', width: '48px' },
+  { label: t('groupIndustry.bom.remaining'), align: 'end', width: '48px' },
+  { label: t('groupIndustry.bom.progress'), width: '90px', cellClass: 'w-36' },
+  { label: isSoloProject.value ? '' : t('groupIndustry.reservation.reservedBy'), width: '70px' },
+  { label: t('groupIndustry.bom.remainingEstCost'), align: 'end', width: '72px' },
+])
+
 const LINE_STATUSES: readonly ContainerVerificationStatus[] = ['verified', 'partial', 'missing']
 
 const materials = computed(() => projectStore.materials)
+const knownMaterialCount = useLastKnownCount('bom-materials', () => materials.value.length)
 const verificationMap = computed(() => {
   const map = new Map<string, ContainerVerification>()
   for (const v of projectStore.containerVerification) {
@@ -122,13 +137,13 @@ function ringStrokeColor(percent: number): string {
       <MultibuyBridgeActions :lines="multibuyLines" :show-copy="false" />
     </div>
     <div class="bg-slate-900/80 rounded-xl border border-slate-800 overflow-hidden">
-      <!-- Loading skeleton -->
-      <div v-if="projectStore.bomLoading && materials.length === 0" class="p-8 text-center text-slate-500">
-        <svg class="w-6 h-6 animate-spin text-cyan-500 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-        </svg>
-        {{ t('common.status.loading') }}
-      </div>
+      <SkeletonRows
+        v-if="projectStore.bomLoading && materials.length === 0"
+        :headers="skeletonHeaders"
+        :count="knownMaterialCount"
+        compact
+        :label="t('common.status.loading')"
+      />
 
       <!-- Table -->
       <div v-else class="overflow-x-auto">
