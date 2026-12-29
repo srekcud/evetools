@@ -2,7 +2,7 @@ import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/t
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
-import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
+import SkeletonCard from '@/components/common/SkeletonCard.vue'
 import AssetsFilterBar from '@/components/assets/AssetsFilterBar.vue'
 import Assets from '@/views/Assets.vue'
 import { forgetKeptMemory } from '@/services/keptAnswers'
@@ -108,7 +108,7 @@ function shown(wrapper: VueWrapper) {
   return {
     locations: wrapper.findAll('[data-testid="location-group"] h3').map(title => title.text()),
     marker: wrapper.find(MARKER).exists(),
-    skeleton: wrapper.findComponent(LoadingSkeleton).exists(),
+    skeleton: wrapper.findComponent(SkeletonCard).exists(),
   }
 }
 

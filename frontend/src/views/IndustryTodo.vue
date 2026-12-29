@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
+import SkeletonCard from '@/components/common/SkeletonCard.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
 import { computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MainLayout from '@/layouts/MainLayout.vue'
@@ -18,6 +19,7 @@ const syncStore = useSyncStore()
 const groups = computed(() => groupActionsByPlace(placeActionsStore.actions))
 const projectCount = computed(() => new Set(placeActionsStore.actions.map(action => action.projectId)).size)
 const hasActions = computed(() => placeActionsStore.actions.length > 0)
+const knownPlaceCount = useLastKnownCount('todo-places', () => groups.value.length)
 const isLoadingFirstRead = computed(() => placeActionsStore.loading && !hasActions.value)
 const isEmpty = computed(() => !placeActionsStore.loading && placeActionsStore.error === null && !hasActions.value)
 const summary = computed(() => t('industryTodo.summary', {
@@ -44,7 +46,7 @@ watch(() => syncStore.getSyncProgress('industry-project'), () => {
           <h2 class="font-display text-base font-semibold tracking-wide text-slate-100">{{ t('industryTodo.title') }}</h2>
           <span v-if="hasActions" class="text-xs text-slate-400">{{ summary }}</span>
         </div>
-        <LoadingSkeleton v-if="isLoadingFirstRead" data-testid="todo-loading" shape="cards" :count="3" :label="t('industryTodo.loading')" class="p-3" />
+        <SkeletonCard v-if="isLoadingFirstRead" data-testid="todo-loading" :count="knownPlaceCount" :label="t('industryTodo.loading')" class="p-3" />
         <p v-else-if="isEmpty" data-testid="todo-empty" class="px-3 py-6 text-sm text-slate-400">{{ t('industryTodo.empty') }}</p>
         <TodoPlaceGroup v-for="group in groups" :key="group.key" :group="group" />
       </div>

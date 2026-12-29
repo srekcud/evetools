@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
+import type { SkeletonColumn } from '@/utils/skeleton'
 import { ref, computed, watch, onMounted, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -60,6 +62,18 @@ const filteredSearchResults = computed(() => {
     item => !excludedNames.has(item.categoryName)
   )
 })
+
+const knownSearchResultCount = useLastKnownCount('market-search', () => filteredSearchResults.value.length)
+
+const searchSkeletonHeaders: SkeletonColumn[] = [
+  { label: 'Item', kind: 'lead', align: 'start' },
+  { label: t('market.detail.jitaSell'), align: 'end', width: '70px' },
+  { label: t('market.detail.jitaBuy'), align: 'end', width: '70px', cellClass: 'hidden md:table-cell' },
+  { label: t('market.detail.spread'), align: 'end', width: '46px', cellClass: 'hidden lg:table-cell' },
+  { label: t('market.detail.volume'), align: 'end', width: '52px', cellClass: 'hidden lg:table-cell' },
+  { label: t('market.detail.change30d'), align: 'end', width: '50px' },
+  { label: '', align: 'end', width: '16px', cellClass: 'w-10' },
+]
 
 // Load root groups, favorites, alerts and settings on mount
 onMounted(async () => {
@@ -378,7 +392,9 @@ const allButtonLabel = computed(() => {
           </button>
         </div>
 
-        <LoadingSkeleton v-if="marketStore.isLoading && filteredSearchResults.length === 0" shape="rows" :count="6" :label="t('common.actions.loading')" class="p-4" />
+        <div v-if="marketStore.isLoading && filteredSearchResults.length === 0" class="bg-slate-900/50 border border-slate-800/50 rounded-xl overflow-hidden">
+          <SkeletonRows :headers="searchSkeletonHeaders" :count="knownSearchResultCount" :label="t('common.actions.loading')" />
+        </div>
       </div>
 
       <!-- Detail Tab (full width) -->

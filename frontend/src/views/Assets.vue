@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
+import SkeletonCard from '@/components/common/SkeletonCard.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
 import { ref, computed, nextTick, onMounted, watch, defineAsyncComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAssetBrowse } from '@/composables/useAssetBrowse'
@@ -328,6 +330,9 @@ const {
   refreshAssets,
 } = useAssetsRefresh({ viewMode, selectedCharacterId, isCorpView, hasNoAssets, error, nextRefreshAt, fetchAssets, loadAssetChanges })
 
+const knownLocationCount = useLastKnownCount('assets-locations', () => assetsByLocation.value.length)
+const knownTypeCount = useLastKnownCount('assets-types', () => typeGroups.value.length)
+
 syncOwnerAndQuery()
 
 watch([selectedCharacterId, viewMode], (_current, previous) => {
@@ -465,7 +470,7 @@ watch([selectedCharacterId, viewMode], (_current, previous) => {
           </div>
 
           <!-- Loading state -->
-          <LoadingSkeleton v-if="isLoading" shape="cards" :count="5" :label="t('assets.loading')" />
+          <SkeletonCard v-if="isLoading" :count="knownLocationCount" :label="t('assets.loading')" />
 
           <!-- Empty state -->
           <AssetsEmptyState
@@ -475,7 +480,7 @@ watch([selectedCharacterId, viewMode], (_current, previous) => {
             @refresh="refreshAssets"
           />
 
-          <LoadingSkeleton v-else-if="isTypeView && !fullListLoaded" data-testid="assets-type-loading" shape="rows" :count="8" :label="t('assets.loading')" />
+          <SkeletonRows v-else-if="isTypeView && !fullListLoaded" data-testid="assets-type-loading" :count="knownTypeCount" :label="t('assets.loading')" />
 
           <!-- Assets by type -->
           <div v-else-if="isTypeView" class="space-y-4">

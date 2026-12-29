@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
+import { useLastKnownCount } from '@/composables/useLastKnownCount'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, type RouteLocationRaw } from 'vue-router'
@@ -254,6 +255,8 @@ function filterCount(filter: TeamFilter): number {
 }
 
 const teamFilter = ref<TeamFilter>('all')
+
+const knownProjectCount = useLastKnownCount('workshop-projects', () => sortedProjects.value.length)
 
 const visibleProjects = computed(() => {
   if (teamFilter.value === 'solo') return sortedProjects.value.filter(isSolo)
@@ -665,7 +668,7 @@ function productSubline(project: GroupProject): string | null {
         class="m-4"
       />
 
-      <LoadingSkeleton v-else-if="groupProjectStore.loading && sortedProjects.length === 0" shape="rows" :count="4" :label="t('common.actions.loading')" class="p-4" />
+      <SkeletonRows v-else-if="groupProjectStore.loading && sortedProjects.length === 0" :count="knownProjectCount" :label="t('common.actions.loading')" />
 
       <p
         v-else-if="sortedProjects.length === 0"

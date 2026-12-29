@@ -2,7 +2,7 @@ import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/t
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
-import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
+import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import IndustryWorkshop from '@/components/industry/IndustryWorkshop.vue'
 import { forgetKeptMemory } from '@/services/keptAnswers'
 import { forgetPendingReads } from '@/services/pendingReads'
@@ -127,7 +127,7 @@ describe('IndustryWorkshop kept data', () => {
   it('shows the skeleton with no marker on a first visit, then after a reload the kept data with the marker before any answer', async () => {
     const first = await openPage()
     expect(shown(first)).toEqual(NOTHING_SHOWN)
-    expect(first.findComponent(LoadingSkeleton).exists()).toBe(true)
+    expect(first.findComponent(SkeletonRows).exists()).toBe(true)
     await serve(workshopServing(TWO_PROJECTS))
 
     const reloaded = await openPage()
@@ -163,6 +163,6 @@ describe('IndustryWorkshop kept data', () => {
     const wrapper = await openPage()
 
     expect(shown(wrapper)).toEqual(NOTHING_SHOWN)
-    expect(wrapper.findComponent(LoadingSkeleton).exists()).toBe(true)
+    expect(wrapper.findComponent(SkeletonRows).exists()).toBe(true)
   })
 })

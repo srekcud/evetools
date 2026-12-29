@@ -7,6 +7,7 @@ import fr from '@/i18n/locales/fr.json'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.vue'
 import { apiRequest } from '@/services/api'
+import { forgetAllAnswers } from '@/services/keptAnswers'
 import type { PlacedAction } from '@/stores/group-industry/types'
 import IndustryTodo from '@/views/IndustryTodo.vue'
 import { deferred } from '../deferred'
@@ -112,6 +113,30 @@ describe('IndustryTodo view', () => {
       loadingAfter: wrapper.find('[data-testid="todo-loading"]').exists(),
     }).toEqual({ active: 'todo', whileLoading: true, loadingAfter: false })
     expect(apiRequest).toHaveBeenCalledExactlyOnceWith('/industry/place-actions')
+  })
+
+  it('draws as many skeleton cards as the places of the last answer seen in this session, or the default on a first visit', async () => {
+    localStorage.setItem('jwt_token', 'token-a')
+    const loadingCards = async () => {
+      vi.mocked(apiRequest).mockReturnValue(new Promise(() => undefined) as never)
+      setActivePinia(createPinia())
+      const pending = mount(IndustryTodo, {
+        global: {
+          plugins: [createI18n({ legacy: false, locale: 'en', messages: { en, fr } })],
+          stubs: { MainLayout: MainLayoutStub, IndustryModuleTabs: true, RouterLink: RouterLinkStub },
+        },
+      })
+      await flushPromises()
+      return pending.findAll('[data-testid="skeleton-card"]').length
+    }
+
+    const firstVisit = await loadingCards()
+    await mountWith([SOURCE_TRITANIUM_400_AT_JITA, LAUNCH_RAM_AT_AZBEL])
+    const afterTwoPlaces = await loadingCards()
+    forgetAllAnswers()
+    localStorage.clear()
+
+    expect({ firstVisit, afterTwoPlaces }).toEqual({ firstVisit: 3, afterTwoPlaces: 2 })
   })
 
   it('orders the groups as the server does and names each place with its system, its reason or Anywhere', async () => {
