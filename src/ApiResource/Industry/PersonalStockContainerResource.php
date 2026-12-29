@@ -50,22 +50,30 @@ use App\State\Provider\Industry\PersonalStockContainerItemProvider;
 )]
 class PersonalStockContainerResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public int $itemId;
 
+    #[ApiProperty(required: true)]
     public string $name;
 
+    #[ApiProperty(required: true)]
     public ?string $divisionName = null;
 
+    #[ApiProperty(required: true)]
     public ?int $stationId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $stationName = null;
 
+    #[ApiProperty(required: true, schema: ['type' => 'string', 'enum' => ['known', 'unknown']])]
     public string $status;
 
+    #[ApiProperty(required: true)]
     public ?string $unknownReason = null;
 
+    #[ApiProperty(required: true)]
     public ?int $itemCount = null;
 }

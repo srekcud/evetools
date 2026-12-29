@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ApiResource\Industry;
 
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Patch;
@@ -31,25 +32,35 @@ use App\State\Provider\Industry\UserSettingsProvider;
             openapi: new Model\Operation(summary: 'Update industry settings', description: 'Updates industry user settings', tags: ['Industry - Configuration']),
         ),
     ],
+    normalizationContext: ['skip_null_values' => false],
     security: "is_granted('ROLE_USER')",
 )]
 class UserSettingsResource
 {
+    #[ApiProperty(required: true)]
     public ?int $favoriteManufacturingSystemId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $favoriteManufacturingSystemName = null;
 
+    #[ApiProperty(required: true)]
     public ?int $favoriteReactionSystemId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $favoriteReactionSystemName = null;
 
+    #[ApiProperty(required: true)]
     public float $exportCostPerM3 = EveConstants::DEFAULT_EXPORT_COST_PER_M3;
 
+    #[ApiProperty(required: true)]
     public int $courierHubSolarSystemId = EveConstants::DEFAULT_COURIER_HUB_SOLAR_SYSTEM_ID;
 
+    #[ApiProperty(required: true)]
     public ?string $courierHubSolarSystemName = null;
 
+    #[ApiProperty(required: true)]
     public float $jumpBridgeCostPerM3 = EveConstants::DEFAULT_JUMP_BRIDGE_COST_PER_M3;
 
+    #[ApiProperty(required: true)]
     public float $maxJobDurationDays = IndustryUserSettings::DEFAULT_MAX_JOB_DURATION_DAYS;
 }

@@ -20,6 +20,7 @@ use App\State\Provider\Industry\StructureListExportProvider;
             openapi: new Model\Operation(summary: 'Export structures', description: 'Returns the structure list of the user as a portable document', tags: ['Industry - Structures']),
         ),
     ],
+    normalizationContext: ['skip_null_values' => false],
     security: "is_granted('ROLE_USER')",
 )]
 class StructureListExportResource
@@ -28,13 +29,16 @@ class StructureListExportResource
 
     public const int VERSION = 1;
 
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id = 'export';
 
+    #[ApiProperty(required: true)]
     public string $format = self::FORMAT;
 
+    #[ApiProperty(required: true)]
     public int $version = self::VERSION;
 
     /** @var list<array{name: string, locationId: ?int, solarSystemId: ?int, structureType: string, securityType: string, rigs: list<string>, facilityTaxRate: ?float}> */
+    #[ApiProperty(required: true, schema: StructureSchema::LIST_ENTRIES)]
     public array $structures = [];
 }

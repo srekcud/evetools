@@ -23,6 +23,7 @@ use App\State\Processor\Industry\ImportStructureListProcessor;
             openapi: new Model\Operation(summary: 'Import structures', description: 'Creates or updates the structures of an exported list, or only previews the outcome with dryRun', tags: ['Industry - Structures']),
         ),
     ],
+    normalizationContext: ['skip_null_values' => false],
     security: "is_granted('ROLE_USER')",
 )]
 class StructureListImportResource
@@ -35,11 +36,13 @@ class StructureListImportResource
 
     public const string STATUS_INVALID = 'invalid';
 
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id = 'import';
 
+    #[ApiProperty(required: true)]
     public bool $applied = false;
 
     /** @var list<array{index: int, name: string, locationId: ?int, status: string, errors: list<string>}> */
+    #[ApiProperty(required: true, schema: StructureSchema::IMPORT_LINES)]
     public array $entries = [];
 }

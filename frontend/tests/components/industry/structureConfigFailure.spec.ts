@@ -40,6 +40,7 @@ const RAITARU_PERIMETER: StructureConfigRecord = {
   manufacturingTimeBonus: 15,
   reactionTimeBonus: 0,
   hullToSpecify: false,
+  unrecognisedRigs: [],
   facilityTaxRate: 0.5,
   createdAt: '2026-10-20T09:00:00+00:00',
 }

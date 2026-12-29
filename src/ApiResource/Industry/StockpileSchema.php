@@ -8,7 +8,7 @@ final class StockpileSchema
 {
     public const array STAGES = ['raw_material', 'intermediate', 'component', 'final_product'];
 
-    private const array LOCATION = [
+    public const array LOCATION = [
         'type' => 'object',
         'required' => ['locationId', 'locationName', 'systemName', 'quantity'],
         'properties' => [

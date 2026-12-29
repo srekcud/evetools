@@ -8,6 +8,7 @@ import type {
   CorporationStructure,
   StructureSearchResult,
   StructureListDocument,
+  StructureListExport,
   StructureListEntry,
   StructureImportOutcome,
   UserSettings,
@@ -104,7 +105,7 @@ export const useStructuresStore = defineStore('industry-structures', () => {
   }
 
   async function exportStructures(): Promise<StructureListDocument> {
-    const data = await apiRequest<StructureListDocument>('/industry/structures/export')
+    const data = await apiRequest<StructureListExport>('/industry/structures/export')
     return { format: data.format, version: data.version, structures: data.structures }
   }
 

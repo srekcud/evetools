@@ -30,112 +30,9 @@ export interface BlacklistConfig {
   excludeInvention: boolean
 }
 
-export interface StructureConfig {
-  id: string
-  name: string
-  locationId: number | null
-  solarSystemId: number | null
-  securityType: 'highsec' | 'lowsec' | 'nullsec'
-  structureType: 'station' | 'raitaru' | 'azbel' | 'sotiyo' | 'athanor' | 'tatara' | 'engineering_complex' | 'refinery'
-  rigs: string[]
-  isDefault: boolean
-  isCorporationStructure: boolean
-  manufacturingMaterialBonus: number
-  reactionMaterialBonus: number
-  manufacturingTimeBonus: number | null
-  reactionTimeBonus: number | null
-  hullToSpecify: boolean
-  facilityTaxRate: number | null
-  createdAt: string
-}
-
-export interface StructureSearchResult {
-  locationId: number
-  locationName: string
-  solarSystemId: number | null
-  solarSystemName: string | null
-  structureType: string | null
-  typeId: number | null
-  isCorporationOwned?: boolean
-}
-
-export interface RigOption {
-  name: string
-  bonus: number
-  timeBonus?: number
-  costBonus?: number
-  categoryBonuses?: Record<string, number>
-  category: string
-  size: 'M' | 'L' | 'XL'
-  targetCategories: string[]
-}
-
-export interface StructureBonusPreview {
-  manufacturingMaterialBonus: number
-  reactionMaterialBonus: number
-  manufacturingTimeBonus: number | null
-  reactionTimeBonus: number | null
-  hullToSpecify: boolean
-}
-
 export const STRUCTURE_LIST_FORMAT = 'evetools.industry-structures'
 
 export const STRUCTURE_LIST_VERSION = 1
-
-export interface StructureListEntry {
-  name: string
-  locationId: number | null
-  solarSystemId: number | null
-  structureType: string
-  securityType: string
-  rigs: string[]
-  facilityTaxRate: number | null
-}
-
-export interface StructureListDocument {
-  format: string
-  version: number
-  structures: StructureListEntry[]
-}
-
-export type StructureImportStatus = 'create' | 'update' | 'skip' | 'invalid'
-
-export interface StructureImportLine {
-  index: number
-  name: string
-  locationId: number | null
-  status: StructureImportStatus
-  errors: string[]
-}
-
-export interface StructureImportOutcome {
-  applied: boolean
-  entries: StructureImportLine[]
-}
-
-export interface RigOptions {
-  manufacturing: RigOption[]
-  reaction: RigOption[]
-}
-
-export interface CorporationStructureSharedConfig {
-  securityType: 'highsec' | 'lowsec' | 'nullsec'
-  structureType: string
-  rigs: string[]
-  manufacturingMaterialBonus: number
-  reactionMaterialBonus: number
-  facilityTaxRate: number | null
-}
-
-export interface CorporationStructure {
-  locationId: number
-  locationName: string
-  solarSystemId: number | null
-  solarSystemName: string | null
-  sharedConfig: CorporationStructureSharedConfig | null
-  isCorporationOwned: boolean | null
-  structureType: string | null
-}
 
 export interface CharacterSkill {
   characterId: number
@@ -154,18 +51,6 @@ export interface CharacterSyncFailure {
   reason: CharacterSyncFailureReason
   statusCode: number | null
   corporationId?: number
-}
-
-export interface UserSettings {
-  favoriteManufacturingSystemId: number | null
-  favoriteManufacturingSystemName: string | null
-  favoriteReactionSystemId: number | null
-  favoriteReactionSystemName: string | null
-  exportCostPerM3: number
-  courierHubSolarSystemId: number
-  courierHubSolarSystemName: string | null
-  jumpBridgeCostPerM3: number
-  maxJobDurationDays: number
 }
 
 // Profit Margin types
@@ -218,54 +103,6 @@ export type AppraisalPriceSources = {
 }
 
 // Slot Tracker types
-export type SlotActivity = 'manufacturing' | 'reaction' | 'science'
-
-export type SlotUsage = { used: number; max: number; percent?: number }
-
-export type CharacterSlotUsage = { used: number; max: number | null }
-
-export type SlotProjectLink = { id: string; name: string | null }
-
-export type SlotTrackerJob = {
-  jobId: number; productTypeId: number; productTypeName: string | null
-  activityType: string; runs: number; progress: number
-  timeLeftSeconds: number; facilityName: string | null
-  startDate: string; endDate: string
-  project: SlotProjectLink | null
-}
-
-export type FreeSlotEntry = {
-  activityType: string; count: number
-  suggestion: {
-    typeId: number; typeName: string; reason: string | null
-    project: { id: string; name: string | null } | null; runs: number | null
-    stockByStation?: PivotStockStation[]
-  } | null
-}
-
-export type SlotTrackerCharacter = {
-  characterId: number; characterName: string; isMain: boolean
-  slots: Record<SlotActivity, CharacterSlotUsage>
-  skillsUnknown: boolean; jobsStale: boolean
-  jobs: SlotTrackerJob[]; freeSlots: FreeSlotEntry[]
-}
-
-export type TimelineJob = {
-  jobId: number; characterName: string; productTypeId: number; productTypeName: string | null
-  activityType: string; runs: number; timeLeftSeconds: number; endDate: string
-  project: SlotProjectLink | null
-}
-
-export type SlotTrackerData = {
-  globalKpis: Record<SlotActivity, SlotUsage & { percent: number }>
-  characters: SlotTrackerCharacter[]; timeline: TimelineJob[]
-  skillsMayBeStale: boolean
-  unknownSkillsCharacterCount: number
-  jobsSyncedAt: string | null
-  jobsSyncIntervalSeconds: number
-  assetsReadState: 'ok' | 'stale' | 'never_synced' | null
-  assetsStaleAfterHours: number
-}
 
 // Cross-tab navigation intent for the Industry cockpit
 export type ProjectPrefill = { typeId: number; typeName: string; runs?: number; me?: number; te?: number; isT2?: boolean; excludedTypeIds?: number[]; decryptorTypeId?: number | null; decryptorName?: string }
@@ -282,148 +119,8 @@ export type NavigationIntent =
   | { target: 'stockpile' }
   | null
 
-export type SellMarketKey = 'jita' | 'capital'
-
-export interface SellMarketLine {
-  key: SellMarketKey
-  name: string
-  unitPrice: number | null
-  coveragePercent: number | null
-  dailyVolume: number | null
-  volumeKind: 'region_history' | 'structure_estimate'
-  feeRate: number | null
-  netUnitPrice: number | null
-  daysToSell: number | null
-}
-
-export interface SellMarketImmediateSale {
-  averageUnitPrice: number | null
-  coveragePercent: number | null
-  netUnitPrice: number | null
-}
-
-export interface SellMarketResponse {
-  typeId: number
-  typeName: string | null
-  quantity: number
-  sellShareOfDailyVolume: number
-  markets: SellMarketLine[]
-  immediateSale: SellMarketImmediateSale
-}
-
 export type OpportunityMarket = 'all' | 'jita' | 'capital'
 export type OpportunitySort = 'week' | 'hour'
-export type OpportunityLimit = 'market' | 'capital' | 'slots'
-
-export interface OpportunityMissingSkill {
-  skillId: number
-  name: string | null
-  level: number
-}
-
-export interface ProductionOpportunity {
-  typeId: number
-  typeName: string | null
-  categoryLabel: string
-  market: 'jita' | 'capital'
-  sellPrice: number
-  dailyVolume: number
-  unitCost: number
-  profitPerUnit: number
-  marginPercent: number | null
-  weeklyQuantity: number | null
-  limitedBy: OpportunityLimit | null
-  weeklyProfit: number | null
-  iskPerSlotHour: number | null
-  missingSkills: OpportunityMissingSkill[]
-  groupHint: boolean
-}
-
-export interface ProductionOpportunitiesResponse {
-  capitalCap: number | null
-  capitalStructureName: string | null
-  freeSlots: { manufacturing: number; reaction: number } | null
-  sellShareOfDailyVolume: number
-  salesFeesKnown: boolean
-  unknownProductCount: number
-  rows: ProductionOpportunity[]
-}
-
-export type BlueprintKind = 'bpo' | 'bpc' | 'bpr'
-export type BlueprintScope = 'personal' | 'corporation'
-export type CorporationBlueprintState = 'known' | 'no_director' | 'no_visibility'
-
-export interface BlueprintLibraryEntry {
-  typeId: number
-  name: string
-  kind: BlueprintKind
-  me: number
-  te: number
-  runs: number | null
-  scope: BlueprintScope
-  ownerName: string | null
-  locationId: number
-  divisionNumber: number | null
-  divisionName: string | null
-  count: number
-  usedByRunningJob: boolean
-  productTypeId: number | null
-  productName: string | null
-}
-
-export interface BlueprintLibrary {
-  corporationState: CorporationBlueprintState
-  blueprints: BlueprintLibraryEntry[]
-}
-
-export type StructureAccessState = 'granted' | 'denied' | 'unknown'
-
-export type FactoryStationAccess = {
-  characterId: number
-  characterName: string
-  status: StructureAccessState
-}
-
-export type FactoryStation = {
-  id: string
-  name: string
-  structureType: string
-  securityType: string
-  locationId: number | null
-  solarSystemId: number | null
-  solarSystemName: string | null
-  specialisations: ('manufacturing' | 'reaction')[]
-  manufacturingCostIndex: number | null
-  reactionCostIndex: number | null
-  access: FactoryStationAccess[]
-  linesInUse: number | null
-  projects: { id: string; name: string | null }[]
-}
-
-export type FactoryProjectStockState = 'reserved' | 'consumed' | 'returned'
-
-export type FactoryProjectStockLine = {
-  id: string
-  projectId: string
-  projectName: string | null
-  projectStatus: string
-  typeId: number
-  typeName: string
-  state: FactoryProjectStockState
-  quantity: number
-}
-
-export type PersonalStockContainer = {
-  id: string
-  itemId: number
-  name: string
-  divisionName: string | null
-  stationId: number | null
-  stationName: string | null
-  status: 'known' | 'unknown'
-  unknownReason: string | null
-  itemCount: number | null
-}
 
 type Schemas = components['schemas']
 
@@ -472,3 +169,51 @@ export type StockpilePriceSources = NonNullable<StockpileStatus['priceSources']>
 export type StockpileImportPreview = Schemas['StockpileImportPreview']
 export type StockpileImportPreviewItem = StockpileImportPreview['stages'][StockpileStage][number]
 export type StockpileImportPriceSources = NonNullable<StockpileImportPreview['priceSources']>
+
+export type StructureConfig = Schemas['IndustryStructure']
+export type StructureSearchResult = Schemas['StructureSearch']
+export type RigOptions = Schemas['IndustryStructure.StructureConfigListResource']['rigOptions']
+export type RigOption = RigOptions['manufacturing'][number]
+export type StructureBonusPreview = Schemas['IndustryStructureBonusPreview']
+export type StructureListExport = Schemas['IndustryStructureListExport']
+export type StructureListDocument = Omit<StructureListExport, 'id'>
+export type StructureListEntry = StructureListExport['structures'][number]
+export type StructureImportOutcome = Schemas['IndustryStructureListImport']
+export type StructureImportLine = StructureImportOutcome['entries'][number]
+export type StructureImportStatus = StructureImportLine['status']
+export type CorporationStructure = Schemas['CorporationStructure']
+export type CorporationStructureSharedConfig = NonNullable<CorporationStructure['sharedConfig']>
+export type UserSettings = Schemas['IndustryUserSettings']
+
+export type SlotTrackerData = Schemas['SlotTracker']
+export type SlotTrackerCharacter = SlotTrackerData['characters'][number]
+export type SlotTrackerJob = SlotTrackerCharacter['jobs'][number]
+export type FreeSlotEntry = SlotTrackerCharacter['freeSlots'][number]
+export type SlotActivity = FreeSlotEntry['activityType']
+export type CharacterSlotUsage = SlotTrackerCharacter['slots'][SlotActivity]
+export type SlotUsage = SlotTrackerData['globalKpis'][SlotActivity]
+export type SlotProjectLink = NonNullable<SlotTrackerJob['project']>
+export type TimelineJob = SlotTrackerData['timeline'][number]
+
+export type SellMarketResponse = Schemas['IndustrySellMarket']
+export type SellMarketLine = SellMarketResponse['markets'][number]
+export type SellMarketKey = SellMarketLine['key']
+export type SellMarketImmediateSale = SellMarketResponse['immediateSale']
+
+export type ProductionOpportunitiesResponse = Schemas['IndustryOpportunities']
+export type ProductionOpportunity = ProductionOpportunitiesResponse['rows'][number]
+export type OpportunityMissingSkill = ProductionOpportunity['missingSkills'][number]
+export type OpportunityLimit = NonNullable<ProductionOpportunity['limitedBy']>
+
+export type BlueprintLibrary = Schemas['BlueprintLibrary']
+export type BlueprintLibraryEntry = BlueprintLibrary['blueprints'][number]
+export type BlueprintKind = BlueprintLibraryEntry['kind']
+export type BlueprintScope = BlueprintLibraryEntry['scope']
+export type CorporationBlueprintState = BlueprintLibrary['corporationState']
+
+export type FactoryStation = Schemas['FactoryStation']
+export type FactoryStationAccess = FactoryStation['access'][number]
+export type StructureAccessState = FactoryStationAccess['status']
+export type FactoryProjectStockLine = Schemas['FactoryProjectStock']
+export type FactoryProjectStockState = FactoryProjectStockLine['state']
+export type PersonalStockContainer = Schemas['PersonalStockContainer']

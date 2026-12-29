@@ -26,22 +26,28 @@ use App\State\Provider\Industry\SellMarketProvider;
             ),
         ),
     ],
+    normalizationContext: ['skip_null_values' => false],
     security: "is_granted('ROLE_USER')",
 )]
 class SellMarketResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public int $typeId = 0;
 
+    #[ApiProperty(required: true)]
     public ?string $typeName = null;
 
+    #[ApiProperty(required: true)]
     public int $quantity = 0;
 
+    #[ApiProperty(required: true)]
     public float $sellShareOfDailyVolume = 0.0;
 
     /** @var list<array{key: string, name: string, unitPrice: ?float, coveragePercent: ?float, dailyVolume: ?float, volumeKind: string, feeRate: ?float, netUnitPrice: ?float, daysToSell: ?float}> */
+    #[ApiProperty(required: true, schema: MarketSchema::SELL_MARKETS)]
     public array $markets = [];
 
     /** @var array{averageUnitPrice: ?float, coveragePercent: ?float, netUnitPrice: ?float}|null */
+    #[ApiProperty(required: true, schema: MarketSchema::IMMEDIATE_SALE)]
     public ?array $immediateSale = null;
 }
