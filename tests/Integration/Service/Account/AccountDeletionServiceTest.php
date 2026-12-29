@@ -39,6 +39,7 @@ use App\Entity\Notification;
 use App\Entity\PlanetaryColony;
 use App\Entity\PlanetaryColonyLayout;
 use App\Entity\PlanetaryPlanTemplate;
+use App\Entity\ProjectSaleSettings;
 use App\Entity\PushSubscription;
 use App\Entity\PveIncome;
 use App\Entity\SharedShoppingList;
@@ -431,7 +432,7 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
     {
         $kaelen = $this->createAccount('Kaelen Voss', 'refresh-token-kaelen-main');
         $brann = $this->createAccount('Brann Holt', 'refresh-token-brann-main');
-        $project = $this->createProject($brann, 'Sabre doctrine')->setBrokerFeePercent(0.0)->setSalesTaxPercent(0.0);
+        $project = $this->createProject($brann, 'Sabre doctrine')->changeSaleSettings(ProjectSaleSettings::unset()->withFees(0.0, 0.0));
         $brannMember = $this->addMember($project, $brann, ParticipantRole::Owner, ParticipantStatus::Accepted, '2025-12-01 09:00:00');
         $kaelenMember = $this->addMember($project, $kaelen, ParticipantRole::Member, ParticipantStatus::Accepted, '2026-01-02 09:00:00');
         $this->addContribution($project, $kaelenMember, 1_000_000.0, ContributionStatus::Approved, ContributionType::Material, 250_000);

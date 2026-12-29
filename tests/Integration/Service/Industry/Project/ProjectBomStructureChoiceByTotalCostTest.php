@@ -10,6 +10,7 @@ use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryRigCategory;
 use App\Entity\IndustryStructureConfig;
 use App\Entity\IndustryUserSettings;
+use App\Entity\ProjectProductionSettings;
 use App\Entity\Sde\IndustryActivity;
 use App\Entity\Sde\IndustryActivityMaterial;
 use App\Entity\Sde\IndustryActivityProduct;
@@ -156,8 +157,9 @@ final class ProjectBomStructureChoiceByTotalCostTest extends IntegrationTestCase
     {
         return (new IndustryProject())
             ->setOwner($this->pilot)
-            ->setAcceptsOutsideFavoriteSystem($acceptsOutsideFavoriteSystem)
-            ->setMinimumOutsideSaving($minimumOutsideSaving)
+            ->changeProductionSettings(ProjectProductionSettings::defaults()
+                ->withAcceptsOutsideFavoriteSystem($acceptsOutsideFavoriteSystem)
+                ->withMinimumOutsideSaving($minimumOutsideSaving))
             ->addItem((new IndustryProjectProduct())
                 ->setTypeId(self::FRIGATE_TYPE_ID)
                 ->setTypeName('Test Frigate')

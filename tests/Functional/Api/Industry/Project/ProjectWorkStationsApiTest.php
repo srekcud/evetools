@@ -277,7 +277,7 @@ final class ProjectWorkStationsApiTest extends WebTestCase
     {
         $workshopId = $this->workshop->getId()->toRfc4122();
         $annexId = $this->annex->getId()->toRfc4122();
-        $this->ishtarBatch->setWorkStations(['final_products' => ['structureId' => $workshopId, 'recommendedStructureId' => $annexId]]);
+        $this->ishtarBatch->changeProductionSettings($this->ishtarBatch->getProductionSettings()->withWorkStations(['final_products' => ['structureId' => $workshopId, 'recommendedStructureId' => $annexId]]));
         $this->em->flush();
 
         $this->client->loginUser($this->member, 'api');
@@ -293,7 +293,7 @@ final class ProjectWorkStationsApiTest extends WebTestCase
     public function testStoredStructureThatNoLongerExistsIsStaleNotChosenAndThePlanStaysAutomatic(): void
     {
         $deletedId = Uuid::v7()->toRfc4122();
-        $this->ishtarBatch->setWorkStations(['final_products' => ['structureId' => $deletedId, 'recommendedStructureId' => $this->annex->getId()->toRfc4122()]]);
+        $this->ishtarBatch->changeProductionSettings($this->ishtarBatch->getProductionSettings()->withWorkStations(['final_products' => ['structureId' => $deletedId, 'recommendedStructureId' => $this->annex->getId()->toRfc4122()]]));
         $this->em->flush();
 
         $this->client->loginUser($this->member, 'api');

@@ -8,6 +8,7 @@ use App\Entity\Character;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectTemplate;
+use App\Entity\ProjectProductionSettings;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use Doctrine\ORM\EntityManagerInterface;
@@ -51,10 +52,11 @@ final class ProjectTemplateApiTest extends WebTestCase
             ->setOwner($this->alice)
             ->setName('Hammerhead batch')
             ->setStatus(ProjectStatus::InProgress)
-            ->setBlacklistGroupIds([18])
-            ->setBlacklistTypeIds([34])
-            ->setAcceptsOutsideFavoriteSystem(true)
-            ->setMinimumOutsideSaving(5_000_000.0);
+            ->changeProductionSettings(ProjectProductionSettings::defaults()
+                ->withBlacklistGroupIds([18])
+                ->withBlacklistTypeIds([34])
+                ->withAcceptsOutsideFavoriteSystem(true)
+                ->withMinimumOutsideSaving(5_000_000.0));
         $this->hammerheadBatch->enrolOwner();
         $this->hammerheadBatch->addItem($this->product(self::HAMMERHEAD_II_TYPE_ID, 'Hammerhead II', 10, 20, 50, 0));
         $this->hammerheadBatch->addItem($this->product(self::WARRIOR_II_TYPE_ID, 'Warrior II', 5, 10, 20, 1));

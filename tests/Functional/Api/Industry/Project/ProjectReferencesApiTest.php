@@ -11,6 +11,7 @@ use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectSaleSettings;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -152,8 +153,7 @@ final class ProjectReferencesApiTest extends WebTestCase
             ->setOwner($owner)
             ->setName('Ishtar batch')
             ->setStatus(ProjectStatus::Completed)
-            ->setBrokerFeePercent(3.0)
-            ->setSalesTaxPercent(4.0)
+            ->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 4.0))
             ->setCompletedAt(new \DateTimeImmutable($completedAgo));
         $member = (new IndustryProjectParticipant())
             ->setUser($owner)

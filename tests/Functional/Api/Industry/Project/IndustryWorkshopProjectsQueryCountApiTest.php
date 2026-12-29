@@ -73,7 +73,7 @@ final class IndustryWorkshopProjectsQueryCountApiTest extends WebTestCase
         for ($added = 0; $added < $count; ++$added) {
             $index = $this->extraProjects++;
             $project = $this->persistProject('Solo '.$index);
-            $project->setBrokerFeePercent(0.0)->setSalesTaxPercent(0.0);
+            $project->changeSaleSettings($project->getSaleSettings()->withFees(0.0, 0.0));
             $membership = $this->addMembership($project, $this->owner, ParticipantRole::Owner, ParticipantStatus::Accepted);
             $materialLine = $this->addMaterialLine($project, self::TRITANIUM_TYPE_ID, 'Tritanium', 1_000, 4.0);
             $this->addContribution($membership, $materialLine, ContributionType::Material, 1_000, 1_000_000.0, ContributionStatus::Approved);

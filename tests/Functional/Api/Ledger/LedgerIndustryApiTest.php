@@ -11,6 +11,7 @@ use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectSaleSettings;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -168,8 +169,7 @@ final class LedgerIndustryApiTest extends WebTestCase
             ->setOwner($owner)
             ->setName($productName . ' batch')
             ->setStatus(ProjectStatus::Completed)
-            ->setBrokerFeePercent($brokerFeePercent)
-            ->setSalesTaxPercent(4.0)
+            ->changeSaleSettings(ProjectSaleSettings::unset()->withFees($brokerFeePercent, 4.0))
             ->setCompletedAt(new \DateTimeImmutable('-5 days'));
         $member = (new IndustryProjectParticipant())
             ->setUser($owner)

@@ -11,6 +11,7 @@ use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectSaleSettings;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -72,7 +73,7 @@ final class ProjectDistributionProviderTest extends IntegrationTestCase
     public function testMemberWithoutMainCharacterIsPaidUnderAnUnknownName(): void
     {
         $owner = $this->createUserWithMainCharacter('Aria Solberg');
-        $project = (new IndustryProject())->setOwner($owner)->setName('Sabre doctrine')->setBrokerFeePercent(0.0)->setSalesTaxPercent(0.0);
+        $project = (new IndustryProject())->setOwner($owner)->setName('Sabre doctrine')->changeSaleSettings(ProjectSaleSettings::unset()->withFees(0.0, 0.0));
         $this->em->persist($project);
         $ownerMember = $this->addMember($project, $owner, ParticipantRole::Owner);
         $memberWithoutMainCharacter = $this->addMember($project, $this->createUser(), ParticipantRole::Member);
@@ -107,7 +108,7 @@ final class ProjectDistributionProviderTest extends IntegrationTestCase
     public function testSaleWhoseOnlyApprovedContributionIsAFreeLineRentalIsUndistributable(): void
     {
         $owner = $this->createUserWithMainCharacter('Aria Solberg');
-        $project = (new IndustryProject())->setOwner($owner)->setName('Sabre doctrine')->setBrokerFeePercent(3.6)->setSalesTaxPercent(3.6);
+        $project = (new IndustryProject())->setOwner($owner)->setName('Sabre doctrine')->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.6, 3.6));
         $this->em->persist($project);
         $ownerMember = $this->addMember($project, $owner, ParticipantRole::Owner);
         $project->addContribution(

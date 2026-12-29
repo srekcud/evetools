@@ -32,7 +32,7 @@ final class ProjectSellForecastApiTest extends WebTestCase
         $this->setUpIshtarGroupProject();
         $this->recordEsiRequestsInsteadOfSendingThem();
 
-        $this->ishtarBatch->setSellStructure(self::SELL_STRUCTURE_ID, self::SELL_STRUCTURE_NAME);
+        $this->ishtarBatch->changeSaleSettings($this->ishtarBatch->getSaleSettings()->sellingAt(self::SELL_STRUCTURE_ID, self::SELL_STRUCTURE_NAME));
         $this->addJobLine($this->ishtarBatch, self::HECATE_TYPE_ID, 'Hecate', 'final', self::HECATE_UNSOLD_QUANTITY, self::HECATE_UNSOLD_QUANTITY, 10, 20, null);
         $this->addJobLine($this->ishtarBatch, self::SABRE_TYPE_ID, 'Sabre', 'final', self::SABRE_UNSOLD_QUANTITY, self::SABRE_UNSOLD_QUANTITY, 10, 20, null);
         $this->em->flush();
@@ -156,7 +156,7 @@ final class ProjectSellForecastApiTest extends WebTestCase
     public function testProjectWithoutSellStructureIsForecastOnJitaOnly(): void
     {
         $this->ownerHasSyncedSalesFeeSkills();
-        $this->ishtarBatch->setSellStructure(null, null);
+        $this->ishtarBatch->changeSaleSettings($this->ishtarBatch->getSaleSettings()->sellingNowhere());
         $this->em->flush();
 
         $this->client->loginUser($this->owner, 'api');

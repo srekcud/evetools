@@ -64,7 +64,7 @@ final class IndustryWorkshopProjectsApiTest extends WebTestCase
         $this->addJobLine($this->soloAwaitingBatch, self::HECATE_TYPE_ID, 'Hecate', 'final', 1, 1, 10, 20, null);
 
         $this->soloSoldBatch = $this->persistProject('Solo sold batch');
-        $this->soloSoldBatch->setBrokerFeePercent(3.0)->setSalesTaxPercent(4.5);
+        $this->soloSoldBatch->changeSaleSettings($this->soloSoldBatch->getSaleSettings()->withFees(3.0, 4.5));
         $soloMembership = $this->addMembership($this->soloSoldBatch, $this->owner, ParticipantRole::Owner, ParticipantStatus::Accepted);
         $soloMaterialLine = $this->addMaterialLine($this->soloSoldBatch, self::NOCXIUM_TYPE_ID, 'Nocxium', 2_000, 6_270.0);
         $this->addJobLine($this->soloSoldBatch, self::HECATE_TYPE_ID, 'Hecate', 'final', 1, self::SOLO_FINAL_QUANTITY, 10, 20, null);

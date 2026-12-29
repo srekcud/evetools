@@ -97,7 +97,7 @@ final class ProjectLifecycleApiTest extends WebTestCase
     public function testOwnerCannotChangeTheBlacklistOfAProjectThatIsNotADraft(): void
     {
         $this->hecateBatch->setStatus(ProjectStatus::Published);
-        $this->hecateBatch->setBlacklistGroupIds([334]);
+        $this->hecateBatch->changeProductionSettings($this->hecateBatch->getProductionSettings()->withBlacklistGroupIds([334]));
         $this->em->flush();
 
         $this->actAs($this->owner);
