@@ -34,7 +34,7 @@ class PurgeInactiveAccountsCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $dryRun = (bool) $input->getOption(self::DRY_RUN_OPTION);
+        $dryRun = $input->getOption(self::DRY_RUN_OPTION) === true;
 
         $report = $this->inactiveAccountPurger->purge($dryRun);
 

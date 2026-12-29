@@ -13,6 +13,7 @@ use App\Service\Admin\SyncTracker;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 #[CoversClass(PurgeInactiveAccountsHandler::class)]
@@ -47,8 +48,10 @@ final class PurgeInactiveAccountsHandlerTest extends TestCase
     {
         $purger = $this->createStub(InactiveAccountPurger::class);
         $purger->method('purge')->willThrowException(new \RuntimeException('database down'));
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('error')->with('Inactive account purge failed', ['error' => 'database down']);
 
-        $this->invoke($purger);
+        $this->invoke($purger, $logger);
 
         self::assertSame(
             [['start', self::SYNC_KEY], ['fail', self::SYNC_KEY, 'database down']],
@@ -56,7 +59,7 @@ final class PurgeInactiveAccountsHandlerTest extends TestCase
         );
     }
 
-    private function invoke(InactiveAccountPurger $purger): void
+    private function invoke(InactiveAccountPurger $purger, ?LoggerInterface $logger = null): void
     {
         $tracker = $this->createStub(SyncTracker::class);
         $tracker->method('start')->willReturnCallback(function (string $type): void {
@@ -69,6 +72,6 @@ final class PurgeInactiveAccountsHandlerTest extends TestCase
             $this->trackerCalls[] = ['fail', $type, $message];
         });
 
-        (new PurgeInactiveAccountsHandler($purger, new NullLogger(), $tracker))(new PurgeInactiveAccounts());
+        (new PurgeInactiveAccountsHandler($purger, $logger ?? new NullLogger(), $tracker))(new PurgeInactiveAccounts());
     }
 }

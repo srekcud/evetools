@@ -143,6 +143,23 @@ final class InactiveAccountPurgerTest extends TestCase
         $this->purger()->purge(false);
     }
 
+    public function testTheRunIsLoggedWithItsCounts(): void
+    {
+        $this->inactiveAccounts(self::FIRST_USER_ID, self::SECOND_USER_ID);
+        $this->corporationDataPurger->method('purge')->willReturn(['App\Entity\CachedAsset' => 4, 'App\Entity\MoonTaxStatement' => 1]);
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('info')->with('Inactive account purge completed', [
+            'dryRun' => true,
+            'inactiveAccounts' => 2,
+            'deletedAccounts' => 0,
+            'failedAccounts' => 0,
+            'corporationRows' => 5,
+        ]);
+        $this->logger = $logger;
+
+        $this->purger()->purge(true);
+    }
+
     public function testAnAccountThatLoggedInAgainAfterTheListWasBuiltIsNotDeleted(): void
     {
         $this->inactiveAccounts(self::FIRST_USER_ID, self::SECOND_USER_ID);
