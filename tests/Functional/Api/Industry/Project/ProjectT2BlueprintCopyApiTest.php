@@ -288,7 +288,7 @@ final class ProjectT2BlueprintCopyApiTest extends WebTestCase
     #[Group('issue-806')]
     public function testAcceptedMemberWhoDoesNotOwnTheGroupProjectReadsTheBlueprintCopiesToProvide(): void
     {
-        $this->ishtarBatch->setExcludesInvention(true);
+        $this->ishtarBatch->changeProductionSettings($this->ishtarBatch->getProductionSettings()->withExcludesInvention(true));
         $this->em->flush();
 
         $this->actAs($this->member);
@@ -301,7 +301,7 @@ final class ProjectT2BlueprintCopyApiTest extends WebTestCase
     #[Group('issue-806')]
     public function testPilotOutsideTheGroupProjectIsRefusedTheBlueprintCopiesToProvide(): void
     {
-        $this->ishtarBatch->setExcludesInvention(true);
+        $this->ishtarBatch->changeProductionSettings($this->ishtarBatch->getProductionSettings()->withExcludesInvention(true));
         $this->em->flush();
 
         $this->actAs($this->outsider);
@@ -313,7 +313,7 @@ final class ProjectT2BlueprintCopyApiTest extends WebTestCase
     #[Group('issue-806')]
     public function testProjectExcludingTheInventionHasAnInventionExcludedProposalAndRefusesTheDeclarationOfBlueprintCopies(): void
     {
-        $this->soloIshtar->setExcludesInvention(true);
+        $this->soloIshtar->changeProductionSettings($this->soloIshtar->getProductionSettings()->withExcludesInvention(true));
         $this->em->flush();
 
         $this->actAs($this->owner);

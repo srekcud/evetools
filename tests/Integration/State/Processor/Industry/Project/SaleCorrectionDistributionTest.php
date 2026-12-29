@@ -13,6 +13,7 @@ use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectSaleSettings;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -112,8 +113,7 @@ final class SaleCorrectionDistributionTest extends IntegrationTestCase
             ->setOwner($owner)
             ->setName('Sabre doctrine')
             ->setStatus(ProjectStatus::Selling)
-            ->setBrokerFeePercent(self::BROKER_FEE_PERCENT)
-            ->setSalesTaxPercent(self::SALES_TAX_PERCENT);
+            ->changeSaleSettings(ProjectSaleSettings::unset()->withFees(self::BROKER_FEE_PERCENT, self::SALES_TAX_PERCENT));
         $this->em->persist($project);
         $this->addMember($project, $owner, ParticipantRole::Owner);
         $memberA = $this->addMember($project, $this->createUserWithMainCharacter('Brann Holt'), ParticipantRole::Admin);

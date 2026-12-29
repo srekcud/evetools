@@ -176,7 +176,7 @@ final class ProjectSourcingDecisionsApiTest extends WebTestCase
 
     public function testWithoutParameterTheTypesBlacklistedByTheProjectCountAsBought(): void
     {
-        $this->ishtarBatch->setBlacklistTypeIds([self::RAM_STARSHIP_TECH_TYPE_ID]);
+        $this->ishtarBatch->changeProductionSettings($this->ishtarBatch->getProductionSettings()->withBlacklistTypeIds([self::RAM_STARSHIP_TECH_TYPE_ID]));
         $this->em->flush();
 
         $this->actAs($this->owner);

@@ -47,10 +47,10 @@ trait SeedsHaulBetweenTwoStations
         $this->seedRamRecipeConsumingTritanium();
         $stationA = $this->persistStructure('Structure A', self::STATION_A_LOCATION_ID, self::PERIMETER_SYSTEM_ID);
         $stationB = $this->persistStructure('Structure B', self::STATION_B_LOCATION_ID, self::AMARR_SYSTEM_ID);
-        $this->ishtarBatch->setWorkStations([
+        $this->ishtarBatch->changeProductionSettings($this->ishtarBatch->getProductionSettings()->withWorkStations([
             'final_products' => ['structureId' => $stationB->getId()->toRfc4122(), 'recommendedStructureId' => null],
             'components' => ['structureId' => $stationA->getId()->toRfc4122(), 'recommendedStructureId' => null],
-        ]);
+        ]));
         $this->buildRamAsTheProductOfTheProject($stationB);
         $this->persistAccessOfMember(self::STATION_A_LOCATION_ID);
         $this->persistAccessOfMember(self::STATION_B_LOCATION_ID);

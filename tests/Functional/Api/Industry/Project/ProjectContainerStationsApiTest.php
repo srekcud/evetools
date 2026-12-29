@@ -38,10 +38,10 @@ final class ProjectContainerStationsApiTest extends WebTestCase
         $this->alpha = $this->persistStructure('Alpha', self::ALPHA_LOCATION_ID, self::ALPHA_SOLAR_SYSTEM_ID);
         $this->beta = $this->persistStructure('Beta', self::BETA_LOCATION_ID, self::BETA_SOLAR_SYSTEM_ID);
         $this->persistStructure('Gamma', self::GAMMA_LOCATION_ID, self::GAMMA_SOLAR_SYSTEM_ID);
-        $this->ishtarBatch->setWorkStations([
+        $this->ishtarBatch->changeProductionSettings($this->ishtarBatch->getProductionSettings()->withWorkStations([
             'final_products' => ['structureId' => $this->alpha->getId()->toRfc4122(), 'recommendedStructureId' => null],
             'components' => ['structureId' => $this->beta->getId()->toRfc4122(), 'recommendedStructureId' => null],
-        ]);
+        ]));
         $this->em->flush();
     }
 
@@ -82,7 +82,7 @@ final class ProjectContainerStationsApiTest extends WebTestCase
 
     public function testProjectWithoutAnyPlanStructureListsNoStation(): void
     {
-        $this->ishtarBatch->setWorkStations([]);
+        $this->ishtarBatch->changeProductionSettings($this->ishtarBatch->getProductionSettings()->withWorkStations([]));
         $this->em->flush();
 
         $this->actAs($this->owner);

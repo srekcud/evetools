@@ -32,9 +32,9 @@ final class PersonalStockContainerPlacementApiTest extends WebTestCase
             ->setSolarSystemId(self::ALPHA_SOLAR_SYSTEM_ID)
             ->setRigs([]);
         $this->em->persist($this->alpha);
-        $this->ishtarBatch->setWorkStations([
+        $this->ishtarBatch->changeProductionSettings($this->ishtarBatch->getProductionSettings()->withWorkStations([
             'final_products' => ['structureId' => $this->alpha->getId()->toRfc4122(), 'recommendedStructureId' => null],
-        ]);
+        ]));
         $this->em->flush();
     }
 

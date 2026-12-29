@@ -54,7 +54,7 @@ final class ProjectProducerCharactersApiTest extends WebTestCase
 
     public function testPatchWithoutTheSelectionKeepsTheChosenCharacters(): void
     {
-        $this->hecateBatch->setProducerCharacterIds([$this->secondOwnerCharacter->getEveCharacterId()]);
+        $this->hecateBatch->changeProductionSettings($this->hecateBatch->getProductionSettings()->withProducerCharacterIds([$this->secondOwnerCharacter->getEveCharacterId()]));
         $this->em->flush();
 
         $this->actAs($this->owner);

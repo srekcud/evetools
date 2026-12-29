@@ -193,7 +193,7 @@ final class ProjectSettlementApiTest extends WebTestCase
 
     public function testUnknownFeesLeaveTheTransfersUnknownNeverZero(): void
     {
-        $this->ishtarBatch->setBrokerFeePercent(null);
+        $this->ishtarBatch->changeSaleSettings($this->ishtarBatch->getSaleSettings()->withFees(null, $this->ishtarBatch->getSalesTaxPercent()));
         $this->em->flush();
         $this->em->clear();
 
@@ -234,7 +234,7 @@ final class ProjectSettlementApiTest extends WebTestCase
 
     public function testUnknownFeesDoNotHoldBackTheTransfersOfAProjectSoldByContractOnly(): void
     {
-        $this->ishtarBatch->setBrokerFeePercent(null);
+        $this->ishtarBatch->changeSaleSettings($this->ishtarBatch->getSaleSettings()->withFees(null, $this->ishtarBatch->getSalesTaxPercent()));
         $this->ishtarSale->setChannel(SaleChannel::Contract);
         $this->em->flush();
         $this->em->clear();

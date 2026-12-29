@@ -104,10 +104,10 @@ final class ProjectPlanReadsHaulApiTest extends WebTestCase
     private function keepOnlyTheFirstStation(): void
     {
         $structureId = $this->ishtarBatch->getWorkStations()['components']['structureId'];
-        $this->ishtarBatch->setWorkStations([
+        $this->ishtarBatch->changeProductionSettings($this->ishtarBatch->getProductionSettings()->withWorkStations([
             'final_products' => ['structureId' => $structureId, 'recommendedStructureId' => null],
             'components' => ['structureId' => $structureId, 'recommendedStructureId' => null],
-        ]);
+        ]));
         $this->ramJobLine->setPlannedStructureId($structureId);
         $this->em->createQuery('DELETE FROM App\Entity\IndustryProjectStationTransfer t')->execute();
         $this->em->flush();

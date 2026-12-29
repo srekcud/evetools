@@ -13,6 +13,7 @@ use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectSaleSettings;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -262,8 +263,7 @@ final class CompletedProjectFiguresLoaderIntegrationTest extends IntegrationTest
             ->setOwner($owner)
             ->setName($productName . ' batch')
             ->setStatus($status)
-            ->setBrokerFeePercent($brokerFeePercent)
-            ->setSalesTaxPercent(self::SALES_TAX_PERCENT)
+            ->changeSaleSettings(ProjectSaleSettings::unset()->withFees($brokerFeePercent, self::SALES_TAX_PERCENT))
             ->setCompletedAt($completedAt === null ? null : new \DateTimeImmutable($completedAt));
         $this->em->persist($project);
         $this->product($project, $productName, $productTypeId);
