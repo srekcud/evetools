@@ -6,7 +6,7 @@ namespace App\Tests\Unit\MessageHandler;
 
 use App\Message\PurgeInactiveAccounts;
 use App\MessageHandler\PurgeInactiveAccountsHandler;
-use App\Service\Account\InactiveAccount;
+use App\Dto\Account\InactiveAccount;
 use App\Service\Account\InactiveAccountPurgeReport;
 use App\Service\Account\InactiveAccountPurger;
 use App\Service\Admin\SyncTracker;

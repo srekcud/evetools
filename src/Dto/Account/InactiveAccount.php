@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Service\Account;
+namespace App\Dto\Account;
 
 final readonly class InactiveAccount
 {

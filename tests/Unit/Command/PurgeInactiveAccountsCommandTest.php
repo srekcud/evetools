@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Command;
 
 use App\Command\PurgeInactiveAccountsCommand;
-use App\Service\Account\InactiveAccount;
+use App\Dto\Account\InactiveAccount;
 use App\Service\Account\InactiveAccountPurgeReport;
 use App\Service\Account\InactiveAccountPurger;
 use PHPUnit\Framework\Attributes\CoversClass;
