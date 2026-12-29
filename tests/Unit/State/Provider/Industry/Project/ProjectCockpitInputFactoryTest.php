@@ -491,6 +491,18 @@ final class ProjectCockpitInputFactoryTest extends TestCase
         self::assertSame(0, $input->purchasesToDeliverUnknownCount);
     }
 
+    #[Group('issue-1962')]
+    public function testLinesWithOnlyAnEmptyPurchaseAreNotCountedAsUnknown(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Sabre batch', ProjectStatus::InProgress, $owner);
+        $this->purchaseOn($this->materialOf($project, self::TRITANIUM_TYPE_ID, 'Tritanium', 1_000, 0), 0);
+
+        $input = (new ProjectCockpitInputFactory())->create($project, $owner);
+
+        self::assertSame(0, $input->purchasesToDeliverUnknownCount);
+    }
+
     #[Group('issue-1210')]
     public function testInputCarriesThePersonalUseOfTheProject(): void
     {
