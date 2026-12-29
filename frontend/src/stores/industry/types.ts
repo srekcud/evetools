@@ -4,54 +4,9 @@ import type { components } from '@/types/api.generated'
  * Shared type definitions for the industry module.
  */
 
-export interface SearchResult {
-  typeId: number
-  typeName: string
-  isT2: boolean
-}
-
-export interface BlacklistCategory {
-  key: string
-  label: string
-  groupIds: number[]
-  blacklisted: boolean
-  partiallyBlacklisted: boolean
-}
-
-export interface BlacklistItem {
-  typeId: number
-  typeName: string
-}
-
-export interface BlacklistConfig {
-  categories: BlacklistCategory[]
-  groupIds: number[]
-  items: BlacklistItem[]
-  excludeInvention: boolean
-}
-
 export const STRUCTURE_LIST_FORMAT = 'evetools.industry-structures'
 
 export const STRUCTURE_LIST_VERSION = 1
-
-export interface CharacterSkill {
-  characterId: number
-  characterName: string
-  industry: number
-  advancedIndustry: number
-  reactions: number
-  source: 'esi' | 'manual'
-  lastSyncAt: string | null
-}
-
-export type CharacterSyncFailureReason = 'missing_token' | 'missing_scope' | 'authentication_required' | 'esi_rate_limited' | 'esi_unavailable' | 'esi_error' | 'sync_failed' | 'no_director'
-
-export interface CharacterSyncFailure {
-  characterName: string
-  reason: CharacterSyncFailureReason
-  statusCode: number | null
-  corporationId?: number
-}
 
 // Profit Margin types
 
@@ -63,17 +18,6 @@ export type ProductionCostUnknownReason = InventionUnknownReason | 'missing_mate
 
 // Batch Scan types
 
-export type BpcPrice = {
-  blueprintTypeId: number
-  pricePerRun: number
-  updatedAt: string
-}
-
-export type ScannerFavorite = {
-  typeId: number
-  createdAt: string
-}
-
 // Buy vs Build types
 export type JobInstallCostUnknownReason = 'missing_cost_index' | 'missing_adjusted_price' | 'missing_facility_tax'
 
@@ -82,19 +26,6 @@ export type JobInstallCostUnknownReason = 'missing_cost_index' | 'missing_adjust
 export type PivotUnknownReason = 'missing_material_price' | 'missing_daily_volume' | InventionUnknownReason | JobInstallCostUnknownReason
 
 // Stockpile types
-export type StockpileStage = 'raw_material' | 'intermediate' | 'component' | 'final_product'
-
-export type StockpileTarget = {
-  id: string
-  typeId: number
-  typeName: string
-  targetQuantity: number
-  stage: StockpileStage
-  sourceProductTypeId: number | null
-  createdAt: string
-  updatedAt: string | null
-}
-
 export type AppraisalPriceSources = {
   sell: PriceSource | null
   buy: PriceSource | null
@@ -123,6 +54,24 @@ export type OpportunityMarket = 'all' | 'jita' | 'capital'
 export type OpportunitySort = 'week' | 'hour'
 
 type Schemas = components['schemas']
+
+export type SearchResult = Schemas['ProductSearch']
+export type ManufacturableProduct = Schemas['ManufacturableType']
+
+export type BlacklistConfig = Schemas['IndustryBlacklist']
+export type BlacklistCategory = BlacklistConfig['categories'][number]
+export type BlacklistItem = BlacklistConfig['items'][number]
+
+export type CharacterSkill = Schemas['IndustryCharacterSkill']
+export type CharacterSkillSync = Schemas['IndustryCharacterSkill.CharacterSkillCollectionResource']
+export type CharacterSyncFailure = CharacterSkillSync['failedCharacters'][number]
+export type CharacterSyncFailureReason = CharacterSyncFailure['reason']
+
+export type BpcPrice = Schemas['BpcPrice']
+export type ScannerFavorite = Schemas['ScannerFavorite']
+
+export type StockpileTarget = Schemas['StockpileTarget']
+export type StockpileStage = StockpileTarget['stage']
 
 export type ProfitMarginResult = Schemas['IndustryProfitMargin']
 export type MissingData = ProfitMarginResult['missingData'][number]

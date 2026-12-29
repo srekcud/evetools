@@ -12,6 +12,7 @@ const BLACKLIST_PATH = '/industry/blacklist'
 const CAPITAL_COMPONENTS_GROUP_ID = 873
 
 const KEEPING_INVENTION: BlacklistConfig = {
+  id: 'blacklist',
   categories: [
     { key: 'capital_components', label: 'Capital components', groupIds: [CAPITAL_COMPONENTS_GROUP_ID], blacklisted: true, partiallyBlacklisted: false },
   ],

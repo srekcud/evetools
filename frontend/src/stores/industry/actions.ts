@@ -4,34 +4,17 @@ import { useKeptAnswer } from '@/composables/useKeptAnswer'
 import { INDUSTRY_ACTIONS_ENDPOINT } from '@/services/keptEndpoints'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import { useSyncStore } from '@/stores/sync'
-import type { GroupProjectStatus, ProjectNextActionCode, ProjectNextActionTab, ProjectSellOrder } from '@/stores/group-industry/types'
+import type { components } from '@/types/api.generated'
 
-export type IndustryActionSeverity = 'warning' | 'info' | 'unknown'
+export type IndustryAction = components['schemas']['IndustryAction']
+
+export type IndustryActionSeverity = IndustryAction['severity']
 
 export const PRICE_ALERT_ACTION_CODE = 'price_below_break_even'
 
 export const UNDERCUT_ORDER_ACTION_CODE = 'undercut_sell_order'
 
-export type IndustryActionCode = ProjectNextActionCode | typeof PRICE_ALERT_ACTION_CODE | typeof UNDERCUT_ORDER_ACTION_CODE
-
-export type IndustryAction = {
-  projectId: string
-  projectName: string | null
-  code: IndustryActionCode
-  blocked: boolean
-  tab: ProjectNextActionTab | null
-  targetStatus: GroupProjectStatus | null
-  bomLineId: string | null
-  typeId: number | null
-  typeName: string | null
-  quantity: number | null
-  endsAt: string | null
-  severity: IndustryActionSeverity
-  impactIsk: number | null
-  jitaUnitPrice: number | null
-  breakEvenPerUnit: number | null
-  undercutOrder: ProjectSellOrder | null
-}
+export type IndustryActionCode = IndustryAction['code']
 
 export const useIndustryActionsStore = defineStore('industry-actions', () => {
   const syncStore = useSyncStore()

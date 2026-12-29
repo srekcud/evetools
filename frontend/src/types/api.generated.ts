@@ -8335,15 +8335,15 @@ export type components = {
         };
         /** @description Manual BPC prices for faction/non-inventable blueprints */
         BpcPrice: {
-            blueprintTypeId?: number;
-            pricePerRun?: number;
-            updatedAt?: string;
+            blueprintTypeId: number;
+            pricePerRun: number;
+            updatedAt: string;
         };
         /** @description Manual BPC prices for faction/non-inventable blueprints */
         "BpcPrice.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            blueprintTypeId?: number;
-            pricePerRun?: number;
-            updatedAt?: string;
+            blueprintTypeId: number;
+            pricePerRun: number;
+            updatedAt: string;
         };
         /** @description Manual BPC prices for faction/non-inventable blueprints */
         "BpcPrice.UpsertBpcPriceInput": {
@@ -9666,44 +9666,82 @@ export type components = {
         };
         /** @description Next action of each industry project of the connected pilot */
         IndustryAction: {
-            blocked?: boolean;
-            bomLineId?: string | null;
-            breakEvenPerUnit?: number | null;
-            code?: string;
-            endsAt?: string | null;
-            impactIsk?: number | null;
-            jitaUnitPrice?: number | null;
-            projectId?: string;
-            projectName?: string | null;
-            quantity?: number | null;
-            severity?: string;
-            tab?: string | null;
-            targetStatus?: string | null;
-            typeId?: number | null;
-            typeName?: string | null;
-            undercutOrder?: {
-                [key: string]: unknown;
+            blocked: boolean;
+            bomLineId: string | null;
+            breakEvenPerUnit: number | null;
+            /** @enum {string} */
+            code: "project_completed" | "settle_transfers" | "copy_recap" | "review_join_requests" | "review_contributions" | "start_project" | "source_material" | "deliver_purchases" | "launch_job" | "await_jobs" | "start_selling" | "record_sale" | "complete_project" | "nothing_to_do" | "price_below_break_even" | "undercut_sell_order";
+            endsAt: string | null;
+            impactIsk: number | null;
+            jitaUnitPrice: number | null;
+            projectId: string;
+            projectName: string | null;
+            quantity: number | null;
+            /** @enum {string} */
+            severity: "warning" | "info" | "unknown";
+            /** @enum {string|null} */
+            tab: "materials" | "contributions" | "sales" | "finances" | "members" | null;
+            /** @enum {string|null} */
+            targetStatus: "draft" | "published" | "in_progress" | "selling" | "completed" | null;
+            typeId: number | null;
+            typeName: string | null;
+            undercutOrder: {
+                bestPrice: number | null;
+                characterName: string;
+                locationId: number;
+                marketName: string | null;
+                orderId: number;
+                price: number;
+                rank: number | null;
+                /** @enum {string} */
+                state: "first" | "undercut" | "unknown";
+                suggestedPrice: number | null;
+                typeId: number;
+                typeName: string;
+                undercutSince: string | null;
+                /** @enum {string|null} */
+                unknownReason: "market_not_followed" | "no_market_data" | null;
+                volumeRemain: number;
             } | null;
         };
         /** @description Next action of each industry project of the connected pilot */
         "IndustryAction.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            blocked?: boolean;
-            bomLineId?: string | null;
-            breakEvenPerUnit?: number | null;
-            code?: string;
-            endsAt?: string | null;
-            impactIsk?: number | null;
-            jitaUnitPrice?: number | null;
-            projectId?: string;
-            projectName?: string | null;
-            quantity?: number | null;
-            severity?: string;
-            tab?: string | null;
-            targetStatus?: string | null;
-            typeId?: number | null;
-            typeName?: string | null;
-            undercutOrder?: {
-                [key: string]: unknown;
+            blocked: boolean;
+            bomLineId: string | null;
+            breakEvenPerUnit: number | null;
+            /** @enum {string} */
+            code: "project_completed" | "settle_transfers" | "copy_recap" | "review_join_requests" | "review_contributions" | "start_project" | "source_material" | "deliver_purchases" | "launch_job" | "await_jobs" | "start_selling" | "record_sale" | "complete_project" | "nothing_to_do" | "price_below_break_even" | "undercut_sell_order";
+            endsAt: string | null;
+            impactIsk: number | null;
+            jitaUnitPrice: number | null;
+            projectId: string;
+            projectName: string | null;
+            quantity: number | null;
+            /** @enum {string} */
+            severity: "warning" | "info" | "unknown";
+            /** @enum {string|null} */
+            tab: "materials" | "contributions" | "sales" | "finances" | "members" | null;
+            /** @enum {string|null} */
+            targetStatus: "draft" | "published" | "in_progress" | "selling" | "completed" | null;
+            typeId: number | null;
+            typeName: string | null;
+            undercutOrder: {
+                bestPrice: number | null;
+                characterName: string;
+                locationId: number;
+                marketName: string | null;
+                orderId: number;
+                price: number;
+                rank: number | null;
+                /** @enum {string} */
+                state: "first" | "undercut" | "unknown";
+                suggestedPrice: number | null;
+                typeId: number;
+                typeName: string;
+                undercutSince: string | null;
+                /** @enum {string|null} */
+                unknownReason: "market_not_followed" | "no_market_data" | null;
+                volumeRemain: number;
             } | null;
         };
         /** @description Batch profit scan for all manufacturable products */
@@ -9844,30 +9882,40 @@ export type components = {
         };
         /** @description Industry production blacklist */
         IndustryBlacklist: {
-            categories?: {
-                [key: string]: unknown;
+            categories: {
+                blacklisted: boolean;
+                groupIds: number[];
+                key: string;
+                label: string;
+                partiallyBlacklisted: boolean;
             }[];
             /** @default false */
             excludeInvention: boolean;
-            groupIds?: number[];
+            groupIds: number[];
             /** @default blacklist */
             id: string;
-            items?: {
-                [key: string]: unknown;
+            items: {
+                typeId: number;
+                typeName: string;
             }[];
         };
         /** @description Industry production blacklist */
         "IndustryBlacklist.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            categories?: {
-                [key: string]: unknown;
+            categories: {
+                blacklisted: boolean;
+                groupIds: number[];
+                key: string;
+                label: string;
+                partiallyBlacklisted: boolean;
             }[];
             /** @default false */
             excludeInvention: boolean;
-            groupIds?: number[];
+            groupIds: number[];
             /** @default blacklist */
             id: string;
-            items?: {
-                [key: string]: unknown;
+            items: {
+                typeId: number;
+                typeName: string;
             }[];
         };
         /** @description Industry production blacklist */
@@ -10116,22 +10164,24 @@ export type components = {
         IndustryCharacterSkill: {
             /** @default 0 */
             advancedIndustry: number;
-            characterId?: string;
-            characterName?: string;
+            characterId: string;
+            characterName: string;
             /** @default 0 */
             industry: number;
-            lastSyncAt?: string | null;
+            lastSyncAt: string | null;
             /** @default 0 */
             reactions: number;
-            /** @default manual */
-            source: string;
+            /** @enum {string} */
+            source: "esi" | "manual";
         };
         /** @description Industry character skills */
         "IndustryCharacterSkill.CharacterSkillCollectionResource": {
-            characters?: components["schemas"]["IndustryCharacterSkill"][];
-            failedCharacters?: {
+            characters: components["schemas"]["IndustryCharacterSkill"][];
+            failedCharacters: {
                 characterName: string;
-                reason: string;
+                corporationId?: number;
+                /** @enum {string} */
+                reason: "missing_token" | "missing_scope" | "authentication_required" | "esi_rate_limited" | "esi_unavailable" | "esi_error" | "sync_failed" | "no_director";
                 statusCode: number | null;
             }[];
             /** @default 0 */
@@ -10139,10 +10189,12 @@ export type components = {
         };
         /** @description Industry character skills */
         "IndustryCharacterSkill.CharacterSkillCollectionResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            characters?: components["schemas"]["IndustryCharacterSkill.jsonld"][];
-            failedCharacters?: {
+            characters: components["schemas"]["IndustryCharacterSkill.jsonld"][];
+            failedCharacters: {
                 characterName: string;
-                reason: string;
+                corporationId?: number;
+                /** @enum {string} */
+                reason: "missing_token" | "missing_scope" | "authentication_required" | "esi_rate_limited" | "esi_unavailable" | "esi_error" | "sync_failed" | "no_director";
                 statusCode: number | null;
             }[];
             /** @default 0 */
@@ -10154,15 +10206,15 @@ export type components = {
         "IndustryCharacterSkill.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default 0 */
             advancedIndustry: number;
-            characterId?: string;
-            characterName?: string;
+            characterId: string;
+            characterName: string;
             /** @default 0 */
             industry: number;
-            lastSyncAt?: string | null;
+            lastSyncAt: string | null;
             /** @default 0 */
             reactions: number;
-            /** @default manual */
-            source: string;
+            /** @enum {string} */
+            source: "esi" | "manual";
         };
         /** @description Industry character skills */
         "IndustryCharacterSkill.UpdateCharacterSkillInput.jsonMergePatch": {
@@ -11884,69 +11936,67 @@ export type components = {
         };
         /** @description Team, lifecycle phases, profit and engaged capital of each industry project of the connected pilot */
         IndustryWorkshopProject: {
-            corporationName?: string | null;
-            engagedCapital?: number | null;
-            members?: {
+            corporationName: string | null;
+            engagedCapital: number | null;
+            members: {
                 characterId: number | null;
                 characterName: string;
-                role: string;
+                /** @enum {string} */
+                role: "owner" | "admin" | "member";
             }[];
-            phases?: {
+            phases: {
                 blockedReason: {
-                    code: string;
+                    /** @enum {string} */
+                    code: "materials_missing" | "jobs_unfinished";
                     count: number;
                 } | null;
                 counter: {
                     done: number;
                     total: number;
                 };
-                key: string;
-                state: string;
+                /** @enum {string} */
+                key: "prepare" | "supply" | "produce" | "sell" | "close";
+                /** @enum {string} */
+                state: "done" | "current" | "blocked" | "upcoming";
             }[];
-            /**
-             * @default {
-             *       "amount": null,
-             *       "status": "unknown"
-             *     }
-             */
             profit: {
                 amount: number | null;
-                status: string;
+                /** @enum {string} */
+                status: "awaiting_sales" | "forecast" | "provisional" | "final" | "unknown";
             };
-            projectId?: string;
+            projectId: string;
         };
         /** @description Team, lifecycle phases, profit and engaged capital of each industry project of the connected pilot */
         "IndustryWorkshopProject.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            corporationName?: string | null;
-            engagedCapital?: number | null;
-            members?: {
+            corporationName: string | null;
+            engagedCapital: number | null;
+            members: {
                 characterId: number | null;
                 characterName: string;
-                role: string;
+                /** @enum {string} */
+                role: "owner" | "admin" | "member";
             }[];
-            phases?: {
+            phases: {
                 blockedReason: {
-                    code: string;
+                    /** @enum {string} */
+                    code: "materials_missing" | "jobs_unfinished";
                     count: number;
                 } | null;
                 counter: {
                     done: number;
                     total: number;
                 };
-                key: string;
-                state: string;
+                /** @enum {string} */
+                key: "prepare" | "supply" | "produce" | "sell" | "close";
+                /** @enum {string} */
+                state: "done" | "current" | "blocked" | "upcoming";
             }[];
-            /**
-             * @default {
-             *       "amount": null,
-             *       "status": "unknown"
-             *     }
-             */
             profit: {
                 amount: number | null;
-                status: string;
+                /** @enum {string} */
+                status: "awaiting_sales" | "forecast" | "provisional" | "final" | "unknown";
             };
-            projectId?: string;
+            projectId: string;
         };
         IntelBridge: {
             allianceId: number | null;
@@ -12624,15 +12674,15 @@ export type components = {
         ManufacturableType: {
             /** @default false */
             isT2: boolean;
-            typeId?: number;
-            typeName?: string;
+            typeId: number;
+            typeName: string;
         };
         /** @description A manufacturable product opened by its type identifier */
         "ManufacturableType.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default false */
             isT2: boolean;
-            typeId?: number;
-            typeName?: string;
+            typeId: number;
+            typeName: string;
         };
         /** @description Market price alerts */
         MarketAlert: {
@@ -16367,27 +16417,27 @@ export type components = {
         ProductSearch: {
             /** @default false */
             isT2: boolean;
-            typeId?: number;
-            typeName?: string;
+            typeId: number;
+            typeName: string;
         };
         /** @description Search for manufacturable products */
         "ProductSearch.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default false */
             isT2: boolean;
-            typeId?: number;
-            typeName?: string;
+            typeId: number;
+            typeName: string;
         };
         /** @description Search for manufacturable products */
         "ProductSearch.ProductSearchListResource": {
             /** @default search */
             id: string;
-            results?: components["schemas"]["ProductSearch"][];
+            results: components["schemas"]["ProductSearch"][];
         };
         /** @description Search for manufacturable products */
         "ProductSearch.ProductSearchListResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default search */
             id: string;
-            results?: components["schemas"]["ProductSearch.jsonld"][];
+            results: components["schemas"]["ProductSearch.jsonld"][];
         };
         /** @description Activity feed of an industry project: the latest recorded events and the ESI jobs running now */
         ProjectActivity: {
@@ -19100,8 +19150,8 @@ export type components = {
         };
         /** @description Scanner favorite items for quick access */
         ScannerFavorite: {
-            createdAt?: string;
-            typeId?: number;
+            createdAt: string;
+            typeId: number;
         };
         /** @description Scanner favorite items for quick access */
         "ScannerFavorite.CreateScannerFavoriteInput": {
@@ -19109,8 +19159,8 @@ export type components = {
         };
         /** @description Scanner favorite items for quick access */
         "ScannerFavorite.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            createdAt?: string;
-            typeId?: number;
+            createdAt: string;
+            typeId: number;
         };
         ScanReadFailureResource: {
             /** @default  */
@@ -19392,17 +19442,23 @@ export type components = {
         SkillGains: {
             /** @default  */
             characterId: string;
-            iskPerHour?: number | null;
-            lines?: {
-                [key: string]: unknown;
+            iskPerHour: number | null;
+            lines: {
+                currentLevel: number;
+                /** @enum {string} */
+                effect: "manufacturing_time" | "reaction_time" | "invention_chance" | "manufacturing_slot" | "reaction_slot" | "science_slot";
+                gainPerTrainingDay: number | null;
+                /** @enum {string|null} */
+                gainUnknownReason: "skills_not_synchronized" | "project_jobs_not_cached" | "isk_per_hour_unknown" | null;
+                hoursSavedPerMonth: number | null;
+                monthlyGain: number | null;
+                skillId: number;
+                skillName: string | null;
+                targetLevel: number;
+                trainingSeconds: number | null;
+                /** @enum {string|null} */
+                trainingUnknownReason: "attributes_not_synchronized" | "skill_not_in_sde" | "skill_points_unknown" | "active_level_below_trained_level" | "max_level_reached" | null;
             }[];
-            /**
-             * @default {
-             *       "from": "",
-             *       "to": "",
-             *       "days": 0
-             *     }
-             */
             period: {
                 days: number;
                 from: string;
@@ -19413,17 +19469,23 @@ export type components = {
         "SkillGains.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default  */
             characterId: string;
-            iskPerHour?: number | null;
-            lines?: {
-                [key: string]: unknown;
+            iskPerHour: number | null;
+            lines: {
+                currentLevel: number;
+                /** @enum {string} */
+                effect: "manufacturing_time" | "reaction_time" | "invention_chance" | "manufacturing_slot" | "reaction_slot" | "science_slot";
+                gainPerTrainingDay: number | null;
+                /** @enum {string|null} */
+                gainUnknownReason: "skills_not_synchronized" | "project_jobs_not_cached" | "isk_per_hour_unknown" | null;
+                hoursSavedPerMonth: number | null;
+                monthlyGain: number | null;
+                skillId: number;
+                skillName: string | null;
+                targetLevel: number;
+                trainingSeconds: number | null;
+                /** @enum {string|null} */
+                trainingUnknownReason: "attributes_not_synchronized" | "skill_not_in_sde" | "skill_points_unknown" | "active_level_below_trained_level" | "max_level_reached" | null;
             }[];
-            /**
-             * @default {
-             *       "from": "",
-             *       "to": "",
-             *       "days": 0
-             *     }
-             */
             period: {
                 days: number;
                 from: string;
@@ -20532,14 +20594,15 @@ export type components = {
         };
         /** @description Industry stockpile targets for tracking material inventory */
         StockpileTarget: {
-            createdAt?: string;
-            id?: string;
-            sourceProductTypeId?: number | null;
-            stage?: string;
-            targetQuantity?: number;
-            typeId?: number;
-            typeName?: string;
-            updatedAt?: string | null;
+            createdAt: string;
+            id: string;
+            sourceProductTypeId: number | null;
+            /** @enum {string} */
+            stage: "raw_material" | "intermediate" | "component" | "final_product";
+            targetQuantity: number;
+            typeId: number;
+            typeName: string;
+            updatedAt: string | null;
         };
         /** @description Industry stockpile targets for tracking material inventory */
         "StockpileTarget.CreateStockpileTargetInput": {
@@ -20551,14 +20614,15 @@ export type components = {
         };
         /** @description Industry stockpile targets for tracking material inventory */
         "StockpileTarget.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            createdAt?: string;
-            id?: string;
-            sourceProductTypeId?: number | null;
-            stage?: string;
-            targetQuantity?: number;
-            typeId?: number;
-            typeName?: string;
-            updatedAt?: string | null;
+            createdAt: string;
+            id: string;
+            sourceProductTypeId: number | null;
+            /** @enum {string} */
+            stage: "raw_material" | "intermediate" | "component" | "final_product";
+            targetQuantity: number;
+            typeId: number;
+            typeName: string;
+            updatedAt: string | null;
         };
         /** @description Industry stockpile targets for tracking material inventory */
         "StockpileTarget.UpdateStockpileTargetInput.jsonMergePatch": {

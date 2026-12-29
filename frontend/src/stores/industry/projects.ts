@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiRequest } from '@/services/api'
 import { i18n } from '@/i18n'
-import type { SearchResult, ProfitMarginResult } from './types'
+import type { ManufacturableProduct, SearchResult, ProfitMarginResult } from './types'
 
 export const DEFAULT_MINIMUM_OUTSIDE_SAVING = 500000
 
@@ -33,8 +33,8 @@ export const useProjectsStore = defineStore('industry-projects', () => {
     return data.results
   }
 
-  async function fetchManufacturableType(typeId: number): Promise<SearchResult> {
-    return apiRequest<SearchResult>(`/industry/types/${typeId}`)
+  async function fetchManufacturableType(typeId: number): Promise<ManufacturableProduct> {
+    return apiRequest<ManufacturableProduct>(`/industry/types/${typeId}`)
   }
 
   // Profit Margin

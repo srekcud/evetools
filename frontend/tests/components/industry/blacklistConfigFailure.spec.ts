@@ -25,6 +25,7 @@ const LOAD_ERROR = { en: 'The blacklist could not be loaded.', fr: 'La blacklist
 const SAVE_ERROR_EN = 'The blacklist change was not saved.'
 
 const STORED_BLACKLIST: BlacklistConfiguration = {
+  id: 'blacklist',
   categories: [
     { key: 'fuel_blocks', label: 'Fuel blocks', groupIds: [FUEL_BLOCKS_GROUP_ID], blacklisted: false, partiallyBlacklisted: false },
     { key: 'capital_components', label: 'Capital components', groupIds: [CAPITAL_COMPONENTS_GROUP_ID], blacklisted: true, partiallyBlacklisted: false },

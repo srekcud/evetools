@@ -21,6 +21,7 @@ const BIOCHEMICAL_SECOND_GROUP_ID = 662
 const GROUP_OUTSIDE_EVERY_CATEGORY = 999_999
 
 const PARTIAL_BLACKLIST: BlacklistConfiguration = {
+  id: 'blacklist',
   categories: [
     { key: 'fuel_blocks', label: 'Fuel blocks', groupIds: [FUEL_BLOCKS_GROUP_ID], blacklisted: false, partiallyBlacklisted: false },
     { key: 'biochem_reactions', label: 'Biochemical reactions', groupIds: [BIOCHEMICAL_FIRST_GROUP_ID, BIOCHEMICAL_SECOND_GROUP_ID], blacklisted: false, partiallyBlacklisted: true },

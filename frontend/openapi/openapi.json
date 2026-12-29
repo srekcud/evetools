@@ -44476,6 +44476,11 @@
             "BpcPrice": {
                 "type": "object",
                 "description": "Manual BPC prices for faction/non-inventable blueprints",
+                "required": [
+                    "blueprintTypeId",
+                    "pricePerRun",
+                    "updatedAt"
+                ],
                 "properties": {
                     "blueprintTypeId": {
                         "type": "integer"
@@ -44510,6 +44515,11 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "blueprintTypeId",
+                            "pricePerRun",
+                            "updatedAt"
+                        ],
                         "properties": {
                             "blueprintTypeId": {
                                 "type": "integer"
@@ -49074,6 +49084,24 @@
             "IndustryAction": {
                 "type": "object",
                 "description": "Next action of each industry project of the connected pilot",
+                "required": [
+                    "projectId",
+                    "projectName",
+                    "code",
+                    "blocked",
+                    "tab",
+                    "targetStatus",
+                    "bomLineId",
+                    "typeId",
+                    "typeName",
+                    "quantity",
+                    "endsAt",
+                    "severity",
+                    "impactIsk",
+                    "jitaUnitPrice",
+                    "breakEvenPerUnit",
+                    "undercutOrder"
+                ],
                 "properties": {
                     "projectId": {
                         "type": "string"
@@ -49085,7 +49113,25 @@
                         ]
                     },
                     "code": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "project_completed",
+                            "settle_transfers",
+                            "copy_recap",
+                            "review_join_requests",
+                            "review_contributions",
+                            "start_project",
+                            "source_material",
+                            "deliver_purchases",
+                            "launch_job",
+                            "await_jobs",
+                            "start_selling",
+                            "record_sale",
+                            "complete_project",
+                            "nothing_to_do",
+                            "price_below_break_even",
+                            "undercut_sell_order"
+                        ]
                     },
                     "blocked": {
                         "type": "boolean"
@@ -49094,12 +49140,28 @@
                         "type": [
                             "string",
                             "null"
+                        ],
+                        "enum": [
+                            "materials",
+                            "contributions",
+                            "sales",
+                            "finances",
+                            "members",
+                            null
                         ]
                     },
                     "targetStatus": {
                         "type": [
                             "string",
                             "null"
+                        ],
+                        "enum": [
+                            "draft",
+                            "published",
+                            "in_progress",
+                            "selling",
+                            "completed",
+                            null
                         ]
                     },
                     "bomLineId": {
@@ -49133,7 +49195,12 @@
                         ]
                     },
                     "severity": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "warning",
+                            "info",
+                            "unknown"
+                        ]
                     },
                     "impactIsk": {
                         "type": [
@@ -49158,7 +49225,94 @@
                             "object",
                             "null"
                         ],
-                        "additionalProperties": {}
+                        "required": [
+                            "orderId",
+                            "characterName",
+                            "typeId",
+                            "typeName",
+                            "volumeRemain",
+                            "locationId",
+                            "marketName",
+                            "price",
+                            "bestPrice",
+                            "rank",
+                            "state",
+                            "unknownReason",
+                            "undercutSince",
+                            "suggestedPrice"
+                        ],
+                        "properties": {
+                            "orderId": {
+                                "type": "integer"
+                            },
+                            "characterName": {
+                                "type": "string"
+                            },
+                            "typeId": {
+                                "type": "integer"
+                            },
+                            "typeName": {
+                                "type": "string"
+                            },
+                            "volumeRemain": {
+                                "type": "integer"
+                            },
+                            "locationId": {
+                                "type": "integer"
+                            },
+                            "marketName": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "price": {
+                                "type": "number"
+                            },
+                            "bestPrice": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "rank": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "state": {
+                                "type": "string",
+                                "enum": [
+                                    "first",
+                                    "undercut",
+                                    "unknown"
+                                ]
+                            },
+                            "unknownReason": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "market_not_followed",
+                                    "no_market_data",
+                                    null
+                                ]
+                            },
+                            "undercutSince": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "suggestedPrice": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            }
+                        }
                     }
                 }
             },
@@ -49169,6 +49323,24 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "projectId",
+                            "projectName",
+                            "code",
+                            "blocked",
+                            "tab",
+                            "targetStatus",
+                            "bomLineId",
+                            "typeId",
+                            "typeName",
+                            "quantity",
+                            "endsAt",
+                            "severity",
+                            "impactIsk",
+                            "jitaUnitPrice",
+                            "breakEvenPerUnit",
+                            "undercutOrder"
+                        ],
                         "properties": {
                             "projectId": {
                                 "type": "string"
@@ -49180,7 +49352,25 @@
                                 ]
                             },
                             "code": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "project_completed",
+                                    "settle_transfers",
+                                    "copy_recap",
+                                    "review_join_requests",
+                                    "review_contributions",
+                                    "start_project",
+                                    "source_material",
+                                    "deliver_purchases",
+                                    "launch_job",
+                                    "await_jobs",
+                                    "start_selling",
+                                    "record_sale",
+                                    "complete_project",
+                                    "nothing_to_do",
+                                    "price_below_break_even",
+                                    "undercut_sell_order"
+                                ]
                             },
                             "blocked": {
                                 "type": "boolean"
@@ -49189,12 +49379,28 @@
                                 "type": [
                                     "string",
                                     "null"
+                                ],
+                                "enum": [
+                                    "materials",
+                                    "contributions",
+                                    "sales",
+                                    "finances",
+                                    "members",
+                                    null
                                 ]
                             },
                             "targetStatus": {
                                 "type": [
                                     "string",
                                     "null"
+                                ],
+                                "enum": [
+                                    "draft",
+                                    "published",
+                                    "in_progress",
+                                    "selling",
+                                    "completed",
+                                    null
                                 ]
                             },
                             "bomLineId": {
@@ -49228,7 +49434,12 @@
                                 ]
                             },
                             "severity": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "warning",
+                                    "info",
+                                    "unknown"
+                                ]
                             },
                             "impactIsk": {
                                 "type": [
@@ -49253,7 +49464,94 @@
                                     "object",
                                     "null"
                                 ],
-                                "additionalProperties": {}
+                                "required": [
+                                    "orderId",
+                                    "characterName",
+                                    "typeId",
+                                    "typeName",
+                                    "volumeRemain",
+                                    "locationId",
+                                    "marketName",
+                                    "price",
+                                    "bestPrice",
+                                    "rank",
+                                    "state",
+                                    "unknownReason",
+                                    "undercutSince",
+                                    "suggestedPrice"
+                                ],
+                                "properties": {
+                                    "orderId": {
+                                        "type": "integer"
+                                    },
+                                    "characterName": {
+                                        "type": "string"
+                                    },
+                                    "typeId": {
+                                        "type": "integer"
+                                    },
+                                    "typeName": {
+                                        "type": "string"
+                                    },
+                                    "volumeRemain": {
+                                        "type": "integer"
+                                    },
+                                    "locationId": {
+                                        "type": "integer"
+                                    },
+                                    "marketName": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "price": {
+                                        "type": "number"
+                                    },
+                                    "bestPrice": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "rank": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "state": {
+                                        "type": "string",
+                                        "enum": [
+                                            "first",
+                                            "undercut",
+                                            "unknown"
+                                        ]
+                                    },
+                                    "unknownReason": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "market_not_followed",
+                                            "no_market_data",
+                                            null
+                                        ]
+                                    },
+                                    "undercutSince": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "suggestedPrice": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    }
+                                }
                             }
                         }
                     }
@@ -49862,6 +50160,13 @@
             "IndustryBlacklist": {
                 "type": "object",
                 "description": "Industry production blacklist",
+                "required": [
+                    "id",
+                    "categories",
+                    "groupIds",
+                    "items",
+                    "excludeInvention"
+                ],
                 "properties": {
                     "id": {
                         "default": "blacklist",
@@ -49871,7 +50176,33 @@
                         "type": "array",
                         "items": {
                             "type": "object",
-                            "additionalProperties": {}
+                            "required": [
+                                "key",
+                                "label",
+                                "groupIds",
+                                "blacklisted",
+                                "partiallyBlacklisted"
+                            ],
+                            "properties": {
+                                "key": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": "string"
+                                },
+                                "groupIds": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "blacklisted": {
+                                    "type": "boolean"
+                                },
+                                "partiallyBlacklisted": {
+                                    "type": "boolean"
+                                }
+                            }
                         }
                     },
                     "groupIds": {
@@ -49884,7 +50215,18 @@
                         "type": "array",
                         "items": {
                             "type": "object",
-                            "additionalProperties": {}
+                            "required": [
+                                "typeId",
+                                "typeName"
+                            ],
+                            "properties": {
+                                "typeId": {
+                                    "type": "integer"
+                                },
+                                "typeName": {
+                                    "type": "string"
+                                }
+                            }
                         }
                     },
                     "excludeInvention": {
@@ -49930,6 +50272,13 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "categories",
+                            "groupIds",
+                            "items",
+                            "excludeInvention"
+                        ],
                         "properties": {
                             "id": {
                                 "default": "blacklist",
@@ -49939,7 +50288,33 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
-                                    "additionalProperties": {}
+                                    "required": [
+                                        "key",
+                                        "label",
+                                        "groupIds",
+                                        "blacklisted",
+                                        "partiallyBlacklisted"
+                                    ],
+                                    "properties": {
+                                        "key": {
+                                            "type": "string"
+                                        },
+                                        "label": {
+                                            "type": "string"
+                                        },
+                                        "groupIds": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "integer"
+                                            }
+                                        },
+                                        "blacklisted": {
+                                            "type": "boolean"
+                                        },
+                                        "partiallyBlacklisted": {
+                                            "type": "boolean"
+                                        }
+                                    }
                                 }
                             },
                             "groupIds": {
@@ -49952,7 +50327,18 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
-                                    "additionalProperties": {}
+                                    "required": [
+                                        "typeId",
+                                        "typeName"
+                                    ],
+                                    "properties": {
+                                        "typeId": {
+                                            "type": "integer"
+                                        },
+                                        "typeName": {
+                                            "type": "string"
+                                        }
+                                    }
                                 }
                             },
                             "excludeInvention": {
@@ -51128,6 +51514,15 @@
             "IndustryCharacterSkill": {
                 "type": "object",
                 "description": "Industry character skills",
+                "required": [
+                    "characterId",
+                    "characterName",
+                    "industry",
+                    "advancedIndustry",
+                    "reactions",
+                    "source",
+                    "lastSyncAt"
+                ],
                 "properties": {
                     "characterId": {
                         "type": "string"
@@ -51148,8 +51543,11 @@
                         "type": "integer"
                     },
                     "source": {
-                        "default": "manual",
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "esi",
+                            "manual"
+                        ]
                     },
                     "lastSyncAt": {
                         "type": [
@@ -51162,6 +51560,11 @@
             "IndustryCharacterSkill.CharacterSkillCollectionResource": {
                 "type": "object",
                 "description": "Industry character skills",
+                "required": [
+                    "characters",
+                    "syncedCount",
+                    "failedCharacters"
+                ],
                 "properties": {
                     "characters": {
                         "type": "array",
@@ -51177,26 +51580,38 @@
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "characterName",
+                                "reason",
+                                "statusCode"
+                            ],
                             "properties": {
                                 "characterName": {
                                     "type": "string"
                                 },
                                 "reason": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "enum": [
+                                        "missing_token",
+                                        "missing_scope",
+                                        "authentication_required",
+                                        "esi_rate_limited",
+                                        "esi_unavailable",
+                                        "esi_error",
+                                        "sync_failed",
+                                        "no_director"
+                                    ]
                                 },
                                 "statusCode": {
                                     "type": [
                                         "integer",
                                         "null"
                                     ]
+                                },
+                                "corporationId": {
+                                    "type": "integer"
                                 }
-                            },
-                            "required": [
-                                "characterName",
-                                "reason",
-                                "statusCode"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     }
                 }
@@ -51208,6 +51623,11 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "characters",
+                            "syncedCount",
+                            "failedCharacters"
+                        ],
                         "properties": {
                             "characters": {
                                 "type": "array",
@@ -51223,26 +51643,38 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "characterName",
+                                        "reason",
+                                        "statusCode"
+                                    ],
                                     "properties": {
                                         "characterName": {
                                             "type": "string"
                                         },
                                         "reason": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "enum": [
+                                                "missing_token",
+                                                "missing_scope",
+                                                "authentication_required",
+                                                "esi_rate_limited",
+                                                "esi_unavailable",
+                                                "esi_error",
+                                                "sync_failed",
+                                                "no_director"
+                                            ]
                                         },
                                         "statusCode": {
                                             "type": [
                                                 "integer",
                                                 "null"
                                             ]
+                                        },
+                                        "corporationId": {
+                                            "type": "integer"
                                         }
-                                    },
-                                    "required": [
-                                        "characterName",
-                                        "reason",
-                                        "statusCode"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             }
                         }
@@ -51291,6 +51723,15 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "characterId",
+                            "characterName",
+                            "industry",
+                            "advancedIndustry",
+                            "reactions",
+                            "source",
+                            "lastSyncAt"
+                        ],
                         "properties": {
                             "characterId": {
                                 "type": "string"
@@ -51311,8 +51752,11 @@
                                 "type": "integer"
                             },
                             "source": {
-                                "default": "manual",
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "esi",
+                                    "manual"
+                                ]
                             },
                             "lastSyncAt": {
                                 "type": [
@@ -58851,6 +59295,14 @@
             "IndustryWorkshopProject": {
                 "type": "object",
                 "description": "Team, lifecycle phases, profit and engaged capital of each industry project of the connected pilot",
+                "required": [
+                    "projectId",
+                    "members",
+                    "corporationName",
+                    "phases",
+                    "profit",
+                    "engagedCapital"
+                ],
                 "properties": {
                     "projectId": {
                         "type": "string"
@@ -58859,6 +59311,11 @@
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "characterId",
+                                "characterName",
+                                "role"
+                            ],
                             "properties": {
                                 "characterId": {
                                     "type": [
@@ -58870,15 +59327,14 @@
                                     "type": "string"
                                 },
                                 "role": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "enum": [
+                                        "owner",
+                                        "admin",
+                                        "member"
+                                    ]
                                 }
-                            },
-                            "required": [
-                                "characterId",
-                                "characterName",
-                                "role"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     },
                     "corporationName": {
@@ -58891,28 +59347,38 @@
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "key",
+                                "state",
+                                "counter",
+                                "blockedReason"
+                            ],
                             "properties": {
-                                "blockedReason": {
-                                    "type": [
-                                        "object",
-                                        "null"
-                                    ],
-                                    "properties": {
-                                        "code": {
-                                            "type": "string"
-                                        },
-                                        "count": {
-                                            "type": "integer"
-                                        }
-                                    },
-                                    "required": [
-                                        "code",
-                                        "count"
-                                    ],
-                                    "additionalProperties": false
+                                "key": {
+                                    "type": "string",
+                                    "enum": [
+                                        "prepare",
+                                        "supply",
+                                        "produce",
+                                        "sell",
+                                        "close"
+                                    ]
+                                },
+                                "state": {
+                                    "type": "string",
+                                    "enum": [
+                                        "done",
+                                        "current",
+                                        "blocked",
+                                        "upcoming"
+                                    ]
                                 },
                                 "counter": {
                                     "type": "object",
+                                    "required": [
+                                        "done",
+                                        "total"
+                                    ],
                                     "properties": {
                                         "done": {
                                             "type": "integer"
@@ -58920,35 +59386,39 @@
                                         "total": {
                                             "type": "integer"
                                         }
-                                    },
-                                    "required": [
-                                        "done",
-                                        "total"
+                                    }
+                                },
+                                "blockedReason": {
+                                    "type": [
+                                        "object",
+                                        "null"
                                     ],
-                                    "additionalProperties": false
-                                },
-                                "key": {
-                                    "type": "string"
-                                },
-                                "state": {
-                                    "type": "string"
+                                    "required": [
+                                        "code",
+                                        "count"
+                                    ],
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "materials_missing",
+                                                "jobs_unfinished"
+                                            ]
+                                        },
+                                        "count": {
+                                            "type": "integer"
+                                        }
+                                    }
                                 }
-                            },
-                            "required": [
-                                "blockedReason",
-                                "counter",
-                                "key",
-                                "state"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     },
                     "profit": {
-                        "default": {
-                            "amount": null,
-                            "status": "unknown"
-                        },
                         "type": "object",
+                        "required": [
+                            "amount",
+                            "status"
+                        ],
                         "properties": {
                             "amount": {
                                 "type": [
@@ -58957,14 +59427,16 @@
                                 ]
                             },
                             "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "awaiting_sales",
+                                    "forecast",
+                                    "provisional",
+                                    "final",
+                                    "unknown"
+                                ]
                             }
-                        },
-                        "required": [
-                            "amount",
-                            "status"
-                        ],
-                        "additionalProperties": false
+                        }
                     },
                     "engagedCapital": {
                         "type": [
@@ -58981,6 +59453,14 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "projectId",
+                            "members",
+                            "corporationName",
+                            "phases",
+                            "profit",
+                            "engagedCapital"
+                        ],
                         "properties": {
                             "projectId": {
                                 "type": "string"
@@ -58989,6 +59469,11 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "characterId",
+                                        "characterName",
+                                        "role"
+                                    ],
                                     "properties": {
                                         "characterId": {
                                             "type": [
@@ -59000,15 +59485,14 @@
                                             "type": "string"
                                         },
                                         "role": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "enum": [
+                                                "owner",
+                                                "admin",
+                                                "member"
+                                            ]
                                         }
-                                    },
-                                    "required": [
-                                        "characterId",
-                                        "characterName",
-                                        "role"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             },
                             "corporationName": {
@@ -59021,28 +59505,38 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "key",
+                                        "state",
+                                        "counter",
+                                        "blockedReason"
+                                    ],
                                     "properties": {
-                                        "blockedReason": {
-                                            "type": [
-                                                "object",
-                                                "null"
-                                            ],
-                                            "properties": {
-                                                "code": {
-                                                    "type": "string"
-                                                },
-                                                "count": {
-                                                    "type": "integer"
-                                                }
-                                            },
-                                            "required": [
-                                                "code",
-                                                "count"
-                                            ],
-                                            "additionalProperties": false
+                                        "key": {
+                                            "type": "string",
+                                            "enum": [
+                                                "prepare",
+                                                "supply",
+                                                "produce",
+                                                "sell",
+                                                "close"
+                                            ]
+                                        },
+                                        "state": {
+                                            "type": "string",
+                                            "enum": [
+                                                "done",
+                                                "current",
+                                                "blocked",
+                                                "upcoming"
+                                            ]
                                         },
                                         "counter": {
                                             "type": "object",
+                                            "required": [
+                                                "done",
+                                                "total"
+                                            ],
                                             "properties": {
                                                 "done": {
                                                     "type": "integer"
@@ -59050,35 +59544,39 @@
                                                 "total": {
                                                     "type": "integer"
                                                 }
-                                            },
-                                            "required": [
-                                                "done",
-                                                "total"
+                                            }
+                                        },
+                                        "blockedReason": {
+                                            "type": [
+                                                "object",
+                                                "null"
                                             ],
-                                            "additionalProperties": false
-                                        },
-                                        "key": {
-                                            "type": "string"
-                                        },
-                                        "state": {
-                                            "type": "string"
+                                            "required": [
+                                                "code",
+                                                "count"
+                                            ],
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "materials_missing",
+                                                        "jobs_unfinished"
+                                                    ]
+                                                },
+                                                "count": {
+                                                    "type": "integer"
+                                                }
+                                            }
                                         }
-                                    },
-                                    "required": [
-                                        "blockedReason",
-                                        "counter",
-                                        "key",
-                                        "state"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             },
                             "profit": {
-                                "default": {
-                                    "amount": null,
-                                    "status": "unknown"
-                                },
                                 "type": "object",
+                                "required": [
+                                    "amount",
+                                    "status"
+                                ],
                                 "properties": {
                                     "amount": {
                                         "type": [
@@ -59087,14 +59585,16 @@
                                         ]
                                     },
                                     "status": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "enum": [
+                                            "awaiting_sales",
+                                            "forecast",
+                                            "provisional",
+                                            "final",
+                                            "unknown"
+                                        ]
                                     }
-                                },
-                                "required": [
-                                    "amount",
-                                    "status"
-                                ],
-                                "additionalProperties": false
+                                }
                             },
                             "engagedCapital": {
                                 "type": [
@@ -61600,6 +62100,11 @@
             "ManufacturableType": {
                 "type": "object",
                 "description": "A manufacturable product opened by its type identifier",
+                "required": [
+                    "typeId",
+                    "typeName",
+                    "isT2"
+                ],
                 "properties": {
                     "typeId": {
                         "type": "integer"
@@ -61620,6 +62125,11 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "typeId",
+                            "typeName",
+                            "isT2"
+                        ],
                         "properties": {
                             "typeId": {
                                 "type": "integer"
@@ -75457,6 +75967,11 @@
             "ProductSearch": {
                 "type": "object",
                 "description": "Search for manufacturable products",
+                "required": [
+                    "typeId",
+                    "typeName",
+                    "isT2"
+                ],
                 "properties": {
                     "typeId": {
                         "type": "integer"
@@ -75473,6 +75988,10 @@
             "ProductSearch.ProductSearchListResource": {
                 "type": "object",
                 "description": "Search for manufacturable products",
+                "required": [
+                    "id",
+                    "results"
+                ],
                 "properties": {
                     "id": {
                         "default": "search",
@@ -75493,6 +76012,10 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "results"
+                        ],
                         "properties": {
                             "id": {
                                 "default": "search",
@@ -75516,6 +76039,11 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "typeId",
+                            "typeName",
+                            "isT2"
+                        ],
                         "properties": {
                             "typeId": {
                                 "type": "integer"
@@ -85684,6 +86212,10 @@
             "ScannerFavorite": {
                 "type": "object",
                 "description": "Scanner favorite items for quick access",
+                "required": [
+                    "typeId",
+                    "createdAt"
+                ],
                 "properties": {
                     "typeId": {
                         "type": "integer"
@@ -85711,6 +86243,10 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "typeId",
+                            "createdAt"
+                        ],
                         "properties": {
                             "typeId": {
                                 "type": "integer"
@@ -86699,35 +87235,35 @@
             "SkillGains": {
                 "type": "object",
                 "description": "Monthly gain of the next level of each industry skill of a character",
+                "required": [
+                    "characterId",
+                    "period",
+                    "iskPerHour",
+                    "lines"
+                ],
                 "properties": {
                     "characterId": {
                         "default": "",
                         "type": "string"
                     },
                     "period": {
-                        "default": {
-                            "from": "",
-                            "to": "",
-                            "days": 0
-                        },
                         "type": "object",
+                        "required": [
+                            "from",
+                            "to",
+                            "days"
+                        ],
                         "properties": {
-                            "days": {
-                                "type": "integer"
-                            },
                             "from": {
                                 "type": "string"
                             },
                             "to": {
                                 "type": "string"
+                            },
+                            "days": {
+                                "type": "integer"
                             }
-                        },
-                        "required": [
-                            "days",
-                            "from",
-                            "to"
-                        ],
-                        "additionalProperties": false
+                        }
                     },
                     "iskPerHour": {
                         "type": [
@@ -86739,7 +87275,97 @@
                         "type": "array",
                         "items": {
                             "type": "object",
-                            "additionalProperties": {}
+                            "required": [
+                                "skillId",
+                                "skillName",
+                                "currentLevel",
+                                "targetLevel",
+                                "effect",
+                                "hoursSavedPerMonth",
+                                "monthlyGain",
+                                "gainUnknownReason",
+                                "trainingSeconds",
+                                "trainingUnknownReason",
+                                "gainPerTrainingDay"
+                            ],
+                            "properties": {
+                                "skillId": {
+                                    "type": "integer"
+                                },
+                                "skillName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "currentLevel": {
+                                    "type": "integer"
+                                },
+                                "targetLevel": {
+                                    "type": "integer"
+                                },
+                                "effect": {
+                                    "type": "string",
+                                    "enum": [
+                                        "manufacturing_time",
+                                        "reaction_time",
+                                        "invention_chance",
+                                        "manufacturing_slot",
+                                        "reaction_slot",
+                                        "science_slot"
+                                    ]
+                                },
+                                "hoursSavedPerMonth": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "monthlyGain": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "gainUnknownReason": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        "skills_not_synchronized",
+                                        "project_jobs_not_cached",
+                                        "isk_per_hour_unknown",
+                                        null
+                                    ]
+                                },
+                                "trainingSeconds": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "trainingUnknownReason": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        "attributes_not_synchronized",
+                                        "skill_not_in_sde",
+                                        "skill_points_unknown",
+                                        "active_level_below_trained_level",
+                                        "max_level_reached",
+                                        null
+                                    ]
+                                },
+                                "gainPerTrainingDay": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                }
+                            }
                         }
                     }
                 }
@@ -86751,35 +87377,35 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "characterId",
+                            "period",
+                            "iskPerHour",
+                            "lines"
+                        ],
                         "properties": {
                             "characterId": {
                                 "default": "",
                                 "type": "string"
                             },
                             "period": {
-                                "default": {
-                                    "from": "",
-                                    "to": "",
-                                    "days": 0
-                                },
                                 "type": "object",
+                                "required": [
+                                    "from",
+                                    "to",
+                                    "days"
+                                ],
                                 "properties": {
-                                    "days": {
-                                        "type": "integer"
-                                    },
                                     "from": {
                                         "type": "string"
                                     },
                                     "to": {
                                         "type": "string"
+                                    },
+                                    "days": {
+                                        "type": "integer"
                                     }
-                                },
-                                "required": [
-                                    "days",
-                                    "from",
-                                    "to"
-                                ],
-                                "additionalProperties": false
+                                }
                             },
                             "iskPerHour": {
                                 "type": [
@@ -86791,7 +87417,97 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
-                                    "additionalProperties": {}
+                                    "required": [
+                                        "skillId",
+                                        "skillName",
+                                        "currentLevel",
+                                        "targetLevel",
+                                        "effect",
+                                        "hoursSavedPerMonth",
+                                        "monthlyGain",
+                                        "gainUnknownReason",
+                                        "trainingSeconds",
+                                        "trainingUnknownReason",
+                                        "gainPerTrainingDay"
+                                    ],
+                                    "properties": {
+                                        "skillId": {
+                                            "type": "integer"
+                                        },
+                                        "skillName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "currentLevel": {
+                                            "type": "integer"
+                                        },
+                                        "targetLevel": {
+                                            "type": "integer"
+                                        },
+                                        "effect": {
+                                            "type": "string",
+                                            "enum": [
+                                                "manufacturing_time",
+                                                "reaction_time",
+                                                "invention_chance",
+                                                "manufacturing_slot",
+                                                "reaction_slot",
+                                                "science_slot"
+                                            ]
+                                        },
+                                        "hoursSavedPerMonth": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "monthlyGain": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "gainUnknownReason": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "enum": [
+                                                "skills_not_synchronized",
+                                                "project_jobs_not_cached",
+                                                "isk_per_hour_unknown",
+                                                null
+                                            ]
+                                        },
+                                        "trainingSeconds": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "trainingUnknownReason": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "enum": [
+                                                "attributes_not_synchronized",
+                                                "skill_not_in_sde",
+                                                "skill_points_unknown",
+                                                "active_level_below_trained_level",
+                                                "max_level_reached",
+                                                null
+                                            ]
+                                        },
+                                        "gainPerTrainingDay": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -91893,6 +92609,16 @@
             "StockpileTarget": {
                 "type": "object",
                 "description": "Industry stockpile targets for tracking material inventory",
+                "required": [
+                    "id",
+                    "typeId",
+                    "typeName",
+                    "targetQuantity",
+                    "stage",
+                    "sourceProductTypeId",
+                    "createdAt",
+                    "updatedAt"
+                ],
                 "properties": {
                     "id": {
                         "type": "string"
@@ -91907,7 +92633,13 @@
                         "type": "integer"
                     },
                     "stage": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "raw_material",
+                            "intermediate",
+                            "component",
+                            "final_product"
+                        ]
                     },
                     "sourceProductTypeId": {
                         "type": [
@@ -91976,6 +92708,16 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "typeId",
+                            "typeName",
+                            "targetQuantity",
+                            "stage",
+                            "sourceProductTypeId",
+                            "createdAt",
+                            "updatedAt"
+                        ],
                         "properties": {
                             "id": {
                                 "type": "string"
@@ -91990,7 +92732,13 @@
                                 "type": "integer"
                             },
                             "stage": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "raw_material",
+                                    "intermediate",
+                                    "component",
+                                    "final_product"
+                                ]
                             },
                             "sourceProductTypeId": {
                                 "type": [

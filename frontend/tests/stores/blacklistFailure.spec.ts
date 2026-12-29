@@ -13,6 +13,7 @@ const CAPITAL_COMPONENTS_GROUP_ID = 873
 const NITROGEN_FUEL_BLOCK_TYPE_ID = 4051
 
 const STORED_BLACKLIST: BlacklistConfig = {
+  id: 'blacklist',
   categories: [
     { key: 'fuel_blocks', label: 'Fuel blocks', groupIds: [FUEL_BLOCKS_GROUP_ID], blacklisted: false, partiallyBlacklisted: false },
     { key: 'capital_components', label: 'Capital components', groupIds: [CAPITAL_COMPONENTS_GROUP_ID], blacklisted: true, partiallyBlacklisted: false },
