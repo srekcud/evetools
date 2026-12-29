@@ -45,7 +45,7 @@ class MessengerQueueServiceTest extends TestCase
     public function testDepthIsUnknownWhenTheTransportCannotCountItsMessages(): void
     {
         $service = new MessengerQueueService(
-            new InMemoryTransport(),
+            $this->createStub(TransportInterface::class),
             $this->countableTransport(11),
             new InMemoryTransport(),
         );
@@ -82,7 +82,7 @@ class MessengerQueueServiceTest extends TestCase
         $service = new MessengerQueueService(
             $this->countableTransport(self::ASYNC_MESSAGE_COUNT),
             $this->countableTransport(11),
-            new InMemoryTransport(),
+            $this->createStub(TransportInterface::class),
         );
 
         $this->assertNull($service->getDepth('on_demand'));
@@ -112,7 +112,7 @@ class MessengerQueueServiceTest extends TestCase
         $purged = $service->purgeFailed();
 
         $this->assertSame(3, $purged);
-        $this->assertSame([], iterator_to_array($failedTransport->get(), false));
+        $this->assertSame([], iterator_to_array($failedTransport->all(), false));
         $this->assertCount(3, $failedTransport->getAcknowledged());
         $this->assertCount(3, $failedTransport->getSent());
     }
@@ -134,7 +134,7 @@ class MessengerQueueServiceTest extends TestCase
 
         $service->purgeFailed();
 
-        $this->assertCount(1, iterator_to_array($asyncTransport->get(), false));
+        $this->assertCount(1, iterator_to_array($asyncTransport->all(), false));
     }
 
     public function testPurgingPropagatesATransportFailure(): void

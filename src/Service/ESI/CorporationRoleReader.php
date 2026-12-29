@@ -10,6 +10,7 @@ use App\Exception\EsiApiException;
 use App\Exception\EveAuthRequiredException;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 final readonly class CorporationRoleReader
 {
@@ -19,7 +20,7 @@ final readonly class CorporationRoleReader
 
     public function __construct(
         private CharacterService $characterService,
-        private CacheItemPoolInterface $corporationRoleHolderCache,
+        #[Target] private CacheItemPoolInterface $corporationRoleHolderCache,
         private LoggerInterface $logger,
     ) {
     }

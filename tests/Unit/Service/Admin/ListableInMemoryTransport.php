@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Service\Admin;
 
 use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\Stamp\TransportMessageIdStamp;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
-use Symfony\Component\Messenger\Transport\Receiver\ListableReceiverInterface;
-use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 
-final class ListableInMemoryTransport extends InMemoryTransport implements ListableReceiverInterface, MessageCountAwareInterface
+final class ListableInMemoryTransport extends InMemoryTransport
 {
     private ?\Throwable $failure = null;
     private ?int $idRemovedRightAfterTheNextListing = null;
@@ -25,53 +22,54 @@ final class ListableInMemoryTransport extends InMemoryTransport implements Lista
         $this->idRemovedRightAfterTheNextListing = $id;
     }
 
-    public function get(): iterable
+    public function get(int $fetchSize = 1): iterable
     {
-        if (null !== $this->failure) {
-            throw $this->failure;
-        }
+        $this->throwConfiguredFailure();
 
-        return parent::get();
+        return parent::get($fetchSize);
     }
 
     public function reject(Envelope $envelope): void
     {
-        if (null !== $this->failure) {
-            throw $this->failure;
-        }
+        $this->throwConfiguredFailure();
 
         parent::reject($envelope);
     }
 
-    public function all(?int $limit = null): iterable
+    public function all(?int $limit = null): array
     {
-        $envelopes = $this->get();
+        $this->throwConfiguredFailure();
+        $envelopes = parent::all($limit);
 
         if (null !== $this->idRemovedRightAfterTheNextListing) {
-            $removed = $this->find($this->idRemovedRightAfterTheNextListing);
+            $removed = parent::find($this->idRemovedRightAfterTheNextListing);
             $this->idRemovedRightAfterTheNextListing = null;
             if (null !== $removed) {
                 parent::reject($removed);
             }
         }
 
-        return null === $limit ? $envelopes : \array_slice($envelopes, 0, $limit);
+        return $envelopes;
     }
 
     public function find(mixed $id): ?Envelope
     {
-        foreach ($this->get() as $envelope) {
-            $idStamp = $envelope->last(TransportMessageIdStamp::class);
-            if ($idStamp instanceof TransportMessageIdStamp && (string) $idStamp->getId() === (string) $id) {
-                return $envelope;
-            }
-        }
+        $this->throwConfiguredFailure();
 
-        return null;
+        return parent::find($id);
     }
 
     public function getMessageCount(): int
     {
-        return \count($this->get());
+        $this->throwConfiguredFailure();
+
+        return parent::getMessageCount();
+    }
+
+    private function throwConfiguredFailure(): void
+    {
+        if (null !== $this->failure) {
+            throw $this->failure;
+        }
     }
 }

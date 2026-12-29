@@ -42570,13 +42570,20 @@
                 "type": "object",
                 "properties": {
                     "arrayCopy": {
-                        "readOnly": true
+                        "readOnly": true,
+                        "type": "array",
+                        "items": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
                     },
                     "flags": {
                         "type": "integer"
                     },
                     "iterator": {
-                        "readOnly": true
+                        "$ref": "#/components/schemas/Iterator"
                     },
                     "iteratorClass": {
                         "type": "string"
@@ -42587,13 +42594,20 @@
                 "type": "object",
                 "properties": {
                     "arrayCopy": {
-                        "readOnly": true
+                        "readOnly": true,
+                        "type": "array",
+                        "items": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
                     },
                     "flags": {
                         "type": "integer"
                     },
                     "iterator": {
-                        "readOnly": true
+                        "$ref": "#/components/schemas/Iterator.jsonld"
                     },
                     "iteratorClass": {
                         "type": "string"
@@ -52374,6 +52388,12 @@
                         ]
                     }
                 ]
+            },
+            "Iterator": {
+                "type": "object"
+            },
+            "Iterator.jsonld": {
+                "type": "object"
             },
             "LedgerDashboard": {
                 "type": "object",

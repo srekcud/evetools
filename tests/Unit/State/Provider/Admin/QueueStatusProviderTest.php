@@ -17,6 +17,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
+use Symfony\Component\Messenger\Transport\TransportInterface;
 
 #[CoversClass(QueueStatusProvider::class)]
 class QueueStatusProviderTest extends TestCase
@@ -41,7 +42,7 @@ class QueueStatusProviderTest extends TestCase
         $security->method('getUser')->willReturn($this->adminUser());
         $provider = new QueueStatusProvider(
             new AuthenticatedUser($security),
-            new MessengerQueueService($asyncTransport, new InMemoryTransport(), new InMemoryTransport()),
+            new MessengerQueueService($asyncTransport, $this->createStub(TransportInterface::class), new InMemoryTransport()),
             new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID));
 
         $resource = $provider->provide(new Get());

@@ -16,6 +16,7 @@ use App\Service\ESI\EsiClient;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 final readonly class PlannedStructureHealthReader
 {
@@ -34,7 +35,7 @@ final readonly class PlannedStructureHealthReader
         private StructureHealthAssessor $assessor,
         private ClockInterface $clock,
         private LoggerInterface $logger,
-        private CacheItemPoolInterface $corporationStructuresCache,
+        #[Target] private CacheItemPoolInterface $corporationStructuresCache,
     ) {
     }
 
