@@ -19,6 +19,7 @@ use App\Service\Notification\NotificationDispatcher;
 use App\Service\Planetary\PlanetaryExpiryThresholdResolver;
 use App\Service\Sde\SdeCelestialNameResolver;
 use App\Service\Sync\PlanetarySyncService;
+use App\Service\Sync\SyncRunFactory;
 use App\Service\TypeNameResolver;
 use App\Tests\Unit\Service\Industry\ResolvesTypeNamesFromSde;
 use Doctrine\ORM\EntityManagerInterface;
@@ -49,6 +50,8 @@ final class PlanetarySyncServiceTest extends TestCase
     private const string AQUEOUS_LIQUIDS_NAME = 'Aqueous Liquids';
 
     private array $publishedUpdates = [];
+
+    private array $colonyPlanetIds = [self::PLANET_ID];
 
     private array $dispatchedNotifications = [];
 
@@ -441,6 +444,36 @@ final class PlanetarySyncServiceTest extends TestCase
         self::assertSame(0, $this->syncedColony?->getNumPins());
     }
 
+    public function testPublishesTheColonyCountThenOneProgressStepPerColony(): void
+    {
+        $this->colonyPlanetIds = [self::PLANET_ID, self::PLANET_ID + 1, self::PLANET_ID + 2];
+
+        $this->syncColonyWithPins([]);
+
+        self::assertSame(
+            [
+                [20, '3 colonies found...'],
+                [43, 'Colony 1/3 processed...'],
+                [66, 'Colony 2/3 processed...'],
+                [90, 'Colony 3/3 processed...'],
+            ],
+            $this->publishedProgressSteps(),
+        );
+    }
+
+    private function publishedProgressSteps(): array
+    {
+        $payloads = array_map(
+            static fn (Update $update): array => json_decode($update->getData(), true, flags: JSON_THROW_ON_ERROR),
+            $this->publishedUpdates,
+        );
+
+        return array_values(array_map(
+            static fn (array $payload): array => [$payload['progress'], $payload['message']],
+            array_filter($payloads, static fn (array $payload): bool => ($payload['status'] ?? null) === 'in_progress'),
+        ));
+    }
+
     private function assertLevelForMinutesBeforeExpiry(int $minutes, string $expectedLevel): void
     {
         $this->clock = new MockClock('2026-11-10 12:00:00 UTC');
@@ -463,14 +496,14 @@ final class PlanetarySyncServiceTest extends TestCase
         $character->method('getName')->willReturn(self::PILOT_NAME);
 
         $planetaryService = $this->createStub(PlanetaryService::class);
-        $planetaryService->method('fetchColonies')->willReturn([array_diff_key([
-            'planet_id' => self::PLANET_ID,
+        $planetaryService->method('fetchColonies')->willReturn(array_map(fn (int $planetId): array => array_diff_key([
+            'planet_id' => $planetId,
             'planet_type' => 'barren',
             'solar_system_id' => 30002187,
             'upgrade_level' => $this->colonyUpgradeLevel,
             'num_pins' => count($pins),
             'last_update' => '2026-10-19T08:00:00Z',
-        ], array_flip($this->omittedColonyFields))]);
+        ], array_flip($this->omittedColonyFields)), $this->colonyPlanetIds));
         $planetaryService->method('fetchColonyDetail')->willReturn(['pins' => $pins, 'routes' => []]);
         $planetaryService->method('fetchPlanetInfo')->willReturnCallback(function (): array {
             $this->planetInfoCalls++;
@@ -553,13 +586,14 @@ final class PlanetarySyncServiceTest extends TestCase
             new TypeNameResolver($sdeTypes),
             $entityManager,
             new MercurePublisherService($hub, new NullLogger()),
+            new SyncRunFactory(new MercurePublisherService($hub, new NullLogger()), $warningLogger),
             $notificationDispatcher,
             $warningLogger,
             new PlanetaryExpiryThresholdResolver($preferenceRepository),
             $this->clock,
         );
 
-        self::assertSame(1, $service->syncCharacterColonies($character));
+        self::assertSame(count($this->colonyPlanetIds), $service->syncCharacterColonies($character));
     }
 
     private function in(string $modifier): string

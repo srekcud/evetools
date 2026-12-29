@@ -333,78 +333,57 @@ namespace App\Service\Sync;
 
 use App\Entity\Character;
 use App\Service\ESI\NewDomainService;
-use App\Service\Mercure\MercurePublisherService;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\Log\LoggerInterface;
 
 class NewDomainSyncService
 {
     public function __construct(
         private readonly NewDomainService $domainService,
         private readonly EntityManagerInterface $entityManager,
-        private readonly MercurePublisherService $mercurePublisher,
-        private readonly LoggerInterface $logger,
+        private readonly SyncRunFactory $syncRuns,
     ) {
     }
 
     public function syncCharacterData(Character $character): int
     {
-        $userId = $character->getUser()?->getId()?->toRfc4122();
+        $run = $this->syncRuns->startForUser($character->getUser()?->getId()?->toRfc4122(), 'new-domain', 'Fetching data...');
 
-        // 1. Notify sync started
-        if ($userId !== null) {
-            $this->mercurePublisher->syncStarted($userId, 'new-domain', 'Fetching data...');
-        }
-
-        try {
-            // 2. Fetch from ESI
+        return $run->guard(function () use ($character, $run): int {
             $data = $this->domainService->fetchSomething($character);
 
-            // 3. Report progress
-            if ($userId !== null) {
-                $this->mercurePublisher->syncProgress($userId, 'new-domain', 50, 'Processing...');
-            }
+            $run->progress(50, 'Processing...');
 
-            // 4. Process and persist
-            // ... entity creation/update logic ...
             $this->entityManager->flush();
 
-            // 5. Notify completion
-            if ($userId !== null) {
-                $this->mercurePublisher->syncCompleted($userId, 'new-domain', 'Done', [
-                    'total' => count($data),
-                ]);
-            }
+            $run->complete('Done', ['total' => count($data)]);
 
             return count($data);
-        } catch (\Throwable $e) {
-            // 6. ALWAYS publish syncError (prevents frontend stuck in spinner)
-            if ($userId !== null) {
-                $this->mercurePublisher->syncError($userId, 'new-domain', $e->getMessage());
-            }
-            throw $e;
-        }
+        });
     }
 }
 ```
 
 ### Mercure Integration (MANDATORY for new modules)
 
-Every sync service **must** follow this lifecycle:
+A sync service never calls `MercurePublisherService::syncStarted()`, `syncProgress()`, `syncCompleted()` or `syncError()` itself: it goes through `SyncRun` (`SyncRunFactory::startForUser()`, or `startForRecipients()` for several users), which owns the lifecycle:
 
 ```
-syncStarted(userId, syncType, message)      // progress = 0
+startForUser(userId, syncType, message)     // syncStarted, progress = 0
     |
-syncProgress(userId, syncType, %, message)  // progress = 20..90
+$run->progress(%, message)                  // progress = 20..90
     |
-syncCompleted(userId, syncType, msg, data)  // progress = 100
+$run->complete(message, data)               // progress = 100
     |
 --- OR on failure ---
     |
-syncError(userId, syncType, errorMessage)   // progress = null
+$run->fail(message, data)                   // progress = null
 ```
 
-**Critical**: Always wrap the main sync logic in a try/catch that calls `syncError`. If you forget this, the frontend will be stuck with a spinner forever.
+- `$run->guard($work)` publishes the error with the exception message and rethrows: use it around the main sync logic, otherwise the frontend stays on its spinner forever. A second argument turns the exception into another published message.
+- `$run->attempt($work, $onFailure)` publishes the error, calls `$onFailure` and swallows the exception (returns `false`).
+- `$run->isolateCharacter($character, $logMessage, $read)` returns the read result or a `CharacterSyncFailure` (logged as a warning), so one character failing does not stop the others.
+- `$run->step(...)` runs one recoverable step of a longer sync; failures are collected in `$run->stepErrors()`.
+- A run without a user id (character without user) publishes nothing.
 
 **Registering the topic**: Add the new syncType to `MercurePublisherService::getTopicsForUser()`:
 ```php
@@ -417,7 +396,7 @@ public static function getTopicsForUser(string $userId): array
 }
 ```
 
-**Scheduled sync** (Scheduler → Trigger): add its syncType to `SILENT_SYNC_TYPES` in `frontend/src/composables/useNotificationFeed.ts` and give it no `syncTitles` key, otherwise the notification feed gets one entry per cycle. The final state write (flush) stays inside the `try` that publishes `syncError`, and the red phase includes a test where that flush fails.
+**Scheduled sync** (Scheduler → Trigger): add its syncType to `SILENT_SYNC_TYPES` in `frontend/src/composables/useNotificationFeed.ts` and give it no `syncTitles` key, otherwise the notification feed gets one entry per cycle. The final state write (flush) stays inside the `guard` that publishes the error, and the red phase includes a test where that flush fails.
 
 ### Throttling Between Calls
 

@@ -22,6 +22,7 @@ use App\Service\Industry\Project\OpenProjectsJobMatcher;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Notification\NotificationDispatcher;
 use App\Service\Sync\IndustryJobSyncService;
+use App\Service\Sync\SyncRunFactory;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -127,6 +128,7 @@ final class SyncCharacterIndustryJobsHandlerTest extends TestCase
             $this->createStub(EntityManagerInterface::class),
             new NullLogger(),
             new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()),
+            new SyncRunFactory(new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()), new NullLogger()),
             $this->createStub(IndustryProjectJobMatchRepository::class),
             $this->createStub(NotificationDispatcher::class),
             new ArrayAdapter(),

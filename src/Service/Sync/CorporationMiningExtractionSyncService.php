@@ -17,7 +17,6 @@ use App\Repository\CorporationMiningSyncStateRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Service\ESI\CorporationRoleReader;
 use App\Service\ESI\EsiClient;
-use App\Service\Mercure\MercurePublisherService;
 use App\Service\Sde\SdeCelestialNameResolver;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -43,7 +42,7 @@ class CorporationMiningExtractionSyncService
         private readonly MapSolarSystemRepository $solarSystemRepository,
         private readonly SdeCelestialNameResolver $celestialNameResolver,
         private readonly EntityManagerInterface $entityManager,
-        private readonly MercurePublisherService $mercurePublisher,
+        private readonly SyncRunFactory $syncRuns,
         private readonly ClockInterface $clock,
         private readonly LoggerInterface $logger,
     ) {
@@ -52,28 +51,18 @@ class CorporationMiningExtractionSyncService
     public function sync(int $corporationId): CorporationMiningSyncState
     {
         $characters = $this->characterRepository->findByCorporationId($corporationId);
-        $userIds = $this->userIdsOf($characters);
-        foreach ($userIds as $userId) {
-            $this->mercurePublisher->syncStarted($userId, self::SYNC_TYPE, 'Reading the moon extractions...');
-        }
+        $run = $this->syncRuns->startForRecipients($this->userIdsOf($characters), self::SYNC_TYPE, 'Reading the moon extractions...');
 
-        try {
+        [$state, $failure] = $run->guard(function () use ($corporationId, $characters): array {
             $failure = $this->synchronize($corporationId, $characters);
-            $state = $this->recordOutcome($corporationId, $failure);
-        } catch (\Throwable $e) {
-            foreach ($userIds as $userId) {
-                $this->mercurePublisher->syncError($userId, self::SYNC_TYPE, $e->getMessage());
-            }
 
-            throw $e;
-        }
+            return [$this->recordOutcome($corporationId, $failure), $failure];
+        });
 
-        foreach ($userIds as $userId) {
-            if ($failure === null) {
-                $this->mercurePublisher->syncCompleted($userId, self::SYNC_TYPE, 'Moon extractions up to date');
-            } else {
-                $this->mercurePublisher->syncError($userId, self::SYNC_TYPE, $this->failureMessage($failure));
-            }
+        if ($failure === null) {
+            $run->complete('Moon extractions up to date');
+        } else {
+            $run->fail($this->failureMessage($failure));
         }
 
         return $state;

@@ -11,7 +11,6 @@ use App\Enum\MoonTaxSyncFailure;
 use App\Repository\CharacterRepository;
 use App\Repository\MoonTaxRefinerySettingRepository;
 use App\Repository\MoonTaxSyncStateRepository;
-use App\Service\Mercure\MercurePublisherService;
 use App\Service\MoonTax\MoonTaxStatementCloser;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,7 +32,7 @@ class MoonTaxSyncService
         private readonly CorporationWalletJournalSync $walletJournalSync,
         private readonly MoonTaxStatementCloser $statementCloser,
         private readonly EntityManagerInterface $entityManager,
-        private readonly MercurePublisherService $mercurePublisher,
+        private readonly SyncRunFactory $syncRuns,
         private readonly LockFactory $lockFactory,
         private readonly ClockInterface $clock,
         private readonly LoggerInterface $logger,
@@ -67,33 +66,30 @@ class MoonTaxSyncService
     private function synchronize(int $corporationId, array $openSettings): MoonTaxSyncState
     {
         $characters = array_values($this->characterRepository->findByCorporationId($corporationId));
-        $userIds = $this->userIdsOf($characters);
-        foreach ($userIds as $userId) {
-            $this->mercurePublisher->syncStarted($userId, self::SYNC_TYPE, 'Reading the moon tax data...');
-        }
+        $run = $this->syncRuns->startForRecipients($this->userIdsOf($characters), self::SYNC_TYPE, 'Reading the moon tax data...');
 
-        try {
-            $observersFailure = $this->observerLedgerSync->sync($corporationId, $characters, $openSettings);
-            $walletFailure = $this->walletJournalSync->sync($corporationId, $characters, $openSettings);
-            $state = $this->recordOutcome($corporationId, $observersFailure, $walletFailure);
-            if ($observersFailure === null) {
-                $this->statementCloser->close($corporationId);
-            }
-        } catch (\Throwable $exception) {
-            $this->logger->error('Moon tax sync failed', ['corporation_id' => $corporationId, 'error' => $exception->getMessage()]);
-            foreach ($userIds as $userId) {
-                $this->mercurePublisher->syncError($userId, self::SYNC_TYPE, self::UNEXPECTED_FAILURE_MESSAGE);
-            }
+        [$state, $observersFailure, $walletFailure] = $run->guard(
+            function () use ($corporationId, $characters, $openSettings): array {
+                $observersFailure = $this->observerLedgerSync->sync($corporationId, $characters, $openSettings);
+                $walletFailure = $this->walletJournalSync->sync($corporationId, $characters, $openSettings);
+                $state = $this->recordOutcome($corporationId, $observersFailure, $walletFailure);
+                if ($observersFailure === null) {
+                    $this->statementCloser->close($corporationId);
+                }
 
-            throw $exception;
-        }
+                return [$state, $observersFailure, $walletFailure];
+            },
+            function (\Throwable $exception) use ($corporationId): string {
+                $this->logger->error('Moon tax sync failed', ['corporation_id' => $corporationId, 'error' => $exception->getMessage()]);
 
-        foreach ($userIds as $userId) {
-            if ($observersFailure === null && $walletFailure === null) {
-                $this->mercurePublisher->syncCompleted($userId, self::SYNC_TYPE, 'Moon tax up to date');
-            } else {
-                $this->mercurePublisher->syncError($userId, self::SYNC_TYPE, $this->failureMessage($observersFailure, $walletFailure));
-            }
+                return self::UNEXPECTED_FAILURE_MESSAGE;
+            },
+        );
+
+        if ($observersFailure === null && $walletFailure === null) {
+            $run->complete('Moon tax up to date');
+        } else {
+            $run->fail($this->failureMessage($observersFailure, $walletFailure));
         }
 
         return $state;

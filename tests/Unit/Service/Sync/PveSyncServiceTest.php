@@ -18,6 +18,7 @@ use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Sync\PveSyncService;
+use App\Service\Sync\SyncRunFactory;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -66,7 +67,7 @@ class PveSyncServiceTest extends TestCase
             return 'urn:uuid:test';
         });
 
-        $mercurePublisher = new MercurePublisherService($hub, new NullLogger());
+        $syncRuns = new SyncRunFactory(new MercurePublisherService($hub, new NullLogger()), new NullLogger());
 
         $this->service = new PveSyncService(
             esiClient: $this->esiClient,
@@ -77,7 +78,7 @@ class PveSyncServiceTest extends TestCase
             invTypeRepository: $this->invTypeRepository,
             entityManager: $this->em,
             logger: new NullLogger(),
-            mercurePublisher: $mercurePublisher,
+            syncRuns: $syncRuns,
             corpProjectContributionReader: $this->corpProjectReaderWithoutEsi($this->incomeRepository, $this->settingsRepository),
         );
     }

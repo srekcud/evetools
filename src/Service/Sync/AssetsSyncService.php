@@ -16,7 +16,6 @@ use App\Service\ESI\AssetsService;
 use App\Service\ESI\CorporationRoleReader;
 use App\Service\ESI\CorporationService;
 use App\Service\Industry\Project\ContainerDeliveryConfirmer;
-use App\Service\Mercure\MercurePublisherService;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,7 +33,7 @@ class AssetsSyncService
         private readonly CorporationRoleReader $corporationRoleReader,
         private readonly EntityManagerInterface $entityManager,
         private readonly LoggerInterface $logger,
-        private readonly MercurePublisherService $mercurePublisher,
+        private readonly SyncRunFactory $syncRuns,
         private readonly AssetSyncChangeRecorder $changeRecorder,
         private readonly ContainerDeliveryConfirmer $containerDeliveryConfirmer,
     ) {
@@ -42,29 +41,16 @@ class AssetsSyncService
 
     public function syncCharacterAssets(Character $character): void
     {
-        $userId = $character->getUser()?->getId()?->toRfc4122();
+        $run = $this->syncRuns->startForUser($character->getUser()?->getId()?->toRfc4122(), 'character-assets', 'Fetching character assets...');
 
-        // Notify sync started
-        if ($userId !== null) {
-            $this->mercurePublisher->syncStarted($userId, 'character-assets', 'Fetching character assets...');
-        }
-
-        try {
+        $run->guard(function () use ($character, $run): void {
             // Fetch before deleting: an ESI failure must keep the cached assets
             $assets = $this->assetsService->getCharacterAssets($character);
 
             $previousAssets = $this->cachedAssetRepository->findByCharacter($character);
             $this->cachedAssetRepository->deleteByCharacter($character);
 
-            // Notify progress
-            if ($userId !== null) {
-                $this->mercurePublisher->syncProgress(
-                    $userId,
-                    'character-assets',
-                    50,
-                    sprintf('Processing %d assets...', count($assets))
-                );
-            }
+            $run->progress(50, sprintf('Processing %d assets...', count($assets)));
 
             // Cache the assets
             $cachedAssets = [];
@@ -96,31 +82,21 @@ class AssetsSyncService
 
             $this->entityManager->flush();
 
-            // Notify sync completed
-            if ($userId !== null) {
-                $this->publishCompletion($userId, 'character-assets', count($assets));
-            }
-        } catch (\Throwable $e) {
-            if ($userId !== null) {
-                $this->mercurePublisher->syncError($userId, 'character-assets', $e->getMessage());
-            }
-            throw $e;
-        }
+            $this->publishCompletion($run, count($assets));
+        });
     }
 
-    private function publishCompletion(string $userId, string $syncType, int $assetCount): void
+    private function publishCompletion(SyncRun $run, int $assetCount): void
     {
         $rejectedNameBatches = $this->assetsService->lastNameBatchFailures();
 
         if ($rejectedNameBatches === 0) {
-            $this->mercurePublisher->syncCompleted($userId, $syncType, 'Sync completed', ['count' => $assetCount]);
+            $run->complete('Sync completed', ['count' => $assetCount]);
 
             return;
         }
 
-        $this->mercurePublisher->syncCompleted(
-            $userId,
-            $syncType,
+        $run->complete(
             sprintf('Sync completed, item name batches rejected by ESI: %d', $rejectedNameBatches),
             ['count' => $assetCount, 'nameBatchFailures' => $rejectedNameBatches],
         );
@@ -135,12 +111,9 @@ class AssetsSyncService
         $corporationId = $character->getCorporationId();
         $recipientUserIds = CorporationSyncRecipients::of($character, $requestedByUserId);
 
-        // Notify sync started
-        foreach ($recipientUserIds as $userId) {
-            $this->mercurePublisher->syncStarted($userId, 'corporation-assets', 'Fetching corporation assets...');
-        }
+        $run = $this->syncRuns->startForRecipients($recipientUserIds, 'corporation-assets', 'Fetching corporation assets...');
 
-        try {
+        $run->guard(function () use ($character, $corporationId, $run): void {
             // Fetch before deleting: an ESI failure must keep the cached assets
             $divisions = $this->corporationService->getDivisions($character);
             $assets = $this->assetsService->getCorporationAssets($character);
@@ -148,15 +121,7 @@ class AssetsSyncService
             $previousAssets = $this->cachedAssetRepository->findByCorporationId($corporationId);
             $this->cachedAssetRepository->deleteByCorporationId($corporationId);
 
-            // Notify progress
-            foreach ($recipientUserIds as $userId) {
-                $this->mercurePublisher->syncProgress(
-                    $userId,
-                    'corporation-assets',
-                    50,
-                    sprintf('Processing %d assets...', count($assets))
-                );
-            }
+            $run->progress(50, sprintf('Processing %d assets...', count($assets)));
 
             $assetsByItemId = [];
             foreach ($assets as $assetDto) {
@@ -195,23 +160,21 @@ class AssetsSyncService
 
             $this->entityManager->flush();
 
-            // Notify sync completed
-            foreach ($recipientUserIds as $userId) {
-                $this->publishCompletion($userId, 'corporation-assets', count($assets));
-            }
+            $this->publishCompletion($run, count($assets));
 
             $this->confirmContainerDeliveries($corporationId);
-        } catch (\Throwable $e) {
-            $errorMessage = $e->getMessage();
-            if ($e instanceof EsiApiException && $e->statusCode === Response::HTTP_FORBIDDEN) {
-                $this->corporationRoleReader->forget($corporationId, []);
-                $errorMessage = self::DIRECTOR_REQUIRED_MESSAGE;
-            }
-            foreach ($recipientUserIds as $userId) {
-                $this->mercurePublisher->syncError($userId, 'corporation-assets', $errorMessage);
-            }
-            throw $e;
+        }, fn (\Throwable $failure): string => $this->failureMessageForgettingRevokedRoles($corporationId, $failure));
+    }
+
+    private function failureMessageForgettingRevokedRoles(int $corporationId, \Throwable $failure): string
+    {
+        if ($failure instanceof EsiApiException && $failure->statusCode === Response::HTTP_FORBIDDEN) {
+            $this->corporationRoleReader->forget($corporationId, []);
+
+            return self::DIRECTOR_REQUIRED_MESSAGE;
         }
+
+        return $failure->getMessage();
     }
 
     private function confirmContainerDeliveries(int $corporationId): void

@@ -20,6 +20,7 @@ use App\Service\ESI\MarketService;
 use App\Service\ESI\TokenManager;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Sync\MiningSyncService;
+use App\Service\Sync\SyncRunFactory;
 use App\Service\TypeNameResolver;
 use App\State\Processor\Ledger\SyncMiningProcessor;
 use App\Tests\Unit\Service\Industry\ResolvesTypeNamesFromSde;
@@ -272,7 +273,7 @@ final class SyncMiningProcessorCharacterizationTest extends TestCase
             $this->createStub(MapSolarSystemRepository::class),
             $this->createStub(EntityManagerInterface::class),
             new NullLogger(),
-            new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()),
+            new SyncRunFactory(new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()), new NullLogger()),
         );
 
         return new SyncMiningProcessor(new AuthenticatedUser($this->security), $miningSyncService, $settingsRepository);

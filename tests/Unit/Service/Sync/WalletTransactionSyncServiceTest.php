@@ -16,6 +16,7 @@ use App\Service\ESI\PaginatedEsiResponse;
 use App\Service\Industry\Project\AutomaticPurchaseLinker;
 use App\Service\Industry\Project\PendingContributionRevaluer;
 use App\Service\Mercure\MercurePublisherService;
+use App\Service\Sync\SyncRunFactory;
 use App\Service\Sync\WalletTransactionSyncService;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -75,14 +76,14 @@ class WalletTransactionSyncServiceTest extends TestCase
             $this->persisted[] = $entity;
         });
 
-        $mercurePublisher = new MercurePublisherService($this->hub, new NullLogger());
+        $syncRuns = new SyncRunFactory(new MercurePublisherService($this->hub, new NullLogger()), new NullLogger());
 
         $this->service = new WalletTransactionSyncService(
             $this->esiClient,
             $this->transactionRepository,
             $this->em,
             new NullLogger(),
-            $mercurePublisher,
+            $syncRuns,
             $this->purchaseLinker,
             $this->readingRepository,
             new MockClock(new \DateTimeImmutable('2026-11-13T20:04:10+00:00')),

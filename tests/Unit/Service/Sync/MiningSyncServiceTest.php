@@ -18,6 +18,7 @@ use App\Service\ESI\MarketService;
 use App\Service\ESI\TokenManager;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Sync\MiningSyncService;
+use App\Service\Sync\SyncRunFactory;
 use App\Service\TypeNameResolver;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -79,7 +80,7 @@ class MiningSyncServiceTest extends TestCase
             $this->solarSystemRepository,
             $this->em,
             new NullLogger(),
-            $this->mercurePublisher,
+            new SyncRunFactory($this->mercurePublisher, new NullLogger()),
         );
     }
 
@@ -430,7 +431,7 @@ class MiningSyncServiceTest extends TestCase
             $this->solarSystemRepository,
             $this->em,
             new NullLogger(),
-            $this->mercurePublisher,
+            new SyncRunFactory($this->mercurePublisher, new NullLogger()),
         );
 
         $service->syncAll($user);
