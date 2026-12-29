@@ -65,8 +65,7 @@ class UpdateProjectProcessorTest extends TestCase
         $this->project->setOwner($this->owner);
         $this->project->setName('Orca batch');
         $this->project->setContainerNames(['GI Orca hangar']);
-        $this->project->setBrokerFeePercent(3.0);
-        $this->project->setSalesTaxPercent(3.6);
+        $this->project->changeSaleSettings(ProjectSaleSettings::unset()->withFees(3.0, 3.6));
         $this->assignId($this->project);
 
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
@@ -94,7 +93,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-50')]
     public function testSellStructureAbsentFromThePatchLeavesTheSellStructureUnchanged(): void
     {
-        $this->project->setSellStructure(60003760, 'Jita 4-4');
+        $this->project->changeSaleSettings($this->project->getSaleSettings()->sellingAt(60003760, 'Jita 4-4'));
         $input = new UpdateProjectInput();
         $input->name = 'Rorqual batch';
 
@@ -129,7 +128,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-50')]
     public function testSellStructureOutsideTheMarketStructuresOfTheActorIsABadRequestAndNothingIsSaved(): void
     {
-        $this->project->setSellStructure(60003760, 'Jita 4-4');
+        $this->project->changeSaleSettings($this->project->getSaleSettings()->sellingAt(60003760, 'Jita 4-4'));
         $this->entityManager->expects($this->never())->method('flush');
         $input = new UpdateProjectInput();
         $input->sellStructureId = 999;
@@ -147,7 +146,7 @@ class UpdateProjectProcessorTest extends TestCase
     public function testOwnerCannotChangeTheSellStructureOfACompletedProject(): void
     {
         $this->project->setStatus(ProjectStatus::Completed);
-        $this->project->setSellStructure(60003760, 'Jita 4-4');
+        $this->project->changeSaleSettings($this->project->getSaleSettings()->sellingAt(60003760, 'Jita 4-4'));
         $this->owner->method('getMarketStructures')->willReturn([['id' => 1042000000001, 'name' => 'Keepstar A']]);
         $this->entityManager->expects($this->never())->method('flush');
         $input = new UpdateProjectInput();
@@ -238,7 +237,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-347')]
     public function testSalesTaxAboveTheMaximumIsSavedWhenTheRecordedBrokerFeeIsUnknown(): void
     {
-        $this->project->setBrokerFeePercent(null);
+        $this->project->changeSaleSettings($this->project->getSaleSettings()->withFees(null, $this->project->getSalesTaxPercent()));
         $input = new UpdateProjectInput();
         $input->salesTaxPercent = 99.0;
 
@@ -251,7 +250,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-257')]
     public function testSalesTaxBringingTheFeesToExactlyOneHundredWithTheRecordedBrokerFeeIsSaved(): void
     {
-        $this->project->setBrokerFeePercent(3.6);
+        $this->project->changeSaleSettings($this->project->getSaleSettings()->withFees(3.6, $this->project->getSalesTaxPercent()));
         $input = new UpdateProjectInput();
         $input->salesTaxPercent = 96.4;
 
@@ -266,7 +265,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-257')]
     public function testSalesTaxBringingTheFeesOverOneHundredWithTheRecordedBrokerFeeIsRejectedOnTheSalesTaxAndChangesNothing(): void
     {
-        $this->project->setBrokerFeePercent(3.6);
+        $this->project->changeSaleSettings($this->project->getSaleSettings()->withFees(3.6, $this->project->getSalesTaxPercent()));
         $input = new UpdateProjectInput();
         $input->name = 'Rorqual batch';
         $input->salesTaxPercent = 96.5;
@@ -881,8 +880,8 @@ class UpdateProjectProcessorTest extends TestCase
     public function testTheBlacklistOfAProjectThatIsNotADraftIsRefusedAndNothingIsChanged(ProjectStatus $status): void
     {
         $this->project->setStatus($status);
-        $this->project->setBlacklistGroupIds([334]);
-        $this->project->setBlacklistTypeIds([34]);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistGroupIds([334]));
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([34]));
         $input = new UpdateProjectInput();
         $input->blacklistGroupIds = [999];
         $input->blacklistTypeIds = [35];
@@ -913,8 +912,8 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-445')]
     public function testEmptyListsClearTheBlacklistAndTheBomIsRebuilt(): void
     {
-        $this->project->setBlacklistGroupIds([334]);
-        $this->project->setBlacklistTypeIds([34]);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistGroupIds([334]));
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([34]));
         $input = new UpdateProjectInput();
         $input->blacklistGroupIds = [];
         $input->blacklistTypeIds = [];
@@ -930,8 +929,8 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-445')]
     public function testSendingOnlyTheTypesKeepsTheGroupsAndSendingOnlyTheCategoriesReplacesTheGroups(): void
     {
-        $this->project->setBlacklistGroupIds([334, 999]);
-        $this->project->setBlacklistTypeIds([34]);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistGroupIds([334, 999]));
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([34]));
 
         $onlyTypes = new UpdateProjectInput();
         $onlyTypes->blacklistTypeIds = [35];
@@ -949,8 +948,8 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-445')]
     public function testNoBlacklistFieldKeepsTheBlacklistAndDoesNotRebuildTheBom(): void
     {
-        $this->project->setBlacklistGroupIds([334]);
-        $this->project->setBlacklistTypeIds([34]);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistGroupIds([334]));
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([34]));
         $input = new UpdateProjectInput();
         $input->name = 'Rorqual batch';
 
@@ -965,7 +964,7 @@ class UpdateProjectProcessorTest extends TestCase
     public function testBlacklistTypesSentInAnotherOrderWithDuplicatesDoNotRebuildTheBomNorWriteAnything(): void
     {
         $this->project->setStatus(ProjectStatus::Draft);
-        $this->project->setBlacklistTypeIds([20, 10]);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([20, 10]));
         $input = new UpdateProjectInput();
         $input->blacklistTypeIds = [10, 20, 10];
 
@@ -981,7 +980,7 @@ class UpdateProjectProcessorTest extends TestCase
     public function testBlacklistTypesMissingOneTypeOfTheProjectAreWrittenAndRebuildTheBomOnce(): void
     {
         $this->project->setStatus(ProjectStatus::Draft);
-        $this->project->setBlacklistTypeIds([20]);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([20]));
         $input = new UpdateProjectInput();
         $input->blacklistTypeIds = [10, 20];
 
@@ -996,8 +995,8 @@ class UpdateProjectProcessorTest extends TestCase
     public function testBlacklistGroupsResolvingToThoseOfTheProjectInAnotherOrderDoNotRebuildTheBom(): void
     {
         $this->project->setStatus(ProjectStatus::Draft);
-        $this->project->setBlacklistGroupIds([1136, 999]);
-        $this->project->setBlacklistTypeIds([34]);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistGroupIds([1136, 999]));
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([34]));
         $input = new UpdateProjectInput();
         $input->blacklistGroupIds = [999];
         $input->blacklistCategoryKeys = ['fuel_blocks'];
@@ -1013,7 +1012,7 @@ class UpdateProjectProcessorTest extends TestCase
     public function testBlacklistTypesIdenticalToThoseOfACompletedProjectAreStillRefusedWithABadRequest(): void
     {
         $this->project->setStatus(ProjectStatus::Completed);
-        $this->project->setBlacklistTypeIds([34]);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([34]));
         $input = new UpdateProjectInput();
         $input->blacklistTypeIds = [34];
 
@@ -1073,7 +1072,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-806')]
     public function testExcludingTheInventionWithTheCurrentValueOrWithoutValueDoesNotRebuildTheBom(): void
     {
-        $this->project->setExcludesInvention(true);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withExcludesInvention(true));
         $same = new UpdateProjectInput();
         $same->excludesInvention = true;
         $absent = new UpdateProjectInput();
@@ -1112,7 +1111,7 @@ class UpdateProjectProcessorTest extends TestCase
     #[Group('issue-806')]
     public function testABomThatCannotBeRebuiltWithTheInventionExclusionIsABadRequestAndTheFormerValueIsRestored(): void
     {
-        $this->project->setExcludesInvention(true);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withExcludesInvention(true));
         $input = new UpdateProjectInput();
         $input->excludesInvention = false;
 
@@ -1135,8 +1134,8 @@ class UpdateProjectProcessorTest extends TestCase
     public function testTheBlacklistTypesOfAProjectThatIsNotADraftNorCompletedAreSavedAndTheBomIsRebuiltRefusingToDropWorkedLines(ProjectStatus $status): void
     {
         $this->project->setStatus($status);
-        $this->project->setBlacklistGroupIds([334]);
-        $this->project->setBlacklistTypeIds([34]);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistGroupIds([334]));
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([34]));
         $input = new UpdateProjectInput();
         $input->blacklistTypeIds = [34, 1001];
 
@@ -1174,8 +1173,8 @@ class UpdateProjectProcessorTest extends TestCase
     public function testTheBlacklistTypesOfACompletedProjectAreRefusedAndNothingIsChanged(): void
     {
         $this->project->setStatus(ProjectStatus::Completed);
-        $this->project->setBlacklistGroupIds([334]);
-        $this->project->setBlacklistTypeIds([34]);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistGroupIds([334]));
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([34]));
         $input = new UpdateProjectInput();
         $input->blacklistTypeIds = [34, 1001];
 
@@ -1197,8 +1196,8 @@ class UpdateProjectProcessorTest extends TestCase
     public function testARebuildRefusedForAWorkedLineOfAProjectInProgressIsABadRequestWithTheMessageOfTheServiceAndRestoresTheBlacklist(): void
     {
         $this->project->setStatus(ProjectStatus::InProgress);
-        $this->project->setBlacklistGroupIds([334]);
-        $this->project->setBlacklistTypeIds([34]);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistGroupIds([334]));
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withBlacklistTypeIds([34]));
         $input = new UpdateProjectInput();
         $input->blacklistTypeIds = [34, 1001];
 
@@ -1245,8 +1244,8 @@ class UpdateProjectProcessorTest extends TestCase
     public function testGoingBackToTheFavoriteSystemAndChangingTheMinimumSavingAreSavedAndRebuildTheBom(): void
     {
         $this->project->setStatus(ProjectStatus::InProgress);
-        $this->project->setAcceptsOutsideFavoriteSystem(true);
-        $this->project->setMinimumOutsideSaving(500_000.0);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withAcceptsOutsideFavoriteSystem(true));
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withMinimumOutsideSaving(500_000.0));
         $back = new UpdateProjectInput();
         $back->acceptsOutsideFavoriteSystem = false;
         $threshold = new UpdateProjectInput();
@@ -1266,8 +1265,8 @@ class UpdateProjectProcessorTest extends TestCase
     public function testValuesEqualToTheCurrentPolicyDoNotRebuildTheBomAndAnUpdateWithoutThePolicyKeepsIt(): void
     {
         $this->project->setStatus(ProjectStatus::InProgress);
-        $this->project->setAcceptsOutsideFavoriteSystem(true);
-        $this->project->setMinimumOutsideSaving(500_000.0);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withAcceptsOutsideFavoriteSystem(true));
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withMinimumOutsideSaving(500_000.0));
         $same = new UpdateProjectInput();
         $same->acceptsOutsideFavoriteSystem = true;
         $same->minimumOutsideSaving = 500_000.0;

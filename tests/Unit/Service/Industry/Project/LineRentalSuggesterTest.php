@@ -122,7 +122,7 @@ final class LineRentalSuggesterTest extends TestCase
 
     public function testProjectOverrideRatesApplyBeforeTheRatesOfTheContributor(): void
     {
-        $this->project->setLineRentalRatesOverride(['module_t2' => 200_000]);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withLineRentalRatesOverride(['module_t2' => 200_000]));
         $this->contributor->setLineRentalRates(['module_t2' => 150_000]);
         $this->linkJob(7301, $this->contributorMain, self::SECONDS_PER_DAY, 10);
 

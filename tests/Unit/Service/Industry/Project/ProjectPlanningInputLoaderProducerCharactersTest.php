@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\Character;
 use App\Entity\IndustryProject;
+use App\Entity\ProjectProductionSettings;
 use App\Entity\User;
 use App\Industry\Application\PlannedJobTimeModifier;
 use App\Repository\CachedCharacterSkillRepository;
@@ -61,7 +62,7 @@ final class ProjectPlanningInputLoaderProducerCharactersTest extends TestCase
     {
         $owner = $this->createStub(User::class);
         $owner->method('getId')->willReturn(Uuid::fromString(self::OWNER_ID));
-        $project = (new IndustryProject())->setOwner($owner)->setProducerCharacterIds($producerCharacterIds);
+        $project = (new IndustryProject())->setOwner($owner)->changeProductionSettings(ProjectProductionSettings::defaults()->withProducerCharacterIds($producerCharacterIds));
         $bomLineRepository = $this->createStub(IndustryProjectBomLineRepository::class);
         $bomLineRepository->method('findBy')->willReturn([]);
         $characterRepository = $this->createStub(CharacterRepository::class);

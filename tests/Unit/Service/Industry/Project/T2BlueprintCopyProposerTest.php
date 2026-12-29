@@ -287,7 +287,7 @@ final class T2BlueprintCopyProposerTest extends TestCase
     {
         $this->manufacturing(self::ISHTAR, 'Ishtar', 15);
         $this->personalBlueprints = [$this->personalCopy(self::ISHTAR_BLUEPRINT, 8)];
-        $this->project->setExcludesInvention(true);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withExcludesInvention(true));
 
         $proposal = $this->proposalOf();
 
@@ -298,7 +298,7 @@ final class T2BlueprintCopyProposerTest extends TestCase
     public function testGroupProjectExcludingTheInventionIsInventionExcludedRatherThanNotSolo(): void
     {
         $this->manufacturing(self::ISHTAR, 'Ishtar', 15);
-        $this->project->setExcludesInvention(true);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withExcludesInvention(true));
         $this->project->addMember(
             (new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted),
         );

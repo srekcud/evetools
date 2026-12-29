@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectSaleSettings;
 use App\Entity\User;
 use App\Service\Industry\Project\ForecastedProduct;
 use App\Service\Industry\Project\ProjectSellForecast;
@@ -562,7 +563,7 @@ final class ProjectSellForecastTest extends TestCase
      */
     private function projectSellingAt(array $lines, array $sales): IndustryProject
     {
-        return $this->projectWithoutSellStructure($lines, $sales)->setSellStructure(self::SELL_STRUCTURE_ID, self::SELL_STRUCTURE_NAME);
+        return $this->projectWithoutSellStructure($lines, $sales)->changeSaleSettings(ProjectSaleSettings::unset()->sellingAt(self::SELL_STRUCTURE_ID, self::SELL_STRUCTURE_NAME));
     }
 
     /**

@@ -12,6 +12,7 @@ use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryProjectLineReservation;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryStructureConfig;
+use App\Entity\ProjectProductionSettings;
 use App\Entity\Sde\IndustryActivityProduct;
 use App\Entity\UnassignedJob;
 use App\Entity\User;
@@ -1417,7 +1418,7 @@ final class IndustryJobMatcherTest extends TestCase
         $lineOfNewer = $this->jobLine(self::ISHTAR_TYPE_ID, 'Ishtar', 'final', 10, 'manufacturing');
         $older = $this->projectCreatedAt(self::OLDER_PROJECT_CREATED_AT, $lineOfOlder);
         $newer = $this->projectCreatedAt(self::NEWER_PROJECT_CREATED_AT, $lineOfNewer)
-            ->setProducerCharacterIds([self::ARIA_ALT_EVE_CHARACTER_ID]);
+            ->changeProductionSettings(ProjectProductionSettings::defaults()->withProducerCharacterIds([self::ARIA_ALT_EVE_CHARACTER_ID]));
         $this->givenJobs(self::ISHTAR_BLUEPRINT_TYPE_ID, $this->job(7_246_021, 5, '2026-11-02 08:00:00', $this->altCharacter));
 
         $this->matcher->matchOpenProjects([$older, $newer]);
@@ -1432,7 +1433,7 @@ final class IndustryJobMatcherTest extends TestCase
         $this->mainCharacter->setEveCharacterId(self::ARIA_EVE_CHARACTER_ID);
         $this->altCharacter->setEveCharacterId(self::ARIA_ALT_EVE_CHARACTER_ID);
         $ishtarLine = $this->jobLine(self::ISHTAR_TYPE_ID, 'Ishtar', 'final', 10, 'manufacturing');
-        $project = $this->project($ishtarLine)->setProducerCharacterIds([self::ARIA_ALT_EVE_CHARACTER_ID]);
+        $project = $this->project($ishtarLine)->changeProductionSettings(ProjectProductionSettings::defaults()->withProducerCharacterIds([self::ARIA_ALT_EVE_CHARACTER_ID]));
         $this->givenJobs(self::ISHTAR_BLUEPRINT_TYPE_ID, $this->job(7_246_031, 5, '2026-11-02 08:00:00'));
 
         $this->matcher->matchOpenProjects([$project]);

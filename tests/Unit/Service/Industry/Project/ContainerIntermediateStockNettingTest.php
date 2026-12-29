@@ -269,7 +269,7 @@ final class ContainerIntermediateStockNettingTest extends TestCase
             [self::FERNITE_CARBIDE, 10, self::PROJECT_MATERIAL_EFFICIENCY, self::PROJECT_TIME_EFFICIENCY],
             [self::FERNITE_ALLOY, 3, self::PROJECT_MATERIAL_EFFICIENCY, self::PROJECT_TIME_EFFICIENCY],
         ]);
-        $project->setBlacklistTypeIds([self::CERAMIC_POWDER]);
+        $project->changeProductionSettings($project->getProductionSettings()->withBlacklistTypeIds([self::CERAMIC_POWDER]));
 
         $grossPlan = $this->projectService->planOf($project, $this->owner)->plan;
         $nettedPlan = $this->projectService->planWithIntermediateStockOf($project, $this->owner, [])->plan;

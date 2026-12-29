@@ -74,7 +74,7 @@ final class IndustryProjectServiceBlacklistSwitchTest extends TestCase
     {
         $project = $this->projectBuiltWithoutBlacklist();
         $this->linkJobTo($this->lineOf($project, self::HULL_PLATING, true));
-        $project->setBlacklistTypeIds([self::HULL_PLATING]);
+        $project->changeProductionSettings($project->getProductionSettings()->withBlacklistTypeIds([self::HULL_PLATING]));
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('The line "Hull Plating" carries a linked job, a purchase or a contribution and cannot be removed from the plan.');
@@ -86,7 +86,7 @@ final class IndustryProjectServiceBlacklistSwitchTest extends TestCase
     {
         $project = $this->projectBuiltWithoutBlacklist();
         $this->purchaseOn($this->lineOf($project, self::PYERITE, false));
-        $project->setBlacklistTypeIds([self::HULL_PLATING]);
+        $project->changeProductionSettings($project->getProductionSettings()->withBlacklistTypeIds([self::HULL_PLATING]));
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('The line "Pyerite" carries a linked job, a purchase or a contribution and cannot be removed from the plan.');
@@ -98,7 +98,7 @@ final class IndustryProjectServiceBlacklistSwitchTest extends TestCase
     {
         $project = $this->projectBuiltWithoutBlacklist();
         $this->contributedLineIds = [$this->lineOf($project, self::PYERITE, false)->getId()->toRfc4122()];
-        $project->setBlacklistTypeIds([self::HULL_PLATING]);
+        $project->changeProductionSettings($project->getProductionSettings()->withBlacklistTypeIds([self::HULL_PLATING]));
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('The line "Pyerite" carries a linked job, a purchase or a contribution and cannot be removed from the plan.');
@@ -110,7 +110,7 @@ final class IndustryProjectServiceBlacklistSwitchTest extends TestCase
     {
         $project = $this->projectBuiltWithoutBlacklist();
         $this->linkJobTo($this->lineOf($project, self::HULL_PLATING, true));
-        $project->setBlacklistTypeIds([self::HULL_PLATING]);
+        $project->changeProductionSettings($project->getProductionSettings()->withBlacklistTypeIds([self::HULL_PLATING]));
         $linesBefore = $this->linesOf($project);
 
         try {
@@ -125,7 +125,7 @@ final class IndustryProjectServiceBlacklistSwitchTest extends TestCase
     public function testBuildBomDropsTheLinesWithoutWorkWhenItIsAskedToRefuseWorkedLines(): void
     {
         $project = $this->projectBuiltWithoutBlacklist();
-        $project->setBlacklistTypeIds([self::HULL_PLATING]);
+        $project->changeProductionSettings($project->getProductionSettings()->withBlacklistTypeIds([self::HULL_PLATING]));
 
         $this->service()->buildBom($project, $this->owner(), refuseToDropWorkedLines: true);
 
@@ -139,7 +139,7 @@ final class IndustryProjectServiceBlacklistSwitchTest extends TestCase
     {
         $project = $this->projectBuiltWithoutBlacklist();
         $this->contributedLineIds = [$this->lineOf($project, self::HULL_PLATING, true)->getId()->toRfc4122()];
-        $project->setBlacklistTypeIds([self::HULL_PLATING]);
+        $project->changeProductionSettings($project->getProductionSettings()->withBlacklistTypeIds([self::HULL_PLATING]));
 
         $this->service()->buildBom($project, $this->owner());
 
@@ -154,7 +154,7 @@ final class IndustryProjectServiceBlacklistSwitchTest extends TestCase
     {
         $project = $this->projectBuiltWithoutBlacklist();
         $this->markStep($this->lineOf($project, self::HULL_PLATING, true), BomLineMarkState::Done, 15);
-        $project->setBlacklistTypeIds([self::HULL_PLATING]);
+        $project->changeProductionSettings($project->getProductionSettings()->withBlacklistTypeIds([self::HULL_PLATING]));
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('The line "Hull Plating" carries a linked job, a purchase or a contribution and cannot be removed from the plan.');

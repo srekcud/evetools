@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
+use App\Entity\ProjectProductionSettings;
 use App\Entity\User;
 use App\Industry\Application\InventionCatalog;
 use App\Industry\Application\InventionRecipe;
@@ -104,7 +105,7 @@ final class ProjectInventionDecryptorEfficienciesTest extends TestCase
 
     public function testChoiceOnAProjectThatExcludesTheInventionLeavesTheEfficienciesAlone(): void
     {
-        $project = $this->projectOf([[self::HAIL_L, 5, 10, null]])->setExcludesInvention(true);
+        $project = $this->projectOf([[self::HAIL_L, 5, 10, null]])->changeProductionSettings(ProjectProductionSettings::defaults()->withExcludesInvention(true));
 
         $this->choices()->change($project, [self::HAIL_L => InMemoryDecryptors::ATTAINMENT]);
 

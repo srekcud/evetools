@@ -10,6 +10,8 @@ use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectProductionSettings;
+use App\Entity\ProjectSaleSettings;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -55,7 +57,7 @@ final class ProjectResourceMapperProjectTest extends TestCase
     {
         self::assertSame([null, null], [$this->resource()->sellStructureId, $this->resource()->sellStructureName]);
 
-        $this->project->setSellStructure(60003760, 'Jita 4-4');
+        $this->project->changeSaleSettings($this->project->getSaleSettings()->sellingAt(60003760, 'Jita 4-4'));
 
         self::assertSame([60003760, 'Jita 4-4'], [$this->resource()->sellStructureId, $this->resource()->sellStructureName]);
     }
@@ -274,17 +276,17 @@ final class ProjectResourceMapperProjectTest extends TestCase
     {
         self::assertSame([null, null], [$this->resource()->brokerFeePercent, $this->resource()->salesTaxPercent]);
 
-        $this->project->setBrokerFeePercent(1.38)->setSalesTaxPercent(null);
+        $this->project->changeSaleSettings(ProjectSaleSettings::unset()->withFees(1.38, null));
         self::assertSame([1.38, null], [$this->resource()->brokerFeePercent, $this->resource()->salesTaxPercent]);
 
-        $this->project->setBrokerFeePercent(null)->setSalesTaxPercent(3.375);
+        $this->project->changeSaleSettings(ProjectSaleSettings::unset()->withFees(null, 3.375));
         self::assertSame([null, 3.375], [$this->resource()->brokerFeePercent, $this->resource()->salesTaxPercent]);
     }
 
     #[Group('issue-341')]
     public function testSelectionPolicyOfTheProjectIsCopiedAsItIs(): void
     {
-        $this->project->setAcceptsOutsideFavoriteSystem(true)->setMinimumOutsideSaving(75_000.0);
+        $this->project->changeProductionSettings(ProjectProductionSettings::defaults()->withAcceptsOutsideFavoriteSystem(true)->withMinimumOutsideSaving(75_000.0));
 
         $resource = $this->resource();
 
@@ -303,7 +305,7 @@ final class ProjectResourceMapperProjectTest extends TestCase
     public function testInventionExclusionOfTheProjectIsCopiedAsItIs(): void
     {
         $withoutExclusion = $this->resource()->excludesInvention;
-        $this->project->setExcludesInvention(true);
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withExcludesInvention(true));
 
         self::assertSame([false, true], [$withoutExclusion, $this->resource()->excludesInvention]);
     }
@@ -312,10 +314,10 @@ final class ProjectResourceMapperProjectTest extends TestCase
     public function testResourceExposesTheWorkStationChoicesOfTheProjectOrNone(): void
     {
         $withoutChoice = $this->resource()->workStations;
-        $this->project->setWorkStations([
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withWorkStations([
             'components' => ['structureId' => '01970000-0000-7000-8000-0000000000a1', 'recommendedStructureId' => '01970000-0000-7000-8000-0000000000a2'],
             'reaction' => ['structureId' => '01970000-0000-7000-8000-0000000000a3', 'recommendedStructureId' => null],
-        ]);
+        ]));
 
         self::assertSame(
             [
