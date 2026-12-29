@@ -8,10 +8,10 @@ use App\Constant\EveConstants;
 use App\Industry\Infrastructure\Market\JitaMarketPrices;
 use App\Service\ESI\EsiClient;
 use App\Service\JitaMarketService;
+use App\Tests\Unit\Support\BuildsJitaMarketService;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
 /**
@@ -26,6 +26,8 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
  */
 final class JitaMarketPricesTest extends TestCase
 {
+    use BuildsJitaMarketService;
+
     private const int TRITANIUM = 34;
     private const int PYERITE = 35;
     private const int MEXALLON = 36;
@@ -255,12 +257,7 @@ final class JitaMarketPricesTest extends TestCase
             ),
         );
 
-        return new JitaMarketPrices(new JitaMarketService(
-            esiClient: $esiClient,
-            cache: $cache,
-            connection: $this->createStub(Connection::class),
-            logger: new NullLogger(),
-        ));
+        return new JitaMarketPrices($this->buildJitaMarketService($esiClient, $cache, $this->createStub(Connection::class)));
     }
 
     /**

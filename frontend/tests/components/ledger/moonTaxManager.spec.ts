@@ -1,5 +1,5 @@
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
-import { apiRequest, ApiError, ValidationError, authFetch } from '@/services/api'
+import { apiRequest, ApiError, ValidationError } from '@/services/api'
 import { useSyncStore } from '@/stores/sync'
 import { DENIED_CORPORATION, LONG_STRUCTURE_NAME, response, SYNCED_CORPORATION } from './moonChunksHarness'
 import {
@@ -26,6 +26,7 @@ import {
   present,
   requestLines,
   requests,
+  csvExports,
   respondWithCsv,
   section,
   statementCell,
@@ -38,7 +39,6 @@ import {
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
   apiRequest: vi.fn(),
-  authFetch: vi.fn(),
 }))
 
 enableAutoUnmount(afterEach)
@@ -53,7 +53,6 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(NOW))
   vi.mocked(apiRequest).mockReset()
-  vi.mocked(authFetch).mockReset()
 })
 
 afterEach(() => {
@@ -331,10 +330,10 @@ describe('MoonTaxTab statements', () => {
     await flushPromises()
     clickSpy.mockRestore()
 
-    const exports = vi.mocked(authFetch).mock.calls.map(([input, init]) => ({ url: String(input), accept: new Headers(init?.headers).get('Accept') }))
+    const exports = csvExports()
     expect(exports).toHaveLength(2)
-    expect(exports[0].url.endsWith(statementsPath(CORPORATION_A))).toBe(true)
-    expect(exports[1].url.endsWith(statementsPath(CORPORATION_A, '?late=true'))).toBe(true)
+    expect(exports[0].endpoint).toBe(statementsPath(CORPORATION_A))
+    expect(exports[1].endpoint).toBe(statementsPath(CORPORATION_A, '?late=true'))
     expect(exports.map(exported => exported.accept)).toEqual(['text/csv', 'text/csv'])
     expect(downloads).toEqual([`moon-tax-${CORPORATION_A}.csv`, `moon-tax-${CORPORATION_A}.csv`])
     expect(lateReference).toBe('TAX-2026-W43-F2HN')

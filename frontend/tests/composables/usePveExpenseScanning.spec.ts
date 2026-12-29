@@ -3,12 +3,12 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
 import { usePveExpenseScanning } from '@/composables/usePveExpenseScanning'
-import { authFetch } from '@/services/api'
+import { ApiError, apiErrorFallbackMessage, apiRequest } from '@/services/api'
 import { present } from '../present'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
-  authFetch: vi.fn(),
+  apiRequest: vi.fn(),
 }))
 
 const CORP_PROJECT_SALE = {
@@ -51,6 +51,18 @@ function lootSalesScan(overrides: Record<string, unknown>): Record<string, unkno
     noLootTypesConfigured: false,
     charactersToReconnect: [],
     corporationProjectErrors: [],
+    readFailures: [],
+    rateLimited: false,
+    ...overrides,
+  }
+}
+
+function lootContractsScan(overrides: Record<string, unknown>): Record<string, unknown> {
+  return {
+    scannedContracts: 0,
+    detectedContracts: [],
+    readFailures: [],
+    rateLimited: false,
     ...overrides,
   }
 }
@@ -59,9 +71,16 @@ function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 }
 
+function serve(handler: (url: string, init?: RequestInit) => Response | Promise<Response>): void {
+  vi.mocked(apiRequest).mockImplementation(async (endpoint: string, init?: RequestInit) => {
+    const response = await handler(`/api${endpoint}`, init)
+    if (!response.ok) throw new ApiError(apiErrorFallbackMessage(response.status), response.status)
+    return response.json()
+  })
+}
+
 function respondWith(lootSales: () => Response, lootContracts: () => Response) {
-  vi.mocked(authFetch).mockImplementation(async (input: RequestInfo | URL) => {
-    const url = String(input)
+  serve(async (url) => {
     if (url.startsWith('/api/pve/scan-loot-sales')) return lootSales()
     if (url.startsWith('/api/pve/scan-loot-contracts')) return lootContracts()
     throw new Error(`Unexpected request ${url}`)
@@ -91,10 +110,38 @@ function mountScanning(callbacks: ScanningCallbacks = {}): ReturnType<typeof use
 }
 
 afterEach(() => {
-  vi.mocked(authFetch).mockReset()
 })
 
 describe('usePveExpenseScanning loot sale scan result', () => {
+  it('merges the unreadable contracts of both loot scans and flags a rate limit from either one', async () => {
+    const unreadableContract = { characterName: 'Pilot One', contractId: 214748901, reason: 'esi_error', httpStatus: 503 }
+    const unreadableWallet = { characterName: 'Pilot Two', contractId: null, reason: 'esi_error', httpStatus: 429 }
+    respondWith(
+      () => jsonResponse(lootSalesScan({ readFailures: [unreadableWallet], rateLimited: true })),
+      () => jsonResponse(lootContractsScan({ readFailures: [unreadableContract] })),
+    )
+    const scanning = mountScanning()
+
+    await scanning.scanLootSales(30)
+
+    expect(scanning.lootScanResults.value?.readFailures).toEqual([unreadableWallet, unreadableContract])
+    expect(scanning.lootScanResults.value?.rateLimited).toBe(true)
+  })
+
+  it('shows the dialog instead of the loot type configuration when the only news is an unreadable contract', async () => {
+    const onOpenLootConfig = vi.fn()
+    respondWith(
+      () => jsonResponse(lootSalesScan({ noLootTypesConfigured: true, scannedTransactions: null, scannedContracts: null, scannedProjects: 0 })),
+      () => jsonResponse(lootContractsScan({ readFailures: [{ characterName: 'Pilot One', contractId: 214748901, reason: 'esi_error', httpStatus: 503 }] })),
+    )
+    const scanning = mountScanning({ onOpenLootConfig })
+
+    await scanning.scanLootSales(30)
+
+    expect(onOpenLootConfig).not.toHaveBeenCalled()
+    expect(scanning.showLootScanResults.value).toBe(true)
+  })
+
   it('passes an unknown scannedProjects and both lists through unchanged', async () => {
     respondWith(
       () => jsonResponse({
@@ -105,8 +152,10 @@ describe('usePveExpenseScanning loot sale scan result', () => {
         noLootTypesConfigured: false,
         charactersToReconnect: ['Pilot One', 'Pilot Two', 'Pilot Four'],
         corporationProjectErrors: [SECOND_CORPORATION_WITHOUT_VALID_CHARACTER],
+        readFailures: [],
+        rateLimited: false,
       }),
-      () => jsonResponse({ scannedContracts: 2, detectedContracts: [] }),
+      () => jsonResponse(lootContractsScan({ scannedContracts: 2 })),
     )
     const scanning = mountScanning()
 
@@ -131,8 +180,10 @@ describe('usePveExpenseScanning loot sale scan result', () => {
         noLootTypesConfigured: false,
         charactersToReconnect: [],
         corporationProjectErrors: [],
+        readFailures: [],
+        rateLimited: false,
       }),
-      () => jsonResponse({ scannedContracts: 1, detectedContracts: [] }),
+      () => jsonResponse(lootContractsScan({ scannedContracts: 1 })),
     )
     const scanning = mountScanning()
 
@@ -149,7 +200,7 @@ describe('usePveExpenseScanning loot sale scan result', () => {
     const onOpenLootConfig = vi.fn()
     respondWith(
       () => jsonResponse({ detail: 'Internal error' }, 500),
-      () => jsonResponse({ scannedContracts: 6, detectedContracts: [] }),
+      () => jsonResponse(lootContractsScan({ scannedContracts: 6 })),
     )
     const scanning = mountScanning({ onError, onOpenLootConfig })
 
@@ -194,7 +245,7 @@ describe('usePveExpenseScanning loot sale scan result', () => {
     const onOpenLootConfig = vi.fn()
     respondWith(
       () => jsonResponse(lootSalesScan({ noLootTypesConfigured: true, scannedTransactions: null, scannedContracts: null, scannedProjects: 0 })),
-      () => jsonResponse({ scannedContracts: 0, detectedContracts: [] }),
+      () => jsonResponse(lootContractsScan({ scannedContracts: 0 })),
     )
     const scanning = mountScanning({ onOpenLootConfig })
 
@@ -214,7 +265,7 @@ describe('usePveExpenseScanning loot sale scan result', () => {
         scannedProjects: null,
         corporationProjectErrors: [PROJECT_LIST_UNAVAILABLE],
       })),
-      () => jsonResponse({ scannedContracts: 0, detectedContracts: [] }),
+      () => jsonResponse(lootContractsScan({ scannedContracts: 0 })),
     )
     const scanning = mountScanning({ onOpenLootConfig })
 
@@ -238,7 +289,7 @@ describe('usePveExpenseScanning loot sale scan result', () => {
         scannedProjects: 0,
         charactersToReconnect: ['Pilot Four'],
       })),
-      () => jsonResponse({ scannedContracts: 0, detectedContracts: [] }),
+      () => jsonResponse(lootContractsScan({ scannedContracts: 0 })),
     )
     const scanning = mountScanning({ onOpenLootConfig })
 
@@ -259,7 +310,7 @@ describe('usePveExpenseScanning loot sale scan result', () => {
         scannedProjects: 1,
         detectedSales: [CORP_PROJECT_SALE],
       })),
-      () => jsonResponse({ scannedContracts: 2, detectedContracts: [] }),
+      () => jsonResponse(lootContractsScan({ scannedContracts: 2 })),
     )
     const scanning = mountScanning({ onOpenLootConfig })
 
@@ -284,7 +335,7 @@ describe('usePveExpenseScanning loot sale scan result', () => {
           CORP_PROJECT_SALE,
         ],
       })),
-      () => jsonResponse({ scannedContracts: 0, detectedContracts: [] }),
+      () => jsonResponse(lootContractsScan({ scannedContracts: 0 })),
     )
     const scanning = mountScanning()
 
@@ -301,7 +352,7 @@ describe('usePveExpenseScanning loot sale scan result', () => {
       () => jsonResponse(lootSalesScan({
         detectedSales: [{ ...CORP_PROJECT_SALE, transactionId: -604311829, characterName: 'Pilot One', typeName: '310x Tritanium', quantity: 310, price: 0 }],
       })),
-      () => jsonResponse({ scannedContracts: 0, detectedContracts: [] }),
+      () => jsonResponse(lootContractsScan({ scannedContracts: 0 })),
     )
     const scanning = mountScanning()
 
@@ -316,7 +367,7 @@ describe('usePveExpenseScanning loot sale scan result', () => {
     const onOpenLootConfig = vi.fn()
     respondWith(
       () => jsonResponse(lootSalesScan({ noLootTypesConfigured: true, scannedTransactions: null, scannedContracts: null, scannedProjects: 0 })),
-      () => jsonResponse({
+      () => jsonResponse(lootContractsScan({
         scannedContracts: 3,
         detectedContracts: [{
           contractId: 214748901,
@@ -328,7 +379,7 @@ describe('usePveExpenseScanning loot sale scan result', () => {
           date: '2026-10-25',
           characterName: 'Pilot Two',
         }],
-      }),
+      })),
     )
     const scanning = mountScanning({ onOpenLootConfig })
 
@@ -380,10 +431,9 @@ const MARKET_LOOT_SALE = {
 
 function respondToScanAndImport(detectedSales: unknown[], importResult: Record<string, number>): unknown[] {
   const importBodies: unknown[] = []
-  vi.mocked(authFetch).mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = String(input)
+  serve(async (url, init) => {
     if (url.startsWith('/api/pve/scan-loot-sales')) return jsonResponse(lootSalesScan({ detectedSales }))
-    if (url.startsWith('/api/pve/scan-loot-contracts')) return jsonResponse({ scannedContracts: 0, detectedContracts: [] })
+    if (url.startsWith('/api/pve/scan-loot-contracts')) return jsonResponse(lootContractsScan({ scannedContracts: 0 }))
     if (url === '/api/pve/import-loot-sales') {
       importBodies.push(JSON.parse(String(init?.body)))
       return jsonResponse(importResult)
@@ -505,6 +555,20 @@ describe('usePveExpenseScanning pending corporation project contribution', () =>
 
     expect(importBodies).toEqual([{ sales: [], declined: [{ transactionId: 8200017 }] }])
   })
+
+  it('reports the failure and keeps the sale in the list when declining a market sale fails', async () => {
+    respondToScanAndImport([MARKET_LOOT_SALE], { imported: 0 })
+    const onError = vi.fn()
+    const scanning = mountScanning({ onError })
+    await scanning.scanLootSales(30)
+    vi.mocked(apiRequest).mockRejectedValue(new ApiError(apiErrorFallbackMessage(500), 500))
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    await scanning.ignoreLootSale(present(present(scanning.lootScanResults.value).detectedSales[0]))
+
+    expect(onError).toHaveBeenCalledWith(en.pve.errors.ignoreFailed)
+    expect(present(scanning.lootScanResults.value).detectedSales).toHaveLength(1)
+  })
 })
 
 describe('usePveExpenseScanning character attribution', () => {
@@ -532,11 +596,10 @@ describe('usePveExpenseScanning character attribution', () => {
 
   it('sends the scanned character when importing a loot contract', async () => {
     const contractBodies: unknown[] = []
-    vi.mocked(authFetch).mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = String(input)
+    serve(async (url, init) => {
       if (url.startsWith('/api/pve/scan-loot-sales')) return jsonResponse(lootSalesScan({}))
       if (url.startsWith('/api/pve/scan-loot-contracts')) {
-        return jsonResponse({
+        return jsonResponse(lootContractsScan({
           scannedContracts: 1,
           detectedContracts: [{
             contractId: 214748901,
@@ -549,7 +612,7 @@ describe('usePveExpenseScanning character attribution', () => {
             characterName: 'Pilot Two',
             characterId: 2112000002,
           }],
-        })
+        }))
       }
       if (url === '/api/pve/import-loot-contracts') {
         contractBodies.push(JSON.parse(String(init?.body)))
@@ -576,8 +639,7 @@ describe('usePveExpenseScanning character attribution', () => {
 
   it('sends the scanned character when importing the selected expenses', async () => {
     const expenseBodies: unknown[] = []
-    vi.mocked(authFetch).mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = String(input)
+    serve(async (url, init) => {
       if (url.startsWith('/api/pve/scan-contracts')) {
         return jsonResponse({
           scannedContracts: 0,

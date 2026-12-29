@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service;
 
+use App\Service\ESI\EsiClient;
 use App\Service\JitaMarketService;
+use App\Service\Market\JitaOrderBookSync;
+use App\Service\Market\MarketSyncTypeSelection;
+use App\Service\Market\OrderBookStore;
+use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
+use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 
 #[CoversClass(JitaMarketService::class)]
@@ -440,8 +446,15 @@ class JitaMarketServiceTest extends TestCase
      */
     private function invokeCollectOrderBooks(array $orders): array
     {
-        $reflection = new \ReflectionMethod(JitaMarketService::class, 'collectOrderBooks');
+        $esiClient = $this->createStub(EsiClient::class);
+        $esiClient->method('getBatch')->willReturn([34 => $orders]);
+        $orderBookSync = new JitaOrderBookSync(
+            $esiClient,
+            new OrderBookStore($this->cache),
+            new MarketSyncTypeSelection($this->createStub(Connection::class)),
+            new NullLogger(),
+        );
 
-        return $reflection->invoke($this->service, $orders);
+        return $orderBookSync->fetchOrderBooks([34])[34];
     }
 }

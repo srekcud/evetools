@@ -6,16 +6,17 @@ namespace App\Tests\Integration\Service;
 
 use App\Entity\Sde\IndustryActivityMaterial;
 use App\Service\ESI\EsiClient;
-use App\Service\JitaMarketService;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Unit\Support\BuildsJitaMarketService;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\Group;
-use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
 #[Group('issue-736')]
 final class JitaMarketInventionSyncTest extends IntegrationTestCase
 {
+    use BuildsJitaMarketService;
+
     private const INVENTION_ACTIVITY_ID = 8;
     private const DATACORE_ELECTRONIC_ENGINEERING = 20418;
     private const BLUEPRINT_TYPE_ID = 11_567;
@@ -50,12 +51,7 @@ final class JitaMarketInventionSyncTest extends IntegrationTestCase
             )
         );
 
-        $jitaMarket = new JitaMarketService(
-            $esiClient,
-            new ArrayAdapter(),
-            self::getContainer()->get(Connection::class),
-            new NullLogger(),
-        );
+        $jitaMarket = $this->buildJitaMarketService($esiClient, new ArrayAdapter(), self::getContainer()->get(Connection::class));
 
         $result = $jitaMarket->syncJitaMarket();
 

@@ -1,10 +1,9 @@
 import { computed, ref } from 'vue'
-import { useAuthStore } from '@/stores/auth'
-import { safeJsonParse } from '@/services/api'
+import { apiFailureMessage, apiRequest } from '@/services/api'
 import type CorpVisibilityPanel from '@/components/assets/CorpVisibilityPanel.vue'
 import type { CorpAssetVisibility } from '@/types'
 
-const VISIBILITY_URL = '/api/me/corporation/assets/visibility'
+const VISIBILITY_ENDPOINT = '/me/corporation/assets/visibility'
 
 export interface CorporationVisibilityPayload {
   visibleDivisions: number[]
@@ -13,7 +12,6 @@ export interface CorporationVisibilityPayload {
 }
 
 export function useCorporationAssetVisibility() {
-  const authStore = useAuthStore()
   const visibility = ref<CorpAssetVisibility | null>(null)
   const loadFailed = ref(false)
   const isLoading = ref(false)
@@ -25,11 +23,7 @@ export function useCorporationAssetVisibility() {
   async function fetchVisibility(): Promise<void> {
     isLoading.value = true
     try {
-      const response = await fetch(VISIBILITY_URL, {
-        headers: { 'Authorization': `Bearer ${authStore.token}` },
-      })
-      if (!response.ok) throw new Error('Failed to fetch visibility')
-      visibility.value = await safeJsonParse<CorpAssetVisibility>(response)
+      visibility.value = await apiRequest<CorpAssetVisibility>(VISIBILITY_ENDPOINT)
       loadFailed.value = false
     } catch (e) {
       console.error('Failed to load corp visibility:', e)
@@ -42,22 +36,18 @@ export function useCorporationAssetVisibility() {
 
   async function saveVisibility(payload: CorporationVisibilityPayload): Promise<boolean> {
     try {
-      const response = await fetch(VISIBILITY_URL, {
+      await apiRequest(VISIBILITY_ENDPOINT, {
         method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${authStore.token}`,
-          'Content-Type': 'application/ld+json',
-        },
+        headers: { 'Content-Type': 'application/ld+json' },
         body: JSON.stringify(payload),
       })
-      if (!response.ok) throw new Error('Failed to save visibility')
       saveError.value = ''
       visibilityPanel.value?.onSaveComplete()
       await fetchVisibility()
       return true
     } catch (e) {
       visibilityPanel.value?.onSaveError()
-      saveError.value = e instanceof Error ? e.message : 'Failed to save visibility'
+      saveError.value = apiFailureMessage(e, 'Failed to save visibility')
       return false
     }
   }

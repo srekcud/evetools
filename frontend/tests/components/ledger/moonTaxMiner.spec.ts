@@ -1,5 +1,5 @@
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
-import { apiRequest, authFetch } from '@/services/api'
+import { apiRequest } from '@/services/api'
 import { LONG_STRUCTURE_NAME } from './moonChunksHarness'
 import {
   DAX_ID,
@@ -19,7 +19,6 @@ import {
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
   apiRequest: vi.fn(),
-  authFetch: vi.fn(),
 }))
 
 enableAutoUnmount(afterEach)
@@ -31,7 +30,6 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(NOW))
   vi.mocked(apiRequest).mockReset()
-  vi.mocked(authFetch).mockReset()
   clipboard.writeText = vi.fn().mockResolvedValue(undefined)
   Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true })
 })

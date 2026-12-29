@@ -162,6 +162,11 @@ class SdeMapImporter
 
             $regionId = $system['regionID'] ?? $constellationToRegion[$constellationId];
 
+            $securityStatus = $system['securityStatus'] ?? $system['security'] ?? null;
+            if ($securityStatus === null) {
+                throw new \RuntimeException("SDE solar system {$solarSystemId} has no security status");
+            }
+
             $position = $system['position'] ?? [];
             $x = $position['x'] ?? ($position[0] ?? null);
             $y = $position['y'] ?? ($position[1] ?? null);
@@ -181,7 +186,7 @@ class SdeMapImporter
                 'y_max' => null,
                 'z_min' => null,
                 'z_max' => null,
-                'security' => $system['securityStatus'] ?? ($system['security'] ?? 0),
+                'security' => $securityStatus,
                 'true_security_status' => $system['securityStatus'] ?? null,
                 'faction_id' => $system['factionID'] ?? null,
                 'radius' => $system['radius'] ?? null,

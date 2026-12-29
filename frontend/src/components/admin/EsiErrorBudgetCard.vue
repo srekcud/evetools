@@ -12,6 +12,7 @@ const { t } = useI18n()
 const { formatTimeSince, formatNumber } = useFormatters()
 
 const MINIMUM_BAR_PERCENT = 8
+const HOURS_IN_WINDOW = 24
 const RELATIVE_TIME_TICK_MS = 30000
 
 const ticked = ref<Date | null>(null)
@@ -41,19 +42,26 @@ const levelClasses: Record<AdminEsiErrorBudget['level'], string> = {
 }
 
 const busiestHour = computed(() =>
-  Math.max(1, ...props.budget.hourly.map((hour) => hour.limited420 + hour.limited429)),
+  Math.max(1, ...props.budget.hourly.map((hour) => (hour.limited420 ?? 0) + (hour.limited429 ?? 0))),
 )
 
-function barHeightPercent(limited420: number, limited429: number): number {
+function barHeightPercent(limited420: number | null, limited429: number | null): number {
+  if (limited420 === null || limited429 === null) return MINIMUM_BAR_PERCENT
   const total = limited420 + limited429
   if (total === 0) return MINIMUM_BAR_PERCENT
   return Math.max(MINIMUM_BAR_PERCENT, Math.round((total / busiestHour.value) * 100))
 }
 
-function barClass(limited420: number, limited429: number): string {
+function barClass(limited420: number | null, limited429: number | null): string {
+  if (limited420 === null || limited429 === null) return 'border border-dashed border-slate-600'
   if (limited420 > 0) return 'bg-red-400'
   if (limited429 > 0) return 'bg-amber-400'
   return 'bg-slate-700'
+}
+
+function hourTitle(hour: AdminEsiErrorBudget['hourly'][number]): string {
+  if (hour.limited420 === null || hour.limited429 === null) return t('admin.esiBudget.hourNotRead')
+  return `${hour.limited420} / ${hour.limited429}`
 }
 </script>
 
@@ -79,11 +87,11 @@ function barClass(limited420: number, limited429: number): string {
       </div>
       <div>
         <p class="text-xs uppercase text-slate-500">{{ t('admin.esiBudget.limited420') }}</p>
-        <p data-testid="esi-budget-limited-420" class="text-2xl font-mono text-red-400">{{ formatNumber(budget.limited420) }}</p>
+        <p data-testid="esi-budget-limited-420" class="text-2xl font-mono text-red-400">{{ budget.limited420 === null ? '--' : formatNumber(budget.limited420) }}</p>
       </div>
       <div>
         <p class="text-xs uppercase text-slate-500">{{ t('admin.esiBudget.limited429') }}</p>
-        <p data-testid="esi-budget-limited-429" class="text-2xl font-mono text-amber-400">{{ formatNumber(budget.limited429) }}</p>
+        <p data-testid="esi-budget-limited-429" class="text-2xl font-mono text-amber-400">{{ budget.limited429 === null ? '--' : formatNumber(budget.limited429) }}</p>
       </div>
     </div>
 
@@ -94,10 +102,16 @@ function barClass(limited420: number, limited429: number): string {
         data-testid="esi-budget-hour"
         :class="['flex-1 rounded-sm', barClass(hour.limited420, hour.limited429)]"
         :style="{ height: `${barHeightPercent(hour.limited420, hour.limited429)}%` }"
-        :title="`${hour.limited420} / ${hour.limited429}`"
+        :title="hourTitle(hour)"
       ></div>
     </div>
     <p class="text-xs text-slate-500 mb-4">{{ t('admin.esiBudget.hourly') }}</p>
+    <p
+      v-if="budget.hoursNotRead > 0"
+      data-testid="esi-budget-hours-not-read"
+      role="status"
+      class="text-xs text-amber-400 mb-4"
+    >{{ t('admin.esiBudget.hoursNotRead', { count: budget.hoursNotRead }) }}</p>
 
     <table v-if="budget.byFamily.length > 0" class="w-full text-sm">
       <thead>
@@ -115,6 +129,6 @@ function barClass(limited420: number, limited429: number): string {
         </tr>
       </tbody>
     </table>
-    <p v-else class="text-sm text-slate-500">{{ t('admin.esiBudget.noLimited') }}</p>
+    <p v-else-if="budget.hoursNotRead < HOURS_IN_WINDOW" class="text-sm text-slate-500">{{ t('admin.esiBudget.noLimited') }}</p>
   </div>
 </template>

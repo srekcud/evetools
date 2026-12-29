@@ -89,6 +89,12 @@ class PlanetarySyncService
             foreach ($colonies as $index => $colonyData) {
                 $planetId = $colonyData['planet_id'];
 
+                foreach (['upgrade_level', 'num_pins'] as $requiredField) {
+                    if (!isset($colonyData[$requiredField])) {
+                        throw new \UnexpectedValueException("ESI colony of planet {$planetId} has no {$requiredField}");
+                    }
+                }
+
                 // Fetch colony detail (pins + routes)
                 $detail = $this->planetaryService->fetchColonyDetail($character, $planetId);
 
@@ -105,8 +111,8 @@ class PlanetarySyncService
                 // Update colony fields from colonies list
                 $colony->setPlanetType($colonyData['planet_type'] ?? 'unknown');
                 $colony->setSolarSystemId($colonyData['solar_system_id']);
-                $colony->setUpgradeLevel($colonyData['upgrade_level'] ?? 0);
-                $colony->setNumPins($colonyData['num_pins'] ?? 0);
+                $colony->setUpgradeLevel($colonyData['upgrade_level']);
+                $colony->setNumPins($colonyData['num_pins']);
                 $colony->setLastUpdate(new \DateTimeImmutable($colonyData['last_update']));
                 $colony->setCachedAt(new \DateTimeImmutable());
 

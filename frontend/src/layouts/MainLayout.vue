@@ -4,6 +4,7 @@ import { useEventListener, useMediaQuery } from '@vueuse/core'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
+import { apiRequest } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 import { useRateLimitStore } from '@/stores/rateLimit'
 import { useAdminStore } from '@/stores/admin'
@@ -211,12 +212,7 @@ const isLoggingOut = ref(false)
 const logout = async () => {
   isLoggingOut.value = true
   try {
-    await fetch('/auth/logout', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${authStore.token}`,
-      },
-    })
+    await apiRequest('/auth/logout', { method: 'POST' })
   } catch (e) {
     console.error('Logout error:', e)
   } finally {

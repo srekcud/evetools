@@ -2,10 +2,10 @@
 import { ref, computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
-import { calculateMaxRuns, calculateDurationForRuns, formatDuration } from '@/composables/useProductionCalculator'
+import { calculateMaxRuns, calculateDurationForRuns } from '@/composables/useProductionCalculator'
 
 const { t } = useI18n()
-const { formatNumber } = useFormatters()
+const { formatNumber, formatDuration } = useFormatters()
 const uid = useId()
 
 const mode = ref<'maxRuns' | 'duration'>('maxRuns')
@@ -119,7 +119,7 @@ const desiredTotalOutput = computed(() => (desiredRuns.value ?? 0) * (outputPerR
       <div v-if="computedTimePerRun > 0 && (desiredRuns ?? 0) > 0" class="flex gap-6 pt-2 border-t border-slate-800">
         <div>
           <p class="text-xs text-slate-500 uppercase tracking-wider">{{ t('industry.calculator.requiredTime') }}</p>
-          <p class="text-xl font-mono font-bold text-cyan-400">{{ formatDuration(requiredDuration) }}</p>
+          <p class="text-xl font-mono font-bold text-cyan-400">{{ formatDuration(requiredDuration, { placeholder: '-' }) }}</p>
         </div>
         <div>
           <p class="text-xs text-slate-500 uppercase tracking-wider">{{ t('industry.calculator.totalOutput') }}</p>

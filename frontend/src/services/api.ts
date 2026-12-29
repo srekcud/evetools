@@ -82,6 +82,12 @@ export function carriesServerMessage(error: ApiError): boolean {
   return error.message !== apiErrorFallbackMessage(error.status)
 }
 
+export function apiFailureMessage(error: unknown, fallback: string): string {
+  if (!(error instanceof Error)) return fallback
+  if (error instanceof ApiError && !carriesServerMessage(error)) return fallback
+  return error.message
+}
+
 /**
  * Endpoints that make ESI API calls and should be blocked when rate limited
  */
@@ -152,37 +158,14 @@ async function sendRequest(input: RequestInfo | URL, init: RequestInit): Promise
   return trackRead(() => (init.signal ? fetch(input, init) : sharedRead(input, init)))
 }
 
-/**
- * Authenticated fetch wrapper that handles 401 errors globally.
- * Use this instead of raw fetch() for API calls.
- */
-export async function authFetch(
-  input: RequestInfo | URL,
-  init?: RequestInit,
-): Promise<Response> {
-  // Skip API calls if we're already redirecting to login
-  if (isRedirectingToLogin) {
-    throw new Error('Session expirée. Redirection en cours...')
-  }
+export interface ApiRequestOptions extends RequestInit {
+  responseType?: 'json' | 'blob'
+}
 
-  const token = localStorage.getItem('jwt_token')
-  const headers = new Headers(init?.headers)
+const UNPREFIXED_ROOTS = ['/auth/']
 
-  if (token && !headers.has('Authorization')) {
-    headers.set('Authorization', `Bearer ${token}`)
-  }
-  if (!headers.has('X-Requested-With')) {
-    headers.set('X-Requested-With', 'XMLHttpRequest')
-  }
-
-  const send = () => fetch(input, { ...init, headers })
-  const response = await (isRead(init) ? trackRead(send) : forgettingReadsAround(send))
-
-  if (response.status === 401) {
-    handleUnauthorized()
-  }
-
-  return response
+function requestUrl(endpoint: string): string {
+  return UNPREFIXED_ROOTS.some(root => endpoint.startsWith(root)) ? endpoint : `/api${endpoint}`
 }
 
 /**
@@ -190,7 +173,7 @@ export async function authFetch(
  */
 export async function apiRequest<T>(
   endpoint: string,
-  options: RequestInit = {},
+  { responseType = 'json', ...options }: ApiRequestOptions = {},
 ): Promise<T> {
   const token = localStorage.getItem('jwt_token')
   const method = options.method?.toUpperCase() || 'GET'
@@ -212,7 +195,7 @@ export async function apiRequest<T>(
     throw new Error(`Rate limit actif (${rateLimitStore.remainingSeconds}s). Action bloquée.`)
   }
 
-  const response = await sendRequest(`/api${endpoint}`, { ...options, headers })
+  const response = await sendRequest(requestUrl(endpoint), { ...options, headers })
 
   if (!response.ok) {
     if (response.status === 401) {
@@ -251,7 +234,10 @@ export async function apiRequest<T>(
   }
 
   if (response.status === 204) return null as T
-  return safeJsonParse<T>(response)
+  if (responseType === 'blob') return await response.blob() as T
+  const text = await response.text()
+  if (text.trim() === '') return null as T
+  return parseJsonText<T>(text)
 }
 
 /**
@@ -260,7 +246,10 @@ export async function apiRequest<T>(
  * Automatically handles JSON-LD responses by stripping metadata.
  */
 export async function safeJsonParse<T>(response: Response): Promise<T> {
-  const text = await response.text()
+  return parseJsonText<T>(await response.text())
+}
+
+function parseJsonText<T>(text: string): T {
   let data: unknown
 
   // Try normal JSON parse first

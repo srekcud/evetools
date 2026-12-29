@@ -17,6 +17,7 @@ function budgetOf(overrides: Partial<AdminEsiErrorBudget> = {}): AdminEsiErrorBu
     level: 'low',
     limited420: 3,
     limited429: 1,
+    hoursNotRead: 0,
     byFamily: [{ family: '/characters/{id}/assets/', limited420: 3, limited429: 1 }],
     hourly: Array.from({ length: HOURS_IN_WINDOW }, (_, hour) => ({
       hour: `2026-11-11T${String(hour).padStart(2, '0')}:00:00+00:00`,
@@ -79,6 +80,37 @@ describe('EsiErrorBudgetCard', () => {
     expect(wrapper.get('[data-testid="esi-budget-remain"]').text()).toBe('--')
     expect(wrapper.get('[data-testid="esi-budget-level"]').text()).toBe(messageOf('en', 'admin.esiBudget.level.unknown'))
     expect(wrapper.find('[data-testid="esi-budget-family"]').exists()).toBe(false)
+  })
+
+  it('shows the figures as partial and names the hours not read when a cache read failed', () => {
+    const hourly = budgetOf().hourly.map((hour, index) => (index === 4 ? { ...hour, limited420: null, limited429: null } : hour))
+    const wrapper = mountCard(budgetOf({ hoursNotRead: 1, hourly }))
+
+    const partial = wrapper.get('[data-testid="esi-budget-hours-not-read"]')
+    expect(partial.text()).toBe(messageOf('en', 'admin.esiBudget.hoursNotRead').replace('{count}', '1'))
+    expect(wrapper.get('[data-testid="esi-budget-limited-420"]').text()).toBe('3')
+    expect(wrapper.findAll('[data-testid="esi-budget-hour"]')).toHaveLength(HOURS_IN_WINDOW)
+  })
+
+  it('shows unknown instead of zero when every hour is unreadable', () => {
+    const hourly = budgetOf().hourly.map((hour) => ({ ...hour, limited420: null, limited429: null }))
+    const wrapper = mountCard(budgetOf({ hoursNotRead: HOURS_IN_WINDOW, hourly, limited420: null, limited429: null, byFamily: [] }))
+
+    expect(wrapper.get('[data-testid="esi-budget-limited-420"]').text()).toBe('--')
+    expect(wrapper.get('[data-testid="esi-budget-limited-429"]').text()).toBe('--')
+    expect(wrapper.find('[data-testid="esi-budget-hours-not-read"]').exists()).toBe(true)
+    expect(wrapper.find('.bg-slate-700').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain(messageOf('en', 'admin.esiBudget.noLimited'))
+  })
+
+  it('shows no partial notice when every hour was read', () => {
+    const wrapper = mountCard(budgetOf())
+
+    expect(wrapper.find('[data-testid="esi-budget-hours-not-read"]').exists()).toBe(false)
+  })
+
+  it.each(TEST_LOCALES)('writes the %s partial notice', (locale) => {
+    expect(messageOf(locale, 'admin.esiBudget.hoursNotRead')).toContain('{count}')
   })
 
   it('names every level in both locales', () => {

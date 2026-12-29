@@ -390,7 +390,7 @@ final class EsiRateLimitBudgetTest extends TestCase
         $this->assertNull($rateLimitBudget->groupOf(self::ASSETS_ENDPOINT));
         $this->assertNull($rateLimitBudget->bucketOf(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE));
         $this->assertNull($rateLimitBudget->estimatedRemaining(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE));
-        $this->assertSame([], $rateLimitBudget->snapshot());
+        $this->assertNull($rateLimitBudget->snapshot());
     }
 
     /**

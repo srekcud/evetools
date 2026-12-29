@@ -62,10 +62,19 @@ export type DetectedExpense = {
   selected: boolean
 }
 
+export type ScanReadFailure = {
+  characterName: string
+  contractId: number | null
+  reason: string
+  httpStatus: number | null
+}
+
 export type ContractScanResult = {
   scannedContracts: number
   scannedTransactions: number
   detectedExpenses: DetectedExpense[]
+  readFailures: ScanReadFailure[]
+  rateLimited: boolean
 }
 
 export type DetectedLootSale = {
@@ -103,4 +112,6 @@ export type LootSaleScanResult = {
   charactersToReconnect: string[]
   corporationProjectErrors: CorporationProjectError[]
   noLootTypesConfigured: boolean
+  readFailures: ScanReadFailure[]
+  rateLimited: boolean
 }

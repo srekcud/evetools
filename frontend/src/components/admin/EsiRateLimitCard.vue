@@ -3,9 +3,10 @@ import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
 import type { AdminEsiRateLimitGroup } from '@/stores/admin'
 
-defineProps<{
+withDefaults(defineProps<{
   groups: AdminEsiRateLimitGroup[]
-}>()
+  read?: boolean
+}>(), { read: true })
 
 const { t } = useI18n()
 const { formatNumber } = useFormatters()
@@ -47,6 +48,7 @@ const levelClasses: Record<AdminEsiRateLimitGroup['level'], string> = {
         </tr>
       </tbody>
     </table>
+    <p v-else-if="!read" data-testid="esi-rate-limit-unread" class="text-sm text-amber-400">{{ t('admin.esiRateLimit.unread') }}</p>
     <p v-else data-testid="esi-rate-limit-empty" class="text-sm text-slate-500">{{ t('admin.esiRateLimit.empty') }}</p>
   </div>
 </template>
