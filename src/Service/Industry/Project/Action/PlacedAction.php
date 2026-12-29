@@ -27,6 +27,7 @@ final readonly class PlacedAction
         public ?StructureAccessStatus $access = null,
         public array $reservedByOthers = [],
         public array $jobs = [],
+        public ?string $activityType = null,
     ) {
     }
 

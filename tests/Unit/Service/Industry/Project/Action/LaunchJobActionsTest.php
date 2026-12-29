@@ -242,6 +242,38 @@ final class LaunchJobActionsTest extends TestCase
         self::assertSame([[], []], array_map(static fn (PlacedAction $action): array => $action->jobs, $actions));
     }
 
+    #[Group('issue-2018')]
+    public function testEachLaunchActionCarriesTheActivityOfItsLine(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Nomad batch', ProjectStatus::InProgress, $owner);
+        $invention = $this->jobOf($project, self::ISHTAR_TYPE_ID, 'Ishtar', 'blueprint', 16, 16, 0)->setActivityType('invention');
+        $manufacturing = $this->jobOf($project, self::DRAKE_TYPE_ID, 'Drake', 'final', 3, 3, 0)->setActivityType('manufacturing');
+
+        $actions = $this->launchJobActions($owner, [])->actionsOf($project, $owner);
+
+        $activityByLineId = [];
+        foreach ($actions as $action) {
+            $activityByLineId[$action->bomLineId] = $action->activityType;
+        }
+        self::assertSame(
+            [$invention->getId()->toRfc4122() => 'invention', $manufacturing->getId()->toRfc4122() => 'manufacturing'],
+            $activityByLineId,
+        );
+    }
+
+    #[Group('issue-2018')]
+    public function testLaunchActionOfALineWithoutActivityKeepsItNull(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Ishtar batch', ProjectStatus::InProgress, $owner);
+        $this->jobOf($project, self::COMPONENT_TYPE_ID, 'Composant X', 'component', 8, 8, 0);
+
+        $actions = $this->launchJobActions($owner, [])->actionsOf($project, $owner);
+
+        self::assertSame([null], array_map(static fn (PlacedAction $action): ?string => $action->activityType, $actions));
+    }
+
     #[Group('issue-1737')]
     public function testBlueprintJobLineHasNoJobSplit(): void
     {

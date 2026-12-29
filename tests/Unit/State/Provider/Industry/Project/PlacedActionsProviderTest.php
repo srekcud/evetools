@@ -60,6 +60,7 @@ final class PlacedActionsProviderTest extends TestCase
     private IndustryProjectParticipantRepository $memberRepository;
     private array $readProjectNames = [];
     private array $reservedByOthers = [];
+    private ?string $activityType = null;
 
     protected function setUp(): void
     {
@@ -170,6 +171,16 @@ final class PlacedActionsProviderTest extends TestCase
         self::assertSame($this->ishtarBatch->getId()->toRfc4122(), $resources[0]->projectId);
     }
 
+    public function testActivityOfTheLineIsCopiedOnTheResourceAndStaysNullWhenTheActionHasNone(): void
+    {
+        $this->activityType = 'invention';
+
+        $resources = $this->provider($this->reader)->provide(new GetCollection(uriTemplate: self::PROJECTS_URI));
+
+        self::assertSame('invention', $resources[0]->activityType);
+        self::assertNull($resources[1]->activityType);
+    }
+
     public function testReservedByOthersOfTheActionIsCopiedOnTheResource(): void
     {
         $this->reservedByOthers = [new ReservationHeldByOther('Mira Kessel', 3), new ReservationHeldByOther(null, 2)];
@@ -207,7 +218,7 @@ final class PlacedActionsProviderTest extends TestCase
         $this->readProjectNames[] = $project->getName();
         $projectId = $project->getId()->toRfc4122();
         if ($project === $this->hecateBatch) {
-            return [new PlacedAction($projectId, 'Hecate batch', PlacedActionCode::LaunchJob, 'line-ram', self::RAM_TYPE_ID, 'R.A.M.- Starship Tech', 5, ActionPlace::station(self::AZBEL_ID, 'Azbel', self::PERIMETER_SYSTEM_ID, 'Perimeter'), null, $this->reservedByOthers)];
+            return [new PlacedAction($projectId, 'Hecate batch', PlacedActionCode::LaunchJob, 'line-ram', self::RAM_TYPE_ID, 'R.A.M.- Starship Tech', 5, ActionPlace::station(self::AZBEL_ID, 'Azbel', self::PERIMETER_SYSTEM_ID, 'Perimeter'), null, $this->reservedByOthers, [], $this->activityType)];
         }
 
         return [new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::ReviewJoinRequests, null, null, null, 2, ActionPlace::anywhere())];

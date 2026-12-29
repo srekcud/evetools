@@ -61,4 +61,23 @@ describe('flow grid identical launches', () => {
     expect(cardHasKey(card, 'action:b')).toBe(true)
     expect(cardHasKey(card, 'action:c')).toBe(false)
   })
+
+  it('keeps an invention launch apart from a manufacturing launch of the same type and runs', () => {
+    const cards = productionCards(gridOf([
+      launch('a', { activityType: 'invention', quantity: 16 }),
+      launch('b', { activityType: 'manufacturing', quantity: 16 }),
+    ]))
+
+    expect(cards.map(card => [card.activity, card.count])).toEqual([['invention', undefined], ['manufacturing', undefined]])
+  })
+
+  it('merges identical invention launches into one invention card', () => {
+    const [card, ...others] = productionCards(gridOf([
+      launch('a', { activityType: 'invention', quantity: 16 }),
+      launch('b', { activityType: 'invention', quantity: 16 }),
+    ]))
+
+    expect(others).toEqual([])
+    expect(card).toMatchObject({ activity: 'invention', count: 2, quantity: 16 })
+  })
 })

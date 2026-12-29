@@ -11,6 +11,7 @@ function identityOf(action: PlacedAction): string {
   return JSON.stringify([
     action.projectId,
     action.typeId,
+    action.activityType,
     action.place.kind,
     action.place.locationId,
     action.place.unknownReason,

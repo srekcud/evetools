@@ -4195,6 +4195,7 @@
     },
     "flow": {
       "sectionTitle": "Flux",
+      "attempts": "{n} tentative | {n} tentatives",
       "collapse": "Replier le flux",
       "expand": "Déplier le flux",
       "summaryLabel": "Cartes par état",
@@ -6776,7 +6777,9 @@
     },
     "details": {
       "launch_job": "{n} run à lancer | {n} runs à lancer",
+      "launch_job_invention": "invention · {n} tentative | invention · {n} tentatives",
       "launchJobUnknownRuns": "runs à définir",
+      "launchJobInventionUnknownAttempts": "invention · tentatives à définir",
       "source_material": "{n} à acheter",
       "review_contributions": "{n} contribution à relire | {n} contributions à relire",
       "review_join_requests": "{n} demande d'adhésion | {n} demandes d'adhésion"
