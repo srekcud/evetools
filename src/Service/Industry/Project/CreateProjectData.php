@@ -18,7 +18,7 @@ final readonly class CreateProjectData
      * @param int[] $blacklistGroupIds
      * @param int[] $blacklistTypeIds
      * @param list<string> $containerNames
-     * @param array<string, int>|null $lineRentalRatesOverride
+     * @param array<string, int|float>|null $lineRentalRatesOverride
      * @param list<int>|null $producerCharacterIds
      */
     public function __construct(

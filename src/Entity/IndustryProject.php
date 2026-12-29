@@ -43,63 +43,21 @@ class IndustryProject
     #[ORM\Column(type: 'string', length: 20, enumType: ProjectStatus::class)]
     private ProjectStatus $status = ProjectStatus::Draft;
 
-    #[ORM\Column(type: 'string', length: 20, enumType: PlanStatus::class, options: ['default' => PlanStatus::Ready->value])]
-    private PlanStatus $planStatus = PlanStatus::Ready;
+    #[ORM\Embedded(class: ProjectPlanComputation::class, columnPrefix: false)]
+    private ProjectPlanComputation $planComputation;
 
-    #[ORM\Column(type: 'text', nullable: true)]
-    private ?string $planError = null;
+    #[ORM\Embedded(class: ProjectSaleSettings::class, columnPrefix: false)]
+    private ProjectSaleSettings $saleSettings;
 
-    /** @var array{requestId: string, workStations: array<string, string|null>, blacklistTypeIds: int[]|null, markets: array<int|string, string>}|null */
-    #[ORM\Column(type: 'json', nullable: true)]
-    private ?array $pendingPlan = null;
+    #[ORM\Embedded(class: ProjectProductionSettings::class, columnPrefix: false)]
+    private ProjectProductionSettings $productionSettings;
 
     #[ORM\Column(type: 'string', length: 10, unique: true)]
     private string $shortLinkCode;
 
-    /** @var array<string, int>|null */
-    #[ORM\Column(type: 'json', nullable: true)]
-    private ?array $lineRentalRatesOverride = null;
-
-    /** @var int[] */
-    #[ORM\Column(type: 'json')]
-    private array $blacklistGroupIds = [];
-
-    /** @var int[] */
-    #[ORM\Column(type: 'json')]
-    private array $blacklistTypeIds = [];
-
-    #[ORM\Column(type: 'float', nullable: true)]
-    private ?float $brokerFeePercent = null;
-
-    #[ORM\Column(type: 'float', nullable: true)]
-    private ?float $salesTaxPercent = null;
-
-    #[ORM\Column(type: 'boolean', options: ['default' => false])]
-    private bool $acceptsOutsideFavoriteSystem = false;
-
-    #[ORM\Column(type: 'boolean', options: ['default' => false])]
-    private bool $excludesInvention = false;
-
     #[ORM\ManyToOne(targetEntity: Character::class)]
     #[ORM\JoinColumn(name: 'invention_inventor_id', nullable: true, onDelete: 'SET NULL')]
     private ?Character $inventionInventor = null;
-
-    /** @var list<int>|null */
-    #[ORM\Column(type: 'json', nullable: true)]
-    private ?array $producerCharacterIds = null;
-
-    /** @var array<string, array{structureId: string, recommendedStructureId: string|null}>|null */
-    #[ORM\Column(type: 'json', nullable: true)]
-    private ?array $workStations = null;
-
-    #[ORM\Column(type: 'float', options: ['default' => self::DEFAULT_MINIMUM_OUTSIDE_SAVING])]
-    private float $minimumOutsideSaving = self::DEFAULT_MINIMUM_OUTSIDE_SAVING;
-
-    #[ORM\Column(type: 'bigint', nullable: true)]
-    private ?int $sellStructureId = null;
-
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private ?string $sellStructureName = null;
 
     #[ORM\Column(type: 'string', length: 20, nullable: true)]
     private ?string $mineralPlan = null;
@@ -163,6 +121,9 @@ class IndustryProject
         $this->id = Uuid::v7();
         $this->createdAt = new \DateTimeImmutable();
         $this->shortLinkCode = self::generateShortLinkCode();
+        $this->planComputation = ProjectPlanComputation::ready();
+        $this->saleSettings = ProjectSaleSettings::unset();
+        $this->productionSettings = ProjectProductionSettings::defaults();
         $this->items = new ArrayCollection();
         $this->members = new ArrayCollection();
         $this->containers = new ArrayCollection();
@@ -207,12 +168,12 @@ class IndustryProject
 
     public function getSellStructureId(): ?int
     {
-        return $this->sellStructureId;
+        return $this->saleSettings->getSellStructureId();
     }
 
     public function getSellStructureName(): ?string
     {
-        return $this->sellStructureName;
+        return $this->saleSettings->getSellStructureName();
     }
 
     public function getMineralPlan(): MineralPlan
@@ -223,14 +184,6 @@ class IndustryProject
     public function setMineralPlan(MineralPlan $mineralPlan): static
     {
         $this->mineralPlan = $mineralPlan->value;
-
-        return $this;
-    }
-
-    public function setSellStructure(?int $id, ?string $name): static
-    {
-        $this->sellStructureId = $id;
-        $this->sellStructureName = $name;
 
         return $this;
     }
@@ -398,22 +351,22 @@ class IndustryProject
 
     public function getPlanStatus(): PlanStatus
     {
-        return $this->planStatus;
+        return $this->planComputation->getStatus();
     }
 
     public function getPlanError(): ?string
     {
-        return $this->planError;
+        return $this->planComputation->getError();
     }
 
     public function isPlanComputing(): bool
     {
-        return PlanStatus::Computing === $this->planStatus;
+        return $this->planComputation->isComputing();
     }
 
     public function isAwaitingPlanComputation(string $requestId): bool
     {
-        return $this->isPlanComputing() && ($this->pendingPlan['requestId'] ?? null) === $requestId;
+        return $this->planComputation->isAwaiting($requestId);
     }
 
     /**
@@ -421,7 +374,7 @@ class IndustryProject
      */
     public function getPendingPlanWorkStations(): array
     {
-        return $this->pendingPlan['workStations'] ?? [];
+        return $this->planComputation->getPendingWorkStations();
     }
 
     /**
@@ -429,7 +382,7 @@ class IndustryProject
      */
     public function getPendingPlanBlacklistTypeIds(): ?array
     {
-        return $this->pendingPlan['blacklistTypeIds'] ?? null;
+        return $this->planComputation->getPendingBlacklistTypeIds();
     }
 
     /**
@@ -437,7 +390,7 @@ class IndustryProject
      */
     public function getPendingPlanMarkets(): array
     {
-        return $this->pendingPlan['markets'] ?? [];
+        return $this->planComputation->getPendingMarkets();
     }
 
     /**
@@ -447,32 +400,21 @@ class IndustryProject
      */
     public function requestPlanComputation(string $requestId, array $workStations, ?array $blacklistTypeIds, array $markets): static
     {
-        $this->pendingPlan = [
-            'requestId' => $requestId,
-            'workStations' => array_replace($this->getPendingPlanWorkStations(), $workStations),
-            'blacklistTypeIds' => $blacklistTypeIds ?? $this->getPendingPlanBlacklistTypeIds(),
-            'markets' => array_replace($this->getPendingPlanMarkets(), $markets),
-        ];
-        $this->planStatus = PlanStatus::Computing;
-        $this->planError = null;
+        $this->planComputation = $this->planComputation->requestedWith($requestId, $workStations, $blacklistTypeIds, $markets);
 
         return $this;
     }
 
     public function markPlanReady(): static
     {
-        $this->planStatus = PlanStatus::Ready;
-        $this->planError = null;
-        $this->pendingPlan = null;
+        $this->planComputation = ProjectPlanComputation::ready();
 
         return $this;
     }
 
     public function failPlanComputation(?string $error): static
     {
-        $this->planStatus = PlanStatus::Failed;
-        $this->planError = $error;
-        $this->pendingPlan = null;
+        $this->planComputation = $this->planComputation->failed($error);
 
         return $this;
     }
@@ -506,13 +448,7 @@ class IndustryProject
 
     public function isAcceptsOutsideFavoriteSystem(): bool
     {
-        return $this->acceptsOutsideFavoriteSystem;
-    }
-
-    public function setAcceptsOutsideFavoriteSystem(bool $acceptsOutsideFavoriteSystem): static
-    {
-        $this->acceptsOutsideFavoriteSystem = $acceptsOutsideFavoriteSystem;
-        return $this;
+        return $this->productionSettings->isAcceptsOutsideFavoriteSystem();
     }
 
     /**
@@ -520,16 +456,7 @@ class IndustryProject
      */
     public function getWorkStations(): array
     {
-        return $this->workStations ?? [];
-    }
-
-    /**
-     * @param array<string, array{structureId: string, recommendedStructureId: string|null}> $workStations
-     */
-    public function setWorkStations(array $workStations): static
-    {
-        $this->workStations = [] === $workStations ? null : $workStations;
-        return $this;
+        return $this->productionSettings->getWorkStations();
     }
 
     public function getInventionInventor(): ?Character
@@ -546,13 +473,7 @@ class IndustryProject
 
     public function isExcludesInvention(): bool
     {
-        return $this->excludesInvention;
-    }
-
-    public function setExcludesInvention(bool $excludesInvention): static
-    {
-        $this->excludesInvention = $excludesInvention;
-        return $this;
+        return $this->productionSettings->isExcludesInvention();
     }
 
     /**
@@ -560,46 +481,35 @@ class IndustryProject
      */
     public function getProducerCharacterIds(): ?array
     {
-        return $this->producerCharacterIds;
-    }
-
-    /**
-     * @param list<int>|null $producerCharacterIds
-     */
-    public function setProducerCharacterIds(?array $producerCharacterIds): static
-    {
-        $this->producerCharacterIds = $producerCharacterIds;
-        return $this;
+        return $this->productionSettings->getProducerCharacterIds();
     }
 
     public function getMinimumOutsideSaving(): float
     {
-        return $this->minimumOutsideSaving;
-    }
-
-    public function setMinimumOutsideSaving(float $minimumOutsideSaving): static
-    {
-        $this->minimumOutsideSaving = $minimumOutsideSaving;
-        return $this;
+        return $this->productionSettings->getMinimumOutsideSaving();
     }
 
     public function getSaleSettings(): ProjectSaleSettings
     {
-        return ProjectSaleSettings::unset();
+        return $this->saleSettings;
     }
 
     public function changeSaleSettings(ProjectSaleSettings $saleSettings): static
     {
+        $this->saleSettings = $saleSettings;
+
         return $this;
     }
 
     public function getProductionSettings(): ProjectProductionSettings
     {
-        return ProjectProductionSettings::defaults();
+        return $this->productionSettings;
     }
 
     public function changeProductionSettings(ProjectProductionSettings $productionSettings): static
     {
+        $this->productionSettings = $productionSettings;
+
         return $this;
     }
 
@@ -670,65 +580,32 @@ class IndustryProject
         return $this;
     }
 
-    /** @return array<string, int>|null */
+    /** @return array<string, int|float>|null */
     public function getLineRentalRatesOverride(): ?array
     {
-        return $this->lineRentalRatesOverride;
-    }
-
-    /** @param array<string, int>|null $rates */
-    public function setLineRentalRatesOverride(?array $rates): static
-    {
-        $this->lineRentalRatesOverride = $rates;
-        return $this;
+        return $this->productionSettings->getLineRentalRatesOverride();
     }
 
     /** @return int[] */
     public function getBlacklistGroupIds(): array
     {
-        return $this->blacklistGroupIds;
-    }
-
-    /** @param int[] $ids */
-    public function setBlacklistGroupIds(array $ids): static
-    {
-        $this->blacklistGroupIds = $ids;
-        return $this;
+        return $this->productionSettings->getBlacklistGroupIds();
     }
 
     /** @return int[] */
     public function getBlacklistTypeIds(): array
     {
-        return $this->blacklistTypeIds;
-    }
-
-    /** @param int[] $ids */
-    public function setBlacklistTypeIds(array $ids): static
-    {
-        $this->blacklistTypeIds = $ids;
-        return $this;
+        return $this->productionSettings->getBlacklistTypeIds();
     }
 
     public function getBrokerFeePercent(): ?float
     {
-        return $this->brokerFeePercent;
-    }
-
-    public function setBrokerFeePercent(?float $brokerFeePercent): static
-    {
-        $this->brokerFeePercent = $brokerFeePercent;
-        return $this;
+        return $this->saleSettings->getBrokerFeePercent();
     }
 
     public function getSalesTaxPercent(): ?float
     {
-        return $this->salesTaxPercent;
-    }
-
-    public function setSalesTaxPercent(?float $salesTaxPercent): static
-    {
-        $this->salesTaxPercent = $salesTaxPercent;
-        return $this;
+        return $this->saleSettings->getSalesTaxPercent();
     }
 
     public function getNotes(): ?string

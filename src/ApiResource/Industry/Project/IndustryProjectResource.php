@@ -176,7 +176,7 @@ class IndustryProjectResource
 
     public ?float $salesTaxPercent = null;
 
-    /** @var array<string, int>|null */
+    /** @var array<string, int|float>|null */
     public ?array $lineRentalRatesOverride = null;
 
     /** @var int[] */

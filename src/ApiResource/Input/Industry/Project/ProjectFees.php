@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\ApiResource\Input\Industry\Project;
 
 use ApiPlatform\Validator\Exception\ValidationException;
+use App\Entity\ProjectSaleSettings;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationList;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 final class ProjectFees
 {
-    public const float MAXIMUM_PERCENT = 100.0;
+    public const float MAXIMUM_PERCENT = ProjectSaleSettings::MAXIMUM_PERCENT;
 
     private const string SALES_TAX_PROPERTY_PATH = 'salesTaxPercent';
 

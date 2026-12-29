@@ -77,7 +77,7 @@ final readonly class ComputeProjectPlanHandler
         try {
             $this->workStationChoices->apply($project, $workStations);
             if (null !== $blacklistTypeIds) {
-                $project->setBlacklistTypeIds($blacklistTypeIds);
+                $project->changeProductionSettings($project->getProductionSettings()->withBlacklistTypeIds($blacklistTypeIds));
             }
             $this->projectService->buildBom($project, $project->getOwner(), refuseToDropWorkedLines: ProjectStatus::Draft !== $project->getStatus());
             SourcingMarketChoices::apply($project->getBomItems()->filter(static fn (IndustryProjectBomLine $line): bool => !$line->isJob()), $markets);
