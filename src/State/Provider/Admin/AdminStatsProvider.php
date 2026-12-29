@@ -249,6 +249,7 @@ class AdminStatsProvider implements ProviderInterface
         $budget->level = $snapshot['level'];
         $budget->limited420 = $snapshot['limited420'];
         $budget->limited429 = $snapshot['limited429'];
+        $budget->hoursNotRead = $snapshot['hoursNotRead'];
         $budget->byFamily = array_map(
             static fn (array $family): EsiLimitedFamilyDto => new EsiLimitedFamilyDto($family['family'], $family['limited420'], $family['limited429']),
             $snapshot['byFamily'],
@@ -261,6 +262,8 @@ class AdminStatsProvider implements ProviderInterface
 
     private function fillEsiRateLimits(AdminStatsResource $resource): void
     {
+        $groups = $this->rateLimitBudget->snapshot();
+        $resource->esiRateLimitsRead = $groups !== null;
         $resource->esiRateLimits = array_map(
             static fn (array $group): EsiRateLimitGroupDto => new EsiRateLimitGroupDto(
                 $group['group'],
@@ -270,7 +273,7 @@ class AdminStatsProvider implements ProviderInterface
                 $group['observedAt'],
                 $group['level'],
             ),
-            $this->rateLimitBudget->snapshot(),
+            $groups ?? [],
         );
     }
 

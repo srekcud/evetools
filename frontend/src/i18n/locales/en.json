@@ -3907,6 +3907,8 @@
       "hourly": "Hourly 420/429, last 24h (red: 420, amber: 429)",
       "family": "Endpoint family",
       "noLimited": "No 420 or 429 in the last 24h",
+      "hoursNotRead": "Partial figures: {count} hourly reads failed, those hours are unknown",
+      "hourNotRead": "hour not read",
       "level": {
         "unknown": "Unknown",
         "ok": "Healthy",
@@ -3935,7 +3937,8 @@
       "group": "Route group",
       "remaining": "Remaining / limit",
       "level": "Level",
-      "empty": "No group budget observed yet"
+      "empty": "No group budget observed yet",
+      "unread": "The group budgets could not be read from the cache"
     },
     "charts": {
       "registrations": "Registrations",

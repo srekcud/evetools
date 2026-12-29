@@ -21,6 +21,7 @@ use App\State\Provider\Admin\AdminStatsProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
@@ -77,6 +78,26 @@ class AdminStatsProviderEsiRateLimitTest extends TestCase
     {
         $resource = $this->provider(new EsiErrorBudget(new ArrayAdapter()), new EsiRateLimitBudget(new ArrayAdapter()))->provide(new Get());
 
+        $this->assertSame([], $resource->esiRateLimits);
+    }
+
+    public function testStatsFlagTheGroupBudgetsAsReadWhenTheCacheAnswers(): void
+    {
+        $resource = $this->provider(new EsiErrorBudget(new ArrayAdapter()), new EsiRateLimitBudget(new ArrayAdapter()))->provide(new Get());
+
+        $this->assertTrue($resource->esiRateLimitsRead);
+    }
+
+    public function testStatsFlagTheGroupBudgetsAsNotReadWhenTheCacheFails(): void
+    {
+        $failure = new \RuntimeException('redis down');
+        $pool = $this->createStub(CacheItemPoolInterface::class);
+        $pool->method('getItem')->willThrowException($failure);
+        $pool->method('getItems')->willThrowException($failure);
+
+        $resource = $this->provider(new EsiErrorBudget(new ArrayAdapter()), new EsiRateLimitBudget($pool))->provide(new Get());
+
+        $this->assertFalse($resource->esiRateLimitsRead);
         $this->assertSame([], $resource->esiRateLimits);
     }
 

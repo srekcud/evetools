@@ -3907,6 +3907,8 @@
       "hourly": "420/429 par heure, 24 dernières heures (rouge : 420, ambre : 429)",
       "family": "Famille d'endpoint",
       "noLimited": "Aucun 420 ni 429 sur les 24 dernières heures",
+      "hoursNotRead": "Chiffres partiels : {count} lectures horaires ont échoué, ces heures sont inconnues",
+      "hourNotRead": "heure non lue",
       "level": {
         "unknown": "Inconnu",
         "ok": "Sain",
@@ -3935,7 +3937,8 @@
       "group": "Groupe de routes",
       "remaining": "Restant / limite",
       "level": "Niveau",
-      "empty": "Aucun budget de groupe observé pour l'instant"
+      "empty": "Aucun budget de groupe observé pour l'instant",
+      "unread": "Les budgets de groupes n'ont pas pu être lus dans le cache"
     },
     "charts": {
       "registrations": "Inscriptions",

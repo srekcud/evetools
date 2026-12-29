@@ -18,12 +18,32 @@ function groupOf(overrides: Partial<AdminEsiRateLimitGroup> = {}): AdminEsiRateL
   }
 }
 
-function mountCard(groups: AdminEsiRateLimitGroup[], locale: TestLocale = 'en') {
+function mountCard(groups: AdminEsiRateLimitGroup[], locale: TestLocale = 'en', read = true) {
   return mount(EsiRateLimitCard, {
-    props: { groups },
+    props: { groups, read },
     global: { plugins: [createI18n({ legacy: false, locale, messages: { en, fr } })] },
   })
 }
+
+describe('EsiRateLimitCard, unreadable cache', () => {
+  it('says the budgets were not read instead of announcing an empty list', () => {
+    const wrapper = mountCard([], 'en', false)
+
+    expect(wrapper.get('[data-testid="esi-rate-limit-unread"]').text()).toBe(messageOf('en', 'admin.esiRateLimit.unread'))
+    expect(wrapper.find('[data-testid="esi-rate-limit-empty"]').exists()).toBe(false)
+  })
+
+  it('keeps the empty message when the cache answered with no group', () => {
+    const wrapper = mountCard([], 'en', true)
+
+    expect(wrapper.find('[data-testid="esi-rate-limit-empty"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="esi-rate-limit-unread"]').exists()).toBe(false)
+  })
+
+  it.each(TEST_LOCALES)('writes the %s unread message', (locale) => {
+    expect(messageOf(locale, 'admin.esiRateLimit.unread')).not.toBe('')
+  })
+})
 
 describe('EsiRateLimitCard', () => {
   it('shows one row per group with its remaining tokens and its limit', () => {
