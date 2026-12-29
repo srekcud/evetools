@@ -18,6 +18,7 @@ use App\Service\Industry\Project\ProjectContainerService;
 final readonly class PersonalStockReader
 {
     private const string REASON_STATION_UNRESOLVED = 'station_unresolved';
+    private const string ASSETS_STALE_AFTER = 'PT48H';
 
     public function __construct(
         private CachedAssetRepository $assetRepository,
@@ -46,7 +47,25 @@ final readonly class PersonalStockReader
             }
         }
 
-        return new PersonalStock($quantities, $locations, $readings);
+        return new PersonalStock($quantities, $locations, $readings, $this->assetsReadStateOf($user));
+    }
+
+    private function assetsReadStateOf(User $user): AssetsReadState
+    {
+        $staleBefore = (new \DateTimeImmutable())->sub(new \DateInterval(self::ASSETS_STALE_AFTER));
+        $state = null;
+
+        foreach ($user->getCharacters() as $character) {
+            $syncedAt = $character->getLastSyncAt();
+            $characterState = match (true) {
+                null === $syncedAt => AssetsReadState::NeverSynced,
+                $syncedAt < $staleBefore => AssetsReadState::Stale,
+                default => AssetsReadState::Ok,
+            };
+            $state = null === $state ? $characterState : $state->worseOf($characterState);
+        }
+
+        return $state ?? AssetsReadState::NeverSynced;
     }
 
     /**

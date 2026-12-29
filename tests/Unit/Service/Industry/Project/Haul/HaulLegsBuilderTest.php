@@ -17,6 +17,7 @@ use App\Service\Industry\Project\Transfer\StationTransferLineState;
 use App\Service\Industry\Project\Transfer\StationTransferState;
 use App\Service\Industry\Project\Transfer\TransferLegState;
 use App\Service\Industry\Project\TypeStationQuantities;
+use App\Service\Industry\Stock\AssetsReadState;
 use App\Service\Industry\Stock\PersonalStock;
 use App\Service\Industry\Stock\PersonalStockContainerReading;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -601,7 +602,7 @@ final class HaulLegsBuilderTest extends TestCase
         );
         $total = array_sum(array_column($rows, 'quantity'));
 
-        return new PersonalStock([$typeId => $total], [$typeId => ['total' => $total, 'locations' => $rows]], $containers);
+        return new PersonalStock([$typeId => $total], [$typeId => ['total' => $total, 'locations' => $rows]], $containers, AssetsReadState::Ok);
     }
 
     private function transferLine(int $typeId, string $typeName, int $quantity, ?int $departed, ?int $arrived): StationTransferLineState
