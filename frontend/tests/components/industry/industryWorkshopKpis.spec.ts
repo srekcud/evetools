@@ -123,16 +123,21 @@ function slotsData(overrides: { unknownSkillsCharacterCount?: number; characters
 }
 
 interface Answers {
-  workshop?: WorkshopProject[] | Error
-  slots?: ReturnType<typeof slotsData> | 'pending'
+  workshop?: WorkshopProject[] | Error | 'pending'
+  slots?: ReturnType<typeof slotsData> | Error | 'pending'
 }
 
 async function mountWorkshop({ workshop = [RUNNING_ROW, SELLING_ROW, DRAFT_ROW, COMPLETED_ROW], slots = slotsData() }: Answers = {}): Promise<VueWrapper> {
   vi.mocked(apiRequest).mockImplementation((async (endpoint: string) => {
     if (endpoint === '/industry/actions') return []
-    if (endpoint === '/industry/slots') return slots === 'pending' ? new Promise(() => {}) : slots
+    if (endpoint === '/industry/slots') {
+      if (slots === 'pending') return new Promise(() => {})
+      if (slots instanceof Error) throw slots
+      return slots
+    }
     if (endpoint === '/industry/projects') return GROUP_PROJECTS
     if (endpoint === '/industry/workshop-projects') {
+      if (workshop === 'pending') return new Promise(() => {})
       if (workshop instanceof Error) throw workshop
       return workshop
     }
@@ -151,6 +156,10 @@ function card(wrapper: VueWrapper, name: 'jobs' | 'slots' | 'capital' | 'profit'
 
 function isUnknown(cardWrapper: ReturnType<typeof card>): boolean {
   return cardWrapper.find('[title="Unknown value"]').exists()
+}
+
+function isSkeleton(cardWrapper: ReturnType<typeof card>): boolean {
+  return cardWrapper.attributes('aria-busy') === 'true'
 }
 
 enableAutoUnmount(afterEach)
@@ -199,10 +208,42 @@ describe('IndustryWorkshop KPI cards', () => {
     expect(slotsCard.text()).toContain('1 character(s) with unknown skills are excluded')
   })
 
-  it('shows the jobs and the slots as unknown while the slots are not loaded', async () => {
+  it('shows the jobs and the slots as a skeleton with their real label while the slots are loading', async () => {
     const wrapper = await mountWorkshop({ slots: 'pending' })
 
+    const jobsCard = card(wrapper, 'jobs')
+    const slotsCard = card(wrapper, 'slots')
+    expect([isSkeleton(jobsCard), isSkeleton(slotsCard)]).toStrictEqual([true, true])
+    expect([isUnknown(jobsCard), isUnknown(slotsCard)]).toStrictEqual([false, false])
+    expect(jobsCard.text()).toBe('Jobs running')
+    expect(slotsCard.text()).toBe('Free manufacturing slots')
+    expect(jobsCard.findAll('[data-testid="skeleton-block"]')).toHaveLength(3)
+    expect(isSkeleton(card(wrapper, 'capital'))).toBe(false)
+  })
+
+  it('shows the capital and the profit as a skeleton while the workshop projects are loading', async () => {
+    const wrapper = await mountWorkshop({ workshop: 'pending' })
+
+    const capitalCard = card(wrapper, 'capital')
+    const profitCard = card(wrapper, 'profit')
+    expect([isSkeleton(capitalCard), isSkeleton(profitCard)]).toStrictEqual([true, true])
+    expect([isUnknown(capitalCard), isUnknown(profitCard)]).toStrictEqual([false, false])
+    expect(capitalCard.findAll('[data-testid="skeleton-block"]')).toHaveLength(3)
+    expect(isSkeleton(card(wrapper, 'jobs'))).toBe(false)
+  })
+
+  it('replaces the skeletons by the figures once the answers arrive', async () => {
+    const wrapper = await mountWorkshop()
+
+    expect(wrapper.findAll('[data-testid^="workshop-kpi-"][aria-busy="true"]')).toHaveLength(0)
+    expect(wrapper.findAll('[data-testid^="workshop-kpi-"] [data-testid="skeleton-block"]')).toHaveLength(0)
+  })
+
+  it('shows the jobs and the slots as unknown, not as a skeleton, when the slots cannot be loaded', async () => {
+    const wrapper = await mountWorkshop({ slots: new Error('Slots service unavailable') })
+
     expect([isUnknown(card(wrapper, 'jobs')), isUnknown(card(wrapper, 'slots'))]).toStrictEqual([true, true])
+    expect([isSkeleton(card(wrapper, 'jobs')), isSkeleton(card(wrapper, 'slots'))]).toStrictEqual([false, false])
   })
 
   it('sums the capital engaged of the projects that are not completed', async () => {
@@ -244,6 +285,7 @@ describe('IndustryWorkshop KPI cards', () => {
     const capitalCard = card(wrapper, 'capital')
     expect(isUnknown(capitalCard)).toBe(true)
     expect(isUnknown(card(wrapper, 'profit'))).toBe(true)
+    expect([isSkeleton(capitalCard), isSkeleton(card(wrapper, 'profit'))]).toStrictEqual([false, false])
     expect(capitalCard.text()).not.toContain('0.00')
   })
 })
