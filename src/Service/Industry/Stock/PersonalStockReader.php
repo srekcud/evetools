@@ -49,7 +49,7 @@ final readonly class PersonalStockReader
         return new PersonalStock($quantities, $locations, $readings, $this->assetsReadStateOf($user));
     }
 
-    private function assetsReadStateOf(User $user): AssetsReadState
+    public function assetsReadStateOf(User $user): AssetsReadState
     {
         $staleBefore = (new \DateTimeImmutable())->sub(new \DateInterval(sprintf('PT%dH', AssetsReadState::STALE_AFTER_HOURS)));
         $state = null;

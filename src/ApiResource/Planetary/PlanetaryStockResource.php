@@ -42,6 +42,12 @@ final class PlanetaryStockResource
 
     public bool $complete = false;
 
+    #[ApiProperty(required: true, schema: ['type' => ['string', 'null'], 'enum' => ['ok', 'stale', 'never_synced', null]])]
+    public ?string $assetsReadState = null;
+
+    #[ApiProperty(required: true)]
+    public int $assetsStaleAfterHours = 0;
+
     /** @var list<int> */
     public array $excludedTypeIds = [];
 

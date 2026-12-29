@@ -135,6 +135,8 @@ export function stockOf(rows: PlanetaryStockRow[], overrides: Partial<PlanetaryS
     corpUnknownReason: null,
     complete: true,
     excludedTypeIds: [],
+    assetsReadState: 'ok',
+    assetsStaleAfterHours: 48,
     rows,
     ...overrides,
   }

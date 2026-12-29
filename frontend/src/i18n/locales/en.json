@@ -535,7 +535,10 @@
         "noHome": "No home location chosen: the stock at home and the purchases are unknown until you pick one in the settings below.",
         "goToSettings": "Go to the settings",
         "corpUnknown": "The corporation containers you declared could not be read ({reason}): the corporation column and the purchases are unknown.",
-        "consumptionUnknown": "The extraction of some inputs is unknown: their consumption, coverage and purchases are unknown."
+        "consumptionUnknown": "The extraction of some inputs is unknown: their consumption, coverage and purchases are unknown.",
+        "assetsNeverSynced": "Your assets were never synchronised: the stock behind the coverage and the purchases is empty or incomplete.",
+        "assetsStale": "Your last assets sync is older than {hours} hours: the stock behind the coverage and the purchases may be out of date.",
+        "assetsRefresh": "Refresh assets"
       },
       "grid": {
         "title": "Input coverage",

@@ -12,6 +12,14 @@ const store = usePlanetaryStockStore()
 const hasNoHome = computed(() => store.stock !== null && store.stock.homeLocationId === null)
 const hasUnknownConsumption = computed(() => store.rows.some(row => row.weeklyConsumption === null))
 
+const assetsMessage = computed<string | null>(() => {
+  const stock = store.stock
+  if (stock === null) return null
+  if (stock.assetsReadState === 'never_synced') return t('pi.stock.banner.assetsNeverSynced')
+  if (stock.assetsReadState === 'stale') return t('pi.stock.banner.assetsStale', { hours: stock.assetsStaleAfterHours })
+  return null
+})
+
 const corpReason = computed<string | null>(() => {
   const code = store.stock?.corpUnknownReason ?? null
   if (code === null) return null
@@ -32,6 +40,12 @@ function goToSettings(): void {
       <button type="button" class="mt-1 text-xs font-medium uppercase tracking-wider text-cyan-300 hover:text-cyan-200 hover:underline" @click="goToSettings">
         {{ t('pi.stock.banner.goToSettings') }}
       </button>
+    </div>
+    <div v-if="assetsMessage !== null" :class="NOTICE_CLASS" role="status" data-testid="stock-banner-assets">
+      <p>{{ assetsMessage }}</p>
+      <RouterLink :to="{ name: 'assets' }" class="mt-1 inline-block text-xs font-medium uppercase tracking-wider text-cyan-300 hover:text-cyan-200 hover:underline">
+        {{ t('pi.stock.banner.assetsRefresh') }}
+      </RouterLink>
     </div>
     <p v-if="corpReason !== null" :class="NOTICE_CLASS" role="status" data-testid="stock-banner-corp-unknown">
       {{ t('pi.stock.banner.corpUnknown', { reason: corpReason }) }}
