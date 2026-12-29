@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { authFetch, safeJsonParse } from '@/services/api'
+import { apiRequest } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 import { useSyncStore } from '@/stores/sync'
 import { useNotificationFeed } from '@/composables/useNotificationFeed'
@@ -40,18 +40,11 @@ async function fetchWallets() {
   isLoadingWallet.value = true
   walletLoadFailed.value = false
   try {
-    const response = await authFetch('/api/me/wallets', {
-      headers: { 'Authorization': `Bearer ${authStore.token}` }
-    })
-    if (response.ok) {
-      const data = await safeJsonParse<{ totalBalance?: number; incomplete?: boolean; wallets?: { balance: number | null }[] }>(response)
-      totalBalance.value = data.totalBalance ?? null
-      unknownBalanceCount.value = data.incomplete
-        ? (data.wallets ?? []).filter((wallet) => wallet.balance === null).length
-        : 0
-    } else {
-      walletLoadFailed.value = true
-    }
+    const data = await apiRequest<{ totalBalance?: number; incomplete?: boolean; wallets?: { balance: number | null }[] }>('/me/wallets')
+    totalBalance.value = data.totalBalance ?? null
+    unknownBalanceCount.value = data.incomplete
+      ? (data.wallets ?? []).filter((wallet) => wallet.balance === null).length
+      : 0
   } catch (e) {
     walletLoadFailed.value = true
     console.error('Failed to fetch wallets:', e)
@@ -64,15 +57,7 @@ async function fetchNetWorth() {
   isLoadingNetWorth.value = true
   netWorthLoadFailed.value = false
   try {
-    const response = await authFetch('/api/me/net-worth', {
-      headers: { 'Authorization': `Bearer ${authStore.token}` }
-    })
-    if (response.ok) {
-      netWorth.value = await safeJsonParse<NetWorthFigures>(response)
-    } else {
-      netWorth.value = null
-      netWorthLoadFailed.value = true
-    }
+    netWorth.value = await apiRequest<NetWorthFigures>('/me/net-worth')
   } catch (e) {
     netWorth.value = null
     netWorthLoadFailed.value = true
@@ -86,10 +71,7 @@ async function addCharacter() {
   isAddingCharacter.value = true
   addCharacterFailed.value = false
   try {
-    const response = await authFetch('/auth/eve/redirect', {
-      headers: { 'Authorization': `Bearer ${authStore.token}` }
-    })
-    const data = await safeJsonParse<{ redirect_url?: string; state?: string }>(response)
+    const data = await apiRequest<{ redirect_url?: string; state?: string }>('/auth/eve/redirect')
 
     if (data.redirect_url) {
       sessionStorage.setItem('eve_oauth_state', data.state || '')

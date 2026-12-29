@@ -96,10 +96,11 @@ class EsiErrorBudget
      *     observedAt: ?string,
      *     windowEndsAt: ?string,
      *     level: string,
-     *     limited420: int,
-     *     limited429: int,
+     *     limited420: ?int,
+     *     limited429: ?int,
+     *     hoursNotRead: int,
      *     byFamily: list<array{family: string, limited420: int, limited429: int}>,
-     *     hourly: list<array{hour: string, limited420: int, limited429: int}>
+     *     hourly: list<array{hour: string, limited420: ?int, limited429: ?int}>
      * }
      */
     public function snapshot(): array
@@ -109,12 +110,20 @@ class EsiErrorBudget
         $byFamily = [];
         $limited420 = 0;
         $limited429 = 0;
+        $hoursNotRead = 0;
 
         for ($hoursAgo = self::WINDOW_HOURS - 1; $hoursAgo >= 0; --$hoursAgo) {
             $hourStart = $this->hourStartOf($now)->modify("-{$hoursAgo} hours");
+            $families = $this->familiesOf($hourStart);
+            if ($families === null) {
+                ++$hoursNotRead;
+                $hourly[] = ['hour' => $hourStart->format('c'), 'limited420' => null, 'limited429' => null];
+
+                continue;
+            }
             $hour420 = 0;
             $hour429 = 0;
-            foreach ($this->familiesOf($hourStart) as $family => $counts) {
+            foreach ($families as $family => $counts) {
                 $count420 = $counts[420] ?? 0;
                 $count429 = $counts[429] ?? 0;
                 $hour420 += $count420;
@@ -132,8 +141,9 @@ class EsiErrorBudget
 
         return [
             ...$this->observationOf($now),
-            'limited420' => $limited420,
-            'limited429' => $limited429,
+            'limited420' => $hoursNotRead === self::WINDOW_HOURS ? null : $limited420,
+            'limited429' => $hoursNotRead === self::WINDOW_HOURS ? null : $limited429,
+            'hoursNotRead' => $hoursNotRead,
             'byFamily' => $byFamily,
             'hourly' => $hourly,
         ];
@@ -171,16 +181,16 @@ class EsiErrorBudget
     }
 
     /**
-     * @return array<string, array<int, int>>
+     * @return array<string, array<int, int>>|null
      */
-    private function familiesOf(\DateTimeImmutable $hourStart): array
+    private function familiesOf(\DateTimeImmutable $hourStart): ?array
     {
         try {
             $item = $this->cache->getItem($this->limitedKeyOf($hourStart));
         } catch (\Throwable $e) {
             $this->logger->warning('ESI limited response counts could not be read: {message}', ['message' => $e->getMessage()]);
 
-            return [];
+            return null;
         }
 
         /** @var array<string, array<int, int>> */

@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { apiRequest, authFetch } from '@/services/api'
+import { apiRequest, type ApiRequestOptions } from '@/services/api'
 import MoonTaxTab from '@/components/ledger/moon-tax/MoonTaxTab.vue'
 import type { CorporationMiningExtractionsResponse } from '@/composables/useCorporationMiningExtractions'
 import { i18nPlugin } from './miningLedgerHarness'
@@ -340,8 +340,23 @@ export interface Request {
   body: unknown
 }
 
+const BLOB_REQUEST = 'blob'
+
+let csvExport = new Blob([''], { type: 'text/csv' })
+
+export interface CsvExport {
+  endpoint: string
+  accept: string | null
+}
+
+export function csvExports(): CsvExport[] {
+  return vi.mocked(apiRequest).mock.calls
+    .filter(([, options]) => options?.responseType === BLOB_REQUEST)
+    .map(([endpoint, options]) => ({ endpoint, accept: new Headers(options?.headers).get('Accept') }))
+}
+
 export function requests(): Request[] {
-  return vi.mocked(apiRequest).mock.calls.map(([endpoint, options]) => ({
+  return vi.mocked(apiRequest).mock.calls.filter(([, options]) => options?.responseType !== BLOB_REQUEST).map(([endpoint, options]) => ({
     method: options?.method?.toUpperCase() ?? 'GET',
     endpoint,
     body: typeof options?.body === 'string' ? JSON.parse(options.body) : null,
@@ -357,7 +372,8 @@ export function countOf(line: string): number {
 }
 
 export function route(routes: Record<string, unknown>) {
-  vi.mocked(apiRequest).mockImplementation(async (endpoint: string, options?: RequestInit) => {
+  vi.mocked(apiRequest).mockImplementation(async (endpoint: string, options?: ApiRequestOptions) => {
+    if (options?.responseType === BLOB_REQUEST) return csvExport
     const key = `${options?.method?.toUpperCase() ?? 'GET'} ${endpoint}`
     if (!(key in routes)) throw new Error(`No route prepared for ${key}`)
     const handler = routes[key]
@@ -433,5 +449,5 @@ export function mineCell(wrapper: MoonTaxWrapper, index: number, name: string) {
 }
 
 export function respondWithCsv(body = 'character;tax\n') {
-  vi.mocked(authFetch).mockResolvedValue(new Response(body, { status: 200, headers: { 'Content-Type': 'text/csv' } }))
+  csvExport = new Blob([body], { type: 'text/csv' })
 }

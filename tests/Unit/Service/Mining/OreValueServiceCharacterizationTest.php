@@ -169,8 +169,8 @@ final class OreValueServiceCharacterizationTest extends TestCase
         $this->assertEqualsWithDelta(0.0, $bitumens['compressedUnitPrice'], self::PRICE_DELTA);
     }
 
-    #[Group('mining-sde-fallbacks')]
-    public function testCurrentlyAppliesNoExportTaxWhenSdeVolumeIsMissing(): void
+    #[Group('issue-1963')]
+    public function testLeavesRawAndCompressedPricesUnknownWhenSdeVolumeIsMissingAndExportTaxApplies(): void
     {
         $sdeTypes = $this->sdeTypes();
         $sdeTypes[self::VELDSPAR]['volume'] = null;
@@ -182,6 +182,44 @@ final class OreValueServiceCharacterizationTest extends TestCase
             null,
             self::DEFAULT_REPROCESS_YIELD,
             self::EXPORT_TAX_PER_CUBIC_METRE,
+        )[self::VELDSPAR];
+
+        $this->assertNull($veldspar['rawUnitPrice']);
+        $this->assertNull($veldspar['compressedUnitPrice']);
+        $this->assertNull($veldspar['compressedEquivalentPrice']);
+    }
+
+    #[Group('issue-1963')]
+    public function testLeavesOnlyTheCompressedPriceUnknownWhenOnlyTheCompressedVolumeIsMissing(): void
+    {
+        $sdeTypes = $this->sdeTypes();
+        $sdeTypes[self::COMPRESSED_VELDSPAR]['volume'] = null;
+        $oreValueService = $this->createOreValueService($this->jitaSellPrices(), null, $sdeTypes);
+
+        $veldspar = $oreValueService->getBatchOrePrices(
+            [self::VELDSPAR],
+            null,
+            self::DEFAULT_REPROCESS_YIELD,
+            self::EXPORT_TAX_PER_CUBIC_METRE,
+        )[self::VELDSPAR];
+
+        $this->assertEqualsWithDelta(14.62, $veldspar['rawUnitPrice'], self::PRICE_DELTA);
+        $this->assertNull($veldspar['compressedUnitPrice']);
+        $this->assertNull($veldspar['compressedEquivalentPrice']);
+    }
+
+    #[Group('issue-1963')]
+    public function testKeepsThePricesWhenSdeVolumeIsMissingButNoExportTaxApplies(): void
+    {
+        $sdeTypes = $this->sdeTypes();
+        $sdeTypes[self::VELDSPAR]['volume'] = null;
+        $sdeTypes[self::COMPRESSED_VELDSPAR]['volume'] = null;
+        $oreValueService = $this->createOreValueService($this->jitaSellPrices(), null, $sdeTypes);
+
+        $veldspar = $oreValueService->getBatchOrePrices(
+            [self::VELDSPAR],
+            null,
+            self::DEFAULT_REPROCESS_YIELD,
         )[self::VELDSPAR];
 
         $this->assertEqualsWithDelta(18.37, $veldspar['rawUnitPrice'], self::PRICE_DELTA);
@@ -333,8 +371,8 @@ final class OreValueServiceCharacterizationTest extends TestCase
         $this->assertNull($tritanium['reprocessValue']);
     }
 
-    #[Group('mining-sde-fallbacks')]
-    public function testCurrentlyPricesATypeUnknownToSdeWithoutExportTax(): void
+    #[Group('issue-1963')]
+    public function testLeavesTheRawPriceUnknownForATypeUnknownToSdeWhenExportTaxApplies(): void
     {
         $oreValueService = $this->createOreValueService($this->jitaSellPrices());
 
@@ -345,7 +383,7 @@ final class OreValueServiceCharacterizationTest extends TestCase
             self::EXPORT_TAX_PER_CUBIC_METRE,
         );
 
-        $this->assertEqualsWithDelta(1093.5, $orePrices[self::TYPE_UNKNOWN_TO_SDE]['rawUnitPrice'], self::PRICE_DELTA);
+        $this->assertNull($orePrices[self::TYPE_UNKNOWN_TO_SDE]['rawUnitPrice']);
         $this->assertNull($orePrices[self::TYPE_UNKNOWN_TO_SDE]['compressedTypeId']);
         $this->assertNull($orePrices[self::TYPE_UNKNOWN_TO_SDE]['reprocessValue']);
     }

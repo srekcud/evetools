@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { authFetch, safeJsonParse } from '@/services/api'
+import { apiFailureMessage, apiRequest } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 import MainLayout from '@/layouts/MainLayout.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
@@ -86,11 +86,7 @@ async function fetchCharacters() {
   isPageLoading.value = true
   error.value = ''
   try {
-    const response = await authFetch('/api/me/characters', {
-      headers: { 'Authorization': `Bearer ${authStore.token}` },
-    })
-    if (!response.ok) throw new Error('Failed to fetch characters')
-    const data = await safeJsonParse<Character[] | { member?: Character[] }>(response)
+    const data = await apiRequest<Character[] | { member?: Character[] }>('/me/characters')
     characters.value = Array.isArray(data) ? data : (data.member || [])
   } catch (e) {
     error.value = t('characters.errors.loadFailed')
@@ -102,11 +98,7 @@ async function fetchCharacters() {
 
 async function fetchWallets() {
   try {
-    const response = await authFetch('/api/me/wallets', {
-      headers: { 'Authorization': `Bearer ${authStore.token}` },
-    })
-    if (!response.ok) return
-    const data = await safeJsonParse<{ wallets?: { characterId: string; balance: number | null }[] }>(response)
+    const data = await apiRequest<{ wallets?: { characterId: string; balance: number | null }[] }>('/me/wallets')
     const map = new Map<string, number | null>()
     for (const w of data.wallets || []) {
       map.set(w.characterId, w.balance)
@@ -119,11 +111,7 @@ async function fetchWallets() {
 
 async function fetchSkillQueues() {
   try {
-    const response = await authFetch('/api/me/skillqueues', {
-      headers: { 'Authorization': `Bearer ${authStore.token}` },
-    })
-    if (!response.ok) return
-    const data = await safeJsonParse<{ skillQueues?: SkillQueue[] }>(response)
+    const data = await apiRequest<{ skillQueues?: SkillQueue[] }>('/me/skillqueues')
     const map = new Map<string, SkillQueue>()
     for (const sq of data.skillQueues || []) {
       map.set(sq.characterId, sq)
@@ -138,10 +126,7 @@ async function addCharacter() {
   isLoading.value = true
   error.value = ''
   try {
-    const response = await fetch('/auth/eve/redirect', {
-      headers: { 'Authorization': `Bearer ${authStore.token}` },
-    })
-    const data = await safeJsonParse<{ redirect_url?: string; state?: string }>(response)
+    const data = await apiRequest<{ redirect_url?: string; state?: string }>('/auth/eve/redirect')
     if (data.redirect_url) {
       sessionStorage.setItem('eve_oauth_state', data.state || '')
       sessionStorage.setItem('eve_oauth_action', 'add-character')
@@ -167,20 +152,15 @@ async function deleteCharacter() {
   isLoading.value = true
   error.value = ''
   try {
-    const response = await authFetch(`/api/me/characters/${selectedCharacter.value.id}`, {
+    await apiRequest(`/me/characters/${selectedCharacter.value.id}`, {
       method: 'DELETE',
-      headers: { 'Authorization': `Bearer ${authStore.token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({})
     })
-    if (!response.ok) {
-      const data = await safeJsonParse<{ message?: string }>(response)
-      throw new Error(data.message || t('characters.errors.deleteFailed'))
-    }
     characters.value = characters.value.filter(c => c.id !== selectedCharacter.value?.id)
     showDeleteModal.value = false
     selectedCharacter.value = null
   } catch (e: unknown) {
-    error.value = e instanceof Error ? e.message : t('characters.errors.deleteFailed')
+    error.value = apiFailureMessage(e, t('characters.errors.deleteFailed'))
     console.error(e)
   } finally {
     isLoading.value = false
@@ -197,15 +177,10 @@ async function setAsMain() {
   isLoading.value = true
   error.value = ''
   try {
-    const response = await authFetch(`/api/me/characters/${selectedCharacter.value.id}/set-main`, {
+    await apiRequest(`/me/characters/${selectedCharacter.value.id}/set-main`, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${authStore.token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({})
     })
-    if (!response.ok) {
-      const data = await safeJsonParse<{ message?: string }>(response)
-      throw new Error(data.message || t('characters.errors.setMainFailed'))
-    }
     characters.value = characters.value.map(c => ({
       ...c,
       isMain: c.id === selectedCharacter.value?.id
@@ -214,7 +189,7 @@ async function setAsMain() {
     showSetMainModal.value = false
     selectedCharacter.value = null
   } catch (e: unknown) {
-    error.value = e instanceof Error ? e.message : t('characters.errors.setMainFailed')
+    error.value = apiFailureMessage(e, t('characters.errors.setMainFailed'))
     console.error(e)
   } finally {
     isLoading.value = false
@@ -235,10 +210,7 @@ async function reauthorize(character: Character) {
   isLoading.value = true
   error.value = ''
   try {
-    const response = await fetch('/auth/eve/redirect', {
-      headers: { 'Authorization': `Bearer ${authStore.token}` },
-    })
-    const data = await safeJsonParse<{ redirect_url?: string; state?: string }>(response)
+    const data = await apiRequest<{ redirect_url?: string; state?: string }>('/auth/eve/redirect')
     if (data.redirect_url) {
       sessionStorage.setItem('eve_oauth_state', data.state || '')
       sessionStorage.setItem('eve_oauth_action', 'reauthorize')

@@ -3,18 +3,17 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
 import Appraisal from '@/views/Appraisal.vue'
-import { apiRequest, authFetch } from '@/services/api'
+import { apiRequest } from '@/services/api'
 import { useAppraisalHandoffStore } from '@/stores/appraisalHandoff'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
   apiRequest: vi.fn(),
-  authFetch: vi.fn(),
 }))
 
 const SETTINGS_ENDPOINT = '/industry/settings'
-const PARSE_ENDPOINT = '/api/shopping-list/parse'
-const APPRAISE_ENDPOINT = '/api/shopping-list/appraise'
+const PARSE_ENDPOINT = '/shopping-list/parse'
+const APPRAISE_ENDPOINT = '/shopping-list/appraise'
 const SAVED_RATE_PER_M3 = 1250
 const DEFAULT_RATE_PER_M3 = 800
 const HANDED_OVER_TEXT = 'Tritanium\t1250000'
@@ -52,10 +51,6 @@ const SHOPPING_RESPONSE = {
   structureLastSync: null,
 }
 
-function jsonResponse(body: unknown): Response {
-  return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
-}
-
 async function mountAppraisal(): Promise<VueWrapper> {
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
   const wrapper = mount(Appraisal, {
@@ -80,13 +75,18 @@ function transportCostInput(wrapper: VueWrapper): HTMLInputElement {
 }
 
 function parseRequestTransportCost(): number {
-  const call = vi.mocked(authFetch).mock.calls.find(([input]) => String(input) === PARSE_ENDPOINT)
+  const call = vi.mocked(apiRequest).mock.calls.find(([endpoint]) => endpoint === PARSE_ENDPOINT)
   return JSON.parse(String(call?.[1]?.body)).transportCost
 }
 
-function stubSettings(exportCostPerM3: number): void {
+function stubSettings(exportCostPerM3: number | Error): void {
   vi.mocked(apiRequest).mockImplementation(async (path: string) => {
-    if (path === SETTINGS_ENDPOINT) return { exportCostPerM3 }
+    if (path === SETTINGS_ENDPOINT) {
+      if (exportCostPerM3 instanceof Error) throw exportCostPerM3
+      return { exportCostPerM3 }
+    }
+    if (path === APPRAISE_ENDPOINT) return APPRAISAL_RESPONSE
+    if (path === PARSE_ENDPOINT) return SHOPPING_RESPONSE
     return []
   })
 }
@@ -97,11 +97,6 @@ beforeEach(() => {
   setActivePinia(createPinia())
   useAppraisalHandoffStore().send(HANDED_OVER_TEXT)
   vi.mocked(apiRequest).mockReset()
-  vi.mocked(authFetch).mockReset()
-  vi.mocked(authFetch).mockImplementation(async (input: RequestInfo | URL) => {
-    if (String(input) === APPRAISE_ENDPOINT) return jsonResponse(APPRAISAL_RESPONSE)
-    return jsonResponse(SHOPPING_RESPONSE)
-  })
 })
 
 describe('Appraisal transport cost default', () => {
@@ -114,7 +109,7 @@ describe('Appraisal transport cost default', () => {
   })
 
   it('starts from 800 ISK/m³ when the settings cannot be read', async () => {
-    vi.mocked(apiRequest).mockRejectedValue(new Error('settings unavailable'))
+    stubSettings(new Error('settings unavailable'))
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     const wrapper = await mountAppraisal()

@@ -20,7 +20,7 @@ const { t } = useI18n()
 const uid = useId()
 const scannerStore = useScannerStore()
 const industryStore = useIndustryStore()
-const { formatIsk, formatNumber } = useFormatters()
+const { formatIsk, formatNumber, formatCost, formatMargin } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
 const { typeNameLabel } = useTypeNames()
 
@@ -116,16 +116,6 @@ function onCompare(candidate: PivotCandidate): void {
     target: 'buy-vs-build',
     typeId: candidate.typeId,
   }
-}
-
-function formatMargin(percent: number | null): string {
-  if (percent == null) return t('industry.inventionUnknown.label')
-  const sign = percent >= 0 ? '+' : ''
-  return `${sign}${percent.toFixed(1)}%`
-}
-
-function formatKnownIsk(amount: number | null): string {
-  return amount == null ? t('industry.inventionUnknown.label') : formatIsk(amount)
 }
 
 function isPricedShortage(component: PivotMissingComponent): boolean {
@@ -611,12 +601,12 @@ function getMatrixCellData(row: { candidates: Record<number, { needed: number; s
             <div class="bg-slate-800 rounded-lg p-2.5 mb-3 space-y-1.5">
               <div class="flex items-center justify-between text-table-cell">
                 <span class="text-slate-400">{{ t('industry.scanner.pivotAdvisor.additionalCost') }}</span>
-                <span class="font-mono text-amber-400">{{ formatKnownIsk(candidate.additionalCost) }}</span>
+                <span class="font-mono text-amber-400">{{ formatCost(candidate.additionalCost) }}</span>
               </div>
               <div class="flex justify-end"><PriceSourceBadge :source="candidate.priceSources?.materials" /></div>
               <div class="flex items-center justify-between text-table-cell">
                 <span class="text-slate-400">{{ t('industry.scanner.pivotAdvisor.estimatedProfit') }}</span>
-                <span class="font-mono text-emerald-400 font-bold">{{ formatKnownIsk(candidate.estimatedProfit) }}</span>
+                <span class="font-mono text-emerald-400 font-bold">{{ formatCost(candidate.estimatedProfit) }}</span>
               </div>
             </div>
 

@@ -93,6 +93,7 @@ jobs:
         run: >-
           php -d memory_limit=2G vendor/bin/infection
           --threads=max --no-progress
+          --ignore-msi-with-no-mutations
           --git-diff-lines --git-diff-base="origin/$BASE_REF"
           --test-framework-extra-args="--testsuite=Unit"
           --min-covered-msi="$MUTATION_MIN_COVERED_MSI"

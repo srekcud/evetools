@@ -30,22 +30,23 @@ use App\Industry\Domain\Runs;
 use App\Industry\Domain\TimeEfficiency;
 use App\Industry\Infrastructure\Market\JitaMarketPrices;
 use App\Service\ESI\EsiClient;
-use App\Service\JitaMarketService;
 use App\Tests\Unit\Industry\Application\Double\InMemoryAdjustedPrices;
 use App\Tests\Unit\Industry\Application\Double\InMemoryInventionCatalog;
 use App\Tests\Unit\Industry\Application\Double\InMemoryMarketPrices;
 use App\Tests\Unit\Industry\Application\Double\InMemoryRigCategories;
 use App\Tests\Unit\Industry\Application\Double\InMemorySystemCostIndices;
 use App\Tests\Unit\Industry\Domain\Double\InMemoryBlueprintCatalog;
+use App\Tests\Unit\Support\BuildsJitaMarketService;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
 #[CoversClass(ProductionCostCalculator::class)]
 final class ProductionCostCalculatorPartialPriceTest extends TestCase
 {
+    use BuildsJitaMarketService;
+
     private const int AMMUNITION = 5001;
     private const int COMPOUND = 5002;
     private const int ADVANCED_AMMUNITION = 5003;
@@ -419,12 +420,7 @@ final class ProductionCostCalculatorPartialPriceTest extends TestCase
             ),
         );
 
-        return new JitaMarketPrices(new JitaMarketService(
-            esiClient: $esiClient,
-            cache: new ArrayAdapter(),
-            connection: $this->createStub(Connection::class),
-            logger: new NullLogger(),
-        ));
+        return new JitaMarketPrices($this->buildJitaMarketService($esiClient, new ArrayAdapter(), $this->createStub(Connection::class)));
     }
 
     private function threeHundredUnitsOrderBook(): array

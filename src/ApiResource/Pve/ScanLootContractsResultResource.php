@@ -16,4 +16,9 @@ class ScanLootContractsResultResource
     public bool $hasMore = false;
 
     public int $maxPerScan = 50;
+
+    /** @var list<ScanReadFailureResource> */
+    public array $readFailures = [];
+
+    public bool $rateLimited = false;
 }

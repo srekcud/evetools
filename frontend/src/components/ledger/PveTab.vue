@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { authFetch, safeJsonParse } from '@/services/api'
-import { useAuthStore } from '@/stores/auth'
+import { apiFailureMessage, apiRequest } from '@/services/api'
 import { useFormatters } from '@/composables/useFormatters'
 import { usePveExpenseScanning } from '@/composables/usePveExpenseScanning'
 import { usePveTypeSettings } from '@/composables/usePveTypeSettings'
@@ -29,7 +28,6 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const authStore = useAuthStore()
 const { formatIskFull, formatDate, formatDateTime } = useFormatters()
 
 // Template refs for child components
@@ -118,13 +116,7 @@ async function fetchPveData() {
   error.value = ''
 
   try {
-    const response = await authFetch(`/api/pve/income?days=${props.selectedDays}`, {
-      headers: { 'Authorization': `Bearer ${authStore.token}` }
-    })
-
-    if (!response.ok) throw new Error('Failed to fetch PVE data')
-
-    pveData.value = await safeJsonParse(response)
+    pveData.value = await apiRequest(`/pve/income?days=${props.selectedDays}`)
   } catch (e) {
     error.value = t('pve.errors.loadFailed')
     console.error(e)
@@ -136,13 +128,7 @@ async function fetchPveData() {
 async function fetchExpenses() {
   expensesLoadFailed.value = false
   try {
-    const response = await authFetch(`/api/pve/expenses?days=${props.selectedDays}`, {
-      headers: { 'Authorization': `Bearer ${authStore.token}` }
-    })
-
-    if (!response.ok) throw new Error('Failed to fetch expenses')
-
-    expenses.value = await safeJsonParse(response)
+    expenses.value = await apiRequest(`/pve/expenses?days=${props.selectedDays}`)
   } catch (e) {
     expensesLoadFailed.value = true
     error.value = t('pve.errors.expensesLoadFailed')
@@ -158,21 +144,10 @@ async function syncPveData() {
   syncWarning.value = ''
 
   try {
-    const response = await authFetch('/api/pve/sync', {
+    const result = await apiRequest<{ status: 'success' | 'partial' | 'error'; message: string }>('/pve/sync', {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${authStore.token}`,
-        'Content-Type': 'application/json'
-      },
       body: JSON.stringify({})
     })
-
-    if (!response.ok) {
-      const data = await safeJsonParse<{ error?: string }>(response)
-      throw new Error(data.error || 'Failed to sync')
-    }
-
-    const result = await safeJsonParse<{ status: 'success' | 'partial' | 'error'; message: string }>(response)
     if (result.status === 'error') {
       error.value = result.message
       return
@@ -184,7 +159,7 @@ async function syncPveData() {
     await Promise.all([fetchPveData(), fetchExpenses()])
     emit('sync')
   } catch (e: unknown) {
-    error.value = e instanceof Error ? e.message : t('common.errors.syncFailed')
+    error.value = apiFailureMessage(e, t('common.errors.syncFailed'))
     console.error(e)
   } finally {
     isSyncing.value = false
@@ -197,16 +172,10 @@ async function handleAddExpense(payload: { type: string; description: string; am
   isSubmitting.value = true
 
   try {
-    const response = await authFetch('/api/pve/expenses', {
+    await apiRequest('/pve/expenses', {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${authStore.token}`,
-        'Content-Type': 'application/json',
-      },
       body: JSON.stringify(payload),
     })
-
-    if (!response.ok) throw new Error('Failed to add expense')
 
     addExpenseDialogRef.value?.resetForm()
     showAddForm.value = false
@@ -222,16 +191,10 @@ async function handleAddExpense(payload: { type: string; description: string; am
 
 async function deleteExpense(id: string) {
   try {
-    const response = await authFetch(`/api/pve/expenses/${id}`, {
+    await apiRequest(`/pve/expenses/${id}`, {
       method: 'DELETE',
-      headers: {
-        'Authorization': `Bearer ${authStore.token}`,
-        'Content-Type': 'application/json'
-      },
       body: JSON.stringify({})
     })
-
-    if (!response.ok) throw new Error('Failed to delete expense')
 
     await Promise.all([fetchPveData(), fetchExpenses()])
   } catch (e) {
@@ -259,16 +222,10 @@ async function handleAddLootSale(payload: { description: string; amount: number;
   isSubmittingLootSale.value = true
 
   try {
-    const response = await authFetch('/api/pve/loot-sales', {
+    await apiRequest('/pve/loot-sales', {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${authStore.token}`,
-        'Content-Type': 'application/json',
-      },
       body: JSON.stringify(payload),
     })
-
-    if (!response.ok) throw new Error('Failed to add loot sale')
 
     addLootSaleDialogRef.value?.resetForm()
     showAddLootSaleForm.value = false
@@ -284,16 +241,10 @@ async function handleAddLootSale(payload: { description: string; amount: number;
 
 async function deleteLootSale(id: string) {
   try {
-    const response = await authFetch(`/api/pve/loot-sales/${id}`, {
+    await apiRequest(`/pve/loot-sales/${id}`, {
       method: 'DELETE',
-      headers: {
-        'Authorization': `Bearer ${authStore.token}`,
-        'Content-Type': 'application/json'
-      },
       body: JSON.stringify({})
     })
-
-    if (!response.ok) throw new Error('Failed to delete loot sale')
 
     await fetchPveData()
   } catch (e) {

@@ -19,6 +19,7 @@ use App\Service\Sde\SdeBuildStatusResolver;
 use App\State\Provider\Admin\AdminStatsProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
@@ -57,6 +58,29 @@ class AdminStatsProviderEsiErrorBudgetTest extends TestCase
 
         $this->assertNull($resource->esiErrorBudget->remain);
         $this->assertSame('unknown', $resource->esiErrorBudget->level);
+    }
+
+    public function testStatsExposeTheNumberOfHoursNotRead(): void
+    {
+        $failingPool = $this->createStub(CacheItemPoolInterface::class);
+        $failingPool->method('getItem')->willThrowException(new \RuntimeException('redis down'));
+
+        $resource = $this->provider(new EsiErrorBudget($failingPool, clock: new MockClock('2026-11-11 10:30:00 UTC')))->provide(new Get());
+
+        $budget = $resource->esiErrorBudget;
+        $this->assertSame(24, $budget->hoursNotRead);
+        $this->assertNull($budget->limited420);
+        $this->assertNull($budget->limited429);
+        $this->assertNull($budget->hourly[0]->limited420);
+        $this->assertNull($budget->hourly[0]->limited429);
+    }
+
+    public function testStatsReportNoHourNotReadWhenTheCacheAnswers(): void
+    {
+        $resource = $this->provider(new EsiErrorBudget(new ArrayAdapter()))->provide(new Get());
+
+        $this->assertSame(0, $resource->esiErrorBudget->hoursNotRead);
+        $this->assertSame(0, $resource->esiErrorBudget->limited420);
     }
 
     private function provider(EsiErrorBudget $errorBudget): AdminStatsProvider

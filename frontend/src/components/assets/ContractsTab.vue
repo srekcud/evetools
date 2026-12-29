@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { authFetch, safeJsonParse } from '@/services/api'
-import { useAuthStore } from '@/stores/auth'
+import { apiFailureMessage, apiRequest } from '@/services/api'
 import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
 import { useTypeNames } from '@/composables/useTypeNames'
@@ -10,7 +9,6 @@ import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import SyncButton from '@/components/common/SyncButton.vue'
 
 const { t } = useI18n()
-const authStore = useAuthStore()
 const { formatIsk, formatDate, formatDateTime, formatNumber } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
 const { typeNameLabel } = useTypeNames()
@@ -111,21 +109,12 @@ async function fetchContracts() {
     if (selectedAvailability.value !== 'all') {
       params.set('availability', selectedAvailability.value)
     }
-    const response = await authFetch(`/api/contracts?${params.toString()}`, {
-      headers: { 'Authorization': `Bearer ${authStore.token}` }
-    })
-
-    if (!response.ok) {
-      const data = await safeJsonParse<{ error?: string }>(response)
-      throw new Error(data.error || 'Failed to fetch contracts')
-    }
-
-    const data = await safeJsonParse<{ contracts: Contract[]; publicComparisonAvailable: boolean; incomplete: boolean; unknownContractIds: number[] }>(response)
+    const data = await apiRequest<{ contracts: Contract[]; publicComparisonAvailable: boolean; incomplete: boolean; unknownContractIds: number[] }>(`/contracts?${params.toString()}`)
     contracts.value = data.contracts
     publicComparisonAvailable.value = data.publicComparisonAvailable
     unknownContractCount.value = data.incomplete ? data.unknownContractIds.length : 0
   } catch (e: unknown) {
-    error.value = e instanceof Error ? e.message : t('common.errors.loadFailed')
+    error.value = apiFailureMessage(e, t('common.errors.loadFailed'))
     console.error(e)
   } finally {
     isLoading.value = false

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
+import ScanReadFailuresNotice from '@/components/ledger/pve/ScanReadFailuresNotice.vue'
 import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
 import type { ContractScanResult, DetectedExpense } from '@/types/pve'
@@ -63,6 +64,8 @@ function getExpenseTypeColor(type: string): string {
         </div>
       </div>
     </template>
+
+    <ScanReadFailuresNotice :read-failures="scanResults.readFailures" :rate-limited="scanResults.rateLimited" />
 
     <div v-if="scanResults.detectedExpenses.length > 0" class="flex-1 overflow-y-auto p-6">
       <!-- Selection controls -->

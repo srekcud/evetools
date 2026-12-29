@@ -1,5 +1,5 @@
 import { enableAutoUnmount } from '@vue/test-utils'
-import { apiRequest, authFetch } from '@/services/api'
+import { apiRequest } from '@/services/api'
 import {
   DUE_STATEMENT,
   NOW,
@@ -14,7 +14,6 @@ import {
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
   apiRequest: vi.fn(),
-  authFetch: vi.fn(),
 }))
 
 enableAutoUnmount(afterEach)
@@ -53,7 +52,6 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(NOW))
   vi.mocked(apiRequest).mockReset()
-  vi.mocked(authFetch).mockReset()
 })
 
 afterEach(() => {

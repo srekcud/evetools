@@ -4,25 +4,20 @@ import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
 import Appraisal from '@/views/Appraisal.vue'
 import AppraisalInputPanel from '@/components/appraisal/AppraisalInputPanel.vue'
-import { apiRequest, authFetch } from '@/services/api'
+import { apiRequest } from '@/services/api'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
   apiRequest: vi.fn(),
-  authFetch: vi.fn(),
 }))
 
 const PASTED_ITEMS = 'Tritanium 12000\nPyerite 4500'
 const CHOSEN_STRUCTURE = { id: 1_035_466_617_946, name: 'C-J6MT - 1st Taj Mahgoon' }
-const APPRAISE_ENDPOINT = '/api/shopping-list/appraise'
-const PARSE_ENDPOINT = '/api/shopping-list/parse'
-
-function jsonResponse(body: unknown): Response {
-  return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
-}
+const APPRAISE_ENDPOINT = '/shopping-list/appraise'
+const PARSE_ENDPOINT = '/shopping-list/parse'
 
 function postedBodyTo(endpoint: string): Record<string, unknown> {
-  const call = vi.mocked(authFetch).mock.calls.find(([input]) => String(input) === endpoint)
+  const call = vi.mocked(apiRequest).mock.calls.find(([requested]) => requested === endpoint)
   if (!call) throw new Error(`No request to ${endpoint}`)
   return JSON.parse(String(call[1]?.body)) as Record<string, unknown>
 }
@@ -57,13 +52,10 @@ enableAutoUnmount(afterEach)
 beforeEach(() => {
   setActivePinia(createPinia())
   vi.mocked(apiRequest).mockReset()
-  vi.mocked(apiRequest).mockResolvedValue(null)
-  vi.mocked(authFetch).mockReset()
-  vi.mocked(authFetch).mockImplementation(async (input: RequestInfo | URL) => {
-    const url = String(input)
-    if (url === APPRAISE_ENDPOINT) return jsonResponse({ items: [], notFound: [], totals: {}, priceError: null, missingVolumeTypeIds: [] })
-    if (url === PARSE_ENDPOINT) return jsonResponse({ items: [], notFound: [], totals: {}, structureId: CHOSEN_STRUCTURE.id })
-    throw new Error(`Unexpected request ${url}`)
+  vi.mocked(apiRequest).mockImplementation(async (endpoint: string) => {
+    if (endpoint === APPRAISE_ENDPOINT) return { items: [], notFound: [], totals: {}, priceError: null, missingVolumeTypeIds: [] }
+    if (endpoint === PARSE_ENDPOINT) return { items: [], notFound: [], totals: {}, structureId: CHOSEN_STRUCTURE.id }
+    return null
   })
 })
 

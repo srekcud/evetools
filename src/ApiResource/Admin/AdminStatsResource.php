@@ -66,6 +66,8 @@ class AdminStatsResource
     /** @var EsiRateLimitGroupDto[] */
     public array $esiRateLimits = [];
 
+    public bool $esiRateLimitsRead = true;
+
     public MercureCookieDto $mercureCookie;
 
     public SdeBuildDto $sdeBuild;
@@ -262,8 +264,9 @@ class EsiErrorBudgetDto
     public ?string $observedAt = null;
     public ?string $windowEndsAt = null;
     public string $level = 'unknown';
-    public int $limited420 = 0;
-    public int $limited429 = 0;
+    public ?int $limited420 = 0;
+    public ?int $limited429 = 0;
+    public int $hoursNotRead = 0;
 
     /** @var EsiLimitedFamilyDto[] */
     public array $byFamily = [];
@@ -299,8 +302,8 @@ class EsiLimitedHourDto
 {
     public function __construct(
         public string $hour = '',
-        public int $limited420 = 0,
-        public int $limited429 = 0,
+        public ?int $limited420 = 0,
+        public ?int $limited429 = 0,
     ) {
     }
 }

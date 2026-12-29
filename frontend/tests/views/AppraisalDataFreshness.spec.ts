@@ -5,7 +5,7 @@ import en from '@/i18n/locales/en.json'
 import Appraisal from '@/views/Appraisal.vue'
 import AppraisalInputPanel from '@/components/appraisal/AppraisalInputPanel.vue'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
-import { ApiError, apiRequest, authFetch } from '@/services/api'
+import { ApiError, apiRequest } from '@/services/api'
 import { rejectWith, respondWith, type ApiOutcome } from '../deferred'
 import {
   DATA_FRESHNESS_ENDPOINT,
@@ -21,7 +21,6 @@ import { present } from '../present'
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
   apiRequest: vi.fn(),
-  authFetch: vi.fn(),
 }))
 
 const PASTED_ITEMS = 'Tritanium 12000\nPyerite 4500'
@@ -65,10 +64,6 @@ const SHOPPING_RESPONSE = {
   structureAccessible: true,
   structureFromCache: true,
   structureLastSync: '2026-10-31T11:40:00+00:00',
-}
-
-function jsonResponse(body: unknown): Response {
-  return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
 }
 
 async function mountAppraisedWithStructure(): Promise<VueWrapper> {
@@ -119,14 +114,9 @@ beforeEach(() => {
   vi.mocked(apiRequest).mockImplementation(async (endpoint: string) => {
     if (endpoint === DATA_FRESHNESS_ENDPOINT) return dataFreshnessOutcome()
     if (endpoint === '/industry/settings') return { exportCostPerM3: 800 }
+    if (endpoint === '/shopping-list/appraise') return APPRAISAL_RESPONSE
+    if (endpoint === '/shopping-list/parse') return SHOPPING_RESPONSE
     throw new Error(`Unexpected request ${endpoint}`)
-  })
-  vi.mocked(authFetch).mockReset()
-  vi.mocked(authFetch).mockImplementation(async (input: RequestInfo | URL) => {
-    const url = String(input)
-    if (url === '/api/shopping-list/appraise') return jsonResponse(APPRAISAL_RESPONSE)
-    if (url === '/api/shopping-list/parse') return jsonResponse(SHOPPING_RESPONSE)
-    throw new Error(`Unexpected request ${url}`)
   })
 })
 

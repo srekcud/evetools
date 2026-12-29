@@ -1,7 +1,6 @@
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { authFetch, safeJsonParse } from '@/services/api'
-import { useAuthStore } from '@/stores/auth'
+import { ApiError, apiFailureMessage, apiRequest } from '@/services/api'
 import type {
   ContractScanResult,
   DetectedExpense,
@@ -9,13 +8,32 @@ import type {
   LootSaleScanResult,
 } from '@/types/pve'
 
+interface LootSalesScanResponse extends Omit<LootSaleScanResult, 'detectedSales' | 'scannedContracts'> {
+  detectedSales?: DetectedLootSale[]
+  scannedContracts: number
+}
+
+interface LootContractsScanResponse {
+  detectedContracts?: {
+    contractId: number
+    description: string
+    items: { typeId: number; typeName: string | null; quantity: number }[]
+    totalQuantity: number
+    contractPrice: number
+    suggestedPrice: number
+    date: string
+    characterName: string
+    characterId?: number
+  }[]
+  scannedContracts: number
+}
+
 export function usePveExpenseScanning(
   onDataRefresh: () => Promise<void>,
   onError: (message: string) => void,
   onOpenLootConfig: () => void,
 ) {
   const { t } = useI18n()
-  const authStore = useAuthStore()
 
   // Contract scanning state
   const showScanResults = ref(false)
@@ -42,30 +60,24 @@ export function usePveExpenseScanning(
     declinedTransactionsCount.value = transactions
   }
 
+  function reportHttpFailure(messageKey: string, failure: unknown): void {
+    if (!(failure instanceof ApiError)) throw failure
+    onError(t(messageKey, { status: failure.status }))
+  }
+
   async function scanContracts(selectedDays: number) {
     isScanning.value = true
 
     try {
-      const response = await authFetch(`/api/pve/scan-contracts?days=${selectedDays}`, {
+      const data = await apiRequest<ContractScanResult>(`/pve/scan-contracts?days=${selectedDays}`, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${authStore.token}`,
-          'Content-Type': 'application/json'
-        },
         body: JSON.stringify({})
       })
-
-      if (!response.ok) {
-        const data = await safeJsonParse<{ error?: string }>(response)
-        throw new Error(data.error || 'Failed to scan contracts')
-      }
-
-      const data = await safeJsonParse<ContractScanResult>(response)
       data.detectedExpenses = data.detectedExpenses.map((e: DetectedExpense) => ({ ...e, selected: true }))
       scanResults.value = data
       showScanResults.value = true
     } catch (e: unknown) {
-      onError(e instanceof Error ? e.message : t('pve.errors.scanFailed'))
+      onError(apiFailureMessage(e, t('pve.errors.scanFailed')))
       console.error(e)
     } finally {
       isScanning.value = false
@@ -97,12 +109,8 @@ export function usePveExpenseScanning(
     isImporting.value = true
 
     try {
-      const response = await authFetch('/api/pve/import-expenses', {
+      await apiRequest('/pve/import-expenses', {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${authStore.token}`,
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
           expenses: selectedExpenses.map(e => ({
             type: e.type,
@@ -122,8 +130,6 @@ export function usePveExpenseScanning(
         }),
       })
 
-      if (!response.ok) throw new Error('Failed to import expenses')
-
       showScanResults.value = false
       scanResults.value = null
 
@@ -140,36 +146,28 @@ export function usePveExpenseScanning(
     isScanningLoot.value = true
 
     try {
-      const [lootSalesResponse, lootContractsResponse] = await Promise.all([
-        authFetch(`/api/pve/scan-loot-sales?days=${selectedDays}`, {
+      const [lootSalesAttempt, lootContractsAttempt] = await Promise.allSettled([
+        apiRequest<LootSalesScanResponse>(`/pve/scan-loot-sales?days=${selectedDays}`, {
           method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${authStore.token}`,
-            'Content-Type': 'application/json'
-          },
           body: JSON.stringify({})
         }),
-        authFetch(`/api/pve/scan-loot-contracts?days=${selectedDays}`, {
+        apiRequest<LootContractsScanResponse>(`/pve/scan-loot-contracts?days=${selectedDays}`, {
           method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${authStore.token}`,
-            'Content-Type': 'application/json'
-          },
           body: JSON.stringify({})
         })
       ])
 
-      if (!lootSalesResponse.ok) {
-        onError(t('pve.errors.lootSalesScanHttpFailure', { status: lootSalesResponse.status }))
+      if (lootSalesAttempt.status === 'rejected') {
+        reportHttpFailure('pve.errors.lootSalesScanHttpFailure', lootSalesAttempt.reason)
         return
       }
-      if (!lootContractsResponse.ok) {
-        onError(t('pve.errors.lootContractsScanHttpFailure', { status: lootContractsResponse.status }))
+      if (lootContractsAttempt.status === 'rejected') {
+        reportHttpFailure('pve.errors.lootContractsScanHttpFailure', lootContractsAttempt.reason)
         return
       }
 
-      const lootSalesData = await lootSalesResponse.json()
-      const lootContractsData = await lootContractsResponse.json()
+      const lootSalesData = lootSalesAttempt.value
+      const lootContractsData = lootContractsAttempt.value
 
       const lootSales: DetectedLootSale[] = (lootSalesData.detectedSales || [])
         .filter((s: DetectedLootSale) => s.source !== 'contract')
@@ -213,6 +211,10 @@ export function usePveExpenseScanning(
       const hasNothingToShow = allSales.length === 0
         && lootSalesData.corporationProjectErrors.length === 0
         && lootSalesData.charactersToReconnect.length === 0
+        && lootSalesData.readFailures.length === 0
+        && lootContractsData.readFailures.length === 0
+        && !lootSalesData.rateLimited
+        && !lootContractsData.rateLimited
       if (lootSalesData.noLootTypesConfigured && hasNothingToShow) {
         onOpenLootConfig()
         return
@@ -227,11 +229,13 @@ export function usePveExpenseScanning(
         charactersToReconnect: lootSalesData.charactersToReconnect,
         corporationProjectErrors: lootSalesData.corporationProjectErrors,
         noLootTypesConfigured: lootSalesData.noLootTypesConfigured,
+        readFailures: [...lootSalesData.readFailures, ...lootContractsData.readFailures],
+        rateLimited: lootSalesData.rateLimited || lootContractsData.rateLimited,
         detectedSales: allSales
       }
       showLootScanResults.value = true
     } catch (e: unknown) {
-      onError(e instanceof Error ? e.message : t('pve.errors.scanLootFailed'))
+      onError(apiFailureMessage(e, t('pve.errors.scanLootFailed')))
       console.error(e)
     } finally {
       isScanningLoot.value = false
@@ -251,12 +255,8 @@ export function usePveExpenseScanning(
 
     try {
       if (sale.source === 'contract') {
-        const response = await authFetch('/api/pve/import-loot-contracts', {
+        const data = await apiRequest<{ rejectedZeroPrice?: number }>('/pve/import-loot-contracts', {
           method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${authStore.token}`,
-            'Content-Type': 'application/json',
-          },
           body: JSON.stringify({
             contracts: [{
               contractId: sale.contractId,
@@ -269,9 +269,6 @@ export function usePveExpenseScanning(
           }),
         })
 
-        if (!response.ok) throw new Error('Failed to import contract')
-
-        const data = await safeJsonParse<{ rejectedZeroPrice?: number }>(response)
         if (data.rejectedZeroPrice && data.rejectedZeroPrice > 0) {
           onError(t('pve.errors.contractZeroPrice'))
           return
@@ -281,12 +278,8 @@ export function usePveExpenseScanning(
           seenContractIds.value.add(sale.contractId)
         }
       } else if (sale.source === 'corp_project') {
-        const response = await authFetch('/api/pve/import-loot-sales', {
+        const data = await apiRequest<{ rejectedContributions?: number }>('/pve/import-loot-sales', {
           method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${authStore.token}`,
-            'Content-Type': 'application/json',
-          },
           body: JSON.stringify({
             sales: [{
               type: 'corp_project',
@@ -304,9 +297,6 @@ export function usePveExpenseScanning(
           }),
         })
 
-        if (!response.ok) throw new Error('Failed to import contribution')
-
-        const data = await safeJsonParse<{ rejectedContributions?: number }>(response)
         if (data.rejectedContributions && data.rejectedContributions > 0) {
           dropDetectedLootSale(sale)
           onError(t('pve.errors.corpProjectContributionStale'))
@@ -317,12 +307,8 @@ export function usePveExpenseScanning(
           seenTransactionIds.value.add(sale.transactionId)
         }
       } else {
-        const response = await authFetch('/api/pve/import-loot-sales', {
+        await apiRequest('/pve/import-loot-sales', {
           method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${authStore.token}`,
-            'Content-Type': 'application/json',
-          },
           body: JSON.stringify({
             sales: [{
               type: sale.type,
@@ -337,8 +323,6 @@ export function usePveExpenseScanning(
             declined: []
           }),
         })
-
-        if (!response.ok) throw new Error('Failed to import sale')
 
         if (sale.transactionId) {
           seenTransactionIds.value.add(sale.transactionId)
@@ -361,12 +345,8 @@ export function usePveExpenseScanning(
 
     try {
       if (sale.source === 'contract') {
-        await authFetch('/api/pve/import-loot-contracts', {
+        await apiRequest('/pve/import-loot-contracts', {
           method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${authStore.token}`,
-            'Content-Type': 'application/json',
-          },
           body: JSON.stringify({
             contracts: [],
             declined: [{ contractId: sale.contractId }]
@@ -377,12 +357,8 @@ export function usePveExpenseScanning(
           seenContractIds.value.add(sale.contractId)
         }
       } else if (sale.source === 'corp_project') {
-        const response = await authFetch('/api/pve/import-loot-sales', {
+        const data = await apiRequest<{ rejectedContributions?: number }>('/pve/import-loot-sales', {
           method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${authStore.token}`,
-            'Content-Type': 'application/json',
-          },
           body: JSON.stringify({
             sales: [],
             declined: [{
@@ -396,9 +372,6 @@ export function usePveExpenseScanning(
           }),
         })
 
-        if (!response.ok) throw new Error('Failed to decline contribution')
-
-        const data = await safeJsonParse<{ rejectedContributions?: number }>(response)
         if (data.rejectedContributions && data.rejectedContributions > 0) {
           dropDetectedLootSale(sale)
           onError(t('pve.errors.corpProjectContributionStale'))
@@ -409,12 +382,8 @@ export function usePveExpenseScanning(
           seenTransactionIds.value.add(sale.transactionId)
         }
       } else {
-        await authFetch('/api/pve/import-loot-sales', {
+        await apiRequest('/pve/import-loot-sales', {
           method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${authStore.token}`,
-            'Content-Type': 'application/json',
-          },
           body: JSON.stringify({
             sales: [],
             declined: [{ transactionId: sale.transactionId }]
@@ -448,12 +417,8 @@ export function usePveExpenseScanning(
     }
 
     try {
-      await authFetch('/api/pve/settings/reset-declined', {
+      await apiRequest('/pve/settings/reset-declined', {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${authStore.token}`,
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
           keepContractIds,
           keepTransactionIds,
