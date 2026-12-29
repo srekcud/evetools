@@ -7,6 +7,7 @@ namespace App\Service\Industry\Project\Action;
 use App\Entity\User;
 use App\Service\ESI\CharacterLocation;
 use App\Service\ESI\CharacterLocationReader;
+use App\Service\ESI\Dto\EsiBatchRequest;
 use App\Service\ESI\EsiClient;
 
 final readonly class CharacterPositions
@@ -44,7 +45,7 @@ final readonly class CharacterPositions
                 continue;
             }
             foreach ([CharacterLocationReader::LOCATION_ENDPOINT, CharacterLocationReader::ONLINE_ENDPOINT] as $endpoint) {
-                $requests[] = ['endpoint' => sprintf($endpoint, $character->getEveCharacterId()), 'token' => $token];
+                $requests[] = new EsiBatchRequest(sprintf($endpoint, $character->getEveCharacterId()), $token);
             }
         }
 

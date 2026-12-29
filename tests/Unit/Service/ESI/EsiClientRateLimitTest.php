@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\ESI;
 
 use App\Entity\Character;
 use App\Entity\EveToken;
+use App\Service\ESI\Dto\EsiBatchRequest;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\EsiErrorBudget;
 use App\Service\ESI\EsiRateLimitBudget;
@@ -63,11 +64,11 @@ final class EsiClientRateLimitTest extends TestCase
 
         $bucket = $this->rateLimitBudget->bucketOf(self::STATUS_ENDPOINT, EsiRateLimitBudget::PUBLIC_SCOPE);
         $this->assertNotNull($bucket);
-        $this->assertSame('status', $bucket['group']);
-        $this->assertSame(600, $bucket['limit']);
-        $this->assertSame(900, $bucket['windowSeconds']);
-        $this->assertSame(598, $bucket['remaining']);
-        $this->assertNull($this->errorBudget->snapshot()['remain']);
+        $this->assertSame('status', $bucket->group);
+        $this->assertSame(600, $bucket->limit);
+        $this->assertSame(900, $bucket->windowSeconds);
+        $this->assertSame(598, $bucket->remaining);
+        $this->assertNull($this->errorBudget->snapshot()->remain);
         $this->assertSame(0.0, $this->elapsedSeconds());
     }
 
@@ -79,7 +80,7 @@ final class EsiClientRateLimitTest extends TestCase
 
         $bucket = $this->rateLimitBudget->bucketOf(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE);
         $this->assertNotNull($bucket);
-        $this->assertSame(77, $bucket['remaining']);
+        $this->assertSame(77, $bucket->remaining);
         $this->assertNull($this->rateLimitBudget->bucketOf(self::ASSETS_ENDPOINT, self::PILOT_B_SCOPE));
     }
 
@@ -91,7 +92,7 @@ final class EsiClientRateLimitTest extends TestCase
 
         $bucket = $this->rateLimitBudget->bucketOf(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE);
         $this->assertNotNull($bucket);
-        $this->assertSame(119, $bucket['remaining']);
+        $this->assertSame(119, $bucket->remaining);
     }
 
     public function testRequestIsNotDelayedWhenTheGroupBudgetIsOk(): void
@@ -196,8 +197,8 @@ final class EsiClientRateLimitTest extends TestCase
 
         $bucket = $this->rateLimitBudget->bucketOf(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE);
         $this->assertNotNull($bucket);
-        $this->assertSame(0, $bucket['remaining']);
-        $this->assertSame($this->startedAt + 60 + 120, (float) $bucket['retryUntil']);
+        $this->assertSame(0, $bucket->remaining);
+        $this->assertSame($this->startedAt + 60 + 120, (float) $bucket->retryUntil);
     }
 
     public function testNothingIsPausedBeforeAnyGroupIsKnown(): void
@@ -245,7 +246,7 @@ final class EsiClientRateLimitTest extends TestCase
         $this->assertSame(0.0, $this->requests[0]['at']);
         $bucket = $this->rateLimitBudget->bucketOf(self::ASSETS_ENDPOINT, EsiRateLimitBudget::PUBLIC_SCOPE);
         $this->assertNotNull($bucket);
-        $this->assertSame(3, $bucket['remaining']);
+        $this->assertSame(3, $bucket->remaining);
     }
 
     public function testErrorLimitPauseStaysAndTheGroupBudgetIsCheckedAfterIt(): void
@@ -317,10 +318,10 @@ final class EsiClientRateLimitTest extends TestCase
         $pilotA = $this->tokenOfCharacter(self::PILOT_A_SCOPE);
         $pilotB = $this->tokenOfCharacter(self::PILOT_B_SCOPE);
         $requests = [
-            'a1' => ['endpoint' => '/characters/1/assets/', 'token' => $pilotA],
-            'a2' => ['endpoint' => '/characters/2/assets/', 'token' => $pilotA],
-            'a3' => ['endpoint' => '/characters/3/assets/', 'token' => $pilotA],
-            'b1' => ['endpoint' => '/characters/4/assets/', 'token' => $pilotB],
+            'a1' => new EsiBatchRequest('/characters/1/assets/', $pilotA),
+            'a2' => new EsiBatchRequest('/characters/2/assets/', $pilotA),
+            'a3' => new EsiBatchRequest('/characters/3/assets/', $pilotA),
+            'b1' => new EsiBatchRequest('/characters/4/assets/', $pilotB),
         ];
         $esiClient = $this->esiClient(array_map(fn (): MockResponse => $this->response(), $requests));
 

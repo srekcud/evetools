@@ -6,6 +6,8 @@ namespace App\Tests\Unit\Service\ESI;
 
 use App\Entity\Character;
 use App\Entity\EveToken;
+use App\Service\ESI\Dto\EsiPlannedRequest;
+use App\Service\ESI\Dto\EsiRateLimitGroupSnapshot;
 use App\Service\ESI\EsiRateLimitBudget;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -40,18 +42,54 @@ final class EsiRateLimitBudgetTest extends TestCase
         $this->rateLimitBudget = new EsiRateLimitBudget(new ArrayAdapter(clock: $this->clock), clock: $this->clock);
     }
 
+    public function testTheBucketIsStoredInTheCacheAsTheArrayShapeOfBeforeTheDto(): void
+    {
+        $cache = new ArrayAdapter(clock: $this->clock);
+        $budget = new EsiRateLimitBudget($cache, clock: $this->clock);
+        $budget->record(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 200, $this->headers('assets', '150/15m', '140'));
+
+        $stored = $cache->getItem('esi_rl_bucket_' . sha1('assets|' . self::PILOT_A_SCOPE));
+
+        $this->assertTrue($stored->isHit());
+        $this->assertSame(
+            ['group' => 'assets', 'limit' => 150, 'windowSeconds' => 900, 'remaining' => 140, 'observedAt' => $this->clock->now()->getTimestamp(), 'retryUntil' => null],
+            $stored->get(),
+        );
+    }
+
+    public function testABatchPlannedWithoutAScopeIsNeverDelayed(): void
+    {
+        $this->rateLimitBudget->record(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 200, $this->headers('assets', '150/15m', '3'));
+
+        $this->assertNull($this->rateLimitBudget->delayBeforeBatch([new EsiPlannedRequest(self::ASSETS_ENDPOINT, null)]));
+    }
+
+    public function testABatchPlannedOnAnAlmostEmptyBucketIsPaused(): void
+    {
+        $this->rateLimitBudget->record(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 200, $this->headers('assets', '150/15m', '3'));
+
+        $delay = $this->rateLimitBudget->delayBeforeBatch([
+            new EsiPlannedRequest(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE),
+            new EsiPlannedRequest(self::OTHER_ASSETS_ENDPOINT, self::PILOT_A_SCOPE),
+        ]);
+
+        $this->assertNotNull($delay);
+        $this->assertSame('assets', $delay->group);
+        $this->assertTrue($delay->isPause);
+    }
+
     public function testObservationStoresTheGroupBudgetOfTheScope(): void
     {
         $this->rateLimitBudget->record(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE, 200, $this->headers('assets', '150/15m', '140'));
 
         $bucket = $this->rateLimitBudget->bucketOf(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE);
         $this->assertNotNull($bucket);
-        $this->assertSame('assets', $bucket['group']);
-        $this->assertSame(150, $bucket['limit']);
-        $this->assertSame(self::ASSETS_WINDOW_SECONDS, $bucket['windowSeconds']);
-        $this->assertSame(140, $bucket['remaining']);
-        $this->assertSame($this->clock->now()->getTimestamp(), $bucket['observedAt']);
-        $this->assertNull($bucket['retryUntil']);
+        $this->assertSame('assets', $bucket->group);
+        $this->assertSame(150, $bucket->limit);
+        $this->assertSame(self::ASSETS_WINDOW_SECONDS, $bucket->windowSeconds);
+        $this->assertSame(140, $bucket->remaining);
+        $this->assertSame($this->clock->now()->getTimestamp(), $bucket->observedAt);
+        $this->assertNull($bucket->retryUntil);
     }
 
     public function testLimitInHoursIsConvertedToSeconds(): void
@@ -60,8 +98,8 @@ final class EsiRateLimitBudgetTest extends TestCase
 
         $bucket = $this->rateLimitBudget->bucketOf(self::MARKET_ENDPOINT, EsiRateLimitBudget::PUBLIC_SCOPE);
         $this->assertNotNull($bucket);
-        $this->assertSame(600, $bucket['limit']);
-        $this->assertSame(3600, $bucket['windowSeconds']);
+        $this->assertSame(600, $bucket->limit);
+        $this->assertSame(3600, $bucket->windowSeconds);
     }
 
     /**
@@ -128,8 +166,8 @@ final class EsiRateLimitBudgetTest extends TestCase
         $empty = $this->rateLimitBudget->bucketOf(self::SKILLS_ENDPOINT, self::PILOT_A_SCOPE);
         $this->assertNotNull($full);
         $this->assertNotNull($empty);
-        $this->assertSame(150, $full['remaining']);
-        $this->assertSame(0, $empty['remaining']);
+        $this->assertSame(150, $full->remaining);
+        $this->assertSame(0, $empty->remaining);
     }
 
     public function testFamilyOfTheRouteIsAssociatedWithTheGroupOfItsResponse(): void
@@ -161,9 +199,9 @@ final class EsiRateLimitBudgetTest extends TestCase
         $this->assertNotNull($pilotA);
         $this->assertNotNull($pilotB);
         $this->assertNotNull($public);
-        $this->assertSame(140, $pilotA['remaining']);
-        $this->assertSame(20, $pilotB['remaining']);
-        $this->assertSame(98, $public['remaining']);
+        $this->assertSame(140, $pilotA->remaining);
+        $this->assertSame(20, $pilotB->remaining);
+        $this->assertSame(98, $public->remaining);
         $this->assertNull($this->rateLimitBudget->bucketOf(self::ASSETS_ENDPOINT, '0198c4a0-3333-7000-8000-00000000000c'));
     }
 
@@ -232,8 +270,8 @@ final class EsiRateLimitBudgetTest extends TestCase
 
         $bucket = $this->rateLimitBudget->bucketOf(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE);
         $this->assertNotNull($bucket);
-        $this->assertSame(0, $bucket['remaining']);
-        $this->assertSame($limitedAt + 120, $bucket['retryUntil']);
+        $this->assertSame(0, $bucket->remaining);
+        $this->assertSame($limitedAt + 120, $bucket->retryUntil);
 
         $this->clock->sleep(60);
         $this->assertEqualsWithDelta(0.0, $this->rateLimitBudget->estimatedRemaining(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE), 0.001);
@@ -250,8 +288,8 @@ final class EsiRateLimitBudgetTest extends TestCase
 
         $bucket = $this->rateLimitBudget->bucketOf(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE);
         $this->assertNotNull($bucket);
-        $this->assertSame(0, $bucket['remaining']);
-        $this->assertNotNull($bucket['retryUntil']);
+        $this->assertSame(0, $bucket->remaining);
+        $this->assertNotNull($bucket->retryUntil);
     }
 
     public function testTooManyRequestsWithoutGroupHeaderTouchesNoBucket(): void
@@ -262,8 +300,8 @@ final class EsiRateLimitBudgetTest extends TestCase
 
         $bucket = $this->rateLimitBudget->bucketOf(self::ASSETS_ENDPOINT, self::PILOT_A_SCOPE);
         $this->assertNotNull($bucket);
-        $this->assertSame(140, $bucket['remaining']);
-        $this->assertNull($bucket['retryUntil']);
+        $this->assertSame(140, $bucket->remaining);
+        $this->assertNull($bucket->retryUntil);
     }
 
     public function testBucketExpiresWithItsWindowAndTheGroupAssociationAfterSevenDays(): void
@@ -292,20 +330,20 @@ final class EsiRateLimitBudgetTest extends TestCase
 
         $snapshot = $this->rateLimitBudget->snapshot();
 
-        $this->assertSame(['assets', 'market', 'skills', 'skillqueue'], array_column($snapshot, 'group'));
-        $this->assertSame('2026-11-12T10:00:00+00:00', $snapshot[0]['observedAt']);
-        $this->assertSame(5, $snapshot[0]['remaining']);
-        $this->assertSame(150, $snapshot[0]['limit']);
-        $this->assertSame(900, $snapshot[0]['windowSeconds']);
-        $this->assertSame('critical', $snapshot[0]['level']);
-        $this->assertSame(30, $snapshot[1]['remaining']);
-        $this->assertSame(300, $snapshot[1]['limit']);
-        $this->assertSame('low', $snapshot[1]['level']);
-        $this->assertSame(9, $snapshot[2]['remaining']);
-        $this->assertSame('low', $snapshot[2]['level']);
-        $this->assertSame(580, $snapshot[3]['remaining']);
-        $this->assertSame(3600, $snapshot[3]['windowSeconds']);
-        $this->assertSame('ok', $snapshot[3]['level']);
+        $this->assertSame(['assets', 'market', 'skills', 'skillqueue'], array_map(static fn (EsiRateLimitGroupSnapshot $group): string => $group->group, $snapshot));
+        $this->assertSame('2026-11-12T10:00:00+00:00', $snapshot[0]->observedAt);
+        $this->assertSame(5, $snapshot[0]->remaining);
+        $this->assertSame(150, $snapshot[0]->limit);
+        $this->assertSame(900, $snapshot[0]->windowSeconds);
+        $this->assertSame('critical', $snapshot[0]->level);
+        $this->assertSame(30, $snapshot[1]->remaining);
+        $this->assertSame(300, $snapshot[1]->limit);
+        $this->assertSame('low', $snapshot[1]->level);
+        $this->assertSame(9, $snapshot[2]->remaining);
+        $this->assertSame('low', $snapshot[2]->level);
+        $this->assertSame(580, $snapshot[3]->remaining);
+        $this->assertSame(3600, $snapshot[3]->windowSeconds);
+        $this->assertSame('ok', $snapshot[3]->level);
     }
 
     public function testSnapshotHoldsOneEntryPerGroupWhateverTheScopeWithoutExposingIt(): void
@@ -316,8 +354,8 @@ final class EsiRateLimitBudgetTest extends TestCase
         $snapshot = $this->rateLimitBudget->snapshot();
 
         $this->assertCount(1, $snapshot);
-        $this->assertSame(12, $snapshot[0]['remaining']);
-        $this->assertSame(['group', 'remaining', 'limit', 'windowSeconds', 'observedAt', 'level'], array_keys($snapshot[0]));
+        $this->assertSame(12, $snapshot[0]->remaining);
+        $this->assertSame(['group', 'remaining', 'limit', 'windowSeconds', 'observedAt', 'level'], array_keys(get_object_vars($snapshot[0])));
         $this->assertStringNotContainsString(self::PILOT_B_SCOPE, json_encode($snapshot, JSON_THROW_ON_ERROR));
     }
 
@@ -332,8 +370,8 @@ final class EsiRateLimitBudgetTest extends TestCase
         $snapshot = $this->rateLimitBudget->snapshot();
 
         $this->assertCount(1, $snapshot);
-        $this->assertSame(5, $snapshot[0]['remaining']);
-        $this->assertSame('2026-11-12T10:01:00+00:00', $snapshot[0]['observedAt']);
+        $this->assertSame(5, $snapshot[0]->remaining);
+        $this->assertSame('2026-11-12T10:01:00+00:00', $snapshot[0]->observedAt);
     }
 
     public function testSnapshotLowestIsReplacedOnceItsWindowHasElapsed(): void
@@ -345,8 +383,8 @@ final class EsiRateLimitBudgetTest extends TestCase
 
         $snapshot = $this->rateLimitBudget->snapshot();
         $this->assertCount(1, $snapshot);
-        $this->assertSame(80, $snapshot[0]['remaining']);
-        $this->assertSame('ok', $snapshot[0]['level']);
+        $this->assertSame(80, $snapshot[0]->remaining);
+        $this->assertSame('ok', $snapshot[0]->level);
     }
 
     public function testSnapshotLevelIsUnknownOnceTheObservationIsOlderThanItsWindow(): void
@@ -356,13 +394,13 @@ final class EsiRateLimitBudgetTest extends TestCase
         $this->clock->sleep(self::ASSETS_WINDOW_SECONDS);
         $withinWindow = $this->rateLimitBudget->snapshot();
         $this->assertCount(1, $withinWindow);
-        $this->assertSame('low', $withinWindow[0]['level']);
+        $this->assertSame('low', $withinWindow[0]->level);
 
         $this->clock->sleep(1);
         $snapshot = $this->rateLimitBudget->snapshot();
         $this->assertCount(1, $snapshot);
-        $this->assertSame(20, $snapshot[0]['remaining']);
-        $this->assertSame('unknown', $snapshot[0]['level']);
+        $this->assertSame(20, $snapshot[0]->remaining);
+        $this->assertSame('unknown', $snapshot[0]->level);
     }
 
     public function testSnapshotIsEmptyBeforeAnyObservation(): void

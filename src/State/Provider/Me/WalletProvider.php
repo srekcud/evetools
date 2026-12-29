@@ -9,8 +9,8 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Me\WalletEntryResource;
 use App\ApiResource\Me\WalletResource;
 use App\Entity\Character;
-use App\Entity\EveToken;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\ESI\Dto\EsiBatchRequest;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 
@@ -31,7 +31,7 @@ class WalletProvider implements ProviderInterface
         $user = $this->authenticatedUser->require();
 
         // Prepare batch requests for concurrent execution
-        /** @var array<string, array{endpoint: string, token: ?EveToken}> $requests */
+        /** @var array<array-key, EsiBatchRequest> $requests */
         $requests = [];
         /** @var array<string, Character> $charactersByEveId */
         $charactersByEveId = [];
@@ -53,14 +53,10 @@ class WalletProvider implements ProviderInterface
                 continue;
             }
 
-            $requests[$key] = [
-                'endpoint' => "/characters/{$key}/wallet/",
-                'token' => $token,
-            ];
+            $requests[$key] = new EsiBatchRequest("/characters/{$key}/wallet/", $token);
         }
 
         // Execute all wallet requests concurrently with 10s timeout per request
-        /** @phpstan-var array<string, array{endpoint: string, token: ?EveToken}> $requests */
         $balances = $this->esiClient->getScalarBatch($requests, 10);
 
         $resource = new WalletResource();

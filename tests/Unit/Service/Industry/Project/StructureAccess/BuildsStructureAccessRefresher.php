@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
+use App\Service\ESI\Dto\EsiErrorBudgetSnapshot;
 use App\Service\ESI\EsiErrorBudget;
 use App\Service\Industry\Project\StructureAccess\PlanStations;
 use App\Service\Industry\Project\StructureAccess\StructureAccessRefresher;
@@ -76,7 +77,7 @@ trait BuildsStructureAccessRefresher
         }
 
         $errorBudget = $this->createStub(EsiErrorBudget::class);
-        $errorBudget->method('snapshot')->willReturn(['level' => $budgetLevel]);
+        $errorBudget->method('snapshot')->willReturn(new EsiErrorBudgetSnapshot(null, null, null, null, $budgetLevel, null, null, 0, [], []));
 
         $entityManager = $this->createStub(EntityManagerInterface::class);
         $entityManager->method('persist')->willReturnCallback(function (object $entity): void {

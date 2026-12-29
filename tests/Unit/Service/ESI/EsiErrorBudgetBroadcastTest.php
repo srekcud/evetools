@@ -46,7 +46,7 @@ final class EsiErrorBudgetBroadcastTest extends TestCase
 
         $budget->recordLimitedResponse(420, '/status/');
 
-        self::assertSame(1, $budget->snapshot()['limited420']);
+        self::assertSame(1, $budget->snapshot()->limited420);
     }
 
     public function testObservingTheBudgetSignalsItsLevelOnTheFirstObservationAndOnEveryLevelChange(): void
@@ -71,9 +71,9 @@ final class EsiErrorBudgetBroadcastTest extends TestCase
         $budget->recordLimitedResponse(429, '/status/');
 
         $snapshot = $budget->snapshot();
-        self::assertSame(12, $snapshot['remain']);
-        self::assertSame('low', $snapshot['level']);
-        self::assertSame(1, $snapshot['limited429']);
+        self::assertSame(12, $snapshot->remain);
+        self::assertSame('low', $snapshot->level);
+        self::assertSame(1, $snapshot->limited429);
         self::assertSame([], $this->publishedScopes());
     }
 

@@ -58,7 +58,7 @@ final readonly class StructureAccessRefresher
                     continue;
                 }
 
-                if (\in_array($this->errorBudget->snapshot()['level'], self::EXHAUSTED_BUDGET_LEVELS, true)) {
+                if (\in_array($this->errorBudget->snapshot()->level, self::EXHAUSTED_BUDGET_LEVELS, true)) {
                     $stoppedForBudget = true;
                     break;
                 }

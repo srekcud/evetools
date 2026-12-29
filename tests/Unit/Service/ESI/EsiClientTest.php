@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\ESI;
 use App\Entity\Character;
 use App\Entity\EveToken;
 use App\Exception\EsiApiException;
+use App\Service\ESI\Dto\EsiBatchRequest;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -1195,12 +1196,12 @@ final class EsiClientTest extends TestCase
         ]);
 
         $result = $esiClient->getScalarBatch([
-            'pilot_one' => ['endpoint' => '/characters/2112000001/wallet/', 'token' => $this->createEveToken()],
-            'pilot_two' => ['endpoint' => '/characters/2112000002/wallet/', 'token' => $this->createEveToken()],
-            'pilot_three' => ['endpoint' => '/characters/2112000003/wallet/', 'token' => $this->createEveToken()],
-            'public' => ['endpoint' => '/universe/system_kills/', 'token' => null],
-            'redirected' => ['endpoint' => '/characters/2112000005/wallet/', 'token' => $this->createEveToken()],
-            'skills' => ['endpoint' => '/characters/2112000001/skills/', 'token' => $this->createEveToken()],
+            'pilot_one' => new EsiBatchRequest('/characters/2112000001/wallet/', $this->createEveToken()),
+            'pilot_two' => new EsiBatchRequest('/characters/2112000002/wallet/', $this->createEveToken()),
+            'pilot_three' => new EsiBatchRequest('/characters/2112000003/wallet/', $this->createEveToken()),
+            'public' => new EsiBatchRequest('/universe/system_kills/', null),
+            'redirected' => new EsiBatchRequest('/characters/2112000005/wallet/', $this->createEveToken()),
+            'skills' => new EsiBatchRequest('/characters/2112000001/skills/', $this->createEveToken()),
         ]);
 
         $this->assertSame([
@@ -1231,7 +1232,7 @@ final class EsiClientTest extends TestCase
         $esiClient = $this->createEsiClient([$this->rawJsonResponse('1500000.5')]);
 
         $esiClient->getScalarBatch(
-            ['pilot_one' => ['endpoint' => '/characters/2112000001/wallet/', 'token' => $this->createEveToken()]],
+            ['pilot_one' => new EsiBatchRequest('/characters/2112000001/wallet/', $this->createEveToken())],
             3,
         );
 
@@ -1250,8 +1251,8 @@ final class EsiClientTest extends TestCase
         ]);
 
         $result = $esiClient->getScalarBatch([
-            'pilot_one' => ['endpoint' => '/characters/2112000001/wallet/', 'token' => $this->createEveToken()],
-            'pilot_two' => ['endpoint' => '/characters/2112000002/wallet/', 'token' => $this->createEveToken()],
+            'pilot_one' => new EsiBatchRequest('/characters/2112000001/wallet/', $this->createEveToken()),
+            'pilot_two' => new EsiBatchRequest('/characters/2112000002/wallet/', $this->createEveToken()),
         ]);
 
         $this->assertSame(['pilot_one' => 1500000.5, 'pilot_two' => 42], $result);
@@ -1274,8 +1275,8 @@ final class EsiClientTest extends TestCase
         ]);
 
         $result = $esiClient->getScalarBatch([
-            'pilot_one' => ['endpoint' => '/characters/2112000001/wallet/', 'token' => $this->createEveToken()],
-            'pilot_two' => ['endpoint' => '/characters/2112000002/wallet/', 'token' => $this->createEveToken()],
+            'pilot_one' => new EsiBatchRequest('/characters/2112000001/wallet/', $this->createEveToken()),
+            'pilot_two' => new EsiBatchRequest('/characters/2112000002/wallet/', $this->createEveToken()),
         ]);
 
         $this->assertSame(['pilot_one' => null, 'pilot_two' => 42], $result);
@@ -1292,8 +1293,8 @@ final class EsiClientTest extends TestCase
         ], $this->createRecordingLogger($logRecords));
 
         $result = $esiClient->getScalarBatch([
-            'pilot_one' => ['endpoint' => '/characters/2112000001/wallet/', 'token' => $this->createEveToken()],
-            'pilot_two' => ['endpoint' => '/characters/2112000002/wallet/', 'token' => $this->createEveToken()],
+            'pilot_one' => new EsiBatchRequest('/characters/2112000001/wallet/', $this->createEveToken()),
+            'pilot_two' => new EsiBatchRequest('/characters/2112000002/wallet/', $this->createEveToken()),
         ]);
 
         $this->assertSame(['pilot_one' => 1500000.5, 'pilot_two' => 42], $result);
@@ -1314,7 +1315,7 @@ final class EsiClientTest extends TestCase
         ], logger: $this->createRecordingLogger($logRecords));
 
         $esiClient->getScalarBatch([
-            'pilot_one' => ['endpoint' => '/characters/2112000001/wallet/', 'token' => $this->createEveToken()],
+            'pilot_one' => new EsiBatchRequest('/characters/2112000001/wallet/', $this->createEveToken()),
         ]);
         $esiClient->postEmpty('/ui/openwindow/marketdetails/?type_id=34', $this->createEveToken());
         $esiClient->get('/universe/systems/30000142/');
