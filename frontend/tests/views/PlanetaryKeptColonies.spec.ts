@@ -104,6 +104,21 @@ const COLONIES_FAILING: GatedRoutes = url => {
   return undefined
 }
 
+const SLOTS_FAILING: GatedRoutes = url => {
+  if (url === '/api/planetary/slots') return { status: 500 }
+  return undefined
+}
+
+const DATED_COLONIES = [
+  colony({ id: 'ilyra-barren', planetId: 40009077, planetName: 'Jita IV', cachedAt: '2026-10-22T09:05:00+00:00' }),
+  colony({ id: 'doran-gas', characterId: DORAN_ID, characterName: 'Doran Vex', planetId: 40009081, planetName: 'Perimeter II', planetType: 'gas', cachedAt: '2026-10-23T11:30:00+00:00' }),
+]
+
+const DATED_READS: GatedRoutes = url => {
+  if (url === '/api/planetary') return { body: DATED_COLONIES }
+  return undefined
+}
+
 let backend: ReturnType<typeof gatedBackend>
 let current: VueWrapper | null = null
 
@@ -134,6 +149,10 @@ async function openPage(): Promise<VueWrapper> {
 async function serve(routes: GatedRoutes): Promise<void> {
   backend.serve(routes)
   await flushPromises()
+}
+
+function lastSyncTitle(wrapper: VueWrapper): string | undefined {
+  return wrapper.find('[data-testid="data-freshness"]').attributes('title')
 }
 
 function shown(wrapper: VueWrapper) {
@@ -192,5 +211,27 @@ describe('Planetary kept colonies', () => {
     const wrapper = await openPage()
 
     expect(shown(wrapper)).toEqual(WAITING_FIRST_ANSWER)
+  })
+
+  it('shows the most recent cachedAt of the kept colonies as the last synchronisation, and no date once the colonies reread fails', async () => {
+    await openPage()
+    await serve(DATED_READS)
+    const wrapper = await openPage()
+    expect(lastSyncTitle(wrapper)).toBe('2026-10-23 11:30 EVE')
+
+    await serve(COLONIES_FAILING)
+
+    expect(shown(wrapper).colonies).toBe(0)
+    expect(lastSyncTitle(wrapper)).toBeUndefined()
+  })
+
+  it('shows no kept slots when the slots reread fails, and keeps no slots for the next visit', async () => {
+    const wrapper = await visitThenReturn()
+    expect(shown(wrapper).slotBadges).toEqual(['Ilyra Castell 1 / 5', 'Doran Vex 1 / 3'])
+
+    await serve(SLOTS_FAILING)
+
+    expect(shown(wrapper).slotBadges).toEqual([])
+    expect(shown(await openPage()).slotBadges).toEqual([])
   })
 })
