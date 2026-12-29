@@ -5,7 +5,7 @@
     },
     "testFramework": "phpunit",
     "testFrameworkOptions": "--testsuite=Unit",
-    "initialTestsPhpOptions": "-d pcov.enabled=1",
+    "initialTestsPhpOptions": "-d pcov.enabled=1 -d memory_limit=1G",
     "tmpDir": "var/infection/core/tmp",
     "logs": {
         "text": "var/infection/core/infection.log",

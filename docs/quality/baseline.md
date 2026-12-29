@@ -153,3 +153,21 @@ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.75.
 ```bash
 npm --prefix frontend run test && npm --prefix frontend run lint && npm --prefix frontend run build
 ```
+
+## Passage en PHP 8.6 (2026-12-29, #1929)
+
+Mesures prises sur la branche du lot, image `dunglas/frankenphp:1.14-php8.6-alpine` (PHP 8.6.1, pcov 1.0.13-dev compilé depuis le commit `3795c08` de `krakjoe/pcov`), Symfony 8.2.2, API Platform 5.1.
+
+| Mesure | Résultat |
+|---|---|
+| Unit | 21 507 tests, 44 750 assertions, verts (11 ignorés) |
+| Integration | 1 056 tests, 2 675 assertions, verts |
+| Functional | 1 767 tests, 7 856 assertions, verts |
+| PHPStan niveau 8 | 0 erreur |
+| deptrac | 0 violation |
+| Infection (périmètre Industry, `infection-core.json5`) | MSI 98 %, MSI des lignes couvertes 98 % (cliquet 98) |
+| `verify-prod-image.sh`, `verify-worker-mode.sh` | verts |
+
+- Dépréciation restante sous 8.6, hors de notre code : `GuzzleHttp\Promise\Is` (« Using "is" as a class name is deprecated since 8.6 », guzzlehttp/promises 2.6.5, retrait prévu en 4.0).
+- L'image 8.6 n'embarque plus `mbstring` ni PECL : `mbstring` est installé dans `Dockerfile.base` et déclaré dans `composer.json`.
+- Sous 8.6, le rapport de couverture de la suite Unit dépasse 512 Mo (8.5 : pic de 393 Mo) : le premier passage d'Infection du périmètre Industry porte `-d memory_limit=1G`, comme `infection.json5`.
