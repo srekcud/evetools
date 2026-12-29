@@ -14,6 +14,8 @@ use App\ApiResource\Industry\Project\IndustryProjectResource;
 use App\ApiResource\Input\Industry\Project\UpdateProjectInput;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectProductionSettings;
+use App\Entity\ProjectSaleSettings;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -297,6 +299,21 @@ class UpdateProjectProcessorTest extends TestCase
 
         self::assertSame([96.4, 3.6], [$this->project->getBrokerFeePercent(), $this->project->getSalesTaxPercent()]);
         self::assertSame(96.4, $resource->brokerFeePercent);
+    }
+
+    #[Group('issue-1934')]
+    public function testPatchingTheFeesFromTenAndEightyToEightyAndTenOnAProjectAlreadyAtTenAndEightyIsAccepted(): void
+    {
+        $this->project->changeSaleSettings(ProjectSaleSettings::unset()->withFees(10.0, 80.0));
+        $input = new UpdateProjectInput();
+        $input->brokerFeePercent = 80.0;
+        $input->salesTaxPercent = 10.0;
+
+        $resource = $this->update($input);
+
+        self::assertSame([80.0, 10.0], [$this->project->getSaleSettings()->getBrokerFeePercent(), $this->project->getSaleSettings()->getSalesTaxPercent()]);
+        self::assertSame([80.0, 10.0], [$this->project->getBrokerFeePercent(), $this->project->getSalesTaxPercent()]);
+        self::assertSame([80.0, 10.0], [$resource->brokerFeePercent, $resource->salesTaxPercent]);
     }
 
     #[Group('issue-168')]
@@ -1307,6 +1324,37 @@ class UpdateProjectProcessorTest extends TestCase
 
         self::assertSame('The line "Hull Plating" carries a linked job, a purchase or a contribution and cannot be removed from the plan.', $refusal?->getMessage());
         self::assertSame([false, IndustryProject::DEFAULT_MINIMUM_OUTSIDE_SAVING], [$this->project->isAcceptsOutsideFavoriteSystem(), $this->project->getMinimumOutsideSaving()]);
+    }
+
+    #[Group('issue-1934')]
+    public function testARebuildRefusedForAWorkedLineGivesTheProjectBackTheVeryProductionSettingsItHeldBefore(): void
+    {
+        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeProductionSettings(
+            ProjectProductionSettings::defaults()
+                ->withMinimumOutsideSaving(125000.0)
+                ->withBlacklistGroupIds([334])
+                ->withBlacklistTypeIds([34])
+                ->withExcludesInvention(true),
+        );
+        $previous = $this->project->getProductionSettings();
+        $input = new UpdateProjectInput();
+        $input->acceptsOutsideFavoriteSystem = true;
+        $input->minimumOutsideSaving = 1.0;
+        $input->blacklistTypeIds = [34, 1001];
+
+        $this->projectService->method('buildBom')->willThrowException(new \RuntimeException('The line "Hull Plating" carries a linked job, a purchase or a contribution and cannot be removed from the plan.'));
+
+        try {
+            $this->update($input);
+            self::fail('A rebuild refused for a worked line must be a bad request');
+        } catch (BadRequestHttpException) {
+            self::assertSame($previous, $this->project->getProductionSettings());
+            self::assertFalse($this->project->getProductionSettings()->isAcceptsOutsideFavoriteSystem());
+            self::assertSame(125000.0, $this->project->getProductionSettings()->getMinimumOutsideSaving());
+            self::assertSame([34], $this->project->getProductionSettings()->getBlacklistTypeIds());
+            self::assertSame([334], $this->project->getProductionSettings()->getBlacklistGroupIds());
+        }
     }
 
     private function assertUpdateIsRefused(UpdateProjectInput $input): void
