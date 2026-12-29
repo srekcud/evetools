@@ -15,6 +15,7 @@ use App\Enum\IndustryActivityType;
 use App\Enum\ParticipantStatus;
 use App\Exception\InventionDataMissingException;
 use App\Exception\ProducerMissingFromSdeException;
+use App\Industry\Application\FacilityNames;
 use App\Industry\Domain\JobMatching\AssignmentCandidate;
 use App\Industry\Domain\JobMatching\CandidateJob;
 use App\Industry\Domain\JobMatching\CandidateLine;
@@ -41,7 +42,7 @@ class IndustryJobMatcher implements ResetInterface
     private array $locationIdsByStructureConfigId = [];
 
     public function __construct(
-        private readonly IndustryCalculationService $calculationService,
+        private readonly FacilityNames $facilityNames,
         private readonly CachedIndustryJobRepository $jobRepository,
         private readonly IndustryActivityProductRepository $productRepository,
         private readonly IndustryProjectJobMatchRepository $jobMatchRepository,
@@ -519,7 +520,7 @@ class IndustryJobMatcher implements ResetInterface
         $stationId = $job->getStationId();
         if ($stationId !== null) {
             $match->setFacilityId($stationId);
-            $match->setFacilityName($this->calculationService->resolveFacilityName($stationId));
+            $match->setFacilityName($this->facilityNames->nameOf($stationId));
         }
 
         return $match;

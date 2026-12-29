@@ -6,6 +6,7 @@ namespace App\State\Mapper\Industry\Project;
 
 use App\ApiResource\Industry\Project\ProjectCourierResource;
 use App\Entity\IndustryProject;
+use App\Industry\Application\FacilityNames;
 use App\Service\Industry\Project\Courier\CourierCandidate;
 use App\Service\Industry\Project\Courier\CourierContract;
 use App\Service\Industry\Project\Courier\CourierLine;
@@ -14,14 +15,13 @@ use App\Service\Industry\Project\Courier\CourierOtherOriginLine;
 use App\Service\Industry\Project\Courier\CourierOverview;
 use App\Service\Industry\Project\Courier\CourierQuoteCalculator;
 use App\Service\Industry\Project\Courier\CourierUnknownOriginLine;
-use App\Service\Industry\IndustryCalculationService;
 use App\Service\TypeNameResolver;
 
 final readonly class ProjectCourierResourceMapper
 {
     public function __construct(
         private TypeNameResolver $typeNameResolver,
-        private IndustryCalculationService $calculationService,
+        private FacilityNames $facilityNames,
     ) {
     }
 
@@ -136,6 +136,6 @@ final readonly class ProjectCourierResourceMapper
 
     private function locationName(?int $locationId): ?string
     {
-        return null === $locationId ? null : $this->calculationService->resolveFacilityName($locationId);
+        return null === $locationId ? null : $this->facilityNames->nameOf($locationId);
     }
 }

@@ -15,7 +15,7 @@ use App\Repository\CachedWalletTransactionRepository;
 use App\Repository\IndustryProjectPurchaseRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
-use App\Service\Industry\IndustryCalculationService;
+use App\Service\TypeNameResolver;
 use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Sync\WalletReadingStateReader;
 use App\Service\UuidOrNotFound;
@@ -30,7 +30,7 @@ class PurchaseSuggestionProvider implements ProviderInterface
         private readonly AuthenticatedUser $authenticatedUser,
         private readonly IndustryProjectRepository $projectRepository,
         private readonly CachedWalletTransactionRepository $transactionRepository,
-        private readonly IndustryCalculationService $calculationService,
+        private readonly TypeNameResolver $typeNameResolver,
         private readonly IndustryProjectPurchaseRepository $purchaseRepository,
         private readonly ProjectAccessChecker $accessChecker,
         private readonly WalletReadingStateReader $walletReadingStateReader,
@@ -91,7 +91,7 @@ class PurchaseSuggestionProvider implements ProviderInterface
             $suggestion->transactionId = $transaction->getTransactionId();
             $suggestion->transactionUuid = (string) $transaction->getId();
             $suggestion->typeId = $transaction->getTypeId();
-            $suggestion->typeName = $this->calculationService->resolveTypeName($transaction->getTypeId());
+            $suggestion->typeName = $this->typeNameResolver->findName($transaction->getTypeId());
             $suggestion->quantity = $transaction->getQuantity();
             $suggestion->remainingQuantity = max(0, $remainingQuantity);
             $suggestion->unitPrice = $transaction->getUnitPrice();

@@ -10,10 +10,10 @@ use App\Entity\CachedIndustryJob;
 use App\Entity\Character;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectJobMatch;
+use App\Industry\Application\FacilityNames;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CachedIndustryJobRepository;
 use App\Repository\CorpAssetVisibilityRepository;
-use App\Service\Industry\IndustryCalculationService;
 
 class ProjectJobLocationResolver
 {
@@ -34,7 +34,7 @@ class ProjectJobLocationResolver
         private readonly CachedIndustryJobRepository $jobRepository,
         private readonly CachedAssetRepository $assetRepository,
         private readonly ProjectContainerService $containerService,
-        private readonly IndustryCalculationService $calculationService,
+        private readonly FacilityNames $facilityNames,
         private readonly CorpAssetVisibilityRepository $visibilityRepository,
     ) {
     }
@@ -208,7 +208,7 @@ class ProjectJobLocationResolver
         $corporationAsset = $resolution['corporationAssets'][$pilotCorporationId][$locationId] ?? null;
         if ($corporationAsset !== null) {
             if ($corporationAsset->getLocationFlag() === EveConstants::OFFICE_LOCATION_FLAG) {
-                $officeName = $this->calculationService->resolveFacilityName($corporationAsset->getLocationId()) ?? $corporationAsset->getLocationName();
+                $officeName = $this->facilityNames->nameOf($corporationAsset->getLocationId()) ?? $corporationAsset->getLocationName();
 
                 return $this->side($locationId, self::KIND_HANGAR, $officeName, null, self::STATUS_OUTSIDE, null);
             }
@@ -221,7 +221,7 @@ class ProjectJobLocationResolver
             return $this->side($locationId, null, null, null, self::STATUS_UNKNOWN, $hiddenContainerReason);
         }
 
-        $facilityName = $this->calculationService->resolveFacilityName($locationId);
+        $facilityName = $this->facilityNames->nameOf($locationId);
         if ($facilityName !== null) {
             return $this->side($locationId, self::KIND_HANGAR, $facilityName, null, self::STATUS_OUTSIDE, null);
         }
