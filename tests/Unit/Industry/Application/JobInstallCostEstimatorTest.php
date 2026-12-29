@@ -318,6 +318,7 @@ final class JobInstallCostEstimatorTest extends TestCase
     public function testMaterialResearchActivityIsNotSupported(): void
     {
         $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unsupported install cost activity "ResearchMaterial".');
 
         $this->estimator->estimate($this->nitrogenFuelBlockMaterials(), $this->nitrogenFuelBlockAdjustedPrices(), self::MANUFACTURING_COST_INDEX, 1, ActivityKind::ResearchMaterial, self::FACILITY_TAX_PERCENT);
     }
@@ -325,6 +326,7 @@ final class JobInstallCostEstimatorTest extends TestCase
     public function testTimeResearchActivityIsNotSupported(): void
     {
         $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unsupported install cost activity "ResearchTime".');
 
         $this->estimator->estimate($this->nitrogenFuelBlockMaterials(), $this->nitrogenFuelBlockAdjustedPrices(), self::MANUFACTURING_COST_INDEX, 1, ActivityKind::ResearchTime, self::FACILITY_TAX_PERCENT);
     }
