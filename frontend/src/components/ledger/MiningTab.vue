@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLedgerStore, type MiningEntry } from '@/stores/ledger'
 import { useMiningValuationSettings } from '@/composables/useMiningValuationSettings'
@@ -29,6 +29,7 @@ const miningEntries = computed(() => ledgerStore.miningEntries)
 const miningStats = computed(() => ledgerStore.miningStats)
 const settings = computed(() => ledgerStore.settings)
 const isSyncing = computed(() => ledgerStore.isSyncing)
+const statsCardsLoading = computed(() => ledgerStore.isLoading && !(ledgerStore.isShowingKeptMining && miningStats.value !== null))
 
 // Derived stats
 const activeDays = computed(() => {
@@ -109,6 +110,8 @@ watch(miningEntries, () => {
   tableRef.value?.resetPage()
 })
 
+onBeforeUnmount(() => ledgerStore.dropKeptMining())
+
 // Initial fetch
 ledgerStore.showKeptMining(props.selectedDays)
 fetchMiningData()
@@ -145,7 +148,7 @@ defineExpose({
       :isk-per-active-day="iskPerActiveDay"
       :active-days="activeDays"
       :mining-stats="miningStats"
-      :loading="ledgerStore.isLoading && !ledgerStore.isShowingKeptMining"
+      :loading="statsCardsLoading"
       :main-system="mainSystem"
     />
 

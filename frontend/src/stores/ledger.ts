@@ -501,6 +501,21 @@ export const useLedgerStore = defineStore('ledger', () => {
     if (miningGrid.value === null) keptGrid.showKept(gridEndpoint(days))
   }
 
+  function dropKeptMining(): void {
+    if (keptEntries.isShowingKept.value) {
+      miningEntries.value = []
+      keptEntries.dismiss()
+    }
+    if (keptStats.isShowingKept.value) {
+      miningStats.value = null
+      keptStats.dismiss()
+    }
+    if (keptGrid.isShowingKept.value) {
+      miningGrid.value = null
+      keptGrid.dismiss()
+    }
+  }
+
   function clearError() {
     error.value = null
   }
@@ -542,5 +557,6 @@ export const useLedgerStore = defineStore('ledger', () => {
     setSelectedDays,
     clearError,
     showKeptMining,
+    dropKeptMining,
   }
 })
