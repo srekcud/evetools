@@ -6,3 +6,4 @@ Le thread qui corrige le défaut ajoute la ligne dans sa PR (`/fix-group` 2c). `
 
 | Date | Issue | Lot d'origine | Gate franchi | Cause racine | Correction proposée sur le circuit |
 |---|---|---|---|---|---|
+| 2026-12-29 | #1984 | #1249 (projet dédié à un personnage, `SkillsConfig.vue`) | vue-tsc (type manuel `CharacterSkill.characterId: number`), tests `skillsConfig*` (fixtures numériques) | Le type manuel disait que `characterId` est un nombre alors que l'API renvoie l'UUID du personnage : `eveCharacterId === skill.characterId` ne correspondait jamais et le sélecteur de projet ne s'affichait pas. Trouvé quand le type est devenu celui généré | Types générés depuis OpenAPI (cette issue), fixtures en UUID |
