@@ -80,11 +80,10 @@ class MarketHistoryService
 
     /**
      * Get history entries for a type, syncing if stale.
-     *
-     * @return MarketPriceHistory[]
      */
-    public function getHistory(int $typeId, int $days = 30, int $regionId = MarketPriceHistory::DEFAULT_REGION_ID): array
+    public function getHistory(int $typeId, int $days = 30, int $regionId = MarketPriceHistory::DEFAULT_REGION_ID): MarketHistorySeries
     {
+        $refreshFailed = false;
         $latestDate = $this->historyRepository->getLatestDate($typeId, $regionId);
         $yesterday = new \DateTimeImmutable('-1 day');
 
@@ -93,6 +92,7 @@ class MarketHistoryService
             try {
                 $this->syncHistory($typeId, $regionId);
             } catch (\Throwable $e) {
+                $refreshFailed = true;
                 $this->logger->warning('Failed to sync market history', [
                     'typeId' => $typeId,
                     'error' => $e->getMessage(),
@@ -100,7 +100,7 @@ class MarketHistoryService
             }
         }
 
-        return $this->historyRepository->findHistory($typeId, $days, $regionId);
+        return new MarketHistorySeries($this->historyRepository->findHistory($typeId, $days, $regionId), $refreshFailed);
     }
 
     /**

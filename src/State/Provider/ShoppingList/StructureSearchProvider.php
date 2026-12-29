@@ -84,6 +84,7 @@ class StructureSearchProvider implements ProviderInterface
 
             $resource->results = $results;
         } catch (\Throwable $e) {
+            $resource->searchFailed = true;
             $this->logger->warning('Structure search failed', [
                 'query' => $query,
                 'error' => $e->getMessage(),

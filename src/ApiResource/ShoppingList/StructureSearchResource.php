@@ -35,4 +35,6 @@ class StructureSearchResource
 
     /** @var StructureSearchResultResource[] */
     public array $results = [];
+
+    public bool $searchFailed = false;
 }

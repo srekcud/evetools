@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { apiRequest } from '@/services/api'
+import { searchStructureResults } from '@/services/structureSearch'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import StructureSearch from '@/components/common/StructureSearch.vue'
 
@@ -68,7 +68,7 @@ function formatLabelForDetection(format: FormatType): string {
 const STRUCTURE_SEARCH_MIN_LENGTH = 3
 
 async function searchStructures(query: string): Promise<StructureSearchResult[]> {
-  return (await apiRequest<{ results: StructureSearchResult[] }>(`/shopping-list/search-structures?q=${encodeURIComponent(query)}`)).results
+  return searchStructureResults(query)
 }
 
 function selectStructure(structure: StructureSearchResult): void {

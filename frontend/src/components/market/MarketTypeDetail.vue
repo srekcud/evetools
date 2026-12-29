@@ -318,6 +318,16 @@ const price30dAgo = computed(() => {
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-sm font-medium text-slate-300">{{ t('market.detail.priceHistory') }}</h3>
       </div>
+      <p
+        v-if="marketStore.historyRefreshFailed"
+        role="status"
+        data-testid="history-refresh-failed"
+        class="mb-3 text-xs text-amber-300"
+      >
+        {{ marketStore.historyLatestDate !== null
+          ? t('market.detail.historyRefreshFailedStale', { date: marketStore.historyLatestDate })
+          : t('market.detail.historyRefreshFailedEmpty') }}
+      </p>
       <MarketHistoryChart
         :data="marketStore.history"
         :selected-period="selectedPeriod"

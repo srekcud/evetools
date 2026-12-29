@@ -6,6 +6,7 @@ import { VOLUME_UNIT } from '@/composables/useFormatters'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import StructureSearch from '@/components/common/StructureSearch.vue'
 import { apiRequest } from '@/services/api'
+import { searchStructureResults } from '@/services/structureSearch'
 import type { SelectedStructure } from '@/composables/useMiningValuationSettings'
 
 interface StructureSearchResult {
@@ -33,7 +34,7 @@ const isSyncingStructure = ref(false)
 const hasSyncFailed = ref(false)
 
 async function searchStructures(query: string): Promise<StructureSearchResult[]> {
-  return (await apiRequest<{ results: StructureSearchResult[] }>(`/shopping-list/search-structures?q=${encodeURIComponent(query)}`)).results
+  return searchStructureResults(query)
 }
 
 function selectStructure(structure: StructureSearchResult) {
