@@ -1,6 +1,6 @@
 # ADR-0007 — Rester sur Symfony 7.4 LTS, cible suivante 8.4 LTS
 
-- **Statut** : Acceptée
+- **Statut** : Remplacée par [ADR-0010](0010-symfony-derniere-stable.md)
 - **Date** : 2026-10-06
 
 ## Contexte

@@ -10,7 +10,7 @@ Application web d'utilitaires pour EVE Online :
 
 ## Stack Technique
 
-- **Backend**: Symfony 7.4 LTS + API Platform 4.2
+- **Backend**: Symfony 8.2 + API Platform 4.2
 - **Frontend**: Vue.js 3.5 + Vite + Tailwind CSS 4
 - **Runtime**: FrankenPHP 8.5 Alpine
 - **Database**: PostgreSQL 16
@@ -238,7 +238,7 @@ Les assets ne sont pas planifiés : sync à la demande (refresh, ou admin via `T
 
 ### Upgrades infrastructure
 - PostgreSQL 18 (Q3 2026)
-- Symfony 8.4 LTS (fin 2027) — rester sur 7.4 LTS d'ici là (ADR-0007)
+- Symfony : suivre la dernière version stable (ADR-0010)
 
 ---
 
