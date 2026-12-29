@@ -35,9 +35,13 @@ final class PurgeInactiveAccountsCommandTest extends TestCase
         $exitCode = $tester->execute(['--dry-run' => true]);
 
         self::assertSame(Command::SUCCESS, $exitCode);
-        self::assertStringContainsString(self::USER_ID, $tester->getDisplay());
-        self::assertStringContainsString('2026-03-01 10:30', $tester->getDisplay());
-        self::assertStringContainsString('Dry run: 1 account(s) and 7 corporation row(s) would be deleted.', $tester->getDisplay());
+        $display = $tester->getDisplay();
+        self::assertMatchesRegularExpression('/User\s+Last activity\s+Characters/', $display);
+        self::assertMatchesRegularExpression('/' . self::USER_ID . '\s+2026-03-01 10:30\s+2/', $display);
+        self::assertMatchesRegularExpression('/Entity\s+Rows/', $display);
+        self::assertMatchesRegularExpression('/' . preg_quote('App\\Entity\\CachedAsset', '/') . '\\s+7/', $display);
+        self::assertStringContainsString('Dry run: 1 account(s) and 7 corporation row(s) would be deleted.', $display);
+        self::assertStringNotContainsString('account(s) deleted,', $display);
     }
 
     public function testARealRunReportsTheCountsAndSucceedsWhenNoDeletionFailed(): void
