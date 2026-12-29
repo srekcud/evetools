@@ -20,6 +20,8 @@ use App\Industry\Application\BomLineKey;
 use App\Industry\Application\BomReconciliation;
 use App\Industry\Application\Decryptors;
 use App\Industry\Application\ExistingBomLine;
+use App\Industry\Application\InventionCatalog;
+use App\Industry\Application\InventionRecipe;
 use App\Industry\Application\OwnedBlueprintUse;
 use App\Industry\Application\PlannedBomLine;
 use App\Industry\Application\PlannedProduction;
@@ -35,13 +37,13 @@ use App\Industry\Domain\Job;
 use App\Industry\Domain\MaterialEfficiency;
 use App\Industry\Domain\Plan;
 use App\Industry\Domain\ProductionPlanner;
+use App\Industry\Domain\RecipeMaterial;
 use App\Industry\Domain\Runs;
 use App\Industry\Domain\TimeEfficiency;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\IndustryActivityRepository;
 use App\Service\Industry\Blueprint\OriginalBlueprintFinder;
-use App\Service\Industry\InventionService;
 use App\Service\JitaMarketService;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -59,7 +61,7 @@ class ProjectBomBuilder
         private readonly ProjectProductionPlanning $projectPlanning,
         private readonly JitaMarketService $jitaMarketService,
         private readonly EntityManagerInterface $entityManager,
-        private readonly InventionService $inventionService,
+        private readonly InventionCatalog $inventionCatalog,
         private readonly IndustryActivityProductRepository $activityProductRepository,
         private readonly IndustryActivityRepository $activityRepository,
         private readonly IndustryProjectContributionRepository $contributionRepository,
@@ -598,7 +600,7 @@ class ProjectBomBuilder
         $inventionsByProduct = [];
         $inventionTypeIds = [];
         foreach (array_keys($firstManufacturingJobByProduct) as $productTypeId) {
-            $invention = $this->inventionService->getInventionData($productTypeId, $sourceTypeIdByProductTypeId[$productTypeId] ?? null);
+            $invention = $this->inventionCatalog->inventionOf($productTypeId, $sourceTypeIdByProductTypeId[$productTypeId] ?? null);
             if ($invention === null) {
                 continue;
             }
@@ -612,19 +614,21 @@ class ProjectBomBuilder
                 self::dropCopyLinesOf($jobAggregation, $productTypeId);
                 continue;
             }
-            if ($invention['probability'] === null || $invention['probability'] <= 0 || $invention['baseRuns'] <= 0) {
-                throw new InventionProbabilityMissingException($productTypeId, $invention['t1BlueprintTypeId']);
+            if ($invention->baseProbability === null || $invention->baseProbability <= 0) {
+                throw new InventionProbabilityMissingException($productTypeId, $invention->t1BlueprintTypeId);
             }
-            $t1ProductTypeId = $this->t1ProductTypeIdOf($invention['t1BlueprintTypeId']);
+            $t1ProductTypeId = $invention->t1ProductTypeId;
             $decryptor = $this->decryptorChosenFor($productTypeId, $decryptorTypeIdByProductTypeId);
             $skills = $this->inventorSkills->planningOf($inventor, $productTypeId, $sourceTypeIdByProductTypeId[$productTypeId] ?? null)->skills;
-            $inventionsByProduct[$productTypeId] = ['recipe' => $invention, 'baseProbability' => $invention['probability'], 't1ProductTypeId' => $t1ProductTypeId, 'runsToInvent' => $runsToInvent, 'decryptor' => $decryptor, 'skills' => $skills];
-            $inventionTypeIds[] = $t1ProductTypeId ?? $invention['t1BlueprintTypeId'];
+            $inventionsByProduct[$productTypeId] = ['recipe' => $invention, 'baseProbability' => $invention->baseProbability, 't1ProductTypeId' => $t1ProductTypeId, 'runsToInvent' => $runsToInvent, 'decryptor' => $decryptor, 'skills' => $skills];
+            $inventionTypeIds[] = $t1ProductTypeId ?? $invention->t1BlueprintTypeId;
             if (null !== $decryptor) {
                 $inventionTypeIds[] = $decryptor->typeId;
             }
-            foreach ($invention['materials'] as $datacore) {
-                $inventionTypeIds[] = $datacore['typeId'];
+            foreach ($invention->datacores as $datacore) {
+                if (!self::isRelicEntry($invention, $datacore)) {
+                    $inventionTypeIds[] = $datacore->typeId;
+                }
             }
         }
 
@@ -637,7 +641,7 @@ class ProjectBomBuilder
         $t1Copies = [];
         foreach ($inventionsByProduct as $productTypeId => ['recipe' => $invention, 'baseProbability' => $baseProbability, 't1ProductTypeId' => $t1ProductTypeId, 'runsToInvent' => $runsToInvent, 'decryptor' => $decryptor, 'skills' => $skills]) {
             $firstManufacturingJob = $firstManufacturingJobByProduct[$productTypeId];
-            $attempts = InventionAttempts::needed(new Runs($runsToInvent), $invention['baseRuns'], $baseProbability, $decryptor, $skills);
+            $attempts = InventionAttempts::needed(new Runs($runsToInvent), $invention->baseRuns->value, $baseProbability, $decryptor, $skills);
 
             self::dropCopyLinesOf($jobAggregation, $productTypeId);
             $jobAggregation[$productTypeId . ':invention'] = [
@@ -660,18 +664,15 @@ class ProjectBomBuilder
                 } else {
                     $t1Copies[$t1ProductTypeId] = [
                         'attempts' => $attempts,
-                        't1BlueprintTypeId' => $invention['t1BlueprintTypeId'],
+                        't1BlueprintTypeId' => $invention->t1BlueprintTypeId,
                         'parentTypeId' => $firstManufacturingJob['parentTypeId'],
                     ];
                 }
             }
 
             $consumed = [];
-            if (null === $t1ProductTypeId) {
-                $consumed[] = ['typeId' => $invention['t1BlueprintTypeId'], 'quantity' => $attempts];
-            }
-            foreach ($invention['materials'] as $datacore) {
-                $consumed[] = ['typeId' => $datacore['typeId'], 'quantity' => $datacore['quantity'] * $attempts];
+            foreach (self::relicFirst($invention) as $datacore) {
+                $consumed[] = ['typeId' => $datacore->typeId, 'quantity' => $datacore->baseQuantityPerRun->value * $attempts];
             }
             if (null !== $decryptor) {
                 $consumed[] = ['typeId' => $decryptor->typeId, 'quantity' => $attempts];
@@ -741,12 +742,19 @@ class ProjectBomBuilder
         return $typeNames;
     }
 
-    private function t1ProductTypeIdOf(int $t1BlueprintTypeId): ?int
+    private static function isRelicEntry(InventionRecipe $invention, RecipeMaterial $datacore): bool
     {
-        $manufacturing = IndustryActivityType::Manufacturing->value;
-        $products = $this->activityProductRepository->findProductsForBlueprints([$t1BlueprintTypeId], [$manufacturing]);
-        $product = $products[$t1BlueprintTypeId . '-' . $manufacturing] ?? null;
+        return null === $invention->t1ProductTypeId && $datacore->typeId === $invention->t1BlueprintTypeId;
+    }
 
-        return $product?->getProductTypeId();
+    /**
+     * @return list<RecipeMaterial>
+     */
+    private static function relicFirst(InventionRecipe $invention): array
+    {
+        $relics = array_values(array_filter($invention->datacores, static fn (RecipeMaterial $datacore): bool => self::isRelicEntry($invention, $datacore)));
+        $others = array_values(array_filter($invention->datacores, static fn (RecipeMaterial $datacore): bool => !self::isRelicEntry($invention, $datacore)));
+
+        return [...$relics, ...$others];
     }
 }

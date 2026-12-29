@@ -6,12 +6,12 @@ namespace App\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
-use App\Service\Industry\InventionService;
+use App\Industry\Application\InventionCatalog;
 
 class InventedProductsReader
 {
     public function __construct(
-        private readonly InventionService $inventionService,
+        private readonly InventionCatalog $inventionCatalog,
     ) {
     }
 
@@ -35,6 +35,6 @@ class InventedProductsReader
             }
         }
 
-        return array_filter($products, fn (int $typeId): bool => null !== $this->inventionService->getInventionData($typeId), ARRAY_FILTER_USE_KEY);
+        return array_filter($products, fn (int $typeId): bool => null !== $this->inventionCatalog->inventionOf($typeId), ARRAY_FILTER_USE_KEY);
     }
 }

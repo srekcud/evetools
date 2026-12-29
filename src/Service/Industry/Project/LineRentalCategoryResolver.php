@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Service\Industry\Project;
 
+use App\Industry\Application\InventedProducts;
 use App\Industry\Domain\LineRentalCategory;
 use App\Repository\IndustryRigCategoryRepository;
 use App\Repository\Sde\InvTypeRepository;
-use App\Service\Industry\InventionService;
 
 class LineRentalCategoryResolver
 {
@@ -20,7 +20,7 @@ class LineRentalCategoryResolver
     public function __construct(
         private readonly InvTypeRepository $invTypeRepository,
         private readonly IndustryRigCategoryRepository $rigCategoryRepository,
-        private readonly InventionService $inventionService,
+        private readonly InventedProducts $inventedProducts,
     ) {
     }
 
@@ -39,7 +39,7 @@ class LineRentalCategoryResolver
         }
 
         if ($categoryId === self::MODULE_CATEGORY_ID) {
-            return $this->inventionService->isT2($productTypeId) ? LineRentalCategory::ModuleT2 : LineRentalCategory::ModuleT1;
+            return $this->inventedProducts->contains($productTypeId) ? LineRentalCategory::ModuleT2 : LineRentalCategory::ModuleT1;
         }
 
         if ($groupId === self::CONSTRUCTION_COMPONENTS_GROUP_ID || $groupId === self::CAPITAL_CONSTRUCTION_COMPONENTS_GROUP_ID) {
@@ -51,7 +51,7 @@ class LineRentalCategoryResolver
 
     private function shipCategory(int $productTypeId, int $groupId): LineRentalCategory
     {
-        $isT2 = $this->inventionService->isT2($productTypeId);
+        $isT2 = $this->inventedProducts->contains($productTypeId);
         $rigCategoryByGroupId = $this->rigCategoryRepository->buildGroupCategoryMap();
         $isCapital = array_key_exists($groupId, $rigCategoryByGroupId)
             && $rigCategoryByGroupId[$groupId] === self::CAPITAL_SHIP_RIG_CATEGORY;

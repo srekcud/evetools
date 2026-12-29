@@ -15,11 +15,11 @@ final readonly class SdeInventedProducts implements InventedProducts
 
     public function among(array $productTypeIds): array
     {
-        return [];
+        return $this->activityProductRepository->findT2ProductTypeIds($productTypeIds);
     }
 
     public function contains(int $productTypeId): bool
     {
-        return false;
+        return isset($this->activityProductRepository->findT2ProductTypeIds([$productTypeId])[$productTypeId]);
     }
 }

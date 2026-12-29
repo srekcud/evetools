@@ -7,16 +7,14 @@ namespace App\Service\Industry\Project;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\User;
-use App\Enum\IndustryActivityType;
 use App\Industry\Application\Decryptors;
 use App\Industry\Application\FavoriteSystems;
+use App\Industry\Application\InventionCatalog;
 use App\Industry\Application\OwnedBlueprintUse;
 use App\Industry\Application\PlannedProduction;
 use App\Industry\Application\ProductionStructure;
 use App\Industry\Domain\InventionOutcome;
-use App\Industry\Domain\Runs;
 use App\Repository\Sde\IndustryActivityProductRepository;
-use App\Service\Industry\InventionService;
 use App\Service\Industry\PriceSource;
 use App\Service\JitaMarketService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -28,9 +26,9 @@ class IndustryProjectService
     public function __construct(
         private readonly ProjectProductionPlanning $projectPlanning,
         private readonly ProjectBomBuilder $bomBuilder,
-        private readonly InventionService $inventionService,
+        private readonly InventionCatalog $inventionCatalog,
         private readonly Decryptors $decryptors,
-        private readonly IndustryActivityProductRepository $activityProductRepository,
+        IndustryActivityProductRepository $activityProductRepository,
         private readonly EntityManagerInterface $entityManager,
     ) {
     }
@@ -146,11 +144,11 @@ class IndustryProjectService
             throw new \InvalidArgumentException(\sprintf('%s has no invention to decrypt: the invention is excluded.', $item->getTypeName()));
         }
 
-        $invention = $this->inventionService->getInventionData($item->getTypeId(), $item->getInventionSourceTypeId())
+        $invention = $this->inventionCatalog->inventionOf($item->getTypeId(), $item->getInventionSourceTypeId())
             ?? throw new \InvalidArgumentException(\sprintf('%s has no invention: it has no decryptor.', $item->getTypeName()));
         $decryptor = $this->decryptors->ofType($decryptorTypeId)
             ?? throw new \InvalidArgumentException(\sprintf('Type %d is not a decryptor.', $decryptorTypeId));
-        $outcome = InventionOutcome::of(new Runs($invention['baseRuns']), $decryptor);
+        $outcome = InventionOutcome::of($invention->baseRuns, $decryptor);
 
         $item->setInventionDecryptorTypeId($decryptorTypeId);
         $item->setMeLevel($outcome->materialEfficiency->value);
@@ -159,20 +157,11 @@ class IndustryProjectService
 
     private function assertIsARelicOf(int $productTypeId, int $relicTypeId): void
     {
-        $invention = $this->inventionService->getInventionData($productTypeId, $relicTypeId)
+        $invention = $this->inventionCatalog->inventionOf($productTypeId, $relicTypeId)
             ?? throw new \InvalidArgumentException(\sprintf('Type %d is not invented from a relic.', $productTypeId));
 
-        if (null !== $this->t1ProductTypeIdOf($invention['t1BlueprintTypeId'])) {
+        if (null !== $invention->t1ProductTypeId) {
             throw new \InvalidArgumentException(\sprintf('Type %d is not a relic of product %d.', $relicTypeId, $productTypeId));
         }
-    }
-
-    private function t1ProductTypeIdOf(int $t1BlueprintTypeId): ?int
-    {
-        $manufacturing = IndustryActivityType::Manufacturing->value;
-        $products = $this->activityProductRepository->findProductsForBlueprints([$t1BlueprintTypeId], [$manufacturing]);
-        $product = $products[$t1BlueprintTypeId . '-' . $manufacturing] ?? null;
-
-        return $product?->getProductTypeId();
     }
 }
