@@ -171,7 +171,7 @@ final class ProjectCockpitProviderTest extends TestCase
         $this->createSabreBatch();
         $this->stockSabreBatch();
         $this->security->method('getUser')->willReturn($this->userWithProfile(self::ACCEPTED_MEMBER));
-        $this->priceAlertReader->method('of')->with($this->sabreBatch)->willReturn(new ProjectPriceAlert(self::SABRE_TYPE_ID, 'Sabre', 4, 690_000.0, 760_000.0));
+        $this->priceAlertReader->method('of')->willReturnMap([[$this->sabreBatch, new ProjectPriceAlert(self::SABRE_TYPE_ID, 'Sabre', 4, 690_000.0, 760_000.0)]]);
 
         $cockpit = $this->provider()->provide(new Get(), ['projectId' => $this->sabreBatch->getId()->toRfc4122()]);
 
@@ -188,7 +188,7 @@ final class ProjectCockpitProviderTest extends TestCase
         $viewer = $this->userWithProfile(self::ACCEPTED_MEMBER);
         $this->security->method('getUser')->willReturn($viewer);
         $order = new ProjectSellOrder(11, 'Aria Solberg', self::SABRE_TYPE_ID, 'Sabre', 4, 60_003_760, 'Jita IV - Moon 4', 760_000.0, 690_000.0, 3, OrderPositionState::Undercut, null, new \DateTimeImmutable('2026-11-10 12:10:00'), 689_900.0);
-        $this->sellOrdersReader->method('undercutOrdersOf')->with($this->sabreBatch, $viewer)->willReturn([$order]);
+        $this->sellOrdersReader->method('undercutOrdersOf')->willReturnMap([[$this->sabreBatch, $viewer, [$order]]]);
 
         $cockpit = $this->provider()->provide(new Get(), ['projectId' => $this->sabreBatch->getId()->toRfc4122()]);
 

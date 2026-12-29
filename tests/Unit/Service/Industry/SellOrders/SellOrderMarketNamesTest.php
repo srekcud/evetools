@@ -31,7 +31,7 @@ final class SellOrderMarketNamesTest extends TestCase
         $structure = $this->createStub(CachedStructure::class);
         $structure->method('getName')->willReturn('Perimeter - Capital Trade Hub');
         $repository = $this->createStub(CachedStructureRepository::class);
-        $repository->method('findByStructureId')->with(self::STRUCTURE_ID)->willReturn($structure);
+        $repository->method('findByStructureId')->willReturnMap([[self::STRUCTURE_ID, $structure]]);
 
         self::assertSame('Perimeter - Capital Trade Hub', (new SellOrderMarketNames($repository))->of(self::STRUCTURE_ID));
     }
