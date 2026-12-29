@@ -13,6 +13,7 @@ use App\Repository\CachedCharacterBuyOrderRepository;
 use App\Repository\PlanetaryColonyRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Stock\PersonalStockReader;
 use App\Service\Planetary\PlanetaryInputNeedsCalculator;
 use App\Service\Planetary\Stock\PlanetaryStockCalculator;
 use App\Service\Planetary\Stock\PlanetaryStockReader;
@@ -26,6 +27,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Uid\Uuid;
 
 #[CoversClass(PlanetaryStockProvider::class)]
+#[CoversClass(PersonalStockReader::class)]
 #[AllowMockObjectsWithoutExpectations]
 #[Group('issue-2009')]
 final class PlanetaryStockProviderAssetsReadStateTest extends TestCase
