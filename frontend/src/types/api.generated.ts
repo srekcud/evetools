@@ -10382,6 +10382,9 @@ export type components = {
         /** @description Market price history for an item */
         MarketHistory: {
             entries?: (string | null)[];
+            latestDate?: string | null;
+            /** @default false */
+            refreshFailed: boolean;
             /** @default jita */
             source: string;
             structureId?: number | null;
@@ -10391,6 +10394,9 @@ export type components = {
         /** @description Market price history for an item */
         "MarketHistory.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             entries?: (string | null)[];
+            latestDate?: string | null;
+            /** @default false */
+            refreshFailed: boolean;
             /** @default jita */
             source: string;
             structureId?: number | null;
@@ -13054,6 +13060,7 @@ export type components = {
             priceAlert?: (string | null)[] | null;
             projectId?: string;
             purchasesToDeliverCount?: number;
+            purchasesToDeliverUnknownCount?: number;
             status?: string;
             undercutOrders?: (string | null)[];
         };
@@ -13064,6 +13071,7 @@ export type components = {
             priceAlert?: (string | null)[] | null;
             projectId?: string;
             purchasesToDeliverCount?: number;
+            purchasesToDeliverUnknownCount?: number;
             status?: string;
             undercutOrders?: (string | null)[];
         };
@@ -14760,12 +14768,16 @@ export type components = {
             /** @default search */
             id: string;
             results?: (string | null)[];
+            /** @default false */
+            searchFailed: boolean;
         };
         /** @description Search for structures to use for shopping list */
         "ShoppingListStructureSearch.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default search */
             id: string;
             results?: (string | null)[];
+            /** @default false */
+            searchFailed: boolean;
         };
         /** @description Sync structure market data */
         ShoppingListSyncMarket: {

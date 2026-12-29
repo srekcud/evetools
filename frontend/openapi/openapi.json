@@ -52614,6 +52614,16 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "latestDate": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "refreshFailed": {
+                        "default": false,
+                        "type": "boolean"
                     }
                 }
             },
@@ -52652,6 +52662,16 @@
                                     "string",
                                     "null"
                                 ]
+                            },
+                            "latestDate": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "refreshFailed": {
+                                "default": false,
+                                "type": "boolean"
                             }
                         }
                     }
@@ -63214,6 +63234,9 @@
                     "purchasesToDeliverCount": {
                         "type": "integer"
                     },
+                    "purchasesToDeliverUnknownCount": {
+                        "type": "integer"
+                    },
                     "priceAlert": {
                         "type": [
                             "array",
@@ -63270,6 +63293,9 @@
                                 }
                             },
                             "purchasesToDeliverCount": {
+                                "type": "integer"
+                            },
+                            "purchasesToDeliverUnknownCount": {
                                 "type": "integer"
                             },
                             "priceAlert": {
@@ -70019,6 +70045,10 @@
                                 "null"
                             ]
                         }
+                    },
+                    "searchFailed": {
+                        "default": false,
+                        "type": "boolean"
                     }
                 }
             },
@@ -70042,6 +70072,10 @@
                                         "null"
                                     ]
                                 }
+                            },
+                            "searchFailed": {
+                                "default": false,
+                                "type": "boolean"
                             }
                         }
                     }
