@@ -12,6 +12,7 @@ use App\Repository\MiningSiteScanRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningSite\MiningSiteRequest;
+use App\State\Mapper\MiningSite\MiningSiteResourceMapper;
 
 /**
  * @implements ProviderInterface<MiningSiteScanResource>

@@ -8,7 +8,7 @@ use App\Entity\MarketPriceAlert;
 use App\Entity\User;
 use App\Enum\AlertDirection;
 use App\Enum\AlertPriceSource;
-use App\State\Provider\Market\MarketAlertResourceMapper;
+use App\State\Mapper\Market\MarketAlertResourceMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;

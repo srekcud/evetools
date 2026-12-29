@@ -16,7 +16,7 @@ use App\Enum\MiningOperationVisibility;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningPresenceResolver;
-use App\State\Provider\MiningOperation\MiningOperationResourceMapper;
+use App\State\Mapper\MiningOperation\MiningOperationResourceMapper;
 use App\State\Provider\MiningOperation\MiningPaymentCollectionProvider;
 use App\State\Provider\MiningOperation\MiningPaymentItemProvider;
 use App\Tests\Unit\Service\Mining\BuildsOreValueServiceOnSdeOres;

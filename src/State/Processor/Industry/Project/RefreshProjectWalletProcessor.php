@@ -10,9 +10,9 @@ use App\ApiResource\Industry\Project\ProjectWalletRefreshResource;
 use App\ApiResource\Input\EmptyInput;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Sync\ContributorWalletRefresher;
 use App\Service\UuidOrNotFound;
-use App\State\Provider\Industry\Project\ProjectAccessChecker;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

@@ -11,6 +11,7 @@ use App\Repository\MiningOperationRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationEnrolment;
 use App\Service\MiningOperation\MiningOperationRequest;
+use App\State\Mapper\MiningOperation\MiningOperationResourceMapper;
 
 /**
  * @implements ProviderInterface<MiningOperationInvitationResource>

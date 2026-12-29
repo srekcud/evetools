@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\State\Provider\MoonTax;
+namespace App\State\Mapper\MoonTax;
 
 use App\ApiResource\MoonTax\MoonTaxCorporationResource;
 use App\ApiResource\MoonTax\MoonTaxMineResource;

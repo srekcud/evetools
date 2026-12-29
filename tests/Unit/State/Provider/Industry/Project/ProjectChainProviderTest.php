@@ -60,7 +60,7 @@ use App\Service\Industry\Project\ProjectChainNode;
 use App\Service\Industry\Project\ProjectJobLocationResolver;
 use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
 use App\Service\Memory\ReadScopeMemory;
-use App\State\Provider\Industry\Project\ProjectAccessChecker;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectChainProvider;
 use App\Tests\Unit\Industry\Application\Double\InMemoryCharacterSkillLevels;
 use App\Tests\Unit\Industry\Application\Double\InMemoryResearchBaseTimes;

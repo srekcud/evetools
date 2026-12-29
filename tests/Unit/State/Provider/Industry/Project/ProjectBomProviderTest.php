@@ -49,7 +49,7 @@ use App\Service\Industry\Project\StockNettedLines;
 use App\Service\Industry\Project\StartedJobConsumption;
 use App\Service\Industry\Project\StartedJobConsumptionReader;
 use App\Service\Industry\Project\ProjectJobLocationResolver;
-use App\State\Provider\Industry\Project\ProjectAccessChecker;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Tests\Unit\Industry\Application\Double\InMemoryDecryptors;
 use App\Tests\Unit\Service\Industry\Project\BuildsStockNettingPlans;
 use App\Tests\Unit\Service\Industry\Project\Double\NoStockNetting;

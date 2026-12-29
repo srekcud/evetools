@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\State\Provider\Assets;
+namespace App\State\Mapper\Assets;
 
 use App\ApiResource\Assets\PinnedContainerResource;
 use App\Service\Assets\PinnedContainerEntry;

@@ -12,7 +12,7 @@ use App\Entity\User;
 use App\Repository\CachedWalletJournalEntryRepository;
 use App\Repository\IndustryProjectSaleRepository;
 use App\Service\Account\AuthenticatedUser;
-use App\State\Provider\Industry\Project\ProjectAccessChecker;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectSaleCollectionProvider;
 use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\Attributes\CoversClass;

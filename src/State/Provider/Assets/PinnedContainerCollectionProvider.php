@@ -9,6 +9,7 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Assets\PinnedContainerResource;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Assets\PinnedContainerCatalog;
+use App\State\Mapper\Assets\PinnedContainerResourceMapper;
 
 /**
  * @implements ProviderInterface<PinnedContainerResource>

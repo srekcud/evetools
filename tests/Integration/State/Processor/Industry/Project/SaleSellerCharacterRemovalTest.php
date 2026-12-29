@@ -22,7 +22,7 @@ use App\Repository\IndustryProjectSaleRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ProjectDistributionService;
 use App\State\Processor\Me\DeleteCharacterProcessor;
-use App\State\Provider\Industry\Project\ProjectAccessChecker;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectSaleCollectionProvider;
 use App\Tests\Integration\IntegrationTestCase;
 use PHPUnit\Framework\Attributes\Group;

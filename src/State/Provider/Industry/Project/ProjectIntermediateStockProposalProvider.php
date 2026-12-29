@@ -12,6 +12,7 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\IntermediateStockProposalLine;
 use App\Service\Industry\Project\IntermediateStockProposer;
 use App\Service\Industry\Project\IntermediateStockStationQuantity;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\UuidOrNotFound;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

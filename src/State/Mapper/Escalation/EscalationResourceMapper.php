@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\State\Provider\Escalation;
+namespace App\State\Mapper\Escalation;
 
 use App\ApiResource\Escalation\EscalationResource;
 use App\Entity\Escalation;

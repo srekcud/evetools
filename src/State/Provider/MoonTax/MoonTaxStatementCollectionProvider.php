@@ -13,6 +13,7 @@ use App\Service\MoonTax\MoonTaxAllianceResolver;
 use App\Service\MoonTax\MoonTaxManagerAccess;
 use App\Service\MoonTax\MoonTaxStatementReader;
 use App\Service\MoonTax\MoonTaxStatementView;
+use App\State\Mapper\MoonTax\MoonTaxResourceMapper;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 /**

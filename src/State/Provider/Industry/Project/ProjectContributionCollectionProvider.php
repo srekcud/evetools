@@ -11,7 +11,9 @@ use App\Entity\IndustryProjectContribution;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\UuidOrNotFound;
+use App\State\Mapper\Industry\Project\ProjectResourceMapper;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**

@@ -14,7 +14,7 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\MiningOperation\MiningOperationAccess;
 use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\MiningSite\MiningSiteSolarSystemGuard;
-use App\State\Provider\MiningSite\MiningSiteResourceMapper;
+use App\State\Mapper\MiningSite\MiningSiteResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\ClockInterface;
 

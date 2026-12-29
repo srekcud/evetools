@@ -9,8 +9,10 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\Project\ProjectT2BlueprintCopyProposalResource;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Industry\Project\T2BlueprintCopyProposer;
 use App\Service\UuidOrNotFound;
+use App\State\Mapper\Industry\Project\ProjectT2BlueprintCopyProposalResourceMapper;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**

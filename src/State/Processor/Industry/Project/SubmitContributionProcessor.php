@@ -23,7 +23,7 @@ use App\Service\Industry\Project\UnclaimedStockGuard;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Sync\ContributorWalletRefresher;
 use App\Service\UuidOrNotFound;
-use App\State\Provider\Industry\Project\ProjectResourceMapper;
+use App\State\Mapper\Industry\Project\ProjectResourceMapper;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

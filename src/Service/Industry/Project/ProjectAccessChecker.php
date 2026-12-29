@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\State\Provider\Industry\Project;
+namespace App\Service\Industry\Project;
 
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;

@@ -18,7 +18,7 @@ use App\Service\MiningOperation\PersistedUuid;
 use App\Service\MiningSite\MiningSiteRequest;
 use App\Service\MiningSite\MiningSiteScanRecorder;
 use App\Service\MiningSite\ScanLine;
-use App\State\Provider\MiningSite\MiningSiteResourceMapper;
+use App\State\Mapper\MiningSite\MiningSiteResourceMapper;
 
 /**
  * @implements ProcessorInterface<RecordMiningSiteScanInput, MiningSiteScanResource>

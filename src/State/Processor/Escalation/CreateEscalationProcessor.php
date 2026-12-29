@@ -12,7 +12,7 @@ use App\Entity\Escalation;
 use App\Enum\EscalationVisibility;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
-use App\State\Provider\Escalation\EscalationResourceMapper;
+use App\State\Mapper\Escalation\EscalationResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 

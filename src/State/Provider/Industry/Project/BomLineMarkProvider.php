@@ -11,6 +11,7 @@ use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\LineMarkAccess;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\UuidOrNotFound;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

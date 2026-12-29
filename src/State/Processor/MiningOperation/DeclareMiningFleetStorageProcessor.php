@@ -19,7 +19,7 @@ use App\Service\MiningOperation\MiningOperationAudience;
 use App\Service\MiningOperation\MiningOperationRequest;
 use App\Service\MiningOperation\PersistedUuid;
 use App\Service\TypeNameResolver;
-use App\State\Provider\MiningOperation\MiningOperationResourceMapper;
+use App\State\Mapper\MiningOperation\MiningOperationResourceMapper;
 
 /**
  * @implements ProcessorInterface<DeclareMiningFleetStorageInput, MiningFleetStorageResource>

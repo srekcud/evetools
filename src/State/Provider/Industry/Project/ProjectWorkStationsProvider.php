@@ -14,6 +14,7 @@ use App\Repository\Sde\MapSolarSystemRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\OwnerStructureLabels;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Industry\Project\ProjectWorkStations;
 use App\Service\Industry\Project\WorkStationPresenter;
 use App\Service\Memory\ReadScopeMemory;

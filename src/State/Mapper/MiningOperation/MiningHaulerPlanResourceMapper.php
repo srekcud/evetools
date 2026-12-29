@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\State\Provider\MiningOperation;
+namespace App\State\Mapper\MiningOperation;
 
 use App\ApiResource\MiningOperation\MiningHaulerPlanResource;
 use App\Service\MiningOperation\MiningHaulerPlanReport;

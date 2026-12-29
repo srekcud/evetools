@@ -76,7 +76,7 @@ use App\Service\Mercure\MercurePublisherService;
 use App\Service\Notification\NotificationDispatcher;
 use App\Service\Memory\ReadScopeMemory;
 use App\State\Provider\Assets\CorpAssetVisibilityProvider;
-use App\State\Provider\Industry\Project\ProjectAccessChecker;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectSaleCollectionProvider;
 use App\Tests\Integration\IntegrationTestCase;
 use Doctrine\DBAL\ArrayParameterType;

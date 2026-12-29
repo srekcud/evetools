@@ -32,6 +32,7 @@ use App\Service\Industry\Project\ProjectJobLocationResolver;
 use App\Service\Industry\Project\PilotName;
 use App\Service\UuidOrNotFound;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use App\Service\Industry\Project\ProjectAccessChecker;
 
 /**
  * @implements ProviderInterface<ProjectBomLineResource>

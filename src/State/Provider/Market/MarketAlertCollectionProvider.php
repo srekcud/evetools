@@ -11,6 +11,7 @@ use App\Entity\MarketPriceAlert;
 use App\Repository\MarketPriceAlertRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\MarketAlertPriceResolver;
+use App\State\Mapper\Market\MarketAlertResourceMapper;
 
 /**
  * @implements ProviderInterface<MarketAlertResource>

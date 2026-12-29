@@ -43,7 +43,7 @@ use App\Service\Industry\SellOrders\ProjectSellOrder;
 use App\Service\Industry\SellOrders\ProjectSellOrdersReader;
 use App\Enum\OrderPositionState;
 use App\Service\Memory\ReadScopeMemory;
-use App\State\Provider\Industry\Project\ProjectAccessChecker;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use App\State\Provider\Industry\Project\ProjectCockpitInputFactory;
 use App\State\Provider\Industry\Project\ProjectCockpitProvider;
 use PHPUnit\Framework\Attributes\CoversClass;

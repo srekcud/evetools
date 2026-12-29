@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\State\Provider\Industry;
 
 use App\Entity\IndustryStructureConfig;
-use App\State\Provider\Industry\IndustryResourceMapper;
+use App\State\Mapper\Industry\IndustryResourceMapper;
 use App\Tests\Unit\Support\StubsSdeStructureBonuses;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;

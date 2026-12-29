@@ -10,6 +10,7 @@ use App\ApiResource\Assets\PinnedContainerResource;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Assets\PinnedContainerCatalog;
 use App\Service\Assets\PinnedContainerEntry;
+use App\State\Mapper\Assets\PinnedContainerResourceMapper;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**

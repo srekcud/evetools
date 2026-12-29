@@ -17,6 +17,7 @@ use App\Service\Industry\Project\UnmatchedSale;
 use App\Service\Industry\Project\UnsoldProduct;
 use App\Service\UuidOrNotFound;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use App\Service\Industry\Project\ProjectAccessChecker;
 
 /**
  * @implements ProviderInterface<ProjectDistributionResource>

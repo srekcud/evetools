@@ -30,6 +30,7 @@ use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
 use App\Service\UuidOrNotFound;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
+use App\Service\Industry\Project\ProjectAccessChecker;
 
 /**
  * @implements ProviderInterface<ProjectMaterialSourcingResource>

@@ -11,6 +11,7 @@ use App\Entity\IndustryProjectParticipant;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\State\Mapper\Industry\Project\ProjectResourceMapper;
 
 /**
  * @implements ProviderInterface<IndustryProjectResource>

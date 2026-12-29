@@ -14,7 +14,7 @@ use App\Entity\IndustryProjectTemplate;
 use App\Repository\IndustryProjectRepository;
 use App\Repository\IndustryProjectTemplateRepository;
 use App\Service\Account\AuthenticatedUser;
-use App\State\Provider\Industry\Project\ProjectAccessChecker;
+use App\Service\Industry\Project\ProjectAccessChecker;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;

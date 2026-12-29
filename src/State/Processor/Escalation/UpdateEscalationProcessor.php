@@ -15,7 +15,7 @@ use App\Repository\EscalationRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Pve\EscalationIncomeSynchronizer;
-use App\State\Provider\Escalation\EscalationResourceMapper;
+use App\State\Mapper\Escalation\EscalationResourceMapper;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
