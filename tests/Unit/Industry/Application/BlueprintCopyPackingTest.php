@@ -58,4 +58,14 @@ final class BlueprintCopyPackingTest extends TestCase
             ['runs' => 6, 'firstIndex' => 2],
         ], $copies);
     }
+
+    public function testJobFittingSeveralCopiesJoinsTheFirstOne(): void
+    {
+        $copies = (new BlueprintCopyPacking())->pack([6, 6, 4], 10);
+
+        self::assertSame([
+            ['runs' => 10, 'firstIndex' => 0],
+            ['runs' => 6, 'firstIndex' => 1],
+        ], $copies);
+    }
 }
