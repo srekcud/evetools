@@ -9,6 +9,10 @@ import {
 } from '@/services/keptEndpoints'
 import type { FactoryProjectStockLine, FactoryStation, PersonalStockContainer } from './types'
 
+function hasRows(rows: unknown[]): boolean {
+  return rows.length > 0
+}
+
 function messageOf(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback
 }
@@ -53,9 +57,9 @@ export const useFactoryStore = defineStore('industry-factory', () => {
   )
 
   function showKeptFactory(): void {
-    if (stations.value === null) keptStations.showKept(INDUSTRY_FACTORY_STATIONS_ENDPOINT)
-    if (projectStock.value === null) keptProjectStock.showKept(INDUSTRY_FACTORY_PROJECT_STOCK_ENDPOINT)
-    if (personalContainers.value === null) keptPersonalContainers.showKept(INDUSTRY_PERSONAL_STOCK_CONTAINERS_ENDPOINT)
+    if (stations.value === null) keptStations.showKept(INDUSTRY_FACTORY_STATIONS_ENDPOINT, hasRows)
+    if (projectStock.value === null) keptProjectStock.showKept(INDUSTRY_FACTORY_PROJECT_STOCK_ENDPOINT, hasRows)
+    if (personalContainers.value === null) keptPersonalContainers.showKept(INDUSTRY_PERSONAL_STOCK_CONTAINERS_ENDPOINT, hasRows)
   }
 
   function dropKeptFactory(): void {

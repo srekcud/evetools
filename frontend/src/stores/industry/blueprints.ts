@@ -22,7 +22,7 @@ export const useBlueprintsStore = defineStore('industry-blueprints', () => {
   )
 
   function showKeptLibrary(): void {
-    if (library.value === null) kept.showKept(INDUSTRY_BLUEPRINTS_ENDPOINT)
+    if (library.value === null) kept.showKept(INDUSTRY_BLUEPRINTS_ENDPOINT, answer => answer.blueprints.length > 0)
   }
 
   function dropKeptLibrary(): void {

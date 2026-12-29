@@ -5,9 +5,9 @@ import { forgetAnswer, recallAnswer, rememberAnswer } from '@/services/keptAnswe
 export function useKeptAnswer<T>(show: (answer: T) => void, erase: () => void) {
   const isShowingKept = ref(false)
 
-  function showKept(endpoint: string): boolean {
+  function showKept(endpoint: string, hasContent: (answer: T) => boolean = () => true): boolean {
     const kept = recallAnswer<T>(endpoint)
-    if (kept === undefined) return false
+    if (kept === undefined || !hasContent(kept)) return false
     show(kept)
     isShowingKept.value = true
     return true
