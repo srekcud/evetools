@@ -5,6 +5,7 @@ import FormField from '@/components/common/FormField.vue'
 import { VOLUME_UNIT } from '@/composables/useFormatters'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import StructureSearch from '@/components/common/StructureSearch.vue'
+import { readStructureSearchResults } from '@/services/structureSearch'
 import { useAuthStore } from '@/stores/auth'
 import type { SelectedStructure } from '@/composables/useMiningValuationSettings'
 
@@ -40,10 +41,7 @@ async function searchStructures(query: string): Promise<StructureSearchResult[]>
       'Accept': 'application/json',
     },
   })
-  if (!response.ok) {
-    throw new Error(`Structure search failed with status ${response.status}`)
-  }
-  return (await response.json() as { results: StructureSearchResult[] }).results
+  return readStructureSearchResults(response)
 }
 
 function selectStructure(structure: StructureSearchResult) {

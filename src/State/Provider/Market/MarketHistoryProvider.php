@@ -54,7 +54,7 @@ class MarketHistoryProvider implements ProviderInterface
 
     private function provideJitaHistory(MarketHistoryResource $resource, int $typeId, int $days): void
     {
-        $entries = $this->marketHistoryService->getHistory($typeId, $days);
+        $series = $this->marketHistoryService->getHistory($typeId, $days);
 
         $resource->entries = array_map(static function ($entry) {
             $item = new MarketHistoryEntryResource();
@@ -66,7 +66,10 @@ class MarketHistoryProvider implements ProviderInterface
             $item->volume = $entry->getVolume();
 
             return $item;
-        }, $entries);
+        }, $series->entries);
+
+        $resource->refreshFailed = $series->refreshFailed;
+        $resource->latestDate = $this->latestDate($resource->entries);
     }
 
     private function provideStructureHistory(MarketHistoryResource $resource, int $typeId, int $days): void
@@ -100,5 +103,19 @@ class MarketHistoryProvider implements ProviderInterface
 
             return $item;
         }, $snapshots);
+
+        $resource->latestDate = $this->latestDate($resource->entries);
+    }
+
+    /**
+     * @param MarketHistoryEntryResource[] $entries
+     */
+    private function latestDate(array $entries): ?string
+    {
+        if ($entries === []) {
+            return null;
+        }
+
+        return max(array_map(static fn (MarketHistoryEntryResource $entry): string => $entry->date, $entries));
     }
 }

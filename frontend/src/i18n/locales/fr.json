@@ -6551,6 +6551,8 @@
       "difference": "Différence",
       "structureNote": "Les données de structure peuvent être incomplètes",
       "priceHistory": "Historique des prix",
+      "historyRefreshFailedStale": "L'historique des prix n'a pas pu être rafraîchi depuis l'ESI. Dernier point affiché : {date}.",
+      "historyRefreshFailedEmpty": "L'historique des prix n'a pas pu être lu depuis l'ESI et rien n'est encore enregistré. Réessayez plus tard.",
       "structureHistoryAccumulating": "L'historique des prix de la structure est en cours de collecte. Le graphique complet apparaîtra dans quelques jours.",
       "sourceJita": "Jita (La Forge)",
       "sourceStructure": "Structure",

@@ -167,6 +167,8 @@ export const useMarketStore = defineStore('market', () => {
   const searchResults = ref<MarketSearchItem[]>([])
   const typeDetail = ref<MarketTypeDetail | null>(null)
   const history = ref<HistoryEntry[]>([])
+  const historyRefreshFailed = ref(false)
+  const historyLatestDate = ref<string | null>(null)
   const favorites = ref<MarketFavorite[]>([])
   const alerts = ref<MarketAlert[]>([])
   const searchQuery = ref('')
@@ -233,15 +235,19 @@ export const useMarketStore = defineStore('market', () => {
     error.value = null
 
     try {
-      const data = await apiRequest<{ entries: HistoryEntry[], source: string, structureId?: number, structureName?: string }>(
+      const data = await apiRequest<{ entries: HistoryEntry[], source: string, structureId?: number, structureName?: string, refreshFailed: boolean, latestDate: string | null }>(
         `/market/types/${typeId}/history?days=${days}&source=${source}`
       )
       history.value = data.entries ?? []
+      historyRefreshFailed.value = data.refreshFailed
+      historyLatestDate.value = data.latestDate
       historyDays.value = days
       historySource.value = source
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Failed to load price history'
       history.value = []
+      historyRefreshFailed.value = false
+      historyLatestDate.value = null
     }
   }
 
@@ -406,6 +412,8 @@ export const useMarketStore = defineStore('market', () => {
     typeDetail.value = null
     selectedTypeId.value = null
     history.value = []
+    historyRefreshFailed.value = false
+    historyLatestDate.value = null
   }
 
   return {
@@ -413,6 +421,8 @@ export const useMarketStore = defineStore('market', () => {
     searchResults,
     typeDetail,
     history,
+    historyRefreshFailed,
+    historyLatestDate,
     favorites,
     alerts,
     searchQuery,

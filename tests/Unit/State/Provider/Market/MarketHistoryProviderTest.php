@@ -11,6 +11,7 @@ use App\Entity\MarketPriceHistory;
 use App\Entity\StructureMarketSnapshot;
 use App\Entity\User;
 use App\Repository\StructureMarketSnapshotRepository;
+use App\Service\MarketHistorySeries;
 use App\Service\MarketHistoryService;
 use App\State\Provider\Market\MarketHistoryProvider;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -60,7 +61,7 @@ class MarketHistoryProviderTest extends TestCase
         $this->requestStack->push($request);
 
         $history = $this->createHistoryEntry(34, '2026-02-15', 5.5, 6.0, 5.0, 1000, 50000);
-        $this->marketHistoryService->method('getHistory')->willReturn([$history]);
+        $this->marketHistoryService->method('getHistory')->willReturn(new MarketHistorySeries([$history], false));
 
         $result = $this->provider->provide(new Get(), ['typeId' => 34]);
 
@@ -76,7 +77,7 @@ class MarketHistoryProviderTest extends TestCase
         $this->requestStack->push($request);
 
         $history = $this->createHistoryEntry(34, '2026-02-15', 5.5, 6.0, 5.0, 1000, 50000);
-        $this->marketHistoryService->method('getHistory')->willReturn([$history]);
+        $this->marketHistoryService->method('getHistory')->willReturn(new MarketHistorySeries([$history], false));
 
         $result = $this->provider->provide(new Get(), ['typeId' => 34]);
         $entry = $result->entries[0];
@@ -103,7 +104,7 @@ class MarketHistoryProviderTest extends TestCase
             $this->createHistoryEntry(34, '2026-02-14', 5.3, 5.8, 5.0, 900, 40000),
             $this->createHistoryEntry(34, '2026-02-15', 5.5, 6.0, 5.0, 1000, 50000),
         ];
-        $this->marketHistoryService->method('getHistory')->willReturn($entries);
+        $this->marketHistoryService->method('getHistory')->willReturn(new MarketHistorySeries($entries, false));
 
         $result = $this->provider->provide(new Get(), ['typeId' => 34]);
 
@@ -121,7 +122,7 @@ class MarketHistoryProviderTest extends TestCase
         $request = new Request(['days' => '30']);
         $this->requestStack->push($request);
 
-        $this->marketHistoryService->method('getHistory')->willReturn([]);
+        $this->marketHistoryService->method('getHistory')->willReturn(new MarketHistorySeries([], false));
 
         $result = $this->provider->provide(new Get(), ['typeId' => 34]);
 
@@ -140,7 +141,7 @@ class MarketHistoryProviderTest extends TestCase
 
         $this->marketHistoryService->method('getHistory')
             ->with(34, 30)
-            ->willReturn([]);
+            ->willReturn(new MarketHistorySeries([], false));
 
         $result = $this->provider->provide(new Get(), ['typeId' => 34]);
 
@@ -154,7 +155,7 @@ class MarketHistoryProviderTest extends TestCase
 
         $this->marketHistoryService->method('getHistory')
             ->with(34, 1)
-            ->willReturn([]);
+            ->willReturn(new MarketHistorySeries([], false));
 
         $result = $this->provider->provide(new Get(), ['typeId' => 34]);
 
@@ -168,11 +169,70 @@ class MarketHistoryProviderTest extends TestCase
 
         $this->marketHistoryService->method('getHistory')
             ->with(34, 365)
-            ->willReturn([]);
+            ->willReturn(new MarketHistorySeries([], false));
 
         $result = $this->provider->provide(new Get(), ['typeId' => 34]);
 
         $this->assertInstanceOf(MarketHistoryResource::class, $result);
+    }
+
+    // ===========================================
+    // Refresh failure and freshness (#1965)
+    // ===========================================
+
+    #[Group('issue-1965')]
+    public function testJitaHistoryExposesAFailedRefreshAndTheDateOfItsLatestPoint(): void
+    {
+        $this->requestStack->push(new Request(['days' => '30']));
+        $older = $this->createHistoryEntry(34, '2026-02-10', 5.0, 5.5, 4.5, 900, 40000);
+        $latest = $this->createHistoryEntry(34, '2026-02-12', 5.5, 6.0, 5.0, 1000, 50000);
+        $this->marketHistoryService->method('getHistory')->willReturn(new MarketHistorySeries([$older, $latest], true));
+
+        $result = $this->provider->provide(new Get(), ['typeId' => 34]);
+
+        $this->assertTrue($result->refreshFailed);
+        $this->assertSame('2026-02-12', $result->latestDate);
+        $this->assertCount(2, $result->entries);
+    }
+
+    #[Group('issue-1965')]
+    public function testJitaHistoryFailedRefreshOnAnEmptySeriesHasNoLatestDate(): void
+    {
+        $this->requestStack->push(new Request(['days' => '30']));
+        $this->marketHistoryService->method('getHistory')->willReturn(new MarketHistorySeries([], true));
+
+        $result = $this->provider->provide(new Get(), ['typeId' => 34]);
+
+        $this->assertTrue($result->refreshFailed);
+        $this->assertNull($result->latestDate);
+        $this->assertSame([], $result->entries);
+    }
+
+    #[Group('issue-1965')]
+    public function testJitaHistoryWithoutFailureIsNotFlaggedAndStillCarriesItsLatestDate(): void
+    {
+        $this->requestStack->push(new Request(['days' => '30']));
+        $latest = $this->createHistoryEntry(34, '2026-02-12', 5.5, 6.0, 5.0, 1000, 50000);
+        $this->marketHistoryService->method('getHistory')->willReturn(new MarketHistorySeries([$latest], false));
+
+        $result = $this->provider->provide(new Get(), ['typeId' => 34]);
+
+        $this->assertFalse($result->refreshFailed);
+        $this->assertSame('2026-02-12', $result->latestDate);
+    }
+
+    #[Group('issue-1965')]
+    public function testStructureHistoryIsNeverFlaggedAsAFailedRefresh(): void
+    {
+        $this->security->method('getUser')->willReturn(new User());
+        $this->requestStack->push(new Request(['source' => 'structure']));
+        $this->marketHistoryService->expects($this->never())->method('getHistory');
+        $this->snapshotRepository->method('findHistory')->willReturn([]);
+
+        $result = $this->provider->provide(new Get(), ['typeId' => 34]);
+
+        $this->assertFalse($result->refreshFailed);
+        $this->assertNull($result->latestDate);
     }
 
     // ===========================================

@@ -6551,6 +6551,8 @@
       "difference": "Difference",
       "structureNote": "Structure market data may be incomplete",
       "priceHistory": "Price History",
+      "historyRefreshFailedStale": "Price history could not be refreshed from ESI. Latest point shown: {date}.",
+      "historyRefreshFailedEmpty": "Price history could not be read from ESI and nothing is stored yet. Try again later.",
       "structureHistoryAccumulating": "Structure price history is being collected. Full chart will appear in a few days.",
       "sourceJita": "Jita (The Forge)",
       "sourceStructure": "Structure",

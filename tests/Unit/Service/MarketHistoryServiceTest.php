@@ -6,11 +6,13 @@ namespace App\Tests\Unit\Service;
 
 use App\Entity\MarketPriceHistory;
 use App\Repository\MarketPriceHistoryRepository;
+use App\Exception\EsiApiException;
 use App\Service\ESI\EsiClient;
 use App\Service\MarketHistoryService;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Statement;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -162,8 +164,51 @@ class MarketHistoryServiceTest extends TestCase
 
         $result = $service->getHistory(34);
 
-        $this->assertCount(1, $result);
-        $this->assertSame(34, $result[0]->getTypeId());
+        $this->assertCount(1, $result->entries);
+        $this->assertSame(34, $result->entries[0]->getTypeId());
+        $this->assertFalse($result->refreshFailed);
+    }
+
+    #[Group('issue-1965')]
+    public function testGetHistoryFlagsAFailedRefreshOnAnEmptySeries(): void
+    {
+        $this->historyRepository->method('getLatestDate')->willReturn(null);
+        $this->historyRepository->method('findHistory')->willReturn([]);
+        $this->esiClient->method('get')->willThrowException(new \RuntimeException('ESI down'));
+
+        $result = $this->service->getHistory(34);
+
+        $this->assertSame([], $result->entries);
+        $this->assertTrue($result->refreshFailed);
+    }
+
+    #[Group('issue-1965')]
+    public function testGetHistoryFlagsAFailedRefreshOnAStaleSeries(): void
+    {
+        $staleEntry = new MarketPriceHistory();
+        $staleEntry->setTypeId(34);
+        $staleEntry->setDate(new \DateTime('-5 days'));
+        $this->historyRepository->method('getLatestDate')->willReturn(new \DateTime('-5 days'));
+        $this->historyRepository->method('findHistory')->willReturn([$staleEntry]);
+        $this->esiClient->method('get')->willThrowException(EsiApiException::fromResponse(503, 'ESI unavailable'));
+
+        $result = $this->service->getHistory(34);
+
+        $this->assertSame([$staleEntry], $result->entries);
+        $this->assertTrue($result->refreshFailed);
+    }
+
+    #[Group('issue-1965')]
+    public function testGetHistoryDoesNotFlagARefreshThatAnsweredWithoutNewPoints(): void
+    {
+        $this->historyRepository->method('getLatestDate')->willReturn(null);
+        $this->historyRepository->method('findHistory')->willReturn([]);
+        $this->esiClient->method('get')->willReturn([]);
+
+        $result = $this->service->getHistory(34);
+
+        $this->assertSame([], $result->entries);
+        $this->assertFalse($result->refreshFailed);
     }
 
     public function testGetHistoryTriggersSyncWhenStale(): void
