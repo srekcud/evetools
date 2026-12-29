@@ -129,12 +129,11 @@ class UpdateProjectProcessor implements ProcessorInterface
             $project->setPrivate($data->private);
         }
 
-        if ($data->brokerFeePercent !== null) {
-            $project->setBrokerFeePercent($data->brokerFeePercent);
-        }
-
-        if ($data->salesTaxPercent !== null) {
-            $project->setSalesTaxPercent($data->salesTaxPercent);
+        if ($feesAreChanged) {
+            $project->changeSaleSettings($project->getSaleSettings()->withFees(
+                $data->brokerFeePercent ?? $project->getBrokerFeePercent(),
+                $data->salesTaxPercent ?? $project->getSalesTaxPercent(),
+            ));
         }
 
         if ($data->status !== null) {
@@ -217,7 +216,7 @@ class UpdateProjectProcessor implements ProcessorInterface
             throw new BadRequestHttpException($e->getMessage());
         }
 
-        $project->setSellStructure($sellStructure->id, $sellStructure->name);
+        $project->changeSaleSettings($project->getSaleSettings()->sellingAt($sellStructure->id, $sellStructure->name));
     }
 
     private function changeTheProducerCharacters(IndustryProject $project, UpdateProjectInput $data): void
@@ -231,7 +230,9 @@ class UpdateProjectProcessor implements ProcessorInterface
         }
 
         try {
-            $project->setProducerCharacterIds(ProjectProducerCharacters::chooseAmongTheCharactersOf($project->getOwner(), $data->producerCharacterIds));
+            $project->changeProductionSettings($project->getProductionSettings()->withProducerCharacterIds(
+                ProjectProducerCharacters::chooseAmongTheCharactersOf($project->getOwner(), $data->producerCharacterIds),
+            ));
         } catch (\InvalidArgumentException $e) {
             throw new BadRequestHttpException($e->getMessage());
         }
@@ -247,17 +248,17 @@ class UpdateProjectProcessor implements ProcessorInterface
             throw new BadRequestHttpException('The invention exclusion of a project can only be changed while it is a draft');
         }
 
-        $previousExcludesInvention = $project->isExcludesInvention();
-        if ($data->excludesInvention === $previousExcludesInvention) {
+        $previousSettings = $project->getProductionSettings();
+        if ($data->excludesInvention === $previousSettings->isExcludesInvention()) {
             return;
         }
 
-        $project->setExcludesInvention($data->excludesInvention);
+        $project->changeProductionSettings($previousSettings->withExcludesInvention($data->excludesInvention));
 
         try {
             $this->projectService->buildBom($project, $project->getOwner());
         } catch (\RuntimeException $e) {
-            $project->setExcludesInvention($previousExcludesInvention);
+            $project->changeProductionSettings($previousSettings);
 
             throw new BadRequestHttpException($e->getMessage());
         }
@@ -326,8 +327,9 @@ class UpdateProjectProcessor implements ProcessorInterface
             throw new BadRequestHttpException('The structure policy of a completed project cannot be changed');
         }
 
-        $previousAcceptsOutside = $project->isAcceptsOutsideFavoriteSystem();
-        $previousMinimumSaving = $project->getMinimumOutsideSaving();
+        $previousSettings = $project->getProductionSettings();
+        $previousAcceptsOutside = $previousSettings->isAcceptsOutsideFavoriteSystem();
+        $previousMinimumSaving = $previousSettings->getMinimumOutsideSaving();
         $acceptsOutside = $data->acceptsOutsideFavoriteSystem ?? $previousAcceptsOutside;
         $minimumSaving = $data->minimumOutsideSaving ?? $previousMinimumSaving;
 
@@ -335,14 +337,14 @@ class UpdateProjectProcessor implements ProcessorInterface
             return;
         }
 
-        $project->setAcceptsOutsideFavoriteSystem($acceptsOutside);
-        $project->setMinimumOutsideSaving($minimumSaving);
+        $project->changeProductionSettings(
+            $previousSettings->withAcceptsOutsideFavoriteSystem($acceptsOutside)->withMinimumOutsideSaving($minimumSaving),
+        );
 
         try {
             $this->projectService->buildBom($project, $project->getOwner(), refuseToDropWorkedLines: $project->getStatus() !== ProjectStatus::Draft);
         } catch (\RuntimeException $e) {
-            $project->setAcceptsOutsideFavoriteSystem($previousAcceptsOutside);
-            $project->setMinimumOutsideSaving($previousMinimumSaving);
+            $project->changeProductionSettings($previousSettings);
 
             throw new BadRequestHttpException($e->getMessage());
         }
@@ -367,8 +369,9 @@ class UpdateProjectProcessor implements ProcessorInterface
             throw new BadRequestHttpException('The blacklist of a project can only be changed while it is a draft');
         }
 
-        $previousGroupIds = $project->getBlacklistGroupIds();
-        $previousTypeIds = $project->getBlacklistTypeIds();
+        $previousSettings = $project->getProductionSettings();
+        $previousGroupIds = $previousSettings->getBlacklistGroupIds();
+        $previousTypeIds = $previousSettings->getBlacklistTypeIds();
 
         $resolvedGroupIds = $groupsAreSent
             ? IndustryBlacklistService::resolveGroupIds($data->blacklistGroupIds ?? [], $data->blacklistCategoryKeys ?? [])
@@ -380,19 +383,21 @@ class UpdateProjectProcessor implements ProcessorInterface
             return;
         }
 
+        $changedSettings = $previousSettings;
         if ($groupsAreSent) {
-            $project->setBlacklistGroupIds($resolvedGroupIds);
+            $changedSettings = $changedSettings->withBlacklistGroupIds($resolvedGroupIds);
         }
 
         if ($data->blacklistTypeIds !== null) {
-            $project->setBlacklistTypeIds($data->blacklistTypeIds);
+            $changedSettings = $changedSettings->withBlacklistTypeIds($data->blacklistTypeIds);
         }
+
+        $project->changeProductionSettings($changedSettings);
 
         try {
             $this->projectService->buildBom($project, $project->getOwner(), refuseToDropWorkedLines: !$isDraft);
         } catch (\RuntimeException $e) {
-            $project->setBlacklistGroupIds($previousGroupIds);
-            $project->setBlacklistTypeIds($previousTypeIds);
+            $project->changeProductionSettings($previousSettings);
 
             throw new BadRequestHttpException($e->getMessage());
         }

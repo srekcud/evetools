@@ -6,6 +6,8 @@ namespace App\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
+use App\Entity\ProjectProductionSettings;
+use App\Entity\ProjectSaleSettings;
 use App\Entity\User;
 use App\Industry\Application\Decryptors;
 use App\Industry\Application\FavoriteSystems;
@@ -37,19 +39,23 @@ class IndustryProjectService
         $project->setOwner($owner);
         $project->setName($data->name !== '' ? $data->name : null);
         $project->setContainerNames($data->containerNames);
-        $project->setLineRentalRatesOverride($data->lineRentalRatesOverride);
-        $project->setBlacklistGroupIds($data->blacklistGroupIds);
-        $project->setBlacklistTypeIds($data->blacklistTypeIds);
-        $project->setBrokerFeePercent($data->brokerFeePercent);
-        $project->setSalesTaxPercent($data->salesTaxPercent);
+        $project->changeProductionSettings(
+            ProjectProductionSettings::defaults()
+                ->withLineRentalRatesOverride($data->lineRentalRatesOverride)
+                ->withBlacklistGroupIds($data->blacklistGroupIds)
+                ->withBlacklistTypeIds($data->blacklistTypeIds)
+                ->withAcceptsOutsideFavoriteSystem($data->acceptsOutsideFavoriteSystem)
+                ->withExcludesInvention($data->excludesInvention)
+                ->withProducerCharacterIds($data->producerCharacterIds)
+                ->withMinimumOutsideSaving($data->minimumOutsideSaving),
+        );
+        $saleSettings = ProjectSaleSettings::unset()->withFees($data->brokerFeePercent, $data->salesTaxPercent);
+        $project->changeSaleSettings(
+            null === $data->sellStructure ? $saleSettings : $saleSettings->sellingAt($data->sellStructure->id, $data->sellStructure->name),
+        );
         $project->setPrivate($data->private);
         $project->setPersonalUse($data->personalUse);
-        $project->setAcceptsOutsideFavoriteSystem($data->acceptsOutsideFavoriteSystem);
-        $project->setExcludesInvention($data->excludesInvention);
-        $project->setProducerCharacterIds($data->producerCharacterIds);
-        $project->setMinimumOutsideSaving($data->minimumOutsideSaving);
         $project->setTemplate($data->template);
-        $project->setSellStructure($data->sellStructure?->id, $data->sellStructure?->name);
 
         $project->enrolOwner();
 

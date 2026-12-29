@@ -72,7 +72,7 @@ final readonly class ProjectWorkStationChoices
             return false;
         }
 
-        $project->setWorkStations($updated);
+        $project->changeProductionSettings($project->getProductionSettings()->withWorkStations($updated));
 
         return true;
     }
@@ -101,7 +101,7 @@ final readonly class ProjectWorkStationChoices
      */
     public function change(IndustryProject $project, array $requested): void
     {
-        $previous = $project->getWorkStations();
+        $previousSettings = $project->getProductionSettings();
         if (!$this->apply($project, $requested)) {
             return;
         }
@@ -109,7 +109,7 @@ final readonly class ProjectWorkStationChoices
         try {
             $this->projectService->buildBom($project, $project->getOwner(), refuseToDropWorkedLines: ProjectStatus::Draft !== $project->getStatus());
         } catch (\RuntimeException $e) {
-            $project->setWorkStations($previous);
+            $project->changeProductionSettings($previousSettings);
 
             throw new \InvalidArgumentException($e->getMessage(), 0, $e);
         }

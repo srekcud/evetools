@@ -4,15 +4,41 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Embeddable]
 final class ProjectProductionSettings
 {
-    private function __construct()
-    {
+    /**
+     * @param array<string, array{structureId: string, recommendedStructureId: string|null}>|null $workStations
+     * @param list<int>|null $producerCharacterIds
+     * @param int[] $blacklistGroupIds
+     * @param int[] $blacklistTypeIds
+     * @param array<string, int|float>|null $lineRentalRatesOverride
+     */
+    private function __construct(
+        #[ORM\Column(type: 'json', nullable: true)]
+        private ?array $workStations,
+        #[ORM\Column(type: 'boolean', options: ['default' => false])]
+        private bool $acceptsOutsideFavoriteSystem,
+        #[ORM\Column(type: 'float', options: ['default' => IndustryProject::DEFAULT_MINIMUM_OUTSIDE_SAVING])]
+        private float $minimumOutsideSaving,
+        #[ORM\Column(type: 'boolean', options: ['default' => false])]
+        private bool $excludesInvention,
+        #[ORM\Column(type: 'json', nullable: true)]
+        private ?array $producerCharacterIds,
+        #[ORM\Column(type: 'json')]
+        private array $blacklistGroupIds,
+        #[ORM\Column(type: 'json')]
+        private array $blacklistTypeIds,
+        #[ORM\Column(type: 'json', nullable: true)]
+        private ?array $lineRentalRatesOverride,
+    ) {
     }
 
     public static function defaults(): self
     {
-        return new self();
+        return new self(null, false, IndustryProject::DEFAULT_MINIMUM_OUTSIDE_SAVING, false, null, [], [], null);
     }
 
     /**
@@ -20,22 +46,38 @@ final class ProjectProductionSettings
      */
     public function withWorkStations(array $workStations): self
     {
-        return $this;
+        $changed = clone $this;
+        $changed->workStations = [] === $workStations ? null : $workStations;
+
+        return $changed;
     }
 
     public function withAcceptsOutsideFavoriteSystem(bool $acceptsOutsideFavoriteSystem): self
     {
-        return $this;
+        $changed = clone $this;
+        $changed->acceptsOutsideFavoriteSystem = $acceptsOutsideFavoriteSystem;
+
+        return $changed;
     }
 
     public function withMinimumOutsideSaving(float $minimumOutsideSaving): self
     {
-        return $this;
+        if (!is_finite($minimumOutsideSaving) || $minimumOutsideSaving < 0.0) {
+            throw new \InvalidArgumentException('The minimum outside saving must be a finite number of at least 0.');
+        }
+
+        $changed = clone $this;
+        $changed->minimumOutsideSaving = $minimumOutsideSaving;
+
+        return $changed;
     }
 
     public function withExcludesInvention(bool $excludesInvention): self
     {
-        return $this;
+        $changed = clone $this;
+        $changed->excludesInvention = $excludesInvention;
+
+        return $changed;
     }
 
     /**
@@ -43,7 +85,14 @@ final class ProjectProductionSettings
      */
     public function withProducerCharacterIds(?array $producerCharacterIds): self
     {
-        return $this;
+        if (null !== $producerCharacterIds) {
+            self::guardProducerCharacterIds($producerCharacterIds);
+        }
+
+        $changed = clone $this;
+        $changed->producerCharacterIds = $producerCharacterIds;
+
+        return $changed;
     }
 
     /**
@@ -51,7 +100,10 @@ final class ProjectProductionSettings
      */
     public function withBlacklistGroupIds(array $blacklistGroupIds): self
     {
-        return $this;
+        $changed = clone $this;
+        $changed->blacklistGroupIds = array_values(array_unique($blacklistGroupIds));
+
+        return $changed;
     }
 
     /**
@@ -59,7 +111,10 @@ final class ProjectProductionSettings
      */
     public function withBlacklistTypeIds(array $blacklistTypeIds): self
     {
-        return $this;
+        $changed = clone $this;
+        $changed->blacklistTypeIds = array_values(array_unique($blacklistTypeIds));
+
+        return $changed;
     }
 
     /**
@@ -67,7 +122,14 @@ final class ProjectProductionSettings
      */
     public function withLineRentalRatesOverride(?array $lineRentalRatesOverride): self
     {
-        return $this;
+        if (null !== $lineRentalRatesOverride) {
+            self::guardLineRentalRates($lineRentalRatesOverride);
+        }
+
+        $changed = clone $this;
+        $changed->lineRentalRatesOverride = $lineRentalRatesOverride;
+
+        return $changed;
     }
 
     /**
@@ -75,22 +137,22 @@ final class ProjectProductionSettings
      */
     public function getWorkStations(): array
     {
-        return [];
+        return $this->workStations ?? [];
     }
 
     public function isAcceptsOutsideFavoriteSystem(): bool
     {
-        return false;
+        return $this->acceptsOutsideFavoriteSystem;
     }
 
     public function getMinimumOutsideSaving(): float
     {
-        return IndustryProject::DEFAULT_MINIMUM_OUTSIDE_SAVING;
+        return $this->minimumOutsideSaving;
     }
 
     public function isExcludesInvention(): bool
     {
-        return false;
+        return $this->excludesInvention;
     }
 
     /**
@@ -98,7 +160,7 @@ final class ProjectProductionSettings
      */
     public function getProducerCharacterIds(): ?array
     {
-        return null;
+        return $this->producerCharacterIds;
     }
 
     /**
@@ -106,7 +168,7 @@ final class ProjectProductionSettings
      */
     public function getBlacklistGroupIds(): array
     {
-        return [];
+        return $this->blacklistGroupIds;
     }
 
     /**
@@ -114,7 +176,7 @@ final class ProjectProductionSettings
      */
     public function getBlacklistTypeIds(): array
     {
-        return [];
+        return $this->blacklistTypeIds;
     }
 
     /**
@@ -122,6 +184,38 @@ final class ProjectProductionSettings
      */
     public function getLineRentalRatesOverride(): ?array
     {
-        return null;
+        return $this->lineRentalRatesOverride;
+    }
+
+    /**
+     * @param list<int> $producerCharacterIds
+     */
+    private static function guardProducerCharacterIds(array $producerCharacterIds): void
+    {
+        if ([] === $producerCharacterIds) {
+            throw new \InvalidArgumentException('The producer characters must be null or a non-empty list.');
+        }
+
+        if (count(array_unique($producerCharacterIds)) !== count($producerCharacterIds)) {
+            throw new \InvalidArgumentException('The producer characters must not contain duplicates.');
+        }
+
+        foreach ($producerCharacterIds as $producerCharacterId) {
+            if ($producerCharacterId <= 0) {
+                throw new \InvalidArgumentException('Each producer character identifier must be positive.');
+            }
+        }
+    }
+
+    /**
+     * @param array<string, int|float> $lineRentalRates
+     */
+    private static function guardLineRentalRates(array $lineRentalRates): void
+    {
+        foreach ($lineRentalRates as $lineRentalRate) {
+            if (!is_finite((float) $lineRentalRate) || $lineRentalRate < 0) {
+                throw new \InvalidArgumentException('Each line rental rate must be a finite number of at least 0.');
+            }
+        }
     }
 }
