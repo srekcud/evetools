@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\MessageHandler;
 
+use App\Industry\Application\CostIndicesSynchronizer;
 use App\Message\SyncCostIndices;
 use App\Service\Admin\SyncTracker;
-use App\Service\Industry\EsiCostIndexService;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
@@ -14,7 +14,7 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 final readonly class SyncCostIndicesHandler
 {
     public function __construct(
-        private EsiCostIndexService $costIndexService,
+        private CostIndicesSynchronizer $synchronizer,
         private LoggerInterface $logger,
         private SyncTracker $syncTracker,
     ) {
@@ -26,7 +26,7 @@ final readonly class SyncCostIndicesHandler
         $this->logger->info('Starting ESI system cost indices sync');
 
         try {
-            $count = $this->costIndexService->syncCostIndices();
+            $count = $this->synchronizer->sync();
 
             $this->logger->info('ESI system cost indices sync completed', [
                 'count' => $count,

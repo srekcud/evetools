@@ -22,6 +22,27 @@ final readonly class EsiCostIndicesSynchronizer implements CostIndicesSynchroniz
 
     public function sync(): int
     {
-        return -1;
+        $this->logger->info('Fetching ESI system cost indices');
+
+        /** @var list<array{solar_system_id: int, cost_indices: list<array{activity: string, cost_index: float}>}> $systems */
+        $systems = EsiPublicFetch::get($this->esiClient, '/industry/systems/');
+
+        $count = 0;
+        foreach ($systems as $system) {
+            $solarSystemId = $system['solar_system_id'];
+
+            foreach ($system['cost_indices'] as $index) {
+                $cacheItem = $this->cache->getItem(EsiCostIndexCacheKeys::costIndex($solarSystemId, $index['activity']));
+                $cacheItem->set($index['cost_index']);
+                $cacheItem->expiresAfter(EsiCostIndexCacheKeys::COST_INDEX_TTL_SECONDS);
+                $this->cache->save($cacheItem);
+            }
+
+            $count++;
+        }
+
+        $this->logger->info('ESI system cost indices cached', ['count' => $count]);
+
+        return $count;
     }
 }

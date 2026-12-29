@@ -22,6 +22,27 @@ final readonly class EsiAdjustedPricesSynchronizer implements AdjustedPricesSync
 
     public function sync(): int
     {
-        return -1;
+        $this->logger->info('Fetching ESI adjusted prices');
+
+        /** @var list<array{type_id: int, adjusted_price?: float, average_price?: float}> $prices */
+        $prices = EsiPublicFetch::get($this->esiClient, '/markets/prices/');
+
+        $count = 0;
+        foreach ($prices as $entry) {
+            if (!isset($entry['adjusted_price'])) {
+                continue;
+            }
+
+            $cacheItem = $this->cache->getItem(EsiCostIndexCacheKeys::adjustedPrice($entry['type_id']));
+            $cacheItem->set($entry['adjusted_price']);
+            $cacheItem->expiresAfter(EsiCostIndexCacheKeys::ADJUSTED_PRICE_TTL_SECONDS);
+            $this->cache->save($cacheItem);
+
+            $count++;
+        }
+
+        $this->logger->info('ESI adjusted prices cached', ['count' => $count]);
+
+        return $count;
     }
 }

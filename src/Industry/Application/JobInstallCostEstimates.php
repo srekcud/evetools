@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Industry\Application;
 
 use App\Industry\Domain\ActivityKind;
+use App\Industry\Domain\Isk;
 
 readonly class JobInstallCostEstimates
 {
@@ -28,6 +29,12 @@ readonly class JobInstallCostEstimates
         ?float $facilityTaxPercent,
         ?ProductionStructure $structure = null,
     ): array {
-        return ['cost' => null, 'unknownReason' => null, 'missingAdjustedPriceTypeIds' => []];
+        $adjustedPrices = array_map(
+            static fn (Isk $adjustedPrice): float => $adjustedPrice->amount,
+            $this->adjustedPrices->adjustedPricesOf(array_column($materials, 'materialTypeId')),
+        );
+        $costIndex = $this->costIndices->costIndexOf($solarSystemId, $activity);
+
+        return $this->estimator->estimate($materials, $adjustedPrices, $costIndex, $runs, $activity, $facilityTaxPercent, $structure);
     }
 }
