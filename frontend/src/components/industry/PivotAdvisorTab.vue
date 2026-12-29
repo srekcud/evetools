@@ -8,6 +8,7 @@ import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
 import { useFavoriteSystems } from '@/composables/useFavoriteSystems'
 import { useTypeNames } from '@/composables/useTypeNames'
+import MissingVolumeWarning from '@/components/appraisal/MissingVolumeWarning.vue'
 import PriceSourceBadge from '@/components/industry/PriceSourceBadge.vue'
 import ProductSearch from '@/components/industry/ProductSearch.vue'
 import PivotStockStations from '@/components/industry/PivotStockStations.vue'
@@ -36,6 +37,14 @@ industryStore.fetchUserSettings()
 
 const result = computed(() => scannerStore.pivotResult)
 const loading = computed(() => scannerStore.pivotLoading)
+
+const assetsBannerMessage = computed((): string | null => {
+  const current = result.value
+  if (!current) return null
+  if (current.assetsReadState === 'never_synced') return t('industry.scanner.pivotAdvisor.assetsBanner.neverSynced')
+  if (current.assetsReadState === 'stale') return t('industry.scanner.pivotAdvisor.assetsBanner.stale', { hours: current.assetsStaleAfterHours })
+  return null
+})
 const error = computed(() => scannerStore.pivotError)
 
 const expandedMatrixTypeIds = ref<Set<number>>(new Set())
@@ -217,6 +226,16 @@ function getMatrixCellData(row: { candidates: Record<number, { needed: number; s
 
     <!-- Results -->
     <template v-if="result && !loading">
+      <MissingVolumeWarning
+        v-if="assetsBannerMessage !== null"
+        data-testid="pivot-assets-banner"
+        :message="assetsBannerMessage"
+      >
+        <RouterLink :to="{ name: 'assets' }" class="text-sm text-cyan-400 hover:text-cyan-300 underline shrink-0">
+          {{ t('industry.scanner.pivotAdvisor.assetsBanner.refresh') }}
+        </RouterLink>
+      </MissingVolumeWarning>
+
       <!-- Current Product Card (amber warning) -->
       <div
         class="bg-slate-900 border rounded-xl p-5"

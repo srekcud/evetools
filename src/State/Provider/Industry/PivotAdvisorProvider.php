@@ -12,6 +12,7 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
 use App\Service\Industry\AnalysisSolarSystems;
 use App\Service\Industry\PivotAdvisorService;
+use App\Service\Industry\Stock\AssetsReadState;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -85,6 +86,8 @@ class PivotAdvisorProvider implements ProviderInterface
         $resource->matrix = $data['matrix'];
         $resource->candidates = $data['candidates'];
         $resource->matrixProductIds = $data['matrixProductIds'];
+        $resource->assetsReadState = $data['assetsReadState'];
+        $resource->assetsStaleAfterHours = AssetsReadState::STALE_AFTER_HOURS;
 
         return $resource;
     }

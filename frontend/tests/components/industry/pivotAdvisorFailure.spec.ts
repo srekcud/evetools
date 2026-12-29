@@ -30,6 +30,8 @@ const ISHTAR_PIVOT: PivotAnalysisResult = {
   matrix: [],
   candidates: [],
   matrixProductIds: [ISHTAR_TYPE_ID],
+  assetsReadState: 'ok',
+  assetsStaleAfterHours: 48,
 }
 
 const outcomes = apiOutcomesByPath()

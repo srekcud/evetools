@@ -10192,6 +10192,9 @@ export type components = {
         };
         /** @description Pivot Advisor - find alternative products using shared components */
         IndustryPivotAdvisor: {
+            /** @enum {string|null} */
+            assetsReadState: "ok" | "stale" | "never_synced" | null;
+            assetsStaleAfterHours: number;
             candidates: {
                 additionalCost: number | null;
                 coveragePercent: number | null;
@@ -10308,6 +10311,9 @@ export type components = {
         };
         /** @description Pivot Advisor - find alternative products using shared components */
         "IndustryPivotAdvisor.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            /** @enum {string|null} */
+            assetsReadState: "ok" | "stale" | "never_synced" | null;
+            assetsStaleAfterHours: number;
             candidates: {
                 additionalCost: number | null;
                 coveragePercent: number | null;
