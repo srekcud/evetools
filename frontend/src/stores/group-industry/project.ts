@@ -2,7 +2,11 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiRequest } from '@/services/api'
 import { useKeptAnswer } from '@/composables/useKeptAnswer'
-import { INDUSTRY_MY_PROJECTS_ENDPOINT } from '@/services/keptEndpoints'
+import {
+  INDUSTRY_MY_PROJECTS_ENDPOINT,
+  INDUSTRY_PROJECTS_AVAILABLE_ENDPOINT,
+  INDUSTRY_PROJECTS_OVERVIEW_ENDPOINT,
+} from '@/services/keptEndpoints'
 import { createSharedInFlightReads, type SharedReadOptions } from './sharedInFlightReads'
 import type {
   AllocateAllUnclaimedStockInput,
@@ -67,8 +71,53 @@ export const useGroupProjectStore = defineStore('group-project', () => {
     },
   )
 
+  const keptOverviews = useKeptAnswer<ProjectOverview[]>(
+    answer => {
+      projectOverviews.value = answer
+    },
+    () => {
+      projectOverviews.value = []
+    },
+  )
+
+  const keptAvailable = useKeptAnswer<GroupProject[]>(
+    answer => {
+      availableProjects.value = answer
+    },
+    () => {
+      availableProjects.value = []
+    },
+  )
+
+  const isShowingKeptGroupList = computed(() =>
+    keptMyProjects.isShowingKept.value || keptOverviews.isShowingKept.value || keptAvailable.isShowingKept.value
+  )
+
   function showKeptAnswer(): void {
     if (myProjects.value.length === 0) keptMyProjects.showKept(INDUSTRY_MY_PROJECTS_ENDPOINT)
+  }
+
+  function showKeptOverviews(): void {
+    if (projectOverviews.value.length === 0) keptOverviews.showKept(INDUSTRY_PROJECTS_OVERVIEW_ENDPOINT)
+  }
+
+  function showKeptAvailable(): void {
+    if (availableProjects.value.length === 0) keptAvailable.showKept(INDUSTRY_PROJECTS_AVAILABLE_ENDPOINT)
+  }
+
+  function dropKeptGroupList(): void {
+    if (keptMyProjects.isShowingKept.value) {
+      myProjects.value = []
+      keptMyProjects.dismiss()
+    }
+    if (keptOverviews.isShowingKept.value) {
+      projectOverviews.value = []
+      keptOverviews.dismiss()
+    }
+    if (keptAvailable.isShowingKept.value) {
+      availableProjects.value = []
+      keptAvailable.dismiss()
+    }
   }
 
   async function fetchMyProjects(): Promise<string | null> {
@@ -89,7 +138,7 @@ export const useGroupProjectStore = defineStore('group-project', () => {
   async function fetchProjectOverviews(): Promise<void> {
     projectOverviewsError.value = null
     try {
-      projectOverviews.value = await apiRequest<ProjectOverview[]>('/industry/projects/overview')
+      await keptOverviews.reread(INDUSTRY_PROJECTS_OVERVIEW_ENDPOINT)
     } catch (e) {
       projectOverviews.value = []
       projectOverviewsError.value = e instanceof Error ? e.message : 'Failed to fetch the projects overview'
@@ -101,7 +150,7 @@ export const useGroupProjectStore = defineStore('group-project', () => {
     error.value = null
     let failure: string | null = null
     try {
-      availableProjects.value = await apiRequest<GroupProject[]>('/industry/projects/available')
+      await keptAvailable.reread(INDUSTRY_PROJECTS_AVAILABLE_ENDPOINT)
     } catch (e) {
       failure = e instanceof Error ? e.message : 'Failed to fetch available projects'
       error.value = failure
@@ -366,6 +415,12 @@ export const useGroupProjectStore = defineStore('group-project', () => {
     componentJobs,
     finalJobs,
     showKeptMyProjects: showKeptAnswer,
+    showKeptOverviews,
+    showKeptAvailable,
+    dropKeptGroupList,
+    isShowingKeptGroupList,
+    isShowingKeptOverviews: keptOverviews.isShowingKept,
+    isShowingKeptAvailable: keptAvailable.isShowingKept,
     fetchMyProjects,
     isShowingKeptProjects: keptMyProjects.isShowingKept,
     fetchAvailableProjects,
