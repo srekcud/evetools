@@ -258,8 +258,7 @@ final class FailedMessageServiceTest extends TestCase
 
         $this->service->list(null);
 
-        $this->expectException(MessageDecodingFailedException::class);
-        $this->serializer->decode($encodedVanishedMessage);
+        self::assertInstanceOf(MessageDecodingFailedException::class, $this->serializer->decode($encodedVanishedMessage)->getMessage());
     }
 
     public function testRetryResendsTheMessageToItsOriginalTransportWithoutFailureStampsAndRemovesItFromFailed(): void
@@ -566,8 +565,7 @@ final class FailedMessageServiceTest extends TestCase
         }
 
         self::assertTrue($unavailableReachedTheCaller);
-        $this->expectException(MessageDecodingFailedException::class);
-        $this->serializer->decode($encodedVanishedMessage);
+        self::assertInstanceOf(MessageDecodingFailedException::class, $this->serializer->decode($encodedVanishedMessage)->getMessage());
     }
 
     public function testRemoveClassLeavesTheSixHundredthToFiveHundredAndFirstMessagesOfTheClass(): void
@@ -654,7 +652,7 @@ final class FailedMessageServiceTest extends TestCase
         try {
             $ids = array_map(
                 static fn (Envelope $envelope): string => (string) $envelope->last(TransportMessageIdStamp::class)?->getId(),
-                $this->failedTransport->get(),
+                $this->failedTransport->all(),
             );
         } finally {
             $this->serializer->rejectPhpIncompleteClass();

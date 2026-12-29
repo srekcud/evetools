@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Intel;
 
 use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 final readonly class IntelRelayBuffer
 {
@@ -14,7 +15,7 @@ final readonly class IntelRelayBuffer
     private const int MILLISECONDS_PER_SECOND = 1000;
     private const string CACHE_KEY_FORMAT = 'intel_relay_corp_%d';
 
-    public function __construct(private CacheItemPoolInterface $intelRelayCache)
+    public function __construct(#[Target] private CacheItemPoolInterface $intelRelayCache)
     {
     }
 

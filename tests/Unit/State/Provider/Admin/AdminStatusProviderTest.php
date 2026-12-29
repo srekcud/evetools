@@ -21,7 +21,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
+use Symfony\Component\Messenger\Transport\TransportInterface;
 
 #[CoversClass(AdminStatusProvider::class)]
 class AdminStatusProviderTest extends TestCase
@@ -84,7 +84,7 @@ class AdminStatusProviderTest extends TestCase
         return new AdminStatusProvider(
             new AuthenticatedUser($security),
             $adminService,
-            new MessengerQueueService(new InMemoryTransport(), new InMemoryTransport(), new InMemoryTransport()),
+            new MessengerQueueService($this->createStub(TransportInterface::class), $this->createStub(TransportInterface::class), $this->createStub(TransportInterface::class)),
             $registry,
             new AdminStatusEvaluator(),
             new AdminChecker((string) self::ADMIN_EVE_CHARACTER_ID));

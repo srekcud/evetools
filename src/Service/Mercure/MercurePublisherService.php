@@ -7,10 +7,10 @@ namespace App\Service\Mercure;
 use App\Enum\AdminHealthScope;
 use App\Event\GroupProjectEventPublished;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Mercure\Jwt\Grant;
 use Symfony\Component\Mercure\Update;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 final readonly class MercurePublisherService
 {

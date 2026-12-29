@@ -5,6 +5,7 @@
 !/.env.test
 /.env.local.php
 /config/secrets/prod/prod.decrypt.private.php
+/config/schema.json
 /public/bundles/
 /var/
 /vendor/

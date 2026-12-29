@@ -7841,15 +7841,15 @@ export type components = {
             totals?: (string | null)[];
         };
         ArrayObject: {
-            readonly arrayCopy?: unknown;
+            readonly arrayCopy?: (string | null)[];
             flags?: number;
-            readonly iterator?: unknown;
+            iterator?: components["schemas"]["Iterator"];
             iteratorClass?: string;
         };
         "ArrayObject.jsonld": {
-            readonly arrayCopy?: unknown;
+            readonly arrayCopy?: (string | null)[];
             flags?: number;
-            readonly iterator?: unknown;
+            iterator?: components["schemas"]["Iterator.jsonld"];
             iteratorClass?: string;
         };
         AssetItemName: {
@@ -10270,6 +10270,8 @@ export type components = {
                 solarSystemId: number;
             }[];
         };
+        Iterator: Record<string, never>;
+        "Iterator.jsonld": Record<string, never>;
         /** @description Combined Ledger dashboard (PVE + Mining + Industry) */
         LedgerDashboard: {
             expensesByType?: (string | null)[];
