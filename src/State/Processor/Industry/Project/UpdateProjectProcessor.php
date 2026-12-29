@@ -105,7 +105,7 @@ class UpdateProjectProcessor implements ProcessorInterface
         }
 
         if ($data->containerNames !== null) {
-            $project->setContainerNames($data->containerNames);
+            $project->declareContainers($data->containerNames);
         }
 
         if ($data->notes !== null) {
@@ -155,7 +155,7 @@ class UpdateProjectProcessor implements ProcessorInterface
             }
         }
 
-        $project->setUpdatedAt(new \DateTimeImmutable());
+        $project->markUpdated(new \DateTimeImmutable());
         $this->entityManager->flush();
 
         if ($oldStatus !== $project->getStatus()) {

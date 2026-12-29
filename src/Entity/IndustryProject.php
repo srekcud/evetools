@@ -104,9 +104,11 @@ class IndustryProject
     #[ORM\OneToMany(targetEntity: IndustryProjectDeclaredBlueprintCopy::class, mappedBy: 'project', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $declaredBlueprintCopies;
 
-    public function __construct()
+    public function __construct(User $owner, ?IndustryProjectTemplate $template = null)
     {
         $this->id = Uuid::v7();
+        $this->owner = $owner;
+        $this->template = $template;
         $this->createdAt = new \DateTimeImmutable();
         $this->shortLinkCode = self::generateShortLinkCode();
         $this->identity = ProjectIdentity::unnamed();
@@ -139,12 +141,6 @@ class IndustryProject
         return $this->owner;
     }
 
-    public function setOwner(User $owner): static
-    {
-        $this->owner = $owner;
-        return $this;
-    }
-
     public function isPersonalUse(): bool
     {
         return $this->usage->isPersonalUse();
@@ -165,8 +161,12 @@ class IndustryProject
         return null === $this->mineralPlan ? MineralPlan::Minerals : MineralPlan::from($this->mineralPlan);
     }
 
-    public function setMineralPlan(MineralPlan $mineralPlan): static
+    public function chooseMineralPlan(MineralPlan $mineralPlan): static
     {
+        if ($this->lifecycle->isCompleted()) {
+            throw new \DomainException('The project is completed, the plan of its minerals can no longer be chosen');
+        }
+
         $this->mineralPlan = $mineralPlan->value;
 
         return $this;
@@ -175,12 +175,6 @@ class IndustryProject
     public function getTemplate(): ?IndustryProjectTemplate
     {
         return $this->template;
-    }
-
-    public function setTemplate(?IndustryProjectTemplate $template): static
-    {
-        $this->template = $template;
-        return $this;
     }
 
     public function isSoloProjectOf(User $user): bool
@@ -513,7 +507,7 @@ class IndustryProject
         return $this->inventionInventor;
     }
 
-    public function setInventionInventor(?Character $inventionInventor): static
+    public function chooseInventionInventor(?Character $inventionInventor): static
     {
         $this->inventionInventor = $inventionInventor;
 
@@ -567,12 +561,6 @@ class IndustryProject
         return $this->shortLinkCode;
     }
 
-    public function setShortLinkCode(string $shortLinkCode): static
-    {
-        $this->shortLinkCode = $shortLinkCode;
-        return $this;
-    }
-
     /** @return Collection<int, IndustryProjectContainer> */
     public function getContainers(): Collection
     {
@@ -590,8 +578,14 @@ class IndustryProject
         return array_values($namesByKey);
     }
 
-    public function addContainerAt(string $name, int $locationId): IndustryProjectContainer
+    public function placeContainerAt(string $name, int $locationId): IndustryProjectContainer
     {
+        foreach ($this->containers as $existingContainer) {
+            if ($existingContainer->getLocationId() === $locationId) {
+                throw new \DomainException('The project already has a container at this location');
+            }
+        }
+
         $container = (new IndustryProjectContainer($this, $name))->locateAt($locationId);
         $this->containers->add($container);
 
@@ -599,7 +593,7 @@ class IndustryProject
     }
 
     /** @param list<string> $containerNames */
-    public function setContainerNames(array $containerNames): static
+    public function declareContainers(array $containerNames): static
     {
         $wantedNamesByKey = [];
         foreach ($containerNames as $containerName) {
@@ -672,9 +666,14 @@ class IndustryProject
         return $this->updatedAt;
     }
 
-    public function setUpdatedAt(?\DateTimeImmutable $updatedAt): static
+    public function markUpdated(\DateTimeImmutable $at): static
     {
-        $this->updatedAt = $updatedAt;
+        if ($at < $this->createdAt) {
+            throw new \DomainException('The project cannot be updated before it was created');
+        }
+
+        $this->updatedAt = $at;
+
         return $this;
     }
 
@@ -718,7 +717,7 @@ class IndustryProject
         return null;
     }
 
-    public function addItem(IndustryProjectProduct $item): static
+    public function addProduct(IndustryProjectProduct $item): static
     {
         if (!$this->items->contains($item)) {
             $this->items->add($item);
@@ -746,7 +745,7 @@ class IndustryProject
 
     public function enrolOwner(): static
     {
-        return $this->addMember(
+        return $this->enrol(
             (new IndustryProjectParticipant())
                 ->setUser($this->owner)
                 ->setRole(ParticipantRole::Owner)
@@ -754,12 +753,24 @@ class IndustryProject
         );
     }
 
-    public function addMember(IndustryProjectParticipant $member): static
+    public function enrol(IndustryProjectParticipant $member): static
     {
-        if (!$this->members->contains($member)) {
-            $this->members->add($member);
-            $member->setProject($this);
+        if ($this->members->contains($member)) {
+            return $this;
         }
+
+        $user = $member->getUser();
+        if (null !== $user) {
+            foreach ($this->members as $existingMember) {
+                if ($existingMember->getUser() === $user) {
+                    throw new \DomainException('The user already takes part in the project');
+                }
+            }
+        }
+
+        $this->members->add($member);
+        $member->setProject($this);
+
         return $this;
     }
 
@@ -769,7 +780,7 @@ class IndustryProject
         return $this->bomItems;
     }
 
-    public function addBomItem(IndustryProjectBomLine $bomItem): static
+    public function addBomLine(IndustryProjectBomLine $bomItem): static
     {
         if (!$this->bomItems->contains($bomItem)) {
             $this->bomItems->add($bomItem);
@@ -778,7 +789,7 @@ class IndustryProject
         return $this;
     }
 
-    public function removeBomItem(IndustryProjectBomLine $bomItem): static
+    public function dropBomLine(IndustryProjectBomLine $bomItem): static
     {
         $this->bomItems->removeElement($bomItem);
 
@@ -862,7 +873,7 @@ class IndustryProject
         return $this->contributions;
     }
 
-    public function addContribution(IndustryProjectContribution $contribution): static
+    public function receiveContribution(IndustryProjectContribution $contribution): static
     {
         if (!$this->contributions->contains($contribution)) {
             $this->contributions->add($contribution);
@@ -877,7 +888,7 @@ class IndustryProject
         return $this->sales;
     }
 
-    public function addSale(IndustryProjectSale $sale): static
+    public function recordSale(IndustryProjectSale $sale): static
     {
         if (!$this->sales->contains($sale)) {
             $this->sales->add($sale);

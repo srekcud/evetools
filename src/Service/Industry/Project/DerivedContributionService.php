@@ -300,7 +300,7 @@ class DerivedContributionService
 
     private function persistDerived(IndustryProjectContribution $contribution): void
     {
-        $contribution->getProject()->addContribution($contribution);
+        $contribution->getProject()->receiveContribution($contribution);
         $this->entityManager->persist($contribution);
     }
 

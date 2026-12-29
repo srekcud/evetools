@@ -54,7 +54,7 @@ final readonly class ChooseMineralPlanProcessor implements ProcessorInterface
             throw new BadRequestHttpException('The plan must be "minerals" or "ore_mix"');
         }
 
-        $project->setMineralPlan($plan);
+        $project->chooseMineralPlan($plan);
         $this->entityManager->flush();
 
         BomLineMarkNotifier::notifyProjectChanged($this->mercurePublisher, $project);

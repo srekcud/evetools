@@ -35,10 +35,9 @@ class IndustryProjectService
 
     public function createProject(User $owner, CreateProjectData $data): IndustryProject
     {
-        $project = new IndustryProject();
-        $project->setOwner($owner);
+        $project = new IndustryProject($owner, $data->template);
         $project->rename($data->name);
-        $project->setContainerNames($data->containerNames);
+        $project->declareContainers($data->containerNames);
         $project->changeProductionSettings(
             ProjectProductionSettings::defaults()
                 ->withLineRentalRatesOverride($data->lineRentalRatesOverride)
@@ -61,8 +60,6 @@ class IndustryProjectService
         if ($data->personalUse) {
             $project->intendForPersonalUse();
         }
-        $project->setTemplate($data->template);
-
         $project->enrolOwner();
 
         // Create project items
@@ -85,7 +82,7 @@ class IndustryProjectService
             }
             $item->setIgnoredMeLevel($itemData['ignoredMeLevel'] ?? null);
             $item->setIgnoredTeLevel($itemData['ignoredTeLevel'] ?? null);
-            $project->addItem($item);
+            $project->addProduct($item);
         }
 
         $this->buildBom($project, $owner);

@@ -112,7 +112,7 @@ final class DemoIndustry
                 ->setUser($user)
                 ->setRole(ParticipantRole::Member)
                 ->setStatus(ParticipantStatus::Accepted);
-            $project->addMember($participant);
+            $project->enrol($participant);
             $this->entityManager->persist($participant);
             $contributors[] = $participant;
         }
@@ -232,7 +232,7 @@ final class DemoIndustry
             ->setSoldAt(new \DateTimeImmutable($when))
             ->setRecordedBy($project->getOwner())
             ->setSeller($seller);
-        $project->addSale($sale);
+        $project->recordSale($sale);
         $this->entityManager->persist($sale);
     }
 }
