@@ -38,6 +38,8 @@ function stockpileStatusWith(assetsReadState: AssetsReadState): StockpileStatus 
           sourceProductTypeId: null,
           locations: [],
           suggestedProjectRuns: null,
+          stage: 'raw_material',
+          priceSources: { stock: null, deficit: null },
         }],
         totalValue: 40,
         healthPercent: 100,
