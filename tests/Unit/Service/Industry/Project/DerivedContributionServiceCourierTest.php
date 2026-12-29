@@ -8,6 +8,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -219,7 +220,7 @@ final class DerivedContributionServiceCourierTest extends TestCase
     {
         $this->service->syncCourier($this->project, $this->linkedContract(CourierContractState::Delivered, self::COURIER_REWARD));
         $contribution = $this->singleCourierContribution();
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         $this->service->syncCourier($this->project, $this->linkedContract(CourierContractState::Failed, self::COURIER_REWARD));
         $this->service->syncCourier($this->project, null);
@@ -230,7 +231,7 @@ final class DerivedContributionServiceCourierTest extends TestCase
 
     public function testCompletedProjectDoesNotStartCountingADeliveredContract(): void
     {
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         $this->service->syncCourier($this->project, $this->linkedContract(CourierContractState::Delivered, self::COURIER_REWARD));
 

@@ -10,6 +10,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -115,7 +116,7 @@ final class SubmitOwnStockSupplyProcessorTest extends TestCase
     {
         $this->owner = new User();
         $this->contributor = $group ? new User() : $this->owner;
-        $this->project = (new IndustryProject())->setOwner($this->owner)->setStatus(ProjectStatus::InProgress);
+        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->assignId($this->project);
         $this->project->enrolOwner();
         if ($group) {

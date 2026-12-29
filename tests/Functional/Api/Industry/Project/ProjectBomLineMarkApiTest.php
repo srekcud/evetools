@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Api\Industry\Project;
 
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectLineReservation;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -213,7 +214,7 @@ final class ProjectBomLineMarkApiTest extends WebTestCase
     {
         $this->requestAs($this->owner, 'POST', $this->markUri($this->ramJobLine), ['state' => 'launched', 'runs' => 2]);
         self::assertResponseStatusCodeSame(200);
-        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
 
         $this->requestAs($this->owner, 'POST', $this->markUri($this->ramJobLine), ['state' => 'done', 'runs' => 3]);

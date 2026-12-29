@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Api\Industry\Project;
 
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Service\JitaMarketService;
@@ -151,7 +152,7 @@ final class ProjectLineReservationApiTest extends WebTestCase
 
     public function testReservationOfACompletedProjectIsRefused(): void
     {
-        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
 
         $this->actAs($this->member);
@@ -299,7 +300,7 @@ final class ProjectLineReservationApiTest extends WebTestCase
 
     public function testProjectThatCompletesLosesEveryReservation(): void
     {
-        $this->ishtarBatch->setStatus(ProjectStatus::Selling);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $this->em->flush();
         $this->reserve($this->member, $this->tritaniumLine, 5_000);
         $this->reserve($this->owner, $this->nocxiumLine, 100);

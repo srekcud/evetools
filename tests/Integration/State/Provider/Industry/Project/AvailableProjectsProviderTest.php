@@ -11,6 +11,7 @@ use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -344,7 +345,7 @@ final class AvailableProjectsProviderTest extends IntegrationTestCase
         $project = (new IndustryProject())
             ->setOwner($owner)
             ->setName($name)
-            ->setStatus($status)
+            ->changeLifecycle(ProjectLifecycle::reaching($status))
             ->setPrivate($private);
         $this->em->persist($project);
 

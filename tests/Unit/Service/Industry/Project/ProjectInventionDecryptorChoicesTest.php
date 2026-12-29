@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Industry\Application\InventionCatalog;
@@ -50,7 +51,7 @@ final class ProjectInventionDecryptorChoicesTest extends TestCase
     #[DataProvider('statusesOfAProjectInProgressProvider')]
     public function testBomOfAProjectThatHasLeftTheDraftRefusesToDropWorkedLines(ProjectStatus $status): void
     {
-        $project = $this->projectOf()->setStatus($status);
+        $project = $this->projectOf()->changeLifecycle(ProjectLifecycle::reaching($status));
         $this->projectService->expects(self::once())->method('buildBom')->with($project, $this->owner, true);
 
         $this->choices()->change($project, [self::HAIL_L => InMemoryDecryptors::AUGMENTATION]);

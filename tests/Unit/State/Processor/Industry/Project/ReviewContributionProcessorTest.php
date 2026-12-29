@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\State\Processor\Industry\Project;
 
 use ApiPlatform\Metadata\Patch;
+use App\Entity\ProjectLifecycle;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\LineReservationService;
 use App\ApiResource\Industry\Project\ProjectContributionResource;
@@ -350,7 +351,7 @@ class ReviewContributionProcessorTest extends TestCase
 
     public function testOwnerCannotApproveAPendingContributionOnACompletedProject(): void
     {
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $contributor = $this->addMember($this->createStub(User::class), ParticipantRole::Member);
         $contribution = $this->pendingContributionOf($contributor);
 
@@ -359,7 +360,7 @@ class ReviewContributionProcessorTest extends TestCase
 
     public function testOwnerCannotRejectAPendingContributionOnACompletedProject(): void
     {
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $contributor = $this->addMember($this->createStub(User::class), ParticipantRole::Member);
         $contribution = $this->pendingContributionOf($contributor);
 
@@ -368,7 +369,7 @@ class ReviewContributionProcessorTest extends TestCase
 
     public function testOwnerCanApproveAPendingContributionOnAnInProgressProject(): void
     {
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $contributor = $this->addMember($this->createStub(User::class), ParticipantRole::Member);
         $contribution = $this->pendingContributionOf($contributor);
 
@@ -485,7 +486,7 @@ class ReviewContributionProcessorTest extends TestCase
     {
         $contributor = $this->addMember($this->createStub(User::class), ParticipantRole::Member);
         $contribution = $this->pendingContributionOf($contributor)->setStatus(ContributionStatus::Approved);
-        $this->project->setStatus(ProjectStatus::Selling);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $this->hub->expects($this->never())->method('publish');
 
         try {

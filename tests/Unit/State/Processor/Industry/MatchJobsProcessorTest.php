@@ -13,6 +13,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -103,7 +104,7 @@ final class MatchJobsProcessorTest extends TestCase
         $this->addCharacterWithToken(self::PILOT_ONE, self::PILOT_ONE_ID);
         $this->pilotTwo = $this->addCharacterWithToken(self::PILOT_TWO, self::PILOT_TWO_ID);
         $this->pilotThree = $this->addCharacterWithToken(self::PILOT_THREE, self::PILOT_THREE_ID);
-        $this->project = (new IndustryProject())->setOwner($this->user)->setStatus(ProjectStatus::InProgress);
+        $this->project = (new IndustryProject())->setOwner($this->user)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->project, Uuid::fromString(self::PROJECT_ID));
         $this->admin = new User();
         $this->project->addMember((new IndustryProjectParticipant())->setUser($this->admin)->setRole(ParticipantRole::Admin)->setStatus(ParticipantStatus::Accepted));
@@ -571,7 +572,7 @@ final class MatchJobsProcessorTest extends TestCase
     #[Group('issue-1246')]
     public function testTheOpenProjectsOfTheUserAndTheProjectAreMatchedInOnePass(): void
     {
-        $otherProject = (new IndustryProject())->setOwner($this->user)->setStatus(ProjectStatus::Selling);
+        $otherProject = (new IndustryProject())->setOwner($this->user)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $this->openProjectsOfUser = [$otherProject];
 
         $this->matchJobs();
@@ -582,7 +583,7 @@ final class MatchJobsProcessorTest extends TestCase
     #[Group('issue-1246')]
     public function testTheProjectAlreadyAmongTheOpenProjectsOfTheUserIsNotCountedTwice(): void
     {
-        $otherProject = (new IndustryProject())->setOwner($this->user)->setStatus(ProjectStatus::Published);
+        $otherProject = (new IndustryProject())->setOwner($this->user)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published));
         $this->openProjectsOfUser = [$this->project, $otherProject];
 
         $this->matchJobs();
@@ -593,8 +594,8 @@ final class MatchJobsProcessorTest extends TestCase
     #[Group('issue-1246')]
     public function testTheDraftsOtherThanTheProjectAreNotPassedToTheMatching(): void
     {
-        $draftProject = (new IndustryProject())->setOwner($this->user)->setStatus(ProjectStatus::Draft);
-        $otherProject = (new IndustryProject())->setOwner($this->user)->setStatus(ProjectStatus::InProgress);
+        $draftProject = (new IndustryProject())->setOwner($this->user)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
+        $otherProject = (new IndustryProject())->setOwner($this->user)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->openProjectsOfUser = [$draftProject, $otherProject];
 
         $this->matchJobs();
@@ -605,8 +606,8 @@ final class MatchJobsProcessorTest extends TestCase
     #[Group('issue-1246')]
     public function testTheProjectIsMatchedEvenWhenItIsADraftAndIsPassedOnce(): void
     {
-        $this->project->setStatus(ProjectStatus::Draft);
-        $otherProject = (new IndustryProject())->setOwner($this->user)->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
+        $otherProject = (new IndustryProject())->setOwner($this->user)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->openProjectsOfUser = [$this->project, $otherProject];
 
         $this->matchJobs();
@@ -619,7 +620,7 @@ final class MatchJobsProcessorTest extends TestCase
     {
         $ishtarLine = (new IndustryProjectBomLine())->setTypeId(12005)->setTypeName('Ishtar')->setRequiredQuantity(5)->setIsJob(true)->setJobGroup('final')->setActivityType('manufacturing')->setRuns(5);
         $otherLine = (new IndustryProjectBomLine())->setTypeId(11478)->setTypeName('R.A.M.- Starship Tech')->setRequiredQuantity(400)->setIsJob(true)->setJobGroup('component')->setActivityType('manufacturing')->setRuns(4);
-        $otherProject = (new IndustryProject())->setOwner($this->user)->setStatus(ProjectStatus::InProgress);
+        $otherProject = (new IndustryProject())->setOwner($this->user)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->project->addBomItem($ishtarLine);
         $otherProject->addBomItem($otherLine);
         $this->openProjectsOfUser = [$otherProject];
@@ -635,7 +636,7 @@ final class MatchJobsProcessorTest extends TestCase
     {
         $ishtarLine = (new IndustryProjectBomLine())->setTypeId(12005)->setTypeName('Ishtar')->setRequiredQuantity(5)->setIsJob(true)->setJobGroup('final')->setActivityType('manufacturing')->setRuns(5);
         $otherLine = (new IndustryProjectBomLine())->setTypeId(11478)->setTypeName('R.A.M.- Starship Tech')->setRequiredQuantity(400)->setIsJob(true)->setJobGroup('component')->setActivityType('manufacturing')->setRuns(4);
-        $otherProject = (new IndustryProject())->setOwner($this->user)->setStatus(ProjectStatus::InProgress);
+        $otherProject = (new IndustryProject())->setOwner($this->user)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->project->addBomItem($ishtarLine);
         $otherProject->addBomItem($otherLine);
         $this->openProjectsOfUser = [$otherProject];

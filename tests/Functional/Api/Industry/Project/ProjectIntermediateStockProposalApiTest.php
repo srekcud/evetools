@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Api\Industry\Project;
 use App\Entity\CachedAsset;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryStructureConfig;
+use App\Entity\ProjectLifecycle;
 use App\Enum\ProjectStatus;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -201,7 +202,7 @@ final class ProjectIntermediateStockProposalApiTest extends WebTestCase
     #[Group('issue-1318')]
     public function testCompletedGroupProjectIsNotSoloForItsOwner(): void
     {
-        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
 
         $this->actAs($this->owner);

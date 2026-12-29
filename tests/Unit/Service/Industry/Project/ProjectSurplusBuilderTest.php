@@ -8,6 +8,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -40,7 +41,7 @@ final class ProjectSurplusBuilderTest extends TestCase
     protected function setUp(): void
     {
         $this->builder = new ProjectSurplusBuilder();
-        $this->project = (new IndustryProject())->setOwner(new User())->setName('Ishtar batch')->setStatus(ProjectStatus::Completed);
+        $this->project = (new IndustryProject())->setOwner(new User())->setName('Ishtar batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->owner = $this->participant(ParticipantRole::Owner);
         $this->member = $this->participant(ParticipantRole::Member);
     }
@@ -192,7 +193,7 @@ final class ProjectSurplusBuilderTest extends TestCase
     {
         $tritanium = $this->materialLine(self::TRITANIUM, 'Tritanium', 12_000);
         $this->contribute($this->owner, $tritanium, ContributionType::Material, 12_500, 53_125.0);
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
 
         $surplus = $this->builder->build($this->project);
 
@@ -255,7 +256,7 @@ final class ProjectSurplusBuilderTest extends TestCase
     public function testIntermediateSurplusOfAProjectThatIsNotCompletedIsNotListed(): void
     {
         $this->jobLine(self::RAM_STARSHIP_TECH, 'R.A.M.- Starship Tech', 300)->setSurplusQuantity(20);
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
 
         $surplus = $this->builder->build($this->project);
 
@@ -267,7 +268,7 @@ final class ProjectSurplusBuilderTest extends TestCase
     {
         $pyerite = $this->materialLine(self::PYERITE, 'Pyerite', 800);
         $this->contribute($this->owner, $pyerite, ContributionType::Material, 950, 7_600.0);
-        $this->project->setStatus(ProjectStatus::Selling);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
 
         $surplus = $this->builder->build($this->project);
 
@@ -282,7 +283,7 @@ final class ProjectSurplusBuilderTest extends TestCase
     public function testSellingProjectListsTheIntermediateSurplusOfItsJobLines(): void
     {
         $ram = $this->jobLine(self::RAM_STARSHIP_TECH, 'R.A.M.- Starship Tech', 300)->setSurplusQuantity(20);
-        $this->project->setStatus(ProjectStatus::Selling);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
 
         $surplus = $this->builder->build($this->project);
 
@@ -299,7 +300,7 @@ final class ProjectSurplusBuilderTest extends TestCase
         $isogen = $this->materialLine(self::ISOGEN, 'Isogen', 400);
         $this->contribute($this->owner, $isogen, ContributionType::Material, 460, 9_200.0);
         $this->jobLine(self::RAM_STARSHIP_TECH, 'R.A.M.- Starship Tech', 300)->setSurplusQuantity(20);
-        $this->project->setStatus(ProjectStatus::Published);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published));
 
         $surplus = $this->builder->build($this->project);
 

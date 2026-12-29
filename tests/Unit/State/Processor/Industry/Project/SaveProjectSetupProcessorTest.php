@@ -10,6 +10,7 @@ use App\ApiResource\Input\Industry\Project\SaveProjectSetupInput;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -93,7 +94,7 @@ final class SaveProjectSetupProcessorTest extends TestCase
         $this->outsider = $this->userWithId();
         $this->actor = $this->owner;
 
-        $this->project = (new IndustryProject())->setOwner($this->owner)->setStatus(ProjectStatus::Draft);
+        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->foundProject = $this->project;
         $this->membershipOf($this->owner, ParticipantRole::Owner, ParticipantStatus::Accepted);
         $this->membershipOf($this->member, ParticipantRole::Member, ParticipantStatus::Accepted);
@@ -254,7 +255,7 @@ final class SaveProjectSetupProcessorTest extends TestCase
 
     public function testSetupOfACompletedProjectIsABadRequestEvenWhenNothingChanges(): void
     {
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->projectService->expects($this->never())->method('buildBom');
 
         $refusal = $this->refusalOf(new SaveProjectSetupInput(), BadRequestHttpException::class);

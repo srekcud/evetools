@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Service\Industry\Project\IndustryProjectService;
@@ -30,7 +31,7 @@ final class ProjectWorkStationChoicesTest extends TestCase
     protected function setUp(): void
     {
         $this->owner = new User();
-        $this->project = (new IndustryProject())->setOwner($this->owner)->setStatus(ProjectStatus::Draft);
+        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->projectService = $this->createMock(IndustryProjectService::class);
         $this->choices = $this->workStationChoicesOver($this->projectService);
     }
@@ -107,7 +108,7 @@ final class ProjectWorkStationChoicesTest extends TestCase
 
     public function testChangeRebuildsTheBomOnceWhenAStationChangedRefusingToDropWorkedLinesOutsideTheDraft(): void
     {
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->projectService->expects($this->once())->method('buildBom')->with($this->project, $this->owner, true);
 
         $this->choices->change($this->project, [self::COMPONENTS_WORK => self::RIGGED_STRUCTURE_ID]);

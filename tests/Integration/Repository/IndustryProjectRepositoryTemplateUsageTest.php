@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Repository;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectTemplate;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectRepository;
@@ -69,7 +70,7 @@ final class IndustryProjectRepositoryTemplateUsageTest extends IntegrationTestCa
 
     private function createProjectFrom(User $owner, IndustryProjectTemplate $template, ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->setName($template->getName().' run')->setStatus($status)->setTemplate($template);
+        $project = (new IndustryProject())->setOwner($owner)->setName($template->getName().' run')->changeLifecycle(ProjectLifecycle::reaching($status))->setTemplate($template);
         $project->enrolOwner();
         $this->em->persist($project);
 

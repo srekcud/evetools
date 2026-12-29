@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Api\Industry\Project;
 
 use App\Entity\IndustryProject;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -34,7 +35,7 @@ final class ProjectSurplusStorageApiTest extends WebTestCase
     {
         $this->setUpIshtarGroupProject();
         $this->addContribution($this->ownerMembership, $this->tritaniumLine, ContributionType::Material, 12_500, 53_125.0, ContributionStatus::Approved);
-        $this->ishtarBatch->setStatus(ProjectStatus::Selling);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $this->em->flush();
 
         $hub = $this->createStub(HubInterface::class);
@@ -86,7 +87,7 @@ final class ProjectSurplusStorageApiTest extends WebTestCase
     public function testAdminOfTheProjectStoresTheSurplusOfACompletedProject(): void
     {
         $this->memberMembership->setRole(ParticipantRole::Admin);
-        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
 
         $this->actAs($this->member);
@@ -128,7 +129,7 @@ final class ProjectSurplusStorageApiTest extends WebTestCase
     public function testProjectStillInProgressOrOnlyPublishedCannotStoreItsSurplus(): void
     {
         foreach ([ProjectStatus::InProgress, ProjectStatus::Published] as $status) {
-            $this->ishtarBatch->setStatus($status);
+            $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching($status));
             $this->em->flush();
 
             $this->actAs($this->owner);
@@ -143,7 +144,7 @@ final class ProjectSurplusStorageApiTest extends WebTestCase
 
     public function testProjectWithoutAnySurplusLineCannotStoreIt(): void
     {
-        $this->hecateBatch->setStatus(ProjectStatus::Selling);
+        $this->hecateBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $this->em->flush();
 
         $this->actAs($this->owner);

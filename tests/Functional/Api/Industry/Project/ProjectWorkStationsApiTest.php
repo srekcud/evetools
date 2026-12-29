@@ -12,6 +12,7 @@ use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectPurchase;
 use App\Entity\IndustryStructureConfig;
 use App\Entity\IndustryUserSettings;
+use App\Entity\ProjectLifecycle;
 use App\Entity\Sde\InvCategory;
 use App\Entity\Sde\InvGroup;
 use App\Entity\Sde\InvType;
@@ -92,7 +93,7 @@ final class ProjectWorkStationsApiTest extends WebTestCase
             self::TRITANIUM_TYPE_ID => [['price' => self::TRITANIUM_SELL_PRICE, 'volume' => 1_000_000]],
         ]);
         $this->soloIshtar = $this->persistProject('Solo Ishtar');
-        $this->soloIshtar->setStatus(ProjectStatus::Draft)->enrolOwner();
+        $this->soloIshtar->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft))->enrolOwner();
         $this->soloIshtar->addItem((new IndustryProjectProduct())
             ->setTypeId(self::ISHTAR_TYPE_ID)
             ->setTypeName('Ishtar')
@@ -608,7 +609,7 @@ final class ProjectWorkStationsApiTest extends WebTestCase
 
     public function testMemberWhoIsNeitherOwnerNorAdminCannotChooseTheStations(): void
     {
-        $this->ishtarBatch->setStatus(ProjectStatus::Draft);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->em->flush();
 
         $this->actAs($this->member);

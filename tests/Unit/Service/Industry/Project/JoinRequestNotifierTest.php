@@ -8,6 +8,7 @@ use App\Entity\Character;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\Notification;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -45,7 +46,7 @@ final class JoinRequestNotifierTest extends TestCase
         $this->requester = $this->createStub(User::class);
         $this->requester->method('getMainCharacter')->willReturn((new Character())->setName(self::REQUESTER_NAME));
 
-        $this->project = (new IndustryProject())->setStatus(ProjectStatus::Published)->setName(self::PROJECT_NAME);
+        $this->project = (new IndustryProject())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published))->setName(self::PROJECT_NAME);
         $this->project->setOwner($this->owner);
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->project, Uuid::v4());
         $this->project->enrolOwner();

@@ -9,6 +9,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectDeclaredBlueprintCopy;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\OwnedBlueprint;
+use App\Entity\ProjectLifecycle;
 use App\Entity\Sde\IndustryActivityProduct;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
@@ -61,7 +62,7 @@ final class T2BlueprintCopyProposerTest extends TestCase
         $character = (new Character())->setEveCharacterId(2_112_804_001)->setName('Aria Solberg')->setCorporationId(self::OWNER_CORPORATION_ID);
         $this->owner = (new User())->addCharacter($character);
         $this->owner->setMainCharacter($character);
-        $this->project = (new IndustryProject())->setOwner($this->owner)->setStatus(ProjectStatus::Draft);
+        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->containerStock = new ProjectContainerStock('no_container_name');
 
         $blueprintRepository = $this->createStub(OwnedBlueprintRepository::class);
@@ -275,7 +276,7 @@ final class T2BlueprintCopyProposerTest extends TestCase
     {
         $this->manufacturing(self::ISHTAR, 'Ishtar', 15);
         $this->personalBlueprints = [$this->personalCopy(self::ISHTAR_BLUEPRINT, 8)];
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         $proposal = $this->proposalOf();
 

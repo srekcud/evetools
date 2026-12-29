@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Api\Industry\Project;
 
 use App\Entity\IndustryProject;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -112,7 +113,7 @@ final class ChooseMineralPlanApiTest extends WebTestCase
     {
         $this->requestAs($this->owner, 'POST', $this->mineralPlanUri(), ['plan' => 'ore_mix']);
         self::assertResponseStatusCodeSame(200);
-        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
 
         $this->requestAs($this->owner, 'POST', $this->mineralPlanUri(), ['plan' => 'minerals']);

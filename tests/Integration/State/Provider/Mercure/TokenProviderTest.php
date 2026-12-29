@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Get;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProject;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -35,7 +36,7 @@ final class TokenProviderTest extends IntegrationTestCase
         $groupProject = (new IndustryProject())
             ->setOwner($owner)
             ->setName('Sabre by items')
-            ->setStatus(ProjectStatus::Published)
+            ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published))
             ->addItem(
                 (new IndustryProjectProduct())
                     ->setTypeId(22456)
@@ -302,7 +303,7 @@ final class TokenProviderTest extends IntegrationTestCase
 
     private function projectOf(User $owner, string $name, ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->setName($name)->setStatus($status);
+        $project = (new IndustryProject())->setOwner($owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         $this->em->persist($project);
 
         return $project;

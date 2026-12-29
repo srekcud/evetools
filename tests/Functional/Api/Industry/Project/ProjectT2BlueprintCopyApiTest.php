@@ -8,6 +8,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\OwnedBlueprint;
+use App\Entity\ProjectLifecycle;
 use App\Entity\Sde\InvGroup;
 use App\Entity\Sde\InvType;
 use App\Enum\ProjectStatus;
@@ -55,7 +56,7 @@ final class ProjectT2BlueprintCopyApiTest extends WebTestCase
             self::DATACORE_MECHANICAL_ENGINEERING_TYPE_ID,
         );
         $this->soloIshtar = $this->persistProject('Solo Ishtar');
-        $this->soloIshtar->setStatus(ProjectStatus::Draft)->enrolOwner();
+        $this->soloIshtar->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft))->enrolOwner();
         $this->soloIshtar->addItem((new IndustryProjectProduct())
             ->setTypeId(self::ISHTAR_TYPE_ID)
             ->setTypeName('Ishtar')
@@ -341,7 +342,7 @@ final class ProjectT2BlueprintCopyApiTest extends WebTestCase
     #[Group('issue-806')]
     public function testInventionExclusionOfAPublishedProjectIsRefusedAndTheProjectIsUnchanged(): void
     {
-        $this->soloIshtar->setStatus(ProjectStatus::Published);
+        $this->soloIshtar->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Published));
         $this->em->flush();
 
         $this->actAs($this->owner);

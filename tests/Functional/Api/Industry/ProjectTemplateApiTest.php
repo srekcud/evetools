@@ -8,6 +8,7 @@ use App\Entity\Character;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectTemplate;
+use App\Entity\ProjectLifecycle;
 use App\Entity\ProjectProductionSettings;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
@@ -51,7 +52,7 @@ final class ProjectTemplateApiTest extends WebTestCase
         $this->hammerheadBatch = (new IndustryProject())
             ->setOwner($this->alice)
             ->setName('Hammerhead batch')
-            ->setStatus(ProjectStatus::InProgress)
+            ->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress))
             ->changeProductionSettings(ProjectProductionSettings::defaults()
                 ->withBlacklistGroupIds([18])
                 ->withBlacklistTypeIds([34])

@@ -13,6 +13,7 @@ use App\Entity\IndustryProjectLineReservation;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectPurchase;
+use App\Entity\ProjectLifecycle;
 use App\Entity\Sde\IndustryActivityProduct;
 use App\Entity\Sde\InvType;
 use App\Entity\User;
@@ -587,7 +588,7 @@ class ProjectBomProviderTest extends TestCase
     {
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
-        $project = (new IndustryProject())->setOwner($user)->setStatus($status);
+        $project = (new IndustryProject())->setOwner($user)->changeLifecycle(ProjectLifecycle::reaching($status));
         if ($group) {
             $project->addMember((new \App\Entity\IndustryProjectParticipant())->setUser($this->createUserStub())->setRole(\App\Enum\ParticipantRole::Member)->setStatus(\App\Enum\ParticipantStatus::Accepted));
         }
@@ -1073,7 +1074,7 @@ class ProjectBomProviderTest extends TestCase
     {
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
-        $project = (new IndustryProject())->setOwner($user)->setStatus(ProjectStatus::InProgress);
+        $project = (new IndustryProject())->setOwner($user)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $project->addMember((new \App\Entity\IndustryProjectParticipant())->setUser($this->createUserStub())->setRole(\App\Enum\ParticipantRole::Member)->setStatus(\App\Enum\ParticipantStatus::Accepted));
         $this->projectRepository->method('find')->willReturn($project);
         $crystalliteAlloy = $this->createBomItem(self::CRYSTALLITE_ALLOY, 'Crystallite Alloy', 1_000, 0, 120.0, true, 'component', 'reaction', null, 0, 0, 5);
@@ -1114,7 +1115,7 @@ class ProjectBomProviderTest extends TestCase
     {
         $user = $this->createUserStub();
         $this->security->method('getUser')->willReturn($user);
-        $project = (new IndustryProject())->setOwner($user)->setStatus(ProjectStatus::InProgress);
+        $project = (new IndustryProject())->setOwner($user)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->projectRepository->method('find')->willReturn($project);
         $crystalliteAlloy = $this->createBomItem(self::CRYSTALLITE_ALLOY, 'Crystallite Alloy', 1_000, 0, 120.0, true, 'component', 'reaction', null, 0, 0, 5);
         $cobalt = $this->createBomItem(self::COBALT, 'Cobalt', 500, 0, 4.5, false, null, null, null, null, null, null);

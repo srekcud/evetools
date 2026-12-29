@@ -9,6 +9,7 @@ use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\Sde\IndustryActivity;
 use App\Entity\Sde\IndustryActivityMaterial;
 use App\Entity\Sde\IndustryActivityProduct;
@@ -2144,7 +2145,7 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
         $approvedIsotopes = $this->contribution($project, $member, $isotopes, ContributionType::Material, 300, ContributionStatus::Approved);
         $isotopes->setFulfilledQuantity(300);
         $pendingJob = $this->contribution($project, $member, $this->jobsOf($project, self::NITROGEN_FUEL_BLOCK, 'manufacturing')[0], ContributionType::JobInstall, 1, ContributionStatus::Pending);
-        $project->setStatus(ProjectStatus::Completed);
+        $project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $project->addItem((new IndustryProjectProduct())->setTypeId(self::MORPHITE)->setTypeName('Morphite')->setRuns(1)->setMeLevel(0)->setTeLevel(0)->setSortOrder(1));
         $linesBeforeRebuild = $project->getBomItems()->toArray();
         $statesBeforeRebuild = $this->lineStates($project);
@@ -2170,7 +2171,7 @@ final class GroupIndustryBomGoldenCharacterizationTest extends TestCase
     {
         $project = $this->projectOf([[self::NITROGEN_FUEL_BLOCK, 1, 0, 0]]);
         $this->service->buildBom($project, $this->owner);
-        $project->setStatus($status);
+        $project->changeLifecycle(ProjectLifecycle::reaching($status));
         $isotopes = $this->bomItemsOf($project, self::NITROGEN_ISOTOPES)[0];
         $project->getItems()->first()->setRuns(2);
 

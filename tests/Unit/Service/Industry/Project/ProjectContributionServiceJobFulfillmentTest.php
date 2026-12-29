@@ -10,6 +10,7 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -65,7 +66,7 @@ final class ProjectContributionServiceJobFulfillmentTest extends TestCase
 
         $this->project = (new IndustryProject())->setOwner($this->owner);
         $this->project->enrolOwner();
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->installerParticipant = (new IndustryProjectParticipant())
             ->setUser($installerUser)
             ->setRole(ParticipantRole::Member)

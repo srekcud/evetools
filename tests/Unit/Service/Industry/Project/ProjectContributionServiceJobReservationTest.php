@@ -11,6 +11,7 @@ use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryProjectLineReservation;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -68,7 +69,7 @@ final class ProjectContributionServiceJobReservationTest extends TestCase
 
         $this->project = (new IndustryProject())->setOwner($this->owner);
         $this->project->enrolOwner();
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->ownerParticipant = $this->project->getMembers()->first();
         $this->installerParticipant = (new IndustryProjectParticipant())
             ->setUser($installerUser)

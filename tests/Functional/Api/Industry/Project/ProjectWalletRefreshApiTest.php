@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Api\Industry\Project;
 use App\Entity\Character;
 use App\Entity\CharacterWalletReading;
 use App\Entity\EveToken;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Message\SyncCharacterWalletTransactions;
@@ -110,7 +111,7 @@ final class ProjectWalletRefreshApiTest extends WebTestCase
     public function testCompletedProjectIsRefusedAndNothingIsQueued(): void
     {
         $this->addWalletCharacter($this->member, 'Brann Hauler', [self::WALLET_SCOPE], '-5 minutes');
-        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
 
         $this->client->loginUser($this->member, 'api');

@@ -8,6 +8,7 @@ use App\Entity\CachedAsset;
 use App\Entity\Character;
 use App\Entity\CorpAssetVisibility;
 use App\Entity\IndustryProject;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use Doctrine\ORM\EntityManagerInterface;
@@ -76,7 +77,7 @@ final class PinnedContainersApiTest extends WebTestCase
     public function testProjectContainerIsPinnedAutomaticallyAndCannotBeUnpinned(): void
     {
         $user = $this->persistPilotWithCorporationBoxes();
-        $project = (new IndustryProject())->setOwner($user)->setName('Capital rush')->setStatus(ProjectStatus::InProgress)->setContainerNames(['Capital box']);
+        $project = (new IndustryProject())->setOwner($user)->setName('Capital rush')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress))->setContainerNames(['Capital box']);
         $this->em->persist($project);
         $this->em->flush();
         $this->loggedInUser = $user;

@@ -8,6 +8,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectStationTransfer;
 use App\Entity\IndustryStructureConfig;
 use App\Entity\IndustryUserSettings;
+use App\Entity\ProjectLifecycle;
 use App\Entity\Sde\InvCategory;
 use App\Entity\Sde\InvGroup;
 use App\Entity\Sde\InvType;
@@ -220,7 +221,7 @@ final class StationTransfersApiTest extends WebTestCase
     public function testDeclaringAndDeletingOnACompletedProjectAreRefusedWith409(): void
     {
         [$leg] = $this->persistJumpBridgeBetweenStations($this->member, self::EARLIER_DECLARED_AT);
-        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
 
         $this->actAs($this->member);
@@ -351,7 +352,7 @@ final class StationTransfersApiTest extends WebTestCase
     public function testLegOfACompletedProjectCannotBeMarkedArrived(): void
     {
         [$leg] = $this->persistJumpBridgeBetweenStations($this->member, self::EARLIER_DECLARED_AT);
-        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
 
         $this->actAs($this->member);

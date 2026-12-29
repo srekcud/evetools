@@ -11,6 +11,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -81,7 +82,7 @@ final class ProjectSaleSuggestionProviderTest extends IntegrationTestCase
         }
         $owner->setMainCharacter($characters[0]);
 
-        $project = (new IndustryProject())->setOwner($owner)->setName(sprintf('%s project', $prefix))->setStatus(ProjectStatus::Selling);
+        $project = (new IndustryProject())->setOwner($owner)->setName(sprintf('%s project', $prefix))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         (new \ReflectionProperty(IndustryProject::class, 'createdAt'))->setValue($project, new \DateTimeImmutable('2026-10-20T10:00:00+00:00'));
         $this->em->persist($project);
         $project->addMember((new IndustryProjectParticipant())->setUser($owner)->setRole(ParticipantRole::Owner)->setStatus(ParticipantStatus::Accepted));

@@ -9,6 +9,7 @@ use App\Entity\Character;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectJobMatch;
+use App\Entity\ProjectLifecycle;
 use App\Entity\UnassignedJob;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
@@ -66,12 +67,12 @@ trait GivesUnassignedJobsOnIshtarProjects
         $this->participate($this->draftProject, $this->owner, ParticipantRole::Owner);
         $this->draftIshtarLine = $this->jobLine($this->draftProject, self::ISHTAR_TYPE_ID, 'Ishtar', 'final', 7, 7);
 
-        $this->ishtarProject->setStatus(ProjectStatus::InProgress);
+        $this->ishtarProject->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
     }
 
     private function projectOf(User $owner, string $name, ProjectStatus $status): IndustryProject
     {
-        return (new IndustryProject())->setOwner($owner)->setName($name)->setStatus($status);
+        return (new IndustryProject())->setOwner($owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
     }
 
     private function allProjects(): array

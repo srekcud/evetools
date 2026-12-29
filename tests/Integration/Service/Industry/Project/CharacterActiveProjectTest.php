@@ -7,6 +7,7 @@ namespace App\Tests\Integration\Service\Industry\Project;
 use App\Entity\Character;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -234,7 +235,7 @@ final class CharacterActiveProjectTest extends IntegrationTestCase
 
     private function createProject(string $name, User $owner, ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($owner)->setName($name)->setStatus($status);
+        $project = (new IndustryProject())->setOwner($owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         $this->em->persist($project);
 
         return $project;

@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Api\Industry\Project;
 use App\Entity\CachedWalletTransaction;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -152,7 +153,7 @@ final class GroupContributionApiTest extends WebTestCase
     public function testReopeningIsRefusedOnceTheProjectIsSelling(): void
     {
         $admin = $this->givenAnAcceptedAdmin();
-        $this->ishtarBatch->setStatus(ProjectStatus::Selling);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $this->em->flush();
 
         $this->client->loginUser($admin, 'api');

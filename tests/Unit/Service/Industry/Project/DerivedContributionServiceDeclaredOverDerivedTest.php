@@ -12,6 +12,7 @@ use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectPurchase;
 use App\Entity\Notification;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -333,7 +334,7 @@ final class DerivedContributionServiceDeclaredOverDerivedTest extends TestCase
     {
         $declared = $this->declared($this->ownerParticipant, $this->tritaniumLine, ContributionType::Material, self::DECLARED_TRITANIUM_QUANTITY, ContributionStatus::Pending);
         $this->linkPurchase($this->tritaniumLine, self::TRITANIUM_TYPE_ID, self::PURCHASED_TRITANIUM_QUANTITY, 6.5);
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->notificationDispatcher->expects($this->never())->method('dispatch');
 
         $this->service->refreshLine($this->tritaniumLine);

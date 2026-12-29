@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Api\Industry;
 
 use App\Entity\IndustryProject;
+use App\Entity\ProjectLifecycle;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
@@ -88,7 +89,7 @@ final class SoloProjectAccessApiTest extends WebTestCase
 
     public function testOwnerDeletesADeletableSoloProjectAndOthersAreRefused(): void
     {
-        $draft = $this->persistProject('Solo draft')->setStatus(ProjectStatus::Draft);
+        $draft = $this->persistProject('Solo draft')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->addMembership($draft, $this->owner, ParticipantRole::Owner, ParticipantStatus::Accepted);
         $this->em->flush();
         $draftUri = $this->projectUri($draft);

@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Patch;
 use App\ApiResource\Industry\Project\ProjectSaleResource;
 use App\Entity\Character;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Service\Account\AuthenticatedUser;
@@ -35,7 +36,7 @@ final class ProjectSaleItemProviderTest extends TestCase
     protected function setUp(): void
     {
         $this->createSabreBatch();
-        $this->sabreBatch->setStatus(ProjectStatus::Selling);
+        $this->sabreBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $this->recordSabreSale();
         $this->createHecateBatchOfTheSabreBatchOwner();
         $this->security = $this->createStub(Security::class);

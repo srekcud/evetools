@@ -12,6 +12,7 @@ use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryProjectLineReservation;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryStructureConfig;
+use App\Entity\ProjectLifecycle;
 use App\Entity\ProjectProductionSettings;
 use App\Entity\Sde\IndustryActivityProduct;
 use App\Entity\UnassignedJob;
@@ -1506,7 +1507,7 @@ final class IndustryJobMatcherTest extends TestCase
         $lineOfNewer = $this->jobLine(self::ISHTAR_TYPE_ID, 'Ishtar', 'final', 10, 'manufacturing');
         $older = $this->projectCreatedAt(self::OLDER_PROJECT_CREATED_AT, $lineOfOlder);
         $newer = $this->projectCreatedAt(self::NEWER_PROJECT_CREATED_AT, $lineOfNewer);
-        $completed = (new IndustryProject())->setOwner($this->owner)->setStatus(ProjectStatus::Completed);
+        $completed = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->altCharacter->setActiveProject($completed);
         $this->givenJobs(self::ISHTAR_BLUEPRINT_TYPE_ID, $this->job(7_249_031, 5, '2026-11-02 08:00:00', $this->altCharacter));
 
@@ -1971,7 +1972,7 @@ final class IndustryJobMatcherTest extends TestCase
 
     private function projectCreatedAt(string $createdAt, IndustryProjectBomLine ...$lines): IndustryProject
     {
-        $project = (new IndustryProject())->setOwner($this->owner)->setStatus(ProjectStatus::InProgress);
+        $project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->projectsInPlay[] = $project;
         (new \ReflectionProperty(IndustryProject::class, 'createdAt'))->setValue($project, new \DateTimeImmutable($createdAt.' +00:00'));
         foreach ($lines as $line) {

@@ -8,6 +8,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -59,7 +60,7 @@ final class ProjectContributionServiceConfirmDeliveryTest extends TestCase
         $owner = new User();
         $this->project = (new IndustryProject())->setOwner($owner);
         $this->project->enrolOwner();
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->contributor = (new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted);
         $this->project->addMember($this->contributor);
         $this->line = (new IndustryProjectBomLine())->setTypeId(35)->setTypeName('Pyerite')->setRequiredQuantity(1000)->setIsJob(false)->setFulfilledQuantity(self::FULFILLED_QUANTITY);

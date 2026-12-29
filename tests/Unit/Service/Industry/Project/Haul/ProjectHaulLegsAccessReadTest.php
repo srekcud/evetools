@@ -8,6 +8,7 @@ use App\Entity\Character;
 use App\Entity\CharacterStructureAccess;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryStructureConfig;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Enum\StructureAccessSource;
@@ -143,7 +144,7 @@ final class ProjectHaulLegsAccessReadTest extends TestCase
 
     private function haulLegsOf(User $viewer, CharacterStructureAccessRepository $accessRepository, CachedIndustryJobRepository $jobRepository): HaulLegs
     {
-        $project = (new IndustryProject())->setOwner($viewer)->setName('Ishtar')->setStatus(ProjectStatus::InProgress);
+        $project = (new IndustryProject())->setOwner($viewer)->setName('Ishtar')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $structureA = (new IndustryStructureConfig())->setName('Azbel A')->setLocationId(self::STRUCTURE_A)->setSolarSystemId(30_000_001);
 
         $structureRepository = $this->createStub(IndustryStructureConfigRepository::class);

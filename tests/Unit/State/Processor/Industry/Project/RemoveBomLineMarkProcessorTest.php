@@ -7,6 +7,7 @@ namespace App\Tests\Unit\State\Processor\Industry\Project;
 use ApiPlatform\Metadata\Delete;
 use App\ApiResource\Industry\Project\ProjectBomLineMarkResource;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\BomLineMarkState;
 use App\Enum\ProjectStatus;
@@ -58,7 +59,7 @@ final class RemoveBomLineMarkProcessorTest extends TestCase
     public function testCompletedProjectRefusesTheRemovalAndKeepsTheStepMark(): void
     {
         $stepMark = $this->markOn($this->ramLine, BomLineMarkState::Done, 4);
-        $this->ishtarProject->setStatus(ProjectStatus::Completed);
+        $this->ishtarProject->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         self::assertSame(400, $this->statusOf(fn () => $this->remove($this->owner, $this->ramLine)));
 

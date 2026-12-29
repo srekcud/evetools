@@ -8,6 +8,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -30,7 +31,7 @@ final class IndustryProjectContributionSoloRevisionTest extends TestCase
     {
         $this->project = (new IndustryProject())->setOwner(new User());
         $this->project->enrolOwner();
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->ownerMembership = $this->project->getMembers()->first();
         $this->line = (new IndustryProjectBomLine())->setTypeId(38)->setTypeName('Nocxium')->setRequiredQuantity(100)->setIsJob(false)->setFulfilledQuantity(100);
         $this->project->addBomItem($this->line);
@@ -62,7 +63,7 @@ final class IndustryProjectContributionSoloRevisionTest extends TestCase
     public function testAnApprovedContributionIsLockedOnceTheProjectIsSelling(): void
     {
         $contribution = $this->contribution(ContributionStatus::Approved);
-        $this->project->setStatus(ProjectStatus::Selling);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
 
         self::assertFalse($contribution->isEditableByItsContributor());
     }
@@ -70,7 +71,7 @@ final class IndustryProjectContributionSoloRevisionTest extends TestCase
     public function testAnApprovedContributionIsLockedOnceTheProjectIsCompleted(): void
     {
         $contribution = $this->contribution(ContributionStatus::Approved);
-        $this->project->setStatus(ProjectStatus::Completed);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
 
         self::assertFalse($contribution->isEditableByItsContributor());
     }

@@ -7,6 +7,7 @@ namespace App\Tests\Integration\Service\Mercure;
 use ApiPlatform\Metadata\Get;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -111,7 +112,7 @@ final class MercureCookieSizeMonitorTest extends IntegrationTestCase
         $user = $this->createUser();
         $user->setMainCharacter($this->createCharacter($user, $characterName)->setCorporationId(98_649_201));
         for ($index = 0; $index < $projectCount; ++$index) {
-            $project = (new IndustryProject())->setOwner($user)->setName(sprintf('Project %d', $index))->setStatus(ProjectStatus::InProgress);
+            $project = (new IndustryProject())->setOwner($user)->setName(sprintf('Project %d', $index))->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
             $this->em->persist($project);
             $project->addMember(
                 (new IndustryProjectParticipant())

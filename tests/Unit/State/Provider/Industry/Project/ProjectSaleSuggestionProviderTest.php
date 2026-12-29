@@ -11,6 +11,7 @@ use App\ApiResource\Industry\WalletReadingResource;
 use App\Entity\CachedWalletTransaction;
 use App\Entity\CharacterWalletReading;
 use App\Entity\EveToken;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\CharacterWalletReadingRepository;
@@ -214,7 +215,7 @@ final class ProjectSaleSuggestionProviderTest extends TestCase
 
     public function testSuggestionsStayReadableOnACompletedProject(): void
     {
-        $this->sabreBatch->setStatus(ProjectStatus::Completed);
+        $this->sabreBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->actAsTheOwner();
 
         self::assertSame([$this->t7->getId()?->toRfc4122(), $this->t1->getId()?->toRfc4122()], $this->suggestedTransactionIds());

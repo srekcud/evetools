@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Api\Industry\Project;
 
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryStockpileTarget;
+use App\Entity\ProjectLifecycle;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
 use App\Enum\ProjectStatus;
@@ -29,7 +30,7 @@ final class ProjectSurplusApiTest extends WebTestCase
         $this->setUpIshtarGroupProject();
         $this->addContribution($this->ownerMembership, $this->tritaniumLine, ContributionType::Material, self::TRITANIUM_CONTRIBUTED, self::TRITANIUM_CONTRIBUTED_VALUE, ContributionStatus::Approved);
         $this->addContribution($this->memberMembership, $this->nocxiumLine, ContributionType::Material, 700, 560_000.0, ContributionStatus::Pending);
-        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
     }
 
@@ -104,7 +105,7 @@ final class ProjectSurplusApiTest extends WebTestCase
 
     public function testProjectThatIsNotCompletedHasAnEmptySurplus(): void
     {
-        $this->ishtarBatch->setStatus(ProjectStatus::InProgress);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->em->flush();
 
         $this->client->loginUser($this->owner, 'api');

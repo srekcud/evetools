@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Industry\Project\Action;
 
+use App\Entity\ProjectLifecycle;
 use App\Industry\Application\PlannedCopyDurations;
 use App\Industry\Application\PlannedProduction;
 use App\Industry\Domain\ActivityKind;
@@ -763,7 +764,7 @@ final class LaunchJobActionsTest extends TestCase
         if (null === $owner->getId()) {
             (new \ReflectionProperty(User::class, 'id'))->setValue($owner, Uuid::v4());
         }
-        $project = (new IndustryProject())->setOwner($owner)->setName($name)->setStatus($status);
+        $project = (new IndustryProject())->setOwner($owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($project, Uuid::v4());
 
         return $project;

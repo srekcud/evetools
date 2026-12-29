@@ -10,6 +10,7 @@ use App\ApiResource\Input\Industry\Project\DeclaredT2BlueprintCopyInput;
 use App\ApiResource\Input\Industry\Project\DeclareT2BlueprintCopiesInput;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectDeclaredBlueprintCopy;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectParticipantRepository;
@@ -56,7 +57,7 @@ final class DeclareT2BlueprintCopiesProcessorTest extends TestCase
     {
         $this->owner = new User();
         $this->actor = $this->owner;
-        $this->project = (new IndustryProject())->setOwner($this->owner)->setStatus(ProjectStatus::Draft);
+        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));
         $this->foundProject = $this->project;
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->projectService = $this->createMock(IndustryProjectService::class);
@@ -96,7 +97,7 @@ final class DeclareT2BlueprintCopiesProcessorTest extends TestCase
 
     public function testRecomputeOfAProjectThatIsNotADraftRefusesToDropWorkedLines(): void
     {
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->projectService->expects($this->once())->method('buildBom')->with($this->project, $this->owner, true);
 
         $this->declare([self::ISHTAR => 13]);

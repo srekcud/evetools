@@ -11,6 +11,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -570,7 +571,7 @@ final class GroupSaleApiTest extends WebTestCase
 
     private function persistProject(string $name, ProjectStatus $status): IndustryProject
     {
-        $project = (new IndustryProject())->addItem((new IndustryProjectProduct())->setTypeId(22456)->setTypeName('Sabre')->setMeLevel(10)->setRuns(1))->setOwner($this->owner)->setName($name)->setStatus($status);
+        $project = (new IndustryProject())->addItem((new IndustryProjectProduct())->setTypeId(22456)->setTypeName('Sabre')->setMeLevel(10)->setRuns(1))->setOwner($this->owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status));
         $this->em->persist($project);
 
         return $project;

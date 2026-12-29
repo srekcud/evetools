@@ -8,6 +8,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
@@ -65,7 +66,7 @@ final class ContainerDeliveryConfirmerTest extends TestCase
     {
         $this->project = (new IndustryProject())->setOwner(new User());
         $this->project->enrolOwner();
-        $this->project->setStatus(ProjectStatus::InProgress);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->project->addMember(
             (new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Admin)->setStatus(ParticipantStatus::Accepted),
         );
@@ -305,7 +306,7 @@ final class ContainerDeliveryConfirmerTest extends TestCase
     {
         $this->stockOf([self::TRITANIUM_TYPE_ID => 100]);
         $this->proposal($this->tritaniumLine, 100);
-        $this->project->setStatus($status);
+        $this->project->changeLifecycle(ProjectLifecycle::reaching($status));
 
         $confirmedCount = $this->confirmer->confirmProject($this->project);
 
@@ -350,7 +351,7 @@ final class ContainerDeliveryConfirmerTest extends TestCase
     {
         $this->stockOf([self::TRITANIUM_TYPE_ID => 100]);
         $this->proposal($this->tritaniumLine, 100);
-        $secondProject = (new IndustryProject())->setOwner(new User())->setStatus(ProjectStatus::InProgress);
+        $secondProject = (new IndustryProject())->setOwner(new User())->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $secondProject->enrolOwner();
         $secondLine = (new IndustryProjectBomLine())->setTypeId(self::TRITANIUM_TYPE_ID)->setTypeName('Tritanium')->setRequiredQuantity(900)->setIsJob(false);
         $secondProject->addBomItem($secondLine);

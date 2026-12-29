@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Repository;
 
 use App\Entity\IndustryProject;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectRepository;
@@ -51,6 +52,6 @@ final class IndustryProjectRepositoryOpenOfCorporationTest extends IntegrationTe
 
     private function createProject(string $name, User $owner, ProjectStatus $status): void
     {
-        $this->em->persist((new IndustryProject())->setOwner($owner)->setName($name)->setStatus($status));
+        $this->em->persist((new IndustryProject())->setOwner($owner)->setName($name)->changeLifecycle(ProjectLifecycle::reaching($status)));
     }
 }

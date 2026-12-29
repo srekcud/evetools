@@ -12,6 +12,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -58,7 +59,7 @@ final class AllocateAllUnclaimedStockProcessorTest extends TestCase
         $this->owner = new User();
         $this->memberUser = new User();
         $this->actingUser = $this->owner;
-        $this->project = (new IndustryProject())->setOwner($this->owner)->setStatus(ProjectStatus::InProgress);
+        $this->project = (new IndustryProject())->setOwner($this->owner)->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::InProgress));
         $this->assignId($this->project);
         $this->project->enrolOwner();
         $this->assignId($this->project->getOwnerParticipant());

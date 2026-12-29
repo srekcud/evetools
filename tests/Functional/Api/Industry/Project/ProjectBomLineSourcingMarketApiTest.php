@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Api\Industry\Project;
 
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectLineReservation;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -188,7 +189,7 @@ final class ProjectBomLineSourcingMarketApiTest extends WebTestCase
     {
         $this->requestAs($this->owner, 'POST', $this->sourcingMarketUri($this->morphiteLine), ['market' => 'structure']);
         self::assertResponseStatusCodeSame(200);
-        $this->ishtarBatch->setStatus(ProjectStatus::Completed);
+        $this->ishtarBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
         $this->em->flush();
 
         $this->requestAs($this->owner, 'POST', $this->sourcingMarketUri($this->morphiteLine), ['market' => 'jita']);

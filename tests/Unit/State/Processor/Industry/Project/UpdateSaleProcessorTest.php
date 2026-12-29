@@ -9,6 +9,7 @@ use App\ApiResource\Industry\Project\ProjectSaleResource;
 use App\ApiResource\Input\Industry\Project\UpdateSaleInput;
 use App\Entity\CachedWalletTransaction;
 use App\Entity\IndustryProjectSale;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Enum\SaleChannel;
@@ -56,7 +57,7 @@ final class UpdateSaleProcessorTest extends TestCase
     protected function setUp(): void
     {
         $this->createSabreBatch();
-        $this->sabreBatch->setStatus(ProjectStatus::Selling);
+        $this->sabreBatch->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
         $this->recordSabreSale();
         $this->createHecateBatchOfTheSabreBatchOwner();
         $this->createSabreBatchSellers();

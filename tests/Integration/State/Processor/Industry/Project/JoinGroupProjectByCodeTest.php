@@ -12,6 +12,7 @@ use App\Entity\IndustryProjectLineReservation;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\Notification;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
@@ -211,7 +212,7 @@ final class JoinGroupProjectByCodeTest extends IntegrationTestCase
         $project = (new IndustryProject())
             ->setOwner($owner)
             ->setName($name)
-            ->setStatus($status)
+            ->changeLifecycle(ProjectLifecycle::reaching($status))
             ->setPrivate($private)
             ->setShortLinkCode($code);
         if ($withProduct) {
