@@ -362,6 +362,7 @@
     "netWorthLoadError": "La valeur nette n'a pas pu être chargée",
     "walletLoadError": "Le portefeuille n'a pas pu être chargé",
     "addCharacterError": "Le personnage n'a pas pu être ajouté",
+    "refreshing": "Mise à jour…",
     "kpi": {
       "characters": "Personnages",
       "linkedAccounts": "comptes liés",
@@ -1112,6 +1113,7 @@
       }
     },
     "loadingColonies": "Chargement des colonies...",
+    "refreshing": "Mise à jour…",
     "noColonies": "Aucune colonie PI",
     "noColoniesDescription": "Aucune colonie détectée. Cliquez sur \"Synchroniser\" pour charger vos données PI depuis l'ESI, ou vérifiez que vos personnages ont le scope Planetary Interaction.",
     "kpi": {
@@ -7935,6 +7937,7 @@
     },
     "pve": {
       "title": "Revenus PVE",
+      "refreshing": "Mise à jour…",
       "columns": {
         "bounties": "Bounties",
         "ess": "ESS",

@@ -127,6 +127,7 @@ const clockTimer = setInterval(() => {
 // ========== Data loading ==========
 
 onMounted(async () => {
+  planetaryStore.showKeptAnswer()
   const followContext = activeTab.value === 'colonies' ? plannerStore.loadFollowContext() : Promise.resolve()
 
   await Promise.all([
@@ -325,6 +326,8 @@ async function toggleColony(colonyId: string): Promise<void> {
           />
         </div>
       </div>
+
+      <p v-if="planetaryStore.isShowingKept" data-testid="planetary-refreshing" role="status" class="text-xs text-cyan-300">{{ t('pi.refreshing') }}</p>
 
       <ErrorBanner v-if="planetaryStore.error" :message="planetaryStore.error" dismissible @dismiss="planetaryStore.clearError()" />
 

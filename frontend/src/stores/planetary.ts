@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiRequest } from '@/services/api'
+import { useKeptAnswer } from '@/composables/useKeptAnswer'
 import type { ProjectSellOrder } from '@/stores/group-industry/types'
 
 // ========== Types ==========
@@ -302,6 +303,10 @@ export interface ProductionTier {
 
 // ========== Store ==========
 
+const COLONIES_ENDPOINT = '/planetary'
+const STATS_ENDPOINT = '/planetary/stats'
+const SLOTS_ENDPOINT = '/planetary/slots'
+
 export const usePlanetaryStore = defineStore('planetary', () => {
   // State
   const colonies = ref<Colony[]>([])
@@ -347,21 +352,57 @@ export const usePlanetaryStore = defineStore('planetary', () => {
   )
 
   // Actions
+  function showColonies(answer: Colony[]): void {
+    colonies.value = answer
+    if (answer.length > 0) {
+      const mostRecent = answer.reduce((latest, c) =>
+        c.cachedAt > latest ? c.cachedAt : latest, answer[0].cachedAt
+      )
+      // Only update if more recent (don't overwrite a manual sync timestamp)
+      if (!lastSyncAt.value || mostRecent > lastSyncAt.value) {
+        lastSyncAt.value = mostRecent
+      }
+    }
+  }
+
+  const keptColonies = useKeptAnswer<Colony[]>(showColonies, () => {
+    colonies.value = []
+  })
+
+  const keptStats = useKeptAnswer<PlanetaryStats>(
+    answer => {
+      stats.value = answer
+    },
+    () => {
+      stats.value = null
+    },
+  )
+
+  const keptSlots = useKeptAnswer<PlanetarySlots>(
+    answer => {
+      slots.value = answer
+    },
+    () => {
+      slots.value = null
+    },
+  )
+
+  const isShowingKept = computed(() =>
+    keptColonies.isShowingKept.value || keptStats.isShowingKept.value || keptSlots.isShowingKept.value
+  )
+
+  function showKeptAnswer(): void {
+    if (colonies.value.length === 0) keptColonies.showKept(COLONIES_ENDPOINT)
+    if (stats.value === null) keptStats.showKept(STATS_ENDPOINT)
+    if (slots.value === null) keptSlots.showKept(SLOTS_ENDPOINT)
+  }
+
   async function fetchColonies(): Promise<void> {
     isLoading.value = true
     error.value = null
 
     try {
-      colonies.value = await apiRequest<Colony[]>('/planetary')
-      if (colonies.value.length > 0) {
-        const mostRecent = colonies.value.reduce((latest, c) =>
-          c.cachedAt > latest ? c.cachedAt : latest, colonies.value[0].cachedAt
-        )
-        // Only update if more recent (don't overwrite a manual sync timestamp)
-        if (!lastSyncAt.value || mostRecent > lastSyncAt.value) {
-          lastSyncAt.value = mostRecent
-        }
-      }
+      await keptColonies.reread(COLONIES_ENDPOINT)
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Erreur lors du chargement des colonies'
     } finally {
@@ -390,7 +431,7 @@ export const usePlanetaryStore = defineStore('planetary', () => {
     error.value = null
 
     try {
-      stats.value = await apiRequest<PlanetaryStats>('/planetary/stats')
+      await keptStats.reread(STATS_ENDPOINT)
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Erreur lors du chargement des statistiques'
     }
@@ -400,7 +441,7 @@ export const usePlanetaryStore = defineStore('planetary', () => {
     error.value = null
 
     try {
-      slots.value = await apiRequest<PlanetarySlots>('/planetary/slots')
+      await keptSlots.reread(SLOTS_ENDPOINT)
     } catch (e) {
       slots.value = null
       error.value = e instanceof Error ? e.message : 'Erreur lors du chargement des emplacements'
@@ -494,6 +535,7 @@ export const usePlanetaryStore = defineStore('planetary', () => {
     isSyncing,
     error,
     lastSyncAt,
+    isShowingKept,
 
     // Computed
     coloniesByCharacter,
@@ -503,6 +545,7 @@ export const usePlanetaryStore = defineStore('planetary', () => {
     totalDailyIsk,
 
     // Actions
+    showKeptAnswer,
     fetchColonies,
     fetchColonyDetail,
     fetchStats,

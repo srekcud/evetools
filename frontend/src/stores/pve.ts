@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { apiRequest } from '@/services/api'
+import { useKeptAnswer } from '@/composables/useKeptAnswer'
 
 export const PVE_GRID_COLUMN_IDS = ['bounties', 'ess', 'missions', 'lootSales', 'escalations', 'expenses'] as const
 
@@ -26,17 +26,34 @@ export interface PveGrid {
   scans: { lootSales: PveGridScan; expenses: PveGridScan }
 }
 
+function gridEndpoint(days: number): string {
+  return `/pve/stats/grid?days=${days}`
+}
+
 export const usePveStore = defineStore('pve', () => {
   const grid = ref<PveGrid | null>(null)
   const isLoading = ref(false)
   const error = ref<string | null>(null)
+
+  const kept = useKeptAnswer<PveGrid>(
+    answer => {
+      grid.value = answer
+    },
+    () => {
+      grid.value = null
+    },
+  )
+
+  function showKeptGrid(days: number): void {
+    if (grid.value === null) kept.showKept(gridEndpoint(days))
+  }
 
   async function fetchGrid(days: number) {
     isLoading.value = true
     error.value = null
 
     try {
-      grid.value = await apiRequest<PveGrid>(`/pve/stats/grid?days=${days}`)
+      await kept.reread(gridEndpoint(days))
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Failed to fetch PVE revenue'
     } finally {
@@ -48,5 +65,5 @@ export const usePveStore = defineStore('pve', () => {
     error.value = null
   }
 
-  return { grid, isLoading, error, fetchGrid, clearError }
+  return { grid, isLoading, isShowingKept: kept.isShowingKept, error, showKeptGrid, fetchGrid, clearError }
 })
