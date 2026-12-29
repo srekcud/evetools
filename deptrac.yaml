@@ -162,3 +162,5 @@ deptrac:
       - App\ApiResource\Input\MiningOperation\CreateMiningOperationInput
     App\Entity\MiningLedgerSnapshot:
       - App\Service\MiningOperation\MiningLedgerReading
+    App\Industry\Infrastructure\Esi\EsiPublicFetch:
+      - App\Exception\EsiApiException
