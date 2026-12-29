@@ -10,7 +10,7 @@ use App\Entity\User;
 interface FreeJobSlots
 {
     /**
-     * @return array{manufacturing: array<string, int>, reaction: array<string, int>} free slots by character name, characters with unknown skills left out
+     * Characters with unknown skills are left out.
      */
-    public function of(IndustryProject $project, User $viewer): array;
+    public function of(IndustryProject $project, User $viewer): FreeJobSlotsByCharacter;
 }

@@ -8,6 +8,7 @@ use App\Industry\Application\PlannedCopyDurations;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectSaleRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Project\Action\ReservationHeldByOther;
 use App\Service\Industry\Project\ProjectChainBuilder;
 use App\Service\Industry\Project\ProjectChainLoader;
 use App\Tests\Unit\Industry\Application\Double\InMemoryCharacterSkillLevels;
@@ -528,7 +529,7 @@ trait BuildsOverviewReadGraph
                 $entry->action->access?->value ?? 'none',
                 [] === $entry->action->reservedByOthers
                     ? 'none'
-                    : implode(', ', array_map(static fn (array $held): string => ($held['characterName'] ?? 'unknown').' '.$held['quantity'], $entry->action->reservedByOthers)),
+                    : implode(', ', array_map(static fn (ReservationHeldByOther $held): string => ($held->characterName ?? 'unknown').' '.$held->quantity, $entry->action->reservedByOthers)),
             ),
             $this->actionReader->ofUser($user),
         );

@@ -12,7 +12,7 @@ use App\Service\Industry\Project\PilotName;
 final readonly class ReservationsSeenByMember
 {
     /**
-     * @param array<string, list<array{characterName: ?string, quantity: int}>> $othersByLineId
+     * @param array<string, list<ReservationHeldByOther>> $othersByLineId
      * @param array<string, true> $lineIdsHeldByViewer
      */
     private function __construct(
@@ -37,14 +37,14 @@ final readonly class ReservationsSeenByMember
                 continue;
             }
 
-            $othersByLineId[$lineId][] = ['characterName' => PilotName::of($holder), 'quantity' => $reservation->getQuantity()];
+            $othersByLineId[$lineId][] = new ReservationHeldByOther(PilotName::of($holder), $reservation->getQuantity());
         }
 
         return new self($othersByLineId, $lineIdsHeldByViewer);
     }
 
     /**
-     * @return list<array{characterName: ?string, quantity: int}>
+     * @return list<ReservationHeldByOther>
      */
     public function heldByOthersOn(IndustryProjectBomLine $line): array
     {
@@ -53,7 +53,7 @@ final readonly class ReservationsSeenByMember
 
     public function quantityHeldByOthersOn(IndustryProjectBomLine $line): int
     {
-        return array_sum(array_column($this->heldByOthersOn($line), 'quantity'));
+        return array_sum(array_map(static fn (ReservationHeldByOther $held): int => $held->quantity, $this->heldByOthersOn($line)));
     }
 
     public function isHeldByViewerOn(IndustryProjectBomLine $line): bool

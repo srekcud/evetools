@@ -23,6 +23,7 @@ use App\Repository\IndustryUserSettingsRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\IndustryActivitySkillRepository;
 use App\Service\Industry\Project\Action\DoctrineJobRunCaps;
+use App\Service\Industry\Project\Action\FreeJobSlotsByCharacter;
 use App\Service\Industry\Project\ProjectPlanningInputLoader;
 use App\Tests\Unit\Industry\Application\Double\InMemoryResearchBaseTimes;
 use App\Tests\Unit\Industry\Application\Double\InMemoryRigCategories;
@@ -180,7 +181,7 @@ final class DoctrineJobRunCapsTest extends TestCase
         );
 
         $caps = (new DoctrineJobRunCaps($settingsRepository, $characterRepository, $skillRepository, $loader))
-            ->capsOf($project, $owner, [$line], [$lineId => self::BLUEPRINT_MAX_RUNS], ['manufacturing' => [], 'reaction' => $freeReactionSlots]);
+            ->capsOf($project, $owner, [$line], [$lineId => self::BLUEPRINT_MAX_RUNS], new FreeJobSlotsByCharacter([], $freeReactionSlots));
 
         return isset($caps[$lineId]) ? $caps[$lineId]->value : null;
     }

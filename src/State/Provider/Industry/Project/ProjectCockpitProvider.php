@@ -12,6 +12,7 @@ use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Project\Action\LaunchJobGroupPresenter;
 use App\Service\Industry\Project\Action\LaunchJobSplitter;
 use App\Service\Industry\Project\CockpitNextAction;
 use App\Service\Industry\Project\CockpitPhasePresenter;
@@ -113,6 +114,8 @@ class ProjectCockpitProvider implements ProviderInterface
             return [];
         }
 
-        return $this->launchJobSplitter->splitsOf($project, $user, [$nextAction->bomLineId => $nextAction->quantity])[$nextAction->bomLineId] ?? [];
+        $groups = $this->launchJobSplitter->splitsOf($project, $user, [$nextAction->bomLineId => $nextAction->quantity])[$nextAction->bomLineId] ?? [];
+
+        return LaunchJobGroupPresenter::toArrays($groups);
     }
 }

@@ -12,11 +12,10 @@ use App\Industry\Domain\Runs;
 interface JobRunCaps
 {
     /**
-     * @param list<IndustryProjectBomLine>                                          $lines
-     * @param array<string, int>                                                    $maxRunsByLineId
-     * @param array{manufacturing: array<string, int>, reaction: array<string, int>} $freeSlots
+     * @param list<IndustryProjectBomLine> $lines
+     * @param array<string, int>           $maxRunsByLineId
      *
      * @return array<string, Runs>
      */
-    public function capsOf(IndustryProject $project, User $viewer, array $lines, array $maxRunsByLineId, array $freeSlots): array;
+    public function capsOf(IndustryProject $project, User $viewer, array $lines, array $maxRunsByLineId, FreeJobSlotsByCharacter $freeSlots): array;
 }

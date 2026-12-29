@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Service\Industry\Project;
 use App\Entity\IndustryProject;
 use App\Entity\User;
 use App\Service\Industry\Project\Action\FreeJobSlots;
+use App\Service\Industry\Project\Action\FreeJobSlotsByCharacter;
 
 final readonly class InMemoryFreeJobSlots implements FreeJobSlots
 {
@@ -18,8 +19,8 @@ final readonly class InMemoryFreeJobSlots implements FreeJobSlots
     {
     }
 
-    public function of(IndustryProject $project, User $viewer): array
+    public function of(IndustryProject $project, User $viewer): FreeJobSlotsByCharacter
     {
-        return ['manufacturing' => $this->manufacturing, 'reaction' => $this->reaction];
+        return new FreeJobSlotsByCharacter($this->manufacturing, $this->reaction);
     }
 }
