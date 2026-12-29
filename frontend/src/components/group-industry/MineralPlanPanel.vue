@@ -13,6 +13,7 @@ import UnknownContributionValue from './UnknownContributionValue.vue'
 const MARKET_CHIP_CLASSES: Record<MineralPlanMarket, string> = {
   jita: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
   structure: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300',
+  unknown: 'border-dashed border-violet-400 text-violet-300',
 }
 
 const MIN_REFINERY_TAX_PERCENT = 0
@@ -354,7 +355,7 @@ watch(
                         class="w-8 h-8 rounded border border-slate-700 bg-slate-800 flex-shrink-0"
                         @error="onImageError"
                       />
-                      <span class="truncate font-medium text-slate-100" :title="line.typeName">{{ line.typeName }}</span>
+                      <span class="truncate font-medium text-slate-100" :title="line.typeName ?? undefined">{{ line.typeName }}</span>
                     </div>
                   </td>
                   <td :data-testid="`mineral-plan-direct-${line.typeId}-quantity`" class="px-4 py-3 text-right font-mono tabular-nums text-slate-300">{{ formatNumber(line.quantity) }}</td>
@@ -409,7 +410,7 @@ watch(
                         class="w-8 h-8 rounded border border-slate-700 bg-slate-800 flex-shrink-0"
                         @error="onImageError"
                       />
-                      <span class="truncate font-medium text-slate-100" :title="line.typeName">{{ line.typeName }}</span>
+                      <span class="truncate font-medium text-slate-100" :title="line.typeName ?? undefined">{{ line.typeName }}</span>
                     </div>
                   </td>
                   <td :data-testid="`mineral-plan-surplus-${line.typeId}-quantity`" class="px-4 py-3 text-right font-mono tabular-nums text-slate-300">{{ formatNumber(line.quantity) }}</td>

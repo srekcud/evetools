@@ -33,13 +33,15 @@ use App\State\Provider\Industry\Project\ProjectStructureHealthProvider;
 )]
 class ProjectStructureHealthResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public float $lowFuelThresholdDays;
 
     /**
      * @var list<array<string, mixed>>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectViewSchema::STRUCTURE_HEALTH_ROW])]
     public array $rows = [];
 }

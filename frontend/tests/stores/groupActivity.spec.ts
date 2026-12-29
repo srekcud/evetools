@@ -45,7 +45,7 @@ const AVATAR_JOBS: ProjectRunningJob = {
 }
 
 function activity(events: ProjectActivityEvent[], runningJobs: ProjectRunningJob[]): ProjectActivity {
-  return { events, runningJobs }
+  return { id: NYX_PROJECT_ID, events, runningJobs }
 }
 
 beforeEach(() => {

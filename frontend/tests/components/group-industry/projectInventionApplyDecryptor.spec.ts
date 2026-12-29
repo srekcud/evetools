@@ -95,6 +95,7 @@ function product(selectedDecryptorTypeId: number | null, options: ProjectInventi
     te: 4,
     selectedDecryptorTypeId,
     planningFallback: 'none',
+    ignoredEfficiency: null,
     invention: {
       baseProbability: 0.3,
       unknownReason: null,

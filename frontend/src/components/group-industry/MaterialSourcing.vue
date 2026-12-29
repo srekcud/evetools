@@ -43,7 +43,7 @@ const structureRows = computed(() => rows.value.filter(row => row.side === 'stru
 const shortStructureName = computed(() => sourcing.value?.structureName?.split(STRUCTURE_NAME_SEPARATOR)[0] ?? '')
 
 function multibuyOf(listed: MaterialSourcingRow[]): string {
-  return multibuyText(listed)
+  return multibuyText(listed.flatMap(row => (row.typeName === null ? [] : [{ typeName: row.typeName, quantity: row.quantity }])))
 }
 
 function copyList(list: 'jita' | 'structure'): void {
@@ -187,7 +187,7 @@ watch(
                     class="w-8 h-8 rounded border border-slate-700 bg-slate-800 flex-shrink-0"
                     @error="onImageError"
                   />
-                  <span class="truncate font-medium text-slate-100" :title="row.typeName">{{ row.typeName }}</span>
+                  <span class="truncate font-medium text-slate-100" :title="row.typeName ?? undefined">{{ row.typeName }}</span>
                 </div>
               </td>
 

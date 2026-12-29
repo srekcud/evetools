@@ -119,7 +119,7 @@ describe('MaterialSourcing', () => {
     expect(totalText(known, 'structure')).toContain('2.62 M')
     expect(totalText(known, 'best')).toContain('2.60 M')
 
-    const unknown = await mountSourcing(ALL_ROWS, { totals: { jitaWithImport: null, structure: null, best: null } })
+    const unknown = await mountSourcing(ALL_ROWS, { totals: { jitaWithImport: null, structure: null, structureDelivered: null, best: null, selected: null } })
 
     expect(unknown.get('[data-testid="material-sourcing-total-structure"]').find(`[title="${en.common.unknownValue}"]`).exists()).toBe(true)
   })
@@ -131,6 +131,14 @@ describe('MaterialSourcing', () => {
 
     expect(writeText).toHaveBeenCalledExactlyOnceWith('Tritanium\t12000\nNocxium\t600\nMexallon\t100')
     expect(wrapper.get('[data-testid="material-sourcing-copy-jita"]').text()).toContain(text('shopping.copied'))
+  })
+
+  it('leaves a material without a type name out of the multibuy list', async () => {
+    const wrapper = await mountSourcing([TRITANIUM_AT_JITA, { ...NOCXIUM_UNKNOWN, typeName: null }])
+
+    await wrapper.get('[data-testid="material-sourcing-copy-jita"]').trigger('click')
+
+    expect(writeText).toHaveBeenCalledExactlyOnceWith('Tritanium\t12000')
   })
 
   it('copies the structure list in multibuy format with the remaining quantities', async () => {

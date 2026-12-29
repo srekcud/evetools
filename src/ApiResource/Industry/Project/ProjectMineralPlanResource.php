@@ -33,29 +33,36 @@ use App\State\Provider\Industry\Project\ProjectMineralPlanProvider;
 )]
 class ProjectMineralPlanResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true, schema: ['type' => 'string', 'enum' => ProjectViewSchema::MINERAL_PLANS])]
     public string $choice;
 
     /**
      * @var array{deliveredCost: ?float, volume: ?float, missingData: list<array{reason: string, typeId: ?int}>}
      */
+    #[ApiProperty(required: true, schema: ProjectViewSchema::MINERAL_PLAN_MINERALS)]
     public array $minerals;
 
     /**
      * @var array<string, mixed>|null
      */
+    #[ApiProperty(required: true, schema: ProjectViewSchema::MINERAL_PLAN_ORE_MIX)]
     public ?array $oreMix = null;
 
+    #[ApiProperty(required: true, schema: ['type' => ['string', 'null'], 'enum' => [...ProjectViewSchema::MINERAL_PLAN_UNAVAILABLE_REASONS, null]])]
     public ?string $unavailableReason = null;
 
+    #[ApiProperty(required: true)]
     public int $unpricedOreCount = 0;
 
     /**
      * @var list<array{skillTypeId: int, skillName: ?string}>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectViewSchema::MINERAL_PLAN_UNKNOWN_FAMILY])]
     public array $unknownFamilies = [];
 
+    #[ApiProperty(required: true)]
     public bool $startedJobConsumptionUnknown = false;
 }

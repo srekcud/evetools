@@ -33,7 +33,7 @@ use App\State\Provider\Industry\Project\ProjectSellOrdersProvider;
 )]
 class ProjectSellOrdersResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $projectId;
 
     /**
@@ -54,12 +54,15 @@ class ProjectSellOrdersResource
      *     suggestedPrice: float|null,
      * }>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectSchema::SELL_ORDER])]
     public array $orders = [];
 
     /**
      * @var list<string>
      */
+    #[ApiProperty(required: true)]
     public array $charactersToReconnect = [];
 
+    #[ApiProperty(required: true)]
     public ?string $syncedAt = null;
 }
