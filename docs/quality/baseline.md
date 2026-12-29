@@ -171,3 +171,39 @@ Mesures prises sur la branche du lot, image `dunglas/frankenphp:1.14-php8.6-alpi
 - Dépréciation restante sous 8.6, hors de notre code : `GuzzleHttp\Promise\Is` (« Using "is" as a class name is deprecated since 8.6 », guzzlehttp/promises 2.6.5, retrait prévu en 4.0).
 - L'image 8.6 n'embarque plus `mbstring` ni PECL : `mbstring` est installé dans `Dockerfile.base` et déclaré dans `composer.json`.
 - Sous 8.6, le rapport de couverture de la suite Unit dépasse 512 Mo (8.5 : pic de 393 Mo) : le premier passage d'Infection du périmètre Industry porte `-d memory_limit=1G`, comme `infection.json5`.
+
+### Validation de bout en bout avant release (2026-12-29, #1930)
+
+Mesures prises sur `main` après la fusion de #1929, dans des images construites en local (`make base-build`, `Dockerfile`, `Dockerfile.dev`) : PHP 8.6.1 (ZTS), FrankenPHP 1.14, pcov 1.0.13-dev, extensions `amqp apcu intl mbstring pdo_pgsql redis sodium uuid zip` présentes dans `php -m`.
+
+| Mesure | Résultat |
+|---|---|
+| Unit (ParaTest, 6 processus) | 21 524 tests, 44 766 assertions, verts (11 ignorés) |
+| Integration (PHPUnit, base isolée `eve_app_test<jeton>`) | 1 074 tests, 2 721 assertions, verts, aucune dépréciation |
+| Functional (PHPUnit, base isolée) | 1 767 tests, 7 856 assertions, verts, aucune dépréciation |
+| PHPStan niveau 8 | 0 erreur |
+| deptrac | 0 violation, 32 violations ignorées |
+| Infection (`infection-core.json5`, `pcov.enabled=1` sous 8.6) | 2 860 mutants, 2 801 tués, MSI 98 %, MSI des lignes couvertes 98 % (cliquet 98), 5 mutants non couverts, 51 non détectés, 3 délais dépassés |
+| `tests/infra/verify-prod-image.sh`, `tests/infra/verify-worker-mode.sh` | verts |
+| `bin/console about --env=prod` dans l'image applicative | PHP 8.6.1, OPcache et APCu actifs, Symfony 8.2.2 |
+
+- Dépréciations PHP dans `src/` et `tests/` : aucune. La seule dépréciation levée sous 8.6 est celle de `GuzzleHttp\Promise\Is` (vendor, voir plus haut). PHPUnit 13 signale en plus 77 dépréciations de ses propres API (`with*()` sans `expects()`, retrait en PHPUnit 14) et 250 notices : ce n'est pas du PHP 8.6.
+- Les suites Integration et Functional ne passent pas par ParaTest en worktree : ParaTest impose son propre `TEST_TOKEN` par processus, donc les bases `eve_app_test1..N` du dépôt principal.
+
+Parcours local sur l'image applicative (FrankenPHP 1.14, PHP 8.6.1) avec PostgreSQL 16, Redis 8 et RabbitMQ 4 jetables :
+
+| Vérification | Résultat |
+|---|---|
+| Migrations sur une base PostgreSQL 16 vide | appliquées |
+| Jeton d'abonné Mercure (protocole 1.0, `authorization_details`) fabriqué par `lcobucci/jwt` sous 8.6 | accepté par le hub |
+| Publication d'une mise à jour privée avec le jeton d'éditeur | HTTP 200 |
+| Abonné avec le cookie `__Secure-mercure_access_token` | reçoit la mise à jour en SSE |
+| Abonné anonyme sur le même sujet | ne reçoit rien |
+| `messenger:setup-transports`, `app:sync-public-contracts`, `messenger:consume async --limit=1` sur RabbitMQ (ext-amqp 8.6) | message publié, reçu et traité par son handler |
+| `GET /auth/eve/redirect` | URL `login.eveonline.com/v2/oauth/authorize` avec `client_id` et scopes |
+| `GET /auth/eve/callback` avec un `state` invalide | HTTP 400 |
+| Journal du serveur | aucune dépréciation, aucun avertissement PHP, aucune erreur fatale |
+
+- Non couvert en local : la connexion EVE SSO complète (jeton CCP réel) et une synchronisation contre l'ESI. À vérifier à la main sur la production juste après le déploiement : connexion, un rafraîchissement d'assets, le worker (`docker compose logs worker`) pendant les premières heures, car amqp, redis, apcu et uuid tournent pour la première fois sous 8.6.
+
+Release : le passage à PHP 8.6 n'ajoute aucune migration ni commande à lancer en production. Retour arrière : redéployer le tag précédent (V0.39, image PHP 8.5 sur FrankenPHP 1.13, présente sur GHCR) comme décrit dans `docs/deploy.md` ; la restauration de la base ne dépend que des migrations des autres changements de la release.
