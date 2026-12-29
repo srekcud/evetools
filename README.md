@@ -4,7 +4,7 @@ Application web d'utilitaires pour le jeu EVE Online permettant de gérer des fl
 
 ## Stack Technique
 
-- **Backend**: Symfony 7.4 LTS + API Platform 4.2
+- **Backend**: Symfony 8.2 + API Platform 4.2
 - **Frontend**: Vue.js 3.5 + Vite + Tailwind CSS 4
 - **Runtime PHP**: FrankenPHP (PHP 8.5 Alpine)
 - **Base de données**: PostgreSQL 16
