@@ -287,6 +287,13 @@ final class CharacterOrderSyncServiceTest extends TestCase
         $this->service()->syncUserOrders($this->user);
 
         self::assertSame(['started', 'error'], array_column($this->mercureCalls, 0));
+        self::assertSame(
+            ['failedCharacters' => [
+                ['characterName' => 'Aria Solberg', 'reason' => 'esi_unavailable', 'statusCode' => 500],
+                ['characterName' => 'Brann Holt', 'reason' => 'esi_unavailable', 'statusCode' => 500],
+            ]],
+            array_slice($this->mercureCalls, -1)[0][3],
+        );
     }
 
     public function testSyncPublishesStartedThenCompletedOnTheCharacterOrdersTopic(): void

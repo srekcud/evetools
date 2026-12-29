@@ -411,6 +411,25 @@ class IndustryJobSyncServiceTest extends TestCase
         $this->service->syncCharacterJobs($character);
     }
 
+    public function testCharacterWithoutUserIsSyncedWithoutPublishingAnyEvent(): void
+    {
+        $token = $this->createStub(EveToken::class);
+        $token->method('isExpiringSoon')->willReturn(false);
+        $token->method('hasScope')->willReturn(false);
+        $character = $this->createStub(Character::class);
+        $character->method('getEveCharacterId')->willReturn(self::CHARACTER_A_ID);
+        $character->method('getEveToken')->willReturn($token);
+        $character->method('getUser')->willReturn(null);
+        $character->method('getCorporationId')->willReturn(self::CORPORATION_ID);
+        $this->givenAffiliationReadFromEsi(self::CHARACTER_A_ID, self::CORPORATION_ID, $this->corporationNameOf(self::CORPORATION_ID));
+        $this->esiClient->method('get')->willReturn([]);
+        $this->em->expects($this->once())->method('flush');
+
+        $this->service->syncCharacterJobs($character);
+
+        $this->assertSame([], $this->publishedMercureUpdates);
+    }
+
     // ===========================================
     // syncCharacterJobs — stale job cleanup
     // ===========================================

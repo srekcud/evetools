@@ -391,6 +391,29 @@ final class BlueprintSyncServiceTest extends TestCase
         );
     }
 
+    public function testPublishesOneProgressStepPerCharacterThenPerCorporation(): void
+    {
+        $this->user = $this->userOf(self::MAIN_USER_ID, $this->main, $this->alt);
+        $this->personalReads['Aria Solberg'] = [];
+        $this->personalReads['Brann Holt'] = [];
+        $this->corporationReads[self::MAIN_CORPORATION_ID] = [];
+
+        $this->service()->syncUserBlueprints($this->user);
+
+        self::assertSame(
+            [[33, '1/3 steps processed'], [66, '2/3 steps processed'], [100, '3/3 steps processed']],
+            $this->publishedProgressSteps(),
+        );
+    }
+
+    private function publishedProgressSteps(): array
+    {
+        return array_values(array_map(
+            static fn (array $call): array => [$call[5], $call[4]],
+            array_filter($this->mercureCalls, static fn (array $call): bool => $call[0] === 'in_progress'),
+        ));
+    }
+
     private function messageOfLastEvent(): string
     {
         return array_slice($this->mercureCalls, -1)[0][4];
@@ -519,7 +542,7 @@ final class BlueprintSyncServiceTest extends TestCase
         $hub->method('publish')->willReturnCallback(
             function (Update $update): string {
                 $payload = json_decode($update->getData(), true, flags: JSON_THROW_ON_ERROR);
-                $this->mercureCalls[] = [$payload['status'], $update->getTopics()[0], $payload['syncType'], $payload['data'], $payload['message']];
+                $this->mercureCalls[] = [$payload['status'], $update->getTopics()[0], $payload['syncType'], $payload['data'], $payload['message'], $payload['progress']];
 
                 return 'urn:uuid:published';
             },
