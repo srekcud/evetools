@@ -30,4 +30,13 @@ class TypeNameResolver
             $this->invTypeRepository->findByTypeIds($typeIds),
         );
     }
+
+    /**
+     * @param int[] $typeIds
+     * @return array<int, string>
+     */
+    public function findNamesWithoutHydration(array $typeIds): array
+    {
+        return $this->invTypeRepository->findNamesByTypeIds($typeIds);
+    }
 }

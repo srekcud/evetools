@@ -96,6 +96,29 @@ class InvTypeRepository extends ServiceEntityRepository
     }
 
     /**
+     * @param int[] $typeIds
+     * @return array<int, string>
+     */
+    public function findNamesByTypeIds(array $typeIds): array
+    {
+        if ($typeIds === []) {
+            return [];
+        }
+
+        $names = [];
+        foreach ($this->createQueryBuilder('t')
+            ->select('t.typeId', 't.typeName')
+            ->where('t.typeId IN (:typeIds)')
+            ->setParameter('typeIds', array_values($typeIds))
+            ->getQuery()
+            ->getArrayResult() as $row) {
+            $names[(int) $row['typeId']] = (string) $row['typeName'];
+        }
+
+        return $names;
+    }
+
+    /**
      * Resolves type names in one query (served by the LOWER(type_name) functional index).
      * For each requested name, a type with exactly that name wins over a type whose name
      * differs only by case. Unpublished types are returned: filtering them is up to the caller.

@@ -11,6 +11,16 @@ final class BlueprintSchema
         'enum' => ['known', 'no_director', 'no_visibility'],
     ];
 
+    public const array COUNT_BY_KIND = [
+        'type' => 'object',
+        'required' => ['bpo', 'bpc', 'bpr'],
+        'properties' => [
+            'bpo' => ['type' => 'integer'],
+            'bpc' => ['type' => 'integer'],
+            'bpr' => ['type' => 'integer'],
+        ],
+    ];
+
     public const array ENTRIES = [
         'type' => 'array',
         'items' => [

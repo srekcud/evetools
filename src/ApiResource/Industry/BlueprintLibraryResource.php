@@ -23,8 +23,16 @@ use App\State\Provider\Industry\BlueprintLibraryProvider;
             provider: BlueprintLibraryProvider::class,
             openapi: new Model\Operation(
                 summary: 'Get the blueprint library',
-                description: 'Returns the blueprints of every character of the user and the blueprints of the corporation of the main character that sit in a visible division',
+                description: 'Returns one page of 100 blueprints of every character of the user and of the corporation of the main character that sit in a visible division, sorted by name, with the number of blueprints per kind before the kind filter',
                 tags: ['Industry - Blueprints'],
+                parameters: [
+                    new Model\Parameter(name: 'page', in: 'query', required: false, schema: ['type' => 'integer', 'minimum' => 1, 'default' => 1]),
+                    new Model\Parameter(name: 'scope', in: 'query', required: false, schema: ['type' => 'string', 'enum' => ['personal', 'corporation']]),
+                    new Model\Parameter(name: 'kind[]', in: 'query', required: false, schema: ['type' => 'array', 'items' => ['type' => 'string', 'enum' => ['bpo', 'bpc', 'bpr']]]),
+                    new Model\Parameter(name: 'q', in: 'query', required: false, schema: ['type' => 'string']),
+                    new Model\Parameter(name: 'productTypeId[]', in: 'query', required: false, schema: ['type' => 'array', 'items' => ['type' => 'integer']]),
+                    new Model\Parameter(name: 'usedByRunningJob', in: 'query', required: false, schema: ['type' => 'boolean']),
+                ],
             ),
         ),
         new Post(
@@ -52,4 +60,20 @@ class BlueprintLibraryResource
     /** @var list<array{typeId: int, name: string, kind: string, me: int, te: int, runs: int|null, scope: string, ownerName: string|null, locationId: int, divisionNumber: int|null, divisionName: string|null, count: int, usedByRunningJob: bool, productTypeId: int|null, productName: string|null}> */
     #[ApiProperty(required: true, schema: BlueprintSchema::ENTRIES)]
     public array $blueprints = [];
+
+    #[ApiProperty(required: true)]
+    public int $total = 0;
+
+    #[ApiProperty(required: true)]
+    public int $page = 1;
+
+    #[ApiProperty(required: true)]
+    public int $pageCount = 1;
+
+    #[ApiProperty(required: true)]
+    public int $pageSize = 0;
+
+    /** @var array{bpo: int, bpc: int, bpr: int} */
+    #[ApiProperty(required: true, schema: BlueprintSchema::COUNT_BY_KIND)]
+    public array $countByKind = ['bpo' => 0, 'bpc' => 0, 'bpr' => 0];
 }

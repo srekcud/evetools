@@ -150,6 +150,20 @@ trait BuildsBlueprintLibrary
             return array_values($kept);
         };
 
+        $lineOf = static fn (OwnedBlueprint $blueprint): array => [
+            'itemId' => $blueprint->getItemId(),
+            'typeId' => $blueprint->getTypeId(),
+            'locationId' => $blueprint->getLocationId(),
+            'quantity' => $blueprint->getQuantity(),
+            'materialEfficiency' => $blueprint->getMaterialEfficiency(),
+            'timeEfficiency' => $blueprint->getTimeEfficiency(),
+            'runs' => $blueprint->getRuns(),
+            'divisionNumber' => $blueprint->getDivisionNumber(),
+            'ownerName' => $blueprint->getCharacter()?->getName(),
+        ];
+
+        $repository->method('findLibraryLinesByCharacters')->willReturnCallback(static fn (array $characters): array => array_map($lineOf, $ofCharacters($characters)));
+        $repository->method('findLibraryLinesByCorporationId')->willReturnCallback(static fn (int $corporationId): array => array_map($lineOf, $ofCorporation($corporationId)));
         $repository->method('findByCharacters')->willReturnCallback($ofCharacters);
         $repository->method('findByCorporationId')->willReturnCallback($ofCorporation);
         $repository->method('findBestUsesByCharacters')->willReturnCallback(
@@ -233,6 +247,9 @@ trait BuildsBlueprintLibrary
     private function reactionFormulas(array $reactionFormulaTypeIds = []): IndustryActivityRepository
     {
         $repository = $this->createStub(IndustryActivityRepository::class);
+        $repository->method('findTypeIdsByActivityId')->willReturnCallback(
+            static fn (int $activityId): array => $activityId === self::REACTION_ACTIVITY_ID ? $reactionFormulaTypeIds : [],
+        );
         $repository->method('findByTypeIdsAndActivityIds')->willReturnCallback(
             static function (array $typeIds, array $activityIds) use ($reactionFormulaTypeIds): array {
                 $activities = [];
@@ -253,6 +270,19 @@ trait BuildsBlueprintLibrary
     private function productsOf(array $productTypeIdsByBlueprintAndActivity = []): IndustryActivityProductRepository
     {
         $repository = $this->createStub(IndustryActivityProductRepository::class);
+        $repository->method('findBlueprintTypeIdsProducing')->willReturnCallback(
+            static function (array $productTypeIds, array $activityIds) use ($productTypeIdsByBlueprintAndActivity): array {
+                $blueprintTypeIds = [];
+                foreach ($productTypeIdsByBlueprintAndActivity as $key => $productTypeId) {
+                    [$blueprintTypeId, $activityId] = array_map('intval', explode('-', $key));
+                    if (in_array($productTypeId, $productTypeIds, true) && in_array($activityId, $activityIds, true)) {
+                        $blueprintTypeIds[$blueprintTypeId] = $blueprintTypeId;
+                    }
+                }
+
+                return array_values($blueprintTypeIds);
+            },
+        );
         $repository->method('findProductsForBlueprints')->willReturnCallback(
             static function (array $blueprintTypeIds, array $activityIds) use ($productTypeIdsByBlueprintAndActivity): array {
                 $products = [];

@@ -17,6 +17,7 @@ use App\Entity\User;
 use App\Message\SyncUserBlueprints;
 use App\Service\ESI\EsiClient;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -41,6 +42,8 @@ final class BlueprintLibraryApiTest extends WebTestCase
     private const int RIFTER_BLUEPRINT = 357_105;
     private const int DRAKE_LOCATION_ID = 60_003_760;
     private const int CORPORATION_HANGAR_ID = 1_040_000_000_357;
+    private const int LARGE_LIBRARY_SIZE = 1_250;
+    private const int PAYLOAD_BUDGET_BYTES = 300_000;
 
     private static int $nextEveCharacterId = 2_113_357_301;
 
@@ -169,6 +172,84 @@ final class BlueprintLibraryApiTest extends WebTestCase
         $library = $this->responseJson();
         self::assertSame('no_director', $library['corporationState']);
         self::assertSame([self::DRAKE_BLUEPRINT], array_column($library['blueprints'], 'typeId'));
+    }
+
+    #[Group('issue-2073')]
+    public function testServesOnePageOfAHundredBlueprintsUnderThePayloadBudgetWithTheTotalAndTheKindCounts(): void
+    {
+        $aria = $this->persistPilot('Aria Solberg', self::CORPORATION_ID, [self::PERSONAL_SCOPE]);
+        foreach (range(1, self::LARGE_LIBRARY_SIZE) as $index) {
+            $this->persistPersonalBlueprint($aria, 10_000 + $index, self::DRAKE_BLUEPRINT, -1, -1, 10, 20);
+        }
+        $this->em->flush();
+
+        $this->client->loginUser($aria, 'api');
+        $this->request('GET', '/api/industry/blueprints?page=2');
+
+        self::assertResponseStatusCodeSame(200);
+        $library = $this->responseJson();
+        self::assertCount(100, $library['blueprints']);
+        self::assertSame(self::LARGE_LIBRARY_SIZE, $library['total']);
+        self::assertSame(2, $library['page']);
+        self::assertSame(100, $library['pageSize']);
+        self::assertSame((int) ceil(self::LARGE_LIBRARY_SIZE / 100), $library['pageCount']);
+        self::assertSame(['bpo' => self::LARGE_LIBRARY_SIZE, 'bpc' => 0, 'bpr' => 0], $library['countByKind']);
+        self::assertLessThan(self::PAYLOAD_BUDGET_BYTES, strlen((string) $this->client->getResponse()->getContent()));
+    }
+
+    /** @param list<int> $expectedTypeIds */
+    #[Group('issue-2073')]
+    #[DataProvider('filteredQueries')]
+    public function testFiltersTheLibraryFromTheQueryString(string $query, array $expectedTypeIds): void
+    {
+        $aria = $this->persistPilot('Aria Solberg', self::CORPORATION_ID, [self::PERSONAL_SCOPE, self::CORPORATION_SCOPE, self::ROLES_SCOPE]);
+        $this->em->persist((new CorpAssetVisibility())->setCorporationId(self::CORPORATION_ID)->setVisibleDivisions([3])->setConfiguredBy($aria));
+        $this->persistPersonalBlueprint($aria, 3_001, self::DRAKE_BLUEPRINT, -1, -1, 10, 20);
+        $this->persistPersonalBlueprint($aria, 3_002, self::VEXOR_BLUEPRINT, -2, 25, 4, 8);
+        $this->persistCorporationBlueprint(self::CORPORATION_ID, 3_003, self::HAMMERHEAD_II_BLUEPRINT, -2, 50, 2, 4, 3);
+        $this->persistJobOn($aria->getMainCharacter(), 9_101, 3_002, CachedIndustryJob::STATUS_ACTIVE);
+        $this->em->flush();
+
+        $this->client->loginUser($aria, 'api');
+        $this->request('GET', '/api/industry/blueprints?' . $query);
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame($expectedTypeIds, array_column($this->responseJson()['blueprints'], 'typeId'));
+    }
+
+    /** @return iterable<string, array{string, list<int>}> */
+    public static function filteredQueries(): iterable
+    {
+        yield 'personal scope' => ['scope=personal', [self::DRAKE_BLUEPRINT, self::VEXOR_BLUEPRINT]];
+        yield 'corporation scope' => ['scope=corporation', [self::HAMMERHEAD_II_BLUEPRINT]];
+        yield 'copies' => ['kind[]=bpc', [self::HAMMERHEAD_II_BLUEPRINT, self::VEXOR_BLUEPRINT]];
+        yield 'search with surrounding spaces' => ['q=%20drake%20', [self::DRAKE_BLUEPRINT]];
+        yield 'running job' => ['usedByRunningJob=1', [self::VEXOR_BLUEPRINT]];
+        yield 'single kind given without brackets' => ['kind=bpo&scope=personal', [self::DRAKE_BLUEPRINT]];
+        yield 'two kinds' => ['kind[]=bpo&kind[]=bpc&scope=personal', [self::DRAKE_BLUEPRINT, self::VEXOR_BLUEPRINT]];
+    }
+
+    #[Group('issue-2073')]
+    #[DataProvider('invalidQueries')]
+    public function testRejectsAnInvalidQueryString(string $query): void
+    {
+        $aria = $this->persistPilot('Aria Solberg', self::CORPORATION_ID, [self::PERSONAL_SCOPE]);
+        $this->em->flush();
+        $this->client->loginUser($aria, 'api');
+
+        $this->request('GET', '/api/industry/blueprints?' . $query);
+
+        self::assertResponseStatusCodeSame(400);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function invalidQueries(): iterable
+    {
+        yield 'unknown scope' => ['scope=guild'];
+        yield 'unknown kind' => ['kind[]=skin'];
+        yield 'page zero' => ['page=0'];
+        yield 'page not a number' => ['page=next'];
+        yield 'product type id not a number' => ['productTypeId[]=drake'];
     }
 
     public function testLibraryIsUnauthorizedWithoutAToken(): void
