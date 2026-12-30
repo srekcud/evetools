@@ -161,7 +161,7 @@ final class ProjectCourierCostApiTest extends WebTestCase
     private function replaceEsi(): void
     {
         $this->esiClient = $this->createStub(EsiClient::class);
-        $this->esiClient->method('getPaginated')->willReturnCallback(fn (): array => [[
+        $this->esiClient->method('getPaginatedWithCache')->willReturnCallback(fn (): array => [[
             'contract_id' => self::COURIER_CONTRACT_ID,
             'type' => 'courier',
             'status' => $this->courierStatus,
