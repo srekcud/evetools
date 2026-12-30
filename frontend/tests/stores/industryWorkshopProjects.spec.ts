@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { apiRequest } from '@/services/api'
 import { useIndustryWorkshopProjectsStore } from '@/stores/industry/workshopProjects'
 import { useSyncStore } from '@/stores/sync'
+import { deferred } from '../deferred'
 import { phase, workshopMember, workshopProject } from '../industryWorkshopProjectFixtures'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
@@ -81,5 +82,26 @@ describe('industry workshop projects store', () => {
       afterSynchronisation: { reads: 1, isStale: true },
       isStaleAfterReread: false,
     })
+  })
+
+  it('stays stale when an industry project event arrives while the rows are being read', async () => {
+    const store = useIndustryWorkshopProjectsStore()
+    const pendingRead = deferred<typeof ROWS>()
+    vi.mocked(apiRequest).mockImplementation(() => pendingRead.promise)
+    const reading = store.fetchWorkshopProjects()
+
+    useSyncStore().syncStatus['industry-project'] = {
+      syncType: 'industry-project',
+      status: 'notification' as never,
+      progress: null,
+      message: 'Nyx job delivered',
+      data: { projectId: NYX_PROJECT_ID },
+      timestamp: '2026-11-07T10:00:00+00:00',
+    }
+    await flushPromises()
+    pendingRead.resolve(ROWS)
+    await reading
+
+    expect(store.isStale).toBe(true)
   })
 })
