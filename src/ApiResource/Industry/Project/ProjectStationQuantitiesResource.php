@@ -34,20 +34,24 @@ use App\State\Provider\Industry\Project\ProjectStationQuantitiesProvider;
 )]
 class ProjectStationQuantitiesResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public int $typeId = 0;
 
+    #[ApiProperty(required: true)]
     public string $typeName = '';
 
     /**
      * @var list<string>
      */
+    #[ApiProperty(required: true)]
     public array $lineIds = [];
 
+    #[ApiProperty(required: true)]
     public ?string $unknownReason = null;
 
     /**
      * @var list<array{locationId: ?int, stationName: ?string, needed: int, consumed: int, inProduction: int, onSite: ?int, out: ?int, toBring: ?int, inTransit: ?int, unknownReason: ?string}>|null
      */
+    #[ApiProperty(required: true, schema: ['type' => ['array', 'null'], 'items' => ProjectPlanSchema::STATION_QUANTITY])]
     public ?array $stations = null;
 }

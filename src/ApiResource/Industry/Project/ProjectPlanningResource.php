@@ -33,38 +33,48 @@ use App\State\Provider\Industry\Project\ProjectPlanningProvider;
 )]
 class ProjectPlanningResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public string $anchor;
 
+    #[ApiProperty(required: true)]
     public bool $structureTimeBonusIncluded;
 
+    #[ApiProperty(required: true)]
     public ?string $plannedEnd = null;
 
+    #[ApiProperty(required: true)]
     public ?string $expectedEnd = null;
 
+    #[ApiProperty(required: true)]
     public ?int $delaySeconds = null;
 
     /**
      * @var array{kind: string, names: list<string>, lateSeconds: int}|null
      */
+    #[ApiProperty(required: true, schema: ProjectPlanSchema::PLANNING_WAIT)]
     public ?array $delayCause = null;
 
+    #[ApiProperty(required: true)]
     public bool $lanesShown = false;
 
     /**
      * @var list<array<string, mixed>>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectPlanSchema::PLANNING_CHARACTER])]
     public array $characters = [];
 
     /**
      * @var list<array<string, mixed>>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectPlanSchema::PLANNING_JOB])]
     public array $jobs = [];
 
     /**
      * @var list<array{lineId: string, typeName: string, blueprintName: string|null, reason: string}>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectPlanSchema::PLANNING_UNSCHEDULED])]
     public array $unscheduled = [];
 }

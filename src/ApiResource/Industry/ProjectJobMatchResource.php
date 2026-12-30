@@ -12,6 +12,7 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use App\ApiResource\Industry\Project\ProjectBomLineResource;
 use App\ApiResource\Industry\Project\IndustryProjectResource;
+use App\ApiResource\Industry\Project\ProjectViewSchema;
 use App\ApiResource\Input\Industry\AssignUnassignedJobInput;
 use App\ApiResource\Input\Industry\LinkJobInput;
 use App\Entity\IndustryProjectJobMatch;
@@ -54,43 +55,59 @@ use App\State\Provider\Industry\JobMatchDeleteProvider;
             openapi: new Model\Operation(summary: 'Unlink ESI job', description: 'Removes a job link from a BOM line', tags: ['Industry - Projects']),
         ),
     ],
+    normalizationContext: ['skip_null_values' => false],
     security: "is_granted('ROLE_USER')",
 )]
 class ProjectJobMatchResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public string $bomLineId;
 
+    #[ApiProperty(required: true)]
     public int $esiJobId;
 
+    #[ApiProperty(required: true)]
     public ?float $cost = null;
 
+    #[ApiProperty(required: true)]
     public string $status;
 
+    #[ApiProperty(required: true)]
     public ?string $startDate = null;
 
+    #[ApiProperty(required: true)]
     public ?string $endDate = null;
 
+    #[ApiProperty(required: true)]
     public int $runs;
 
+    #[ApiProperty(required: true)]
     public ?int $successfulRuns = null;
 
+    #[ApiProperty(required: true)]
     public ?string $characterName = null;
 
+    #[ApiProperty(required: true)]
     public string $matchedAt;
 
+    #[ApiProperty(required: true)]
     public ?int $facilityId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $facilityName = null;
 
+    #[ApiProperty(required: true)]
     public bool $manual;
 
     /** @var list<string>|null */
+    #[ApiProperty(required: true, schema: ['type' => ['array', 'null'], 'items' => ['type' => 'string']])]
     public ?array $matchSignals = null;
 
     /** @var array{blueprint: array<string, mixed>, output: array<string, mixed>}|null */
+    #[ApiProperty(required: true, schema: ProjectViewSchema::JOB_LOCATIONS)]
     public ?array $locations = null;
 
     public static function fromEntity(IndustryProjectJobMatch $match): self

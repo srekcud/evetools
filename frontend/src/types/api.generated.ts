@@ -12965,18 +12965,19 @@ export type components = {
         };
         /** @description Result of the sync of the ESI jobs of the caller and of the matching of the jobs to the job lines of the project BOM */
         MatchJobsResult: {
-            failedCharacters?: {
+            failedCharacters: {
                 characterName: string;
                 reason: string;
                 statusCode: number | null;
             }[];
-            failedLines?: {
-                reason: string;
+            failedLines: {
+                /** @enum {string} */
+                reason: "producer_missing_from_sde" | "no_runs" | "contribution_not_refreshed" | "invention_data_missing";
                 typeId: number;
                 typeName: string;
             }[];
-            jobMatches?: components["schemas"]["ProjectJobMatch"][];
-            jobsCost?: number | null;
+            jobMatches: components["schemas"]["ProjectJobMatch"][];
+            jobsCost: number | null;
             /** @default 0 */
             syncedCharacters: number;
         };
@@ -12984,18 +12985,19 @@ export type components = {
         "MatchJobsResult.EmptyInput": Record<string, never>;
         /** @description Result of the sync of the ESI jobs of the caller and of the matching of the jobs to the job lines of the project BOM */
         "MatchJobsResult.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            failedCharacters?: {
+            failedCharacters: {
                 characterName: string;
                 reason: string;
                 statusCode: number | null;
             }[];
-            failedLines?: {
-                reason: string;
+            failedLines: {
+                /** @enum {string} */
+                reason: "producer_missing_from_sde" | "no_runs" | "contribution_not_refreshed" | "invention_data_missing";
                 typeId: number;
                 typeName: string;
             }[];
-            jobMatches?: components["schemas"]["ProjectJobMatch.jsonld"][];
-            jobsCost?: number | null;
+            jobMatches: components["schemas"]["ProjectJobMatch.jsonld"][];
+            jobsCost: number | null;
             /** @default 0 */
             syncedCharacters: number;
         };
@@ -16487,44 +16489,84 @@ export type components = {
         };
         /** @description Bill of Materials for a group industry project */
         ProjectBomLine: {
-            activityType?: string | null;
-            blueprintName?: string | null;
-            containerQuantity?: number | null;
-            /** @default none */
-            containerStockState: string;
-            estimatedPrice?: number | null;
-            estimatedPriceSource?: {
+            activityType: string | null;
+            blueprintName: string | null;
+            containerQuantity: number | null;
+            /** @enum {string} */
+            containerStockState: "known" | "unknown" | "none";
+            estimatedPrice: number | null;
+            estimatedPriceSource: {
                 coveragePercent: number | null;
-                market: string;
-                method: string;
+                /** @enum {string} */
+                market: "jita" | "structure" | "contracts";
+                /** @enum {string} */
+                method: "weighted" | "lowest" | "median" | "percentile";
                 percentile?: number;
-                side: string;
+                /** @enum {string} */
+                side: "sell" | "buy";
             } | null;
-            estimatedTotal?: number | null;
-            expectedBlueprintCopies?: number | null;
+            estimatedTotal: number | null;
+            expectedBlueprintCopies: number | null;
             /** @default 0 */
             freeQuantity: number;
-            fulfilledQuantity?: number;
-            fulfillmentPercent?: number;
-            id?: string;
-            inventionConfidence?: {
+            fulfilledQuantity: number;
+            fulfillmentPercent: number;
+            id: string;
+            inventionConfidence: {
                 attemptsFor80: number;
                 attemptsFor90: number;
                 chance: number;
                 neededCopies: number;
             } | null;
-            isFulfilled?: boolean;
-            isJob?: boolean;
-            jobGroup?: string | null;
-            jobMatches?: {
-                [key: string]: unknown;
+            isFulfilled: boolean;
+            isJob: boolean;
+            /** @enum {string|null} */
+            jobGroup: "blueprint" | "component" | "final" | null;
+            jobMatches: {
+                bomLineId: string;
+                characterName: string | null;
+                cost: number | null;
+                endDate: string | null;
+                esiJobId: number;
+                facilityId: number | null;
+                facilityName: string | null;
+                id: string;
+                locations: {
+                    blueprint: {
+                        divisionName: string | null;
+                        /** @enum {string|null} */
+                        kind: "container" | "hangar" | null;
+                        locationId: number | null;
+                        name: string | null;
+                        /** @enum {string} */
+                        status: "inside" | "outside" | "unknown";
+                        unknownReason: string | null;
+                    };
+                    output: {
+                        divisionName: string | null;
+                        /** @enum {string|null} */
+                        kind: "container" | "hangar" | null;
+                        locationId: number | null;
+                        name: string | null;
+                        /** @enum {string} */
+                        status: "inside" | "outside" | "unknown";
+                        unknownReason: string | null;
+                    };
+                } | null;
+                manual: boolean;
+                matchedAt: string;
+                matchSignals: string[] | null;
+                runs: number;
+                startDate: string | null;
+                status: string;
+                successfulRuns: number | null;
             }[];
-            launchPrice?: number | null;
+            launchPrice: number | null;
             /** @default 0 */
             matchedRuns: number;
-            meLevel?: number | null;
-            parentTypeId?: number | null;
-            pendingContributions?: {
+            meLevel: number | null;
+            parentTypeId: number | null;
+            pendingContributions: {
                 characterName: string | null;
                 isMine: boolean;
                 participantId: string;
@@ -16532,66 +16574,117 @@ export type components = {
             }[];
             /** @default 0 */
             purchasedQuantity: number;
-            purchases?: {
-                [key: string]: unknown;
+            purchases: {
+                bomLineId: string;
+                buyerName: string | null;
+                createdAt: string;
+                id: string;
+                isMine: boolean;
+                quantity: number;
+                source: string;
+                totalPrice: number;
+                transactionId: string | null;
+                typeId: number;
+                unitPrice: number;
             }[];
-            remainingQuantity?: number;
-            requiredQuantity?: number;
-            reservations?: {
+            remainingQuantity: number;
+            requiredQuantity: number;
+            reservations: {
                 characterName: string | null;
+                expiresAt: string;
                 isMine: boolean;
                 participantId: string;
                 quantity: number;
             }[];
             /** @default 0 */
             reservedQuantity: number;
-            runs?: number | null;
-            teLevel?: number | null;
-            typeId?: number;
-            typeName?: string;
-            unclaimedQuantity?: number | null;
-            unclaimedValue?: number | null;
+            runs: number | null;
+            teLevel: number | null;
+            typeId: number;
+            typeName: string;
+            unclaimedQuantity: number | null;
+            unclaimedValue: number | null;
         };
         /** @description Bill of Materials for a group industry project */
         "ProjectBomLine.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            activityType?: string | null;
-            blueprintName?: string | null;
-            containerQuantity?: number | null;
-            /** @default none */
-            containerStockState: string;
-            estimatedPrice?: number | null;
-            estimatedPriceSource?: {
+            activityType: string | null;
+            blueprintName: string | null;
+            containerQuantity: number | null;
+            /** @enum {string} */
+            containerStockState: "known" | "unknown" | "none";
+            estimatedPrice: number | null;
+            estimatedPriceSource: {
                 coveragePercent: number | null;
-                market: string;
-                method: string;
+                /** @enum {string} */
+                market: "jita" | "structure" | "contracts";
+                /** @enum {string} */
+                method: "weighted" | "lowest" | "median" | "percentile";
                 percentile?: number;
-                side: string;
+                /** @enum {string} */
+                side: "sell" | "buy";
             } | null;
-            estimatedTotal?: number | null;
-            expectedBlueprintCopies?: number | null;
+            estimatedTotal: number | null;
+            expectedBlueprintCopies: number | null;
             /** @default 0 */
             freeQuantity: number;
-            fulfilledQuantity?: number;
-            fulfillmentPercent?: number;
-            id?: string;
-            inventionConfidence?: {
+            fulfilledQuantity: number;
+            fulfillmentPercent: number;
+            id: string;
+            inventionConfidence: {
                 attemptsFor80: number;
                 attemptsFor90: number;
                 chance: number;
                 neededCopies: number;
             } | null;
-            isFulfilled?: boolean;
-            isJob?: boolean;
-            jobGroup?: string | null;
-            jobMatches?: {
-                [key: string]: unknown;
+            isFulfilled: boolean;
+            isJob: boolean;
+            /** @enum {string|null} */
+            jobGroup: "blueprint" | "component" | "final" | null;
+            jobMatches: {
+                bomLineId: string;
+                characterName: string | null;
+                cost: number | null;
+                endDate: string | null;
+                esiJobId: number;
+                facilityId: number | null;
+                facilityName: string | null;
+                id: string;
+                locations: {
+                    blueprint: {
+                        divisionName: string | null;
+                        /** @enum {string|null} */
+                        kind: "container" | "hangar" | null;
+                        locationId: number | null;
+                        name: string | null;
+                        /** @enum {string} */
+                        status: "inside" | "outside" | "unknown";
+                        unknownReason: string | null;
+                    };
+                    output: {
+                        divisionName: string | null;
+                        /** @enum {string|null} */
+                        kind: "container" | "hangar" | null;
+                        locationId: number | null;
+                        name: string | null;
+                        /** @enum {string} */
+                        status: "inside" | "outside" | "unknown";
+                        unknownReason: string | null;
+                    };
+                } | null;
+                manual: boolean;
+                matchedAt: string;
+                matchSignals: string[] | null;
+                runs: number;
+                startDate: string | null;
+                status: string;
+                successfulRuns: number | null;
             }[];
-            launchPrice?: number | null;
+            launchPrice: number | null;
             /** @default 0 */
             matchedRuns: number;
-            meLevel?: number | null;
-            parentTypeId?: number | null;
-            pendingContributions?: {
+            meLevel: number | null;
+            parentTypeId: number | null;
+            pendingContributions: {
                 characterName: string | null;
                 isMine: boolean;
                 participantId: string;
@@ -16599,25 +16692,36 @@ export type components = {
             }[];
             /** @default 0 */
             purchasedQuantity: number;
-            purchases?: {
-                [key: string]: unknown;
+            purchases: {
+                bomLineId: string;
+                buyerName: string | null;
+                createdAt: string;
+                id: string;
+                isMine: boolean;
+                quantity: number;
+                source: string;
+                totalPrice: number;
+                transactionId: string | null;
+                typeId: number;
+                unitPrice: number;
             }[];
-            remainingQuantity?: number;
-            requiredQuantity?: number;
-            reservations?: {
+            remainingQuantity: number;
+            requiredQuantity: number;
+            reservations: {
                 characterName: string | null;
+                expiresAt: string;
                 isMine: boolean;
                 participantId: string;
                 quantity: number;
             }[];
             /** @default 0 */
             reservedQuantity: number;
-            runs?: number | null;
-            teLevel?: number | null;
-            typeId?: number;
-            typeName?: string;
-            unclaimedQuantity?: number | null;
-            unclaimedValue?: number | null;
+            runs: number | null;
+            teLevel: number | null;
+            typeId: number;
+            typeName: string;
+            unclaimedQuantity: number | null;
+            unclaimedValue: number | null;
         };
         /** @description Declaration that a job line of a project BOM was launched or done outside the application */
         ProjectBomLineMark: {
@@ -17085,71 +17189,145 @@ export type components = {
         };
         /** @description Prefilled courier contract of the purchases of a project, linked contract and transport state of the purchased lines */
         ProjectCourier: {
-            candidates?: {
-                [key: string]: unknown;
+            candidates: {
+                characterId: number;
+                collateral: number | null;
+                contractId: number;
+                endLocationId: number | null;
+                endLocationName: string | null;
+                issuedAt: string;
+                matchesQuote: boolean;
+                reward: number | null;
+                startLocationId: number | null;
+                startLocationName: string | null;
+                /** @enum {string} */
+                state: "not_shipped" | "waiting" | "in_transit" | "delivered" | "failed" | "unknown";
+                volume: number | null;
             }[];
-            canLink?: boolean;
-            collateral?: number | null;
-            contract?: {
-                [key: string]: unknown;
+            canLink: boolean;
+            collateral: number | null;
+            contract: {
+                characterId: number;
+                collateral: number | null;
+                contractId: number;
+                endLocationId: number | null;
+                endLocationName: string | null;
+                issuedAt: string | null;
+                linkedAt: string;
+                reward: number | null;
+                startLocationId: number | null;
+                startLocationName: string | null;
+                /** @enum {string} */
+                state: "not_shipped" | "waiting" | "in_transit" | "delivered" | "failed" | "unknown";
+                unknownReason: string | null;
+                volume: number | null;
             } | null;
-            courierHubSolarSystemId?: number | null;
-            courierHubSolarSystemName?: string | null;
-            daysToComplete?: number;
-            expirationDays?: number;
-            id?: string;
-            jumps?: number | null;
-            lines?: {
-                [key: string]: unknown;
+            courierHubSolarSystemId: number | null;
+            courierHubSolarSystemName: string | null;
+            daysToComplete: number;
+            expirationDays: number;
+            id: string;
+            jumps: number | null;
+            lines: {
+                bomLineId: string;
+                purchasedQuantity: number;
+                /** @enum {string} */
+                transportState: "not_shipped" | "waiting" | "in_transit" | "delivered" | "failed" | "unknown";
+                typeId: number;
+                typeName: string | null;
             }[];
-            missingVolumeTypeIds?: number[];
-            originSolarSystemId?: number | null;
-            originSolarSystemName?: string | null;
-            otherOriginLines?: {
-                [key: string]: unknown;
+            missingVolumeTypeIds: number[];
+            originSolarSystemId: number | null;
+            originSolarSystemName: string | null;
+            otherOriginLines: {
+                quantity: number;
+                solarSystemId: number;
+                solarSystemName: string | null;
+                typeId: number;
+                typeName: string | null;
             }[];
-            quoteStatus?: string;
-            reward?: number | null;
-            unknownOriginLines?: {
-                [key: string]: unknown;
+            /** @enum {string} */
+            quoteStatus: "ready" | "no_purchases" | "volume_unknown" | "workshop_unknown" | "route_unknown";
+            reward: number | null;
+            unknownOriginLines: {
+                quantity: number;
+                typeId: number;
+                typeName: string | null;
             }[];
-            volumeCubicMeters?: number | null;
-            workshopSolarSystemId?: number | null;
-            workshopSolarSystemName?: string | null;
+            volumeCubicMeters: number | null;
+            workshopSolarSystemId: number | null;
+            workshopSolarSystemName: string | null;
         };
         /** @description Prefilled courier contract of the purchases of a project, linked contract and transport state of the purchased lines */
         "ProjectCourier.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            candidates?: {
-                [key: string]: unknown;
+            candidates: {
+                characterId: number;
+                collateral: number | null;
+                contractId: number;
+                endLocationId: number | null;
+                endLocationName: string | null;
+                issuedAt: string;
+                matchesQuote: boolean;
+                reward: number | null;
+                startLocationId: number | null;
+                startLocationName: string | null;
+                /** @enum {string} */
+                state: "not_shipped" | "waiting" | "in_transit" | "delivered" | "failed" | "unknown";
+                volume: number | null;
             }[];
-            canLink?: boolean;
-            collateral?: number | null;
-            contract?: {
-                [key: string]: unknown;
+            canLink: boolean;
+            collateral: number | null;
+            contract: {
+                characterId: number;
+                collateral: number | null;
+                contractId: number;
+                endLocationId: number | null;
+                endLocationName: string | null;
+                issuedAt: string | null;
+                linkedAt: string;
+                reward: number | null;
+                startLocationId: number | null;
+                startLocationName: string | null;
+                /** @enum {string} */
+                state: "not_shipped" | "waiting" | "in_transit" | "delivered" | "failed" | "unknown";
+                unknownReason: string | null;
+                volume: number | null;
             } | null;
-            courierHubSolarSystemId?: number | null;
-            courierHubSolarSystemName?: string | null;
-            daysToComplete?: number;
-            expirationDays?: number;
-            id?: string;
-            jumps?: number | null;
-            lines?: {
-                [key: string]: unknown;
+            courierHubSolarSystemId: number | null;
+            courierHubSolarSystemName: string | null;
+            daysToComplete: number;
+            expirationDays: number;
+            id: string;
+            jumps: number | null;
+            lines: {
+                bomLineId: string;
+                purchasedQuantity: number;
+                /** @enum {string} */
+                transportState: "not_shipped" | "waiting" | "in_transit" | "delivered" | "failed" | "unknown";
+                typeId: number;
+                typeName: string | null;
             }[];
-            missingVolumeTypeIds?: number[];
-            originSolarSystemId?: number | null;
-            originSolarSystemName?: string | null;
-            otherOriginLines?: {
-                [key: string]: unknown;
+            missingVolumeTypeIds: number[];
+            originSolarSystemId: number | null;
+            originSolarSystemName: string | null;
+            otherOriginLines: {
+                quantity: number;
+                solarSystemId: number;
+                solarSystemName: string | null;
+                typeId: number;
+                typeName: string | null;
             }[];
-            quoteStatus?: string;
-            reward?: number | null;
-            unknownOriginLines?: {
-                [key: string]: unknown;
+            /** @enum {string} */
+            quoteStatus: "ready" | "no_purchases" | "volume_unknown" | "workshop_unknown" | "route_unknown";
+            reward: number | null;
+            unknownOriginLines: {
+                quantity: number;
+                typeId: number;
+                typeName: string | null;
             }[];
-            volumeCubicMeters?: number | null;
-            workshopSolarSystemId?: number | null;
-            workshopSolarSystemName?: string | null;
+            volumeCubicMeters: number | null;
+            workshopSolarSystemId: number | null;
+            workshopSolarSystemName: string | null;
         };
         /** @description Prefilled courier contract of the purchases of a project, linked contract and transport state of the purchased lines */
         "ProjectCourier.LinkCourierContractInput": {
@@ -17427,29 +17605,43 @@ export type components = {
         };
         /** @description ESI job linked to a job line of the project BOM */
         ProjectJobMatch: {
-            bomLineId?: string;
-            characterName?: string | null;
-            cost?: number | null;
-            endDate?: string | null;
-            esiJobId?: number;
-            facilityId?: number | null;
-            facilityName?: string | null;
-            id?: string;
-            locations?: {
+            bomLineId: string;
+            characterName: string | null;
+            cost: number | null;
+            endDate: string | null;
+            esiJobId: number;
+            facilityId: number | null;
+            facilityName: string | null;
+            id: string;
+            locations: {
                 blueprint: {
-                    [key: string]: unknown;
+                    divisionName: string | null;
+                    /** @enum {string|null} */
+                    kind: "container" | "hangar" | null;
+                    locationId: number | null;
+                    name: string | null;
+                    /** @enum {string} */
+                    status: "inside" | "outside" | "unknown";
+                    unknownReason: string | null;
                 };
                 output: {
-                    [key: string]: unknown;
+                    divisionName: string | null;
+                    /** @enum {string|null} */
+                    kind: "container" | "hangar" | null;
+                    locationId: number | null;
+                    name: string | null;
+                    /** @enum {string} */
+                    status: "inside" | "outside" | "unknown";
+                    unknownReason: string | null;
                 };
             } | null;
-            manual?: boolean;
-            matchedAt?: string;
-            matchSignals?: string[] | null;
-            runs?: number;
-            startDate?: string | null;
-            status?: string;
-            successfulRuns?: number | null;
+            manual: boolean;
+            matchedAt: string;
+            matchSignals: string[] | null;
+            runs: number;
+            startDate: string | null;
+            status: string;
+            successfulRuns: number | null;
         };
         /** @description ESI job linked to a job line of the project BOM */
         "ProjectJobMatch.AssignUnassignedJobInput": {
@@ -17459,29 +17651,43 @@ export type components = {
         };
         /** @description ESI job linked to a job line of the project BOM */
         "ProjectJobMatch.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            bomLineId?: string;
-            characterName?: string | null;
-            cost?: number | null;
-            endDate?: string | null;
-            esiJobId?: number;
-            facilityId?: number | null;
-            facilityName?: string | null;
-            id?: string;
-            locations?: {
+            bomLineId: string;
+            characterName: string | null;
+            cost: number | null;
+            endDate: string | null;
+            esiJobId: number;
+            facilityId: number | null;
+            facilityName: string | null;
+            id: string;
+            locations: {
                 blueprint: {
-                    [key: string]: unknown;
+                    divisionName: string | null;
+                    /** @enum {string|null} */
+                    kind: "container" | "hangar" | null;
+                    locationId: number | null;
+                    name: string | null;
+                    /** @enum {string} */
+                    status: "inside" | "outside" | "unknown";
+                    unknownReason: string | null;
                 };
                 output: {
-                    [key: string]: unknown;
+                    divisionName: string | null;
+                    /** @enum {string|null} */
+                    kind: "container" | "hangar" | null;
+                    locationId: number | null;
+                    name: string | null;
+                    /** @enum {string} */
+                    status: "inside" | "outside" | "unknown";
+                    unknownReason: string | null;
                 };
             } | null;
-            manual?: boolean;
-            matchedAt?: string;
-            matchSignals?: string[] | null;
-            runs?: number;
-            startDate?: string | null;
-            status?: string;
-            successfulRuns?: number | null;
+            manual: boolean;
+            matchedAt: string;
+            matchSignals: string[] | null;
+            runs: number;
+            startDate: string | null;
+            status: string;
+            successfulRuns: number | null;
         };
         /** @description ESI job linked to a job line of the project BOM */
         "ProjectJobMatch.LinkJobInput": {
@@ -18043,96 +18249,610 @@ export type components = {
         };
         /** @description Earliest planning of the jobs of an industry project against the linked ESI jobs, one lane per character */
         ProjectPlanning: {
-            anchor?: string;
-            characters?: {
-                [key: string]: unknown;
+            anchor: string;
+            characters: {
+                characterName: string;
+                endsAt: string | null;
+                jobs: {
+                    /** @enum {string} */
+                    activity: "manufacturing" | "reaction" | "copy";
+                    blueprintName: string | null;
+                    lineId: string;
+                    planned: {
+                        end: string;
+                        start: string;
+                    } | null;
+                    real: {
+                        end: string;
+                        start: string;
+                        /** @enum {string} */
+                        status: "done" | "active";
+                    } | null;
+                    runs: number;
+                    typeId: number;
+                    typeName: string;
+                    wait: {
+                        /** @enum {string} */
+                        kind: "waiting_job" | "waiting_materials" | "unknown";
+                        lateSeconds: number;
+                        names: string[];
+                    } | null;
+                }[];
+                skills: {
+                    advancedIndustry: number;
+                    industry: number;
+                    reactions: number;
+                } | null;
+                skillsUnknown: boolean;
+                slots: {
+                    manufacturing: number;
+                    reaction: number;
+                    science: number;
+                } | null;
             }[];
-            delayCause?: {
-                kind: string;
+            delayCause: {
+                /** @enum {string} */
+                kind: "waiting_job" | "waiting_materials" | "unknown";
                 lateSeconds: number;
                 names: string[];
             } | null;
-            delaySeconds?: number | null;
-            expectedEnd?: string | null;
-            id?: string;
-            jobs?: {
-                [key: string]: unknown;
+            delaySeconds: number | null;
+            expectedEnd: string | null;
+            id: string;
+            jobs: {
+                /** @enum {string} */
+                activity: "manufacturing" | "reaction" | "copy";
+                blueprintName: string | null;
+                lineId: string;
+                planned: {
+                    end: string;
+                    start: string;
+                } | null;
+                real: {
+                    end: string;
+                    start: string;
+                    /** @enum {string} */
+                    status: "done" | "active";
+                } | null;
+                runs: number;
+                typeId: number;
+                typeName: string;
+                wait: {
+                    /** @enum {string} */
+                    kind: "waiting_job" | "waiting_materials" | "unknown";
+                    lateSeconds: number;
+                    names: string[];
+                } | null;
             }[];
             /** @default false */
             lanesShown: boolean;
-            plannedEnd?: string | null;
-            structureTimeBonusIncluded?: boolean;
-            unscheduled?: {
+            plannedEnd: string | null;
+            structureTimeBonusIncluded: boolean;
+            unscheduled: {
                 blueprintName: string | null;
                 lineId: string;
-                reason: string;
+                /** @enum {string} */
+                reason: "no_eligible_worker" | "dependency_unscheduled" | "duration_unknown" | "invention_not_planned";
                 typeName: string;
             }[];
         };
         /** @description Earliest planning of the jobs of an industry project against the linked ESI jobs, one lane per character */
         "ProjectPlanning.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            anchor?: string;
-            characters?: {
-                [key: string]: unknown;
+            anchor: string;
+            characters: {
+                characterName: string;
+                endsAt: string | null;
+                jobs: {
+                    /** @enum {string} */
+                    activity: "manufacturing" | "reaction" | "copy";
+                    blueprintName: string | null;
+                    lineId: string;
+                    planned: {
+                        end: string;
+                        start: string;
+                    } | null;
+                    real: {
+                        end: string;
+                        start: string;
+                        /** @enum {string} */
+                        status: "done" | "active";
+                    } | null;
+                    runs: number;
+                    typeId: number;
+                    typeName: string;
+                    wait: {
+                        /** @enum {string} */
+                        kind: "waiting_job" | "waiting_materials" | "unknown";
+                        lateSeconds: number;
+                        names: string[];
+                    } | null;
+                }[];
+                skills: {
+                    advancedIndustry: number;
+                    industry: number;
+                    reactions: number;
+                } | null;
+                skillsUnknown: boolean;
+                slots: {
+                    manufacturing: number;
+                    reaction: number;
+                    science: number;
+                } | null;
             }[];
-            delayCause?: {
-                kind: string;
+            delayCause: {
+                /** @enum {string} */
+                kind: "waiting_job" | "waiting_materials" | "unknown";
                 lateSeconds: number;
                 names: string[];
             } | null;
-            delaySeconds?: number | null;
-            expectedEnd?: string | null;
-            id?: string;
-            jobs?: {
-                [key: string]: unknown;
+            delaySeconds: number | null;
+            expectedEnd: string | null;
+            id: string;
+            jobs: {
+                /** @enum {string} */
+                activity: "manufacturing" | "reaction" | "copy";
+                blueprintName: string | null;
+                lineId: string;
+                planned: {
+                    end: string;
+                    start: string;
+                } | null;
+                real: {
+                    end: string;
+                    start: string;
+                    /** @enum {string} */
+                    status: "done" | "active";
+                } | null;
+                runs: number;
+                typeId: number;
+                typeName: string;
+                wait: {
+                    /** @enum {string} */
+                    kind: "waiting_job" | "waiting_materials" | "unknown";
+                    lateSeconds: number;
+                    names: string[];
+                } | null;
             }[];
             /** @default false */
             lanesShown: boolean;
-            plannedEnd?: string | null;
-            structureTimeBonusIncluded?: boolean;
-            unscheduled?: {
+            plannedEnd: string | null;
+            structureTimeBonusIncluded: boolean;
+            unscheduled: {
                 blueprintName: string | null;
                 lineId: string;
-                reason: string;
+                /** @enum {string} */
+                reason: "no_eligible_worker" | "dependency_unscheduled" | "duration_unknown" | "invention_not_planned";
                 typeName: string;
             }[];
         };
         /** @description Several reads of the plan of a project, answered together */
         ProjectPlanReads: {
-            errors?: {
-                [key: string]: string;
+            errors: {
+                sourcingDecisions?: string;
+                workStations?: string;
             };
-            id?: string;
-            sourcingDecisions?: {
-                [key: string]: unknown;
+            id: string;
+            sourcingDecisions: {
+                boughtTypeIds: number[];
+                id: string;
+                rows: {
+                    /** @enum {string|null} */
+                    activity: "manufacturing" | "reaction" | null;
+                    bought: boolean;
+                    choiceChangesWithoutImport: boolean;
+                    /** @enum {string|null} */
+                    chosen: "build" | "jita" | "structure" | null;
+                    consumerStructureIds: string[];
+                    options: {
+                        build?: {
+                            availableQuantity: number | null;
+                            coveragePercent: number | null;
+                            eligible: boolean;
+                            installation: number | null;
+                            missingData: {
+                                reason: string;
+                                typeId: number | null;
+                            }[];
+                            perUnit: number | null;
+                            perUnitIfSurplusReused: number | null;
+                            price: number | null;
+                            structureId: string | null;
+                            total: number | null;
+                            transport: number | null;
+                        };
+                        jita?: {
+                            availableQuantity: number | null;
+                            coveragePercent: number | null;
+                            eligible: boolean;
+                            installation: number | null;
+                            missingData: {
+                                reason: string;
+                                typeId: number | null;
+                            }[];
+                            perUnit: number | null;
+                            perUnitIfSurplusReused: number | null;
+                            price: number | null;
+                            structureId: string | null;
+                            total: number | null;
+                            transport: number | null;
+                        };
+                        structure?: {
+                            availableQuantity: number | null;
+                            coveragePercent: number | null;
+                            eligible: boolean;
+                            installation: number | null;
+                            missingData: {
+                                reason: string;
+                                typeId: number | null;
+                            }[];
+                            perUnit: number | null;
+                            perUnitIfSurplusReused: number | null;
+                            price: number | null;
+                            structureId: string | null;
+                            total: number | null;
+                            transport: number | null;
+                        };
+                    };
+                    quantity: number;
+                    /** @enum {string|null} */
+                    recommended: "build" | "jita" | "structure" | null;
+                    runs: number | null;
+                    savingIfSurplusReused: number | null;
+                    /** @enum {string} */
+                    stage: "base" | "reaction" | "component" | "hull";
+                    surplus: number;
+                    typeId: number;
+                    typeName: string | null;
+                    volumePerUnit: number | null;
+                }[];
+                totals: {
+                    installation: number | null;
+                    missingData: {
+                        reason: string;
+                        typeId: number | null;
+                    }[];
+                    purchases: number | null;
+                    total: number | null;
+                    transport: number | null;
+                };
             } | null;
-            stationQuantities?: {
-                [key: string]: unknown;
+            stationQuantities: {
+                lineIds: string[];
+                stations: {
+                    consumed: number;
+                    inProduction: number;
+                    inTransit: number | null;
+                    locationId: number | null;
+                    needed: number;
+                    onSite: number | null;
+                    out: number | null;
+                    stationName: string | null;
+                    toBring: number | null;
+                    unknownReason: string | null;
+                }[] | null;
+                typeId: number;
+                typeName: string;
+                unknownReason: string | null;
             }[] | null;
-            transportLegs?: {
-                [key: string]: unknown;
+            transportLegs: {
+                id: string;
+                legs: {
+                    /** @enum {string} */
+                    access: "granted" | "denied" | "unknown";
+                    arrival: {
+                        locationId: number | null;
+                        solarSystemId: number | null;
+                        solarSystemName: string | null;
+                        stationName: string | null;
+                    };
+                    carrierCharacterIds: number[];
+                    departure: {
+                        locationId: number | null;
+                        solarSystemId: number | null;
+                        solarSystemName: string | null;
+                        stationName: string | null;
+                    };
+                    key: string;
+                    lines: {
+                        quantity: number | null;
+                        readyAt: string | null;
+                        /** @enum {string} */
+                        source: "purchase" | "project" | "personal_stock" | "transfer";
+                        /** @enum {string} */
+                        state: "ready" | "in_production" | "in_transit";
+                        typeId: number;
+                        typeName: string;
+                        unitVolume: number | null;
+                        unknownReason: string | null;
+                        volume: number | null;
+                    }[];
+                    volume: number | null;
+                }[];
+                personalStockUnknownReason: string | null;
+                unreadable: {
+                    locationId: number | null;
+                    reason: string;
+                    typeId: number;
+                    typeName: string;
+                }[];
             } | null;
-            workStations?: {
-                [key: string]: unknown;
+            workStations: {
+                courierHubSolarSystemId: number | null;
+                courierHubSolarSystemName: string | null;
+                courierIskPerCubicMeter: number | null;
+                id: string;
+                jumpBridgeIskPerCubicMeter: number | null;
+                structuresToSpecify: {
+                    id: string;
+                    name: string;
+                    structureType: string;
+                }[];
+                workTypes: {
+                    /** @enum {string} */
+                    activity: "manufacturing" | "reaction" | "copy";
+                    choiceStale: boolean;
+                    chosenStructureId: string | null;
+                    costsCompared: boolean;
+                    jobs: number;
+                    locked: boolean;
+                    /** @enum {string|null} */
+                    lockReason: "job_launched" | "purchase_made" | null;
+                    recommendedStructureId: string | null;
+                    rows: {
+                        delta: number | null;
+                        facilityTaxPercent: number | null;
+                        inFavoriteSystem: boolean;
+                        installationCost: number | null;
+                        jumps: number | null;
+                        kind: string | null;
+                        materialBonusPercent: number;
+                        materialsCost: number | null;
+                        missingData: {
+                            reason: string;
+                            typeId: number | null;
+                        }[];
+                        name: string | null;
+                        noRigForProduct: boolean;
+                        productCategory: string | null;
+                        rigs: {
+                            bonusPercent: number | null;
+                            categories: string[];
+                        }[];
+                        solarSystemId: number | null;
+                        solarSystemName: string | null;
+                        structureId: string;
+                        totalCost: number | null;
+                        transportCost: number | null;
+                        transportLegs: {
+                            cost: number | null;
+                            cubicMeters: number;
+                            fromStructureId: string | null;
+                            /** @enum {string} */
+                            kind: "courier" | "jump_bridge" | "to_hub";
+                            toStructureId: string | null;
+                        }[];
+                    }[];
+                    runs: number;
+                    savingIfRecommended: number | null;
+                    storedRecommendedStructureId: string | null;
+                    /** @enum {string} */
+                    workType: "reaction" | "components" | "hulls" | "final_products" | "blueprints";
+                }[];
             } | null;
         };
         /** @description Several reads of the plan of a project, answered together */
         "ProjectPlanReads.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            errors?: {
-                [key: string]: string;
+            errors: {
+                sourcingDecisions?: string;
+                workStations?: string;
             };
-            id?: string;
-            sourcingDecisions?: {
-                [key: string]: unknown;
+            id: string;
+            sourcingDecisions: {
+                boughtTypeIds: number[];
+                id: string;
+                rows: {
+                    /** @enum {string|null} */
+                    activity: "manufacturing" | "reaction" | null;
+                    bought: boolean;
+                    choiceChangesWithoutImport: boolean;
+                    /** @enum {string|null} */
+                    chosen: "build" | "jita" | "structure" | null;
+                    consumerStructureIds: string[];
+                    options: {
+                        build?: {
+                            availableQuantity: number | null;
+                            coveragePercent: number | null;
+                            eligible: boolean;
+                            installation: number | null;
+                            missingData: {
+                                reason: string;
+                                typeId: number | null;
+                            }[];
+                            perUnit: number | null;
+                            perUnitIfSurplusReused: number | null;
+                            price: number | null;
+                            structureId: string | null;
+                            total: number | null;
+                            transport: number | null;
+                        };
+                        jita?: {
+                            availableQuantity: number | null;
+                            coveragePercent: number | null;
+                            eligible: boolean;
+                            installation: number | null;
+                            missingData: {
+                                reason: string;
+                                typeId: number | null;
+                            }[];
+                            perUnit: number | null;
+                            perUnitIfSurplusReused: number | null;
+                            price: number | null;
+                            structureId: string | null;
+                            total: number | null;
+                            transport: number | null;
+                        };
+                        structure?: {
+                            availableQuantity: number | null;
+                            coveragePercent: number | null;
+                            eligible: boolean;
+                            installation: number | null;
+                            missingData: {
+                                reason: string;
+                                typeId: number | null;
+                            }[];
+                            perUnit: number | null;
+                            perUnitIfSurplusReused: number | null;
+                            price: number | null;
+                            structureId: string | null;
+                            total: number | null;
+                            transport: number | null;
+                        };
+                    };
+                    quantity: number;
+                    /** @enum {string|null} */
+                    recommended: "build" | "jita" | "structure" | null;
+                    runs: number | null;
+                    savingIfSurplusReused: number | null;
+                    /** @enum {string} */
+                    stage: "base" | "reaction" | "component" | "hull";
+                    surplus: number;
+                    typeId: number;
+                    typeName: string | null;
+                    volumePerUnit: number | null;
+                }[];
+                totals: {
+                    installation: number | null;
+                    missingData: {
+                        reason: string;
+                        typeId: number | null;
+                    }[];
+                    purchases: number | null;
+                    total: number | null;
+                    transport: number | null;
+                };
             } | null;
-            stationQuantities?: {
-                [key: string]: unknown;
+            stationQuantities: {
+                lineIds: string[];
+                stations: {
+                    consumed: number;
+                    inProduction: number;
+                    inTransit: number | null;
+                    locationId: number | null;
+                    needed: number;
+                    onSite: number | null;
+                    out: number | null;
+                    stationName: string | null;
+                    toBring: number | null;
+                    unknownReason: string | null;
+                }[] | null;
+                typeId: number;
+                typeName: string;
+                unknownReason: string | null;
             }[] | null;
-            transportLegs?: {
-                [key: string]: unknown;
+            transportLegs: {
+                id: string;
+                legs: {
+                    /** @enum {string} */
+                    access: "granted" | "denied" | "unknown";
+                    arrival: {
+                        locationId: number | null;
+                        solarSystemId: number | null;
+                        solarSystemName: string | null;
+                        stationName: string | null;
+                    };
+                    carrierCharacterIds: number[];
+                    departure: {
+                        locationId: number | null;
+                        solarSystemId: number | null;
+                        solarSystemName: string | null;
+                        stationName: string | null;
+                    };
+                    key: string;
+                    lines: {
+                        quantity: number | null;
+                        readyAt: string | null;
+                        /** @enum {string} */
+                        source: "purchase" | "project" | "personal_stock" | "transfer";
+                        /** @enum {string} */
+                        state: "ready" | "in_production" | "in_transit";
+                        typeId: number;
+                        typeName: string;
+                        unitVolume: number | null;
+                        unknownReason: string | null;
+                        volume: number | null;
+                    }[];
+                    volume: number | null;
+                }[];
+                personalStockUnknownReason: string | null;
+                unreadable: {
+                    locationId: number | null;
+                    reason: string;
+                    typeId: number;
+                    typeName: string;
+                }[];
             } | null;
-            workStations?: {
-                [key: string]: unknown;
+            workStations: {
+                courierHubSolarSystemId: number | null;
+                courierHubSolarSystemName: string | null;
+                courierIskPerCubicMeter: number | null;
+                id: string;
+                jumpBridgeIskPerCubicMeter: number | null;
+                structuresToSpecify: {
+                    id: string;
+                    name: string;
+                    structureType: string;
+                }[];
+                workTypes: {
+                    /** @enum {string} */
+                    activity: "manufacturing" | "reaction" | "copy";
+                    choiceStale: boolean;
+                    chosenStructureId: string | null;
+                    costsCompared: boolean;
+                    jobs: number;
+                    locked: boolean;
+                    /** @enum {string|null} */
+                    lockReason: "job_launched" | "purchase_made" | null;
+                    recommendedStructureId: string | null;
+                    rows: {
+                        delta: number | null;
+                        facilityTaxPercent: number | null;
+                        inFavoriteSystem: boolean;
+                        installationCost: number | null;
+                        jumps: number | null;
+                        kind: string | null;
+                        materialBonusPercent: number;
+                        materialsCost: number | null;
+                        missingData: {
+                            reason: string;
+                            typeId: number | null;
+                        }[];
+                        name: string | null;
+                        noRigForProduct: boolean;
+                        productCategory: string | null;
+                        rigs: {
+                            bonusPercent: number | null;
+                            categories: string[];
+                        }[];
+                        solarSystemId: number | null;
+                        solarSystemName: string | null;
+                        structureId: string;
+                        totalCost: number | null;
+                        transportCost: number | null;
+                        transportLegs: {
+                            cost: number | null;
+                            cubicMeters: number;
+                            fromStructureId: string | null;
+                            /** @enum {string} */
+                            kind: "courier" | "jump_bridge" | "to_hub";
+                            toStructureId: string | null;
+                        }[];
+                    }[];
+                    runs: number;
+                    savingIfRecommended: number | null;
+                    storedRecommendedStructureId: string | null;
+                    /** @enum {string} */
+                    workType: "reaction" | "components" | "hulls" | "final_products" | "blueprints";
+                }[];
             } | null;
         };
         /** @description Purchase linked to a line of the project BOM */
@@ -18556,24 +19276,172 @@ export type components = {
         };
         /** @description Bottom-up buy or build decision of every intermediate of a project, at the cost delivered to the station that consumes it */
         ProjectSourcingDecisions: {
-            boughtTypeIds?: number[];
-            id?: string;
-            rows?: {
-                [key: string]: unknown;
+            boughtTypeIds: number[];
+            id: string;
+            rows: {
+                /** @enum {string|null} */
+                activity: "manufacturing" | "reaction" | null;
+                bought: boolean;
+                choiceChangesWithoutImport: boolean;
+                /** @enum {string|null} */
+                chosen: "build" | "jita" | "structure" | null;
+                consumerStructureIds: string[];
+                options: {
+                    build?: {
+                        availableQuantity: number | null;
+                        coveragePercent: number | null;
+                        eligible: boolean;
+                        installation: number | null;
+                        missingData: {
+                            reason: string;
+                            typeId: number | null;
+                        }[];
+                        perUnit: number | null;
+                        perUnitIfSurplusReused: number | null;
+                        price: number | null;
+                        structureId: string | null;
+                        total: number | null;
+                        transport: number | null;
+                    };
+                    jita?: {
+                        availableQuantity: number | null;
+                        coveragePercent: number | null;
+                        eligible: boolean;
+                        installation: number | null;
+                        missingData: {
+                            reason: string;
+                            typeId: number | null;
+                        }[];
+                        perUnit: number | null;
+                        perUnitIfSurplusReused: number | null;
+                        price: number | null;
+                        structureId: string | null;
+                        total: number | null;
+                        transport: number | null;
+                    };
+                    structure?: {
+                        availableQuantity: number | null;
+                        coveragePercent: number | null;
+                        eligible: boolean;
+                        installation: number | null;
+                        missingData: {
+                            reason: string;
+                            typeId: number | null;
+                        }[];
+                        perUnit: number | null;
+                        perUnitIfSurplusReused: number | null;
+                        price: number | null;
+                        structureId: string | null;
+                        total: number | null;
+                        transport: number | null;
+                    };
+                };
+                quantity: number;
+                /** @enum {string|null} */
+                recommended: "build" | "jita" | "structure" | null;
+                runs: number | null;
+                savingIfSurplusReused: number | null;
+                /** @enum {string} */
+                stage: "base" | "reaction" | "component" | "hull";
+                surplus: number;
+                typeId: number;
+                typeName: string | null;
+                volumePerUnit: number | null;
             }[];
-            totals?: {
-                [key: string]: unknown;
+            totals: {
+                installation: number | null;
+                missingData: {
+                    reason: string;
+                    typeId: number | null;
+                }[];
+                purchases: number | null;
+                total: number | null;
+                transport: number | null;
             };
         };
         /** @description Bottom-up buy or build decision of every intermediate of a project, at the cost delivered to the station that consumes it */
         "ProjectSourcingDecisions.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            boughtTypeIds?: number[];
-            id?: string;
-            rows?: {
-                [key: string]: unknown;
+            boughtTypeIds: number[];
+            id: string;
+            rows: {
+                /** @enum {string|null} */
+                activity: "manufacturing" | "reaction" | null;
+                bought: boolean;
+                choiceChangesWithoutImport: boolean;
+                /** @enum {string|null} */
+                chosen: "build" | "jita" | "structure" | null;
+                consumerStructureIds: string[];
+                options: {
+                    build?: {
+                        availableQuantity: number | null;
+                        coveragePercent: number | null;
+                        eligible: boolean;
+                        installation: number | null;
+                        missingData: {
+                            reason: string;
+                            typeId: number | null;
+                        }[];
+                        perUnit: number | null;
+                        perUnitIfSurplusReused: number | null;
+                        price: number | null;
+                        structureId: string | null;
+                        total: number | null;
+                        transport: number | null;
+                    };
+                    jita?: {
+                        availableQuantity: number | null;
+                        coveragePercent: number | null;
+                        eligible: boolean;
+                        installation: number | null;
+                        missingData: {
+                            reason: string;
+                            typeId: number | null;
+                        }[];
+                        perUnit: number | null;
+                        perUnitIfSurplusReused: number | null;
+                        price: number | null;
+                        structureId: string | null;
+                        total: number | null;
+                        transport: number | null;
+                    };
+                    structure?: {
+                        availableQuantity: number | null;
+                        coveragePercent: number | null;
+                        eligible: boolean;
+                        installation: number | null;
+                        missingData: {
+                            reason: string;
+                            typeId: number | null;
+                        }[];
+                        perUnit: number | null;
+                        perUnitIfSurplusReused: number | null;
+                        price: number | null;
+                        structureId: string | null;
+                        total: number | null;
+                        transport: number | null;
+                    };
+                };
+                quantity: number;
+                /** @enum {string|null} */
+                recommended: "build" | "jita" | "structure" | null;
+                runs: number | null;
+                savingIfSurplusReused: number | null;
+                /** @enum {string} */
+                stage: "base" | "reaction" | "component" | "hull";
+                surplus: number;
+                typeId: number;
+                typeName: string | null;
+                volumePerUnit: number | null;
             }[];
-            totals?: {
-                [key: string]: unknown;
+            totals: {
+                installation: number | null;
+                missingData: {
+                    reason: string;
+                    typeId: number | null;
+                }[];
+                purchases: number | null;
+                total: number | null;
+                transport: number | null;
             };
         };
         /** @description How many accepted members can launch a job in each station of the project plan */
@@ -18604,8 +19472,8 @@ export type components = {
         };
         /** @description Where the quantity of each type of the project BOM is, station by station */
         ProjectStationQuantities: {
-            lineIds?: string[];
-            stations?: {
+            lineIds: string[];
+            stations: {
                 consumed: number;
                 inProduction: number;
                 inTransit: number | null;
@@ -18621,12 +19489,12 @@ export type components = {
             typeId: number;
             /** @default  */
             typeName: string;
-            unknownReason?: string | null;
+            unknownReason: string | null;
         };
         /** @description Where the quantity of each type of the project BOM is, station by station */
         "ProjectStationQuantities.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            lineIds?: string[];
-            stations?: {
+            lineIds: string[];
+            stations: {
                 consumed: number;
                 inProduction: number;
                 inTransit: number | null;
@@ -18642,7 +19510,7 @@ export type components = {
             typeId: number;
             /** @default  */
             typeName: string;
-            unknownReason?: string | null;
+            unknownReason: string | null;
         };
         /** @description One leg of the movement of project items between two places, declared by a participant and followed through the project containers */
         ProjectStationTransfer: {
@@ -18947,9 +19815,10 @@ export type components = {
         };
         /** @description The hauls to make between the stations of a project: what to carry, from where, to where */
         ProjectTransportLegs: {
-            id?: string;
-            legs?: {
-                access: string;
+            id: string;
+            legs: {
+                /** @enum {string} */
+                access: "granted" | "denied" | "unknown";
                 arrival: {
                     locationId: number | null;
                     solarSystemId: number | null;
@@ -18967,8 +19836,10 @@ export type components = {
                 lines: {
                     quantity: number | null;
                     readyAt: string | null;
-                    source: string;
-                    state: string;
+                    /** @enum {string} */
+                    source: "purchase" | "project" | "personal_stock" | "transfer";
+                    /** @enum {string} */
+                    state: "ready" | "in_production" | "in_transit";
                     typeId: number;
                     typeName: string;
                     unitVolume: number | null;
@@ -18977,8 +19848,8 @@ export type components = {
                 }[];
                 volume: number | null;
             }[];
-            personalStockUnknownReason?: string | null;
-            unreadable?: {
+            personalStockUnknownReason: string | null;
+            unreadable: {
                 locationId: number | null;
                 reason: string;
                 typeId: number;
@@ -18987,9 +19858,10 @@ export type components = {
         };
         /** @description The hauls to make between the stations of a project: what to carry, from where, to where */
         "ProjectTransportLegs.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            id?: string;
-            legs?: {
-                access: string;
+            id: string;
+            legs: {
+                /** @enum {string} */
+                access: "granted" | "denied" | "unknown";
                 arrival: {
                     locationId: number | null;
                     solarSystemId: number | null;
@@ -19007,8 +19879,10 @@ export type components = {
                 lines: {
                     quantity: number | null;
                     readyAt: string | null;
-                    source: string;
-                    state: string;
+                    /** @enum {string} */
+                    source: "purchase" | "project" | "personal_stock" | "transfer";
+                    /** @enum {string} */
+                    state: "ready" | "in_production" | "in_transit";
                     typeId: number;
                     typeName: string;
                     unitVolume: number | null;
@@ -19017,8 +19891,8 @@ export type components = {
                 }[];
                 volume: number | null;
             }[];
-            personalStockUnknownReason?: string | null;
-            unreadable?: {
+            personalStockUnknownReason: string | null;
+            unreadable: {
                 locationId: number | null;
                 reason: string;
                 typeId: number;
@@ -19041,40 +19915,132 @@ export type components = {
         };
         /** @description Station comparison for each type of work of the plan of the project */
         ProjectWorkStations: {
-            courierHubSolarSystemId?: number | null;
-            courierHubSolarSystemName?: string | null;
-            /** @default 0 */
-            courierIskPerCubicMeter: number;
+            courierHubSolarSystemId: number | null;
+            courierHubSolarSystemName: string | null;
+            courierIskPerCubicMeter: number | null;
             /** @default  */
             id: string;
-            /** @default 0 */
-            jumpBridgeIskPerCubicMeter: number;
-            structuresToSpecify?: {
+            jumpBridgeIskPerCubicMeter: number | null;
+            structuresToSpecify: {
                 id: string;
                 name: string;
                 structureType: string;
             }[];
-            workTypes?: {
-                [key: string]: unknown;
+            workTypes: {
+                /** @enum {string} */
+                activity: "manufacturing" | "reaction" | "copy";
+                choiceStale: boolean;
+                chosenStructureId: string | null;
+                costsCompared: boolean;
+                jobs: number;
+                locked: boolean;
+                /** @enum {string|null} */
+                lockReason: "job_launched" | "purchase_made" | null;
+                recommendedStructureId: string | null;
+                rows: {
+                    delta: number | null;
+                    facilityTaxPercent: number | null;
+                    inFavoriteSystem: boolean;
+                    installationCost: number | null;
+                    jumps: number | null;
+                    kind: string | null;
+                    materialBonusPercent: number;
+                    materialsCost: number | null;
+                    missingData: {
+                        reason: string;
+                        typeId: number | null;
+                    }[];
+                    name: string | null;
+                    noRigForProduct: boolean;
+                    productCategory: string | null;
+                    rigs: {
+                        bonusPercent: number | null;
+                        categories: string[];
+                    }[];
+                    solarSystemId: number | null;
+                    solarSystemName: string | null;
+                    structureId: string;
+                    totalCost: number | null;
+                    transportCost: number | null;
+                    transportLegs: {
+                        cost: number | null;
+                        cubicMeters: number;
+                        fromStructureId: string | null;
+                        /** @enum {string} */
+                        kind: "courier" | "jump_bridge" | "to_hub";
+                        toStructureId: string | null;
+                    }[];
+                }[];
+                runs: number;
+                savingIfRecommended: number | null;
+                storedRecommendedStructureId: string | null;
+                /** @enum {string} */
+                workType: "reaction" | "components" | "hulls" | "final_products" | "blueprints";
             }[];
         };
         /** @description Station comparison for each type of work of the plan of the project */
         "ProjectWorkStations.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            courierHubSolarSystemId?: number | null;
-            courierHubSolarSystemName?: string | null;
-            /** @default 0 */
-            courierIskPerCubicMeter: number;
+            courierHubSolarSystemId: number | null;
+            courierHubSolarSystemName: string | null;
+            courierIskPerCubicMeter: number | null;
             /** @default  */
             id: string;
-            /** @default 0 */
-            jumpBridgeIskPerCubicMeter: number;
-            structuresToSpecify?: {
+            jumpBridgeIskPerCubicMeter: number | null;
+            structuresToSpecify: {
                 id: string;
                 name: string;
                 structureType: string;
             }[];
-            workTypes?: {
-                [key: string]: unknown;
+            workTypes: {
+                /** @enum {string} */
+                activity: "manufacturing" | "reaction" | "copy";
+                choiceStale: boolean;
+                chosenStructureId: string | null;
+                costsCompared: boolean;
+                jobs: number;
+                locked: boolean;
+                /** @enum {string|null} */
+                lockReason: "job_launched" | "purchase_made" | null;
+                recommendedStructureId: string | null;
+                rows: {
+                    delta: number | null;
+                    facilityTaxPercent: number | null;
+                    inFavoriteSystem: boolean;
+                    installationCost: number | null;
+                    jumps: number | null;
+                    kind: string | null;
+                    materialBonusPercent: number;
+                    materialsCost: number | null;
+                    missingData: {
+                        reason: string;
+                        typeId: number | null;
+                    }[];
+                    name: string | null;
+                    noRigForProduct: boolean;
+                    productCategory: string | null;
+                    rigs: {
+                        bonusPercent: number | null;
+                        categories: string[];
+                    }[];
+                    solarSystemId: number | null;
+                    solarSystemName: string | null;
+                    structureId: string;
+                    totalCost: number | null;
+                    transportCost: number | null;
+                    transportLegs: {
+                        cost: number | null;
+                        cubicMeters: number;
+                        fromStructureId: string | null;
+                        /** @enum {string} */
+                        kind: "courier" | "jump_bridge" | "to_hub";
+                        toStructureId: string | null;
+                    }[];
+                }[];
+                runs: number;
+                savingIfRecommended: number | null;
+                storedRecommendedStructureId: string | null;
+                /** @enum {string} */
+                workType: "reaction" | "components" | "hulls" | "final_products" | "blueprints";
             }[];
         };
         /** @description Purchase suggestions from wallet transactions matching the products of the project BOM lines */

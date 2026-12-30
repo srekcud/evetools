@@ -65,64 +65,84 @@ use App\State\Provider\Industry\Project\ProjectCourierProvider;
 )]
 class ProjectCourierResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public ?float $volumeCubicMeters = null;
 
+    #[ApiProperty(required: true)]
     public ?int $collateral = null;
 
+    #[ApiProperty(required: true)]
     public ?int $reward = null;
 
+    #[ApiProperty(required: true)]
     public ?int $jumps = null;
 
+    #[ApiProperty(required: true, schema: ['type' => 'string', 'enum' => ProjectPlanSchema::COURIER_QUOTE_STATUSES])]
     public string $quoteStatus;
 
     /**
      * @var list<int>
      */
+    #[ApiProperty(required: true)]
     public array $missingVolumeTypeIds = [];
 
+    #[ApiProperty(required: true)]
     public int $daysToComplete;
 
+    #[ApiProperty(required: true)]
     public int $expirationDays;
 
+    #[ApiProperty(required: true)]
     public ?int $originSolarSystemId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $originSolarSystemName = null;
 
+    #[ApiProperty(required: true)]
     public ?int $courierHubSolarSystemId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $courierHubSolarSystemName = null;
 
+    #[ApiProperty(required: true)]
     public ?int $workshopSolarSystemId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $workshopSolarSystemName = null;
 
+    #[ApiProperty(required: true)]
     public bool $canLink;
 
     /**
      * @var array<string, mixed>|null
      */
+    #[ApiProperty(required: true, schema: ProjectPlanSchema::COURIER_LINKED_CONTRACT)]
     public ?array $contract = null;
 
     /**
      * @var list<array<string, mixed>>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectPlanSchema::COURIER_LINE])]
     public array $lines = [];
 
     /**
      * @var list<array<string, mixed>>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectPlanSchema::COURIER_CANDIDATE])]
     public array $candidates = [];
 
     /**
      * @var list<array<string, mixed>>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectPlanSchema::COURIER_OTHER_ORIGIN_LINE])]
     public array $otherOriginLines = [];
 
     /**
      * @var list<array<string, mixed>>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectPlanSchema::COURIER_UNKNOWN_ORIGIN_LINE])]
     public array $unknownOriginLines = [];
 }

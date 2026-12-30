@@ -34,18 +34,21 @@ use App\State\Provider\Industry\Project\ProjectTransportLegsProvider;
 )]
 class ProjectTransportLegsResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public ?string $personalStockUnknownReason = null;
 
     /**
      * @var list<array{typeId: int, typeName: string, locationId: ?int, reason: string}>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectPlanSchema::TRANSPORT_LEG_UNREADABLE])]
     public array $unreadable = [];
 
     /**
      * @var list<array{key: string, departure: array{locationId: ?int, stationName: ?string, solarSystemId: ?int, solarSystemName: ?string}, arrival: array{locationId: ?int, stationName: ?string, solarSystemId: ?int, solarSystemName: ?string}, access: string, carrierCharacterIds: list<int>, volume: ?float, lines: list<array{typeId: int, typeName: string, quantity: ?int, state: string, source: string, readyAt: ?string, unitVolume: ?float, volume: ?float, unknownReason: ?string}>}>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectPlanSchema::TRANSPORT_LEG])]
     public array $legs = [];
 }
