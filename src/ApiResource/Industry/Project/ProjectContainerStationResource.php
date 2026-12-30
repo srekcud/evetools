@@ -52,22 +52,28 @@ use App\State\Provider\Industry\Project\ProjectContainerStationsProvider;
 )]
 class ProjectContainerStationResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $structureId = '';
 
+    #[ApiProperty(required: true)]
     public string $structureName = '';
 
+    #[ApiProperty(required: true)]
     public ?int $locationId = null;
 
+    #[ApiProperty(required: true)]
     public ?int $solarSystemId = null;
 
     /**
      * @var array{id: string, name: string}|null
      */
+    #[ApiProperty(required: true)]
     public ?array $container = null;
 
+    #[ApiProperty(required: true)]
     public ?string $proposedName = null;
 
+    #[ApiProperty(required: true)]
     public bool $awaitsContainer = false;
 
     public static function fromStation(ProjectContainerStation $station, bool $awaitsContainer): self

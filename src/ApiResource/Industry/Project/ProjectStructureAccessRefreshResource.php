@@ -37,8 +37,9 @@ use App\State\Processor\Industry\Project\RefreshStructureAccessProcessor;
 )]
 class ProjectStructureAccessRefreshResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $projectId = '';
 
+    #[ApiProperty(required: true)]
     public string $status = 'queued';
 }

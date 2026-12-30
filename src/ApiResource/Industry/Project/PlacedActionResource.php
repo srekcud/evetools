@@ -43,44 +43,57 @@ use App\State\Provider\Industry\Project\PlacedActionsProvider;
 )]
 class PlacedActionResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id = '';
 
+    #[ApiProperty(required: true)]
     public string $projectId = '';
 
+    #[ApiProperty(required: true)]
     public ?string $projectName = null;
 
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::PLACED_ACTION_CODE)]
     public string $code = '';
 
+    #[ApiProperty(required: true)]
     public ?string $bomLineId = null;
 
+    #[ApiProperty(required: true)]
     public ?int $typeId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $typeName = null;
 
+    #[ApiProperty(required: true)]
     public ?int $quantity = null;
 
+    #[ApiProperty(required: true)]
     public ?string $activityType = null;
 
     /**
      * @var array{kind: string, locationId: ?int, name: ?string, solarSystemId: ?int, solarSystemName: ?string, unknownReason: ?string}
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::ACTION_PLACE)]
     public array $place = ['kind' => 'anywhere', 'locationId' => null, 'name' => null, 'solarSystemId' => null, 'solarSystemName' => null, 'unknownReason' => null];
 
+    #[ApiProperty(required: true)]
     public ?bool $here = null;
 
     /**
      * @var 'granted'|'unknown'|null
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::PLACED_ACTION_ACCESS)]
     public ?string $access = null;
 
     /**
      * @var list<array{characterName: ?string, quantity: int}>
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::PLACED_ACTION_RESERVATIONS)]
     public array $reservedByOthers = [];
 
     /**
      * @var list<array{characterName: string|null, runs: int, count: int}>
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::PLACED_ACTION_JOBS)]
     public array $jobs = [];
 }

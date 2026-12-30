@@ -30,35 +30,47 @@ use App\State\Provider\Industry\Project\ContainerVerificationProvider;
     ],
     security: "is_granted('ROLE_USER')",
     paginationEnabled: false,
+    normalizationContext: ['skip_null_values' => false],
 )]
 class ProjectContainerVerificationResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $bomItemId;
 
+    #[ApiProperty(required: true)]
     public int $typeId;
 
+    #[ApiProperty(required: true)]
     public string $typeName;
 
+    #[ApiProperty(required: true)]
     public int $requiredQuantity;
 
     /** Quantity found in the corp container(s) */
+    #[ApiProperty(required: true)]
     public ?int $containerQuantity;
 
+    #[ApiProperty(required: true)]
     public ?int $consumedQuantity = null;
 
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::CONTAINER_VERIFICATION_STATUS)]
     public string $status;
 
+    #[ApiProperty(required: true)]
     public ?string $unknownReason = null;
 
     /** @var list<string> */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::STRINGS)]
     public array $unknownLineNames = [];
 
+    #[ApiProperty(required: true)]
     public ?\DateTimeImmutable $assetsSyncedAt = null;
 
     /** @var list<string> Declared container names without any visible container */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::STRINGS)]
     public array $missingContainerNames = [];
 
     /** @var list<array{locationId: ?int, stationName: ?string, quantity: int}>|null Where the quantity is held, station by station; null when it cannot be read */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::STOCK_STATIONS)]
     public ?array $stockStations = null;
 }

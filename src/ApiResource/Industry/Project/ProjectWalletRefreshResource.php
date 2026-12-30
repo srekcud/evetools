@@ -37,10 +37,12 @@ use App\State\Processor\Industry\Project\RefreshProjectWalletProcessor;
 )]
 class ProjectWalletRefreshResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $projectId;
 
+    #[ApiProperty(required: true)]
     public int $queuedCharacters;
 
+    #[ApiProperty(required: true)]
     public int $notDueCharacters;
 }

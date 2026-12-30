@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Link;
 use ApiPlatform\OpenApi\Model;
 use App\ApiResource\Industry\Project\IndustryProjectResource;
+use App\ApiResource\Industry\Project\ProjectOperationSchema;
 use App\State\Provider\Industry\PurchaseSuggestionProvider;
 
 #[ApiResource(
@@ -30,14 +31,17 @@ use App\State\Provider\Industry\PurchaseSuggestionProvider;
 )]
 class PurchaseSuggestionListResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
     /** @var PurchaseSuggestionResource[] */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::PURCHASE_SUGGESTIONS)]
     public array $suggestions = [];
 
+    #[ApiProperty(required: true)]
     public int $totalCount = 0;
 
     /** @var WalletReadingResource[] */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::WALLET_READINGS)]
     public array $walletReadings = [];
 }

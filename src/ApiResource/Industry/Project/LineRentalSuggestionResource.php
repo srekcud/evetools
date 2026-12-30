@@ -30,25 +30,34 @@ use App\State\Provider\Industry\Project\LineRentalSuggestionProvider;
         ),
     ],
     security: "is_granted('ROLE_USER')",
+    normalizationContext: ['skip_null_values' => false],
 )]
 class LineRentalSuggestionResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public string $bomItemId;
 
+    #[ApiProperty(required: true)]
     public ?float $suggestedValue = null;
 
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::LINE_RENTAL_UNKNOWN_REASON)]
     public ?string $unknownReason = null;
 
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::LINE_RENTAL_CATEGORY)]
     public ?string $category = null;
 
+    #[ApiProperty(required: true)]
     public ?float $days = null;
 
+    #[ApiProperty(required: true)]
     public ?int $runs = null;
 
+    #[ApiProperty(required: true)]
     public ?float $dayFactor = null;
 
+    #[ApiProperty(required: true)]
     public ?float $ratePerRun = null;
 }

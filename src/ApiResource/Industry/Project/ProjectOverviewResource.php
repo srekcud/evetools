@@ -30,29 +30,36 @@ use App\State\Provider\Industry\Project\ProjectOverviewCollectionProvider;
 )]
 class ProjectOverviewResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $projectId = '';
 
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::OVERVIEW_ROLE)]
     public string $myRole = '';
 
+    #[ApiProperty(required: true)]
     public string $ownerName = '';
 
     /**
      * @var list<array{name: string, role: string}>
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::OVERVIEW_TEAM)]
     public array $team = [];
 
     /**
      * @var array{toBring: int, onSite: int, inProduction: int, out: int, done: int}|null
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::OVERVIEW_FLOW)]
     public ?array $flow = null;
 
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::OVERVIEW_FLOW_REASON)]
     public ?string $flowReason = null;
 
+    #[ApiProperty(required: true)]
     public int $flowUnknown = 0;
 
     /**
      * @var list<array{name: string, mine: bool, count: int}>
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::OVERVIEW_AWAITED)]
     public array $awaited = [];
 }

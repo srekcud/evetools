@@ -44,26 +44,35 @@ use App\State\Provider\Industry\PurchaseDeleteProvider;
         ),
     ],
     security: "is_granted('ROLE_USER')",
+    normalizationContext: ['skip_null_values' => false],
 )]
 class ProjectPurchaseResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public string $bomLineId;
 
+    #[ApiProperty(required: true)]
     public int $typeId;
 
+    #[ApiProperty(required: true)]
     public int $quantity;
 
+    #[ApiProperty(required: true)]
     public float $unitPrice;
 
+    #[ApiProperty(required: true)]
     public float $totalPrice;
 
+    #[ApiProperty(required: true)]
     public string $source;
 
+    #[ApiProperty(required: true)]
     public ?string $transactionId = null;
 
+    #[ApiProperty(required: true)]
     public string $createdAt;
 
     public static function fromEntity(IndustryProjectPurchase $purchase): self

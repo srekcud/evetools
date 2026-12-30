@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
+use App\ApiResource\Industry\Project\ProjectOperationSchema;
 use App\ApiResource\Input\EmptyInput;
 use App\State\Processor\Industry\DismissUnassignedJobProcessor;
 use App\State\Provider\Industry\UnassignedJobsProvider;
@@ -42,31 +43,43 @@ use App\State\Provider\Industry\UnassignedJobsProvider;
 )]
 class UnassignedJobResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public int $esiJobId;
 
+    #[ApiProperty(required: true)]
     public string $characterName;
 
+    #[ApiProperty(required: true)]
     public int $blueprintTypeId;
 
+    #[ApiProperty(required: true)]
     public int $productTypeId;
 
+    #[ApiProperty(required: true)]
     public ?string $productTypeName = null;
 
+    #[ApiProperty(required: true)]
     public int $runs;
 
+    #[ApiProperty(required: true)]
     public int $activityId;
 
+    #[ApiProperty(required: true)]
     public ?int $stationId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $stationName = null;
 
+    #[ApiProperty(required: true)]
     public string $startDate;
 
+    #[ApiProperty(required: true)]
     public string $endDate;
 
+    #[ApiProperty(required: true)]
     public string $status;
 
     /** @var list<array{projectId: string, projectName: string|null, lineId: string, lineName: string, remainingRuns: int, score: int, signals: list<string>, oversized: bool}> */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::UNASSIGNED_JOB_CANDIDATES)]
     public array $candidates = [];
 }

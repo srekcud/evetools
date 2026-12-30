@@ -39,12 +39,14 @@ use App\State\Provider\Industry\Project\LineRentalRatesProvider;
         ),
     ],
     security: "is_granted('ROLE_USER')",
+    normalizationContext: ['skip_null_values' => false],
 )]
 class LineRentalRatesResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id = 'default';
 
     /** @var array<string, int> */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::LINE_RENTAL_RATE_MAP)]
     public array $rates = [];
 }

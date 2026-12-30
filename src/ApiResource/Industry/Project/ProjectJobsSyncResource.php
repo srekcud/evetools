@@ -33,13 +33,15 @@ use App\State\Provider\Industry\Project\ProjectJobsSyncProvider;
 )]
 class ProjectJobsSyncResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public int $intervalSeconds;
 
     /**
      * @var list<array{name: string, isViewer: bool, lastSyncedAt: string|null}>
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::JOBS_SYNC_INSTALLERS)]
     public array $installers = [];
 }
