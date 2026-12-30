@@ -4207,6 +4207,7 @@
       "empty": "Rien à déplacer entre les stations.",
       "unknown": "Courses inconnues : les courses n'ont pas pu être lues",
       "unreadable": "{count} lecture manquante, les courses peuvent être incomplètes | {count} lectures manquantes, les courses peuvent être incomplètes",
+      "containerCopyUnknown": "Une copie du conteneur du projet se trouve dans une station non résolue : le stock qu'elle contient ne peut pas être placé.",
       "accessUnknown": "accès inconnu",
       "readyNow": "prêt",
       "sources": {

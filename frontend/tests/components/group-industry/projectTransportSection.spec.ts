@@ -18,6 +18,7 @@ const LEG_LINE = '[data-testid="transport-leg-line"]'
 const UNKNOWN = '[data-testid="transport-legs-unknown"]'
 const EMPTY = '[data-testid="transport-legs-empty"]'
 const UNREADABLE = '[data-testid="transport-legs-unreadable"]'
+const CONTAINER_COPY_UNKNOWN = '[data-testid="transport-legs-container-copy-unknown"]'
 const ANY_BUTTON_IN_BODY = '[data-testid="transport-section-body"] button'
 
 function mountSection(legs: ProjectTransportLegs | null, options: { collapsed?: boolean; loading?: boolean; locale?: 'en' | 'fr' } = {}): VueWrapper {
@@ -96,6 +97,26 @@ describe('transport section of the project page', () => {
 
     expect(wrapper.get(UNREADABLE).text()).toContain('2')
     expect(wrapper.findAll(LEG)).toHaveLength(1)
+  })
+
+  it('names the unplaceable container copy as the cause when readings miss for that reason', () => {
+    const unreadable = [
+      { typeId: 34, typeName: 'Tritanium', locationId: 60_003_760, reason: 'container_location_unknown' },
+      { typeId: 35, typeName: 'Pyerite', locationId: 60_003_760, reason: 'container_location_unknown' },
+    ]
+
+    const wrapper = mountSection(projectTransportLegs({ unreadable }))
+
+    expect(wrapper.findAll(CONTAINER_COPY_UNKNOWN)).toHaveLength(1)
+    expect(wrapper.get(CONTAINER_COPY_UNKNOWN).text()).toContain('container')
+  })
+
+  it('does not name a container copy when the missing readings have another cause', () => {
+    const unreadable = [{ typeId: 34, typeName: 'Tritanium', locationId: null, reason: 'plan_unavailable' }]
+
+    const wrapper = mountSection(projectTransportLegs({ unreadable }))
+
+    expect(wrapper.find(CONTAINER_COPY_UNKNOWN).exists()).toBe(false)
   })
 
   it('asks the page to toggle on a click of the header, and shows the leg count in the header badge open or collapsed', async () => {

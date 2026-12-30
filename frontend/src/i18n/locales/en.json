@@ -4207,6 +4207,7 @@
       "empty": "Nothing to move between the stations.",
       "unknown": "Legs unknown: the transport legs could not be read",
       "unreadable": "{count} reading missing, the legs may be incomplete | {count} readings missing, the legs may be incomplete",
+      "containerCopyUnknown": "A copy of the project container sits at a station that cannot be resolved: the stock it holds cannot be placed.",
       "accessUnknown": "access unknown",
       "readyNow": "ready",
       "sources": {

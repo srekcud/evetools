@@ -131,7 +131,7 @@ final readonly class ProjectContainerReadings
             foreach ($namedAssets as $asset) {
                 $station = $context->stations->of($asset);
                 if (null === $station) {
-                    $hasUnresolvedRoot = true;
+                    $hasUnresolvedRoot = $hasUnresolvedRoot || [] !== $this->contentsOf($context->visibleAssets, [$asset]);
                 } else {
                     $rootsByStation[$station][] = $asset;
                 }
