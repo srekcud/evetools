@@ -24,7 +24,7 @@ use App\Service\Industry\Project\ProjectSellStructures;
 use App\Service\Industry\SalesFees\SalesFees;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
 use App\Service\Industry\SellQuoteReading;
-use App\Service\Industry\SlotTrackerService;
+use App\Service\Industry\RunningJobsReader;
 use App\Service\TypeNameResolver;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -232,10 +232,8 @@ final class ProductionOpportunitiesTest extends TestCase
         $salesFeesResolver = $this->createStub(SellerSalesFeesResolver::class);
         $salesFeesResolver->method('forUser')->willReturnCallback(fn (): ?SalesFees => $this->salesFees);
 
-        $slotTracker = $this->createStub(SlotTrackerService::class);
-        $slotTracker->method('getSlotStatus')->willReturnCallback(fn (): array => [
-            'characters' => array_values($this->slotStatusCharacters),
-        ]);
+        $runningJobs = $this->createStub(RunningJobsReader::class);
+        $runningJobs->method('characterSlots')->willReturnCallback(fn (): array => array_values($this->slotStatusCharacters));
 
         $skillRequirements = $this->createStub(IndustryActivitySkillRepository::class);
         $skillRequirements->method('findSkillsForBlueprints')->willReturnCallback(
@@ -282,7 +280,7 @@ final class ProductionOpportunitiesTest extends TestCase
             new ProjectSellStructures(),
             $salesFeesResolver,
             $settingsRepository,
-            $slotTracker,
+            $runningJobs,
             $skillRequirements,
             $activities,
             $characterSkills,

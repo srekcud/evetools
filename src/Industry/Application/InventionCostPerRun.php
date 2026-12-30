@@ -26,6 +26,14 @@ readonly class InventionCostPerRun
     }
 
     /**
+     * @param list<int> $t2TypeIds
+     */
+    public function preload(array $t2TypeIds): void
+    {
+        $this->inventions->preload($t2TypeIds);
+    }
+
+    /**
      * @return array{cost: ?float, unknownReason: ?string}
      */
     public function of(int $t2TypeId, int $solarSystemId, ?float $facilityTaxPercent, ?ProductionStructure $structure, ?int $sourceBlueprintTypeId = null): array

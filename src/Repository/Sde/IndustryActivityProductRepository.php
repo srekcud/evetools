@@ -290,6 +290,47 @@ class IndustryActivityProductRepository extends ServiceEntityRepository
     }
 
     /**
+     * @param list<int> $t2BlueprintTypeIds
+     * @return array<int, list<IndustryActivityProduct>> by T2 blueprint type id, every blueprint inventing it, highest runs first
+     */
+    public function findInventionSourcesOfMany(array $t2BlueprintTypeIds): array
+    {
+        if ([] === $t2BlueprintTypeIds) {
+            return [];
+        }
+
+        $sources = $this->findBy(
+            ['productTypeId' => $t2BlueprintTypeIds, 'activityId' => IndustryActivityType::Invention->value],
+            ['quantity' => 'DESC', 'typeId' => 'ASC'],
+        );
+
+        $sourcesByBlueprint = [];
+        foreach ($sources as $source) {
+            $sourcesByBlueprint[$source->getProductTypeId()][] = $source;
+        }
+
+        return $sourcesByBlueprint;
+    }
+
+    /**
+     * @param list<int> $blueprintTypeIds
+     * @return array<int, IndustryActivityProduct> by blueprint type id
+     */
+    public function findManufacturingProductsOfBlueprints(array $blueprintTypeIds): array
+    {
+        if ([] === $blueprintTypeIds) {
+            return [];
+        }
+
+        $manufacturingProducts = [];
+        foreach ($this->findBy(['typeId' => $blueprintTypeIds, 'activityId' => IndustryActivityType::Manufacturing->value]) as $manufacturingProduct) {
+            $manufacturingProducts[$manufacturingProduct->getTypeId()] ??= $manufacturingProduct;
+        }
+
+        return $manufacturingProducts;
+    }
+
+    /**
      * @param list<int> $productTypeIds
      * @return array<int, array{blueprintTypeId: int, activityId: int}>
      */

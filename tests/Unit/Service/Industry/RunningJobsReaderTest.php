@@ -125,6 +125,45 @@ final class RunningJobsReaderTest extends TestCase
         self::assertSame(['Yara', 'Alpha', 'Zed'], array_column($reading['characters'], 'characterName'));
     }
 
+    #[Group('issue-2056')]
+    public function testCharacterSlotsCountTheSlotsLikeTheFullReadingWithoutResolvingTypeNamesNorProjects(): void
+    {
+        $character = (new Character())->setEveCharacterId(2_056_001)->setName('Aria Solberg');
+        $jobs = [
+            $this->job(1, self::MANUFACTURING_ACTIVITY, 'active', '+2 hours'),
+            $this->job(2, self::MANUFACTURING_ACTIVITY, 'active', '+1 day'),
+            $this->job(3, self::MANUFACTURING_ACTIVITY, 'active', '-5 minutes'),
+            $this->job(4, self::REACTION_ACTIVITY, 'paused', '+1 day'),
+        ];
+        $typeNames = $this->createMock(TypeNameResolver::class);
+        $typeNames->expects(self::never())->method('findNames');
+        $projectLinks = $this->createMock(IndustryProjectJobMatchRepository::class);
+        $projectLinks->expects(self::never())->method('findVisibleProjectsByEsiJobIds');
+        $reader = $this->readerOf($character, $jobs, true, $typeNames, $projectLinks);
+        $user = $this->createStub(User::class);
+
+        $slots = $reader->characterSlots($user);
+
+        self::assertSame(['used' => 2, 'max' => 1 + self::MASS_PRODUCTION_LEVEL], $slots[0]['slots']['manufacturing']);
+        self::assertSame(['used' => 1, 'max' => 1], $slots[0]['slots']['reaction']);
+        self::assertFalse($slots[0]['skillsUnknown']);
+        self::assertSame(
+            $this->readerOf($character, $jobs, true)->read($user)['characters'],
+            $slots,
+        );
+    }
+
+    #[Group('issue-2056')]
+    public function testCharacterSlotsNeverInventAMaximumForACharacterWithoutCachedSkills(): void
+    {
+        $character = (new Character())->setEveCharacterId(2_056_002)->setName('Brann Holt');
+
+        $slots = $this->readerOf($character, [$this->job(5, self::MANUFACTURING_ACTIVITY, 'active', '+1 day')], false)->characterSlots($this->createStub(User::class));
+
+        self::assertTrue($slots[0]['skillsUnknown']);
+        self::assertSame(['used' => 1, 'max' => null], $slots[0]['slots']['manufacturing']);
+    }
+
     /**
      * @param list<CachedIndustryJob> $jobs
      */

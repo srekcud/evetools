@@ -20,4 +20,11 @@ interface InventionCatalog
      * @return list<InventionRecipe>
      */
     public function relicsOf(int $t2ProductTypeId): array;
+
+    /**
+     * Reads the invention data of many products at once, so that the next questions about them cost no query.
+     *
+     * @param list<int> $t2ProductTypeIds
+     */
+    public function preload(array $t2ProductTypeIds): void;
 }

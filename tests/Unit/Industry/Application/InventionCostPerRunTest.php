@@ -271,6 +271,15 @@ final class InventionCostPerRunTest extends TestCase
         $this->assertEqualsWithDelta(185964.08, $result['cost'], self::DELTA);
     }
 
+    #[Group('issue-2056')]
+    public function testPreloadAsksTheCatalogForTheInventionsOfTheGivenProductsOnce(): void
+    {
+        $catalog = $this->createMock(InventionCatalog::class);
+        $catalog->expects($this->once())->method('preload')->with([self::SABRE, self::THRASHER]);
+
+        $this->inventionCostPerRun($catalog)->preload([self::SABRE, self::THRASHER]);
+    }
+
     private function inventionCostPerRun(
         ?InventionCatalog $catalog = null,
         ?JitaSellPrices $sellPrices = null,

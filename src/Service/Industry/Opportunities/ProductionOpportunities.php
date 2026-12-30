@@ -14,9 +14,9 @@ use App\Service\Industry\AnalysisSolarSystems;
 use App\Service\Industry\BatchProfitScannerService;
 use App\Service\Industry\CourierHubSettings;
 use App\Service\Industry\Project\ProjectSellStructures;
+use App\Service\Industry\RunningJobsReader;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
 use App\Service\Industry\SellQuoteReading;
-use App\Service\Industry\SlotTrackerService;
 use App\Service\TypeNameResolver;
 
 final readonly class ProductionOpportunities
@@ -31,7 +31,7 @@ final readonly class ProductionOpportunities
         private ProjectSellStructures $sellStructures,
         private SellerSalesFeesResolver $salesFeesResolver,
         private IndustryUserSettingsRepository $settingsRepository,
-        private SlotTrackerService $slotTracker,
+        private RunningJobsReader $runningJobs,
         private IndustryActivitySkillRepository $skillRequirements,
         private IndustryActivityRepository $activities,
         private CachedCharacterSkillRepository $characterSkills,
@@ -89,7 +89,7 @@ final readonly class ProductionOpportunities
         $manufacturing = 0;
         $reaction = 0;
         $knownCharacters = 0;
-        foreach ($this->slotTracker->getSlotStatus($user)['characters'] as $character) {
+        foreach ($this->runningJobs->characterSlots($user) as $character) {
             if ($character['skillsUnknown']) {
                 continue;
             }

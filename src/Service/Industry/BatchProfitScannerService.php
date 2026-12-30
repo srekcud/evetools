@@ -330,6 +330,11 @@ class BatchProfitScannerService
         $manufacturingFacilityTax = FacilityTaxResolver::percentOf($manufacturingStructure);
         $reactionFacilityTax = FacilityTaxResolver::percentOf($reactionStructure);
 
+        $inventedProductTypeIds = array_values(array_filter($productTypeIdsFiltered, static fn (int $typeId): bool => isset($t2ProductIds[$typeId])));
+        if ([] !== $inventedProductTypeIds) {
+            $this->inventionCostPerRun->preload($inventedProductTypeIds);
+        }
+
         // 11. Calculate profit for each product
         $results = [];
         foreach ($filteredProducts as $product) {
