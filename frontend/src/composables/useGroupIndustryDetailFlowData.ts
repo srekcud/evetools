@@ -1,6 +1,7 @@
 import { computed, ref, watch, type Ref } from 'vue'
 import { useGroupDistributionStore } from '@/stores/group-industry/distribution'
 import { useGroupPlaceActionsStore } from '@/stores/group-industry/placeActions'
+import { useGroupSellForecastStore } from '@/stores/group-industry/sellForecast'
 import { useGroupStationQuantitiesStore } from '@/stores/group-industry/stationQuantities'
 import { useGroupTransportLegsStore } from '@/stores/group-industry/transportLegs'
 import { readPlanParts, stationQuantitiesOf } from '@/stores/group-industry/planReads'
@@ -22,6 +23,7 @@ interface DetailFlowDataOptions {
 export function useGroupIndustryDetailFlowData({ projectId, project, refreshCardDetail, financesOpenAtMount }: DetailFlowDataOptions) {
   const distributionStore = useGroupDistributionStore()
   const placeActionsStore = useGroupPlaceActionsStore()
+  const sellForecastStore = useGroupSellForecastStore()
   const stationQuantitiesStore = useGroupStationQuantitiesStore()
   const transportLegsStore = useGroupTransportLegsStore()
 
@@ -46,6 +48,8 @@ export function useGroupIndustryDetailFlowData({ projectId, project, refreshCard
     if (secondaryReadsStarted) return
     secondaryReadsStarted = true
     const reads = financesOpenAtMount ? EVERY_FLOW_READ.filter(read => read !== 'sales' && read !== 'distribution') : EVERY_FLOW_READ
+    const forecastNeeded = project.value !== null && project.value.personalUse !== true && sellForecastStore.forecast?.projectId !== projectId.value
+    if (forecastNeeded) void sellForecastStore.fetchForProject(projectId.value)
     void Promise.all(readFlow(projectId.value, reads)).then(() => { flowLoaded.value = true })
   }
 

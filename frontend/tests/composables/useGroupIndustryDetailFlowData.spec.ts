@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import { useGroupIndustryDetailFlowData } from '@/composables/useGroupIndustryDetailFlowData'
 import { apiRequest } from '@/services/api'
 import { transportCollapsedStorageKey } from '@/views/GroupIndustry/transportCollapse'
-import { nyxProject, PLACE_ACTIONS_PATH, PROJECT_ID, SALES_PATH, DISTRIBUTION_PATH } from '../views/GroupIndustry/projectCockpitFixtures'
+import { nyxProject, PLACE_ACTIONS_PATH, PROJECT_ID, SALES_PATH, DISTRIBUTION_PATH, SELL_FORECAST_PATH } from '../views/GroupIndustry/projectCockpitFixtures'
 import { flushPromises } from '@vue/test-utils'
 import { mountComposable } from './mountComposable'
 
@@ -11,10 +11,10 @@ vi.mock(import('@/services/api'), async importOriginal => ({
   apiRequest: vi.fn(),
 }))
 
-function mountFlowData(financesOpenAtMount: boolean, refreshCardDetail: () => Promise<void>[] = () => []) {
+function mountFlowData(financesOpenAtMount: boolean, refreshCardDetail: () => Promise<void>[] = () => [], project = nyxProject('draft')) {
   return mountComposable(() => useGroupIndustryDetailFlowData({
     projectId: ref(PROJECT_ID),
-    project: ref(nyxProject('draft')),
+    project: ref(project),
     refreshCardDetail,
     financesOpenAtMount,
   })).result
@@ -49,6 +49,24 @@ describe('useGroupIndustryDetailFlowData', () => {
     expect(flow.flowLoaded.value).toBe(true)
     expect(requestedPaths().filter(path => path === PLACE_ACTIONS_PATH)).toHaveLength(1)
     expect(requestedPaths()).toContain(SALES_PATH)
+  })
+
+  it('reads the sell forecast along with the other secondary reads, once', async () => {
+    const flow = mountFlowData(false)
+
+    flow.startSecondaryReads()
+    await flushPromises()
+
+    expect(requestedPaths().filter(path => path === SELL_FORECAST_PATH)).toHaveLength(1)
+  })
+
+  it('reads no sell forecast for a project used personally', async () => {
+    const flow = mountFlowData(false, () => [], nyxProject('draft', 'owner', { personalUse: true }))
+
+    flow.startSecondaryReads()
+    await flushPromises()
+
+    expect(requestedPaths()).not.toContain(SELL_FORECAST_PATH)
   })
 
   it('leaves the sales and the distribution to the finances section when it is open at mount', async () => {

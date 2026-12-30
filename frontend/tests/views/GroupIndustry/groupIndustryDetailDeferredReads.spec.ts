@@ -34,6 +34,7 @@ vi.mock(import('@/services/api'), async importOriginal => ({
   apiRequest: vi.fn(),
 }))
 
+const BOM_PATH = `${PROJECT_PATH}/bom`
 const OVERVIEW_PATHS = [PROJECT_PATH, COCKPIT_PATH]
 const SECONDARY_PATHS = [STATION_QUANTITIES_PATH, PLACE_ACTIONS_PATH, SALES_PATH, DISTRIBUTION_PATH, TRANSPORT_LEGS_PATH, SELL_FORECAST_PATH, FLOW_PLAN_READS_PATH]
 
@@ -89,9 +90,9 @@ beforeEach(() => {
   vi.mocked(apiRequest).mockReset()
 })
 
-describe('project page reads the secondary data once the overview is read', () => {
-  it('starts no secondary read while the project and the cockpit are still being read', async () => {
-    await mountInProgressProject(OVERVIEW_PATHS)
+describe('project page reads the secondary data once the project is read', () => {
+  it('starts no secondary read while the project is still being read', async () => {
+    await mountInProgressProject([PROJECT_PATH])
 
     expect(callsOf(SECONDARY_PATHS)).toEqual({
       'station-quantities': 0,
@@ -104,17 +105,34 @@ describe('project page reads the secondary data once the overview is read', () =
     })
   })
 
-  it('starts no secondary read while only the cockpit is still being read', async () => {
-    await mountInProgressProject([COCKPIT_PATH])
+  it('starts every secondary read once while the cockpit and the BOM are still being read', async () => {
+    await mountInProgressProject([COCKPIT_PATH, BOM_PATH])
 
     expect(callsOf(SECONDARY_PATHS)).toEqual({
       'station-quantities': 0,
-      'place-actions': 0,
-      sales: 0,
-      distribution: 0,
+      'place-actions': 1,
+      sales: 1,
+      distribution: 1,
       'transport-legs': 0,
-      'sell-forecast': 0,
-      'plan-reads?parts=stationQuantities,transportLegs': 0,
+      'sell-forecast': 1,
+      'plan-reads?parts=stationQuantities,transportLegs': 1,
+    })
+  })
+
+  it('does not read the secondary endpoints a second time when the cockpit and the BOM answer', async () => {
+    await mountInProgressProject([COCKPIT_PATH, BOM_PATH])
+
+    releaseHeldReads()
+    await flushPromises()
+
+    expect(callsOf(SECONDARY_PATHS)).toEqual({
+      'station-quantities': 0,
+      'place-actions': 1,
+      sales: 1,
+      distribution: 1,
+      'transport-legs': 0,
+      'sell-forecast': 1,
+      'plan-reads?parts=stationQuantities,transportLegs': 1,
     })
   })
 

@@ -34,7 +34,8 @@ export function useGroupIndustryDetailIskBand({ projectId, project, flowLoaded }
     (_, previous) => {
       if (!flowLoaded.value || project.value === null || project.value.personalUse === true) return
       const batchJustEnded = previous !== undefined && previous[FLOW_LOADED_INDEX] === false && previous[DISTRIBUTION_INDEX] === distributionStore.distribution
-      if (batchJustEnded && sellForecastStore.forecast?.projectId === projectId.value) return
+      const forecastAlreadyRead = sellForecastStore.forecast?.projectId === projectId.value || sellForecastStore.error !== null
+      if (batchJustEnded && forecastAlreadyRead) return
       void sellForecastStore.fetchForProject(projectId.value)
     },
     { immediate: true },
