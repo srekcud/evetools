@@ -6,6 +6,7 @@ import BlueprintLibraryTab from '@/components/industry/BlueprintLibraryTab.vue'
 import { useIndustryStore } from '@/stores/industry'
 import type { BlueprintLibraryEntry } from '@/stores/industry/types'
 import { apiRequest } from '@/services/api'
+import { servedLibraryOf } from '../../blueprintLibraryFixture'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -38,11 +39,20 @@ function createLabel(count: number): string {
 }
 
 async function mountTab(blueprints: BlueprintLibraryEntry[]): Promise<VueWrapper> {
-  vi.mocked(apiRequest).mockImplementation(() => Promise.resolve({ corporationState: 'known', blueprints }))
+  const library = servedLibraryOf('known', blueprints)
+  vi.mocked(apiRequest).mockImplementation((endpoint: string) => Promise.resolve(library.answer(endpoint)))
   setActivePinia(createPinia())
   const wrapper = mount(BlueprintLibraryTab, { global: { plugins: [createI18n({ legacy: false, locale: 'en', messages: { en } })] } })
   await flushPromises()
   return wrapper
+}
+
+const SEARCH_DEBOUNCE_MS = 300
+
+async function typeSearch(wrapper: VueWrapper, value: string): Promise<void> {
+  await wrapper.find(SEARCH).setValue(value)
+  await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS)
+  await flushPromises()
 }
 
 async function tick(wrapper: VueWrapper, rowIndex: number): Promise<void> {
@@ -51,7 +61,12 @@ async function tick(wrapper: VueWrapper, rowIndex: number): Promise<void> {
 
 enableAutoUnmount(afterEach)
 
+afterEach(() => {
+  vi.useRealTimers()
+})
+
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   vi.mocked(apiRequest).mockReset()
   setActivePinia(createPinia())
   useIndustryStore().navigationIntent = null
@@ -130,11 +145,10 @@ describe('BlueprintLibraryTab selection to a draft project (issue 903)', () => {
 
   it('selects every visible blueprint with a product from the header checkbox, nothing hidden by the search', async () => {
     const wrapper = await mountTab([DRAKE_BPO, HAMMERHEAD_BPC, NO_PRODUCT_BPO])
-    await wrapper.find(SEARCH).setValue('blueprint')
-    await wrapper.find(SEARCH).setValue('hammerhead')
+    await typeSearch(wrapper, 'blueprint')
+    await typeSearch(wrapper, 'hammerhead')
 
     await wrapper.find(SELECT_ALL).setValue(true)
-    await wrapper.find(SEARCH).setValue('')
 
     expect(wrapper.find(CREATE_PROJECT).text()).toBe(createLabel(1))
   })
@@ -147,12 +161,12 @@ describe('BlueprintLibraryTab selection to a draft project (issue 903)', () => {
     expect(wrapper.find(CREATE_PROJECT).text()).toBe(createLabel(2))
   })
 
-  it('drops a selected blueprint from the selection when a filter hides it', async () => {
+  it('drops the selection when a filter changes the blueprints shown', async () => {
     const wrapper = await mountTab([DRAKE_BPO, HAMMERHEAD_BPC])
     await tick(wrapper, 0)
+    expect(wrapper.find(CREATE_PROJECT).attributes('disabled')).toBeUndefined()
 
-    await wrapper.find(SEARCH).setValue('hammerhead')
-    await wrapper.find(SEARCH).setValue('')
+    await typeSearch(wrapper, 'hammerhead')
 
     expect(wrapper.find(CREATE_PROJECT).attributes('disabled')).toBeDefined()
   })

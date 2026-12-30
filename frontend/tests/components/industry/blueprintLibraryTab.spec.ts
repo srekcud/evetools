@@ -8,6 +8,7 @@ import { useSyncStore, type SyncProgress } from '@/stores/sync'
 import type { BlueprintLibrary, BlueprintLibraryEntry, CharacterSyncFailure } from '@/stores/industry/types'
 import { apiRequest } from '@/services/api'
 import { expectedMessage } from '../../expectedMessage'
+import { BLUEPRINT_PAGE_SIZE, ServedLibrary, servedLibraryOf } from '../../blueprintLibraryFixture'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -49,8 +50,8 @@ const ECLAIR_BPO: BlueprintLibraryEntry = {
   scope: 'corporation', ownerName: 'Stellar Corp', locationId: 1042000000001, divisionNumber: 3, divisionName: null, count: 1, usedByRunningJob: false, productTypeId: null, productName: null,
 }
 
-function libraryOf(corporationState: BlueprintLibrary['corporationState'], blueprints: BlueprintLibraryEntry[]): BlueprintLibrary {
-  return { corporationState, blueprints }
+function libraryOf(corporationState: BlueprintLibrary['corporationState'], blueprints: BlueprintLibraryEntry[]): ServedLibrary {
+  return servedLibraryOf(corporationState, blueprints)
 }
 
 const ROWS = '[data-testid="blueprint-row"]'
@@ -63,20 +64,21 @@ const RETRY_BUTTON = '[data-testid="blueprints-retry"]'
 const LOAD_ERROR = '[data-testid="blueprints-load-error"]'
 const EMPTY = '[data-testid="blueprints-empty"]'
 
-let libraryResponses: (BlueprintLibrary | Error)[] = []
+let libraryResponses: (ServedLibrary | BlueprintLibrary | Error)[] = []
 
 function mockApi() {
   vi.mocked(apiRequest).mockImplementation((endpoint: string) => {
-    if (endpoint === LIBRARY_ENDPOINT) {
+    if (endpoint === LIBRARY_ENDPOINT || endpoint.startsWith(`${LIBRARY_ENDPOINT}?`)) {
       const next = libraryResponses.length > 1 ? libraryResponses.shift() : libraryResponses[0]
-      return next instanceof Error ? Promise.reject(next) : Promise.resolve(next)
+      if (next instanceof Error) return Promise.reject(next)
+      return Promise.resolve(next instanceof ServedLibrary ? next.answer(endpoint) : next)
     }
     if (endpoint === REFRESH_ENDPOINT) return Promise.resolve({ status: 'pending', message: 'Blueprints sync started.' })
     return new Promise(() => {})
   })
 }
 
-async function mountTab(responses: (BlueprintLibrary | Error)[], locale: 'en' | 'fr' = 'en'): Promise<VueWrapper> {
+async function mountTab(responses: (ServedLibrary | BlueprintLibrary | Error)[], locale: 'en' | 'fr' = 'en'): Promise<VueWrapper> {
   libraryResponses = [...responses]
   mockApi()
   setActivePinia(createPinia())
@@ -91,7 +93,26 @@ function rowTexts(wrapper: VueWrapper): string[] {
 }
 
 function callsTo(endpoint: string): number {
-  return vi.mocked(apiRequest).mock.calls.filter(([called]) => called === endpoint).length
+  return libraryCalls(endpoint).length
+}
+
+function libraryCalls(endpoint: string = LIBRARY_ENDPOINT): string[] {
+  return vi.mocked(apiRequest).mock.calls
+    .map(([called]) => called as string)
+    .filter(called => called === endpoint || (endpoint === LIBRARY_ENDPOINT && called.startsWith(`${LIBRARY_ENDPOINT}?`)))
+}
+
+const SEARCH_DEBOUNCE_MS = 300
+
+async function typeSearch(wrapper: VueWrapper, value: string): Promise<void> {
+  await wrapper.get('[data-testid="blueprints-search"]').setValue(value)
+  await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS)
+  await flushPromises()
+}
+
+async function click(wrapper: VueWrapper, selector: string): Promise<void> {
+  await wrapper.get(selector).trigger('click')
+  await flushPromises()
 }
 
 async function receive(message: Partial<SyncProgress> & Pick<SyncProgress, 'status'>) {
@@ -243,28 +264,34 @@ describe('BlueprintLibraryTab filter (issue 409)', () => {
     const wrapper = await mountTab([MIXED])
 
     expect(wrapper.findAll(ROWS)).toHaveLength(2)
+    expect(libraryCalls()).toEqual([LIBRARY_ENDPOINT])
   })
 
-  it('keeps only the personal blueprints, then only the corporation ones, without a new request', async () => {
+  it('asks the server for the personal blueprints, then the corporation ones, then all of them', async () => {
     const wrapper = await mountTab([MIXED])
 
-    await wrapper.get('[data-testid="blueprints-filter-personal"]').trigger('click')
+    await click(wrapper, '[data-testid="blueprints-filter-personal"]')
     expect(rowTexts(wrapper)).toHaveLength(1)
     expect(rowTexts(wrapper)[0]).toContain('Drake Blueprint')
 
-    await wrapper.get('[data-testid="blueprints-filter-corporation"]').trigger('click')
+    await click(wrapper, '[data-testid="blueprints-filter-corporation"]')
     expect(rowTexts(wrapper)).toHaveLength(1)
     expect(rowTexts(wrapper)[0]).toContain('Hammerhead II Blueprint')
 
-    await wrapper.get('[data-testid="blueprints-filter-all"]').trigger('click')
+    await click(wrapper, '[data-testid="blueprints-filter-all"]')
     expect(wrapper.findAll(ROWS)).toHaveLength(2)
-    expect(callsTo(LIBRARY_ENDPOINT)).toBe(1)
+    expect(libraryCalls()).toEqual([
+      LIBRARY_ENDPOINT,
+      `${LIBRARY_ENDPOINT}?scope=personal`,
+      `${LIBRARY_ENDPOINT}?scope=corporation`,
+      LIBRARY_ENDPOINT,
+    ])
   })
 
   it('shows the empty state, not an error, when the filter matches nothing', async () => {
     const wrapper = await mountTab([libraryOf('known', [DRAKE_BPO])])
 
-    await wrapper.get('[data-testid="blueprints-filter-corporation"]').trigger('click')
+    await click(wrapper, '[data-testid="blueprints-filter-corporation"]')
 
     expect(wrapper.findAll(ROWS)).toHaveLength(0)
     expect(wrapper.find(EMPTY).exists()).toBe(true)
@@ -277,62 +304,85 @@ describe('BlueprintLibraryTab search (issue 658)', () => {
   const SEARCH_EMPTY = '[data-testid="blueprints-search-empty"]'
   const LIBRARY = libraryOf('known', [DRAKE_BPO, RIFTER_BPO_STACK, HAMMERHEAD_BPC, ECLAIR_BPO])
 
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   function namesShown(wrapper: VueWrapper): string[] {
     return rowTexts(wrapper).map(text => text.split(' ')[0])
   }
 
-  it('lists every blueprint while the search is empty or blank', async () => {
+  it('lists every blueprint while the search is empty or blank, without asking the server again', async () => {
     const wrapper = await mountTab([LIBRARY])
 
     expect(wrapper.findAll(ROWS)).toHaveLength(4)
-    await wrapper.get(SEARCH).setValue('   ')
+    await typeSearch(wrapper, '   ')
     expect(wrapper.findAll(ROWS)).toHaveLength(4)
+    expect(libraryCalls()).toEqual([LIBRARY_ENDPOINT])
+  })
+
+  it('sends the search to the server once typing pauses, not on every key', async () => {
+    const wrapper = await mountTab([LIBRARY])
+
+    await wrapper.get(SEARCH).setValue('r')
+    await wrapper.get(SEARCH).setValue('rAK')
+    expect(libraryCalls()).toEqual([LIBRARY_ENDPOINT])
+
+    await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS)
+    await flushPromises()
+
+    expect(libraryCalls()).toEqual([LIBRARY_ENDPOINT, `${LIBRARY_ENDPOINT}?q=rak`])
+    expect(namesShown(wrapper)).toEqual(['Drake'])
   })
 
   it('keeps the blueprints whose name contains the search, ignoring case', async () => {
     const wrapper = await mountTab([LIBRARY])
 
-    await wrapper.get(SEARCH).setValue('rAK')
+    await typeSearch(wrapper, 'rAK')
     expect(namesShown(wrapper)).toEqual(['Drake'])
 
-    await wrapper.get(SEARCH).setValue('blueprint')
+    await typeSearch(wrapper, 'blueprint')
     expect(wrapper.findAll(ROWS)).toHaveLength(4)
   })
 
   it('ignores accents in the name and in the search', async () => {
     const wrapper = await mountTab([LIBRARY])
 
-    await wrapper.get(SEARCH).setValue('eclair')
+    await typeSearch(wrapper, 'eclair')
     expect(namesShown(wrapper)).toEqual(['Éclair'])
 
-    await wrapper.get(SEARCH).setValue('ÉCLAIR')
+    await typeSearch(wrapper, 'ÉCLAIR')
     expect(namesShown(wrapper)).toEqual(['Éclair'])
   })
 
-  it('combines with the personal and corporation filter without a new request', async () => {
+  it('combines with the personal and corporation filter', async () => {
     const wrapper = await mountTab([LIBRARY])
 
-    await wrapper.get(SEARCH).setValue('blueprint')
-    await wrapper.get('[data-testid="blueprints-filter-corporation"]').trigger('click')
+    await typeSearch(wrapper, 'blueprint')
+    await click(wrapper, '[data-testid="blueprints-filter-corporation"]')
     expect(namesShown(wrapper)).toEqual(['Hammerhead', 'Éclair'])
 
-    await wrapper.get(SEARCH).setValue('rifter')
+    await typeSearch(wrapper, 'rifter')
     expect(wrapper.findAll(ROWS)).toHaveLength(0)
-    await wrapper.get('[data-testid="blueprints-filter-personal"]').trigger('click')
+    await click(wrapper, '[data-testid="blueprints-filter-personal"]')
     expect(namesShown(wrapper)).toEqual(['Rifter'])
-    expect(callsTo(LIBRARY_ENDPOINT)).toBe(1)
+    expect(libraryCalls().at(-1)).toBe(`${LIBRARY_ENDPOINT}?scope=personal&q=rifter`)
   })
 
   it('shows a dedicated message, not the empty library message, when the search finds nothing', async () => {
     const wrapper = await mountTab([LIBRARY])
 
-    await wrapper.get(SEARCH).setValue('zzz')
+    await typeSearch(wrapper, 'zzz')
 
     expect(wrapper.findAll(ROWS)).toHaveLength(0)
     expect(wrapper.get(SEARCH_EMPTY).text()).toBe(expectedMessage('en', 'industry.blueprints.searchEmpty'))
     expect(wrapper.find(EMPTY).exists()).toBe(false)
 
-    await wrapper.get(SEARCH).setValue('')
+    await typeSearch(wrapper, '')
     expect(wrapper.find(SEARCH_EMPTY).exists()).toBe(false)
     expect(wrapper.findAll(ROWS)).toHaveLength(4)
   })
@@ -342,15 +392,6 @@ describe('BlueprintLibraryTab search (issue 658)', () => {
 
     expect(wrapper.find(EMPTY).exists()).toBe(true)
     expect(wrapper.find(SEARCH_EMPTY).exists()).toBe(false)
-  })
-
-  it('searches the display name of a blueprint with an unknown type', async () => {
-    const wrapper = await mountTab([libraryOf('known', [DRAKE_BPO, UNNAMED_BPO])])
-
-    await wrapper.get(SEARCH).setValue('unknown_type')
-
-    expect(wrapper.findAll(ROWS)).toHaveLength(0)
-    expect(wrapper.find(SEARCH_EMPTY).exists()).toBe(true)
   })
 
   it('labels the search field in English and in French', async () => {
@@ -368,6 +409,14 @@ describe('BlueprintLibraryTab type filter (issue 657)', () => {
   const MIXED = libraryOf('known', [DRAKE_BPO, RIFTER_BPO_STACK, HAMMERHEAD_BPC, VEXOR_BPC_IN_JOB, COMPOSITE_REACTION_FORMULA])
   const TYPE_BUTTON = (kind: string) => `[data-testid="blueprints-type-${kind}"]`
 
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   function namesShown(wrapper: VueWrapper): string[] {
     return rowTexts(wrapper).map(text => text.split(' ')[0])
   }
@@ -384,23 +433,33 @@ describe('BlueprintLibraryTab type filter (issue 657)', () => {
     expect(wrapper.get(TYPE_BUTTON('bpr')).text()).toContain('1')
   })
 
-  it('hides a type when its button is toggled off and brings it back when toggled on, without a new request', async () => {
+  it('asks the server without the type when its button is toggled off and again without a filter when toggled on', async () => {
     const wrapper = await mountTab([MIXED])
 
-    await wrapper.get(TYPE_BUTTON('bpc')).trigger('click')
+    await click(wrapper, TYPE_BUTTON('bpc'))
     expect(wrapper.get(TYPE_BUTTON('bpc')).attributes('aria-pressed')).toBe('false')
     expect(namesShown(wrapper)).toEqual(['Drake', 'Rifter', 'Composite'])
+    expect(libraryCalls().at(-1)).toBe(`${LIBRARY_ENDPOINT}?kind[]=bpo&kind[]=bpr`)
 
-    await wrapper.get(TYPE_BUTTON('bpc')).trigger('click')
+    await click(wrapper, TYPE_BUTTON('bpc'))
     expect(wrapper.findAll(ROWS)).toHaveLength(5)
-    expect(callsTo(LIBRARY_ENDPOINT)).toBe(1)
+    expect(libraryCalls().at(-1)).toBe(LIBRARY_ENDPOINT)
+  })
+
+  it('keeps the counts of the types that are toggled off', async () => {
+    const wrapper = await mountTab([MIXED])
+
+    await click(wrapper, TYPE_BUTTON('bpc'))
+
+    expect(wrapper.get(TYPE_BUTTON('bpc')).text()).toContain('2')
+    expect(wrapper.get(TYPE_BUTTON('bpo')).text()).toContain('4')
   })
 
   it('shows only the types that stay selected', async () => {
     const wrapper = await mountTab([MIXED])
 
-    await wrapper.get(TYPE_BUTTON('bpo')).trigger('click')
-    await wrapper.get(TYPE_BUTTON('bpc')).trigger('click')
+    await click(wrapper, TYPE_BUTTON('bpo'))
+    await click(wrapper, TYPE_BUTTON('bpc'))
 
     expect(namesShown(wrapper)).toEqual(['Composite'])
   })
@@ -408,9 +467,9 @@ describe('BlueprintLibraryTab type filter (issue 657)', () => {
   it('keeps the last selected type selected', async () => {
     const wrapper = await mountTab([MIXED])
 
-    await wrapper.get(TYPE_BUTTON('bpo')).trigger('click')
-    await wrapper.get(TYPE_BUTTON('bpc')).trigger('click')
-    await wrapper.get(TYPE_BUTTON('bpr')).trigger('click')
+    await click(wrapper, TYPE_BUTTON('bpo'))
+    await click(wrapper, TYPE_BUTTON('bpc'))
+    await click(wrapper, TYPE_BUTTON('bpr'))
 
     expect(wrapper.get(TYPE_BUTTON('bpr')).attributes('aria-pressed')).toBe('true')
     expect(wrapper.findAll(ROWS)).toHaveLength(1)
@@ -419,20 +478,20 @@ describe('BlueprintLibraryTab type filter (issue 657)', () => {
   it('combines with the personal and corporation filter, and the counts follow it', async () => {
     const wrapper = await mountTab([MIXED])
 
-    await wrapper.get('[data-testid="blueprints-filter-corporation"]').trigger('click')
+    await click(wrapper, '[data-testid="blueprints-filter-corporation"]')
     expect(wrapper.get(TYPE_BUTTON('bpo')).text()).toContain('0')
     expect(wrapper.get(TYPE_BUTTON('bpc')).text()).toContain('1')
     expect(namesShown(wrapper)).toEqual(['Hammerhead'])
 
-    await wrapper.get('[data-testid="blueprints-filter-personal"]').trigger('click')
-    await wrapper.get(TYPE_BUTTON('bpo')).trigger('click')
+    await click(wrapper, '[data-testid="blueprints-filter-personal"]')
+    await click(wrapper, TYPE_BUTTON('bpo'))
     expect(namesShown(wrapper)).toEqual(['Vexor', 'Composite'])
   })
 
   it('counts only the blueprints that match the search', async () => {
     const wrapper = await mountTab([MIXED])
 
-    await wrapper.get('[data-testid="blueprints-search"]').setValue('rifter')
+    await typeSearch(wrapper, 'rifter')
 
     expect(wrapper.get(TYPE_BUTTON('bpo')).text()).toContain('3')
     expect(wrapper.get(TYPE_BUTTON('bpc')).text()).toContain('0')
@@ -443,9 +502,9 @@ describe('BlueprintLibraryTab type filter (issue 657)', () => {
   it('shows the empty state when the selected types match nothing in the scope', async () => {
     const wrapper = await mountTab([libraryOf('known', [DRAKE_BPO, HAMMERHEAD_BPC])])
 
-    await wrapper.get(TYPE_BUTTON('bpr')).trigger('click')
-    await wrapper.get(TYPE_BUTTON('bpo')).trigger('click')
-    await wrapper.get('[data-testid="blueprints-filter-personal"]').trigger('click')
+    await click(wrapper, TYPE_BUTTON('bpr'))
+    await click(wrapper, TYPE_BUTTON('bpo'))
+    await click(wrapper, '[data-testid="blueprints-filter-personal"]')
 
     expect(wrapper.findAll(ROWS)).toHaveLength(0)
     expect(wrapper.find(EMPTY).exists()).toBe(true)
@@ -457,6 +516,68 @@ describe('BlueprintLibraryTab type filter (issue 657)', () => {
 
     expect(english.get('[data-testid="blueprints-type-filter"]').attributes('aria-label')).toBe(expectedMessage('en', 'industry.blueprints.typeFilter'))
     expect(french.get('[data-testid="blueprints-type-filter"]').attributes('aria-label')).toBe(expectedMessage('fr', 'industry.blueprints.typeFilter'))
+  })
+})
+
+describe('BlueprintLibraryTab pages (issue 2073)', () => {
+  const PAGER = '[data-testid="blueprints-pager"]'
+  const PREVIOUS = '[data-testid="blueprints-page-previous"]'
+  const NEXT = '[data-testid="blueprints-page-next"]'
+  const RANGE = '[data-testid="blueprints-page-range"]'
+
+  function manyBlueprints(howMany: number): BlueprintLibraryEntry[] {
+    return Array.from({ length: howMany }, (_, index) => ({ ...DRAKE_BPO, typeId: 1000 + index, name: `Blueprint ${String(index).padStart(3, '0')}` }))
+  }
+
+  it('shows no pager when the library fits one page', async () => {
+    const wrapper = await mountTab([libraryOf('known', manyBlueprints(BLUEPRINT_PAGE_SIZE))])
+
+    expect(wrapper.find(PAGER).exists()).toBe(false)
+  })
+
+  it('shows the first page of a larger library with its range and total', async () => {
+    const wrapper = await mountTab([libraryOf('known', manyBlueprints(250))])
+
+    expect(wrapper.findAll(ROWS)).toHaveLength(BLUEPRINT_PAGE_SIZE)
+    expect(wrapper.get(RANGE).text()).toBe('1-100 of 250')
+    expect(wrapper.get(PREVIOUS).attributes('disabled')).toBeDefined()
+    expect(wrapper.get(NEXT).attributes('disabled')).toBeUndefined()
+  })
+
+  it('asks the server for the next page and the previous one', async () => {
+    const wrapper = await mountTab([libraryOf('known', manyBlueprints(250))])
+
+    await click(wrapper, NEXT)
+    await click(wrapper, NEXT)
+
+    expect(libraryCalls()).toEqual([LIBRARY_ENDPOINT, `${LIBRARY_ENDPOINT}?page=2`, `${LIBRARY_ENDPOINT}?page=3`])
+    expect(wrapper.findAll(ROWS)).toHaveLength(50)
+    expect(wrapper.get(RANGE).text()).toBe('201-250 of 250')
+    expect(wrapper.get(NEXT).attributes('disabled')).toBeDefined()
+
+    await click(wrapper, PREVIOUS)
+    expect(libraryCalls().at(-1)).toBe(`${LIBRARY_ENDPOINT}?page=2`)
+  })
+
+  it('goes back to the first page when a filter changes', async () => {
+    const wrapper = await mountTab([libraryOf('known', manyBlueprints(250))])
+    await click(wrapper, NEXT)
+
+    await click(wrapper, '[data-testid="blueprints-filter-personal"]')
+
+    expect(libraryCalls().at(-1)).toBe(`${LIBRARY_ENDPOINT}?scope=personal`)
+    expect(wrapper.get(RANGE).text()).toBe('1-100 of 250')
+  })
+
+  it('selects only the blueprints of the page shown', async () => {
+    const entries = manyBlueprints(150).map(entry => ({ ...entry, productTypeId: entry.typeId + 5000, productName: 'Product' }))
+    const wrapper = await mountTab([libraryOf('known', entries)])
+
+    await wrapper.get('[data-testid="blueprints-select-all"]').setValue(true)
+    expect(wrapper.findAll('[data-testid="blueprint-select"]:checked')).toHaveLength(BLUEPRINT_PAGE_SIZE)
+
+    await click(wrapper, NEXT)
+    expect(wrapper.findAll('[data-testid="blueprint-select"]:checked')).toHaveLength(0)
   })
 })
 

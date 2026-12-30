@@ -2416,6 +2416,7 @@
       "searchLabel": "Rechercher un blueprint par nom",
       "searchPlaceholder": "Rechercher par nom…",
       "searchEmpty": "Aucun blueprint ne correspond à votre recherche.",
+      "pageRange": "{from}-{to} sur {total}",
       "noDirector": {
         "title": "Blueprints corpo inconnus.",
         "detail": "L'ESI ne les donne qu'au jeton d'un directeur. Vos blueprints personnels restent à jour."

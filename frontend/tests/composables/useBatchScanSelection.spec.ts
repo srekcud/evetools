@@ -39,8 +39,7 @@ describe('useBatchScanSelection', () => {
   it('reports an explicit error when the blueprint library cannot be loaded', async () => {
     const selection = mountSelection()
     const blueprintsStore = useBlueprintsStore()
-    blueprintsStore.library = null
-    blueprintsStore.fetchLibrary = vi.fn(async () => { blueprintsStore.error = 'ESI down' })
+    blueprintsStore.fetchOwnedFor = vi.fn(async () => { throw new Error('ESI down') })
 
     await selection.startProjectFromSelection()
 

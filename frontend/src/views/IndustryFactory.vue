@@ -21,17 +21,17 @@ const runningJobsStore = useRunningJobsStore()
 const stockpileStore = useStockpileStore()
 
 const isShowingKept = computed(() =>
-  factoryStore.isShowingKeptFactory || blueprintsStore.isShowingKept || runningJobsStore.isShowingKept || stockpileStore.isShowingKept
+  factoryStore.isShowingKeptFactory || blueprintsStore.isShowingKeptInUse || runningJobsStore.isShowingKept || stockpileStore.isShowingKept
 )
 
 onMounted(() => {
   factoryStore.showKeptFactory()
-  blueprintsStore.showKeptLibrary()
+  blueprintsStore.showKeptInUse()
 })
 
 onBeforeUnmount(() => {
   factoryStore.dropKeptFactory()
-  blueprintsStore.dropKeptLibrary()
+  blueprintsStore.dropKeptInUse()
 })
 </script>
 
