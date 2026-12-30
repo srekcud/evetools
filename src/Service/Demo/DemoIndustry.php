@@ -15,9 +15,11 @@ use App\Entity\IndustryProjectSale;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
+use App\Service\Industry\IndustryBlacklistService;
 use App\Service\Industry\Project\CreateProjectData;
 use App\Service\Industry\Project\DerivedContributionService;
 use App\Service\Industry\Project\IndustryProjectService;
+use App\Service\Industry\Project\ProjectDistributionService;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class DemoIndustry
@@ -40,6 +42,11 @@ final class DemoIndustry
     private const int ESI_MANUFACTURING_ACTIVITY_ID = 1;
     private const int ESI_REACTION_ACTIVITY_ID = 11;
     private const array ACTIVE_JOB_ENDS = ['+3 hours', '+9 hours', '+1 day', '+2 days'];
+    private const int ACTIVE_SOLD_QUANTITY = 1;
+    private const int COMPLETED_FIRST_SALE_PERCENT = 60;
+    private const int PERCENT = 100;
+    private const string MANUFACTURING_ACTIVITY = 'manufacturing';
+    private const array COMPLETED_BOUGHT_CATEGORY_KEYS = ['advanced_components', 'tools', 'fuel_blocks'];
 
     private int $nextJobId = DemoCast::FIRST_JOB_ID;
 
@@ -48,15 +55,19 @@ final class DemoIndustry
         private readonly IndustryProjectService $projectService,
         private readonly DerivedContributionService $derivedContributionService,
         private readonly DemoReference $reference,
+        private readonly DemoSellOrders $sellOrders,
+        private readonly ProjectDistributionService $distributionService,
     ) {
     }
 
-    public function seed(DemoWorld $world): void
+    public function seed(DemoWorld $world): DemoIndustrySeeded
     {
         $this->nextJobId = DemoCast::FIRST_JOB_ID;
         $this->seedActiveProject($world);
-        $this->seedCompletedProject($world);
+        $completed = $this->seedCompletedProject($world);
         $this->seedGroupProject($world);
+
+        return new DemoIndustrySeeded($this->distributionService->calculateDistribution($completed)->marginPercent);
     }
 
     private function seedActiveProject(DemoWorld $world): void
@@ -77,14 +88,23 @@ final class DemoIndustry
             };
         }
         $this->deriveContributions($project);
-        $this->sell($project, $world->character(0), self::T2_PRODUCT_TYPE_ID, 3, '-1 day');
+        $this->sell($project, $world->character(0), self::T2_PRODUCT_TYPE_ID, self::ACTIVE_SOLD_QUANTITY, '-1 day');
         $project->advanceTo(ProjectStatus::InProgress, new \DateTimeImmutable());
         $this->entityManager->flush();
+        $this->sellOrders->seed($world, self::T2_PRODUCT_TYPE_ID, $this->producedQuantity($project, self::T2_PRODUCT_TYPE_ID) - self::ACTIVE_SOLD_QUANTITY);
     }
 
-    private function seedCompletedProject(DemoWorld $world): void
+    private function seedCompletedProject(DemoWorld $world): IndustryProject
     {
-        $project = $this->createProject($world, self::COMPLETED_PROJECT_NAME, self::COMPLETED_PRODUCT_TYPE_ID, runs: 10, meLevel: 2, teLevel: 4);
+        $project = $this->createProject(
+            $world,
+            self::COMPLETED_PROJECT_NAME,
+            self::COMPLETED_PRODUCT_TYPE_ID,
+            runs: 10,
+            meLevel: 2,
+            teLevel: 4,
+            blacklistGroupIds: IndustryBlacklistService::resolveGroupIds([], self::COMPLETED_BOUGHT_CATEGORY_KEYS),
+        );
         $owner = $project->getOwnerParticipant();
 
         foreach ($this->materialLines($project) as $line) {
@@ -94,12 +114,16 @@ final class DemoIndustry
             $this->link($world, $line, $index, self::JOB_STATUS_DELIVERED, '-16 days', '-12 days');
         }
         $this->deriveContributions($project);
-        $this->sell($project, $world->character(1), self::COMPLETED_PRODUCT_TYPE_ID, 60, '-11 days');
-        $this->sell($project, $world->character(1), self::COMPLETED_PRODUCT_TYPE_ID, 40, '-10 days');
+        $produced = $this->producedQuantity($project, self::COMPLETED_PRODUCT_TYPE_ID);
+        $firstSale = intdiv($produced * self::COMPLETED_FIRST_SALE_PERCENT, self::PERCENT);
+        $this->sell($project, $world->character(1), self::COMPLETED_PRODUCT_TYPE_ID, $firstSale, '-11 days');
+        $this->sell($project, $world->character(1), self::COMPLETED_PRODUCT_TYPE_ID, $produced - $firstSale, '-10 days');
         $project->advanceTo(ProjectStatus::InProgress, new \DateTimeImmutable());
         $project->advanceTo(ProjectStatus::Selling, new \DateTimeImmutable());
         $project->advanceTo(ProjectStatus::Completed, new \DateTimeImmutable('-10 days'));
         $this->entityManager->flush();
+
+        return $project;
     }
 
     private function seedGroupProject(DemoWorld $world): void
@@ -135,7 +159,10 @@ final class DemoIndustry
         $this->entityManager->flush();
     }
 
-    private function createProject(DemoWorld $world, string $name, int $typeId, int $runs, int $meLevel, int $teLevel, bool $private = true): IndustryProject
+    /**
+     * @param list<int> $blacklistGroupIds
+     */
+    private function createProject(DemoWorld $world, string $name, int $typeId, int $runs, int $meLevel, int $teLevel, bool $private = true, array $blacklistGroupIds = []): IndustryProject
     {
         return $this->projectService->createProject($world->owner, new CreateProjectData(
             name: $name,
@@ -146,10 +173,22 @@ final class DemoIndustry
                 'teLevel' => $teLevel,
                 'runs' => $runs,
             ]],
+            blacklistGroupIds: $blacklistGroupIds,
             brokerFeePercent: self::BROKER_FEE_PERCENT,
             salesTaxPercent: self::SALES_TAX_PERCENT,
             private: $private,
         ));
+    }
+
+    private function producedQuantity(IndustryProject $project, int $productTypeId): int
+    {
+        foreach ($project->getBomItems() as $line) {
+            if ($line->getTypeId() === $productTypeId && $line->getActivityType() === self::MANUFACTURING_ACTIVITY) {
+                return $line->getRequiredQuantity();
+            }
+        }
+
+        throw new \LogicException(sprintf('The demo project "%s" does not manufacture type %d.', $project->getName(), $productTypeId));
     }
 
     /**
@@ -190,7 +229,7 @@ final class DemoIndustry
         $job->setCharacter($character)
             ->setJobId($this->nextJobId++)
             ->setActivityId(match ($line->getActivityType()) {
-                'manufacturing' => self::ESI_MANUFACTURING_ACTIVITY_ID,
+                self::MANUFACTURING_ACTIVITY => self::ESI_MANUFACTURING_ACTIVITY_ID,
                 'reaction' => self::ESI_REACTION_ACTIVITY_ID,
                 default => throw new \LogicException(sprintf('No ESI activity for the job line of type %d.', $line->getTypeId())),
             })

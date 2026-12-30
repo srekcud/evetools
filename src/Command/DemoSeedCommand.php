@@ -9,7 +9,9 @@ use App\Service\Demo\DemoCast;
 use App\Service\Demo\DemoCorporationSettings;
 use App\Service\Demo\DemoFinances;
 use App\Service\Demo\DemoIndustry;
+use App\Service\Demo\DemoIndustrySeeded;
 use App\Service\Demo\DemoMining;
+use App\Service\Demo\DemoSkills;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -38,6 +40,7 @@ Prerequisites, in this order:
   bin/console app:sync-cost-indices
   bin/console app:import-moon-compositions <csv-export-url>
 
+Prints the margin of the completed project and warns when it falls outside 10 to 30 %.
 Stop the worker while recording: scheduled ESI syncs would run with the placeholder tokens.
 HELP;
 
@@ -48,6 +51,7 @@ HELP;
         private readonly DemoMining $mining,
         private readonly DemoFinances $finances,
         private readonly DemoCorporationSettings $corporationSettings,
+        private readonly DemoSkills $skills,
         private readonly SeedPlanetaryCommand $planetaryCommand,
     ) {
         parent::__construct();
@@ -74,15 +78,16 @@ HELP;
             $io->note('The demo account already exists, nothing was seeded. Use --clear to recreate it.');
         } else {
             try {
-                $owner = $this->entityManager->wrapInTransaction(function () use ($output) {
+                [$owner, $industry] = $this->entityManager->wrapInTransaction(function () use ($output): array {
                     $world = $this->accounts->create();
-                    $this->industry->seed($world);
+                    $this->corporationSettings->seed($world);
+                    $this->skills->seed($world);
+                    $industry = $this->industry->seed($world);
                     $this->mining->seed($world);
                     $this->finances->seed($world);
-                    $this->corporationSettings->seed($world);
                     $this->seedPlanetary($output);
 
-                    return $world->owner;
+                    return [$world->owner, $industry];
                 });
             } catch (\RuntimeException $exception) {
                 $io->error($exception->getMessage());
@@ -90,6 +95,7 @@ HELP;
                 return Command::FAILURE;
             }
             $io->success('Demo account seeded.');
+            $this->reportCompletedMargin($io, $industry);
         }
 
         $userId = (string) $owner->getId();
@@ -101,6 +107,23 @@ HELP;
         ]);
 
         return Command::SUCCESS;
+    }
+
+    private function reportCompletedMargin(SymfonyStyle $io, DemoIndustrySeeded $industry): void
+    {
+        $margin = $industry->completedProjectMarginPercent === null ? 'unknown' : sprintf('%.1f %%', $industry->completedProjectMarginPercent);
+        if ($industry->hasPlausibleCompletedMargin()) {
+            $io->writeln(sprintf('Completed project margin: %s.', $margin));
+
+            return;
+        }
+
+        $io->warning(sprintf(
+            'Completed project margin: %s, outside %d to %d %%: refresh the Jita prices (app:sync-jita-market), then run --clear.',
+            $margin,
+            DemoIndustrySeeded::PLAUSIBLE_MARGIN_MIN_PERCENT,
+            DemoIndustrySeeded::PLAUSIBLE_MARGIN_MAX_PERCENT,
+        ));
     }
 
     private function seedPlanetary(OutputInterface $output): void

@@ -120,6 +120,7 @@ final readonly class DemoAccounts
                 ->setCorporationName(DemoCast::CORPORATION_NAME)
                 ->setAllianceId(DemoCast::ALLIANCE_ID)
                 ->setAllianceName(DemoCast::ALLIANCE_NAME)
+                ->setStandingsSyncedAt(new \DateTimeImmutable())
                 ->updateLastSync();
             $token = (new EveToken())
                 ->setAccessToken(self::PLACEHOLDER_TOKEN)

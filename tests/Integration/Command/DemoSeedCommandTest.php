@@ -6,8 +6,10 @@ namespace App\Tests\Integration\Command;
 
 use App\Command\DemoSeedCommand;
 use App\Command\SeedPlanetaryCommand;
+use App\Entity\CachedCharacterSkill;
 use App\Entity\CorpAssetVisibility;
 use App\Entity\IndustryProject;
+use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryStructureConfig;
 use App\Entity\PlanetaryColony;
 use App\Entity\Sde\InvCategory;
@@ -15,11 +17,15 @@ use App\Entity\Sde\InvGroup;
 use App\Entity\Sde\InvType;
 use App\Entity\User;
 use App\Enum\ContributionType;
+use App\Enum\OrderPositionState;
 use App\Enum\ProjectStatus;
 use App\Service\Demo\DemoCast;
 use App\Service\Demo\DemoFinances;
 use App\Service\Demo\DemoIndustry;
+use App\Service\Demo\DemoSkills;
 use App\Service\Industry\Project\ProjectDistributionService;
+use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
+use App\Service\Industry\SellOrders\ProjectSellOrdersReader;
 use App\Tests\Integration\IntegrationTestCase;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -40,6 +46,9 @@ final class DemoSeedCommandTest extends IntegrationTestCase
     private const int MEXALLON = 36;
     private const int FIXTURE_CATEGORY_ID = 999_911_001;
     private const int FIXTURE_GROUP_ID = 999_911_002;
+    private const int SCIENCE_SKILL_TYPE_ID = 999_911_003;
+    private const int ADVANCED_COMPONENTS_GROUP_ID = 334;
+    private const int COMPLETED_RUNS = 10;
     private const int BLUEPRINT_ID_OFFSET = 900_000_000;
     private const float UNIT_PRICE = 100.0;
     private const array OTHER_TYPE_IDS = [self::TRITANIUM, self::PYERITE, self::MEXALLON, 2048, 1230, 1228, 1224, 45490, 45492, 45494];
@@ -107,6 +116,73 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         self::assertGreaterThan(0.0, $distribution->totalProjectCost);
         self::assertNotNull($distribution->netRevenue);
         self::assertNotNull($distribution->marginPercent);
+    }
+
+    #[Group('issue-2124')]
+    public function testGivesEveryOwnerCharacterTheScienceAndTradeSkillsSoTheSellerFeesAreKnown(): void
+    {
+        $this->seed();
+
+        $owner = $this->demoOwner();
+        foreach ($owner->getCharacters() as $character) {
+            $levels = $this->em->getRepository(CachedCharacterSkill::class)->findBy(['character' => $character]);
+            $levelBySkillId = array_combine(
+                array_map(static fn (CachedCharacterSkill $skill): int => $skill->getSkillId(), $levels),
+                array_map(static fn (CachedCharacterSkill $skill): int => $skill->getLevel(), $levels),
+            );
+            self::assertSame(DemoSkills::SCIENCE_SKILL_LEVEL, $levelBySkillId[self::SCIENCE_SKILL_TYPE_ID] ?? null, $character->getName());
+            self::assertSame(5, $levelBySkillId[CachedCharacterSkill::SKILL_ACCOUNTING] ?? null);
+            self::assertSame(5, $levelBySkillId[CachedCharacterSkill::SKILL_BROKER_RELATIONS] ?? null);
+            self::assertSame(5, $levelBySkillId[CachedCharacterSkill::SKILL_SCIENCE] ?? null);
+        }
+        self::assertNotNull(self::getContainer()->get(SellerSalesFeesResolver::class)->forUser($owner));
+    }
+
+    #[Group('issue-2125')]
+    public function testEveryStepOfTheDemoProjectsIsPlannedInAConfiguredStructure(): void
+    {
+        $this->seed();
+
+        $steps = $this->em->getRepository(IndustryProjectBomLine::class)->findBy(['isJob' => true]);
+
+        self::assertNotEmpty($steps);
+        foreach ($steps as $step) {
+            self::assertNotNull($step->getPlannedStructureId(), sprintf('Step of type %d (%s)', $step->getTypeId(), (string) $step->getActivityType()));
+        }
+    }
+
+    #[Group('issue-2126')]
+    public function testTheActiveProjectListsTwoSellOrdersOfItsUnsoldUnitsOneOfThemUndercut(): void
+    {
+        $this->seed();
+
+        $owner = $this->demoOwner();
+        $active = $this->em->getRepository(IndustryProject::class)->findOneBy(['owner' => $owner, 'usage.private' => true, 'lifecycle.status' => ProjectStatus::InProgress]) ?? self::fail('No active project.');
+        $orders = self::getContainer()->get(ProjectSellOrdersReader::class)->of($active, $owner)->orders;
+
+        self::assertCount(2, $orders);
+        [$undercut, $first] = $orders;
+        self::assertSame(OrderPositionState::Undercut, $undercut->state);
+        self::assertNotNull($undercut->undercutSince);
+        self::assertSame(3, $undercut->rank);
+        self::assertSame(self::UNIT_PRICE, $undercut->bestPrice);
+        self::assertSame(99.99, $undercut->suggestedPrice);
+        self::assertSame(OrderPositionState::First, $first->state);
+        self::assertSame(1, $first->rank);
+        self::assertSame(3, $undercut->volumeRemain + $first->volumeRemain);
+    }
+
+    #[Group('issue-2127')]
+    public function testTheCompletedProjectSellsExactlyWhatItProducedAndBuysItsAdvancedComponents(): void
+    {
+        $tester = $this->seed();
+
+        $completed = $this->em->getRepository(IndustryProject::class)->findOneBy(['lifecycle.status' => ProjectStatus::Completed]) ?? self::fail('No completed project.');
+        $sold = (int) $this->connection->fetchOne('SELECT SUM(quantity) FROM industry_project_sales WHERE project_id = ?', [(string) $completed->getId()]);
+
+        self::assertSame(self::COMPLETED_RUNS, $sold);
+        self::assertContains(self::ADVANCED_COMPONENTS_GROUP_ID, $completed->getBlacklistGroupIds());
+        self::assertStringContainsString('Completed project margin:', $tester->getDisplay());
     }
 
     public function testSeedsMiningMarketPveAndNotificationData(): void
@@ -200,8 +276,8 @@ final class DemoSeedCommandTest extends IntegrationTestCase
     private function assertDemoStructureConfigAndAssetVisibility(): void
     {
         $owner = $this->demoOwner();
-        self::assertSame(1, $this->rows('industry_structure_configs'));
-        $config = $this->em->getRepository(IndustryStructureConfig::class)->findOneBy(['user' => $owner]) ?? self::fail('No demo structure config.');
+        self::assertSame(2, $this->rows('industry_structure_configs'));
+        $config = $this->em->getRepository(IndustryStructureConfig::class)->findOneBy(['user' => $owner, 'isDefault' => true]) ?? self::fail('No demo structure config.');
         self::assertSame('azbel', $config->getStructureType());
         self::assertTrue($config->isDefault());
         self::assertSame(DemoCast::CORPORATION_ID, (int) $config->getCorporationId());
@@ -258,7 +334,7 @@ final class DemoSeedCommandTest extends IntegrationTestCase
      */
     private function rowCounts(): array
     {
-        $tables = ['users', 'characters', 'eve_tokens', 'industry_projects', 'industry_project_purchases', 'industry_project_sales', 'cached_industry_jobs', 'mining_entries', 'mining_operations', 'corporation_mining_extractions', 'moon_tax_statements', 'planetary_colonies', 'market_favorites', 'market_price_history', 'pve_income', 'notifications'];
+        $tables = ['users', 'characters', 'eve_tokens', 'industry_projects', 'industry_project_purchases', 'industry_project_sales', 'cached_industry_jobs', 'mining_entries', 'mining_operations', 'corporation_mining_extractions', 'moon_tax_statements', 'planetary_colonies', 'market_favorites', 'market_price_history', 'pve_income', 'notifications', 'cached_character_skills', 'cached_character_orders', 'industry_structure_configs', 'industry_user_settings'];
 
         return array_combine($tables, array_map($this->rows(...), $tables));
     }
@@ -299,6 +375,9 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         foreach ($typeIds as $typeId) {
             $this->em->persist((new InvType())->setTypeId($typeId)->setTypeName('Type ' . $typeId)->setGroup($group)->setPublished(true));
         }
+        $science = (new InvGroup())->setGroupId(DemoSkills::SCIENCE_GROUP_ID)->setGroupName('Science')->setCategory($category);
+        $this->em->persist($science);
+        $this->em->persist((new InvType())->setTypeId(self::SCIENCE_SKILL_TYPE_ID)->setTypeName('Demo science skill')->setGroup($science)->setPublished(true));
         $this->em->flush();
 
         foreach ([DemoIndustry::T2_PRODUCT_TYPE_ID, DemoIndustry::COMPLETED_PRODUCT_TYPE_ID, DemoIndustry::GROUP_PRODUCT_TYPE_ID] as $typeId) {
