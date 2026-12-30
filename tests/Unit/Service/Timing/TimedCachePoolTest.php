@@ -102,6 +102,18 @@ final class TimedCachePoolTest extends TestCase
         self::assertStringContainsString('desc="0 reads, 0 misses"', $timing->headerValue(10.0));
     }
 
+    public function testResetBetweenTwoRequestsForgetsWhatWasRecorded(): void
+    {
+        $pool = new TimedCachePool(new ArrayAdapter());
+        $pool->get('key', static fn (): string => 'computed');
+        $pool->reset();
+
+        $timing = new RequestTiming();
+        $pool->drainInto($timing);
+
+        self::assertStringContainsString('cache;dur=0.0;desc="0 reads, 0 misses"', $timing->headerValue(10.0));
+    }
+
     public function testTheTagAwareVariantTimesReadsAndStillInvalidatesTags(): void
     {
         $pool = new TimedTagAwareCachePool(new TagAwareAdapter(new ArrayAdapter()));

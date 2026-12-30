@@ -49,6 +49,11 @@ trait RecordsCachePoolTime
         $this->discard();
     }
 
+    public function reset(): void
+    {
+        $this->discard();
+    }
+
     public function discard(): void
     {
         $this->clearCalls();
