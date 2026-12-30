@@ -1579,4 +1579,24 @@ class SlotTrackerServiceTest extends TestCase
 
         return $job;
     }
+
+    public function testUsedSlotsCountEveryJobThatStillHoldsASlotByCategory(): void
+    {
+        $now = new \DateTimeImmutable();
+        $held = fn (int $activityId, string $status, string $endsAt): CachedIndustryJob => (new CachedIndustryJob())
+            ->setActivityId($activityId)
+            ->setStatus($status)
+            ->setEndDate(new \DateTimeImmutable($endsAt));
+
+        $used = SlotTrackerService::usedSlotsOf([
+            $held(1, 'active', '+1 hour'),
+            $held(1, 'active', '-1 hour'),
+            $held(9, 'ready', '-1 hour'),
+            $held(4, 'paused', '+1 hour'),
+            $held(8, 'active', '+2 hours'),
+            $held(999, 'active', '+2 hours'),
+        ], $now);
+
+        self::assertSame(['manufacturing' => 1, 'reaction' => 1, 'science' => 2], $used);
+    }
 }
