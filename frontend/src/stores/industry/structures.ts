@@ -2,6 +2,8 @@ import { trackEvent } from '@/analytics/trackEvent'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiRequest } from '@/services/api'
+import { markAnswerStale } from '@/services/keptAnswers'
+import { INDUSTRY_OPPORTUNITIES_ENDPOINT } from '@/services/keptEndpoints'
 import type {
   StructureConfig,
   RigOptions,
@@ -155,6 +157,7 @@ export const useStructuresStore = defineStore('industry-structures', () => {
       { method: 'POST', body: '{}' },
     )
     characterSkills.value = data.characters
+    markAnswerStale(INDUSTRY_OPPORTUNITIES_ENDPOINT)
     return data.failedCharacters
   }
 
@@ -170,6 +173,7 @@ export const useStructuresStore = defineStore('industry-structures', () => {
     if (idx !== -1) {
       characterSkills.value[idx] = updated
     }
+    markAnswerStale(INDUSTRY_OPPORTUNITIES_ENDPOINT)
     return updated
   }
 

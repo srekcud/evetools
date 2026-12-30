@@ -11,6 +11,7 @@ export const INDUSTRY_FACTORY_PROJECT_STOCK_ENDPOINT = '/industry/factory/projec
 export const INDUSTRY_PERSONAL_STOCK_CONTAINERS_ENDPOINT = '/industry/settings/personal-stock-containers'
 export const INDUSTRY_BLUEPRINTS_ENDPOINT = '/industry/blueprints'
 export const INDUSTRY_PLACE_ACTIONS_ENDPOINT = '/industry/place-actions'
+export const INDUSTRY_OPPORTUNITIES_ENDPOINT = '/industry/opportunities'
 export const MARKET_FAVORITES_ENDPOINT = '/market/favorites'
 export const MARKET_ALERTS_ENDPOINT = '/market/alerts'
 export const PLANETARY_COLONIES_ENDPOINT = '/planetary'
@@ -54,4 +55,9 @@ export function skillGainsEndpoint(characterId: string): string {
 
 export function ledgerIndustryEndpoint(days: number): string {
   return `/ledger/industry?days=${days}`
+}
+
+export function industryOpportunitiesEndpoint(market: string, sort: string, capital: number | null): string {
+  const capitalQuery = capital === null ? '' : `&capital=${capital}`
+  return `${INDUSTRY_OPPORTUNITIES_ENDPOINT}?market=${market}&sort=${sort}${capitalQuery}`
 }
