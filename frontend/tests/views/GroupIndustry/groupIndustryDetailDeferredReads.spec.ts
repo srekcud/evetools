@@ -15,6 +15,7 @@ import {
   mountCockpitDetail,
   nyxProject,
   PLACE_ACTIONS_PATH,
+  PROJECT_ID,
   PROJECT_PATH,
   route,
   SALES_PATH,
@@ -82,6 +83,7 @@ beforeEach(() => {
   localStorage.clear()
   setActivePinia(createPinia())
   route.query = {}
+  route.params = { id: PROJECT_ID }
   syncEvent.value = null
   releaseHeldReads = () => undefined
   window.HTMLElement.prototype.scrollIntoView = vi.fn()
@@ -214,5 +216,40 @@ describe('project page reads the secondary data once the project is read', () =>
       'place-actions': atMount['place-actions'] + 1,
       distribution: atMount.distribution + 1,
     })
+  })
+
+  it('sends no read to an undefined project when the page is left before the project read settles', async () => {
+    const wrapper = await mountInProgressProject([PROJECT_PATH])
+
+    wrapper.unmount()
+    route.params = {}
+    releaseHeldReads()
+    await flushPromises()
+
+    const requested = vi.mocked(apiRequest).mock.calls.map(([endpoint]) => endpoint)
+    expect({ onUndefinedProject: requested.filter(endpoint => endpoint.includes('undefined')), secondary: callsOf(SECONDARY_PATHS) }).toEqual({
+      onUndefinedProject: [],
+      secondary: {
+        'station-quantities': 0,
+        'place-actions': 0,
+        sales: 0,
+        distribution: 0,
+        'transport-legs': 0,
+        'sell-forecast': 0,
+        'plan-reads?parts=stationQuantities,transportLegs': 0,
+      },
+    })
+  })
+
+  it('sends no journal read to an undefined project when the page is left while the overview is read', async () => {
+    route.query = { tab: 'journal' }
+    const wrapper = await mountInProgressProject(OVERVIEW_PATHS)
+
+    wrapper.unmount()
+    route.params = {}
+    releaseHeldReads()
+    await flushPromises()
+
+    expect(vi.mocked(apiRequest).mock.calls.map(([endpoint]) => endpoint).filter(endpoint => endpoint.includes('undefined'))).toEqual([])
   })
 })
