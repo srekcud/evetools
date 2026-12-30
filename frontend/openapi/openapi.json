@@ -13578,7 +13578,8 @@
                         "required": false,
                         "deprecated": false,
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "maxLength": 100
                         },
                         "style": "form",
                         "explode": true
@@ -13591,8 +13592,10 @@
                         "deprecated": false,
                         "schema": {
                             "type": "array",
+                            "maxItems": 100,
                             "items": {
-                                "type": "integer"
+                                "type": "integer",
+                                "minimum": 1
                             }
                         },
                         "style": "form",

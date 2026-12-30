@@ -7,6 +7,8 @@ namespace App\Service\Industry\Blueprint;
 final readonly class BlueprintLibraryQuery
 {
     public const int PAGE_SIZE = 100;
+    public const int MAX_PRODUCT_TYPE_IDS = 100;
+    public const int MAX_SEARCH_LENGTH = 100;
 
     /**
      * @param list<string> $kinds every kind when empty
