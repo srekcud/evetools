@@ -10914,54 +10914,58 @@ export type components = {
             acceptsOutsideFavoriteSystem: boolean;
             /** @default 0 */
             approvedContributionValue: number | null;
-            blacklistGroupIds?: number[];
-            blacklistTypeIds?: number[];
-            brokerFeePercent?: number | null;
-            containerNames?: string[];
+            blacklistGroupIds: number[];
+            blacklistTypeIds: number[];
+            brokerFeePercent: number | null;
+            containerNames: string[];
             /** @default 0 */
             contributionsCount: number;
-            createdAt?: string;
+            createdAt: string;
             /** @default false */
             excludesInvention: boolean;
             /** @default 0 */
             fulfillmentPercent: number;
-            id?: string;
-            items?: {
+            id: string;
+            items: {
                 meLevel: number;
                 runs: number;
                 teLevel: number;
                 typeId: number;
                 typeName: string;
             }[];
-            lineRentalRatesOverride?: {
+            lineRentalRatesOverride: {
                 [key: string]: number;
             } | null;
             /** @default 0 */
             membersCount: number;
-            minimumOutsideSaving?: number;
-            myRole?: string | null;
-            myStatus?: string | null;
-            name?: string | null;
-            notes?: string | null;
-            ownerCharacterName?: string;
-            ownerCorporationId?: number | null;
-            pendingContributionCount?: number | null;
+            minimumOutsideSaving: number;
+            /** @enum {string|null} */
+            myRole: "owner" | "admin" | "member" | null;
+            /** @enum {string|null} */
+            myStatus: "accepted" | "pending" | null;
+            name: string | null;
+            notes: string | null;
+            ownerCharacterName: string;
+            ownerCorporationId: number | null;
+            pendingContributionCount: number | null;
             /** @default false */
             personalUse: boolean;
-            planError?: string | null;
-            planStatus?: string;
+            planError: string | null;
+            /** @enum {string} */
+            planStatus: "ready" | "computing" | "failed";
             /** @default true */
             private: boolean;
-            producerCharacterIds?: number[] | null;
-            salesTaxPercent?: number | null;
-            sellStructureId?: number | null;
-            sellStructureName?: string | null;
-            shortLinkCode?: string;
+            producerCharacterIds: number[] | null;
+            salesTaxPercent: number | null;
+            sellStructureId: number | null;
+            sellStructureName: string | null;
+            shortLinkCode: string;
             /** @default false */
             solo: boolean;
-            status?: string;
-            totalBomValue?: number | null;
-            workStations?: {
+            /** @enum {string} */
+            status: "draft" | "published" | "in_progress" | "selling" | "completed";
+            totalBomValue: number | null;
+            workStations: {
                 [key: string]: {
                     recommendedStructureId: string | null;
                     structureId: string;
@@ -11011,54 +11015,58 @@ export type components = {
             acceptsOutsideFavoriteSystem: boolean;
             /** @default 0 */
             approvedContributionValue: number | null;
-            blacklistGroupIds?: number[];
-            blacklistTypeIds?: number[];
-            brokerFeePercent?: number | null;
-            containerNames?: string[];
+            blacklistGroupIds: number[];
+            blacklistTypeIds: number[];
+            brokerFeePercent: number | null;
+            containerNames: string[];
             /** @default 0 */
             contributionsCount: number;
-            createdAt?: string;
+            createdAt: string;
             /** @default false */
             excludesInvention: boolean;
             /** @default 0 */
             fulfillmentPercent: number;
-            id?: string;
-            items?: {
+            id: string;
+            items: {
                 meLevel: number;
                 runs: number;
                 teLevel: number;
                 typeId: number;
                 typeName: string;
             }[];
-            lineRentalRatesOverride?: {
+            lineRentalRatesOverride: {
                 [key: string]: number;
             } | null;
             /** @default 0 */
             membersCount: number;
-            minimumOutsideSaving?: number;
-            myRole?: string | null;
-            myStatus?: string | null;
-            name?: string | null;
-            notes?: string | null;
-            ownerCharacterName?: string;
-            ownerCorporationId?: number | null;
-            pendingContributionCount?: number | null;
+            minimumOutsideSaving: number;
+            /** @enum {string|null} */
+            myRole: "owner" | "admin" | "member" | null;
+            /** @enum {string|null} */
+            myStatus: "accepted" | "pending" | null;
+            name: string | null;
+            notes: string | null;
+            ownerCharacterName: string;
+            ownerCorporationId: number | null;
+            pendingContributionCount: number | null;
             /** @default false */
             personalUse: boolean;
-            planError?: string | null;
-            planStatus?: string;
+            planError: string | null;
+            /** @enum {string} */
+            planStatus: "ready" | "computing" | "failed";
             /** @default true */
             private: boolean;
-            producerCharacterIds?: number[] | null;
-            salesTaxPercent?: number | null;
-            sellStructureId?: number | null;
-            sellStructureName?: string | null;
-            shortLinkCode?: string;
+            producerCharacterIds: number[] | null;
+            salesTaxPercent: number | null;
+            sellStructureId: number | null;
+            sellStructureName: string | null;
+            shortLinkCode: string;
             /** @default false */
             solo: boolean;
-            status?: string;
-            totalBomValue?: number | null;
-            workStations?: {
+            /** @enum {string} */
+            status: "draft" | "published" | "in_progress" | "selling" | "completed";
+            totalBomValue: number | null;
+            workStations: {
                 [key: string]: {
                     recommendedStructureId: string | null;
                     structureId: string;
@@ -11092,7 +11100,7 @@ export type components = {
         };
         /** @description Finished contracts of the viewer characters that sold one item of a group industry project */
         IndustryProjectContractSuggestions: {
-            candidates?: {
+            candidates: {
                 completedAt: string;
                 contractFees: number | null;
                 contractId: number;
@@ -11104,15 +11112,16 @@ export type components = {
                 typeName: string;
                 unitPrice: number;
             }[];
-            projectId?: string;
-            unreadableCharacters?: {
+            projectId: string;
+            unreadableCharacters: {
                 characterId: number;
-                reason: string;
+                /** @enum {string} */
+                reason: "no_token" | "esi_error";
             }[];
         };
         /** @description Finished contracts of the viewer characters that sold one item of a group industry project */
         "IndustryProjectContractSuggestions.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            candidates?: {
+            candidates: {
                 completedAt: string;
                 contractFees: number | null;
                 contractId: number;
@@ -11124,52 +11133,59 @@ export type components = {
                 typeName: string;
                 unitPrice: number;
             }[];
-            projectId?: string;
-            unreadableCharacters?: {
+            projectId: string;
+            unreadableCharacters: {
                 characterId: number;
-                reason: string;
+                /** @enum {string} */
+                reason: "no_token" | "esi_error";
             }[];
         };
         /** @description Contributions to a group industry project */
         IndustryProjectContribution: {
             /** @default 0 */
             awaitingQuantity: number;
-            bomItemId?: string | null;
-            bomItemTypeName?: string | null;
-            createdAt?: string;
+            bomItemId: string | null;
+            bomItemTypeName: string | null;
+            createdAt: string;
             /** @default false */
             duplicatesDerived: boolean;
             /** @default false */
             editableByViewer: boolean;
-            estimatedValue?: number | null;
-            estimatedValueSource?: {
+            estimatedValue: number | null;
+            estimatedValueSource: {
                 coveragePercent: number | null;
-                market: string;
-                method: string;
+                /** @enum {string} */
+                market: "jita" | "structure" | "contracts";
+                /** @enum {string} */
+                method: "weighted" | "lowest" | "median" | "percentile";
                 percentile?: number;
-                side: string;
+                /** @enum {string} */
+                side: "sell" | "buy";
             } | null;
-            id?: string;
-            isAutoDetected?: boolean;
-            isVerified?: boolean;
-            memberCharacterName?: string | null;
-            memberId?: string;
-            note?: string | null;
-            quantity?: number;
+            id: string;
+            isAutoDetected: boolean;
+            isVerified: boolean;
+            memberCharacterName: string | null;
+            memberId: string;
+            note: string | null;
+            quantity: number;
             /** @default false */
             reopenable: boolean;
             /** @default false */
             reviewableByViewer: boolean;
-            reviewedAt?: string | null;
-            reviewedByCharacterName?: string | null;
-            status?: string;
+            reviewedAt: string | null;
+            reviewedByCharacterName: string | null;
+            /** @enum {string} */
+            status: "pending" | "approved" | "rejected";
             /** @default false */
             switchableToJitaPrice: boolean;
-            type?: string;
+            /** @enum {string} */
+            type: "material" | "job_install" | "bpc" | "line_rental" | "courier";
             /** @default false */
             valuedAtJitaPrice: boolean;
-            valueSource?: string | null;
-            walletBackedQuantity?: number | null;
+            /** @enum {string|null} */
+            valueSource: "wallet_purchase" | "jita_price" | "launch_price" | "donation" | null;
+            walletBackedQuantity: number | null;
         };
         /** @description Contributions to a group industry project */
         "IndustryProjectContribution.AllocateUnclaimedStockInput": {
@@ -11193,42 +11209,48 @@ export type components = {
         "IndustryProjectContribution.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default 0 */
             awaitingQuantity: number;
-            bomItemId?: string | null;
-            bomItemTypeName?: string | null;
-            createdAt?: string;
+            bomItemId: string | null;
+            bomItemTypeName: string | null;
+            createdAt: string;
             /** @default false */
             duplicatesDerived: boolean;
             /** @default false */
             editableByViewer: boolean;
-            estimatedValue?: number | null;
-            estimatedValueSource?: {
+            estimatedValue: number | null;
+            estimatedValueSource: {
                 coveragePercent: number | null;
-                market: string;
-                method: string;
+                /** @enum {string} */
+                market: "jita" | "structure" | "contracts";
+                /** @enum {string} */
+                method: "weighted" | "lowest" | "median" | "percentile";
                 percentile?: number;
-                side: string;
+                /** @enum {string} */
+                side: "sell" | "buy";
             } | null;
-            id?: string;
-            isAutoDetected?: boolean;
-            isVerified?: boolean;
-            memberCharacterName?: string | null;
-            memberId?: string;
-            note?: string | null;
-            quantity?: number;
+            id: string;
+            isAutoDetected: boolean;
+            isVerified: boolean;
+            memberCharacterName: string | null;
+            memberId: string;
+            note: string | null;
+            quantity: number;
             /** @default false */
             reopenable: boolean;
             /** @default false */
             reviewableByViewer: boolean;
-            reviewedAt?: string | null;
-            reviewedByCharacterName?: string | null;
-            status?: string;
+            reviewedAt: string | null;
+            reviewedByCharacterName: string | null;
+            /** @enum {string} */
+            status: "pending" | "approved" | "rejected";
             /** @default false */
             switchableToJitaPrice: boolean;
-            type?: string;
+            /** @enum {string} */
+            type: "material" | "job_install" | "bpc" | "line_rental" | "courier";
             /** @default false */
             valuedAtJitaPrice: boolean;
-            valueSource?: string | null;
-            walletBackedQuantity?: number | null;
+            /** @enum {string|null} */
+            valueSource: "wallet_purchase" | "jita_price" | "launch_price" | "donation" | null;
+            walletBackedQuantity: number | null;
         };
         /** @description Contributions to a group industry project */
         "IndustryProjectContribution.ReviewContributionInput.jsonMergePatch": {
@@ -11305,69 +11327,107 @@ export type components = {
         };
         /** @description Sales recorded for a group industry project */
         IndustryProjectSale: {
-            /** @default market */
-            channel: string;
-            contractFees?: number | null;
-            contractId?: number | null;
-            createdAt?: string;
+            /** @enum {string} */
+            channel: "market" | "contract";
+            contractFees: number | null;
+            contractId: number | null;
+            createdAt: string;
             /** @default false */
             heldByViewer: boolean;
-            id?: string;
+            id: string;
             /** @default false */
             linkedToWalletTransaction: boolean;
-            quantity?: number;
-            recordedByCharacterName?: string | null;
-            sellerCharacterId?: number | null;
-            sellerCharacterName?: string | null;
-            soldAt?: string;
-            totalPrice?: number;
-            typeId?: number;
-            typeName?: string;
-            unitPrice?: number;
-            venue?: string | null;
+            quantity: number;
+            recordedByCharacterName: string | null;
+            sellerCharacterId: number | null;
+            sellerCharacterName: string | null;
+            soldAt: string;
+            totalPrice: number;
+            typeId: number;
+            typeName: string;
+            unitPrice: number;
+            venue: string | null;
         };
         /** @description Sales recorded for a group industry project */
         "IndustryProjectSale.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            /** @default market */
-            channel: string;
-            contractFees?: number | null;
-            contractId?: number | null;
-            createdAt?: string;
+            /** @enum {string} */
+            channel: "market" | "contract";
+            contractFees: number | null;
+            contractId: number | null;
+            createdAt: string;
             /** @default false */
             heldByViewer: boolean;
-            id?: string;
+            id: string;
             /** @default false */
             linkedToWalletTransaction: boolean;
-            quantity?: number;
-            recordedByCharacterName?: string | null;
-            sellerCharacterId?: number | null;
-            sellerCharacterName?: string | null;
-            soldAt?: string;
-            totalPrice?: number;
-            typeId?: number;
-            typeName?: string;
-            unitPrice?: number;
-            venue?: string | null;
+            quantity: number;
+            recordedByCharacterName: string | null;
+            sellerCharacterId: number | null;
+            sellerCharacterName: string | null;
+            soldAt: string;
+            totalPrice: number;
+            typeId: number;
+            typeName: string;
+            unitPrice: number;
+            venue: string | null;
         };
         /** @description Sales recorded for a group industry project */
         "IndustryProjectSale.RecordedSalesBatchResource": {
-            failures?: {
+            failures: {
                 message: string;
                 transactionId: string;
             }[];
             /** @default batch */
             id: string;
-            recorded?: components["schemas"]["IndustryProjectSale"][];
+            recorded: {
+                /** @enum {string} */
+                channel: "market" | "contract";
+                contractFees: number | null;
+                contractId: number | null;
+                createdAt: string;
+                heldByViewer: boolean;
+                id: string;
+                linkedToWalletTransaction: boolean;
+                quantity: number;
+                recordedByCharacterName: string | null;
+                sellerCharacterId: number | null;
+                sellerCharacterName: string | null;
+                soldAt: string;
+                totalPrice: number;
+                typeId: number;
+                typeName: string;
+                unitPrice: number;
+                venue: string | null;
+            }[];
         };
         /** @description Sales recorded for a group industry project */
         "IndustryProjectSale.RecordedSalesBatchResource.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            failures?: {
+            failures: {
                 message: string;
                 transactionId: string;
             }[];
             /** @default batch */
             id: string;
-            recorded?: components["schemas"]["IndustryProjectSale.jsonld"][];
+            recorded: {
+                /** @enum {string} */
+                channel: "market" | "contract";
+                contractFees: number | null;
+                contractId: number | null;
+                createdAt: string;
+                heldByViewer: boolean;
+                id: string;
+                linkedToWalletTransaction: boolean;
+                quantity: number;
+                recordedByCharacterName: string | null;
+                sellerCharacterId: number | null;
+                sellerCharacterName: string | null;
+                soldAt: string;
+                totalPrice: number;
+                typeId: number;
+                typeName: string;
+                unitPrice: number;
+                venue: string | null;
+            }[];
         };
         /** @description Sales recorded for a group industry project */
         "IndustryProjectSale.RecordSaleFromContractInput": {
@@ -11410,7 +11470,7 @@ export type components = {
         };
         /** @description Transfers between the members of a group industry project, payment reference and checks before closing */
         IndustryProjectSettlement: {
-            checks?: {
+            checks: {
                 marginPercent: number | null;
                 pendingContributionCount: number;
                 transfersReceived: number | null;
@@ -11421,11 +11481,11 @@ export type components = {
                     typeName: string;
                 }[];
             };
-            projectId?: string;
-            reference?: string;
+            projectId: string;
+            reference: string;
             /** @default 0 */
             roundingGap: number;
-            transfers?: {
+            transfers: {
                 amount: number;
                 canConfirm: boolean;
                 fromName: string | null;
@@ -11436,7 +11496,8 @@ export type components = {
                 toName: string | null;
                 toParticipantId: string;
             }[] | null;
-            transfersUnavailableReason?: string | null;
+            /** @enum {string|null} */
+            transfersUnavailableReason: "awaiting_sales" | "unsold_products" | "unclaimed_stock" | "unknown_fees" | "unknown_cost" | "unknown_seller" | null;
         };
         /** @description Transfers between the members of a group industry project, payment reference and checks before closing */
         "IndustryProjectSettlement.ConfirmTransferReceivedInput": {
@@ -11444,7 +11505,7 @@ export type components = {
         };
         /** @description Transfers between the members of a group industry project, payment reference and checks before closing */
         "IndustryProjectSettlement.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            checks?: {
+            checks: {
                 marginPercent: number | null;
                 pendingContributionCount: number;
                 transfersReceived: number | null;
@@ -11455,11 +11516,11 @@ export type components = {
                     typeName: string;
                 }[];
             };
-            projectId?: string;
-            reference?: string;
+            projectId: string;
+            reference: string;
             /** @default 0 */
             roundingGap: number;
-            transfers?: {
+            transfers: {
                 amount: number;
                 canConfirm: boolean;
                 fromName: string | null;
@@ -11470,20 +11531,21 @@ export type components = {
                 toName: string | null;
                 toParticipantId: string;
             }[] | null;
-            transfersUnavailableReason?: string | null;
+            /** @enum {string|null} */
+            transfersUnavailableReason: "awaiting_sales" | "unsold_products" | "unclaimed_stock" | "unknown_fees" | "unknown_cost" | "unknown_seller" | null;
         };
         IndustryProjectTemplate: {
             /** @default false */
             acceptsOutsideFavoriteSystem: boolean;
-            blacklistGroupIds?: number[];
-            blacklistTypeIds?: number[];
-            createdAt?: string;
+            blacklistGroupIds: number[];
+            blacklistTypeIds: number[];
+            createdAt: string;
             /** @default false */
             excludesInvention: boolean;
-            id?: string;
+            id: string;
             /** @default false */
             isOwn: boolean;
-            items?: {
+            items: {
                 meLevel: number;
                 runs: number;
                 teLevel: number;
@@ -11494,9 +11556,9 @@ export type components = {
             minimumOutsideSaving: number;
             /** @default  */
             name: string;
-            ownerName?: string | null;
-            sellStructureId?: number | null;
-            sellStructureName?: string | null;
+            ownerName: string | null;
+            sellStructureId: number | null;
+            sellStructureName: string | null;
             /** @default false */
             sharedWithCorporation: boolean;
             /** @default 0 */
@@ -11512,15 +11574,15 @@ export type components = {
         "IndustryProjectTemplate.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default false */
             acceptsOutsideFavoriteSystem: boolean;
-            blacklistGroupIds?: number[];
-            blacklistTypeIds?: number[];
-            createdAt?: string;
+            blacklistGroupIds: number[];
+            blacklistTypeIds: number[];
+            createdAt: string;
             /** @default false */
             excludesInvention: boolean;
-            id?: string;
+            id: string;
             /** @default false */
             isOwn: boolean;
-            items?: {
+            items: {
                 meLevel: number;
                 runs: number;
                 teLevel: number;
@@ -11531,9 +11593,9 @@ export type components = {
             minimumOutsideSaving: number;
             /** @default  */
             name: string;
-            ownerName?: string | null;
-            sellStructureId?: number | null;
-            sellStructureName?: string | null;
+            ownerName: string | null;
+            sellStructureId: number | null;
+            sellStructureName: string | null;
             /** @default false */
             sharedWithCorporation: boolean;
             /** @default 0 */
@@ -11545,14 +11607,15 @@ export type components = {
         };
         /** @description Allocation of all the unclaimed container stock of a group industry project */
         IndustryProjectUnclaimedStockAllocation: {
-            allocated?: {
+            allocated: {
                 bomItemId: string;
                 quantity: number;
                 typeName: string;
             }[];
-            mode?: string;
-            projectId?: string;
-            skipped?: {
+            /** @enum {string} */
+            mode: "assign" | "donate";
+            projectId: string;
+            skipped: {
                 bomItemId: string;
                 quantity: number;
                 typeName: string;
@@ -11567,14 +11630,15 @@ export type components = {
         };
         /** @description Allocation of all the unclaimed container stock of a group industry project */
         "IndustryProjectUnclaimedStockAllocation.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            allocated?: {
+            allocated: {
                 bomItemId: string;
                 quantity: number;
                 typeName: string;
             }[];
-            mode?: string;
-            projectId?: string;
-            skipped?: {
+            /** @enum {string} */
+            mode: "assign" | "donate";
+            projectId: string;
+            skipped: {
                 bomItemId: string;
                 quantity: number;
                 typeName: string;
@@ -13023,27 +13087,27 @@ export type components = {
         };
         /** @description Split of a material contribution between the units matched in the wallet of the contributor and the units still unmatched */
         MaterialValuePreview: {
-            id?: string;
-            matchedQuantity?: number;
-            matchedValue?: number | null;
-            matches?: {
+            id: string;
+            matchedQuantity: number;
+            matchedValue: number | null;
+            matches: {
                 date: string;
                 quantity: number;
                 unitPrice: number;
             }[];
-            unmatchedQuantity?: number;
+            unmatchedQuantity: number;
         };
         /** @description Split of a material contribution between the units matched in the wallet of the contributor and the units still unmatched */
         "MaterialValuePreview.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            id?: string;
-            matchedQuantity?: number;
-            matchedValue?: number | null;
-            matches?: {
+            id: string;
+            matchedQuantity: number;
+            matchedValue: number | null;
+            matches: {
                 date: string;
                 quantity: number;
                 unitPrice: number;
             }[];
-            unmatchedQuantity?: number;
+            unmatchedQuantity: number;
         };
         MercureCookieDto: {
             /** @default 0 */
@@ -17293,21 +17357,23 @@ export type components = {
         ProjectDistribution: {
             /** @default false */
             awaitingSales: boolean;
-            breakEvenPerUnit?: number | null;
-            breakEvenUnknownReason?: string | null;
-            brokerFee?: number | null;
-            committedCost?: number | null;
+            breakEvenPerUnit: number | null;
+            /** @enum {string|null} */
+            breakEvenUnknownReason: "no_final_product" | "several_final_products" | "jobs_not_delivered" | "cost_unknown" | "unclaimed_stock" | "no_cost" | "fees_unknown" | null;
+            brokerFee: number | null;
+            committedCost: number | null;
             /** @default 0 */
             contractFees: number | null;
             /** @default 0 */
             contractRevenue: number;
-            costPerUnit?: number | null;
-            costPerUnitUnknownReason?: string | null;
-            id?: string;
-            marginPercent?: number | null;
+            costPerUnit: number | null;
+            /** @enum {string|null} */
+            costPerUnitUnknownReason: "no_final_product" | "several_final_products" | "jobs_not_delivered" | "cost_unknown" | "unclaimed_stock" | "no_cost" | "fees_unknown" | null;
+            id: string;
+            marginPercent: number | null;
             /** @default 0 */
             marketRevenue: number;
-            members?: {
+            members: {
                 bpcCosts: number | null;
                 characterName: string | null;
                 courierCosts: number | null;
@@ -17320,27 +17386,27 @@ export type components = {
                 sharePercent: number | null;
                 totalCostsEngaged: number | null;
             }[];
-            netRevenue?: number | null;
-            projectedMarginPercent?: number | null;
-            salesTax?: number | null;
-            storedSurplusValue?: number | null;
+            netRevenue: number | null;
+            projectedMarginPercent: number | null;
+            salesTax: number | null;
+            storedSurplusValue: number | null;
             /** @default false */
             surplusStored: boolean;
-            totalProjectCost?: number | null;
-            totalRevenue?: number;
-            unclaimedStockLines?: {
+            totalProjectCost: number | null;
+            totalRevenue: number;
+            unclaimedStockLines: {
                 bomLineId: string;
                 quantity: number;
                 typeId: number;
                 typeName: string;
             }[];
-            unmatchedSales?: {
+            unmatchedSales: {
                 quantity: number;
                 revenue: number;
                 typeId: number;
                 typeName: string;
             }[];
-            unsoldProducts?: {
+            unsoldProducts: {
                 lastUnitPrice: number | null;
                 typeId: number;
                 typeName: string;
@@ -17351,21 +17417,23 @@ export type components = {
         "ProjectDistribution.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default false */
             awaitingSales: boolean;
-            breakEvenPerUnit?: number | null;
-            breakEvenUnknownReason?: string | null;
-            brokerFee?: number | null;
-            committedCost?: number | null;
+            breakEvenPerUnit: number | null;
+            /** @enum {string|null} */
+            breakEvenUnknownReason: "no_final_product" | "several_final_products" | "jobs_not_delivered" | "cost_unknown" | "unclaimed_stock" | "no_cost" | "fees_unknown" | null;
+            brokerFee: number | null;
+            committedCost: number | null;
             /** @default 0 */
             contractFees: number | null;
             /** @default 0 */
             contractRevenue: number;
-            costPerUnit?: number | null;
-            costPerUnitUnknownReason?: string | null;
-            id?: string;
-            marginPercent?: number | null;
+            costPerUnit: number | null;
+            /** @enum {string|null} */
+            costPerUnitUnknownReason: "no_final_product" | "several_final_products" | "jobs_not_delivered" | "cost_unknown" | "unclaimed_stock" | "no_cost" | "fees_unknown" | null;
+            id: string;
+            marginPercent: number | null;
             /** @default 0 */
             marketRevenue: number;
-            members?: {
+            members: {
                 bpcCosts: number | null;
                 characterName: string | null;
                 courierCosts: number | null;
@@ -17378,27 +17446,27 @@ export type components = {
                 sharePercent: number | null;
                 totalCostsEngaged: number | null;
             }[];
-            netRevenue?: number | null;
-            projectedMarginPercent?: number | null;
-            salesTax?: number | null;
-            storedSurplusValue?: number | null;
+            netRevenue: number | null;
+            projectedMarginPercent: number | null;
+            salesTax: number | null;
+            storedSurplusValue: number | null;
             /** @default false */
             surplusStored: boolean;
-            totalProjectCost?: number | null;
-            totalRevenue?: number;
-            unclaimedStockLines?: {
+            totalProjectCost: number | null;
+            totalRevenue: number;
+            unclaimedStockLines: {
                 bomLineId: string;
                 quantity: number;
                 typeId: number;
                 typeName: string;
             }[];
-            unmatchedSales?: {
+            unmatchedSales: {
                 quantity: number;
                 revenue: number;
                 typeId: number;
                 typeName: string;
             }[];
-            unsoldProducts?: {
+            unsoldProducts: {
                 lastUnitPrice: number | null;
                 typeId: number;
                 typeName: string;
@@ -18170,16 +18238,18 @@ export type components = {
         };
         /** @description Members of a group industry project */
         ProjectParticipant: {
-            characterId?: number | null;
-            characterName?: string | null;
+            characterId: number | null;
+            characterName: string | null;
             /** @default 0 */
             contributionCount: number;
-            corporationId?: number | null;
-            corporationName?: string | null;
-            id?: string;
-            joinedAt?: string;
-            role?: string;
-            status?: string;
+            corporationId: number | null;
+            corporationName: string | null;
+            id: string;
+            joinedAt: string;
+            /** @enum {string} */
+            role: "owner" | "admin" | "member";
+            /** @enum {string} */
+            status: "pending" | "accepted" | "removed";
             /** @default 0 */
             totalContributionValue: number | null;
         };
@@ -18187,16 +18257,18 @@ export type components = {
         "ProjectParticipant.EmptyInput": Record<string, never>;
         /** @description Members of a group industry project */
         "ProjectParticipant.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            characterId?: number | null;
-            characterName?: string | null;
+            characterId: number | null;
+            characterName: string | null;
             /** @default 0 */
             contributionCount: number;
-            corporationId?: number | null;
-            corporationName?: string | null;
-            id?: string;
-            joinedAt?: string;
-            role?: string;
-            status?: string;
+            corporationId: number | null;
+            corporationName: string | null;
+            id: string;
+            joinedAt: string;
+            /** @enum {string} */
+            role: "owner" | "admin" | "member";
+            /** @enum {string} */
+            status: "pending" | "accepted" | "removed";
             /** @default 0 */
             totalContributionValue: number | null;
         };
@@ -19046,45 +19118,55 @@ export type components = {
         };
         /** @description Wallet transactions that can be recorded as sales of a group industry project, with the state of the wallet readings */
         ProjectSaleSuggestionList: {
-            id?: string;
-            suggestions?: components["schemas"]["ProjectSaleSuggestionResource"][];
-            walletReadings?: components["schemas"]["WalletReadingResource"][];
+            id: string;
+            suggestions: {
+                date: string;
+                locationId: number;
+                possibleDuplicateSaleIds: string[];
+                quantity: number;
+                sellerCharacterId: number;
+                sellerCharacterName: string;
+                totalPrice: number;
+                transactionId: string;
+                typeId: number;
+                typeName: string;
+                unitPrice: number;
+            }[];
+            walletReadings: {
+                characterName: string;
+                nextReadAt: string | null;
+                readAt: string | null;
+                /** @enum {string} */
+                status: "no_token" | "missing_scope" | "never_read" | "read";
+            }[];
         };
         /** @description Wallet transactions that can be recorded as sales of a group industry project, with the state of the wallet readings */
         "ProjectSaleSuggestionList.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            id?: string;
-            suggestions?: components["schemas"]["ProjectSaleSuggestionResource.jsonld"][];
-            walletReadings?: components["schemas"]["WalletReadingResource.jsonld"][];
-        };
-        ProjectSaleSuggestionResource: {
-            date?: string;
-            locationId?: number;
-            possibleDuplicateSaleIds?: string[];
-            quantity?: number;
-            sellerCharacterId?: number;
-            sellerCharacterName?: string;
-            totalPrice?: number;
-            transactionId?: string;
-            typeId?: number;
-            typeName?: string;
-            unitPrice?: number;
-        };
-        "ProjectSaleSuggestionResource.jsonld": {
-            date?: string;
-            locationId?: number;
-            possibleDuplicateSaleIds?: string[];
-            quantity?: number;
-            sellerCharacterId?: number;
-            sellerCharacterName?: string;
-            totalPrice?: number;
-            transactionId?: string;
-            typeId?: number;
-            typeName?: string;
-            unitPrice?: number;
+            id: string;
+            suggestions: {
+                date: string;
+                locationId: number;
+                possibleDuplicateSaleIds: string[];
+                quantity: number;
+                sellerCharacterId: number;
+                sellerCharacterName: string;
+                totalPrice: number;
+                transactionId: string;
+                typeId: number;
+                typeName: string;
+                unitPrice: number;
+            }[];
+            walletReadings: {
+                characterName: string;
+                nextReadAt: string | null;
+                readAt: string | null;
+                /** @enum {string} */
+                status: "no_token" | "missing_scope" | "never_read" | "read";
+            }[];
         };
         /** @description Net revenue forecast of what an industry project still has to sell */
         ProjectSellForecast: {
-            products?: {
+            products: {
                 jita: {
                     coveragePercent: number | null;
                     daysToSell: number | null;
@@ -19107,12 +19189,12 @@ export type components = {
                 typeId: number;
                 typeName: string;
             }[];
-            projectId?: string;
-            sellStructure?: {
+            projectId: string;
+            sellStructure: {
                 id: number;
                 name: string;
             } | null;
-            totals?: {
+            totals: {
                 jitaNetRevenue: number | null;
                 jitaProfit: number | null;
                 jitaUnknownProductCount: number;
@@ -19125,7 +19207,7 @@ export type components = {
         };
         /** @description Net revenue forecast of what an industry project still has to sell */
         "ProjectSellForecast.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            products?: {
+            products: {
                 jita: {
                     coveragePercent: number | null;
                     daysToSell: number | null;
@@ -19148,12 +19230,12 @@ export type components = {
                 typeId: number;
                 typeName: string;
             }[];
-            projectId?: string;
-            sellStructure?: {
+            projectId: string;
+            sellStructure: {
                 id: number;
                 name: string;
             } | null;
-            totals?: {
+            totals: {
                 jitaNetRevenue: number | null;
                 jitaProfit: number | null;
                 jitaUnknownProductCount: number;
@@ -19678,12 +19760,13 @@ export type components = {
         };
         /** @description Surplus of a completed industry project: approved material contributions above the required quantity, valued at the contribution price, and the intermediate surplus of its job lines (whole runs), not valued */
         ProjectSurplus: {
-            id?: string;
-            lines?: {
+            id: string;
+            lines: {
                 contributedQuantity: number;
                 lineId: string;
                 requiredQuantity: number;
-                source: string;
+                /** @enum {string} */
+                source: "contribution" | "production";
                 surplusQuantity: number;
                 surplusValue: number | null;
                 typeId: number;
@@ -19692,20 +19775,21 @@ export type components = {
             }[];
             /** @default false */
             stored: boolean;
-            storedAt?: string | null;
-            storedBy?: string | null;
-            totalValue?: number | null;
+            storedAt: string | null;
+            storedBy: string | null;
+            totalValue: number | null;
         };
         /** @description Surplus of a completed industry project: approved material contributions above the required quantity, valued at the contribution price, and the intermediate surplus of its job lines (whole runs), not valued */
         "ProjectSurplus.EmptyInput": Record<string, never>;
         /** @description Surplus of a completed industry project: approved material contributions above the required quantity, valued at the contribution price, and the intermediate surplus of its job lines (whole runs), not valued */
         "ProjectSurplus.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            id?: string;
-            lines?: {
+            id: string;
+            lines: {
                 contributedQuantity: number;
                 lineId: string;
                 requiredQuantity: number;
-                source: string;
+                /** @enum {string} */
+                source: "contribution" | "production";
                 surplusQuantity: number;
                 surplusValue: number | null;
                 typeId: number;
@@ -19714,9 +19798,9 @@ export type components = {
             }[];
             /** @default false */
             stored: boolean;
-            storedAt?: string | null;
-            storedBy?: string | null;
-            totalValue?: number | null;
+            storedAt: string | null;
+            storedBy: string | null;
+            totalValue: number | null;
         };
         ProjectT2BlueprintCopyProposal: {
             id?: string;

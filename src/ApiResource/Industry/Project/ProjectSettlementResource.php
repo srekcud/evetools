@@ -52,22 +52,27 @@ use App\State\Provider\Industry\Project\ProjectSettlementProvider;
 )]
 class ProjectSettlementResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $projectId;
 
+    #[ApiProperty(required: true)]
     public string $reference;
 
     /**
      * @var list<array{fromParticipantId: string, fromName: string|null, toParticipantId: string, toName: string|null, amount: float, received: bool, journalVerified: bool, receivedAt: string|null, canConfirm: bool}>|null
      */
+    #[ApiProperty(required: true, schema: ['type' => ['array', 'null'], 'items' => ProjectLedgerSchema::TRANSFER])]
     public ?array $transfers = null;
 
+    #[ApiProperty(required: true, schema: ProjectLedgerSchema::TRANSFERS_UNAVAILABLE_REASON)]
     public ?string $transfersUnavailableReason = null;
 
+    #[ApiProperty(required: true)]
     public float $roundingGap = 0.0;
 
     /**
      * @var array{pendingContributionCount: int, unsoldProducts: list<array{typeId: int, typeName: string, quantity: int}>, marginPercent: float|null, transfersTotal: int|null, transfersReceived: int|null}
      */
+    #[ApiProperty(required: true, schema: ProjectLedgerSchema::CLOSING_CHECKS)]
     public array $checks;
 }

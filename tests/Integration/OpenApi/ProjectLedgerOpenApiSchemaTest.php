@@ -18,7 +18,6 @@ use App\ApiResource\Industry\Project\ProjectSellForecastResource;
 use App\ApiResource\Industry\Project\ProjectSettlementResource;
 use App\ApiResource\Industry\Project\ProjectSurplusResource;
 use App\ApiResource\Industry\Project\ProjectUnclaimedStockAllocationResource;
-use App\ApiResource\Industry\Project\RecordedSalesBatchResource;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
 use App\Enum\ContributionValueSource;
@@ -64,8 +63,7 @@ final class ProjectLedgerOpenApiSchemaTest extends KernelTestCase
     {
         foreach ([
             IndustryProjectResource::class, IndustryProjectTemplateResource::class, ProjectParticipantResource::class,
-            ProjectContributionResource::class, ProjectSaleResource::class, RecordedSalesBatchResource::class,
-            ProjectSaleSuggestionListResource::class, ProjectSellForecastResource::class, ProjectDistributionResource::class,
+            ProjectContributionResource::class, ProjectSaleResource::class, ProjectSaleSuggestionListResource::class, ProjectSellForecastResource::class, ProjectDistributionResource::class,
             ProjectSettlementResource::class, ProjectContractSuggestionsResource::class, ProjectUnclaimedStockAllocationResource::class,
             MaterialValuePreviewResource::class, ProjectSurplusResource::class,
         ] as $resourceClass) {

@@ -36,18 +36,21 @@ use App\State\Processor\Industry\Project\AllocateAllUnclaimedStockProcessor;
 )]
 class ProjectUnclaimedStockAllocationResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $projectId;
 
+    #[ApiProperty(required: true, schema: ['type' => 'string', 'enum' => ProjectLedgerSchema::UNCLAIMED_STOCK_MODES])]
     public string $mode;
 
     /**
      * @var list<array{bomItemId: string, typeName: string, quantity: int}>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectLedgerSchema::ALLOCATION_LINE])]
     public array $allocated = [];
 
     /**
      * @var list<array{bomItemId: string, typeName: string, quantity: int}>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectLedgerSchema::ALLOCATION_LINE])]
     public array $skipped = [];
 }

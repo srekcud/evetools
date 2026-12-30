@@ -84,27 +84,37 @@ use App\State\Provider\Industry\Project\ProjectParticipantItemProvider;
     ],
     security: "is_granted('ROLE_USER')",
     paginationEnabled: false,
+    normalizationContext: ['skip_null_values' => false],
 )]
 class ProjectParticipantResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public ?string $characterName = null;
 
+    #[ApiProperty(required: true)]
     public ?int $characterId = null;
 
+    #[ApiProperty(required: true)]
     public ?int $corporationId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $corporationName = null;
 
+    #[ApiProperty(required: true, schema: ['type' => 'string', 'enum' => ProjectSchema::ROLES])]
     public string $role;
 
+    #[ApiProperty(required: true, schema: ['type' => 'string', 'enum' => ProjectLedgerSchema::MEMBER_STATUSES])]
     public string $status;
 
+    #[ApiProperty(required: true)]
     public ?float $totalContributionValue = 0.0;
 
+    #[ApiProperty(required: true)]
     public int $contributionCount = 0;
 
+    #[ApiProperty(required: true)]
     public string $joinedAt;
 }

@@ -55013,6 +55013,43 @@
             "IndustryProject": {
                 "type": "object",
                 "description": "Group industry collaborative projects",
+                "required": [
+                    "id",
+                    "name",
+                    "status",
+                    "planStatus",
+                    "planError",
+                    "shortLinkCode",
+                    "containerNames",
+                    "private",
+                    "personalUse",
+                    "solo",
+                    "acceptsOutsideFavoriteSystem",
+                    "excludesInvention",
+                    "workStations",
+                    "producerCharacterIds",
+                    "minimumOutsideSaving",
+                    "notes",
+                    "sellStructureId",
+                    "sellStructureName",
+                    "ownerCharacterName",
+                    "ownerCorporationId",
+                    "membersCount",
+                    "contributionsCount",
+                    "items",
+                    "totalBomValue",
+                    "fulfillmentPercent",
+                    "approvedContributionValue",
+                    "pendingContributionCount",
+                    "brokerFeePercent",
+                    "salesTaxPercent",
+                    "lineRentalRatesOverride",
+                    "blacklistGroupIds",
+                    "blacklistTypeIds",
+                    "createdAt",
+                    "myRole",
+                    "myStatus"
+                ],
                 "properties": {
                     "id": {
                         "type": "string"
@@ -55024,10 +55061,22 @@
                         ]
                     },
                     "status": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "draft",
+                            "published",
+                            "in_progress",
+                            "selling",
+                            "completed"
+                        ]
                     },
                     "planStatus": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "ready",
+                            "computing",
+                            "failed"
+                        ]
                     },
                     "planError": {
                         "type": [
@@ -55068,22 +55117,21 @@
                         "type": "object",
                         "additionalProperties": {
                             "type": "object",
+                            "required": [
+                                "structureId",
+                                "recommendedStructureId"
+                            ],
                             "properties": {
+                                "structureId": {
+                                    "type": "string"
+                                },
                                 "recommendedStructureId": {
                                     "type": [
                                         "string",
                                         "null"
                                     ]
-                                },
-                                "structureId": {
-                                    "type": "string"
                                 }
-                            },
-                            "required": [
-                                "recommendedStructureId",
-                                "structureId"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     },
                     "producerCharacterIds": {
@@ -55137,31 +55185,30 @@
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "typeId",
+                                "typeName",
+                                "meLevel",
+                                "teLevel",
+                                "runs"
+                            ],
                             "properties": {
-                                "meLevel": {
-                                    "type": "integer"
-                                },
-                                "runs": {
-                                    "type": "integer"
-                                },
-                                "teLevel": {
-                                    "type": "integer"
-                                },
                                 "typeId": {
                                     "type": "integer"
                                 },
                                 "typeName": {
                                     "type": "string"
+                                },
+                                "meLevel": {
+                                    "type": "integer"
+                                },
+                                "teLevel": {
+                                    "type": "integer"
+                                },
+                                "runs": {
+                                    "type": "integer"
                                 }
-                            },
-                            "required": [
-                                "meLevel",
-                                "runs",
-                                "teLevel",
-                                "typeId",
-                                "typeName"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     },
                     "totalBomValue": {
@@ -55205,14 +55252,7 @@
                             "null"
                         ],
                         "additionalProperties": {
-                            "anyOf": [
-                                {
-                                    "type": "number"
-                                },
-                                {
-                                    "type": "integer"
-                                }
-                            ]
+                            "type": "number"
                         }
                     },
                     "blacklistGroupIds": {
@@ -55234,12 +55274,23 @@
                         "type": [
                             "string",
                             "null"
+                        ],
+                        "enum": [
+                            "owner",
+                            "admin",
+                            "member",
+                            null
                         ]
                     },
                     "myStatus": {
                         "type": [
                             "string",
                             "null"
+                        ],
+                        "enum": [
+                            "accepted",
+                            "pending",
+                            null
                         ]
                     }
                 }
@@ -55589,6 +55640,43 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "name",
+                            "status",
+                            "planStatus",
+                            "planError",
+                            "shortLinkCode",
+                            "containerNames",
+                            "private",
+                            "personalUse",
+                            "solo",
+                            "acceptsOutsideFavoriteSystem",
+                            "excludesInvention",
+                            "workStations",
+                            "producerCharacterIds",
+                            "minimumOutsideSaving",
+                            "notes",
+                            "sellStructureId",
+                            "sellStructureName",
+                            "ownerCharacterName",
+                            "ownerCorporationId",
+                            "membersCount",
+                            "contributionsCount",
+                            "items",
+                            "totalBomValue",
+                            "fulfillmentPercent",
+                            "approvedContributionValue",
+                            "pendingContributionCount",
+                            "brokerFeePercent",
+                            "salesTaxPercent",
+                            "lineRentalRatesOverride",
+                            "blacklistGroupIds",
+                            "blacklistTypeIds",
+                            "createdAt",
+                            "myRole",
+                            "myStatus"
+                        ],
                         "properties": {
                             "id": {
                                 "type": "string"
@@ -55600,10 +55688,22 @@
                                 ]
                             },
                             "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "draft",
+                                    "published",
+                                    "in_progress",
+                                    "selling",
+                                    "completed"
+                                ]
                             },
                             "planStatus": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "ready",
+                                    "computing",
+                                    "failed"
+                                ]
                             },
                             "planError": {
                                 "type": [
@@ -55644,22 +55744,21 @@
                                 "type": "object",
                                 "additionalProperties": {
                                     "type": "object",
+                                    "required": [
+                                        "structureId",
+                                        "recommendedStructureId"
+                                    ],
                                     "properties": {
+                                        "structureId": {
+                                            "type": "string"
+                                        },
                                         "recommendedStructureId": {
                                             "type": [
                                                 "string",
                                                 "null"
                                             ]
-                                        },
-                                        "structureId": {
-                                            "type": "string"
                                         }
-                                    },
-                                    "required": [
-                                        "recommendedStructureId",
-                                        "structureId"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             },
                             "producerCharacterIds": {
@@ -55713,31 +55812,30 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "typeId",
+                                        "typeName",
+                                        "meLevel",
+                                        "teLevel",
+                                        "runs"
+                                    ],
                                     "properties": {
-                                        "meLevel": {
-                                            "type": "integer"
-                                        },
-                                        "runs": {
-                                            "type": "integer"
-                                        },
-                                        "teLevel": {
-                                            "type": "integer"
-                                        },
                                         "typeId": {
                                             "type": "integer"
                                         },
                                         "typeName": {
                                             "type": "string"
+                                        },
+                                        "meLevel": {
+                                            "type": "integer"
+                                        },
+                                        "teLevel": {
+                                            "type": "integer"
+                                        },
+                                        "runs": {
+                                            "type": "integer"
                                         }
-                                    },
-                                    "required": [
-                                        "meLevel",
-                                        "runs",
-                                        "teLevel",
-                                        "typeId",
-                                        "typeName"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             },
                             "totalBomValue": {
@@ -55781,14 +55879,7 @@
                                     "null"
                                 ],
                                 "additionalProperties": {
-                                    "anyOf": [
-                                        {
-                                            "type": "number"
-                                        },
-                                        {
-                                            "type": "integer"
-                                        }
-                                    ]
+                                    "type": "number"
                                 }
                             },
                             "blacklistGroupIds": {
@@ -55810,12 +55901,23 @@
                                 "type": [
                                     "string",
                                     "null"
+                                ],
+                                "enum": [
+                                    "owner",
+                                    "admin",
+                                    "member",
+                                    null
                                 ]
                             },
                             "myStatus": {
                                 "type": [
                                     "string",
                                     "null"
+                                ],
+                                "enum": [
+                                    "accepted",
+                                    "pending",
+                                    null
                                 ]
                             }
                         }
@@ -55826,6 +55928,11 @@
             "IndustryProjectContractSuggestions": {
                 "type": "object",
                 "description": "Finished contracts of the viewer characters that sold one item of a group industry project",
+                "required": [
+                    "projectId",
+                    "candidates",
+                    "unreadableCharacters"
+                ],
                 "properties": {
                     "projectId": {
                         "type": "string"
@@ -55834,30 +55941,21 @@
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "contractId",
+                                "typeId",
+                                "typeName",
+                                "quantity",
+                                "price",
+                                "unitPrice",
+                                "completedAt",
+                                "sellerCharacterId",
+                                "sellerCharacterName",
+                                "contractFees"
+                            ],
                             "properties": {
-                                "completedAt": {
-                                    "type": "string"
-                                },
-                                "contractFees": {
-                                    "type": [
-                                        "number",
-                                        "null"
-                                    ]
-                                },
                                 "contractId": {
                                     "type": "integer"
-                                },
-                                "price": {
-                                    "type": "number"
-                                },
-                                "quantity": {
-                                    "type": "integer"
-                                },
-                                "sellerCharacterId": {
-                                    "type": "integer"
-                                },
-                                "sellerCharacterName": {
-                                    "type": "string"
                                 },
                                 "typeId": {
                                     "type": "integer"
@@ -55865,42 +55963,53 @@
                                 "typeName": {
                                     "type": "string"
                                 },
+                                "quantity": {
+                                    "type": "integer"
+                                },
+                                "price": {
+                                    "type": "number"
+                                },
                                 "unitPrice": {
                                     "type": "number"
+                                },
+                                "completedAt": {
+                                    "type": "string"
+                                },
+                                "sellerCharacterId": {
+                                    "type": "integer"
+                                },
+                                "sellerCharacterName": {
+                                    "type": "string"
+                                },
+                                "contractFees": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
                                 }
-                            },
-                            "required": [
-                                "completedAt",
-                                "contractFees",
-                                "contractId",
-                                "price",
-                                "quantity",
-                                "sellerCharacterId",
-                                "sellerCharacterName",
-                                "typeId",
-                                "typeName",
-                                "unitPrice"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     },
                     "unreadableCharacters": {
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "characterId",
+                                "reason"
+                            ],
                             "properties": {
                                 "characterId": {
                                     "type": "integer"
                                 },
                                 "reason": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "enum": [
+                                        "no_token",
+                                        "esi_error"
+                                    ]
                                 }
-                            },
-                            "required": [
-                                "characterId",
-                                "reason"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     }
                 }
@@ -55912,6 +56021,11 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "projectId",
+                            "candidates",
+                            "unreadableCharacters"
+                        ],
                         "properties": {
                             "projectId": {
                                 "type": "string"
@@ -55920,30 +56034,21 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "contractId",
+                                        "typeId",
+                                        "typeName",
+                                        "quantity",
+                                        "price",
+                                        "unitPrice",
+                                        "completedAt",
+                                        "sellerCharacterId",
+                                        "sellerCharacterName",
+                                        "contractFees"
+                                    ],
                                     "properties": {
-                                        "completedAt": {
-                                            "type": "string"
-                                        },
-                                        "contractFees": {
-                                            "type": [
-                                                "number",
-                                                "null"
-                                            ]
-                                        },
                                         "contractId": {
                                             "type": "integer"
-                                        },
-                                        "price": {
-                                            "type": "number"
-                                        },
-                                        "quantity": {
-                                            "type": "integer"
-                                        },
-                                        "sellerCharacterId": {
-                                            "type": "integer"
-                                        },
-                                        "sellerCharacterName": {
-                                            "type": "string"
                                         },
                                         "typeId": {
                                             "type": "integer"
@@ -55951,42 +56056,53 @@
                                         "typeName": {
                                             "type": "string"
                                         },
+                                        "quantity": {
+                                            "type": "integer"
+                                        },
+                                        "price": {
+                                            "type": "number"
+                                        },
                                         "unitPrice": {
                                             "type": "number"
+                                        },
+                                        "completedAt": {
+                                            "type": "string"
+                                        },
+                                        "sellerCharacterId": {
+                                            "type": "integer"
+                                        },
+                                        "sellerCharacterName": {
+                                            "type": "string"
+                                        },
+                                        "contractFees": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
                                         }
-                                    },
-                                    "required": [
-                                        "completedAt",
-                                        "contractFees",
-                                        "contractId",
-                                        "price",
-                                        "quantity",
-                                        "sellerCharacterId",
-                                        "sellerCharacterName",
-                                        "typeId",
-                                        "typeName",
-                                        "unitPrice"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             },
                             "unreadableCharacters": {
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "characterId",
+                                        "reason"
+                                    ],
                                     "properties": {
                                         "characterId": {
                                             "type": "integer"
                                         },
                                         "reason": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "enum": [
+                                                "no_token",
+                                                "esi_error"
+                                            ]
                                         }
-                                    },
-                                    "required": [
-                                        "characterId",
-                                        "reason"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             }
                         }
@@ -55997,6 +56113,33 @@
             "IndustryProjectContribution": {
                 "type": "object",
                 "description": "Contributions to a group industry project",
+                "required": [
+                    "id",
+                    "memberCharacterName",
+                    "memberId",
+                    "bomItemId",
+                    "bomItemTypeName",
+                    "type",
+                    "quantity",
+                    "walletBackedQuantity",
+                    "estimatedValue",
+                    "estimatedValueSource",
+                    "status",
+                    "isAutoDetected",
+                    "duplicatesDerived",
+                    "isVerified",
+                    "valuedAtJitaPrice",
+                    "valueSource",
+                    "awaitingQuantity",
+                    "switchableToJitaPrice",
+                    "reopenable",
+                    "editableByViewer",
+                    "reviewableByViewer",
+                    "reviewedByCharacterName",
+                    "reviewedAt",
+                    "note",
+                    "createdAt"
+                ],
                 "properties": {
                     "id": {
                         "type": "string"
@@ -56023,7 +56166,14 @@
                         ]
                     },
                     "type": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "material",
+                            "job_install",
+                            "bpc",
+                            "line_rental",
+                            "courier"
+                        ]
                     },
                     "quantity": {
                         "type": "integer"
@@ -56045,36 +56195,55 @@
                             "object",
                             "null"
                         ],
+                        "required": [
+                            "market",
+                            "side",
+                            "method",
+                            "coveragePercent"
+                        ],
                         "properties": {
+                            "market": {
+                                "type": "string",
+                                "enum": [
+                                    "jita",
+                                    "structure",
+                                    "contracts"
+                                ]
+                            },
+                            "side": {
+                                "type": "string",
+                                "enum": [
+                                    "sell",
+                                    "buy"
+                                ]
+                            },
+                            "method": {
+                                "type": "string",
+                                "enum": [
+                                    "weighted",
+                                    "lowest",
+                                    "median",
+                                    "percentile"
+                                ]
+                            },
                             "coveragePercent": {
                                 "type": [
                                     "number",
                                     "null"
                                 ]
                             },
-                            "market": {
-                                "type": "string"
-                            },
-                            "method": {
-                                "type": "string"
-                            },
                             "percentile": {
                                 "type": "number"
-                            },
-                            "side": {
-                                "type": "string"
                             }
-                        },
-                        "required": [
-                            "coveragePercent",
-                            "market",
-                            "method",
-                            "side"
-                        ],
-                        "additionalProperties": false
+                        }
                     },
                     "status": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "approved",
+                            "rejected"
+                        ]
                     },
                     "isAutoDetected": {
                         "type": "boolean"
@@ -56094,6 +56263,13 @@
                         "type": [
                             "string",
                             "null"
+                        ],
+                        "enum": [
+                            "wallet_purchase",
+                            "jita_price",
+                            "launch_price",
+                            "donation",
+                            null
                         ]
                     },
                     "awaitingQuantity": {
@@ -56303,6 +56479,33 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "memberCharacterName",
+                            "memberId",
+                            "bomItemId",
+                            "bomItemTypeName",
+                            "type",
+                            "quantity",
+                            "walletBackedQuantity",
+                            "estimatedValue",
+                            "estimatedValueSource",
+                            "status",
+                            "isAutoDetected",
+                            "duplicatesDerived",
+                            "isVerified",
+                            "valuedAtJitaPrice",
+                            "valueSource",
+                            "awaitingQuantity",
+                            "switchableToJitaPrice",
+                            "reopenable",
+                            "editableByViewer",
+                            "reviewableByViewer",
+                            "reviewedByCharacterName",
+                            "reviewedAt",
+                            "note",
+                            "createdAt"
+                        ],
                         "properties": {
                             "id": {
                                 "type": "string"
@@ -56329,7 +56532,14 @@
                                 ]
                             },
                             "type": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "material",
+                                    "job_install",
+                                    "bpc",
+                                    "line_rental",
+                                    "courier"
+                                ]
                             },
                             "quantity": {
                                 "type": "integer"
@@ -56351,36 +56561,55 @@
                                     "object",
                                     "null"
                                 ],
+                                "required": [
+                                    "market",
+                                    "side",
+                                    "method",
+                                    "coveragePercent"
+                                ],
                                 "properties": {
+                                    "market": {
+                                        "type": "string",
+                                        "enum": [
+                                            "jita",
+                                            "structure",
+                                            "contracts"
+                                        ]
+                                    },
+                                    "side": {
+                                        "type": "string",
+                                        "enum": [
+                                            "sell",
+                                            "buy"
+                                        ]
+                                    },
+                                    "method": {
+                                        "type": "string",
+                                        "enum": [
+                                            "weighted",
+                                            "lowest",
+                                            "median",
+                                            "percentile"
+                                        ]
+                                    },
                                     "coveragePercent": {
                                         "type": [
                                             "number",
                                             "null"
                                         ]
                                     },
-                                    "market": {
-                                        "type": "string"
-                                    },
-                                    "method": {
-                                        "type": "string"
-                                    },
                                     "percentile": {
                                         "type": "number"
-                                    },
-                                    "side": {
-                                        "type": "string"
                                     }
-                                },
-                                "required": [
-                                    "coveragePercent",
-                                    "market",
-                                    "method",
-                                    "side"
-                                ],
-                                "additionalProperties": false
+                                }
                             },
                             "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "pending",
+                                    "approved",
+                                    "rejected"
+                                ]
                             },
                             "isAutoDetected": {
                                 "type": "boolean"
@@ -56400,6 +56629,13 @@
                                 "type": [
                                     "string",
                                     "null"
+                                ],
+                                "enum": [
+                                    "wallet_purchase",
+                                    "jita_price",
+                                    "launch_price",
+                                    "donation",
+                                    null
                                 ]
                             },
                             "awaitingQuantity": {
@@ -56660,6 +56896,25 @@
             "IndustryProjectSale": {
                 "type": "object",
                 "description": "Sales recorded for a group industry project",
+                "required": [
+                    "id",
+                    "typeId",
+                    "typeName",
+                    "quantity",
+                    "unitPrice",
+                    "totalPrice",
+                    "venue",
+                    "channel",
+                    "contractId",
+                    "contractFees",
+                    "soldAt",
+                    "recordedByCharacterName",
+                    "sellerCharacterId",
+                    "sellerCharacterName",
+                    "linkedToWalletTransaction",
+                    "heldByViewer",
+                    "createdAt"
+                ],
                 "properties": {
                     "id": {
                         "type": "string"
@@ -56686,8 +56941,11 @@
                         ]
                     },
                     "channel": {
-                        "default": "market",
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "market",
+                            "contract"
+                        ]
                     },
                     "contractId": {
                         "type": [
@@ -56864,6 +57122,11 @@
             "IndustryProjectSale.RecordedSalesBatchResource": {
                 "type": "object",
                 "description": "Sales recorded for a group industry project",
+                "required": [
+                    "id",
+                    "recorded",
+                    "failures"
+                ],
                 "properties": {
                     "id": {
                         "default": "batch",
@@ -56872,26 +57135,119 @@
                     "recorded": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/IndustryProjectSale"
+                            "type": "object",
+                            "required": [
+                                "id",
+                                "typeId",
+                                "typeName",
+                                "quantity",
+                                "unitPrice",
+                                "totalPrice",
+                                "venue",
+                                "channel",
+                                "contractId",
+                                "contractFees",
+                                "soldAt",
+                                "recordedByCharacterName",
+                                "sellerCharacterId",
+                                "sellerCharacterName",
+                                "linkedToWalletTransaction",
+                                "heldByViewer",
+                                "createdAt"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "typeId": {
+                                    "type": "integer"
+                                },
+                                "typeName": {
+                                    "type": "string"
+                                },
+                                "quantity": {
+                                    "type": "integer"
+                                },
+                                "unitPrice": {
+                                    "type": "number"
+                                },
+                                "totalPrice": {
+                                    "type": "number"
+                                },
+                                "venue": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "channel": {
+                                    "type": "string",
+                                    "enum": [
+                                        "market",
+                                        "contract"
+                                    ]
+                                },
+                                "contractId": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "contractFees": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "soldAt": {
+                                    "type": "string"
+                                },
+                                "recordedByCharacterName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "sellerCharacterId": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "sellerCharacterName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "linkedToWalletTransaction": {
+                                    "type": "boolean"
+                                },
+                                "heldByViewer": {
+                                    "type": "boolean"
+                                },
+                                "createdAt": {
+                                    "type": "string"
+                                }
+                            }
                         }
                     },
                     "failures": {
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "transactionId",
+                                "message"
+                            ],
                             "properties": {
-                                "message": {
-                                    "type": "string"
-                                },
                                 "transactionId": {
                                     "type": "string"
+                                },
+                                "message": {
+                                    "type": "string"
                                 }
-                            },
-                            "required": [
-                                "message",
-                                "transactionId"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     }
                 }
@@ -56903,6 +57259,11 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "recorded",
+                            "failures"
+                        ],
                         "properties": {
                             "id": {
                                 "default": "batch",
@@ -56911,26 +57272,119 @@
                             "recorded": {
                                 "type": "array",
                                 "items": {
-                                    "$ref": "#/components/schemas/IndustryProjectSale.jsonld"
+                                    "type": "object",
+                                    "required": [
+                                        "id",
+                                        "typeId",
+                                        "typeName",
+                                        "quantity",
+                                        "unitPrice",
+                                        "totalPrice",
+                                        "venue",
+                                        "channel",
+                                        "contractId",
+                                        "contractFees",
+                                        "soldAt",
+                                        "recordedByCharacterName",
+                                        "sellerCharacterId",
+                                        "sellerCharacterName",
+                                        "linkedToWalletTransaction",
+                                        "heldByViewer",
+                                        "createdAt"
+                                    ],
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "typeId": {
+                                            "type": "integer"
+                                        },
+                                        "typeName": {
+                                            "type": "string"
+                                        },
+                                        "quantity": {
+                                            "type": "integer"
+                                        },
+                                        "unitPrice": {
+                                            "type": "number"
+                                        },
+                                        "totalPrice": {
+                                            "type": "number"
+                                        },
+                                        "venue": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "channel": {
+                                            "type": "string",
+                                            "enum": [
+                                                "market",
+                                                "contract"
+                                            ]
+                                        },
+                                        "contractId": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "contractFees": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "soldAt": {
+                                            "type": "string"
+                                        },
+                                        "recordedByCharacterName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "sellerCharacterId": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "sellerCharacterName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "linkedToWalletTransaction": {
+                                            "type": "boolean"
+                                        },
+                                        "heldByViewer": {
+                                            "type": "boolean"
+                                        },
+                                        "createdAt": {
+                                            "type": "string"
+                                        }
+                                    }
                                 }
                             },
                             "failures": {
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "transactionId",
+                                        "message"
+                                    ],
                                     "properties": {
-                                        "message": {
-                                            "type": "string"
-                                        },
                                         "transactionId": {
                                             "type": "string"
+                                        },
+                                        "message": {
+                                            "type": "string"
                                         }
-                                    },
-                                    "required": [
-                                        "message",
-                                        "transactionId"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             }
                         }
@@ -57015,6 +57469,25 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "typeId",
+                            "typeName",
+                            "quantity",
+                            "unitPrice",
+                            "totalPrice",
+                            "venue",
+                            "channel",
+                            "contractId",
+                            "contractFees",
+                            "soldAt",
+                            "recordedByCharacterName",
+                            "sellerCharacterId",
+                            "sellerCharacterName",
+                            "linkedToWalletTransaction",
+                            "heldByViewer",
+                            "createdAt"
+                        ],
                         "properties": {
                             "id": {
                                 "type": "string"
@@ -57041,8 +57514,11 @@
                                 ]
                             },
                             "channel": {
-                                "default": "market",
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "market",
+                                    "contract"
+                                ]
                             },
                             "contractId": {
                                 "type": [
@@ -57096,6 +57572,14 @@
             "IndustryProjectSettlement": {
                 "type": "object",
                 "description": "Transfers between the members of a group industry project, payment reference and checks before closing",
+                "required": [
+                    "projectId",
+                    "reference",
+                    "transfers",
+                    "transfersUnavailableReason",
+                    "roundingGap",
+                    "checks"
+                ],
                 "properties": {
                     "projectId": {
                         "type": "string"
@@ -57110,12 +57594,20 @@
                         ],
                         "items": {
                             "type": "object",
+                            "required": [
+                                "fromParticipantId",
+                                "fromName",
+                                "toParticipantId",
+                                "toName",
+                                "amount",
+                                "received",
+                                "journalVerified",
+                                "receivedAt",
+                                "canConfirm"
+                            ],
                             "properties": {
-                                "amount": {
-                                    "type": "number"
-                                },
-                                "canConfirm": {
-                                    "type": "boolean"
+                                "fromParticipantId": {
+                                    "type": "string"
                                 },
                                 "fromName": {
                                     "type": [
@@ -57123,13 +57615,22 @@
                                         "null"
                                     ]
                                 },
-                                "fromParticipantId": {
+                                "toParticipantId": {
                                     "type": "string"
                                 },
-                                "journalVerified": {
-                                    "type": "boolean"
+                                "toName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "amount": {
+                                    "type": "number"
                                 },
                                 "received": {
+                                    "type": "boolean"
+                                },
+                                "journalVerified": {
                                     "type": "boolean"
                                 },
                                 "receivedAt": {
@@ -57138,34 +57639,25 @@
                                         "null"
                                     ]
                                 },
-                                "toName": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
-                                },
-                                "toParticipantId": {
-                                    "type": "string"
+                                "canConfirm": {
+                                    "type": "boolean"
                                 }
-                            },
-                            "required": [
-                                "amount",
-                                "canConfirm",
-                                "fromName",
-                                "fromParticipantId",
-                                "journalVerified",
-                                "received",
-                                "receivedAt",
-                                "toName",
-                                "toParticipantId"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     },
                     "transfersUnavailableReason": {
                         "type": [
                             "string",
                             "null"
+                        ],
+                        "enum": [
+                            "awaiting_sales",
+                            "unsold_products",
+                            "unclaimed_stock",
+                            "unknown_fees",
+                            "unknown_cost",
+                            "unknown_seller",
+                            null
                         ]
                     },
                     "roundingGap": {
@@ -57174,19 +57666,42 @@
                     },
                     "checks": {
                         "type": "object",
+                        "required": [
+                            "pendingContributionCount",
+                            "unsoldProducts",
+                            "marginPercent",
+                            "transfersTotal",
+                            "transfersReceived"
+                        ],
                         "properties": {
-                            "marginPercent": {
-                                "type": [
-                                    "number",
-                                    "null"
-                                ]
-                            },
                             "pendingContributionCount": {
                                 "type": "integer"
                             },
-                            "transfersReceived": {
+                            "unsoldProducts": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "typeId",
+                                        "typeName",
+                                        "quantity"
+                                    ],
+                                    "properties": {
+                                        "typeId": {
+                                            "type": "integer"
+                                        },
+                                        "typeName": {
+                                            "type": "string"
+                                        },
+                                        "quantity": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                }
+                            },
+                            "marginPercent": {
                                 "type": [
-                                    "integer",
+                                    "number",
                                     "null"
                                 ]
                             },
@@ -57196,38 +57711,13 @@
                                     "null"
                                 ]
                             },
-                            "unsoldProducts": {
-                                "type": "array",
-                                "items": {
-                                    "type": "object",
-                                    "properties": {
-                                        "quantity": {
-                                            "type": "integer"
-                                        },
-                                        "typeId": {
-                                            "type": "integer"
-                                        },
-                                        "typeName": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "quantity",
-                                        "typeId",
-                                        "typeName"
-                                    ],
-                                    "additionalProperties": false
-                                }
+                            "transfersReceived": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
                             }
-                        },
-                        "required": [
-                            "marginPercent",
-                            "pendingContributionCount",
-                            "transfersReceived",
-                            "transfersTotal",
-                            "unsoldProducts"
-                        ],
-                        "additionalProperties": false
+                        }
                     }
                 }
             },
@@ -57253,6 +57743,14 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "projectId",
+                            "reference",
+                            "transfers",
+                            "transfersUnavailableReason",
+                            "roundingGap",
+                            "checks"
+                        ],
                         "properties": {
                             "projectId": {
                                 "type": "string"
@@ -57267,12 +57765,20 @@
                                 ],
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "fromParticipantId",
+                                        "fromName",
+                                        "toParticipantId",
+                                        "toName",
+                                        "amount",
+                                        "received",
+                                        "journalVerified",
+                                        "receivedAt",
+                                        "canConfirm"
+                                    ],
                                     "properties": {
-                                        "amount": {
-                                            "type": "number"
-                                        },
-                                        "canConfirm": {
-                                            "type": "boolean"
+                                        "fromParticipantId": {
+                                            "type": "string"
                                         },
                                         "fromName": {
                                             "type": [
@@ -57280,13 +57786,22 @@
                                                 "null"
                                             ]
                                         },
-                                        "fromParticipantId": {
+                                        "toParticipantId": {
                                             "type": "string"
                                         },
-                                        "journalVerified": {
-                                            "type": "boolean"
+                                        "toName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "amount": {
+                                            "type": "number"
                                         },
                                         "received": {
+                                            "type": "boolean"
+                                        },
+                                        "journalVerified": {
                                             "type": "boolean"
                                         },
                                         "receivedAt": {
@@ -57295,34 +57810,25 @@
                                                 "null"
                                             ]
                                         },
-                                        "toName": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "toParticipantId": {
-                                            "type": "string"
+                                        "canConfirm": {
+                                            "type": "boolean"
                                         }
-                                    },
-                                    "required": [
-                                        "amount",
-                                        "canConfirm",
-                                        "fromName",
-                                        "fromParticipantId",
-                                        "journalVerified",
-                                        "received",
-                                        "receivedAt",
-                                        "toName",
-                                        "toParticipantId"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             },
                             "transfersUnavailableReason": {
                                 "type": [
                                     "string",
                                     "null"
+                                ],
+                                "enum": [
+                                    "awaiting_sales",
+                                    "unsold_products",
+                                    "unclaimed_stock",
+                                    "unknown_fees",
+                                    "unknown_cost",
+                                    "unknown_seller",
+                                    null
                                 ]
                             },
                             "roundingGap": {
@@ -57331,19 +57837,42 @@
                             },
                             "checks": {
                                 "type": "object",
+                                "required": [
+                                    "pendingContributionCount",
+                                    "unsoldProducts",
+                                    "marginPercent",
+                                    "transfersTotal",
+                                    "transfersReceived"
+                                ],
                                 "properties": {
-                                    "marginPercent": {
-                                        "type": [
-                                            "number",
-                                            "null"
-                                        ]
-                                    },
                                     "pendingContributionCount": {
                                         "type": "integer"
                                     },
-                                    "transfersReceived": {
+                                    "unsoldProducts": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "typeId",
+                                                "typeName",
+                                                "quantity"
+                                            ],
+                                            "properties": {
+                                                "typeId": {
+                                                    "type": "integer"
+                                                },
+                                                "typeName": {
+                                                    "type": "string"
+                                                },
+                                                "quantity": {
+                                                    "type": "integer"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "marginPercent": {
                                         "type": [
-                                            "integer",
+                                            "number",
                                             "null"
                                         ]
                                     },
@@ -57353,38 +57882,13 @@
                                             "null"
                                         ]
                                     },
-                                    "unsoldProducts": {
-                                        "type": "array",
-                                        "items": {
-                                            "type": "object",
-                                            "properties": {
-                                                "quantity": {
-                                                    "type": "integer"
-                                                },
-                                                "typeId": {
-                                                    "type": "integer"
-                                                },
-                                                "typeName": {
-                                                    "type": "string"
-                                                }
-                                            },
-                                            "required": [
-                                                "quantity",
-                                                "typeId",
-                                                "typeName"
-                                            ],
-                                            "additionalProperties": false
-                                        }
+                                    "transfersReceived": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
                                     }
-                                },
-                                "required": [
-                                    "marginPercent",
-                                    "pendingContributionCount",
-                                    "transfersReceived",
-                                    "transfersTotal",
-                                    "unsoldProducts"
-                                ],
-                                "additionalProperties": false
+                                }
                             }
                         }
                     }
@@ -57393,6 +57897,23 @@
             },
             "IndustryProjectTemplate": {
                 "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "items",
+                    "blacklistGroupIds",
+                    "blacklistTypeIds",
+                    "acceptsOutsideFavoriteSystem",
+                    "excludesInvention",
+                    "minimumOutsideSaving",
+                    "sellStructureId",
+                    "sellStructureName",
+                    "sharedWithCorporation",
+                    "ownerName",
+                    "isOwn",
+                    "usageCount",
+                    "createdAt"
+                ],
                 "properties": {
                     "id": {
                         "type": "string"
@@ -57405,31 +57926,30 @@
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "typeId",
+                                "typeName",
+                                "meLevel",
+                                "teLevel",
+                                "runs"
+                            ],
                             "properties": {
-                                "meLevel": {
-                                    "type": "integer"
-                                },
-                                "runs": {
-                                    "type": "integer"
-                                },
-                                "teLevel": {
-                                    "type": "integer"
-                                },
                                 "typeId": {
                                     "type": "integer"
                                 },
                                 "typeName": {
                                     "type": "string"
+                                },
+                                "meLevel": {
+                                    "type": "integer"
+                                },
+                                "teLevel": {
+                                    "type": "integer"
+                                },
+                                "runs": {
+                                    "type": "integer"
                                 }
-                            },
-                            "required": [
-                                "meLevel",
-                                "runs",
-                                "teLevel",
-                                "typeId",
-                                "typeName"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     },
                     "blacklistGroupIds": {
@@ -57547,6 +58067,23 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "name",
+                            "items",
+                            "blacklistGroupIds",
+                            "blacklistTypeIds",
+                            "acceptsOutsideFavoriteSystem",
+                            "excludesInvention",
+                            "minimumOutsideSaving",
+                            "sellStructureId",
+                            "sellStructureName",
+                            "sharedWithCorporation",
+                            "ownerName",
+                            "isOwn",
+                            "usageCount",
+                            "createdAt"
+                        ],
                         "properties": {
                             "id": {
                                 "type": "string"
@@ -57559,31 +58096,30 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "typeId",
+                                        "typeName",
+                                        "meLevel",
+                                        "teLevel",
+                                        "runs"
+                                    ],
                                     "properties": {
-                                        "meLevel": {
-                                            "type": "integer"
-                                        },
-                                        "runs": {
-                                            "type": "integer"
-                                        },
-                                        "teLevel": {
-                                            "type": "integer"
-                                        },
                                         "typeId": {
                                             "type": "integer"
                                         },
                                         "typeName": {
                                             "type": "string"
+                                        },
+                                        "meLevel": {
+                                            "type": "integer"
+                                        },
+                                        "teLevel": {
+                                            "type": "integer"
+                                        },
+                                        "runs": {
+                                            "type": "integer"
                                         }
-                                    },
-                                    "required": [
-                                        "meLevel",
-                                        "runs",
-                                        "teLevel",
-                                        "typeId",
-                                        "typeName"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             },
                             "blacklistGroupIds": {
@@ -57650,57 +58186,65 @@
             "IndustryProjectUnclaimedStockAllocation": {
                 "type": "object",
                 "description": "Allocation of all the unclaimed container stock of a group industry project",
+                "required": [
+                    "projectId",
+                    "mode",
+                    "allocated",
+                    "skipped"
+                ],
                 "properties": {
                     "projectId": {
                         "type": "string"
                     },
                     "mode": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "assign",
+                            "donate"
+                        ]
                     },
                     "allocated": {
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "bomItemId",
+                                "typeName",
+                                "quantity"
+                            ],
                             "properties": {
                                 "bomItemId": {
                                     "type": "string"
                                 },
-                                "quantity": {
-                                    "type": "integer"
-                                },
                                 "typeName": {
                                     "type": "string"
+                                },
+                                "quantity": {
+                                    "type": "integer"
                                 }
-                            },
-                            "required": [
-                                "bomItemId",
-                                "quantity",
-                                "typeName"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     },
                     "skipped": {
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "bomItemId",
+                                "typeName",
+                                "quantity"
+                            ],
                             "properties": {
                                 "bomItemId": {
                                     "type": "string"
                                 },
-                                "quantity": {
-                                    "type": "integer"
-                                },
                                 "typeName": {
                                     "type": "string"
+                                },
+                                "quantity": {
+                                    "type": "integer"
                                 }
-                            },
-                            "required": [
-                                "bomItemId",
-                                "quantity",
-                                "typeName"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     }
                 }
@@ -57741,57 +58285,65 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "projectId",
+                            "mode",
+                            "allocated",
+                            "skipped"
+                        ],
                         "properties": {
                             "projectId": {
                                 "type": "string"
                             },
                             "mode": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "assign",
+                                    "donate"
+                                ]
                             },
                             "allocated": {
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "bomItemId",
+                                        "typeName",
+                                        "quantity"
+                                    ],
                                     "properties": {
                                         "bomItemId": {
                                             "type": "string"
                                         },
-                                        "quantity": {
-                                            "type": "integer"
-                                        },
                                         "typeName": {
                                             "type": "string"
+                                        },
+                                        "quantity": {
+                                            "type": "integer"
                                         }
-                                    },
-                                    "required": [
-                                        "bomItemId",
-                                        "quantity",
-                                        "typeName"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             },
                             "skipped": {
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "bomItemId",
+                                        "typeName",
+                                        "quantity"
+                                    ],
                                     "properties": {
                                         "bomItemId": {
                                             "type": "string"
                                         },
-                                        "quantity": {
-                                            "type": "integer"
-                                        },
                                         "typeName": {
                                             "type": "string"
+                                        },
+                                        "quantity": {
+                                            "type": "integer"
                                         }
-                                    },
-                                    "required": [
-                                        "bomItemId",
-                                        "quantity",
-                                        "typeName"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             }
                         }
@@ -63529,6 +64081,13 @@
             "MaterialValuePreview": {
                 "type": "object",
                 "description": "Split of a material contribution between the units matched in the wallet of the contributor and the units still unmatched",
+                "required": [
+                    "id",
+                    "matchedQuantity",
+                    "matchedValue",
+                    "unmatchedQuantity",
+                    "matches"
+                ],
                 "properties": {
                     "id": {
                         "type": "string"
@@ -63549,6 +64108,11 @@
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "date",
+                                "quantity",
+                                "unitPrice"
+                            ],
                             "properties": {
                                 "date": {
                                     "type": "string"
@@ -63559,13 +64123,7 @@
                                 "unitPrice": {
                                     "type": "number"
                                 }
-                            },
-                            "required": [
-                                "date",
-                                "quantity",
-                                "unitPrice"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     }
                 }
@@ -63577,6 +64135,13 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "matchedQuantity",
+                            "matchedValue",
+                            "unmatchedQuantity",
+                            "matches"
+                        ],
                         "properties": {
                             "id": {
                                 "type": "string"
@@ -63597,6 +64162,11 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "date",
+                                        "quantity",
+                                        "unitPrice"
+                                    ],
                                     "properties": {
                                         "date": {
                                             "type": "string"
@@ -63607,13 +64177,7 @@
                                         "unitPrice": {
                                             "type": "number"
                                         }
-                                    },
-                                    "required": [
-                                        "date",
-                                        "quantity",
-                                        "unitPrice"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             }
                         }
@@ -80366,6 +80930,31 @@
             "ProjectDistribution": {
                 "type": "object",
                 "description": "Profit distribution calculation for a group industry project",
+                "required": [
+                    "id",
+                    "totalRevenue",
+                    "marketRevenue",
+                    "contractRevenue",
+                    "contractFees",
+                    "brokerFee",
+                    "salesTax",
+                    "netRevenue",
+                    "totalProjectCost",
+                    "committedCost",
+                    "marginPercent",
+                    "awaitingSales",
+                    "unsoldProducts",
+                    "unmatchedSales",
+                    "projectedMarginPercent",
+                    "breakEvenPerUnit",
+                    "breakEvenUnknownReason",
+                    "costPerUnit",
+                    "costPerUnitUnknownReason",
+                    "surplusStored",
+                    "storedSurplusValue",
+                    "unclaimedStockLines",
+                    "members"
+                ],
                 "properties": {
                     "id": {
                         "type": "string"
@@ -80432,13 +81021,13 @@
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "typeId",
+                                "typeName",
+                                "unsoldQuantity",
+                                "lastUnitPrice"
+                            ],
                             "properties": {
-                                "lastUnitPrice": {
-                                    "type": [
-                                        "number",
-                                        "null"
-                                    ]
-                                },
                                 "typeId": {
                                     "type": "integer"
                                 },
@@ -80447,42 +81036,40 @@
                                 },
                                 "unsoldQuantity": {
                                     "type": "integer"
+                                },
+                                "lastUnitPrice": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
                                 }
-                            },
-                            "required": [
-                                "lastUnitPrice",
-                                "typeId",
-                                "typeName",
-                                "unsoldQuantity"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     },
                     "unmatchedSales": {
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "typeId",
+                                "typeName",
+                                "quantity",
+                                "revenue"
+                            ],
                             "properties": {
-                                "quantity": {
-                                    "type": "integer"
-                                },
-                                "revenue": {
-                                    "type": "number"
-                                },
                                 "typeId": {
                                     "type": "integer"
                                 },
                                 "typeName": {
                                     "type": "string"
+                                },
+                                "quantity": {
+                                    "type": "integer"
+                                },
+                                "revenue": {
+                                    "type": "number"
                                 }
-                            },
-                            "required": [
-                                "quantity",
-                                "revenue",
-                                "typeId",
-                                "typeName"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     },
                     "projectedMarginPercent": {
@@ -80501,6 +81088,16 @@
                         "type": [
                             "string",
                             "null"
+                        ],
+                        "enum": [
+                            "no_final_product",
+                            "several_final_products",
+                            "jobs_not_delivered",
+                            "cost_unknown",
+                            "unclaimed_stock",
+                            "no_cost",
+                            "fees_unknown",
+                            null
                         ]
                     },
                     "costPerUnit": {
@@ -80513,6 +81110,16 @@
                         "type": [
                             "string",
                             "null"
+                        ],
+                        "enum": [
+                            "no_final_product",
+                            "several_final_products",
+                            "jobs_not_delivered",
+                            "cost_unknown",
+                            "unclaimed_stock",
+                            "no_cost",
+                            "fees_unknown",
+                            null
                         ]
                     },
                     "surplusStored": {
@@ -80529,39 +81136,48 @@
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "bomLineId",
+                                "typeId",
+                                "typeName",
+                                "quantity"
+                            ],
                             "properties": {
                                 "bomLineId": {
                                     "type": "string"
-                                },
-                                "quantity": {
-                                    "type": "integer"
                                 },
                                 "typeId": {
                                     "type": "integer"
                                 },
                                 "typeName": {
                                     "type": "string"
+                                },
+                                "quantity": {
+                                    "type": "integer"
                                 }
-                            },
-                            "required": [
-                                "bomLineId",
-                                "quantity",
-                                "typeId",
-                                "typeName"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     },
                     "members": {
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "memberId",
+                                "characterName",
+                                "totalCostsEngaged",
+                                "materialCosts",
+                                "jobInstallCosts",
+                                "bpcCosts",
+                                "lineRentalCosts",
+                                "courierCosts",
+                                "sharePercent",
+                                "profitPart",
+                                "payoutTotal"
+                            ],
                             "properties": {
-                                "bpcCosts": {
-                                    "type": [
-                                        "number",
-                                        "null"
-                                    ]
+                                "memberId": {
+                                    "type": "string"
                                 },
                                 "characterName": {
                                     "type": [
@@ -80569,19 +81185,7 @@
                                         "null"
                                     ]
                                 },
-                                "courierCosts": {
-                                    "type": [
-                                        "number",
-                                        "null"
-                                    ]
-                                },
-                                "jobInstallCosts": {
-                                    "type": [
-                                        "number",
-                                        "null"
-                                    ]
-                                },
-                                "lineRentalCosts": {
+                                "totalCostsEngaged": {
                                     "type": [
                                         "number",
                                         "null"
@@ -80593,16 +81197,25 @@
                                         "null"
                                     ]
                                 },
-                                "memberId": {
-                                    "type": "string"
-                                },
-                                "payoutTotal": {
+                                "jobInstallCosts": {
                                     "type": [
                                         "number",
                                         "null"
                                     ]
                                 },
-                                "profitPart": {
+                                "bpcCosts": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "lineRentalCosts": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "courierCosts": {
                                     "type": [
                                         "number",
                                         "null"
@@ -80614,27 +81227,19 @@
                                         "null"
                                     ]
                                 },
-                                "totalCostsEngaged": {
+                                "profitPart": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "payoutTotal": {
                                     "type": [
                                         "number",
                                         "null"
                                     ]
                                 }
-                            },
-                            "required": [
-                                "bpcCosts",
-                                "characterName",
-                                "courierCosts",
-                                "jobInstallCosts",
-                                "lineRentalCosts",
-                                "materialCosts",
-                                "memberId",
-                                "payoutTotal",
-                                "profitPart",
-                                "sharePercent",
-                                "totalCostsEngaged"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     }
                 }
@@ -80646,6 +81251,31 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "totalRevenue",
+                            "marketRevenue",
+                            "contractRevenue",
+                            "contractFees",
+                            "brokerFee",
+                            "salesTax",
+                            "netRevenue",
+                            "totalProjectCost",
+                            "committedCost",
+                            "marginPercent",
+                            "awaitingSales",
+                            "unsoldProducts",
+                            "unmatchedSales",
+                            "projectedMarginPercent",
+                            "breakEvenPerUnit",
+                            "breakEvenUnknownReason",
+                            "costPerUnit",
+                            "costPerUnitUnknownReason",
+                            "surplusStored",
+                            "storedSurplusValue",
+                            "unclaimedStockLines",
+                            "members"
+                        ],
                         "properties": {
                             "id": {
                                 "type": "string"
@@ -80712,13 +81342,13 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "typeId",
+                                        "typeName",
+                                        "unsoldQuantity",
+                                        "lastUnitPrice"
+                                    ],
                                     "properties": {
-                                        "lastUnitPrice": {
-                                            "type": [
-                                                "number",
-                                                "null"
-                                            ]
-                                        },
                                         "typeId": {
                                             "type": "integer"
                                         },
@@ -80727,42 +81357,40 @@
                                         },
                                         "unsoldQuantity": {
                                             "type": "integer"
+                                        },
+                                        "lastUnitPrice": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
                                         }
-                                    },
-                                    "required": [
-                                        "lastUnitPrice",
-                                        "typeId",
-                                        "typeName",
-                                        "unsoldQuantity"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             },
                             "unmatchedSales": {
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "typeId",
+                                        "typeName",
+                                        "quantity",
+                                        "revenue"
+                                    ],
                                     "properties": {
-                                        "quantity": {
-                                            "type": "integer"
-                                        },
-                                        "revenue": {
-                                            "type": "number"
-                                        },
                                         "typeId": {
                                             "type": "integer"
                                         },
                                         "typeName": {
                                             "type": "string"
+                                        },
+                                        "quantity": {
+                                            "type": "integer"
+                                        },
+                                        "revenue": {
+                                            "type": "number"
                                         }
-                                    },
-                                    "required": [
-                                        "quantity",
-                                        "revenue",
-                                        "typeId",
-                                        "typeName"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             },
                             "projectedMarginPercent": {
@@ -80781,6 +81409,16 @@
                                 "type": [
                                     "string",
                                     "null"
+                                ],
+                                "enum": [
+                                    "no_final_product",
+                                    "several_final_products",
+                                    "jobs_not_delivered",
+                                    "cost_unknown",
+                                    "unclaimed_stock",
+                                    "no_cost",
+                                    "fees_unknown",
+                                    null
                                 ]
                             },
                             "costPerUnit": {
@@ -80793,6 +81431,16 @@
                                 "type": [
                                     "string",
                                     "null"
+                                ],
+                                "enum": [
+                                    "no_final_product",
+                                    "several_final_products",
+                                    "jobs_not_delivered",
+                                    "cost_unknown",
+                                    "unclaimed_stock",
+                                    "no_cost",
+                                    "fees_unknown",
+                                    null
                                 ]
                             },
                             "surplusStored": {
@@ -80809,39 +81457,48 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "bomLineId",
+                                        "typeId",
+                                        "typeName",
+                                        "quantity"
+                                    ],
                                     "properties": {
                                         "bomLineId": {
                                             "type": "string"
-                                        },
-                                        "quantity": {
-                                            "type": "integer"
                                         },
                                         "typeId": {
                                             "type": "integer"
                                         },
                                         "typeName": {
                                             "type": "string"
+                                        },
+                                        "quantity": {
+                                            "type": "integer"
                                         }
-                                    },
-                                    "required": [
-                                        "bomLineId",
-                                        "quantity",
-                                        "typeId",
-                                        "typeName"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             },
                             "members": {
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "memberId",
+                                        "characterName",
+                                        "totalCostsEngaged",
+                                        "materialCosts",
+                                        "jobInstallCosts",
+                                        "bpcCosts",
+                                        "lineRentalCosts",
+                                        "courierCosts",
+                                        "sharePercent",
+                                        "profitPart",
+                                        "payoutTotal"
+                                    ],
                                     "properties": {
-                                        "bpcCosts": {
-                                            "type": [
-                                                "number",
-                                                "null"
-                                            ]
+                                        "memberId": {
+                                            "type": "string"
                                         },
                                         "characterName": {
                                             "type": [
@@ -80849,19 +81506,7 @@
                                                 "null"
                                             ]
                                         },
-                                        "courierCosts": {
-                                            "type": [
-                                                "number",
-                                                "null"
-                                            ]
-                                        },
-                                        "jobInstallCosts": {
-                                            "type": [
-                                                "number",
-                                                "null"
-                                            ]
-                                        },
-                                        "lineRentalCosts": {
+                                        "totalCostsEngaged": {
                                             "type": [
                                                 "number",
                                                 "null"
@@ -80873,16 +81518,25 @@
                                                 "null"
                                             ]
                                         },
-                                        "memberId": {
-                                            "type": "string"
-                                        },
-                                        "payoutTotal": {
+                                        "jobInstallCosts": {
                                             "type": [
                                                 "number",
                                                 "null"
                                             ]
                                         },
-                                        "profitPart": {
+                                        "bpcCosts": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "lineRentalCosts": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "courierCosts": {
                                             "type": [
                                                 "number",
                                                 "null"
@@ -80894,27 +81548,19 @@
                                                 "null"
                                             ]
                                         },
-                                        "totalCostsEngaged": {
+                                        "profitPart": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "payoutTotal": {
                                             "type": [
                                                 "number",
                                                 "null"
                                             ]
                                         }
-                                    },
-                                    "required": [
-                                        "bpcCosts",
-                                        "characterName",
-                                        "courierCosts",
-                                        "jobInstallCosts",
-                                        "lineRentalCosts",
-                                        "materialCosts",
-                                        "memberId",
-                                        "payoutTotal",
-                                        "profitPart",
-                                        "sharePercent",
-                                        "totalCostsEngaged"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             }
                         }
@@ -84560,6 +85206,18 @@
             "ProjectParticipant": {
                 "type": "object",
                 "description": "Members of a group industry project",
+                "required": [
+                    "id",
+                    "characterName",
+                    "characterId",
+                    "corporationId",
+                    "corporationName",
+                    "role",
+                    "status",
+                    "totalContributionValue",
+                    "contributionCount",
+                    "joinedAt"
+                ],
                 "properties": {
                     "id": {
                         "type": "string"
@@ -84589,10 +85247,20 @@
                         ]
                     },
                     "role": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "owner",
+                            "admin",
+                            "member"
+                        ]
                     },
                     "status": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "accepted",
+                            "removed"
+                        ]
                     },
                     "totalContributionValue": {
                         "default": 0,
@@ -84646,6 +85314,18 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "characterName",
+                            "characterId",
+                            "corporationId",
+                            "corporationName",
+                            "role",
+                            "status",
+                            "totalContributionValue",
+                            "contributionCount",
+                            "joinedAt"
+                        ],
                         "properties": {
                             "id": {
                                 "type": "string"
@@ -84675,10 +85355,20 @@
                                 ]
                             },
                             "role": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "owner",
+                                    "admin",
+                                    "member"
+                                ]
                             },
                             "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "pending",
+                                    "accepted",
+                                    "removed"
+                                ]
                             },
                             "totalContributionValue": {
                                 "default": 0,
@@ -89116,6 +89806,11 @@
             "ProjectSaleSuggestionList": {
                 "type": "object",
                 "description": "Wallet transactions that can be recorded as sales of a group industry project, with the state of the wallet readings",
+                "required": [
+                    "id",
+                    "suggestions",
+                    "walletReadings"
+                ],
                 "properties": {
                     "id": {
                         "type": "string"
@@ -89123,13 +89818,96 @@
                     "suggestions": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/ProjectSaleSuggestionResource"
+                            "type": "object",
+                            "required": [
+                                "transactionId",
+                                "typeId",
+                                "typeName",
+                                "quantity",
+                                "unitPrice",
+                                "totalPrice",
+                                "date",
+                                "sellerCharacterId",
+                                "sellerCharacterName",
+                                "locationId",
+                                "possibleDuplicateSaleIds"
+                            ],
+                            "properties": {
+                                "transactionId": {
+                                    "type": "string"
+                                },
+                                "typeId": {
+                                    "type": "integer"
+                                },
+                                "typeName": {
+                                    "type": "string"
+                                },
+                                "quantity": {
+                                    "type": "integer"
+                                },
+                                "unitPrice": {
+                                    "type": "number"
+                                },
+                                "totalPrice": {
+                                    "type": "number"
+                                },
+                                "date": {
+                                    "type": "string"
+                                },
+                                "sellerCharacterId": {
+                                    "type": "integer"
+                                },
+                                "sellerCharacterName": {
+                                    "type": "string"
+                                },
+                                "locationId": {
+                                    "type": "integer"
+                                },
+                                "possibleDuplicateSaleIds": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
                         }
                     },
                     "walletReadings": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/WalletReadingResource"
+                            "type": "object",
+                            "required": [
+                                "characterName",
+                                "status",
+                                "readAt",
+                                "nextReadAt"
+                            ],
+                            "properties": {
+                                "characterName": {
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "no_token",
+                                        "missing_scope",
+                                        "never_read",
+                                        "read"
+                                    ]
+                                },
+                                "readAt": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "nextReadAt": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            }
                         }
                     }
                 }
@@ -89141,6 +89919,11 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "suggestions",
+                            "walletReadings"
+                        ],
                         "properties": {
                             "id": {
                                 "type": "string"
@@ -89148,13 +89931,96 @@
                             "suggestions": {
                                 "type": "array",
                                 "items": {
-                                    "$ref": "#/components/schemas/ProjectSaleSuggestionResource.jsonld"
+                                    "type": "object",
+                                    "required": [
+                                        "transactionId",
+                                        "typeId",
+                                        "typeName",
+                                        "quantity",
+                                        "unitPrice",
+                                        "totalPrice",
+                                        "date",
+                                        "sellerCharacterId",
+                                        "sellerCharacterName",
+                                        "locationId",
+                                        "possibleDuplicateSaleIds"
+                                    ],
+                                    "properties": {
+                                        "transactionId": {
+                                            "type": "string"
+                                        },
+                                        "typeId": {
+                                            "type": "integer"
+                                        },
+                                        "typeName": {
+                                            "type": "string"
+                                        },
+                                        "quantity": {
+                                            "type": "integer"
+                                        },
+                                        "unitPrice": {
+                                            "type": "number"
+                                        },
+                                        "totalPrice": {
+                                            "type": "number"
+                                        },
+                                        "date": {
+                                            "type": "string"
+                                        },
+                                        "sellerCharacterId": {
+                                            "type": "integer"
+                                        },
+                                        "sellerCharacterName": {
+                                            "type": "string"
+                                        },
+                                        "locationId": {
+                                            "type": "integer"
+                                        },
+                                        "possibleDuplicateSaleIds": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
                                 }
                             },
                             "walletReadings": {
                                 "type": "array",
                                 "items": {
-                                    "$ref": "#/components/schemas/WalletReadingResource.jsonld"
+                                    "type": "object",
+                                    "required": [
+                                        "characterName",
+                                        "status",
+                                        "readAt",
+                                        "nextReadAt"
+                                    ],
+                                    "properties": {
+                                        "characterName": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "no_token",
+                                                "missing_scope",
+                                                "never_read",
+                                                "read"
+                                            ]
+                                        },
+                                        "readAt": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "nextReadAt": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -89162,91 +90028,15 @@
                 ],
                 "description": "Wallet transactions that can be recorded as sales of a group industry project, with the state of the wallet readings"
             },
-            "ProjectSaleSuggestionResource": {
-                "type": "object",
-                "properties": {
-                    "transactionId": {
-                        "type": "string"
-                    },
-                    "typeId": {
-                        "type": "integer"
-                    },
-                    "typeName": {
-                        "type": "string"
-                    },
-                    "quantity": {
-                        "type": "integer"
-                    },
-                    "unitPrice": {
-                        "type": "number"
-                    },
-                    "totalPrice": {
-                        "type": "number"
-                    },
-                    "date": {
-                        "type": "string"
-                    },
-                    "sellerCharacterId": {
-                        "type": "integer"
-                    },
-                    "sellerCharacterName": {
-                        "type": "string"
-                    },
-                    "locationId": {
-                        "type": "integer"
-                    },
-                    "possibleDuplicateSaleIds": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        }
-                    }
-                }
-            },
-            "ProjectSaleSuggestionResource.jsonld": {
-                "type": "object",
-                "properties": {
-                    "transactionId": {
-                        "type": "string"
-                    },
-                    "typeId": {
-                        "type": "integer"
-                    },
-                    "typeName": {
-                        "type": "string"
-                    },
-                    "quantity": {
-                        "type": "integer"
-                    },
-                    "unitPrice": {
-                        "type": "number"
-                    },
-                    "totalPrice": {
-                        "type": "number"
-                    },
-                    "date": {
-                        "type": "string"
-                    },
-                    "sellerCharacterId": {
-                        "type": "integer"
-                    },
-                    "sellerCharacterName": {
-                        "type": "string"
-                    },
-                    "locationId": {
-                        "type": "integer"
-                    },
-                    "possibleDuplicateSaleIds": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        }
-                    }
-                }
-            },
             "ProjectSellForecast": {
                 "type": "object",
                 "description": "Net revenue forecast of what an industry project still has to sell",
+                "required": [
+                    "projectId",
+                    "sellStructure",
+                    "products",
+                    "totals"
+                ],
                 "properties": {
                     "projectId": {
                         "type": "string"
@@ -89256,6 +90046,10 @@
                             "object",
                             "null"
                         ],
+                        "required": [
+                            "id",
+                            "name"
+                        ],
                         "properties": {
                             "id": {
                                 "type": "integer"
@@ -89263,71 +90057,25 @@
                             "name": {
                                 "type": "string"
                             }
-                        },
-                        "required": [
-                            "id",
-                            "name"
-                        ],
-                        "additionalProperties": false
+                        }
                     },
                     "products": {
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "typeId",
+                                "typeName",
+                                "quantity",
+                                "structure",
+                                "jita"
+                            ],
                             "properties": {
-                                "jita": {
-                                    "type": "object",
-                                    "properties": {
-                                        "coveragePercent": {
-                                            "type": [
-                                                "number",
-                                                "null"
-                                            ]
-                                        },
-                                        "daysToSell": {
-                                            "type": [
-                                                "number",
-                                                "null"
-                                            ]
-                                        },
-                                        "feeRate": {
-                                            "type": [
-                                                "number",
-                                                "null"
-                                            ]
-                                        },
-                                        "name": {
-                                            "type": "string"
-                                        },
-                                        "netRevenue": {
-                                            "type": [
-                                                "number",
-                                                "null"
-                                            ]
-                                        },
-                                        "netUnitPrice": {
-                                            "type": [
-                                                "number",
-                                                "null"
-                                            ]
-                                        },
-                                        "unitPrice": {
-                                            "type": [
-                                                "number",
-                                                "null"
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "coveragePercent",
-                                        "daysToSell",
-                                        "feeRate",
-                                        "name",
-                                        "netRevenue",
-                                        "netUnitPrice",
-                                        "unitPrice"
-                                    ],
-                                    "additionalProperties": false
+                                "typeId": {
+                                    "type": "integer"
+                                },
+                                "typeName": {
+                                    "type": "string"
                                 },
                                 "quantity": {
                                     "type": "integer"
@@ -89337,14 +90085,26 @@
                                         "object",
                                         "null"
                                     ],
+                                    "required": [
+                                        "name",
+                                        "unitPrice",
+                                        "coveragePercent",
+                                        "feeRate",
+                                        "netUnitPrice",
+                                        "netRevenue",
+                                        "daysToSell"
+                                    ],
                                     "properties": {
-                                        "coveragePercent": {
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "unitPrice": {
                                             "type": [
                                                 "number",
                                                 "null"
                                             ]
                                         },
-                                        "daysToSell": {
+                                        "coveragePercent": {
                                             "type": [
                                                 "number",
                                                 "null"
@@ -89356,10 +90116,54 @@
                                                 "null"
                                             ]
                                         },
+                                        "netUnitPrice": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "netRevenue": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "daysToSell": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "jita": {
+                                    "type": "object",
+                                    "required": [
+                                        "name",
+                                        "unitPrice",
+                                        "coveragePercent",
+                                        "feeRate",
+                                        "netUnitPrice",
+                                        "netRevenue",
+                                        "daysToSell"
+                                    ],
+                                    "properties": {
                                         "name": {
                                             "type": "string"
                                         },
-                                        "netRevenue": {
+                                        "unitPrice": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "coveragePercent": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "feeRate": {
                                             "type": [
                                                 "number",
                                                 "null"
@@ -89371,55 +90175,50 @@
                                                 "null"
                                             ]
                                         },
-                                        "unitPrice": {
+                                        "netRevenue": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "daysToSell": {
                                             "type": [
                                                 "number",
                                                 "null"
                                             ]
                                         }
-                                    },
-                                    "required": [
-                                        "coveragePercent",
-                                        "daysToSell",
-                                        "feeRate",
-                                        "name",
-                                        "netRevenue",
-                                        "netUnitPrice",
-                                        "unitPrice"
-                                    ],
-                                    "additionalProperties": false
-                                },
-                                "typeId": {
-                                    "type": "integer"
-                                },
-                                "typeName": {
-                                    "type": "string"
+                                    }
                                 }
-                            },
-                            "required": [
-                                "jita",
-                                "quantity",
-                                "structure",
-                                "typeId",
-                                "typeName"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     },
                     "totals": {
                         "type": "object",
+                        "required": [
+                            "structureNetRevenue",
+                            "jitaNetRevenue",
+                            "structureUnknownProductCount",
+                            "jitaUnknownProductCount",
+                            "remainingCost",
+                            "remainingCostUnknownLineCount",
+                            "structureProfit",
+                            "jitaProfit"
+                        ],
                         "properties": {
+                            "structureNetRevenue": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
                             "jitaNetRevenue": {
                                 "type": [
                                     "number",
                                     "null"
                                 ]
                             },
-                            "jitaProfit": {
-                                "type": [
-                                    "number",
-                                    "null"
-                                ]
+                            "structureUnknownProductCount": {
+                                "type": "integer"
                             },
                             "jitaUnknownProductCount": {
                                 "type": "integer"
@@ -89433,33 +90232,19 @@
                             "remainingCostUnknownLineCount": {
                                 "type": "integer"
                             },
-                            "structureNetRevenue": {
-                                "type": [
-                                    "number",
-                                    "null"
-                                ]
-                            },
                             "structureProfit": {
                                 "type": [
                                     "number",
                                     "null"
                                 ]
                             },
-                            "structureUnknownProductCount": {
-                                "type": "integer"
+                            "jitaProfit": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
                             }
-                        },
-                        "required": [
-                            "jitaNetRevenue",
-                            "jitaProfit",
-                            "jitaUnknownProductCount",
-                            "remainingCost",
-                            "remainingCostUnknownLineCount",
-                            "structureNetRevenue",
-                            "structureProfit",
-                            "structureUnknownProductCount"
-                        ],
-                        "additionalProperties": false
+                        }
                     }
                 }
             },
@@ -89470,6 +90255,12 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "projectId",
+                            "sellStructure",
+                            "products",
+                            "totals"
+                        ],
                         "properties": {
                             "projectId": {
                                 "type": "string"
@@ -89479,6 +90270,10 @@
                                     "object",
                                     "null"
                                 ],
+                                "required": [
+                                    "id",
+                                    "name"
+                                ],
                                 "properties": {
                                     "id": {
                                         "type": "integer"
@@ -89486,71 +90281,25 @@
                                     "name": {
                                         "type": "string"
                                     }
-                                },
-                                "required": [
-                                    "id",
-                                    "name"
-                                ],
-                                "additionalProperties": false
+                                }
                             },
                             "products": {
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "typeId",
+                                        "typeName",
+                                        "quantity",
+                                        "structure",
+                                        "jita"
+                                    ],
                                     "properties": {
-                                        "jita": {
-                                            "type": "object",
-                                            "properties": {
-                                                "coveragePercent": {
-                                                    "type": [
-                                                        "number",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "daysToSell": {
-                                                    "type": [
-                                                        "number",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "feeRate": {
-                                                    "type": [
-                                                        "number",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "name": {
-                                                    "type": "string"
-                                                },
-                                                "netRevenue": {
-                                                    "type": [
-                                                        "number",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "netUnitPrice": {
-                                                    "type": [
-                                                        "number",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "unitPrice": {
-                                                    "type": [
-                                                        "number",
-                                                        "null"
-                                                    ]
-                                                }
-                                            },
-                                            "required": [
-                                                "coveragePercent",
-                                                "daysToSell",
-                                                "feeRate",
-                                                "name",
-                                                "netRevenue",
-                                                "netUnitPrice",
-                                                "unitPrice"
-                                            ],
-                                            "additionalProperties": false
+                                        "typeId": {
+                                            "type": "integer"
+                                        },
+                                        "typeName": {
+                                            "type": "string"
                                         },
                                         "quantity": {
                                             "type": "integer"
@@ -89560,14 +90309,26 @@
                                                 "object",
                                                 "null"
                                             ],
+                                            "required": [
+                                                "name",
+                                                "unitPrice",
+                                                "coveragePercent",
+                                                "feeRate",
+                                                "netUnitPrice",
+                                                "netRevenue",
+                                                "daysToSell"
+                                            ],
                                             "properties": {
-                                                "coveragePercent": {
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "unitPrice": {
                                                     "type": [
                                                         "number",
                                                         "null"
                                                     ]
                                                 },
-                                                "daysToSell": {
+                                                "coveragePercent": {
                                                     "type": [
                                                         "number",
                                                         "null"
@@ -89579,10 +90340,54 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "netUnitPrice": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "netRevenue": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "daysToSell": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "jita": {
+                                            "type": "object",
+                                            "required": [
+                                                "name",
+                                                "unitPrice",
+                                                "coveragePercent",
+                                                "feeRate",
+                                                "netUnitPrice",
+                                                "netRevenue",
+                                                "daysToSell"
+                                            ],
+                                            "properties": {
                                                 "name": {
                                                     "type": "string"
                                                 },
-                                                "netRevenue": {
+                                                "unitPrice": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "coveragePercent": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "feeRate": {
                                                     "type": [
                                                         "number",
                                                         "null"
@@ -89594,55 +90399,50 @@
                                                         "null"
                                                     ]
                                                 },
-                                                "unitPrice": {
+                                                "netRevenue": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "daysToSell": {
                                                     "type": [
                                                         "number",
                                                         "null"
                                                     ]
                                                 }
-                                            },
-                                            "required": [
-                                                "coveragePercent",
-                                                "daysToSell",
-                                                "feeRate",
-                                                "name",
-                                                "netRevenue",
-                                                "netUnitPrice",
-                                                "unitPrice"
-                                            ],
-                                            "additionalProperties": false
-                                        },
-                                        "typeId": {
-                                            "type": "integer"
-                                        },
-                                        "typeName": {
-                                            "type": "string"
+                                            }
                                         }
-                                    },
-                                    "required": [
-                                        "jita",
-                                        "quantity",
-                                        "structure",
-                                        "typeId",
-                                        "typeName"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             },
                             "totals": {
                                 "type": "object",
+                                "required": [
+                                    "structureNetRevenue",
+                                    "jitaNetRevenue",
+                                    "structureUnknownProductCount",
+                                    "jitaUnknownProductCount",
+                                    "remainingCost",
+                                    "remainingCostUnknownLineCount",
+                                    "structureProfit",
+                                    "jitaProfit"
+                                ],
                                 "properties": {
+                                    "structureNetRevenue": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
                                     "jitaNetRevenue": {
                                         "type": [
                                             "number",
                                             "null"
                                         ]
                                     },
-                                    "jitaProfit": {
-                                        "type": [
-                                            "number",
-                                            "null"
-                                        ]
+                                    "structureUnknownProductCount": {
+                                        "type": "integer"
                                     },
                                     "jitaUnknownProductCount": {
                                         "type": "integer"
@@ -89656,33 +90456,19 @@
                                     "remainingCostUnknownLineCount": {
                                         "type": "integer"
                                     },
-                                    "structureNetRevenue": {
-                                        "type": [
-                                            "number",
-                                            "null"
-                                        ]
-                                    },
                                     "structureProfit": {
                                         "type": [
                                             "number",
                                             "null"
                                         ]
                                     },
-                                    "structureUnknownProductCount": {
-                                        "type": "integer"
+                                    "jitaProfit": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
                                     }
-                                },
-                                "required": [
-                                    "jitaNetRevenue",
-                                    "jitaProfit",
-                                    "jitaUnknownProductCount",
-                                    "remainingCost",
-                                    "remainingCostUnknownLineCount",
-                                    "structureNetRevenue",
-                                    "structureProfit",
-                                    "structureUnknownProductCount"
-                                ],
-                                "additionalProperties": false
+                                }
                             }
                         }
                     }
@@ -91985,6 +92771,14 @@
             "ProjectSurplus": {
                 "type": "object",
                 "description": "Surplus of a completed industry project: approved material contributions above the required quantity, valued at the contribution price, and the intermediate surplus of its job lines (whole runs), not valued",
+                "required": [
+                    "id",
+                    "totalValue",
+                    "stored",
+                    "storedAt",
+                    "storedBy",
+                    "lines"
+                ],
                 "properties": {
                     "id": {
                         "type": "string"
@@ -92015,27 +92809,20 @@
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "lineId",
+                                "typeId",
+                                "typeName",
+                                "requiredQuantity",
+                                "contributedQuantity",
+                                "surplusQuantity",
+                                "unitPrice",
+                                "surplusValue",
+                                "source"
+                            ],
                             "properties": {
-                                "contributedQuantity": {
-                                    "type": "integer"
-                                },
                                 "lineId": {
                                     "type": "string"
-                                },
-                                "requiredQuantity": {
-                                    "type": "integer"
-                                },
-                                "source": {
-                                    "type": "string"
-                                },
-                                "surplusQuantity": {
-                                    "type": "integer"
-                                },
-                                "surplusValue": {
-                                    "type": [
-                                        "number",
-                                        "null"
-                                    ]
                                 },
                                 "typeId": {
                                     "type": "integer"
@@ -92043,25 +92830,35 @@
                                 "typeName": {
                                     "type": "string"
                                 },
+                                "requiredQuantity": {
+                                    "type": "integer"
+                                },
+                                "contributedQuantity": {
+                                    "type": "integer"
+                                },
+                                "surplusQuantity": {
+                                    "type": "integer"
+                                },
                                 "unitPrice": {
                                     "type": [
                                         "number",
                                         "null"
                                     ]
+                                },
+                                "surplusValue": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "source": {
+                                    "type": "string",
+                                    "enum": [
+                                        "contribution",
+                                        "production"
+                                    ]
                                 }
-                            },
-                            "required": [
-                                "contributedQuantity",
-                                "lineId",
-                                "requiredQuantity",
-                                "source",
-                                "surplusQuantity",
-                                "surplusValue",
-                                "typeId",
-                                "typeName",
-                                "unitPrice"
-                            ],
-                            "additionalProperties": false
+                            }
                         }
                     }
                 }
@@ -92077,6 +92874,14 @@
                     },
                     {
                         "type": "object",
+                        "required": [
+                            "id",
+                            "totalValue",
+                            "stored",
+                            "storedAt",
+                            "storedBy",
+                            "lines"
+                        ],
                         "properties": {
                             "id": {
                                 "type": "string"
@@ -92107,27 +92912,20 @@
                                 "type": "array",
                                 "items": {
                                     "type": "object",
+                                    "required": [
+                                        "lineId",
+                                        "typeId",
+                                        "typeName",
+                                        "requiredQuantity",
+                                        "contributedQuantity",
+                                        "surplusQuantity",
+                                        "unitPrice",
+                                        "surplusValue",
+                                        "source"
+                                    ],
                                     "properties": {
-                                        "contributedQuantity": {
-                                            "type": "integer"
-                                        },
                                         "lineId": {
                                             "type": "string"
-                                        },
-                                        "requiredQuantity": {
-                                            "type": "integer"
-                                        },
-                                        "source": {
-                                            "type": "string"
-                                        },
-                                        "surplusQuantity": {
-                                            "type": "integer"
-                                        },
-                                        "surplusValue": {
-                                            "type": [
-                                                "number",
-                                                "null"
-                                            ]
                                         },
                                         "typeId": {
                                             "type": "integer"
@@ -92135,25 +92933,35 @@
                                         "typeName": {
                                             "type": "string"
                                         },
+                                        "requiredQuantity": {
+                                            "type": "integer"
+                                        },
+                                        "contributedQuantity": {
+                                            "type": "integer"
+                                        },
+                                        "surplusQuantity": {
+                                            "type": "integer"
+                                        },
                                         "unitPrice": {
                                             "type": [
                                                 "number",
                                                 "null"
                                             ]
+                                        },
+                                        "surplusValue": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "source": {
+                                            "type": "string",
+                                            "enum": [
+                                                "contribution",
+                                                "production"
+                                            ]
                                         }
-                                    },
-                                    "required": [
-                                        "contributedQuantity",
-                                        "lineId",
-                                        "requiredQuantity",
-                                        "source",
-                                        "surplusQuantity",
-                                        "surplusValue",
-                                        "typeId",
-                                        "typeName",
-                                        "unitPrice"
-                                    ],
-                                    "additionalProperties": false
+                                    }
                                 }
                             }
                         }

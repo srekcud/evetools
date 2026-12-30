@@ -130,42 +130,59 @@ use App\State\Provider\Industry\Project\ProjectSaleItemProvider;
     ],
     security: "is_granted('ROLE_USER')",
     paginationEnabled: false,
+    normalizationContext: ['skip_null_values' => false],
 )]
 class ProjectSaleResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public int $typeId;
 
+    #[ApiProperty(required: true)]
     public string $typeName;
 
+    #[ApiProperty(required: true)]
     public int $quantity;
 
+    #[ApiProperty(required: true)]
     public float $unitPrice;
 
+    #[ApiProperty(required: true)]
     public float $totalPrice;
 
+    #[ApiProperty(required: true)]
     public ?string $venue = null;
 
+    #[ApiProperty(required: true, schema: ['type' => 'string', 'enum' => ProjectLedgerSchema::SALE_CHANNELS])]
     public string $channel = 'market';
 
+    #[ApiProperty(required: true)]
     public ?int $contractId = null;
 
+    #[ApiProperty(required: true)]
     public ?float $contractFees = null;
 
+    #[ApiProperty(required: true)]
     public string $soldAt;
 
+    #[ApiProperty(required: true)]
     public ?string $recordedByCharacterName = null;
 
+    #[ApiProperty(required: true)]
     public ?int $sellerCharacterId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $sellerCharacterName = null;
 
+    #[ApiProperty(required: true)]
     public bool $linkedToWalletTransaction = false;
 
+    #[ApiProperty(required: true)]
     public bool $heldByViewer = false;
 
+    #[ApiProperty(required: true)]
     public string $createdAt;
 
     public static function fromSale(IndustryProjectSale $sale, User $viewer, ?float $contractFees = null): self

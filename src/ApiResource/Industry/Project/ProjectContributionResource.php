@@ -12,6 +12,7 @@ use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
+use App\ApiResource\Industry\PriceSourceSchema;
 use App\ApiResource\Input\EmptyInput;
 use App\ApiResource\Input\Industry\Project\AllocateUnclaimedStockInput;
 use App\ApiResource\Input\Industry\Project\EditContributionInput;
@@ -131,58 +132,83 @@ use App\State\Provider\Industry\Project\ProjectContributionItemProvider;
     ],
     security: "is_granted('ROLE_USER')",
     paginationEnabled: false,
+    normalizationContext: ['skip_null_values' => false],
 )]
 class ProjectContributionResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public ?string $memberCharacterName = null;
 
+    #[ApiProperty(required: true)]
     public string $memberId;
 
+    #[ApiProperty(required: true)]
     public ?string $bomItemId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $bomItemTypeName = null;
 
+    #[ApiProperty(required: true, schema: ['type' => 'string', 'enum' => ProjectLedgerSchema::CONTRIBUTION_TYPES])]
     public string $type;
 
+    #[ApiProperty(required: true)]
     public int $quantity;
 
+    #[ApiProperty(required: true)]
     public ?int $walletBackedQuantity = null;
 
+    #[ApiProperty(required: true)]
     public ?float $estimatedValue;
 
     /** @var array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null */
+    #[ApiProperty(required: true, schema: PriceSourceSchema::NULLABLE_SOURCE)]
     public ?array $estimatedValueSource = null;
 
+    #[ApiProperty(required: true, schema: ['type' => 'string', 'enum' => ProjectLedgerSchema::CONTRIBUTION_STATUSES])]
     public string $status;
 
+    #[ApiProperty(required: true)]
     public bool $isAutoDetected;
 
+    #[ApiProperty(required: true)]
     public bool $duplicatesDerived = false;
 
+    #[ApiProperty(required: true)]
     public bool $isVerified;
 
+    #[ApiProperty(required: true)]
     public bool $valuedAtJitaPrice = false;
 
+    #[ApiProperty(required: true, schema: ProjectLedgerSchema::CONTRIBUTION_VALUE_SOURCE)]
     public ?string $valueSource = null;
 
+    #[ApiProperty(required: true)]
     public int $awaitingQuantity = 0;
 
+    #[ApiProperty(required: true)]
     public bool $switchableToJitaPrice = false;
 
+    #[ApiProperty(required: true)]
     public bool $reopenable = false;
 
+    #[ApiProperty(required: true)]
     public bool $editableByViewer = false;
 
+    #[ApiProperty(required: true)]
     public bool $reviewableByViewer = false;
 
+    #[ApiProperty(required: true)]
     public ?string $reviewedByCharacterName = null;
 
+    #[ApiProperty(required: true)]
     public ?string $reviewedAt = null;
 
+    #[ApiProperty(required: true)]
     public ?string $note = null;
 
+    #[ApiProperty(required: true)]
     public string $createdAt;
 }

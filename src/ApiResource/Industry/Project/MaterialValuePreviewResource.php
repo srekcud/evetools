@@ -34,15 +34,19 @@ use App\State\Provider\Industry\Project\MaterialValuePreviewProvider;
 )]
 class MaterialValuePreviewResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public int $matchedQuantity;
 
+    #[ApiProperty(required: true)]
     public ?float $matchedValue = null;
 
+    #[ApiProperty(required: true)]
     public int $unmatchedQuantity;
 
     /** @var list<array{date: string, quantity: int, unitPrice: float}> */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectLedgerSchema::MATERIAL_MATCH])]
     public array $matches = [];
 }

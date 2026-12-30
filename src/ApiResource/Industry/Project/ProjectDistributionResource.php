@@ -33,58 +33,79 @@ use App\State\Provider\Industry\Project\ProjectDistributionProvider;
 )]
 class ProjectDistributionResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public float $totalRevenue;
 
+    #[ApiProperty(required: true)]
     public float $marketRevenue = 0.0;
 
+    #[ApiProperty(required: true)]
     public float $contractRevenue = 0.0;
 
+    #[ApiProperty(required: true)]
     public ?float $contractFees = 0.0;
 
+    #[ApiProperty(required: true)]
     public ?float $brokerFee;
 
+    #[ApiProperty(required: true)]
     public ?float $salesTax;
 
+    #[ApiProperty(required: true)]
     public ?float $netRevenue;
 
+    #[ApiProperty(required: true)]
     public ?float $totalProjectCost;
 
+    #[ApiProperty(required: true)]
     public ?float $committedCost;
 
+    #[ApiProperty(required: true)]
     public ?float $marginPercent;
 
+    #[ApiProperty(required: true)]
     public bool $awaitingSales = false;
 
     /**
      * @var list<array{typeId: int, typeName: string, unsoldQuantity: int, lastUnitPrice: float|null}>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectLedgerSchema::UNSOLD_PRODUCT])]
     public array $unsoldProducts = [];
 
     /**
      * @var list<array{typeId: int, typeName: string, quantity: int, revenue: float}>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectLedgerSchema::UNMATCHED_SALE])]
     public array $unmatchedSales = [];
 
+    #[ApiProperty(required: true)]
     public ?float $projectedMarginPercent = null;
 
+    #[ApiProperty(required: true)]
     public ?float $breakEvenPerUnit = null;
 
+    #[ApiProperty(required: true, schema: ProjectLedgerSchema::UNKNOWN_COST_REASON)]
     public ?string $breakEvenUnknownReason = null;
 
+    #[ApiProperty(required: true)]
     public ?float $costPerUnit = null;
 
+    #[ApiProperty(required: true, schema: ProjectLedgerSchema::UNKNOWN_COST_REASON)]
     public ?string $costPerUnitUnknownReason = null;
 
+    #[ApiProperty(required: true)]
     public bool $surplusStored = false;
 
+    #[ApiProperty(required: true)]
     public ?float $storedSurplusValue = null;
 
     /**
      * @var list<array{bomLineId: string, typeId: int, typeName: string, quantity: int}>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectLedgerSchema::UNCLAIMED_STOCK_LINE])]
     public array $unclaimedStockLines = [];
 
     /**
@@ -102,5 +123,6 @@ class ProjectDistributionResource
      *     payoutTotal: float|null,
      * }>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectLedgerSchema::MEMBER_DISTRIBUTION])]
     public array $members = [];
 }
