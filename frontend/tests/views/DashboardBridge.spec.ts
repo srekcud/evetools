@@ -338,10 +338,10 @@ describe('Dashboard Bridge in-progress cards', () => {
 
   it('loads each card on its own, a card still waiting for its source not holding back the others', async () => {
     const answers = healthyBackend()
-    delete answers[`GET ${EXTRACTIONS_URL}`]
+    delete answers[`GET ${SLOTS_URL}`]
     const wrapper = await mountBridge(answers)
 
-    expect(cardStates(wrapper)).toEqual({ 'mining-operations': 'loaded', jobs: 'loaded', chunks: 'loading', extractors: 'loaded' })
+    expect(cardStates(wrapper)).toEqual({ 'mining-operations': 'loaded', jobs: 'loading', chunks: 'loaded', extractors: 'loaded' })
   })
 })
 

@@ -5,6 +5,7 @@ import { deferred, type Deferred } from '../deferred'
 const LIGHT_ENDPOINT = '/data-freshness'
 const SLOTS_ENDPOINT = '/industry/slots'
 const PLACE_ACTIONS_ENDPOINT = '/industry/place-actions'
+const OPPORTUNITIES_ENDPOINT = '/industry/opportunities?market=all&sort=week'
 const PROJECT_PLACE_ACTIONS_ENDPOINT = '/industry/projects/project-1/place-actions'
 const MAX_WAIT_MS = 3000
 
@@ -64,6 +65,28 @@ describe('heavy reads wait behind the light reads', () => {
     await settle()
 
     expect(requested).toEqual([`/api${LIGHT_ENDPOINT}`, `/api${PLACE_ACTIONS_ENDPOINT}`])
+  })
+
+  it('starts the production opportunities read, query included, once the light read has answered', async () => {
+    void apiRequest(LIGHT_ENDPOINT)
+    void apiRequest(OPPORTUNITIES_ENDPOINT)
+    await settle()
+
+    expect(requested).toEqual([`/api${LIGHT_ENDPOINT}`])
+
+    answerWith(LIGHT_ENDPOINT)
+    await settle()
+
+    expect(requested).toEqual([`/api${LIGHT_ENDPOINT}`, `/api${OPPORTUNITIES_ENDPOINT}`])
+  })
+
+  it('does not make the slot tracker read wait for the production opportunities read', async () => {
+    void apiRequest(OPPORTUNITIES_ENDPOINT)
+    await settle()
+    void apiRequest(SLOTS_ENDPOINT)
+    await settle()
+
+    expect(requested).toEqual([`/api${OPPORTUNITIES_ENDPOINT}`, `/api${SLOTS_ENDPOINT}`])
   })
 
   it('lets light reads asked in the same tick go first', async () => {

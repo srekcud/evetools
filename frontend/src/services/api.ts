@@ -153,8 +153,13 @@ async function forgettingReadsAround(write: () => Promise<Response>): Promise<Re
   }
 }
 
-const HEAVY_READ_ENDPOINTS: readonly string[] = [INDUSTRY_SLOTS_ENDPOINT, INDUSTRY_PLACE_ACTIONS_ENDPOINT]
+const INDUSTRY_OPPORTUNITIES_ENDPOINT = '/industry/opportunities'
+const HEAVY_READ_ENDPOINTS: readonly string[] = [INDUSTRY_SLOTS_ENDPOINT, INDUSTRY_PLACE_ACTIONS_ENDPOINT, INDUSTRY_OPPORTUNITIES_ENDPOINT]
 const HEAVY_READ_MAX_WAIT_MS = 3000
+
+function isHeavyRead(endpoint: string): boolean {
+  return HEAVY_READ_ENDPOINTS.includes(endpoint.split('?')[0])
+}
 
 function sendSharedRead(input: RequestInfo | URL, init: RequestInit): Promise<Response> {
   return init.signal ? fetch(input, init) : sharedRead(input, init)
@@ -163,7 +168,7 @@ function sendSharedRead(input: RequestInfo | URL, init: RequestInit): Promise<Re
 async function sendRequest(input: RequestInfo | URL, init: RequestInit, endpoint: string): Promise<Response> {
   if (!isRead(init)) return forgettingReadsAround(() => fetch(input, init))
 
-  if (!HEAVY_READ_ENDPOINTS.includes(endpoint)) return trackRead(() => sendSharedRead(input, init))
+  if (!isHeavyRead(endpoint)) return trackRead(() => sendSharedRead(input, init))
 
   return trackRead(async () => {
     await untilLightReadsAnswered(HEAVY_READ_MAX_WAIT_MS)
