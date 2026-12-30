@@ -37,6 +37,7 @@ import {
   STATION_QUANTITIES_PATH,
   TAB_BAR_BUTTON,
 } from './projectCockpitFixtures'
+import { loadSectionBodies } from './loadSectionBodies'
 
 const { replace } = vi.hoisted(() => ({ replace: vi.fn() }))
 
@@ -101,6 +102,8 @@ async function toggleSection(wrapper: VueWrapper, key: string): Promise<void> {
   await wrapper.get(sectionToggleSelector(key)).trigger('click')
   await flushPromises()
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

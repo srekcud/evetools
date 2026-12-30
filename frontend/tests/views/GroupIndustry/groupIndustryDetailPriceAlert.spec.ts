@@ -10,6 +10,7 @@ import {
   nyxProject,
   route,
 } from './projectCockpitFixtures'
+import { loadSectionBodies } from './loadSectionBodies'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -22,6 +23,8 @@ vi.mock(import('@/services/api'), async importOriginal => ({
   apiRequest: vi.fn(),
 }))
 
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

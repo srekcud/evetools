@@ -6241,6 +6241,7 @@
       "linkCopied": "Lien copié !",
       "linkCopyFailed": "Échec de la copie du lien",
       "backToList": "Retour aux projets",
+      "sectionLoadError": "Cette section n'a pas pu être chargée. Recharge la page pour réessayer.",
       "projectSwitch": "Changer de projet",
       "shareLink": "Lien de partage",
       "invite": "Inviter",

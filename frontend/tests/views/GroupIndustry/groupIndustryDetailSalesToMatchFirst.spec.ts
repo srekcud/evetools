@@ -8,6 +8,7 @@ import GroupIndustryDetail from '@/views/GroupIndustry/GroupIndustryDetail.vue'
 import { apiRequest } from '@/services/api'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { ContractSaleCandidate, GroupProject, GroupSaleSuggestion } from '@/stores/group-industry/types'
+import { loadSectionBodies } from './loadSectionBodies'
 
 const route = reactive<{ params: Record<string, string>; query: Record<string, string> }>({ params: { id: 'project-sabre-batch' }, query: { tab: 'sales' } })
 
@@ -144,6 +145,8 @@ function headingsOf(wrapper: VueWrapper): string[] {
 function position(headings: string[], title: string): number {
   return headings.indexOf(title)
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

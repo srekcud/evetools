@@ -4,6 +4,7 @@ import ProductionChain from '@/components/group-industry/ProductionChain.vue'
 import { apiRequest } from '@/services/api'
 import type { GroupMemberRole, GroupProject } from '@/stores/group-industry/types'
 import { cockpitOf, mountCockpitDetail, nyxProject, route } from './projectCockpitFixtures'
+import { loadSectionBodies } from './loadSectionBodies'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -26,6 +27,8 @@ async function jobRightsOf(myRole: GroupMemberRole, myStatus: GroupProject['mySt
   const chain = wrapper.findComponent(ProductionChain)
   return { canLinkJobs: chain.props('canLinkJobs'), canMatchJobs: chain.props('canMatchJobs') }
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

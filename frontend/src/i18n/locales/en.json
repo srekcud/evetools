@@ -6241,6 +6241,7 @@
       "linkCopied": "Link copied!",
       "linkCopyFailed": "Failed to copy link",
       "backToList": "Back to Projects",
+      "sectionLoadError": "This section could not be loaded. Reload the page to try again.",
       "projectSwitch": "Switch project",
       "shareLink": "Share Link",
       "invite": "Invite",

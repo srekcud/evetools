@@ -1,8 +1,13 @@
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   sectionKey: string
   open: boolean
+  prefetch?: () => Promise<unknown>
 }>()
+
+function prefetchBody(): void {
+  props.prefetch?.().catch(() => undefined)
+}
 
 defineEmits<{ toggle: [] }>()
 </script>
@@ -21,6 +26,8 @@ defineEmits<{ toggle: [] }>()
       tabindex="0"
       :aria-expanded="open"
       @click.prevent="$emit('toggle')"
+      @mouseenter="prefetchBody"
+      @focus="prefetchBody"
       @keydown.enter.prevent="$emit('toggle')"
     >
       <svg class="h-3 w-3 flex-none text-slate-500 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

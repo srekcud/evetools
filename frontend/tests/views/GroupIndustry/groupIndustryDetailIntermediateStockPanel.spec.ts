@@ -4,6 +4,7 @@ import IntermediateStockProposal from '@/components/group-industry/IntermediateS
 import { apiRequest } from '@/services/api'
 import type { GroupMemberRole, GroupProjectStatus } from '@/stores/group-industry/types'
 import { cockpitOf, mountCockpitDetail, nyxProject, route } from './projectCockpitFixtures'
+import { loadSectionBodies } from './loadSectionBodies'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -24,6 +25,8 @@ async function showsTheStockProposalTo(status: GroupProjectStatus, myRole: Group
   })
   return wrapper.findComponent(IntermediateStockProposal).exists()
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

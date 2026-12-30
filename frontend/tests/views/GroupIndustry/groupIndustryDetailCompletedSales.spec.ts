@@ -6,6 +6,7 @@ import SaleSuggestionsPanel from '@/components/group-industry/SaleSuggestionsPan
 import { apiRequest } from '@/services/api'
 import type { GroupProjectStatus } from '@/stores/group-industry/types'
 import { cockpitOf, mountCockpitDetail, nyxProject, route } from './projectCockpitFixtures'
+import { loadSectionBodies } from './loadSectionBodies'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -25,6 +26,8 @@ async function mountSalesTab(status: GroupProjectStatus): Promise<VueWrapper> {
     cockpit: cockpitOf(status),
   })
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

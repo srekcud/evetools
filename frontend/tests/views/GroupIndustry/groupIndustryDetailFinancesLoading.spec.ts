@@ -13,6 +13,7 @@ import {
   route,
   sectionToggleSelector,
 } from './projectCockpitFixtures'
+import { loadSectionBodies } from './loadSectionBodies'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -49,6 +50,8 @@ async function mountFinances(tab: string | undefined, distribution?: unknown) {
     distribution,
   })
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 
