@@ -131,7 +131,7 @@ onMounted(async () => {
   const projectRead = projectStore.fetchProjectDetail(projectId.value)
   const bomRead = projectStore.fetchBom(projectId.value)
   const cockpitRead = loadCockpit(projectId.value)
-  void Promise.allSettled([projectRead, cockpitRead]).then(startSecondaryReads)
+  void Promise.allSettled([projectRead]).then(startSecondaryReads)
   await Promise.all([
     projectRead,
     bomRead,
