@@ -21,6 +21,13 @@ docker compose exec app php bin/console app:demo:seed           # crée le compt
 docker compose exec app php bin/console app:demo:seed --clear   # le supprime puis le recrée
 ```
 
+## Contenu
+
+- Trois projets industrie : un Ishtar en cours, un Hammerhead II terminé, un projet de groupe. Le projet terminé achète ses composants avancés, ses outils et ses blocs de carburant, et vend exactement sa production au prix Jita plus 4 %. La commande affiche sa marge et avertit hors de 10 à 30 % : relancer alors `app:sync-jita-market` puis `--clear`.
+- Deux structures configurées avant les projets, pour que chaque étape ait sa station : l'Azbel de Perimeter (fabrication, copie, invention) et un Athanor à Tama (réactions), avec leurs rigs, Perimeter et Tama en systèmes favoris.
+- Les compétences en cache de chaque personnage du compte : toutes les compétences du groupe Science au niveau 4 (sciences, chiffrement, ingénieries raciales), compétences d'industrie et de commerce (Accounting, Broker Relations) au niveau 4 ou 5, standings marqués comme lus (neutres). Les marges d'invention et les frais de vente sont donc calculés.
+- Deux ordres de vente de l'Ishtar à Jita 4-4 pour les unités non vendues du projet en cours : un en tête du carnet, un sous-coté depuis 3 heures, lus sans worker ni faux ESI.
+
 `--clear` supprime les comptes des personnages fictifs et les données de leur corporation fictive. Les autres comptes ne sont pas touchés. L'historique de marché inventé (seulement pour les types qui n'en avaient pas) reste en base après `--clear`.
 
 ## Connexion
@@ -47,6 +54,6 @@ Il n'existe qu'en environnement `dev`. Seules les requêtes portant le jeton fac
 Restent inconnus :
 
 - les rôles miniers, lus sans jeton sur `/characters/{id}/` : la requête part à l'ESI réel avec un identifiant fictif ;
-- `/characters/{id}/skills/`, `/ship/` et `/mining/`, qui répondent 404.
+- `/characters/{id}/skills/`, `/ship/` et `/mining/`, qui répondent 404 (les écrans industrie lisent les compétences en cache posées par la commande).
 
 Les réponses réelles et factices passent par le cache d'`EsiClient` : vider le cache après un changement d'interrupteur ou de fixture.
