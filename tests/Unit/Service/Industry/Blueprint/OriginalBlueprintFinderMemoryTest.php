@@ -20,8 +20,8 @@ final class OriginalBlueprintFinderMemoryTest extends TestCase
     public function testBlueprintsOfAUserAreReadOncePerReadScope(): void
     {
         $repository = $this->createMock(OwnedBlueprintRepository::class);
-        $repository->expects(self::once())->method('findByCharacters')->willReturn([]);
-        $repository->method('findByCorporationId')->willReturn([]);
+        $repository->expects(self::once())->method('findBestUsesByCharacters')->willReturn([]);
+        $repository->method('findBestUsesByCorporationId')->willReturn([]);
         $finder = new OriginalBlueprintFinder($repository, $this->visibilityOf([]), $memory = new ReadScopeMemory());
         $user = $this->userOf(self::MAIN_USER_ID, $this->pilot('Aria Solberg', self::MAIN_CORPORATION_ID, self::MAIN_CORPORATION_NAME, [self::PERSONAL_SCOPE]));
 
@@ -34,8 +34,8 @@ final class OriginalBlueprintFinderMemoryTest extends TestCase
     public function testBlueprintsAreReadAgainForAnotherUserAndOutsideAReadScope(): void
     {
         $repository = $this->createMock(OwnedBlueprintRepository::class);
-        $repository->expects(self::exactly(4))->method('findByCharacters')->willReturn([]);
-        $repository->method('findByCorporationId')->willReturn([]);
+        $repository->expects(self::exactly(4))->method('findBestUsesByCharacters')->willReturn([]);
+        $repository->method('findBestUsesByCorporationId')->willReturn([]);
         $finder = new OriginalBlueprintFinder($repository, $this->visibilityOf([]), $memory = new ReadScopeMemory());
         $user = $this->userOf(self::MAIN_USER_ID, $this->pilot('Aria Solberg', self::MAIN_CORPORATION_ID, self::MAIN_CORPORATION_NAME, [self::PERSONAL_SCOPE]));
         $other = $this->userOf(self::MAIN_USER_ID, $this->pilot('Aria Solberg', self::MAIN_CORPORATION_ID, self::MAIN_CORPORATION_NAME, [self::PERSONAL_SCOPE]));

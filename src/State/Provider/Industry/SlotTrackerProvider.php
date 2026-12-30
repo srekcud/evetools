@@ -11,6 +11,7 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\Help\ScheduledSyncReader;
 use App\Service\Industry\SlotTrackerService;
 use App\Service\Industry\Stock\AssetsReadState;
+use App\Service\Memory\ReadScopeMemory;
 
 /**
  * @implements ProviderInterface<SlotTrackerResource>
@@ -21,6 +22,7 @@ class SlotTrackerProvider implements ProviderInterface
         private readonly AuthenticatedUser $authenticatedUser,
         private readonly SlotTrackerService $slotTrackerService,
         private readonly ScheduledSyncReader $scheduledSyncReader,
+        private readonly ReadScopeMemory $memory = new ReadScopeMemory(),
     ) {
     }
 
@@ -28,7 +30,7 @@ class SlotTrackerProvider implements ProviderInterface
     {
         $user = $this->authenticatedUser->require();
 
-        $status = $this->slotTrackerService->getSlotStatus($user);
+        $status = $this->memory->within(fn (): array => $this->slotTrackerService->getSlotStatus($user));
 
         $resource = new SlotTrackerResource();
         $resource->globalKpis = $status['globalKpis'];

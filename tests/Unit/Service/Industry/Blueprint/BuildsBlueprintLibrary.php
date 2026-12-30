@@ -131,17 +131,62 @@ trait BuildsBlueprintLibrary
     private function repositoryHolding(array $blueprints): OwnedBlueprintRepository
     {
         $repository = $this->createStub(OwnedBlueprintRepository::class);
-        $repository->method('findByCharacters')->willReturnCallback(
-            static fn (array $characters): array => array_values(array_filter(
-                $blueprints,
-                static fn (OwnedBlueprint $blueprint): bool => $blueprint->getCharacter() !== null && in_array($blueprint->getCharacter(), $characters, true),
-            )),
+        $ofCharacters = static fn (array $characters): array => array_values(array_filter(
+            $blueprints,
+            static fn (OwnedBlueprint $blueprint): bool => $blueprint->getCharacter() !== null && in_array($blueprint->getCharacter(), $characters, true),
+        ));
+        $ofCorporation = static fn (int $corporationId): array => array_values(array_filter(
+            $blueprints,
+            static fn (OwnedBlueprint $blueprint): bool => $blueprint->getCorporationId() === $corporationId,
+        ));
+        $best = static function (array $held, callable $groupOf): array {
+            usort($held, static fn (OwnedBlueprint $left, OwnedBlueprint $right): int => [$right->getMaterialEfficiency(), $right->getTimeEfficiency(), $right->isOriginal(), $left->getItemId()] <=> [$left->getMaterialEfficiency(), $left->getTimeEfficiency(), $left->isOriginal(), $right->getItemId()]);
+            $kept = [];
+            foreach ($held as $blueprint) {
+                $kept[$groupOf($blueprint)] ??= $blueprint;
+            }
+            ksort($kept);
+
+            return array_values($kept);
+        };
+
+        $repository->method('findByCharacters')->willReturnCallback($ofCharacters);
+        $repository->method('findByCorporationId')->willReturnCallback($ofCorporation);
+        $repository->method('findBestUsesByCharacters')->willReturnCallback(
+            static fn (array $characters): array => array_map(
+                static fn (OwnedBlueprint $blueprint): array => [
+                    'typeId' => $blueprint->getTypeId(),
+                    'materialEfficiency' => $blueprint->getMaterialEfficiency(),
+                    'timeEfficiency' => $blueprint->getTimeEfficiency(),
+                    'original' => $blueprint->isOriginal(),
+                    'researcherEveCharacterId' => $blueprint->getCharacter()->getEveCharacterId(),
+                ],
+                $best($ofCharacters($characters), static fn (OwnedBlueprint $blueprint): string => sprintf('%08d', $blueprint->getTypeId())),
+            ),
         );
-        $repository->method('findByCorporationId')->willReturnCallback(
-            static fn (int $corporationId): array => array_values(array_filter(
-                $blueprints,
-                static fn (OwnedBlueprint $blueprint): bool => $blueprint->getCorporationId() === $corporationId,
-            )),
+        $repository->method('findBestUsesByCorporationId')->willReturnCallback(
+            static fn (int $corporationId): array => array_map(
+                static fn (OwnedBlueprint $blueprint): array => [
+                    'typeId' => $blueprint->getTypeId(),
+                    'divisionNumber' => $blueprint->getDivisionNumber(),
+                    'materialEfficiency' => $blueprint->getMaterialEfficiency(),
+                    'timeEfficiency' => $blueprint->getTimeEfficiency(),
+                    'original' => $blueprint->isOriginal(),
+                ],
+                $best($ofCorporation($corporationId), static fn (OwnedBlueprint $blueprint): string => sprintf('%08d-%03d', $blueprint->getTypeId(), $blueprint->getDivisionNumber() ?? 999)),
+            ),
+        );
+        $repository->method('findOriginalTypeIdsByCharacters')->willReturnCallback(
+            static fn (array $characters): array => array_values(array_unique(array_map(
+                static fn (OwnedBlueprint $blueprint): int => $blueprint->getTypeId(),
+                array_filter($ofCharacters($characters), static fn (OwnedBlueprint $blueprint): bool => $blueprint->isOriginal()),
+            ))),
+        );
+        $repository->method('findOriginalTypeIdsByCorporationId')->willReturnCallback(
+            static fn (int $corporationId): array => array_map(
+                static fn (OwnedBlueprint $blueprint): array => ['typeId' => $blueprint->getTypeId(), 'divisionNumber' => $blueprint->getDivisionNumber()],
+                array_values(array_filter($ofCorporation($corporationId), static fn (OwnedBlueprint $blueprint): bool => $blueprint->isOriginal())),
+            ),
         );
 
         return $repository;

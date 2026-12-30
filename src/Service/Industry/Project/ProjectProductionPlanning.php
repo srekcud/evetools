@@ -33,10 +33,13 @@ use App\Repository\IndustryUserSettingsRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Service\Industry\Blueprint\OriginalBlueprintFinder;
 use App\Service\Industry\CourierHubSettings;
+use App\Service\Memory\ReadScopeMemory;
 use Doctrine\ORM\EntityManagerInterface;
 
 class ProjectProductionPlanning
 {
+    private const string OWNED_BLUEPRINTS = 'owned-blueprints-by-product';
+
     public function __construct(
         private readonly ProductionPlanning $productionPlanning,
         private readonly UserProductionStructures $userStructures,
@@ -47,6 +50,7 @@ class ProjectProductionPlanning
         private readonly IndustryUserSettingsRepository $settingsRepository,
         private readonly OriginalBlueprintFinder $originalBlueprintFinder,
         private readonly Decryptors $decryptors,
+        private readonly ReadScopeMemory $memory = new ReadScopeMemory(),
     ) {
     }
 
@@ -180,6 +184,14 @@ class ProjectProductionPlanning
      * @return array<int, OwnedBlueprintUse> by product typeId
      */
     public function ownedBlueprintsOf(User $owner): array
+    {
+        return $this->memory->remember(self::OWNED_BLUEPRINTS, spl_object_id($owner), fn (): array => $this->readOwnedBlueprintsOf($owner));
+    }
+
+    /**
+     * @return array<int, OwnedBlueprintUse> by product typeId
+     */
+    private function readOwnedBlueprintsOf(User $owner): array
     {
         $usesByBlueprint = $this->originalBlueprintFinder->bestUsesOwnedBy($owner);
         if ([] === $usesByBlueprint) {

@@ -28,10 +28,19 @@ class OriginalBlueprintFinder
     /** @return list<int> */
     public function typeIdsOwnedBy(User $user): array
     {
-        return array_values(array_unique(array_map(
-            static fn (OwnedBlueprint $blueprint): int => $blueprint->getTypeId(),
-            array_filter($this->visibleBlueprintsOf($user), static fn (OwnedBlueprint $blueprint): bool => $blueprint->isOriginal()),
-        )));
+        $typeIds = $this->ownedBlueprintRepository->findOriginalTypeIdsByCharacters($user->getCharacters()->getValues());
+
+        $corporationId = $user->getMainCharacter()?->getCorporationId();
+        if ($corporationId !== null) {
+            $visibility = $this->visibilityRepository->findByCorporationId($corporationId);
+            foreach ($this->ownedBlueprintRepository->findOriginalTypeIdsByCorporationId($corporationId) as $row) {
+                if ($visibility?->showsBlueprintIn($row['divisionNumber'], $user) ?? true) {
+                    $typeIds[] = $row['typeId'];
+                }
+            }
+        }
+
+        return array_values(array_unique($typeIds));
     }
 
     /** @return array<int, OwnedBlueprintUse> by blueprint typeId */
@@ -44,18 +53,39 @@ class OriginalBlueprintFinder
     private function readBestUsesOwnedBy(User $user): array
     {
         $uses = [];
-        foreach ($this->visibleBlueprintsOf($user) as $blueprint) {
-            $use = new OwnedBlueprintUse(
-                new BlueprintEfficiency(new MaterialEfficiency($blueprint->getMaterialEfficiency()), new TimeEfficiency($blueprint->getTimeEfficiency())),
-                $blueprint->isOriginal(),
-                $blueprint->getCharacter()?->getEveCharacterId(),
-            );
-            if (!isset($uses[$blueprint->getTypeId()]) || $use->isBetterThan($uses[$blueprint->getTypeId()])) {
-                $uses[$blueprint->getTypeId()] = $use;
+        foreach ($this->ownedBlueprintRepository->findBestUsesByCharacters($user->getCharacters()->getValues()) as $row) {
+            $this->keepIfBetter($uses, $row['typeId'], new OwnedBlueprintUse(
+                new BlueprintEfficiency(new MaterialEfficiency($row['materialEfficiency']), new TimeEfficiency($row['timeEfficiency'])),
+                $row['original'],
+                $row['researcherEveCharacterId'],
+            ));
+        }
+
+        $corporationId = $user->getMainCharacter()?->getCorporationId();
+        if ($corporationId === null) {
+            return $uses;
+        }
+
+        $visibility = $this->visibilityRepository->findByCorporationId($corporationId);
+        foreach ($this->ownedBlueprintRepository->findBestUsesByCorporationId($corporationId) as $row) {
+            if (!($visibility?->showsBlueprintIn($row['divisionNumber'], $user) ?? true)) {
+                continue;
             }
+            $this->keepIfBetter($uses, $row['typeId'], new OwnedBlueprintUse(
+                new BlueprintEfficiency(new MaterialEfficiency($row['materialEfficiency']), new TimeEfficiency($row['timeEfficiency'])),
+                $row['original'],
+            ));
         }
 
         return $uses;
+    }
+
+    /** @param array<int, OwnedBlueprintUse> $uses */
+    private function keepIfBetter(array &$uses, int $typeId, OwnedBlueprintUse $use): void
+    {
+        if (!isset($uses[$typeId]) || $use->isBetterThan($uses[$typeId])) {
+            $uses[$typeId] = $use;
+        }
     }
 
     /** @return list<OwnedBlueprint> */
