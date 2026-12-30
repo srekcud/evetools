@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { i18n } from '@/i18n'
 import { installAnalytics } from '@/analytics/install'
 import { ANALYTICS_CONSENT_STORAGE_KEY } from '@/analytics/consent'
@@ -50,7 +51,7 @@ function mountSettings() {
 
 function startAnalytics() {
   setActivePinia(createPinia())
-  installAnalytics()
+  installAnalytics(createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { template: '<div />' } }] }))
 }
 
 beforeEach(() => {

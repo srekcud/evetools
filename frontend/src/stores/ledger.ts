@@ -1,3 +1,4 @@
+import { trackEvent } from '@/analytics/trackEvent'
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiRequest } from '@/services/api'
@@ -461,6 +462,7 @@ export const useLedgerStore = defineStore('ledger', () => {
     error.value = null
 
     try {
+      trackEvent('manual_sync_requested', { sync_type: 'mining' })
       const result = await apiRequest<MiningSyncResult>('/ledger/mining/sync', {
         method: 'POST',
         body: JSON.stringify({}),

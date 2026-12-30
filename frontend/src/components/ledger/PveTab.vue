@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { trackEvent } from '@/analytics/trackEvent'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { apiFailureMessage, apiRequest } from '@/services/api'
@@ -145,6 +146,7 @@ async function syncPveData() {
   syncWarning.value = ''
 
   try {
+    trackEvent('manual_sync_requested', { sync_type: 'pve' })
     const result = await apiRequest<{ status: 'success' | 'partial' | 'error'; message: string }>('/pve/sync', {
       method: 'POST',
       body: JSON.stringify({})

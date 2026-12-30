@@ -1,3 +1,4 @@
+import { trackEvent } from '@/analytics/trackEvent'
 import { computed, onUnmounted, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ApiError, apiRequest, carriesServerMessage } from '@/services/api'
@@ -158,6 +159,7 @@ export function useAssetsRefresh(sources: AssetsRefreshSources) {
         ? `/me/characters/${sources.selectedCharacterId.value}/assets/refresh`
         : '/me/corporation/assets/refresh'
 
+      trackEvent('manual_sync_requested', { sync_type: sources.viewMode.value === 'character' ? 'character-assets' : 'corporation-assets' })
       const data = await apiRequest<RefreshAnswer>(endpoint, {
         method: 'POST',
         body: JSON.stringify({}),

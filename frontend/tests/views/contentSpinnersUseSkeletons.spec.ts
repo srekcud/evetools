@@ -88,7 +88,7 @@ describe('AccountSettings while the corporation settings are loading', () => {
     return mount(AccountSettings, {
       global: {
         plugins: [createI18n({ legacy: false, locale: 'en', messages: { en, fr } })],
-        stubs: { StartupRefreshSettings: true, CorpVisibilityPanel: true },
+        stubs: { StartupRefreshSettings: true, AnalyticsSettings: true, CorpVisibilityPanel: true },
       },
     })
   }

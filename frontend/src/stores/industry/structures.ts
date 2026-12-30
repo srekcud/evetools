@@ -1,3 +1,4 @@
+import { trackEvent } from '@/analytics/trackEvent'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiRequest } from '@/services/api'
@@ -148,6 +149,7 @@ export const useStructuresStore = defineStore('industry-structures', () => {
   }
 
   async function syncCharacterSkills() {
+    trackEvent('manual_sync_requested', { sync_type: 'character-skills' })
     const data = await apiRequest<CharacterSkillSync>(
       '/industry/character-skills/sync',
       { method: 'POST', body: '{}' },

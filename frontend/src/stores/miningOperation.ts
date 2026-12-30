@@ -1,3 +1,4 @@
+import { trackEvent } from '@/analytics/trackEvent'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiRequest } from '@/services/api'
@@ -461,6 +462,7 @@ export const useMiningOperationStore = defineStore('miningOperation', () => {
   async function refreshCorporationAssets(): Promise<string> {
     error.value = null
     try {
+      trackEvent('manual_sync_requested', { sync_type: 'corporation-assets' })
       const refresh = await apiRequest<{ status: string }>('/me/corporation/assets/refresh', {
         method: 'POST',
         body: JSON.stringify({}),

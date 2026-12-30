@@ -1,3 +1,4 @@
+import { trackEvent } from '@/analytics/trackEvent'
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiRequest } from '@/services/api'
@@ -501,6 +502,7 @@ export const usePlanetaryStore = defineStore('planetary', () => {
     error.value = null
 
     try {
+      trackEvent('manual_sync_requested', { sync_type: 'planetary' })
       await apiRequest('/planetary/sync', { method: 'POST', body: JSON.stringify({}) })
       // POST is async (204) - Mercure will notify when sync completes
       // isSyncing stays true until finishSync() is called by the view

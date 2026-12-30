@@ -1,3 +1,4 @@
+import { trackEvent } from '@/analytics/trackEvent'
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiRequest } from '@/services/api'
@@ -234,6 +235,7 @@ export const useGroupProjectStore = defineStore('group-project', () => {
   }
 
   async function refreshCorporationAssets(): Promise<CorporationAssetsRefresh> {
+    trackEvent('manual_sync_requested', { sync_type: 'corporation-assets' })
     return apiRequest<CorporationAssetsRefresh>('/me/corporation/assets/refresh', {
       method: 'POST',
       body: JSON.stringify({}),
@@ -248,6 +250,7 @@ export const useGroupProjectStore = defineStore('group-project', () => {
         body: JSON.stringify(input),
       })
       myProjects.value.unshift(project)
+      trackEvent('industry_project_created', {})
       return project
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Failed to create project'
@@ -345,6 +348,7 @@ export const useGroupProjectStore = defineStore('group-project', () => {
   }
 
   async function refreshWallet(projectId: string): Promise<WalletRefreshResult> {
+    trackEvent('manual_sync_requested', { sync_type: 'wallet-transactions' })
     return apiRequest<WalletRefreshResult>(`/industry/projects/${projectId}/wallet-refresh`, {
       method: 'POST',
       body: JSON.stringify({}),

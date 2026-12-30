@@ -13,7 +13,7 @@ const pinia = createPinia()
 
 app.use(pinia)
 app.use(i18n)
-installAnalytics()
+installAnalytics(router)
 
 function mountApp() {
   app.mount('#app')

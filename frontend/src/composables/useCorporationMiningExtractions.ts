@@ -1,3 +1,4 @@
+import { trackEvent } from '@/analytics/trackEvent'
 import { computed, ref, watch } from 'vue'
 import { apiRequest } from '@/services/api'
 import type { MiningOperationStatus } from '@/stores/miningOperation'
@@ -206,6 +207,7 @@ export function useCorporationMiningExtractions() {
   async function refresh(): Promise<void> {
     isRefreshing.value = true
     try {
+      trackEvent('manual_sync_requested', { sync_type: 'corporation-mining-extractions' })
       await apiRequest(`${EXTRACTIONS_ENDPOINT}/sync`, { method: 'POST', body: JSON.stringify({}) })
     } catch (e) {
       console.error('Failed to request a corporation moon chunk sync:', e)
