@@ -9,7 +9,6 @@ import { deferred } from '../../deferred'
 import {
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   route,
   type CockpitAnswers,
@@ -55,7 +54,7 @@ async function mountOn(tab: string | undefined, answers: Partial<CockpitAnswers>
   route.query = tab === undefined ? {} : { tab }
   return mountCockpitDetail({
     project: nyxProject('in_progress'),
-    cockpit: cockpitOf('in_progress', nextAction({ code: 'nothing_to_do' })),
+    cockpit: cockpitOf('in_progress'),
     members: [OWNER],
     ...answers,
   }, locale)

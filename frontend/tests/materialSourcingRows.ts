@@ -118,6 +118,7 @@ export function projectMaterialSourcing(
     rows,
     hasReservations: true,
     startedJobConsumptionUnknown: false,
+    hasMinerals: true,
     ...overrides,
   }
 }

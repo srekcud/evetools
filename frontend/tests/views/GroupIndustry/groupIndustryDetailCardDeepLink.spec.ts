@@ -6,7 +6,6 @@ import { stationQuantity, STATION_A_ID, typeQuantities, TRITANIUM, ZYDRINE } fro
 import {
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   route,
 } from './projectCockpitFixtures'
@@ -44,7 +43,7 @@ async function mountWithQuery(query: Record<string, string>): Promise<VueWrapper
   route.query = query
   return mountCockpitDetail({
     project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
-    cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+    cockpit: cockpitOf('in_progress'),
     stationQuantities: [
       typeQuantities(ZYDRINE, [stationQuantity({ locationId: STATION_A_ID, stationName: 'Azbel', toBring: 40 })]),
       typeQuantities(TRITANIUM, [stationQuantity({ locationId: STATION_A_ID, stationName: 'Azbel', toBring: 10 })]),

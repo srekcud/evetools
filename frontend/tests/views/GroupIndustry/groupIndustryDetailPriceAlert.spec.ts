@@ -7,7 +7,6 @@ import {
   cockpitOf,
   isSectionOpen,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   route,
 } from './projectCockpitFixtures'
@@ -23,7 +22,6 @@ vi.mock(import('@/services/api'), async importOriginal => ({
   apiRequest: vi.fn(),
 }))
 
-const LAUNCH_NYX_COPY = nextAction({ code: 'launch_job', tab: 'materials', bomLineId: 'job-nyx-copy', typeId: 23_914, typeName: 'Nyx Blueprint Copy', quantity: 7 })
 
 enableAutoUnmount(afterEach)
 
@@ -38,11 +36,11 @@ describe('project price alert banner', () => {
     const priceAlert: ProjectPriceAlert = { typeId: 23_914, typeName: 'Nyx', quantity: 3, jitaUnitPrice: 690_000, breakEvenPerUnit: 760_000, gapPerUnit: 70_000 }
     const alerted = await mountCockpitDetail({
       project: nyxProject('selling'),
-      cockpit: cockpitOf('selling', LAUNCH_NYX_COPY, undefined, priceAlert),
+      cockpit: cockpitOf('selling', priceAlert),
     })
     const calm = await mountCockpitDetail({
       project: nyxProject('selling'),
-      cockpit: cockpitOf('selling', LAUNCH_NYX_COPY),
+      cockpit: cockpitOf('selling'),
     })
     const banner = { alerted: alerted.find('[data-testid="price-alert-banner"]').exists(), calm: calm.find('[data-testid="price-alert-banner"]').exists() }
     const salesBefore = alerted.findComponent(SalesTable).exists()

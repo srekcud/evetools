@@ -6,7 +6,7 @@ import ProjectInventionExclusionToggle from '@/components/group-industry/Project
 import ProjectResearch from '@/components/group-industry/ProjectResearch.vue'
 import ProjectStructureHealth from '@/components/group-industry/ProjectStructureHealth.vue'
 import { apiRequest } from '@/services/api'
-import { cockpitOf, mountCockpitDetail, nextAction, nyxProject, route } from './projectCockpitFixtures'
+import { cockpitOf, mountCockpitDetail, nyxProject, route } from './projectCockpitFixtures'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -26,9 +26,7 @@ async function mountOwnerNyxOn(tab: string, status: 'draft' | 'in_progress') {
   route.query = { tab }
   return mountCockpitDetail({
     project: { ...nyxProject(status, 'owner'), blacklistTypeIds: [11399, 11400] },
-    cockpit: cockpitOf(status, status === 'draft'
-      ? nextAction({ code: 'start_project', targetStatus: 'in_progress' })
-      : nextAction({ code: 'launch_job', tab: 'materials' })),
+    cockpit: cockpitOf(status),
   })
 }
 

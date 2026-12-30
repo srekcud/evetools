@@ -7,7 +7,6 @@ import {
   cockpitOf,
   isSectionOpen,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   route,
 } from './projectCockpitFixtures'
@@ -46,7 +45,7 @@ async function mountTeamProject(status: GroupProjectStatus, query: Record<string
   route.query = query
   return mountCockpitDetail({
     project: nyxProject(status, 'owner', { membersCount: 2, pendingContributionCount: 0, ...overrides }),
-    cockpit: cockpitOf(status, nextAction({ code: 'nothing_to_do' })),
+    cockpit: cockpitOf(status),
     members: [pilot('owner-1', 'owner'), pilot('pilot-3', 'member')],
   })
 }
@@ -55,7 +54,7 @@ async function mountSoloProject(status: GroupProjectStatus, query: Record<string
   route.query = query
   return mountCockpitDetail({
     project: nyxProject(status, 'owner', { membersCount: 1, pendingContributionCount: 0 }),
-    cockpit: cockpitOf(status, nextAction({ code: 'nothing_to_do' })),
+    cockpit: cockpitOf(status),
   })
 }
 

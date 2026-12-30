@@ -9,7 +9,6 @@ import { stationQuantity, typeQuantities, STATION_A_ID, STATION_B_ID, TRITANIUM,
 import {
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   PROJECT_PATH,
   route,
@@ -48,7 +47,7 @@ function readsSince(callCount: number): Record<string, number> {
 async function readsAfterEvent(actions: string[]): Promise<Record<string, number>> {
   await mountCockpitDetail({
     project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
-    cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+    cockpit: cockpitOf('in_progress'),
     stationQuantities: TWO_STATIONS,
     transportLegs: projectTransportLegs({ legs: [transportLeg()] }),
   })

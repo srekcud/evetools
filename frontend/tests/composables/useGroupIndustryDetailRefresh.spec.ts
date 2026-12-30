@@ -3,7 +3,7 @@ import { flushPromises } from '@vue/test-utils'
 import { useGroupIndustryDetailRefresh } from '@/composables/useGroupIndustryDetailRefresh'
 import { apiRequest } from '@/services/api'
 import type { ProjectDetailTab } from '@/views/GroupIndustry/projectDetailTabs'
-import { cockpitOf, COCKPIT_PATH, DISTRIBUTION_PATH, nextAction, PROJECT_ID, PROJECT_PATH, SALES_PATH } from '../views/GroupIndustry/projectCockpitFixtures'
+import { cockpitOf, COCKPIT_PATH, DISTRIBUTION_PATH, PROJECT_ID, PROJECT_PATH, SALES_PATH } from '../views/GroupIndustry/projectCockpitFixtures'
 import { mountComposable } from './mountComposable'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
@@ -48,7 +48,7 @@ beforeEach(() => {
 
 describe('useGroupIndustryDetailRefresh', () => {
   it('keeps the cockpit read by the store', async () => {
-    const cockpit = cockpitOf('in_progress', nextAction({ code: 'record_sale', tab: 'sales', quantity: 40 }))
+    const cockpit = cockpitOf('in_progress')
     vi.mocked(apiRequest).mockImplementation(async (path: string) => (path === COCKPIT_PATH ? cockpit : []))
     const { refresh } = mountRefresh()
     expect(refresh.cockpit.value).toBeNull()

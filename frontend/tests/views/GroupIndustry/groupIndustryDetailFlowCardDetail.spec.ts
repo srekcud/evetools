@@ -12,7 +12,6 @@ import {
   callsTo,
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   PROJECT_ID,
   PROJECT_PATH,
@@ -44,7 +43,7 @@ async function mountWithActions(): Promise<VueWrapper> {
   route.query = {}
   return mountCockpitDetail({
     project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
-    cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+    cockpit: cockpitOf('in_progress'),
     stationQuantities: zydrineQuantities(),
     placeActions: [
       placedAction({ id: 'launch-1', code: 'launch_job', place: AZBEL_PLACE, typeId: 11_540, typeName: 'Capital Armor Plates', quantity: 5, here: false }),
@@ -70,7 +69,7 @@ async function mountWithZydrineCard(): Promise<VueWrapper> {
   route.query = {}
   return mountCockpitDetail({
     project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
-    cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+    cockpit: cockpitOf('in_progress'),
     stationQuantities: zydrineQuantities(),
   })
 }
@@ -92,7 +91,7 @@ async function mountWithArmorPlatesCard(role: GroupMemberRole, status: GroupProj
   const wrapper = await mountCockpitDetail({
     project: nyxProject(status, role, { membersCount: 3 }),
     bom: [bomLineOf({ id: 'line-armor-plates', ...COMPONENT_X, isJob: true, activityType: 'manufacturing', runs: 4 })],
-    cockpit: cockpitOf(status, nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+    cockpit: cockpitOf(status),
     stationQuantities: [typeQuantities(COMPONENT_X, [stationQuantity({ locationId: STATION_A_ID, stationName: 'Azbel', toBring: 40 })])],
   })
   const answerOthers = vi.mocked(apiRequest).getMockImplementation()!
@@ -202,7 +201,7 @@ describe('group project detail card detail', () => {
 
     answerApi({
       project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
-      cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+      cockpit: cockpitOf('in_progress'),
       stationQuantities: [],
     })
     syncEvent.value = { action: 'contribution_approved', data: null, timestamp: '2026-11-22T09:00:00+00:00' }

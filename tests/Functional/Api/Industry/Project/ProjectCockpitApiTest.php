@@ -23,7 +23,7 @@ final class ProjectCockpitApiTest extends WebTestCase
         $this->em->flush();
     }
 
-    public function testAcceptedMemberReadsTheFivePhasesAndIsAskedToSourceTheMaterialWithTheLargestRemainingValue(): void
+    public function testAcceptedMemberReadsTheDeliveryCountersWithoutThePhasesNorTheNextAction(): void
     {
         $this->client->loginUser($this->member, 'api');
         $this->request('GET', $this->projectUri($this->ishtarBatch).'/cockpit');
@@ -31,35 +31,12 @@ final class ProjectCockpitApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(200);
         $cockpit = $this->responseJson();
         self::assertSame(
-            [
-                'projectId' => $this->ishtarBatch->getId()->toRfc4122(),
-                'status' => 'in_progress',
-                'phases' => [
-                    ['key' => 'prepare', 'state' => 'done', 'counter' => ['done' => 1, 'total' => 1], 'blockedReason' => null],
-                    ['key' => 'supply', 'state' => 'blocked', 'counter' => ['done' => 0, 'total' => 3], 'blockedReason' => ['code' => 'materials_missing', 'count' => 3]],
-                    ['key' => 'produce', 'state' => 'current', 'counter' => ['done' => 1, 'total' => 2], 'blockedReason' => null],
-                    ['key' => 'sell', 'state' => 'upcoming', 'counter' => ['done' => 2, 'total' => 2], 'blockedReason' => null],
-                    ['key' => 'close', 'state' => 'upcoming', 'counter' => ['done' => 0, 'total' => 1], 'blockedReason' => null],
-                ],
-                'nextAction' => [
-                    'code' => 'source_material',
-                    'blocked' => true,
-                    'tab' => 'materials',
-                    'targetStatus' => null,
-                    'bomLineId' => $this->idOf($this->morphiteLine),
-                    'typeId' => self::MORPHITE_TYPE_ID,
-                    'typeName' => 'Morphite',
-                    'quantity' => 147,
-                    'endsAt' => null,
-                    'jobs' => [],
-                ],
-            ],
-            [
-                'projectId' => $cockpit['projectId'] ?? null,
-                'status' => $cockpit['status'] ?? null,
-                'phases' => $cockpit['phases'] ?? null,
-                'nextAction' => $cockpit['nextAction'] ?? null,
-            ],
+            ['projectId', 'status', 'purchasesToDeliverCount', 'purchasesToDeliverUnknownCount', 'priceAlert', 'undercutOrders'],
+            array_keys($cockpit),
+        );
+        self::assertSame(
+            [$this->ishtarBatch->getId()->toRfc4122(), 'in_progress'],
+            [$cockpit['projectId'], $cockpit['status']],
         );
     }
 

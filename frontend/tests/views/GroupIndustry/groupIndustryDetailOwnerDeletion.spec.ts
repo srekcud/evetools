@@ -6,7 +6,6 @@ import { messageOf, TEST_LOCALES } from '../../localeTexts'
 import {
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   route,
 } from './projectCockpitFixtures'
@@ -29,7 +28,7 @@ function mountOwnerProject(status: GroupProjectStatus): Promise<VueWrapper> {
   return mountCockpitDetail({
     project: nyxProject(status, 'owner'),
     bom: [],
-    cockpit: cockpitOf(status, nextAction({ code: 'complete_project', targetStatus: 'completed' })),
+    cockpit: cockpitOf(status),
   })
 }
 

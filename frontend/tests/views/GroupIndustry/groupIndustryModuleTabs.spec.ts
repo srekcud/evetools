@@ -6,7 +6,7 @@ import IndustryModuleTabs from '@/components/industry-module/IndustryModuleTabs.
 import GroupIndustryJoin from '@/views/GroupIndustry/GroupIndustryJoin.vue'
 import GroupIndustryList from '@/views/GroupIndustry/GroupIndustryList.vue'
 import { apiRequest } from '@/services/api'
-import { cockpitOf, mountCockpitDetail, nextAction, nyxProject, route } from './projectCockpitFixtures'
+import { cockpitOf, mountCockpitDetail, nyxProject, route } from './projectCockpitFixtures'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -59,7 +59,7 @@ describe('industry module tabs on the project pages', () => {
   it('marks Projects as the active page on a project detail', async () => {
     const wrapper = await mountCockpitDetail({
       project: nyxProject('in_progress'),
-      cockpit: cockpitOf('in_progress', nextAction({ code: 'nothing_to_do' })),
+      cockpit: cockpitOf('in_progress'),
     })
 
     expect(activeModulePage(wrapper)).toBe('projects')

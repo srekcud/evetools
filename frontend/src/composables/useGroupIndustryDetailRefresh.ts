@@ -42,10 +42,12 @@ export function useGroupIndustryDetailRefresh(options: DetailRefreshOptions) {
   const syncStore = useSyncStore()
 
   const cockpit = ref<ProjectCockpit | null>(null)
+  const cockpitAnswered = ref(false)
 
   async function loadCockpit(id: string, readOptions?: SharedReadOptions): Promise<void> {
     await projectStore.fetchCockpit(id, readOptions)
     cockpit.value = projectStore.cockpit
+    cockpitAnswered.value = true
   }
 
   function loadFinances(id: string): Promise<void> {
@@ -126,5 +128,5 @@ export function useGroupIndustryDetailRefresh(options: DetailRefreshOptions) {
     }
   })
 
-  return { cockpit, loadCockpit, projectUpdated, refreshGroupProject }
+  return { cockpit, cockpitAnswered, loadCockpit, projectUpdated, refreshGroupProject }
 }

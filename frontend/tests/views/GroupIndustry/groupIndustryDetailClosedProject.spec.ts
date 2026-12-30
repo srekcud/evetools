@@ -7,7 +7,6 @@ import {
   cockpitOf,
   isSectionOpen,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   PROJECT_PATH,
   route,
@@ -41,7 +40,7 @@ describe('closed project', () => {
   it('opens the finances section and loads its data right after the closing is confirmed from the header', async () => {
     const completing = await mountCockpitDetail({
       project: nyxProject('selling'),
-      cockpit: cockpitOf('selling', nextAction({ code: 'complete_project', targetStatus: 'completed' })),
+      cockpit: cockpitOf('selling'),
     })
     const distributionCallsBefore = callsTo(`${PROJECT_PATH}/distribution`)
     const financesBefore = isSectionOpen(completing, 'distribution')
@@ -65,7 +64,7 @@ describe('closed project', () => {
   it('keeps the finances section closed when the project moves to a status other than completed', async () => {
     const starting = await mountCockpitDetail({
       project: nyxProject('published'),
-      cockpit: cockpitOf('published', nextAction({ code: 'start_project', targetStatus: 'in_progress' })),
+      cockpit: cockpitOf('published'),
     })
 
     const startButton = headerButton(starting, en.groupIndustry.detail.statusActions.in_progress)

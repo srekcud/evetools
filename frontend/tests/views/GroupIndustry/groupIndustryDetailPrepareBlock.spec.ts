@@ -7,7 +7,7 @@ import ProjectStructureHealth from '@/components/group-industry/ProjectStructure
 import { apiRequest } from '@/services/api'
 import type { GroupMemberRole, GroupProjectStatus } from '@/stores/group-industry/types'
 import { expectOnlyLocaleTexts, TEST_LOCALES } from '../../localeTexts'
-import { cockpitOf, mountCockpitDetail, nextAction, nyxProject, route, textOf } from './projectCockpitFixtures'
+import { cockpitOf, mountCockpitDetail, nyxProject, route, textOf } from './projectCockpitFixtures'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -28,9 +28,7 @@ async function mountOn(tab: string, status: GroupProjectStatus, role: GroupMembe
   route.query = { tab }
   return mountCockpitDetail({
     project: nyxProject(status, role),
-    cockpit: cockpitOf(status, status === 'draft'
-      ? nextAction({ code: 'start_project', targetStatus: 'in_progress' })
-      : nextAction({ code: 'launch_job', tab: 'materials' })),
+    cockpit: cockpitOf(status),
   }, locale)
 }
 

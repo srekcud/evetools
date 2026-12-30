@@ -26,7 +26,6 @@ import {
   isSectionOpen,
   mountCockpitDetail,
   NEXT_ACTION_CARD,
-  nextAction,
   nyxProject,
   PLACE_ACTIONS_PATH,
   PLANNING_PATH,
@@ -89,7 +88,7 @@ async function mountTeamNyx(tab?: string, status: GroupProjectStatus = 'selling'
   route.query = tab === undefined ? {} : { tab }
   return mountCockpitDetail({
     project: nyxProject(status, 'owner', { membersCount: 3 }),
-    cockpit: cockpitOf(status, nextAction({ code: 'record_sale', tab: 'sales', quantity: 40 })),
+    cockpit: cockpitOf(status),
   })
 }
 
@@ -129,7 +128,7 @@ describe('group project detail as a flow grid', () => {
     route.query = {}
     const wrapper = await mountCockpitDetail({
       project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
-      cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+      cockpit: cockpitOf('in_progress'),
     }, 'fr')
 
     expect(wrapper.findComponent(ProjectFlowGrid).exists()).toBe(true)
@@ -169,7 +168,7 @@ describe('group project detail as a flow grid', () => {
     route.query = {}
     const wrapper = await mountCockpitDetail({
       project: nyxProject('selling', 'owner', { membersCount: 3, sellStructureId: JITA_ID, sellStructureName: JITA_NAME }),
-      cockpit: cockpitOf('selling', nextAction({ code: 'record_sale', tab: 'sales', quantity: 40 })),
+      cockpit: cockpitOf('selling'),
       stationQuantities: [typeQuantities(ZYDRINE, [stationQuantity({ locationId: STATION_A_ID, stationName: 'Azbel', toBring: 40 })])],
       placeActions: [
         placedAction({ id: 'launch-1', code: 'launch_job', place: AZBEL_PLACE, typeId: 11_540, typeName: 'Capital Armor Plates', quantity: 5, here: true }),
@@ -195,11 +194,11 @@ describe('group project detail as a flow grid', () => {
     ]
 
     for (const locale of TEST_LOCALES) {
-      for (const [status, target, verb] of targets) {
+      for (const [status, , verb] of targets) {
         route.query = {}
         const wrapper = await mountCockpitDetail({
           project: nyxProject(status, 'owner', { private: false, membersCount: 3 }),
-          cockpit: cockpitOf(status, nextAction({ code: 'start_project', targetStatus: target })),
+          cockpit: cockpitOf(status),
         }, locale)
 
         expect(headerButtonTexts(wrapper), `${locale} ${status}`).toContain(HEADER_VERBS[locale][verb])
@@ -326,7 +325,7 @@ describe('group project detail flow data refreshed by the realtime events', () =
     route.query = {}
     const wrapper = await mountCockpitDetail({
       project: nyxProject('in_progress', 'owner', { membersCount: 3, pendingContributionCount: 4 }),
-      cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+      cockpit: cockpitOf('in_progress'),
     })
 
     expect(wrapper.get(sectionToggleSelector('contributions')).text()).toContain('4')
@@ -339,7 +338,7 @@ describe('group project detail planning view of the flow', () => {
     route.query = {}
     const wrapper = await mountCockpitDetail({
       project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
-      cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+      cockpit: cockpitOf('in_progress'),
     })
     expect(wrapper.find('[data-testid="flow-view-planning"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="flow-view-flux"]').exists()).toBe(true)

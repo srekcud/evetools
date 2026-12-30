@@ -10,7 +10,7 @@ import ProjectTransfers from '@/components/group-industry/ProjectTransfers.vue'
 import SellForecastCard from '@/components/group-industry/SellForecastCard.vue'
 import { apiRequest } from '@/services/api'
 import type { GroupProjectStatus } from '@/stores/group-industry/types'
-import { cockpitOf, mountCockpitDetail, nextAction, nyxProject, route } from './projectCockpitFixtures'
+import { cockpitOf, mountCockpitDetail, nyxProject, route } from './projectCockpitFixtures'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -30,7 +30,7 @@ async function mountTeamProject(status: GroupProjectStatus, tab: string, persona
   route.query = { tab }
   return mountCockpitDetail({
     project: nyxProject(status, 'owner', { membersCount: 3, personalUse }),
-    cockpit: cockpitOf(status, nextAction({ code: 'nothing_to_do' })),
+    cockpit: cockpitOf(status),
   })
 }
 

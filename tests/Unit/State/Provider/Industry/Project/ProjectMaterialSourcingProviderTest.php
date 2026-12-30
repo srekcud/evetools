@@ -14,6 +14,11 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\User;
+use App\Constant\EveConstants;
+use App\Entity\Sde\InvGroup;
+use App\Entity\Sde\InvType;
+use App\Repository\Sde\InvTypeRepository;
+use App\Service\Industry\Project\MineralMaterialsFilter;
 use App\Industry\Application\CourierHub;
 use App\Industry\Application\FavoriteSystems;
 use App\Industry\Application\MaterialSourcingComparator;
@@ -114,6 +119,7 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
             $this->createStub(IndustryProjectLineReservationRepository::class),
             $this->createStub(IndustryProjectContributionRepository::class),
             cachedStructureRepository: $this->createStub(CachedStructureRepository::class),
+            mineralMaterials: new MineralMaterialsFilter($this->createStub(InvTypeRepository::class)),
         );
 
         $sourcing = $provider->provide(new Get(), ['projectId' => $project->getId()->toRfc4122()]);
@@ -160,6 +166,7 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
             $this->createStub(IndustryProjectLineReservationRepository::class),
             $this->createStub(IndustryProjectContributionRepository::class),
             cachedStructureRepository: $this->createStub(CachedStructureRepository::class),
+            mineralMaterials: new MineralMaterialsFilter($this->createStub(InvTypeRepository::class)),
         );
 
         $provider->provide(new Get(), ['projectId' => $project->getId()->toRfc4122()]);
@@ -359,6 +366,43 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
         self::assertFalse($known->startedJobConsumptionUnknown);
     }
 
+    #[Group('issue-2066')]
+    public function testSourcingTellsThatTheProjectNeedsMineralsWhenAMaterialOfThePlanIsAMineral(): void
+    {
+        $owner = $this->pilot();
+        $project = (new IndustryProject($owner))->rename('Cadmium batch');
+        $mineral = (new InvType())->setTypeId(self::CADMIUM)->setTypeName('Cadmium')->setGroup((new InvGroup())->setGroupId(EveConstants::MINERAL_GROUP_ID));
+
+        $sourcing = $this->sourcingOf($project, $owner, [$this->cadmiumLine()], typesById: [self::CADMIUM => $mineral]);
+
+        self::assertTrue($sourcing->hasMinerals);
+    }
+
+    #[Group('issue-2066')]
+    public function testSourcingTellsThatTheProjectNeedsNoMineralWhenNoMaterialIsOne(): void
+    {
+        $owner = $this->pilot();
+        $project = (new IndustryProject($owner))->rename('Cadmium batch');
+        $moonGoo = (new InvType())->setTypeId(self::CADMIUM)->setTypeName('Cadmium')->setGroup((new InvGroup())->setGroupId(427));
+
+        $sourcing = $this->sourcingOf($project, $owner, [$this->cadmiumLine()], typesById: [self::CADMIUM => $moonGoo]);
+
+        self::assertFalse($sourcing->hasMinerals);
+    }
+
+    #[Group('issue-2066')]
+    public function testMineralsOfTheWholePlanAreReportedEvenWhenTheReaderOfAGroupProjectReservedNone(): void
+    {
+        $owner = $this->pilot();
+        $project = (new IndustryProject($owner))->rename('Cadmium batch');
+        $project->enrol((new IndustryProjectParticipant())->setUser(new User())->setRole(ParticipantRole::Member)->setStatus(ParticipantStatus::Accepted));
+        $mineral = (new InvType())->setTypeId(self::CADMIUM)->setTypeName('Cadmium')->setGroup((new InvGroup())->setGroupId(EveConstants::MINERAL_GROUP_ID));
+
+        $sourcing = $this->sourcingOf($project, $owner, [$this->cadmiumLine()], typesById: [self::CADMIUM => $mineral]);
+
+        self::assertSame([[], true], [$sourcing->rows, $sourcing->hasMinerals]);
+    }
+
     private function sourcingOf(
         IndustryProject $project,
         User $reader,
@@ -368,7 +412,10 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
         ?CachedStructureRepository $cachedStructures = null,
         ?FavoriteSystems $favoriteSystems = null,
         ?ProjectLineFulfillments $fulfillments = null,
+        array $typesById = [],
     ): ProjectMaterialSourcingResource {
+        $types = $this->createStub(InvTypeRepository::class);
+        $types->method('findByTypeIds')->willReturn($typesById);
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($reader);
         $projectRepository = $this->createStub(IndustryProjectRepository::class);
@@ -394,6 +441,7 @@ final class ProjectMaterialSourcingProviderTest extends TestCase
             $this->createStub(IndustryProjectLineReservationRepository::class),
             $this->createStub(IndustryProjectContributionRepository::class),
             cachedStructureRepository: $cachedStructures ?? $this->createStub(CachedStructureRepository::class),
+            mineralMaterials: new MineralMaterialsFilter($types),
         );
 
         return $provider->provide(new Get(), ['projectId' => $project->getId()->toRfc4122()]);

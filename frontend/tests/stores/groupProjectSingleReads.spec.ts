@@ -7,7 +7,7 @@ import { useGroupTransportLegsStore } from '@/stores/group-industry/transportLeg
 import type { ProjectCockpit } from '@/stores/group-industry/types'
 import { projectTransportLegs, transportLeg } from '../components/group-industry/companionFixtures'
 import { deferred } from '../deferred'
-import { bomLine, cockpitOf, nextAction, nyxProject, NYX_INVENTION_PRODUCTS } from '../views/GroupIndustry/projectCockpitFixtures'
+import { bomLine, cockpitOf, nyxProject, NYX_INVENTION_PRODUCTS } from '../views/GroupIndustry/projectCockpitFixtures'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -26,7 +26,7 @@ function requestsTo(path: string): number {
 }
 
 function cockpitOfProject(projectId: string, quantity: number): ProjectCockpit {
-  return { ...cockpitOf('in_progress', nextAction({ code: 'source_material', quantity })), projectId }
+  return { ...cockpitOf('in_progress', null, [], quantity), projectId }
 }
 
 beforeEach(() => {

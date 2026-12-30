@@ -14,7 +14,6 @@ import {
   isSectionOpen,
   sectionToggleSelector,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   PROJECT_ID,
   route,
@@ -38,7 +37,7 @@ async function mountSellingNyxOn(tab: string | undefined, locale: TestLocale = '
   route.query = tab === undefined ? {} : { tab }
   return mountCockpitDetail({
     project: nyxProject('selling', 'owner', { membersCount: teamSize }),
-    cockpit: cockpitOf('selling', nextAction({ code: 'record_sale', tab: 'sales', quantity: 40 })),
+    cockpit: cockpitOf('selling'),
   }, locale)
 }
 

@@ -5,7 +5,7 @@ import en from '@/i18n/locales/en.json'
 import GroupIndustryDetail from '@/views/GroupIndustry/GroupIndustryDetail.vue'
 import { apiRequest } from '@/services/api'
 import type { GroupMemberRole, ProjectPurchasesToDeliver } from '@/stores/group-industry/types'
-import { answerApi, cockpitOf, nextAction, nyxProject, PROJECT_PATH, route } from './projectCockpitFixtures'
+import { answerApi, cockpitOf, nyxProject, PROJECT_PATH, route } from './projectCockpitFixtures'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -40,7 +40,7 @@ const NO_CONTAINER_DELIVERIES: ProjectPurchasesToDeliver = {
 
 async function mountProjectWithoutContainer(myRole: GroupMemberRole): Promise<VueWrapper> {
   const project = nyxProject('in_progress', myRole, { containerNames: [] })
-  answerApi({ project, cockpit: cockpitOf('in_progress', nextAction({ code: 'record_sale', tab: 'sales', quantity: 40 })) })
+  answerApi({ project, cockpit: cockpitOf('in_progress') })
   const answerOthers = vi.mocked(apiRequest).getMockImplementation()
   vi.mocked(apiRequest).mockImplementation(async (endpoint: string, options?: RequestInit) => (
     endpoint === DELIVERIES_PATH ? NO_CONTAINER_DELIVERIES : answerOthers?.(endpoint, options)

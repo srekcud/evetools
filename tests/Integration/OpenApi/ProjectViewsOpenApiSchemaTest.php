@@ -191,14 +191,14 @@ final class ProjectViewsOpenApiSchemaTest extends KernelTestCase
         self::assertSame(['string', 'null'], $properties['runningJobs']['items']['properties']['characterName']['type']);
     }
 
-    public function testTheCockpitDocumentsItsNextActionPriceAlertAndUndercutOrders(): void
+    public function testTheCockpitDocumentsItsPriceAlertAndUndercutOrdersWithoutThePhasesNorTheNextAction(): void
     {
         $properties = $this->schemas()['ProjectCockpit']['properties'];
 
-        self::assertContains('launch_job', $properties['nextAction']['properties']['code']['enum']);
         self::assertSame(['object', 'null'], $properties['priceAlert']['type']);
         self::assertSame(['first', 'undercut', 'unknown'], $properties['undercutOrders']['items']['properties']['state']['enum']);
-        self::assertSame(['prepare', 'supply', 'produce', 'sell', 'close'], $properties['phases']['items']['properties']['key']['enum']);
+        self::assertArrayNotHasKey('phases', $properties);
+        self::assertArrayNotHasKey('nextAction', $properties);
     }
 
     /** @return array<string, list<string>> */
