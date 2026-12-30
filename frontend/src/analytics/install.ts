@@ -12,3 +12,8 @@ export function installAnalytics(router: Router): void {
     if (!failure) analyticsStore.capturePageview(to)
   })
 }
+
+export function reportComponentError(error: unknown): void {
+  console.error(error)
+  useAnalyticsStore().captureException(error)
+}

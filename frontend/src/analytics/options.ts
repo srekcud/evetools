@@ -1,3 +1,4 @@
+import { exceptionAutocapture } from '@/analytics/exceptions'
 import type { BeforeSendFn, PostHogConfig, SessionRecordingOptions } from 'posthog-js'
 
 export function posthogOptions(apiHost: string, beforeSend: BeforeSendFn, sessionRecording: SessionRecordingOptions): Partial<PostHogConfig> {
@@ -12,7 +13,7 @@ export function posthogOptions(apiHost: string, beforeSend: BeforeSendFn, sessio
     capture_heatmaps: false,
     capture_dead_clicks: false,
     capture_performance: false,
-    capture_exceptions: false,
+    capture_exceptions: exceptionAutocapture(),
     rageclick: false,
     disable_session_recording: false,
     enable_recording_console_log: false,

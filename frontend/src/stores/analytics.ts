@@ -74,6 +74,12 @@ export const useAnalyticsStore = defineStore('analytics', () => {
     })
   }
 
+  function captureException(error: unknown): void {
+    void withClient(posthog => {
+      posthog.captureException(error)
+    })
+  }
+
   function capturePageview(route: RouteLocationNormalizedLoaded): void {
     const template = routeTemplate(route)
     if (template === null) return
@@ -120,5 +126,5 @@ export const useAnalyticsStore = defineStore('analytics', () => {
     else withdraw()
   })
 
-  return { isAvailable, consent, needsChoice, setUser, attachRouter, capture, capturePageview, accept, refuse }
+  return { isAvailable, consent, needsChoice, setUser, attachRouter, capture, captureException, capturePageview, accept, refuse }
 })
