@@ -126,6 +126,18 @@ status=0
 in_image "php bin/console debug:container monolog.handler.deprecation --env=prod > /dev/null 2>&1" && status=1
 report "$status" "no production log handler is dedicated to the deprecation channel"
 
+status=0
+in_image 'test -d vendor/symfony/web-profiler-bundle' || status=$?
+report "$status" "the profiler bundle is installed without dev dependencies"
+
+status=0
+in_image "grep -q '_profiler_home' var/cache/prod/url_generating_routes.php" || status=$?
+report "$status" "the profiler routes are registered in production"
+
+status=0
+in_image 'php bin/console debug:container "Symfony\Component\HttpKernel\Profiler\Profiler" --env=prod > /dev/null 2>&1' || status=$?
+report "$status" "the profiler service is reachable as Profiler::class in production"
+
 git ls-files -z --cached --others --exclude-standard \
     | xargs -0 -I{} cp --parents --no-dereference {} "$broken_context"
 cat > "$broken_context/config/packages/zz_broken_warmup.yaml" <<'YAML'

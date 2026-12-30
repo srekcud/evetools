@@ -45,9 +45,9 @@ class ExpiringProfilerStorage extends FileProfilerStorage
         $this->rewriteIndex($indexFile, ...$keptLines);
     }
 
-    private function deleteProfileFile(string $token): void
+    private function deleteProfileFile(?string $token): void
     {
-        if (1 !== preg_match(self::TOKEN_PATTERN, $token)) {
+        if (null === $token || 1 !== preg_match(self::TOKEN_PATTERN, $token)) {
             return;
         }
 

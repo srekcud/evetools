@@ -28,7 +28,7 @@ final class SwaggerUiRequiresTwigTest extends TestCase
     #[DataProvider('environments')]
     public function testSwaggerUiIsOnlyEnabledWhereTwigIsRegistered(string $environment): void
     {
-        self::assertSame($this->twigIsRegistered($environment), $this->swaggerUiEnabled($environment));
+        self::assertTrue($this->twigIsRegistered($environment) || !$this->swaggerUiEnabled($environment));
     }
 
     private function twigIsRegistered(string $environment): bool
