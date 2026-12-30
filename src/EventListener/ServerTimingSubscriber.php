@@ -6,6 +6,7 @@ namespace App\EventListener;
 
 use App\Entity\User;
 use App\Security\AdminChecker;
+use App\Service\Timing\CachePoolTimings;
 use App\Service\Timing\RequestTiming;
 use App\Service\Timing\Stopwatch;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -23,6 +24,7 @@ final class ServerTimingSubscriber
 
     public function __construct(
         private readonly RequestTiming $timing,
+        private readonly CachePoolTimings $cachePools,
         private readonly Security $security,
         private readonly AdminChecker $adminChecker,
     ) {
@@ -36,6 +38,7 @@ final class ServerTimingSubscriber
         }
 
         $this->timing->reset();
+        $this->cachePools->discard();
         $event->getRequest()->attributes->set(self::STARTED_AT_ATTRIBUTE, hrtime(true));
     }
 
@@ -47,10 +50,12 @@ final class ServerTimingSubscriber
             return;
         }
 
-        $headerValue = $this->timing->headerValue(Stopwatch::millisecondsSince($startedAt));
         $user = $this->security->getUser();
-        if ($user instanceof User && $this->adminChecker->isAdmin($user)) {
-            $event->getResponse()->headers->set('Server-Timing', $headerValue);
+        if (!$user instanceof User || !$this->adminChecker->isAdmin($user)) {
+            return;
         }
+
+        $this->cachePools->flush();
+        $event->getResponse()->headers->set('Server-Timing', $this->timing->headerValue(Stopwatch::millisecondsSince($startedAt)));
     }
 }

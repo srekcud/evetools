@@ -19,7 +19,7 @@ final class ServerTimingApiTest extends WebTestCase
     private const OTHER_EVE_CHARACTER_ID = 2_113_904_002;
     private const LEFTOVER_QUERIES = 500;
     private const UNKNOWN_USER_ID = '00000000-0000-0000-0000-000000000000';
-    private const HEADER_SHAPE = '/^total;dur=\d+\.\d, sql;dur=\d+\.\d;desc="[1-9]\d* queries", esi;dur=\d+\.\d;desc="\d+ calls", esi-cache;desc="\d+ hits", other;dur=\d+\.\d$/';
+    private const HEADER_SHAPE = '/^total;dur=\d+\.\d, sql;dur=\d+\.\d;desc="[1-9]\d* queries", esi;dur=\d+\.\d;desc="\d+ calls", esi-cache;desc="\d+ hits", cache;dur=\d+\.\d;desc="\d+ reads, \d+ misses", hydrate;dur=\d+\.\d, other;dur=\d+\.\d$/';
 
     private KernelBrowser $client;
     private EntityManagerInterface $em;

@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(RequestTiming::class)]
 #[Group('issue-1904')]
+#[Group('issue-2043')]
 final class RequestTimingTest extends TestCase
 {
     public function testHeaderValueListsTotalSqlEsiCacheHitsAndTheRemainder(): void
@@ -27,8 +28,23 @@ final class RequestTimingTest extends TestCase
         $timing->recordEsiCacheHit();
 
         self::assertSame(
-            'total;dur=812.4, sql;dur=530.1;desc="2 queries", esi;dur=120.0;desc="3 calls", esi-cache;desc="2 hits", other;dur=162.3',
+            'total;dur=812.4, sql;dur=530.1;desc="2 queries", esi;dur=120.0;desc="3 calls", esi-cache;desc="2 hits", cache;dur=0.0;desc="0 reads, 0 misses", hydrate;dur=0.0, other;dur=162.3',
             $timing->headerValue(812.4),
+        );
+    }
+
+    public function testCachePoolAndHydrationTimesAreListedAndLeftOutOfTheRemainder(): void
+    {
+        $timing = new RequestTiming();
+        $timing->recordSql(100.0);
+        $timing->recordCache(40.0, 5, 1);
+        $timing->recordCache(10.0, 2, 1);
+        $timing->recordHydration(60.0);
+        $timing->recordHydration(15.0);
+
+        self::assertSame(
+            'total;dur=300.0, sql;dur=100.0;desc="1 queries", esi;dur=0.0;desc="0 calls", esi-cache;desc="0 hits", cache;dur=50.0;desc="7 reads, 2 misses", hydrate;dur=75.0, other;dur=75.0',
+            $timing->headerValue(300.0),
         );
     }
 
@@ -39,7 +55,7 @@ final class RequestTimingTest extends TestCase
         $timing->recordEsiTime(5.0);
 
         self::assertSame(
-            'total;dur=10.0, sql;dur=8.0;desc="1 queries", esi;dur=5.0;desc="0 calls", esi-cache;desc="0 hits", other;dur=0.0',
+            'total;dur=10.0, sql;dur=8.0;desc="1 queries", esi;dur=5.0;desc="0 calls", esi-cache;desc="0 hits", cache;dur=0.0;desc="0 reads, 0 misses", hydrate;dur=0.0, other;dur=0.0',
             $timing->headerValue(10.0),
         );
     }
@@ -51,11 +67,13 @@ final class RequestTimingTest extends TestCase
         $timing->recordEsiTime(25.0);
         $timing->recordEsiCall();
         $timing->recordEsiCacheHit();
+        $timing->recordCache(12.0, 3, 2);
+        $timing->recordHydration(9.0);
 
         $timing->reset();
 
         self::assertSame(
-            'total;dur=90.0, sql;dur=0.0;desc="0 queries", esi;dur=0.0;desc="0 calls", esi-cache;desc="0 hits", other;dur=90.0',
+            'total;dur=90.0, sql;dur=0.0;desc="0 queries", esi;dur=0.0;desc="0 calls", esi-cache;desc="0 hits", cache;dur=0.0;desc="0 reads, 0 misses", hydrate;dur=0.0, other;dur=90.0',
             $timing->headerValue(90.0),
         );
     }
