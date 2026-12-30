@@ -26,13 +26,15 @@ use App\State\Provider\Industry\Project\ProjectT2BlueprintsToProvideProvider;
 )]
 class ProjectT2BlueprintsToProvideResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public bool $excludesInvention = false;
 
     /**
      * @var list<array{productTypeId: int, typeName: string, runs: int}>
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::T2_PROVIDE_LINES)]
     public array $lines = [];
 }

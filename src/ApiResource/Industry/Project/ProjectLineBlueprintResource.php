@@ -67,45 +67,60 @@ use App\State\Provider\Industry\Project\ProjectLineBlueprintsProvider;
 )]
 class ProjectLineBlueprintResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id = '';
 
+    #[ApiProperty(required: true)]
     public string $bomLineId = '';
 
+    #[ApiProperty(required: true)]
     public int $itemId = 0;
 
+    #[ApiProperty(required: true)]
     public ?int $typeId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $typeName = null;
 
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::LINE_BLUEPRINT_KIND)]
     public ?string $kind = null;
 
+    #[ApiProperty(required: true)]
     public ?int $runs = null;
 
+    #[ApiProperty(required: true)]
     public ?int $materialEfficiency = null;
 
+    #[ApiProperty(required: true)]
     public ?int $timeEfficiency = null;
 
+    #[ApiProperty(required: true)]
     public ?string $attachedBy = null;
 
+    #[ApiProperty(required: true)]
     public string $attachedAt = '';
 
     /**
      * @var array{kind: string, locationId: ?int, name: ?string, solarSystemId: ?int, solarSystemName: ?string, unknownReason: ?string}
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::ACTION_PLACE)]
     public array $stepPlace = ['kind' => '', 'locationId' => null, 'name' => null, 'solarSystemId' => null, 'solarSystemName' => null, 'unknownReason' => null];
 
     /**
      * @var array{locationId: ?int, name: ?string, solarSystemName: ?string}
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::BLUEPRINT_PLACE)]
     public array $blueprintPlace = ['locationId' => null, 'name' => null, 'solarSystemName' => null];
 
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::LINE_BLUEPRINT_STATE)]
     public string $state = '';
 
+    #[ApiProperty(required: true)]
     public ?string $unknownReason = null;
 
     /**
      * @var array{typeId: int, typeName: string, itemId: int, quantity: int, from: array{locationId: int, name: string, solarSystemName: ?string}, to: array{locationId: int, name: ?string, solarSystemId: ?int, solarSystemName: ?string}}|null
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::TRANSFER_TO_MAKE)]
     public ?array $transferToMake = null;
 }

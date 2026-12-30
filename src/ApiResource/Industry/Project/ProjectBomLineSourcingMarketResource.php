@@ -55,11 +55,13 @@ use App\State\Provider\Industry\Project\SourcingMarketOfLineProvider;
 )]
 class ProjectBomLineSourcingMarketResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public string $lineId;
 
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::SOURCING_MARKET)]
     public string $market;
 
     public static function fromLine(IndustryProjectBomLine $line): self

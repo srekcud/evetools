@@ -85,46 +85,60 @@ use App\State\Provider\Industry\Project\ProjectStationTransfersProvider;
 )]
 class ProjectStationTransferResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id = '';
 
+    #[ApiProperty(required: true)]
     public string $routeId = '';
 
+    #[ApiProperty(required: true)]
     public int $legIndex = 0;
 
+    #[ApiProperty(required: true)]
     public int $legCount = 0;
 
     /**
      * @var array{solarSystemId: int, solarSystemName: ?string, locationId: ?int, stationName: ?string}
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::TRANSFER_PLACE)]
     public array $from = ['solarSystemId' => 0, 'solarSystemName' => null, 'locationId' => null, 'stationName' => null];
 
     /**
      * @var array{solarSystemId: int, solarSystemName: ?string, locationId: ?int, stationName: ?string}
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::TRANSFER_PLACE)]
     public array $to = ['solarSystemId' => 0, 'solarSystemName' => null, 'locationId' => null, 'stationName' => null];
 
     /**
      * @var array{kind: string, characterId: ?int, contractId: ?int}
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::TRANSFER_CARRIER)]
     public array $carrier = ['kind' => '', 'characterId' => null, 'contractId' => null];
 
+    #[ApiProperty(required: true)]
     public ?string $declaredBy = null;
 
+    #[ApiProperty(required: true)]
     public string $declaredAt = '';
 
+    #[ApiProperty(required: true)]
     public string $expectedArrivalAt = '';
 
+    #[ApiProperty(required: true)]
     public ?string $arrivedAt = null;
 
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::TRANSFER_STATE)]
     public string $state = '';
 
+    #[ApiProperty(required: true)]
     public ?float $volume = null;
 
+    #[ApiProperty(required: true)]
     public ?string $unknownReason = null;
 
     /**
      * @var list<array{typeId: int, typeName: string, quantity: int, volume: ?float, departed: ?int, arrived: ?int, inTransit: ?int, departureSource: string, arrivalSource: string, unknownReason: ?string}>
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::TRANSFER_LINES)]
     public array $lines = [];
 }

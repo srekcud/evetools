@@ -34,16 +34,21 @@ use App\State\Provider\Industry\Project\ProjectStationAccessProvider;
 )]
 class ProjectStationAccessResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public int $locationId = 0;
 
+    #[ApiProperty(required: true)]
     public ?string $name = null;
 
+    #[ApiProperty(required: true)]
     public ?int $solarSystemId = null;
 
+    #[ApiProperty(required: true)]
     public int $canLaunch = 0;
 
+    #[ApiProperty(required: true)]
     public int $denied = 0;
 
+    #[ApiProperty(required: true)]
     public int $unknown = 0;
 }

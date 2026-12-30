@@ -38,15 +38,18 @@ use App\State\Provider\Industry\Project\ProjectT2BlueprintCopyProposalProvider;
 )]
 class ProjectT2BlueprintCopyProposalResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::T2_COPY_STATE)]
     public string $state = 'ready';
 
+    #[ApiProperty(required: true)]
     public ?string $unknownReason = null;
 
     /**
      * @var list<array{productTypeId: int, typeName: string, manufacturingRuns: int, personalRuns: int, containerRuns: int|null, availableRuns: int, proposedRuns: int, declaredRuns: int}>
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::T2_COPY_LINES)]
     public array $lines = [];
 }

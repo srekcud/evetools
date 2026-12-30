@@ -54,15 +54,19 @@ use App\State\Provider\Industry\Project\LineReservationProvider;
 )]
 class ProjectLineReservationResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public string $bomItemId;
 
+    #[ApiProperty(required: true)]
     public string $participantId;
 
+    #[ApiProperty(required: true)]
     public ?string $characterName = null;
 
+    #[ApiProperty(required: true)]
     public int $quantity;
 
     public static function fromEntity(IndustryProjectLineReservation $reservation, ?string $characterName): self

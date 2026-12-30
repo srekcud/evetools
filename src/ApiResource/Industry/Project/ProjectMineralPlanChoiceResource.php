@@ -36,8 +36,9 @@ use App\State\Processor\Industry\Project\ChooseMineralPlanProcessor;
 )]
 class ProjectMineralPlanChoiceResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::MINERAL_PLAN)]
     public string $plan;
 }

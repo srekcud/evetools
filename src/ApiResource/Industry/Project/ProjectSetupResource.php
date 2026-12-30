@@ -36,12 +36,15 @@ use App\State\Processor\Industry\Project\SaveProjectSetupProcessor;
 )]
 class ProjectSetupResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public bool $bomRebuilt;
 
+    #[ApiProperty(required: true)]
     public ?int $marketsApplied;
 
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::PLAN_STATUS)]
     public string $planStatus;
 }

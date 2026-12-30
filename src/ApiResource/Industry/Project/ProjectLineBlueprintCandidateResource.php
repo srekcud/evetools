@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ApiResource\Industry\Project;
 
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Link;
@@ -33,28 +34,39 @@ use App\State\Provider\Industry\Project\ProjectLineBlueprintCandidatesProvider;
 )]
 class ProjectLineBlueprintCandidateResource
 {
+    #[ApiProperty(required: true)]
     public string $bomLineId = '';
 
+    #[ApiProperty(required: true)]
     public int $itemId = 0;
 
+    #[ApiProperty(required: true)]
     public ?int $typeId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $typeName = null;
 
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::LINE_BLUEPRINT_KIND)]
     public ?string $kind = null;
 
+    #[ApiProperty(required: true)]
     public ?int $runs = null;
 
+    #[ApiProperty(required: true)]
     public ?int $materialEfficiency = null;
 
+    #[ApiProperty(required: true)]
     public ?int $timeEfficiency = null;
 
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::LINE_BLUEPRINT_STATE)]
     public string $state = '';
 
+    #[ApiProperty(required: true)]
     public ?string $unknownReason = null;
 
     /**
      * @var array{typeId: int, typeName: string, itemId: int, quantity: int, from: array{locationId: int, name: string, solarSystemName: ?string}, to: array{locationId: int, name: ?string, solarSystemId: ?int, solarSystemName: ?string}}|null
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::TRANSFER_TO_MAKE)]
     public ?array $transferToMake = null;
 }

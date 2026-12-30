@@ -55,15 +55,19 @@ use App\State\Provider\Industry\Project\BomLineMarkProvider;
 )]
 class ProjectBomLineMarkResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public string $lineId;
 
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::BOM_LINE_MARK_STATE)]
     public string $state;
 
+    #[ApiProperty(required: true)]
     public int $runs;
 
+    #[ApiProperty(required: true)]
     public string $markedAt;
 
     public static function fromLine(IndustryProjectBomLine $line): self

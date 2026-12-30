@@ -34,21 +34,27 @@ use App\State\Provider\Industry\Project\ProjectContainerReadingsProvider;
 )]
 class ProjectContainerReadingResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $containerId = '';
 
+    #[ApiProperty(required: true)]
     public string $containerName = '';
 
+    #[ApiProperty(required: true)]
     public ?int $locationId = null;
 
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::CONTAINER_READING_STATUS)]
     public string $status = '';
 
+    #[ApiProperty(required: true)]
     public ?string $unknownReason = null;
 
     /**
      * @var list<array{typeId: int, typeName: ?string, quantity: int}>|null
      */
+    #[ApiProperty(required: true, schema: ProjectOperationSchema::CONTAINER_ITEMS)]
     public ?array $items = null;
 
+    #[ApiProperty(required: true)]
     public ?\DateTimeImmutable $assetsSyncedAt = null;
 }
