@@ -1,10 +1,12 @@
 import type { RouteLocationMatched, Router } from 'vue-router'
 import type { CaptureResult, Properties } from 'posthog-js'
+import { anonymiseExceptions } from '@/analytics/exceptions'
 
 const ID_PATTERN = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d{5,}/gi
 const ABSOLUTE_OR_ROOTED_URL = /^(https?:\/\/|\/)/
 const URL_PROPERTY = /(url|pathname|referrer)$/i
 const TITLE_PROPERTY = /title$/i
+const EXCEPTION_LIST_PROPERTY = '$exception_list'
 const PERSON_PROPERTY_BAGS: readonly string[] = ['$set', '$set_once']
 const UNKNOWN_ROUTE_NAME = 'not-found'
 
@@ -35,7 +37,9 @@ function sanitiseProperties(router: Router, properties: Properties): Properties 
   const sanitised: Properties = {}
   for (const [name, value] of Object.entries(properties)) {
     if (TITLE_PROPERTY.test(name)) continue
-    if (PERSON_PROPERTY_BAGS.includes(name) && value !== null && typeof value === 'object') {
+    if (name === EXCEPTION_LIST_PROPERTY && Array.isArray(value)) {
+      sanitised[name] = anonymiseExceptions(value as Properties[])
+    } else if (PERSON_PROPERTY_BAGS.includes(name) && value !== null && typeof value === 'object') {
       sanitised[name] = sanitiseProperties(router, value as Properties)
     } else if (URL_PROPERTY.test(name) && typeof value === 'string') {
       sanitised[name] = sanitiseUrl(router, value)
