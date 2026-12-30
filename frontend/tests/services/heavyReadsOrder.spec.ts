@@ -12,8 +12,14 @@ const MAX_WAIT_MS = 3000
 let requested: string[]
 let answers: Map<string, Deferred<Response>>
 
+function answerOf(endpoint: string): Deferred<Response> {
+  const answer = answers.get(`/api${endpoint}`)
+  if (answer === undefined) throw new Error(`${endpoint} was not requested`)
+  return answer
+}
+
 function answerWith(endpoint: string, status = 200): void {
-  answers.get(`/api${endpoint}`)!.resolve(new Response('[]', { status }))
+  answerOf(endpoint).resolve(new Response('[]', { status }))
 }
 
 async function settle(): Promise<void> {
@@ -145,7 +151,7 @@ describe('heavy reads wait behind the light reads', () => {
     await settle()
     answerWith(LIGHT_ENDPOINT)
     await settle()
-    answers.get(`/api${SLOTS_ENDPOINT}`)!.resolve(new Response('["slot"]', { status: 200 }))
+    answerOf(SLOTS_ENDPOINT).resolve(new Response('["slot"]', { status: 200 }))
 
     await expect(slots).resolves.toEqual(['slot'])
   })
