@@ -3,6 +3,8 @@ import { ref } from 'vue'
 import { ApiError, apiRequest } from '@/services/api'
 import { useKeptAnswer } from '@/composables/useKeptAnswer'
 import { INDUSTRY_PLACE_ACTIONS_ENDPOINT } from '@/services/keptEndpoints'
+import { recallAnswer, rememberAnswer } from '@/services/keptAnswers'
+import { hasFreshKeptAnswer } from '@/services/keptFreshness'
 import { openActionRowCount } from '@/utils/identicalActions'
 import type { PlacedAction } from './types'
 
@@ -82,6 +84,7 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
     try {
       const read = await readActions(ALL_PROJECTS_PATH)
       if (request === latestCountRequest) {
+        rememberAnswer(ALL_PROJECTS_PATH, read)
         openActionCount.value = openActionRowCount(read)
         openActionCountFailed.value = false
       }
@@ -91,6 +94,19 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
         openActionCountFailed.value = true
       }
     }
+  }
+
+  function loadOpenActionCount(): Promise<void> {
+    if (hasFreshKeptAnswer(ALL_PROJECTS_PATH)) {
+      const freshAnswer = recallAnswer<PlacedAction[]>(ALL_PROJECTS_PATH)
+      if (freshAnswer !== undefined) {
+        latestCountRequest++
+        openActionCount.value = openActionRowCount(freshAnswer)
+        openActionCountFailed.value = false
+        return Promise.resolve()
+      }
+    }
+    return fetchOpenActionCount()
   }
 
   async function load(path: string): Promise<void> {
@@ -136,6 +152,21 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
     await load(ALL_PROJECTS_PATH)
   }
 
+  async function loadAll(): Promise<void> {
+    if (heldPath !== ALL_PROJECTS_PATH) {
+      actions.value = []
+      kept.dismiss()
+    }
+    if (kept.showIfFresh(ALL_PROJECTS_PATH)) {
+      heldPath = ALL_PROJECTS_PATH
+      latestCountRequest++
+      openActionCount.value = openActionRowCount(actions.value)
+      openActionCountFailed.value = false
+      return
+    }
+    await fetchAll()
+  }
+
   async function fetchOfProject(projectId: string): Promise<void> {
     await load(projectPath(projectId))
   }
@@ -168,8 +199,10 @@ export const useGroupPlaceActionsStore = defineStore('group-place-actions', () =
     accessCheckFailure,
     showKeptAll,
     dropKept,
+    loadAll,
     fetchAll,
     fetchOfProject,
+    loadOpenActionCount,
     fetchOpenActionCount,
     refreshOpenActionCount,
     requestAccessCheck,

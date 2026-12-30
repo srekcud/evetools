@@ -27,7 +27,7 @@ useIndustryJobsSync(() => slotsStore.fetchSlots())
 onMounted(async () => {
   await Promise.all([
     groupProjectStore.fetchMyProjects(),
-    slotsStore.fetchSlots(),
+    slotsStore.loadSlots(),
     stockpileStore.fetchStockpileStatus(),
   ])
 })
@@ -119,7 +119,7 @@ const alerts = computed<DashboardAlert[]>(() => {
 
 function toggleFillSlots(): void {
   fillSlotsOpen.value = !fillSlotsOpen.value
-  if (fillSlotsOpen.value) void placeActionsStore.fetchAll()
+  if (fillSlotsOpen.value) void placeActionsStore.loadAll()
 }
 
 const alertCount = computed(() => alerts.value.length)

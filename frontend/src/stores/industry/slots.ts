@@ -36,9 +36,14 @@ export const useSlotsStore = defineStore('industry-slots', () => {
     }
   }
 
+  async function loadSlots(): Promise<void> {
+    if (kept.showIfFresh(INDUSTRY_SLOTS_ENDPOINT)) return
+    await fetchSlots()
+  }
+
   function clearError(): void {
     error.value = null
   }
 
-  return { data, isShowingKept: kept.isShowingKept, loading, error, lastFetchAt, showKeptAnswer, fetchSlots, clearError }
+  return { data, isShowingKept: kept.isShowingKept, loading, error, lastFetchAt, showKeptAnswer, loadSlots, fetchSlots, clearError }
 })

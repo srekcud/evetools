@@ -235,7 +235,7 @@ const {
 } = useIndustryJobsSync(() => slotsStore.fetchSlots())
 
 onMounted(() => {
-  slotsStore.fetchSlots()
+  slotsStore.loadSlots()
 })
 </script>
 

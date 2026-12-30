@@ -29,7 +29,7 @@ const summary = computed(() => t('industryTodo.summary', {
 
 onMounted(() => {
   placeActionsStore.showKeptAll()
-  void placeActionsStore.fetchAll()
+  void placeActionsStore.loadAll()
 })
 
 onBeforeUnmount(() => placeActionsStore.dropKept())

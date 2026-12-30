@@ -86,7 +86,7 @@ onMounted(() => {
   groupProjectStore.showKeptMyProjects()
   stockpileStore.showKeptAnswer()
   workshopProjectsStore.showKeptAnswer()
-  void Promise.all([actionsStore.fetchActions(), slotsStore.fetchSlots(), groupProjectStore.fetchMyProjects(), stockpileStore.fetchStockpileStatus(), workshopProjectsStore.fetchWorkshopProjects()])
+  void Promise.all([actionsStore.fetchActions(), slotsStore.loadSlots(), groupProjectStore.fetchMyProjects(), stockpileStore.fetchStockpileStatus(), workshopProjectsStore.fetchWorkshopProjects()])
 })
 
 watch(() => syncStore.getSyncProgress('industry-project'), () => {

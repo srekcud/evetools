@@ -43,7 +43,7 @@ function readCount(read: () => Promise<void>): void {
   }
 }
 
-onMounted(() => readCount(placeActionsStore.fetchOpenActionCount))
+onMounted(() => readCount(placeActionsStore.loadOpenActionCount))
 
 watch(() => syncStore.getSyncProgress('industry-project'), () => readCount(placeActionsStore.refreshOpenActionCount))
 </script>

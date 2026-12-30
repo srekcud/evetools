@@ -4,6 +4,8 @@ import { useAuthStore } from './auth'
 import { useIntelRelayStore } from './intelRelay'
 import { safeJsonParse } from '@/services/api'
 import { forgetPendingReads } from '@/services/pendingReads'
+import { markAllAnswersStale } from '@/services/keptAnswers'
+import { markKeptAnswersStaleBySync } from '@/services/keptFreshness'
 import { i18n } from '@/i18n'
 import { SILENT_SYNC_TYPES, SYNC_TITLE_KEYS } from '@/constants/syncTitles'
 import { useAnnouncer } from '@/composables/useAnnouncer'
@@ -196,6 +198,7 @@ export const useSyncStore = defineStore('sync', () => {
         if (connectionDropped) {
           connectionDropped = false
           forgetPendingReads()
+          markAllAnswersStale()
           markRunningSyncsUnknown()
           reconnectedAt.value = Date.now()
         }
@@ -258,6 +261,7 @@ export const useSyncStore = defineStore('sync', () => {
           // Default: sync progress message
           const syncData = data as SyncProgress
           countTerminalEvent(syncData)
+          markKeptAnswersStaleBySync(syncData.syncType)
           syncStatus.value = {
             ...syncStatus.value,
             [syncData.syncType]: syncData,

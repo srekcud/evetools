@@ -1,5 +1,6 @@
 import { apiRequest } from '@/services/api'
 import { rememberAnswer } from '@/services/keptAnswers'
+import { hasFreshKeptAnswer } from '@/services/keptFreshness'
 
 const WARM_WINDOW_MS = 10_000
 
@@ -15,7 +16,7 @@ function wasWarmedRecently(endpoint: string): boolean {
 }
 
 export function warmRead(endpoint: string): void {
-  if (!hasSession() || wasWarmedRecently(endpoint)) return
+  if (!hasSession() || wasWarmedRecently(endpoint) || hasFreshKeptAnswer(endpoint)) return
   warmedAt.set(endpoint, Date.now())
 
   apiRequest<unknown>(endpoint)
