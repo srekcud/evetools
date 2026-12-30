@@ -43,6 +43,9 @@ framework:
                 default_lifetime: 1800
             sde.cache:
                 adapter: cache.adapter.system
+            api_documentation.cache:
+                adapter: cache.adapter.redis
+                default_lifetime: 3600
 
 when@test:
     framework:
@@ -74,3 +77,5 @@ when@test:
                     adapter: cache.adapter.filesystem
                 sde.cache:
                     adapter: cache.adapter.array
+                api_documentation.cache:
+                    adapter: cache.adapter.filesystem

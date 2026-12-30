@@ -106,7 +106,7 @@ Un alt s'ajoute en repassant par le flux OAuth (`/auth/eve/redirect` puis `/auth
 - `POST /api/me/corporation/assets/refresh` - Forcer refresh corp
 - `GET|PUT /api/me/corporation/assets/visibility` - Divisions corporation visibles par les membres (modification réservée aux Directors)
 
-La liste complète des endpoints est dans la documentation OpenAPI générée par API Platform (`/api/docs`).
+La liste complète des endpoints est dans la documentation OpenAPI générée par API Platform (`/api/docs` en développement, `/api/docs.json` en production, où l'interface Swagger est désactivée).
 
 ## Tests
 
