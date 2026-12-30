@@ -10,6 +10,7 @@ use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryProjectRepository;
+use App\Service\Memory\ReadScopeMemory;
 
 class OpenProjectStepsToLaunch
 {
@@ -25,6 +26,7 @@ class OpenProjectStepsToLaunch
         private readonly IndustryProjectBomLineRepository $bomLineRepository,
         private readonly ProjectContainerFulfillment $containerFulfillment,
         private readonly ProjectChainLoader $chainLoader,
+        private readonly ReadScopeMemory $memory = new ReadScopeMemory(),
     ) {
     }
 
@@ -33,6 +35,15 @@ class OpenProjectStepsToLaunch
      * @return array<string, StepToLaunch> the first step of each category that has one, oldest project first
      */
     public function firstStepsOf(User $user, array $slotCategories): array
+    {
+        return $this->memory->within(fn (): array => $this->readFirstStepsOf($user, $slotCategories));
+    }
+
+    /**
+     * @param list<string> $slotCategories
+     * @return array<string, StepToLaunch>
+     */
+    private function readFirstStepsOf(User $user, array $slotCategories): array
     {
         $projects = array_filter(
             $this->projectRepository->findOpenOfAcceptedParticipant($user),
