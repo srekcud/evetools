@@ -563,6 +563,7 @@ watch(
   (notice) => {
     if (notice !== null && companion.companionWindow === null) showToast(t(notice), 'warning')
   },
+  { immediate: true },
 )
 
 useEventListener(companionDocument, 'keydown', onKeydown)
