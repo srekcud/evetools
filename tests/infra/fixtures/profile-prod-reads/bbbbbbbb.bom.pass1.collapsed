@@ -1,0 +1,2 @@
+/profile/driver.php;runProfile;performRead;Symfony\Component\HttpKernel\Kernel::handle;App\State\Provider\Industry\Project\ProjectBomProvider::provide;ApiPlatform\Serializer\AbstractItemNormalizer::normalize 100
+/profile/driver.php;runProfile;performRead;Symfony\Component\HttpKernel\Kernel::handle;App\State\Provider\Industry\Project\ProjectBomProvider::provide;App\Service\Industry\Project\ProjectProductionPlanning::planOf;App\Service\Industry\Blueprint\OriginalBlueprintFinder::visibleBlueprintsOf;Doctrine\ORM\Internal\Hydration\ObjectHydrator::hydrateAllData 200

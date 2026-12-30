@@ -1,0 +1,2 @@
+120	80.00	SELECT ... FROM owned_blueprints o0_ WHERE o0_.corporation_id = 98000001
+1	300.00	SELECT ... FROM sde_industry_activity_products s0_ WHERE s0_.product_type_id IN (1, 2, 3)
