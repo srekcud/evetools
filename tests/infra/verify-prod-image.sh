@@ -61,6 +61,59 @@ status=0
 in_image 'test ! -s .env && test ! -e .env.local && ! ls config/jwt/*.pem > /dev/null 2>&1' || status=$?
 report "$status" "no .env value and no JWT key in the image"
 
+status=0
+in_image 'php -r "exit(php_ini_loaded_file() === false ? 1 : 0);"' || status=$?
+report "$status" "a php.ini is loaded"
+
+status=0
+in_image 'test "$(php -r "echo ini_get(\"zend.assertions\");")" = "-1"' || status=$?
+report "$status" "assertions are off in the CLI"
+
+status=0
+in_image 'test "$(php -r "echo ini_get(\"opcache.jit\");")" = "tracing"' || status=$?
+report "$status" "the JIT is set to tracing in the CLI"
+
+status=0
+in_image 'test "$(php -r "echo ini_get(\"opcache.jit_buffer_size\");")" = "64M"' || status=$?
+report "$status" "the JIT buffer stays at 64M"
+
+status=0
+in_image 'test "$(php -r "echo ini_get(\"opcache.validate_timestamps\");")" = "0"' || status=$?
+report "$status" "php-prod.ini still overrides the php.ini"
+
+status=0
+in_image 'test "$(php -r "echo ini_get(\"display_errors\");")" != "1"' || status=$?
+report "$status" "errors are not displayed to clients"
+
+probe_context="$(mktemp -d)"
+cat > "$probe_context/probe.php" <<'PHP'
+<?php
+$jit = opcache_get_status(false)['jit'] ?? [];
+echo json_encode([
+    'sapi' => PHP_SAPI,
+    'ini' => php_ini_loaded_file() !== false,
+    'assertions' => ini_get('zend.assertions'),
+    'jit' => ini_get('opcache.jit'),
+    'jitOn' => $jit['on'] ?? false,
+]);
+PHP
+probe_container="evetools-probe-$$"
+docker run --detach --rm --name "$probe_container" --entrypoint frankenphp \
+    --volume "$probe_context:/probe:ro" "$image" \
+    php-server --root /probe --listen :8080 > /dev/null
+runtime_answer=""
+for _ in $(seq 1 50); do
+    runtime_answer="$(docker exec "$probe_container" php -r 'echo @file_get_contents("http://127.0.0.1:8080/probe.php");' 2> /dev/null || true)"
+    [[ -n "$runtime_answer" ]] && break
+    sleep 0.2
+done
+docker rm --force "$probe_container" > /dev/null 2>&1 || true
+rm -rf "$probe_context"
+
+status=0
+[[ "$runtime_answer" == '{"sapi":"frankenphp","ini":true,"assertions":"-1","jit":"tracing","jitOn":true}' ]] || status=1
+report "$status" "the FrankenPHP runtime loads the php.ini with assertions off and the JIT on"
+
 git ls-files -z --cached --others --exclude-standard \
     | xargs -0 -I{} cp --parents --no-dereference {} "$broken_context"
 cat > "$broken_context/config/packages/zz_broken_warmup.yaml" <<'YAML'
