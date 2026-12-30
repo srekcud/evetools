@@ -11,6 +11,7 @@ const JUSTIFIED_RAW_FETCH = [
   'src/views/SharedShoppingList.vue',
   'src/views/Login.vue',
   'src/layouts/MainLayout.vue',
+  'src/composables/useEsiStatus.ts',
 ]
 
 function sourceFiles(): [string, string][] {

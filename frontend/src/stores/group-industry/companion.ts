@@ -19,6 +19,11 @@ const COMPLETED_PROJECT_STATUS = 'completed'
 
 export type { ProjectChoice }
 
+function placesOf(locations: CharacterLocationRead[] | null): string | null {
+  if (locations === null) return null
+  return JSON.stringify(locations.map(location => [location.eveCharacterId, location.solarSystemId, location.stationId, location.structureId]))
+}
+
 export const useGroupCompanionStore = defineStore('group-companion', () => {
   const projectId = ref<string | null>(null)
   const bomItems = ref<BomItem[]>([])
@@ -253,7 +258,9 @@ export const useGroupCompanionStore = defineStore('group-companion', () => {
   async function refreshPlace(): Promise<void> {
     const id = projectId.value
     if (id === null) return
-    await Promise.all([loadPositions(id), loadPlacedActions(id)])
+    const placesBefore = placesOf(positions.value)
+    await loadPositions(id)
+    if (placesOf(positions.value) !== placesBefore) await loadPlacedActions(id)
   }
 
   async function arriveTransfer(transferId: string): Promise<void> {

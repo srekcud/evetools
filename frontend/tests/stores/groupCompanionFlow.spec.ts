@@ -126,6 +126,42 @@ describe('useGroupCompanionStore place and flow reads', () => {
       here: store.placedActions?.map(action => action.here),
     }).toEqual({ loads: [1, 1, 0, 0, 0], positions: ['Perimeter'], here: [false] })
   })
+
+  it('reads the place actions again only when a character changed place', async () => {
+    const store = useGroupCompanionStore()
+    await store.open(COMPANION_PROJECT_ID)
+    const watched = [LOCATIONS_PATH, PLACE_ACTIONS_PATH]
+    const loadsAtOpen = loadsOf(watched)
+
+    await store.refreshPlace()
+    await store.refreshPlace()
+
+    expect(loadsSince(watched, loadsAtOpen)).toEqual([2, 0])
+  })
+
+  it('keeps skipping the place actions when only the online flag of a character changed', async () => {
+    const store = useGroupCompanionStore()
+    await store.open(COMPANION_PROJECT_ID)
+    const watched = [LOCATIONS_PATH, PLACE_ACTIONS_PATH]
+    const loadsAtOpen = loadsOf(watched)
+    servedPositions = [characterLocation({ online: false })]
+
+    await store.refreshPlace()
+
+    expect(loadsSince(watched, loadsAtOpen)).toEqual([1, 0])
+  })
+
+  it('reads the place actions again when a character moved from a station to a structure of the same system', async () => {
+    const store = useGroupCompanionStore()
+    await store.open(COMPANION_PROJECT_ID)
+    const watched = [LOCATIONS_PATH, PLACE_ACTIONS_PATH]
+    const loadsAtOpen = loadsOf(watched)
+    servedPositions = [characterLocation({ stationId: null, structureId: 1_040_000_000_001 })]
+
+    await store.refreshPlace()
+
+    expect(loadsSince(watched, loadsAtOpen)).toEqual([1, 1])
+  })
 })
 
 describe('useGroupCompanionStore stock proposal access', () => {

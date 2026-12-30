@@ -1,7 +1,7 @@
 import { ref, watch, type Ref } from 'vue'
 import { useGroupActivityStore } from '@/stores/group-industry/activity'
 import { useGroupContributionStore } from '@/stores/group-industry/contribution'
-import { useGroupDistributionStore } from '@/stores/group-industry/distribution'
+import { useGroupDistributionStore, type ReadProjectResource } from '@/stores/group-industry/distribution'
 import { useGroupPlaceActionsStore } from '@/stores/group-industry/placeActions'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import { useGroupSettlementStore } from '@/stores/group-industry/settlement'
@@ -18,6 +18,7 @@ import { flowReadsFor, refreshesWithSettlementBlock, type FlowRead, type GroupPr
 const EVENT_READ: SharedReadOptions = { fresh: true }
 const STRUCTURE_ACCESS_CHANGED_ACTION = 'structure_access_changed'
 const PROJECT_SYNC_ACTION = 'industry_project_synced'
+const SECTION_READ_FRESH_MS = 5 * 60 * 1000
 
 interface DetailRefreshOptions {
   projectId: Readonly<Ref<string>>
@@ -48,10 +49,14 @@ export function useGroupIndustryDetailRefresh(options: DetailRefreshOptions) {
     cockpit.value = projectStore.cockpit
   }
 
+  function isStillFresh(resource: ReadProjectResource): boolean {
+    return syncStore.isConnected && distributionStore.wasReadWithin(resource, SECTION_READ_FRESH_MS)
+  }
+
   function loadFinances(id: string): Promise<void> {
     return Promise.all([
-      distributionStore.fetchDistribution(id),
-      distributionStore.fetchSales(id),
+      isStillFresh('distribution') ? Promise.resolve() : distributionStore.fetchDistribution(id),
+      isStillFresh('sales') ? Promise.resolve() : distributionStore.fetchSales(id),
       ...(showSettlementBlock.value ? [] : [settlementStore.fetchForProject(id)]),
     ]).then(() => undefined)
   }
@@ -120,7 +125,7 @@ export function useGroupIndustryDetailRefresh(options: DetailRefreshOptions) {
     } else if (tab === 'distribution') {
       loadFinances(projectId.value)
     } else if (tab === 'members') {
-      loadMembers(projectId.value)
+      if (!isStillFresh('members')) loadMembers(projectId.value)
     } else if (tab === 'journal') {
       activityStore.fetchActivity(projectId.value)
     }

@@ -15,6 +15,8 @@ import type {
   WalletReading,
 } from './types'
 
+export type ReadProjectResource = 'distribution' | 'sales' | 'members' | 'sale-suggestions'
+
 export const useGroupDistributionStore = defineStore('group-distribution', () => {
   const distribution = ref<Distribution | null>(null)
   const sales = ref<GroupSale[]>([])
@@ -33,12 +35,19 @@ export const useGroupDistributionStore = defineStore('group-distribution', () =>
   const saleWalletReadings = ref<WalletReading[]>([])
   const loadingSaleSuggestions = ref(false)
   const saleSuggestionsError = ref<string | null>(null)
+  const readAt = new Map<ReadProjectResource, number>()
+
+  function wasReadWithin(resource: ReadProjectResource, maxAgeMs: number): boolean {
+    const lastReadAt = readAt.get(resource)
+    return lastReadAt !== undefined && Date.now() - lastReadAt <= maxAgeMs
+  }
 
   function openProject(projectId: string): void {
     if (openedProjectId.value === projectId) {
       return
     }
     openedProjectId.value = projectId
+    readAt.clear()
     distribution.value = null
     sales.value = []
     members.value = []
@@ -78,7 +87,7 @@ export const useGroupDistributionStore = defineStore('group-distribution', () =>
 
   async function fetchForProject<T>(
     projectId: string,
-    resource: string,
+    resource: ReadProjectResource,
     hold: (value: T) => void,
     heldWhenFailed: T,
     loadingIndicator: Ref<boolean>,
@@ -92,10 +101,12 @@ export const useGroupDistributionStore = defineStore('group-distribution', () =>
       const fetched = await apiRequest<T>(`/industry/projects/${projectId}/${resource}`)
       if (openedProjectId.value === projectId) {
         hold(fetched)
+        readAt.set(resource, Date.now())
       }
     } catch (e) {
       if (openedProjectId.value === projectId) {
         hold(heldWhenFailed)
+        readAt.delete(resource)
         fetchError.value = e instanceof Error ? e.message : failureMessage
       }
     } finally {
@@ -284,6 +295,7 @@ export const useGroupDistributionStore = defineStore('group-distribution', () =>
     distributionError,
     salesError,
     membersError,
+    wasReadWithin,
     fetchDistribution,
     fetchSales,
     recordSale,

@@ -163,6 +163,10 @@ export const useSyncStore = defineStore('sync', () => {
     announce(t('common.announcements.syncCompleted', { sync }))
   }
 
+  function isSyncProgressOnly(message: { syncType?: string; status?: string }): boolean {
+    return Boolean(message.syncType) && message.status !== 'completed' && message.status !== 'error'
+  }
+
   function countTerminalEvent(event: SyncProgress) {
     if (event.status !== 'completed' && event.status !== 'error') return
 
@@ -207,8 +211,8 @@ export const useSyncStore = defineStore('sync', () => {
 
       eventSource.value.onmessage = (event: MessageEvent) => {
         try {
-          forgetPendingReads()
           const data = JSON.parse(event.data)
+          if (!isSyncProgressOnly(data)) forgetPendingReads()
 
           // Dispatch notification messages to the notifications store
           // Notification messages have category, title, and id fields
@@ -268,6 +272,7 @@ export const useSyncStore = defineStore('sync', () => {
           }
           console.debug('Mercure: Received update', syncData)
         } catch (error) {
+          forgetPendingReads()
           console.error('Mercure: Failed to parse message', error)
         }
       }
