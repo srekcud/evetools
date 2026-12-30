@@ -66,6 +66,7 @@ framework:
             App\Message\PurgeExpiredSharedLists: async
             App\Message\PurgeExpiredLineReservations: async
             App\Message\PurgeInactiveAccounts: async
+            App\Message\DeletePostHogPerson: async
             App\Message\RefreshProjectStructureAccess: async
             App\Message\WarmupStructureOwnersMessage: async
             App\Message\TakeMiningLedgerSnapshot: async

@@ -60,6 +60,7 @@ use App\Repository\CorpAssetVisibilityRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Repository\IndustryProjectSaleRepository;
 use App\Repository\UserRepository;
+use App\Message\DeletePostHogPerson;
 use App\Service\Account\AccountDeletionService;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\CharacterService;
@@ -92,6 +93,10 @@ use Symfony\Component\ErrorHandler\BufferingLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Mercure\HubInterface;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\MessageBus;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Component\Uid\Uuid;
 
 #[Group('issue-53')]
@@ -110,10 +115,23 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
 
     private BufferingLogger $ssoLogger;
 
+    private array $dispatched = [];
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->ssoLogger = new BufferingLogger();
+    }
+
+    public function testTheDeletionOfThePostHogPersonIsQueuedOnceTheAccountIsGoneAndDelayedByAnHour(): void
+    {
+        $kaelen = $this->createAccount('Kaelen Voss', 'refresh-token-kaelen-main');
+        $this->em->flush();
+        $kaelenId = (string) $kaelen->getId();
+
+        $this->deleteAccount($kaelenId);
+
+        self::assertEquals([[new DeletePostHogPerson($kaelenId), [new DelayStamp(3_600_000)], 0]], $this->dispatched);
     }
 
     public function testDeletedAccountLeavesNoUserCharacterNorEveTokenWhileTheOtherAccountKeepsThem(): void
@@ -822,6 +840,7 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
         });
 
         return new AccountDeletionService(
+            messageBus: $this->messageBus(),
             entityManager: $this->em,
             tokenRevoker: new EveSsoTokenRevoker($ssoHttpClient, $this->ssoLogger, self::CLIENT_ID, self::CLIENT_SECRET),
             tokenManager: $this->tokenManager(),
@@ -833,6 +852,18 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
                 $this->createStub(LineReservationService::class),
             ),
         );
+    }
+
+    private function messageBus(): MessageBusInterface
+    {
+        $bus = $this->createStub(MessageBusInterface::class);
+        $bus->method('dispatch')->willReturnCallback(function (object $message, array $stamps = []): Envelope {
+            $this->dispatched[] = [$message, $stamps, $this->countWhereIn('users', 'id', [$message instanceof DeletePostHogPerson ? $message->userId : ''])];
+
+            return new Envelope($message);
+        });
+
+        return $bus;
     }
 
     private function ssoWarnings(): array
