@@ -8,6 +8,8 @@ use App\Command\DemoSeedCommand;
 use App\Command\SeedPlanetaryCommand;
 use App\Entity\CorpAssetVisibility;
 use App\Entity\IndustryProject;
+use App\Entity\IndustryProjectBomLine;
+use App\Entity\IndustryProjectSale;
 use App\Entity\IndustryStructureConfig;
 use App\Entity\PlanetaryColony;
 use App\Entity\Sde\InvCategory;
@@ -20,6 +22,9 @@ use App\Service\Demo\DemoCast;
 use App\Service\Demo\DemoFinances;
 use App\Service\Demo\DemoIndustry;
 use App\Service\Industry\Project\ProjectDistributionService;
+use App\Service\Industry\Project\ProjectSurplusBuilder;
+use App\Service\Industry\Project\ProjectSurplusLine;
+use App\Service\Industry\Project\ProjectSurplusSource;
 use App\Tests\Integration\IntegrationTestCase;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -107,6 +112,62 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         self::assertGreaterThan(0.0, $distribution->totalProjectCost);
         self::assertNotNull($distribution->netRevenue);
         self::assertNotNull($distribution->marginPercent);
+    }
+
+    #[Group('issue-2127')]
+    public function testTheCompletedProjectSellsExactlyWhatItProduced(): void
+    {
+        $this->seed();
+
+        $completed = $this->completedProject();
+        $producedUnits = array_sum(array_map(
+            static fn (IndustryProjectBomLine $line): int => $line->getRequiredQuantity(),
+            array_filter($completed->getBomItems()->toArray(), static fn (IndustryProjectBomLine $line): bool => $line->isJob() && $line->getJobGroup() === 'final'),
+        ));
+        $soldUnits = array_sum(array_map(static fn (IndustryProjectSale $sale): int => $sale->getQuantity(), $completed->getSales()->toArray()));
+
+        self::assertGreaterThan(0, $producedUnits);
+        self::assertSame($producedUnits, $soldUnits);
+    }
+
+    #[Group('issue-2127')]
+    public function testTheCompletedProjectShowsAPlausiblePositiveMargin(): void
+    {
+        $this->seed();
+
+        $distribution = self::getContainer()->get(ProjectDistributionService::class)->calculateDistribution($this->completedProject());
+
+        self::assertNotNull($distribution->marginPercent);
+        self::assertGreaterThanOrEqual(10.0, $distribution->marginPercent);
+        self::assertLessThanOrEqual(30.0, $distribution->marginPercent);
+    }
+
+    #[Group('issue-2127')]
+    public function testTheCompletedProjectSurplusValuesItsMaterials(): void
+    {
+        $this->seed();
+
+        $surplus = self::getContainer()->get(ProjectSurplusBuilder::class)->build($this->completedProject());
+        $materialLines = array_filter($surplus->lines, static fn (ProjectSurplusLine $line): bool => $line->source === ProjectSurplusSource::Contribution);
+
+        self::assertNotSame([], $materialLines);
+        foreach ($materialLines as $line) {
+            self::assertNotNull($line->surplusValue, $line->typeName);
+        }
+        self::assertGreaterThan(0.0, $surplus->totalValue);
+    }
+
+    #[Group('issue-2127')]
+    public function testTheActiveProjectKeepsItsSaleAtTheJitaPrice(): void
+    {
+        $this->seed();
+
+        $active = $this->em->getRepository(IndustryProject::class)->findOneBy(['identity.name' => 'Ishtar batch for the Meridian doctrine']) ?? self::fail('No active project.');
+        $sales = $active->getSales()->toArray();
+
+        self::assertCount(1, $sales);
+        self::assertSame(3, $sales[0]->getQuantity());
+        self::assertEqualsWithDelta(self::UNIT_PRICE * 1.04, $sales[0]->getUnitPrice(), 0.01);
     }
 
     public function testSeedsMiningMarketPveAndNotificationData(): void
@@ -239,6 +300,11 @@ final class DemoSeedCommandTest extends IntegrationTestCase
     private function tester(): CommandTester
     {
         return new CommandTester((new Application(self::$kernel))->find('app:demo:seed'));
+    }
+
+    private function completedProject(): IndustryProject
+    {
+        return $this->em->getRepository(IndustryProject::class)->findOneBy(['lifecycle.status' => ProjectStatus::Completed]) ?? self::fail('No completed project.');
     }
 
     private function demoOwner(): User

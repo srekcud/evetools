@@ -18,6 +18,7 @@ use App\Enum\ProjectStatus;
 use App\Service\Industry\Project\CreateProjectData;
 use App\Service\Industry\Project\DerivedContributionService;
 use App\Service\Industry\Project\IndustryProjectService;
+use App\Service\Industry\Project\ProjectDistributionService;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class DemoIndustry
@@ -33,6 +34,12 @@ final class DemoIndustry
     private const float SALES_TAX_PERCENT = 3.37;
     private const float SALE_PRICE_FACTOR = 1.04;
     private const float JOB_INSTALL_FEE_RATE = 0.02;
+    private const float COMPLETED_PROJECT_NET_MARGIN_PERCENT = 20.0;
+    private const float FIRST_SALE_SHARE = 0.6;
+    private const int SURPLUS_LINE_STEP = 3;
+    private const int SURPLUS_DIVISOR = 10;
+    private const float PERCENT = 100.0;
+    private const string FINAL_JOB_GROUP = 'final';
     private const string PURCHASE_SOURCE = 'manual';
     private const string SALE_VENUE = 'Jita IV - Moon 4 - Caldari Navy Assembly Plant';
     private const string JOB_STATUS_ACTIVE = 'active';
@@ -48,6 +55,7 @@ final class DemoIndustry
         private readonly IndustryProjectService $projectService,
         private readonly DerivedContributionService $derivedContributionService,
         private readonly DemoReference $reference,
+        private readonly ProjectDistributionService $distributionService,
     ) {
     }
 
@@ -77,7 +85,7 @@ final class DemoIndustry
             };
         }
         $this->deriveContributions($project);
-        $this->sell($project, $world->character(0), self::T2_PRODUCT_TYPE_ID, 3, '-1 day');
+        $this->sell($project, $world->character(0), self::T2_PRODUCT_TYPE_ID, 3, '-1 day', $this->jitaSalePrice(self::T2_PRODUCT_TYPE_ID));
         $project->advanceTo(ProjectStatus::InProgress, new \DateTimeImmutable());
         $this->entityManager->flush();
     }
@@ -87,15 +95,19 @@ final class DemoIndustry
         $project = $this->createProject($world, self::COMPLETED_PROJECT_NAME, self::COMPLETED_PRODUCT_TYPE_ID, runs: 10, meLevel: 2, teLevel: 4);
         $owner = $project->getOwnerParticipant();
 
-        foreach ($this->materialLines($project) as $line) {
-            $this->buy($line, $owner, $line->getRequiredQuantity());
+        foreach ($this->materialLines($project) as $index => $line) {
+            $surplusQuantity = $index % self::SURPLUS_LINE_STEP === 0 ? max(1, intdiv($line->getRequiredQuantity(), self::SURPLUS_DIVISOR)) : 0;
+            $this->buy($line, $owner, $line->getRequiredQuantity() + $surplusQuantity);
         }
         foreach ($this->jobLines($project) as $index => $line) {
             $this->link($world, $line, $index, self::JOB_STATUS_DELIVERED, '-16 days', '-12 days');
         }
         $this->deriveContributions($project);
-        $this->sell($project, $world->character(1), self::COMPLETED_PRODUCT_TYPE_ID, 60, '-11 days');
-        $this->sell($project, $world->character(1), self::COMPLETED_PRODUCT_TYPE_ID, 40, '-10 days');
+        $producedUnits = $this->producedUnitsOf($project);
+        $unitPrice = $this->unitPriceForNetMargin($project, $producedUnits);
+        $firstSaleUnits = max(1, (int) round($producedUnits * self::FIRST_SALE_SHARE));
+        $this->sell($project, $world->character(1), self::COMPLETED_PRODUCT_TYPE_ID, $firstSaleUnits, '-11 days', $unitPrice);
+        $this->sell($project, $world->character(1), self::COMPLETED_PRODUCT_TYPE_ID, $producedUnits - $firstSaleUnits, '-10 days', $unitPrice);
         $project->advanceTo(ProjectStatus::InProgress, new \DateTimeImmutable());
         $project->advanceTo(ProjectStatus::Selling, new \DateTimeImmutable());
         $project->advanceTo(ProjectStatus::Completed, new \DateTimeImmutable('-10 days'));
@@ -218,9 +230,32 @@ final class DemoIndustry
         $this->entityManager->persist($match);
     }
 
-    private function sell(IndustryProject $project, Character $seller, int $typeId, int $quantity, string $when): void
+    private function producedUnitsOf(IndustryProject $project): int
     {
-        $unitPrice = $this->reference->jitaPrice($typeId) * self::SALE_PRICE_FACTOR;
+        $producedUnits = array_sum(array_map(
+            static fn (IndustryProjectBomLine $line): int => $line->getRequiredQuantity(),
+            array_filter($this->jobLines($project), static fn (IndustryProjectBomLine $line): bool => $line->getJobGroup() === self::FINAL_JOB_GROUP),
+        ));
+
+        return $producedUnits >= 2 ? $producedUnits : throw new \LogicException(sprintf('The demo project "%s" produces %d unit(s): at least two are needed to split the sales.', $project->getName(), $producedUnits));
+    }
+
+    private function unitPriceForNetMargin(IndustryProject $project, int $producedUnits): float
+    {
+        $totalProjectCost = $this->distributionService->calculateDistribution($project)->totalProjectCost
+            ?? throw new \LogicException(sprintf('The cost of the demo project "%s" is unknown.', $project->getName()));
+        $keptRatio = 1 - (self::BROKER_FEE_PERCENT + self::SALES_TAX_PERCENT) / self::PERCENT;
+
+        return $totalProjectCost / $producedUnits * (1 + self::COMPLETED_PROJECT_NET_MARGIN_PERCENT / self::PERCENT) / $keptRatio;
+    }
+
+    private function jitaSalePrice(int $typeId): float
+    {
+        return $this->reference->jitaPrice($typeId) * self::SALE_PRICE_FACTOR;
+    }
+
+    private function sell(IndustryProject $project, Character $seller, int $typeId, int $quantity, string $when, float $unitPrice): void
+    {
         $sale = (new IndustryProjectSale())
             ->setProject($project)
             ->setTypeId($typeId)
