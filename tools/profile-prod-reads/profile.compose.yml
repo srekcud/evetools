@@ -1,0 +1,23 @@
+services:
+  app:
+    networks: !override
+      - evetools_net
+    volumes: !override
+      - ./config/jwt:/app/config/jwt:ro
+    dns:
+      - 127.0.0.1
+    extra_hosts:
+      - "login.eveonline.com:127.0.0.1"
+      - "esi.evetech.net:127.0.0.1"
+      - "images.evetech.net:127.0.0.1"
+      - "developers.eveonline.com:127.0.0.1"
+      - "zkillboard.com:127.0.0.1"
+      - "eu.posthog.com:127.0.0.1"
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+    init: true
+    restart: "no"
+    healthcheck:
+      disable: true
