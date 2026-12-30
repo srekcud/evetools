@@ -38,8 +38,6 @@ final class ProjectOperationSchema
 
     public const array OVERVIEW_ROLES = ['owner', 'admin', 'member'];
 
-    public const array OVERVIEW_FLOW_REASONS = ['not_started', 'completed'];
-
     public const array PLAN_STATUSES = ['ready', 'computing', 'failed'];
 
     public const array BOM_LINE_MARK_STATES = ['launched', 'done'];
@@ -78,7 +76,7 @@ final class ProjectOperationSchema
 
     public const array OVERVIEW_ROLE = ['type' => 'string', 'enum' => self::OVERVIEW_ROLES];
 
-    public const array OVERVIEW_FLOW_REASON = ['type' => ['string', 'null'], 'enum' => ['not_started', 'completed', null]];
+    public const array OVERVIEW_FLOW_REASON = ['type' => ['string', 'null']];
 
     public const array PLAN_STATUS = ['type' => 'string', 'enum' => self::PLAN_STATUSES];
 

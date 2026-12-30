@@ -43,7 +43,6 @@ use App\Service\Industry\Project\Action\PlacedActionCode;
 use App\Service\Industry\Project\Blueprint\LineBlueprintPosition;
 use App\Service\Industry\Project\IntermediateStockProposal;
 use App\Service\Industry\Project\LineRentalUnknownReason;
-use App\Service\Industry\Project\Overview\ProjectFlow;
 use App\Service\Industry\Project\ProjectContainerReading;
 use App\Service\Industry\Project\T2BlueprintCopyProposal;
 use App\Service\Industry\Project\Transfer\StationTransferLineState;
@@ -124,7 +123,6 @@ final class ProjectOperationOpenApiSchemaTest extends KernelTestCase
         yield 'line rental unknown reason' => ['lineRentalUnknownReason', array_column(LineRentalUnknownReason::cases(), 'value')];
         yield 'overview role' => ['overviewRole', array_column(ParticipantRole::cases(), 'value')];
         yield 'overview team role' => ['overviewTeamRole', array_column(ParticipantRole::cases(), 'value')];
-        yield 'overview flow reason' => ['overviewFlowReason', [ProjectFlow::REASON_NOT_STARTED, ProjectFlow::REASON_COMPLETED]];
         yield 'setup plan status' => ['setupPlanStatus', array_column(PlanStatus::cases(), 'value')];
         yield 'bom line mark state' => ['bomLineMarkState', array_column(BomLineMarkState::cases(), 'value')];
         yield 'sourcing market' => ['sourcingMarket', array_column(SourcingMarket::cases(), 'value')];
@@ -177,7 +175,8 @@ final class ProjectOperationOpenApiSchemaTest extends KernelTestCase
         $schemas = $this->schemas();
 
         self::assertContains(null, $schemas['PlacedAction']['properties']['access']['enum']);
-        self::assertContains(null, $schemas['IndustryProjectOverview']['properties']['flowReason']['enum']);
+        self::assertSame(['string', 'null'], $schemas['IndustryProjectOverview']['properties']['flowReason']['type']);
+        self::assertArrayNotHasKey('enum', $schemas['IndustryProjectOverview']['properties']['flowReason']);
         self::assertContains(null, $schemas['LineRentalSuggestion']['properties']['category']['enum']);
         self::assertContains(null, $schemas['LineRentalSuggestion']['properties']['unknownReason']['enum']);
         self::assertSame(['bpc', 'bpo', null], $schemas['ProjectLineBlueprint']['properties']['kind']['enum']);
@@ -341,7 +340,6 @@ final class ProjectOperationOpenApiSchemaTest extends KernelTestCase
             'lineRentalUnknownReason' => $schemas['LineRentalSuggestion']['properties']['unknownReason']['enum'],
             'overviewRole' => $schemas['IndustryProjectOverview']['properties']['myRole']['enum'],
             'overviewTeamRole' => $schemas['IndustryProjectOverview']['properties']['team']['items']['properties']['role']['enum'],
-            'overviewFlowReason' => $schemas['IndustryProjectOverview']['properties']['flowReason']['enum'],
             'setupPlanStatus' => $schemas['ProjectSetup']['properties']['planStatus']['enum'],
             'bomLineMarkState' => $schemas['ProjectBomLineMark']['properties']['state']['enum'],
             'sourcingMarket' => $schemas['ProjectBomLineSourcingMarket']['properties']['market']['enum'],
