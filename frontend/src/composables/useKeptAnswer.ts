@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { apiRequest } from '@/services/api'
 import { forgetAnswer, recallAnswer, rememberAnswer } from '@/services/keptAnswers'
+import { hasFreshKeptAnswer } from '@/services/keptFreshness'
 
 export function useKeptAnswer<T>(show: (answer: T) => void, erase: () => void) {
   const isShowingKept = ref(false)
@@ -10,6 +11,15 @@ export function useKeptAnswer<T>(show: (answer: T) => void, erase: () => void) {
     if (kept === undefined || !hasContent(kept)) return false
     show(kept)
     isShowingKept.value = true
+    return true
+  }
+
+  function showIfFresh(endpoint: string): boolean {
+    if (!hasFreshKeptAnswer(endpoint)) return false
+    const kept = recallAnswer<T>(endpoint)
+    if (kept === undefined) return false
+    show(kept)
+    isShowingKept.value = false
     return true
   }
 
@@ -40,5 +50,5 @@ export function useKeptAnswer<T>(show: (answer: T) => void, erase: () => void) {
     }
   }
 
-  return { isShowingKept, showKept, showFresh, discard, dismiss, reread }
+  return { isShowingKept, showKept, showIfFresh, showFresh, discard, dismiss, reread }
 }

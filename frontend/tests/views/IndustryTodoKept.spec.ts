@@ -3,11 +3,12 @@ import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
 import ErrorBanner from '@/components/common/ErrorBanner.vue'
-import { forgetAllAnswers, recallAnswer, rememberAnswer } from '@/services/keptAnswers'
+import { forgetAllAnswers, recallAnswer } from '@/services/keptAnswers'
 import { useGroupPlaceActionsStore } from '@/stores/group-industry/placeActions'
 import type { PlacedAction } from '@/stores/group-industry/types'
 import IndustryTodo from '@/views/IndustryTodo.vue'
 import { gatedBackend, type GatedRoutes } from '../gatedBackend'
+import { rememberFromAnEarlierVisit } from '../keptFromAnEarlierVisit'
 import { AZBEL_PLACE, IBIS_PROJECT_ID, JITA_PLACE, placedAction } from '../todoPlaceFixtures'
 
 const ALL_PROJECTS_KEY = '/industry/place-actions'
@@ -83,7 +84,7 @@ afterEach(async () => {
 
 describe('IndustryTodo kept actions', () => {
   it('shows the kept actions with their summary, the marker and no skeleton while the server is silent, then the fresh ones without the marker', async () => {
-    rememberAnswer(ALL_PROJECTS_KEY, KEPT_ACTIONS)
+    rememberFromAnEarlierVisit(ALL_PROJECTS_KEY, KEPT_ACTIONS)
 
     const wrapper = openTodo()
     await flushPromises()
@@ -109,7 +110,7 @@ describe('IndustryTodo kept actions', () => {
   })
 
   it('keeps the skeleton and never says nothing to do while the kept answer is empty, until the fresh read arrives', async () => {
-    rememberAnswer(ALL_PROJECTS_KEY, [])
+    rememberFromAnEarlierVisit(ALL_PROJECTS_KEY, [])
 
     const wrapper = openTodo()
     await flushPromises()
@@ -122,7 +123,7 @@ describe('IndustryTodo kept actions', () => {
   })
 
   it('shows the error without the kept actions when the read fails, and keeps nothing for the next visit', async () => {
-    rememberAnswer(ALL_PROJECTS_KEY, KEPT_ACTIONS)
+    rememberFromAnEarlierVisit(ALL_PROJECTS_KEY, KEPT_ACTIONS)
     const wrapper = openTodo()
     await flushPromises()
 
@@ -142,7 +143,7 @@ describe('IndustryTodo kept actions', () => {
   })
 
   it('does not show the kept answer of every project when a project is read', async () => {
-    rememberAnswer(ALL_PROJECTS_KEY, KEPT_ACTIONS)
+    rememberFromAnEarlierVisit(ALL_PROJECTS_KEY, KEPT_ACTIONS)
     setActivePinia(createPinia())
     const store = useGroupPlaceActionsStore()
     store.showKeptAll()
@@ -156,7 +157,7 @@ describe('IndustryTodo kept actions', () => {
   })
 
   it('takes the kept actions out of the store when the page closes before the fresh ones arrive, and keeps them for the next visit', async () => {
-    rememberAnswer(ALL_PROJECTS_KEY, KEPT_ACTIONS)
+    rememberFromAnEarlierVisit(ALL_PROJECTS_KEY, KEPT_ACTIONS)
     const wrapper = openTodo()
     await flushPromises()
     const store = useGroupPlaceActionsStore()
@@ -176,7 +177,7 @@ describe('IndustryTodo kept actions', () => {
     await flushPromises()
     firstVisit.unmount()
     backend.hold()
-    rememberAnswer(ALL_PROJECTS_KEY, KEPT_ACTIONS)
+    rememberFromAnEarlierVisit(ALL_PROJECTS_KEY, KEPT_ACTIONS)
 
     const wrapper = openTodoOn(pinia)
     await flushPromises()
@@ -186,7 +187,7 @@ describe('IndustryTodo kept actions', () => {
   })
 
   it('leaves the kept answer of every project untouched when a project read succeeds then fails', async () => {
-    rememberAnswer(ALL_PROJECTS_KEY, KEPT_ACTIONS)
+    rememberFromAnEarlierVisit(ALL_PROJECTS_KEY, KEPT_ACTIONS)
     setActivePinia(createPinia())
     const store = useGroupPlaceActionsStore()
     const projectUrl = `/api/industry/projects/${IBIS_PROJECT_ID}/place-actions`

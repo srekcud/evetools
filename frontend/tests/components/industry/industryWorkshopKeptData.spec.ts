@@ -68,6 +68,8 @@ function workshopServing(projects: ReturnType<typeof project>[]): GatedRoutes {
 
 const failingWorkshop: GatedRoutes = url => (url.startsWith('/api/industry/') ? { status: 500 } : undefined)
 
+const EARLIER_VISIT_AGE_MS = 60 * 60 * 1000
+
 let backend: ReturnType<typeof gatedBackend>
 let current: VueWrapper | null = null
 
@@ -92,6 +94,7 @@ async function serve(routes: GatedRoutes): Promise<void> {
 async function visitThenReload(): Promise<VueWrapper> {
   await openPage()
   await serve(workshopServing(TWO_PROJECTS))
+  vi.setSystemTime(Date.now() + EARLIER_VISIT_AGE_MS)
   return openPage()
 }
 
@@ -123,6 +126,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   await serve(() => ({ status: 500 }))
+  vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 
