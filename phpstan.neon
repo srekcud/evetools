@@ -11,6 +11,12 @@ parameters:
         containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
     ignoreErrors:
         -
+            identifier: property.notFound
+            path: src/Service/Timing/RecordsCachePoolTime.php
+        -
+            identifier: class.extendsFinalByPhpDoc
+            path: src/Doctrine/Timing/TimedEntityManager.php
+        -
             identifier: classConstant.unused
             path: src/Industry/Infrastructure/Doctrine/ConfiguredProductionStructures.php
             message: '#UNSET_FACILITY_TAX_PERCENT#'

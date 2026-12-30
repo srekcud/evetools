@@ -29,6 +29,10 @@ services:
             - '../src/Kernel.php'
             - '../src/Service/Demo/FakeEsi/'
 
+    App\Service\Timing\CachePoolTimings:
+        arguments:
+            $pools: !iterator []
+
     App\Security\AdminChecker:
         arguments:
             $adminCharacterIds: '%env(ADMIN_CHARACTER_IDS)%'
