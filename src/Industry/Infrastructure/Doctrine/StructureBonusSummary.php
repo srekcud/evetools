@@ -33,10 +33,39 @@ final readonly class StructureBonusSummary
      */
     public function of(string $structureType, string $securityType, array $rigNames): StructureBonuses
     {
+        return $this->summarise($structureType, $securityType, $rigNames, $this->invTypeRepository->findByNames(array_values(array_unique($rigNames))));
+    }
+
+    /**
+     * @param array<IndustryStructureConfig> $structures
+     *
+     * @return array<StructureBonuses> in the order of the given structures
+     */
+    public function ofAll(array $structures): array
+    {
+        $rigNames = [];
+        foreach ($structures as $structure) {
+            foreach ($structure->getRigs() as $rigName) {
+                $rigNames[$rigName] = $rigName;
+            }
+        }
+        $rigTypes = $this->invTypeRepository->findByNames(array_values($rigNames));
+
+        return array_map(
+            fn (IndustryStructureConfig $structure): StructureBonuses => $this->summarise($structure->getStructureType(), $structure->getSecurityType(), $structure->getRigs(), $rigTypes),
+            $structures,
+        );
+    }
+
+    /**
+     * @param array<string> $rigNames
+     * @param array<string, InvType> $rigTypes
+     */
+    private function summarise(string $structureType, string $securityType, array $rigNames, array $rigTypes): StructureBonuses
+    {
         $security = ConfiguredProductionStructures::securityClassOf($securityType);
         $structureTypeId = ConfiguredProductionStructures::STRUCTURE_TYPE_IDS[$structureType] ?? null;
         $distinctRigNames = array_values(array_unique($rigNames));
-        $rigTypes = $this->invTypeRepository->findByNames($distinctRigNames);
         $recognisedRigNames = array_filter($distinctRigNames, static fn (string $rigName): bool => \array_key_exists($rigName, $rigTypes));
         $hullToSpecify = \array_key_exists($structureType, IndustryStructureConfig::HULLS_OF_LEGACY_TYPE);
 

@@ -31,10 +31,7 @@ class StructureConfigCollectionProvider implements ProviderInterface
         $structures = $this->structureConfigRepository->findByUser($user);
 
         $resource = new StructureConfigListResource();
-        $resource->structures = array_map(
-            fn ($s) => $this->mapper->structureToResource($s),
-            $structures
-        );
+        $resource->structures = $this->mapper->structuresToResources($structures);
         $resource->rigOptions = $this->rigOptionsProvider->getRigOptionsArray();
 
         return $resource;

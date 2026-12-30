@@ -116,4 +116,36 @@ class IndustryResourceMapperTest extends TestCase
         $this->assertArrayHasKey('facilityTaxRate', $exposed);
         $this->assertSame(0.25, $exposed['facilityTaxRate']);
     }
+
+    #[Group('issue-2074')]
+    public function testStructuresResourcesAreTheSameAsTheOnesBuiltOneByOne(): void
+    {
+        $mapper = new IndustryResourceMapper($this->sdeStructureBonusSummary());
+
+        $tatara = new IndustryStructureConfig();
+        $tatara->setName('Nullsec Tatara');
+        $tatara->setStructureType('tatara');
+        $tatara->setSecurityType('nullsec');
+        $tatara->setRigs([self::SDE_COMPOSITE_REACTOR_ME_II, self::SDE_REMOVED_M_SET_LABORATORY_OPTIMIZATION_II]);
+
+        $azbel = new IndustryStructureConfig();
+        $azbel->setName('Nullsec Azbel');
+        $azbel->setStructureType('azbel');
+        $azbel->setSecurityType('nullsec');
+        $azbel->setRigs([self::SDE_L_SET_BASIC_LARGE_SHIP_EFFICIENCY_II]);
+
+        $station = new IndustryStructureConfig();
+        $station->setName('Hek VIII');
+        $station->setStructureType('station');
+        $station->setSecurityType('lowsec');
+
+        $resources = $mapper->structuresToResources([$tatara, $azbel, $station]);
+
+        $this->assertCount(3, $resources);
+        $this->assertEquals($mapper->structureToResource($tatara), $resources[0]);
+        $this->assertEquals($mapper->structureToResource($azbel), $resources[1]);
+        $this->assertEquals($mapper->structureToResource($station), $resources[2]);
+        $this->assertSame([self::SDE_REMOVED_M_SET_LABORATORY_OPTIMIZATION_II], $resources[0]->unrecognisedRigs);
+        $this->assertSame([], $mapper->structuresToResources([]));
+    }
 }
