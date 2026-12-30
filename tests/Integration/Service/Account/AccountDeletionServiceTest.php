@@ -97,6 +97,7 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBus;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
+use Symfony\Component\Messenger\Exception\TransportException;
 use Symfony\Component\Uid\Uuid;
 
 #[Group('issue-53')]
@@ -117,10 +118,15 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
 
     private array $dispatched = [];
 
+    private BufferingLogger $deletionLogger;
+
+    private ?\Throwable $dispatchFailure = null;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->ssoLogger = new BufferingLogger();
+        $this->deletionLogger = new BufferingLogger();
     }
 
     public function testTheDeletionOfThePostHogPersonIsQueuedOnceTheAccountIsGoneAndDelayedByAnHour(): void
@@ -132,6 +138,21 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
         $this->deleteAccount($kaelenId);
 
         self::assertEquals([[new DeletePostHogPerson($kaelenId), [new DelayStamp(3_600_000)], 0]], $this->dispatched);
+    }
+
+    public function testAnUnreachableQueueIsLoggedWithTheAccountIdAndDoesNotFailTheDeletion(): void
+    {
+        $kaelen = $this->createAccount('Kaelen Voss', 'refresh-token-kaelen-main');
+        $this->em->flush();
+        $kaelenId = (string) $kaelen->getId();
+        $this->dispatchFailure = new TransportException('broker unreachable');
+
+        $this->deleteAccount($kaelenId);
+
+        self::assertSame(0, $this->countWhereIn('users', 'id', [$kaelenId]));
+        $logs = $this->deletionLogger->cleanLogs();
+        self::assertSame([LogLevel::ERROR], array_column($logs, 0));
+        self::assertSame($kaelenId, $logs[0][2]['userId']);
     }
 
     public function testDeletedAccountLeavesNoUserCharacterNorEveTokenWhileTheOtherAccountKeepsThem(): void
@@ -841,6 +862,7 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
 
         return new AccountDeletionService(
             messageBus: $this->messageBus(),
+            logger: $this->deletionLogger,
             entityManager: $this->em,
             tokenRevoker: new EveSsoTokenRevoker($ssoHttpClient, $this->ssoLogger, self::CLIENT_ID, self::CLIENT_SECRET),
             tokenManager: $this->tokenManager(),
@@ -858,6 +880,10 @@ final class AccountDeletionServiceTest extends IntegrationTestCase
     {
         $bus = $this->createStub(MessageBusInterface::class);
         $bus->method('dispatch')->willReturnCallback(function (object $message, array $stamps = []): Envelope {
+            if ($this->dispatchFailure !== null) {
+                throw $this->dispatchFailure;
+            }
+
             $this->dispatched[] = [$message, $stamps, $this->countWhereIn('users', 'id', [$message instanceof DeletePostHogPerson ? $message->userId : ''])];
 
             return new Envelope($message);

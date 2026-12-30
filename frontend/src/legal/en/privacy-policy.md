@@ -53,7 +53,7 @@ Nothing is loaded or sent until you have accepted.
 ### 7. Data Retention
 
 - Data is retained as long as your account is active. An account with no login for 6 months is deleted automatically, without prior notice, as if you had deleted it yourself (see below)
-- Audience measurement data at PostHog: retention period [TO CONFIRM: PostHog retention on the project's plan]; on account deletion, including the automatic one, EVE Tools asks PostHog to delete your profile, events and recordings, which PostHog carries out asynchronously
+- Audience measurement data at PostHog: kept for as long as needed to optimise the application; on account deletion, including the automatic one, EVE Tools asks PostHog to delete your profile, events and recordings, which PostHog carries out asynchronously
 - You can delete your account at any time from the [Characters](/characters) page (Danger zone). Deletion is immediate.
 - Upon account deletion: your characters, EVE SSO tokens and all your personal data held by EVE Tools are erased, and the technical copies of your ESI data held in cache are deleted
 - Your approved contributions and the sales you recorded in other members' group projects are kept, without any link to you, and shown as "Deleted pilot"

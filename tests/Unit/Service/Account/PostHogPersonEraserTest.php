@@ -66,6 +66,7 @@ final class PostHogPersonEraserTest extends TestCase
         (new PostHogPersonEraser($httpClient, $this->logger, $apiKey, $projectId))->erase(self::USER_ID);
 
         self::assertSame(0, $httpClient->getRequestsCount());
+        self::assertSame([LogLevel::WARNING], array_column($this->logger->cleanLogs(), 0));
     }
 
     /**
@@ -80,6 +81,15 @@ final class PostHogPersonEraserTest extends TestCase
         yield 'network failure' => [new MockResponse('', ['error' => 'Connection refused'])];
     }
 
+    public function testAKeyPastedWithItsLineBreakIsSentWithoutIt(): void
+    {
+        $response = new MockResponse(self::ACCEPTED, ['http_code' => 202]);
+
+        (new PostHogPersonEraser(new MockHttpClient($response), $this->logger, self::API_KEY . "\r\n", self::PROJECT_ID))->erase(self::USER_ID);
+
+        self::assertSame(['Authorization: Bearer ' . self::API_KEY], $response->getRequestOptions()['normalized_headers']['authorization']);
+    }
+
     #[DataProvider('failedAnswers')]
     public function testAFailureIsLoggedAndThrownSoMessengerRetries(MockResponse $response): void
     {
@@ -88,7 +98,8 @@ final class PostHogPersonEraserTest extends TestCase
         try {
             $eraser->erase(self::USER_ID);
             self::fail('The deletion failure must be thrown.');
-        } catch (PostHogDeletionFailedException) {
+        } catch (PostHogDeletionFailedException $exception) {
+            self::assertNull($exception->getPrevious());
         }
 
         $logs = $this->logger->cleanLogs();

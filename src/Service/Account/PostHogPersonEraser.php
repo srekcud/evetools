@@ -24,13 +24,17 @@ class PostHogPersonEraser
 
     public function erase(string $userId): void
     {
-        if ($this->personalApiKey === '' || $this->projectId === '') {
+        $personalApiKey = trim($this->personalApiKey);
+        $projectId = trim($this->projectId);
+        if ($personalApiKey === '' || $projectId === '') {
+            $this->logger->warning('PostHog is not configured, the person of deleted account {userId} is not deleted', ['userId' => $userId]);
+
             return;
         }
 
         try {
-            $response = $this->httpClient->request('POST', sprintf(self::BULK_DELETE_URL, rawurlencode($this->projectId)), [
-                'auth_bearer' => $this->personalApiKey,
+            $response = $this->httpClient->request('POST', sprintf(self::BULK_DELETE_URL, rawurlencode($projectId)), [
+                'auth_bearer' => $personalApiKey,
                 'json' => [
                     'distinct_ids' => [$userId],
                     'delete_events' => true,
@@ -47,17 +51,17 @@ class PostHogPersonEraser
                 throw $this->failure($userId, 'PostHog reported deletion errors');
             }
         } catch (ExceptionInterface $exception) {
-            throw $this->failure($userId, $exception->getMessage(), $exception);
+            throw $this->failure($userId, $exception->getMessage());
         }
     }
 
-    private function failure(string $userId, string $reason, ?\Throwable $previous = null): PostHogDeletionFailedException
+    private function failure(string $userId, string $reason): PostHogDeletionFailedException
     {
         $this->logger->error('PostHog person of deleted account {userId} could not be deleted: {reason}', [
             'userId' => $userId,
             'reason' => $reason,
         ]);
 
-        return new PostHogDeletionFailedException($reason, 0, $previous);
+        return new PostHogDeletionFailedException($reason);
     }
 }

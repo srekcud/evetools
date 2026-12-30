@@ -25,7 +25,9 @@ use App\Service\ESI\EveSsoTokenRevoker;
 use App\Service\ESI\TokenManager;
 use App\Service\Industry\Project\DerivedContributionService;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Cache\Adapter\TagAwareAdapterInterface;
+use Symfony\Component\Messenger\Exception\ExceptionInterface as MessengerException;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 
@@ -40,6 +42,7 @@ class AccountDeletionService
         private readonly TagAwareAdapterInterface $esiCache,
         private readonly DerivedContributionService $derivedContributionService,
         private readonly MessageBusInterface $messageBus,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -63,7 +66,19 @@ class AccountDeletionService
         }
 
         $this->esiCache->invalidateTags($cacheTags);
-        $this->messageBus->dispatch(new DeletePostHogPerson($userId), [new DelayStamp(self::POSTHOG_DELETION_DELAY_MILLISECONDS)]);
+        $this->queuePostHogPersonDeletion($userId);
+    }
+
+    private function queuePostHogPersonDeletion(string $userId): void
+    {
+        try {
+            $this->messageBus->dispatch(new DeletePostHogPerson($userId), [new DelayStamp(self::POSTHOG_DELETION_DELAY_MILLISECONDS)]);
+        } catch (MessengerException $exception) {
+            $this->logger->error('PostHog person deletion of deleted account {userId} could not be queued: {reason}', [
+                'userId' => $userId,
+                'reason' => $exception->getMessage(),
+            ]);
+        }
     }
 
     /**
