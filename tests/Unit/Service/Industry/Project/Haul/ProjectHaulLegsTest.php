@@ -148,7 +148,6 @@ final class ProjectHaulLegsTest extends TestCase
     {
         $assetRepository = $this->createStub(CachedAssetRepository::class);
         $assetRepository->method('hasPersonalAssetsOf')->willReturn(true);
-        $assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([]);
         $assetRepository->method('getQuantitiesByUserWithLocations')->willReturn([]);
 
         return $assetRepository;

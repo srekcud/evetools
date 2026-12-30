@@ -17,6 +17,7 @@ use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\ProjectContainerService;
 use App\Service\Industry\Project\ProjectLineFulfillments;
 use App\Tests\Unit\Service\Industry\Project\InMemoryChainRecipeIngredients;
+use App\Tests\Unit\Support\LocatedQuantities;
 
 trait BuildsOwnStockSupplyGuard
 {
@@ -26,7 +27,7 @@ trait BuildsOwnStockSupplyGuard
     {
         $assetRepository = $this->createStub(CachedAssetRepository::class);
         $assetRepository->method('hasPersonalAssetsOf')->willReturn($personalAssetsSynced);
-        $assetRepository->method('getAggregatedQuantitiesByUser')->willReturnCallback(static fn (User $user): array => $personalQuantitiesOf($user));
+        $assetRepository->method('getQuantitiesByUserWithLocations')->willReturnCallback(static fn (User $user): array => LocatedQuantities::ofTotals($personalQuantitiesOf($user)));
 
         $contributionRepository = $this->createStub(IndustryProjectContributionRepository::class);
         $contributionRepository->method('findIntermediateStockByTypeId')->willReturnCallback(static fn (IndustryProject $project, ?User $contributor = null): array => []);

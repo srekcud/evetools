@@ -21,6 +21,7 @@ use App\Service\Industry\Project\OpenProjectStepsToLaunch;
 use App\Service\Industry\Project\StepToLaunch;
 use App\Service\Industry\SlotTrackerService;
 use App\Service\TypeNameResolver;
+use App\Tests\Unit\Support\LocatedQuantities;
 use App\Tests\Unit\Support\StubsPersonalStockReader;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -686,7 +687,7 @@ class SlotTrackerServiceTest extends TestCase
         $this->jobRepository->method('findActiveJobsByCharacter')->willReturn([]);
         $this->skillRepository->method('findSlotSkillsForCharacter')->willReturn([]);
         $this->stockpileTargetRepository->method('findByUser')->willReturn([$this->roboticsComponentTarget(100)]);
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([self::ROBOTICS_TYPE_ID => 25]);
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([self::ROBOTICS_TYPE_ID => 25]));
 
         $result = $this->slotTrackerOnSdeKnowingOnlyNitrogenFuelBlock()->getSlotStatus($this->user);
 
@@ -708,7 +709,7 @@ class SlotTrackerServiceTest extends TestCase
             $this->buildSkillMap([CachedCharacterSkill::SKILL_MASS_PRODUCTION => 1]),
         );
         $this->stockpileTargetRepository->method('findByUser')->willReturn([$this->roboticsComponentTarget(80)]);
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([self::ROBOTICS_TYPE_ID => 60]);
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([self::ROBOTICS_TYPE_ID => 60]));
 
         $result = $this->slotTrackerOnSdeKnowingOnlyNitrogenFuelBlock()->getSlotStatus($this->user);
 
@@ -852,7 +853,7 @@ class SlotTrackerServiceTest extends TestCase
             $this->runningJob(701, 11_001, self::MANUFACTURING_ACTIVITY_ID, 'now'),
         ]);
         $this->stockpileTargetRepository->method('findByUser')->willReturn([$this->roboticsComponentTarget(100)]);
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([self::ROBOTICS_TYPE_ID => 25]);
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([self::ROBOTICS_TYPE_ID => 25]));
 
         $aurora = $this->service->getSlotStatus($this->user)['characters'][0];
 
@@ -1103,7 +1104,7 @@ class SlotTrackerServiceTest extends TestCase
             $this->stockpileTarget(16673, 'Fernite Carbide', 4, 'intermediate'),
             $this->stockpileTarget(11399, 'Morphite', 8, 'component'),
         ]);
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([11399 => 5]);
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([11399 => 5]));
 
         $freeSlots = $this->service->getSlotStatus($this->user)['characters'][0]['freeSlots'];
 
@@ -1120,7 +1121,7 @@ class SlotTrackerServiceTest extends TestCase
             $this->stockpileTarget(11530, 'Plasma Thruster', 30, 'component'),
             $this->stockpileTarget(11531, 'Fusion Thruster', 60, 'component'),
         ]);
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([587 => 40, 11530 => 10, 11531 => 20]);
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([587 => 40, 11530 => 10, 11531 => 20]));
 
         $freeSlots = $this->service->getSlotStatus($this->user)['characters'][0]['freeSlots'];
 
@@ -1142,7 +1143,7 @@ class SlotTrackerServiceTest extends TestCase
         );
         $this->typeNameResolver->method('findNames')->willReturn([self::ROBOTICS_TYPE_ID => 'Robotics']);
         $this->stockpileTargetRepository->method('findByUser')->willReturn([$this->stockpileTarget(self::ROBOTICS_TYPE_ID, 'Robotic Assembly', 50, 'component')]);
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([self::ROBOTICS_TYPE_ID => 7]);
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([self::ROBOTICS_TYPE_ID => 7]));
 
         $this->assertSame(
             ['typeId' => self::ROBOTICS_TYPE_ID, 'typeName' => 'Robotics', 'reason' => 'stockpile at 14%', 'project' => null, 'runs' => null, 'stockByStation' => []],
@@ -1155,7 +1156,6 @@ class SlotTrackerServiceTest extends TestCase
     {
         $this->givenOnePilotWithoutJobNorSkill();
         $this->stockpileTargetRepository->method('findByUser')->willReturn([$this->stockpileTarget(11530, 'Plasma Thruster', 40, 'component')]);
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([11530 => 16]);
         $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn([
             11530 => ['total' => 16, 'locations' => [
                 ['locationId' => 60_003_760, 'locationName' => 'Jita IV - Moon 4', 'systemName' => 'Jita', 'quantity' => 10],
@@ -1180,7 +1180,6 @@ class SlotTrackerServiceTest extends TestCase
     {
         $this->givenOnePilotWithoutJobNorSkill();
         $this->stockpileTargetRepository->method('findByUser')->willReturn([$this->stockpileTarget(11530, 'Plasma Thruster', 40, 'component')]);
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([]);
         $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn([]);
 
         $suggestion = $this->service->getSlotStatus($this->user)['characters'][0]['freeSlots'][0]['suggestion'];
@@ -1197,7 +1196,6 @@ class SlotTrackerServiceTest extends TestCase
             $this->stockpileTarget(11530, 'Plasma Thruster', 40, 'component'),
             $this->stockpileTarget(11531, 'Fusion Thruster', 40, 'component'),
         ]);
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([11530 => 30, 11531 => 20]);
         $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn([
             11530 => ['total' => 30, 'locations' => [
                 ['locationId' => 1, 'locationName' => 'Station A', 'systemName' => 'Alpha', 'quantity' => 10],
@@ -1272,7 +1270,7 @@ class SlotTrackerServiceTest extends TestCase
         $this->givenOnePilotWithoutJobNorSkill();
         $this->stepsToLaunch = [$this->stepToLaunch('manufacturing', 'Rifter Hull', 1_207_101, 4)];
         $this->stockpileTargetRepository->method('findByUser')->willReturn([$this->stockpileTarget(587, 'Rifter', 40, 'final_product')]);
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([587 => 4]);
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([587 => 4]));
 
         $freeSlots = $this->service->getSlotStatus($this->user)['characters'][0]['freeSlots'];
 
@@ -1291,7 +1289,7 @@ class SlotTrackerServiceTest extends TestCase
     {
         $this->givenOnePilotWithoutJobNorSkill();
         $this->stockpileTargetRepository->method('findByUser')->willReturn([$this->stockpileTarget(587, 'Rifter', 40, 'final_product')]);
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([587 => 4]);
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([587 => 4]));
 
         $freeSlots = $this->service->getSlotStatus($this->user)['characters'][0]['freeSlots'];
 

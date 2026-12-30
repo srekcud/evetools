@@ -117,12 +117,29 @@ final class PersonalStockReaderTest extends TestCase
         self::assertSame([self::TRITANIUM => self::HANGAR_TRITANIUM], $stock->quantitiesByTypeId);
     }
 
-    #[Group('issue-1827')]
-    public function testTheHangarQuantitiesAreAskedWithAssetSafetyExcluded(): void
+    #[Group('issue-2067')]
+    public function testThePersonalAssetsAreScannedOnceInsteadOfTwice(): void
     {
         $this->personalStockReader->of($this->user);
 
-        self::assertSame([true], $this->requestedAssetSafetyExclusions);
+        self::assertSame(['aggregated' => [], 'locations' => 1], ['aggregated' => $this->requestedAssetSafetyExclusions, 'locations' => $this->locationReads]);
+    }
+
+    #[Group('issue-2067')]
+    public function testTheTotalOfATypeIsTheSumOfItsLocations(): void
+    {
+        $this->hangarQuantities = [];
+        $this->hangarLocations = [self::TRITANIUM => [
+            'total' => 7,
+            'locations' => [
+                ['locationId' => self::STATION_AMARR, 'locationName' => 'Amarr VIII', 'systemName' => 'Amarr', 'quantity' => 4],
+                ['locationId' => self::STATION_JITA, 'locationName' => 'Jita IV', 'systemName' => 'Jita', 'quantity' => 3],
+            ],
+        ]];
+
+        $stock = $this->personalStockReader->of($this->user);
+
+        self::assertSame([self::TRITANIUM => 7], $stock->quantitiesByTypeId);
     }
 
     public function testWithoutDeclaredContainerTheStockIsTheHangarsAlone(): void

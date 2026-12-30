@@ -205,7 +205,7 @@ class PivotAdvisorServiceStockByStationTest extends TestCase
     public function testCoverageFollowsTheTotalQuantityEvenWhenTheStationBreakdownSumsToLess(): void
     {
         $stock = $this->stockOfRoboticsInJitaOnlyAndBatteriesInOne();
-        $stock['locations'][self::ROBOTICS] = ['total' => 40, 'locations' => [$this->jitaLocationWith(40)]];
+        $stock['locations'][self::ROBOTICS] = ['total' => 55, 'locations' => [$this->jitaLocationWith(40)]];
 
         $result = $this->analyzeWithStock($stock);
 
@@ -219,7 +219,6 @@ class PivotAdvisorServiceStockByStationTest extends TestCase
     public function testASourceProductWithOnlyRawMaterialsHasNoKeyComponentAndNoMatrix(): void
     {
         $assetRepository = $this->createStub(CachedAssetRepository::class);
-        $assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([self::RAW_MATERIAL => 900]);
         $assetRepository->method('getQuantitiesByUserWithLocations')->willReturn([
             self::RAW_MATERIAL => ['total' => 900, 'locations' => [$this->jitaLocationWith(900)]],
         ]);
@@ -308,7 +307,6 @@ class PivotAdvisorServiceStockByStationTest extends TestCase
     private function analyzeWithStock(array $stock): array
     {
         $assetRepository = $this->createStub(CachedAssetRepository::class);
-        $assetRepository->method('getAggregatedQuantitiesByUser')->willReturn($stock['quantities']);
         $assetRepository->method('getQuantitiesByUserWithLocations')->willReturn($stock['locations']);
 
         $sourceBlueprint = $this->blueprintProduct(self::SOURCE_BLUEPRINT, self::SOURCE_PRODUCT);

@@ -24,6 +24,7 @@ use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\ProjectContainerService;
 use App\Service\Industry\Project\ProjectContainerStock;
 use App\Service\Industry\Project\ProjectLineFulfillments;
+use App\Tests\Unit\Support\LocatedQuantities;
 use App\Tests\Unit\Support\StubsPersonalStockReader;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -72,7 +73,7 @@ final class IntermediateStockProposerTest extends TestCase
 
         $assetRepository = $this->createStub(CachedAssetRepository::class);
         $assetRepository->method('hasPersonalAssetsOf')->willReturnCallback(fn (): bool => $this->personalAssetsSynced);
-        $assetRepository->method('getAggregatedQuantitiesByUser')->willReturnCallback(fn (User $user): array => $user === $this->member ? $this->memberPersonalQuantities : $this->personalQuantities);
+        $assetRepository->method('getQuantitiesByUserWithLocations')->willReturnCallback(fn (User $user): array => LocatedQuantities::ofTotals($user === $this->member ? $this->memberPersonalQuantities : $this->personalQuantities));
 
         $containerService = $this->createStub(ProjectContainerService::class);
         $containerService->method('containerStockOf')->willReturnCallback(fn (): ProjectContainerStock => $this->containerStock);

@@ -20,6 +20,7 @@ use App\Service\TypeNameResolver;
 use App\Tests\Unit\Industry\Application\Double\InMemorySystemCostIndices;
 use App\Tests\Unit\Industry\Application\Double\InMemoryUserProductionStructures;
 use App\Tests\Unit\Service\Industry\Double\SellQuoteCallbacks;
+use App\Tests\Unit\Support\LocatedQuantities;
 use App\Tests\Unit\Support\StubsPersonalStockReader;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -634,7 +635,7 @@ final class PivotAdvisorServiceUnknownMaterialPriceTest extends TestCase
         $materialRepository->method('findProductsUsingMaterials')->willReturn($candidateProducts);
 
         $assetRepository = $this->createStub(CachedAssetRepository::class);
-        $assetRepository->method('getAggregatedQuantitiesByUser')->willReturn($stockByTypeId);
+        $assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals($stockByTypeId));
 
         $jitaMarketService = $this->createStub(JitaMarketService::class);
         $jitaMarketService->method('getWeightedSellQuotesWithFallback')->willReturnCallback(SellQuoteCallbacks::completeQuotesAt($jitaPrices));
