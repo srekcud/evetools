@@ -7,6 +7,10 @@ import App from './App.vue'
 import './style.css'
 import { installAnalytics, reportComponentError } from './analytics/install'
 import { useAuthStore } from './stores/auth'
+import { startApp } from './startApp'
+
+const BOOT_SHELL_ID = 'boot-shell'
+const BOOT_SHELL_ATTRIBUTE = 'data-boot-shell'
 
 const app = createApp(App)
 const pinia = createPinia()
@@ -16,15 +20,19 @@ app.use(i18n)
 app.config.errorHandler = reportComponentError
 installAnalytics(router)
 
-function mountApp() {
-  app.mount('#app')
-}
-
-loadLocaleMessages(i18n.global.locale.value)
-  .catch((error: unknown) => console.error('Failed to load the interface language:', error))
-  .then(() => {
+startApp({
+  restoreSession: () => useAuthStore().init(),
+  loadLocale: () => loadLocaleMessages(i18n.global.locale.value),
+  installRouter: () => {
     app.use(router)
     prefetchRouteChunksOnIntent(router)
-    return useAuthStore().init()
-  })
-  .then(mountApp, mountApp)
+  },
+  mount: () => {
+    app.mount('#app')
+  },
+  routerReady: () => router.isReady(),
+  removeShell: () => {
+    document.documentElement.removeAttribute(BOOT_SHELL_ATTRIBUTE)
+    document.getElementById(BOOT_SHELL_ID)?.remove()
+  },
+}).catch((error: unknown) => console.error('The first navigation failed:', error))

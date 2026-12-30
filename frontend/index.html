@@ -8,8 +8,40 @@
     <link rel="preconnect" href="https://images.evetech.net" />
     <link rel="preload" href="/fonts/rajdhani-400-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/share-tech-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      try {
+        if (localStorage.getItem('jwt_token') && !/^\/(login|auth|legal|help|appraisal\/shared|shopping-list\/shared)(\/|$)/.test(location.pathname)) {
+          document.documentElement.setAttribute('data-boot-shell', '')
+        }
+      } catch (error) {
+        void error
+      }
+    </script>
+    <style>
+      #boot-shell { display: none; position: fixed; inset: 0; z-index: 100; background: #020617; color: #f1f5f9; font-family: 'Rajdhani', 'Rajdhani Fallback', sans-serif; }
+      html[data-boot-shell] #boot-shell { display: flex; }
+      #boot-shell aside { display: none; width: 15rem; flex-direction: column; background: rgb(2 6 23 / 0.95); border-right: 1px solid #1e293b; }
+      #boot-shell .boot-brand { height: 3.5rem; padding: 0 1rem; display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid #1e293b; }
+      #boot-shell .boot-hex { width: 2rem; height: 2rem; display: grid; place-items: center; background: linear-gradient(to bottom right, #67e8f9, #2563eb); color: #020617; font-size: 0.875rem; font-weight: 700; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+      #boot-shell .boot-name { font-size: 1.125rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+      #boot-shell .boot-name span { color: #22d3ee; }
+      #boot-shell .boot-main { flex: 1; min-width: 0; }
+      #boot-shell .boot-header { height: 3.5rem; background: rgb(2 6 23 / 0.9); border-bottom: 1px solid #1e293b; }
+      @media (min-width: 1024px) { #boot-shell aside { display: flex; } }
+    </style>
   </head>
   <body class="bg-eve-dark text-eve-text font-display">
+    <div id="boot-shell" aria-hidden="true">
+      <aside>
+        <div class="boot-brand">
+          <div class="boot-hex">ET</div>
+          <div class="boot-name">EVE <span>Tools</span></div>
+        </div>
+      </aside>
+      <div class="boot-main">
+        <div class="boot-header"></div>
+      </div>
+    </div>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
