@@ -3943,6 +3943,11 @@
         "critical": "Critique"
       }
     },
+    "profiler": {
+      "title": "Profileur de requêtes",
+      "toggle": "Profiler mes requêtes",
+      "description": "Tant que c'est activé, chaque requête API que tu envoies porte le paramètre de profilage et le serveur en garde un profil. Les profils se lisent par le tunnel SSH et sont gardés 24 heures."
+    },
     "sdeBuild": {
       "title": "Build SDE",
       "imported": "Build importée",

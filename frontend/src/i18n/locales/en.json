@@ -3943,6 +3943,11 @@
         "critical": "Critical"
       }
     },
+    "profiler": {
+      "title": "Request profiler",
+      "toggle": "Profile my requests",
+      "description": "While on, every API request you make carries the profiling parameter and the server stores a profile for it. The profiles are read through the SSH tunnel and kept for 24 hours."
+    },
     "sdeBuild": {
       "title": "SDE build",
       "imported": "Imported build",

@@ -60,14 +60,6 @@
         reverse_proxy app:80
     }
 
-    handle /_profiler/* {
-        reverse_proxy app:80
-    }
-
-    handle /_wdt/* {
-        reverse_proxy app:80
-    }
-
     # API Platform documentation assets
     handle /bundles/* {
         reverse_proxy app:80

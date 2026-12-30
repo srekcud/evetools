@@ -5,6 +5,7 @@ import { trackRead, untilLightReadsAnswered } from '@/composables/useReadActivit
 import { INDUSTRY_PLACE_ACTIONS_ENDPOINT, INDUSTRY_SLOTS_ENDPOINT } from '@/services/keptEndpoints'
 import { forgetPendingReads, sharedRead } from '@/services/pendingReads'
 import { forgetAllAnswers } from '@/services/keptAnswers'
+import { withProfilerParameter } from '@/services/profilerMode'
 
 /**
  * API Platform validation error structure
@@ -183,7 +184,7 @@ export interface ApiRequestOptions extends RequestInit {
 const UNPREFIXED_ROOTS = ['/auth/']
 
 function requestUrl(endpoint: string): string {
-  return UNPREFIXED_ROOTS.some(root => endpoint.startsWith(root)) ? endpoint : `/api${endpoint}`
+  return UNPREFIXED_ROOTS.some(root => endpoint.startsWith(root)) ? endpoint : withProfilerParameter(`/api${endpoint}`)
 }
 
 /**

@@ -150,6 +150,20 @@ Le conteneur `app` sert PHP en mode worker (`frankenphp/Caddyfile`, bloc `php_se
 - Vérification locale de l'image : `tests/infra/verify-worker-mode.sh` (démarrage à froid, limite de boucle, reconnexion).
 - Le code est figé dans le worker : un changement de code passe par une nouvelle image et le recreate du conteneur, comme avant.
 
+## Profileur Symfony pour les admins
+
+Le profileur est présent dans l'image de prod, avec `collect: false` : rien n'est collecté par défaut. Une requête principale sous `/api` n'est profilée que si l'utilisateur du JWT est admin (`AdminChecker`) et que la requête porte `_profile=1` ; la réponse porte alors `X-Debug-Token`. Une requête sans le paramètre, ou d'un non-admin ou d'un anonyme, n'est jamais profilée et n'a aucun en-tête `X-Debug-Token`. Dans `Admin.vue`, l'interrupteur « Profiler mes requêtes » (retenu dans `localStorage`) ajoute `_profile=1` à chaque requête API tant qu'il est actif.
+
+- Les profils restent dans le stockage fichier par défaut du conteneur `app` (`var/cache/prod/profiler`), sans volume : ils disparaissent à chaque release. À chaque requête profilée (et seulement elle), `AdminProfilingSubscriber` supprime ceux de plus de 24 h.
+- `/_profiler` n'est jamais servi par le domaine public : le proxy ne le relaie pas. Le conteneur `app` publie son port HTTP sur la boucle locale du serveur seulement (`127.0.0.1:9180`, `docker-compose.prod.yml`). Lecture depuis un poste, par tunnel SSH vers le serveur de prod :
+
+```bash
+ssh -N -L 9180:127.0.0.1:9180 <utilisateur>@<serveur-de-prod>
+```
+
+puis ouvrir `http://localhost:9180/_profiler/<token>` (le jeton est dans `X-Debug-Token`). `X-Debug-Token-Link` pointe vers le domaine public, qui ne sert pas le profileur : utiliser le jeton avec l'adresse du tunnel.
+- Avant la release : vérifier que le port 9180 est libre sur le serveur. Après : comparer la taille de l'image et la mémoire des workers à la release précédente, vérifier qu'une réponse d'un non-admin n'a pas de `X-Debug-Token`, que `https://<domaine>/_profiler` ne sert pas le profileur et que le tunnel le sert.
+
 ## Cache navigateur du front
 
 Le proxy (`proxy/Caddyfile`, bloc de repli du front) pose `Cache-Control` : `public, max-age=31536000, immutable` sur `/assets/*` (noms hachés par Vite, seulement si le fichier existe), `public, max-age=2592000` sur `/fonts/*` (noms non hachés), `no-cache` sur tout le reste, `index.html`, ses replis SPA, `/auth/eve/callback` et `sw-notifications.js` compris. Un chunk disparu après un déploiement retombe sur `index.html` en `no-cache`, jamais en `immutable`. Vérification locale de l'image du proxy : `tests/infra/verify-proxy-cache-headers.sh` (`PROXY_IMAGE=<image>` pour réutiliser une image déjà construite), le conteneur jetable et ses volumes sont supprimés (#1887).

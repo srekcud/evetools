@@ -14,6 +14,10 @@ framework:
     php_errors:
         log: true
 
+    profiler:
+        enabled: true
+        collect: false
+
     uid:
         default_uuid_version: 7
         time_based_uuid_version: 7

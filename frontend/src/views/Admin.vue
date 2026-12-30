@@ -14,6 +14,7 @@ import EsiErrorBudgetCard from '@/components/admin/EsiErrorBudgetCard.vue'
 import SdeBuildCard from '@/components/admin/SdeBuildCard.vue'
 import EsiRateLimitCard from '@/components/admin/EsiRateLimitCard.vue'
 import MercureCookieCard from '@/components/admin/MercureCookieCard.vue'
+import ProfilerToggleCard from '@/components/admin/ProfilerToggleCard.vue'
 import CharactersToRepairCard from '@/components/admin/CharactersToRepairCard.vue'
 import AdminCharactersCard from '@/components/admin/AdminCharactersCard.vue'
 import UserSupportCard from '@/components/admin/UserSupportCard.vue'
@@ -321,6 +322,8 @@ watch(
         <EsiRateLimitCard v-if="stats?.esiRateLimits" :groups="stats.esiRateLimits" :read="stats.esiRateLimitsRead" />
 
         <MercureCookieCard v-if="stats?.mercureCookie" :mercure-cookie="stats.mercureCookie" />
+
+        <ProfilerToggleCard />
       </template>
 
       <template v-else-if="activeTab === 'users'">

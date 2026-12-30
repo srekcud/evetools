@@ -35,6 +35,8 @@ services:
 
   app:
     image: ghcr.io/srekcud/evetools-app:${APP_VERSION:?set APP_VERSION, e.g. V0.14}
+    ports:
+      - "127.0.0.1:9180:80"
     volumes:
       - ./config/jwt:/app/config/jwt:ro
     environment:

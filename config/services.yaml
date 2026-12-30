@@ -33,6 +33,14 @@ services:
         arguments:
             $pools: !iterator []
 
+    App\Service\Profiler\ExpiringProfilerStorage:
+        arguments:
+            $dsn: '%profiler.storage.dsn%'
+
+    profiler.storage: '@App\Service\Profiler\ExpiringProfilerStorage'
+
+    Symfony\Component\HttpKernel\Profiler\Profiler: '@profiler'
+
     App\Security\AdminChecker:
         arguments:
             $adminCharacterIds: '%env(ADMIN_CHARACTER_IDS)%'
