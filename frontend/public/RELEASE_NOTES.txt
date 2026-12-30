@@ -3,6 +3,48 @@
 ================================================================================
 
 --------------------------------------------------------------------------------
+Version 0.41 (2026-12-31)
+--------------------------------------------------------------------------------
+
+### A lire avant tout
+- Mesure d'audience facultative : un bandeau demande votre accord une fois
+  connecte. Sans accord, rien n'est envoye ; le choix se change dans les
+  reglages du compte. Textes et saisies sont masques dans les
+  enregistrements, et la politique de confidentialite est mise a jour
+
+### General
+- L'application s'affiche plus vite au demarrage, sans attendre la lecture
+  du compte
+- Aide : seule la langue active est chargee
+- Fenetres compagnon chargees seulement a leur ouverture
+
+### Industrie
+- Page projet plus rapide : ses sections se chargent a la demande, et
+  seuls les panneaux concernes par un evenement sont recharges
+- Une station du plan sans conteneur de projet est signalee sur la page
+  projet, avec un bouton pour le placer, et par une notification
+- Bibliotheque de blueprints paginee, filtree et recherchee cote serveur :
+  ouverture bien plus rapide sur les grandes bibliotheques ; "Tout
+  selectionner" porte sur la page affichee
+- Opportunites de production gardees entre deux visites et calculees plus
+  vite
+- Atelier, cockpit, Slot Tracker, chaine de production et jobs en cours
+  plus rapides
+- Transport : une copie vide du conteneur de projet dans une station
+  inconnue n'est plus comptee
+
+### Assets
+- Hangar de corporation plus rapide a afficher
+
+### Commerce
+- Contrats et files de competences servis depuis le cache ESI : la page
+  Contrats s'ouvre bien plus vite. La comparaison avec les contrats publics
+  reste inconnue jusqu'a la premiere synchro de ceux-ci
+
+### Compte
+- La suppression d'un compte efface aussi ses donnees de mesure d'audience
+
+--------------------------------------------------------------------------------
 Version 0.40 (2026-12-30)
 --------------------------------------------------------------------------------
 
