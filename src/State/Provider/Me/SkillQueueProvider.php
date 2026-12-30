@@ -43,7 +43,7 @@ class SkillQueueProvider implements ProviderInterface
             try {
                 $this->tokenManager->getValidAccessToken($token);
 
-                $queue = $this->esiClient->get(
+                $queue = $this->esiClient->getWithCache(
                     "/characters/{$character->getEveCharacterId()}/skillqueue/",
                     $token
                 );

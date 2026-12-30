@@ -9,10 +9,10 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Contract\ContractItemResource;
 use App\ApiResource\Contract\ContractListResource;
 use App\ApiResource\Contract\ContractResource;
-use App\Constant\EveConstants;
 use App\Repository\Sde\InvTypeRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
+use App\Service\Industry\PublicContractVolumeIndex;
 use App\Service\JitaMarketService;
 use App\Service\StructureMarketService;
 use Psr\Log\LoggerInterface;
@@ -24,8 +24,6 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
  */
 class ContractCollectionProvider implements ProviderInterface
 {
-    private const FORGE_REGION_ID = EveConstants::THE_FORGE_REGION_ID;
-
     public function __construct(
         private readonly AuthenticatedUser $authenticatedUser,
         private readonly EsiClient $esiClient,
@@ -35,6 +33,7 @@ class ContractCollectionProvider implements ProviderInterface
         private readonly LoggerInterface $logger,
         private readonly int $defaultMarketStructureId,
         private readonly InvTypeRepository $invTypeRepository,
+        private readonly PublicContractVolumeIndex $publicContractVolumeIndex,
     ) {
     }
 
@@ -59,7 +58,7 @@ class ContractCollectionProvider implements ProviderInterface
         try {
             $characterId = $mainCharacter->getEveCharacterId();
 
-            $userContracts = $this->esiClient->getPaginated(
+            $userContracts = $this->esiClient->getPaginatedWithCache(
                 "/characters/{$characterId}/contracts/",
                 $token
             );
@@ -74,7 +73,7 @@ class ContractCollectionProvider implements ProviderInterface
 
             $itemExchangeContracts = array_filter($userContracts, fn($c) => $c['type'] === 'item_exchange');
 
-            $publicContracts = $this->getPublicContractsForComparison();
+            $publicContracts = $this->publicContractVolumeIndex->theForgeContracts();
 
             // Pre-fetch all contract items to collect type IDs for batch price lookup
             $contractItems = [];
@@ -83,7 +82,7 @@ class ContractCollectionProvider implements ProviderInterface
 
             foreach ($itemExchangeContracts as $contract) {
                 try {
-                    $items = $this->esiClient->get(
+                    $items = $this->esiClient->getWithCache(
                         "/characters/{$characterId}/contracts/{$contract['contract_id']}/items/",
                         $token
                     );
@@ -152,45 +151,10 @@ class ContractCollectionProvider implements ProviderInterface
     }
 
     /**
-     * @return array<int, array{price: float, volume: float}>|null null when the public contracts could not be fetched (comparison unavailable)
-     */
-    private function getPublicContractsForComparison(): ?array
-    {
-        try {
-            $publicContracts = $this->esiClient->getPaginated(
-                "/contracts/public/" . self::FORGE_REGION_ID . "/"
-            );
-
-            $contractPrices = [];
-            foreach ($publicContracts as $contract) {
-                if ($contract['type'] !== 'item_exchange') {
-                    continue;
-                }
-                if (($contract['status'] ?? '') !== 'outstanding') {
-                    continue;
-                }
-
-                $contractPrices[$contract['contract_id']] = [
-                    'price' => $contract['price'] ?? 0,
-                    'volume' => $contract['volume'] ?? 0,
-                ];
-            }
-
-            return $contractPrices;
-        } catch (\Throwable $e) {
-            $this->logger->warning('Failed to fetch public contracts', [
-                'error' => $e->getMessage(),
-            ]);
-
-            return null;
-        }
-    }
-
-    /**
      * @param array<string, mixed> $contract
      * @param array<array<string, mixed>> $items
      * @param array<int, float|null> $jitaPrices
-     * @param array<int, array{price: float, volume: float}>|null $publicContracts null when the comparison is unavailable
+     * @param list<array{price: float, volume: float}>|null $publicContracts null when the comparison is unavailable
      */
     private function processContract(array $contract, int $characterId, array $items, array $jitaPrices, ?array $publicContracts): ?ContractResource
     {
@@ -311,7 +275,7 @@ class ContractCollectionProvider implements ProviderInterface
     }
 
     /**
-     * @param array<int, array{price: float, volume: float}> $publicContracts
+     * @param list<array{price: float, volume: float}> $publicContracts
      * @return list<array{price: float, volume: float}>
      */
     private function findSimilarPublicContracts(float $volume, array $publicContracts): array

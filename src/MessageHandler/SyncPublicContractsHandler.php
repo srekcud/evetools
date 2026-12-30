@@ -12,6 +12,7 @@ use App\Service\Industry\ContractSales\ObservedContract;
 use App\Service\Industry\ContractSales\PublicContractHistoryRecorder;
 use App\Service\Industry\ContractSales\PublicContractRegions;
 use App\Service\Industry\PublicContractPriceService;
+use App\Service\Industry\PublicContractVolumeIndex;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
@@ -109,6 +110,7 @@ final readonly class SyncPublicContractsHandler
             }
 
             if ($regionId === EveConstants::THE_FORGE_REGION_ID) {
+                $this->indexVolumes($contracts);
                 $indexedTypes = $this->indexPrices($contracts, $contractItems);
             }
             $this->recordHistory($regionId, $contracts, $contractItems, $now);
@@ -153,6 +155,26 @@ final readonly class SyncPublicContractsHandler
         $this->logger->info('Filtered item_exchange contracts', ['regionId' => $regionId, 'count' => count($itemExchangeContracts)]);
 
         return [$itemExchangeContracts, $this->fetchContractItems($itemExchangeContracts)];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $itemExchangeContracts
+     */
+    private function indexVolumes(array $itemExchangeContracts): void
+    {
+        $volumes = [];
+        foreach ($itemExchangeContracts as $contract) {
+            if (!isset($contract['price'], $contract['volume'])) {
+                continue;
+            }
+
+            $volumes[] = ['price' => (float) $contract['price'], 'volume' => (float) $contract['volume']];
+        }
+
+        $cacheItem = $this->cache->getItem(PublicContractVolumeIndex::THE_FORGE_CACHE_KEY);
+        $cacheItem->set($volumes);
+        $cacheItem->expiresAfter(self::CACHE_TTL);
+        $this->cache->save($cacheItem);
     }
 
     /**

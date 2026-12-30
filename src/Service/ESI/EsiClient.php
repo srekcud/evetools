@@ -272,6 +272,27 @@ class EsiClient
         return $this->getPaginatedWithExpiry($endpoint, $token)->items;
     }
 
+    /**
+     * Serves every page from the cached copy until the earliest Expires of the pages.
+     *
+     * @return array<mixed>
+     */
+    public function getPaginatedWithCache(string $endpoint, ?EveToken $token = null): array
+    {
+        $cacheKey = $this->getCacheKey($endpoint, $token);
+        $freshItem = $this->esiCache->getItem($cacheKey);
+        if ($freshItem->isHit()) {
+            $this->timing->recordEsiCacheHit();
+
+            return $freshItem->get()['data'];
+        }
+
+        $response = $this->getPaginatedWithExpiry($endpoint, $token);
+        $this->storeFreshCopy($cacheKey, $this->getCacheTags($token), $response->items, $response->expiresAt);
+
+        return $response->items;
+    }
+
     public function getPaginatedWithExpiry(string $endpoint, ?EveToken $token = null): PaginatedEsiResponse
     {
         $allData = [];
@@ -814,15 +835,7 @@ class EsiClient
      */
     private function storeInCache(string $cacheKey, array $cacheTags, array $data, ?string $etag, array $headers): void
     {
-        $freshItem = $this->esiCache->getItem($cacheKey);
-        $this->tagCacheItem($freshItem->set(['data' => $data]), $cacheTags);
-        $expiresAt = $this->expiresAt($headers);
-        if ($expiresAt !== null) {
-            $freshItem->expiresAt($expiresAt);
-        } else {
-            $freshItem->expiresAfter(self::DEFAULT_CACHE_TTL_SECONDS);
-        }
-        $this->esiCache->save($freshItem);
+        $this->storeFreshCopy($cacheKey, $cacheTags, $data, $this->expiresAt($headers));
 
         $revalidationItem = $this->esiCache->getItem($this->getRevalidationCacheKey($cacheKey));
         if ($etag !== null) {
@@ -832,6 +845,22 @@ class EsiClient
         } else {
             $this->esiCache->deleteItem($revalidationItem->getKey());
         }
+    }
+
+    /**
+     * @param list<string> $cacheTags
+     * @param array<mixed> $data
+     */
+    private function storeFreshCopy(string $cacheKey, array $cacheTags, array $data, ?\DateTimeImmutable $expiresAt): void
+    {
+        $freshItem = $this->esiCache->getItem($cacheKey);
+        $this->tagCacheItem($freshItem->set(['data' => $data]), $cacheTags);
+        if ($expiresAt !== null) {
+            $freshItem->expiresAt($expiresAt);
+        } else {
+            $freshItem->expiresAfter(self::DEFAULT_CACHE_TTL_SECONDS);
+        }
+        $this->esiCache->save($freshItem);
     }
 
     /**
