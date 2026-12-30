@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, nextTick, onMounted } from 'vue'
 import { useEventListener, useMediaQuery } from '@vueuse/core'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useEsiStatus } from '@/composables/useEsiStatus'
 import { useFormatters } from '@/composables/useFormatters'
 import { apiRequest } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
@@ -69,50 +70,7 @@ async function openReleaseNotes() {
   }
 }
 
-// ESI Status
-interface EsiStatus {
-  players: number
-  server_version: string
-  start_time: string
-  vip: boolean
-}
-const esiStatus = ref<EsiStatus | null>(null)
-const esiError = ref(false)
-const esiRateLimited = ref(false)
-let esiStatusInterval: ReturnType<typeof setInterval> | null = null
-
-async function fetchEsiStatus() {
-  try {
-    const response = await fetch('https://esi.evetech.net/latest/status/?datasource=tranquility')
-    if (response.ok) {
-      esiStatus.value = await response.json()
-      esiError.value = false
-      esiRateLimited.value = false
-    } else if (response.status === 420) {
-      // Rate limited - ESI is not down, just rate limited
-      esiError.value = false
-      esiRateLimited.value = true
-    } else {
-      esiError.value = true
-      esiRateLimited.value = false
-    }
-  } catch {
-    esiError.value = true
-    esiRateLimited.value = false
-  }
-}
-
-// Fetch ESI status on mount and every 5 minutes
-onMounted(() => {
-  fetchEsiStatus()
-  esiStatusInterval = setInterval(fetchEsiStatus, 300000)
-})
-
-onUnmounted(() => {
-  if (esiStatusInterval) {
-    clearInterval(esiStatusInterval)
-  }
-})
+const { status: esiStatus, error: esiError, rateLimited: esiRateLimited } = useEsiStatus()
 
 const user = computed(() => authStore.user)
 const mainCharacter = computed(() => user.value?.mainCharacter || user.value?.characters?.[0])
