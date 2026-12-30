@@ -9,6 +9,7 @@ import { useTypeNames } from '@/composables/useTypeNames'
 import { normalizeSearchText } from '@/utils/commandPaletteSearch'
 import { useBlueprintsStore } from '@/stores/industry/blueprints'
 import { useIndustryStore } from '@/stores/industry'
+import type { BlueprintLibraryFilters } from '@/services/keptEndpoints'
 import type { BlueprintKind, BlueprintLibraryEntry, BlueprintScope, CharacterSyncFailure, ProjectPrefillItem } from '@/stores/industry/types'
 import { useSyncStore } from '@/stores/sync'
 
@@ -33,28 +34,45 @@ const store = useBlueprintsStore()
 const syncStore = useSyncStore()
 const industryStore = useIndustryStore()
 
+const SEARCH_DEBOUNCE_MS = 300
+
 const filter = ref<ScopeFilter>('all')
 const search = ref('')
+const debouncedSearch = ref('')
 const selectedKinds = ref<BlueprintKind[]>([...KINDS])
+const page = ref(1)
 const syncErrors = ref<string[]>([])
 const lastSyncFailures = ref<CharacterSyncFailure[]>([])
+let searchTimer: ReturnType<typeof setTimeout> | undefined
 
 const normalizedSearch = computed(() => normalizeSearchText(search.value))
 
-const entriesInScope = computed<BlueprintLibraryEntry[]>(() => {
-  const blueprints = store.library?.blueprints ?? []
-  const inScope = filter.value === 'all' ? blueprints : blueprints.filter(blueprint => blueprint.scope === filter.value)
-  if (normalizedSearch.value === '') return inScope
-  return inScope.filter(entry => normalizeSearchText(nameOf(entry)).includes(normalizedSearch.value))
-})
+const entries = computed<BlueprintLibraryEntry[]>(() => store.library?.blueprints ?? [])
 
-const entries = computed<BlueprintLibraryEntry[]>(() => entriesInScope.value.filter(entry => selectedKinds.value.includes(entry.kind)))
+const countByKind = computed<Record<BlueprintKind, number>>(() => store.library?.countByKind ?? { bpo: 0, bpc: 0, bpr: 0 })
 
-const countByKind = computed<Record<BlueprintKind, number>>(() => {
-  const counts: Record<BlueprintKind, number> = { bpo: 0, bpc: 0, bpr: 0 }
-  for (const entry of entriesInScope.value) counts[entry.kind] += entry.count
-  return counts
-})
+const total = computed(() => store.library?.total ?? 0)
+const pageCount = computed(() => store.library?.pageCount ?? 1)
+const pageSize = computed(() => store.library?.pageSize ?? 0)
+const firstEntryNumber = computed(() => (total.value === 0 ? 0 : (page.value - 1) * pageSize.value + 1))
+const lastEntryNumber = computed(() => Math.min(page.value * pageSize.value, total.value))
+
+function currentFilters(): BlueprintLibraryFilters {
+  return {
+    page: page.value,
+    scope: filter.value === 'all' ? null : filter.value,
+    kinds: selectedKinds.value.length === KINDS.length ? [] : selectedKinds.value,
+    search: debouncedSearch.value,
+  }
+}
+
+function reload(): void {
+  void store.fetchLibrary(currentFilters())
+}
+
+function goToPage(target: number): void {
+  if (target >= 1 && target <= pageCount.value) page.value = target
+}
 
 const indexByEntry = computed(() => new Map((store.library?.blueprints ?? []).map((entry, index) => [entry, index])))
 const selectedIndexes = ref<Set<number>>(new Set())
@@ -90,9 +108,24 @@ watch(selectableEntries, (visible) => {
   if (kept.length !== selectedIndexes.value.size) selectedIndexes.value = new Set(kept)
 })
 
-watch(() => store.library, () => {
+watch(() => store.library, (library) => {
   selectedIndexes.value = new Set()
+  if (library !== null && library.page !== page.value) page.value = library.page
 })
+
+watch(search, (value) => {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => {
+    debouncedSearch.value = normalizeSearchText(value)
+  }, SEARCH_DEBOUNCE_MS)
+})
+
+watch([filter, selectedKinds, debouncedSearch], () => {
+  if (page.value === 1) reload()
+  else page.value = 1
+})
+
+watch(page, reload)
 
 function prefillItemOf(entry: BlueprintLibraryEntry): ProjectPrefillItem {
   if (entry.productTypeId === null || entry.productName === null) throw new Error(`Blueprint ${entry.typeId} has no product`)
@@ -141,7 +174,7 @@ watch(() => syncStore.getSyncProgress(SYNC_TYPE), (progress) => {
   if (progress.status === 'completed') {
     const failedCharacters = progress.data?.failedCharacters
     lastSyncFailures.value = Array.isArray(failedCharacters) ? failedCharacters as CharacterSyncFailure[] : []
-    store.fetchLibrary()
+    reload()
   } else if (progress.status === 'error') {
     syncErrors.value = [...syncErrors.value, progress.message || t('notifications.syncError')]
   }
@@ -149,10 +182,13 @@ watch(() => syncStore.getSyncProgress(SYNC_TYPE), (progress) => {
 
 onMounted(() => {
   store.showKeptLibrary()
-  store.fetchLibrary()
+  reload()
 })
 
-onBeforeUnmount(() => store.dropKeptLibrary())
+onBeforeUnmount(() => {
+  clearTimeout(searchTimer)
+  store.dropKeptLibrary()
+})
 </script>
 
 <template>
@@ -202,7 +238,7 @@ onBeforeUnmount(() => store.dropKeptLibrary())
       <button
         data-testid="blueprints-retry"
         class="mt-3 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 text-sm rounded-lg transition-colors"
-        @click="store.fetchLibrary()"
+        @click="reload()"
       >
         {{ t('common.actions.retry') }}
       </button>
@@ -371,6 +407,27 @@ onBeforeUnmount(() => store.dropKeptLibrary())
               </tr>
             </tbody>
           </table>
+        </div>
+
+        <div v-if="pageCount > 1" data-testid="blueprints-pager" class="px-4 py-3 border-t border-slate-800 flex items-center justify-between">
+          <span data-testid="blueprints-page-range" class="text-sm text-slate-400">{{ t('industry.blueprints.pageRange', { from: firstEntryNumber, to: lastEntryNumber, total }) }}</span>
+          <div class="flex items-center gap-1">
+            <button
+              data-testid="blueprints-page-previous"
+              :aria-label="t('a11y.pagination.previous')"
+              :disabled="page <= 1"
+              class="px-2 py-1 text-sm rounded-sm hover:bg-slate-700/50 disabled:opacity-30 disabled:cursor-not-allowed text-slate-400"
+              @click="goToPage(page - 1)"
+            >&lt;</button>
+            <span class="px-2 text-sm font-mono text-slate-300">{{ page }} / {{ pageCount }}</span>
+            <button
+              data-testid="blueprints-page-next"
+              :aria-label="t('a11y.pagination.next')"
+              :disabled="page >= pageCount"
+              class="px-2 py-1 text-sm rounded-sm hover:bg-slate-700/50 disabled:opacity-30 disabled:cursor-not-allowed text-slate-400"
+              @click="goToPage(page + 1)"
+            >&gt;</button>
+          </div>
         </div>
       </div>
     </template>

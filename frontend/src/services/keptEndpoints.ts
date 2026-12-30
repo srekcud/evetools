@@ -10,6 +10,26 @@ export const INDUSTRY_FACTORY_STATIONS_ENDPOINT = '/industry/factory/stations'
 export const INDUSTRY_FACTORY_PROJECT_STOCK_ENDPOINT = '/industry/factory/project-stock'
 export const INDUSTRY_PERSONAL_STOCK_CONTAINERS_ENDPOINT = '/industry/settings/personal-stock-containers'
 export const INDUSTRY_BLUEPRINTS_ENDPOINT = '/industry/blueprints'
+
+export interface BlueprintLibraryFilters {
+  page?: number
+  scope?: 'personal' | 'corporation' | null
+  kinds?: ('bpo' | 'bpc' | 'bpr')[]
+  search?: string
+  productTypeIds?: number[]
+  usedByRunningJob?: boolean
+}
+
+export function blueprintsEndpoint(filters: BlueprintLibraryFilters = {}): string {
+  const parameters: string[] = []
+  if (filters.page !== undefined && filters.page > 1) parameters.push(`page=${filters.page}`)
+  if (filters.scope) parameters.push(`scope=${filters.scope}`)
+  for (const kind of filters.kinds ?? []) parameters.push(`kind[]=${kind}`)
+  if (filters.search) parameters.push(`q=${encodeURIComponent(filters.search)}`)
+  for (const productTypeId of filters.productTypeIds ?? []) parameters.push(`productTypeId[]=${productTypeId}`)
+  if (filters.usedByRunningJob) parameters.push('usedByRunningJob=1')
+  return parameters.length === 0 ? INDUSTRY_BLUEPRINTS_ENDPOINT : `${INDUSTRY_BLUEPRINTS_ENDPOINT}?${parameters.join('&')}`
+}
 export const INDUSTRY_PLACE_ACTIONS_ENDPOINT = '/industry/place-actions'
 export const INDUSTRY_OPPORTUNITIES_ENDPOINT = '/industry/opportunities'
 export const MARKET_FAVORITES_ENDPOINT = '/market/favorites'

@@ -10,9 +10,9 @@ const { t } = useI18n()
 const store = useBlueprintsStore()
 const PRODUCTION_BLUEPRINTS_LOCATION = { name: 'industry-production', query: { tab: 'blueprints' } }
 
-const entries = computed<BlueprintLibraryEntry[]>(() => (store.library?.blueprints ?? []).filter(entry => entry.usedByRunningJob))
+const entries = computed<BlueprintLibraryEntry[]>(() => store.inUse?.blueprints ?? [])
 
-const corporationState = computed(() => store.library?.corporationState ?? 'known')
+const corporationState = computed(() => store.inUse?.corporationState ?? 'known')
 
 function whereOf(entry: BlueprintLibraryEntry): string {
   if (entry.divisionName !== null) return entry.divisionName
@@ -20,7 +20,7 @@ function whereOf(entry: BlueprintLibraryEntry): string {
   return entry.ownerName ?? NOT_APPLICABLE
 }
 
-onMounted(() => store.fetchLibrary())
+onMounted(() => store.fetchInUse())
 </script>
 
 <template>
@@ -43,8 +43,8 @@ onMounted(() => store.fetchLibrary())
       class="mb-3 p-3 bg-amber-500/20 border border-amber-500/50 rounded-lg text-sm text-amber-200"
     >{{ corporationState === 'no_director' ? t('industry.blueprints.noDirector.title') : t('industry.blueprints.noVisibility.title') }}</p>
 
-    <p v-if="store.library === null && store.error" class="text-sm text-red-400">{{ store.error }}</p>
-    <p v-else-if="store.library === null" class="text-sm text-slate-400">{{ t('common.actions.loading') }}</p>
+    <p v-if="store.inUse === null && store.error" class="text-sm text-red-400">{{ store.error }}</p>
+    <p v-else-if="store.inUse === null" class="text-sm text-slate-400">{{ t('common.actions.loading') }}</p>
     <p v-else-if="entries.length === 0" data-testid="factory-blueprint-empty" class="text-sm text-slate-400">{{ t('industryFactory.blueprints.noneInJob') }}</p>
 
     <div v-else class="overflow-x-auto bg-slate-900 rounded-xl border border-slate-800">

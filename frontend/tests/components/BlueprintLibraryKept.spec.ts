@@ -8,6 +8,7 @@ import { forgetAllAnswers, recallAnswer, rememberAnswer } from '@/services/keptA
 import { useBlueprintsStore } from '@/stores/industry/blueprints'
 import type { BlueprintLibrary, BlueprintLibraryEntry } from '@/stores/industry/types'
 import { gatedBackend, type GatedRoutes } from '../gatedBackend'
+import { libraryOf } from '../blueprintLibraryFixture'
 
 const LIBRARY_KEY = '/industry/blueprints'
 const MARKER = '[data-testid="blueprints-refreshing"]'
@@ -34,19 +35,13 @@ function blueprint(typeId: number, name: string, kind: BlueprintLibraryEntry['ki
   }
 }
 
-const KEPT_LIBRARY: BlueprintLibrary = {
-  corporationState: 'known',
-  blueprints: [
-    blueprint(11_535, 'Ishtar Blueprint', 'bpo', 10, 20, 1),
-    blueprint(622, 'Caracal Blueprint', 'bpo', 8, 16, 3),
-    blueprint(586, 'Rifter Blueprint', 'bpc', 2, 4, 2),
-    blueprint(1_999, 'Thorax Blueprint', 'bpo', 6, 12, 1),
-  ],
-}
-const FRESH_LIBRARY: BlueprintLibrary = {
-  corporationState: 'known',
-  blueprints: [blueprint(11_535, 'Ishtar Blueprint', 'bpo', 10, 20, 2)],
-}
+const KEPT_LIBRARY: BlueprintLibrary = libraryOf([
+  blueprint(11_535, 'Ishtar Blueprint', 'bpo', 10, 20, 1),
+  blueprint(622, 'Caracal Blueprint', 'bpo', 8, 16, 3),
+  blueprint(586, 'Rifter Blueprint', 'bpc', 2, 4, 2),
+  blueprint(1_999, 'Thorax Blueprint', 'bpo', 6, 12, 1),
+])
+const FRESH_LIBRARY: BlueprintLibrary = libraryOf([blueprint(11_535, 'Ishtar Blueprint', 'bpo', 10, 20, 2)])
 
 const FRESH_READ: GatedRoutes = url => (url === `/api${LIBRARY_KEY}` ? { body: FRESH_LIBRARY } : undefined)
 const FAILING_READ: GatedRoutes = url => (url === `/api${LIBRARY_KEY}` ? { status: 500 } : undefined)
@@ -129,7 +124,7 @@ describe('BlueprintLibraryTab kept library', () => {
   })
 
   it('shows the skeleton with no empty message and no marker while the kept library has no blueprint, until the fresh read arrives', async () => {
-    rememberAnswer(LIBRARY_KEY, { corporationState: 'known', blueprints: [] } satisfies BlueprintLibrary)
+    rememberAnswer(LIBRARY_KEY, libraryOf([]))
 
     const wrapper = openTab()
     await flushPromises()

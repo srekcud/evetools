@@ -6,9 +6,9 @@ import en from '@/i18n/locales/en.json'
 import BatchScanTab from '@/components/industry/BatchScanTab.vue'
 import { apiRequest } from '@/services/api'
 import { useIndustryStore } from '@/stores/industry'
-import { useBlueprintsStore } from '@/stores/industry/blueprints'
 import { useScannerStore } from '@/stores/industry/scanner'
 import type { BatchScanItem, BlueprintLibraryEntry } from '@/stores/industry/types'
+import { servedLibraryOf } from '../../blueprintLibraryFixture'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -73,24 +73,19 @@ const SELECT_ALL = '[data-testid="scan-select-all"]'
 const START_PROJECT = '[data-testid="scan-start-project"]'
 const START_PROJECT_ERROR = '[data-testid="scan-start-project-error"]'
 
-function library(blueprints: BlueprintLibraryEntry[]): { corporationState: 'known'; blueprints: BlueprintLibraryEntry[] } {
-  return { corporationState: 'known', blueprints }
-}
-
-async function mountScanner(options: { rows?: ScannedProduct[]; storedLibrary?: BlueprintLibraryEntry[] | null; fetchedLibrary?: BlueprintLibraryEntry[]; libraryFailure?: string } = {}): Promise<VueWrapper> {
+async function mountScanner(options: { rows?: ScannedProduct[]; fetchedLibrary?: BlueprintLibraryEntry[]; libraryFailure?: string } = {}): Promise<VueWrapper> {
   setActivePinia(createPinia())
   vi.mocked(apiRequest).mockReset()
   vi.mocked(apiRequest).mockImplementation(async (endpoint: string) => {
     if (endpoint === '/me/settings') return { preferredMarketStructureId: null, preferredMarketStructureName: null, marketStructures: [] }
-    if (endpoint === '/industry/blueprints') {
+    if (endpoint.startsWith('/industry/blueprints?')) {
       if (options.libraryFailure !== undefined) throw new Error(options.libraryFailure)
-      return library(options.fetchedLibrary ?? [])
+      return servedLibraryOf('known', options.fetchedLibrary ?? []).answer(endpoint)
     }
     return []
   })
   useScannerStore().scanResults = options.rows ?? SCANNER_ROWS
   useIndustryStore().navigationIntent = null
-  if (options.storedLibrary) useBlueprintsStore().library = library(options.storedLibrary)
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
   const wrapper = mount(BatchScanTab, { global: { plugins: [i18n], stubs: { ProductionCalculator: true } } })
   await flushPromises()
@@ -124,28 +119,28 @@ function projectIntent(...prefillItems: unknown[]): unknown {
 enableAutoUnmount(afterEach)
 
 describe('BatchScanTab selection to a draft project (issue 1003)', () => {
-  it('fetches the library on click when absent and pre-fills the owned original with its efficiencies', async () => {
+  it('reads the owned blueprints of the selected product on click and pre-fills the original with its efficiencies', async () => {
     const intent = await startProjectFor(DRAKE_TYPE_ID, { fetchedLibrary: [blueprint(DRAKE_TYPE_ID, { kind: 'bpo', me: 10, te: 20 })] })
 
-    expect(vi.mocked(apiRequest).mock.calls.filter(([endpoint]) => endpoint === '/industry/blueprints')).toHaveLength(1)
+    expect(vi.mocked(apiRequest).mock.calls.filter(([endpoint]) => String(endpoint).startsWith('/industry/blueprints'))).toEqual([[`/industry/blueprints?productTypeId[]=${DRAKE_TYPE_ID}`]])
     expect(intent).toEqual(projectIntent({ typeId: DRAKE_TYPE_ID, typeName: 'Drake', meLevel: 10, teLevel: 20, runs: 1, blueprintSource: 'owned' }))
   })
 
   it('falls back to the scanner assumption of a tech two product without owned blueprint', async () => {
-    const intent = await startProjectFor(HAMMERHEAD_TYPE_ID, { storedLibrary: [] })
+    const intent = await startProjectFor(HAMMERHEAD_TYPE_ID, { fetchedLibrary: [] })
 
     expect(intent).toEqual(projectIntent({ typeId: HAMMERHEAD_TYPE_ID, typeName: 'Hammerhead II', meLevel: 2, teLevel: 4, runs: 1, blueprintSource: 'assumed' }))
   })
 
   it('falls back to no efficiency for a reaction without owned formula', async () => {
-    const intent = await startProjectFor(CARBONIDE_TYPE_ID, { storedLibrary: [] })
+    const intent = await startProjectFor(CARBONIDE_TYPE_ID, { fetchedLibrary: [] })
 
     expect(intent).toEqual(projectIntent({ typeId: CARBONIDE_TYPE_ID, typeName: 'Crystalline Carbonide', meLevel: 0, teLevel: 0, runs: 1, blueprintSource: 'assumed' }))
   })
 
   it('prefers the original over a copy with better efficiencies and keeps one run', async () => {
     const intent = await startProjectFor(DRAKE_TYPE_ID, {
-      storedLibrary: [
+      fetchedLibrary: [
         blueprint(DRAKE_TYPE_ID, { kind: 'bpc', me: 10, te: 20, runs: 30 }),
         blueprint(DRAKE_TYPE_ID, { kind: 'bpo', me: 5, te: 10 }),
       ],
@@ -156,7 +151,7 @@ describe('BatchScanTab selection to a draft project (issue 1003)', () => {
 
   it('takes the copy with the best material efficiency and its runs', async () => {
     const intent = await startProjectFor(HAMMERHEAD_TYPE_ID, {
-      storedLibrary: [
+      fetchedLibrary: [
         blueprint(HAMMERHEAD_TYPE_ID, { kind: 'bpc', me: 8, te: 16, runs: 20 }),
         blueprint(HAMMERHEAD_TYPE_ID, { kind: 'bpc', me: 10, te: 20, runs: 5 }),
       ],
@@ -166,14 +161,14 @@ describe('BatchScanTab selection to a draft project (issue 1003)', () => {
   })
 
   it('uses one run for a copy whose runs are unknown', async () => {
-    const intent = await startProjectFor(DRAKE_TYPE_ID, { storedLibrary: [blueprint(DRAKE_TYPE_ID, { kind: 'bpc', me: 10, te: 20, runs: null })] })
+    const intent = await startProjectFor(DRAKE_TYPE_ID, { fetchedLibrary: [blueprint(DRAKE_TYPE_ID, { kind: 'bpc', me: 10, te: 20, runs: null })] })
 
     expect(intent).toEqual(projectIntent({ typeId: DRAKE_TYPE_ID, typeName: 'Drake', meLevel: 10, teLevel: 20, runs: 1, blueprintSource: 'owned' }))
   })
 
   it('creates a single line for the same original owned by the pilot and by the corporation', async () => {
     const intent = await startProjectFor(DRAKE_TYPE_ID, {
-      storedLibrary: [
+      fetchedLibrary: [
         blueprint(DRAKE_TYPE_ID, { kind: 'bpo', me: 10, te: 20, scope: 'personal' }),
         blueprint(DRAKE_TYPE_ID, { kind: 'bpo', me: 10, te: 20, scope: 'corporation', ownerName: 'Corp Four' }),
       ],
@@ -183,7 +178,7 @@ describe('BatchScanTab selection to a draft project (issue 1003)', () => {
   })
 
   it('sends one item per ticked row in the displayed order and nothing else', async () => {
-    const wrapper = await mountScanner({ storedLibrary: [] })
+    const wrapper = await mountScanner({ fetchedLibrary: [] })
     expect(wrapper.findAll('tbody tr')).toHaveLength(4)
 
     await tick(wrapper, VEXOR_TYPE_ID)
@@ -201,14 +196,14 @@ describe('BatchScanTab selection to a draft project (issue 1003)', () => {
   })
 
   it('disables the start button while no row is ticked', async () => {
-    const wrapper = await mountScanner({ storedLibrary: [] })
+    const wrapper = await mountScanner({ fetchedLibrary: [] })
 
     expect(wrapper.find(START_PROJECT).exists()).toBe(true)
     expect(wrapper.find(START_PROJECT).attributes('disabled')).toBeDefined()
   })
 
   it('keeps the ticked rows when the results are sorted by margin', async () => {
-    const wrapper = await mountScanner({ storedLibrary: [] })
+    const wrapper = await mountScanner({ fetchedLibrary: [] })
     await tick(wrapper, DRAKE_TYPE_ID)
 
     const marginHeader = wrapper.findAll('th').find(header => header.text().includes(en.industry.scanner.batch.marginPercent))
@@ -223,7 +218,7 @@ describe('BatchScanTab selection to a draft project (issue 1003)', () => {
   })
 
   it('empties the selection when a new scan replaces the results', async () => {
-    const wrapper = await mountScanner({ storedLibrary: [] })
+    const wrapper = await mountScanner({ fetchedLibrary: [] })
     await tick(wrapper, DRAKE_TYPE_ID)
     await tick(wrapper, VEXOR_TYPE_ID)
 
@@ -235,7 +230,7 @@ describe('BatchScanTab selection to a draft project (issue 1003)', () => {
   })
 
   it('ticks every row passing the filters from the header checkbox and unticks them on the second click', async () => {
-    const wrapper = await mountScanner({ storedLibrary: [] })
+    const wrapper = await mountScanner({ fetchedLibrary: [] })
     const selectAll = wrapper.find(SELECT_ALL)
     expect(selectAll.exists()).toBe(true)
 

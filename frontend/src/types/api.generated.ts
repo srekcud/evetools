@@ -824,7 +824,7 @@ export type paths = {
         };
         /**
          * Get the blueprint library
-         * @description Returns the blueprints of every character of the user and the blueprints of the corporation of the main character that sit in a visible division
+         * @description Returns one page of 100 blueprints of every character of the user and of the corporation of the main character that sit in a visible division, sorted by name, with the number of blueprints per kind before the kind filter
          */
         get: operations["api_industryblueprints_get"];
         put?: never;
@@ -8308,6 +8308,19 @@ export type components = {
             }[];
             /** @enum {string} */
             corporationState: "known" | "no_director" | "no_visibility";
+            countByKind: {
+                bpc: number;
+                bpo: number;
+                bpr: number;
+            };
+            /** @default 1 */
+            page: number;
+            /** @default 1 */
+            pageCount: number;
+            /** @default 0 */
+            pageSize: number;
+            /** @default 0 */
+            total: number;
         };
         /** @description Blueprints owned by the user and by the corporation of the main character */
         "BlueprintLibrary.EmptyInput": Record<string, never>;
@@ -8334,6 +8347,19 @@ export type components = {
             }[];
             /** @enum {string} */
             corporationState: "known" | "no_director" | "no_visibility";
+            countByKind: {
+                bpc: number;
+                bpo: number;
+                bpr: number;
+            };
+            /** @default 1 */
+            page: number;
+            /** @default 1 */
+            pageCount: number;
+            /** @default 0 */
+            pageSize: number;
+            /** @default 0 */
+            total: number;
         };
         /** @description Blueprints owned by the user and by the corporation of the main character */
         "BlueprintLibrary.SyncStatusResource": {
@@ -24927,7 +24953,14 @@ export interface operations {
     };
     api_industryblueprints_get: {
         parameters: {
-            query?: never;
+            query?: {
+                "kind[]"?: ("bpo" | "bpc" | "bpr")[];
+                page?: number;
+                "productTypeId[]"?: number[];
+                q?: string;
+                scope?: "personal" | "corporation";
+                usedByRunningJob?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;

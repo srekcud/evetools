@@ -5,6 +5,7 @@ import en from '@/i18n/locales/en.json'
 import { forgetAllAnswers, recallAnswer, rememberAnswer } from '@/services/keptAnswers'
 import { useFactoryStore } from '@/stores/industry/factory'
 import type { BlueprintLibrary, BlueprintLibraryEntry, FactoryProjectStockLine, FactoryStation, PersonalStockContainer, RunningJobsData } from '@/stores/industry/types'
+import { libraryOf } from '../blueprintLibraryFixture'
 import IndustryFactory from '@/views/IndustryFactory.vue'
 import { gatedBackend, type GatedRoutes } from '../gatedBackend'
 import { KNOWN_CONTAINER, PROJECT_STOCK, RAITARU_ALPHA, SLOT_CHARACTERS, UNKNOWN_CONTAINER, UNLOCATED_BETA } from '../industryFactoryFixtures'
@@ -19,7 +20,7 @@ const STATIONS_KEY = '/industry/factory/stations'
 const PROJECT_STOCK_KEY = '/industry/factory/project-stock'
 const CONTAINERS_KEY = '/industry/settings/personal-stock-containers'
 const RUNNING_JOBS_KEY = '/industry/running-jobs'
-const LIBRARY_KEY = '/industry/blueprints'
+const LIBRARY_KEY = '/industry/blueprints?usedByRunningJob=1'
 const EMPTY_MESSAGES = ['factory-stations-empty', 'factory-project-stock-empty', 'factory-container-empty']
 const MARKER = '[data-testid="factory-refreshing"]'
 const LOADING = 'Loading...'
@@ -58,7 +59,7 @@ const BLUEPRINT_IN_JOB: BlueprintLibraryEntry = {
   productTypeId: null,
   productName: null,
 }
-const KEPT_LIBRARY: BlueprintLibrary = { corporationState: 'known', blueprints: [BLUEPRINT_IN_JOB] }
+const KEPT_LIBRARY: BlueprintLibrary = libraryOf([BLUEPRINT_IN_JOB])
 
 const FRESH_READS: GatedRoutes = url => {
   if (url === `/api${STATIONS_KEY}`) return { body: [AZBEL_GAMMA] }

@@ -33,7 +33,7 @@ function mountModal(): VueWrapper {
   vi.mocked(apiRequest).mockReset()
   vi.mocked(apiRequest).mockImplementation(async endpoint => {
     if (endpoint === RATES_ENDPOINT) return { id: 'rates', rates: PLAYER_RATES }
-    if (endpoint === '/industry/blueprints') return { corporationState: 'ready', blueprints: [] }
+    if (endpoint.startsWith('/industry/blueprints')) return { corporationState: 'ready', blueprints: [] }
     if (endpoint === '/industry/blacklist') return { categories: [], groupIds: [], items: [] }
     if (endpoint.startsWith('/industry/search')) return { results: [SABRE] }
     return { id: 'group-project-created' }

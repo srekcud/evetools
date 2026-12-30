@@ -13519,8 +13519,98 @@
                     }
                 },
                 "summary": "Get the blueprint library",
-                "description": "Returns the blueprints of every character of the user and the blueprints of the corporation of the main character that sit in a visible division",
-                "parameters": []
+                "description": "Returns one page of 100 blueprints of every character of the user and of the corporation of the main character that sit in a visible division, sorted by name, with the number of blueprints per kind before the kind filter",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "scope",
+                        "in": "query",
+                        "description": "",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "personal",
+                                "corporation"
+                            ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "kind[]",
+                        "in": "query",
+                        "description": "",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "bpo",
+                                    "bpc",
+                                    "bpr"
+                                ]
+                            }
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "productTypeId[]",
+                        "in": "query",
+                        "description": "",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer"
+                            }
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "usedByRunningJob",
+                        "in": "query",
+                        "description": "",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
             }
         },
         "/api/industry/blueprints/refresh": {
@@ -44228,7 +44318,12 @@
                 "description": "Blueprints owned by the user and by the corporation of the main character",
                 "required": [
                     "corporationState",
-                    "blueprints"
+                    "blueprints",
+                    "total",
+                    "page",
+                    "pageCount",
+                    "pageSize",
+                    "countByKind"
                 ],
                 "properties": {
                     "corporationState": {
@@ -44335,6 +44430,41 @@
                                 }
                             }
                         }
+                    },
+                    "total": {
+                        "default": 0,
+                        "type": "integer"
+                    },
+                    "page": {
+                        "default": 1,
+                        "type": "integer"
+                    },
+                    "pageCount": {
+                        "default": 1,
+                        "type": "integer"
+                    },
+                    "pageSize": {
+                        "default": 0,
+                        "type": "integer"
+                    },
+                    "countByKind": {
+                        "type": "object",
+                        "required": [
+                            "bpo",
+                            "bpc",
+                            "bpr"
+                        ],
+                        "properties": {
+                            "bpo": {
+                                "type": "integer"
+                            },
+                            "bpc": {
+                                "type": "integer"
+                            },
+                            "bpr": {
+                                "type": "integer"
+                            }
+                        }
                     }
                 }
             },
@@ -44430,7 +44560,12 @@
                         "type": "object",
                         "required": [
                             "corporationState",
-                            "blueprints"
+                            "blueprints",
+                            "total",
+                            "page",
+                            "pageCount",
+                            "pageSize",
+                            "countByKind"
                         ],
                         "properties": {
                             "corporationState": {
@@ -44535,6 +44670,41 @@
                                                 "null"
                                             ]
                                         }
+                                    }
+                                }
+                            },
+                            "total": {
+                                "default": 0,
+                                "type": "integer"
+                            },
+                            "page": {
+                                "default": 1,
+                                "type": "integer"
+                            },
+                            "pageCount": {
+                                "default": 1,
+                                "type": "integer"
+                            },
+                            "pageSize": {
+                                "default": 0,
+                                "type": "integer"
+                            },
+                            "countByKind": {
+                                "type": "object",
+                                "required": [
+                                    "bpo",
+                                    "bpc",
+                                    "bpr"
+                                ],
+                                "properties": {
+                                    "bpo": {
+                                        "type": "integer"
+                                    },
+                                    "bpc": {
+                                        "type": "integer"
+                                    },
+                                    "bpr": {
+                                        "type": "integer"
                                     }
                                 }
                             }

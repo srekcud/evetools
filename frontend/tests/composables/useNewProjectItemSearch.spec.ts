@@ -3,6 +3,8 @@ import { ref } from 'vue'
 import { useNewProjectItemSearch } from '@/composables/useNewProjectItemSearch'
 import type { ProjectItem } from '@/components/group-industry/new-project/newProjectItem'
 import { apiRequest } from '@/services/api'
+import { libraryOf } from '../blueprintLibraryFixture'
+import type { BlueprintLibraryEntry } from '@/stores/industry/types'
 import { mountComposable } from './mountComposable'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
@@ -32,7 +34,7 @@ const OWNED_FEROX_BLUEPRINT = {
 function mockEndpoints(blueprints: unknown[]) {
   vi.mocked(apiRequest).mockImplementation(async (endpoint: string) => {
     if (endpoint.startsWith('/industry/search')) return { results: [FEROX] }
-    if (endpoint === '/industry/blueprints') return { corporationState: 'known', blueprints }
+    if (endpoint.startsWith('/industry/blueprints?')) return libraryOf(blueprints as BlueprintLibraryEntry[])
     throw new Error(`unexpected ${endpoint}`)
   })
 }
@@ -86,6 +88,7 @@ describe('useNewProjectItemSearch', () => {
     await flushPromises()
     search.addSelectedItem()
 
+    expect(apiRequest).toHaveBeenCalledWith(`/industry/blueprints?productTypeId[]=${FEROX.typeId}`)
     expect(items.value).toEqual([
       { typeId: FEROX.typeId, typeName: 'Ferox', meLevel: 8, teLevel: 16, runs: 100, blueprintSource: 'owned' },
     ])

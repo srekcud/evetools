@@ -2,7 +2,7 @@ import { ref, type Ref } from 'vue'
 import { useProjectsStore } from '@/stores/industry/projects'
 import { useBlueprintsStore } from '@/stores/industry/blueprints'
 import { pickOwnedBlueprint } from '@/utils/scanProjectPrefill'
-import type { SearchResult } from '@/stores/industry/types'
+import type { BlueprintLibraryEntry, SearchResult } from '@/stores/industry/types'
 import {
   ASSUMED_MATERIAL_EFFICIENCY,
   ASSUMED_TIME_EFFICIENCY,
@@ -43,10 +43,14 @@ export function useNewProjectItemSearch(items: Ref<ProjectItem[]>) {
   }
 
   async function prefillLevelsFromOwnedBlueprint(result: SearchResult) {
-    if (blueprintsStore.library === null) await blueprintsStore.fetchLibrary()
-    const library = blueprintsStore.library
-    if (library === null || selectedItem.value?.typeId !== result.typeId || selectedItemLevelsEdited.value) return
-    const owned = pickOwnedBlueprint(result.typeId, library.blueprints)
+    let ownedBlueprints: BlueprintLibraryEntry[]
+    try {
+      ownedBlueprints = await blueprintsStore.fetchOwnedFor([result.typeId])
+    } catch {
+      return
+    }
+    if (selectedItem.value?.typeId !== result.typeId || selectedItemLevelsEdited.value) return
+    const owned = pickOwnedBlueprint(result.typeId, ownedBlueprints)
     if (owned === null) {
       itemMe.value = ASSUMED_MATERIAL_EFFICIENCY
       itemTe.value = ASSUMED_TIME_EFFICIENCY

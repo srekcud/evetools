@@ -5,7 +5,7 @@ import { useIndustryStore } from '@/stores/industry'
 import { useBlueprintsStore } from '@/stores/industry/blueprints'
 import { useTypeNames } from '@/composables/useTypeNames'
 import { buildScanPrefillItems } from '@/utils/scanProjectPrefill'
-import type { BatchScanItem } from '@/stores/industry/types'
+import type { BatchScanItem, BlueprintLibraryEntry } from '@/stores/industry/types'
 
 export function useBatchScanSelection(results: ComputedRef<BatchScanItem[]>) {
   const { t } = useI18n()
@@ -47,21 +47,16 @@ export function useBatchScanSelection(results: ComputedRef<BatchScanItem[]>) {
 
   async function startProjectFromSelection(): Promise<void> {
     startProjectError.value = null
-    if (blueprintsStore.library === null) {
-      await blueprintsStore.fetchLibrary()
-      if (blueprintsStore.error !== null) {
-        startProjectError.value = t('industry.scanner.batch.startProjectError', { error: blueprintsStore.error })
-        return
-      }
-    }
-    const library = blueprintsStore.library
-    if (library === null) {
-      startProjectError.value = t('industry.scanner.batch.startProjectLibraryMissing')
+    let ownedBlueprints: BlueprintLibraryEntry[]
+    try {
+      ownedBlueprints = await blueprintsStore.fetchOwnedFor(selectedProducts.value.map(product => product.typeId))
+    } catch (e) {
+      startProjectError.value = t('industry.scanner.batch.startProjectError', { error: e instanceof Error ? e.message : String(e) })
       return
     }
     industryStore.navigationIntent = {
       target: 'projects',
-      prefillItems: buildScanPrefillItems(selectedProducts.value, library.blueprints, product => typeNameLabel(product.typeName, product.typeId)),
+      prefillItems: buildScanPrefillItems(selectedProducts.value, ownedBlueprints, product => typeNameLabel(product.typeName, product.typeId)),
     }
   }
 

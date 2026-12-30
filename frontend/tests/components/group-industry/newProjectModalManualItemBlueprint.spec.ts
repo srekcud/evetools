@@ -44,7 +44,7 @@ function ownedBlueprint(overrides: Partial<BlueprintLibraryEntry>): BlueprintLib
 
 function answerWithLibrary(blueprints: BlueprintLibraryEntry[]) {
   vi.mocked(apiRequest).mockImplementation((endpoint: string) => {
-    if (endpoint === LIBRARY_ENDPOINT) return Promise.resolve({ corporationState: 'ready', blueprints })
+    if (endpoint.startsWith(LIBRARY_ENDPOINT)) return Promise.resolve({ corporationState: 'ready', blueprints })
     if (endpoint === '/industry/project-references') return Promise.resolve({ rows: [] })
     return Promise.resolve({ id: 'group-project-created' })
   })
@@ -151,7 +151,7 @@ describe('NewProjectModal ME/TE of an item added by hand (issue 1188)', () => {
 
   it('keeps the defaults without any mark when the blueprint library cannot be read', async () => {
     vi.mocked(apiRequest).mockImplementation((endpoint: string) => {
-      if (endpoint === LIBRARY_ENDPOINT) return Promise.reject(new Error('library unavailable'))
+      if (endpoint.startsWith(LIBRARY_ENDPOINT)) return Promise.reject(new Error('library unavailable'))
       return Promise.resolve({ rows: [] })
     })
     const wrapper = mountModal()
@@ -179,7 +179,7 @@ describe('NewProjectModal ME/TE of an item added by hand (issue 1188)', () => {
   it('does not overwrite a level typed while the library was still loading', async () => {
     let releaseLibrary: (library: unknown) => void = () => undefined
     vi.mocked(apiRequest).mockImplementation((endpoint: string) => {
-      if (endpoint === LIBRARY_ENDPOINT) return new Promise(resolve => { releaseLibrary = resolve })
+      if (endpoint.startsWith(LIBRARY_ENDPOINT)) return new Promise(resolve => { releaseLibrary = resolve })
       return Promise.resolve({ rows: [] })
     })
     const wrapper = mountModal()
