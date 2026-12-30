@@ -427,6 +427,55 @@ final class ProjectContainerReadingsTest extends TestCase
         );
     }
 
+    public function testEmptyCopyWithAnUnresolvedStationLeavesTheOtherStationsKnownAndTheEmptyPlanStationFilled(): void
+    {
+        $this->cacheStockP(self::STATION_A, [self::TRITANIUM => 30]);
+        $this->cacheContainer(self::STOCK_P, 1_129_399_999_999);
+
+        $readings = $this->readings->byStation($this->projectWithUnlocatedStockP());
+
+        self::assertSame(
+            [
+                [self::STATION_A, ProjectContainerReading::STATUS_KNOWN, null, [[self::TRITANIUM, 'Tritanium', 30]]],
+                [self::STATION_C, ProjectContainerReading::STATUS_KNOWN, null, []],
+            ],
+            $this->summaryOf($readings),
+        );
+    }
+
+    public function testOnlyEmptyCopyWithAnUnresolvedStationReadsEveryPlanStationAsEmpty(): void
+    {
+        $this->cacheContainer(self::STOCK_P, 1_129_399_999_999);
+
+        $readings = $this->readings->byStation($this->projectWithUnlocatedStockP());
+
+        self::assertSame(
+            [
+                [self::STATION_A, ProjectContainerReading::STATUS_KNOWN, null, []],
+                [self::STATION_C, ProjectContainerReading::STATUS_KNOWN, null, []],
+            ],
+            $this->summaryOf($readings),
+        );
+    }
+
+    public function testEmptyAndFilledCopiesWithUnresolvedStationsGiveOneUnknownReadingForTheFilledOne(): void
+    {
+        $this->cacheStockP(self::STATION_A, [self::TRITANIUM => 30]);
+        $this->cacheContainer(self::STOCK_P, 1_129_399_999_998);
+        $filled = $this->cacheContainer(self::STOCK_P, 1_129_399_999_999);
+        $this->cacheItem(self::PYERITE, 50, $filled, 'Pyerite');
+
+        $readings = $this->readings->byStation($this->projectWithUnlocatedStockP());
+
+        self::assertSame(
+            [
+                [self::STATION_A, ProjectContainerReading::STATUS_KNOWN, null, [[self::TRITANIUM, 'Tritanium', 30]]],
+                [null, ProjectContainerReading::STATUS_UNKNOWN, 'station_unresolved', null],
+            ],
+            $this->summaryOf($readings),
+        );
+    }
+
     public function testUnlocatedContainerWithoutAnyAssetOfItsNameGivesNoReading(): void
     {
         $this->cacheContainer('Spare', $this->officeAtStationA);

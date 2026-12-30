@@ -9,6 +9,7 @@ import ProjectSection from './ProjectSection.vue'
 import { legsViewOf } from './companionLegs'
 import type { CompanionLeg } from './companionTasks'
 
+const CONTAINER_LOCATION_UNKNOWN_REASON = 'container_location_unknown'
 const NUMBER_DECIMALS = 0
 const VOLUME_DECIMALS = 2
 
@@ -33,6 +34,8 @@ const view = computed(() => legsViewOf({
   stockProposal: null,
   myEveCharacterIds: [],
 }))
+
+const containerCopyUnknown = computed(() => props.legs?.unreadable.some(entry => entry.reason === CONTAINER_LOCATION_UNKNOWN_REASON) ?? false)
 
 function systemsText(leg: CompanionLeg): string | null {
   const systems = [leg.fromSystem, leg.toSystem].filter((system): system is string => system !== null)
@@ -71,6 +74,11 @@ function productionText(line: ProjectTransportLegLine): string | null {
         data-testid="transport-legs-unreadable"
         class="text-xs text-amber-300"
       >{{ t('groupIndustry.transportSection.unreadable', { count: view.legsUnreadableCount }, view.legsUnreadableCount) }}</p>
+      <p
+        v-if="containerCopyUnknown"
+        data-testid="transport-legs-container-copy-unknown"
+        class="text-xs text-amber-300"
+      >{{ t('groupIndustry.transportSection.containerCopyUnknown') }}</p>
       <ul v-if="view.legs.length > 0" class="flex flex-col gap-1">
         <li
           v-for="leg in view.legs"
