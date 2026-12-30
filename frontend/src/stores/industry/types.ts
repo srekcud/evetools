@@ -144,6 +144,9 @@ export type SlotUsage = SlotTrackerData['globalKpis'][SlotActivity]
 export type SlotProjectLink = NonNullable<SlotTrackerJob['project']>
 export type TimelineJob = SlotTrackerData['timeline'][number]
 
+export type RunningJobsData = Schemas['RunningJobs']
+export type RunningJobsCharacter = RunningJobsData['characters'][number]
+
 export type SellMarketResponse = Schemas['IndustrySellMarket']
 export type SellMarketLine = SellMarketResponse['markets'][number]
 export type SellMarketKey = SellMarketLine['key']

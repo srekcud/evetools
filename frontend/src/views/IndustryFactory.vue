@@ -11,17 +11,17 @@ import FactoryStationsTable from '@/components/industry-factory/FactoryStationsT
 import FactoryStockpile from '@/components/industry-factory/FactoryStockpile.vue'
 import { useBlueprintsStore } from '@/stores/industry/blueprints'
 import { useFactoryStore } from '@/stores/industry/factory'
-import { useSlotsStore } from '@/stores/industry/slots'
+import { useRunningJobsStore } from '@/stores/industry/runningJobs'
 import { useStockpileStore } from '@/stores/industry/stockpile'
 
 const { t } = useI18n()
 const factoryStore = useFactoryStore()
 const blueprintsStore = useBlueprintsStore()
-const slotsStore = useSlotsStore()
+const runningJobsStore = useRunningJobsStore()
 const stockpileStore = useStockpileStore()
 
 const isShowingKept = computed(() =>
-  factoryStore.isShowingKeptFactory || blueprintsStore.isShowingKept || slotsStore.isShowingKept || stockpileStore.isShowingKept
+  factoryStore.isShowingKeptFactory || blueprintsStore.isShowingKept || runningJobsStore.isShowingKept || stockpileStore.isShowingKept
 )
 
 onMounted(() => {

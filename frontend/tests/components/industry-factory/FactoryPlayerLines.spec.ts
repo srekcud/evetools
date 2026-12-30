@@ -1,34 +1,23 @@
 import { enableAutoUnmount } from '@vue/test-utils'
 import FactoryPlayerLines from '@/components/industry-factory/FactoryPlayerLines.vue'
-import { useSlotsStore } from '@/stores/industry/slots'
-import type { SlotTrackerData } from '@/stores/industry/types'
-import { SLOT_CHARACTERS, SLOTS_URL } from '../../industryFactoryFixtures'
+import { useRunningJobsStore } from '@/stores/industry/runningJobs'
+import type { RunningJobsData } from '@/stores/industry/types'
+import { RUNNING_JOBS_URL, SLOT_CHARACTERS } from '../../industryFactoryFixtures'
 import { isUnknown, mountFactory } from './mountFactory'
 
 enableAutoUnmount(afterEach)
 
-const SLOTS: SlotTrackerData = {
-  globalKpis: {
-    manufacturing: { used: 5, max: 8, percent: 62 },
-    reaction: { used: 3, max: 5, percent: 60 },
-    science: { used: 2, max: 4, percent: 50 },
-  },
+const RUNNING_JOBS: RunningJobsData = {
   characters: SLOT_CHARACTERS,
   timeline: [],
-  skillsMayBeStale: false,
-  unknownSkillsCharacterCount: 1,
-  jobsSyncedAt: null,
-  jobsSyncIntervalSeconds: 1800,
-  assetsReadState: 'ok',
-  assetsStaleAfterHours: 48,
 }
 
 describe('FactoryPlayerLines', () => {
   it('shows the lines of a known character and the unknown label, never a zero, for a character with unknown skills', async () => {
     const { wrapper } = await mountFactory(FactoryPlayerLines, {
-      answers: { [`GET ${SLOTS_URL}`]: SLOTS },
+      answers: { [`GET ${RUNNING_JOBS_URL}`]: RUNNING_JOBS },
       seed: () => {
-        useSlotsStore().data = SLOTS
+        useRunningJobsStore().data = RUNNING_JOBS
       },
     })
 

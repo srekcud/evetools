@@ -4,7 +4,7 @@ import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
 import { forgetAllAnswers, recallAnswer, rememberAnswer } from '@/services/keptAnswers'
 import { useFactoryStore } from '@/stores/industry/factory'
-import type { BlueprintLibrary, BlueprintLibraryEntry, FactoryProjectStockLine, FactoryStation, PersonalStockContainer, SlotTrackerData } from '@/stores/industry/types'
+import type { BlueprintLibrary, BlueprintLibraryEntry, FactoryProjectStockLine, FactoryStation, PersonalStockContainer, RunningJobsData } from '@/stores/industry/types'
 import IndustryFactory from '@/views/IndustryFactory.vue'
 import { gatedBackend, type GatedRoutes } from '../gatedBackend'
 import { KNOWN_CONTAINER, PROJECT_STOCK, RAITARU_ALPHA, SLOT_CHARACTERS, UNKNOWN_CONTAINER, UNLOCATED_BETA } from '../industryFactoryFixtures'
@@ -18,7 +18,7 @@ vi.mock(import('vue-router'), async importOriginal => ({
 const STATIONS_KEY = '/industry/factory/stations'
 const PROJECT_STOCK_KEY = '/industry/factory/project-stock'
 const CONTAINERS_KEY = '/industry/settings/personal-stock-containers'
-const SLOTS_KEY = '/industry/slots'
+const RUNNING_JOBS_KEY = '/industry/running-jobs'
 const LIBRARY_KEY = '/industry/blueprints'
 const EMPTY_MESSAGES = ['factory-stations-empty', 'factory-project-stock-empty', 'factory-container-empty']
 const MARKER = '[data-testid="factory-refreshing"]'
@@ -36,20 +36,9 @@ const MEXALLON_LINE: FactoryProjectStockLine = {
   quantity: 45,
 }
 const PERSO_C: PersonalStockContainer = { ...KNOWN_CONTAINER, id: 'container-perso-c', itemId: 1_132_401_000_077, name: 'Perso C', itemCount: 11 }
-const KEPT_SLOTS: SlotTrackerData = {
-  globalKpis: {
-    manufacturing: { used: 5, max: 8, percent: 62 },
-    reaction: { used: 3, max: 5, percent: 60 },
-    science: { used: 2, max: 4, percent: 50 },
-  },
+const KEPT_RUNNING_JOBS: RunningJobsData = {
   characters: SLOT_CHARACTERS,
   timeline: [],
-  skillsMayBeStale: false,
-  unknownSkillsCharacterCount: 1,
-  jobsSyncedAt: null,
-  jobsSyncIntervalSeconds: 1800,
-  assetsReadState: 'ok',
-  assetsStaleAfterHours: 48,
 }
 
 const BLUEPRINT_IN_JOB: BlueprintLibraryEntry = {
@@ -186,8 +175,8 @@ describe('IndustryFactory kept reads', () => {
     expect(loadingSections(wrapper)).toEqual(['factory-stations', 'factory-project-stock', 'factory-personal-stock'])
   })
 
-  it('shows the marker when only the player lines come from the kept slots answer', async () => {
-    rememberAnswer(SLOTS_KEY, KEPT_SLOTS)
+  it('shows the marker when only the player lines come from the kept running jobs answer', async () => {
+    rememberAnswer(RUNNING_JOBS_KEY, KEPT_RUNNING_JOBS)
 
     const wrapper = openFactory()
     await flushPromises()

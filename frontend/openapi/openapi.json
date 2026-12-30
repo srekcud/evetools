@@ -17632,6 +17632,76 @@
                 ]
             }
         },
+        "/api/industry/running-jobs": {
+            "get": {
+                "operationId": "api_industryrunning-jobs_get",
+                "tags": [
+                    "Industry - Slots"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "RunningJobs resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RunningJobs.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RunningJobs"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Get the running jobs and slot counts",
+                "description": "Returns the slot counts of each character and the running jobs ending first, without free slot suggestions",
+                "parameters": []
+            }
+        },
         "/api/industry/slots": {
             "get": {
                 "operationId": "api_industryslots_get",
@@ -95934,6 +96004,369 @@
                         }
                     }
                 ]
+            },
+            "RunningJobs": {
+                "type": "object",
+                "description": "Running industry jobs and slot counts of the characters of the user, without plans nor stock",
+                "required": [
+                    "characters",
+                    "timeline"
+                ],
+                "properties": {
+                    "characters": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "characterId",
+                                "characterName",
+                                "isMain",
+                                "slots",
+                                "skillsUnknown"
+                            ],
+                            "properties": {
+                                "characterId": {
+                                    "type": "integer"
+                                },
+                                "characterName": {
+                                    "type": "string"
+                                },
+                                "isMain": {
+                                    "type": "boolean"
+                                },
+                                "slots": {
+                                    "type": "object",
+                                    "required": [
+                                        "manufacturing",
+                                        "reaction",
+                                        "science"
+                                    ],
+                                    "properties": {
+                                        "manufacturing": {
+                                            "type": "object",
+                                            "required": [
+                                                "used",
+                                                "max"
+                                            ],
+                                            "properties": {
+                                                "used": {
+                                                    "type": "integer"
+                                                },
+                                                "max": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "reaction": {
+                                            "type": "object",
+                                            "required": [
+                                                "used",
+                                                "max"
+                                            ],
+                                            "properties": {
+                                                "used": {
+                                                    "type": "integer"
+                                                },
+                                                "max": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "science": {
+                                            "type": "object",
+                                            "required": [
+                                                "used",
+                                                "max"
+                                            ],
+                                            "properties": {
+                                                "used": {
+                                                    "type": "integer"
+                                                },
+                                                "max": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "skillsUnknown": {
+                                    "type": "boolean"
+                                }
+                            }
+                        }
+                    },
+                    "timeline": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "jobId",
+                                "characterName",
+                                "productTypeId",
+                                "productTypeName",
+                                "activityType",
+                                "runs",
+                                "timeLeftSeconds",
+                                "endDate",
+                                "project"
+                            ],
+                            "properties": {
+                                "jobId": {
+                                    "type": "integer"
+                                },
+                                "characterName": {
+                                    "type": "string"
+                                },
+                                "productTypeId": {
+                                    "type": "integer"
+                                },
+                                "productTypeName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "activityType": {
+                                    "type": "string",
+                                    "enum": [
+                                        "manufacturing",
+                                        "research_te",
+                                        "research_me",
+                                        "copying",
+                                        "reverse_engineering",
+                                        "invention",
+                                        "reaction",
+                                        "unknown"
+                                    ]
+                                },
+                                "runs": {
+                                    "type": "integer"
+                                },
+                                "timeLeftSeconds": {
+                                    "type": "integer"
+                                },
+                                "endDate": {
+                                    "type": "string"
+                                },
+                                "project": {
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ],
+                                    "required": [
+                                        "id",
+                                        "name"
+                                    ],
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "RunningJobs.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "characters",
+                            "timeline"
+                        ],
+                        "properties": {
+                            "characters": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "characterId",
+                                        "characterName",
+                                        "isMain",
+                                        "slots",
+                                        "skillsUnknown"
+                                    ],
+                                    "properties": {
+                                        "characterId": {
+                                            "type": "integer"
+                                        },
+                                        "characterName": {
+                                            "type": "string"
+                                        },
+                                        "isMain": {
+                                            "type": "boolean"
+                                        },
+                                        "slots": {
+                                            "type": "object",
+                                            "required": [
+                                                "manufacturing",
+                                                "reaction",
+                                                "science"
+                                            ],
+                                            "properties": {
+                                                "manufacturing": {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "used",
+                                                        "max"
+                                                    ],
+                                                    "properties": {
+                                                        "used": {
+                                                            "type": "integer"
+                                                        },
+                                                        "max": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    }
+                                                },
+                                                "reaction": {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "used",
+                                                        "max"
+                                                    ],
+                                                    "properties": {
+                                                        "used": {
+                                                            "type": "integer"
+                                                        },
+                                                        "max": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    }
+                                                },
+                                                "science": {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "used",
+                                                        "max"
+                                                    ],
+                                                    "properties": {
+                                                        "used": {
+                                                            "type": "integer"
+                                                        },
+                                                        "max": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "skillsUnknown": {
+                                            "type": "boolean"
+                                        }
+                                    }
+                                }
+                            },
+                            "timeline": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "jobId",
+                                        "characterName",
+                                        "productTypeId",
+                                        "productTypeName",
+                                        "activityType",
+                                        "runs",
+                                        "timeLeftSeconds",
+                                        "endDate",
+                                        "project"
+                                    ],
+                                    "properties": {
+                                        "jobId": {
+                                            "type": "integer"
+                                        },
+                                        "characterName": {
+                                            "type": "string"
+                                        },
+                                        "productTypeId": {
+                                            "type": "integer"
+                                        },
+                                        "productTypeName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "activityType": {
+                                            "type": "string",
+                                            "enum": [
+                                                "manufacturing",
+                                                "research_te",
+                                                "research_me",
+                                                "copying",
+                                                "reverse_engineering",
+                                                "invention",
+                                                "reaction",
+                                                "unknown"
+                                            ]
+                                        },
+                                        "runs": {
+                                            "type": "integer"
+                                        },
+                                        "timeLeftSeconds": {
+                                            "type": "integer"
+                                        },
+                                        "endDate": {
+                                            "type": "string"
+                                        },
+                                        "project": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ],
+                                            "required": [
+                                                "id",
+                                                "name"
+                                            ],
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "description": "Running industry jobs and slot counts of the characters of the user, without plans nor stock"
             },
             "ScanReadFailureResource": {
                 "type": "object",

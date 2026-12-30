@@ -2,19 +2,19 @@
 import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import UnknownValue from '@/components/common/UnknownValue.vue'
-import { useSlotsStore } from '@/stores/industry/slots'
+import { useRunningJobsStore } from '@/stores/industry/runningJobs'
 import type { SlotActivity } from '@/stores/industry/types'
 
 const ACTIVITIES: SlotActivity[] = ['manufacturing', 'reaction', 'science']
 
 const { t } = useI18n()
-const store = useSlotsStore()
+const store = useRunningJobsStore()
 
 const characters = computed(() => store.data?.characters ?? [])
 
 onMounted(() => {
   store.showKeptAnswer()
-  void store.fetchSlots()
+  void store.fetchRunningJobs()
 })
 </script>
 

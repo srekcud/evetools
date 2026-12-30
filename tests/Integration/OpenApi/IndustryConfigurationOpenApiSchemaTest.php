@@ -12,6 +12,7 @@ use App\ApiResource\Industry\FactoryStationResource;
 use App\ApiResource\Industry\PersonalStockContainerResource;
 use App\ApiResource\Industry\ProductionOpportunitiesResource;
 use App\ApiResource\Industry\SellMarketResource;
+use App\ApiResource\Industry\RunningJobsResource;
 use App\ApiResource\Industry\SlotTrackerResource;
 use App\ApiResource\Industry\StructureBonusPreviewResource;
 use App\ApiResource\Industry\StructureConfigResource;
@@ -42,6 +43,7 @@ final class IndustryConfigurationOpenApiSchemaTest extends KernelTestCase
         yield 'corporation structure' => [CorporationStructureResource::class];
         yield 'blueprint library' => [BlueprintLibraryResource::class];
         yield 'slot tracker' => [SlotTrackerResource::class];
+        yield 'running jobs' => [RunningJobsResource::class];
         yield 'sell market' => [SellMarketResource::class];
         yield 'opportunities' => [ProductionOpportunitiesResource::class];
         yield 'factory station' => [FactoryStationResource::class];
@@ -57,7 +59,7 @@ final class IndustryConfigurationOpenApiSchemaTest extends KernelTestCase
             'IndustryStructure', 'IndustryStructure.StructureConfigListResource', 'StructureSearch',
             'StructureSearch.StructureSearchListResource', 'IndustryStructureBonusPreview', 'IndustryStructureListExport',
             'IndustryStructureListImport', 'CorporationStructure', 'CorporationStructure.CorporationStructureListResource',
-            'BlueprintLibrary', 'SlotTracker', 'IndustrySellMarket', 'IndustryOpportunities', 'FactoryStation',
+            'BlueprintLibrary', 'SlotTracker', 'RunningJobs', 'IndustrySellMarket', 'IndustryOpportunities', 'FactoryStation',
             'FactoryProjectStock', 'PersonalStockContainer', 'IndustryUserSettings',
         ] as $name) {
             yield $name => [$name];
@@ -147,6 +149,16 @@ final class IndustryConfigurationOpenApiSchemaTest extends KernelTestCase
         );
         self::assertSame(['object', 'null'], $character['properties']['freeSlots']['items']['properties']['suggestion']['type']);
         self::assertContains('endDate', $properties['timeline']['items']['required']);
+    }
+
+    public function testTheRunningJobsDocumentTheSlotCountsAndTheTimelineWithoutSuggestions(): void
+    {
+        $properties = $this->schemas()['RunningJobs']['properties'];
+        $character = $properties['characters']['items'];
+
+        self::assertSame(['integer', 'null'], $character['properties']['slots']['properties']['science']['properties']['max']['type']);
+        self::assertArrayNotHasKey('freeSlots', $character['properties']);
+        self::assertContains('invention', $properties['timeline']['items']['properties']['activityType']['enum']);
     }
 
     public function testTheSellMarketDocumentsTheMarketsAndTheImmediateSale(): void
