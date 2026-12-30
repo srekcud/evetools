@@ -32,6 +32,16 @@ class ProjectChainLoader
     }
 
     /**
+     * @param list<IndustryProjectBomLine>         $bomLines
+     * @param \Closure(IndustryProjectBomLine): bool $isWanted
+     * @return \Generator<int, IndustryProjectBomLine>
+     */
+    public function todoJobLinesOf(IndustryProject $project, array $bomLines, ProjectLineFulfillments $fulfillments, \Closure $isWanted): \Generator
+    {
+        return $this->chainBuilder->todoJobLinesOf($bomLines, fn (): ?array => $this->jobMaterialNeedsLoader->load($project, $bomLines), $fulfillments, $isWanted);
+    }
+
+    /**
      * @param list<IndustryProjectBomLine> $bomLines
      */
     public function load(IndustryProject $project, array $bomLines): ProjectChain

@@ -68,7 +68,7 @@ final class SlotTrackerProviderAssetsReadStateTest extends TestCase
         $assetRepository->method('getQuantitiesByUserWithLocations')->willReturn([]);
         $assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([]);
         $openProjectSteps = $this->createStub(OpenProjectStepsToLaunch::class);
-        $openProjectSteps->method('forUser')->willReturn([]);
+        $openProjectSteps->method('firstStepsOf')->willReturn([]);
         $this->security = $this->createStub(Security::class);
 
         $this->provider = new SlotTrackerProvider(new AuthenticatedUser($this->security), new SlotTrackerService(
