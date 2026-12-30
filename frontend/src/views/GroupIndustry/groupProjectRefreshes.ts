@@ -120,3 +120,42 @@ export function flowReadsFor(actions: string[]): FlowRead[] {
   }
   return [...wanted]
 }
+
+export type ProjectPanel = 'sourcing' | 'mineralPlan' | 'courier' | 'purchases' | 'chain' | 'research' | 'planning' | 'reactionSteps' | 'stockProposal'
+
+export const EVERY_PROJECT_PANEL: ProjectPanel[] = ['sourcing', 'mineralPlan', 'courier', 'purchases', 'chain', 'research', 'planning', 'reactionSteps', 'stockProposal']
+
+const PANELS_BY_ACTION: Record<string, ProjectPanel[]> = {
+  sale_recorded: [],
+  sale_updated: [],
+  sale_deleted: [],
+  fees_updated: [],
+  transfer_received: [],
+  structure_access_changed: [],
+  member_joined: [],
+  member_accepted: [],
+  station_transfer_changed: ['courier', 'planning', 'purchases'],
+  line_reserved: ['sourcing', 'planning', 'courier', 'purchases'],
+  member_left: EVERY_PROJECT_PANEL,
+  contribution_submitted: EVERY_PROJECT_PANEL,
+  contribution_approved: EVERY_PROJECT_PANEL,
+  contribution_rejected: EVERY_PROJECT_PANEL,
+  contribution_updated: EVERY_PROJECT_PANEL,
+  contribution_withdrawn: EVERY_PROJECT_PANEL,
+  contribution_synced: EVERY_PROJECT_PANEL,
+  contribution_valued: EVERY_PROJECT_PANEL,
+  unclaimed_stock_allocated: EVERY_PROJECT_PANEL,
+  surplus_stored: EVERY_PROJECT_PANEL,
+  jobs_detected: EVERY_PROJECT_PANEL,
+  jobs_finished: EVERY_PROJECT_PANEL,
+  line_blueprint_changed: EVERY_PROJECT_PANEL,
+  status_changed: EVERY_PROJECT_PANEL,
+}
+
+export function panelsToReloadOn(actions: string[]): ProjectPanel[] {
+  const wanted = new Set<ProjectPanel>()
+  for (const action of actions) {
+    for (const panel of PANELS_BY_ACTION[action] ?? EVERY_PROJECT_PANEL) wanted.add(panel)
+  }
+  return [...wanted]
+}

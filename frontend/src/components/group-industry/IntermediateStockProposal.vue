@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useCoalescedGroupProjectEvents } from '@/composables/useCoalescedGroupProjectEvents'
+import { useProjectPanelReload } from '@/composables/useProjectPanelReload'
 import { useFormatters } from '@/composables/useFormatters'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import { useGroupIntermediateStockProposalStore } from '@/stores/group-industry/intermediateStockProposal'
@@ -62,20 +62,13 @@ watch(lines, current => {
 
 watch(() => props.projectId, projectId => proposalStore.fetchProposal(projectId), { immediate: true })
 
-useCoalescedGroupProjectEvents(
+useProjectPanelReload(
   () => props.projectId,
+  'stockProposal',
   () => proposalStore.fetchProposal(props.projectId),
 )
 
 useRefetchOnReconnect(() => proposalStore.fetchProposal(props.projectId))
-
-watch(
-  () => syncStore.getSyncProgress('industry-project'),
-  (progress) => {
-    if (progress?.data?.projectId !== props.projectId) return
-    void proposalStore.fetchProposal(props.projectId)
-  },
-)
 
 for (const assetsSyncType of ['character-assets', 'corporation-assets']) {
   watch(

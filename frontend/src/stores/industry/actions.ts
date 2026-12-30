@@ -2,6 +2,8 @@ import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { useKeptAnswer } from '@/composables/useKeptAnswer'
 import { INDUSTRY_ACTIONS_ENDPOINT } from '@/services/keptEndpoints'
+import { useCoalescedGroupProjectEvents } from '@/composables/useCoalescedGroupProjectEvents'
+import { PROJECT_SYNCHRONISED_ACTION } from '@/composables/useProjectPanelReload'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import { useSyncStore } from '@/stores/sync'
 import type { components } from '@/types/api.generated'
@@ -58,8 +60,10 @@ export const useIndustryActionsStore = defineStore('industry-actions', () => {
     return pendingRead
   }
 
+  const { enqueue: enqueueProjectSynchronisation } = useCoalescedGroupProjectEvents(() => null, () => fetchActions())
+
   watch(() => syncStore.getSyncProgress('industry-project'), () => {
-    void fetchActions()
+    enqueueProjectSynchronisation(PROJECT_SYNCHRONISED_ACTION)
   })
 
   useRefetchOnReconnect(fetchActions)

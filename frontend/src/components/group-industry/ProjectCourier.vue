@@ -5,8 +5,7 @@ import { useEveImages } from '@/composables/useEveImages'
 import { useFormatters } from '@/composables/useFormatters'
 import { useGroupCourierStore } from '@/stores/group-industry/courier'
 import type { CourierCandidate, CourierQuoteStatus, CourierTransportState, CourierUnknownOriginLine } from '@/stores/group-industry/types'
-import { useSyncStore } from '@/stores/sync'
-import { useCoalescedGroupProjectEvents } from '@/composables/useCoalescedGroupProjectEvents'
+import { useProjectPanelReload } from '@/composables/useProjectPanelReload'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import UnknownContributionValue from './UnknownContributionValue.vue'
 
@@ -31,7 +30,6 @@ const props = defineProps<{
 const { t } = useI18n()
 const { formatIskFull, formatNumber, formatDateTime } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
-const syncStore = useSyncStore()
 const courierStore = useGroupCourierStore()
 
 const copied = ref(false)
@@ -118,22 +116,15 @@ async function copyContract(): Promise<void> {
 
 watch(() => props.projectId, projectId => courierStore.fetchCourier(projectId), { immediate: true })
 
-useCoalescedGroupProjectEvents(
+useProjectPanelReload(
   () => props.projectId,
+  'courier',
   () => {
     courierStore.fetchCourier(props.projectId)
   },
 )
 
 useRefetchOnReconnect(() => courierStore.fetchCourier(props.projectId))
-
-watch(
-  () => syncStore.getSyncProgress('industry-project'),
-  (progress) => {
-    if (progress?.data?.projectId !== props.projectId) return
-    courierStore.fetchCourier(props.projectId)
-  },
-)
 
 onBeforeUnmount(() => {
   if (copiedTimer !== null) clearTimeout(copiedTimer)

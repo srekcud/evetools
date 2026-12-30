@@ -15,6 +15,7 @@ export const useIndustryWorkshopProjectsStore = defineStore('industry-workshop-p
   const rows = ref<WorkshopProject[]>([])
   const isLoaded = ref(false)
   const error = ref<string | null>(null)
+  const isStale = ref(false)
 
   const kept = useKeptAnswer<WorkshopProject[]>(
     answer => {
@@ -32,6 +33,7 @@ export const useIndustryWorkshopProjectsStore = defineStore('industry-workshop-p
   }
 
   async function fetchWorkshopProjects(): Promise<void> {
+    isStale.value = false
     try {
       await kept.reread(INDUSTRY_WORKSHOP_PROJECTS_ENDPOINT)
       error.value = null
@@ -43,10 +45,10 @@ export const useIndustryWorkshopProjectsStore = defineStore('industry-workshop-p
   }
 
   watch(() => syncStore.getSyncProgress('industry-project'), () => {
-    void fetchWorkshopProjects()
+    isStale.value = true
   })
 
   useRefetchOnReconnect(fetchWorkshopProjects)
 
-  return { rows, isLoaded, isShowingKept: kept.isShowingKept, error, showKeptAnswer, fetchWorkshopProjects }
+  return { rows, isLoaded, isShowingKept: kept.isShowingKept, error, isStale, showKeptAnswer, fetchWorkshopProjects }
 })
