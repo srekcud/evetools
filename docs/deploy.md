@@ -162,6 +162,7 @@ ssh -N -L 9180:127.0.0.1:9180 <utilisateur>@<serveur-de-prod>
 ```
 
 puis ouvrir `http://localhost:9180/_profiler/<token>` (le jeton est dans `X-Debug-Token`). `X-Debug-Token-Link` pointe vers le domaine public, qui ne sert pas le profileur : utiliser le jeton avec l'adresse du tunnel.
+- Un profil contient les en-têtes de la requête (`Authorization` compris), les cookies et `$_SERVER`, donc probablement les variables d'environnement du conteneur : c'est la raison de l'accès par tunnel seulement et de la rétention de 24 h. La route `/_profiler/open` (lecture d'un fichier du projet) répond 404 (`ProfilerFileOpenBlocker`).
 - Avant la release : vérifier que le port 9180 est libre sur le serveur. Après : comparer la taille de l'image et la mémoire des workers à la release précédente, vérifier qu'une réponse d'un non-admin n'a pas de `X-Debug-Token`, que `https://<domaine>/_profiler` ne sert pas le profileur et que le tunnel le sert.
 
 ## Cache navigateur du front
