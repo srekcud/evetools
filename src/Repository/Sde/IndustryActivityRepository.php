@@ -55,4 +55,15 @@ class IndustryActivityRepository extends ServiceEntityRepository
 
         return $indexed;
     }
+
+    /** @return list<int> */
+    public function findTypeIdsByActivityId(int $activityId): array
+    {
+        return array_values(array_map(intval(...), $this->createQueryBuilder('a')
+            ->select('a.typeId')
+            ->where('a.activityId = :activityId')
+            ->setParameter('activityId', $activityId)
+            ->getQuery()
+            ->getSingleColumnResult()));
+    }
 }

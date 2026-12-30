@@ -31,6 +31,12 @@ trait ResolvesTypeNamesFromSde
         $invTypeRepository->method('find')->willReturnCallback(
             static fn (mixed $typeId): ?InvType => is_int($typeId) ? ($knownTypes[$typeId] ?? null) : null,
         );
+        $invTypeRepository->method('findNamesByTypeIds')->willReturnCallback(
+            static fn (array $typeIds): array => array_map(
+                static fn (InvType $type): string => $type->getTypeName(),
+                array_intersect_key($knownTypes, array_flip($typeIds)),
+            ),
+        );
         $invTypeRepository->method('findByTypeIds')->willReturnCallback(
             static fn (array $typeIds): array => array_intersect_key($knownTypes, array_flip($typeIds)),
         );

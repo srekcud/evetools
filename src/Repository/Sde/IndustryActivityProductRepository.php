@@ -169,6 +169,28 @@ class IndustryActivityProductRepository extends ServiceEntityRepository
     }
 
     /**
+     * @param list<int> $productTypeIds
+     * @param list<int> $activityIds
+     *
+     * @return list<int> blueprint type ids producing one of the products
+     */
+    public function findBlueprintTypeIdsProducing(array $productTypeIds, array $activityIds): array
+    {
+        if ($productTypeIds === [] || $activityIds === []) {
+            return [];
+        }
+
+        return array_values(array_map(intval(...), $this->createQueryBuilder('p')
+            ->select('DISTINCT p.typeId')
+            ->where('p.productTypeId IN (:productTypeIds)')
+            ->andWhere('p.activityId IN (:activityIds)')
+            ->setParameter('productTypeIds', array_values(array_unique($productTypeIds)))
+            ->setParameter('activityIds', array_values(array_unique($activityIds)))
+            ->getQuery()
+            ->getSingleColumnResult()));
+    }
+
+    /**
      * Find faction blueprint IDs among the given manufacturing blueprints.
      *
      * A blueprint is "faction" if it manufactures a product with sofFactionName set

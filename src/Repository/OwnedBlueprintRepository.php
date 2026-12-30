@@ -53,6 +53,66 @@ class OwnedBlueprintRepository extends ServiceEntityRepository
     /**
      * @param list<Character> $characters
      *
+     * @return list<array{itemId: int, typeId: int, locationId: int, quantity: int, materialEfficiency: int, timeEfficiency: int, runs: int, divisionNumber: null, ownerName: string}>
+     */
+    public function findLibraryLinesByCharacters(array $characters): array
+    {
+        if ($characters === []) {
+            return [];
+        }
+
+        $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
+            'SELECT b.item_id, b.type_id, b.location_id, b.quantity, b.material_efficiency, b.time_efficiency, b.runs, c.name AS owner_name
+            FROM owned_blueprints b
+            JOIN characters c ON c.id = b.character_id
+            WHERE b.character_id IN (:characterIds)
+            ORDER BY b.item_id ASC',
+            ['characterIds' => $this->idsOf($characters)],
+            ['characterIds' => ArrayParameterType::STRING],
+        );
+
+        return array_map(static fn (array $row): array => [
+            'itemId' => (int) $row['item_id'],
+            'typeId' => (int) $row['type_id'],
+            'locationId' => (int) $row['location_id'],
+            'quantity' => (int) $row['quantity'],
+            'materialEfficiency' => (int) $row['material_efficiency'],
+            'timeEfficiency' => (int) $row['time_efficiency'],
+            'runs' => (int) $row['runs'],
+            'divisionNumber' => null,
+            'ownerName' => (string) $row['owner_name'],
+        ], $rows);
+    }
+
+    /**
+     * @return list<array{itemId: int, typeId: int, locationId: int, quantity: int, materialEfficiency: int, timeEfficiency: int, runs: int, divisionNumber: int|null, ownerName: null}>
+     */
+    public function findLibraryLinesByCorporationId(int $corporationId): array
+    {
+        $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
+            'SELECT b.item_id, b.type_id, b.location_id, b.quantity, b.material_efficiency, b.time_efficiency, b.runs, b.division_number
+            FROM owned_blueprints b
+            WHERE b.corporation_id = :corporationId
+            ORDER BY b.item_id ASC',
+            ['corporationId' => $corporationId],
+        );
+
+        return array_map(static fn (array $row): array => [
+            'itemId' => (int) $row['item_id'],
+            'typeId' => (int) $row['type_id'],
+            'locationId' => (int) $row['location_id'],
+            'quantity' => (int) $row['quantity'],
+            'materialEfficiency' => (int) $row['material_efficiency'],
+            'timeEfficiency' => (int) $row['time_efficiency'],
+            'runs' => (int) $row['runs'],
+            'divisionNumber' => null === $row['division_number'] ? null : (int) $row['division_number'],
+            'ownerName' => null,
+        ], $rows);
+    }
+
+    /**
+     * @param list<Character> $characters
+     *
      * @return list<array{typeId: int, materialEfficiency: int, timeEfficiency: int, original: bool, researcherEveCharacterId: int}> one per blueprint type
      */
     public function findBestUsesByCharacters(array $characters): array
