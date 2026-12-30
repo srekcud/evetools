@@ -52,7 +52,7 @@ final class SlotTrackerQueryCountApiTest extends WebTestCase
         $queries = $this->sqlExecutedDuring(fn () => $this->request('GET', '/api/industry/slots'));
 
         self::assertResponseStatusCodeSame(200);
-        self::assertCount(1 + self::EXTRA_PROJECTS, $this->queriesMatching($queries, self::MARKS_TABLE_PATTERN));
+        self::assertCount(\count($this->em->getRepository(IndustryProject::class)->findAll()), $this->queriesMatching($queries, self::MARKS_TABLE_PATTERN));
     }
 
     private function addMarkedJobLinesToEveryProject(): void

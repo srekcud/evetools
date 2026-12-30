@@ -7,6 +7,7 @@ namespace App\Service\Industry;
 use App\Entity\CachedCharacterSkill;
 use App\Entity\CachedIndustryJob;
 use App\Entity\Character;
+use App\Entity\IndustryStockpileTarget;
 use App\Entity\User;
 use App\Industry\Application\FacilityNames;
 use App\Repository\CachedCharacterSkillRepository;
@@ -93,19 +94,17 @@ class SlotTrackerService
         $typeNames = $this->typeNameResolver->findNames(array_unique($allProductTypeIds));
         $projectsByEsiJobId = $this->projectJobMatchRepository->findVisibleProjectsByEsiJobIds($user, array_values(array_unique($allEsiJobIds)));
 
-        // Slot counts of every character
         $slotCounts = [];
         $freeCategories = [];
         foreach ($characterData as $index => $data) {
             $slotCounts[$index] = $this->slotCountsOf($data['character'], $data['jobs'], $now);
             ['used' => $usedSlots, 'max' => $maxSlots] = $slotCounts[$index];
             if ($maxSlots !== null) {
-                $freeCategories += array_flip(self::freeCategories($usedSlots, $maxSlots));
+                $freeCategories = array_values(array_unique([...$freeCategories, ...self::freeCategories($usedSlots, $maxSlots)]));
             }
         }
-        $freeCategories = array_keys($freeCategories);
 
-        // Stockpile targets for suggestions, read only for the free categories no project step covers
+        // Stockpile targets for suggestions
         $stepsToLaunch = [] === $freeCategories ? [] : $this->openProjectSteps->firstStepsOf($user, $freeCategories);
         $stockpileTargets = $this->stockpileTargetRepository->findByUser($user);
         $personalStock = self::hasTargetFor(array_values(array_diff($freeCategories, array_keys($stepsToLaunch))), $stockpileTargets)
@@ -398,7 +397,7 @@ class SlotTrackerService
     private static function hasTargetFor(array $categories, array $stockpileTargets): bool
     {
         foreach ($categories as $category) {
-            if (array_any($stockpileTargets, static fn (\App\Entity\IndustryStockpileTarget $target): bool => \in_array($target->getStage(), self::SUGGESTION_STAGES[$category], true))) {
+            if (array_any($stockpileTargets, static fn (IndustryStockpileTarget $target): bool => \in_array($target->getStage(), self::SUGGESTION_STAGES[$category], true))) {
                 return true;
             }
         }
