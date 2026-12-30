@@ -8,25 +8,33 @@ final readonly class GarbageCollectionSnapshot
 {
     private const float MILLISECONDS_PER_SECOND = 1000.0;
 
+    /**
+     * @param \Closure(): array{runs: int, collector_time: float} $readStatus
+     */
     private function __construct(
         private int $runs,
         private float $collectorSeconds,
+        private \Closure $readStatus,
     ) {
     }
 
-    public static function now(): self
+    /**
+     * @param (\Closure(): array{runs: int, collector_time: float})|null $readStatus
+     */
+    public static function now(?\Closure $readStatus = null): self
     {
-        $status = gc_status();
+        $readStatus ??= static fn (): array => gc_status();
+        $status = $readStatus();
 
-        return new self($status['runs'], $status['collector_time']);
+        return new self($status['runs'], $status['collector_time'], $readStatus);
     }
 
     public function recordSinceInto(RequestTiming $timing): void
     {
-        $current = self::now();
+        $current = ($this->readStatus)();
         $timing->recordGarbageCollection(
-            ($current->collectorSeconds - $this->collectorSeconds) * self::MILLISECONDS_PER_SECOND,
-            $current->runs - $this->runs,
+            ($current['collector_time'] - $this->collectorSeconds) * self::MILLISECONDS_PER_SECOND,
+            $current['runs'] - $this->runs,
         );
     }
 }

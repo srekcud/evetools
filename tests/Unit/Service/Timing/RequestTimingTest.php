@@ -62,6 +62,15 @@ final class RequestTimingTest extends TestCase
         );
     }
 
+    public function testGarbageCollectionAccumulatesOverSeveralRecordings(): void
+    {
+        $timing = new RequestTiming();
+        $timing->recordGarbageCollection(4.0, 1);
+        $timing->recordGarbageCollection(6.0, 2);
+
+        self::assertStringContainsString('gc;dur=10.0;desc="3 runs"', $timing->headerValue(100.0));
+    }
+
     public function testTheRemainderIsNeverNegative(): void
     {
         $timing = new RequestTiming();
