@@ -58,10 +58,11 @@ describe('industry workshop projects store', () => {
     })
   })
 
-  it('reloads the rows when the industry project event is received', async () => {
+  it('marks the rows stale and reads nothing until the workshop is shown', async () => {
     const store = useIndustryWorkshopProjectsStore()
     vi.mocked(apiRequest).mockResolvedValue(ROWS)
     await store.fetchWorkshopProjects()
+    const isStaleAfterRead = store.isStale
 
     useSyncStore().syncStatus['industry-project'] = {
       syncType: 'industry-project',
@@ -72,7 +73,13 @@ describe('industry workshop projects store', () => {
       timestamp: '2026-11-07T10:00:00+00:00',
     }
     await flushPromises()
+    const afterSynchronisation = { reads: vi.mocked(apiRequest).mock.calls.length, isStale: store.isStale }
+    await store.fetchWorkshopProjects()
 
-    expect(vi.mocked(apiRequest).mock.calls.map(([endpoint]) => endpoint)).toEqual([WORKSHOP_PROJECTS_ENDPOINT, WORKSHOP_PROJECTS_ENDPOINT])
+    expect({ isStaleAfterRead, afterSynchronisation, isStaleAfterReread: store.isStale }).toEqual({
+      isStaleAfterRead: false,
+      afterSynchronisation: { reads: 1, isStale: true },
+      isStaleAfterReread: false,
+    })
   })
 })

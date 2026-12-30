@@ -3,9 +3,8 @@ import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
 import { useGroupReactionStepsStore } from '@/stores/group-industry/reactionSteps'
-import { useSyncStore } from '@/stores/sync'
 import type { ReactionStep } from '@/stores/group-industry/types'
-import { useCoalescedGroupProjectEvents } from '@/composables/useCoalescedGroupProjectEvents'
+import { useProjectPanelReload } from '@/composables/useProjectPanelReload'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 
 const SECONDS_PER_HOUR = 3_600
@@ -20,7 +19,6 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const { formatNumber } = useFormatters()
-const syncStore = useSyncStore()
 const reactionStepsStore = useGroupReactionStepsStore()
 
 const hasSurplus = computed(() => reactionStepsStore.steps.some(step => (step.surplusQuantity ?? 0) > 0))
@@ -43,22 +41,15 @@ function quantityOrDash(quantity: number | null): string {
 
 watch(() => props.projectId, projectId => reactionStepsStore.fetchReactionSteps(projectId), { immediate: true })
 
-useCoalescedGroupProjectEvents(
+useProjectPanelReload(
   () => props.projectId,
+  'reactionSteps',
   () => {
     reactionStepsStore.fetchReactionSteps(props.projectId)
   },
 )
 
 useRefetchOnReconnect(() => reactionStepsStore.fetchReactionSteps(props.projectId))
-
-watch(
-  () => syncStore.getSyncProgress('industry-project'),
-  (progress) => {
-    if (progress?.data?.projectId !== props.projectId) return
-    reactionStepsStore.fetchReactionSteps(props.projectId)
-  },
-)
 </script>
 
 <template>

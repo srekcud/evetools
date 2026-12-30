@@ -8,7 +8,7 @@ import { useGroupMaterialSourcingStore } from '@/stores/group-industry/materialS
 import type { MaterialSourcingRow, MaterialSourcingSide } from '@/stores/group-industry/types'
 import { useSyncStore } from '@/stores/sync'
 import { multibuyText } from '@/utils/multibuy'
-import { useCoalescedGroupProjectEvents } from '@/composables/useCoalescedGroupProjectEvents'
+import { useProjectPanelReload } from '@/composables/useProjectPanelReload'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import UnknownContributionValue from './UnknownContributionValue.vue'
 
@@ -64,22 +64,15 @@ function columnAlignment(column: (typeof COLUMNS)[number]): string {
 
 watch(() => props.projectId, projectId => sourcingStore.fetchMaterialSourcing(projectId), { immediate: true })
 
-useCoalescedGroupProjectEvents(
+useProjectPanelReload(
   () => props.projectId,
+  'sourcing',
   () => {
     sourcingStore.fetchMaterialSourcing(props.projectId)
   },
 )
 
 useRefetchOnReconnect(() => sourcingStore.fetchMaterialSourcing(props.projectId))
-
-watch(
-  () => syncStore.getSyncProgress('industry-project'),
-  (progress) => {
-    if (progress?.data?.projectId !== props.projectId) return
-    sourcingStore.fetchMaterialSourcing(props.projectId)
-  },
-)
 
 watch(
   () => syncStore.getSyncProgress('market-structure'),

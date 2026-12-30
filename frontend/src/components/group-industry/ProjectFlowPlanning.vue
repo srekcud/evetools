@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useCoalescedGroupProjectEvents } from '@/composables/useCoalescedGroupProjectEvents'
+import { useProjectPanelReload } from '@/composables/useProjectPanelReload'
 import { useFormatters } from '@/composables/useFormatters'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import { useGroupPlanningStore } from '@/stores/group-industry/planning'
-import { useSyncStore } from '@/stores/sync'
 import type { BomItem } from '@/stores/group-industry/types'
 import { ACTIVITY_STYLES } from './companionActivityStyles'
 import { buildFlowPlanning, type PlanningBar, type PlanningBarState, type PlanningStation } from './projectFlowPlanning'
@@ -34,7 +33,6 @@ const LEGEND_STATES: PlanningBarState[] = ['planned', 'running', 'waiting', 'don
 
 const { t } = useI18n()
 const { formatDateTime } = useFormatters()
-const syncStore = useSyncStore()
 const planningStore = useGroupPlanningStore()
 
 const now = ref(Date.now())
@@ -52,22 +50,15 @@ onBeforeUnmount(() => {
 
 watch(() => props.projectId, projectId => planningStore.fetchPlanning(projectId), { immediate: true })
 
-useCoalescedGroupProjectEvents(
+useProjectPanelReload(
   () => props.projectId,
+  'planning',
   () => {
     planningStore.fetchPlanning(props.projectId)
   },
 )
 
 useRefetchOnReconnect(() => planningStore.fetchPlanning(props.projectId))
-
-watch(
-  () => syncStore.getSyncProgress('industry-project'),
-  (progress) => {
-    if (progress?.data?.projectId !== props.projectId) return
-    planningStore.fetchPlanning(props.projectId)
-  },
-)
 
 const planning = computed(() => planningStore.planning)
 

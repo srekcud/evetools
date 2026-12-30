@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useCoalescedGroupProjectEvents } from '@/composables/useCoalescedGroupProjectEvents'
+import { useProjectPanelReload } from '@/composables/useProjectPanelReload'
 import { useEveImages } from '@/composables/useEveImages'
 import { useFormatters } from '@/composables/useFormatters'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
@@ -77,22 +77,15 @@ watch(() => props.projectId, () => {
   reload()
 }, { immediate: true })
 
-useCoalescedGroupProjectEvents(
+useProjectPanelReload(
   () => props.projectId,
+  'mineralPlan',
   () => {
     reload()
   },
 )
 
 useRefetchOnReconnect(reload)
-
-watch(
-  () => syncStore.getSyncProgress('industry-project'),
-  (progress) => {
-    if (progress?.data?.projectId !== props.projectId) return
-    reload()
-  },
-)
 
 watch(
   () => syncStore.getSyncProgress('market-structure'),

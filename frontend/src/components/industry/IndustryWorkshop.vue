@@ -93,6 +93,10 @@ watch(() => syncStore.getSyncProgress('industry-project'), () => {
   void groupProjectStore.fetchMyProjects()
 })
 
+watch(() => workshopProjectsStore.isStale, isStale => {
+  if (isStale) void workshopProjectsStore.fetchWorkshopProjects()
+})
+
 function projectLabel(name: string | null): string {
   return name === null || name === '' ? t('industry.workshop.unnamedProject') : name
 }

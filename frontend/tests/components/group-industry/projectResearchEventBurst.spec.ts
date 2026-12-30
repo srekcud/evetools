@@ -49,7 +49,7 @@ describe('ProjectResearch on a burst of realtime events', () => {
     await flushPromises()
     const readsAtMount = researchReads()
 
-    for (const action of ['sale_recorded', 'sale_recorded', 'sale_updated', 'sale_recorded', 'sale_deleted']) {
+    for (const action of ['contribution_approved', 'contribution_approved', 'contribution_updated', 'contribution_approved', 'contribution_withdrawn']) {
       publish(action)
       await flushPromises()
     }

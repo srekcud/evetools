@@ -5,8 +5,7 @@ import type { BomItem, ChainStatus } from '@/stores/group-industry/types'
 import { useGroupChainStore } from '@/stores/group-industry/chain'
 import { useGroupT2BlueprintsToProvideStore } from '@/stores/group-industry/t2BlueprintsToProvide'
 import { useGroupJobsSyncStore } from '@/stores/group-industry/jobsSync'
-import { useSyncStore } from '@/stores/sync'
-import { useCoalescedGroupProjectEvents } from '@/composables/useCoalescedGroupProjectEvents'
+import { useProjectPanelReload } from '@/composables/useProjectPanelReload'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import { useFormatters } from '@/composables/useFormatters'
 import { useEveImages } from '@/composables/useEveImages'
@@ -40,7 +39,6 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const { formatNumber, formatTime, formatTimeSince } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
-const syncStore = useSyncStore()
 const chainStore = useGroupChainStore()
 const toProvideStore = useGroupT2BlueprintsToProvideStore()
 const jobsSyncStore = useGroupJobsSyncStore()
@@ -121,25 +119,17 @@ watch(() => props.projectId, projectId => {
 
 watch(() => props.excludesInvention, () => toProvideStore.fetchToProvide(props.projectId))
 
-useCoalescedGroupProjectEvents(
+useProjectPanelReload(
   () => props.projectId,
+  'chain',
   () => {
     chainStore.fetchChain(props.projectId)
+    jobsSyncStore.fetchJobsSync(props.projectId)
     toProvideStore.fetchToProvide(props.projectId)
   },
 )
 
 useRefetchOnReconnect(() => Promise.all([chainStore.fetchChain(props.projectId), toProvideStore.fetchToProvide(props.projectId)]))
-
-watch(
-  () => syncStore.getSyncProgress('industry-project'),
-  (progress) => {
-    if (progress?.data?.projectId !== props.projectId) return
-    chainStore.fetchChain(props.projectId)
-      jobsSyncStore.fetchJobsSync(props.projectId)
-    toProvideStore.fetchToProvide(props.projectId)
-  },
-)
 </script>
 
 <template>

@@ -5,8 +5,7 @@ import { useEveImages } from '@/composables/useEveImages'
 import { useFormatters } from '@/composables/useFormatters'
 import { useGroupResearchStore } from '@/stores/group-industry/research'
 import type { ResearchCost, ResearchDuration, ResearchRow } from '@/stores/group-industry/types'
-import { useSyncStore } from '@/stores/sync'
-import { useCoalescedGroupProjectEvents } from '@/composables/useCoalescedGroupProjectEvents'
+import { useProjectPanelReload } from '@/composables/useProjectPanelReload'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import UnknownContributionValue from './UnknownContributionValue.vue'
 
@@ -17,7 +16,6 @@ const props = defineProps<{
 const { t, te } = useI18n()
 const { formatIsk, formatDuration } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
-const syncStore = useSyncStore()
 const researchStore = useGroupResearchStore()
 
 const proposedRows = computed(() => researchStore.rows.filter(row => row.verdict !== 'not_worth'))
@@ -42,22 +40,15 @@ function durationReasons(duration: ResearchDuration | ResearchCost): string {
 
 watch(() => props.projectId, projectId => researchStore.fetchResearch(projectId), { immediate: true })
 
-useCoalescedGroupProjectEvents(
+useProjectPanelReload(
   () => props.projectId,
+  'research',
   () => {
     researchStore.fetchResearch(props.projectId)
   },
 )
 
 useRefetchOnReconnect(() => researchStore.fetchResearch(props.projectId))
-
-watch(
-  () => syncStore.getSyncProgress('industry-project'),
-  (progress) => {
-    if (progress?.data?.projectId !== props.projectId) return
-    researchStore.fetchResearch(props.projectId)
-  },
-)
 </script>
 
 <template>

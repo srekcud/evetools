@@ -3,12 +3,11 @@ import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useEveImages } from '@/composables/useEveImages'
 import { useFormatters } from '@/composables/useFormatters'
-import { useCoalescedGroupProjectEvents } from '@/composables/useCoalescedGroupProjectEvents'
+import { useProjectPanelReload } from '@/composables/useProjectPanelReload'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import { useGroupCourierStore } from '@/stores/group-industry/courier'
 import { useGroupPurchasesToDeliverStore } from '@/stores/group-industry/purchasesToDeliver'
 import type { CourierTransportState, PurchaseDeliveryState, PurchaseToDeliverRow } from '@/stores/group-industry/types'
-import { useSyncStore } from '@/stores/sync'
 import UnknownContributionValue from './UnknownContributionValue.vue'
 
 interface DeliveryGroup {
@@ -45,7 +44,6 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const { formatNumber } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
-const syncStore = useSyncStore()
 const deliveriesStore = useGroupPurchasesToDeliverStore()
 const courierStore = useGroupCourierStore()
 
@@ -100,21 +98,15 @@ function refetch(): void {
 
 watch(() => props.projectId, refetch, { immediate: true })
 
-useCoalescedGroupProjectEvents(
+useProjectPanelReload(
   () => props.projectId,
+  'purchases',
   () => {
     refetch()
   },
 )
 
 useRefetchOnReconnect(refetch)
-
-watch(
-  () => syncStore.getSyncProgress('industry-project'),
-  (progress) => {
-    if (progress?.data?.projectId === props.projectId) refetch()
-  },
-)
 </script>
 
 <template>

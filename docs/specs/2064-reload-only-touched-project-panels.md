@@ -41,7 +41,7 @@ Panneaux concernés (identifiant de panneau) : `sourcing` (MaterialSourcing), `m
 | panneau `courier` monté, événement `line_reserved` puis synchro `industry-project` du projet dans la fenêtre de 3 s | 1 lecture (première immédiate), la seconde attend la fin de la fenêtre |
 | panneau monté, synchro `industry-project` d'un autre projet | 0 lecture |
 | onglet caché, trois synchros du projet, puis retour visible | 0 lecture cachée, 1 lecture à la visibilité |
-| store `actions`, 3 synchros en 1 s | 1 lecture ; onglet caché : 0 lecture, 1 à la reprise |
+| store `actions`, 3 synchros en 1 s | 1 lecture immédiate, 1 à la fin de la fenêtre de 3 s ; onglet caché : 0 lecture, 1 à la reprise |
 | store `workshopProjects`, synchro | 0 lecture, `isStale === true` ; `fetchWorkshopProjects()` → `isStale === false` |
 | atelier monté, synchro | 1 lecture `workshop-projects` ; atelier non monté : 0 |
 
