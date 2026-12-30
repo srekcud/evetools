@@ -33,24 +33,30 @@ use App\State\Provider\Industry\Project\ProjectWorkStationsProvider;
 )]
 class ProjectWorkStationsResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id = '';
 
+    #[ApiProperty(required: true)]
     public ?int $courierHubSolarSystemId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $courierHubSolarSystemName = null;
 
-    public float $courierIskPerCubicMeter = 0.0;
+    #[ApiProperty(required: true)]
+    public ?float $courierIskPerCubicMeter = null;
 
-    public float $jumpBridgeIskPerCubicMeter = 0.0;
+    #[ApiProperty(required: true)]
+    public ?float $jumpBridgeIskPerCubicMeter = null;
 
     /**
      * @var list<array<string, mixed>>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectPlanSchema::WORK_STATION_TYPE])]
     public array $workTypes = [];
 
     /**
      * @var list<array{id: string, name: string, structureType: string}>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectPlanSchema::STRUCTURE_TO_SPECIFY])]
     public array $structuresToSpecify = [];
 }

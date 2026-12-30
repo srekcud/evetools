@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use App\ApiResource\Industry\Project\IndustryProjectResource;
+use App\ApiResource\Industry\Project\ProjectPlanSchema;
 use App\ApiResource\Input\EmptyInput;
 use App\State\Processor\Industry\MatchJobsProcessor;
 
@@ -34,16 +35,20 @@ use App\State\Processor\Industry\MatchJobsProcessor;
 class MatchJobsResultResource
 {
     /** @var ProjectJobMatchResource[] */
-    #[ApiProperty(readableLink: true)]
+    #[ApiProperty(required: true, readableLink: true)]
     public array $jobMatches = [];
 
+    #[ApiProperty(required: true)]
     public ?float $jobsCost = null;
 
+    #[ApiProperty(required: true)]
     public int $syncedCharacters = 0;
 
     /** @var list<array{characterName: string, reason: string, statusCode: int|null}> */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectPlanSchema::MATCH_FAILED_CHARACTER])]
     public array $failedCharacters = [];
 
     /** @var list<array{typeId: int, typeName: string, reason: string}> */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectPlanSchema::MATCH_FAILED_LINE])]
     public array $failedLines = [];
 }

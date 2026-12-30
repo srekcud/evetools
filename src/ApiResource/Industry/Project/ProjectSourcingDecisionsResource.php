@@ -33,21 +33,24 @@ use App\State\Provider\Industry\Project\ProjectSourcingDecisionsProvider;
 )]
 class ProjectSourcingDecisionsResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
     /**
      * @var list<array<string, mixed>>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectPlanSchema::SOURCING_DECISION_ROW])]
     public array $rows = [];
 
     /**
      * @var array<string, mixed>
      */
+    #[ApiProperty(required: true, schema: ProjectPlanSchema::SOURCING_DECISION_TOTALS)]
     public array $totals = [];
 
     /**
      * @var list<int>
      */
+    #[ApiProperty(required: true)]
     public array $boughtTypeIds = [];
 }
