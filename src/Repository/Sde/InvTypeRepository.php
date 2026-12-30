@@ -100,7 +100,7 @@ class InvTypeRepository extends ServiceEntityRepository
      * For each requested name, a type with exactly that name wins over a type whose name
      * differs only by case. Unpublished types are returned: filtering them is up to the caller.
      *
-     * @param list<string> $names
+     * @param array<string> $names
      * @return array<string, InvType> keyed by the requested name; unknown names are absent
      */
     public function findByNames(array $names): array
