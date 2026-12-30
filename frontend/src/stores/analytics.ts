@@ -1,8 +1,10 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import type { PostHog } from 'posthog-js'
+import type { CaptureResult, PostHog, Properties } from 'posthog-js'
+import type { RouteLocationNormalizedLoaded, Router } from 'vue-router'
 import { ANALYTICS_CONSENT_STORAGE_KEY, readAnalyticsConsent, writeAnalyticsConsent } from '@/analytics/consent'
 import { posthogOptions } from '@/analytics/options'
+import { routeTemplate, sanitiseEvent } from '@/analytics/urls'
 
 const DEFAULT_POSTHOG_HOST = 'https://eu.i.posthog.com'
 
@@ -17,9 +19,19 @@ export const useAnalyticsStore = defineStore('analytics', () => {
 
   let library: Promise<PostHog> | null = null
   let client: PostHog | null = null
+  let router: Router | null = null
 
   function isCapturing(): boolean {
     return isAvailable && consent.value === 'granted' && userId.value !== null
+  }
+
+  function beforeSend(event: CaptureResult | null): CaptureResult | null {
+    if (event === null || router === null || !isCapturing()) return null
+    return sanitiseEvent(router, event)
+  }
+
+  function attachRouter(appRouter: Router): void {
+    router = appRouter
   }
 
   function loadLibrary(): Promise<PostHog> {
@@ -36,7 +48,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
       const posthog = await loadLibrary()
       if (!isCapturing()) return
       if (client === null) {
-        posthog.init(projectKey, posthogOptions(apiHost))
+        posthog.init(projectKey, posthogOptions(apiHost, beforeSend))
         client = posthog
       }
       action(client)
@@ -51,6 +63,22 @@ export const useAnalyticsStore = defineStore('analytics', () => {
     void withClient(posthog => {
       posthog.opt_in_capturing({ captureEventName: false })
       posthog.identify(id)
+    })
+  }
+
+  function capture(name: string, properties: Properties): void {
+    void withClient(posthog => {
+      posthog.capture(name, properties)
+    })
+  }
+
+  function capturePageview(route: RouteLocationNormalizedLoaded): void {
+    const template = routeTemplate(route)
+    if (template === null) return
+    capture('$pageview', {
+      route_name: route.name,
+      $current_url: `${window.location.origin}${template}`,
+      $pathname: template,
     })
   }
 
@@ -70,6 +98,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
     writeAnalyticsConsent('granted')
     consent.value = 'granted'
     identifyUser()
+    if (router !== null) capturePageview(router.currentRoute.value)
   }
 
   function refuse(): void {
@@ -85,5 +114,5 @@ export const useAnalyticsStore = defineStore('analytics', () => {
     else withdraw()
   })
 
-  return { isAvailable, consent, needsChoice, setUser, accept, refuse }
+  return { isAvailable, consent, needsChoice, setUser, attachRouter, capture, capturePageview, accept, refuse }
 })

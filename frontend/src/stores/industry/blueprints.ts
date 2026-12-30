@@ -1,3 +1,4 @@
+import { trackEvent } from '@/analytics/trackEvent'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiRequest } from '@/services/api'
@@ -48,6 +49,7 @@ export const useBlueprintsStore = defineStore('industry-blueprints', () => {
     requestingRefresh.value = true
     refreshError.value = null
     try {
+      trackEvent('manual_sync_requested', { sync_type: 'blueprints' })
       await apiRequest('/industry/blueprints/refresh', { method: 'POST' })
     } catch (e) {
       refreshError.value = e instanceof Error ? e.message : 'Failed to queue the blueprints refresh'

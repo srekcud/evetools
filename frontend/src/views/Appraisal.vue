@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { trackEvent } from '@/analytics/trackEvent'
 import { ref, computed, onMounted, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ApiError, apiFailureMessage, apiRequest } from '@/services/api'
@@ -300,6 +301,7 @@ async function analyze(): Promise<void> {
     }
 
     appraisalResult.value = appraisalAttempt.value
+    trackEvent('appraisal_run', {})
 
     if (shoppingAttempt.status === 'fulfilled') {
       shoppingResult.value = shoppingAttempt.value
@@ -334,6 +336,7 @@ async function syncStructureMarket(): Promise<void> {
 
   isSyncing.value = true
   try {
+    trackEvent('manual_sync_requested', { sync_type: 'market-structure' })
     await apiRequest('/shopping-list/sync-structure-market', {
       method: 'POST',
       body: JSON.stringify({ structureId }),

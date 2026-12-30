@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { trackEvent } from '@/analytics/trackEvent'
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -99,6 +100,7 @@ onMounted(async () => {
       if (data.token) {
         authStore.setToken(data.token)
         await authStore.fetchUser()
+        trackEvent('sign_in_completed', {})
         router.push(takeRedirectTarget() ?? DEFAULT_LANDING_PATH)
         return
       } else {

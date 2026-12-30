@@ -1,8 +1,9 @@
-import type { PostHogConfig } from 'posthog-js'
+import type { BeforeSendFn, PostHogConfig } from 'posthog-js'
 
-export function posthogOptions(apiHost: string): Partial<PostHogConfig> {
+export function posthogOptions(apiHost: string, beforeSend: BeforeSendFn): Partial<PostHogConfig> {
   return {
     api_host: apiHost,
+    before_send: beforeSend,
     person_profiles: 'identified_only',
     persistence: 'localStorage',
     autocapture: false,

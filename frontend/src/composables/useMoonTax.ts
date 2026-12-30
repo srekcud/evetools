@@ -1,3 +1,4 @@
+import { trackEvent } from '@/analytics/trackEvent'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ApiError, apiRequest } from '@/services/api'
@@ -325,6 +326,7 @@ export function useMoonTaxCorporation(corporationId: number) {
     isSyncing.value = true
     syncError.value = null
     try {
+      trackEvent('manual_sync_requested', { sync_type: 'moon-tax' })
       await apiRequest(`${corporationEndpoint}/sync`, { method: 'POST', body: JSON.stringify({}) })
     } catch (error) {
       isSyncing.value = false

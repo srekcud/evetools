@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { trackEvent } from '@/analytics/trackEvent'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FormField from '@/components/common/FormField.vue'
@@ -50,6 +51,7 @@ async function syncStructureMarket() {
   isSyncingStructure.value = true
   hasSyncFailed.value = false
   try {
+    trackEvent('manual_sync_requested', { sync_type: 'market-structure' })
     await apiRequest('/shopping-list/sync-structure-market', {
       method: 'POST',
       body: JSON.stringify({ structureId: props.structure.id }),
