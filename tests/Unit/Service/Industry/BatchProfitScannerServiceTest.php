@@ -807,6 +807,38 @@ class BatchProfitScannerServiceTest extends TestCase
     }
 
     #[Group('issue-2056')]
+    public function testScanPreloadsTheInventedProductsAsAListWhateverTheirPositionAmongTheScannedProducts(): void
+    {
+        $this->productRepository->method('findAllManufacturableProducts')->willReturn([
+            ['blueprintTypeId' => 586, 'productTypeId' => 587, 'outputPerRun' => 1, 'activityId' => 1],
+            ['blueprintTypeId' => 11400, 'productTypeId' => 11393, 'outputPerRun' => 1, 'activityId' => 1],
+        ]);
+        $this->inventedProducts = $this->createMock(InventedProducts::class);
+        $this->inventedProducts->method('among')->willReturn([11393 => true]);
+        $this->inventionCostPerRun = $this->createMock(InventionCostPerRun::class);
+        $this->inventionCostPerRun->method('of')->willReturn(['cost' => 187068.0, 'unknownReason' => null]);
+        $this->service = $this->scannerOnTheCurrentDoubles();
+        $this->connection->method('fetchAllAssociative')->willReturnCallback(
+            fn (string $sql): array => str_contains($sql, 'group_id')
+                ? [
+                    ['type_id' => 587, 'group_id' => 25, 'group_name' => 'Frigate', 'category_id' => 6, 'volume' => 28100.0],
+                    ['type_id' => 11393, 'group_id' => 324, 'group_name' => 'Assault Frigate', 'category_id' => 6, 'volume' => 28600.0],
+                ]
+                : [['type_id' => 34, 'volume' => 0.01]]
+        );
+        $this->materialRepository->method('findMaterialsForBlueprints')->willReturn([
+            586 => [['materialTypeId' => 34, 'quantity' => 100]],
+            11400 => [['materialTypeId' => 34, 'quantity' => 200]],
+        ]);
+        $this->givenJitaSellPrices([34 => 5.0, 587 => 5000000.0, 11393 => 400000.0]);
+        $this->jitaMarketService->method('getCachedDailyVolumes')->willReturn([587 => 10.0, 11393 => 5.0]);
+        $this->givenZeroEstimatedItemValue();
+        $this->inventionCostPerRun->expects($this->once())->method('preload')->with([11393]);
+
+        $this->service->scan('all', null, null, 'jita', null, self::SOLAR_SYSTEM_ID, new SalesFees(0.0, 0.0), $this->courierHubWithRate(0.0), null, self::SOLAR_SYSTEM_ID);
+    }
+
+    #[Group('issue-2056')]
     public function testScanLoadsNoInventionRecipeWhenNoScannedProductIsInvented(): void
     {
         $this->productRepository->method('findAllManufacturableProducts')->willReturn([

@@ -106,6 +106,59 @@ final class SdeInventionCatalogPreloadTest extends TestCase
         $this->catalog()->preload(range(990_100_000, 990_100_299));
     }
 
+    public function testEachBulkReadReceivesTheDistinctIdsOfTheWholeBatchAsAList(): void
+    {
+        $sameBlueprintProduct = 990_000_300;
+        $this->products->expects(self::once())->method('findBlueprintTypeIdsByProduct')->with([self::HOBGOBLIN_II, $sameBlueprintProduct, self::RELIC_PRODUCT], self::ACTIVITY_MANUFACTURING)->willReturn([
+            self::HOBGOBLIN_II => self::HOBGOBLIN_II_BLUEPRINT,
+            $sameBlueprintProduct => self::HOBGOBLIN_II_BLUEPRINT,
+            self::RELIC_PRODUCT => self::RELIC_PRODUCT_BLUEPRINT,
+        ]);
+        $this->products->expects(self::once())->method('findInventionSourcesOfMany')->with([self::HOBGOBLIN_II_BLUEPRINT, self::RELIC_PRODUCT_BLUEPRINT])->willReturn([
+            self::HOBGOBLIN_II_BLUEPRINT => [$this->inventionSource(self::HOBGOBLIN_I_BLUEPRINT, self::HOBGOBLIN_II_BLUEPRINT, 10, 0.34)],
+            self::RELIC_PRODUCT_BLUEPRINT => [
+                $this->inventionSource(self::HOBGOBLIN_I_BLUEPRINT, self::RELIC_PRODUCT_BLUEPRINT, 30, 0.3),
+                $this->inventionSource(self::RELIC, self::RELIC_PRODUCT_BLUEPRINT, 20, 0.26),
+            ],
+        ]);
+        $this->products->expects(self::once())->method('findManufacturingProductsOfBlueprints')->with([self::HOBGOBLIN_I_BLUEPRINT, self::RELIC])->willReturn([
+            self::HOBGOBLIN_I_BLUEPRINT => (new IndustryActivityProduct())
+                ->setTypeId(self::HOBGOBLIN_I_BLUEPRINT)
+                ->setActivityId(self::ACTIVITY_MANUFACTURING)
+                ->setProductTypeId(self::HOBGOBLIN_I)
+                ->setQuantity(1),
+        ]);
+        $this->materials->expects(self::once())->method('findMaterialsForBlueprints')->with([self::HOBGOBLIN_I_BLUEPRINT, self::RELIC], [self::ACTIVITY_INVENTION])->willReturn([]);
+        $catalog = $this->catalog();
+
+        $catalog->preload([self::HOBGOBLIN_II, $sameBlueprintProduct, self::RELIC_PRODUCT, self::HOBGOBLIN_II]);
+
+        $relics = $catalog->relicsOf(self::RELIC_PRODUCT);
+        self::assertSame([0], array_keys($relics));
+        self::assertSame(self::RELIC, $relics[0]->t1BlueprintTypeId);
+        self::assertSame(self::HOBGOBLIN_I_BLUEPRINT, $catalog->inventionOf(self::RELIC_PRODUCT)?->t1BlueprintTypeId);
+        self::assertSame(self::HOBGOBLIN_I_BLUEPRINT, $catalog->inventionOf($sameBlueprintProduct)?->t1BlueprintTypeId);
+    }
+
+    public function testASecondPreloadAsksOnlyForTheProductsNotYetPreloadedAsAList(): void
+    {
+        $asked = [];
+        $this->products->expects(self::exactly(2))->method('findBlueprintTypeIdsByProduct')->willReturnCallback(function (array $productTypeIds) use (&$asked): array {
+            $asked[] = $productTypeIds;
+
+            return [];
+        });
+        $this->products->expects(self::exactly(2))->method('findInventionSourcesOfMany')->willReturn([]);
+        $this->products->expects(self::exactly(2))->method('findManufacturingProductsOfBlueprints')->willReturn([]);
+        $this->materials->expects(self::exactly(2))->method('findMaterialsForBlueprints')->willReturn([]);
+        $catalog = $this->catalog();
+
+        $catalog->preload([self::HOBGOBLIN_II, self::RELIC_PRODUCT]);
+        $catalog->preload([self::HOBGOBLIN_II, self::NOT_INVENTED_PRODUCT, self::RELIC_PRODUCT, self::NOT_INVENTED_PRODUCT + 1]);
+
+        self::assertSame([[self::HOBGOBLIN_II, self::RELIC_PRODUCT], [self::NOT_INVENTED_PRODUCT, self::NOT_INVENTED_PRODUCT + 1]], $asked);
+    }
+
     public function testProductsAlreadyPreloadedAreNotReadAgainUntilTheCatalogIsReset(): void
     {
         $this->givenTheSde(timesRead: 2);

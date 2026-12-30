@@ -46,10 +46,10 @@ final class SdeInventionCatalog implements InventionCatalog, ResetInterface
         $sourceBlueprintTypeIds = [];
         foreach ($sourcesByT2Blueprint as $sources) {
             foreach ($sources as $source) {
-                $sourceBlueprintTypeIds[$source->getTypeId()] = true;
+                $sourceBlueprintTypeIds[] = $source->getTypeId();
             }
         }
-        $sourceBlueprintTypeIds = array_keys($sourceBlueprintTypeIds);
+        $sourceBlueprintTypeIds = array_values(array_unique($sourceBlueprintTypeIds));
         $t1Manufacturing = $this->activityProductRepository->findManufacturingProductsOfBlueprints($sourceBlueprintTypeIds);
         $datacoresBySource = $this->activityMaterialRepository->findMaterialsForBlueprints($sourceBlueprintTypeIds, [self::ACTIVITY_INVENTION]);
 
