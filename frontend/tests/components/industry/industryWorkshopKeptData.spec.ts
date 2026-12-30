@@ -73,6 +73,7 @@ let current: VueWrapper | null = null
 
 async function openPage(): Promise<VueWrapper> {
   current?.unmount()
+  await serve(() => ({ status: 500 }))
   forgetKeptMemory()
   forgetPendingReads()
   backend.hold()
@@ -84,6 +85,7 @@ async function openPage(): Promise<VueWrapper> {
 
 async function serve(routes: GatedRoutes): Promise<void> {
   backend.serve(routes)
+  await flushPromises()
   await flushPromises()
 }
 
@@ -119,7 +121,8 @@ beforeEach(() => {
   backend = gatedBackend()
 })
 
-afterEach(() => {
+afterEach(async () => {
+  await serve(() => ({ status: 500 }))
   vi.unstubAllGlobals()
 })
 

@@ -25,8 +25,8 @@ afterEach(() => {
 
 describe('identical reads in flight', () => {
   it('sends one request and gives each caller its own copy of the answer', async () => {
-    const first = apiRequest<{ slots: number[] }>('/industry/slots')
-    const second = apiRequest<{ slots: number[] }>('/industry/slots')
+    const first = apiRequest<{ slots: number[] }>('/industry/actions')
+    const second = apiRequest<{ slots: number[] }>('/industry/actions')
     answerWith(0, { slots: [1] })
 
     const [mine, theirs] = await Promise.all([first, second])
@@ -37,8 +37,8 @@ describe('identical reads in flight', () => {
   })
 
   it('fails every caller sharing a failed request', async () => {
-    const first = apiRequest('/industry/slots')
-    const second = apiRequest('/industry/slots')
+    const first = apiRequest('/industry/actions')
+    const second = apiRequest('/industry/actions')
     answers[0]!.resolve(new Response('{"error":"nope"}', { status: 500 }))
 
     await expect(first).rejects.toThrow('nope')
@@ -46,11 +46,11 @@ describe('identical reads in flight', () => {
   })
 
   it('asks again once the request has resolved', async () => {
-    const first = apiRequest('/industry/slots')
+    const first = apiRequest('/industry/actions')
     answerWith(0, {})
     await first
 
-    void apiRequest('/industry/slots')
+    void apiRequest('/industry/actions')
 
     expect(answers).toHaveLength(2)
   })

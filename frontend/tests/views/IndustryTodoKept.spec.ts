@@ -76,7 +76,8 @@ beforeEach(() => {
   backend = gatedBackend()
 })
 
-afterEach(() => {
+afterEach(async () => {
+  await serve(() => ({ body: [] }))
   vi.unstubAllGlobals()
 })
 
