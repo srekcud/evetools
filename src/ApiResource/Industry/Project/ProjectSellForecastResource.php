@@ -33,12 +33,13 @@ use App\State\Provider\Industry\Project\ProjectSellForecastProvider;
 )]
 class ProjectSellForecastResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $projectId;
 
     /**
      * @var array{id: int, name: string}|null
      */
+    #[ApiProperty(required: true, schema: ProjectLedgerSchema::FORECAST_STRUCTURE)]
     public ?array $sellStructure = null;
 
     /**
@@ -50,10 +51,12 @@ class ProjectSellForecastResource
      *     jita: array{name: string, unitPrice: float|null, coveragePercent: float|null, feeRate: float|null, netUnitPrice: float|null, netRevenue: float|null, daysToSell: float|null},
      * }>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectLedgerSchema::FORECAST_PRODUCT])]
     public array $products = [];
 
     /**
      * @var array{structureNetRevenue: float|null, jitaNetRevenue: float|null, structureUnknownProductCount: int, jitaUnknownProductCount: int, remainingCost: float|null, remainingCostUnknownLineCount: int, structureProfit: float|null, jitaProfit: float|null}
      */
+    #[ApiProperty(required: true, schema: ProjectLedgerSchema::FORECAST_TOTALS)]
     public array $totals;
 }

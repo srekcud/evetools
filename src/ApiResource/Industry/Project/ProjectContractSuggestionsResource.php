@@ -33,16 +33,18 @@ use App\State\Provider\Industry\Project\ProjectContractSuggestionsProvider;
 )]
 class ProjectContractSuggestionsResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $projectId;
 
     /**
      * @var list<array{contractId: int, typeId: int, typeName: string, quantity: int, price: float, unitPrice: float, completedAt: string, sellerCharacterId: int, sellerCharacterName: string, contractFees: float|null}>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectLedgerSchema::CONTRACT_CANDIDATE])]
     public array $candidates = [];
 
     /**
      * @var list<array{characterId: int, reason: string}>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectLedgerSchema::UNREADABLE_CHARACTER])]
     public array $unreadableCharacters = [];
 }

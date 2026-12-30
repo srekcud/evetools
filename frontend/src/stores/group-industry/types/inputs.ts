@@ -1,6 +1,6 @@
 import type { ContributionValueSource } from './contribution'
 import type { ContributionType, GroupProject } from './project'
-import type { GroupSale, GroupSaleSuggestion, SaleChannel } from './sales'
+import type { GroupSale, SaleChannel } from './sales'
 
 export type UpdateGroupProjectInput = Partial<GroupProject> & {
   blacklistCategoryKeys?: string[]
@@ -78,12 +78,6 @@ export type WalletRefreshResult = {
 export type PurchaseSuggestions = {
   suggestions: PurchaseSuggestion[]
   totalCount: number
-  walletReadings: WalletReading[]
-}
-
-export type GroupSaleSuggestionList = {
-  id: string
-  suggestions: GroupSaleSuggestion[]
   walletReadings: WalletReading[]
 }
 

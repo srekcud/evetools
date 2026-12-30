@@ -46,6 +46,18 @@ const DISTRIBUTION: Distribution = {
   unsoldProducts: [],
   projectedMarginPercent: null,
   members: [],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: 2_000_000,
+  unmatchedSales: [],
+  breakEvenPerUnit: null,
+  breakEvenUnknownReason: null,
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 const FORECAST: SellForecast = {

@@ -43,6 +43,18 @@ function undistributableSale(members: MemberDistribution[]): Distribution {
     unsoldProducts: [],
     projectedMarginPercent: null,
     members,
+    marketRevenue: 0,
+    contractRevenue: 0,
+    contractFees: null,
+    committedCost: 0,
+    unmatchedSales: [],
+    breakEvenPerUnit: null,
+    breakEvenUnknownReason: null,
+    costPerUnit: null,
+    costPerUnitUnknownReason: null,
+    surplusStored: false,
+    storedSurplusValue: null,
+    unclaimedStockLines: [],
   }
 }
 
@@ -69,6 +81,18 @@ const SALE_WITH_A_FREE_LINE_RENTAL_NEXT_TO_A_PRICED_MATERIAL: Distribution = {
       payoutTotal: 2_000_000,
     }),
   ],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: 1_000_000,
+  unmatchedSales: [],
+  breakEvenPerUnit: null,
+  breakEvenUnknownReason: null,
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 function mountDistribution(distribution: Distribution, locale: 'en' | 'fr'): VueWrapper {

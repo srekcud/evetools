@@ -17,6 +17,18 @@ function distributionOf(overrides: Partial<Distribution> = {}): Distribution {
     unsoldProducts: [],
     projectedMarginPercent: null,
     members: [],
+    marketRevenue: 0,
+    contractRevenue: 0,
+    contractFees: null,
+    committedCost: 100_000_000,
+    unmatchedSales: [],
+    breakEvenPerUnit: null,
+    breakEvenUnknownReason: null,
+    costPerUnit: null,
+    costPerUnitUnknownReason: null,
+    surplusStored: false,
+    storedSurplusValue: null,
+    unclaimedStockLines: [],
     ...overrides,
   }
 }

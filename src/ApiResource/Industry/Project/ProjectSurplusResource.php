@@ -51,19 +51,24 @@ use App\State\Provider\Industry\Project\ProjectSurplusProvider;
 )]
 class ProjectSurplusResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public ?float $totalValue = null;
 
+    #[ApiProperty(required: true)]
     public bool $stored = false;
 
+    #[ApiProperty(required: true)]
     public ?string $storedAt = null;
 
+    #[ApiProperty(required: true)]
     public ?string $storedBy = null;
 
     /**
      * @var list<array{lineId: string, typeId: int, typeName: string, requiredQuantity: int, contributedQuantity: int, surplusQuantity: int, unitPrice: float|null, surplusValue: float|null, source: string}>
      */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectLedgerSchema::SURPLUS_LINE])]
     public array $lines = [];
 }

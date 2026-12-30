@@ -33,6 +33,18 @@ const NO_SALE_YET: Distribution = {
   unsoldProducts: [],
   projectedMarginPercent: null,
   members: [{ ...MEMBER_ARIA, profitPart: null, payoutTotal: null }],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: 1_000_000,
+  unmatchedSales: [],
+  breakEvenPerUnit: null,
+  breakEvenUnknownReason: null,
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 const THIRTY_OF_FIFTY_HAMMERHEAD_SOLD: Distribution = {
@@ -47,6 +59,18 @@ const THIRTY_OF_FIFTY_HAMMERHEAD_SOLD: Distribution = {
   unsoldProducts: [{ typeId: 2185, typeName: 'Hammerhead II', unsoldQuantity: 20, lastUnitPrice: 40_000 }],
   projectedMarginPercent: 90,
   members: [{ ...MEMBER_ARIA, profitPart: 140_000, payoutTotal: 1_140_000 }],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: 1_000_000,
+  unmatchedSales: [],
+  breakEvenPerUnit: null,
+  breakEvenUnknownReason: null,
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 const EVERYTHING_SOLD: Distribution = {

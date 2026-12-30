@@ -31,6 +31,18 @@ const SALE_WITH_AN_UNKNOWN_CONTRIBUTION: Distribution = {
     profitPart: null,
     payoutTotal: null,
   }],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: null,
+  unmatchedSales: [],
+  breakEvenPerUnit: null,
+  breakEvenUnknownReason: null,
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 function mountFinancialSummary(distribution: Distribution): VueWrapper {

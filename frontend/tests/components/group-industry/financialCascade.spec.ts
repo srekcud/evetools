@@ -40,6 +40,18 @@ const PROFITABLE_SALE: Distribution = {
     member({ materialCosts: 700_000, jobInstallCosts: 100_000, lineRentalCosts: 20_000 }),
     member({ memberId: 'member-aria', materialCosts: 200_000, jobInstallCosts: 100_000, lineRentalCosts: 52_498.42 }),
   ],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: 1_172_498.42,
+  unmatchedSales: [],
+  breakEvenPerUnit: null,
+  breakEvenUnknownReason: null,
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 const LOSING_SALE: Distribution = {
@@ -54,6 +66,18 @@ const LOSING_SALE: Distribution = {
   unsoldProducts: [],
   projectedMarginPercent: null,
   members: [member({ materialCosts: 1_000_000, jobInstallCosts: 200_000, bpcCosts: 100_000 })],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: 1_300_000,
+  unmatchedSales: [],
+  breakEvenPerUnit: null,
+  breakEvenUnknownReason: null,
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 const UNKNOWN_FEES_SALE: Distribution = {

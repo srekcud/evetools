@@ -41,6 +41,9 @@ function sale(id: string, quantity: number, unitPrice: number, soldAt: string, s
     sellerCharacterName: seller === null ? null : seller[1],
     linkedToWalletTransaction: false,
     createdAt: soldAt,
+    contractId: null,
+    contractFees: null,
+    heldByViewer: false,
   }
 }
 

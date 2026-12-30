@@ -34,12 +34,14 @@ use App\State\Provider\Industry\Project\ProjectSaleSuggestionProvider;
 )]
 class ProjectSaleSuggestionListResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
     /** @var ProjectSaleSuggestionResource[] */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectLedgerSchema::SALE_SUGGESTION])]
     public array $suggestions = [];
 
     /** @var WalletReadingResource[] */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectLedgerSchema::WALLET_READING])]
     public array $walletReadings = [];
 }

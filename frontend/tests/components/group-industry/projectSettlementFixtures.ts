@@ -35,6 +35,7 @@ export function projectSettlement(overrides: Partial<ProjectSettlement> = {}): P
     transfersUnavailableReason: null,
     roundingGap: 0,
     checks: closingChecks({ transfersTotal: 1, transfersReceived: 0 }),
+    projectId: '',
     ...overrides,
   }
 }

@@ -59,6 +59,18 @@ function mountDistribution(locale: 'en' | 'fr'): VueWrapper {
     unsoldProducts: [],
     projectedMarginPercent: null,
     members: [DELETED_MEMBER, ACTIVE_MEMBER],
+    marketRevenue: 0,
+    contractRevenue: 0,
+    contractFees: null,
+    committedCost: 4_000_000,
+    unmatchedSales: [],
+    breakEvenPerUnit: null,
+    breakEvenUnknownReason: null,
+    costPerUnit: null,
+    costPerUnitUnknownReason: null,
+    surplusStored: false,
+    storedSurplusValue: null,
+    unclaimedStockLines: [],
   }
   const i18n = createI18n({ legacy: false, locale, messages: { en, fr } })
   return mount(DistributionTable, { global: { plugins: [i18n] } })

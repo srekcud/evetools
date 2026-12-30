@@ -57,6 +57,13 @@ const SABRE_BATCH_WITHOUT_SELLER_FEES: GroupProject = {
   minimumOutsideSaving: 5,
   sellStructureId: null,
   sellStructureName: null,
+  planStatus: 'ready',
+  planError: null,
+  personalUse: false,
+  solo: false,
+  workStations: {},
+  producerCharacterIds: null,
+  pendingContributionCount: null,
 }
 
 async function openEditModal(): Promise<VueWrapper> {

@@ -57,6 +57,9 @@ const MANUAL_SALE_V: GroupSale = {
   sellerCharacterName: null,
   linkedToWalletTransaction: false,
   createdAt: '2026-10-24T22:01:00+00:00',
+  contractId: null,
+  contractFees: null,
+  heldByViewer: false,
 }
 
 const SALE_OF_T7: GroupSale = {
@@ -74,6 +77,9 @@ const SALE_OF_T7: GroupSale = {
   sellerCharacterName: 'O-Alt',
   linkedToWalletTransaction: true,
   createdAt: '2026-10-29T08:00:00+00:00',
+  contractId: null,
+  contractFees: null,
+  heldByViewer: false,
 }
 
 const WALLET_READINGS: WalletReading[] = [

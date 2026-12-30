@@ -25,6 +25,9 @@ const ISHTAR_SALE: GroupSale = {
   sellerCharacterName: null,
   linkedToWalletTransaction: false,
   createdAt: '2026-10-20T18:31:00+00:00',
+  contractId: null,
+  contractFees: null,
+  heldByViewer: false,
 }
 
 const SABRE_SALE: GroupSale = {
@@ -42,6 +45,9 @@ const SABRE_SALE: GroupSale = {
   sellerCharacterName: null,
   linkedToWalletTransaction: false,
   createdAt: '2026-10-21T16:50:00+00:00',
+  contractId: null,
+  contractFees: null,
+  heldByViewer: false,
 }
 
 const HOUND_SALE: GroupSale = {
@@ -59,6 +65,9 @@ const HOUND_SALE: GroupSale = {
   sellerCharacterName: null,
   linkedToWalletTransaction: false,
   createdAt: '2026-10-22T09:31:00+00:00',
+  contractId: null,
+  contractFees: null,
+  heldByViewer: false,
 }
 
 const CORRECTED_SABRE_SALE: GroupSale = { ...SABRE_SALE, unitPrice: 950_000, totalPrice: 1_900_000 }

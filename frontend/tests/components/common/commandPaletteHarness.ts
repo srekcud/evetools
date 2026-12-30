@@ -76,6 +76,13 @@ export function groupIndustryProject(id: string, name: string | null, status: Gr
     createdAt: '2026-10-21T10:00:00Z',
     myRole: 'owner',
     myStatus: 'accepted',
+    planStatus: 'ready',
+    planError: null,
+    personalUse: false,
+    solo: false,
+    workStations: {},
+    producerCharacterIds: null,
+    pendingContributionCount: null,
   }
 }
 

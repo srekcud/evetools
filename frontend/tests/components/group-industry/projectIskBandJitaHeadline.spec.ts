@@ -23,6 +23,18 @@ const DISTRIBUTION: Distribution = {
   unsoldProducts: [],
   projectedMarginPercent: null,
   members: [],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: COMMITTED_COST,
+  unmatchedSales: [],
+  breakEvenPerUnit: null,
+  breakEvenUnknownReason: null,
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 function marketOf(daysToSell: number | null): SellForecastMarket {

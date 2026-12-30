@@ -46,41 +46,56 @@ use App\State\Provider\Industry\Project\ProjectTemplateItemProvider;
     ],
     security: "is_granted('ROLE_USER')",
     paginationEnabled: false,
+    normalizationContext: ['skip_null_values' => false],
 )]
 class IndustryProjectTemplateResource
 {
-    #[ApiProperty(identifier: true)]
+    #[ApiProperty(required: true, identifier: true)]
     public string $id;
 
+    #[ApiProperty(required: true)]
     public string $name = '';
 
     /** @var list<array{typeId: int, typeName: string, meLevel: int, teLevel: int, runs: int}> */
+    #[ApiProperty(required: true, schema: ProjectLedgerSchema::ITEMS)]
     public array $items = [];
 
     /** @var list<int> */
+    #[ApiProperty(required: true, schema: ProjectLedgerSchema::INTEGERS)]
     public array $blacklistGroupIds = [];
 
     /** @var list<int> */
+    #[ApiProperty(required: true, schema: ProjectLedgerSchema::INTEGERS)]
     public array $blacklistTypeIds = [];
 
+    #[ApiProperty(required: true)]
     public bool $acceptsOutsideFavoriteSystem = false;
 
+    #[ApiProperty(required: true)]
     public bool $excludesInvention = false;
 
+    #[ApiProperty(required: true)]
     public float $minimumOutsideSaving = 0.0;
 
+    #[ApiProperty(required: true)]
     public ?int $sellStructureId = null;
 
+    #[ApiProperty(required: true)]
     public ?string $sellStructureName = null;
 
+    #[ApiProperty(required: true)]
     public bool $sharedWithCorporation = false;
 
+    #[ApiProperty(required: true)]
     public ?string $ownerName = null;
 
+    #[ApiProperty(required: true)]
     public bool $isOwn = false;
 
+    #[ApiProperty(required: true)]
     public int $usageCount = 0;
 
+    #[ApiProperty(required: true)]
     public string $createdAt;
 
     public static function fromTemplate(IndustryProjectTemplate $template, User $viewer, int $usageCount): self

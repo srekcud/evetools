@@ -61,6 +61,13 @@ const SABRE_PROJECT = {
   minimumOutsideSaving: 5,
   sellStructureId: null,
   sellStructureName: null,
+  planStatus: 'ready',
+  planError: null,
+  personalUse: false,
+  solo: false,
+  workStations: {},
+  producerCharacterIds: null,
+  pendingContributionCount: null,
 } as GroupProject
 
 const tritanium: BomItem = bomLine({ id: 'bom-tritanium', typeId: TRITANIUM_TYPE_ID, typeName: 'Tritanium', freeQuantity: 1_000 })

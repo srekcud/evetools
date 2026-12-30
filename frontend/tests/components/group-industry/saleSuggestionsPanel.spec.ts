@@ -66,6 +66,9 @@ const SALE_OF_T7: GroupSale = {
   sellerCharacterName: 'O-Alt',
   linkedToWalletTransaction: true,
   createdAt: '2026-10-29T08:00:00+00:00',
+  contractId: null,
+  contractFees: null,
+  heldByViewer: false,
 }
 
 function manualSale(id: string, soldAt: string): GroupSale {
@@ -84,6 +87,9 @@ function manualSale(id: string, soldAt: string): GroupSale {
     sellerCharacterName: null,
     linkedToWalletTransaction: false,
     createdAt: soldAt,
+    contractId: null,
+    contractFees: null,
+    heldByViewer: false,
   }
 }
 

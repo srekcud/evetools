@@ -43,6 +43,18 @@ const SALE_WITH_AN_UNKNOWN_CONTRIBUTION: Distribution = {
     memberDistribution({ memberId: 'member-valdis', characterName: 'Valdis Orn', totalCostsEngaged: 1_000, jobInstallCosts: 1_000 }),
     memberDistribution({ memberId: 'member-wenzel', characterName: 'Wenzel Roth', totalCostsEngaged: null, jobInstallCosts: null }),
   ],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: null,
+  unmatchedSales: [],
+  breakEvenPerUnit: null,
+  breakEvenUnknownReason: null,
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 function mountDistribution(distribution: Distribution, locale: 'en' | 'fr'): VueWrapper {

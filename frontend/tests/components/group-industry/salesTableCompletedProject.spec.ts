@@ -31,6 +31,8 @@ const SABRE_SALE: GroupSale = {
   linkedToWalletTransaction: false,
   heldByViewer: true,
   createdAt: '2026-10-24T21:05:00+00:00',
+  contractId: null,
+  contractFees: null,
 }
 
 async function mountSales(isCompleted: boolean): Promise<VueWrapper> {

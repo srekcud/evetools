@@ -61,6 +61,9 @@ const SALE_V: GroupSale = {
   sellerCharacterName: null,
   linkedToWalletTransaction: false,
   createdAt: '2026-10-23T19:11:00+00:00',
+  contractId: null,
+  contractFees: null,
+  heldByViewer: false,
 }
 
 function sabreProject(status: GroupProjectStatus, myRole: GroupMemberRole): GroupProject {
@@ -93,6 +96,13 @@ function sabreProject(status: GroupProjectStatus, myRole: GroupMemberRole): Grou
     minimumOutsideSaving: 5,
     sellStructureId: null,
     sellStructureName: null,
+    planStatus: 'ready',
+    planError: null,
+    personalUse: false,
+    solo: false,
+    workStations: {},
+    producerCharacterIds: null,
+    pendingContributionCount: null,
   }
 }
 

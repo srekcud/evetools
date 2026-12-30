@@ -1,34 +1,13 @@
+import type { components } from '@/types/api.generated'
 import type { ContainerCheckUnknownReason, ContainerVerificationStatus } from './project'
 
-export type TransfersUnavailableReason = 'awaiting_sales' | 'unsold_products' | 'unclaimed_stock' | 'unknown_fees' | 'unknown_cost' | 'unknown_seller'
+export type ProjectSettlement = components['schemas']['IndustryProjectSettlement']
 
-export type ProjectTransfer = {
-  fromParticipantId: string
-  fromName: string | null
-  toParticipantId: string
-  toName: string | null
-  amount: number
-  received: boolean
-  journalVerified: boolean
-  receivedAt: string | null
-  canConfirm: boolean
-}
+export type TransfersUnavailableReason = NonNullable<ProjectSettlement['transfersUnavailableReason']>
 
-export type ClosingChecksData = {
-  pendingContributionCount: number
-  unsoldProducts: { typeId: number; typeName: string; quantity: number }[]
-  marginPercent: number | null
-  transfersTotal: number | null
-  transfersReceived: number | null
-}
+export type ProjectTransfer = NonNullable<ProjectSettlement['transfers']>[number]
 
-export type ProjectSettlement = {
-  reference: string
-  transfers: ProjectTransfer[] | null
-  transfersUnavailableReason: TransfersUnavailableReason | null
-  roundingGap: number
-  checks: ClosingChecksData
-}
+export type ClosingChecksData = ProjectSettlement['checks']
 
 // --- Container Verification ---
 

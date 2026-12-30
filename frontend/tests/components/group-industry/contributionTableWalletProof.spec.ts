@@ -36,6 +36,13 @@ function contribution(overrides: Partial<WalletContribution>): WalletContributio
     reviewedAt: null,
     note: null,
     createdAt: '2026-11-19T09:00:00+00:00',
+    walletBackedQuantity: null,
+    estimatedValueSource: null,
+    valueSource: null,
+    awaitingQuantity: 0,
+    switchableToJitaPrice: false,
+    editableByViewer: false,
+    reviewableByViewer: false,
     ...overrides,
   }
 }

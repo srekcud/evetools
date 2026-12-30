@@ -36,6 +36,8 @@ function sale(id: string, seller: [number, string], heldByViewer: boolean): Grou
     linkedToWalletTransaction: false,
     heldByViewer,
     createdAt: '2026-10-24T21:05:00+00:00',
+    contractId: null,
+    contractFees: null,
   }
 }
 

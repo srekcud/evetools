@@ -101,6 +101,12 @@ export function companionProject(overrides: Partial<GroupProject> = {}): GroupPr
     minimumOutsideSaving: 5,
     sellStructureId: null,
     sellStructureName: null,
+    planStatus: 'ready',
+    planError: null,
+    personalUse: false,
+    solo: false,
+    workStations: {},
+    producerCharacterIds: null,
     ...overrides,
   }
 }

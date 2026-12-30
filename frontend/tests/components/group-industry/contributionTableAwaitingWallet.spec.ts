@@ -38,6 +38,10 @@ function contribution(overrides: Partial<GroupContribution>): GroupContribution 
     reviewedAt: null,
     note: null,
     createdAt: '2026-11-16T09:00:00+00:00',
+    walletBackedQuantity: null,
+    estimatedValueSource: null,
+    editableByViewer: false,
+    reviewableByViewer: false,
     ...overrides,
   }
 }

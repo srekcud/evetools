@@ -30,6 +30,9 @@ function sale(id: string, typeId: number, typeName: string, quantity: number, un
     sellerCharacterName: 'O-Main',
     linkedToWalletTransaction: false,
     createdAt: soldAt,
+    contractId: null,
+    contractFees: null,
+    heldByViewer: false,
   }
 }
 

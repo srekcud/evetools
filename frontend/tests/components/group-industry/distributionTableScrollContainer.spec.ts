@@ -49,6 +49,18 @@ function mountDistribution() {
     unsoldProducts: [],
     projectedMarginPercent: null,
     members: [BUILDER_SHARE, MINER_SHARE],
+    marketRevenue: 0,
+    contractRevenue: 0,
+    contractFees: null,
+    committedCost: 4_000_000,
+    unmatchedSales: [],
+    breakEvenPerUnit: null,
+    breakEvenUnknownReason: null,
+    costPerUnit: null,
+    costPerUnitUnknownReason: null,
+    surplusStored: false,
+    storedSurplusValue: null,
+    unclaimedStockLines: [],
   }
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
   return mount(DistributionTable, { global: { plugins: [i18n] } })

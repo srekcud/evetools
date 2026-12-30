@@ -112,6 +112,18 @@ function distributionOf(id: string, totalRevenue: number): Distribution {
     unsoldProducts: [],
     projectedMarginPercent: null,
     members: [],
+    marketRevenue: 0,
+    contractRevenue: 0,
+    contractFees: null,
+    committedCost: null,
+    unmatchedSales: [],
+    breakEvenPerUnit: null,
+    breakEvenUnknownReason: null,
+    costPerUnit: null,
+    costPerUnitUnknownReason: null,
+    surplusStored: false,
+    storedSurplusValue: null,
+    unclaimedStockLines: [],
   }
 }
 
@@ -145,6 +157,13 @@ function projectOf(sellStructureId: number | null): GroupProject {
     minimumOutsideSaving: 5,
     sellStructureId,
     sellStructureName: sellStructureId === null ? null : PERIMETER_STRUCTURE.name,
+    planStatus: 'ready',
+    planError: null,
+    personalUse: false,
+    solo: false,
+    workStations: {},
+    producerCharacterIds: null,
+    pendingContributionCount: null,
   }
 }
 
