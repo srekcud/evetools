@@ -53,7 +53,7 @@ Rien n'est chargé ni envoyé tant que vous n'avez pas accepté.
 ### 7. Conservation des données
 
 - Les données sont conservées tant que votre compte est actif. Un compte sans connexion depuis 6 mois est supprimé automatiquement, sans avertissement préalable, comme si vous l'aviez supprimé vous-même (voir ci-dessous)
-- Données de mesure d'audience chez PostHog : durée de conservation [TO CONFIRM: PostHog retention on the project's plan] ; à la suppression du compte, y compris automatique, EVE Tools demande à PostHog de supprimer votre profil, vos événements et vos enregistrements, ce que PostHog exécute en différé
+- Données de mesure d'audience chez PostHog : conservées le temps nécessaire aux optimisations de l'application ; à la suppression du compte, y compris automatique, EVE Tools demande à PostHog de supprimer votre profil, vos événements et vos enregistrements, ce que PostHog exécute en différé
 - Vous pouvez supprimer votre compte à tout moment depuis la page [Personnages](/characters) (zone de danger). La suppression est immédiate.
 - À la suppression du compte : vos personnages, vos jetons EVE SSO et toutes vos données personnelles détenues par EVE Tools sont effacés, et les copies techniques de vos données ESI conservées en cache sont supprimées
 - Vos contributions approuvées et les ventes que vous avez enregistrées dans les projets de groupe d'autres membres sont conservées, sans aucun lien avec vous, et affichées comme « Pilote supprimé »

@@ -312,6 +312,7 @@ final class InactiveAccountPurgerTest extends IntegrationTestCase
 
         return new AccountDeletionService(
             messageBus: new MessageBus(),
+            logger: new NullLogger(),
             entityManager: $this->em,
             tokenRevoker: new EveSsoTokenRevoker($ssoHttpClient, new NullLogger(), 'evetools-client-id', 'evetools-client-secret'),
             tokenManager: $this->tokenManager(),
