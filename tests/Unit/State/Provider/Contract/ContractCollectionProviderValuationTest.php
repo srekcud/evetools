@@ -8,7 +8,6 @@ use ApiPlatform\Metadata\GetCollection;
 use App\ApiResource\Contract\ContractItemResource;
 use App\ApiResource\Contract\ContractListResource;
 use App\ApiResource\Contract\ContractResource;
-use App\Constant\EveConstants;
 use App\Entity\Character;
 use App\Entity\EveToken;
 use App\Entity\Sde\InvType;
@@ -16,6 +15,7 @@ use App\Entity\User;
 use App\Repository\Sde\InvTypeRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
+use App\Service\Industry\PublicContractVolumeIndex;
 use App\Service\JitaMarketService;
 use App\Service\StructureMarketService;
 use App\State\Provider\Contract\ContractCollectionProvider;
@@ -35,7 +35,6 @@ class ContractCollectionProviderValuationTest extends TestCase
     private const int OTHER_CHARACTER_ID = 90000777;
     private const int DEFAULT_MARKET_STRUCTURE_ID = 1035466617946;
     private const string CHARACTER_CONTRACTS_ENDPOINT = '/characters/90000001/contracts/';
-    private const string PUBLIC_CONTRACTS_ENDPOINT = '/contracts/public/' . EveConstants::THE_FORGE_REGION_ID . '/';
 
     private const int TRITANIUM_TYPE_ID = 34;
     private const int PYERITE_TYPE_ID = 35;
@@ -315,7 +314,7 @@ class ContractCollectionProviderValuationTest extends TestCase
 
     private function publicContract(int $contractId, float $price, float $volume): array
     {
-        return ['contract_id' => $contractId, 'type' => 'item_exchange', 'status' => 'outstanding', 'price' => $price, 'volume' => $volume];
+        return ['price' => $price, 'volume' => $volume];
     }
 
     private function singleContract(): ContractResource
@@ -353,14 +352,17 @@ class ContractCollectionProviderValuationTest extends TestCase
         $security->method('getUser')->willReturn($this->user);
 
         $esiClient = $this->createStub(EsiClient::class);
-        $esiClient->method('getPaginated')->willReturnCallback(
+        $esiClient->method('get')->willThrowException(new \LogicException('Unexpected uncached ESI GET call'));
+        $esiClient->method('getPaginated')->willThrowException(new \LogicException('Unexpected uncached paginated ESI call'));
+        $esiClient->method('getPaginatedWithCache')->willReturnCallback(
             fn (string $endpoint): array => match ($endpoint) {
                 self::CHARACTER_CONTRACTS_ENDPOINT => $this->characterContracts,
-                self::PUBLIC_CONTRACTS_ENDPOINT => $this->publicContracts,
                 default => throw new \LogicException('Unexpected paginated ESI call ' . $endpoint),
             },
         );
-        $esiClient->method('get')->willReturnCallback(function (string $endpoint): array {
+        $publicContractVolumeIndex = $this->createStub(PublicContractVolumeIndex::class);
+        $publicContractVolumeIndex->method('theForgeContracts')->willReturn($this->publicContracts);
+        $esiClient->method('getWithCache')->willReturnCallback(function (string $endpoint): array {
             foreach ($this->itemsByContractId as $contractId => $items) {
                 if ($endpoint === self::CHARACTER_CONTRACTS_ENDPOINT . $contractId . '/items/') {
                     if (in_array($contractId, $this->unreadableContractIds, true)) {
@@ -416,7 +418,9 @@ class ContractCollectionProviderValuationTest extends TestCase
             requestStack: $requestStack,
             logger: new NullLogger(),
             defaultMarketStructureId: self::DEFAULT_MARKET_STRUCTURE_ID,
-            invTypeRepository: $invTypeRepository);
+            invTypeRepository: $invTypeRepository,
+            publicContractVolumeIndex: $publicContractVolumeIndex,
+        );
 
         return $provider->provide(new GetCollection());
     }

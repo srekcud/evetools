@@ -137,7 +137,8 @@ final class SkillQueueProviderTest extends TestCase
         $security->method('getUser')->willReturn($user);
 
         $esiClient = $this->createStub(EsiClient::class);
-        $esiClient->method('get')->willThrowException(new \RuntimeException('ESI unavailable'));
+        $esiClient->method('get')->willThrowException(new \LogicException('Unexpected uncached ESI GET call'));
+        $esiClient->method('getWithCache')->willThrowException(new \RuntimeException('ESI unavailable'));
 
         $provider = new SkillQueueProvider(
             new AuthenticatedUser($security),
@@ -175,7 +176,8 @@ final class SkillQueueProviderTest extends TestCase
         $security->method('getUser')->willReturn($user);
 
         $esiClient = $this->createStub(EsiClient::class);
-        $esiClient->method('get')->willReturnCallback(static fn (string $endpoint): array => $esiGet($endpoint));
+        $esiClient->method('get')->willThrowException(new \LogicException('Unexpected uncached ESI GET call'));
+        $esiClient->method('getWithCache')->willReturnCallback(static fn (string $endpoint): array => $esiGet($endpoint));
 
         $tokenManager = $this->createStub(TokenManager::class);
         $tokenManager->method('getValidAccessToken')->willReturnCallback(
@@ -207,7 +209,8 @@ final class SkillQueueProviderTest extends TestCase
         $security->method('getUser')->willReturn($user);
 
         $esiClient = $this->createStub(EsiClient::class);
-        $esiClient->method('get')->willReturnCallback(
+        $esiClient->method('get')->willThrowException(new \LogicException('Unexpected uncached ESI GET call'));
+        $esiClient->method('getWithCache')->willReturnCallback(
             static fn (string $endpoint): array => $endpoint === '/characters/'.self::EVE_CHARACTER_ID.'/skillqueue/'
                 ? $esiSkillQueue
                 : throw new \LogicException('Unexpected ESI GET '.$endpoint),

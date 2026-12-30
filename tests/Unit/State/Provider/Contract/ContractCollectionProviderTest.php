@@ -6,7 +6,6 @@ namespace App\Tests\Unit\State\Provider\Contract;
 
 use ApiPlatform\Metadata\GetCollection;
 use App\ApiResource\Contract\ContractResource;
-use App\Constant\EveConstants;
 use App\Entity\Character;
 use App\Entity\EveToken;
 use App\Entity\Sde\InvType;
@@ -14,6 +13,7 @@ use App\Entity\User;
 use App\Repository\Sde\InvTypeRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\ESI\EsiClient;
+use App\Service\Industry\PublicContractVolumeIndex;
 use App\Service\JitaMarketService;
 use App\Service\StructureMarketService;
 use App\State\Provider\Contract\ContractCollectionProvider;
@@ -35,7 +35,6 @@ class ContractCollectionProviderTest extends TestCase
     private const PYERITE_TYPE_ID = 35;
     private const TYPE_ID_ABSENT_FROM_SDE = 999_999_999;
     private const DEFAULT_MARKET_STRUCTURE_ID = 1035466617946;
-    private const PUBLIC_CONTRACTS_ENDPOINT = '/contracts/public/' . EveConstants::THE_FORGE_REGION_ID . '/';
     private const CHARACTER_CONTRACTS_ENDPOINT = '/characters/' . self::CHARACTER_ID . '/contracts/';
 
     private Security&Stub $security;
@@ -43,6 +42,7 @@ class ContractCollectionProviderTest extends TestCase
     private JitaMarketService&Stub $jitaMarketService;
     private StructureMarketService&Stub $structureMarketService;
     private InvTypeRepository&Stub $invTypeRepository;
+    private PublicContractVolumeIndex&Stub $publicContractVolumeIndex;
     private RequestStack $requestStack;
     private ContractCollectionProvider $provider;
 
@@ -64,6 +64,9 @@ class ContractCollectionProviderTest extends TestCase
         $this->structureMarketService->method('getLowestSellPrice')->willReturn(null);
         // Type names come from the SDE: any ESI POST (e.g. /universe/names/) is unexpected.
         $this->esiClient->method('post')->willThrowException(new \LogicException('Unexpected ESI POST call'));
+        $this->esiClient->method('get')->willThrowException(new \LogicException('Unexpected uncached ESI GET call'));
+        $this->esiClient->method('getPaginated')->willThrowException(new \LogicException('Unexpected uncached paginated ESI call'));
+        $this->publicContractVolumeIndex = $this->createStub(PublicContractVolumeIndex::class);
 
         $this->invTypeRepository = $this->createStub(InvTypeRepository::class);
         $this->invTypeRepository->method('findByTypeIds')->willReturnCallback($this->findSdeTypesByTypeIds(...));
@@ -80,7 +83,7 @@ class ContractCollectionProviderTest extends TestCase
 
     public function testItemTypeNameIsResolvedFromSde(): void
     {
-        $this->stubEsi(publicContractsFirstPage: [], publicContractsAllPages: []);
+        $this->stubEsi(publicContracts: []);
 
         $contract = $this->provideSingleContract();
 
@@ -96,7 +99,7 @@ class ContractCollectionProviderTest extends TestCase
         $esiClient->expects($this->never())->method('post');
         $this->esiClient = $esiClient;
         $this->provider = $this->createProvider();
-        $this->stubEsi(publicContractsFirstPage: [], publicContractsAllPages: []);
+        $this->stubEsi(publicContracts: []);
 
         $contract = $this->provideSingleContract();
 
@@ -106,8 +109,7 @@ class ContractCollectionProviderTest extends TestCase
     public function testEachIncludedItemGetsItsOwnSdeTypeName(): void
     {
         $this->stubEsi(
-            publicContractsFirstPage: [],
-            publicContractsAllPages: [],
+            publicContracts: [],
             contractItems: [
                 ['type_id' => self::TRITANIUM_TYPE_ID, 'quantity' => 1000, 'is_included' => true],
                 ['type_id' => self::PYERITE_TYPE_ID, 'quantity' => 500, 'is_included' => true],
@@ -128,8 +130,7 @@ class ContractCollectionProviderTest extends TestCase
     public function testItemTypeAbsentFromSdeHasAnUnknownTypeName(): void
     {
         $this->stubEsi(
-            publicContractsFirstPage: [],
-            publicContractsAllPages: [],
+            publicContracts: [],
             contractItems: [
                 ['type_id' => self::TRITANIUM_TYPE_ID, 'quantity' => 1000, 'is_included' => true],
                 ['type_id' => self::TYPE_ID_ABSENT_FROM_SDE, 'quantity' => 3, 'is_included' => true],
@@ -146,12 +147,10 @@ class ContractCollectionProviderTest extends TestCase
         $this->assertSame(1_000_000.0, $contract->jitaValue);
     }
 
-    public function testItemTypeNamesStillResolvedWhenPublicContractsEsiCallFails(): void
+    public function testItemTypeNamesStillResolvedWhenPublicContractsAreNotSynced(): void
     {
         $this->stubEsi(
-            publicContractsFirstPage: [],
-            publicContractsAllPages: [],
-            publicContractsError: new \RuntimeException('ESI 503 on public contracts'),
+            publicContracts: null,
         );
 
         $contract = $this->provideSingleContract();
@@ -164,14 +163,12 @@ class ContractCollectionProviderTest extends TestCase
     // Public contracts comparison (pagination)
     // ===========================================
 
-    public function testSimilarPublicContractOnSecondPageIsUsedInComparison(): void
+    public function testSimilarPublicContractsGiveTheirLowestAndAveragePrice(): void
     {
-        $publicContractsPage1 = [$this->publicContract(5001, 2_000_000.0, 100.0)];
-        $publicContractsPage2 = [$this->publicContract(6001, 1_000_000.0, 100.0)];
-        $this->stubEsi(
-            publicContractsFirstPage: $publicContractsPage1,
-            publicContractsAllPages: [...$publicContractsPage1, ...$publicContractsPage2],
-        );
+        $this->stubEsi(publicContracts: [
+            $this->publicContract(2_000_000.0, 100.0),
+            $this->publicContract(1_000_000.0, 100.0),
+        ]);
 
         $contract = $this->provideSingleContract();
 
@@ -183,13 +180,9 @@ class ContractCollectionProviderTest extends TestCase
         $this->assertFalse($contract->isCompetitive);
     }
 
-    public function testSimilarPublicContractOnFirstPageIsUsedInComparison(): void
+    public function testSimilarPublicContractCheaperThanTheCompetitiveThresholdMakesTheContractCompetitive(): void
     {
-        $publicContractsPage1 = [$this->publicContract(5001, 1_050_000.0, 100.0)];
-        $this->stubEsi(
-            publicContractsFirstPage: $publicContractsPage1,
-            publicContractsAllPages: $publicContractsPage1,
-        );
+        $this->stubEsi(publicContracts: [$this->publicContract(1_050_000.0, 100.0)]);
 
         $contract = $this->provideSingleContract();
 
@@ -201,15 +194,12 @@ class ContractCollectionProviderTest extends TestCase
         $this->assertTrue($contract->isCompetitive);
     }
 
-    public function testPublicContractsNotOutstandingItemExchangeOrOutsideVolumeToleranceAreIgnored(): void
+    public function testPublicContractsOutsideVolumeToleranceAreIgnored(): void
     {
-        $publicContracts = [
-            $this->publicContract(5001, 500_000.0, 100.0, type: 'auction'),
-            $this->publicContract(5002, 500_000.0, 100.0, status: 'finished'),
-            $this->publicContract(5003, 500_000.0, 103.0),
-            $this->publicContract(5004, 1_200_000.0, 101.0),
-        ];
-        $this->stubEsi(publicContractsFirstPage: $publicContracts, publicContractsAllPages: $publicContracts);
+        $this->stubEsi(publicContracts: [
+            $this->publicContract(500_000.0, 103.0),
+            $this->publicContract(1_200_000.0, 101.0),
+        ]);
 
         $contract = $this->provideSingleContract();
 
@@ -220,7 +210,7 @@ class ContractCollectionProviderTest extends TestCase
 
     public function testComparisonFallsBackToJitaWhenNoSimilarPublicContract(): void
     {
-        $this->stubEsi(publicContractsFirstPage: [], publicContractsAllPages: []);
+        $this->stubEsi(publicContracts: []);
 
         $contract = $this->provideSingleContract();
 
@@ -236,12 +226,10 @@ class ContractCollectionProviderTest extends TestCase
     // Public contracts comparison (availability, issue #78)
     // ===========================================
 
-    public function testListFlagsPublicComparisonUnavailableWhenPublicContractsEsiCallFails(): void
+    public function testListFlagsPublicComparisonUnavailableWhenPublicContractsAreNotSynced(): void
     {
         $this->stubEsi(
-            publicContractsFirstPage: [],
-            publicContractsAllPages: [],
-            publicContractsError: new \RuntimeException('ESI 503 on public contracts'),
+            publicContracts: null,
         );
 
         $result = $this->provider->provide(new GetCollection());
@@ -250,12 +238,10 @@ class ContractCollectionProviderTest extends TestCase
         $this->assertSame(1, $result->total);
     }
 
-    public function testContractSimilarComparisonIsUnknownNotZeroWhenPublicContractsEsiCallFails(): void
+    public function testContractSimilarComparisonIsUnknownNotZeroWhenPublicContractsAreNotSynced(): void
     {
         $this->stubEsi(
-            publicContractsFirstPage: [],
-            publicContractsAllPages: [],
-            publicContractsError: new \RuntimeException('ESI 503 on public contracts'),
+            publicContracts: null,
         );
 
         $contract = $this->provideSingleContract();
@@ -271,9 +257,7 @@ class ContractCollectionProviderTest extends TestCase
     public function testJitaComparisonStillComputedWhenPublicComparisonUnavailable(): void
     {
         $this->stubEsi(
-            publicContractsFirstPage: [],
-            publicContractsAllPages: [],
-            publicContractsError: new \RuntimeException('ESI 503 on public contracts'),
+            publicContracts: null,
         );
 
         $contract = $this->provideSingleContract();
@@ -287,7 +271,7 @@ class ContractCollectionProviderTest extends TestCase
 
     public function testListFlagsPublicComparisonAvailableWhenNoSimilarPublicContract(): void
     {
-        $this->stubEsi(publicContractsFirstPage: [], publicContractsAllPages: []);
+        $this->stubEsi(publicContracts: []);
 
         $result = $this->provider->provide(new GetCollection());
 
@@ -298,8 +282,7 @@ class ContractCollectionProviderTest extends TestCase
 
     public function testListFlagsPublicComparisonAvailableWhenSimilarPublicContractFound(): void
     {
-        $publicContracts = [$this->publicContract(5001, 1_050_000.0, 100.0)];
-        $this->stubEsi(publicContractsFirstPage: $publicContracts, publicContractsAllPages: $publicContracts);
+        $this->stubEsi(publicContracts: [$this->publicContract(1_050_000.0, 100.0)]);
 
         $result = $this->provider->provide(new GetCollection());
 
@@ -316,8 +299,7 @@ class ContractCollectionProviderTest extends TestCase
     public function testContractWhoseItemsCannotBeReadIsReportedUnknownInsteadOfDropped(): void
     {
         $this->stubEsi(
-            publicContractsFirstPage: [],
-            publicContractsAllPages: [],
+            publicContracts: [],
             unreadableItemsContractIds: [self::MY_UNREADABLE_CONTRACT_ID],
         );
 
@@ -335,7 +317,7 @@ class ContractCollectionProviderTest extends TestCase
         $this->invTypeRepository = $this->createStub(InvTypeRepository::class);
         $this->invTypeRepository->method('findByTypeIds')->willThrowException(new \RuntimeException('SDE database unavailable'));
         $this->provider = $this->createProvider();
-        $this->stubEsi(publicContractsFirstPage: [], publicContractsAllPages: []);
+        $this->stubEsi(publicContracts: []);
 
         $result = $this->provider->provide(new GetCollection());
 
@@ -347,7 +329,7 @@ class ContractCollectionProviderTest extends TestCase
 
     public function testListIsCompleteWhenEveryContractIsRead(): void
     {
-        $this->stubEsi(publicContractsFirstPage: [], publicContractsAllPages: []);
+        $this->stubEsi(publicContracts: []);
 
         $result = $this->provider->provide(new GetCollection());
 
@@ -358,7 +340,7 @@ class ContractCollectionProviderTest extends TestCase
 
     public function testCharacterContractsEsiCallFailureStillFailsTheWholeList(): void
     {
-        $this->esiClient->method('getPaginated')->willThrowException(new \RuntimeException('ESI 503 on character contracts'));
+        $this->esiClient->method('getPaginatedWithCache')->willThrowException(new \RuntimeException('ESI 503 on character contracts'));
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('ESI 503 on character contracts');
@@ -380,7 +362,9 @@ class ContractCollectionProviderTest extends TestCase
             requestStack: $this->requestStack,
             logger: new NullLogger(),
             defaultMarketStructureId: self::DEFAULT_MARKET_STRUCTURE_ID,
-            invTypeRepository: $this->invTypeRepository);
+            invTypeRepository: $this->invTypeRepository,
+            publicContractVolumeIndex: $this->publicContractVolumeIndex,
+        );
     }
 
     /**
@@ -415,18 +399,13 @@ class ContractCollectionProviderTest extends TestCase
     }
 
     /**
-     * get() returns only the first page of a paginated endpoint; getPaginated() returns every page merged.
-     *
-     * @param list<array<string, mixed>> $publicContractsFirstPage
-     * @param list<array<string, mixed>> $publicContractsAllPages
+     * @param list<array{price: float, volume: float}>|null $publicContracts null when the synced public contracts are unknown
      * @param list<array<string, mixed>>|null $contractItems defaults to 1000 Tritanium
      * @param list<int> $unreadableItemsContractIds extra character contracts whose items endpoint fails
      */
     private function stubEsi(
-        array $publicContractsFirstPage,
-        array $publicContractsAllPages,
+        ?array $publicContracts,
         ?array $contractItems = null,
-        ?\Throwable $publicContractsError = null,
         array $unreadableItemsContractIds = [],
     ): void {
         $myContract = [
@@ -442,13 +421,6 @@ class ContractCollectionProviderTest extends TestCase
         $myContractItems = $contractItems ?? [
             ['type_id' => self::TRITANIUM_TYPE_ID, 'quantity' => 1000, 'is_included' => true],
         ];
-        $publicContracts = static function (array $page) use ($publicContractsError): array {
-            if ($publicContractsError !== null) {
-                throw $publicContractsError;
-            }
-
-            return $page;
-        };
 
         $myContracts = [$myContract];
         $unreadableItemsEndpoints = [];
@@ -457,43 +429,31 @@ class ContractCollectionProviderTest extends TestCase
             $unreadableItemsEndpoints[] = self::CHARACTER_CONTRACTS_ENDPOINT . $contractId . '/items/';
         }
 
-        $this->esiClient->method('getPaginated')->willReturnCallback(
+        $this->publicContractVolumeIndex->method('theForgeContracts')->willReturn($publicContracts);
+        $this->esiClient->method('getPaginatedWithCache')->willReturnCallback(
             static fn (string $endpoint): array => match ($endpoint) {
                 self::CHARACTER_CONTRACTS_ENDPOINT => $myContracts,
-                self::PUBLIC_CONTRACTS_ENDPOINT => $publicContracts($publicContractsAllPages),
                 default => throw new \LogicException("Unexpected paginated ESI call: {$endpoint}"),
             },
         );
-        $this->esiClient->method('get')->willReturnCallback(
-            static function (string $endpoint) use ($unreadableItemsEndpoints, $myContractItems, $publicContracts, $publicContractsFirstPage): array {
+        $this->esiClient->method('getWithCache')->willReturnCallback(
+            static function (string $endpoint) use ($unreadableItemsEndpoints, $myContractItems): array {
                 if (in_array($endpoint, $unreadableItemsEndpoints, true)) {
                     throw new \RuntimeException("ESI 502 on {$endpoint}");
                 }
 
                 return match ($endpoint) {
                     self::CHARACTER_CONTRACTS_ENDPOINT . self::MY_CONTRACT_ID . '/items/' => $myContractItems,
-                    self::PUBLIC_CONTRACTS_ENDPOINT => $publicContracts($publicContractsFirstPage),
                     default => throw new \LogicException("Unexpected ESI call: {$endpoint}"),
                 };
             },
         );
     }
 
-    /** @return array<string, mixed> */
-    private function publicContract(
-        int $contractId,
-        float $price,
-        float $volume,
-        string $type = 'item_exchange',
-        string $status = 'outstanding',
-    ): array {
-        return [
-            'contract_id' => $contractId,
-            'type' => $type,
-            'status' => $status,
-            'price' => $price,
-            'volume' => $volume,
-        ];
+    /** @return array{price: float, volume: float} */
+    private function publicContract(float $price, float $volume): array
+    {
+        return ['price' => $price, 'volume' => $volume];
     }
 
     private function createUserWithMainCharacter(): User

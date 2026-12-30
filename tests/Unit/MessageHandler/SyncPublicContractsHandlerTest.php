@@ -506,6 +506,63 @@ final class SyncPublicContractsHandlerTest extends TestCase
         ], $this->storedContractPrices(self::ISOGEN));
     }
 
+    #[Group('issue-2057')]
+    public function testTheForgeVolumeIndexKeepsPriceAndVolumeOfEveryUnexpiredItemExchangeContract(): void
+    {
+        $handler = $this->createHandler([
+            self::THE_FORGE_CONTRACTS_PATH => [[
+                $this->makeContract(20101, 'item_exchange', 900_000.0) + ['volume' => 120.5],
+                $this->makeContract(20102, 'auction', 800_000.0) + ['volume' => 120.5],
+                $this->makeContract(20103, 'item_exchange', 700_000.0, (new \DateTimeImmutable('-1 day'))->format('c')) + ['volume' => 50.0],
+                $this->makeContract(20104, 'item_exchange', 600_000.0) + ['volume' => 3_000.0],
+                $this->makeContract(20105, 'item_exchange', 500_000.0),
+            ]],
+            '/contracts/public/items/20101/' => [['type_id' => self::TRITANIUM, 'quantity' => 10, 'is_included' => true]],
+            '/contracts/public/items/20104/' => [['type_id' => self::PYERITE, 'quantity' => 10, 'is_included' => true]],
+            '/contracts/public/items/20105/' => [['type_id' => self::ISOGEN, 'quantity' => 10, 'is_included' => true]],
+        ], self::PRODUCTION_ESI_BASE_URL);
+
+        $handler(new SyncPublicContracts());
+
+        $volumeIndex = $this->publicContractsCache->getItem('public_contract_volumes_forge');
+        $this->assertTrue($volumeIndex->isHit());
+        $this->assertSame([
+            ['price' => 900_000.0, 'volume' => 120.5],
+            ['price' => 600_000.0, 'volume' => 3_000.0],
+        ], $volumeIndex->get());
+    }
+
+    #[Group('issue-2057')]
+    public function testTheForgeVolumeIndexIsKeptEvenWhenNoItemOfItsContractsCanBeRead(): void
+    {
+        $handler = $this->createHandler([
+            self::THE_FORGE_CONTRACTS_PATH => [[$this->makeContract(20106, 'item_exchange', 900_000.0) + ['volume' => 120.5]]],
+        ], self::PRODUCTION_ESI_BASE_URL);
+
+        $handler(new SyncPublicContracts());
+
+        $this->assertSame(
+            [['price' => 900_000.0, 'volume' => 120.5]],
+            $this->publicContractsCache->getItem('public_contract_volumes_forge')->get(),
+        );
+    }
+
+    #[Group('issue-2057')]
+    public function testAnotherRegionNeverFeedsTheForgeVolumeIndex(): void
+    {
+        $handler = $this->createHandler([
+            self::THE_FORGE_CONTRACTS_PATH => [[$this->makeContract(20107, 'item_exchange', 900_000.0) + ['volume' => 120.5]]],
+            self::CAPITAL_CONTRACTS_PATH => [[$this->makeContract(20108, 'item_exchange', 100_000.0) + ['volume' => 10.0]]],
+        ], self::PRODUCTION_ESI_BASE_URL, $this->regionsInUse([self::THE_FORGE_REGION_ID, self::CAPITAL_REGION_ID]));
+
+        $handler(new SyncPublicContracts());
+
+        $this->assertSame(
+            [['price' => 900_000.0, 'volume' => 120.5]],
+            $this->publicContractsCache->getItem('public_contract_volumes_forge')->get(),
+        );
+    }
+
     // ---------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------
