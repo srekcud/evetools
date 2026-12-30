@@ -7,6 +7,7 @@ namespace App\EventListener;
 use App\Entity\User;
 use App\Security\AdminChecker;
 use App\Service\Timing\CachePoolTimings;
+use App\Service\Timing\GarbageCollectionSnapshot;
 use App\Service\Timing\RequestTiming;
 use App\Service\Timing\Stopwatch;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -19,6 +20,7 @@ final class ServerTimingSubscriber
 {
     private const string TIMED_PATH_PREFIX = '/api/';
     private const string STARTED_AT_ATTRIBUTE = '_server_timing_started_at';
+    private const string GARBAGE_COLLECTION_AT_START_ATTRIBUTE = '_server_timing_gc_at_start';
     private const int BEFORE_ROUTING_AND_FIREWALL = 4096;
     private const int AFTER_OTHER_RESPONSE_LISTENERS = -1024;
 
@@ -39,6 +41,8 @@ final class ServerTimingSubscriber
 
         $this->timing->reset();
         $this->cachePools->discard();
+        memory_reset_peak_usage();
+        $event->getRequest()->attributes->set(self::GARBAGE_COLLECTION_AT_START_ATTRIBUTE, GarbageCollectionSnapshot::now());
         $event->getRequest()->attributes->set(self::STARTED_AT_ATTRIBUTE, hrtime(true));
     }
 
@@ -46,7 +50,8 @@ final class ServerTimingSubscriber
     public function addHeader(ResponseEvent $event): void
     {
         $startedAt = $event->getRequest()->attributes->get(self::STARTED_AT_ATTRIBUTE);
-        if (!$event->isMainRequest() || $startedAt === null) {
+        $garbageCollectionAtStart = $event->getRequest()->attributes->get(self::GARBAGE_COLLECTION_AT_START_ATTRIBUTE);
+        if (!$event->isMainRequest() || $startedAt === null || !$garbageCollectionAtStart instanceof GarbageCollectionSnapshot) {
             return;
         }
 
@@ -56,6 +61,8 @@ final class ServerTimingSubscriber
         }
 
         $this->cachePools->flush();
+        $garbageCollectionAtStart->recordSinceInto($this->timing);
+        $this->timing->recordPeakMemory(memory_get_peak_usage(true));
         $event->getResponse()->headers->set('Server-Timing', $this->timing->headerValue(Stopwatch::millisecondsSince($startedAt)));
     }
 }

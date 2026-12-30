@@ -13,13 +13,15 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 #[Group('issue-1904')]
+#[Group('issue-2077')]
 final class ServerTimingApiTest extends WebTestCase
 {
     private const ADMIN_EVE_CHARACTER_ID = 2_113_904_001;
     private const OTHER_EVE_CHARACTER_ID = 2_113_904_002;
     private const LEFTOVER_QUERIES = 500;
+    private const CYCLES_TO_COLLECT = 20_000;
     private const UNKNOWN_USER_ID = '00000000-0000-0000-0000-000000000000';
-    private const HEADER_SHAPE = '/^total;dur=\d+\.\d, sql;dur=\d+\.\d;desc="[1-9]\d* queries", esi;dur=\d+\.\d;desc="\d+ calls", esi-cache;desc="\d+ hits", cache;dur=\d+\.\d;desc="\d+ reads, \d+ misses", hydrate;dur=\d+\.\d, other;dur=\d+\.\d$/';
+    private const HEADER_SHAPE = '/^total;dur=\d+\.\d, sql;dur=\d+\.\d;desc="[1-9]\d* queries", esi;dur=\d+\.\d;desc="\d+ calls", esi-cache;desc="\d+ hits", cache;dur=\d+\.\d;desc="\d+ reads, \d+ misses", hydrate;dur=\d+\.\d, gc;dur=\d+\.\d;desc="\d+ runs", peak-memory;desc="[1-9]\d*\.\d MiB", other;dur=\d+\.\d$/';
 
     private KernelBrowser $client;
     private EntityManagerInterface $em;
@@ -87,6 +89,36 @@ final class ServerTimingApiTest extends WebTestCase
         $this->get('/api/me');
 
         self::assertLessThan(self::LEFTOVER_QUERIES, $this->queryCount());
+    }
+
+    public function testGarbageCollectionRunBeforeTheRequestIsNotPartOfIt(): void
+    {
+        $this->signInAs($this->persistedUser(self::ADMIN_EVE_CHARACTER_ID));
+        $this->collectGarbageOfManyCycles();
+        $runsBefore = gc_status()['runs'];
+
+        $this->get('/api/me');
+
+        self::assertLessThanOrEqual(gc_status()['runs'] - $runsBefore, $this->garbageCollectionRuns());
+    }
+
+    private function collectGarbageOfManyCycles(): void
+    {
+        for ($cycle = 0; $cycle < self::CYCLES_TO_COLLECT; ++$cycle) {
+            $first = new \stdClass();
+            $second = new \stdClass();
+            $first->other = $second;
+            $second->other = $first;
+        }
+        gc_collect_cycles();
+    }
+
+    private function garbageCollectionRuns(): int
+    {
+        $header = $this->serverTiming();
+        self::assertSame(1, preg_match('/gc;dur=\d+\.\d;desc="(\d+) runs"/', $header, $matches), $header);
+
+        return (int) $matches[1];
     }
 
     private function signInAs(User $user): void
