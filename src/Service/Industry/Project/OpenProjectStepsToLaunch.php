@@ -66,20 +66,18 @@ class OpenProjectStepsToLaunch
 
         $steps = [];
         $isWanted = static function (IndustryProjectBomLine $line) use (&$steps, $slotCategories): bool {
-            $slotCategory = self::slotCategoryOf($line);
-
-            return null !== $slotCategory && !isset($steps[$slotCategory]) && \in_array($slotCategory, $slotCategories, true);
+            return \in_array(self::slotCategoryOf($line), array_diff($slotCategories, array_keys($steps)), true);
         };
 
         foreach ($this->chainLoader->todoJobLinesOf($project, $bomLines, $this->containerFulfillment->of($project), $isWanted) as $line) {
-            $slotCategory = self::slotCategoryOf($line);
+            $slotCategory = self::slotCategoryOf($line) ?? throw new \LogicException('A wanted line has a slot category.');
             $steps[$slotCategory] = new StepToLaunch(
                 $slotCategory,
                 $project->getId()->toRfc4122(),
                 $project->getName(),
                 $line->getTypeId(),
                 $line->getTypeName(),
-                $line->getRuns(),
+                $line->getRuns() ?? throw new \LogicException('A line to launch has runs.'),
             );
             if (\count($steps) === \count($slotCategories)) {
                 break;
