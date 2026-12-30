@@ -16,7 +16,7 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Index(columns: ['type_id'])]
 class OwnedBlueprint
 {
-    private const int COPY_QUANTITY = -2;
+    public const int COPY_QUANTITY = -2;
 
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME, unique: true)]

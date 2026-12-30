@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\Character;
 use App\Entity\OwnedBlueprint;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -47,6 +48,105 @@ class OwnedBlueprintRepository extends ServiceEntityRepository
             ->orderBy('b.itemId', 'ASC')
             ->getQuery()
             ->getResult());
+    }
+
+    /**
+     * @param list<Character> $characters
+     *
+     * @return list<array{typeId: int, materialEfficiency: int, timeEfficiency: int, original: bool, researcherEveCharacterId: int}> one per blueprint type
+     */
+    public function findBestUsesByCharacters(array $characters): array
+    {
+        if ($characters === []) {
+            return [];
+        }
+
+        $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
+            'SELECT DISTINCT ON (b.type_id) b.type_id, b.material_efficiency, b.time_efficiency, (CASE WHEN b.quantity <> :copyQuantity THEN 1 ELSE 0 END) AS original, c.eve_character_id
+            FROM owned_blueprints b
+            JOIN characters c ON c.id = b.character_id
+            WHERE b.character_id IN (:characterIds)
+            ORDER BY b.type_id, b.material_efficiency DESC, b.time_efficiency DESC, original DESC, b.item_id ASC',
+            ['copyQuantity' => OwnedBlueprint::COPY_QUANTITY, 'characterIds' => $this->idsOf($characters)],
+            ['characterIds' => ArrayParameterType::STRING],
+        );
+
+        return array_map(static fn (array $row): array => [
+            'typeId' => (int) $row['type_id'],
+            'materialEfficiency' => (int) $row['material_efficiency'],
+            'timeEfficiency' => (int) $row['time_efficiency'],
+            'original' => 1 === (int) $row['original'],
+            'researcherEveCharacterId' => (int) $row['eve_character_id'],
+        ], $rows);
+    }
+
+    /**
+     * @return list<array{typeId: int, divisionNumber: int|null, materialEfficiency: int, timeEfficiency: int, original: bool}> one per blueprint type and division
+     */
+    public function findBestUsesByCorporationId(int $corporationId): array
+    {
+        $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
+            'SELECT DISTINCT ON (b.type_id, b.division_number) b.type_id, b.division_number, b.material_efficiency, b.time_efficiency, (CASE WHEN b.quantity <> :copyQuantity THEN 1 ELSE 0 END) AS original
+            FROM owned_blueprints b
+            WHERE b.corporation_id = :corporationId
+            ORDER BY b.type_id, b.division_number, b.material_efficiency DESC, b.time_efficiency DESC, original DESC, b.item_id ASC',
+            ['copyQuantity' => OwnedBlueprint::COPY_QUANTITY, 'corporationId' => $corporationId],
+        );
+
+        return array_map(static fn (array $row): array => [
+            'typeId' => (int) $row['type_id'],
+            'divisionNumber' => null === $row['division_number'] ? null : (int) $row['division_number'],
+            'materialEfficiency' => (int) $row['material_efficiency'],
+            'timeEfficiency' => (int) $row['time_efficiency'],
+            'original' => 1 === (int) $row['original'],
+        ], $rows);
+    }
+
+    /**
+     * @param list<Character> $characters
+     *
+     * @return list<int>
+     */
+    public function findOriginalTypeIdsByCharacters(array $characters): array
+    {
+        if ($characters === []) {
+            return [];
+        }
+
+        return array_map('intval', $this->getEntityManager()->getConnection()->fetchFirstColumn(
+            'SELECT DISTINCT b.type_id FROM owned_blueprints b WHERE b.character_id IN (:characterIds) AND b.quantity <> :copyQuantity ORDER BY b.type_id',
+            ['copyQuantity' => OwnedBlueprint::COPY_QUANTITY, 'characterIds' => $this->idsOf($characters)],
+            ['characterIds' => ArrayParameterType::STRING],
+        ));
+    }
+
+    /**
+     * @return list<array{typeId: int, divisionNumber: int|null}> one per blueprint type and division holding an original
+     */
+    public function findOriginalTypeIdsByCorporationId(int $corporationId): array
+    {
+        $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
+            'SELECT DISTINCT b.type_id, b.division_number FROM owned_blueprints b WHERE b.corporation_id = :corporationId AND b.quantity <> :copyQuantity ORDER BY b.type_id, b.division_number',
+            ['copyQuantity' => OwnedBlueprint::COPY_QUANTITY, 'corporationId' => $corporationId],
+        );
+
+        return array_map(static fn (array $row): array => [
+            'typeId' => (int) $row['type_id'],
+            'divisionNumber' => null === $row['division_number'] ? null : (int) $row['division_number'],
+        ], $rows);
+    }
+
+    /**
+     * @param list<Character> $characters
+     *
+     * @return list<string>
+     */
+    private function idsOf(array $characters): array
+    {
+        return array_map(
+            static fn (Character $character): string => ($character->getId() ?? throw new \LogicException('A character holding blueprints must be persisted.'))->toRfc4122(),
+            $characters,
+        );
     }
 
     public function deleteByCharacter(Character $character): int
