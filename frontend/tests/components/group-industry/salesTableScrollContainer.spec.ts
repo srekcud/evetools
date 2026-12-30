@@ -29,6 +29,9 @@ const FEROX_SALE: GroupSale = {
   sellerCharacterName: null,
   linkedToWalletTransaction: false,
   createdAt: '2026-10-21T14:05:00+00:00',
+  contractId: null,
+  contractFees: null,
+  heldByViewer: false,
 }
 
 const SABRE_SALE: GroupSale = {
@@ -46,6 +49,9 @@ const SABRE_SALE: GroupSale = {
   sellerCharacterName: null,
   linkedToWalletTransaction: false,
   createdAt: '2026-10-22T09:31:00+00:00',
+  contractId: null,
+  contractFees: null,
+  heldByViewer: false,
 }
 
 async function mountSales() {

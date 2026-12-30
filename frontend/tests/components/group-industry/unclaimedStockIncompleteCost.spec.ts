@@ -48,6 +48,13 @@ const DISTRIBUTION_WITH_UNCLAIMED_STOCK: Distribution = {
     profitPart: null,
     payoutTotal: null,
   }],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: null,
+  unmatchedSales: [],
+  surplusStored: false,
+  storedSurplusValue: null,
 }
 
 function mountWith(component: typeof DistributionTable | typeof FinancialSummary | typeof FinancialCascade, distribution: Distribution, locale: 'en' | 'fr'): VueWrapper {

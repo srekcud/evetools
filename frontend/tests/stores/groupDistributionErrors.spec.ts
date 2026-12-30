@@ -40,6 +40,9 @@ const SABRE_BATCH_SALES: GroupSale[] = [
     sellerCharacterName: null,
     linkedToWalletTransaction: false,
     createdAt: '2026-10-21T16:50:00+00:00',
+    contractId: null,
+    contractFees: null,
+    heldByViewer: false,
   },
 ]
 
@@ -55,6 +58,18 @@ const SABRE_BATCH_DISTRIBUTION: Distribution = {
   unsoldProducts: [],
   projectedMarginPercent: null,
   members: [],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: 70_000_000,
+  unmatchedSales: [],
+  breakEvenPerUnit: null,
+  breakEvenUnknownReason: null,
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 const SABRE_BATCH_MEMBERS: GroupMember[] = [

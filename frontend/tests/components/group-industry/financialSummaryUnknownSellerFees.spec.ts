@@ -41,6 +41,13 @@ const PROJECT_WITHOUT_SELLER_FEES: GroupProject = {
   minimumOutsideSaving: 5,
   sellStructureId: null,
   sellStructureName: null,
+  planStatus: 'ready',
+  planError: null,
+  personalUse: false,
+  solo: false,
+  workStations: {},
+  producerCharacterIds: null,
+  pendingContributionCount: null,
 }
 
 const DISTRIBUTION_WITH_UNKNOWN_FEES: Distribution = {
@@ -67,6 +74,18 @@ const DISTRIBUTION_WITH_UNKNOWN_FEES: Distribution = {
     profitPart: null,
     payoutTotal: null,
   }],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: 600_000,
+  unmatchedSales: [],
+  breakEvenPerUnit: null,
+  breakEvenUnknownReason: null,
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 function mountSummary(locale: TestLocale): VueWrapper {

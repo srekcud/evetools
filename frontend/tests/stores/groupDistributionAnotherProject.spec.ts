@@ -37,6 +37,9 @@ const SABRE_BATCH_SALES: GroupSale[] = [
     sellerCharacterName: null,
     linkedToWalletTransaction: false,
     createdAt: '2026-10-20T18:31:00+00:00',
+    contractId: null,
+    contractFees: null,
+    heldByViewer: false,
   },
   {
     id: 'sale-sabre',
@@ -53,6 +56,9 @@ const SABRE_BATCH_SALES: GroupSale[] = [
     sellerCharacterName: null,
     linkedToWalletTransaction: false,
     createdAt: '2026-10-21T16:50:00+00:00',
+    contractId: null,
+    contractFees: null,
+    heldByViewer: false,
   },
 ]
 
@@ -72,6 +78,9 @@ const HECATE_BATCH_SALES: GroupSale[] = [
     sellerCharacterName: null,
     linkedToWalletTransaction: false,
     createdAt: '2026-10-22T09:31:00+00:00',
+    contractId: null,
+    contractFees: null,
+    heldByViewer: false,
   },
 ]
 
@@ -87,6 +96,18 @@ const SABRE_BATCH_DISTRIBUTION: Distribution = {
   unsoldProducts: [],
   projectedMarginPercent: null,
   members: [],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: 5_000_000,
+  unmatchedSales: [],
+  breakEvenPerUnit: null,
+  breakEvenUnknownReason: null,
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 const HECATE_BATCH_DISTRIBUTION: Distribution = {
@@ -101,6 +122,18 @@ const HECATE_BATCH_DISTRIBUTION: Distribution = {
   unsoldProducts: [],
   projectedMarginPercent: null,
   members: [],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: 90_000_000,
+  unmatchedSales: [],
+  breakEvenPerUnit: null,
+  breakEvenUnknownReason: null,
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 function acceptedMember(id: string, characterName: string, totalContributionValue: number): GroupMember {

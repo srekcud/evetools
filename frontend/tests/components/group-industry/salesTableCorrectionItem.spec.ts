@@ -36,6 +36,9 @@ function saleOf(overrides: Partial<GroupSale>): GroupSale {
     sellerCharacterName: null,
     linkedToWalletTransaction: false,
     createdAt: '2026-11-01T10:00:00+00:00',
+    contractId: null,
+    contractFees: null,
+    heldByViewer: false,
     ...overrides,
   }
 }

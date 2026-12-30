@@ -98,6 +98,13 @@ export function nyxProject(status: GroupProjectStatus, myRole: GroupMemberRole =
     minimumOutsideSaving: 5,
     sellStructureId: null,
     sellStructureName: null,
+    planStatus: 'ready',
+    planError: null,
+    personalUse: false,
+    solo: false,
+    workStations: {},
+    producerCharacterIds: null,
+    pendingContributionCount: null,
     ...overrides,
   }
 }
@@ -184,6 +191,18 @@ export const NYX_DISTRIBUTION: Distribution = {
   unsoldProducts: [],
   projectedMarginPercent: null,
   members: [],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: null,
+  unmatchedSales: [],
+  breakEvenPerUnit: null,
+  breakEvenUnknownReason: null,
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 export function answerApi({ project, bom = [], cockpit, cockpitFailure, members = [], distribution = NYX_DISTRIBUTION, invention = NYX_INVENTION_PRODUCTS, stationQuantities = [], placeActions = [], sales = [], sellForecast, planning = projectPlanning({ id: PROJECT_ID, lanesShown: false }), transportLegs, mineralPlan = unavailableMineralPlanOf(PROJECT_ID, 'no_mineral'), materialSourcing = projectMaterialSourcing(PROJECT_ID, []) }: CockpitAnswers): void {

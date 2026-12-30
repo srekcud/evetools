@@ -43,6 +43,18 @@ function distributionOf(owner: Partial<MemberDistribution>, totalProjectCost: nu
     unsoldProducts: [],
     projectedMarginPercent: null,
     members: [memberDistribution(owner)],
+    marketRevenue: 0,
+    contractRevenue: 0,
+    contractFees: null,
+    committedCost: null,
+    unmatchedSales: [],
+    breakEvenPerUnit: null,
+    breakEvenUnknownReason: null,
+    costPerUnit: null,
+    costPerUnitUnknownReason: null,
+    surplusStored: false,
+    storedSurplusValue: null,
+    unclaimedStockLines: [],
   }
 }
 

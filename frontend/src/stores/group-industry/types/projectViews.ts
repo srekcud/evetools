@@ -3,26 +3,8 @@ import type { components } from '@/types/api.generated'
 export type TypeStationQuantities = components['schemas']['ProjectStationQuantities']
 export type StationQuantity = NonNullable<TypeStationQuantities['stations']>[number]
 
-export interface ProjectSurplusLine {
-  lineId: string
-  typeId: number
-  typeName: string
-  requiredQuantity: number
-  contributedQuantity: number
-  surplusQuantity: number
-  unitPrice: number | null
-  surplusValue: number | null
-  source: 'contribution' | 'production'
-}
-
-export interface ProjectSurplus {
-  id: string
-  totalValue: number | null
-  stored: boolean
-  storedAt: string | null
-  storedBy: string | null
-  lines: ProjectSurplusLine[]
-}
+export type ProjectSurplus = components['schemas']['ProjectSurplus']
+export type ProjectSurplusLine = ProjectSurplus['lines'][number]
 
 export type ProjectStructureHealth = components['schemas']['ProjectStructureHealth']
 export type StructureHealthRow = ProjectStructureHealth['rows'][number]

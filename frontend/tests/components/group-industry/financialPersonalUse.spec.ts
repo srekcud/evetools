@@ -41,6 +41,14 @@ const PERSONAL_USE_DISTRIBUTION: Distribution = {
   costPerUnit: 92_800,
   costPerUnitUnknownReason: null,
   members: [member({})],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: 9_280_000,
+  unmatchedSales: [],
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 function mountCascade(personalUse: boolean, distribution: Distribution = PERSONAL_USE_DISTRIBUTION, locale: 'en' | 'fr' = 'en'): VueWrapper {

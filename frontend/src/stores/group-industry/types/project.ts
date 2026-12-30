@@ -1,14 +1,16 @@
 import type { components } from '@/types/api.generated'
 
-export type GroupProjectStatus = 'draft' | 'published' | 'in_progress' | 'selling' | 'completed'
+export type GroupProject = components['schemas']['IndustryProject']
 
-export type GroupMemberRole = 'owner' | 'admin' | 'member'
+export type GroupProjectStatus = GroupProject['status']
 
-export type GroupMemberStatus = 'pending' | 'accepted' | 'removed'
+export type GroupMemberRole = components['schemas']['ProjectParticipant']['role']
 
-export type ContributionType = 'material' | 'job_install' | 'bpc' | 'line_rental' | 'courier'
+export type GroupMemberStatus = components['schemas']['ProjectParticipant']['status']
 
-export type ContributionStatus = 'pending' | 'approved' | 'rejected'
+export type ContributionType = components['schemas']['IndustryProjectContribution']['type']
+
+export type ContributionStatus = components['schemas']['IndustryProjectContribution']['status']
 
 export type ContainerVerificationStatus =
   | 'verified'
@@ -24,73 +26,14 @@ export type ContainerCheckUnknownReason = 'owner_without_corporation' | 'corpora
 
 // --- Project ---
 
-export type GroupProjectItem = {
-  typeId: number
-  typeName: string
-  meLevel: number
-  teLevel: number
-  runs: number
-}
+export type GroupProjectItem = GroupProject['items'][number]
 
-export type ProjectTemplate = {
-  id: string
-  name: string
-  items: GroupProjectItem[]
-  blacklistGroupIds: number[]
-  blacklistTypeIds: number[]
-  acceptsOutsideFavoriteSystem: boolean
-  excludesInvention: boolean
-  minimumOutsideSaving: number
-  sellStructureId: number | null
-  sellStructureName: string | null
-  sharedWithCorporation: boolean
-  ownerName: string | null
-  isOwn: boolean
-  usageCount: number
-  createdAt: string
-}
+export type ProjectTemplate = components['schemas']['IndustryProjectTemplate']
 
 export type SaveProjectTemplateInput = {
   projectId: string
   name: string
   sharedWithCorporation: boolean
-}
-
-export type GroupProject = {
-  id: string
-  name: string | null
-  status: GroupProjectStatus
-  shortLinkCode: string
-  containerNames: string[]
-  private: boolean
-  personalUse?: boolean
-  solo?: boolean
-  planStatus?: 'ready' | 'computing' | 'failed'
-  planError?: string | null
-  acceptsOutsideFavoriteSystem: boolean
-  excludesInvention: boolean
-  minimumOutsideSaving: number
-  producerCharacterIds?: number[] | null
-  sellStructureId: number | null
-  sellStructureName: string | null
-  notes: string | null
-  ownerCharacterName: string
-  ownerCorporationId: number | null
-  membersCount: number
-  contributionsCount: number
-  items: GroupProjectItem[]
-  totalBomValue: number | null
-  fulfillmentPercent: number
-  approvedContributionValue: number | null
-  pendingContributionCount?: number | null
-  brokerFeePercent: number | null
-  salesTaxPercent: number | null
-  lineRentalRatesOverride: Record<string, number> | null
-  blacklistGroupIds: number[]
-  blacklistTypeIds: number[]
-  createdAt: string
-  myRole: GroupMemberRole | null
-  myStatus: 'accepted' | 'pending' | null
 }
 
 // --- BOM ---

@@ -36,6 +36,18 @@ const DISTRIBUTION: Distribution = {
     profitPart: 1_302_000,
     payoutTotal: 2_802_000,
   }],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: 1_500_000,
+  unmatchedSales: [],
+  breakEvenPerUnit: null,
+  breakEvenUnknownReason: null,
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 const FORMER_HARDCODED_TEXTS = [

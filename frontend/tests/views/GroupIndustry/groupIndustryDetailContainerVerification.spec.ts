@@ -58,6 +58,13 @@ const ISHTAR_BATCH: GroupProject = {
   minimumOutsideSaving: 5,
   sellStructureId: null,
   sellStructureName: null,
+  planStatus: 'ready',
+  planError: null,
+  personalUse: false,
+  solo: false,
+  workStations: {},
+  producerCharacterIds: null,
+  pendingContributionCount: null,
 }
 
 const TRITANIUM_VERIFICATION: ContainerVerification = {

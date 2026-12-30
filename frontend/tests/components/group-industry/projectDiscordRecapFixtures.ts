@@ -33,6 +33,13 @@ export function completedProject(overrides: Partial<GroupProject> = {}): GroupPr
     createdAt: '2026-11-02T10:00:00+00:00',
     myRole: 'owner',
     myStatus: 'accepted',
+    planStatus: 'ready',
+    planError: null,
+    personalUse: false,
+    solo: false,
+    workStations: {},
+    producerCharacterIds: null,
+    pendingContributionCount: null,
     ...overrides,
   }
 }
@@ -78,6 +85,18 @@ export function profitableDistribution(overrides: Partial<Distribution> = {}): D
         payoutTotal: 620_000,
       }),
     ],
+    marketRevenue: 0,
+    contractRevenue: 0,
+    contractFees: null,
+    committedCost: 1_200_000,
+    unmatchedSales: [],
+    breakEvenPerUnit: null,
+    breakEvenUnknownReason: null,
+    costPerUnit: null,
+    costPerUnitUnknownReason: null,
+    surplusStored: false,
+    storedSurplusValue: null,
+    unclaimedStockLines: [],
     ...overrides,
   }
 }

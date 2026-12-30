@@ -68,6 +68,13 @@ const FEROX_BATCH: GroupProject = {
   minimumOutsideSaving: 5,
   sellStructureId: null,
   sellStructureName: null,
+  planStatus: 'ready',
+  planError: null,
+  personalUse: false,
+  solo: false,
+  workStations: {},
+  producerCharacterIds: null,
+  pendingContributionCount: null,
 }
 
 async function mountDetailOf(project: GroupProject, locale: 'en' | 'fr' = 'en'): Promise<VueWrapper> {

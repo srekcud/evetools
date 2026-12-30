@@ -36,6 +36,13 @@ function contribution(overrides: Partial<GroupContribution>): GroupContribution 
     reviewedAt: '2026-11-09T10:00:00+00:00',
     note: null,
     createdAt: '2026-11-09T09:00:00+00:00',
+    walletBackedQuantity: null,
+    estimatedValueSource: null,
+    valueSource: null,
+    awaitingQuantity: 0,
+    switchableToJitaPrice: false,
+    editableByViewer: false,
+    reviewableByViewer: false,
     ...overrides,
   }
 }

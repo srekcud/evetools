@@ -34,6 +34,9 @@ const SALE_OF_T1: GroupSale = {
   sellerCharacterName: 'O-Main',
   linkedToWalletTransaction: true,
   createdAt: '2026-10-29T08:00:00+00:00',
+  contractId: null,
+  contractFees: null,
+  heldByViewer: false,
 }
 
 const MANUAL_SALE_V: GroupSale = {
@@ -51,6 +54,9 @@ const MANUAL_SALE_V: GroupSale = {
   sellerCharacterName: 'O-Alt',
   linkedToWalletTransaction: false,
   createdAt: '2026-10-24T22:01:00+00:00',
+  contractId: null,
+  contractFees: null,
+  heldByViewer: false,
 }
 
 function character(eveCharacterId: number, name: string, isMain: boolean): Character {

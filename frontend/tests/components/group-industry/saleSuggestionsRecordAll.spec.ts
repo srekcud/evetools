@@ -105,6 +105,9 @@ const RECORDED_SALE: GroupSale = {
   sellerCharacterName: 'O-Alt',
   linkedToWalletTransaction: true,
   createdAt: '2026-10-29T08:00:00+00:00',
+  contractId: null,
+  contractFees: null,
+  heldByViewer: false,
 }
 
 type RecordedBatch = { id: string, recorded: GroupSale[], failures: { transactionId: string, message: string }[] }

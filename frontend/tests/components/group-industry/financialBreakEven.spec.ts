@@ -21,6 +21,16 @@ const BASE_DISTRIBUTION: Distribution = {
   breakEvenPerUnit: 96_666.67,
   breakEvenUnknownReason: null,
   members: [],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: 9_280_000,
+  unmatchedSales: [],
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 function sale(quantity: number, unitPrice: number): GroupSale {
@@ -39,6 +49,9 @@ function sale(quantity: number, unitPrice: number): GroupSale {
     sellerCharacterId: null,
     sellerCharacterName: null,
     linkedToWalletTransaction: false,
+    contractId: null,
+    contractFees: null,
+    heldByViewer: false,
   }
 }
 

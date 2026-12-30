@@ -66,6 +66,13 @@ function groupProject(id: string, name: string, status: GroupProjectStatus, over
     createdAt: '2026-10-01T10:00:00+00:00',
     myRole: 'owner' as GroupMemberRole,
     myStatus: 'accepted',
+    planStatus: 'ready',
+    planError: null,
+    personalUse: false,
+    solo: false,
+    workStations: {},
+    producerCharacterIds: null,
+    pendingContributionCount: null,
     ...overrides,
   }
 }

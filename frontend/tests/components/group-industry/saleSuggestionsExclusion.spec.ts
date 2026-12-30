@@ -100,6 +100,9 @@ const RECORDED_SALE: GroupSale = {
   sellerCharacterName: 'O-Alt',
   linkedToWalletTransaction: true,
   createdAt: '2026-10-29T08:00:00+00:00',
+  contractId: null,
+  contractFees: null,
+  heldByViewer: false,
 }
 
 function suggestionList(suggestions: GroupSaleSuggestion[]): GroupSaleSuggestionList {

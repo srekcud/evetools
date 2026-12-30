@@ -5,7 +5,7 @@ import { bomLineOf, stationQuantity, typeQuantities, TRITANIUM, ZYDRINE } from '
 const STRUCTURE_NAME = 'Perimeter - Tranquility Trade Hub'
 
 function distributionOf(fields: Partial<Distribution> = {}): Distribution {
-  return {
+  const merged: Omit<Distribution, 'committedCost'> = {
     id: 'distribution',
     totalRevenue: 0,
     brokerFee: null,
@@ -17,8 +17,20 @@ function distributionOf(fields: Partial<Distribution> = {}): Distribution {
     unsoldProducts: [],
     projectedMarginPercent: null,
     members: [],
+    marketRevenue: 0,
+    contractRevenue: 0,
+    contractFees: null,
+    unmatchedSales: [],
+    breakEvenPerUnit: null,
+    breakEvenUnknownReason: null,
+    costPerUnit: null,
+    costPerUnitUnknownReason: null,
+    surplusStored: false,
+    storedSurplusValue: null,
+    unclaimedStockLines: [],
     ...fields,
   }
+  return { ...merged, committedCost: 'committedCost' in fields ? (fields.committedCost ?? null) : merged.totalProjectCost }
 }
 
 function unclaimedLines(count: number): UnclaimedStockLine[] {
@@ -372,7 +384,9 @@ describe('project ISK band', () => {
     })
 
     it('falls back on the total cost when an older payload carries no committed cost', () => {
-      const input = inputOf({ distribution: distributionOf({ totalProjectCost: 1_750 }) })
+      const olderPayload: Partial<Distribution> = distributionOf({ totalProjectCost: 1_750 })
+      delete olderPayload.committedCost
+      const input = inputOf({ distribution: olderPayload as Distribution })
 
       expect(cellOf(input, 'committed')).toMatchObject({ amount: 1_750, estimate: false, pendingStockLineCount: 0 })
     })

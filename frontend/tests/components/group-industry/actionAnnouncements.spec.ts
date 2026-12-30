@@ -41,6 +41,12 @@ const PENDING_CONTRIBUTION: GroupContribution = {
   note: null,
   createdAt: '2026-12-23T09:00:00+00:00',
   reviewableByViewer: true,
+  walletBackedQuantity: null,
+  estimatedValueSource: null,
+  valueSource: null,
+  awaitingQuantity: 0,
+  switchableToJitaPrice: false,
+  editableByViewer: false,
 }
 
 const PENDING_MEMBER: GroupMember = {

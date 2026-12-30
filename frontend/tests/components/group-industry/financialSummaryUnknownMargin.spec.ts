@@ -31,6 +31,18 @@ const UNDISTRIBUTABLE_SALE: Distribution = {
     profitPart: null,
     payoutTotal: null,
   }],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: 0,
+  unmatchedSales: [],
+  breakEvenPerUnit: null,
+  breakEvenUnknownReason: null,
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 const PROFITABLE_SALE: Distribution = {
@@ -57,6 +69,18 @@ const PROFITABLE_SALE: Distribution = {
     profitPart: 683_501.58,
     payoutTotal: 1_856_000,
   }],
+  marketRevenue: 0,
+  contractRevenue: 0,
+  contractFees: null,
+  committedCost: 1_172_498.42,
+  unmatchedSales: [],
+  breakEvenPerUnit: null,
+  breakEvenUnknownReason: null,
+  costPerUnit: null,
+  costPerUnitUnknownReason: null,
+  surplusStored: false,
+  storedSurplusValue: null,
+  unclaimedStockLines: [],
 }
 
 function mountFinancialSummary(distribution: Distribution, locale: 'en' | 'fr'): VueWrapper {
