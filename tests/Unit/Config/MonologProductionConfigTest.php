@@ -65,6 +65,42 @@ final class MonologProductionConfigTest extends TestCase
         self::assertNotContains('fingers_crossed', $bufferingTypes);
     }
 
+    #[Group('issue-2048')]
+    public function testNoProductionHandlerWritesTheDeprecationChannel(): void
+    {
+        foreach ($this->productionHandlers() as $name => $handler) {
+            self::assertNotContains('deprecation', $handler['channels'] ?? [], $name);
+            self::assertNotSame('deprecation', $name);
+        }
+    }
+
+    #[Group('issue-2048')]
+    public function testEveryProductionHandlerLeavesTheDeprecationChannelAlone(): void
+    {
+        foreach ($this->productionHandlers() as $name => $handler) {
+            $channels = $handler['channels'] ?? [];
+            if ([] === $channels) {
+                continue;
+            }
+            $isExclusionList = '!' === $channels[0][0];
+            self::assertTrue(
+                !$isExclusionList || in_array('!deprecation', $channels, true),
+                $name . ' would receive the deprecation channel',
+            );
+        }
+    }
+
+    #[Group('issue-2048')]
+    public function testTheDeprecationChannelStaysDeclaredAndVisibleInDevelopment(): void
+    {
+        $config = Yaml::parseFile(self::MONOLOG_CONFIG);
+
+        self::assertContains('deprecation', $config['monolog']['channels']);
+        foreach ($config['when@dev']['monolog']['handlers'] as $name => $handler) {
+            self::assertNotContains('!deprecation', $handler['channels'] ?? [], $name);
+        }
+    }
+
     private function handlerForChannels(array $channels): array
     {
         foreach ($this->productionHandlers() as $handler) {
