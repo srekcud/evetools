@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import type { CaptureResult, PostHog, Properties } from 'posthog-js'
 import type { RouteLocationNormalizedLoaded, Router } from 'vue-router'
-import { ANALYTICS_CONSENT_STORAGE_KEY, readAnalyticsConsent, writeAnalyticsConsent } from '@/analytics/consent'
+import { analyticsConsentStorageKey, readAnalyticsConsent, writeAnalyticsConsent, type AnalyticsConsent } from '@/analytics/consent'
 import { posthogOptions } from '@/analytics/options'
 import { replayOptions, routerAddressSanitiser } from '@/analytics/replay'
 import { routeTemplate, sanitiseEvent } from '@/analytics/urls'
@@ -14,7 +14,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   const apiHost = import.meta.env.VITE_POSTHOG_HOST || DEFAULT_POSTHOG_HOST
   const isAvailable = projectKey !== ''
 
-  const consent = ref(readAnalyticsConsent())
+  const consent = ref<AnalyticsConsent | null>(null)
   const userId = ref<string | null>(null)
   const needsChoice = computed(() => isAvailable && userId.value !== null && consent.value === null)
 
@@ -97,6 +97,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
       client?.reset()
     }
     userId.value = id
+    consent.value = id === null ? null : readAnalyticsConsent(id)
     identifyUser()
   }
 
@@ -104,24 +105,29 @@ export const useAnalyticsStore = defineStore('analytics', () => {
     client?.opt_out_capturing()
     client?.stopSessionRecording()
     client?.reset()
+    client?.opt_out_capturing()
+  }
+
+  function choose(choice: AnalyticsConsent): void {
+    if (userId.value === null) return
+    writeAnalyticsConsent(userId.value, choice)
+    consent.value = choice
   }
 
   function accept(): void {
-    writeAnalyticsConsent('granted')
-    consent.value = 'granted'
+    choose('granted')
     identifyUser()
     if (router !== null) capturePageview(router.currentRoute.value)
   }
 
   function refuse(): void {
-    writeAnalyticsConsent('denied')
-    consent.value = 'denied'
+    choose('denied')
     withdraw()
   }
 
   window.addEventListener('storage', event => {
-    if (event.key !== ANALYTICS_CONSENT_STORAGE_KEY) return
-    consent.value = readAnalyticsConsent()
+    if (userId.value === null || event.key !== analyticsConsentStorageKey(userId.value)) return
+    consent.value = readAnalyticsConsent(userId.value)
     if (consent.value === 'granted') identifyUser()
     else withdraw()
   })
