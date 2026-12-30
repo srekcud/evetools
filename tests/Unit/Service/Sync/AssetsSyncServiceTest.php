@@ -14,6 +14,7 @@ use App\Repository\CachedAssetRepository;
 use App\Repository\CharacterRepository;
 use App\Service\Assets\AssetSyncChangeRecorder;
 use App\Service\Industry\Project\ContainerDeliveryConfirmer;
+use App\Service\Industry\Project\MissingProjectContainerNotifier;
 use App\Service\ESI\AssetsService;
 use App\Service\ESI\CharacterService;
 use App\Service\ESI\CorporationRoleReader;
@@ -54,6 +55,7 @@ class AssetsSyncServiceTest extends TestCase
     private AssetSyncChangeRecorder&MockObject $changeRecorder;
     private EntityManagerInterface&MockObject $em;
     private ContainerDeliveryConfirmer&MockObject $containerDeliveryConfirmer;
+    private MissingProjectContainerNotifier&MockObject $missingProjectContainerNotifier;
     private AssetsSyncService $service;
 
     /** @var list<CachedAsset> */
@@ -91,6 +93,7 @@ class AssetsSyncServiceTest extends TestCase
         $this->corporationRoleReader = new CorporationRoleReader(new CharacterService($esiClient), new ArrayAdapter(), new NullLogger());
         $this->em = $this->createMock(EntityManagerInterface::class);
         $this->containerDeliveryConfirmer = $this->createMock(ContainerDeliveryConfirmer::class);
+        $this->missingProjectContainerNotifier = $this->createMock(MissingProjectContainerNotifier::class);
         $recordingLogger = new class($this->loggedRecords) extends AbstractLogger {
             public function __construct(private array &$records)
             {
@@ -131,6 +134,7 @@ class AssetsSyncServiceTest extends TestCase
             $syncRuns,
             $this->changeRecorder,
             $this->containerDeliveryConfirmer,
+            $this->missingProjectContainerNotifier,
         );
     }
 
@@ -785,6 +789,77 @@ class AssetsSyncServiceTest extends TestCase
             array_merge([$this->loggedRecords[0][1]], array_values($this->loggedRecords[0][2])),
         ));
         $topic = '/user/0192a3b4-c5d6-7e8f-9a0b-1c2d3e4f5a7a/sync/corporation-assets';
+        $this->assertSame([$topic, 'completed', 100, 'Sync completed', ['count' => 1]], $this->publishedSyncEvents[2]);
+    }
+
+    #[Group('issue-2068')]
+    public function testSuccessfulCorporationAssetsSyncNotifiesTheMissingProjectContainersOfTheSyncedCorporationAfterTheDeliveryConfirmation(): void
+    {
+        $character = $this->createCharacterWithUser(12345);
+        $this->assetsService->method('getCorporationAssets')->willReturn([
+            $this->createAsset(itemId: 2001, locationFlag: 'CorpSAG1'),
+        ]);
+        $syncCalls = $this->recordCacheDeletionsAndWrites();
+        $this->containerDeliveryConfirmer->method('confirmOpenProjectsOfCorporation')->willReturnCallback(
+            static function () use ($syncCalls): int {
+                $syncCalls[] = 'confirmOpenProjectsOfCorporation';
+
+                return 0;
+            },
+        );
+        $this->missingProjectContainerNotifier->expects($this->once())->method('notifyOpenProjectsOfCorporation')->with(98000001)->willReturnCallback(
+            static function () use ($syncCalls): int {
+                $syncCalls[] = 'notifyOpenProjectsOfCorporation';
+
+                return 1;
+            },
+        );
+
+        $this->service->syncCorporationAssets($character);
+
+        $this->assertSame(['deleteByCorporationId:98000001', 'persist:2001', 'flush', 'confirmOpenProjectsOfCorporation', 'notifyOpenProjectsOfCorporation'], $syncCalls->getArrayCopy());
+    }
+
+    #[Group('issue-2068')]
+    public function testFailedCorporationAssetsSyncNotifiesNoMissingProjectContainer(): void
+    {
+        $character = $this->createCharacterWithUser(12345);
+        $this->assetsService->method('getCorporationAssets')->willThrowException(EsiApiException::fromResponse(502, 'Bad Gateway', '/corporations/98000001/assets/'));
+        $this->missingProjectContainerNotifier->expects($this->never())->method('notifyOpenProjectsOfCorporation');
+
+        $this->catchThrowable(fn () => $this->service->syncCorporationAssets($character));
+    }
+
+    #[Group('issue-2068')]
+    public function testCharacterAssetsSyncNotifiesNoMissingProjectContainer(): void
+    {
+        $character = $this->createCharacterWithUser(12345);
+        $this->assetsService->method('getCharacterAssets')->willReturn([
+            $this->createAsset(itemId: 1001, locationFlag: 'Hangar'),
+        ]);
+        $this->missingProjectContainerNotifier->expects($this->never())->method('notifyOpenProjectsOfCorporation');
+
+        $this->service->syncCharacterAssets($character);
+    }
+
+    #[Group('issue-2068')]
+    public function testMissingProjectContainerNotificationFailureIsLoggedAndDoesNotFailTheCorporationAssetsSync(): void
+    {
+        $userId = Uuid::fromString('0192a3b4-c5d6-7e8f-9a0b-1c2d3e4f5a7b');
+        $character = $this->createCharacterOfUser($userId);
+        $this->assetsService->method('getCorporationAssets')->willReturn([
+            $this->createAsset(itemId: 2001, locationFlag: 'CorpSAG1'),
+        ]);
+        $this->recordCacheDeletionsAndWrites();
+        $this->missingProjectContainerNotifier->method('notifyOpenProjectsOfCorporation')->willThrowException(new \RuntimeException('Projects unreadable'));
+
+        $caught = $this->catchThrowable(fn () => $this->service->syncCorporationAssets($character));
+
+        $this->assertNull($caught);
+        $this->assertCount(1, $this->loggedRecords);
+        $this->assertSame('error', $this->loggedRecords[0][0]);
+        $this->assertSame('Projects unreadable', $this->loggedRecords[0][2]['exception']->getMessage());
+        $topic = '/user/0192a3b4-c5d6-7e8f-9a0b-1c2d3e4f5a7b/sync/corporation-assets';
         $this->assertSame([$topic, 'completed', 100, 'Sync completed', ['count' => 1]], $this->publishedSyncEvents[2]);
     }
 
