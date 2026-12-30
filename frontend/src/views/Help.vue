@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { HELP_SECTIONS, helpCatalog, type HelpLanguage, type HelpPage } from '@/help/helpCatalog'
+import { HELP_SECTIONS, loadLanguageCatalog, type HelpLanguage, type HelpPage, type LanguageCatalog } from '@/help/helpCatalog'
 import { ARTICLE_CLASS } from '@/help/articleClass'
 import { renderHelpMarkdown } from '@/help/renderHelpMarkdown'
 import InfoPageShell from '@/components/layout/InfoPageShell.vue'
@@ -14,24 +14,42 @@ const authStore = useAuthStore()
 
 const signedIn = computed(() => authStore.isAuthenticated)
 
-const languageCatalog = computed(() => helpCatalog[locale.value as HelpLanguage])
+const languageCatalog = ref<LanguageCatalog | null>(null)
+const loadFailed = ref(false)
+
+async function loadActiveLanguage(language: HelpLanguage): Promise<void> {
+  loadFailed.value = false
+  try {
+    const catalog = await loadLanguageCatalog(language)
+    if (locale.value === language) {
+      languageCatalog.value = catalog
+    }
+  } catch {
+    if (locale.value === language) {
+      loadFailed.value = true
+    }
+  }
+}
+
+watch(locale, language => loadActiveLanguage(language as HelpLanguage), { immediate: true })
 const requestedPage = computed(() => (typeof route.query.page === 'string' ? route.query.page : null))
 
 const currentPage = computed<HelpPage | null>(() => {
-  if (requestedPage.value === null) {
+  if (requestedPage.value === null || languageCatalog.value === null) {
     return null
   }
+  const catalog = languageCatalog.value
   const [section, slug, ...rest] = requestedPage.value.split('/')
   if (rest.length > 0) {
     return null
   }
   return HELP_SECTIONS
     .filter(name => name === section)
-    .flatMap(name => languageCatalog.value[name])
+    .flatMap(name => catalog[name])
     .find(page => page.slug === slug) ?? null
 })
 
-const isPageNotFound = computed(() => requestedPage.value !== null && currentPage.value === null)
+const isPageNotFound = computed(() => languageCatalog.value !== null && requestedPage.value !== null && currentPage.value === null)
 const renderedPage = computed(() => (currentPage.value === null ? '' : renderHelpMarkdown(currentPage.value.source, signedIn.value ? 1 : 0)))
 
 function pageQuery(page: HelpPage): { page: string } {
@@ -63,6 +81,10 @@ watch([() => route.hash, currentPage], scrollToHash, { immediate: true, flush: '
       </nav>
       <article :class="ARTICLE_CLASS" v-html="renderedPage" />
     </template>
+
+    <p v-else-if="loadFailed" role="alert" class="text-sm text-red-400">{{ t('help.loadFailed') }}</p>
+
+    <div v-else-if="languageCatalog === null" role="status" class="text-sm text-slate-400">{{ t('help.loading') }}</div>
 
     <div v-else-if="isPageNotFound" class="rounded-lg border border-slate-800 bg-slate-950/50 p-6">
       <p class="text-slate-300 mb-4">{{ t('help.pageNotFound') }}</p>

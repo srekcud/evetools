@@ -11,7 +11,7 @@ export interface HelpPage {
   source: string
 }
 
-export type HelpCatalog = Record<HelpLanguage, Record<HelpSection, HelpPage[]>>
+export type HelpCatalog = Record<HelpLanguage, LanguageCatalog>
 
 export class HelpCatalogError extends Error {}
 
@@ -22,9 +22,11 @@ function isHelpSection(name: string): name is HelpSection {
   return (HELP_SECTIONS as readonly string[]).includes(name)
 }
 
-function emptySections(): Record<HelpSection, HelpPage[]> {
+function emptySections(): LanguageCatalog {
   return { faq: [], playbooks: [], calculations: [], data: [], limits: [] }
 }
+
+export type LanguageCatalog = Record<HelpSection, HelpPage[]>
 
 function parseHelpFile(path: string, source: string): { language: HelpLanguage, page: HelpPage } {
   const pathMatch = HELP_FILE_PATH.exec(path)
@@ -69,6 +71,24 @@ export function buildHelpCatalog(files: Record<string, string>): HelpCatalog {
   return catalog
 }
 
-export const helpCatalog: HelpCatalog = buildHelpCatalog(
-  import.meta.glob<string>('./{fr,en}/*/*.md', { query: '?raw', import: 'default', eager: true }),
-)
+export function buildLanguageCatalog(language: HelpLanguage, files: Record<string, string>): LanguageCatalog {
+  const catalog = emptySections()
+  for (const [path, source] of Object.entries(files)) {
+    const parsed = parseHelpFile(path, source)
+    if (parsed.language !== language) {
+      throw new HelpCatalogError(`Help file ${path} is not a ${language} file`)
+    }
+    catalog[parsed.page.section].push(parsed.page)
+  }
+  return catalog
+}
+
+const helpFileLoaders: Record<HelpLanguage, () => Promise<{ default: Record<string, string> }>> = {
+  fr: () => import('./helpFilesFr'),
+  en: () => import('./helpFilesEn'),
+}
+
+export async function loadLanguageCatalog(language: HelpLanguage): Promise<LanguageCatalog> {
+  const { default: files } = await helpFileLoaders[language]()
+  return buildLanguageCatalog(language, files)
+}

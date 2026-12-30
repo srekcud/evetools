@@ -199,6 +199,8 @@
     "backToApp": "Retour à l'application",
     "backToIndex": "Retour à l'index de l'aide",
     "breadcrumbLabel": "Fil d'Ariane",
+    "loading": "Chargement de l'aide...",
+    "loadFailed": "L'aide n'a pas pu être chargée. Recharge la page pour réessayer.",
     "emptySection": "Aucune page dans cette section pour le moment.",
     "pageNotFound": "Cette page d'aide n'existe pas.",
     "sections": {

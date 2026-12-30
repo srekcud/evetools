@@ -199,6 +199,8 @@
     "backToApp": "Back to app",
     "backToIndex": "Back to the help index",
     "breadcrumbLabel": "Breadcrumb",
+    "loading": "Loading the help...",
+    "loadFailed": "The help could not be loaded. Reload the page to try again.",
     "emptySection": "No pages in this section yet.",
     "pageNotFound": "This help page does not exist.",
     "sections": {

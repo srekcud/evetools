@@ -1,6 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { nextTick } from 'vue'
 import { createI18n } from 'vue-i18n'
 import { createRouter, createWebHistory } from 'vue-router'
 import en from '@/i18n/locales/en.json'
@@ -9,17 +8,22 @@ import Help from '@/views/Help.vue'
 import { useAuthStore } from '@/stores/auth'
 import { expectedMessage } from '../expectedMessage'
 
+const loadHelp = vi.hoisted(() => ({ language: vi.fn(), catalog: {} as Record<string, unknown> }))
+
 vi.mock('@/help/helpCatalog', async importOriginal => {
   const original = await importOriginal<typeof import('@/help/helpCatalog')>()
-  return {
-    ...original,
-    helpCatalog: original.buildHelpCatalog({
-      './fr/playbooks/industry-structures.md': '# Configurer ses structures industrielles\n\nTexte du guide en français.\n\n## Ajouter une structure\n\nÉtapes en français.',
-      './en/playbooks/industry-structures.md': '# Configuring your industry structures\n\nGuide text in English.\n\n## Add a structure\n\nSteps in English.',
-      './fr/limits/esi-delay.md': '# Délai de l\'ESI\n\nTexte.',
-      './en/limits/esi-delay.md': '# ESI delay\n\nText.',
-    }),
-  }
+  loadHelp.catalog = original.buildHelpCatalog({
+    './fr/playbooks/industry-structures.md': '# Configurer ses structures industrielles\n\nTexte du guide en français.\n\n## Ajouter une structure\n\nÉtapes en français.',
+    './en/playbooks/industry-structures.md': '# Configuring your industry structures\n\nGuide text in English.\n\n## Add a structure\n\nSteps in English.',
+    './fr/limits/esi-delay.md': '# Délai de l\'ESI\n\nTexte.',
+    './en/limits/esi-delay.md': '# ESI delay\n\nText.',
+  })
+  return { ...original, loadLanguageCatalog: loadHelp.language }
+})
+
+beforeEach(() => {
+  loadHelp.language.mockReset()
+  loadHelp.language.mockImplementation(async (language: string) => loadHelp.catalog[language])
 })
 
 const STORED_USER = { id: 'user-1', authStatus: 'ok', mainCharacter: null, characters: [], corporationId: 1, corporationName: 'Corp' }
@@ -127,7 +131,7 @@ describe('Help view', () => {
     const { wrapper, i18n } = await mountHelpAt('/help', 'fr')
 
     i18n.global.locale.value = 'en'
-    await nextTick()
+    await flushPromises()
 
     const text = wrapper.text()
     const [faq, playbooks, calculations, data, limits] = sectionTitles('en').map(title => text.indexOf(title))
@@ -146,7 +150,7 @@ describe('Help view', () => {
     expect(decodedHrefs(wrapper, '/help').filter(link => link.href === '/help')).not.toEqual([])
 
     i18n.global.locale.value = 'en'
-    await nextTick()
+    await flushPromises()
 
     expect(wrapper.findAll('h1').map(heading => heading.text())).toContain(TITLES.en.structures)
     expect(wrapper.text()).toContain('Guide text in English.')
@@ -164,5 +168,59 @@ describe('Help view', () => {
     expect(wrapper.text()).toContain(expectedMessage('en', 'help.pageNotFound'))
     expect(decodedHrefs(wrapper, '/help').filter(link => link.href === '/help')).not.toEqual([])
     expect(wrapper.findAll('h1').map(heading => heading.text())).not.toContain(TITLES.en.structures)
+  })
+})
+
+describe('Help view loading', () => {
+  it('loads the help content of the active language only, the other one on a language change', async () => {
+    const { i18n } = await mountHelpAt('/help', 'fr')
+
+    expect(loadHelp.language.mock.calls.map(call => call[0])).toEqual(['fr'])
+
+    i18n.global.locale.value = 'en'
+    await flushPromises()
+
+    expect(loadHelp.language.mock.calls.map(call => call[0])).toEqual(['fr', 'en'])
+  })
+
+  it('does not show the page not found message while the content is still loading', async () => {
+    let finishLoading: (catalog: unknown) => void = () => {}
+    loadHelp.language.mockImplementation(() => new Promise(resolve => { finishLoading = resolve }))
+
+    const { wrapper } = await mountHelpAt(`/help?page=${INDUSTRY_STRUCTURES_PAGE}`, 'en')
+
+    expect(wrapper.text()).not.toContain(expectedMessage('en', 'help.pageNotFound'))
+    expect(wrapper.text()).not.toContain(TITLES.en.structures)
+
+    finishLoading(loadHelp.catalog.en)
+    await flushPromises()
+
+    expect(wrapper.findAll('h1').map(heading => heading.text())).toContain(TITLES.en.structures)
+  })
+
+  it('keeps the language shown when an older load of the other language ends last', async () => {
+    const resolvers: Record<string, (catalog: unknown) => void> = {}
+    loadHelp.language.mockImplementation((language: string) => new Promise(resolve => { resolvers[language] = resolve }))
+
+    const { wrapper, i18n } = await mountHelpAt('/help', 'fr')
+    i18n.global.locale.value = 'en'
+    await flushPromises()
+    resolvers.en(loadHelp.catalog.en)
+    await flushPromises()
+    resolvers.fr(loadHelp.catalog.fr)
+    await flushPromises()
+
+    expect(wrapper.text()).toContain(TITLES.en.structures)
+    expect(wrapper.text()).not.toContain(TITLES.fr.structures)
+  })
+
+  it('shows an error with the index text hidden when the content cannot be loaded', async () => {
+    loadHelp.language.mockRejectedValue(new Error('chunk failed'))
+
+    const { wrapper } = await mountHelpAt('/help', 'en')
+
+    expect(wrapper.text()).toContain(expectedMessage('en', 'help.loadFailed'))
+    expect(wrapper.text()).not.toContain(expectedMessage('en', 'help.emptySection'))
+    expect(wrapper.text()).not.toContain(expectedMessage('en', 'help.pageNotFound'))
   })
 })

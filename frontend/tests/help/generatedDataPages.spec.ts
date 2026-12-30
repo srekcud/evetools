@@ -1,4 +1,5 @@
-import { helpCatalog, HELP_LANGUAGES } from '@/help/helpCatalog'
+import { HELP_LANGUAGES } from '@/help/helpCatalog'
+import { fullHelpCatalog as helpCatalog } from './fullHelpCatalog'
 
 const EXPECTED_TITLES = {
   fr: { 'esi-scopes': 'Scopes ESI', 'sync-frequencies': 'Fréquences de synchronisation' },

@@ -1,4 +1,6 @@
-import { buildHelpCatalog, HELP_SECTIONS, HelpCatalogError, helpCatalog } from '@/help/helpCatalog'
+import * as helpCatalogModule from '@/help/helpCatalog'
+import { buildHelpCatalog, buildLanguageCatalog, HELP_SECTIONS, HelpCatalogError, loadLanguageCatalog } from '@/help/helpCatalog'
+import { fullHelpCatalog as helpCatalog } from './fullHelpCatalog'
 
 const MATCHING_PAGES = {
   './fr/playbooks/a.md': '# Titre A',
@@ -75,5 +77,30 @@ describe('help catalog', () => {
     expect(frenchKeys).toEqual(englishKeys)
     expect(helpCatalog.fr.playbooks.find(page => page.slug === 'industry-structures')?.title).toBe('Configurer ses structures industrielles')
     expect(helpCatalog.en.playbooks.find(page => page.slug === 'industry-structures')?.title).toBe('Configuring your industry structures')
+  })
+
+  it('builds the catalog of one language from its own files', () => {
+    const catalog = buildLanguageCatalog('fr', { './fr/faq/q.md': '# Question', './fr/limits/x.md': '# Limite' })
+
+    expect(catalog.faq).toEqual([{ section: 'faq', slug: 'q', title: 'Question', source: '# Question' }])
+    expect(catalog.limits.map(page => page.slug)).toEqual(['x'])
+    expect(catalog.playbooks).toEqual([])
+  })
+
+  it('rejects a file of another language in the catalog of one language and names that file', () => {
+    expect(() => buildLanguageCatalog('fr', { './fr/faq/q.md': '# Question', './en/faq/q.md': '# Question' })).toThrow('./en/faq/q.md')
+  })
+
+  it.each(['fr', 'en'] as const)('loads only the pages of %s from the real help files', async language => {
+    const catalog = await loadLanguageCatalog(language)
+
+    const sources = HELP_SECTIONS.flatMap(section => catalog[section].map(page => page.source))
+    expect(sources.length).toBeGreaterThan(0)
+    expect(sources).toEqual(HELP_SECTIONS.flatMap(section => helpCatalog[language][section].map(page => page.source)))
+    expect(sources).not.toEqual(HELP_SECTIONS.flatMap(section => helpCatalog[language === 'fr' ? 'en' : 'fr'][section].map(page => page.source)))
+  })
+
+  it('exposes no catalog holding both languages loaded at once', () => {
+    expect('helpCatalog' in helpCatalogModule).toBe(false)
   })
 })
