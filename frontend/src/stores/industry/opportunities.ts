@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { useKeptAnswer } from '@/composables/useKeptAnswer'
 import { apiRequest } from '@/services/api'
+import { industryOpportunitiesEndpoint } from '@/services/keptEndpoints'
 import type { OpportunityMarket, OpportunitySort, ProductionOpportunitiesResponse } from './types'
 
 export const useOpportunitiesStore = defineStore('industry-opportunities', () => {
@@ -9,17 +11,31 @@ export const useOpportunitiesStore = defineStore('industry-opportunities', () =>
   const error = ref<string | null>(null)
   let latestRequest = 0
 
+  const kept = useKeptAnswer<ProductionOpportunitiesResponse>(
+    answer => {
+      result.value = answer
+    },
+    () => {
+      result.value = null
+    },
+  )
+
   async function fetchOpportunities(market: OpportunityMarket, sort: OpportunitySort, capital: number | null): Promise<void> {
     const request = ++latestRequest
-    loading.value = true
+    const endpoint = industryOpportunitiesEndpoint(market, sort, capital)
     error.value = null
-    const capitalQuery = capital === null ? '' : `&capital=${capital}`
+    if (kept.showIfFresh(endpoint)) {
+      loading.value = false
+      return
+    }
+    loading.value = true
     try {
-      const response = await apiRequest<ProductionOpportunitiesResponse>(`/industry/opportunities?market=${market}&sort=${sort}${capitalQuery}`)
+      const response = await apiRequest<ProductionOpportunitiesResponse>(endpoint)
       if (request !== latestRequest) return
-      result.value = response
+      kept.showFresh(endpoint, response)
     } catch (e) {
       if (request !== latestRequest) return
+      kept.discard(endpoint)
       result.value = null
       error.value = e instanceof Error ? e.message : String(e)
     } finally {

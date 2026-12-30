@@ -63,7 +63,7 @@ export function markAllAnswersStale(): void {
 export function isAnswerYoungerThan(key: string, maxAgeMs: number): boolean {
   const answer = currentAnswer(key)
   if (answer?.at === undefined) return false
-  const lastInvalidation = Math.max(staleSince.get(key) ?? 0, everythingStaleSince)
+  const lastInvalidation = Math.max(staleSince.get(key) ?? 0, staleSince.get(key.split('?')[0]) ?? 0, everythingStaleSince)
   return answer.at > lastInvalidation && Date.now() - answer.at < maxAgeMs
 }
 
