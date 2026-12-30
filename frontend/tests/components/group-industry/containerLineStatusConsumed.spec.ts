@@ -28,6 +28,7 @@ function cadmiumLine(
     assetsSyncedAt: null,
     missingContainerNames: [],
     unknownLineNames: [],
+    stockStations: null,
   }
 }
 

@@ -38,6 +38,7 @@ function suggestion(transactionId: number, day: number, quantity: number, alread
     typeId: PLATES_TYPE_ID,
     typeName: 'Capital Armor Plates',
     quantity,
+    remainingQuantity: quantity,
     unitPrice: UNIT_PRICE,
     totalPrice: quantity * UNIT_PRICE,
     date: `2026-11-${String(day).padStart(2, '0')}T19:30:00+00:00`,
@@ -63,7 +64,7 @@ function lineNeeding(requiredQuantity: number, purchasedQuantity: number): BomIt
 }
 
 function suggestionsOf(suggestions: PurchaseSuggestion[]): PurchaseSuggestions {
-  return { totalCount: suggestions.length, walletReadings: [], suggestions }
+  return { id: 'purchase-suggestions', totalCount: suggestions.length, walletReadings: [], suggestions }
 }
 
 async function openedModal(item: BomItem, suggestions: PurchaseSuggestion[], myRole: 'owner' | 'member' = 'owner'): Promise<VueWrapper> {

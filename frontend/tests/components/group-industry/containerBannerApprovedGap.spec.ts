@@ -78,6 +78,7 @@ function verification(
     assetsSyncedAt: null,
     missingContainerNames: [],
     unknownLineNames: [],
+    stockStations: null,
   }
 }
 

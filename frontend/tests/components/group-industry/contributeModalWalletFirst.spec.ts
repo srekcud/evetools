@@ -63,6 +63,7 @@ function suggestion(overrides: Partial<PurchaseSuggestion>): PurchaseSuggestion 
     typeId: TRITANIUM_TYPE_ID,
     typeName: 'Tritanium',
     quantity: 40,
+    remainingQuantity: 40,
     unitPrice: 5,
     totalPrice: 200,
     date: '2026-11-20T19:30:00+00:00',
@@ -78,6 +79,7 @@ const SIXTY_UNITS = suggestion({
   transactionId: 1_180_000_002,
   transactionUuid: '0192f0c4-7b1e-7a3c-9d2e-118000000002',
   quantity: 60,
+  remainingQuantity: 60,
   totalPrice: 300,
 })
 

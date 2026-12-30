@@ -12,18 +12,6 @@ export type ContributionType = components['schemas']['IndustryProjectContributio
 
 export type ContributionStatus = components['schemas']['IndustryProjectContribution']['status']
 
-export type ContainerVerificationStatus =
-  | 'verified'
-  | 'partial'
-  | 'missing'
-  | 'container_not_found'
-  | 'container_in_hidden_division'
-  | 'corporation_assets_stale'
-  | 'unknown'
-
-export type ContainerCheckUnknownReason = 'owner_without_corporation' | 'corporation_assets_not_synced' | 'no_visible_division' | 'no_director' | 'job_consumption_unknown'
-
-
 // --- Project ---
 
 export type GroupProjectItem = GroupProject['items'][number]

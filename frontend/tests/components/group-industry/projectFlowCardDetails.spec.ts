@@ -341,6 +341,7 @@ describe('flow card progress', () => {
         projectId: 'p1',
         projectName: null,
         code: 'launch_job',
+        activityType: null,
         bomLineId: 'line-1',
         typeId: COMPONENT_X.typeId,
         typeName: COMPONENT_X.typeName,

@@ -1,3 +1,4 @@
+import type { components } from '@/types/api.generated'
 import type { ContributionValueSource } from './contribution'
 import type { ContributionType, GroupProject } from './project'
 import type { GroupSale, SaleChannel } from './sales'
@@ -27,59 +28,17 @@ export type CreateGroupProjectInput = {
   sellStructureId?: number
 }
 
-export type AvailableJob = {
-  esiJobId: number
-  blueprintTypeId: number
-  productTypeId: number
-  productTypeName: string | null
-  runs: number
-  cost: number | null
-  status: string
-  startDate: string
-  endDate: string | null
-  characterName: string
-  linkedToBomLineId: string | null
-  linkedToBomLineName: string | null
-  matchId: string | null
-  linkedRuns: number
-  remainingRuns: number
-  linkableBomLineIds: string[]
-  linkedToAnotherProject: boolean
-}
+export type AvailableJob = components['schemas']['AvailableJob']
 
-export type PurchaseSuggestion = {
-  transactionId: number
-  transactionUuid: string
-  typeId: number
-  typeName: string | null
-  quantity: number
-  unitPrice: number
-  totalPrice: number
-  date: string
-  characterName: string
-  locationId: number | null
-  alreadyLinked: boolean
-}
+export type PurchaseSuggestions = components['schemas']['PurchaseSuggestionList']
 
-export type WalletReadingStatus = 'read' | 'never_read' | 'missing_scope' | 'no_token'
+export type PurchaseSuggestion = PurchaseSuggestions['suggestions'][number]
 
-export type WalletReading = {
-  characterName: string
-  status: WalletReadingStatus
-  readAt: string | null
-  nextReadAt: string | null
-}
+export type WalletReading = PurchaseSuggestions['walletReadings'][number]
 
-export type WalletRefreshResult = {
-  queuedCharacters: number
-  notDueCharacters: number
-}
+export type WalletReadingStatus = WalletReading['status']
 
-export type PurchaseSuggestions = {
-  suggestions: PurchaseSuggestion[]
-  totalCount: number
-  walletReadings: WalletReading[]
-}
+export type WalletRefreshResult = components['schemas']['ProjectWalletRefresh']
 
 export type LinkedTransactionPurchaseInput = {
   transactionId: string
@@ -138,5 +97,3 @@ export type RecordedWalletSales = {
   recorded: GroupSale[]
   failures: RecordedWalletSalesFailure[]
 }
-
-// --- Cockpit ---

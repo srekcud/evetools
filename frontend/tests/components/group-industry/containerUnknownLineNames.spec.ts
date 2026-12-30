@@ -22,6 +22,7 @@ const unknownCadmium: ContainerVerification = {
   assetsSyncedAt: null,
   missingContainerNames: [],
   unknownLineNames: ['Fernite Carbide', 'Sylramic Fibers'],
+  stockStations: null,
 }
 
 describe('container check unknown because of launched job lines', () => {
