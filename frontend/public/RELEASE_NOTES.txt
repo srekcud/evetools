@@ -3,6 +3,68 @@
 ================================================================================
 
 --------------------------------------------------------------------------------
+Version 0.40 (2026-12-30)
+--------------------------------------------------------------------------------
+
+### A lire avant tout
+- Les comptes sans connexion depuis 6 mois sont desormais supprimes
+  automatiquement, avec leurs donnees ; une connexion suffit a garder le
+  sien
+
+### General
+- Les pages reaffichent tout de suite les dernieres donnees connues
+  pendant leur rechargement (tableau de bord, Atelier, assets, minage,
+  planetaire, PVE, favoris, alertes, contrats, competences...)
+- Squelettes de chargement a la place des icones qui tournent dans
+  l'Industrie, le Minage, le Planetaire, les assets et le marche
+- Fine barre de progression pendant la navigation et les chargements
+- Survoler un lien du menu prepare deja la page : elle s'ouvre plus vite
+- Chargement initial plus leger (polices, images, langue active seule)
+  et application globalement plus rapide
+- Chaque onglet d'une liste s'affiche des que ses propres donnees
+  arrivent
+- Pauses dues a la limite d'erreurs ESI raccourcies au strict necessaire
+
+### Industrie
+- Le plan d'un projet est calcule en arriere-plan : la page projet
+  indique qu'il est en cours de calcul ou qu'il a echoue
+- Lignes d'invention affichees avec leur nombre de tentatives dans le
+  A faire et le Flux
+- Les jobs a lancer sont decoupes selon la duree max des jobs reglee, et
+  celle-ci s'affiche avec toutes ses decimales
+- Cout d'invention : la relique n'est plus comptee dans le prix des
+  datacores
+- Cockpit : les lignes d'achat dont la quantite manquante est inconnue
+  sont comptees a part
+- Atelier plus rapide pour les comptes a nombreux projets
+
+### Stock
+- Stockpile, Slot Tracker, Pivot Advisor et stock PI : un bandeau
+  previent quand les assets n'ont jamais ete synchronises ou sont
+  anciens
+
+### Assets
+- Grands inventaires plus fluides : seules les lignes visibles sont
+  dessinees, et le resume par emplacement est plus rapide
+
+### Commerce
+- Recherche de structure et historique des prix : une panne ESI est
+  signalee au lieu d'un resultat vide
+
+### PVE
+- Scans de contrats : les contrats illisibles et la limite de requetes
+  ESI sont indiques dans la fenetre de scan
+
+### Minage
+- Prix d'un minerai laisse inconnu quand son volume manque, au lieu d'un
+  prix faux
+
+### Compte
+- File de competences : un personnage dont la lecture ESI echoue reste
+  liste, marque inconnu
+- Nouveau slogan de la page de connexion : Capsuleer Toolkit
+
+--------------------------------------------------------------------------------
 Version 0.39 (2026-12-28)
 --------------------------------------------------------------------------------
 
