@@ -2895,6 +2895,26 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/api/industry/running-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the running jobs and slot counts
+         * @description Returns the slot counts of each character and the running jobs ending first, without free slot suggestions
+         */
+        get: operations["api_industryrunning-jobs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/industry/scanner-favorites": {
         parameters: {
             query?: never;
@@ -20714,6 +20734,82 @@ export type components = {
             rigTier?: string | null;
             security?: string | null;
         };
+        /** @description Running industry jobs and slot counts of the characters of the user, without plans nor stock */
+        RunningJobs: {
+            characters: {
+                characterId: number;
+                characterName: string;
+                isMain: boolean;
+                skillsUnknown: boolean;
+                slots: {
+                    manufacturing: {
+                        max: number | null;
+                        used: number;
+                    };
+                    reaction: {
+                        max: number | null;
+                        used: number;
+                    };
+                    science: {
+                        max: number | null;
+                        used: number;
+                    };
+                };
+            }[];
+            timeline: {
+                /** @enum {string} */
+                activityType: "manufacturing" | "research_te" | "research_me" | "copying" | "reverse_engineering" | "invention" | "reaction" | "unknown";
+                characterName: string;
+                endDate: string;
+                jobId: number;
+                productTypeId: number;
+                productTypeName: string | null;
+                project: {
+                    id: string;
+                    name: string | null;
+                } | null;
+                runs: number;
+                timeLeftSeconds: number;
+            }[];
+        };
+        /** @description Running industry jobs and slot counts of the characters of the user, without plans nor stock */
+        "RunningJobs.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            characters: {
+                characterId: number;
+                characterName: string;
+                isMain: boolean;
+                skillsUnknown: boolean;
+                slots: {
+                    manufacturing: {
+                        max: number | null;
+                        used: number;
+                    };
+                    reaction: {
+                        max: number | null;
+                        used: number;
+                    };
+                    science: {
+                        max: number | null;
+                        used: number;
+                    };
+                };
+            }[];
+            timeline: {
+                /** @enum {string} */
+                activityType: "manufacturing" | "research_te" | "research_me" | "copying" | "reverse_engineering" | "invention" | "reaction" | "unknown";
+                characterName: string;
+                endDate: string;
+                jobId: number;
+                productTypeId: number;
+                productTypeName: string | null;
+                project: {
+                    id: string;
+                    name: string | null;
+                } | null;
+                runs: number;
+                timeLeftSeconds: number;
+            }[];
+        };
         /** @description Scanner favorite items for quick access */
         ScannerFavorite: {
             createdAt: string;
@@ -30870,6 +30966,49 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "api_industryrunning-jobs_get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description RunningJobs resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunningJobs"];
+                    "application/ld+json": components["schemas"]["RunningJobs.jsonld"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

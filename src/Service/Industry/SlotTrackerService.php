@@ -361,6 +361,15 @@ class SlotTrackerService
             ? self::calculateMaxSlots($this->skillRepository->findSlotSkillsForCharacter($character))
             : null;
 
+        return ['used' => self::usedSlotsOf($jobs, $now), 'max' => $maxSlots];
+    }
+
+    /**
+     * @param CachedIndustryJob[] $jobs
+     * @return array{manufacturing: int, reaction: int, science: int}
+     */
+    public static function usedSlotsOf(array $jobs, \DateTimeImmutable $now): array
+    {
         // Exclude active jobs whose endDate is in the past — they are
         // effectively completed and no longer occupy a slot in-game
         $usedSlots = ['manufacturing' => 0, 'reaction' => 0, 'science' => 0];
@@ -374,7 +383,7 @@ class SlotTrackerService
             }
         }
 
-        return ['used' => $usedSlots, 'max' => $maxSlots];
+        return $usedSlots;
     }
 
     /**

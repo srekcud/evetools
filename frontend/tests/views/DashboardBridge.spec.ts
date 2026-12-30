@@ -12,7 +12,7 @@ import { INVALID_TOKEN, TRIGGERED_MEXALLON_ALERT, TRIGGERED_PYERITE_ALERT, plane
 
 const NOW = '2026-11-10T12:00:00Z'
 const OPERATIONS_URL = '/api/mining-operations'
-const SLOTS_URL = '/api/industry/slots'
+const RUNNING_JOBS_URL = '/api/industry/running-jobs'
 const EXTRACTIONS_URL = '/api/mining/corporation-extractions'
 const PLANETARY_STATS_URL = '/api/planetary/stats'
 const LEDGER_URL = '/api/ledger/dashboard?days=30'
@@ -53,8 +53,7 @@ function timelineJob(jobId: number, productTypeName: string | null, characterNam
   return { jobId, characterName, productTypeId: 20_000 + jobId, productTypeName, activityType: 'manufacturing', runs: 4, timeLeftSeconds, endDate, project }
 }
 
-const SLOTS = {
-  globalKpis: {},
+const RUNNING_JOBS = {
   characters: [],
   timeline: [
     timelineJob(11, 'Raven Navy Issue', 'Ilyra Castell', '2026-11-11T10:00:00+00:00', 79_200),
@@ -63,8 +62,6 @@ const SLOTS = {
     timelineJob(14, 'Damage Control II', 'Doran Vex', '2026-11-12T08:00:00+00:00', 164_800),
     timelineJob(15, 'Warp Disruptor II', 'Ilyra Castell', '2026-11-10T12:45:00+00:00', 2_700, { id: '3a9b8c7d-6e5f-4a4b-9c3d-2e1f0a9b8c7d', name: 'Hammerhead Wing Refit' }),
   ],
-  skillsMayBeStale: false,
-  unknownSkillsCharacterCount: 0,
 }
 
 function extraction(id: string, moonName: string, chunkArrivalTime: string, totalValue: number | null) {
@@ -131,7 +128,7 @@ function healthyBackend(): Record<string, BackendAnswer> {
     'GET /api/me/bridge/acknowledgements': [],
     [`GET ${PLANETARY_STATS_URL}`]: EXTRACTORS,
     [`GET ${OPERATIONS_URL}`]: OPERATIONS,
-    [`GET ${SLOTS_URL}`]: SLOTS,
+    [`GET ${RUNNING_JOBS_URL}`]: RUNNING_JOBS,
     [`GET ${EXTRACTIONS_URL}`]: EXTRACTIONS,
     [`GET ${LEDGER_URL}`]: ledgerDashboard(LEDGER_TOTALS),
   }
@@ -139,7 +136,7 @@ function healthyBackend(): Record<string, BackendAnswer> {
 
 const SOURCE_URL_OF_CARD: Record<ProgressCard, string> = {
   'mining-operations': OPERATIONS_URL,
-  jobs: SLOTS_URL,
+  jobs: RUNNING_JOBS_URL,
   chunks: EXTRACTIONS_URL,
   extractors: PLANETARY_STATS_URL,
 }
@@ -310,7 +307,7 @@ describe('Dashboard Bridge in-progress cards', () => {
     const wrapper = await mountBridge({
       ...healthyBackend(),
       [`GET ${OPERATIONS_URL}`]: [OPERATIONS[1]],
-      [`GET ${SLOTS_URL}`]: { ...SLOTS, timeline: [] },
+      [`GET ${RUNNING_JOBS_URL}`]: { ...RUNNING_JOBS, timeline: [] },
       [`GET ${EXTRACTIONS_URL}`]: { corporations: [{ ...EXTRACTIONS.corporations[0], extractions: [EXTRACTIONS.corporations[0].extractions[0]] }] },
       [`GET ${PLANETARY_STATS_URL}`]: { ...planetaryStats(), totalExtractors: 0, activeExtractors: 0 },
     })
@@ -338,7 +335,7 @@ describe('Dashboard Bridge in-progress cards', () => {
 
   it('loads each card on its own, a card still waiting for its source not holding back the others', async () => {
     const answers = healthyBackend()
-    delete answers[`GET ${SLOTS_URL}`]
+    delete answers[`GET ${RUNNING_JOBS_URL}`]
     const wrapper = await mountBridge(answers)
 
     expect(cardStates(wrapper)).toEqual({ 'mining-operations': 'loaded', jobs: 'loading', chunks: 'loaded', extractors: 'loaded' })

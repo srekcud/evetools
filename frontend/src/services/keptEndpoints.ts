@@ -1,5 +1,6 @@
 export const INDUSTRY_ACTIONS_ENDPOINT = '/industry/actions'
 export const INDUSTRY_SLOTS_ENDPOINT = '/industry/slots'
+export const INDUSTRY_RUNNING_JOBS_ENDPOINT = '/industry/running-jobs'
 export const INDUSTRY_STOCKPILE_STATUS_ENDPOINT = '/industry/stockpile-status'
 export const INDUSTRY_WORKSHOP_PROJECTS_ENDPOINT = '/industry/workshop-projects'
 export const INDUSTRY_MY_PROJECTS_ENDPOINT = '/industry/projects'

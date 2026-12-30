@@ -118,6 +118,29 @@ final class SlotSchema
         ],
     ];
 
+    public const array RUNNING_CHARACTERS = [
+        'type' => 'array',
+        'items' => [
+            'type' => 'object',
+            'required' => ['characterId', 'characterName', 'isMain', 'slots', 'skillsUnknown'],
+            'properties' => [
+                'characterId' => ['type' => 'integer'],
+                'characterName' => ['type' => 'string'],
+                'isMain' => ['type' => 'boolean'],
+                'slots' => [
+                    'type' => 'object',
+                    'required' => self::CATEGORIES,
+                    'properties' => [
+                        'manufacturing' => self::CHARACTER_USAGE,
+                        'reaction' => self::CHARACTER_USAGE,
+                        'science' => self::CHARACTER_USAGE,
+                    ],
+                ],
+                'skillsUnknown' => ['type' => 'boolean'],
+            ],
+        ],
+    ];
+
     public const array TIMELINE = [
         'type' => 'array',
         'items' => [

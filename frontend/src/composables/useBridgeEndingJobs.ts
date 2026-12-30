@@ -1,12 +1,12 @@
 import { computed, ref } from 'vue'
-import { useSlotsStore } from '@/stores/industry/slots'
+import { useRunningJobsStore } from '@/stores/industry/runningJobs'
 import type { TimelineJob } from '@/stores/industry/types'
 import { bridgeCardStatus, type BridgeCardStatus } from '@/composables/bridgeCardStatus'
 
 export const BRIDGE_ENDING_JOBS_SHOWN = 4
 
 export function useBridgeEndingJobs() {
-  const store = useSlotsStore()
+  const store = useRunningJobsStore()
   const isSettled = ref(false)
   const hasFailed = ref(false)
 
@@ -26,7 +26,7 @@ export function useBridgeEndingJobs() {
   }))
 
   async function load(): Promise<void> {
-    await store.fetchSlots()
+    await store.fetchRunningJobs()
     hasFailed.value = store.error !== null || !Array.isArray(store.data?.timeline)
     isSettled.value = true
   }

@@ -2,7 +2,7 @@ import type {
   FactoryProjectStockLine,
   FactoryStation,
   PersonalStockContainer,
-  SlotTrackerCharacter,
+  RunningJobsCharacter,
   StockpileItemStatus,
   StockpileStageStatus,
   StockpileStatus,
@@ -111,7 +111,7 @@ export const UNKNOWN_CONTAINER: PersonalStockContainer = {
 }
 
 export const STOCKPILE_STATUS_URL = '/api/industry/stockpile-status'
-export const SLOTS_URL = '/api/industry/slots'
+export const RUNNING_JOBS_URL = '/api/industry/running-jobs'
 
 function stockpileItem(overrides: Partial<StockpileItemStatus> & Pick<StockpileItemStatus, 'id' | 'typeId' | 'typeName'>): StockpileItemStatus {
   return {
@@ -158,16 +158,13 @@ export const STOCKPILE_STATUS: StockpileStatus = {
   missingPriceTypeIds: [],
 }
 
-export const SLOT_CHARACTERS: SlotTrackerCharacter[] = [
+export const SLOT_CHARACTERS: RunningJobsCharacter[] = [
   {
     characterId: 2_131_400_001,
     characterName: 'Aria Solberg',
     isMain: true,
     slots: { manufacturing: { used: 3, max: 8 }, reaction: { used: 2, max: 5 }, science: { used: 1, max: 4 } },
     skillsUnknown: false,
-    jobsStale: false,
-    jobs: [],
-    freeSlots: [],
   },
   {
     characterId: 2_131_400_002,
@@ -175,8 +172,5 @@ export const SLOT_CHARACTERS: SlotTrackerCharacter[] = [
     isMain: false,
     slots: { manufacturing: { used: 2, max: null }, reaction: { used: 1, max: null }, science: { used: 1, max: null } },
     skillsUnknown: true,
-    jobsStale: false,
-    jobs: [],
-    freeSlots: [],
   },
 ]
