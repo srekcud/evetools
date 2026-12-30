@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ModuleTabBar, { type ModuleTab } from '@/components/layout/ModuleTabBar.vue'
 import { allNavEntries } from '@/constants/sidebarNavigation'
 import { useGroupPlaceActionsStore } from '@/stores/group-industry/placeActions'
-import { useSyncStore } from '@/stores/sync'
 
 export type IndustryModulePage = 'workshop' | 'todo' | 'projects' | 'analysis' | 'production' | 'factory' | 'revenue'
 
@@ -18,7 +17,6 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const placeActionsStore = useGroupPlaceActionsStore()
-const syncStore = useSyncStore()
 
 const industryPages = allNavEntries.find(module => module.id === INDUSTRY_MODULE_ID)?.pages ?? []
 
@@ -37,15 +35,11 @@ const tabs = computed<ModuleTab[]>(() => industryPages
     count: page.id === TODO_TAB_ID ? todoCount.value : undefined,
   })))
 
-function readCount(read: () => Promise<void>): void {
+onMounted(() => {
   if (props.active !== TODO_TAB_ID) {
-    void read()
+    void placeActionsStore.loadOpenActionCount()
   }
-}
-
-onMounted(() => readCount(placeActionsStore.loadOpenActionCount))
-
-watch(() => syncStore.getSyncProgress('industry-project'), () => readCount(placeActionsStore.refreshOpenActionCount))
+})
 </script>
 
 <template>

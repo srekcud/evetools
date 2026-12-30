@@ -1,11 +1,13 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { createI18n } from 'vue-i18n'
-import { createPinia } from 'pinia'
+import { createPinia, type Pinia } from 'pinia'
 import en from '@/i18n/locales/en.json'
 import fr from '@/i18n/locales/fr.json'
 import IndustryModuleTabs, { type IndustryModulePage } from '@/components/industry-module/IndustryModuleTabs.vue'
 import { forgetKeptMemory } from '@/services/keptAnswers'
+import { markKeptAnswersStaleBySync } from '@/services/keptFreshness'
+import { useSyncStore } from '@/stores/sync'
 import { EXAMPLE_ACTIONS } from '../../todoPlaceFixtures'
 import { callsTo, stubBackend } from '../../backendStub'
 
@@ -21,7 +23,7 @@ beforeEach(() => {
   forgetKeptMemory()
 })
 
-async function visitPage(active: IndustryModulePage) {
+async function visitPage(active: IndustryModulePage, pinia: Pinia = createPinia()) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:pathMatch(.*)*', component: { template: '<div />' } }],
@@ -30,7 +32,7 @@ async function visitPage(active: IndustryModulePage) {
   await router.isReady()
   const wrapper = mount(IndustryModuleTabs, {
     props: { active },
-    global: { plugins: [createPinia(), router, createI18n({ legacy: false, locale: 'en', messages: { en, fr } })] },
+    global: { plugins: [pinia, router, createI18n({ legacy: false, locale: 'en', messages: { en, fr } })] },
   })
   await flushPromises()
   return wrapper
@@ -59,5 +61,24 @@ describe('IndustryModuleTabs, moving between the pages of the module', () => {
     await visitPage('todo')
 
     expect(callsTo(calls, 'GET', PLACE_ACTIONS_URL)).toHaveLength(0)
+  })
+
+  it('does not read again on an industry-project event and reads once on the next page', async () => {
+    const calls = stubBackend({ [`GET ${PLACE_ACTIONS_URL}`]: EXAMPLE_ACTIONS })
+    const pinia = createPinia()
+    await visitPage('workshop', pinia)
+
+    markKeptAnswersStaleBySync('industry-project')
+    useSyncStore(pinia).syncStatus = {
+      'industry-project': { syncType: 'industry-project', status: 'completed', progress: 100, message: null, data: null, timestamp: '2026-12-30T10:00:00+00:00' },
+    }
+    await flushPromises()
+    const readsOnTheSamePage = callsTo(calls, 'GET', PLACE_ACTIONS_URL).length
+    await visitPage('projects')
+
+    expect({ readsOnTheSamePage, readsAfterTheNextPage: callsTo(calls, 'GET', PLACE_ACTIONS_URL).length }).toEqual({
+      readsOnTheSamePage: 1,
+      readsAfterTheNextPage: 2,
+    })
   })
 })
