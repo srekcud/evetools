@@ -33,7 +33,7 @@ final readonly class StructureBonusSummary
      */
     public function of(string $structureType, string $securityType, array $rigNames): StructureBonuses
     {
-        return $this->summarise($structureType, $securityType, $rigNames, $this->invTypeRepository->findByNames(array_values(array_unique($rigNames))));
+        return $this->summarise($structureType, $securityType, $rigNames, $this->invTypeRepository->findByNames($rigNames));
     }
 
     /**
