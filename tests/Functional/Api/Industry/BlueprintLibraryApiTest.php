@@ -250,6 +250,9 @@ final class BlueprintLibraryApiTest extends WebTestCase
         yield 'page zero' => ['page=0'];
         yield 'page not a number' => ['page=next'];
         yield 'product type id not a number' => ['productTypeId[]=drake'];
+        yield 'nested kind' => ['kind[][]=bpo'];
+        yield 'too many product type ids' => [implode('&', array_map(static fn (int $id): string => 'productTypeId[]=' . $id, range(1, 101)))];
+        yield 'search too long' => ['q=' . str_repeat('a', 101)];
     }
 
     public function testLibraryIsUnauthorizedWithoutAToken(): void

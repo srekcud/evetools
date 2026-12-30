@@ -280,6 +280,7 @@ onBeforeUnmount(() => {
               v-model="search"
               data-testid="blueprints-search"
               type="search"
+              maxlength="100"
               :placeholder="t('industry.blueprints.searchPlaceholder')"
               :aria-label="t('industry.blueprints.searchLabel')"
               class="flex-1 min-w-40 max-w-xs px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-sm text-slate-200 placeholder-slate-500 focus:outline-hidden focus:border-cyan-500"

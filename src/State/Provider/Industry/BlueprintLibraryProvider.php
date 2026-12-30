@@ -75,7 +75,10 @@ final readonly class BlueprintLibraryProvider implements ProviderInterface
             throw new BadRequestHttpException('Unknown blueprint scope');
         }
 
-        $kinds = array_map(strval(...), $this->listOf($query, 'kind'));
+        $kinds = array_map(
+            static fn (mixed $kind): string => is_string($kind) ? $kind : throw new BadRequestHttpException('Invalid blueprint kind'),
+            $this->listOf($query, 'kind'),
+        );
         if (array_diff($kinds, [BlueprintLibraryReader::KIND_ORIGINAL, BlueprintLibraryReader::KIND_COPY, BlueprintLibraryReader::KIND_REACTION]) !== []) {
             throw new BadRequestHttpException('Unknown blueprint kind');
         }
@@ -84,6 +87,15 @@ final readonly class BlueprintLibraryProvider implements ProviderInterface
             static fn (mixed $productTypeId): int => filter_var($productTypeId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: throw new BadRequestHttpException('Invalid product type id'),
             $this->listOf($query, 'productTypeId'),
         );
+
+        if (count($productTypeIds) > BlueprintLibraryQuery::MAX_PRODUCT_TYPE_IDS) {
+            throw new BadRequestHttpException('Too many product type ids');
+        }
+
+        $search = trim((string) preg_replace('/\s+/u', ' ', $query->getString('q')));
+        if (mb_strlen($search) > BlueprintLibraryQuery::MAX_SEARCH_LENGTH) {
+            throw new BadRequestHttpException('Search too long');
+        }
 
         $page = filter_var($query->get('page', '1'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if ($page === false) {
@@ -94,7 +106,7 @@ final readonly class BlueprintLibraryProvider implements ProviderInterface
             $page,
             $scope,
             $kinds,
-            trim((string) preg_replace('/\s+/u', ' ', $query->getString('q'))),
+            $search,
             $productTypeIds,
             $query->getBoolean('usedByRunningJob'),
         );

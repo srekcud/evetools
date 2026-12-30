@@ -6,6 +6,8 @@ import { useKeptAnswer } from '@/composables/useKeptAnswer'
 import { blueprintsEndpoint, type BlueprintLibraryFilters } from '@/services/keptEndpoints'
 import type { BlueprintLibrary, BlueprintLibraryEntry } from './types'
 
+const PRODUCT_TYPE_IDS_PER_READ = 100
+
 export const useBlueprintsStore = defineStore('industry-blueprints', () => {
   const library = ref<BlueprintLibrary | null>(null)
   const inUse = ref<BlueprintLibrary | null>(null)
@@ -92,8 +94,12 @@ export const useBlueprintsStore = defineStore('industry-blueprints', () => {
   }
 
   async function fetchOwnedFor(productTypeIds: number[]): Promise<BlueprintLibraryEntry[]> {
-    if (productTypeIds.length === 0) return []
-    return (await fetchAllPages({ productTypeIds })).blueprints
+    const owned: BlueprintLibraryEntry[] = []
+    for (let start = 0; start < productTypeIds.length; start += PRODUCT_TYPE_IDS_PER_READ) {
+      const chunk = productTypeIds.slice(start, start + PRODUCT_TYPE_IDS_PER_READ)
+      owned.push(...(await fetchAllPages({ productTypeIds: chunk })).blueprints)
+    }
+    return owned
   }
 
   async function requestRefresh(): Promise<void> {
