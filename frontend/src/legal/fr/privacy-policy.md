@@ -1,6 +1,6 @@
 ## Politique de confidentialité
 
-*Date d'entrée en vigueur : février 2026*
+*Date d'entrée en vigueur : décembre 2026*
 
 ### 1. Responsable du traitement
 
@@ -19,13 +19,13 @@ Sylvain. Contact : infos@srekcud.be
 - Aucune adresse e-mail personnelle
 - Aucune information de paiement
 - Aucun cookie de suivi ni cookie publicitaire
-- Aucun outil d'analyse (ni Google Analytics, ni traceur tiers)
-- Aucune donnée partagée avec des tiers
+- Aucune revente ni partage de données à des fins publicitaires
 
 ### 4. Base légale (article 6 du RGPD)
 
 - **Consentement :** en connectant votre compte EVE Online via SSO, vous consentez au traitement des données de jeu associées
 - **Intérêt légitime :** fonctionnement technique du service (authentification, mise en cache, synchronisation)
+- **Consentement (article 6.1.a) :** mesure d'audience avec PostHog, décrite à la section 5.1, révocable à tout moment dans les [réglages du compte](/settings/account)
 
 ### 5. Finalités
 
@@ -33,15 +33,27 @@ Sylvain. Contact : infos@srekcud.be
 - Synchroniser les données de l'API ESI d'EVE Online
 - Aucun usage commercial, aucune revente de données
 
+#### 5.1 Mesure d'audience (PostHog)
+
+Rien n'est chargé ni envoyé tant que vous n'avez pas accepté.
+
+- **Sous-traitant :** PostHog, hébergement Cloud UE (Francfort)
+- **Finalités :** statistiques d'usage, enregistrement de session avec tous les textes et champs de saisie masqués, suivi des erreurs de l'interface
+- **Données envoyées :** identifiant interne de votre compte, pages consultées sous la forme de leur modèle d'adresse (sans identifiants), événements d'usage (par exemple une synchronisation demandée), sessions masquées, erreurs, informations techniques sur le navigateur (type, système, taille d'écran) et adresse IP, inhérente à toute requête web
+- **Données jamais envoyées :** noms et identifiants EVE de vos personnages, corporations et alliances. Dans les enregistrements, les portraits et logos sont remplacés par une image générique ; les icônes d'objets restent visibles
+- **Retrait :** décochez la mesure d'audience dans les [réglages du compte](/settings/account) ; l'envoi s'arrête immédiatement
+
 ### 6. Destinataires des données
 
 - Les données sont stockées sur des serveurs OVH en France (UE)
 - Les données de jeu sont échangées avec l'API ESI de CCP Games (Islande/UE)
-- Aucun transfert à des tiers
+- Si vous avez accepté la mesure d'audience : PostHog, hébergement Cloud UE (Francfort), pour les données listées à la section 5.1
+- Aucun autre transfert à des tiers
 
 ### 7. Conservation des données
 
 - Les données sont conservées tant que votre compte est actif. Un compte sans connexion depuis 6 mois est supprimé automatiquement, sans avertissement préalable, comme si vous l'aviez supprimé vous-même (voir ci-dessous)
+- Données de mesure d'audience chez PostHog : durée de conservation [TO CONFIRM: PostHog retention on the project's plan] ; sort à la suppression du compte [TO CONFIRM: PostHog data deletion on account deletion]
 - Vous pouvez supprimer votre compte à tout moment depuis la page [Personnages](/characters) (zone de danger). La suppression est immédiate.
 - À la suppression du compte : vos personnages, vos jetons EVE SSO et toutes vos données personnelles sont effacés, et les copies techniques de vos données ESI conservées en cache sont supprimées
 - Vos contributions approuvées et les ventes que vous avez enregistrées dans les projets de groupe d'autres membres sont conservées, sans aucun lien avec vous, et affichées comme « Pilote supprimé »
@@ -53,6 +65,8 @@ Sylvain. Contact : infos@srekcud.be
 - **Jeton JWT** (authentification) : localStorage, effacé à la déconnexion
 - **Préférences d'affichage :** localStorage, strictement fonctionnel
 - **Données OAuth temporaires :** sessionStorage, effacées automatiquement
+- **Choix sur la mesure d'audience :** localStorage (`evetools.analyticsConsent`)
+- **PostHog :** clés `ph_*` et `__ph_*` dans le localStorage et le sessionStorage, déposées uniquement après votre accord
 - Aucun cookie de suivi
 
 ### 9. Vos droits (articles 15 à 21 du RGPD)

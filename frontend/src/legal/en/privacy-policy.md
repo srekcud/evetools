@@ -1,6 +1,6 @@
 ## Privacy Policy
 
-*Effective date: February 2026*
+*Effective date: December 2026*
 
 ### 1. Data Controller
 
@@ -19,13 +19,13 @@ Sylvain. Contact: infos@srekcud.be
 - No personal email address
 - No payment information
 - No tracking cookies or advertising cookies
-- No analytics tools (no Google Analytics, no third-party trackers)
-- No data shared with third parties
+- No sale or sharing of data for advertising
 
 ### 4. Legal Basis (GDPR Article 6)
 
 - **Consent:** by connecting your EVE Online account via SSO, you consent to the processing of associated game data
 - **Legitimate interest:** technical operation of the service (authentication, caching, synchronization)
+- **Consent (Article 6.1.a):** audience measurement with PostHog, described in section 5.1, which you can withdraw at any time in the [account settings](/settings/account)
 
 ### 5. Purpose
 
@@ -33,15 +33,27 @@ Sylvain. Contact: infos@srekcud.be
 - Synchronize data from EVE Online's ESI API
 - No commercial use, no data resale
 
+#### 5.1 Audience Measurement (PostHog)
+
+Nothing is loaded or sent until you have accepted.
+
+- **Processor:** PostHog, EU Cloud hosting (Frankfurt)
+- **Purposes:** usage statistics, session replay with every text and input masked, interface error tracking
+- **Data sent:** your internal account ID, the pages you visit as their address template (without identifiers), usage events (for example a requested synchronisation), masked sessions, errors, technical information about the browser (type, system, screen size) and the IP address, inherent to any web request
+- **Data never sent:** names and EVE IDs of your characters, corporations and alliances. In recordings, portraits and logos are replaced by a generic image; item icons stay visible
+- **Withdrawal:** untick audience measurement in the [account settings](/settings/account); sending stops immediately
+
 ### 6. Data Recipients
 
 - Data is stored on OVH servers in France (EU)
 - Game data is exchanged with CCP Games' ESI API (Iceland/EU)
-- No transfer to third parties
+- If you accepted audience measurement: PostHog, EU Cloud hosting (Frankfurt), for the data listed in section 5.1
+- No other transfer to third parties
 
 ### 7. Data Retention
 
 - Data is retained as long as your account is active. An account with no login for 6 months is deleted automatically, without prior notice, as if you had deleted it yourself (see below)
+- Audience measurement data at PostHog: retention period [TO CONFIRM: PostHog retention on the project's plan]; what happens on account deletion [TO CONFIRM: PostHog data deletion on account deletion]
 - You can delete your account at any time from the [Characters](/characters) page (Danger zone). Deletion is immediate.
 - Upon account deletion: your characters, EVE SSO tokens and all your personal data are erased, and the technical copies of your ESI data held in cache are deleted
 - Your approved contributions and the sales you recorded in other members' group projects are kept, without any link to you, and shown as "Deleted pilot"
@@ -53,6 +65,8 @@ Sylvain. Contact: infos@srekcud.be
 - **JWT token** (authentication): localStorage, cleared on logout
 - **Display preferences:** localStorage, strictly functional
 - **Temporary OAuth data:** sessionStorage, automatically cleared
+- **Audience measurement choice:** localStorage (`evetools.analyticsConsent`)
+- **PostHog:** `ph_*` and `__ph_*` keys in localStorage and sessionStorage, set only after your consent
 - No tracking cookies
 
 ### 9. Your Rights (GDPR Articles 15-21)
