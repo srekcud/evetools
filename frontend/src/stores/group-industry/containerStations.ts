@@ -20,6 +20,7 @@ export const useGroupContainerStationsStore = defineStore('group-container-stati
     const request = ++latestRequest
     try {
       const read = await apiRequest<ProjectContainerStation[]>(`/industry/projects/${projectId}/container-stations`)
+      if (!Array.isArray(read)) throw new Error('Unexpected answer for the container stations')
       if (request === latestRequest) {
         stations.value = read
         error.value = null

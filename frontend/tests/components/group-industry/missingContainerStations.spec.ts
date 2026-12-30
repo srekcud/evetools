@@ -136,6 +136,14 @@ describe('MissingContainerStations', () => {
     expect(apiRequest).toHaveBeenCalledWith(STATIONS_PATH)
   })
 
+  it('shows an error instead of crashing when the answer is not a list of stations', async () => {
+    vi.mocked(apiRequest).mockImplementation(async () => undefined)
+
+    const wrapper = await mountWarning()
+
+    expect(shown(wrapper, 'missing-container-error')).toBe('Unexpected answer for the container stations')
+  })
+
   it('shows the read failure instead of an empty warning', async () => {
     vi.mocked(apiRequest).mockImplementation(async () => {
       throw new Error('Server error')

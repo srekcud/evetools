@@ -44,10 +44,12 @@ final readonly class ProjectContainerStationsProvider implements ProviderInterfa
 
         $this->accessChecker->assertAcceptedMember($user, $project);
 
-        $awaitingLocationIds = array_flip(array_map(
-            static fn (ProjectContainerStation $station): ?int => $station->locationId,
-            $this->stationsAwaitingContainer->of($project) ?? [],
-        ));
+        $awaitingLocationIds = [];
+        foreach ($this->stationsAwaitingContainer->of($project) ?? [] as $awaitingStation) {
+            if (null !== $awaitingStation->locationId) {
+                $awaitingLocationIds[$awaitingStation->locationId] = true;
+            }
+        }
 
         return array_map(
             static fn (ProjectContainerStation $station): ProjectContainerStationResource => ProjectContainerStationResource::fromStation($station, null !== $station->locationId && isset($awaitingLocationIds[$station->locationId])),

@@ -59,7 +59,11 @@ class MissingProjectContainerNotifier
             return 0;
         }
 
-        $awaitingLocationIds = array_flip(array_map(static fn (ProjectContainerStation $station): ?int => $station->locationId, $awaitingStations));
+        $awaitingLocationIds = [];
+        foreach ($awaitingStations as $station) {
+            $awaitingLocationIds[$station->locationId ?? throw new \LogicException('A station awaiting a container has a location.')] = true;
+        }
+
         $alertedLocationIds = [];
         foreach ($this->alertRepository->findByProject($project) as $alert) {
             if (isset($awaitingLocationIds[$alert->getLocationId()])) {

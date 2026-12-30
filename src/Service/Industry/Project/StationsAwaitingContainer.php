@@ -34,7 +34,7 @@ final readonly class StationsAwaitingContainer
 
         return array_values(array_filter(
             $stationsWithoutContainer,
-            static fn (ProjectContainerStation $station): bool => isset($locationIdsWithSomethingToBring[$station->locationId]),
+            static fn (ProjectContainerStation $station): bool => null !== $station->locationId && isset($locationIdsWithSomethingToBring[$station->locationId]),
         ));
     }
 
