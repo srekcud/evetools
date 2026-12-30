@@ -36,4 +36,32 @@ describe('panelsToReloadOn', () => {
   it('reloads no panel for an empty batch', () => {
     expect(panelsToReloadOn([])).toEqual([])
   })
+
+  it.each<[string, ProjectPanel[]]>([
+    ['sale_recorded', []],
+    ['sale_updated', []],
+    ['sale_deleted', []],
+    ['fees_updated', []],
+    ['transfer_received', []],
+    ['structure_access_changed', []],
+    ['member_joined', []],
+    ['member_accepted', []],
+    ['station_transfer_changed', ['courier', 'planning', 'purchases']],
+    ['line_reserved', ['courier', 'planning', 'purchases', 'sourcing']],
+    ['member_left', NINE_PANELS],
+    ['contribution_submitted', NINE_PANELS],
+    ['contribution_rejected', NINE_PANELS],
+    ['contribution_updated', NINE_PANELS],
+    ['contribution_withdrawn', NINE_PANELS],
+    ['contribution_synced', NINE_PANELS],
+    ['contribution_valued', NINE_PANELS],
+    ['unclaimed_stock_allocated', NINE_PANELS],
+    ['surplus_stored', NINE_PANELS],
+    ['jobs_detected', NINE_PANELS],
+    ['jobs_finished', NINE_PANELS],
+    ['line_blueprint_changed', NINE_PANELS],
+    ['status_changed', NINE_PANELS],
+  ])('reloads exactly the panels of the table for %s', (action, expectedPanels) => {
+    expect(sortedPanelsOn([action])).toEqual(expectedPanels)
+  })
 })
