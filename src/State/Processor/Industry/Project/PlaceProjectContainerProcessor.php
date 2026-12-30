@@ -72,6 +72,6 @@ final readonly class PlaceProjectContainerProcessor implements ProcessorInterfac
             throw new ConflictHttpException('The station or the name was taken concurrently, retry', $exception);
         }
 
-        return ProjectContainerStationResource::fromStation($station);
+        return ProjectContainerStationResource::fromStation($station, false);
     }
 }

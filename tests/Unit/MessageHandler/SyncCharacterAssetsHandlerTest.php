@@ -26,6 +26,7 @@ use App\Service\ESI\TokenManager;
 use App\Service\Mercure\MercurePublisherService;
 use App\Service\Assets\AssetSyncChangeRecorder;
 use App\Service\Industry\Project\ContainerDeliveryConfirmer;
+use App\Service\Industry\Project\MissingProjectContainerNotifier;
 use App\Service\Sync\AssetsSyncService;
 use App\Service\Sync\SyncRunFactory;
 use App\Service\TypeNameResolver;
@@ -142,6 +143,7 @@ final class SyncCharacterAssetsHandlerTest extends TestCase
             new SyncRunFactory(new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()), new NullLogger()),
             $this->createStub(AssetSyncChangeRecorder::class),
             $this->createStub(ContainerDeliveryConfirmer::class),
+            $this->createStub(MissingProjectContainerNotifier::class),
         );
         $handler = new SyncCharacterAssetsHandler($characterRepository, $assetsSyncService, $this->createStub(MessageBusInterface::class), new NullLogger());
 

@@ -61,7 +61,8 @@ final class ProjectContainerStationsApiTest extends WebTestCase
             array_map(static fn (array $entry): array => [$entry['structureId'], $entry['structureName'], $entry['locationId'], $entry['solarSystemId'], $entry['proposedName']], $entries),
         );
         foreach ($entries as $entry) {
-            self::assertSame(['container', 'locationId', 'proposedName', 'solarSystemId', 'structureId', 'structureName'], $this->sortedKeys($entry));
+            self::assertSame(['awaitsContainer', 'container', 'locationId', 'proposedName', 'solarSystemId', 'structureId', 'structureName'], $this->sortedKeys($entry));
+            self::assertFalse($entry['awaitsContainer']);
             self::assertArrayHasKey('container', $entry);
             self::assertNull($entry['container']);
         }

@@ -17,7 +17,7 @@ use App\State\Provider\Industry\Project\ProjectContainerStationsProvider;
 
 #[ApiResource(
     shortName: 'ProjectContainerStation',
-    description: 'Station of the plan of a project with its project container or the name proposed for one',
+    description: 'Station of the plan of a project with its project container or the name proposed for one, and whether it awaits one',
     operations: [
         new GetCollection(
             uriTemplate: '/industry/projects/{projectId}/container-stations',
@@ -68,7 +68,9 @@ class ProjectContainerStationResource
 
     public ?string $proposedName = null;
 
-    public static function fromStation(ProjectContainerStation $station): self
+    public bool $awaitsContainer = false;
+
+    public static function fromStation(ProjectContainerStation $station, bool $awaitsContainer): self
     {
         $resource = new self();
         $resource->structureId = $station->structureId;
@@ -79,6 +81,7 @@ class ProjectContainerStationResource
             ? null
             : ['id' => $station->containerId, 'name' => $station->containerName ?? throw new \LogicException('A station with a container carries its name.')];
         $resource->proposedName = $station->proposedName;
+        $resource->awaitsContainer = $awaitsContainer;
 
         return $resource;
     }
