@@ -8,7 +8,10 @@ use App\Industry\Application\InventionCatalog;
 use App\Industry\Application\InventionRecipe;
 use App\Industry\Infrastructure\Sde\SdeInventionCatalog;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Entity\Sde\IndustryActivityMaterial;
+use App\Entity\Sde\IndustryActivityProduct;
 use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -204,6 +207,31 @@ final class SdeInventionCatalogTest extends IntegrationTestCase
         $this->insertHobgoblinBlueprints();
 
         $this->assertSame([], $this->catalog()->relicsOf(self::HOBGOBLIN_II));
+    }
+
+    #[Group('issue-2056')]
+    public function testPreloadedProductsAnswerExactlyLikeTheProductsReadOneByOne(): void
+    {
+        $this->insertHobgoblinBlueprints();
+        $this->insertProductInventedFromThreeRelics();
+        $products = [self::HOBGOBLIN_II, self::HOBGOBLIN_I, self::SYNTHETIC_T2_PRODUCT, self::TRITANIUM];
+        $oneByOne = $this->catalog();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $preloaded = new SdeInventionCatalog(
+            $entityManager->getRepository(IndustryActivityProduct::class),
+            $entityManager->getRepository(IndustryActivityMaterial::class),
+        );
+
+        $preloaded->preload($products);
+
+        foreach ($products as $product) {
+            $this->assertEquals($oneByOne->relicsOf($product), $preloaded->relicsOf($product), \sprintf('relics of %d', $product));
+            $this->assertEquals($oneByOne->inventionOf($product), $preloaded->inventionOf($product), \sprintf('invention of %d', $product));
+        }
+        $this->assertEquals(
+            $oneByOne->inventionOf(self::SYNTHETIC_T2_PRODUCT, self::SYNTHETIC_WRECKED_RELIC),
+            $preloaded->inventionOf(self::SYNTHETIC_T2_PRODUCT, self::SYNTHETIC_WRECKED_RELIC),
+        );
     }
 
     private function insertProductInventedFromThreeRelics(): void

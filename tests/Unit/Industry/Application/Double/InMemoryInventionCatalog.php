@@ -39,4 +39,8 @@ final readonly class InMemoryInventionCatalog implements InventionCatalog
     {
         return $this->relicsByT2Product[$t2ProductTypeId] ?? [];
     }
+
+    public function preload(array $t2ProductTypeIds): void
+    {
+    }
 }

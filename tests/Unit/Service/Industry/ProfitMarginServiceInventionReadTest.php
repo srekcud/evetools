@@ -187,4 +187,9 @@ final class CountingInventionCatalog implements InventionCatalog
     {
         return $this->catalog->relicsOf($t2ProductTypeId);
     }
+
+    public function preload(array $t2ProductTypeIds): void
+    {
+        $this->catalog->preload($t2ProductTypeIds);
+    }
 }

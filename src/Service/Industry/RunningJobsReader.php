@@ -45,9 +45,33 @@ class RunningJobsReader
             }
         }
 
-        usort($charactersOutput, static fn (array $a, array $b): int => $a['isMain'] !== $b['isMain'] ? $b['isMain'] <=> $a['isMain'] : $a['characterName'] <=> $b['characterName']);
+        return ['characters' => self::mainFirst($charactersOutput), 'timeline' => $this->timelineOf($user, $running, $now)];
+    }
 
-        return ['characters' => $charactersOutput, 'timeline' => $this->timelineOf($user, $running, $now)];
+    /**
+     * @return list<array{characterId: int, characterName: string, isMain: bool, slots: array<string, array{used: int, max: int|null}>, skillsUnknown: bool}>
+     */
+    public function characterSlots(User $user): array
+    {
+        $now = new \DateTimeImmutable();
+        $charactersOutput = [];
+
+        foreach ($this->characterRepository->findByUser($user) as $character) {
+            $charactersOutput[] = $this->characterLine($character, $this->jobRepository->findActiveJobsByCharacter($character), $now);
+        }
+
+        return self::mainFirst($charactersOutput);
+    }
+
+    /**
+     * @param list<array{characterId: int, characterName: string, isMain: bool, slots: array<string, array{used: int, max: int|null}>, skillsUnknown: bool}> $characters
+     * @return list<array{characterId: int, characterName: string, isMain: bool, slots: array<string, array{used: int, max: int|null}>, skillsUnknown: bool}>
+     */
+    private static function mainFirst(array $characters): array
+    {
+        usort($characters, static fn (array $a, array $b): int => $a['isMain'] !== $b['isMain'] ? $b['isMain'] <=> $a['isMain'] : $a['characterName'] <=> $b['characterName']);
+
+        return $characters;
     }
 
     /**

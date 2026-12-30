@@ -795,6 +795,37 @@ class BatchProfitScannerServiceTest extends TestCase
         $this->assertSame(4999550.0, $result[0]['profitPerUnit']);
     }
 
+    #[Group('issue-2056')]
+    public function testScanLoadsTheInventionRecipesOfEveryScannedT2ProductInOneRead(): void
+    {
+        $this->givenAScannedJaguarAtAnInventionCost(['cost' => 187068.0, 'unknownReason' => null]);
+        $this->inventionCostPerRun->expects($this->once())->method('preload')->with([11393]);
+
+        $result = $this->service->scan('all', null, null, 'jita', null, self::SOLAR_SYSTEM_ID, new SalesFees(0.0, 0.0), $this->courierHubWithRate(0.0), null, self::SOLAR_SYSTEM_ID);
+
+        $this->assertCount(1, $result);
+    }
+
+    #[Group('issue-2056')]
+    public function testScanLoadsNoInventionRecipeWhenNoScannedProductIsInvented(): void
+    {
+        $this->productRepository->method('findAllManufacturableProducts')->willReturn([
+            ['blueprintTypeId' => 586, 'productTypeId' => 587, 'outputPerRun' => 1, 'activityId' => 1],
+        ]);
+        $this->connection->method('fetchAllAssociative')->willReturnCallback(
+            fn (string $sql): array => str_contains($sql, 'group_id')
+                ? [['type_id' => 587, 'group_id' => 25, 'group_name' => 'Frigate', 'category_id' => 6, 'volume' => 28100.0]]
+                : [['type_id' => 34, 'volume' => 0.01]]
+        );
+        $this->materialRepository->method('findMaterialsForBlueprints')->willReturn([586 => [['materialTypeId' => 34, 'quantity' => 100]]]);
+        $this->givenJitaSellPrices([34 => 5.0, 587 => 5000000.0]);
+        $this->jitaMarketService->method('getCachedDailyVolumes')->willReturn([587 => 10.0]);
+        $this->givenZeroEstimatedItemValue();
+        $this->inventionCostPerRun->expects($this->never())->method('preload');
+
+        $this->service->scan('all', null, null, 'jita', null, self::SOLAR_SYSTEM_ID, new SalesFees(0.0, 0.0), $this->courierHubWithRate(0.0), null, self::SOLAR_SYSTEM_ID);
+    }
+
     /**
      * @param array{cost: ?float, unknownReason: ?string} $inventionCost
      */
