@@ -1,4 +1,4 @@
-import { computed, ref, watch, type Ref } from 'vue'
+import { computed, onScopeDispose, ref, watch, type Ref } from 'vue'
 import { useGroupDistributionStore } from '@/stores/group-industry/distribution'
 import { useGroupPlaceActionsStore } from '@/stores/group-industry/placeActions'
 import { useGroupSellForecastStore } from '@/stores/group-industry/sellForecast'
@@ -29,6 +29,8 @@ export function useGroupIndustryDetailFlowData({ projectId, project, refreshCard
 
   const flowLoaded = ref(false)
   let secondaryReadsStarted = false
+  let pageLeft = false
+  onScopeDispose(() => { pageLeft = true })
   const clock = useNow()
   const flowNow = computed(() => Math.floor(clock.value / MS_PER_MINUTE) * MS_PER_MINUTE)
 
@@ -44,13 +46,13 @@ export function useGroupIndustryDetailFlowData({ projectId, project, refreshCard
     return readFlow(id, reads)
   }
 
-  function startSecondaryReads(): void {
-    if (secondaryReadsStarted) return
+  function startSecondaryReads(id: string): void {
+    if (secondaryReadsStarted || pageLeft) return
     secondaryReadsStarted = true
     const reads = financesOpenAtMount ? EVERY_FLOW_READ.filter(read => read !== 'sales' && read !== 'distribution') : EVERY_FLOW_READ
-    const forecastNeeded = project.value !== null && project.value.personalUse !== true && sellForecastStore.forecast?.projectId !== projectId.value
-    if (forecastNeeded) void sellForecastStore.fetchForProject(projectId.value)
-    void Promise.all(readFlow(projectId.value, reads)).then(() => { flowLoaded.value = true })
+    const forecastNeeded = project.value !== null && project.value.personalUse !== true && sellForecastStore.forecast?.projectId !== id
+    if (forecastNeeded) void sellForecastStore.fetchForProject(id)
+    void Promise.all(readFlow(id, reads)).then(() => { flowLoaded.value = true })
   }
 
   function readFlow(id: string, reads: FlowRead[]): Promise<void>[] {

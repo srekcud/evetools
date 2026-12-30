@@ -20,6 +20,17 @@ function mountFlowData(financesOpenAtMount: boolean, refreshCardDetail: () => Pr
   })).result
 }
 
+function mountFlowDataWithHandles() {
+  const projectId = ref(PROJECT_ID)
+  const { result, wrapper } = mountComposable(() => useGroupIndustryDetailFlowData({
+    projectId,
+    project: ref(nyxProject('draft')),
+    refreshCardDetail: () => [],
+    financesOpenAtMount: false,
+  }))
+  return { flow: result, projectId, wrapper }
+}
+
 function requestedPaths(): string[] {
   return vi.mocked(apiRequest).mock.calls.map(([path]) => path)
 }
@@ -42,8 +53,8 @@ describe('useGroupIndustryDetailFlowData', () => {
     const flow = mountFlowData(false)
     expect(flow.flowLoaded.value).toBe(false)
 
-    flow.startSecondaryReads()
-    flow.startSecondaryReads()
+    flow.startSecondaryReads(PROJECT_ID)
+    flow.startSecondaryReads(PROJECT_ID)
     await flushPromises()
 
     expect(flow.flowLoaded.value).toBe(true)
@@ -54,7 +65,7 @@ describe('useGroupIndustryDetailFlowData', () => {
   it('reads the sell forecast along with the other secondary reads, once', async () => {
     const flow = mountFlowData(false)
 
-    flow.startSecondaryReads()
+    flow.startSecondaryReads(PROJECT_ID)
     await flushPromises()
 
     expect(requestedPaths().filter(path => path === SELL_FORECAST_PATH)).toHaveLength(1)
@@ -63,7 +74,7 @@ describe('useGroupIndustryDetailFlowData', () => {
   it('reads no sell forecast for a project used personally', async () => {
     const flow = mountFlowData(false, () => [], nyxProject('draft', 'owner', { personalUse: true }))
 
-    flow.startSecondaryReads()
+    flow.startSecondaryReads(PROJECT_ID)
     await flushPromises()
 
     expect(requestedPaths()).not.toContain(SELL_FORECAST_PATH)
@@ -72,7 +83,7 @@ describe('useGroupIndustryDetailFlowData', () => {
   it('leaves the sales and the distribution to the finances section when it is open at mount', async () => {
     const flow = mountFlowData(true)
 
-    flow.startSecondaryReads()
+    flow.startSecondaryReads(PROJECT_ID)
     await flushPromises()
 
     expect(requestedPaths()).toContain(PLACE_ACTIONS_PATH)
@@ -83,7 +94,7 @@ describe('useGroupIndustryDetailFlowData', () => {
   it('refreshes the open card detail along with the reads', async () => {
     const refreshCardDetail = vi.fn(() => [Promise.resolve()])
     const flow = mountFlowData(false, refreshCardDetail)
-    flow.startSecondaryReads()
+    flow.startSecondaryReads(PROJECT_ID)
     await flushPromises()
     refreshCardDetail.mockClear()
 
@@ -92,6 +103,27 @@ describe('useGroupIndustryDetailFlowData', () => {
 
     await Promise.all(flow.refreshFlow(PROJECT_ID, []))
     expect(refreshCardDetail).toHaveBeenCalledTimes(1)
+  })
+
+  it('reads the id it is given, not the route id at the time the reads start', async () => {
+    const { flow, projectId } = mountFlowDataWithHandles()
+    projectId.value = undefined as never
+
+    flow.startSecondaryReads(PROJECT_ID)
+    await flushPromises()
+
+    expect(requestedPaths()).toContain(PLACE_ACTIONS_PATH)
+    expect(requestedPaths().filter(path => path.includes('undefined'))).toEqual([])
+  })
+
+  it('sends no read when the page is left before the secondary reads start', async () => {
+    const { flow, wrapper } = mountFlowDataWithHandles()
+    wrapper.unmount()
+
+    flow.startSecondaryReads(PROJECT_ID)
+    await flushPromises()
+
+    expect(requestedPaths()).toEqual([])
   })
 
   it('stores the collapsed state of the transport section per project', () => {

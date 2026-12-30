@@ -126,21 +126,22 @@ const startupChoicesRevision = ref(0)
 const { choices: ongoingProjects, load: loadOngoingProjects } = useOngoingProjectChoices()
 
 onMounted(async () => {
+  const mountedProjectId = projectId.value
   void loadOngoingProjects()
-  void syncStore.ensureGroupProjectSubscribed(projectId.value)
-  const projectRead = projectStore.fetchProjectDetail(projectId.value)
-  const bomRead = projectStore.fetchBom(projectId.value)
-  const cockpitRead = loadCockpit(projectId.value)
-  void Promise.allSettled([projectRead]).then(startSecondaryReads)
+  void syncStore.ensureGroupProjectSubscribed(mountedProjectId)
+  const projectRead = projectStore.fetchProjectDetail(mountedProjectId)
+  const bomRead = projectStore.fetchBom(mountedProjectId)
+  const cockpitRead = loadCockpit(mountedProjectId)
+  void Promise.allSettled([projectRead]).then(() => startSecondaryReads(mountedProjectId))
   await Promise.all([
     projectRead,
     bomRead,
     cockpitRead,
-    loadMembers(projectId.value),
-    inventionStore.fetchInvention(projectId.value, null),
+    loadMembers(mountedProjectId),
+    inventionStore.fetchInvention(mountedProjectId, null),
   ])
   if (activeTab.value === 'journal') {
-    await activityStore.fetchActivity(projectId.value)
+    await activityStore.fetchActivity(mountedProjectId)
   }
   openContributionOfQuery()
 })
