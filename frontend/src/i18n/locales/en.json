@@ -5979,7 +5979,12 @@
       "verifyFailed": "Verification failed",
       "approvedGapTitle": "Approved contributions missing from the container, check again before the jobs",
       "missingNames": "Container not found: {names}",
-      "approvedGapLine": "{name}: {container} / {approved} in the container, {approved} approved"
+      "approvedGapLine": "{name}: {container} / {approved} in the container, {approved} approved",
+      "awaitingTitle": "Stations of the plan without a project container",
+      "awaitingCreate": "create the container \"{name}\"",
+      "place": "Create it",
+      "placing": "Creating...",
+      "placeFailed": "Could not create the container"
     },
     "actions": {
       "createProject": "New Project",

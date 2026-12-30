@@ -79608,7 +79608,7 @@
             },
             "ProjectContainerStation": {
                 "type": "object",
-                "description": "Station of the plan of a project with its project container or the name proposed for one",
+                "description": "Station of the plan of a project with its project container or the name proposed for one, and whether it awaits one",
                 "properties": {
                     "structureId": {
                         "default": "",
@@ -79654,12 +79654,16 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "awaitsContainer": {
+                        "default": false,
+                        "type": "boolean"
                     }
                 }
             },
             "ProjectContainerStation.PlaceProjectContainerInput": {
                 "type": "object",
-                "description": "Station of the plan of a project with its project container or the name proposed for one",
+                "description": "Station of the plan of a project with its project container or the name proposed for one, and whether it awaits one",
                 "required": [
                     "locationId"
                 ],
@@ -79726,11 +79730,15 @@
                                     "string",
                                     "null"
                                 ]
+                            },
+                            "awaitsContainer": {
+                                "default": false,
+                                "type": "boolean"
                             }
                         }
                     }
                 ],
-                "description": "Station of the plan of a project with its project container or the name proposed for one"
+                "description": "Station of the plan of a project with its project container or the name proposed for one, and whether it awaits one"
             },
             "ProjectContainerVerification": {
                 "type": "object",

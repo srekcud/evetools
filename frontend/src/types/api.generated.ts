@@ -17134,8 +17134,10 @@ export type components = {
             status: string;
             unknownReason?: string | null;
         };
-        /** @description Station of the plan of a project with its project container or the name proposed for one */
+        /** @description Station of the plan of a project with its project container or the name proposed for one, and whether it awaits one */
         ProjectContainerStation: {
+            /** @default false */
+            awaitsContainer: boolean;
             container?: {
                 id: string;
                 name: string;
@@ -17148,8 +17150,10 @@ export type components = {
             /** @default  */
             structureName: string;
         };
-        /** @description Station of the plan of a project with its project container or the name proposed for one */
+        /** @description Station of the plan of a project with its project container or the name proposed for one, and whether it awaits one */
         "ProjectContainerStation.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            /** @default false */
+            awaitsContainer: boolean;
             container?: {
                 id: string;
                 name: string;
@@ -17162,7 +17166,7 @@ export type components = {
             /** @default  */
             structureName: string;
         };
-        /** @description Station of the plan of a project with its project container or the name proposed for one */
+        /** @description Station of the plan of a project with its project container or the name proposed for one, and whether it awaits one */
         "ProjectContainerStation.PlaceProjectContainerInput": {
             locationId: unknown;
             name?: string | null;

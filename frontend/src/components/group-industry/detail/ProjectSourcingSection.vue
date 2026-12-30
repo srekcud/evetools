@@ -7,6 +7,7 @@ import ContainerBanner from '@/components/group-industry/ContainerBanner.vue'
 import IntermediateStockProposal from '@/components/group-industry/IntermediateStockProposal.vue'
 import MaterialSourcing from '@/components/group-industry/MaterialSourcing.vue'
 import MineralPlanPanel from '@/components/group-industry/MineralPlanPanel.vue'
+import MissingContainerStations from '@/components/group-industry/MissingContainerStations.vue'
 import ProjectBlacklistEditor from '@/components/group-industry/ProjectBlacklistEditor.vue'
 import ProjectCourier from '@/components/group-industry/ProjectCourier.vue'
 import ProjectInventionExclusionToggle from '@/components/group-industry/ProjectInventionExclusionToggle.vue'
@@ -140,6 +141,12 @@ const materialsCount = computed(() => t('groupIndustry.detail.itemsCount', proje
         />
 
         <ProjectCourier :project-id="projectId" />
+
+        <MissingContainerStations
+          :project-id="projectId"
+          :container-names="project.containerNames"
+          :can-place="isOwnerOrAdmin"
+        />
 
         <ContainerBanner
           v-if="project.containerNames.length > 0"

@@ -12,6 +12,7 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Industry\Project\ProjectContainerStation;
 use App\Service\Industry\Project\ProjectContainerStations;
+use App\Service\Industry\Project\StationsAwaitingContainer;
 use App\Service\UuidOrNotFound;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -25,6 +26,7 @@ final readonly class ProjectContainerStationsProvider implements ProviderInterfa
         private IndustryProjectRepository $projectRepository,
         private ProjectAccessChecker $accessChecker,
         private ProjectContainerStations $stations,
+        private StationsAwaitingContainer $stationsAwaitingContainer,
     ) {
     }
 
@@ -42,8 +44,13 @@ final readonly class ProjectContainerStationsProvider implements ProviderInterfa
 
         $this->accessChecker->assertAcceptedMember($user, $project);
 
+        $awaitingLocationIds = array_flip(array_map(
+            static fn (ProjectContainerStation $station): ?int => $station->locationId,
+            $this->stationsAwaitingContainer->of($project) ?? [],
+        ));
+
         return array_map(
-            static fn (ProjectContainerStation $station): ProjectContainerStationResource => ProjectContainerStationResource::fromStation($station),
+            static fn (ProjectContainerStation $station): ProjectContainerStationResource => ProjectContainerStationResource::fromStation($station, null !== $station->locationId && isset($awaitingLocationIds[$station->locationId])),
             $this->stations->of($project),
         );
     }
