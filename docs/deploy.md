@@ -122,6 +122,15 @@ Prérequis : Docker Compose ≥ 2.17 (`up --wait-timeout`), `flock` (util-linux)
 
 Les images ne contiennent aucun secret : `.env` et `config/jwt/*.pem` sont exclus par `.dockerignore`, l'image embarque un `.env` vide et reçoit sa configuration par l'environnement de `docker-compose.prod.yml`.
 
+## PostHog
+
+Deux variables du `.env` du serveur, transmises à `app`, `worker` et `worker-on-demand` par `docker-compose.prod.yml` :
+
+- `POSTHOG_PERSONAL_API_KEY` : clé personnelle PostHog avec le droit d'écriture sur les personnes, utilisée pour supprimer chez PostHog la personne, les événements et les enregistrements d'un compte supprimé. Jamais dans le dépôt.
+- `POSTHOG_PROJECT_ID` : identifiant du projet PostHog (Cloud UE).
+
+Si l'une des deux est vide, aucune requête n'est envoyée et rien n'est supprimé chez PostHog. Un échec est journalisé, retenté par Messenger puis placé dans la file `failed`.
+
 ## Mercure
 
 Le hub est celui de FrankenPHP (`frankenphp/Caddyfile`), protocole Mercure 1.0.

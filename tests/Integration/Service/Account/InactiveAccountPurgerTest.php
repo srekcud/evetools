@@ -52,6 +52,7 @@ use Symfony\Component\Cache\Adapter\TagAwareAdapterInterface;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Mercure\HubInterface;
+use Symfony\Component\Messenger\MessageBus;
 
 #[CoversClass(InactiveAccountPurger::class)]
 #[Group('issue-1990')]
@@ -310,6 +311,7 @@ final class InactiveAccountPurgerTest extends IntegrationTestCase
         \assert($esiCache instanceof TagAwareAdapterInterface);
 
         return new AccountDeletionService(
+            messageBus: new MessageBus(),
             entityManager: $this->em,
             tokenRevoker: new EveSsoTokenRevoker($ssoHttpClient, new NullLogger(), 'evetools-client-id', 'evetools-client-secret'),
             tokenManager: $this->tokenManager(),

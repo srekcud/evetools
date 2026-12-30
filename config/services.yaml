@@ -1,5 +1,7 @@
 # config/services.yaml
 parameters:
+    env(POSTHOG_PERSONAL_API_KEY): ''
+    env(POSTHOG_PROJECT_ID): ''
     zkillboard_base_url: 'https://zkillboard.com'
     esi_base_url: '%env(ESI_BASE_URL)%'
     esi_token_encryption_key: '%env(ESI_TOKEN_ENCRYPTION_KEY)%'
@@ -47,6 +49,11 @@ services:
             $clientId: '%eve_client_id%'
             $clientSecret: '%eve_client_secret%'
             $callbackUrl: '%eve_callback_url%'
+
+    App\Service\Account\PostHogPersonEraser:
+        arguments:
+            $personalApiKey: '%env(POSTHOG_PERSONAL_API_KEY)%'
+            $projectId: '%env(POSTHOG_PROJECT_ID)%'
 
     App\Service\ESI\EveSsoTokenRevoker:
         arguments:

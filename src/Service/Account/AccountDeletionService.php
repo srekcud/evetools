@@ -16,6 +16,7 @@ use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ParticipantStatus;
 use App\Enum\MiningOperationStatus;
+use App\Message\DeletePostHogPerson;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryStructureConfigRepository;
 use App\Repository\MiningOperationMemberRepository;
@@ -25,15 +26,20 @@ use App\Service\ESI\TokenManager;
 use App\Service\Industry\Project\DerivedContributionService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Cache\Adapter\TagAwareAdapterInterface;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Stamp\DelayStamp;
 
 class AccountDeletionService
 {
+    private const int POSTHOG_DELETION_DELAY_MILLISECONDS = 3_600_000;
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly EveSsoTokenRevoker $tokenRevoker,
         private readonly TokenManager $tokenManager,
         private readonly TagAwareAdapterInterface $esiCache,
         private readonly DerivedContributionService $derivedContributionService,
+        private readonly MessageBusInterface $messageBus,
     ) {
     }
 
@@ -41,6 +47,7 @@ class AccountDeletionService
     {
         $refreshTokensByEveCharacterId = $this->decryptedRefreshTokens($user);
         $cacheTags = $this->esiCacheTags($user);
+        $userId = $this->idOf($user);
 
         $this->entityManager->wrapInTransaction(function () use ($user): void {
             $this->handOverStartedMiningOperations($user);
@@ -56,6 +63,7 @@ class AccountDeletionService
         }
 
         $this->esiCache->invalidateTags($cacheTags);
+        $this->messageBus->dispatch(new DeletePostHogPerson($userId), [new DelayStamp(self::POSTHOG_DELETION_DELAY_MILLISECONDS)]);
     }
 
     /**
