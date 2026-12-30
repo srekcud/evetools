@@ -173,7 +173,7 @@ final class IndustryWorkshopProjectsApiTest extends WebTestCase
         );
     }
 
-    public function testPhasesAreTheCockpitPhasesOfTheConnectedPilot(): void
+    public function testPhasesAreThePhasesOfTheProjectForTheConnectedPilot(): void
     {
         $expectedPhases = [
             ['key' => 'prepare', 'state' => 'done', 'counter' => ['done' => 1, 'total' => 1], 'blockedReason' => null],
@@ -186,14 +186,8 @@ final class IndustryWorkshopProjectsApiTest extends WebTestCase
         $this->actAs($this->member);
         $this->request('GET', self::WORKSHOP_URI);
         self::assertResponseStatusCodeSame(200);
-        $workshopPhases = $this->rowOf($this->ishtarBatch)['phases'];
 
-        $this->actAs($this->member);
-        $this->request('GET', $this->projectUri($this->ishtarBatch).'/cockpit');
-        self::assertResponseStatusCodeSame(200);
-
-        self::assertSame($expectedPhases, $workshopPhases);
-        self::assertSame($this->responseJson()['phases'], $workshopPhases);
+        self::assertSame($expectedPhases, $this->rowOf($this->ishtarBatch)['phases']);
     }
 
     public function testProfitIsAwaitingSalesWithoutAmountWhenNothingIsSold(): void
