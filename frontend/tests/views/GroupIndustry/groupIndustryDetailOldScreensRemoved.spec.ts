@@ -7,6 +7,7 @@ import ProjectResearch from '@/components/group-industry/ProjectResearch.vue'
 import ProjectStructureHealth from '@/components/group-industry/ProjectStructureHealth.vue'
 import { apiRequest } from '@/services/api'
 import { cockpitOf, mountCockpitDetail, nyxProject, route } from './projectCockpitFixtures'
+import { loadSectionBodies } from './loadSectionBodies'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -33,6 +34,8 @@ async function mountOwnerNyxOn(tab: string, status: 'draft' | 'in_progress') {
 function precedes(first: Element, second: Element): boolean {
   return Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

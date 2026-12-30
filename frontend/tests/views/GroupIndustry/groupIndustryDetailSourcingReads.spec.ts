@@ -6,6 +6,7 @@ import { deferred, type Deferred } from '../../deferred'
 import { projectMaterialSourcing } from '../../materialSourcingRows'
 import { unavailableMineralPlanOf } from '../../mineralPlanFixtures'
 import { bomLine, callsTo, cockpitOf, MATERIAL_SOURCING_PATH, MINERAL_PLAN_PATH, mountCockpitDetail, nyxProject, PROJECT_ID, route } from './projectCockpitFixtures'
+import { loadSectionBodies } from './loadSectionBodies'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -31,6 +32,8 @@ const OPEN_MATERIALS: BomItem[] = [
 function heldAnswer<T>(pending: Deferred<T>): T {
   return pending.promise as unknown as T
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

@@ -11,6 +11,7 @@ import SellForecastCard from '@/components/group-industry/SellForecastCard.vue'
 import { apiRequest } from '@/services/api'
 import type { GroupProjectStatus } from '@/stores/group-industry/types'
 import { cockpitOf, mountCockpitDetail, nyxProject, route } from './projectCockpitFixtures'
+import { loadSectionBodies } from './loadSectionBodies'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -45,6 +46,8 @@ function financesParts(wrapper: VueWrapper) {
     forecast: wrapper.findComponent(SellForecastCard).exists(),
   }
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

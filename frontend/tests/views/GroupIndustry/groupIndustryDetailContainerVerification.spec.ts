@@ -11,6 +11,7 @@ import { unavailableMineralPlanOf } from '../../mineralPlanFixtures'
 import { sectionToggleSelector } from './projectCockpitFixtures'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { ContainerVerification, GroupProject } from '@/stores/group-industry/types'
+import { loadSectionBodies } from './loadSectionBodies'
 
 const route = reactive<{ params: Record<string, string>; query: Record<string, string> }>({ params: { id: 'project-ishtar-batch' }, query: {} })
 
@@ -121,6 +122,8 @@ async function mountDetailOf(project: GroupProject): Promise<VueWrapper> {
   await flushPromises()
   return wrapper
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

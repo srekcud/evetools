@@ -15,6 +15,7 @@ import {
   route,
   type CockpitAnswers,
 } from './projectCockpitFixtures'
+import { loadSectionBodies } from './loadSectionBodies'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -63,6 +64,8 @@ function financePanels(wrapper: VueWrapper) {
     transfers: wrapper.findComponent(ProjectTransfers).exists(),
   }
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

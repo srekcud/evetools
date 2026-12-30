@@ -11,6 +11,7 @@ import { apiRequest } from '@/services/api'
 import { useGroupDistributionStore } from '@/stores/group-industry/distribution'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { GroupProject } from '@/stores/group-industry/types'
+import { loadSectionBodies } from './loadSectionBodies'
 
 const route = reactive<{ params: Record<string, string>; query: Record<string, string> }>({ params: { id: 'project-ferox-batch' }, query: {} })
 
@@ -100,6 +101,8 @@ async function mountDetailOnTab(tab: string | null): Promise<VueWrapper> {
   await flushPromises()
   return wrapper
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

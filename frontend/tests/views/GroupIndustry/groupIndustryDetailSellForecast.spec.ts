@@ -1,6 +1,7 @@
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
+import { deferred } from '../../deferred'
 import en from '@/i18n/locales/en.json'
 import GroupIndustryDetail from '@/views/GroupIndustry/GroupIndustryDetail.vue'
 import { apiRequest } from '@/services/api'
@@ -8,6 +9,7 @@ import type { SellForecast } from '@/stores/group-industry/types'
 import { projectSettlement } from '../../components/group-industry/projectSettlementFixtures'
 import { unavailableMineralPlanOf } from '../../mineralPlanFixtures'
 import { cockpitOf, COCKPIT_PATH, MINERAL_PLAN_PATH, NYX_DISTRIBUTION, nyxProject, PROJECT_ID, PROJECT_PATH, route } from './projectCockpitFixtures'
+import { loadSectionBodies } from './loadSectionBodies'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -42,12 +44,13 @@ const NYX_FORECAST: SellForecast = {
 
 async function mountSellingNyxOn(tab: string): Promise<VueWrapper> {
   route.query = { tab }
+  const forecastResponse = deferred<SellForecast>()
   const project = nyxProject('selling', 'owner', { membersCount: 2, sellStructureId: 1_042_000_000_001, sellStructureName: 'Perimeter - Tranquility Trade Hub' })
   vi.mocked(apiRequest).mockImplementation(async (endpoint: string) => {
     if (endpoint === SETTINGS_ENDPOINT) return { preferredMarketStructureId: null, preferredMarketStructureName: null, marketStructures: [] }
     if (endpoint === PROJECT_PATH) return project
     if (endpoint === COCKPIT_PATH) return cockpitOf('selling')
-    if (endpoint === SELL_FORECAST_PATH) return NYX_FORECAST
+    if (endpoint === SELL_FORECAST_PATH) return forecastResponse.promise
     if (endpoint === MINERAL_PLAN_PATH) return unavailableMineralPlanOf(PROJECT_ID, 'no_mineral')
     if (endpoint === `${PROJECT_PATH}/distribution`) return NYX_DISTRIBUTION
     if (endpoint === `${PROJECT_PATH}/settlement`) return projectSettlement()
@@ -86,12 +89,16 @@ async function mountSellingNyxOn(tab: string): Promise<VueWrapper> {
     },
   })
   await flushPromises()
+  forecastResponse.resolve(NYX_FORECAST)
+  await flushPromises()
   return wrapper
 }
 
 function sellForecastCalls(): number {
   return vi.mocked(apiRequest).mock.calls.filter(([endpoint]) => endpoint === SELL_FORECAST_PATH).length
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

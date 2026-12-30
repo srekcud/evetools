@@ -11,6 +11,7 @@ import GroupIndustryDetail from '@/views/GroupIndustry/GroupIndustryDetail.vue'
 import { apiRequest } from '@/services/api'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { GroupProject } from '@/stores/group-industry/types'
+import { loadSectionBodies } from './loadSectionBodies'
 
 const route = reactive<{ params: Record<string, string>; query: Record<string, string> }>({ params: { id: 'project-sabre-batch' }, query: {} })
 
@@ -106,6 +107,8 @@ async function mountDetailOfTheSabreBatch(project: GroupProject = SABRE_BATCH): 
   await flushPromises()
   return wrapper
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

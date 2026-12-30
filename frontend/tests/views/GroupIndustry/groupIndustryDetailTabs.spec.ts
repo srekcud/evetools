@@ -18,6 +18,7 @@ import {
   PROJECT_ID,
   route,
 } from './projectCockpitFixtures'
+import { loadSectionBodies } from './loadSectionBodies'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -46,6 +47,8 @@ const TEAM_OF_TWO = 2
 const JOBS_SECTION = '[data-testid="project-jobs-section"]'
 const SOURCING_TAB_LABELS: Record<TestLocale, string> = { en: 'Sourcing', fr: 'Approvisionnement' }
 const PRODUCTION_TAB_LABELS: Record<TestLocale, string> = { en: 'Chain and jobs', fr: 'Chaîne et jobs' }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

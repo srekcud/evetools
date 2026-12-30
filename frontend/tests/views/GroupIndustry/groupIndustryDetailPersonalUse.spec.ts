@@ -14,6 +14,7 @@ import {
   route,
   sectionSelector,
 } from './projectCockpitFixtures'
+import { loadSectionBodies } from './loadSectionBodies'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -61,6 +62,8 @@ function headerStatusLabelsOf(wrapper: VueWrapper): { selling: boolean; complete
     completed: labels.includes(en.groupIndustry.detail.statusActions.completed),
   }
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

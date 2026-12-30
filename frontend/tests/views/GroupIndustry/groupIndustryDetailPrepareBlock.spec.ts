@@ -8,6 +8,7 @@ import { apiRequest } from '@/services/api'
 import type { GroupMemberRole, GroupProjectStatus } from '@/stores/group-industry/types'
 import { expectOnlyLocaleTexts, TEST_LOCALES } from '../../localeTexts'
 import { cockpitOf, mountCockpitDetail, nyxProject, route, textOf } from './projectCockpitFixtures'
+import { loadSectionBodies } from './loadSectionBodies'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -35,6 +36,8 @@ async function mountOn(tab: string, status: GroupProjectStatus, role: GroupMembe
 function precedes(first: Element, second: Element): boolean {
   return Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

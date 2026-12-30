@@ -6,6 +6,7 @@ import GroupIndustryDetail from '@/views/GroupIndustry/GroupIndustryDetail.vue'
 import { apiRequest } from '@/services/api'
 import type { GroupMemberRole, ProjectPurchasesToDeliver } from '@/stores/group-industry/types'
 import { answerApi, cockpitOf, nyxProject, PROJECT_PATH, route } from './projectCockpitFixtures'
+import { loadSectionBodies } from './loadSectionBodies'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -85,6 +86,8 @@ function containersField(wrapper: VueWrapper): HTMLTextAreaElement | undefined {
     .map(field => field.element)
     .find(field => field.getAttribute('placeholder') === en.groupIndustry.detail.editFields.containerPlaceholder)
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

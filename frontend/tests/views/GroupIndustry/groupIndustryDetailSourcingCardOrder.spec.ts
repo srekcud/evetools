@@ -11,6 +11,7 @@ import { apiRequest } from '@/services/api'
 import type { GroupMemberRole } from '@/stores/group-industry/types'
 import { mineralPlanOf } from '../../mineralPlanFixtures'
 import { cockpitOf, mountCockpitDetail, nyxProject, PROJECT_ID, route } from './projectCockpitFixtures'
+import { loadSectionBodies } from './loadSectionBodies'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -35,6 +36,8 @@ async function mountSourcingWithContainers(myRole: GroupMemberRole = 'owner') {
 function precedes(first: Element, second: Element): boolean {
   return Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 

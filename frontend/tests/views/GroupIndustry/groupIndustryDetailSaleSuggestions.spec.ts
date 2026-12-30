@@ -11,6 +11,7 @@ import { useGroupDistributionStore } from '@/stores/group-industry/distribution'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import { useSyncStore, type GroupProjectEvent } from '@/stores/sync'
 import type { GroupMemberRole, GroupProject, GroupProjectStatus, GroupSale, GroupSaleSuggestion } from '@/stores/group-industry/types'
+import { loadSectionBodies } from './loadSectionBodies'
 
 const route = reactive<{ params: Record<string, string>; query: Record<string, string> }>({ params: { id: 'project-sabre' }, query: {} })
 
@@ -163,6 +164,8 @@ async function publish(action: string): Promise<void> {
   syncEvent.value = { action, data: null, timestamp: '2026-10-29T09:00:00+00:00' }
   await flushPromises()
 }
+
+beforeAll(loadSectionBodies)
 
 enableAutoUnmount(afterEach)
 
