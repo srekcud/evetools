@@ -91,12 +91,14 @@ jobs:
         run: >-
           docker build --file proxy/Dockerfile
           --build-arg "VITE_VAPID_PUBLIC_KEY=${VITE_VAPID_PUBLIC_KEY}"
+          --build-arg "VITE_POSTHOG_KEY=${VITE_POSTHOG_KEY}"
           --build-arg "VITE_APP_VERSION=${VERSION}"
           --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}"
           --label "org.opencontainers.image.version=${VERSION}"
           --tag "${IMAGE_REPOSITORY}/evetools-proxy:${VERSION}" .
         env:
           VITE_VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+          VITE_POSTHOG_KEY: ${{ vars.POSTHOG_KEY }}
 
       - name: Check the app image starts its console
         run: docker run --rm --entrypoint php "${IMAGE_REPOSITORY}/evetools-app:${VERSION}" bin/console about --env=prod

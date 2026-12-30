@@ -5,6 +5,7 @@ import { prefetchRouteChunksOnIntent } from './router/prefetchOnIntent'
 import { i18n, loadLocaleMessages } from './i18n'
 import App from './App.vue'
 import './style.css'
+import { installAnalytics } from './analytics/install'
 import { useAuthStore } from './stores/auth'
 
 const app = createApp(App)
@@ -12,6 +13,7 @@ const pinia = createPinia()
 
 app.use(pinia)
 app.use(i18n)
+installAnalytics()
 
 function mountApp() {
   app.mount('#app')

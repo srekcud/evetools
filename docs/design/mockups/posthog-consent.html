@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consentement PostHog · maquette</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#020617;color:#f1f5f9;font:14px Inter,system-ui,sans-serif;display:flex;min-height:100vh}
+aside{width:240px;flex:none;border-right:1px solid #1e293b;padding:16px 12px}
+aside h1{font:700 18px Rajdhani,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:0 8px 20px}
+aside a{display:block;padding:8px 12px;color:#94a3b8}
+aside a.on{color:#22d3ee;background:#0e749022}
+main{flex:1;padding:24px;min-width:0}
+h2{font:700 24px Rajdhani,sans-serif;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:16px;border-bottom:1px solid #1e293b;margin-bottom:16px;color:#94a3b8}
+.tabs span{padding:8px 0} .tabs span.on{color:#22d3ee;border-bottom:2px solid #22d3ee}
+section{border:1px solid #334155;background:#0f172a99;padding:16px;margin-bottom:12px;max-width:768px}
+h3{font:700 16px Rajdhani,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+p,small{display:block;color:#94a3b8;font-size:12px;margin-top:4px}
+.row{display:flex;gap:12px;border:1px solid #334155;padding:8px 12px;margin-top:8px} .row b{font-weight:400}
+.row.sel{border-color:#0891b2;background:#164e6333}
+.radio,.check{width:13px;height:13px;margin-top:4px;border:1px solid #64748b;flex:none} .radio{border-radius:50%}
+.full{background:#22d3ee;border-color:#22d3ee}
+.banner{position:fixed;left:12px;right:12px;bottom:12px;margin:auto;max-width:768px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;border:1px solid #334155;background:#0f172af2;padding:16px;box-shadow:0 10px 30px #000a}
+.banner .text{flex:1;min-width:260px} .banner u{color:#22d3ee}
+button{background:#1e293b;border:1px solid #475569;color:#f1f5f9;padding:8px 16px;font:14px Inter,sans-serif}
+@media(max-width:640px){aside{display:none}}
+</style>
+</head>
+<body>
+<aside><h1>EVE Tools</h1><a>Accueil</a><a>Industrie</a><a>Minage</a><a>PVE</a><a>Intel</a><a>PI</a><a>Commerce</a><a>Patrimoine</a><a class=on>Compte</a><a>Aide</a></aside>
+<main>
+<h2>Paramètres</h2>
+<div class="tabs"><span class=on>Compte</span><span>Affichage</span><span>Marché</span><span>Industrie</span><span>Minage</span><span>PVE</span><span>Patrimoine</span><span>Notifications</span></div>
+<section><h3>Données à l&#x27;ouverture</h3><p>Quand l&#x27;app s&#x27;ouvre, mettre à jour les données de vos personnages avant d&#x27;afficher la page.</p><div class="row"><i class="radio"></i><div><b>À chaque ouverture</b><small>Assets, jobs d&#x27;industrie, blueprints, colonies, transactions du wallet et ledger de minage sont relus à chaque fois. Les données de la corporation ne sont relues que si leur dernière lecture date.</small></div></div><div class="row sel"><i class="radio full"></i><div><b>Une fois par jour</b><small>Seulement à la première ouverture de la journée (heure EVE).</small></div></div><div class="row"><i class="radio"></i><div><b>Jamais</b><small>Comme aujourd&#x27;hui : les données se mettent à jour selon leur planification, ou via le bouton d&#x27;actualisation.</small></div></div></section>
+<section><h3>Mesure d&#x27;audience</h3><p>Statistiques d&#x27;usage, envoyées à PostHog (hébergé dans l&#x27;UE). Modifiable à tout moment.</p>
+<div class="row"><i class="check"></i><div><b>Autoriser la mesure d&#x27;audience</b><small>Décocher arrête tout envoi immédiatement.</small></div></div></section>
+</main>
+<div class="banner"><div class="text"><h3>Mesure d&#x27;audience</h3><p>Autorisez-vous EVE Tools à mesurer l&#x27;usage de l&#x27;application avec PostHog (hébergé dans l&#x27;UE) ? Rien n&#x27;est envoyé sans votre accord. <u>Politique de confidentialité</u></p></div>
+<button>Refuser</button><button>Accepter</button></div>
+</body>
+</html>

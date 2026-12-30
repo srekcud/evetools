@@ -11,6 +11,7 @@ import StartupRefreshScreen from '@/components/startup/StartupRefreshScreen.vue'
 import MiningCompanionHost from '@/components/mining-site/MiningCompanionHost.vue'
 import GroupCompanionHost from '@/components/group-industry/GroupCompanionHost.vue'
 import PiCompanionHost from '@/components/planetary/PiCompanionHost.vue'
+import ConsentBanner from '@/components/analytics/ConsentBanner.vue'
 import IntelCompanionHost from '@/components/intel/IntelCompanionHost.vue'
 
 const SIGN_IN_ROUTE_NAMES: readonly unknown[] = ['login', 'eve-callback']
@@ -31,6 +32,7 @@ watch(canRefreshAtStartup, (canRefresh) => {
   <RouterView :key="dateFormat" />
   <StartupRefreshScreen />
   <ToastContainer />
+  <ConsentBanner />
   <LiveAnnouncer />
   <MiningCompanionHost />
   <GroupCompanionHost />
