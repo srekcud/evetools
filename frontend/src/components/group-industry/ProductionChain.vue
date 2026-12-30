@@ -5,7 +5,6 @@ import type { BomItem, ChainStatus } from '@/stores/group-industry/types'
 import { useGroupChainStore } from '@/stores/group-industry/chain'
 import { useGroupT2BlueprintsToProvideStore } from '@/stores/group-industry/t2BlueprintsToProvide'
 import { useGroupJobsSyncStore } from '@/stores/group-industry/jobsSync'
-import { useSlotsStore } from '@/stores/industry/slots'
 import { useSyncStore } from '@/stores/sync'
 import { useCoalescedGroupProjectEvents } from '@/composables/useCoalescedGroupProjectEvents'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
@@ -44,7 +43,6 @@ const { getTypeIconUrl, onImageError } = useEveImages()
 const syncStore = useSyncStore()
 const chainStore = useGroupChainStore()
 const toProvideStore = useGroupT2BlueprintsToProvideStore()
-const slotsStore = useSlotsStore()
 const jobsSyncStore = useGroupJobsSyncStore()
 
 const jobActions = useProjectJobActions()
@@ -86,7 +84,7 @@ async function matchJobs(): Promise<void> {
   const matched = await jobActions.matchJobs(props.projectId)
   if (!matched) return
   try {
-    await Promise.all([chainStore.fetchChain(props.projectId), slotsStore.fetchSlots(), jobsSyncStore.fetchJobsSync(props.projectId)])
+    await Promise.all([chainStore.fetchChain(props.projectId), jobsSyncStore.fetchJobsSync(props.projectId)])
     emit('marked')
   } catch (e) {
     matchJobsError.value = e instanceof Error ? e.message : t('groupIndustry.jobs.matchError')
@@ -117,7 +115,6 @@ watch(() => props.focusRequest, request => {
 
 watch(() => props.projectId, projectId => {
   chainStore.fetchChain(projectId)
-  slotsStore.fetchSlots()
   jobsSyncStore.fetchJobsSync(projectId)
   toProvideStore.fetchToProvide(projectId)
 }, { immediate: true })
@@ -139,8 +136,7 @@ watch(
   (progress) => {
     if (progress?.data?.projectId !== props.projectId) return
     chainStore.fetchChain(props.projectId)
-    slotsStore.fetchSlots()
-    jobsSyncStore.fetchJobsSync(props.projectId)
+      jobsSyncStore.fetchJobsSync(props.projectId)
     toProvideStore.fetchToProvide(props.projectId)
   },
 )
