@@ -10,6 +10,7 @@ use App\Service\Demo\DemoCorporationSettings;
 use App\Service\Demo\DemoFinances;
 use App\Service\Demo\DemoIndustry;
 use App\Service\Demo\DemoMining;
+use App\Service\Demo\DemoSkills;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -48,6 +49,7 @@ HELP;
         private readonly DemoMining $mining,
         private readonly DemoFinances $finances,
         private readonly DemoCorporationSettings $corporationSettings,
+        private readonly DemoSkills $skills,
         private readonly SeedPlanetaryCommand $planetaryCommand,
     ) {
         parent::__construct();
@@ -80,6 +82,7 @@ HELP;
                     $this->mining->seed($world);
                     $this->finances->seed($world);
                     $this->corporationSettings->seed($world);
+                    $this->skills->seed($world);
                     $this->seedPlanetary($output);
 
                     return $world->owner;

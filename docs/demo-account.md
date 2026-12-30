@@ -47,6 +47,7 @@ Il n'existe qu'en environnement `dev`. Seules les requêtes portant le jeton fac
 Restent inconnus :
 
 - les rôles miniers, lus sans jeton sur `/characters/{id}/` : la requête part à l'ESI réel avec un identifiant fictif ;
-- `/characters/{id}/skills/`, `/ship/` et `/mining/`, qui répondent 404.
+- `/ship/` et `/mining/`, qui répondent 404 ;
+- `/characters/{id}/skills/`, qui répond 404 : les compétences des trois personnages du propriétaire sont déjà en cache après `app:demo:seed` (Accounting et Broker Relations, compétences d'industrie, compétences d'invention de l'Ishtar lues dans le SDE, niveau 5), donc ne pas lancer « synchroniser les compétences » pendant le tournage. Les marges de l'Ishtar et les frais de vente (*Où vendre*) sont calculés pour le personnage principal.
 
 Les réponses réelles et factices passent par le cache d'`EsiClient` : vider le cache après un changement d'interrupteur ou de fixture.

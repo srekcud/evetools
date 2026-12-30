@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Command;
 
 use App\Command\DemoSeedCommand;
 use App\Command\SeedPlanetaryCommand;
+use App\Entity\CachedCharacterSkill;
 use App\Entity\CorpAssetVisibility;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
@@ -21,11 +22,14 @@ use App\Enum\ProjectStatus;
 use App\Service\Demo\DemoCast;
 use App\Service\Demo\DemoFinances;
 use App\Service\Demo\DemoIndustry;
+use App\Service\Industry\InventorSkills;
+use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
 use App\Service\Industry\Project\ProjectDistributionService;
 use App\Service\Industry\Project\ProjectSurplusBuilder;
 use App\Service\Industry\Project\ProjectSurplusLine;
 use App\Service\Industry\Project\ProjectSurplusSource;
 use App\Tests\Integration\IntegrationTestCase;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -47,6 +51,14 @@ final class DemoSeedCommandTest extends IntegrationTestCase
     private const int FIXTURE_GROUP_ID = 999_911_002;
     private const int BLUEPRINT_ID_OFFSET = 900_000_000;
     private const float UNIT_PRICE = 100.0;
+    private const int SCIENCE_GROUP_ID = 270;
+    private const int FIRST_SCIENCE_SKILL = 999_911_101;
+    private const int SECOND_SCIENCE_SKILL = 999_911_102;
+    private const int ENCRYPTION_SKILL = 21791;
+    private const int T1_BLUEPRINT_ID = 999_911_201;
+    private const float BASE_INVENTION_PROBABILITY = 0.34;
+    private const int INVENTION_ACTIVITY_ID = 8;
+    private const array SKILLS_KNOWN_BY_EACH_OWNER_CHARACTER = [self::FIRST_SCIENCE_SKILL, self::SECOND_SCIENCE_SKILL, self::ENCRYPTION_SKILL, CachedCharacterSkill::SKILL_ACCOUNTING, CachedCharacterSkill::SKILL_BROKER_RELATIONS];
     private const array OTHER_TYPE_IDS = [self::TRITANIUM, self::PYERITE, self::MEXALLON, 2048, 1230, 1228, 1224, 45490, 45492, 45494];
 
     private Connection $connection;
@@ -258,6 +270,75 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         self::assertSame(0, $this->rows('industry_projects'));
     }
 
+    #[Group('issue-2124')]
+    public function testEveryOwnerCharacterKnowsTheInventionAndTradingSkillsAtAPlausibleLevel(): void
+    {
+        $this->seed();
+
+        $repository = $this->em->getRepository(CachedCharacterSkill::class);
+        foreach ($this->demoOwner()->getCharacters() as $character) {
+            $levels = [];
+            foreach ($repository->findBy(['character' => $character]) as $skill) {
+                $levels[$skill->getSkillId()] = $skill->getLevel();
+            }
+            foreach (self::SKILLS_KNOWN_BY_EACH_OWNER_CHARACTER as $skillId) {
+                self::assertArrayHasKey($skillId, $levels, sprintf('%s misses skill %d', $character->getName(), $skillId));
+                self::assertGreaterThanOrEqual(3, $levels[$skillId]);
+                self::assertLessThanOrEqual(5, $levels[$skillId]);
+            }
+        }
+    }
+
+    #[Group('issue-2124')]
+    public function testTheInventionSkillsOfTheActiveT2ProductAreKnownForTheMainCharacter(): void
+    {
+        $this->seed();
+
+        $main = $this->demoOwner()->getMainCharacter() ?? self::fail('The demo owner has no main character.');
+        $levels = self::getContainer()->get(InventorSkills::class)->levelsFor(DemoIndustry::T2_PRODUCT_TYPE_ID, $main);
+
+        self::assertTrue($levels->isKnown());
+        self::assertGreaterThan(0, $levels->encryption);
+    }
+
+    #[Group('issue-2124')]
+    public function testTheSellingFeesAreKnownForTheDemoOwner(): void
+    {
+        $this->seed();
+
+        $fees = self::getContainer()->get(SellerSalesFeesResolver::class)->forUser($this->demoOwner());
+
+        self::assertNotNull($fees);
+    }
+
+    #[Group('issue-2124')]
+    public function testTheParticipantsOfTheGroupProjectKeepNoCachedSkills(): void
+    {
+        $this->seed();
+
+        $participantSkillRows = (int) $this->connection->fetchOne(
+            'SELECT COUNT(*) FROM cached_character_skills s JOIN characters c ON c.id = s.character_id WHERE c.eve_character_id IN (?)',
+            [array_keys(DemoCast::PARTICIPANT_CHARACTERS)],
+            [ArrayParameterType::INTEGER],
+        );
+
+        self::assertSame(0, $participantSkillRows);
+    }
+
+    #[Group('issue-2124')]
+    public function testFailsNamingTheSdeImportWhenTheInventionOfTheActiveT2ProductIsMissingAndSeedsNothing(): void
+    {
+        $this->connection->executeStatement('DELETE FROM sde_industry_activity_products WHERE activity_id = ?', [self::INVENTION_ACTIVITY_ID]);
+
+        $tester = $this->tester();
+        $exitCode = $tester->execute([]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        self::assertStringContainsString('make sde-import', $tester->getDisplay());
+        self::assertSame(0, $this->rows('users'));
+        self::assertSame(0, $this->rows('cached_character_skills'));
+    }
+
     private function assertDemoStructureConfigAndAssetVisibility(): void
     {
         $owner = $this->demoOwner();
@@ -324,7 +405,7 @@ final class DemoSeedCommandTest extends IntegrationTestCase
      */
     private function rowCounts(): array
     {
-        $tables = ['users', 'characters', 'eve_tokens', 'industry_projects', 'industry_project_purchases', 'industry_project_sales', 'cached_industry_jobs', 'mining_entries', 'mining_operations', 'corporation_mining_extractions', 'moon_tax_statements', 'planetary_colonies', 'market_favorites', 'market_price_history', 'pve_income', 'notifications'];
+        $tables = ['users', 'characters', 'eve_tokens', 'industry_projects', 'industry_project_purchases', 'industry_project_sales', 'cached_industry_jobs', 'mining_entries', 'mining_operations', 'corporation_mining_extractions', 'moon_tax_statements', 'planetary_colonies', 'cached_character_skills', 'market_favorites', 'market_price_history', 'pve_income', 'notifications'];
 
         return array_combine($tables, array_map($this->rows(...), $tables));
     }
@@ -361,9 +442,14 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         $group = (new InvGroup())->setGroupId(self::FIXTURE_GROUP_ID)->setGroupName('Demo fixtures')->setCategory($category);
         $this->em->persist($category);
         $this->em->persist($group);
-        $typeIds = [...$this->productTypeIds(), self::COMPONENT_TYPE_ID, ...self::OTHER_TYPE_IDS];
+        $typeIds = [...$this->productTypeIds(), self::COMPONENT_TYPE_ID, self::T1_BLUEPRINT_ID, ...self::OTHER_TYPE_IDS];
         foreach ($typeIds as $typeId) {
             $this->em->persist((new InvType())->setTypeId($typeId)->setTypeName('Type ' . $typeId)->setGroup($group)->setPublished(true));
+        }
+        $scienceGroup = (new InvGroup())->setGroupId(self::SCIENCE_GROUP_ID)->setGroupName('Science')->setCategory($category);
+        $this->em->persist($scienceGroup);
+        foreach ([self::FIRST_SCIENCE_SKILL, self::SECOND_SCIENCE_SKILL] as $skillId) {
+            $this->em->persist((new InvType())->setTypeId($skillId)->setTypeName('Skill ' . $skillId)->setGroup($scienceGroup)->setPublished(true));
         }
         $this->em->flush();
 
@@ -371,6 +457,16 @@ final class DemoSeedCommandTest extends IntegrationTestCase
             $this->seedBlueprint($typeId, [self::TRITANIUM => 400, self::MEXALLON => 40, self::COMPONENT_TYPE_ID => 4]);
         }
         $this->seedBlueprint(self::COMPONENT_TYPE_ID, [self::PYERITE => 50]);
+        $this->seedInvention();
+    }
+
+    private function seedInvention(): void
+    {
+        $t2BlueprintId = self::BLUEPRINT_ID_OFFSET + DemoIndustry::T2_PRODUCT_TYPE_ID;
+        $this->connection->insert('sde_industry_activity_products', ['type_id' => self::T1_BLUEPRINT_ID, 'activity_id' => self::INVENTION_ACTIVITY_ID, 'product_type_id' => $t2BlueprintId, 'quantity' => 1, 'probability' => self::BASE_INVENTION_PROBABILITY]);
+        foreach ([self::FIRST_SCIENCE_SKILL, self::SECOND_SCIENCE_SKILL, self::ENCRYPTION_SKILL] as $skillId) {
+            $this->connection->insert('sde_industry_activity_skills', ['type_id' => self::T1_BLUEPRINT_ID, 'activity_id' => self::INVENTION_ACTIVITY_ID, 'skill_id' => $skillId, 'level' => 1]);
+        }
     }
 
     /**
