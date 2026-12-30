@@ -1,7 +1,8 @@
 import router from '@/router'
 import { useRateLimitStore } from '@/stores/rateLimit'
 import { parseApiResponse } from '@/utils/jsonld'
-import { trackRead } from '@/composables/useReadActivity'
+import { trackRead, untilLightReadsAnswered } from '@/composables/useReadActivity'
+import { INDUSTRY_PLACE_ACTIONS_ENDPOINT, INDUSTRY_SLOTS_ENDPOINT } from '@/services/keptEndpoints'
 import { forgetPendingReads, sharedRead } from '@/services/pendingReads'
 import { forgetAllAnswers } from '@/services/keptAnswers'
 
@@ -152,10 +153,22 @@ async function forgettingReadsAround(write: () => Promise<Response>): Promise<Re
   }
 }
 
-async function sendRequest(input: RequestInfo | URL, init: RequestInit): Promise<Response> {
+const HEAVY_READ_ENDPOINTS: readonly string[] = [INDUSTRY_SLOTS_ENDPOINT, INDUSTRY_PLACE_ACTIONS_ENDPOINT]
+const HEAVY_READ_MAX_WAIT_MS = 3000
+
+function sendSharedRead(input: RequestInfo | URL, init: RequestInit): Promise<Response> {
+  return init.signal ? fetch(input, init) : sharedRead(input, init)
+}
+
+async function sendRequest(input: RequestInfo | URL, init: RequestInit, endpoint: string): Promise<Response> {
   if (!isRead(init)) return forgettingReadsAround(() => fetch(input, init))
 
-  return trackRead(() => (init.signal ? fetch(input, init) : sharedRead(input, init)))
+  if (!HEAVY_READ_ENDPOINTS.includes(endpoint)) return trackRead(() => sendSharedRead(input, init))
+
+  return trackRead(async () => {
+    await untilLightReadsAnswered(HEAVY_READ_MAX_WAIT_MS)
+    return sendSharedRead(input, init)
+  }, { heavy: true })
 }
 
 export interface ApiRequestOptions extends RequestInit {
@@ -195,7 +208,7 @@ export async function apiRequest<T>(
     throw new Error(`Rate limit actif (${rateLimitStore.remainingSeconds}s). Action bloquée.`)
   }
 
-  const response = await sendRequest(requestUrl(endpoint), { ...options, headers })
+  const response = await sendRequest(requestUrl(endpoint), { ...options, headers }, endpoint)
 
   if (!response.ok) {
     if (response.status === 401) {
