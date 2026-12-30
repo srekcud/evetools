@@ -82,7 +82,7 @@ final readonly class CourierContractReader
         $this->tokenManager->getValidAccessToken($token);
         $eveCharacterId = $character->getEveCharacterId();
         $contracts = [];
-        foreach ($this->esiClient->getPaginated("/characters/{$eveCharacterId}/contracts/", $token) as $esiContract) {
+        foreach ($this->esiClient->getPaginatedWithCache("/characters/{$eveCharacterId}/contracts/", $token) as $esiContract) {
             $issuedAt = new \DateTimeImmutable($esiContract['date_issued']);
             if (self::COURIER_TYPE !== $esiContract['type'] || $issuedAt <= $issuedAfter) {
                 continue;

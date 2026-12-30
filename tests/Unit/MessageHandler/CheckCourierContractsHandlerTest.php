@@ -78,7 +78,7 @@ final class CheckCourierContractsHandlerTest extends TestCase
         $repository = $this->createStub(IndustryProjectCourierContractRepository::class);
         $repository->method('findPendingFailureCheck')->willReturn([$link]);
         $esiClient = $this->createStub(EsiClient::class);
-        $esiClient->method('getPaginated')->willReturn([[
+        $esiClient->method('getPaginatedWithCache')->willReturn([[
             'contract_id' => self::FAILED_CONTRACT_ID,
             'type' => 'courier',
             'status' => 'failed',

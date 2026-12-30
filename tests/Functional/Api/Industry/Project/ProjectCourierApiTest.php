@@ -374,7 +374,7 @@ final class ProjectCourierApiTest extends WebTestCase
     private function replaceEsi(): void
     {
         $this->esiClient = $this->createStub(EsiClient::class);
-        $this->esiClient->method('getPaginated')->willReturnCallback(function (string $endpoint): array {
+        $this->esiClient->method('getPaginatedWithCache')->willReturnCallback(function (string $endpoint): array {
             preg_match('#^/characters/(\d+)/contracts/#', $endpoint, $matches);
 
             return $this->contractsByEveCharacterId[(int) ($matches[1] ?? 0)] ?? [];

@@ -198,6 +198,23 @@ describe('ProjectCourier', () => {
     expect(wrapper.find('[data-testid="courier-card"]').exists()).toBe(true)
   })
 
+  it('hides the courier contracts of the owner once the linked contract is delivered', async () => {
+    const wrapper = await mountCourier(readyCourier(PROJECT_ID, {
+      candidates: [],
+      contract: { ...LINKED_IN_TRANSIT, state: 'delivered' },
+    }))
+
+    expect(wrapper.find('[data-testid="courier-linked-contract"]').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain('Your courier contracts')
+    expect(wrapper.find('[data-testid="courier-no-candidate"]').exists()).toBe(false)
+  })
+
+  it('keeps the courier contracts of the owner while the linked contract is in transit', async () => {
+    const wrapper = await mountCourier(readyCourier(PROJECT_ID, { contract: LINKED_IN_TRANSIT }))
+
+    expect(wrapper.text()).toContain('Your courier contracts')
+  })
+
   it('shows the courier contracts of the owner when the purchases are all of unknown origin', async () => {
     const wrapper = await mountCourier(readyCourier(PROJECT_ID, {
       volumeCubicMeters: null,

@@ -10,6 +10,7 @@ use App\Entity\Character;
 use App\Entity\EveToken;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\IndustryProjectCourierContract;
 use App\Entity\IndustryProjectPurchase;
 use App\Entity\Sde\MapSolarSystem;
 use App\Entity\Sde\StaStation;
@@ -26,6 +27,8 @@ use App\Repository\Sde\StaStationRepository;
 use App\Service\ESI\EsiClient;
 use App\Service\ESI\TokenManager;
 use App\Service\Industry\Project\Courier\CourierContractReader;
+use App\Service\Industry\Project\Courier\CourierContractState;
+use App\Service\Industry\Project\Courier\CourierDeliveredContractSnapshots;
 use App\Service\Industry\Project\Courier\CourierOverview;
 use App\Service\Industry\Project\Courier\CourierOverviewBuilder;
 use App\Service\Industry\Project\Courier\CourierQuote;
@@ -35,10 +38,12 @@ use App\Service\Industry\Project\IndustryProjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
 #[CoversClass(CourierOverviewBuilder::class)]
 #[Group('issue-1022')]
 #[Group('issue-1084')]
+#[Group('issue-2065')]
 final class CourierOverviewBuilderTest extends TestCase
 {
     private const int TRITANIUM = 34;
@@ -69,6 +74,8 @@ final class CourierOverviewBuilderTest extends TestCase
     private User $owner;
     private IndustryProject $project;
     private array $contractsOfTheOwner = [];
+    private int $esiContractReads = 0;
+    private ?IndustryProjectCourierContract $link = null;
     private CourierOverviewBuilder $builder;
 
     protected function setUp(): void
@@ -77,10 +84,14 @@ final class CourierOverviewBuilderTest extends TestCase
         $this->project = new IndustryProject($this->owner);
 
         $linkRepository = $this->createStub(IndustryProjectCourierContractRepository::class);
-        $linkRepository->method('findOneByProject')->willReturn(null);
+        $linkRepository->method('findOneByProject')->willReturnCallback(fn (): ?IndustryProjectCourierContract => $this->link);
 
         $esiClient = $this->createStub(EsiClient::class);
-        $esiClient->method('getPaginated')->willReturnCallback(fn (): array => $this->contractsOfTheOwner);
+        $esiClient->method('getPaginatedWithCache')->willReturnCallback(function (): array {
+            ++$this->esiContractReads;
+
+            return $this->contractsOfTheOwner;
+        });
         $tokenManager = $this->createStub(TokenManager::class);
         $tokenManager->method('getValidAccessToken')->willReturn('access-token');
 
@@ -138,6 +149,7 @@ final class CourierOverviewBuilderTest extends TestCase
             $projectService,
             $solarSystemRepository,
             new PurchaseOriginResolver($stationRepository, $cachedStructureRepository, $structureConfigRepository),
+            new CourierDeliveredContractSnapshots(new ArrayAdapter()),
         );
     }
 
@@ -352,6 +364,114 @@ final class CourierOverviewBuilderTest extends TestCase
         );
     }
 
+    public function testNothingToShipAndNoLinkReadsNoContractFromEsi(): void
+    {
+        $this->owner->addCharacter($this->pilotWithToken());
+        $this->contractsOfTheOwner = [$this->courierContract(2_065_001, '+1 minute', 5.0, 6_750.0)];
+
+        $overview = $this->builder->build($this->project, $this->owner);
+
+        self::assertSame(0, $this->esiContractReads);
+        self::assertSame([], $overview->candidates);
+        self::assertNull($overview->contract);
+    }
+
+    public function testJitaPurchasesWithoutLinkStillListTheCourierContractsOfTheOwner(): void
+    {
+        $this->buy(self::TRITANIUM, 1_000, 1_000_000.0, self::JITA_STATION);
+        $this->owner->addCharacter($this->pilotWithToken());
+        $this->contractsOfTheOwner = [$this->courierContract(2_065_002, '+1 minute', 10.0, 12_000.0)];
+
+        $overview = $this->builder->build($this->project, $this->owner);
+
+        self::assertSame(1, $this->esiContractReads);
+        self::assertCount(1, $overview->candidates);
+    }
+
+    public function testUnknownOriginPurchasesWithoutLinkStillListTheCourierContractsOfTheOwner(): void
+    {
+        $this->buy(self::TRITANIUM, 1_000, 1_000_000.0, null);
+        $this->owner->addCharacter($this->pilotWithToken());
+        $this->contractsOfTheOwner = [$this->courierContract(2_065_003, '+1 minute', 10.0, 12_000.0)];
+
+        $overview = $this->builder->build($this->project, $this->owner);
+
+        self::assertSame(1, $this->esiContractReads);
+        self::assertCount(1, $overview->candidates);
+    }
+
+    public function testADeliveredLinkedContractIsReadFromEsiOnceThenServedWithoutReadingEsi(): void
+    {
+        $this->buy(self::TRITANIUM, 1_000, 1_000_000.0, self::JITA_STATION);
+        $this->owner->addCharacter($this->pilotWithToken());
+        $this->linkContract(2_065_004);
+        $this->contractsOfTheOwner = [$this->courierContractWithStatus(2_065_004, 'finished', '+1 minute', 10.0, 12_000.0)];
+
+        $first = $this->builder->build($this->project, $this->owner);
+        $this->contractsOfTheOwner = [];
+        $second = $this->builder->build($this->project, $this->owner);
+
+        self::assertSame(1, $this->esiContractReads);
+        self::assertSame(CourierContractState::Delivered, $first->contract?->state);
+        self::assertEquals($first->contract, $second->contract);
+        self::assertSame([], $second->candidates);
+        self::assertSame($this->lineRows($first), $this->lineRows($second));
+    }
+
+    public function testADeliveredLinkedContractKeepsTheLinkDateOfTheCurrentLink(): void
+    {
+        $this->buy(self::TRITANIUM, 1_000, 1_000_000.0, self::JITA_STATION);
+        $this->owner->addCharacter($this->pilotWithToken());
+        $this->linkContract(2_065_005);
+        $this->contractsOfTheOwner = [$this->courierContractWithStatus(2_065_005, 'finished', '+1 minute', 10.0, 12_000.0)];
+        $this->builder->build($this->project, $this->owner);
+
+        $relinkedAt = new \DateTimeImmutable('+1 day');
+        $this->link?->link(2_065_005, self::OWNER_PILOT_ID, $relinkedAt);
+        $overview = $this->builder->build($this->project, $this->owner);
+
+        self::assertSame(1, $this->esiContractReads);
+        self::assertEquals($relinkedAt, $overview->contract?->linkedAt);
+    }
+
+    public function testAWaitingLinkedContractIsReadAgainUntilItIsDelivered(): void
+    {
+        $this->buy(self::TRITANIUM, 1_000, 1_000_000.0, self::JITA_STATION);
+        $this->owner->addCharacter($this->pilotWithToken());
+        $this->linkContract(2_065_006);
+        $this->contractsOfTheOwner = [$this->courierContractWithStatus(2_065_006, 'in_progress', '+1 minute', 10.0, 12_000.0)];
+        $inTransit = $this->builder->build($this->project, $this->owner);
+
+        $this->contractsOfTheOwner = [$this->courierContractWithStatus(2_065_006, 'finished', '+1 minute', 10.0, 12_000.0)];
+        $delivered = $this->builder->build($this->project, $this->owner);
+
+        self::assertSame(2, $this->esiContractReads);
+        self::assertSame(CourierContractState::InTransit, $inTransit->contract?->state);
+        self::assertSame(CourierContractState::Delivered, $delivered->contract?->state);
+    }
+
+    public function testAFailedLinkedContractIsReadAgainSoTheOwnerCanLinkAnotherOne(): void
+    {
+        $this->buy(self::TRITANIUM, 1_000, 1_000_000.0, self::JITA_STATION);
+        $this->owner->addCharacter($this->pilotWithToken());
+        $this->linkContract(2_065_007);
+        $this->contractsOfTheOwner = [$this->courierContractWithStatus(2_065_007, 'failed', '+1 minute', 10.0, 12_000.0)];
+
+        $this->builder->build($this->project, $this->owner);
+        $second = $this->builder->build($this->project, $this->owner);
+
+        self::assertSame(2, $this->esiContractReads);
+        self::assertSame(CourierContractState::Failed, $second->contract?->state);
+        self::assertCount(1, $second->candidates);
+    }
+
+    private function linkContract(int $contractId): void
+    {
+        $this->link = (new IndustryProjectCourierContract())
+            ->setProject($this->project)
+            ->link($contractId, self::OWNER_PILOT_ID, new \DateTimeImmutable('-1 hour'));
+    }
+
     private function overview(): CourierOverview
     {
         return $this->builder->build($this->project, new User());
@@ -430,10 +550,15 @@ final class CourierOverviewBuilderTest extends TestCase
 
     private function courierContract(int $contractId, string $issuedAt, float $volume, float $reward): array
     {
+        return $this->courierContractWithStatus($contractId, 'outstanding', $issuedAt, $volume, $reward);
+    }
+
+    private function courierContractWithStatus(int $contractId, string $status, string $issuedAt, float $volume, float $reward): array
+    {
         return [
             'contract_id' => $contractId,
             'type' => 'courier',
-            'status' => 'outstanding',
+            'status' => $status,
             'date_issued' => (new \DateTimeImmutable($issuedAt))->format('Y-m-d\TH:i:sP'),
             'volume' => $volume,
             'reward' => $reward,
