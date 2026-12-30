@@ -8,6 +8,7 @@ import { apiRequest } from '@/services/api'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, GroupMemberRole, GroupProject } from '@/stores/group-industry/types'
 import { callsTo, chainNodeOfLine, mountProductionJobRows } from '../../productionJobRows'
+import { BOM_LINE_DEFAULTS, JOB_MATCH_DEFAULTS } from '../../bomLineDefaults'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -24,6 +25,7 @@ const PURCHASED_QUANTITY = '[data-testid="purchased-quantity"]'
 
 function bomLine(overrides: Partial<BomItem>): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     id: 'line',
     typeId: 0,
     typeName: '',
@@ -68,6 +70,7 @@ const ISHTAR_JOB = bomLine({
   matchedRuns: 5,
   jobMatches: [
     {
+      ...JOB_MATCH_DEFAULTS,
       id: 'match-aria',
       bomLineId: 'job-ishtar',
       esiJobId: 480012,
@@ -82,6 +85,7 @@ const ISHTAR_JOB = bomLine({
       manual: false,
     },
     {
+      ...JOB_MATCH_DEFAULTS,
       id: 'match-brann',
       bomLineId: 'job-ishtar',
       esiJobId: 480013,

@@ -8,6 +8,7 @@ import { apiRequest } from '@/services/api'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, GroupProject } from '@/stores/group-industry/types'
 import { present } from '../../present'
+import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -19,6 +20,7 @@ const contributeLabels = en.groupIndustry.contribute
 
 function componentJob(overrides: Partial<BomItem>): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     id: 'job-hydrogen-fuel-block',
     typeId: 4246,
     typeName: 'Hydrogen Fuel Block',

@@ -1,19 +1,13 @@
 import { apiRequest } from '@/services/api'
-import type { ProjectTransportLegs, ProjectWorkStations, SourcingDecisions, TypeStationQuantities } from './types'
+import type { components } from '@/types/api.generated'
+import type { TypeStationQuantities } from './types'
 
 export type SetupPlanPart = 'workStations' | 'sourcingDecisions'
 export type PlanPart = SetupPlanPart | 'stationQuantities' | 'transportLegs'
 
 export const SETUP_PLAN_PARTS: readonly SetupPlanPart[] = ['workStations', 'sourcingDecisions']
 
-export type PlanReads = {
-  id: string
-  workStations: ProjectWorkStations | null
-  sourcingDecisions: SourcingDecisions | null
-  stationQuantities: TypeStationQuantities[] | null
-  transportLegs: ProjectTransportLegs | null
-  errors: Partial<Record<SetupPlanPart, string>>
-}
+export type PlanReads = components['schemas']['ProjectPlanReads']
 
 export function readPlanParts(projectId: string, parts: readonly PlanPart[]): Promise<PlanReads> {
   return apiRequest<PlanReads>(`/industry/projects/${projectId}/plan-reads?parts=${parts.join(',')}`)

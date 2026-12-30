@@ -20,12 +20,14 @@ import type {
   StationTransferLine,
   StationTransferPlace,
 } from '@/stores/group-industry/types'
+import { BOM_LINE_DEFAULTS, JOB_MATCH_DEFAULTS } from '../../bomLineDefaults'
 
 export const COMPANION_PROJECT_ID = 'project-ishtar-322'
 export const COMPANION_NOW = '2026-11-21T12:00:00+00:00'
 
 export function bomLine(overrides: Partial<BomItem> & Pick<BomItem, 'id' | 'typeId' | 'typeName'>): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     requiredQuantity: 1000,
     fulfilledQuantity: 0,
     remainingQuantity: 1000,
@@ -54,6 +56,7 @@ export function bomLine(overrides: Partial<BomItem> & Pick<BomItem, 'id' | 'type
 
 export function jobMatch(overrides: Partial<JobMatch> & Pick<JobMatch, 'id' | 'status' | 'esiJobId'>): JobMatch {
   return {
+    ...JOB_MATCH_DEFAULTS,
     bomLineId: 'bom-job',
     cost: null,
     endDate: null,
@@ -372,6 +375,7 @@ export function transportLeg(overrides: Partial<ProjectTransportLeg> = {}): Proj
 
 export function projectTransportLegs(overrides: Partial<ProjectTransportLegs> = {}): ProjectTransportLegs {
   return {
+    id: COMPANION_PROJECT_ID,
     personalStockUnknownReason: null,
     unreadable: [],
     legs: [],

@@ -3,6 +3,7 @@ import { apiRequest } from '@/services/api'
 import type { BomItem, GroupMemberRole } from '@/stores/group-industry/types'
 import { present } from '../../present'
 import { callsTo, mountProductionJobRows } from '../../productionJobRows'
+import { BOM_LINE_DEFAULTS, JOB_MATCH_DEFAULTS } from '../../bomLineDefaults'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -25,6 +26,7 @@ const JOB_LINK_ERROR = '[data-testid="job-link-error"]'
 const UNLINK_REFUSED = 'Job match belongs to a delivered job'
 
 const ISHTAR_JOB: BomItem = {
+  ...BOM_LINE_DEFAULTS,
   id: ISHTAR_LINE_ID,
   typeId: 12005,
   typeName: 'Ishtar',
@@ -51,6 +53,7 @@ const ISHTAR_JOB: BomItem = {
   freeQuantity: 0,
   jobMatches: [
     {
+      ...JOB_MATCH_DEFAULTS,
       id: 'match-aria',
       bomLineId: ISHTAR_LINE_ID,
       esiJobId: 480012,
@@ -65,6 +68,7 @@ const ISHTAR_JOB: BomItem = {
       manual: false,
     },
     {
+      ...JOB_MATCH_DEFAULTS,
       id: 'match-brann',
       bomLineId: ISHTAR_LINE_ID,
       esiJobId: 480013,

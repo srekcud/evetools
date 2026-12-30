@@ -9,6 +9,7 @@ import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem } from '@/stores/group-industry/types'
 import { present } from '../../present'
 import { answerWithNoPurchaseSuggestion } from './contributeModalApiAnswers'
+import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -20,6 +21,7 @@ const contributeLabels = en.groupIndustry.contribute
 
 function bomItem(overrides: Partial<BomItem>): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     id: 'bom-item',
     typeId: 0,
     typeName: '',

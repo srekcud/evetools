@@ -6,6 +6,7 @@ import fr from '@/i18n/locales/fr.json'
 import JobContainersTable from '@/components/group-industry/JobContainersTable.vue'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, JobLocation, JobLocations, JobMatch } from '@/stores/group-industry/types'
+import { BOM_LINE_DEFAULTS, JOB_MATCH_DEFAULTS } from '../../bomLineDefaults'
 
 const ROW = '[data-testid="job-container-row"]'
 const CHECK = '[data-testid="job-container-check"]'
@@ -26,6 +27,7 @@ function side(overrides: Partial<JobLocation>): JobLocation {
 
 function jobMatch(id: string, characterName: string, locations: JobLocations | null): JobMatch {
   return {
+    ...JOB_MATCH_DEFAULTS,
     id,
     bomLineId: 'job-ishtar',
     esiJobId: Number(id.replace(/\D/g, '')),
@@ -44,6 +46,7 @@ function jobMatch(id: string, characterName: string, locations: JobLocations | n
 
 function jobLine(jobMatches: JobMatch[]): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     id: 'job-ishtar',
     typeId: 12005,
     typeName: 'Ishtar',

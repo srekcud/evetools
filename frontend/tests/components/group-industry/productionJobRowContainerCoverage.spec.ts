@@ -3,6 +3,7 @@ import en from '@/i18n/locales/en.json'
 import { apiRequest } from '@/services/api'
 import type { BomItem, ChainStatus, JobMatch } from '@/stores/group-industry/types'
 import { mountProductionJobRows, rowOfLine, statusLabelOfRow } from '../../productionJobRows'
+import { BOM_LINE_DEFAULTS, JOB_MATCH_DEFAULTS } from '../../bomLineDefaults'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -16,6 +17,7 @@ const FUEL_BLOCK_ID = 'job-hydrogen-fuel-block'
 
 function componentJob(overrides: Partial<BomItem>): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     id: 'job-hydrogen-fuel-block',
     typeId: 4246,
     typeName: 'Hydrogen Fuel Block',
@@ -48,6 +50,7 @@ function componentJob(overrides: Partial<BomItem>): BomItem {
 }
 
 const deliveredMatch: JobMatch = {
+  ...JOB_MATCH_DEFAULTS,
   id: 'match-delivered',
   bomLineId: 'job-hydrogen-fuel-block',
   esiJobId: 480012,

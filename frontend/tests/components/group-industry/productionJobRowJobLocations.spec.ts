@@ -2,6 +2,7 @@ import { enableAutoUnmount } from '@vue/test-utils'
 import { apiRequest } from '@/services/api'
 import type { BomItem, JobLocation, JobLocations, JobMatch } from '@/stores/group-industry/types'
 import { mountProductionJobRows } from '../../productionJobRows'
+import { BOM_LINE_DEFAULTS, JOB_MATCH_DEFAULTS } from '../../bomLineDefaults'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -27,6 +28,7 @@ function side(overrides: Partial<JobLocation>): JobLocation {
 
 function jobLineWith(locations: JobLocations | null): BomItem {
   const match: JobMatch = {
+    ...JOB_MATCH_DEFAULTS,
     id: 'match-aria',
     bomLineId: 'job-ishtar',
     esiJobId: 480012,
@@ -42,6 +44,7 @@ function jobLineWith(locations: JobLocations | null): BomItem {
     locations,
   }
   return {
+    ...BOM_LINE_DEFAULTS,
     id: 'job-ishtar',
     typeId: 12005,
     typeName: 'Ishtar',

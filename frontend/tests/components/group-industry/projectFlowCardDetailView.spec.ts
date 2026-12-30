@@ -12,6 +12,7 @@ import { NOCXIUM_UNKNOWN, projectMaterialSourcing, STRUCTURE_NAME, TRITANIUM_AT_
 import type { TestLocale } from '../../localeTexts'
 import { sourcingDecisions } from '../../projectSetupFixtures'
 import { bomLineOf, flowCard, ISHTAR, projectOf, TRITANIUM } from './projectFlowFixtures'
+import { JOB_MATCH_DEFAULTS } from '../../bomLineDefaults'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -216,6 +217,7 @@ describe('ProjectFlowCardDetail', () => {
     expect(squashed(purchase.text()), 'where to buy').toContain(STRUCTURE_NAME)
 
     const jobMatch: JobMatch = {
+      ...JOB_MATCH_DEFAULTS,
       id: 'match-aria', bomLineId: 'line-ishtar', esiJobId: 480_012, cost: 1_250_000, status: 'active', endDate: '2026-11-23T10:00:00+00:00',
       runs: 7, characterName: 'Aria Solberg', matchedAt: '2026-11-20T08:00:00+00:00', facilityId: 1_040_000_000_002, facilityName: 'Azbel', manual: false,
     }

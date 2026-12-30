@@ -6,12 +6,14 @@ import fr from '@/i18n/locales/fr.json'
 import BomTable from '@/components/group-industry/BomTable.vue'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, GroupProject } from '@/stores/group-industry/types'
+import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
 
 const PROJECT_ID = 'project-line-percent'
 const LINE_PERCENT = '[data-testid="line-fulfillment-percent"]'
 
 function materialLine(overrides: Partial<BomItem>): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     id: 'line-tritanium',
     typeId: 34,
     typeName: 'Tritanium',

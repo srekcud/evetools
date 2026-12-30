@@ -13,6 +13,7 @@ import type { AvailableJob, BomItem, GroupMember, JobMatch } from '@/stores/grou
 import type { Character, User } from '@/types'
 import type { TestLocale } from '../../localeTexts'
 import { mountProductionJobRows } from '../../productionJobRows'
+import { BOM_LINE_DEFAULTS, JOB_MATCH_DEFAULTS } from '../../bomLineDefaults'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -92,9 +93,11 @@ function bomLineWithMatch(status: string): BomItem {
     facilityId: null,
     facilityName: null,
     manual: false,
-  } as JobMatch
+    ...JOB_MATCH_DEFAULTS,
+  }
 
   return {
+    ...BOM_LINE_DEFAULTS,
     id: 'job-ishtar',
     typeId: 12005,
     typeName: 'Ishtar',

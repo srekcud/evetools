@@ -3,6 +3,7 @@ import en from '@/i18n/locales/en.json'
 import { apiRequest } from '@/services/api'
 import type { BomItem } from '@/stores/group-industry/types'
 import { chainNodeOfLine, mountProductionJobRows, rowOfLine } from '../../productionJobRows'
+import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -13,6 +14,7 @@ const REAL_COST_COLUMN_INDEX = 4
 
 function jobLine(overrides: Partial<BomItem>): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     id: 'job',
     typeId: 0,
     typeName: '',

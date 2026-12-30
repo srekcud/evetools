@@ -33,6 +33,7 @@ import type { TestLocale } from '../../localeTexts'
 import { projectSettlement } from '../../components/group-industry/projectSettlementFixtures'
 import { unavailableMineralPlanOf } from '../../mineralPlanFixtures'
 import { projectPlanning } from '../../projectPlanningData'
+import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
 
 export const PROJECT_ID = 'project-nyx-batch'
 export const PROJECT_PATH = `/industry/projects/${PROJECT_ID}`
@@ -104,6 +105,7 @@ export function nyxProject(status: GroupProjectStatus, myRole: GroupMemberRole =
 
 export function bomLine(overrides: Partial<BomItem> & Pick<BomItem, 'id' | 'typeId' | 'typeName'>): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     requiredQuantity: 1000,
     fulfilledQuantity: 0,
     remainingQuantity: 1000,

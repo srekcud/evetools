@@ -7,6 +7,7 @@ import ContributeModal from '@/components/group-industry/ContributeModal.vue'
 import { apiRequest } from '@/services/api'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, PurchaseSuggestion } from '@/stores/group-industry/types'
+import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -25,6 +26,7 @@ const PYERITE_TYPE_ID = 35
 
 function bomLine(overrides: Partial<BomItem>): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     id: 'bom-tritanium',
     typeId: TRITANIUM_TYPE_ID,
     typeName: 'Tritanium',
