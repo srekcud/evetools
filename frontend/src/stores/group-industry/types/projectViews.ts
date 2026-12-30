@@ -1,25 +1,7 @@
 import type { components } from '@/types/api.generated'
 
-export interface StationQuantity {
-  locationId: number | null
-  stationName: string | null
-  needed: number
-  consumed: number
-  inProduction: number
-  onSite: number | null
-  out: number | null
-  toBring: number | null
-  inTransit: number | null
-  unknownReason: string | null
-}
-
-export interface TypeStationQuantities {
-  typeId: number
-  typeName: string
-  lineIds: string[]
-  unknownReason: string | null
-  stations: StationQuantity[] | null
-}
+export type TypeStationQuantities = components['schemas']['ProjectStationQuantities']
+export type StationQuantity = NonNullable<TypeStationQuantities['stations']>[number]
 
 export interface ProjectSurplusLine {
   lineId: string

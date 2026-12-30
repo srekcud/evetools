@@ -7,6 +7,7 @@ import BomTable from '@/components/group-industry/BomTable.vue'
 import { useAppraisalHandoffStore } from '@/stores/appraisalHandoff'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, GroupProject } from '@/stores/group-industry/types'
+import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
 
 const EmptyView = { render: () => null }
 const COPY = '[data-testid="multibuy-copy"]'
@@ -15,6 +16,7 @@ const TRITANIUM_REMAINING_MULTIBUY = 'Tritanium\t750000'
 
 function material(overrides: Partial<BomItem>): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     id: 'material',
     typeId: 0,
     typeName: '',

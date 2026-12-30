@@ -29,10 +29,14 @@ export function jobMatchOf(fields: Pick<JobMatch, 'matchedAt' | 'facilityId' | '
     esiJobId: 1,
     cost: null,
     status: 'active',
+    startDate: null,
     endDate: null,
     runs: 1,
+    successfulRuns: null,
     characterName: null,
     manual: false,
+    matchSignals: null,
+    locations: null,
     ...fields,
   }
 }

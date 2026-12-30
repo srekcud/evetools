@@ -9,6 +9,7 @@ import { useGroupContributionStore } from '@/stores/group-industry/contribution'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, GroupContribution, GroupProject } from '@/stores/group-industry/types'
 import { present } from '../../present'
+import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -23,6 +24,7 @@ const CONTRIBUTION_URL = `/industry/projects/${PROJECT_ID}/contributions/${CONTR
 
 function line(overrides: Partial<BomItem> = {}): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     id: LINE_ID,
     typeId: 38,
     typeName: 'Nocxium',

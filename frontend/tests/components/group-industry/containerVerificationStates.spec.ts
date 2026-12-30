@@ -13,6 +13,7 @@ import type {
   ContainerVerificationStatus,
   GroupProject,
 } from '@/stores/group-industry/types'
+import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
 
 type Locale = 'en' | 'fr'
 
@@ -28,6 +29,7 @@ type Material = typeof TRITANIUM
 
 function bomLine(material: Material): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     id: material.id,
     typeId: material.typeId,
     typeName: material.typeName,

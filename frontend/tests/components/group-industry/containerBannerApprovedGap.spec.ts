@@ -12,6 +12,7 @@ import type {
   ContainerVerificationStatus,
 } from '@/stores/group-industry/types'
 import { present } from '../../present'
+import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -31,6 +32,7 @@ type Material = typeof TRITANIUM
 
 function bomLine(material: Material, approvedQuantity: number): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     id: material.id,
     typeId: material.typeId,
     typeName: material.typeName,

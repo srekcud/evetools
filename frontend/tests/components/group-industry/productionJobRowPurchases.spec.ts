@@ -9,6 +9,7 @@ import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, GroupMemberRole, GroupProject, ProjectPurchase } from '@/stores/group-industry/types'
 import { present } from '../../present'
 import { callsTo, mountProductionJobRows } from '../../productionJobRows'
+import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -52,6 +53,7 @@ function purchase(overrides: Partial<ProjectPurchase>): ProjectPurchase {
 }
 
 const CAPITAL_ARMOR_PLATES: BomItem = {
+  ...BOM_LINE_DEFAULTS,
   id: PLATES_LINE_ID,
   typeId: PLATES_TYPE_ID,
   typeName: 'Capital Armor Plates',

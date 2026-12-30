@@ -45,7 +45,7 @@ async function mountDeliveries(read: PurchasesToDeliverData, courierTransportSta
   setActivePinia(createPinia())
   if (courierTransportState !== null) {
     useGroupCourierStore().courier = readyCourier(PROJECT_ID, {
-      lines: [{ bomLineId: 'line-tritanium', typeId: TRITANIUM_TYPE_ID, purchasedQuantity: 600, transportState: courierTransportState }],
+      lines: [{ bomLineId: 'line-tritanium', typeId: TRITANIUM_TYPE_ID, typeName: null, purchasedQuantity: 600, transportState: courierTransportState }],
     })
   }
   const wrapper = mount(ProjectPurchasesToDeliver, { props: { projectId: PROJECT_ID }, global: { plugins: [i18n] } })

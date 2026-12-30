@@ -9,6 +9,7 @@ import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, GroupMemberRole, GroupProject } from '@/stores/group-industry/types'
 import { groupProjectRefreshes } from '@/views/GroupIndustry/groupProjectRefreshes'
 import { present } from '../../present'
+import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -27,6 +28,7 @@ const MEMBERS = [
 
 function materialLine(overrides: Partial<BomItem>): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     id: 'line-ram',
     typeId: 11478,
     typeName: 'R.A.M.- Starship Tech',

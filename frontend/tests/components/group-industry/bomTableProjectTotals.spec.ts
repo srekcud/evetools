@@ -6,11 +6,13 @@ import fr from '@/i18n/locales/fr.json'
 import BomTable from '@/components/group-industry/BomTable.vue'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, GroupProject } from '@/stores/group-industry/types'
+import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
 
 const bomLabels = en.groupIndustry.bom
 
 function material(overrides: Partial<BomItem>): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     id: 'material',
     typeId: 0,
     typeName: '',

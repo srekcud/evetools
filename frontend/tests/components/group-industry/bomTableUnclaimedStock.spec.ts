@@ -6,6 +6,7 @@ import fr from '@/i18n/locales/fr.json'
 import BomTable from '@/components/group-industry/BomTable.vue'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, GroupProject } from '@/stores/group-industry/types'
+import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
 
 const PROJECT_ID = 'project-ram-batch'
 const BADGE = '[data-testid="unclaimed-stock-badge"]'
@@ -14,6 +15,7 @@ const BADGE_PRICE_UNKNOWN = '[data-testid="unclaimed-stock-launch-price-unknown"
 
 function materialLine(overrides: Partial<BomItem>): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     id: 'line-ram',
     typeId: 11478,
     typeName: 'R.A.M.- Starship Tech',

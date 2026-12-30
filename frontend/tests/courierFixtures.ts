@@ -29,8 +29,8 @@ export const UNKNOWN_ORIGIN_LINES: CourierUnknownOriginLine[] = [
 
 export function courierLines(transportState: CourierTransportState): CourierLine[] {
   return [
-    { bomLineId: 'line-tritanium', typeId: TRITANIUM_TYPE_ID, purchasedQuantity: 8000, transportState },
-    { bomLineId: 'line-nocxium', typeId: NOCXIUM_TYPE_ID, purchasedQuantity: 150, transportState },
+    { bomLineId: 'line-tritanium', typeId: TRITANIUM_TYPE_ID, typeName: null, purchasedQuantity: 8000, transportState },
+    { bomLineId: 'line-nocxium', typeId: NOCXIUM_TYPE_ID, typeName: null, purchasedQuantity: 150, transportState },
   ]
 }
 

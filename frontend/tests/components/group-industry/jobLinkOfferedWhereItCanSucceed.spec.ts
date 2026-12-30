@@ -4,6 +4,7 @@ import { ApiError, apiRequest } from '@/services/api'
 import type { AvailableJob, BomItem } from '@/stores/group-industry/types'
 import { present } from '../../present'
 import { mountProductionJobRows, rowOfLine } from '../../productionJobRows'
+import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -22,6 +23,7 @@ const VEXOR_LINE_ID = 'job-vexor'
 
 function jobLine(overrides: Partial<BomItem>): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     id: ISHTAR_LINE_ID,
     typeId: 12005,
     typeName: 'Ishtar',

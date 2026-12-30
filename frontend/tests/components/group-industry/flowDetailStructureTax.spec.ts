@@ -8,6 +8,7 @@ import { apiRequest } from '@/services/api'
 import type { BomItem, JobMatch, StructureHealthRow } from '@/stores/group-industry/types'
 import type { TestLocale } from '../../localeTexts'
 import { bomLineOf, flowCard, ISHTAR, projectOf } from './projectFlowFixtures'
+import { JOB_MATCH_DEFAULTS } from '../../bomLineDefaults'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -38,6 +39,7 @@ function healthRow(facilityTaxPercent: number | null): StructureHealthRow {
 
 function lineRunAtAzbel(): BomItem {
   const jobMatch: JobMatch = {
+    ...JOB_MATCH_DEFAULTS,
     id: 'match-aria', bomLineId: 'line-ishtar', esiJobId: 480_012, cost: 1_250_000, status: 'active', endDate: '2026-11-23T10:00:00+00:00',
     runs: 7, characterName: 'Aria Solberg', matchedAt: '2026-11-20T08:00:00+00:00', facilityId: 1_040_000_000_002, facilityName: FACILITY_NAME, manual: false,
   }

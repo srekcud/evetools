@@ -231,8 +231,8 @@ describe('ProjectCourier', () => {
     const wrapper = await mountCourier(readyCourier(PROJECT_ID, {
       contract: LINKED_IN_TRANSIT,
       lines: [
-        { bomLineId: 'line-tritanium', typeId: TRITANIUM_TYPE_ID, purchasedQuantity: 8000, transportState: 'in_transit' },
-        { bomLineId: 'line-nocxium', typeId: NOCXIUM_TYPE_ID, purchasedQuantity: 150, transportState: 'delivered' },
+        { bomLineId: 'line-tritanium', typeId: TRITANIUM_TYPE_ID, typeName: null, purchasedQuantity: 8000, transportState: 'in_transit' },
+        { bomLineId: 'line-nocxium', typeId: NOCXIUM_TYPE_ID, typeName: null, purchasedQuantity: 150, transportState: 'delivered' },
       ],
     }))
 
@@ -287,8 +287,8 @@ describe('ProjectCourier', () => {
 
   it('links the chosen candidate and shows the state read after the link', async () => {
     const linked = readyCourier(PROJECT_ID, { contract: { ...LINKED_IN_TRANSIT, contractId: OUTSTANDING_CONTRACT_ID, state: 'waiting' }, lines: [
-      { bomLineId: 'line-tritanium', typeId: TRITANIUM_TYPE_ID, purchasedQuantity: 8000, transportState: 'waiting' },
-      { bomLineId: 'line-nocxium', typeId: NOCXIUM_TYPE_ID, purchasedQuantity: 150, transportState: 'waiting' },
+      { bomLineId: 'line-tritanium', typeId: TRITANIUM_TYPE_ID, typeName: null, purchasedQuantity: 8000, transportState: 'waiting' },
+      { bomLineId: 'line-nocxium', typeId: NOCXIUM_TYPE_ID, typeName: null, purchasedQuantity: 150, transportState: 'waiting' },
     ] })
     const wrapper = await mountCourier(readyCourier(PROJECT_ID), linked)
 
@@ -302,9 +302,9 @@ describe('ProjectCourier', () => {
 
   it('unlinks the contract and shows no purchased line in the courier card', async () => {
     const wrapper = await mountCourier(readyCourier(PROJECT_ID, { contract: LINKED_IN_TRANSIT, lines: [
-      { bomLineId: 'line-tritanium', typeId: TRITANIUM_TYPE_ID, purchasedQuantity: 8000, transportState: 'in_transit' },
+      { bomLineId: 'line-tritanium', typeId: TRITANIUM_TYPE_ID, typeName: null, purchasedQuantity: 8000, transportState: 'in_transit' },
     ] }), readyCourier(PROJECT_ID, { lines: [
-      { bomLineId: 'line-tritanium', typeId: TRITANIUM_TYPE_ID, purchasedQuantity: 8000, transportState: 'not_shipped' },
+      { bomLineId: 'line-tritanium', typeId: TRITANIUM_TYPE_ID, typeName: null, purchasedQuantity: 8000, transportState: 'not_shipped' },
     ] }))
 
     await wrapper.get('[data-testid="courier-unlink"]').trigger('click')

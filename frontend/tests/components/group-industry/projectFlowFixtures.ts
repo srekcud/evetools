@@ -1,5 +1,6 @@
 import type { FlowCard, FlowCardState, FlowColumn, FlowGrid, FlowRow } from '@/components/group-industry/projectFlow'
 import type { BomItem, GroupProject, GroupSale, StationQuantity, TypeStationQuantities } from '@/stores/group-industry/types'
+import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
 
 export const STATION_A_ID = 1_040_000_000_002
 export const STATION_B_ID = 1_040_000_000_007
@@ -55,6 +56,7 @@ export function finalLine(typeId: number, requiredQuantity: number): BomItem {
 
 export function bomLineOf(fields: Partial<BomItem> & Pick<BomItem, 'id' | 'typeId' | 'typeName'>): BomItem {
   return {
+    ...BOM_LINE_DEFAULTS,
     requiredQuantity: 1000,
     fulfilledQuantity: 0,
     remainingQuantity: 1000,
