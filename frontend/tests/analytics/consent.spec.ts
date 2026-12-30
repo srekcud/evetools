@@ -4,12 +4,14 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { i18n } from '@/i18n'
 import { installAnalytics } from '@/analytics/install'
-import { ANALYTICS_CONSENT_STORAGE_KEY } from '@/analytics/consent'
+import { analyticsConsentStorageKey } from '@/analytics/consent'
 import ConsentBanner from '@/components/analytics/ConsentBanner.vue'
 import AccountSettings from '@/components/settings/AccountSettings.vue'
 import { useAuthStore } from '@/stores/auth'
 import { AUTH_LOGOUT_EVENT } from '@/services/api'
 import type { User } from '@/types'
+
+const CONSENT_KEY = analyticsConsentStorageKey('internal-user-id')
 
 const library = vi.hoisted(() => ({ imports: 0, client: null as unknown }))
 
@@ -67,7 +69,7 @@ afterEach(() => {
 describe('Without a PostHog key', () => {
   it('never imports the library and asks nothing, even with a stored consent', async () => {
     vi.stubEnv('VITE_POSTHOG_KEY', '')
-    localStorage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, 'granted')
+    localStorage.setItem(CONSENT_KEY, 'granted')
     startAnalytics()
     await signIn()
 
@@ -99,7 +101,7 @@ describe('With a PostHog key and no choice yet', () => {
 
     expect(banner.find('[data-testid="analytics-consent-banner"]').exists()).toBe(false)
     expect(library.imports).toBe(0)
-    expect(localStorage.getItem(ANALYTICS_CONSENT_STORAGE_KEY)).toBe('denied')
+    expect(localStorage.getItem(CONSENT_KEY)).toBe('denied')
   })
 
   it('shows the banner and loads nothing when storage cannot be read', async () => {
@@ -134,9 +136,26 @@ describe('With a PostHog key and no choice yet', () => {
   })
 })
 
+describe('Another account on the same browser', () => {
+  it('does not inherit the consent of the previous one', async () => {
+    localStorage.setItem(CONSENT_KEY, 'granted')
+    startAnalytics()
+    const authStore = await signIn()
+    authStore.logout()
+    client().identify.mockClear()
+    const banner = mountBanner()
+
+    authStore.user = { id: 'other-user-id' } as unknown as User
+    await settle()
+
+    expect(banner.find('[data-testid="analytics-consent-banner"]').exists()).toBe(true)
+    expect(client().identify).not.toHaveBeenCalled()
+  })
+})
+
 describe('With consent given', () => {
   beforeEach(async () => {
-    localStorage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, 'granted')
+    localStorage.setItem(CONSENT_KEY, 'granted')
     startAnalytics()
   })
 
@@ -146,10 +165,11 @@ describe('With consent given', () => {
 
     await settings.get('[data-testid="analytics-consent-toggle"]').setValue(false)
 
-    expect(client().opt_out_capturing).toHaveBeenCalledTimes(1)
+    expect(client().opt_out_capturing).toHaveBeenCalledTimes(2)
     expect(client().reset).toHaveBeenCalledTimes(1)
+    expect(client().opt_out_capturing.mock.invocationCallOrder.at(-1)!).toBeGreaterThan(client().reset.mock.invocationCallOrder[0]!)
     expect(client().opt_out_capturing.mock.invocationCallOrder[0]!).toBeLessThan(client().reset.mock.invocationCallOrder[0]!)
-    expect(localStorage.getItem(ANALYTICS_CONSENT_STORAGE_KEY)).toBe('denied')
+    expect(localStorage.getItem(CONSENT_KEY)).toBe('denied')
   })
 
   it('resets on logout', async () => {

@@ -1,19 +1,23 @@
 export type AnalyticsConsent = 'granted' | 'denied'
 
-export const ANALYTICS_CONSENT_STORAGE_KEY = 'evetools.analyticsConsent'
+const ANALYTICS_CONSENT_STORAGE_PREFIX = 'evetools.analyticsConsent'
 
-export function readAnalyticsConsent(): AnalyticsConsent | null {
+export function analyticsConsentStorageKey(userId: string): string {
+  return `${ANALYTICS_CONSENT_STORAGE_PREFIX}.${userId}`
+}
+
+export function readAnalyticsConsent(userId: string): AnalyticsConsent | null {
   try {
-    const stored = localStorage.getItem(ANALYTICS_CONSENT_STORAGE_KEY)
+    const stored = localStorage.getItem(analyticsConsentStorageKey(userId))
     return stored === 'granted' || stored === 'denied' ? stored : null
   } catch {
     return null
   }
 }
 
-export function writeAnalyticsConsent(consent: AnalyticsConsent): void {
+export function writeAnalyticsConsent(userId: string, consent: AnalyticsConsent): void {
   try {
-    localStorage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, consent)
+    localStorage.setItem(analyticsConsentStorageKey(userId), consent)
   } catch {
     return
   }

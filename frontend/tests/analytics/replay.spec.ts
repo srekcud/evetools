@@ -3,10 +3,12 @@ import { flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { installAnalytics } from '@/analytics/install'
-import { ANALYTICS_CONSENT_STORAGE_KEY } from '@/analytics/consent'
+import { analyticsConsentStorageKey } from '@/analytics/consent'
 import { useAnalyticsStore } from '@/stores/analytics'
 import { useAuthStore } from '@/stores/auth'
 import type { User } from '@/types'
+
+const CONSENT_KEY = analyticsConsentStorageKey('internal-user-id')
 
 const library = vi.hoisted(() => ({ client: null as unknown }))
 
@@ -30,7 +32,7 @@ async function settle() {
 }
 
 async function signedInApp(consent: 'granted' | 'denied') {
-  localStorage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, consent)
+  localStorage.setItem(CONSENT_KEY, consent)
   setActivePinia(createPinia())
   installAnalytics(createRouter({
     history: createMemoryHistory(),

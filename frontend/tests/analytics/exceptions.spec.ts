@@ -5,10 +5,12 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { defineComponent, h } from 'vue'
 import type { BeforeSendFn, CaptureResult } from 'posthog-js'
 import { installAnalytics, reportComponentError } from '@/analytics/install'
-import { ANALYTICS_CONSENT_STORAGE_KEY } from '@/analytics/consent'
+import { analyticsConsentStorageKey } from '@/analytics/consent'
 import { useAuthStore } from '@/stores/auth'
 import { ApiError } from '@/services/api'
 import type { User } from '@/types'
+
+const CONSENT_KEY = analyticsConsentStorageKey('internal-user-id')
 
 const library = vi.hoisted(() => ({ client: null as unknown }))
 
@@ -43,7 +45,7 @@ async function settle() {
 }
 
 async function signedInApp(consent: 'granted' | 'denied') {
-  localStorage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, consent)
+  localStorage.setItem(CONSENT_KEY, consent)
   setActivePinia(createPinia())
   installAnalytics(createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: PAGE }] }))
   useAuthStore().user = { id: 'internal-user-id' } as unknown as User
@@ -102,6 +104,7 @@ describe('Error tracking', () => {
         $exception_list: [
           { type: 'TypeError', value: 'no station 1035466617946 at /industry/projects?code=secret' },
           { type: apiError.name, value: apiError.message },
+          { type: 'Error', value: 'Structure of Pilot Name is unreachable' },
         ],
       },
     } as CaptureResult)
@@ -109,6 +112,7 @@ describe('Error tracking', () => {
     expect(sent?.properties.$exception_list).toEqual([
       { type: 'TypeError', value: 'no station :id at /industry/projects' },
       { type: 'ApiError', value: 'ApiError' },
+      { type: 'Error', value: 'Error' },
     ])
   })
 })
