@@ -7,6 +7,7 @@ namespace App\Service\Industry;
 use App\Entity\CachedCharacterSkill;
 use App\Entity\CachedIndustryJob;
 use App\Entity\Character;
+use App\Entity\IndustryStockpileTarget;
 use App\Entity\User;
 use App\Industry\Application\FacilityNames;
 use App\Repository\CachedCharacterSkillRepository;
@@ -93,9 +94,20 @@ class SlotTrackerService
         $typeNames = $this->typeNameResolver->findNames(array_unique($allProductTypeIds));
         $projectsByEsiJobId = $this->projectJobMatchRepository->findVisibleProjectsByEsiJobIds($user, array_values(array_unique($allEsiJobIds)));
 
+        $slotCounts = [];
+        $freeCategories = [];
+        foreach ($characterData as $index => $data) {
+            $slotCounts[$index] = $this->slotCountsOf($data['character'], $data['jobs'], $now);
+            ['used' => $usedSlots, 'max' => $maxSlots] = $slotCounts[$index];
+            if ($maxSlots !== null) {
+                $freeCategories = array_values(array_unique([...$freeCategories, ...self::freeCategories($usedSlots, $maxSlots)]));
+            }
+        }
+
         // Stockpile targets for suggestions
+        $stepsToLaunch = [] === $freeCategories ? [] : $this->openProjectSteps->firstStepsOf($user, $freeCategories);
         $stockpileTargets = $this->stockpileTargetRepository->findByUser($user);
-        $personalStock = !empty($stockpileTargets)
+        $personalStock = self::hasTargetFor(array_diff($freeCategories, array_keys($stepsToLaunch)), $stockpileTargets)
             ? $this->personalStock->of($user)
             : PersonalStock::unread();
 
@@ -106,9 +118,8 @@ class SlotTrackerService
         $charactersOutput = [];
         $unknownSkillsCharacterCount = 0;
         $newestCachingOfEachCharacter = [];
-        $stepsToLaunch = null;
 
-        foreach ($characterData as $data) {
+        foreach ($characterData as $index => $data) {
             /** @var Character $character */
             $character = $data['character'];
             /** @var CachedIndustryJob[] $jobs */
@@ -119,24 +130,8 @@ class SlotTrackerService
                 $newestCachingOfEachCharacter[] = $newestCaching;
             }
 
-            $skillsUnknown = !$this->skillRepository->hasCachedSkills($character);
-            $maxSlots = $skillsUnknown
-                ? null
-                : self::calculateMaxSlots($this->skillRepository->findSlotSkillsForCharacter($character));
-
-            // Count used slots per category
-            // Exclude active jobs whose endDate is in the past — they are
-            // effectively completed and no longer occupy a slot in-game
-            $usedSlots = ['manufacturing' => 0, 'reaction' => 0, 'science' => 0];
-            foreach ($jobs as $job) {
-                if ($job->getStatus() === 'active' && $job->getEndDate() <= $now) {
-                    continue;
-                }
-                $slotCategory = self::getSlotCategory($job->getActivityId());
-                if ($slotCategory !== null) {
-                    $usedSlots[$slotCategory]++;
-                }
-            }
+            ['used' => $usedSlots, 'max' => $maxSlots] = $slotCounts[$index];
+            $skillsUnknown = $maxSlots === null;
 
             // Build job entries — only include actively running jobs (not ready/delivered/completed)
             $jobEntries = [];
@@ -193,13 +188,9 @@ class SlotTrackerService
             usort($jobEntries, static fn (array $a, array $b) => $a['timeLeftSeconds'] <=> $b['timeLeftSeconds']);
 
             // Free slots with suggestions
-            if ($maxSlots !== null && $stepsToLaunch === null && self::hasFreeSlot($usedSlots, $maxSlots)) {
-                $stepsToLaunch = $this->openProjectSteps->forUser($user);
-            }
-
             $freeSlots = $maxSlots === null
                 ? []
-                : $this->buildFreeSlots($usedSlots, $maxSlots, $stepsToLaunch ?? [], $stockpileTargets, $personalStock, $typeNames);
+                : $this->buildFreeSlots($usedSlots, $maxSlots, $stepsToLaunch, $stockpileTargets, $personalStock, $typeNames);
 
             if ($maxSlots === null) {
                 ++$unknownSkillsCharacterCount;
@@ -270,7 +261,7 @@ class SlotTrackerService
             'jobsSyncedAt' => $newestCachingOfEachCharacter === []
                 ? null
                 : min($newestCachingOfEachCharacter)->format(\DateTimeInterface::ATOM),
-            'assetsReadState' => $stockpileTargets === [] ? null : $personalStock->assetsReadState->value,
+            'assetsReadState' => $stockpileTargets === [] ? null : $this->personalStock->assetsReadStateOf($user)->value,
         ];
     }
 
@@ -361,13 +352,52 @@ class SlotTrackerService
     }
 
     /**
+     * @param CachedIndustryJob[] $jobs
+     * @return array{used: array{manufacturing: int, reaction: int, science: int}, max: array{manufacturing: int, reaction: int, science: int}|null}
+     */
+    private function slotCountsOf(Character $character, array $jobs, \DateTimeImmutable $now): array
+    {
+        $maxSlots = $this->skillRepository->hasCachedSkills($character)
+            ? self::calculateMaxSlots($this->skillRepository->findSlotSkillsForCharacter($character))
+            : null;
+
+        // Exclude active jobs whose endDate is in the past — they are
+        // effectively completed and no longer occupy a slot in-game
+        $usedSlots = ['manufacturing' => 0, 'reaction' => 0, 'science' => 0];
+        foreach ($jobs as $job) {
+            if ($job->getStatus() === 'active' && $job->getEndDate() <= $now) {
+                continue;
+            }
+            $slotCategory = self::getSlotCategory($job->getActivityId());
+            if ($slotCategory !== null) {
+                $usedSlots[$slotCategory]++;
+            }
+        }
+
+        return ['used' => $usedSlots, 'max' => $maxSlots];
+    }
+
+    /**
      * @param array{manufacturing: int, reaction: int, science: int} $usedSlots
      * @param array{manufacturing: int, reaction: int, science: int} $maxSlots
+     * @return list<string>
      */
-    private static function hasFreeSlot(array $usedSlots, array $maxSlots): bool
+    private static function freeCategories(array $usedSlots, array $maxSlots): array
     {
-        foreach (['manufacturing', 'reaction', 'science'] as $category) {
-            if ($maxSlots[$category] - $usedSlots[$category] > 0) {
+        return array_values(array_filter(
+            ['manufacturing', 'reaction', 'science'],
+            static fn (string $category): bool => $maxSlots[$category] > $usedSlots[$category],
+        ));
+    }
+
+    /**
+     * @param array<string> $categories
+     * @param \App\Entity\IndustryStockpileTarget[] $stockpileTargets
+     */
+    private static function hasTargetFor(array $categories, array $stockpileTargets): bool
+    {
+        foreach ($categories as $category) {
+            if (array_any($stockpileTargets, static fn (IndustryStockpileTarget $target): bool => \in_array($target->getStage(), self::SUGGESTION_STAGES[$category], true))) {
                 return true;
             }
         }
@@ -380,7 +410,7 @@ class SlotTrackerService
      *
      * @param array{manufacturing: int, reaction: int, science: int} $usedSlots
      * @param array{manufacturing: int, reaction: int, science: int} $maxSlots
-     * @param list<StepToLaunch> $stepsToLaunch
+     * @param array<string, StepToLaunch> $stepsToLaunch indexed by slot category
      * @param \App\Entity\IndustryStockpileTarget[] $stockpileTargets
      * @param array<int, string> $typeNames
      * @return list<array{activityType: string, count: int, suggestion: array{typeId: int, typeName: string, reason: string|null, project: array{id: string, name: string|null}|null, runs: int|null, stockByStation?: list<array{locationId: int, locationName: string, systemName: string|null, quantity: int}>}|null}>
@@ -395,7 +425,8 @@ class SlotTrackerService
                 continue;
             }
 
-            $suggestion = self::suggestionOfFirstStep($category, $stepsToLaunch) ?? $this->findSuggestion($category, $stockpileTargets, $personalStock, $typeNames);
+            $step = $stepsToLaunch[$category] ?? null;
+            $suggestion = null !== $step ? self::suggestionOf($step) : $this->findSuggestion($category, $stockpileTargets, $personalStock, $typeNames);
 
             $freeSlots[] = [
                 'activityType' => $category,
@@ -408,24 +439,17 @@ class SlotTrackerService
     }
 
     /**
-     * @param list<StepToLaunch> $stepsToLaunch
-     * @return array{typeId: int, typeName: string, reason: null, project: array{id: string, name: string|null}, runs: int}|null
+     * @return array{typeId: int, typeName: string, reason: null, project: array{id: string, name: string|null}, runs: int}
      */
-    private static function suggestionOfFirstStep(string $category, array $stepsToLaunch): ?array
+    private static function suggestionOf(StepToLaunch $step): array
     {
-        foreach ($stepsToLaunch as $step) {
-            if ($step->slotCategory === $category) {
-                return [
-                    'typeId' => $step->typeId,
-                    'typeName' => $step->typeName,
-                    'reason' => null,
-                    'project' => ['id' => $step->projectId, 'name' => $step->projectName],
-                    'runs' => $step->runs,
-                ];
-            }
-        }
-
-        return null;
+        return [
+            'typeId' => $step->typeId,
+            'typeName' => $step->typeName,
+            'reason' => null,
+            'project' => ['id' => $step->projectId, 'name' => $step->projectName],
+            'runs' => $step->runs,
+        ];
     }
 
     /**

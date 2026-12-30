@@ -51,6 +51,8 @@ class SlotTrackerServiceTest extends TestCase
     private array $stepsToLaunch = [];
     private int $stepReadCount = 0;
 
+    private array $requestedSlotCategories = [];
+
     protected function setUp(): void
     {
         $this->characterRepository = $this->createMock(CharacterRepository::class);
@@ -62,10 +64,17 @@ class SlotTrackerServiceTest extends TestCase
         $this->assetRepository = $this->createMock(CachedAssetRepository::class);
         $this->projectJobMatchRepository = $this->createMock(IndustryProjectJobMatchRepository::class);
         $this->openProjectSteps = $this->createMock(OpenProjectStepsToLaunch::class);
-        $this->openProjectSteps->method('forUser')->willReturnCallback(function (): array {
+        $this->openProjectSteps->method('firstStepsOf')->willReturnCallback(function (User $user, array $slotCategories): array {
             ++$this->stepReadCount;
+            $this->requestedSlotCategories = $slotCategories;
+            $firstSteps = [];
+            foreach ($this->stepsToLaunch as $step) {
+                if (in_array($step->slotCategory, $slotCategories, true)) {
+                    $firstSteps[$step->slotCategory] ??= $step;
+                }
+            }
 
-            return $this->stepsToLaunch;
+            return $firstSteps;
         });
         $this->skillRepository->method('hasCachedSkills')->willReturnCallback(
             fn (Character $character): bool => !in_array($character->getEveCharacterId(), $this->characterIdsWithoutCachedSkills, true),
@@ -1349,6 +1358,70 @@ class SlotTrackerServiceTest extends TestCase
         $this->assertSame([1_207_101], array_column(array_column($characters[0]['freeSlots'], 'suggestion'), 'typeId'));
         $this->assertSame([1_207_101], array_column(array_column($characters[1]['freeSlots'], 'suggestion'), 'typeId'));
         $this->assertSame(1, $this->stepReadCount);
+    }
+
+    #[Group('issue-2041')]
+    public function testHangarIsNotReadWhenAProjectStepCoversEveryFreeCategory(): void
+    {
+        $this->givenOnePilotWithoutJobNorSkill();
+        $this->stepsToLaunch = [
+            $this->stepToLaunch('manufacturing', 'Rifter Hull', 1_207_101, 4),
+            $this->stepToLaunch('reaction', 'Helium Fuel Block', 1_207_104, 3),
+            $this->stepToLaunch('science', 'Rifter Blueprint', 1_207_103, 20),
+        ];
+        $this->stockpileTargetRepository->method('findByUser')->willReturn([$this->stockpileTarget(587, 'Rifter', 40, 'final_product')]);
+        $this->assetRepository->expects($this->never())->method('getAggregatedQuantitiesByUser');
+        $this->assetRepository->expects($this->never())->method('getQuantitiesByUserWithLocations');
+
+        $status = $this->service->getSlotStatus($this->user);
+
+        $this->assertNotNull($status['assetsReadState']);
+    }
+
+    #[Group('issue-2041')]
+    public function testHangarIsNotReadWhenNoTargetCanSuggestForTheUncoveredCategories(): void
+    {
+        $this->givenOnePilotWithoutJobNorSkill();
+        $this->stepsToLaunch = [
+            $this->stepToLaunch('manufacturing', 'Rifter Hull', 1_207_101, 4),
+            $this->stepToLaunch('science', 'Rifter Blueprint', 1_207_103, 20),
+        ];
+        $this->stockpileTargetRepository->method('findByUser')->willReturn([$this->stockpileTarget(587, 'Rifter', 40, 'final_product')]);
+        $this->assetRepository->expects($this->never())->method('getAggregatedQuantitiesByUser');
+
+        $this->service->getSlotStatus($this->user);
+    }
+
+    #[Group('issue-2041')]
+    public function testOnlyTheFreeCategoriesOfAllCharactersAreAskedOfTheProjects(): void
+    {
+        $this->characterRepository->method('findByUser')->willReturn([$this->createCharacterMock(2_118_009, 'Isha Venn', true)]);
+        $this->jobRepository->method('findActiveJobsByCharacter')->willReturn([
+            $this->createJobMock(62, self::ROBOTICS_TYPE_ID, self::MANUFACTURING_ACTIVITY_ID, 3, '-1 day', '+4 days'),
+        ]);
+        $this->skillRepository->method('findSlotSkillsForCharacter')->willReturn([]);
+
+        $this->service->getSlotStatus($this->user);
+
+        $this->assertSame(['reaction', 'science'], $this->requestedSlotCategories);
+    }
+
+    #[Group('issue-2041')]
+    public function testFreeCategoriesOfEveryCharacterAreAskedOnceEach(): void
+    {
+        $this->characterRepository->method('findByUser')->willReturn([
+            $this->createCharacterMock(2_118_012, 'Isha Venn', true),
+            $this->createCharacterMock(2_118_013, 'Kel Anvar', false),
+            $this->createCharacterMock(2_118_014, 'Oren Pike', false),
+        ]);
+        $this->jobRepository->method('findActiveJobsByCharacter')->willReturnCallback(fn (Character $character): array => 2_118_014 === $character->getEveCharacterId()
+            ? [$this->createJobMock(63, self::ROBOTICS_TYPE_ID, self::REACTION_ACTIVITY_ID, 3, '-1 day', '+4 days')]
+            : [$this->createJobMock(62, self::ROBOTICS_TYPE_ID, self::MANUFACTURING_ACTIVITY_ID, 3, '-1 day', '+4 days')]);
+        $this->skillRepository->method('findSlotSkillsForCharacter')->willReturn([]);
+
+        $this->service->getSlotStatus($this->user);
+
+        $this->assertSame(['reaction', 'science', 'manufacturing'], $this->requestedSlotCategories);
     }
 
     private function stepToLaunch(string $slotCategory, string $typeName, int $typeId, int $runs): StepToLaunch

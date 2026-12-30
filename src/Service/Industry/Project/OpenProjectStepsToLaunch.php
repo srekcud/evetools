@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
+use App\Entity\IndustryProjectBomLine;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectBomLineRepository;
@@ -12,10 +13,6 @@ use App\Repository\IndustryProjectRepository;
 
 class OpenProjectStepsToLaunch
 {
-    private const string STATUS_TODO = 'todo';
-
-    private const array STAGES_OF_JOBS = ['blueprint', 'component', 'product'];
-
     private const array SLOT_CATEGORY_OF_ACTIVITY = [
         'manufacturing' => 'manufacturing',
         'reaction' => 'reaction',
@@ -26,14 +23,16 @@ class OpenProjectStepsToLaunch
     public function __construct(
         private readonly IndustryProjectRepository $projectRepository,
         private readonly IndustryProjectBomLineRepository $bomLineRepository,
+        private readonly ProjectContainerFulfillment $containerFulfillment,
         private readonly ProjectChainLoader $chainLoader,
     ) {
     }
 
     /**
-     * @return list<StepToLaunch>
+     * @param list<string> $slotCategories
+     * @return array<string, StepToLaunch> the first step of each category that has one, oldest project first
      */
-    public function forUser(User $user): array
+    public function firstStepsOf(User $user, array $slotCategories): array
     {
         $projects = array_filter(
             $this->projectRepository->findOpenOfAcceptedParticipant($user),
@@ -43,8 +42,9 @@ class OpenProjectStepsToLaunch
 
         $steps = [];
         foreach ($projects as $project) {
-            foreach ($this->stepsOf($project) as $step) {
-                $steps[] = $step;
+            $steps += $this->firstStepsOfProject($project, array_values(array_diff($slotCategories, array_keys($steps))));
+            if ([] === array_diff($slotCategories, array_keys($steps))) {
+                break;
             }
         }
 
@@ -52,30 +52,43 @@ class OpenProjectStepsToLaunch
     }
 
     /**
-     * @return list<StepToLaunch>
+     * @param list<string> $slotCategories
+     * @return array<string, StepToLaunch>
      */
-    private function stepsOf(IndustryProject $project): array
+    private function firstStepsOfProject(IndustryProject $project, array $slotCategories): array
     {
-        $bomLines = $this->bomLineRepository->findBy(['project' => $project]);
-        $this->bomLineRepository->loadJobMatchesOfProject($project);
+        $bomLines = array_values($project->getBomItems()->toArray());
+        if (!array_any($bomLines, static fn (IndustryProjectBomLine $line): bool => $line->isJob() && \in_array(self::slotCategoryOf($line), $slotCategories, true))) {
+            return [];
+        }
+
+        $this->bomLineRepository->loadLineCollectionsOfProject($project);
 
         $steps = [];
-        foreach ($this->chainLoader->load($project, $bomLines)->nodes as $node) {
-            $slotCategory = self::SLOT_CATEGORY_OF_ACTIVITY[$node->activity ?? ''] ?? null;
-            if (self::STATUS_TODO !== $node->status || !\in_array($node->stage, self::STAGES_OF_JOBS, true) || null === $slotCategory || null === $node->typeId || null === $node->typeName) {
-                continue;
-            }
+        $isWanted = static function (IndustryProjectBomLine $line) use (&$steps, $slotCategories): bool {
+            return \in_array(self::slotCategoryOf($line), array_diff($slotCategories, array_keys($steps)), true);
+        };
 
-            $steps[] = new StepToLaunch(
+        foreach ($this->chainLoader->todoJobLinesOf($project, $bomLines, $this->containerFulfillment->of($project), $isWanted) as $line) {
+            $slotCategory = self::slotCategoryOf($line) ?? throw new \LogicException('A wanted line has a slot category.');
+            $steps[$slotCategory] = new StepToLaunch(
                 $slotCategory,
                 $project->getId()->toRfc4122(),
                 $project->getName(),
-                $node->typeId,
-                $node->typeName,
-                $node->runs ?? throw new \UnexpectedValueException(\sprintf('The step %s of project %s has no runs.', $node->id, $project->getId()->toRfc4122())),
+                $line->getTypeId(),
+                $line->getTypeName(),
+                $line->getRuns() ?? throw new \LogicException('A line to launch has runs.'),
             );
+            if (\count($steps) === \count($slotCategories)) {
+                break;
+            }
         }
 
         return $steps;
+    }
+
+    private static function slotCategoryOf(IndustryProjectBomLine $line): ?string
+    {
+        return self::SLOT_CATEGORY_OF_ACTIVITY[$line->getActivityType() ?? ''] ?? null;
     }
 }

@@ -144,26 +144,78 @@ final readonly class ProjectChainBuilder
     public function launchableJobLineIdsOf(array $bomLines, \Closure $loadJobMaterialNeeds, ProjectLineFulfillments $fulfillments): array
     {
         [$orderedLines, , $componentsByParentId, $levelByTypeId] = $this->dependenciesOf($bomLines);
-        $supply = null;
-        $supplyOf = static function () use (&$supply, $bomLines, $levelByTypeId, $loadJobMaterialNeeds, $fulfillments): ChainMaterialSupply {
-            return $supply ??= ChainMaterialSupply::allocate($bomLines, $levelByTypeId, $loadJobMaterialNeeds(), $fulfillments);
-        };
+        $statusOf = $this->lazyJobStatusReader($orderedLines, $componentsByParentId, self::supplyLoadedOnce($bomLines, $levelByTypeId, $loadJobMaterialNeeds, $fulfillments), $fulfillments);
 
-        $jobStatusByLineId = [];
         $launchableLineIds = [];
         foreach ($orderedLines as $line) {
             if ($line->isJob() && null === $line->getRuns()) {
-                $jobStatusByLineId[self::lineId($line)] = self::STATUS_UNKNOWN;
                 $launchableLineIds[] = self::lineId($line);
             }
         }
         foreach ($orderedLines as $line) {
-            if ($line->isJob() && null !== $line->getRuns() && \in_array($this->jobStatusOf($line, $componentsByParentId, $jobStatusByLineId, $supplyOf, $fulfillments), self::LAUNCHABLE_STATUSES, true)) {
+            if ($line->isJob() && null !== $line->getRuns() && \in_array($statusOf($line), self::LAUNCHABLE_STATUSES, true)) {
                 $launchableLineIds[] = self::lineId($line);
             }
         }
 
         return $launchableLineIds;
+    }
+
+    /**
+     * @param array<IndustryProjectBomLine>                $bomLines
+     * @param \Closure(): (array<string, array<int, int>>|null) $loadJobMaterialNeeds only called when a job status depends on the material supply
+     * @param \Closure(IndustryProjectBomLine): bool       $isWanted asked before the status of a line is computed
+     * @return \Generator<int, IndustryProjectBomLine> in the order of the chain
+     */
+    public function todoJobLinesOf(array $bomLines, \Closure $loadJobMaterialNeeds, ProjectLineFulfillments $fulfillments, \Closure $isWanted): \Generator
+    {
+        [$orderedLines, , $componentsByParentId, $levelByTypeId] = $this->dependenciesOf($bomLines);
+        $statusOf = $this->lazyJobStatusReader($orderedLines, $componentsByParentId, self::supplyLoadedOnce($bomLines, $levelByTypeId, $loadJobMaterialNeeds, $fulfillments), $fulfillments);
+
+        $jobLines = array_values(array_filter($orderedLines, static fn (IndustryProjectBomLine $line): bool => $line->isJob() && null !== $line->getRuns()));
+        usort($jobLines, fn (IndustryProjectBomLine $left, IndustryProjectBomLine $right): int => self::STAGE_ORDER[$this->stageOf($left)] <=> self::STAGE_ORDER[$this->stageOf($right)]
+            ?: (self::STAGE_COMPONENT === $this->stageOf($left) ? $levelByTypeId[$left->getTypeId()] <=> $levelByTypeId[$right->getTypeId()] : 0));
+
+        foreach ($jobLines as $line) {
+            if ($isWanted($line) && self::STATUS_TODO === $statusOf($line)) {
+                yield $line;
+            }
+        }
+    }
+
+    /**
+     * @param array<IndustryProjectBomLine>                $bomLines
+     * @param array<int, int>                              $levelByTypeId
+     * @param \Closure(): (array<string, array<int, int>>|null) $loadJobMaterialNeeds
+     * @return \Closure(): ChainMaterialSupply
+     */
+    private static function supplyLoadedOnce(array $bomLines, array $levelByTypeId, \Closure $loadJobMaterialNeeds, ProjectLineFulfillments $fulfillments): \Closure
+    {
+        $supply = null;
+
+        return static function () use (&$supply, $bomLines, $levelByTypeId, $loadJobMaterialNeeds, $fulfillments): ChainMaterialSupply {
+            return $supply ??= ChainMaterialSupply::allocate($bomLines, $levelByTypeId, $loadJobMaterialNeeds(), $fulfillments);
+        };
+    }
+
+    /**
+     * @param list<IndustryProjectBomLine>                $orderedLines
+     * @param array<string, list<IndustryProjectBomLine>> $componentsByParentId
+     * @param \Closure(): ChainMaterialSupply             $supplyOf
+     * @return \Closure(IndustryProjectBomLine): string
+     */
+    private function lazyJobStatusReader(array $orderedLines, array $componentsByParentId, \Closure $supplyOf, ProjectLineFulfillments $fulfillments): \Closure
+    {
+        $jobStatusByLineId = [];
+        foreach ($orderedLines as $line) {
+            if ($line->isJob() && null === $line->getRuns()) {
+                $jobStatusByLineId[self::lineId($line)] = self::STATUS_UNKNOWN;
+            }
+        }
+
+        return function (IndustryProjectBomLine $line) use (&$jobStatusByLineId, $componentsByParentId, $supplyOf, $fulfillments): string {
+            return $this->jobStatusOf($line, $componentsByParentId, $jobStatusByLineId, $supplyOf, $fulfillments);
+        };
     }
 
     /**

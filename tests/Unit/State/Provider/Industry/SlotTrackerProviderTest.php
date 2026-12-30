@@ -65,7 +65,7 @@ final class SlotTrackerProviderTest extends TestCase
         $stockpileTargetRepository = $this->createMock(IndustryStockpileTargetRepository::class);
         $stockpileTargetRepository->method('findByUser')->willReturn([]);
         $openProjectSteps = $this->createMock(OpenProjectStepsToLaunch::class);
-        $openProjectSteps->method('forUser')->willReturn([]);
+        $openProjectSteps->method('firstStepsOf')->willReturn([]);
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($this->createStub(User::class));
         $provider = new SlotTrackerProvider(new AuthenticatedUser($security), new SlotTrackerService(
