@@ -9,6 +9,7 @@ use App\ApiResource\Industry\StructureConfigResource;
 use App\Entity\CachedCharacterSkill;
 use App\Entity\Character;
 use App\Entity\IndustryStructureConfig;
+use App\Industry\Application\StructureBonuses;
 use App\Industry\Infrastructure\Doctrine\StructureBonusSummary;
 
 class IndustryResourceMapper
@@ -18,6 +19,27 @@ class IndustryResourceMapper
     }
 
     public function structureToResource(IndustryStructureConfig $structure): StructureConfigResource
+    {
+        return $this->structureResourceOf($structure, $this->structureBonusSummary->of($structure->getStructureType(), $structure->getSecurityType(), $structure->getRigs()));
+    }
+
+    /**
+     * @param array<IndustryStructureConfig> $structures
+     *
+     * @return array<StructureConfigResource>
+     */
+    public function structuresToResources(array $structures): array
+    {
+        $bonuses = $this->structureBonusSummary->ofAll($structures);
+
+        return array_map(
+            fn (IndustryStructureConfig $structure, StructureBonuses $structureBonuses): StructureConfigResource => $this->structureResourceOf($structure, $structureBonuses),
+            $structures,
+            $bonuses,
+        );
+    }
+
+    private function structureResourceOf(IndustryStructureConfig $structure, StructureBonuses $bonuses): StructureConfigResource
     {
         $resource = new StructureConfigResource();
         $resource->id = $structure->getId()->toRfc4122();
@@ -30,7 +52,6 @@ class IndustryResourceMapper
         $resource->isDefault = $structure->isDefault();
         $resource->isCorporationStructure = $structure->isCorporationStructure();
         $resource->facilityTaxRate = $structure->getFacilityTaxPercent();
-        $bonuses = $this->structureBonusSummary->of($structure->getStructureType(), $structure->getSecurityType(), $structure->getRigs());
         $resource->manufacturingMaterialBonus = $bonuses->manufacturingMaterialBonus;
         $resource->reactionMaterialBonus = $bonuses->reactionMaterialBonus;
         $resource->manufacturingTimeBonus = $bonuses->manufacturingTimeBonus;
