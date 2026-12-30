@@ -10,6 +10,28 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 
+/**
+ * @phpstan-type CachedAssetRow array{
+ *     id: string,
+ *     item_id: int|string,
+ *     type_id: int|string,
+ *     type_name: ?string,
+ *     quantity: int|string,
+ *     location_id: int|string,
+ *     location_name: string,
+ *     location_type: string,
+ *     location_flag: ?string,
+ *     division_name: ?string,
+ *     corporation_id: int|string|null,
+ *     is_corporation_asset: bool|int|string,
+ *     cached_at: string,
+ *     location_owner_corporation_id: int|string|null,
+ *     solar_system_id: int|string|null,
+ *     solar_system_name: ?string,
+ *     item_name: ?string,
+ *     is_singleton: bool|int|string|null,
+ * }
+ */
 #[ORM\Entity(repositoryClass: CachedAssetRepository::class)]
 #[ORM\Table(name: 'cached_assets')]
 #[ORM\Index(columns: ['character_id'])]
@@ -84,6 +106,34 @@ class CachedAsset
     public function __construct()
     {
         $this->cachedAt = new \DateTimeImmutable();
+    }
+
+    /**
+     * @param CachedAssetRow $row
+     */
+    public static function readFromRow(array $row): self
+    {
+        $asset = new self();
+        $asset->id = Uuid::fromString($row['id']);
+        $asset->itemId = (int) $row['item_id'];
+        $asset->typeId = (int) $row['type_id'];
+        $asset->typeName = $row['type_name'];
+        $asset->quantity = (int) $row['quantity'];
+        $asset->locationId = (int) $row['location_id'];
+        $asset->locationName = $row['location_name'];
+        $asset->locationType = $row['location_type'];
+        $asset->locationFlag = $row['location_flag'];
+        $asset->divisionName = $row['division_name'];
+        $asset->corporationId = null === $row['corporation_id'] ? null : (int) $row['corporation_id'];
+        $asset->isCorporationAsset = (bool) $row['is_corporation_asset'];
+        $asset->cachedAt = new \DateTimeImmutable($row['cached_at']);
+        $asset->locationOwnerCorporationId = null === $row['location_owner_corporation_id'] ? null : (int) $row['location_owner_corporation_id'];
+        $asset->solarSystemId = null === $row['solar_system_id'] ? null : (int) $row['solar_system_id'];
+        $asset->solarSystemName = $row['solar_system_name'];
+        $asset->itemName = $row['item_name'];
+        $asset->isSingleton = null === $row['is_singleton'] ? null : (bool) $row['is_singleton'];
+
+        return $asset;
     }
 
     public function getId(): ?Uuid
