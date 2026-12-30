@@ -27,6 +27,7 @@ final readonly class CourierOverviewBuilder
         private IndustryProjectService $projectService,
         private MapSolarSystemRepository $solarSystemRepository,
         private PurchaseOriginResolver $originResolver,
+        private CourierDeliveredContractSnapshots $deliveredSnapshots,
     ) {
     }
 
@@ -49,10 +50,16 @@ final readonly class CourierOverviewBuilder
             $hasJitaPurchases ? $this->jumpDistances->jumpsBetween(EveConstants::JITA_SOLAR_SYSTEM_ID, $courierHub->solarSystemId) : null,
         );
 
-        $read = null !== $link || $canLink
+        $linked = null === $link ? null : $this->deliveredSnapshots->find($link);
+        $needsCandidates = $hasJitaPurchases || [] !== $purchases['unknownOriginQuantityByTypeId'];
+        $mustReadLinkedContract = null !== $link && null === $linked;
+        $read = $mustReadLinkedContract || ($canLink && null === $link && $needsCandidates)
             ? $this->contractReader->read($owner, $project->getCreatedAt())
             : null;
-        $linked = null !== $link && null !== $read ? $this->linkedContractOf($link, $read) : null;
+        if ($mustReadLinkedContract && null !== $read) {
+            $linked = $this->linkedContractOf($link, $read);
+            $this->deliveredSnapshots->remember($linked);
+        }
         $lineState = null === $linked ? CourierContractState::NotShipped : $linked->state;
 
         return new CourierOverview(

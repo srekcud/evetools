@@ -42,7 +42,7 @@ final class CourierFailureNotifierTest extends TestCase
     protected function setUp(): void
     {
         $esiClient = $this->createStub(EsiClient::class);
-        $esiClient->method('getPaginated')->willReturnCallback(function (): array {
+        $esiClient->method('getPaginatedWithCache')->willReturnCallback(function (): array {
             ++$this->esiReads;
 
             return $this->esiContracts;
