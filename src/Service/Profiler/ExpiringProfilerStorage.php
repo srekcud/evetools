@@ -25,7 +25,7 @@ class ExpiringProfilerStorage extends FileProfilerStorage
             throw new \RuntimeException(\sprintf('Unable to read the profiler index (%s).', $indexFile));
         }
 
-        $offset = $this->purgedOffset($indexFile, (int) fstat($handle)['size']);
+        $offset = $this->purgedOffset($indexFile, (int) filesize($indexFile));
         fseek($handle, $offset);
         $oldestKept = time() - $maxAgeSeconds;
 
