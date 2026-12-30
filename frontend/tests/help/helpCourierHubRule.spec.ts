@@ -1,4 +1,4 @@
-import { helpCatalog } from '@/help/helpCatalog'
+import { fullHelpCatalog as helpCatalog } from './fullHelpCatalog'
 import type { HelpLanguage } from '@/help/helpCatalog'
 
 const PAGES_ABOUT_SOURCING = [

@@ -1,4 +1,4 @@
-import { helpCatalog } from '@/help/helpCatalog'
+import { fullHelpCatalog as helpCatalog } from './fullHelpCatalog'
 
 const OLD_NAMES = {
   en: ['Sourcing & jobs', 'Jobs to Launch'],
