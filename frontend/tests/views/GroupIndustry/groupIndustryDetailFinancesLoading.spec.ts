@@ -7,7 +7,6 @@ import {
   callsTo,
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   NYX_DISTRIBUTION,
   nyxProject,
   PROJECT_PATH,
@@ -46,7 +45,7 @@ async function mountFinances(tab: string | undefined, distribution?: unknown) {
   route.query = tab === undefined ? {} : { tab }
   return mountCockpitDetail({
     project: nyxProject('selling', 'owner', { membersCount: 3 }),
-    cockpit: cockpitOf('selling', nextAction({ code: 'record_sale', tab: 'sales', quantity: 40 })),
+    cockpit: cockpitOf('selling'),
     distribution,
   })
 }

@@ -89,7 +89,7 @@ const { iskBand } = useGroupIndustryDetailIskBand({ projectId, project, flowLoad
 const bulkMarketChoice = useBulkMarketChoice(() => projectId.value, id => Promise.all(refreshFlow(id)))
 
 const containerCount = computed(() => projectStore.currentProject?.containerNames.length ?? 0)
-const { cockpit, loadCockpit, projectUpdated, refreshGroupProject } = useGroupIndustryDetailRefresh({
+const { cockpit, cockpitAnswered, loadCockpit, projectUpdated, refreshGroupProject } = useGroupIndustryDetailRefresh({
   projectId,
   activeTab,
   canRecordSales,
@@ -310,6 +310,7 @@ function onBuyOrBuildSwitched(): void {
             :show-settlement-block="showSettlementBlock"
             :purchases-to-deliver-count="purchasesToDeliverCount"
             :purchases-to-deliver-unknown-count="purchasesToDeliverUnknownCount"
+            :cockpit-answered="cockpitAnswered"
             :startup-choices-revision="startupChoicesRevision"
             @toggle="toggleSection('bom')"
             @contribute="openContributeModal"

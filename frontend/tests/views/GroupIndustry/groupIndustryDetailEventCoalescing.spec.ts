@@ -9,7 +9,6 @@ import {
   COCKPIT_PATH,
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   PROJECT_ID,
   PROJECT_PATH,
@@ -42,7 +41,7 @@ async function mountTeamProject(tab?: string) {
   route.query = tab === undefined ? {} : { tab }
   return mountCockpitDetail({
     project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
-    cockpit: cockpitOf('in_progress', nextAction({ code: 'record_sale', tab: 'sales', quantity: 40 })),
+    cockpit: cockpitOf('in_progress'),
   })
 }
 

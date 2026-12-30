@@ -8,7 +8,6 @@ import {
   callsTo,
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   PROJECT_ID,
   PROJECT_PATH,
@@ -97,7 +96,7 @@ async function connectBeforeTheProjectExists(): Promise<void> {
 async function openProjectPage(): Promise<void> {
   await mountCockpitDetail({
     project: nyxProject('in_progress'),
-    cockpit: cockpitOf('in_progress', nextAction({ code: 'record_sale', tab: 'sales', quantity: 40 })),
+    cockpit: cockpitOf('in_progress'),
   })
   await flushPromises()
 }

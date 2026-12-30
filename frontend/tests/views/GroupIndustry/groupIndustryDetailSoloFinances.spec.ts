@@ -11,7 +11,6 @@ import { deferred } from '../../deferred'
 import {
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   route,
   type CockpitAnswers,
@@ -49,7 +48,7 @@ async function mountFinances(answers: Partial<CockpitAnswers>): Promise<VueWrapp
   route.query = { tab: 'distribution' }
   return mountCockpitDetail({
     project: nyxProject('in_progress', 'owner', { membersCount: 1, pendingContributionCount: 0 }),
-    cockpit: cockpitOf('in_progress', nextAction({ code: 'nothing_to_do' })),
+    cockpit: cockpitOf('in_progress'),
     members: [OWNER],
     ...answers,
   })

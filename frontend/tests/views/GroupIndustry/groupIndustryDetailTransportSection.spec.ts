@@ -12,7 +12,6 @@ import {
   cockpitOf,
   FLOW_PLAN_READS_PATH,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   route,
   STATION_QUANTITIES_PATH,
@@ -52,7 +51,7 @@ async function mountProject(status: GroupProjectStatus, stationQuantities: TypeS
   route.query = {}
   return mountCockpitDetail({
     project: nyxProject(status, 'owner', { membersCount: 3 }),
-    cockpit: cockpitOf(status, nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+    cockpit: cockpitOf(status),
     stationQuantities,
     transportLegs: projectTransportLegs({ legs: [transportLeg()] }),
   })
@@ -156,7 +155,7 @@ describe('transport section on the project page', () => {
     route.query = {}
     const wrapper = await mountCockpitDetail({
       project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
-      cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+      cockpit: cockpitOf('in_progress'),
       stationQuantities: TWO_STATIONS,
       transportLegs: new Error('Server error'),
     })
@@ -174,7 +173,7 @@ describe('transport section on the project page', () => {
     let pending: Array<(answer: unknown) => void> = []
     const wrapper = await mountCockpitDetail({
       project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
-      cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+      cockpit: cockpitOf('in_progress'),
     }, 'en', () => {
       pending = holdGroupedReads()
     })

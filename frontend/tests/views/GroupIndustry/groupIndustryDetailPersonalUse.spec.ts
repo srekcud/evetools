@@ -10,7 +10,6 @@ import type { GroupMember } from '@/stores/group-industry/types'
 import {
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   route,
   sectionSelector,
@@ -46,7 +45,7 @@ async function mountInProgressTeamProject(personalUse: boolean, query: Record<st
   route.query = query
   return mountCockpitDetail({
     project: nyxProject('in_progress', 'owner', { membersCount: 2, pendingContributionCount: 0, personalUse }),
-    cockpit: cockpitOf('in_progress', nextAction({ code: 'nothing_to_do' })),
+    cockpit: cockpitOf('in_progress'),
     members: [pilot('owner-1', 'owner'), pilot('pilot-3', 'member')],
   })
 }

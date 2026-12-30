@@ -14,14 +14,6 @@ const COCKPIT_URL = `/industry/projects/${PROJECT_ID}/cockpit`
 const NYX_COCKPIT: ProjectCockpit = {
   projectId: PROJECT_ID,
   status: 'in_progress',
-  phases: [
-    { key: 'prepare', state: 'done', counter: { done: 1, total: 1 }, blockedReason: null },
-    { key: 'supply', state: 'blocked', counter: { done: 3, total: 5 }, blockedReason: { code: 'materials_missing', count: 2 } },
-    { key: 'produce', state: 'upcoming', counter: { done: 0, total: 6 }, blockedReason: null },
-    { key: 'sell', state: 'upcoming', counter: { done: 0, total: 2 }, blockedReason: null },
-    { key: 'close', state: 'upcoming', counter: { done: 0, total: 1 }, blockedReason: null },
-  ],
-  nextAction: { code: 'source_material', blocked: true, tab: 'materials', targetStatus: null, bomLineId: 'line-pau', typeId: 17_459, typeName: 'Particle Accelerator Unit', quantity: 50, endsAt: null, jobs: [] },
   priceAlert: null,
   undercutOrders: [],
   purchasesToDeliverCount: 0,

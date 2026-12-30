@@ -25,6 +25,7 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\MaterialSourcingPresenter;
 use App\Service\Industry\Project\MaterialsToSourceFactory;
+use App\Service\Industry\Project\MineralMaterialsFilter;
 use App\Service\Industry\Project\ProjectContainerFulfillment;
 use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
 use App\Service\UuidOrNotFound;
@@ -51,6 +52,7 @@ final readonly class ProjectMaterialSourcingProvider implements ProviderInterfac
         private IndustryProjectLineReservationRepository $reservationRepository,
         private IndustryProjectContributionRepository $contributionRepository,
         private CachedStructureRepository $cachedStructureRepository,
+        private MineralMaterialsFilter $mineralMaterials,
         private ?MapSolarSystemRepository $solarSystemRepository = null,
     ) {
     }
@@ -82,6 +84,7 @@ final readonly class ProjectMaterialSourcingProvider implements ProviderInterfac
         $isSolo = $project->isSoloProjectOf($user);
         $reservedQuantityByLineId = $isSolo ? [] : $this->reservedQuantityByLineIdOf($project, $user);
         $fulfillments = $this->containerFulfillment->ofWithJobMaterialNeeds($project, $bomLines, $this->needsLoader->ofPlan($project, $bomLines, $planned->plan));
+        $hasMinerals = [] !== $this->mineralMaterials->of(MaterialsToSourceFactory::of($bomLines, $planned->plan, $fulfillments));
         $structureId = $user->getEffectiveMarketStructureId();
         $favoriteSystems = $this->projectService->favoriteSystemsOf($owner);
         $sourcings = $this->comparator->compare(
@@ -110,6 +113,7 @@ final readonly class ProjectMaterialSourcingProvider implements ProviderInterfac
         $resource->structureLastSync = null === $structureId ? null : $this->structureMarketPrices->lastSyncOf($structureId)?->format('c');
         $resource->hasReservations = $isSolo || [] !== $reservedQuantityByLineId;
         $resource->startedJobConsumptionUnknown = $fulfillments->isConsumptionUnknown();
+        $resource->hasMinerals = $hasMinerals;
         $resource->totals = MaterialSourcingPresenter::totalsOf($sourcings);
         $resource->rows = array_map(
             static fn (MaterialSourcing $sourcing): array => MaterialSourcingPresenter::rowOf($sourcing, $typeNames[$sourcing->typeId]),

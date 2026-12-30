@@ -6,7 +6,6 @@ import {
   bomLine,
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   route,
 } from './projectCockpitFixtures'
@@ -29,7 +28,7 @@ async function mountContributing(contribute: string) {
   return mountCockpitDetail({
     project: nyxProject('in_progress', 'member'),
     bom: [bomLine({ id: NOCXIUM_LINE_ID, typeId: 38, typeName: 'Nocxium', freeQuantity: 80 })],
-    cockpit: cockpitOf('in_progress', nextAction({ code: 'source_material' })),
+    cockpit: cockpitOf('in_progress'),
   })
 }
 

@@ -2,7 +2,7 @@ import { enableAutoUnmount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { apiRequest } from '@/services/api'
 import type { GroupProject } from '@/stores/group-industry/types'
-import { mountCockpitDetail, nextAction, cockpitOf, nyxProject, route } from './projectCockpitFixtures'
+import { mountCockpitDetail, cockpitOf, nyxProject, route } from './projectCockpitFixtures'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -35,7 +35,7 @@ function productsOf(count: number): GroupProject['items'] {
 async function headerOf(items: GroupProject['items'], name: string | null = null) {
   const wrapper = await mountCockpitDetail({
     project: nyxProject('in_progress', 'owner', { items, name }),
-    cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials' })),
+    cockpit: cockpitOf('in_progress'),
   })
   return wrapper
 }

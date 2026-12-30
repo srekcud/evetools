@@ -7,7 +7,6 @@ import {
   cockpitOf,
   isSectionOpen,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   NYX_INVENTION_PRODUCTS,
   PROJECT_PATH,
@@ -47,7 +46,7 @@ async function mountOn(answers: Partial<CockpitAnswers>): Promise<VueWrapper> {
   route.query = {}
   return mountCockpitDetail({
     project: nyxProject('in_progress', 'owner', { membersCount: 1, pendingContributionCount: 0, solo: true }),
-    cockpit: cockpitOf('in_progress', nextAction({ code: 'nothing_to_do' })),
+    cockpit: cockpitOf('in_progress'),
     members: [],
     ...answers,
   })

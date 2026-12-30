@@ -5,7 +5,7 @@ import SalesTable from '@/components/group-industry/SalesTable.vue'
 import SaleSuggestionsPanel from '@/components/group-industry/SaleSuggestionsPanel.vue'
 import { apiRequest } from '@/services/api'
 import type { GroupProjectStatus } from '@/stores/group-industry/types'
-import { cockpitOf, mountCockpitDetail, nextAction, nyxProject, route } from './projectCockpitFixtures'
+import { cockpitOf, mountCockpitDetail, nyxProject, route } from './projectCockpitFixtures'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -22,7 +22,7 @@ async function mountSalesTab(status: GroupProjectStatus): Promise<VueWrapper> {
   route.query = { tab: 'sales' }
   return mountCockpitDetail({
     project: nyxProject(status, 'owner'),
-    cockpit: cockpitOf(status, nextAction({ code: 'nothing_to_do' })),
+    cockpit: cockpitOf(status),
   })
 }
 

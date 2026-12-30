@@ -13,7 +13,6 @@ import {
   cockpitOf,
   FLOW_PLAN_READS_PATH,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   PROJECT_PATH,
   route,
@@ -83,7 +82,7 @@ describe('project page reads each endpoint once per need', () => {
   it('reads the invention once when the page opens', async () => {
     await mountCockpitDetail({
       project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
-      cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+      cockpit: cockpitOf('in_progress'),
     })
 
     expect(inventionReads()).toBe(1)
@@ -93,7 +92,7 @@ describe('project page reads each endpoint once per need', () => {
     route.query = { tab: 'invention' }
     await mountCockpitDetail({
       project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
-      cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+      cockpit: cockpitOf('in_progress'),
     })
 
     expect(inventionReads()).toBe(1)
@@ -102,7 +101,7 @@ describe('project page reads each endpoint once per need', () => {
   it('reads the container verification only when the BOM section is opened', async () => {
     const wrapper = await mountCockpitDetail({
       project: nyxProject('in_progress', 'owner', { membersCount: 3, containerNames: ['NYX-731'] }),
-      cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+      cockpit: cockpitOf('in_progress'),
     })
     const atMount = callsTo(VERIFICATION_PATH)
 
@@ -116,7 +115,7 @@ describe('project page reads each endpoint once per need', () => {
     route.query = { tab: 'bom' }
     await mountCockpitDetail({
       project: nyxProject('in_progress', 'owner', { membersCount: 3, containerNames: ['NYX-731'] }),
-      cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+      cockpit: cockpitOf('in_progress'),
     })
 
     expect(callsTo(VERIFICATION_PATH)).toBe(1)
@@ -125,7 +124,7 @@ describe('project page reads each endpoint once per need', () => {
   it('reads the cockpit and the transport legs once after the mount when the status changes and its event arrives before the cockpit answers', async () => {
     const wrapper = await mountCockpitDetail({
       project: nyxProject('draft', 'owner', { private: true, membersCount: 3 }),
-      cockpit: cockpitOf('draft', nextAction({ code: 'start_project', targetStatus: 'in_progress' })),
+      cockpit: cockpitOf('draft'),
       stationQuantities: TWO_STATIONS,
       transportLegs: projectTransportLegs({ legs: [transportLeg()] }),
     })
@@ -146,7 +145,7 @@ describe('project page reads each endpoint once per need', () => {
   it('reads the project, the BOM and the cockpit once after the mount when a contribution is submitted and its event arrives during the reads', async () => {
     const wrapper = await mountCockpitDetail({
       project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
-      cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+      cockpit: cockpitOf('in_progress'),
     })
     const atMount = { project: callsTo(PROJECT_PATH), bom: callsTo(BOM_PATH), cockpit: callsTo(COCKPIT_PATH) }
     const release = holdReadsOf([PROJECT_PATH, BOM_PATH, COCKPIT_PATH])

@@ -6,7 +6,6 @@ import { expectOnlyLocaleTexts, messageOf, TEST_LOCALES, type TestLocale } from 
 import {
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   route,
   sentPatchBodies,
@@ -30,12 +29,11 @@ const CONFIRM_BUTTON = '[data-testid="start-confirm-button"]'
 const CANCEL_BUTTON = '[data-testid="start-confirm-cancel"]'
 const HEADER = '[data-testid="project-header"]'
 
-const START_ACTION = nextAction({ code: 'start_project', targetStatus: 'in_progress' })
 
 function mountStartable(status: GroupProjectStatus, overrides: Partial<GroupProject> = {}, locale: TestLocale = 'en'): Promise<VueWrapper> {
   return mountCockpitDetail({
     project: nyxProject(status, 'owner', overrides),
-    cockpit: cockpitOf(status, START_ACTION),
+    cockpit: cockpitOf(status),
   }, locale)
 }
 

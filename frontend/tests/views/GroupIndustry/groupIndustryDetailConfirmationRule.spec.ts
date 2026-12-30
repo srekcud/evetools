@@ -7,7 +7,6 @@ import {
   bomLine,
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   route,
   sentPatchBodies,
@@ -41,11 +40,11 @@ const LINES = [
   bomLine({ id: 'hull', typeId: 23_913, typeName: 'Nyx hull', isJob: true, remainingQuantity: 2 }),
 ]
 
-function mountAs(status: GroupProjectStatus, code: 'start_project' | 'start_selling' | 'complete_project', target: GroupProjectStatus, locale: TestLocale = 'en', overrides: Partial<GroupProject> = {}): Promise<VueWrapper> {
+function mountAs(status: GroupProjectStatus, locale: TestLocale = 'en', overrides: Partial<GroupProject> = {}): Promise<VueWrapper> {
   return mountCockpitDetail({
     project: nyxProject(status, 'owner', overrides),
     bom: LINES,
-    cockpit: cockpitOf(status, nextAction({ code, targetStatus: target })),
+    cockpit: cockpitOf(status),
   }, locale)
 }
 
@@ -68,7 +67,7 @@ beforeEach(() => {
 describe('group project detail confirmations follow the one confirmation rule', () => {
   it('deletes through a red alertdialog that names the project, in both languages with accents in French', async () => {
     for (const locale of TEST_LOCALES) {
-      const wrapper = await mountAs('draft', 'start_project', 'in_progress', locale)
+      const wrapper = await mountAs('draft', locale)
 
       await wrapper.get(`button[title="${messageOf(locale, 'groupIndustry.detail.delete')}"]`).trigger('click')
       await flushPromises()
@@ -84,7 +83,7 @@ describe('group project detail confirmations follow the one confirmation rule', 
   })
 
   it('moves to selling through an emerald alertdialog and sends nothing before the answer', async () => {
-    const wrapper = await mountAs('in_progress', 'start_selling', 'selling')
+    const wrapper = await mountAs('in_progress')
 
     await headerButtonLabelled(wrapper, messageOf('en', 'groupIndustry.detail.statusActions.selling'))?.trigger('click')
     await flushPromises()
@@ -95,7 +94,7 @@ describe('group project detail confirmations follow the one confirmation rule', 
   })
 
   it('closes through an emerald alertdialog and sends nothing before the answer', async () => {
-    const wrapper = await mountAs('selling', 'complete_project', 'completed')
+    const wrapper = await mountAs('selling')
 
     await headerButtonLabelled(wrapper, messageOf('en', 'groupIndustry.detail.statusActions.completed'))?.trigger('click')
     await flushPromises()
@@ -106,7 +105,7 @@ describe('group project detail confirmations follow the one confirmation rule', 
   })
 
   it('starts through a cyan alertdialog and sends nothing before the answer', async () => {
-    const wrapper = await mountAs('draft', 'start_project', 'in_progress')
+    const wrapper = await mountAs('draft')
 
     await headerButtonLabelled(wrapper, messageOf('en', 'groupIndustry.detail.statusActions.in_progress'))?.trigger('click')
     await flushPromises()
@@ -117,7 +116,7 @@ describe('group project detail confirmations follow the one confirmation rule', 
   })
 
   it('gives every blocking line of the selling confirmation its full name as a tooltip', async () => {
-    const wrapper = await mountAs('in_progress', 'start_selling', 'selling')
+    const wrapper = await mountAs('in_progress')
 
     await headerButtonLabelled(wrapper, messageOf('en', 'groupIndustry.detail.statusActions.selling'))?.trigger('click')
     await flushPromises()

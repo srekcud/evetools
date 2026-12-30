@@ -7,7 +7,6 @@ import { deferred } from '../../deferred'
 import {
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   NYX_INVENTION_PRODUCTS,
   route,
@@ -49,7 +48,7 @@ async function mountOn(answers: Partial<CockpitAnswers>, tab?: string): Promise<
   route.query = tab === undefined ? {} : { tab }
   return mountCockpitDetail({
     project: SOLO_PROJECT,
-    cockpit: cockpitOf('in_progress', nextAction({ code: 'nothing_to_do' })),
+    cockpit: cockpitOf('in_progress'),
     members: [OWNER],
     ...answers,
   })

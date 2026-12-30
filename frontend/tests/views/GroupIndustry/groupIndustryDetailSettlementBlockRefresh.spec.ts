@@ -8,7 +8,6 @@ import {
   callsTo,
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   PROJECT_PATH,
   route,
@@ -54,7 +53,7 @@ describe('detail page, settlement block data of a selling project', () => {
   it('reads the distribution, the settlement and the surplus at mount and refreshes them on a sale or a surplus storage with no section open', async () => {
     await mountCockpitDetail({
       project: nyxProject('selling', 'owner', { membersCount: 3 }),
-      cockpit: cockpitOf('selling', nextAction({ code: 'record_sale', tab: 'sales', quantity: 40 })),
+      cockpit: cockpitOf('selling'),
     })
     const atMount = { distribution: callsTo(DISTRIBUTION_PATH), settlement: callsTo(SETTLEMENT_PATH), surplus: callsTo(SURPLUS_PATH) }
 

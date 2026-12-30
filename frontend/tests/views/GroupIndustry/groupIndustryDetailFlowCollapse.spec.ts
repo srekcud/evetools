@@ -10,7 +10,6 @@ import { AZBEL_PLACE, JITA_PLACE, placedAction } from '../../todoPlaceFixtures'
 import {
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   PROJECT_ID,
   route,
@@ -43,7 +42,7 @@ async function mountFlowProject(): Promise<VueWrapper> {
   route.query = {}
   return mountCockpitDetail({
     project: nyxProject('selling', 'owner', { membersCount: 3, sellStructureId: JITA_ID, sellStructureName: JITA_NAME }),
-    cockpit: cockpitOf('selling', nextAction({ code: 'record_sale', tab: 'sales', quantity: 40 })),
+    cockpit: cockpitOf('selling'),
     stationQuantities: [typeQuantities(ZYDRINE, [stationQuantity({ locationId: STATION_A_ID, stationName: 'Azbel', toBring: 40 })])],
     placeActions: [
       placedAction({ id: 'launch-1', code: 'launch_job', place: AZBEL_PLACE, typeId: 11_540, typeName: 'Capital Armor Plates', quantity: 5, here: true }),

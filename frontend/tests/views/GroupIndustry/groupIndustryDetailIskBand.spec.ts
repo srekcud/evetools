@@ -12,7 +12,6 @@ import {
   cockpitOf,
   DISTRIBUTION_PATH,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   PROJECT_ID,
   route,
@@ -65,7 +64,7 @@ const FORECAST: SellForecast = {
   },
 }
 
-const COCKPIT = cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 }))
+const COCKPIT = cockpitOf('in_progress')
 const TRITANIUM_ON_SITE = [typeQuantities(TRITANIUM, [stationQuantity({ locationId: 1, stationName: 'Azbel', onSite: 100 })])]
 const TRITANIUM_LINE = [bomLine({ id: 'line-34', ...TRITANIUM, estimatedPrice: 5 })]
 

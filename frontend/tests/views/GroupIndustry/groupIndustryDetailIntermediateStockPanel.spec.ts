@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import IntermediateStockProposal from '@/components/group-industry/IntermediateStockProposal.vue'
 import { apiRequest } from '@/services/api'
 import type { GroupMemberRole, GroupProjectStatus } from '@/stores/group-industry/types'
-import { cockpitOf, mountCockpitDetail, nextAction, nyxProject, route } from './projectCockpitFixtures'
+import { cockpitOf, mountCockpitDetail, nyxProject, route } from './projectCockpitFixtures'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -20,7 +20,7 @@ async function showsTheStockProposalTo(status: GroupProjectStatus, myRole: Group
   route.query = { tab: 'bom' }
   const wrapper = await mountCockpitDetail({
     project: nyxProject(status, myRole, { myStatus, membersCount: 2 }),
-    cockpit: cockpitOf(status, nextAction({ code: 'nothing_to_do' })),
+    cockpit: cockpitOf(status),
   })
   return wrapper.findComponent(IntermediateStockProposal).exists()
 }

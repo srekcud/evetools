@@ -5,7 +5,7 @@ import en from '@/i18n/locales/en.json'
 import GroupIndustryDetail from '@/views/GroupIndustry/GroupIndustryDetail.vue'
 import { apiRequest } from '@/services/api'
 import type { GroupProject } from '@/stores/group-industry/types'
-import { callsTo, COCKPIT_PATH, cockpitOf, nextAction, nyxProject, PROJECT_PATH, route, sentPatchBodies } from './projectCockpitFixtures'
+import { callsTo, COCKPIT_PATH, cockpitOf, nyxProject, PROJECT_PATH, route, sentPatchBodies } from './projectCockpitFixtures'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -42,7 +42,7 @@ async function openEditModalOf(project: GroupProject, settings: Settings): Promi
     if (endpoint === SETTINGS_ENDPOINT) return settings
     if (options?.method === 'PATCH') return { ...project, ...JSON.parse(String(options.body)) }
     if (endpoint === PROJECT_PATH) return project
-    if (endpoint === COCKPIT_PATH) return cockpitOf(project.status, nextAction({ code: 'record_sale', tab: 'sales', quantity: 40 }))
+    if (endpoint === COCKPIT_PATH) return cockpitOf(project.status)
     return []
   })
   const wrapper = mount(GroupIndustryDetail, {
