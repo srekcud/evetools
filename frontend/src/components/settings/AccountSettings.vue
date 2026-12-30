@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useCorporationAssetVisibility } from '@/composables/useCorporationAssetVisibility'
+import AnalyticsSettings from '@/components/settings/AnalyticsSettings.vue'
 import CorpVisibilityPanel from '@/components/assets/CorpVisibilityPanel.vue'
 import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import StartupRefreshSettings from '@/components/settings/StartupRefreshSettings.vue'
@@ -19,6 +20,7 @@ onMounted(async () => {
 <template>
   <div class="space-y-3">
     <StartupRefreshSettings />
+    <AnalyticsSettings />
     <div v-if="isLoading" class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
       <SkeletonRows :count="2" :lead="false" :label="t('settings.account.loading')" />
     </div>

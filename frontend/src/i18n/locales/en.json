@@ -8333,5 +8333,20 @@
       "resume": "Allow and resume",
       "stop": "Stop reading"
     }
+  },
+  "analytics": {
+    "consent": {
+      "title": "Audience measurement",
+      "description": "Do you allow EVE Tools to measure how the application is used with PostHog (hosted in the EU)? Nothing is sent without your consent.",
+      "privacyLink": "Privacy policy",
+      "accept": "Accept",
+      "refuse": "Refuse"
+    },
+    "settings": {
+      "title": "Audience measurement",
+      "description": "Usage statistics, sent to PostHog (hosted in the EU). You can change this at any time.",
+      "allow": "Allow audience measurement",
+      "allowHint": "Unticking stops all sending at once."
+    }
   }
 }

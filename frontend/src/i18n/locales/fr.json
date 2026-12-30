@@ -8333,5 +8333,20 @@
       "resume": "Autoriser et reprendre",
       "stop": "Arrêter la lecture"
     }
+  },
+  "analytics": {
+    "consent": {
+      "title": "Mesure d'audience",
+      "description": "Autorisez-vous EVE Tools à mesurer l'usage de l'application avec PostHog (hébergé dans l'UE) ? Rien n'est envoyé sans votre accord.",
+      "privacyLink": "Politique de confidentialité",
+      "accept": "Accepter",
+      "refuse": "Refuser"
+    },
+    "settings": {
+      "title": "Mesure d'audience",
+      "description": "Statistiques d'usage, envoyées à PostHog (hébergé dans l'UE). Modifiable à tout moment.",
+      "allow": "Autoriser la mesure d'audience",
+      "allowHint": "Décocher arrête tout envoi immédiatement."
+    }
   }
 }
