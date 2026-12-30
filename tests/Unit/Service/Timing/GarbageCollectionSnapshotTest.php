@@ -41,6 +41,23 @@ final class GarbageCollectionSnapshotTest extends TestCase
         self::assertMatchesRegularExpression(self::NO_RUN, $timing->headerValue(1.0));
     }
 
+    public function testItRecordsTheElapsedCollectorTimeInMillisecondsAndTheRunsBetweenTheTwoReadings(): void
+    {
+        $readings = [
+            ['runs' => 3, 'collector_time' => 0.5],
+            ['runs' => 5, 'collector_time' => 0.75],
+        ];
+        $readStatus = static function () use (&$readings): array {
+            return array_shift($readings);
+        };
+        $snapshot = GarbageCollectionSnapshot::now($readStatus);
+        $timing = new RequestTiming();
+
+        $snapshot->recordSinceInto($timing);
+
+        self::assertStringContainsString('gc;dur=250.0;desc="2 runs"', $timing->headerValue(1000.0));
+    }
+
     private function collectCycles(): void
     {
         for ($cycle = 0; $cycle < self::CYCLES_TO_COLLECT; ++$cycle) {
