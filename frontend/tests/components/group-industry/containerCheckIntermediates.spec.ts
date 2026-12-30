@@ -67,6 +67,7 @@ function verification(line: JobLine, status: ContainerVerificationStatus, contai
     assetsSyncedAt: null,
     missingContainerNames: [],
     unknownLineNames: [],
+    stockStations: null,
   }
 }
 

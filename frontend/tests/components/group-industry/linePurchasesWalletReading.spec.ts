@@ -48,6 +48,7 @@ function plateSuggestion(transactionId: number, characterName: string, quantity:
     typeId: PLATES_TYPE_ID,
     typeName: 'Capital Armor Plates',
     quantity,
+    remainingQuantity: quantity,
     unitPrice,
     totalPrice: quantity * unitPrice,
     date: '2026-11-13T19:30:00+00:00',
@@ -73,7 +74,7 @@ const PLATES_LINE = {
 let suggestionsAnswer: PurchaseSuggestions
 
 function answer(suggestions: PurchaseSuggestion[], walletReadings: WalletReading[]): PurchaseSuggestions {
-  return { suggestions, totalCount: suggestions.length, walletReadings }
+  return { id: 'purchase-suggestions', suggestions, totalCount: suggestions.length, walletReadings }
 }
 
 function clockTime(iso: string): string {

@@ -26,6 +26,7 @@ const PLATES_TYPE_ID = 21010
 const MEMBER_SUGGESTION_UUID = '0192f0c4-7b1e-7a3c-9d2e-981000000201'
 
 const MEMBER_SUGGESTIONS: PurchaseSuggestions = {
+  id: 'purchase-suggestions',
   totalCount: 1,
   walletReadings: [],
   suggestions: [
@@ -35,6 +36,7 @@ const MEMBER_SUGGESTIONS: PurchaseSuggestions = {
       typeId: PLATES_TYPE_ID,
       typeName: 'Capital Armor Plates',
       quantity: 14,
+      remainingQuantity: 14,
       unitPrice: 1_070_000,
       totalPrice: 14_980_000,
       date: '2026-11-13T19:30:00+00:00',

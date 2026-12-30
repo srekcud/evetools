@@ -1,45 +1,18 @@
-export type PlacedActionCode = 'launch_job' | 'source_material' | 'review_contributions' | 'review_join_requests'
+import type { components } from '@/types/api.generated'
 
-export type ActionPlaceKind = 'station' | 'anywhere' | 'unknown'
+export type PlacedAction = components['schemas']['PlacedAction']
 
-export interface ActionPlace {
-  kind: ActionPlaceKind
-  locationId: number | null
-  name: string | null
-  solarSystemId: number | null
-  solarSystemName: string | null
-  unknownReason: string | null
-}
+export type PlacedActionCode = PlacedAction['code']
 
-export type PlacedActionAccess = 'granted' | 'unknown'
+export type ActionPlace = PlacedAction['place']
 
-export interface PlacedActionReservation {
-  characterName: string | null
-  quantity: number
-}
+export type ActionPlaceKind = ActionPlace['kind']
 
-export interface PlacedActionJob {
-  characterName: string | null
-  runs: number
-  count: number
-}
+export type PlacedActionAccess = NonNullable<PlacedAction['access']>
 
-export interface PlacedAction {
-  id: string
-  projectId: string
-  projectName: string | null
-  code: PlacedActionCode
-  bomLineId: string | null
-  typeId: number | null
-  typeName: string | null
-  quantity: number | null
-  place: ActionPlace
-  here: boolean | null
-  access: PlacedActionAccess | null
-  reservedByOthers: PlacedActionReservation[]
-  jobs: PlacedActionJob[]
-  activityType?: string | null
-}
+export type PlacedActionReservation = PlacedAction['reservedByOthers'][number]
+
+export type PlacedActionJob = PlacedAction['jobs'][number]
 
 export interface CharacterLocationRead {
   id: string

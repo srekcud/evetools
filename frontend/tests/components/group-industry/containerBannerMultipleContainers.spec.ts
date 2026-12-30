@@ -22,6 +22,7 @@ function line(missingContainerNames: string[], status: ContainerVerification['st
     assetsSyncedAt: null,
     missingContainerNames,
     unknownLineNames: [],
+    stockStations: null,
   }
 }
 
