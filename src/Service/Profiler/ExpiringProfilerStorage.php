@@ -20,29 +20,38 @@ class ExpiringProfilerStorage extends FileProfilerStorage
             return;
         }
 
-        $oldestKept = time() - $maxAgeSeconds;
-        $keptLines = [];
         $handle = fopen($indexFile, 'r');
         if (false === $handle) {
             throw new \RuntimeException(\sprintf('Unable to read the profiler index (%s).', $indexFile));
         }
 
+        $offset = $this->purgedOffset($indexFile, (int) fstat($handle)['size']);
+        fseek($handle, $offset);
+        $oldestKept = time() - $maxAgeSeconds;
+
         while (false !== ($line = fgets($handle))) {
             $values = str_getcsv($line, ',', '"', '\\');
-            if (self::INDEX_COLUMN_COUNT > \count($values)) {
-                continue;
+            if (self::INDEX_COLUMN_COUNT <= \count($values)) {
+                if ((int) $values[self::INDEX_TIME_COLUMN] >= $oldestKept) {
+                    break;
+                }
+
+                $this->deleteProfileFile($values[self::INDEX_TOKEN_COLUMN]);
             }
 
-            if ((int) $values[self::INDEX_TIME_COLUMN] >= $oldestKept) {
-                $keptLines[] = $line;
-                continue;
-            }
-
-            $this->deleteProfileFile($values[self::INDEX_TOKEN_COLUMN]);
+            $offset += \strlen($line);
         }
         fclose($handle);
 
-        $this->rewriteIndex($indexFile, ...$keptLines);
+        file_put_contents($indexFile.'.offset', $offset);
+    }
+
+    private function purgedOffset(string $indexFile, int $indexSize): int
+    {
+        $offsetFile = $indexFile.'.offset';
+        $offset = is_file($offsetFile) ? (int) file_get_contents($offsetFile) : 0;
+
+        return $offset > $indexSize ? 0 : $offset;
     }
 
     private function deleteProfileFile(?string $token): void
@@ -54,19 +63,6 @@ class ExpiringProfilerStorage extends FileProfilerStorage
         $file = $this->getFilename($token);
         if (is_file($file)) {
             unlink($file);
-        }
-    }
-
-    private function rewriteIndex(string $indexFile, string ...$keptLines): void
-    {
-        $temporaryFile = $indexFile.'.'.bin2hex(random_bytes(4)).'.tmp';
-        if (false === file_put_contents($temporaryFile, implode('', $keptLines))) {
-            throw new \RuntimeException(\sprintf('Unable to rewrite the profiler index (%s).', $indexFile));
-        }
-
-        rename($temporaryFile, $indexFile);
-        if (is_file($indexFile.'.offset')) {
-            unlink($indexFile.'.offset');
         }
     }
 }

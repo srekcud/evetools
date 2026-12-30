@@ -30,6 +30,7 @@ final class ExpiringProfilerStorageTest extends TestCase
     {
         $this->storage->purge();
         @unlink($this->folder.'/index.csv');
+        @unlink($this->folder.'/index.csv.offset');
         @rmdir($this->folder);
     }
 
@@ -51,15 +52,37 @@ final class ExpiringProfilerStorageTest extends TestCase
         self::assertInstanceOf(Profile::class, $this->storage->read('bbbb02'));
     }
 
-    public function testOnlyTheExpiredProfilesLeaveTheIndex(): void
+    public function testAProfileThatExpiresAfterAFirstPurgeIsDeletedByTheNextOne(): void
     {
         $this->store('cccc03', time() - self::ONE_DAY - self::ONE_HOUR);
-        $this->store('dddd04', time() - self::ONE_HOUR);
+        $this->storage->purgeOlderThan(self::ONE_DAY);
+        $this->store('dddd04', time() - self::ONE_DAY - self::ONE_HOUR);
 
         $this->storage->purgeOlderThan(self::ONE_DAY);
 
-        $tokens = array_column($this->storage->find(null, null, 10, null), 'token');
-        self::assertSame(['dddd04'], $tokens);
+        self::assertNull($this->storage->read('cccc03'));
+        self::assertNull($this->storage->read('dddd04'));
+    }
+
+    public function testAProfileFollowingAnExpiredOneIsKeptWhenItIsRecent(): void
+    {
+        $this->store('eeee05', time() - self::ONE_DAY - self::ONE_HOUR);
+        $this->store('ffff06', time() - self::ONE_HOUR);
+
+        $this->storage->purgeOlderThan(self::ONE_DAY);
+
+        self::assertNull($this->storage->read('eeee05'));
+        self::assertInstanceOf(Profile::class, $this->storage->read('ffff06'));
+    }
+
+    public function testAStaleOffsetBeyondTheIndexIsIgnored(): void
+    {
+        $this->store('aaab07', time() - self::ONE_DAY - self::ONE_HOUR);
+        file_put_contents($this->folder.'/index.csv.offset', '999999');
+
+        $this->storage->purgeOlderThan(self::ONE_DAY);
+
+        self::assertNull($this->storage->read('aaab07'));
     }
 
     public function testPurgingAnEmptyStorageDoesNothing(): void
