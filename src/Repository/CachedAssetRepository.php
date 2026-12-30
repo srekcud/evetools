@@ -15,6 +15,7 @@ use Doctrine\Persistence\ManagerRegistry;
 
 /**
  * @extends ServiceEntityRepository<CachedAsset>
+ * @phpstan-import-type CachedAssetRow from CachedAsset
  */
 class CachedAssetRepository extends ServiceEntityRepository
 {
@@ -22,6 +23,18 @@ class CachedAssetRepository extends ServiceEntityRepository
     public const int MAX_CONTAINER_DEPTH = 5;
 
     private const string ITEM_NAME_KEY_SQL = "LOWER(BTRIM(a.item_name, E' \\t\\n\\r\\x0B'))";
+
+    private const string HANGAR_SELECT_SQL = <<<SQL
+        SELECT a.id, a.item_id, a.type_id, a.type_name, a.quantity, a.location_id, a.location_name, a.location_type,
+               a.location_flag, a.division_name, a.corporation_id, a.is_corporation_asset, a.cached_at,
+               a.location_owner_corporation_id, a.solar_system_id, a.solar_system_name, a.item_name, a.is_singleton
+        FROM cached_assets a
+        WHERE a.corporation_id = :corporationId
+          AND a.is_corporation_asset = true
+          AND a.location_flag IN (:flags)
+          %s
+        ORDER BY a.location_name ASC, a.type_name ASC
+    SQL;
 
     private const string OWNED_ASSETS_SELECT_SQL = <<<SQL
         SELECT a.*
@@ -299,18 +312,7 @@ class CachedAssetRepository extends ServiceEntityRepository
      */
     public function findByCorporationAndDivisions(int $corporationId, array $divisionNumbers): array
     {
-        $flags = self::divisionNumbersToFlags($divisionNumbers);
-
-        return $this->createQueryBuilder('a')
-            ->where('a.corporationId = :corporationId')
-            ->andWhere('a.isCorporationAsset = true')
-            ->andWhere('a.locationFlag IN (:flags)')
-            ->setParameter('corporationId', $corporationId)
-            ->setParameter('flags', $flags)
-            ->orderBy('a.locationName', 'ASC')
-            ->addOrderBy('a.typeName', 'ASC')
-            ->getQuery()
-            ->getResult();
+        return $this->readHangar($corporationId, $divisionNumbers, null);
     }
 
     /**
@@ -321,20 +323,31 @@ class CachedAssetRepository extends ServiceEntityRepository
      */
     public function findByCorporationDivisionNameAndFlags(int $corporationId, string $divisionName, array $divisionNumbers): array
     {
-        $flags = self::divisionNumbersToFlags($divisionNumbers);
+        return $this->readHangar($corporationId, $divisionNumbers, $divisionName);
+    }
 
-        return $this->createQueryBuilder('a')
-            ->where('a.corporationId = :corporationId')
-            ->andWhere('a.divisionName = :divisionName')
-            ->andWhere('a.isCorporationAsset = true')
-            ->andWhere('a.locationFlag IN (:flags)')
-            ->setParameter('corporationId', $corporationId)
-            ->setParameter('divisionName', $divisionName)
-            ->setParameter('flags', $flags)
-            ->orderBy('a.locationName', 'ASC')
-            ->addOrderBy('a.typeName', 'ASC')
-            ->getQuery()
-            ->getResult();
+    /**
+     * @param int[] $divisionNumbers
+     * @return CachedAsset[]
+     */
+    private function readHangar(int $corporationId, array $divisionNumbers, ?string $divisionName): array
+    {
+        $parameters = ['corporationId' => $corporationId, 'flags' => self::divisionNumbersToFlags($divisionNumbers)];
+        $types = ['flags' => ArrayParameterType::STRING];
+        $divisionNameClause = '';
+        if (null !== $divisionName) {
+            $divisionNameClause = 'AND a.division_name = :divisionName';
+            $parameters['divisionName'] = $divisionName;
+        }
+
+        /** @var list<CachedAssetRow> $rows */
+        $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
+            sprintf(self::HANGAR_SELECT_SQL, $divisionNameClause),
+            $parameters,
+            $types,
+        );
+
+        return array_map(CachedAsset::readFromRow(...), $rows);
     }
 
     /**
