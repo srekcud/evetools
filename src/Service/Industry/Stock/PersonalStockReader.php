@@ -29,8 +29,8 @@ final readonly class PersonalStockReader
 
     public function of(User $user): PersonalStock
     {
-        $quantities = $this->assetRepository->getAggregatedQuantitiesByUser($user, excludeAssetSafety: true);
         $locations = $this->assetRepository->getQuantitiesByUserWithLocations($user);
+        $quantities = array_map(static fn (array $located): int => $located['total'], $locations);
         $readings = [];
 
         foreach ($this->readingsOf($user) as $reading) {

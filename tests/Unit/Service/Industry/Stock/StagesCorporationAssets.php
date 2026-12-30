@@ -38,6 +38,7 @@ trait StagesCorporationAssets
     private array $hangarQuantities = [];
     private array $hangarLocations = [];
     private array $requestedAssetSafetyExclusions = [];
+    private int $locationReads = 0;
     private array $declaredContainers = [];
     private CachedAssetRepository $corporationAssetRepository;
     private VisibleCorporationAssetsFinder $visibleAssetsFinder;
@@ -86,7 +87,16 @@ trait StagesCorporationAssets
                 return $this->hangarQuantities;
             },
         );
-        $assetRepository->method('getQuantitiesByUserWithLocations')->willReturnCallback(fn (): array => $this->hangarLocations);
+        $assetRepository->method('getQuantitiesByUserWithLocations')->willReturnCallback(
+            function (): array {
+                ++$this->locationReads;
+
+                return $this->hangarLocations + array_map(
+                    static fn (int $quantity): array => ['total' => $quantity, 'locations' => []],
+                    $this->hangarQuantities,
+                );
+            },
+        );
         $this->corporationAssetRepository = $assetRepository;
 
         $visibilityRepository = $this->createStub(CorpAssetVisibilityRepository::class);

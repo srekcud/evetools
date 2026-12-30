@@ -24,6 +24,7 @@ use App\Tests\Unit\Industry\Application\Double\InMemorySystemCostIndices;
 use App\Tests\Unit\Industry\Application\Double\InMemoryUserProductionStructures;
 use App\Tests\Unit\Industry\Application\Double\ProductionStructures;
 use App\Tests\Unit\Service\Industry\Double\SellQuoteCallbacks;
+use App\Tests\Unit\Support\LocatedQuantities;
 use App\Tests\Unit\Support\StubsPersonalStockReader;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -165,11 +166,11 @@ class PivotAdvisorServiceTest extends TestCase
         $this->setupBuildableMaterialCheck();
 
         // User stock
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([
             self::BUILDABLE_MAT_A => 200,
             self::BUILDABLE_MAT_B => 300,
             self::BUILDABLE_MAT_C => 100,
-        ]);
+        ]));
 
         // Reverse lookup returns 3 candidates
         $this->materialRepository->method('findProductsUsingMaterials')->willReturn([
@@ -287,10 +288,10 @@ class PivotAdvisorServiceTest extends TestCase
         $this->setupBuildableMaterialCheck();
 
         // Stock: 5 of A (price 1000 each), 20 of B (price 100 each)
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([
             self::BUILDABLE_MAT_A => 5, // covers 5 of 9 needed (after ME10: ceil(10*0.9)=9)
             self::BUILDABLE_MAT_B => 20, // covers all 18 needed (after ME10: ceil(20*0.9)=18)
-        ]);
+        ]));
 
         $this->materialRepository->method('findProductsUsingMaterials')->willReturn([
             ['blueprintTypeId' => self::CANDIDATE_1_BP, 'productTypeId' => self::CANDIDATE_1, 'outputPerRun' => 1, 'activityId' => 1],
@@ -368,10 +369,10 @@ class PivotAdvisorServiceTest extends TestCase
         $this->setupBuildableMaterialCheck();
 
         // Stock: 50 of A (needs 90 after ME), 0 of B (needs 45 after ME)
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([
             self::BUILDABLE_MAT_A => 50,
             // B not in stock at all
-        ]);
+        ]));
 
         $this->materialRepository->method('findProductsUsingMaterials')->willReturn([
             ['blueprintTypeId' => self::CANDIDATE_1_BP, 'productTypeId' => self::CANDIDATE_1, 'outputPerRun' => 1, 'activityId' => 1],
@@ -461,7 +462,7 @@ class PivotAdvisorServiceTest extends TestCase
             ],
         ]);
 
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([]);
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([]));
 
         $this->jitaMarketService->method('getWeightedSellQuotesWithFallback')->willReturnCallback(SellQuoteCallbacks::completeQuotesAt([
             self::SOURCE_PRODUCT => 50000.0,
@@ -520,9 +521,9 @@ class PivotAdvisorServiceTest extends TestCase
         $this->setupBuildableMaterialCheck();
 
         // Plenty of stock (more than needed after ME)
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([
             self::BUILDABLE_MAT_A => 99999,
-        ]);
+        ]));
 
         $this->materialRepository->method('findProductsUsingMaterials')->willReturn([
             ['blueprintTypeId' => self::CANDIDATE_1_BP, 'productTypeId' => self::CANDIDATE_1, 'outputPerRun' => 1, 'activityId' => 1],
@@ -593,10 +594,10 @@ class PivotAdvisorServiceTest extends TestCase
 
         $this->setupBuildableMaterialCheck();
 
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([
             self::BUILDABLE_MAT_A => 100,
             self::BUILDABLE_MAT_B => 0,
-        ]);
+        ]));
 
         $this->materialRepository->method('findProductsUsingMaterials')->willReturn([
             ['blueprintTypeId' => self::CANDIDATE_1_BP, 'productTypeId' => self::CANDIDATE_1, 'outputPerRun' => 1, 'activityId' => 1],
@@ -913,10 +914,10 @@ class PivotAdvisorServiceTest extends TestCase
             ['blueprintTypeId' => self::CANDIDATE_2_BP, 'productTypeId' => self::CANDIDATE_2, 'outputPerRun' => 1, 'activityId' => 1],
         ]);
 
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([
             self::BUILDABLE_MAT_A => 50,
             $sharedMaterialTypeId => $sharedMaterialStock,
-        ]);
+        ]));
         $this->jitaMarketService->method('getWeightedSellQuotesWithFallback')->willReturnCallback(SellQuoteCallbacks::completeQuotesAt([
             self::SOURCE_PRODUCT => 900000.0,
             self::BUILDABLE_MAT_A => 1000.0,
@@ -1139,7 +1140,7 @@ class PivotAdvisorServiceTest extends TestCase
         $this->materialRepository->method('findMaterialsForBlueprints')->willReturn([
             self::SOURCE_BLUEPRINT => [['materialTypeId' => self::RAW_MAT, 'quantity' => 1000]],
         ]);
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([]);
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([]));
         $this->jitaMarketService->method('getWeightedSellQuotesWithFallback')->willReturnCallback(SellQuoteCallbacks::completeQuotesAt([
             self::SOURCE_PRODUCT => 50000.0,
             self::RAW_MAT => 5.0,
@@ -1341,7 +1342,7 @@ class PivotAdvisorServiceTest extends TestCase
             ['blueprintTypeId' => self::CANDIDATE_2_BP, 'productTypeId' => self::CANDIDATE_2, 'outputPerRun' => 1, 'activityId' => 1],
             ['blueprintTypeId' => self::REACTION_CANDIDATE_FORMULA, 'productTypeId' => self::REACTION_CANDIDATE, 'outputPerRun' => 1, 'activityId' => 11],
         ]);
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([]);
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([]));
         $this->jitaMarketService->method('getWeightedSellQuotesWithFallback')->willReturnCallback(SellQuoteCallbacks::completeQuotesAt([
             self::SOURCE_PRODUCT => 50000.0,
             self::BUILDABLE_MAT_A => 1300.0,
@@ -1401,7 +1402,7 @@ class PivotAdvisorServiceTest extends TestCase
             ['blueprintTypeId' => self::CANDIDATE_1_BP, 'productTypeId' => self::CANDIDATE_1, 'outputPerRun' => 1, 'activityId' => 1],
             ['blueprintTypeId' => self::REACTION_CANDIDATE_FORMULA, 'productTypeId' => self::REACTION_CANDIDATE, 'outputPerRun' => 1, 'activityId' => 11],
         ]);
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([]);
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([]));
         $this->jitaMarketService->method('getWeightedSellQuotesWithFallback')->willReturnCallback(SellQuoteCallbacks::completeQuotesAt([
             self::SOURCE_PRODUCT => 50000.0,
             self::BUILDABLE_MAT_A => 1300.0,
@@ -1544,7 +1545,7 @@ class PivotAdvisorServiceTest extends TestCase
         $this->materialRepository->method('findProductsUsingMaterials')->willReturn([
             ['blueprintTypeId' => self::CANDIDATE_1_BP, 'productTypeId' => self::CANDIDATE_1, 'outputPerRun' => $outputPerRun, 'activityId' => 1],
         ]);
-        $this->assetRepository->method('getAggregatedQuantitiesByUser')->willReturn([self::BUILDABLE_MAT_A => $componentStock]);
+        $this->assetRepository->method('getQuantitiesByUserWithLocations')->willReturn(LocatedQuantities::ofTotals([self::BUILDABLE_MAT_A => $componentStock]));
         $this->jitaMarketService->method('getWeightedSellQuotesWithFallback')->willReturnCallback(SellQuoteCallbacks::completeQuotesAt([
             self::SOURCE_PRODUCT => 900000.0,
             self::BUILDABLE_MAT_A => 100.0,

@@ -21,6 +21,7 @@ use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
 use App\Service\Industry\Project\ProjectStockNetting;
 use App\Service\Industry\Project\StartedJobConsumptionReader;
 use App\Service\Memory\ReadScopeMemory;
+use App\Tests\Unit\Support\LocatedQuantities;
 use App\Tests\Unit\Support\StubsPersonalStockReader;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -120,7 +121,7 @@ final class IntermediateStockProposerNettedPlanTest extends TestCase
     {
         $assetRepository = $this->createStub(CachedAssetRepository::class);
         $assetRepository->method('hasPersonalAssetsOf')->willReturn(true);
-        $assetRepository->method('getAggregatedQuantitiesByUser')->willReturnCallback(fn (User $user): array => $this->personalQuantitiesByTypeId);
+        $assetRepository->method('getQuantitiesByUserWithLocations')->willReturnCallback(fn (User $user): array => LocatedQuantities::ofTotals($this->personalQuantitiesByTypeId));
 
         $containerService = $this->createStub(ProjectContainerService::class);
         $containerService->method('containerStockOf')->willReturnCallback(fn (): ProjectContainerStock => new ProjectContainerStock(null, $this->containerQuantitiesByTypeId));
