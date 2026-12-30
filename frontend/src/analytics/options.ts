@@ -1,6 +1,6 @@
-import type { BeforeSendFn, PostHogConfig } from 'posthog-js'
+import type { BeforeSendFn, PostHogConfig, SessionRecordingOptions } from 'posthog-js'
 
-export function posthogOptions(apiHost: string, beforeSend: BeforeSendFn): Partial<PostHogConfig> {
+export function posthogOptions(apiHost: string, beforeSend: BeforeSendFn, sessionRecording: SessionRecordingOptions): Partial<PostHogConfig> {
   return {
     api_host: apiHost,
     before_send: beforeSend,
@@ -14,7 +14,9 @@ export function posthogOptions(apiHost: string, beforeSend: BeforeSendFn): Parti
     capture_performance: false,
     capture_exceptions: false,
     rageclick: false,
-    disable_session_recording: true,
+    disable_session_recording: false,
+    enable_recording_console_log: false,
+    session_recording: sessionRecording,
     disable_surveys: true,
     disable_product_tours: true,
     disable_conversations: true,

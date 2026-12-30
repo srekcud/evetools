@@ -4,6 +4,7 @@ import type { CaptureResult, PostHog, Properties } from 'posthog-js'
 import type { RouteLocationNormalizedLoaded, Router } from 'vue-router'
 import { ANALYTICS_CONSENT_STORAGE_KEY, readAnalyticsConsent, writeAnalyticsConsent } from '@/analytics/consent'
 import { posthogOptions } from '@/analytics/options'
+import { replayOptions, routerAddressSanitiser } from '@/analytics/replay'
 import { routeTemplate, sanitiseEvent } from '@/analytics/urls'
 
 const DEFAULT_POSTHOG_HOST = 'https://eu.i.posthog.com'
@@ -48,7 +49,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
       const posthog = await loadLibrary()
       if (!isCapturing()) return
       if (client === null) {
-        posthog.init(projectKey, posthogOptions(apiHost, beforeSend))
+        posthog.init(projectKey, posthogOptions(apiHost, beforeSend, replayOptions(routerAddressSanitiser(() => router))))
         client = posthog
       }
       action(client)
@@ -63,6 +64,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
     void withClient(posthog => {
       posthog.opt_in_capturing({ captureEventName: false })
       posthog.identify(id)
+      posthog.startSessionRecording()
     })
   }
 
@@ -84,13 +86,17 @@ export const useAnalyticsStore = defineStore('analytics', () => {
 
   function setUser(id: string | null): void {
     if (id === userId.value) return
-    if (userId.value !== null) client?.reset()
+    if (userId.value !== null) {
+      client?.stopSessionRecording()
+      client?.reset()
+    }
     userId.value = id
     identifyUser()
   }
 
   function withdraw(): void {
     client?.opt_out_capturing()
+    client?.stopSessionRecording()
     client?.reset()
   }
 
