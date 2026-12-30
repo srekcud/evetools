@@ -1406,6 +1406,24 @@ class SlotTrackerServiceTest extends TestCase
         $this->assertSame(['reaction', 'science'], $this->requestedSlotCategories);
     }
 
+    #[Group('issue-2041')]
+    public function testFreeCategoriesOfEveryCharacterAreAskedOnceEach(): void
+    {
+        $this->characterRepository->method('findByUser')->willReturn([
+            $this->createCharacterMock(2_118_012, 'Isha Venn', true),
+            $this->createCharacterMock(2_118_013, 'Kel Anvar', false),
+            $this->createCharacterMock(2_118_014, 'Oren Pike', false),
+        ]);
+        $this->jobRepository->method('findActiveJobsByCharacter')->willReturnCallback(fn (Character $character): array => 2_118_014 === $character->getEveCharacterId()
+            ? [$this->createJobMock(63, self::ROBOTICS_TYPE_ID, self::REACTION_ACTIVITY_ID, 3, '-1 day', '+4 days')]
+            : [$this->createJobMock(62, self::ROBOTICS_TYPE_ID, self::MANUFACTURING_ACTIVITY_ID, 3, '-1 day', '+4 days')]);
+        $this->skillRepository->method('findSlotSkillsForCharacter')->willReturn([]);
+
+        $this->service->getSlotStatus($this->user);
+
+        $this->assertSame(['reaction', 'science', 'manufacturing'], $this->requestedSlotCategories);
+    }
+
     private function stepToLaunch(string $slotCategory, string $typeName, int $typeId, int $runs): StepToLaunch
     {
         return new StepToLaunch($slotCategory, self::RIFTER_WAVE_PROJECT_ID, 'Rifter wave', $typeId, $typeName, $runs);

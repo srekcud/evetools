@@ -6,8 +6,10 @@ namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\IndustryProjectBomLineMark;
 use App\Entity\ProjectLifecycle;
 use App\Entity\User;
+use App\Enum\BomLineMarkState;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryProjectRepository;
@@ -20,6 +22,7 @@ use App\Service\Industry\Project\ProjectLineFulfillments;
 use App\Service\Industry\Project\StepToLaunch;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(OpenProjectStepsToLaunch::class)]
@@ -53,6 +56,8 @@ final class OpenProjectStepsToLaunchTest extends TestCase
 
     private OpenProjectStepsToLaunch $openProjectSteps;
 
+    private IndustryProjectBomLineRepository&MockObject $bomLineRepository;
+
     protected function setUp(): void
     {
         $projectRepository = $this->createStub(IndustryProjectRepository::class);
@@ -65,10 +70,7 @@ final class OpenProjectStepsToLaunchTest extends TestCase
             return ProjectLineFulfillments::none();
         });
 
-        $builder = new ProjectChainBuilder(
-            (new \ReflectionClass(PlannedCopyDurations::class))->newInstanceWithoutConstructor(),
-            new InMemoryChainRecipeIngredients([]),
-        );
+        $builder = $this->chainBuilder();
         $chainLoader = $this->createStub(ProjectChainLoader::class);
         $chainLoader->method('todoJobLinesOf')->willReturnCallback(fn (IndustryProject $project, array $bomLines, ProjectLineFulfillments $fulfillments, \Closure $isWanted): \Generator => $builder->todoJobLinesOf($bomLines, function () use ($project): array {
             $this->plannedProjectNames[] = (string) $project->getName();
@@ -76,7 +78,8 @@ final class OpenProjectStepsToLaunchTest extends TestCase
             return $this->materialNeedsByLineId;
         }, $fulfillments, $isWanted));
 
-        $this->openProjectSteps = new OpenProjectStepsToLaunch($projectRepository, $this->createStub(IndustryProjectBomLineRepository::class), $fulfillment, $chainLoader);
+        $this->bomLineRepository = $this->createMock(IndustryProjectBomLineRepository::class);
+        $this->openProjectSteps = new OpenProjectStepsToLaunch($projectRepository, $this->bomLineRepository, $fulfillment, $chainLoader);
     }
 
     public function testOldestProjectGivesTheStepAndTheNextOnesAreNotPlanned(): void
@@ -196,6 +199,65 @@ final class OpenProjectStepsToLaunchTest extends TestCase
         $steps = $this->openProjectSteps->firstStepsOf(new User(), self::EVERY_CATEGORY);
 
         self::assertSame(['manufacturing'], array_keys($steps));
+    }
+
+    public function testCategoryAlreadyCoveredIsNeitherReplacedNorSearchedAgain(): void
+    {
+        $this->openProjects = [
+            $this->openProject('Rifter wave one', ProjectStatus::InProgress, '2026-11-17 10:00:00', [
+                $this->readyJob(self::MAELSTROM_HULL, 'Maelstrom Hull', 9),
+                $this->readyJob(self::RIFTER_HULL, 'Rifter Hull', 4),
+            ]),
+            $this->openProject('Rifter wave two', ProjectStatus::InProgress, '2026-11-18 10:00:00', [$this->readyJob(self::RIFTER_HULL, 'Rifter Hull', 4)]),
+            $this->openProject('Rifter wave three', ProjectStatus::InProgress, '2026-11-19 10:00:00', [$this->readyJob(self::FUEL_BLOCK, 'Helium Fuel Block', 3, 'component', 'reaction')]),
+        ];
+
+        $steps = $this->openProjectSteps->firstStepsOf(new User(), ['manufacturing', 'reaction']);
+
+        self::assertSame(self::MAELSTROM_HULL, $steps['manufacturing']->typeId);
+        self::assertSame(self::FUEL_BLOCK, $steps['reaction']->typeId);
+        self::assertSame(['Rifter wave one', 'Rifter wave three'], $this->fulfillmentReadProjectNames);
+    }
+
+    public function testLineCollectionsOfAReadProjectAreLoadedInOneGo(): void
+    {
+        $project = $this->openProject('Rifter wave one', ProjectStatus::InProgress, '2026-11-17 10:00:00', [$this->readyJob(self::RIFTER_HULL, 'Rifter Hull', 4)]);
+        $this->openProjects = [$project];
+        $this->bomLineRepository->expects($this->once())->method('loadLineCollectionsOfProject')->with($project);
+
+        $this->openProjectSteps->firstStepsOf(new User(), ['manufacturing']);
+    }
+
+    public function testTodoJobLinesFollowStageThenComponentLevelThenName(): void
+    {
+        $doneChild = $this->readyJob(self::TRITANIUM, 'Done child', 1);
+        $doneChild->setMark((new IndustryProjectBomLineMark(BomLineMarkState::Done, 1, new \DateTimeImmutable('2026-11-17 00:00:00')))->setLine($doneChild));
+        $lines = [
+            $this->readyJob(self::RIFTER, 'Beta product', 1, 'final'),
+            $this->readyJob(self::MAELSTROM_HULL, 'Alpha product', 1, 'final'),
+            $this->readyJob(self::RIFTER_HULL, 'Alpha component', 1),
+            $this->readyJob(self::FUEL_BLOCK, 'Zulu component', 1),
+            $this->readyJob(self::RIFTER_BLUEPRINT, 'Blueprint', 1, 'blueprint', 'copy'),
+            $this->materialLine(35, 'Pyerite', 10, 0),
+            $this->jobLine(36, 'Without runs', 'component', null)->setRuns(null),
+            $doneChild,
+        ];
+        $builder = $this->chainBuilder([self::RIFTER_HULL => [self::TRITANIUM]]);
+
+        $todo = $builder->todoJobLinesOf($lines, fn (): array => $this->materialNeedsByLineId, ProjectLineFulfillments::none(), static fn (): bool => true);
+
+        self::assertSame(
+            ['Blueprint', 'Zulu component', 'Alpha component', 'Alpha product', 'Beta product'],
+            array_map(static fn (IndustryProjectBomLine $line): string => $line->getTypeName(), iterator_to_array($todo, false)),
+        );
+    }
+
+    private function chainBuilder(array $producedIngredientsByTypeId = []): ProjectChainBuilder
+    {
+        return new ProjectChainBuilder(
+            (new \ReflectionClass(PlannedCopyDurations::class))->newInstanceWithoutConstructor(),
+            new InMemoryChainRecipeIngredients($producedIngredientsByTypeId),
+        );
     }
 
     private function readyJob(int $typeId, string $typeName, int $runs, string $jobGroup = 'component', string $activity = 'manufacturing', ?int $parentTypeId = null): IndustryProjectBomLine

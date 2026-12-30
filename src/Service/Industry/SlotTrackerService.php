@@ -107,7 +107,7 @@ class SlotTrackerService
         // Stockpile targets for suggestions
         $stepsToLaunch = [] === $freeCategories ? [] : $this->openProjectSteps->firstStepsOf($user, $freeCategories);
         $stockpileTargets = $this->stockpileTargetRepository->findByUser($user);
-        $personalStock = self::hasTargetFor(array_values(array_diff($freeCategories, array_keys($stepsToLaunch))), $stockpileTargets)
+        $personalStock = self::hasTargetFor(array_diff($freeCategories, array_keys($stepsToLaunch)), $stockpileTargets)
             ? $this->personalStock->of($user)
             : PersonalStock::unread();
 
@@ -391,7 +391,7 @@ class SlotTrackerService
     }
 
     /**
-     * @param list<string> $categories
+     * @param array<string> $categories
      * @param \App\Entity\IndustryStockpileTarget[] $stockpileTargets
      */
     private static function hasTargetFor(array $categories, array $stockpileTargets): bool
