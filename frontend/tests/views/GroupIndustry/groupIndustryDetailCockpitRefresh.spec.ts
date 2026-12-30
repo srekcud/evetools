@@ -9,7 +9,6 @@ import {
   COCKPIT_PATH,
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   PROJECT_ID,
   route,
@@ -47,7 +46,7 @@ describe('project cockpit refreshed by the realtime events', () => {
   it('loads the cockpit again on a project event and on a linked job progress, but not when a member joins', async () => {
     await mountCockpitDetail({
       project: nyxProject('selling'),
-      cockpit: cockpitOf('selling', nextAction({ code: 'record_sale', tab: 'sales', quantity: 40 })),
+      cockpit: cockpitOf('selling'),
     })
     const afterMount = callsTo(COCKPIT_PATH)
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })

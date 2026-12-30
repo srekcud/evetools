@@ -12,7 +12,6 @@ import {
   COCKPIT_PATH,
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   PROJECT_ID,
   PROJECT_PATH,
@@ -71,8 +70,8 @@ const ZYDRINE_VERIFICATION: ContainerVerification = {
   unknownLineNames: [],
 }
 
-function launchCockpit(quantity: number): ProjectCockpit {
-  return cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity }))
+function launchCockpit(purchasesToDeliverCount: number): ProjectCockpit {
+  return cockpitOf('in_progress', null, [], purchasesToDeliverCount)
 }
 
 function pyeriteBom(remainingQuantity: number): BomItem[] {
@@ -126,7 +125,7 @@ describe('project page never keeps a read older than a Mercure event', () => {
     firstCockpit.resolve(launchCockpit(3))
     await flushPromises()
 
-    expect({ quantity: useGroupProjectStore().cockpit?.nextAction.quantity, withinTwoRequests: callsTo(COCKPIT_PATH) <= 2 }).toEqual({ quantity: 0, withinTwoRequests: true })
+    expect({ quantity: useGroupProjectStore().cockpit?.purchasesToDeliverCount, withinTwoRequests: callsTo(COCKPIT_PATH) <= 2 }).toEqual({ quantity: 0, withinTwoRequests: true })
   })
 
   it('ends on the BOM read after the event when a contribution_approved event arrives while the mount read of the BOM is in flight', async () => {
@@ -149,7 +148,7 @@ describe('project page reads the cockpit itself when the Mercure stream is not c
     useSyncStore().isConnected = false
     const wrapper = await mountCockpitDetail({
       project: nyxProject('draft', 'owner', { private: true, membersCount: 3 }),
-      cockpit: cockpitOf('draft', nextAction({ code: 'start_project', targetStatus: 'in_progress' })),
+      cockpit: cockpitOf('draft'),
     })
     const atMount = callsTo(COCKPIT_PATH)
 

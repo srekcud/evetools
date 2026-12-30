@@ -1508,7 +1508,7 @@ export type paths = {
         };
         /**
          * Get project cockpit
-         * @description Returns the five phases of the project and the next action of the connected pilot
+         * @description Returns the purchases still to deliver, the price alert and the undercut sell orders of the connected pilot
          */
         get: operations["api_industryprojects_projectIdcockpit_get"];
         put?: never;
@@ -16962,42 +16962,8 @@ export type components = {
                 typeName: string | null;
             }[];
         };
-        /** @description Phases and next action of an industry project */
+        /** @description Delivery counters, price alert and undercut sell orders of an industry project */
         ProjectCockpit: {
-            nextAction: {
-                blocked: boolean;
-                bomLineId: string | null;
-                /** @enum {string} */
-                code: "project_completed" | "settle_transfers" | "copy_recap" | "review_join_requests" | "review_contributions" | "start_project" | "source_material" | "deliver_purchases" | "launch_job" | "await_jobs" | "start_selling" | "record_sale" | "complete_project" | "nothing_to_do";
-                endsAt: string | null;
-                jobs: {
-                    characterName: string | null;
-                    count: number;
-                    runs: number;
-                }[];
-                quantity: number | null;
-                /** @enum {string|null} */
-                tab: "materials" | "contributions" | "sales" | "finances" | "members" | null;
-                /** @enum {string|null} */
-                targetStatus: "draft" | "published" | "in_progress" | "selling" | "completed" | null;
-                typeId: number | null;
-                typeName: string | null;
-            };
-            phases: {
-                blockedReason: {
-                    /** @enum {string} */
-                    code: "materials_missing" | "jobs_unfinished";
-                    count: number;
-                } | null;
-                counter: {
-                    done: number;
-                    total: number;
-                };
-                /** @enum {string} */
-                key: "prepare" | "supply" | "produce" | "sell" | "close";
-                /** @enum {string} */
-                state: "done" | "current" | "blocked" | "upcoming";
-            }[];
             priceAlert: {
                 breakEvenPerUnit: number;
                 gapPerUnit: number;
@@ -17030,42 +16996,8 @@ export type components = {
                 volumeRemain: number;
             }[];
         };
-        /** @description Phases and next action of an industry project */
+        /** @description Delivery counters, price alert and undercut sell orders of an industry project */
         "ProjectCockpit.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
-            nextAction: {
-                blocked: boolean;
-                bomLineId: string | null;
-                /** @enum {string} */
-                code: "project_completed" | "settle_transfers" | "copy_recap" | "review_join_requests" | "review_contributions" | "start_project" | "source_material" | "deliver_purchases" | "launch_job" | "await_jobs" | "start_selling" | "record_sale" | "complete_project" | "nothing_to_do";
-                endsAt: string | null;
-                jobs: {
-                    characterName: string | null;
-                    count: number;
-                    runs: number;
-                }[];
-                quantity: number | null;
-                /** @enum {string|null} */
-                tab: "materials" | "contributions" | "sales" | "finances" | "members" | null;
-                /** @enum {string|null} */
-                targetStatus: "draft" | "published" | "in_progress" | "selling" | "completed" | null;
-                typeId: number | null;
-                typeName: string | null;
-            };
-            phases: {
-                blockedReason: {
-                    /** @enum {string} */
-                    code: "materials_missing" | "jobs_unfinished";
-                    count: number;
-                } | null;
-                counter: {
-                    done: number;
-                    total: number;
-                };
-                /** @enum {string} */
-                key: "prepare" | "supply" | "produce" | "sell" | "close";
-                /** @enum {string} */
-                state: "done" | "current" | "blocked" | "upcoming";
-            }[];
             priceAlert: {
                 breakEvenPerUnit: number;
                 gapPerUnit: number;
@@ -17971,6 +17903,8 @@ export type components = {
             courierHubSolarSystemName: string | null;
             courierIskPerCubicMeter: number | null;
             /** @default false */
+            hasMinerals: boolean;
+            /** @default false */
             hasReservations: boolean;
             id: string;
             importIskPerCubicMeterJump: number;
@@ -18030,6 +17964,8 @@ export type components = {
         "ProjectMaterialSourcing.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             courierHubSolarSystemName: string | null;
             courierIskPerCubicMeter: number | null;
+            /** @default false */
+            hasMinerals: boolean;
             /** @default false */
             hasReservations: boolean;
             id: string;

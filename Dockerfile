@@ -5,6 +5,7 @@ FROM ${BASE_IMAGE}
 ENV APP_ENV=prod
 ENV DOCTRINE_DEPRECATIONS=disabled
 
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY frankenphp/php-prod.ini /usr/local/etc/php/conf.d/zz-prod.ini
 
 # Composer install (cache layer: only invalidated if composer.json/lock change)

@@ -7,7 +7,7 @@ import { apiRequest } from '@/services/api'
 import type { SellForecast } from '@/stores/group-industry/types'
 import { projectSettlement } from '../../components/group-industry/projectSettlementFixtures'
 import { unavailableMineralPlanOf } from '../../mineralPlanFixtures'
-import { cockpitOf, COCKPIT_PATH, MINERAL_PLAN_PATH, nextAction, NYX_DISTRIBUTION, nyxProject, PROJECT_ID, PROJECT_PATH, route } from './projectCockpitFixtures'
+import { cockpitOf, COCKPIT_PATH, MINERAL_PLAN_PATH, NYX_DISTRIBUTION, nyxProject, PROJECT_ID, PROJECT_PATH, route } from './projectCockpitFixtures'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -46,7 +46,7 @@ async function mountSellingNyxOn(tab: string): Promise<VueWrapper> {
   vi.mocked(apiRequest).mockImplementation(async (endpoint: string) => {
     if (endpoint === SETTINGS_ENDPOINT) return { preferredMarketStructureId: null, preferredMarketStructureName: null, marketStructures: [] }
     if (endpoint === PROJECT_PATH) return project
-    if (endpoint === COCKPIT_PATH) return cockpitOf('selling', nextAction({ code: 'record_sale', tab: 'sales', quantity: 40 }))
+    if (endpoint === COCKPIT_PATH) return cockpitOf('selling')
     if (endpoint === SELL_FORECAST_PATH) return NYX_FORECAST
     if (endpoint === MINERAL_PLAN_PATH) return unavailableMineralPlanOf(PROJECT_ID, 'no_mineral')
     if (endpoint === `${PROJECT_PATH}/distribution`) return NYX_DISTRIBUTION

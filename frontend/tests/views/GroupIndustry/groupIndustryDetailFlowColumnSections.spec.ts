@@ -6,7 +6,6 @@ import {
   cockpitOf,
   isSectionOpen,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   route,
 } from './projectCockpitFixtures'
@@ -33,7 +32,7 @@ async function mountFlowProject(): Promise<VueWrapper> {
   route.query = {}
   return mountCockpitDetail({
     project: nyxProject('selling', 'owner', { membersCount: 3, sellStructureId: JITA_ID, sellStructureName: JITA_NAME }),
-    cockpit: cockpitOf('selling', nextAction({ code: 'record_sale', tab: 'sales', quantity: 40 })),
+    cockpit: cockpitOf('selling'),
     stationQuantities: [typeQuantities(ZYDRINE, [stationQuantity({ locationId: STATION_A_ID, stationName: 'Azbel', toBring: 40 })])],
   }, 'en')
 }

@@ -26,11 +26,7 @@ use App\Service\Industry\Project\ProjectCockpitCalculator;
 use App\Service\Industry\Project\ProjectDistributionService;
 use App\Service\Industry\Project\ProjectSettlementCalculator;
 use App\Service\Industry\Project\TransferJournalVerifier;
-use App\Repository\Sde\IndustryBlueprintRepository;
-use App\Service\Industry\Project\Action\LaunchJobSplitter;
-use App\Service\Industry\Project\Action\NoFreeJobSlots;
 use App\Service\Industry\Project\TransferPlanner;
-use App\Tests\Unit\Service\Industry\Project\InMemoryFreeJobSlots;
 use App\Service\Industry\Project\UnsoldProductsOfProject;
 use App\Service\Industry\Project\ProjectContainerService;
 use App\Service\Industry\Project\ProjectContainerStock;
@@ -77,25 +73,6 @@ final class ProjectCockpitProviderTest extends TestCase
         $this->sellOrdersReader = $this->createStub(ProjectSellOrdersReader::class);
     }
 
-    #[Group('issue-1737')]
-    public function testLaunchJobNextActionIsSplitUnderTheMaxRunsAndSpreadOverTheFreeSlotsOfTheViewer(): void
-    {
-        $this->createSabreBatch();
-        $this->stockSabreBatch();
-        $member = $this->userWithProfile(self::ACCEPTED_MEMBER);
-        $this->security->method('getUser')->willReturn($member);
-        $blueprints = $this->createStub(IndustryBlueprintRepository::class);
-        $blueprints->method('maxProductionLimitsByProduct')->willReturn([self::SABRE_TYPE_ID => 2]);
-        $splitter = new LaunchJobSplitter($blueprints, new InMemoryFreeJobSlots(['Alpha' => 2]));
-
-        $cockpit = $this->provider($splitter)->provide(new Get(), ['projectId' => $this->sabreBatch->getId()->toRfc4122()]);
-
-        self::assertSame(
-            [['characterName' => 'Alpha', 'runs' => 2, 'count' => 1], ['characterName' => 'Alpha', 'runs' => 1, 'count' => 1]],
-            $cockpit->nextAction['jobs'],
-        );
-    }
-
     public function testCockpitWithoutConnectedUserIsUnauthorized(): void
     {
         $this->createSabreBatch();
@@ -127,7 +104,7 @@ final class ProjectCockpitProviderTest extends TestCase
         );
     }
 
-    public function testAcceptedMemberReadsThePhasesAndTheNextActionComputedFromTheProjectBomSalesAndMatchedRuns(): void
+    public function testAcceptedMemberReadsTheDeliveryCountersWithoutThePhasesNorTheNextAction(): void
     {
         $this->createSabreBatch();
         $this->stockSabreBatch();
@@ -140,25 +117,6 @@ final class ProjectCockpitProviderTest extends TestCase
         self::assertSame([
             'projectId' => $this->sabreBatch->getId()->toRfc4122(),
             'status' => 'in_progress',
-            'phases' => [
-                ['key' => 'prepare', 'state' => 'done', 'counter' => ['done' => 1, 'total' => 1], 'blockedReason' => null],
-                ['key' => 'supply', 'state' => 'done', 'counter' => ['done' => 2, 'total' => 2], 'blockedReason' => null],
-                ['key' => 'produce', 'state' => 'current', 'counter' => ['done' => 1, 'total' => 2], 'blockedReason' => null],
-                ['key' => 'sell', 'state' => 'upcoming', 'counter' => ['done' => 1, 'total' => self::SABRE_RUNS], 'blockedReason' => null],
-                ['key' => 'close', 'state' => 'upcoming', 'counter' => ['done' => 0, 'total' => 1], 'blockedReason' => null],
-            ],
-            'nextAction' => [
-                'code' => 'launch_job',
-                'blocked' => false,
-                'tab' => 'materials',
-                'targetStatus' => null,
-                'bomLineId' => $this->sabreJobLine->getId()->toRfc4122(),
-                'typeId' => self::SABRE_TYPE_ID,
-                'typeName' => 'Sabre',
-                'quantity' => 3,
-                'endsAt' => null,
-                'jobs' => [],
-            ],
             'purchasesToDeliverCount' => 0,
             'purchasesToDeliverUnknownCount' => 0,
             'priceAlert' => null,
@@ -212,50 +170,6 @@ final class ProjectCockpitProviderTest extends TestCase
             ],
             $order->toArray(),
         );
-    }
-
-    public function testOwnerAndAcceptedAdminReviewThePendingContributionsWhileAnAcceptedMemberLaunchesTheJob(): void
-    {
-        $this->createSabreBatch();
-        $this->stockSabreBatch();
-        $admin = $this->userWithProfile(self::ACCEPTED_ADMIN);
-        $member = $this->userWithProfile(self::ACCEPTED_MEMBER);
-        $this->security->method('getUser')->willReturnOnConsecutiveCalls($this->sabreBatchOwner, $admin, $member);
-
-        $nextActions = array_map(
-            fn (): array => $this->nextActionCodeAndQuantity(),
-            ['owner', 'admin', 'member'],
-        );
-
-        self::assertSame([['review_contributions', 2], ['review_contributions', 2], ['launch_job', 3]], $nextActions);
-    }
-
-    #[Group('issue-1195')]
-    public function testFullyLaunchedJobsExposeTheAwaitingActionWithTheLatestEndDateInIsoFormat(): void
-    {
-        $this->createSabreBatch();
-        $this->stockSabreBatch();
-        $this->sabreJobLine->getJobMatches()->first()->setEndDate(new \DateTimeImmutable('2026-11-22 08:00:00'));
-        $this->sabreJobLine->addJobMatch(
-            (new IndustryProjectJobMatch())->setEsiJobId(612_336_002)->setRuns(3)->setStatus('active')->setEndDate(new \DateTimeImmutable('2026-11-23 10:30:00')),
-        );
-        $this->security->method('getUser')->willReturn($this->userWithProfile(self::ACCEPTED_MEMBER));
-
-        $cockpit = $this->provider()->provide(new Get(), ['projectId' => $this->sabreBatch->getId()->toRfc4122()]);
-        $nextAction = get_object_vars($cockpit)['nextAction'] ?? null;
-
-        self::assertSame(
-            ['await_jobs', null, null, '2026-11-23T10:30:00+00:00'],
-            [$nextAction['code'] ?? null, $nextAction['bomLineId'] ?? null, $nextAction['quantity'] ?? null, $nextAction['endsAt'] ?? null],
-        );
-    }
-
-    private function nextActionCodeAndQuantity(): array
-    {
-        $cockpit = $this->provider()->provide(new Get(), ['projectId' => $this->sabreBatch->getId()->toRfc4122()]);
-        $nextAction = get_object_vars($cockpit)['nextAction'] ?? null;
-
-        return [$nextAction['code'] ?? null, $nextAction['quantity'] ?? null];
     }
 
     private function stockSabreBatch(): void
@@ -320,7 +234,7 @@ final class ProjectCockpitProviderTest extends TestCase
         return $containerService;
     }
 
-    private function provider(?LaunchJobSplitter $splitter = null): ProjectCockpitProvider
+    private function provider(): ProjectCockpitProvider
     {
         return new ProjectCockpitProvider(
             new AuthenticatedUser($this->security),
@@ -332,7 +246,7 @@ final class ProjectCockpitProviderTest extends TestCase
             $this->sellOrdersReader,
             new ProjectContainerFulfillment($this->containerWithoutName(), $this->readerOfNoStartedJob(), new ReadScopeMemory(), new NoStockNetting()),
             $this->settlementCalculatorThatMustNotRun(),
-            $splitter ?? new LaunchJobSplitter($this->createStub(IndustryBlueprintRepository::class), new NoFreeJobSlots()));
+        );
     }
 
     private function settlementCalculatorThatMustNotRun(): ProjectSettlementCalculator

@@ -6,7 +6,6 @@ import { TEST_LOCALES, type TestLocale } from '../../localeTexts'
 import {
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   route,
   sentPatchBodies,
@@ -62,10 +61,9 @@ describe('group project detail draft transitions', () => {
     const observed: Record<string, unknown> = {}
 
     for (const locale of TEST_LOCALES) {
-      const startCard = nextAction({ code: 'start_project', targetStatus: 'in_progress' })
       const shared = await mountCockpitDetail({
         project: nyxProject('draft', 'owner', { private: false }),
-        cockpit: cockpitOf('draft', startCard),
+        cockpit: cockpitOf('draft'),
       }, locale)
       const sharedObservation = {
         sharedHeader: headerButtonTexts(shared).filter(text => Object.values(VERBS[locale]).includes(text)),
@@ -76,7 +74,7 @@ describe('group project detail draft transitions', () => {
       setActivePinia(createPinia())
       const privateDraft = await mountCockpitDetail({
         project: nyxProject('draft', 'owner', { private: true }),
-        cockpit: cockpitOf('draft', startCard),
+        cockpit: cockpitOf('draft'),
       }, locale)
       observed[locale] = {
         ...sharedObservation,
@@ -121,7 +119,7 @@ describe('group project detail one verb per transition', () => {
       const header = async (status: GroupProjectStatus) => headerTransitionButton(
         await mountCockpitDetail({
           project: nyxProject(status),
-          cockpit: cockpitOf(status, nextAction({ code: 'source_material', tab: 'materials' })),
+          cockpit: cockpitOf(status),
         }, locale),
         status === 'published' ? VERBS[locale].start : status === 'in_progress' ? VERBS[locale].sell : VERBS[locale].close,
       )?.text()
@@ -149,10 +147,10 @@ describe('group project detail one verb per transition', () => {
     const labels = [VERBS.en.start, VERBS.en.sell, VERBS.en.close]
     const observed: string[][] = []
 
-    for (const { status, code, target } of cases) {
+    for (const { status } of cases) {
       const wrapper = await mountCockpitDetail({
         project: nyxProject(status),
-        cockpit: cockpitOf(status, nextAction({ code, targetStatus: target })),
+        cockpit: cockpitOf(status),
       })
       observed.push(headerButtonTexts(wrapper).filter(text => labels.includes(text)))
       wrapper.unmount()
@@ -168,7 +166,7 @@ describe('group project detail one verb per transition', () => {
       vi.mocked(apiRequest).mockReset()
       const wrapper = await mountCockpitDetail({
         project: nyxProject('selling'),
-        cockpit: cockpitOf('selling', nextAction({ code: 'record_sale', tab: 'sales', quantity: 3 })),
+        cockpit: cockpitOf('selling'),
       }, locale)
       await headerTransitionButton(wrapper, VERBS[locale].close)?.trigger('click')
       await flushPromises()
@@ -196,14 +194,14 @@ describe('group project detail one verb per transition', () => {
     for (const locale of TEST_LOCALES) {
       const published = await mountCockpitDetail({
         project: nyxProject('published'),
-        cockpit: cockpitOf('published', nextAction({ code: 'nothing_to_do' })),
+        cockpit: cockpitOf('published'),
       }, locale)
       const publishedBadge = published.get('[data-testid="project-header-title"]').element.parentElement?.textContent ?? ''
       published.unmount()
       setActivePinia(createPinia())
       const completed = await mountCockpitDetail({
         project: nyxProject('completed'),
-        cockpit: cockpitOf('completed', nextAction({ code: 'project_completed' })),
+        cockpit: cockpitOf('completed'),
       }, locale)
       const completedBadge = completed.get('[data-testid="project-header-title"]').element.parentElement?.textContent ?? ''
       completed.unmount()

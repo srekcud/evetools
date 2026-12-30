@@ -13,7 +13,6 @@ import {
   DISTRIBUTION_PATH,
   FLOW_PLAN_READS_PATH,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   PLACE_ACTIONS_PATH,
   PROJECT_PATH,
@@ -64,7 +63,7 @@ function callsOf(paths: string[]): Record<string, number> {
 function mountInProgressProject(heldPaths: string[] = [], overrides: { cockpitFailure?: string } = {}) {
   return mountCockpitDetail({
     project: nyxProject('in_progress', 'owner', { membersCount: 3 }),
-    cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+    cockpit: cockpitOf('in_progress'),
     stationQuantities: TWO_STATIONS,
     transportLegs: projectTransportLegs({ legs: [transportLeg()] }),
     ...overrides,

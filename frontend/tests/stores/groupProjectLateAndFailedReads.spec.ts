@@ -5,7 +5,7 @@ import { useGroupProjectStore } from '@/stores/group-industry/project'
 import { useGroupTransportLegsStore } from '@/stores/group-industry/transportLegs'
 import type { BomItem, ProjectCockpit } from '@/stores/group-industry/types'
 import { deferred } from '../deferred'
-import { bomLine, cockpitOf, nextAction } from '../views/GroupIndustry/projectCockpitFixtures'
+import { bomLine, cockpitOf } from '../views/GroupIndustry/projectCockpitFixtures'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -25,7 +25,7 @@ function requestsTo(path: string): number {
 }
 
 function cockpitOfProject(projectId: string, quantity: number): ProjectCockpit {
-  return { ...cockpitOf('in_progress', nextAction({ code: 'source_material', quantity })), projectId }
+  return { ...cockpitOf('in_progress', null, [], quantity), projectId }
 }
 
 function pyeriteLines(remainingQuantity: number): BomItem[] {
@@ -50,7 +50,7 @@ describe('group project store reads of another project that answer late', () => 
     answerOfA.resolve(cockpitOfProject(PROJECT_A, 40))
     await readOfA
 
-    expect({ projectId: store.cockpit?.projectId, quantity: store.cockpit?.nextAction.quantity }).toEqual({ projectId: PROJECT_B, quantity: 12 })
+    expect({ projectId: store.cockpit?.projectId, purchasesToDeliverCount: store.cockpit?.purchasesToDeliverCount }).toEqual({ projectId: PROJECT_B, purchasesToDeliverCount: 12 })
   })
 
   it('keeps the BOM of project B when the read of project A answers after it', async () => {

@@ -9,7 +9,6 @@ import {
   callsTo,
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   PLACE_ACTIONS_PATH,
   PROJECT_PATH,
@@ -40,7 +39,7 @@ function mountProject(role: 'owner' | 'member', placeActions: PlacedAction[]) {
   route.query = {}
   return mountCockpitDetail({
     project: nyxProject('in_progress', role),
-    cockpit: cockpitOf('in_progress', nextAction({ code: 'record_sale', tab: 'sales', quantity: 40 })),
+    cockpit: cockpitOf('in_progress'),
     placeActions,
   })
 }

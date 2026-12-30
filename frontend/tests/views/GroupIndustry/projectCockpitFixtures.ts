@@ -17,11 +17,8 @@ import type {
   PlacedAction,
   ProjectCockpit,
   ProjectInventionProduct,
+  ProjectMaterialSourcing,
   ProjectMineralPlan,
-  ProjectNextAction,
-  ProjectPhase,
-  ProjectPhaseKey,
-  ProjectPhaseState,
   ProjectPriceAlert,
   ProjectPlanning,
   ProjectSellOrder,
@@ -30,6 +27,7 @@ import type {
   TypeStationQuantities,
 } from '@/stores/group-industry/types'
 import type { TestLocale } from '../../localeTexts'
+import { projectMaterialSourcing } from '../../materialSourcingRows'
 import { projectSettlement } from '../../components/group-industry/projectSettlementFixtures'
 import { unavailableMineralPlanOf } from '../../mineralPlanFixtures'
 import { projectPlanning } from '../../projectPlanningData'
@@ -46,6 +44,7 @@ export const DISTRIBUTION_PATH = `${PROJECT_PATH}/distribution`
 export const PLANNING_PATH = `${PROJECT_PATH}/planning`
 export const TRANSPORT_LEGS_PATH = `${PROJECT_PATH}/transport-legs`
 export const MINERAL_PLAN_PATH = `${PROJECT_PATH}/mineral-plan`
+export const MATERIAL_SOURCING_PATH = `${PROJECT_PATH}/material-sourcing`
 export const FLOW_PLAN_READS_PATH = `${PROJECT_PATH}/plan-reads?parts=stationQuantities,transportLegs`
 export const COCKPIT_RAIL = '[data-testid="cockpit-rail"]'
 export const NEXT_ACTION_CARD = '[data-testid="next-action-card"]'
@@ -132,43 +131,8 @@ export function bomLine(overrides: Partial<BomItem> & Pick<BomItem, 'id' | 'type
   }
 }
 
-export function phase(
-  key: ProjectPhaseKey,
-  state: ProjectPhaseState,
-  done: number,
-  total: number,
-  blockedReason: ProjectPhase['blockedReason'] = null,
-): ProjectPhase {
-  return { key, state, counter: { done, total }, blockedReason }
-}
-
-export function supplyRail(): ProjectPhase[] {
-  return [
-    phase('prepare', 'done', 1, 1),
-    phase('supply', 'current', 2, 5),
-    phase('produce', 'upcoming', 0, 6),
-    phase('sell', 'upcoming', 0, 2),
-    phase('close', 'upcoming', 0, 1),
-  ]
-}
-
-export function nextAction(overrides: Partial<ProjectNextAction> & Pick<ProjectNextAction, 'code'>): ProjectNextAction {
-  return {
-    blocked: false,
-    tab: null,
-    targetStatus: null,
-    bomLineId: null,
-    typeId: null,
-    typeName: null,
-    quantity: null,
-    endsAt: null,
-    jobs: [],
-    ...overrides,
-  }
-}
-
-export function cockpitOf(status: GroupProjectStatus, action: ProjectNextAction, phases: ProjectPhase[] = supplyRail(), priceAlert: ProjectPriceAlert | null = null, undercutOrders: ProjectSellOrder[] = [], purchasesToDeliverCount = 0): ProjectCockpit {
-  return { projectId: PROJECT_ID, status, phases, nextAction: action, purchasesToDeliverCount, purchasesToDeliverUnknownCount: 0, priceAlert, undercutOrders }
+export function cockpitOf(status: GroupProjectStatus, priceAlert: ProjectPriceAlert | null = null, undercutOrders: ProjectSellOrder[] = [], purchasesToDeliverCount = 0): ProjectCockpit {
+  return { projectId: PROJECT_ID, status, purchasesToDeliverCount, purchasesToDeliverUnknownCount: 0, priceAlert, undercutOrders }
 }
 
 export type CockpitAnswers = {
@@ -186,6 +150,7 @@ export type CockpitAnswers = {
   planning?: ProjectPlanning
   transportLegs?: ProjectTransportLegs | Error
   mineralPlan?: ProjectMineralPlan | Error
+  materialSourcing?: ProjectMaterialSourcing | Error
 }
 
 export const NYX_INVENTION_PRODUCTS: ProjectInventionProduct[] = [{
@@ -221,7 +186,7 @@ export const NYX_DISTRIBUTION: Distribution = {
   members: [],
 }
 
-export function answerApi({ project, bom = [], cockpit, cockpitFailure, members = [], distribution = NYX_DISTRIBUTION, invention = NYX_INVENTION_PRODUCTS, stationQuantities = [], placeActions = [], sales = [], sellForecast, planning = projectPlanning({ id: PROJECT_ID, lanesShown: false }), transportLegs, mineralPlan = unavailableMineralPlanOf(PROJECT_ID, 'no_mineral') }: CockpitAnswers): void {
+export function answerApi({ project, bom = [], cockpit, cockpitFailure, members = [], distribution = NYX_DISTRIBUTION, invention = NYX_INVENTION_PRODUCTS, stationQuantities = [], placeActions = [], sales = [], sellForecast, planning = projectPlanning({ id: PROJECT_ID, lanesShown: false }), transportLegs, mineralPlan = unavailableMineralPlanOf(PROJECT_ID, 'no_mineral'), materialSourcing = projectMaterialSourcing(PROJECT_ID, []) }: CockpitAnswers): void {
   vi.mocked(apiRequest).mockImplementation(async (endpoint: string, options?: RequestInit) => {
     if (options?.method === 'PATCH') return { ...project, ...JSON.parse(String(options.body)) }
     if (endpoint === PROJECT_PATH) return project
@@ -245,6 +210,10 @@ export function answerApi({ project, bom = [], cockpit, cockpitFailure, members 
     if (/^\/industry\/projects\/[^/]+\/mineral-plan$/.test(endpoint.split('?')[0])) {
       if (mineralPlan instanceof Error) throw mineralPlan
       return mineralPlan
+    }
+    if (endpoint === MATERIAL_SOURCING_PATH) {
+      if (materialSourcing instanceof Error) throw materialSourcing
+      return materialSourcing
     }
     if (endpoint === `${PROJECT_PATH}/settlement`) return projectSettlement()
     if (endpoint === `${PROJECT_PATH}/distribution`) {

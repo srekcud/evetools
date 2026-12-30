@@ -6126,7 +6126,7 @@
                     }
                 },
                 "summary": "Get project cockpit",
-                "description": "Returns the five phases of the project and the next action of the connected pilot",
+                "description": "Returns the purchases still to deliver, the price alert and the undercut sell orders of the connected pilot",
                 "parameters": [
                     {
                         "name": "projectId",
@@ -78752,12 +78752,10 @@
             },
             "ProjectCockpit": {
                 "type": "object",
-                "description": "Phases and next action of an industry project",
+                "description": "Delivery counters, price alert and undercut sell orders of an industry project",
                 "required": [
                     "projectId",
                     "status",
-                    "phases",
-                    "nextAction",
                     "purchasesToDeliverCount",
                     "purchasesToDeliverUnknownCount",
                     "priceAlert",
@@ -78776,198 +78774,6 @@
                             "selling",
                             "completed"
                         ]
-                    },
-                    "phases": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "required": [
-                                "key",
-                                "state",
-                                "counter",
-                                "blockedReason"
-                            ],
-                            "properties": {
-                                "key": {
-                                    "type": "string",
-                                    "enum": [
-                                        "prepare",
-                                        "supply",
-                                        "produce",
-                                        "sell",
-                                        "close"
-                                    ]
-                                },
-                                "state": {
-                                    "type": "string",
-                                    "enum": [
-                                        "done",
-                                        "current",
-                                        "blocked",
-                                        "upcoming"
-                                    ]
-                                },
-                                "counter": {
-                                    "type": "object",
-                                    "required": [
-                                        "done",
-                                        "total"
-                                    ],
-                                    "properties": {
-                                        "done": {
-                                            "type": "integer"
-                                        },
-                                        "total": {
-                                            "type": "integer"
-                                        }
-                                    }
-                                },
-                                "blockedReason": {
-                                    "type": [
-                                        "object",
-                                        "null"
-                                    ],
-                                    "required": [
-                                        "code",
-                                        "count"
-                                    ],
-                                    "properties": {
-                                        "code": {
-                                            "type": "string",
-                                            "enum": [
-                                                "materials_missing",
-                                                "jobs_unfinished"
-                                            ]
-                                        },
-                                        "count": {
-                                            "type": "integer"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "nextAction": {
-                        "type": "object",
-                        "required": [
-                            "code",
-                            "blocked",
-                            "tab",
-                            "targetStatus",
-                            "bomLineId",
-                            "typeId",
-                            "typeName",
-                            "quantity",
-                            "endsAt",
-                            "jobs"
-                        ],
-                        "properties": {
-                            "code": {
-                                "type": "string",
-                                "enum": [
-                                    "project_completed",
-                                    "settle_transfers",
-                                    "copy_recap",
-                                    "review_join_requests",
-                                    "review_contributions",
-                                    "start_project",
-                                    "source_material",
-                                    "deliver_purchases",
-                                    "launch_job",
-                                    "await_jobs",
-                                    "start_selling",
-                                    "record_sale",
-                                    "complete_project",
-                                    "nothing_to_do"
-                                ]
-                            },
-                            "blocked": {
-                                "type": "boolean"
-                            },
-                            "tab": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "enum": [
-                                    "materials",
-                                    "contributions",
-                                    "sales",
-                                    "finances",
-                                    "members",
-                                    null
-                                ]
-                            },
-                            "targetStatus": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "enum": [
-                                    "draft",
-                                    "published",
-                                    "in_progress",
-                                    "selling",
-                                    "completed",
-                                    null
-                                ]
-                            },
-                            "bomLineId": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
-                            },
-                            "typeId": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ]
-                            },
-                            "typeName": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
-                            },
-                            "quantity": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ]
-                            },
-                            "endsAt": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
-                            },
-                            "jobs": {
-                                "type": "array",
-                                "items": {
-                                    "type": "object",
-                                    "required": [
-                                        "characterName",
-                                        "runs",
-                                        "count"
-                                    ],
-                                    "properties": {
-                                        "characterName": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "runs": {
-                                            "type": "integer"
-                                        },
-                                        "count": {
-                                            "type": "integer"
-                                        }
-                                    }
-                                }
-                            }
-                        }
                     },
                     "purchasesToDeliverCount": {
                         "type": "integer"
@@ -79115,8 +78921,6 @@
                         "required": [
                             "projectId",
                             "status",
-                            "phases",
-                            "nextAction",
                             "purchasesToDeliverCount",
                             "purchasesToDeliverUnknownCount",
                             "priceAlert",
@@ -79135,198 +78939,6 @@
                                     "selling",
                                     "completed"
                                 ]
-                            },
-                            "phases": {
-                                "type": "array",
-                                "items": {
-                                    "type": "object",
-                                    "required": [
-                                        "key",
-                                        "state",
-                                        "counter",
-                                        "blockedReason"
-                                    ],
-                                    "properties": {
-                                        "key": {
-                                            "type": "string",
-                                            "enum": [
-                                                "prepare",
-                                                "supply",
-                                                "produce",
-                                                "sell",
-                                                "close"
-                                            ]
-                                        },
-                                        "state": {
-                                            "type": "string",
-                                            "enum": [
-                                                "done",
-                                                "current",
-                                                "blocked",
-                                                "upcoming"
-                                            ]
-                                        },
-                                        "counter": {
-                                            "type": "object",
-                                            "required": [
-                                                "done",
-                                                "total"
-                                            ],
-                                            "properties": {
-                                                "done": {
-                                                    "type": "integer"
-                                                },
-                                                "total": {
-                                                    "type": "integer"
-                                                }
-                                            }
-                                        },
-                                        "blockedReason": {
-                                            "type": [
-                                                "object",
-                                                "null"
-                                            ],
-                                            "required": [
-                                                "code",
-                                                "count"
-                                            ],
-                                            "properties": {
-                                                "code": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "materials_missing",
-                                                        "jobs_unfinished"
-                                                    ]
-                                                },
-                                                "count": {
-                                                    "type": "integer"
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            },
-                            "nextAction": {
-                                "type": "object",
-                                "required": [
-                                    "code",
-                                    "blocked",
-                                    "tab",
-                                    "targetStatus",
-                                    "bomLineId",
-                                    "typeId",
-                                    "typeName",
-                                    "quantity",
-                                    "endsAt",
-                                    "jobs"
-                                ],
-                                "properties": {
-                                    "code": {
-                                        "type": "string",
-                                        "enum": [
-                                            "project_completed",
-                                            "settle_transfers",
-                                            "copy_recap",
-                                            "review_join_requests",
-                                            "review_contributions",
-                                            "start_project",
-                                            "source_material",
-                                            "deliver_purchases",
-                                            "launch_job",
-                                            "await_jobs",
-                                            "start_selling",
-                                            "record_sale",
-                                            "complete_project",
-                                            "nothing_to_do"
-                                        ]
-                                    },
-                                    "blocked": {
-                                        "type": "boolean"
-                                    },
-                                    "tab": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "enum": [
-                                            "materials",
-                                            "contributions",
-                                            "sales",
-                                            "finances",
-                                            "members",
-                                            null
-                                        ]
-                                    },
-                                    "targetStatus": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "enum": [
-                                            "draft",
-                                            "published",
-                                            "in_progress",
-                                            "selling",
-                                            "completed",
-                                            null
-                                        ]
-                                    },
-                                    "bomLineId": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
-                                    },
-                                    "typeId": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ]
-                                    },
-                                    "typeName": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
-                                    },
-                                    "quantity": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ]
-                                    },
-                                    "endsAt": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
-                                    },
-                                    "jobs": {
-                                        "type": "array",
-                                        "items": {
-                                            "type": "object",
-                                            "required": [
-                                                "characterName",
-                                                "runs",
-                                                "count"
-                                            ],
-                                            "properties": {
-                                                "characterName": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "runs": {
-                                                    "type": "integer"
-                                                },
-                                                "count": {
-                                                    "type": "integer"
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
                             },
                             "purchasesToDeliverCount": {
                                 "type": "integer"
@@ -79465,7 +79077,7 @@
                         }
                     }
                 ],
-                "description": "Phases and next action of an industry project"
+                "description": "Delivery counters, price alert and undercut sell orders of an industry project"
             },
             "ProjectContainerReading": {
                 "type": "object",
@@ -83574,6 +83186,7 @@
                     "structureLastSync",
                     "hasReservations",
                     "startedJobConsumptionUnknown",
+                    "hasMinerals",
                     "totals",
                     "rows"
                 ],
@@ -83629,6 +83242,10 @@
                         "type": "boolean"
                     },
                     "startedJobConsumptionUnknown": {
+                        "default": false,
+                        "type": "boolean"
+                    },
+                    "hasMinerals": {
                         "default": false,
                         "type": "boolean"
                     },
@@ -83900,6 +83517,7 @@
                             "structureLastSync",
                             "hasReservations",
                             "startedJobConsumptionUnknown",
+                            "hasMinerals",
                             "totals",
                             "rows"
                         ],
@@ -83955,6 +83573,10 @@
                                 "type": "boolean"
                             },
                             "startedJobConsumptionUnknown": {
+                                "default": false,
+                                "type": "boolean"
+                            },
+                            "hasMinerals": {
                                 "default": false,
                                 "type": "boolean"
                             },
@@ -104129,7 +103751,7 @@
         },
         {
             "name": "Group Industry - Cockpit",
-            "description": "Phases and next action of an industry project"
+            "description": "Delivery counters, price alert and undercut sell orders of an industry project"
         },
         {
             "name": "Group Industry - Containers",

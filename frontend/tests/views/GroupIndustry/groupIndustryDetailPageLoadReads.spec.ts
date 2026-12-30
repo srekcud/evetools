@@ -8,7 +8,6 @@ import { stationQuantity, typeQuantities, STATION_A_ID, STATION_B_ID, TRITANIUM,
 import {
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   PROJECT_PATH,
   route,
@@ -43,7 +42,7 @@ async function loadPage(status: GroupProjectStatus, query: Record<string, string
   route.query = query
   await mountCockpitDetail({
     project: nyxProject(status, 'owner', { membersCount: 3 }),
-    cockpit: cockpitOf(status, nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })),
+    cockpit: cockpitOf(status),
     stationQuantities: TWO_STATIONS,
     transportLegs: projectTransportLegs({ legs: [transportLeg()] }),
   })

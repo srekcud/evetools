@@ -6,7 +6,6 @@ import type { GroupMemberRole, GroupProjectStatus } from '@/stores/group-industr
 import {
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   route,
 } from './projectCockpitFixtures'
@@ -28,7 +27,7 @@ async function settlementBlockOf(status: GroupProjectStatus, myRole: GroupMember
   setActivePinia(createPinia())
   const wrapper = await mountCockpitDetail({
     project: nyxProject(status, myRole, { personalUse, membersCount: 2 }),
-    cockpit: cockpitOf(status, nextAction({ code: 'nothing_to_do' })),
+    cockpit: cockpitOf(status),
   })
   const block = wrapper.findComponent(ProjectSettlementBlock)
   const outcome: BlockOutcome = block.exists() ? { canManage: block.props('canManage'), canClose: block.props('canClose') } : 'not mounted'

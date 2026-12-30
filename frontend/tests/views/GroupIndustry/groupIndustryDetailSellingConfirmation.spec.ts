@@ -6,7 +6,6 @@ import {
   bomLine,
   cockpitOf,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   route,
   sentPatchBodies,
@@ -48,13 +47,11 @@ function sellButtonOf(wrapper: VueWrapper, locale: TestLocale) {
   return wrapper.get(HEADER).findAll('button').find(button => button.text() === messageOf(locale, 'groupIndustry.detail.statusActions.selling'))
 }
 
-async function mountInProgress(lines = OPEN_LINES, locale: TestLocale = 'en', cardCode: 'source_material' | 'start_selling' = 'source_material') {
+async function mountInProgress(lines = OPEN_LINES, locale: TestLocale = 'en') {
   return mountCockpitDetail({
     project: nyxProject('in_progress'),
     bom: lines,
-    cockpit: cockpitOf('in_progress', cardCode === 'start_selling'
-      ? nextAction({ code: 'start_selling', targetStatus: 'selling' })
-      : nextAction({ code: 'source_material', tab: 'materials' })),
+    cockpit: cockpitOf('in_progress'),
   }, locale)
 }
 
@@ -105,7 +102,7 @@ describe('group project detail move to selling confirmation', () => {
   })
 
   it('asks the same confirmation from the header button when the cockpit points to the move to selling', async () => {
-    const wrapper = await mountInProgress(OPEN_LINES, 'en', 'start_selling')
+    const wrapper = await mountInProgress(OPEN_LINES)
 
     expect(sellButtonOf(wrapper, 'en')).toBeDefined()
     await sellButtonOf(wrapper, 'en')?.trigger('click')
@@ -163,7 +160,7 @@ describe('group project detail move to selling confirmation', () => {
     const wrapper = await mountCockpitDetail({
       project: nyxProject('published'),
       bom: OPEN_LINES,
-      cockpit: cockpitOf('published', nextAction({ code: 'start_project', targetStatus: 'in_progress' })),
+      cockpit: cockpitOf('published'),
     })
 
     const startButton = wrapper.get(HEADER).findAll('button').find(button => button.text() === messageOf('en', 'groupIndustry.detail.statusActions.in_progress'))

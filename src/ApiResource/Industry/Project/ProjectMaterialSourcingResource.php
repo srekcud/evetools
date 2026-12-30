@@ -66,6 +66,9 @@ class ProjectMaterialSourcingResource
     #[ApiProperty(required: true)]
     public bool $startedJobConsumptionUnknown = false;
 
+    #[ApiProperty(required: true)]
+    public bool $hasMinerals = false;
+
     /**
      * @var array{jitaWithImport: ?float, structure: ?float, structureDelivered: ?float, best: ?float, selected: ?float}
      */

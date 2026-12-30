@@ -18,6 +18,7 @@ import ProjectStartupChoices from '@/components/group-industry/ProjectStartupCho
 import ProjectSurplus from '@/components/group-industry/ProjectSurplus.vue'
 import T2BlueprintCopyProposal from '@/components/group-industry/T2BlueprintCopyProposal.vue'
 import { useGroupIndustryDetailSourcing } from '@/composables/useGroupIndustryDetailSourcing'
+import { useGroupMaterialSourcingStore } from '@/stores/group-industry/materialSourcing'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, GroupProject } from '@/stores/group-industry/types'
 
@@ -33,6 +34,7 @@ const props = defineProps<{
   showSettlementBlock: boolean
   purchasesToDeliverCount: number | null
   purchasesToDeliverUnknownCount: number | null
+  cockpitAnswered: boolean
   startupChoicesRevision: number
 }>()
 
@@ -48,12 +50,18 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const projectStore = useGroupProjectStore()
+const sourcingStore = useGroupMaterialSourcingStore()
 const { sourcingComplete, sourcingCollapsed, toggleSourcing } = useGroupIndustryDetailSourcing(
   toRef(props, 'projectId'),
   toRef(props, 'purchasesToDeliverCount'),
   toRef(props, 'purchasesToDeliverUnknownCount'),
 )
 
+const mineralPlanWanted = computed(() => {
+  const sourcing = sourcingStore.sourcing
+  if (sourcing === null || sourcing.id !== props.projectId) return sourcingStore.error !== null
+  return sourcing.hasMinerals
+})
 const materialsCount = computed(() => t('groupIndustry.detail.itemsCount', projectStore.materials.length))
 </script>
 
@@ -124,6 +132,7 @@ const materialsCount = computed(() => t('groupIndustry.detail.itemsCount', proje
       <BomTable @contribute="emit('contribute', $event)" />
 
       <CollapsibleSourcing
+        v-if="cockpitAnswered"
         :complete="sourcingComplete"
         :collapsed="sourcingCollapsed"
         :material-count="projectStore.materials.length"
@@ -132,7 +141,7 @@ const materialsCount = computed(() => t('groupIndustry.detail.itemsCount', proje
       >
         <MaterialSourcing :project-id="projectId" />
 
-        <MineralPlanPanel :project-id="projectId" :can-choose="isOwnerOrAdmin" />
+        <MineralPlanPanel v-if="mineralPlanWanted" :project-id="projectId" :can-choose="isOwnerOrAdmin" />
 
         <ProjectPurchasesToDeliver
           :project-id="projectId"

@@ -13,7 +13,7 @@ use App\State\Provider\Industry\Project\ProjectCockpitProvider;
 
 #[ApiResource(
     shortName: 'ProjectCockpit',
-    description: 'Phases and next action of an industry project',
+    description: 'Delivery counters, price alert and undercut sell orders of an industry project',
     operations: [
         new Get(
             uriTemplate: '/industry/projects/{projectId}/cockpit',
@@ -23,7 +23,7 @@ use App\State\Provider\Industry\Project\ProjectCockpitProvider;
             provider: ProjectCockpitProvider::class,
             openapi: new Model\Operation(
                 summary: 'Get project cockpit',
-                description: 'Returns the five phases of the project and the next action of the connected pilot',
+                description: 'Returns the purchases still to deliver, the price alert and the undercut sell orders of the connected pilot',
                 tags: ['Group Industry - Cockpit'],
             ),
         ),
@@ -38,34 +38,6 @@ class ProjectCockpitResource
 
     #[ApiProperty(required: true, schema: ['type' => 'string', 'enum' => ProjectSchema::STATUSES])]
     public string $status;
-
-    /**
-     * @var list<array{
-     *     key: string,
-     *     state: string,
-     *     counter: array{done: int, total: int},
-     *     blockedReason: array{code: string, count: int}|null,
-     * }>
-     */
-    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectSchema::PHASE])]
-    public array $phases;
-
-    /**
-     * @var array{
-     *     code: string,
-     *     blocked: bool,
-     *     tab: string|null,
-     *     targetStatus: string|null,
-     *     bomLineId: string|null,
-     *     typeId: int|null,
-     *     typeName: string|null,
-     *     quantity: int|null,
-     *     endsAt: string|null,
-     *     jobs: list<array{characterName: string|null, runs: int, count: int}>,
-     * }
-     */
-    #[ApiProperty(required: true, schema: ProjectViewSchema::NEXT_ACTION)]
-    public array $nextAction;
 
     #[ApiProperty(required: true)]
     public int $purchasesToDeliverCount;

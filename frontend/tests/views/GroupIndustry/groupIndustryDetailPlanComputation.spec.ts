@@ -10,7 +10,6 @@ import {
   cockpitOf,
   FLOW_PLAN_READS_PATH,
   mountCockpitDetail,
-  nextAction,
   nyxProject,
   PROJECT_ID,
   PROJECT_PATH,
@@ -33,7 +32,7 @@ const RELOADED_ENDPOINTS = [PROJECT_PATH, `${PROJECT_PATH}/bom`, COCKPIT_PATH, F
 
 function answersWith(planStatus: 'ready' | 'computing') {
   const project = { ...nyxProject('in_progress'), planStatus, planError: null }
-  return { project, cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials', quantity: 3 })) }
+  return { project, cockpit: cockpitOf('in_progress') }
 }
 
 function isContentInert(wrapper: VueWrapper): boolean {

@@ -331,6 +331,36 @@ final class ProjectMaterialSourcingApiTest extends WebTestCase
         self::assertSame([self::MORPHITE_REMAINING], array_column($this->responseJson()['rows'], 'quantity'));
     }
 
+    #[Group('issue-2066')]
+    public function testSourcingTellsThatTheProjectNeedsNoMineralWhenNoMaterialOfThePlanIsInTheMineralGroup(): void
+    {
+        $this->client->loginUser($this->member, 'api');
+        $this->request('GET', $this->sourcingUri($this->ishtarBatch->getId()->toRfc4122()));
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertFalse($this->responseJson()['hasMinerals']);
+    }
+
+    #[Group('issue-2066')]
+    public function testSourcingTellsThatTheProjectNeedsMineralsEvenWhenTheReaderReservedNone(): void
+    {
+        $mineralGroup = (new InvGroup())
+            ->setGroupId(EveConstants::MINERAL_GROUP_ID)
+            ->setGroupName('Mineral')
+            ->setCategory($this->em->find(InvGroup::class, self::SYNTHETIC_GROUP_ID)->getCategory());
+        $this->em->persist($mineralGroup);
+        $this->em->find(InvType::class, self::TRITANIUM_TYPE_ID)->setGroup($mineralGroup);
+        $this->clearReservations();
+        $this->em->flush();
+
+        $this->client->loginUser($this->member, 'api');
+        $this->request('GET', $this->sourcingUri($this->ishtarBatch->getId()->toRfc4122()));
+
+        self::assertResponseStatusCodeSame(200);
+        $body = $this->responseJson();
+        self::assertSame([[], true], [$body['rows'], $body['hasMinerals']]);
+    }
+
     #[Group('issue-1011')]
     public function testWithoutAnyReservationTheListIsEmptyAndTheReaderIsToldHeHasNone(): void
     {

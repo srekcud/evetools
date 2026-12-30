@@ -10,7 +10,7 @@ import ProjectPurchasesToDeliver from '@/components/group-industry/ProjectPurcha
 import { apiRequest } from '@/services/api'
 import type { GroupMemberRole } from '@/stores/group-industry/types'
 import { mineralPlanOf } from '../../mineralPlanFixtures'
-import { cockpitOf, mountCockpitDetail, nextAction, nyxProject, PROJECT_ID, route } from './projectCockpitFixtures'
+import { cockpitOf, mountCockpitDetail, nyxProject, PROJECT_ID, route } from './projectCockpitFixtures'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -27,7 +27,7 @@ async function mountSourcingWithContainers(myRole: GroupMemberRole = 'owner') {
   route.query = { tab: 'bom' }
   return mountCockpitDetail({
     project: nyxProject('in_progress', myRole, { containerNames: ['Nyx cans'] }),
-    cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials' })),
+    cockpit: cockpitOf('in_progress'),
     mineralPlan: mineralPlanOf(PROJECT_ID),
   })
 }

@@ -7,10 +7,8 @@ namespace App\State\Provider\Industry\Project;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\Project\ProjectMineralPlanResource;
-use App\Constant\EveConstants;
 use App\Entity\ReprocessingProfile;
 use App\Entity\Sde\InvType;
-use App\Industry\Application\MaterialToSource;
 use App\Industry\Application\OreMixPlan;
 use App\Industry\Application\OreMixPlanner;
 use App\Industry\Application\OreMixUnavailableReason;
@@ -22,6 +20,7 @@ use App\Repository\Sde\InvTypeRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\MaterialsToSourceFactory;
+use App\Service\Industry\Project\MineralMaterialsFilter;
 use App\Service\Industry\Project\MineralPlanPresenter;
 use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Industry\Project\ProjectContainerFulfillment;
@@ -58,6 +57,7 @@ final readonly class ProjectMineralPlanProvider implements ProviderInterface
         private OreFamilyYields $oreFamilyYields,
         private OreMixPlanner $planner,
         private InvTypeRepository $invTypeRepository,
+        private MineralMaterialsFilter $mineralMaterials,
     ) {
     }
 
@@ -87,7 +87,7 @@ final readonly class ProjectMineralPlanProvider implements ProviderInterface
 
         $bomLines = $this->bomLineRepository->findBy(['project' => $project]);
         $fulfillments = $this->containerFulfillment->ofWithJobMaterialNeeds($project, $bomLines, $this->needsLoader->ofPlan($project, $bomLines, $planned->plan));
-        $minerals = $this->mineralsOf(MaterialsToSourceFactory::of($bomLines, $planned->plan, $fulfillments));
+        $minerals = $this->mineralMaterials->of(MaterialsToSourceFactory::of($bomLines, $planned->plan, $fulfillments));
 
         $structureId = $user->getEffectiveMarketStructureId();
         $profile = $this->profileRepository->findOneBy(['user' => $user]);
@@ -140,25 +140,6 @@ final readonly class ProjectMineralPlanProvider implements ProviderInterface
             null !== $profile->getFailure() => self::PROFILE_FAILED,
             default => self::PROFILE_LEVELS_UNKNOWN,
         };
-    }
-
-    /**
-     * @param list<MaterialToSource> $materials
-     *
-     * @return list<MaterialToSource>
-     */
-    private function mineralsOf(array $materials): array
-    {
-        if ([] === $materials) {
-            return [];
-        }
-
-        $types = $this->invTypeRepository->findByTypeIds(array_map(static fn (MaterialToSource $material): int => $material->typeId, $materials));
-
-        return array_values(array_filter(
-            $materials,
-            static fn (MaterialToSource $material): bool => isset($types[$material->typeId]) && EveConstants::MINERAL_GROUP_ID === $types[$material->typeId]->getGroup()->getGroupId(),
-        ));
     }
 
     private function refineryTaxPercentOfRequest(): ?float

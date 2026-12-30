@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { apiRequest } from '@/services/api'
 import type { BomItem } from '@/stores/group-industry/types'
 import { writeSourcingOverride } from '@/views/GroupIndustry/sourcingCollapse'
-import { bomLine, cockpitOf, isSectionOpen, mountCockpitDetail, nextAction, nyxProject, route, sectionToggleSelector } from './projectCockpitFixtures'
+import { bomLine, cockpitOf, isSectionOpen, mountCockpitDetail, nyxProject, route, sectionToggleSelector } from './projectCockpitFixtures'
 
 vi.mock(import('vue-router'), async importOriginal => ({
   ...(await importOriginal()),
@@ -35,7 +35,7 @@ async function mountWith(bom: BomItem[], purchasesToDeliverCount = 0) {
   return mountCockpitDetail({
     project: nyxProject('in_progress'),
     bom,
-    cockpit: cockpitOf('in_progress', nextAction({ code: 'launch_job', tab: 'materials' }), undefined, null, [], purchasesToDeliverCount),
+    cockpit: cockpitOf('in_progress', null, [], purchasesToDeliverCount),
   })
 }
 
