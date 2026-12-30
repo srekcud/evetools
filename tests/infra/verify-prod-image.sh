@@ -61,6 +61,18 @@ status=0
 in_image 'test ! -s .env && test ! -e .env.local && ! ls config/jwt/*.pem > /dev/null 2>&1' || status=$?
 report "$status" "no .env value and no JWT key in the image"
 
+status=0
+in_image 'test "$DOCTRINE_DEPRECATIONS" = disabled' || status=$?
+report "$status" "Doctrine deprecations are disabled in the image environment"
+
+status=0
+in_image "php -r 'require \"vendor/autoload.php\"; \$_ENV[\"DOCTRINE_DEPRECATIONS\"] = \$_SERVER[\"DOCTRINE_DEPRECATIONS\"] ??= \"trigger\"; Doctrine\\Deprecations\\Deprecation::trigger(\"doctrine/orm\", \"https://example.invalid\", \"probe\"); exit([] === Doctrine\\Deprecations\\Deprecation::getTriggeredDeprecations() ? 0 : 1);'" || status=$?
+report "$status" "a Doctrine deprecation is neither tracked nor triggered after the framework boot"
+
+status=0
+in_image "php bin/console debug:container monolog.handler.deprecation --env=prod > /dev/null 2>&1" && status=1
+report "$status" "no production log handler is dedicated to the deprecation channel"
+
 git ls-files -z --cached --others --exclude-standard \
     | xargs -0 -I{} cp --parents --no-dereference {} "$broken_context"
 cat > "$broken_context/config/packages/zz_broken_warmup.yaml" <<'YAML'
