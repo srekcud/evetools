@@ -32,6 +32,7 @@ const HAIL_L_STRUCTURE: SellForecastMarket = {
   feeRate: 0.04755,
   netUnitPrice: 761_960,
   netRevenue: 4_571_760,
+  transportCost: 0,
   daysToSell: 62.5,
 }
 
@@ -42,6 +43,7 @@ const HAIL_L_JITA: SellForecastMarket = {
   feeRate: 0.04755,
   netUnitPrice: 723_862,
   netRevenue: 4_343_172,
+  transportCost: 0,
   daysToSell: 12.5,
 }
 
@@ -52,6 +54,7 @@ const BARRAGE_L_STRUCTURE: SellForecastMarket = {
   feeRate: 0.04755,
   netUnitPrice: 1_238_185,
   netRevenue: 30_954_625,
+  transportCost: 0,
   daysToSell: 9,
 }
 
@@ -62,6 +65,7 @@ const BARRAGE_L_JITA: SellForecastMarket = {
   feeRate: 0.04755,
   netUnitPrice: 1_190_562.5,
   netRevenue: 29_764_062.5,
+  transportCost: 0,
   daysToSell: 4,
 }
 
@@ -72,6 +76,7 @@ const UNKNOWN_MARKET: SellForecastMarket = {
   feeRate: 0.04755,
   netUnitPrice: null,
   netRevenue: null,
+  transportCost: 0,
   daysToSell: 40,
 }
 
@@ -82,21 +87,21 @@ const FULLY_PRICED_FORECAST: SellForecast = {
   projectId: NYX_PROJECT_ID,
   sellStructure: PERIMETER_STRUCTURE,
   products: [BARRAGE_L, HAIL_L],
-  totals: { structureNetRevenue: 35_526_385, jitaNetRevenue: 34_107_234.5, structureUnknownProductCount: 0, jitaUnknownProductCount: 0, remainingCost: 3_600_000, remainingCostUnknownLineCount: 0, structureProfit: 31_926_385, jitaProfit: 30_507_234.5 },
+  totals: { structureNetRevenue: 35_526_385, jitaNetRevenue: 34_107_234.5, structureUnknownProductCount: 0, jitaUnknownProductCount: 0, remainingCost: 3_600_000, remainingCostUnknownLineCount: 0, structureProfit: 31_926_385, jitaProfit: 30_507_234.5, structureTransportCost: 0, jitaTransportCost: 0, structureTransportUnknownProductCount: 0, jitaTransportUnknownProductCount: 0 },
 }
 
 const WITHOUT_STRUCTURE_FORECAST: SellForecast = {
   projectId: NYX_PROJECT_ID,
   sellStructure: null,
   products: [{ ...BARRAGE_L, structure: null }, { ...HAIL_L, structure: null }],
-  totals: { structureNetRevenue: null, jitaNetRevenue: 34_107_234.5, structureUnknownProductCount: 0, jitaUnknownProductCount: 0, remainingCost: 3_600_000, remainingCostUnknownLineCount: 0, structureProfit: null, jitaProfit: 30_507_234.5 },
+  totals: { structureNetRevenue: null, jitaNetRevenue: 34_107_234.5, structureUnknownProductCount: 0, jitaUnknownProductCount: 0, remainingCost: 3_600_000, remainingCostUnknownLineCount: 0, structureProfit: null, jitaProfit: 30_507_234.5, structureTransportCost: 0, jitaTransportCost: 0, structureTransportUnknownProductCount: 0, jitaTransportUnknownProductCount: 0 },
 }
 
 const NOTHING_TO_SELL_FORECAST: SellForecast = {
   projectId: NYX_PROJECT_ID,
   sellStructure: PERIMETER_STRUCTURE,
   products: [],
-  totals: { structureNetRevenue: null, jitaNetRevenue: null, structureUnknownProductCount: 0, jitaUnknownProductCount: 0, remainingCost: 3_600_000, remainingCostUnknownLineCount: 0, structureProfit: null, jitaProfit: null },
+  totals: { structureNetRevenue: null, jitaNetRevenue: null, structureUnknownProductCount: 0, jitaUnknownProductCount: 0, remainingCost: 3_600_000, remainingCostUnknownLineCount: 0, structureProfit: null, jitaProfit: null, structureTransportCost: 0, jitaTransportCost: 0, structureTransportUnknownProductCount: 0, jitaTransportUnknownProductCount: 0 },
 }
 
 function distributionOf(id: string, totalRevenue: number): Distribution {
@@ -273,7 +278,7 @@ describe('SellForecastCard', () => {
     const withUnknownStructurePrice: SellForecast = {
       ...FULLY_PRICED_FORECAST,
       products: [BARRAGE_L, { ...HAIL_L, structure: UNKNOWN_MARKET }],
-      totals: { structureNetRevenue: null, jitaNetRevenue: 34_107_234.5, structureUnknownProductCount: 1, jitaUnknownProductCount: 0, remainingCost: 3_600_000, remainingCostUnknownLineCount: 0, structureProfit: null, jitaProfit: 30_507_234.5 },
+      totals: { structureNetRevenue: null, jitaNetRevenue: 34_107_234.5, structureUnknownProductCount: 1, jitaUnknownProductCount: 0, remainingCost: 3_600_000, remainingCostUnknownLineCount: 0, structureProfit: null, jitaProfit: 30_507_234.5, structureTransportCost: 0, jitaTransportCost: 0, structureTransportUnknownProductCount: 0, jitaTransportUnknownProductCount: 0 },
     }
     const { wrapper, t } = await mountCardOf(withUnknownStructurePrice)
 
@@ -291,7 +296,7 @@ describe('SellForecastCard', () => {
         { ...BARRAGE_L, jita: { ...BARRAGE_L_JITA, feeRate: null, netUnitPrice: null, netRevenue: null } },
         { ...HAIL_L, jita: { ...HAIL_L_JITA, feeRate: null, netUnitPrice: null, netRevenue: null } },
       ],
-      totals: { structureNetRevenue: 35_526_385, jitaNetRevenue: null, structureUnknownProductCount: 0, jitaUnknownProductCount: 2, remainingCost: 3_600_000, remainingCostUnknownLineCount: 0, structureProfit: 31_926_385, jitaProfit: null },
+      totals: { structureNetRevenue: 35_526_385, jitaNetRevenue: null, structureUnknownProductCount: 0, jitaUnknownProductCount: 2, remainingCost: 3_600_000, remainingCostUnknownLineCount: 0, structureProfit: 31_926_385, jitaProfit: null, structureTransportCost: 0, jitaTransportCost: 0, structureTransportUnknownProductCount: 0, jitaTransportUnknownProductCount: 0 },
     }
     const { wrapper, t } = await mountCardOf(withUnknownFees)
 
@@ -320,7 +325,7 @@ describe('SellForecastCard', () => {
     const withOnlyUnknownRevenue: SellForecast = {
       ...FULLY_PRICED_FORECAST,
       products: [{ ...HAIL_L, jita: { ...HAIL_L_JITA, netRevenue: null } }],
-      totals: { structureNetRevenue: 4_571_760, jitaNetRevenue: null, structureUnknownProductCount: 0, jitaUnknownProductCount: 1, remainingCost: 3_600_000, remainingCostUnknownLineCount: 0, structureProfit: 4_568_160, jitaProfit: null },
+      totals: { structureNetRevenue: 4_571_760, jitaNetRevenue: null, structureUnknownProductCount: 0, jitaUnknownProductCount: 1, remainingCost: 3_600_000, remainingCostUnknownLineCount: 0, structureProfit: 4_568_160, jitaProfit: null, structureTransportCost: 0, jitaTransportCost: 0, structureTransportUnknownProductCount: 0, jitaTransportUnknownProductCount: 0 },
     }
     const { wrapper } = await mountCardOf(withOnlyUnknownRevenue)
 
@@ -344,17 +349,51 @@ describe('SellForecastCard', () => {
   it('shows a remaining cost of zero as a known value, not as unknown', async () => {
     const { wrapper } = await mountCardOf({
       ...FULLY_PRICED_FORECAST,
-      totals: { ...FULLY_PRICED_FORECAST.totals, remainingCost: 0, structureProfit: 35_526_385, jitaProfit: 34_107_234.5 },
+      totals: { ...FULLY_PRICED_FORECAST.totals, remainingCost: 0, structureProfit: 35_526_385, jitaProfit: 34_107_234.5, structureTransportCost: 0, jitaTransportCost: 0, structureTransportUnknownProductCount: 0, jitaTransportUnknownProductCount: 0 },
     })
 
     expect(cardOf(wrapper).get('[data-testid="sell-forecast-remaining-cost"]').findComponent(UnknownValue).exists()).toBe(false)
     expect(profitOf(wrapper, 'structure').text()).toContain('35.53 M')
   })
 
+  it('shows the transport of what is left to sell on its own line, one amount per market, between the revenue and the remaining cost', async () => {
+    const { wrapper, t } = await mountCardOf({
+      ...FULLY_PRICED_FORECAST,
+      totals: { ...FULLY_PRICED_FORECAST.totals, structureTransportCost: 0, jitaTransportCost: 168_000_000, jitaProfit: -137_492_765.5 },
+    })
+
+    const transport = cardOf(wrapper).get('[data-testid="sell-forecast-transport"]')
+    expect(transport.text()).toContain(t('groupIndustry.sellForecast.transport'))
+    expect(transport.get('[data-testid="sell-forecast-transport-structure"]').text()).toContain('0')
+    expect(transport.get('[data-testid="sell-forecast-transport-structure"]').findComponent(UnknownValue).exists()).toBe(false)
+    expect(transport.get('[data-testid="sell-forecast-transport-jita"]').text()).toContain('168.00 M')
+    expect(profitOf(wrapper, 'jita').text()).toContain('137.49 M')
+  })
+
+  it('shows an unknown transport with the count of products without packaged volume or location, never 0', async () => {
+    const { wrapper, t } = await mountCardOf({
+      ...FULLY_PRICED_FORECAST,
+      totals: { ...FULLY_PRICED_FORECAST.totals, jitaTransportCost: null, jitaTransportUnknownProductCount: 2, jitaProfit: null },
+    })
+
+    const jitaTransport = cardOf(wrapper).get('[data-testid="sell-forecast-transport-jita"]')
+    expect(jitaTransport.findComponent(UnknownValue).exists()).toBe(true)
+    expect(jitaTransport.text()).toContain(t('groupIndustry.sellForecast.transportUnknownProducts', { count: 2 }))
+    expect(cardOf(wrapper).get('[data-testid="sell-forecast-transport-structure"]').findComponent(UnknownValue).exists()).toBe(false)
+    expect(profitOf(wrapper, 'jita').findComponent(UnknownValue).exists()).toBe(true)
+  })
+
+  it('shows no structure transport cell when the project has no sell structure', async () => {
+    const { wrapper } = await mountCardOf(WITHOUT_STRUCTURE_FORECAST)
+
+    expect(cardOf(wrapper).find('[data-testid="sell-forecast-transport-structure"]').exists()).toBe(false)
+    expect(cardOf(wrapper).find('[data-testid="sell-forecast-transport-jita"]').exists()).toBe(true)
+  })
+
   it('shows an unknown remaining cost with the count of material lines without price, and an unknown profit in each column', async () => {
     const { wrapper, t } = await mountCardOf({
       ...FULLY_PRICED_FORECAST,
-      totals: { ...FULLY_PRICED_FORECAST.totals, remainingCost: null, remainingCostUnknownLineCount: 2, structureProfit: null, jitaProfit: null },
+      totals: { ...FULLY_PRICED_FORECAST.totals, remainingCost: null, remainingCostUnknownLineCount: 2, structureProfit: null, jitaProfit: null, structureTransportCost: 0, jitaTransportCost: 0, structureTransportUnknownProductCount: 0, jitaTransportUnknownProductCount: 0 },
     })
 
     const remainingCost = cardOf(wrapper).get('[data-testid="sell-forecast-remaining-cost"]')
@@ -380,7 +419,7 @@ describe('SellForecastCard', () => {
   it('colors a positive profit in green and a negative profit in red', async () => {
     const { wrapper } = await mountCardOf({
       ...FULLY_PRICED_FORECAST,
-      totals: { ...FULLY_PRICED_FORECAST.totals, remainingCost: 40_000_000, structureProfit: -4_473_615, jitaProfit: -5_892_765.5 },
+      totals: { ...FULLY_PRICED_FORECAST.totals, remainingCost: 40_000_000, structureProfit: -4_473_615, jitaProfit: -5_892_765.5, structureTransportCost: 0, jitaTransportCost: 0, structureTransportUnknownProductCount: 0, jitaTransportUnknownProductCount: 0 },
     })
     expect(profitOf(wrapper, 'structure').classes()).toContain('text-red-400')
     expect(profitOf(wrapper, 'jita').classes()).toContain('text-red-400')
@@ -474,7 +513,7 @@ describe('SellForecastCard', () => {
     const afterSale: SellForecast = {
       ...FULLY_PRICED_FORECAST,
       products: [{ ...HAIL_L, quantity: 4, structure: { ...HAIL_L_STRUCTURE, netRevenue: 3_047_840 }, jita: { ...HAIL_L_JITA, netRevenue: 2_895_448 } }],
-      totals: { structureNetRevenue: 3_047_840, jitaNetRevenue: 2_895_448, structureUnknownProductCount: 0, jitaUnknownProductCount: 0, remainingCost: 3_600_000, remainingCostUnknownLineCount: 0, structureProfit: 3_044_240, jitaProfit: 2_891_848 },
+      totals: { structureNetRevenue: 3_047_840, jitaNetRevenue: 2_895_448, structureUnknownProductCount: 0, jitaUnknownProductCount: 0, remainingCost: 3_600_000, remainingCostUnknownLineCount: 0, structureProfit: 3_044_240, jitaProfit: 2_891_848, structureTransportCost: 0, jitaTransportCost: 0, structureTransportUnknownProductCount: 0, jitaTransportUnknownProductCount: 0 },
     }
     vi.mocked(apiRequest)
       .mockResolvedValueOnce(FULLY_PRICED_FORECAST)

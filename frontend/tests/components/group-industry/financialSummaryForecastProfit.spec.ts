@@ -17,7 +17,7 @@ function forecastOf(overrides: Partial<SellForecast> = {}, totals: Partial<SellF
   return {
     projectId: PROJECT_ID,
     sellStructure: SELL_STRUCTURE,
-    products: [{ typeId: 1, typeName: 'Barrage L', quantity: 10, structure: null, jita: { name: 'Jita', unitPrice: 1, coveragePercent: null, feeRate: 0, netUnitPrice: 1, netRevenue: 1, daysToSell: 1 } }],
+    products: [{ typeId: 1, typeName: 'Barrage L', quantity: 10, structure: null, jita: { name: 'Jita', unitPrice: 1, coveragePercent: null, feeRate: 0, netUnitPrice: 1, netRevenue: 1, transportCost: 0, daysToSell: 1 } }],
     totals: {
       structureNetRevenue: 5_000_000,
       jitaNetRevenue: 4_000_000,
@@ -27,6 +27,10 @@ function forecastOf(overrides: Partial<SellForecast> = {}, totals: Partial<SellF
       remainingCostUnknownLineCount: 0,
       structureProfit: null,
       jitaProfit: null,
+      structureTransportCost: 0,
+      jitaTransportCost: 0,
+      structureTransportUnknownProductCount: 0,
+      jitaTransportUnknownProductCount: 0,
       ...totals,
     },
     ...overrides,
@@ -61,6 +65,23 @@ describe('FinancialSummary forecast profit', () => {
     expect(cell(wrapper, 'jita', 'left')).toContain('4.00 M')
     expect(cell(wrapper, 'jita', 'profit')).toContain('3.66 M')
     expect(cell(wrapper, 'jita', 'margin')).toContain('+166.4%')
+  })
+
+  it('shows the transport of what is left to sell on its own row and subtracts it from the profit of its market only', () => {
+    const wrapper = mountWith(profitableDistribution(), forecastOf({}, { structureTransportCost: 0, jitaTransportCost: 1_500_000 }))
+
+    expect(cell(wrapper, 'structure', 'transport')).toContain('0')
+    expect(cell(wrapper, 'jita', 'transport')).toContain('1.50 M')
+    expect(cell(wrapper, 'structure', 'profit')).toContain('4.66 M')
+    expect(cell(wrapper, 'jita', 'profit')).toContain('2.16 M')
+  })
+
+  it('shows an unknown transport and an unknown profit for the market whose transport is unknown', () => {
+    const wrapper = mountWith(profitableDistribution(), forecastOf({}, { jitaTransportCost: null }))
+
+    expect(wrapper.get('[data-testid="forecast-jita-transport"]').text()).toBe('?Unknown value')
+    expect(wrapper.get('[data-testid="forecast-jita-profit"]').text()).toBe('?Unknown value')
+    expect(cell(wrapper, 'structure', 'profit')).toContain('4.66 M')
   })
 
   it('shows only the Jita column without a sell structure', () => {

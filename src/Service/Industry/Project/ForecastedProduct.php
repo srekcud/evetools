@@ -14,6 +14,8 @@ final readonly class ForecastedProduct
         public int $quantity,
         public ?SellMarketRow $structure,
         public SellMarketRow $jita,
+        public ?float $structureTransportCost,
+        public ?float $jitaTransportCost,
     ) {
     }
 

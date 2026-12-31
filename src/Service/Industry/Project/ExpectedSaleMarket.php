@@ -31,7 +31,11 @@ final class ExpectedSaleMarket
 
     public static function netRevenueOf(SellForecast $forecast): ?float
     {
-        return self::sellsOnJita($forecast) ? $forecast->jitaNetRevenue : $forecast->structureNetRevenue;
+        $sellsOnJita = self::sellsOnJita($forecast);
+        $netRevenue = $sellsOnJita ? $forecast->jitaNetRevenue : $forecast->structureNetRevenue;
+        $transportCost = $sellsOnJita ? $forecast->jitaTransportCost : $forecast->structureTransportCost;
+
+        return null === $netRevenue || null === $transportCost ? null : $netRevenue - $transportCost;
     }
 
     /**

@@ -2400,7 +2400,7 @@ export type paths = {
         };
         /**
          * Get project sell forecast
-         * @description Values the remaining quantity of each product at the lowest sell order of the project sell structure, with Jita beside it
+         * @description Values the remaining quantity of each product at the lowest sell order of the project sell structure, with Jita beside it, transport of the products to each market included
          */
         get: operations["api_industryprojects_projectIdsell-forecast_get"];
         put?: never;
@@ -19191,6 +19191,7 @@ export type components = {
                     name: string;
                     netRevenue: number | null;
                     netUnitPrice: number | null;
+                    transportCost: number | null;
                     unitPrice: number | null;
                 };
                 quantity: number;
@@ -19201,6 +19202,7 @@ export type components = {
                     name: string;
                     netRevenue: number | null;
                     netUnitPrice: number | null;
+                    transportCost: number | null;
                     unitPrice: number | null;
                 } | null;
                 typeId: number;
@@ -19214,11 +19216,15 @@ export type components = {
             totals: {
                 jitaNetRevenue: number | null;
                 jitaProfit: number | null;
+                jitaTransportCost: number | null;
+                jitaTransportUnknownProductCount: number;
                 jitaUnknownProductCount: number;
                 remainingCost: number | null;
                 remainingCostUnknownLineCount: number;
                 structureNetRevenue: number | null;
                 structureProfit: number | null;
+                structureTransportCost: number | null;
+                structureTransportUnknownProductCount: number;
                 structureUnknownProductCount: number;
             };
         };
@@ -19232,6 +19238,7 @@ export type components = {
                     name: string;
                     netRevenue: number | null;
                     netUnitPrice: number | null;
+                    transportCost: number | null;
                     unitPrice: number | null;
                 };
                 quantity: number;
@@ -19242,6 +19249,7 @@ export type components = {
                     name: string;
                     netRevenue: number | null;
                     netUnitPrice: number | null;
+                    transportCost: number | null;
                     unitPrice: number | null;
                 } | null;
                 typeId: number;
@@ -19255,11 +19263,15 @@ export type components = {
             totals: {
                 jitaNetRevenue: number | null;
                 jitaProfit: number | null;
+                jitaTransportCost: number | null;
+                jitaTransportUnknownProductCount: number;
                 jitaUnknownProductCount: number;
                 remainingCost: number | null;
                 remainingCostUnknownLineCount: number;
                 structureNetRevenue: number | null;
                 structureProfit: number | null;
+                structureTransportCost: number | null;
+                structureTransportUnknownProductCount: number;
                 structureUnknownProductCount: number;
             };
         };

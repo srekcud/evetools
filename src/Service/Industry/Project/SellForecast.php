@@ -20,6 +20,10 @@ final readonly class SellForecast
         public int $remainingCostUnknownLineCount = 0,
         public ?float $structureProfit = null,
         public ?float $jitaProfit = null,
+        public ?float $structureTransportCost = null,
+        public ?float $jitaTransportCost = null,
+        public int $structureTransportUnknownProductCount = 0,
+        public int $jitaTransportUnknownProductCount = 0,
     ) {
     }
 }

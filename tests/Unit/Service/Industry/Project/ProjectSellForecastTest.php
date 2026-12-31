@@ -9,7 +9,12 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectSale;
 use App\Entity\ProjectSaleSettings;
 use App\Entity\User;
+use App\Industry\Application\CourierHub;
+use App\Industry\Application\JitaPurchase;
+use App\Industry\Application\SellTransportRoute;
 use App\Service\Industry\Project\ForecastedProduct;
+use App\Service\Industry\Project\ProductPackagedVolumes;
+use App\Service\Industry\Project\ProjectSellTransport;
 use App\Service\Industry\Project\ProjectSellForecast;
 use App\Service\Industry\Project\RemainingBomCost;
 use App\Service\Industry\Project\SellForecast;
@@ -22,6 +27,7 @@ use App\Service\Industry\SellMarkets\SellMarketRow;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ProjectSellForecast::class)]
@@ -39,13 +45,25 @@ final class ProjectSellForecastTest extends TestCase
     private const string SELL_STRUCTURE_NAME = 'Perimeter - Tranquility Trade Hub';
     private const string JITA_NAME = 'Jita IV - Moon 4';
 
+    private const int HUB_SOLAR_SYSTEM_ID = 30000772;
+    private const int WORKSHOP_SOLAR_SYSTEM_ID = 30002187;
+    private const float EXPORT_RATE = 600.0;
+    private const float BRIDGE_RATE = 50.0;
+    private const float PACKAGED_VOLUME = 10_000.0;
+
     private SellMarketComparison&MockObject $comparison;
+    private ProjectSellTransport $sellTransport;
+    private ProductPackagedVolumes&Stub $packagedVolumes;
     private User $owner;
     private \DateTimeImmutable $today;
 
     protected function setUp(): void
     {
         $this->comparison = $this->createMock(SellMarketComparison::class);
+        $this->sellTransport = $this->createStub(ProjectSellTransport::class);
+        $this->sellTransport->method('routeOf')->willReturn(new SellTransportRoute(new CourierHub(self::HUB_SOLAR_SYSTEM_ID, 0.0, 0.0), JitaPurchase::JITA_SOLAR_SYSTEM_ID, JitaPurchase::JITA_SOLAR_SYSTEM_ID));
+        $this->packagedVolumes = $this->createStub(ProductPackagedVolumes::class);
+        $this->packagedVolumes->method('volumeOf')->willReturn(self::PACKAGED_VOLUME);
         $this->owner = new User();
         $this->today = new \DateTimeImmutable('2026-11-09');
     }
@@ -496,7 +514,7 @@ final class ProjectSellForecastTest extends TestCase
             ->with(self::identicalTo($this->owner), self::isNull(), self::SABRE_TYPE_ID, 3, self::anything())
             ->willReturn($this->comparisonResultOf(self::SABRE_TYPE_ID, 3, [$this->row('jita', self::JITA_NAME, 1_250_000.0, 1_190_550.0)]));
 
-        $forecast = (new ProjectSellForecast($this->comparison, new UnsoldProductsOfProject(), new RemainingBomCost()))->forecast($project, $this->today, true);
+        $forecast = $this->newForecast()->forecast($project, $this->today, true);
 
         self::assertNull($forecast->sellStructure);
         self::assertNull($forecast->structureProfit);
@@ -525,9 +543,157 @@ final class ProjectSellForecastTest extends TestCase
         self::assertNull($forecast->jitaProfit);
     }
 
+    #[Group('issue-2159')]
+    public function testTheJitaColumnPaysTheTransportOfWhatIsLeftToSellWhileTheHubColumnPaysNothing(): void
+    {
+        $project = $this->projectSellingAt([$this->finalJobLine(self::HAMMERHEAD_TYPE_ID, 'Hammerhead II', 10, 10)], [$this->sale(self::HAMMERHEAD_TYPE_ID, 4)]);
+        $this->comparisonReturns([self::HAMMERHEAD_TYPE_ID => [
+            'structure' => $this->row('capital', self::SELL_STRUCTURE_NAME, 800_000.0, 760_000.0),
+            'jita' => $this->row('jita', self::JITA_NAME, 900_000.0, 850_000.0),
+        ]]);
+        $this->productsAreAtTheHubAndSoldThere();
+
+        $forecast = $this->forecastOf($project);
+
+        $product = $forecast->products[0];
+        self::assertSame(0.0, $product->structureTransportCost);
+        self::assertSame(6 * self::PACKAGED_VOLUME * self::EXPORT_RATE, $product->jitaTransportCost);
+        self::assertSame(36_000_000.0, $forecast->jitaTransportCost);
+        self::assertSame(0.0, $forecast->structureTransportCost);
+        self::assertSame(0, $forecast->jitaTransportUnknownProductCount);
+        self::assertSame(5_100_000.0, $forecast->jitaNetRevenue);
+        self::assertSame(4_560_000.0, $forecast->structureNetRevenue);
+    }
+
+    #[Group('issue-2159')]
+    public function testProfitOfEachColumnSubtractsItsTransportAndTheRemainingCost(): void
+    {
+        $project = $this->projectSellingAt(
+            [$this->finalJobLine(self::HAMMERHEAD_TYPE_ID, 'Hammerhead II', 10, 10), $this->materialLine(self::TRITANIUM_TYPE_ID, 10, 4, 100.0)],
+            [$this->sale(self::HAMMERHEAD_TYPE_ID, 4)],
+        );
+        $this->comparisonReturns([self::HAMMERHEAD_TYPE_ID => [
+            'structure' => $this->row('capital', self::SELL_STRUCTURE_NAME, 800_000.0, 760_000.0),
+            'jita' => $this->row('jita', self::JITA_NAME, 900_000.0, 850_000.0),
+        ]]);
+        $this->productsAreAtTheHubAndSoldThere();
+
+        $forecast = $this->forecastOf($project);
+
+        self::assertSame(600.0, $forecast->remainingCost);
+        self::assertSame(4_560_000.0 - 600.0, $forecast->structureProfit);
+        self::assertSame(5_100_000.0 - 36_000_000.0 - 600.0, $forecast->jitaProfit);
+    }
+
+    #[Group('issue-2159')]
+    public function testProductsBuiltAwayFromTheHubPayTheBridgeToEachMarket(): void
+    {
+        $project = $this->projectSellingAt([$this->finalJobLine(self::HAMMERHEAD_TYPE_ID, 'Hammerhead II', 3, 3)], []);
+        $this->comparisonReturns([self::HAMMERHEAD_TYPE_ID => [
+            'structure' => $this->row('capital', self::SELL_STRUCTURE_NAME, 800_000.0, 760_000.0),
+            'jita' => $this->row('jita', self::JITA_NAME, 900_000.0, 850_000.0),
+        ]]);
+        $this->sellTransport = $this->createStub(ProjectSellTransport::class);
+        $this->sellTransport->method('routeOf')->willReturn(new SellTransportRoute(new CourierHub(self::HUB_SOLAR_SYSTEM_ID, self::EXPORT_RATE, self::BRIDGE_RATE), self::WORKSHOP_SOLAR_SYSTEM_ID, self::HUB_SOLAR_SYSTEM_ID));
+
+        $forecast = $this->forecastOf($project);
+
+        self::assertSame(3 * self::PACKAGED_VOLUME * self::BRIDGE_RATE, $forecast->structureTransportCost);
+        self::assertSame(3 * self::PACKAGED_VOLUME * (self::EXPORT_RATE + self::BRIDGE_RATE), $forecast->jitaTransportCost);
+    }
+
+    #[Group('issue-2159')]
+    public function testProductWithoutPackagedVolumeHasAnUnknownTransportThatMakesTheTotalsAndProfitsUnknownWhileTheRevenueStaysKnown(): void
+    {
+        $project = $this->projectSellingAt(
+            [$this->finalJobLine(self::HAMMERHEAD_TYPE_ID, 'Hammerhead II', 2, 2), $this->finalJobLine(self::SABRE_TYPE_ID, 'Sabre', 3, 3)],
+            [],
+        );
+        $this->comparisonReturns([
+            self::HAMMERHEAD_TYPE_ID => ['structure' => $this->row('capital', self::SELL_STRUCTURE_NAME, 800_000.0, 760_000.0), 'jita' => $this->row('jita', self::JITA_NAME, 900_000.0, 850_000.0)],
+            self::SABRE_TYPE_ID => ['structure' => $this->row('capital', self::SELL_STRUCTURE_NAME, 1_000_000.0, 950_000.0), 'jita' => $this->row('jita', self::JITA_NAME, 1_100_000.0, 1_050_000.0)],
+        ]);
+        $this->productsAreAtTheHubAndSoldThere();
+        $this->packagedVolumes = $this->createStub(ProductPackagedVolumes::class);
+        $this->packagedVolumes->method('volumeOf')->willReturnCallback(static fn (int $typeId): ?float => self::SABRE_TYPE_ID === $typeId ? null : self::PACKAGED_VOLUME);
+
+        $forecast = $this->forecastOf($project);
+
+        $sabre = $forecast->products[1];
+        self::assertSame('Sabre', $sabre->typeName);
+        self::assertNull($sabre->jitaTransportCost);
+        self::assertNull($sabre->structureTransportCost);
+        self::assertSame(950_000.0 * 3, $sabre->structureNetRevenue());
+        self::assertNull($forecast->jitaTransportCost);
+        self::assertNull($forecast->structureTransportCost);
+        self::assertSame(1, $forecast->jitaTransportUnknownProductCount);
+        self::assertSame(1, $forecast->structureTransportUnknownProductCount);
+        self::assertNull($forecast->jitaProfit);
+        self::assertNull($forecast->structureProfit);
+        self::assertSame(760_000.0 * 2 + 950_000.0 * 3, $forecast->structureNetRevenue);
+    }
+
+    #[Group('issue-2159')]
+    public function testUnknownLocationOfTheProductsLeavesTheTransportUnknown(): void
+    {
+        $project = $this->projectSellingAt([$this->finalJobLine(self::HAMMERHEAD_TYPE_ID, 'Hammerhead II', 2, 2)], []);
+        $this->comparisonReturns([self::HAMMERHEAD_TYPE_ID => [
+            'structure' => $this->row('capital', self::SELL_STRUCTURE_NAME, 800_000.0, 760_000.0),
+            'jita' => $this->row('jita', self::JITA_NAME, 900_000.0, 850_000.0),
+        ]]);
+        $this->sellTransport = $this->createStub(ProjectSellTransport::class);
+        $this->sellTransport->method('routeOf')->willReturn(new SellTransportRoute(new CourierHub(self::HUB_SOLAR_SYSTEM_ID, self::EXPORT_RATE, self::BRIDGE_RATE), null, self::HUB_SOLAR_SYSTEM_ID));
+
+        $forecast = $this->forecastOf($project);
+
+        self::assertNull($forecast->jitaTransportCost);
+        self::assertNull($forecast->structureTransportCost);
+        self::assertSame(1, $forecast->jitaTransportUnknownProductCount);
+        self::assertNull($forecast->jitaProfit);
+    }
+
+    #[Group('issue-2159')]
+    public function testProjectWithoutSellStructureHasNoStructureTransport(): void
+    {
+        $project = $this->projectWithoutSellStructure([$this->finalJobLine(self::HAMMERHEAD_TYPE_ID, 'Hammerhead II', 2, 2)]);
+        $this->comparisonReturns([self::HAMMERHEAD_TYPE_ID => ['jita' => $this->row('jita', self::JITA_NAME, 900_000.0, 850_000.0)]]);
+        $this->productsAreAtTheHubAndSoldThere();
+
+        $forecast = $this->forecastOf($project);
+
+        self::assertNull($forecast->products[0]->structureTransportCost);
+        self::assertNull($forecast->structureTransportCost);
+        self::assertSame(0, $forecast->structureTransportUnknownProductCount);
+        self::assertSame(2 * self::PACKAGED_VOLUME * self::EXPORT_RATE, $forecast->jitaTransportCost);
+    }
+
+    #[Group('issue-2159')]
+    public function testNothingLeftToSellReadsNoTransportRoute(): void
+    {
+        $project = $this->projectSellingAt([$this->finalJobLine(self::HAMMERHEAD_TYPE_ID, 'Hammerhead II', 2, 2)], [$this->sale(self::HAMMERHEAD_TYPE_ID, 2)]);
+        $this->sellTransport = $this->createMock(ProjectSellTransport::class);
+        $this->sellTransport->expects(self::never())->method('routeOf');
+
+        $forecast = $this->forecastOf($project);
+
+        self::assertSame([], $forecast->products);
+        self::assertNull($forecast->jitaTransportCost);
+    }
+
+    private function productsAreAtTheHubAndSoldThere(): void
+    {
+        $this->sellTransport = $this->createStub(ProjectSellTransport::class);
+        $this->sellTransport->method('routeOf')->willReturn(new SellTransportRoute(new CourierHub(self::HUB_SOLAR_SYSTEM_ID, self::EXPORT_RATE, self::BRIDGE_RATE), self::HUB_SOLAR_SYSTEM_ID, self::HUB_SOLAR_SYSTEM_ID));
+    }
+
     private function forecastOf(IndustryProject $project): SellForecast
     {
-        return (new ProjectSellForecast($this->comparison, new UnsoldProductsOfProject(), new RemainingBomCost()))->forecast($project, $this->today);
+        return $this->newForecast()->forecast($project, $this->today);
+    }
+
+    private function newForecast(): ProjectSellForecast
+    {
+        return new ProjectSellForecast($this->comparison, new UnsoldProductsOfProject(), new RemainingBomCost(), $this->sellTransport, $this->packagedVolumes);
     }
 
     /**

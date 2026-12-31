@@ -51,13 +51,17 @@ function forecastOf(fields: Partial<SellForecast['totals']> = {}, structure: boo
       remainingCostUnknownLineCount: 0,
       structureProfit: 4_500,
       jitaProfit: 3_500,
+      structureTransportCost: 0,
+      jitaTransportCost: 0,
+      structureTransportUnknownProductCount: 0,
+      jitaTransportUnknownProductCount: 0,
       ...fields,
     },
   }
 }
 
 function marketOf(daysToSell: number | null): SellForecastMarket {
-  return { name: 'market', unitPrice: 100, coveragePercent: 100, feeRate: 0.02, netUnitPrice: 98, netRevenue: 980, daysToSell }
+  return { name: 'market', unitPrice: 100, coveragePercent: 100, feeRate: 0.02, netUnitPrice: 98, netRevenue: 980, transportCost: 0, daysToSell }
 }
 
 function productOf(typeId: number, structureDays: number | null | 'none', jitaDays: number | null): SellForecastProduct {
@@ -327,7 +331,7 @@ describe('project ISK band', () => {
     })
 
     it('is unknown when the forecast profit is unknown', () => {
-      const input = inputOf({ forecast: forecastOf({ jitaProfit: null }) })
+      const input = inputOf({ forecast: forecastOf({ jitaProfit: null, structureTransportCost: 0, jitaTransportCost: 0, structureTransportUnknownProductCount: 0, jitaTransportUnknownProductCount: 0 }) })
 
       expect(cellOf(input, 'profit').amount).toBeNull()
     })

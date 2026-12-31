@@ -121,6 +121,17 @@ watch(
               <p v-if="forecast.totals.jitaUnknownProductCount > 0" class="font-sans text-xs font-normal text-amber-400">{{ t('groupIndustry.sellForecast.unknownProducts', { count: forecast.totals.jitaUnknownProductCount }) }}</p>
             </td>
           </tr>
+          <tr class="border-t border-slate-800" data-testid="sell-forecast-transport">
+            <td colspan="2" class="px-4 py-2 text-xs uppercase tracking-wider text-slate-400">{{ t('groupIndustry.sellForecast.transport') }}</td>
+            <td v-if="hasStructure" colspan="2" class="px-4 py-2 text-right font-mono text-slate-100" data-testid="sell-forecast-transport-structure">
+              <UnknownValue v-if="forecast.totals.structureTransportCost === null" /><template v-else>{{ formatIsk(forecast.totals.structureTransportCost) }}</template>
+              <p v-if="forecast.totals.structureTransportUnknownProductCount > 0" class="font-sans text-xs font-normal text-amber-400">{{ t('groupIndustry.sellForecast.transportUnknownProducts', { count: forecast.totals.structureTransportUnknownProductCount }) }}</p>
+            </td>
+            <td colspan="2" class="px-4 py-2 text-right font-mono text-slate-100" data-testid="sell-forecast-transport-jita">
+              <UnknownValue v-if="forecast.totals.jitaTransportCost === null" /><template v-else>{{ formatIsk(forecast.totals.jitaTransportCost) }}</template>
+              <p v-if="forecast.totals.jitaTransportUnknownProductCount > 0" class="font-sans text-xs font-normal text-amber-400">{{ t('groupIndustry.sellForecast.transportUnknownProducts', { count: forecast.totals.jitaTransportUnknownProductCount }) }}</p>
+            </td>
+          </tr>
           <tr class="border-t border-slate-800" data-testid="sell-forecast-remaining-cost">
             <td colspan="2" class="px-4 py-2 text-xs uppercase tracking-wider text-slate-400">{{ t('groupIndustry.sellForecast.remainingCost') }}</td>
             <td :colspan="hasStructure ? 4 : 2" class="px-4 py-2 text-right font-mono text-slate-100">

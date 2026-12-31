@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
+use App\Industry\Domain\Cost;
+use App\Industry\Domain\MissingData;
 use App\Service\Industry\SellMarkets\SellMarketComparison;
 use App\Service\Industry\SellMarkets\SellMarketComparisonResult;
 use App\Service\Industry\SellMarkets\SellMarketRow;
@@ -15,6 +17,8 @@ final readonly class ProjectSellForecast
         private SellMarketComparison $comparison,
         private UnsoldProductsOfProject $unsoldProducts,
         private RemainingBomCost $remainingBomCost,
+        private ProjectSellTransport $sellTransport,
+        private ProductPackagedVolumes $packagedVolumes,
     ) {
     }
 
@@ -22,7 +26,9 @@ final readonly class ProjectSellForecast
     {
         $sellStructure = $onJitaOnly ? null : $this->sellStructureOf($project);
         $products = [];
-        foreach ($this->unsoldProducts->of($project, $project->getSales()) as $unsold) {
+        $unsoldProducts = $this->unsoldProducts->of($project, $project->getSales());
+        $route = [] === $unsoldProducts ? null : $this->sellTransport->routeOf($project, $sellStructure);
+        foreach ($unsoldProducts as $unsold) {
             $comparison = $this->comparison->compareAt($project->getOwner(), $sellStructure, $unsold->typeId, $unsold->unsoldQuantity, $today);
             $products[] = new ForecastedProduct(
                 $unsold->typeId,
@@ -30,6 +36,8 @@ final readonly class ProjectSellForecast
                 $unsold->unsoldQuantity,
                 null === $sellStructure ? null : $this->rowOf($comparison, SellMarketComparison::CAPITAL_KEY),
                 $this->rowOf($comparison, SellMarketComparison::JITA_KEY),
+                null === $sellStructure || null === $route ? null : $this->transportCostOf($unsold, static fn (float $cubicMeters): Cost => $route->toSellStructure($cubicMeters)),
+                null === $route ? null : $this->transportCostOf($unsold, static fn (float $cubicMeters): Cost => $route->toJita($cubicMeters)),
             );
         }
         usort($products, static fn (ForecastedProduct $first, ForecastedProduct $second): int => $first->typeName <=> $second->typeName);
@@ -39,6 +47,10 @@ final readonly class ProjectSellForecast
 
         $structureNetRevenue = $this->totalOf($structureRevenues);
         $jitaNetRevenue = $this->totalOf($jitaRevenues);
+        $structureTransports = null === $sellStructure ? [] : array_map(static fn (ForecastedProduct $product): ?float => $product->structureTransportCost, $products);
+        $jitaTransports = array_map(static fn (ForecastedProduct $product): ?float => $product->jitaTransportCost, $products);
+        $structureTransportCost = $this->totalOf($structureTransports);
+        $jitaTransportCost = $this->totalOf($jitaTransports);
         $remainingCost = $this->remainingBomCost->of($project);
 
         return new SellForecast(
@@ -50,14 +62,29 @@ final readonly class ProjectSellForecast
             $this->unknownCountOf($jitaRevenues),
             $remainingCost->total,
             $remainingCost->unknownLineCount,
-            $this->profitOf($structureNetRevenue, $remainingCost->total),
-            $this->profitOf($jitaNetRevenue, $remainingCost->total),
+            $this->profitOf($structureNetRevenue, $structureTransportCost, $remainingCost->total),
+            $this->profitOf($jitaNetRevenue, $jitaTransportCost, $remainingCost->total),
+            $structureTransportCost,
+            $jitaTransportCost,
+            $this->unknownCountOf($structureTransports),
+            $this->unknownCountOf($jitaTransports),
         );
     }
 
-    private function profitOf(?float $netRevenue, ?float $remainingCost): ?float
+    private function profitOf(?float $netRevenue, ?float $transportCost, ?float $remainingCost): ?float
     {
-        return null === $netRevenue || null === $remainingCost ? null : $netRevenue - $remainingCost;
+        return null === $netRevenue || null === $transportCost || null === $remainingCost ? null : $netRevenue - $transportCost - $remainingCost;
+    }
+
+    /**
+     * @param \Closure(float): Cost $costOf
+     */
+    private function transportCostOf(UnsoldProduct $product, \Closure $costOf): ?float
+    {
+        $packagedVolume = $this->packagedVolumes->volumeOf($product->typeId);
+        $cost = null === $packagedVolume ? Cost::unknown(MissingData::itemVolume($product->typeId)) : $costOf($packagedVolume * $product->unsoldQuantity);
+
+        return $cost->isKnown() ? $cost->amount()->amount : null;
     }
 
     private function sellStructureOf(IndustryProject $project): ?SellStructure

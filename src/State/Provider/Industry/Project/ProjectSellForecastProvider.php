@@ -63,13 +63,17 @@ class ProjectSellForecastProvider implements ProviderInterface
             'remainingCostUnknownLineCount' => $forecast->remainingCostUnknownLineCount,
             'structureProfit' => $forecast->structureProfit,
             'jitaProfit' => $forecast->jitaProfit,
+            'structureTransportCost' => $forecast->structureTransportCost,
+            'jitaTransportCost' => $forecast->jitaTransportCost,
+            'structureTransportUnknownProductCount' => $forecast->structureTransportUnknownProductCount,
+            'jitaTransportUnknownProductCount' => $forecast->jitaTransportUnknownProductCount,
         ];
 
         return $resource;
     }
 
     /**
-     * @return array{typeId: int, typeName: string, quantity: int, structure: array{name: string, unitPrice: float|null, coveragePercent: float|null, feeRate: float|null, netUnitPrice: float|null, netRevenue: float|null, daysToSell: float|null}|null, jita: array{name: string, unitPrice: float|null, coveragePercent: float|null, feeRate: float|null, netUnitPrice: float|null, netRevenue: float|null, daysToSell: float|null}}
+     * @return array{typeId: int, typeName: string, quantity: int, structure: array{name: string, unitPrice: float|null, coveragePercent: float|null, feeRate: float|null, netUnitPrice: float|null, netRevenue: float|null, transportCost: float|null, daysToSell: float|null}|null, jita: array{name: string, unitPrice: float|null, coveragePercent: float|null, feeRate: float|null, netUnitPrice: float|null, netRevenue: float|null, transportCost: float|null, daysToSell: float|null}}
      */
     private function productLine(ForecastedProduct $product): array
     {
@@ -77,15 +81,15 @@ class ProjectSellForecastProvider implements ProviderInterface
             'typeId' => $product->typeId,
             'typeName' => $product->typeName,
             'quantity' => $product->quantity,
-            'structure' => null === $product->structure ? null : $this->marketLine($product->structure, $product->structureNetRevenue()),
-            'jita' => $this->marketLine($product->jita, $product->jitaNetRevenue()),
+            'structure' => null === $product->structure ? null : $this->marketLine($product->structure, $product->structureNetRevenue(), $product->structureTransportCost),
+            'jita' => $this->marketLine($product->jita, $product->jitaNetRevenue(), $product->jitaTransportCost),
         ];
     }
 
     /**
-     * @return array{name: string, unitPrice: float|null, coveragePercent: float|null, feeRate: float|null, netUnitPrice: float|null, netRevenue: float|null, daysToSell: float|null}
+     * @return array{name: string, unitPrice: float|null, coveragePercent: float|null, feeRate: float|null, netUnitPrice: float|null, netRevenue: float|null, transportCost: float|null, daysToSell: float|null}
      */
-    private function marketLine(SellMarketRow $row, ?float $netRevenue): array
+    private function marketLine(SellMarketRow $row, ?float $netRevenue, ?float $transportCost): array
     {
         return [
             'name' => $row->name,
@@ -94,6 +98,7 @@ class ProjectSellForecastProvider implements ProviderInterface
             'feeRate' => $row->feeRate,
             'netUnitPrice' => $row->netUnitPrice,
             'netRevenue' => $netRevenue,
+            'transportCost' => $transportCost,
             'daysToSell' => $row->daysToSell,
         ];
     }

@@ -92,7 +92,7 @@ function answerApi({ decisions = decisionsOf([armorPlatesRow()]), patch = () => 
     if (resource === 'planning') return { id: PROJECT_ID, anchor: '2026-11-20T08:00:00+00:00', structureTimeBonusIncluded: false, plannedEnd: null, expectedEnd: null, delaySeconds: null, delayCause: null, lanesShown: true, characters: [], unscheduled: [] }
     if (resource === 'structure-health') return { id: PROJECT_ID, rows: [] }
     if (resource === 'sell-orders') return { projectId: PROJECT_ID, orders: [], charactersToReconnect: [], syncedAt: null }
-    if (resource === 'sell-forecast') return { projectId: PROJECT_ID, sellStructure: null, products: [], totals: { structureNetRevenue: null, jitaNetRevenue: null, structureUnknownProductCount: 0, jitaUnknownProductCount: 0, remainingCost: null, remainingCostUnknownLineCount: 0, structureProfit: null, jitaProfit: null } }
+    if (resource === 'sell-forecast') return { projectId: PROJECT_ID, sellStructure: null, products: [], totals: { structureNetRevenue: null, jitaNetRevenue: null, structureUnknownProductCount: 0, jitaUnknownProductCount: 0, remainingCost: null, remainingCostUnknownLineCount: 0, structureProfit: null, jitaProfit: null, structureTransportCost: 0, jitaTransportCost: 0, structureTransportUnknownProductCount: 0, jitaTransportUnknownProductCount: 0 } }
     return undefined
   })
 }

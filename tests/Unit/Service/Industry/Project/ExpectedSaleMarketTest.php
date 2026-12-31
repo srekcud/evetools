@@ -52,6 +52,30 @@ final class ExpectedSaleMarketTest extends TestCase
         yield 'an unknown delay is ignored when another is known' => [[[null, null], [450.0, 12.0]], self::JITA_NET_REVENUE, true];
     }
 
+    #[Group('issue-2159')]
+    public function testNetRevenueOfTheJitaMarketIsAfterItsTransport(): void
+    {
+        $forecast = $this->forecastWithTransport([[450.0, 12.0]], structureTransportCost: 1_000_000.0, jitaTransportCost: 168_000_000.0);
+
+        self::assertSame(self::JITA_NET_REVENUE - 168_000_000.0, ExpectedSaleMarket::netRevenueOf($forecast));
+    }
+
+    #[Group('issue-2159')]
+    public function testNetRevenueOfTheStructureMarketIsAfterItsTransport(): void
+    {
+        $forecast = $this->forecastWithTransport([[30.0, 40.0]], structureTransportCost: 1_000_000.0, jitaTransportCost: 168_000_000.0);
+
+        self::assertSame(self::STRUCTURE_NET_REVENUE - 1_000_000.0, ExpectedSaleMarket::netRevenueOf($forecast));
+    }
+
+    #[Group('issue-2159')]
+    public function testNetRevenueIsUnknownWhenTheTransportOfTheRetainedMarketIsUnknown(): void
+    {
+        $forecast = $this->forecastWithTransport([[450.0, 12.0]], structureTransportCost: 0.0, jitaTransportCost: null);
+
+        self::assertNull(ExpectedSaleMarket::netRevenueOf($forecast));
+    }
+
     /**
      * @param list<array{0: ?float, 1: ?float}> $daysByProduct
      */
@@ -86,7 +110,7 @@ final class ExpectedSaleMarketTest extends TestCase
 
     public function testAProjectWithoutSellStructureSellsOnJita(): void
     {
-        $forecast = new SellForecast(null, [$this->productOf(null, 12.0, false)], null, self::JITA_NET_REVENUE, 0, 0);
+        $forecast = new SellForecast(null, [$this->productOf(null, 12.0, false)], null, self::JITA_NET_REVENUE, 0, 0, jitaTransportCost: 0.0);
 
         self::assertTrue(ExpectedSaleMarket::sellsOnJita($forecast));
         self::assertSame(self::JITA_NET_REVENUE, ExpectedSaleMarket::netRevenueOf($forecast));
@@ -102,7 +126,17 @@ final class ExpectedSaleMarketTest extends TestCase
             $daysByProduct,
         );
 
-        return new SellForecast(new SellStructure(1, 'Sell structure'), $products, $structureNetRevenue, $jitaNetRevenue, 0, 0);
+        return new SellForecast(new SellStructure(1, 'Sell structure'), $products, $structureNetRevenue, $jitaNetRevenue, 0, 0, structureTransportCost: 0.0, jitaTransportCost: 0.0);
+    }
+
+    /**
+     * @param list<array{0: ?float, 1: ?float}> $daysByProduct
+     */
+    private function forecastWithTransport(array $daysByProduct, ?float $structureTransportCost, ?float $jitaTransportCost): SellForecast
+    {
+        $products = array_map(fn (array $days): ForecastedProduct => $this->productOf($days[0], $days[1]), $daysByProduct);
+
+        return new SellForecast(new SellStructure(1, 'Sell structure'), $products, self::STRUCTURE_NET_REVENUE, self::JITA_NET_REVENUE, 0, 0, structureTransportCost: $structureTransportCost, jitaTransportCost: $jitaTransportCost);
     }
 
     private function productOf(?float $structureDays, ?float $jitaDays, bool $withStructure = true): ForecastedProduct
@@ -113,6 +147,8 @@ final class ExpectedSaleMarketTest extends TestCase
             10,
             $withStructure ? $this->rowOf('capital', $structureDays) : null,
             $this->rowOf('jita', $jitaDays),
+            0.0,
+            0.0,
         );
     }
 

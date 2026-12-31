@@ -15,7 +15,7 @@ function forecastOf(totals: Partial<SellForecast['totals']> = {}): SellForecast 
   return {
     projectId: PROJECT_ID,
     sellStructure: { id: 1, name: 'Trade Hub Annex' },
-    products: [{ typeId: 1, typeName: 'Barrage L', quantity: 10, structure: null, jita: { name: 'Jita', unitPrice: 1, coveragePercent: null, feeRate: 0, netUnitPrice: 1, netRevenue: 1, daysToSell: 1 } }],
+    products: [{ typeId: 1, typeName: 'Barrage L', quantity: 10, structure: null, jita: { name: 'Jita', unitPrice: 1, coveragePercent: null, feeRate: 0, netUnitPrice: 1, netRevenue: 1, transportCost: 0, daysToSell: 1 } }],
     totals: {
       structureNetRevenue: 5_000_000,
       jitaNetRevenue: 4_000_000,
@@ -25,6 +25,10 @@ function forecastOf(totals: Partial<SellForecast['totals']> = {}): SellForecast 
       remainingCostUnknownLineCount: 0,
       structureProfit: null,
       jitaProfit: null,
+      structureTransportCost: 0,
+      jitaTransportCost: 0,
+      structureTransportUnknownProductCount: 0,
+      jitaTransportUnknownProductCount: 0,
       ...totals,
     },
   }

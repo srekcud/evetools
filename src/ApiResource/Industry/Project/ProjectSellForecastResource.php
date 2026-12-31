@@ -23,7 +23,7 @@ use App\State\Provider\Industry\Project\ProjectSellForecastProvider;
             provider: ProjectSellForecastProvider::class,
             openapi: new Model\Operation(
                 summary: 'Get project sell forecast',
-                description: 'Values the remaining quantity of each product at the lowest sell order of the project sell structure, with Jita beside it',
+                description: 'Values the remaining quantity of each product at the lowest sell order of the project sell structure, with Jita beside it, transport of the products to each market included',
                 tags: ['Group Industry - Sell forecast'],
             ),
         ),
@@ -47,15 +47,15 @@ class ProjectSellForecastResource
      *     typeId: int,
      *     typeName: string,
      *     quantity: int,
-     *     structure: array{name: string, unitPrice: float|null, coveragePercent: float|null, feeRate: float|null, netUnitPrice: float|null, netRevenue: float|null, daysToSell: float|null}|null,
-     *     jita: array{name: string, unitPrice: float|null, coveragePercent: float|null, feeRate: float|null, netUnitPrice: float|null, netRevenue: float|null, daysToSell: float|null},
+     *     structure: array{name: string, unitPrice: float|null, coveragePercent: float|null, feeRate: float|null, netUnitPrice: float|null, netRevenue: float|null, transportCost: float|null, daysToSell: float|null}|null,
+     *     jita: array{name: string, unitPrice: float|null, coveragePercent: float|null, feeRate: float|null, netUnitPrice: float|null, netRevenue: float|null, transportCost: float|null, daysToSell: float|null},
      * }>
      */
     #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ProjectLedgerSchema::FORECAST_PRODUCT])]
     public array $products = [];
 
     /**
-     * @var array{structureNetRevenue: float|null, jitaNetRevenue: float|null, structureUnknownProductCount: int, jitaUnknownProductCount: int, remainingCost: float|null, remainingCostUnknownLineCount: int, structureProfit: float|null, jitaProfit: float|null}
+     * @var array{structureNetRevenue: float|null, jitaNetRevenue: float|null, structureUnknownProductCount: int, jitaUnknownProductCount: int, remainingCost: float|null, remainingCostUnknownLineCount: int, structureProfit: float|null, jitaProfit: float|null, structureTransportCost: float|null, jitaTransportCost: float|null, structureTransportUnknownProductCount: int, jitaTransportUnknownProductCount: int}
      */
     #[ApiProperty(required: true, schema: ProjectLedgerSchema::FORECAST_TOTALS)]
     public array $totals;

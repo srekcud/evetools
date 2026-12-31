@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Api\Industry\Project;
 
 use App\Entity\CachedCharacterSkill;
 use App\Entity\IndustryProject;
+use App\Entity\IndustryUserSettings;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\ProjectLifecycle;
@@ -15,6 +16,7 @@ use App\Enum\ContributionType;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
+use App\Repository\TypePackagedVolumeRepository;
 use App\Tests\Functional\Api\Industry\SeedsJitaOrderBooksAndCostIndices;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -35,6 +37,10 @@ final class IndustryWorkshopProjectsApiTest extends WebTestCase
     private const float MEMBER_PROVISIONAL_PROFIT_PART = 222_000.0;
     private const int ISHTAR_UNITS_TO_SELL = 4;
     private const float PROFIT_TOLERANCE = 0.01;
+    private const int HUB_SOLAR_SYSTEM_ID = 30_000_772;
+    private const float HECATE_PACKAGED_VOLUME = 5_000.0;
+    private const float EXPORT_COST_PER_M3 = 10.0;
+    private const float HECATE_JITA_TRANSPORT_COST = 50_000.0;
     private const float HECATE_JITA_PRICE = 900_000.0;
     private const float HECATE_JITA_NET_REVENUE = 856_125.0;
     private const float NOCXIUM_REMAINING_COST = 6_000.0;
@@ -205,6 +211,7 @@ final class IndustryWorkshopProjectsApiTest extends WebTestCase
     public function testProfitIsTheJitaForecastOfTheProjectBeforeTheFirstSale(): void
     {
         $this->ownerHasSyncedSalesFeeSkills();
+        $this->ownerBuildsAtTheHub(0.0);
         $this->seedJitaSellOrderBooks([self::HECATE_TYPE_ID => [['price' => self::HECATE_JITA_PRICE, 'volume' => 10]]]);
 
         $this->client->loginUser($this->owner, 'api');
@@ -220,6 +227,7 @@ final class IndustryWorkshopProjectsApiTest extends WebTestCase
     public function testForecastSubtractsTheEngagedCostAndTheMaterialsStillToSource(): void
     {
         $this->ownerHasSyncedSalesFeeSkills();
+        $this->ownerBuildsAtTheHub(0.0);
         $this->seedJitaSellOrderBooks([self::HECATE_TYPE_ID => [['price' => self::HECATE_JITA_PRICE, 'volume' => 10]]]);
         $nocxiumLine = $this->addMaterialLine($this->soloAwaitingBatch, self::NOCXIUM_TYPE_ID, 'Nocxium', 10, 1_000.0)->setFulfilledQuantity(4);
         $this->addContribution($this->soloAwaitingMembership, $nocxiumLine, ContributionType::Material, 4, self::NOCXIUM_ENGAGED_COST, ContributionStatus::Approved);
@@ -242,6 +250,7 @@ final class IndustryWorkshopProjectsApiTest extends WebTestCase
     public function testForecastIsAllTheProjectNotThePartOfTheViewer(): void
     {
         $this->ownerHasSyncedSalesFeeSkills();
+        $this->ownerBuildsAtTheHub(0.0);
         $this->seedJitaSellOrderBooks([self::HECATE_TYPE_ID => [['price' => self::HECATE_JITA_PRICE, 'volume' => 10]]]);
         $this->addMembership($this->soloAwaitingBatch, $this->member, ParticipantRole::Member, ParticipantStatus::Accepted);
         $this->em->flush();
@@ -413,6 +422,42 @@ final class IndustryWorkshopProjectsApiTest extends WebTestCase
         $row = $this->rowOf($this->hecateBatch);
         self::assertArrayHasKey('engagedCapital', $row);
         self::assertNull($row['engagedCapital']);
+    }
+
+    #[Group('issue-2159')]
+    public function testForecastSubtractsTheTransportOfTheProductsToJita(): void
+    {
+        $this->ownerHasSyncedSalesFeeSkills();
+        $this->ownerBuildsAtTheHub(self::EXPORT_COST_PER_M3);
+        $this->seedJitaSellOrderBooks([self::HECATE_TYPE_ID => [['price' => self::HECATE_JITA_PRICE, 'volume' => 10]]]);
+
+        $this->client->loginUser($this->owner, 'api');
+        $this->request('GET', self::WORKSHOP_URI);
+
+        self::assertResponseStatusCodeSame(200);
+        $profit = $this->rowOf($this->soloAwaitingBatch)['profit'];
+        self::assertSame('forecast', $profit['status']);
+        self::assertEqualsWithDelta(self::HECATE_JITA_NET_REVENUE - self::HECATE_JITA_TRANSPORT_COST, $profit['amount'], self::PROFIT_TOLERANCE);
+    }
+
+    #[Group('issue-2159')]
+    public function testForecastStaysUnknownWhenTheProductsHaveNoKnownLocation(): void
+    {
+        $this->ownerHasSyncedSalesFeeSkills();
+        $this->seedJitaSellOrderBooks([self::HECATE_TYPE_ID => [['price' => self::HECATE_JITA_PRICE, 'volume' => 10]]]);
+
+        $this->client->loginUser($this->owner, 'api');
+        $this->request('GET', self::WORKSHOP_URI);
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame(['amount' => null, 'status' => 'awaiting_sales'], $this->rowOf($this->soloAwaitingBatch)['profit']);
+    }
+
+    private function ownerBuildsAtTheHub(float $exportCostPerCubicMeter): void
+    {
+        $this->em->persist((new IndustryUserSettings())->setUser($this->owner)->setFavoriteManufacturingSystemId(self::HUB_SOLAR_SYSTEM_ID)->setCourierHubSolarSystemId(self::HUB_SOLAR_SYSTEM_ID)->setExportCostPerM3($exportCostPerCubicMeter));
+        $this->em->flush();
+        self::getContainer()->get(TypePackagedVolumeRepository::class)->upsert(self::HECATE_TYPE_ID, self::HECATE_PACKAGED_VOLUME, new \DateTimeImmutable('2026-12-01'));
     }
 
     private function ownerHasSyncedSalesFeeSkills(): void

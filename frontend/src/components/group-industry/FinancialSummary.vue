@@ -39,6 +39,7 @@ const forecastMarkets = computed(() => {
 const forecastRows = [
   { field: 'sold', labelKey: 'groupIndustry.financialSummary.forecastSold', valueOf: (column: ForecastProfitColumn) => column.netRevenueSold, sign: '' },
   { field: 'left', labelKey: 'groupIndustry.financialSummary.forecastLeft', valueOf: (column: ForecastProfitColumn) => column.netRevenueLeft, sign: '' },
+  { field: 'transport', labelKey: 'groupIndustry.financialSummary.forecastTransport', valueOf: (column: ForecastProfitColumn) => column.transportLeft, sign: '-' },
   { field: 'incurred', labelKey: 'groupIndustry.financialSummary.forecastIncurred', valueOf: (column: ForecastProfitColumn) => column.costIncurred, sign: '-' },
   { field: 'remaining', labelKey: 'groupIndustry.financialSummary.forecastRemaining', valueOf: (column: ForecastProfitColumn) => column.costLeft, sign: '-' },
 ] as const

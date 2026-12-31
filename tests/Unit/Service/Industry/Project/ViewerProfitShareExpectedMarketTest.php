@@ -53,7 +53,7 @@ final class ViewerProfitShareExpectedMarketTest extends TestCase
 
     public function testForecastOfAProjectWithoutSellStructureStaysOnJita(): void
     {
-        $forecast = new SellForecast(null, [], null, self::JITA_NET_REVENUE, 0, 0, self::REMAINING_COST);
+        $forecast = new SellForecast(null, [], null, self::JITA_NET_REVENUE, 0, 0, self::REMAINING_COST, jitaTransportCost: 0.0);
 
         self::assertSame(['amount' => 2_000_000.0, 'status' => 'forecast'], ViewerProfitShare::forecastOf($this->distribution(), $forecast));
     }
@@ -71,9 +71,11 @@ final class ViewerProfitShareExpectedMarketTest extends TestCase
             10,
             $this->rowOf('capital', $structureDays),
             $this->rowOf('jita', $jitaDays),
+            0.0,
+            0.0,
         );
 
-        return new SellForecast(new SellStructure(1, 'Sell structure'), [$product], $structureNetRevenue, self::JITA_NET_REVENUE, 0, 0, self::REMAINING_COST);
+        return new SellForecast(new SellStructure(1, 'Sell structure'), [$product], $structureNetRevenue, self::JITA_NET_REVENUE, 0, 0, self::REMAINING_COST, structureTransportCost: 0.0, jitaTransportCost: 0.0);
     }
 
     private function rowOf(string $key, float $days): SellMarketRow

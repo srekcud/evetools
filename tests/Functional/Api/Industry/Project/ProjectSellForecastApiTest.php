@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Api\Industry\Project;
 
 use App\Entity\CachedCharacterSkill;
+use App\Entity\CachedStructure;
+use App\Entity\IndustryUserSettings;
+use App\Repository\TypePackagedVolumeRepository;
 use App\Tests\Functional\Api\Industry\SeedsJitaOrderBooksAndCostIndices;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -26,6 +29,9 @@ final class ProjectSellForecastApiTest extends WebTestCase
     private const float SABRE_JITA_PRICE = 1_250_000.0;
     private const float FEE_RATE = 0.04875;
     private const float DELTA = 0.01;
+    private const int HUB_SOLAR_SYSTEM_ID = 30_000_772;
+    private const float EXPORT_COST_PER_M3 = 10.0;
+    private const float PACKAGED_VOLUME = 5_000.0;
 
     protected function setUp(): void
     {
@@ -35,7 +41,13 @@ final class ProjectSellForecastApiTest extends WebTestCase
         $this->ishtarBatch->changeSaleSettings($this->ishtarBatch->getSaleSettings()->sellingAt(self::SELL_STRUCTURE_ID, self::SELL_STRUCTURE_NAME));
         $this->addJobLine($this->ishtarBatch, self::HECATE_TYPE_ID, 'Hecate', 'final', self::HECATE_UNSOLD_QUANTITY, self::HECATE_UNSOLD_QUANTITY, 10, 20, null);
         $this->addJobLine($this->ishtarBatch, self::SABRE_TYPE_ID, 'Sabre', 'final', self::SABRE_UNSOLD_QUANTITY, self::SABRE_UNSOLD_QUANTITY, 10, 20, null);
+        $this->em->persist((new IndustryUserSettings())->setUser($this->owner)->setFavoriteManufacturingSystemId(self::HUB_SOLAR_SYSTEM_ID)->setCourierHubSolarSystemId(self::HUB_SOLAR_SYSTEM_ID)->setExportCostPerM3(self::EXPORT_COST_PER_M3));
+        $this->em->persist((new CachedStructure())->setStructureId(self::SELL_STRUCTURE_ID)->setName(self::SELL_STRUCTURE_NAME)->setSolarSystemId(self::HUB_SOLAR_SYSTEM_ID));
         $this->em->flush();
+        $packagedVolumes = self::getContainer()->get(TypePackagedVolumeRepository::class);
+        foreach ([self::HECATE_TYPE_ID, self::SABRE_TYPE_ID] as $typeId) {
+            $packagedVolumes->upsert($typeId, self::PACKAGED_VOLUME, new \DateTimeImmutable('2026-12-01'));
+        }
 
         $this->seedJitaSellOrderBooks([
             self::HECATE_TYPE_ID => [['price' => self::HECATE_JITA_PRICE, 'volume' => 10]],
@@ -71,6 +83,7 @@ final class ProjectSellForecastApiTest extends WebTestCase
                         'feeRate' => self::FEE_RATE,
                         'netUnitPrice' => 761_000.0,
                         'netRevenue' => 4_566_000.0,
+                        'transportCost' => 0.0,
                         'daysToSell' => null,
                     ],
                     'jita' => [
@@ -80,6 +93,7 @@ final class ProjectSellForecastApiTest extends WebTestCase
                         'feeRate' => self::FEE_RATE,
                         'netUnitPrice' => 856_125.0,
                         'netRevenue' => 5_136_750.0,
+                        'transportCost' => 300_000.0,
                         'daysToSell' => null,
                     ],
                 ],
@@ -94,6 +108,7 @@ final class ProjectSellForecastApiTest extends WebTestCase
                         'feeRate' => self::FEE_RATE,
                         'netUnitPrice' => null,
                         'netRevenue' => null,
+                        'transportCost' => 0.0,
                         'daysToSell' => null,
                     ],
                     'jita' => [
@@ -103,6 +118,7 @@ final class ProjectSellForecastApiTest extends WebTestCase
                         'feeRate' => self::FEE_RATE,
                         'netUnitPrice' => 1_189_062.5,
                         'netRevenue' => 3_567_187.5,
+                        'transportCost' => 150_000.0,
                         'daysToSell' => null,
                     ],
                 ],
@@ -116,6 +132,10 @@ final class ProjectSellForecastApiTest extends WebTestCase
                 'remainingCostUnknownLineCount' => 1,
                 'structureProfit' => null,
                 'jitaProfit' => null,
+                'structureTransportCost' => 0.0,
+                'jitaTransportCost' => 450_000.0,
+                'structureTransportUnknownProductCount' => 0,
+                'jitaTransportUnknownProductCount' => 0,
             ],
         ], $forecast, self::DELTA);
         self::assertArrayHasKey('structureNetRevenue', $forecast['totals']);
@@ -204,6 +224,10 @@ final class ProjectSellForecastApiTest extends WebTestCase
                 'remainingCostUnknownLineCount' => 1,
                 'structureProfit' => null,
                 'jitaProfit' => null,
+                'structureTransportCost' => null,
+                'jitaTransportCost' => null,
+                'structureTransportUnknownProductCount' => 0,
+                'jitaTransportUnknownProductCount' => 0,
             ],
             $forecast['totals'],
         );
@@ -227,7 +251,9 @@ final class ProjectSellForecastApiTest extends WebTestCase
         self::assertEqualsWithDelta(2_770_500.0, $totals['remainingCost'], self::DELTA);
         self::assertSame(0, $totals['remainingCostUnknownLineCount']);
         self::assertEqualsWithDelta(1_795_500.0, $totals['structureProfit'], self::DELTA);
-        self::assertEqualsWithDelta(2_366_250.0, $totals['jitaProfit'], self::DELTA);
+        self::assertEqualsWithDelta(0.0, $totals['structureTransportCost'], self::DELTA);
+        self::assertEqualsWithDelta(300_000.0, $totals['jitaTransportCost'], self::DELTA);
+        self::assertEqualsWithDelta(2_066_250.0, $totals['jitaProfit'], self::DELTA);
     }
 
     #[Group('issue-483')]
