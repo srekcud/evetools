@@ -161,6 +161,11 @@ final class ProjectProductionSettings
         return $this->fixedRuns;
     }
 
+    public function allowsStoredPlan(): bool
+    {
+        return $this->fixedRuns && !$this->acceptsOutsideFavoriteSystem;
+    }
+
     public function getMaxJobDurationDays(): ?float
     {
         return $this->maxJobDurationDays;
