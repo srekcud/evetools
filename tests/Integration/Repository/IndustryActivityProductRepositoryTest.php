@@ -7,6 +7,7 @@ namespace App\Tests\Integration\Repository;
 use App\Enum\IndustryActivityType;
 use App\Exception\ProducerMissingFromSdeException;
 use App\Repository\Sde\IndustryActivityProductRepository;
+use App\Service\Memory\ReadScopeMemory;
 use App\Tests\Fixtures\Sde\ManufacturableProductSde;
 use App\Tests\Integration\IntegrationTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -169,7 +170,7 @@ final class IndustryActivityProductRepositoryTest extends IntegrationTestCase
                 'selectedQuantity' => 40,
             ],
         );
-        $repository = new IndustryActivityProductRepository(self::getContainer()->get('doctrine'), $logger);
+        $repository = new IndustryActivityProductRepository(self::getContainer()->get('doctrine'), $logger, new ReadScopeMemory());
 
         $blueprintTypeIds = $repository->findBlueprintTypeIdsByProduct(
             [ManufacturableProductSde::FEROX, self::PRODUCT_WITH_TWO_BLUEPRINTS],
