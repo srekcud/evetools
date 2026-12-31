@@ -5,65 +5,51 @@ declare(strict_types=1);
 namespace App\Service\Demo;
 
 use App\Entity\CachedCharacterSkill;
-use App\Entity\Sde\InvType;
-use App\Repository\Sde\InvTypeRepository;
+use App\Industry\Application\InventionCatalog;
+use App\Industry\Application\InventionSkillRequirements;
 use Doctrine\ORM\EntityManagerInterface;
 
 final readonly class DemoSkills
 {
-    public const int SCIENCE_GROUP_ID = 270;
-    public const int SCIENCE_SKILL_LEVEL = 4;
-    public const array TRAINED_LEVELS = [
-        CachedCharacterSkill::SKILL_INDUSTRY => 5,
-        CachedCharacterSkill::SKILL_ADVANCED_INDUSTRY => 5,
-        CachedCharacterSkill::SKILL_MASS_PRODUCTION => 5,
-        CachedCharacterSkill::SKILL_ADVANCED_MASS_PRODUCTION => 4,
-        CachedCharacterSkill::SKILL_REACTIONS => 4,
-        CachedCharacterSkill::SKILL_MASS_REACTIONS => 4,
-        CachedCharacterSkill::SKILL_ADVANCED_REACTIONS => 3,
-        CachedCharacterSkill::SKILL_SCIENCE => 5,
-        CachedCharacterSkill::SKILL_RESEARCH => 4,
-        CachedCharacterSkill::SKILL_METALLURGY => 4,
-        CachedCharacterSkill::SKILL_LABORATORY_OPERATION => 5,
-        CachedCharacterSkill::SKILL_ADVANCED_LABORATORY_OPERATION => 5,
-        CachedCharacterSkill::SKILL_ACCOUNTING => 5,
-        CachedCharacterSkill::SKILL_BROKER_RELATIONS => 5,
-    ];
+    private const int INVENTION_SKILL_LEVEL = 5;
 
     public function __construct(
         private EntityManagerInterface $entityManager,
-        private InvTypeRepository $typeRepository,
+        private InventionCatalog $inventions,
+        private InventionSkillRequirements $inventionRequirements,
     ) {
     }
 
     public function seed(DemoWorld $world): void
     {
-        $levels = $this->levelsBySkillId();
+        $skillIds = $this->inventionSkillIds();
+
         foreach ($world->ownerCharacters as $character) {
-            foreach ($levels as $skillId => $level) {
+            foreach ($skillIds as $skillId) {
                 $this->entityManager->persist((new CachedCharacterSkill())
                     ->setCharacter($character)
                     ->setSkillId($skillId)
-                    ->setLevel($level));
+                    ->setLevel(self::INVENTION_SKILL_LEVEL)
+                    ->setCachedAt(new \DateTimeImmutable()));
             }
         }
         $this->entityManager->flush();
     }
 
     /**
-     * @return array<int, int>
+     * @return list<int>
      */
-    private function levelsBySkillId(): array
+    private function inventionSkillIds(): array
     {
-        $scienceSkills = array_filter(
-            $this->typeRepository->findByGroupIds([self::SCIENCE_GROUP_ID]),
-            static fn (InvType $type): bool => $type->isPublished(),
-        );
-        $levels = array_fill_keys(
-            array_map(static fn (InvType $type): int => $type->getTypeId(), $scienceSkills),
-            self::SCIENCE_SKILL_LEVEL,
-        );
+        $recipe = $this->inventions->inventionOf(DemoIndustry::T2_PRODUCT_TYPE_ID)
+            ?? throw new \RuntimeException(sprintf('No invention data for type %d: run "make sde-import" first.', DemoIndustry::T2_PRODUCT_TYPE_ID));
+        $requirement = $this->inventionRequirements->of($recipe->t1BlueprintTypeId);
 
-        return array_replace($levels, self::TRAINED_LEVELS);
+        $skillIds = $requirement->scienceSkillTypeIds;
+        if ($requirement->encryptionSkillTypeId !== null) {
+            $skillIds[] = $requirement->encryptionSkillTypeId;
+        }
+
+        return $skillIds;
     }
 }

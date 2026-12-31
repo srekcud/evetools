@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Demo;
 
+use App\Entity\CachedCharacterSkill;
 use App\Entity\MarketFavorite;
 use App\Entity\MarketPriceAlert;
 use App\Entity\MarketPriceHistory;
@@ -37,6 +38,8 @@ final readonly class DemoFinances
         ['ammo', 'Void L and Scourge Fury restock', 12_400_000.0],
         ['fuel', 'Isotopes for the jump freighter', 31_900_000.0],
     ];
+    private const array SKILL_IDS = [16622, 3446, 3380, 3388, 3387, 24624];
+    private const int SKILL_LEVEL = 5;
     private const array NOTIFICATIONS = [
         [Notification::CATEGORY_INDUSTRY, Notification::LEVEL_SUCCESS, 'Industry job ready', 'A component job of your Ishtar batch is ready to deliver.', '/industry', false],
         [Notification::CATEGORY_PRICE, Notification::LEVEL_INFO, 'Price alert triggered', 'A watched item crossed your target price in Jita.', '/market?tab=alerts', false],
@@ -55,6 +58,7 @@ final readonly class DemoFinances
     {
         $this->seedMarket($world);
         $this->seedPve($world);
+        $this->seedSkills($world);
         $this->seedNotifications($world);
         $this->entityManager->flush();
     }
@@ -122,6 +126,19 @@ final readonly class DemoFinances
                 ->setAmount($amount)
                 ->setDate(new \DateTimeImmutable(sprintf('-%d days', 4 + $index * 9)))
                 ->setCharacterId($world->character($index)->getEveCharacterId()));
+        }
+    }
+
+    private function seedSkills(DemoWorld $world): void
+    {
+        foreach ($world->ownerCharacters as $character) {
+            foreach (self::SKILL_IDS as $skillId) {
+                $this->entityManager->persist((new CachedCharacterSkill())
+                    ->setCharacter($character)
+                    ->setSkillId($skillId)
+                    ->setLevel(self::SKILL_LEVEL)
+                    ->setCachedAt(new \DateTimeImmutable()));
+            }
         }
     }
 

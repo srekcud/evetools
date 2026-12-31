@@ -25,7 +25,6 @@ docker compose exec app php bin/console app:demo:seed --clear   # le supprime pu
 
 - Trois projets industrie : un Ishtar en cours (une unité vendue), un Hammerhead II terminé, un projet de groupe. Le projet terminé vend exactement sa production, au prix qui donne une marge nette de 20 % sur son coût ; quelques matériaux sont achetés au-dessus du besoin pour que le tableau du surplus ait des lignes valorisées.
 - Deux structures configurées avant les projets, pour que chaque étape ait sa station : l'Azbel de Perimeter (fabrication, copie, invention) et un Athanor à Tama (réactions), avec leurs rigs, Perimeter et Tama en systèmes favoris.
-- Les compétences en cache de chaque personnage du compte : toutes les compétences du groupe Science au niveau 4 (sciences, chiffrement, ingénieries raciales), compétences d'industrie et de commerce (Accounting, Broker Relations) aux niveaux 3 à 5, standings marqués comme lus (neutres). Les marges d'invention et les frais de vente sont donc calculés.
 - Deux ordres de vente de l'Ishtar à Jita 4-4 pour les unités non vendues du projet en cours : un en tête du carnet, un sous-coté depuis 3 heures, lus sans worker ni faux ESI.
 
 `--clear` supprime les comptes des personnages fictifs et les données de leur corporation fictive. Les autres comptes ne sont pas touchés. L'historique de marché inventé (seulement pour les types qui n'en avaient pas) reste en base après `--clear`.
@@ -54,6 +53,7 @@ Il n'existe qu'en environnement `dev`. Seules les requêtes portant le jeton fac
 Restent inconnus :
 
 - les rôles miniers, lus sans jeton sur `/characters/{id}/` : la requête part à l'ESI réel avec un identifiant fictif ;
-- `/characters/{id}/skills/`, `/ship/` et `/mining/`, qui répondent 404 (les écrans industrie lisent les compétences en cache posées par la commande).
+- `/ship/` et `/mining/`, qui répondent 404 ;
+- `/characters/{id}/skills/`, qui répond 404 : les compétences des trois personnages du propriétaire sont déjà en cache après `app:demo:seed` (Accounting et Broker Relations, compétences d'industrie, compétences d'invention de l'Ishtar lues dans le SDE, niveau 5), donc ne pas lancer « synchroniser les compétences » pendant le tournage. Les marges de l'Ishtar et les frais de vente (*Où vendre*) sont calculés pour le personnage principal.
 
 Les réponses réelles et factices passent par le cache d'`EsiClient` : vider le cache après un changement d'interrupteur ou de fixture.
