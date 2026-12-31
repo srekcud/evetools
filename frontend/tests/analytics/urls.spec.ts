@@ -189,8 +189,43 @@ describe('Outgoing events', () => {
         $prev_pageview_pathname: '/industry/projects/:id',
         $referring_domain: '$direct',
       },
-      $set_once: { $initial_referrer: 'https://login.eveonline.com/v2/oauth', $initial_current_url: `${origin}/industry/projects/:id` },
+      $set_once: { $initial_current_url: `${origin}/industry/projects/:id` },
     })
+  })
+
+  it('keep an external referrer out of the person properties of an identify event', async () => {
+    await signedInApp('granted')
+
+    const sent = beforeSend()({
+      uuid: 'event',
+      event: '$identify',
+      properties: {
+        $set: { $referrer: 'https://login.eveonline.com/', $referring_domain: 'login.eveonline.com', plan: 'free' },
+        $set_once: { $initial_referrer: 'https://login.eveonline.com/', $initial_referring_domain: 'login.eveonline.com' },
+      },
+      $set: { $referrer: 'https://login.eveonline.com/', $referring_domain: 'login.eveonline.com', plan: 'free' },
+      $set_once: { $initial_referrer: 'https://login.eveonline.com/', $initial_referring_domain: 'login.eveonline.com' },
+    } as unknown as CaptureResult)
+
+    expect(sent?.$set).toEqual({ plan: 'free' })
+    expect(sent?.$set_once).toEqual({})
+    expect(sent?.properties.$set).toEqual({ plan: 'free' })
+    expect(sent?.properties.$set_once).toEqual({})
+  })
+
+  it('keep an app referrer in the person properties, rewritten to its route template', async () => {
+    await signedInApp('granted')
+
+    const sent = beforeSend()({
+      uuid: 'event',
+      event: '$identify',
+      properties: {},
+      $set: { $referrer: `${origin}/industry/projects/${PROJECT_ID}?code=secret`, $referring_domain: window.location.hostname },
+      $set_once: { $initial_referrer: '$direct', $initial_referring_domain: '$direct' },
+    } as CaptureResult)
+
+    expect(sent?.$set).toEqual({ $referrer: `${origin}/industry/projects/:id`, $referring_domain: window.location.hostname })
+    expect(sent?.$set_once).toEqual({ $initial_referrer: '$direct', $initial_referring_domain: '$direct' })
   })
 
   it('leave a URL that is already a route template unchanged', async () => {
