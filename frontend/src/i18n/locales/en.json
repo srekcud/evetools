@@ -6050,6 +6050,11 @@
       "hint": "Planned jobs are only assigned to the ticked characters. At least one must stay ticked.",
       "loadFailed": "Your characters could not be loaded: all of them will be used"
     },
+    "maxJobDuration": {
+      "useDefault": "Use my default",
+      "defaultHint": "Your industry settings value. Jobs longer than this are split.",
+      "projectHint": "Set for this project. Jobs longer than this are split."
+    },
     "sellStructure": {
       "label": "Sell structure",
       "none": "No market structure configured",

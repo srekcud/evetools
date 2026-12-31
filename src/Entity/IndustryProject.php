@@ -532,6 +532,11 @@ class IndustryProject
         return $this->productionSettings->getMinimumOutsideSaving();
     }
 
+    public function getMaxJobDurationDays(): ?float
+    {
+        return $this->productionSettings->getMaxJobDurationDays();
+    }
+
     public function getSaleSettings(): ProjectSaleSettings
     {
         return $this->saleSettings;

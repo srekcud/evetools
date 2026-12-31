@@ -126,6 +126,14 @@ final class DoctrineJobRunCapsTest extends TestCase
         self::assertNull($this->capOf(2.0, ['Alpha' => 1], self::ONE_HOUR, 'gone-structure'));
     }
 
+    #[Group('issue-2183')]
+    public function testTheDurationOfTheProjectOverridesTheSettingOfTheViewer(): void
+    {
+        $this->characterWithReactionsLevel('Alpha', 0);
+
+        self::assertSame(12, $this->capOf(2.0, ['Alpha' => 1], projectDurationDays: 0.5));
+    }
+
     private function characterWithReactionsLevel(string $name, int $level): void
     {
         $this->characters[] = (new Character())->setName($name);
@@ -137,11 +145,12 @@ final class DoctrineJobRunCapsTest extends TestCase
     /**
      * @param array<string, int> $freeReactionSlots
      */
-    private function capOf(?float $maxJobDurationDays, array $freeReactionSlots, ?int $baseTimeSeconds = self::ONE_HOUR, ?string $plannedStructureId = null): ?int
+    private function capOf(?float $maxJobDurationDays, array $freeReactionSlots, ?int $baseTimeSeconds = self::ONE_HOUR, ?string $plannedStructureId = null, ?float $projectDurationDays = null): ?int
     {
         $owner = $this->createStub(User::class);
         $owner->method('getId')->willReturn(Uuid::fromString(self::OWNER_ID));
         $project = new IndustryProject($owner);
+        $project->changeProductionSettings($project->getProductionSettings()->withMaxJobDurationDays($projectDurationDays));
         $line = (new IndustryProjectBomLine())
             ->setProject($project)
             ->setTypeId(self::ALLOY)

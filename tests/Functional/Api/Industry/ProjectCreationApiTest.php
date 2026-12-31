@@ -94,6 +94,46 @@ final class ProjectCreationApiTest extends WebTestCase
         self::assertTrue($read['personalUse']);
     }
 
+    #[Group('issue-2183')]
+    public function testTheMaximumJobDurationIsSetAtCreationChangedByPatchAndClearedBackToTheUserSetting(): void
+    {
+        $items = [['typeId' => self::ALPHA_HULL, 'typeName' => 'Fixture Alpha Hull', 'meLevel' => 10, 'teLevel' => 20, 'runs' => 5]];
+        $this->actAs($this->owner);
+        $this->request('POST', '/api/industry/projects', ['name' => 'Long jobs', 'items' => $items, 'maxJobDurationDays' => 7.5]);
+        self::assertResponseStatusCodeSame(201);
+        $created = $this->responseJson();
+        $path = '/api/industry/projects/'.$created['id'];
+
+        $this->actAs($this->owner);
+        $this->request('PATCH', $path, ['name' => 'Renamed']);
+        self::assertResponseStatusCodeSame(200);
+        $untouched = $this->responseJson();
+
+        $this->actAs($this->owner);
+        $this->request('PATCH', $path, ['maxJobDurationDays' => 3]);
+        self::assertResponseStatusCodeSame(200);
+        $changed = $this->responseJson();
+
+        $this->actAs($this->owner);
+        $this->request('PATCH', $path, ['maxJobDurationDays' => 0.1]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(['maxJobDurationDays'], $this->violatedPaths());
+
+        $this->actAs($this->owner);
+        $this->request('PATCH', $path, ['maxJobDurationDays' => null]);
+        self::assertResponseStatusCodeSame(200);
+        $this->actAs($this->owner);
+        $this->request('GET', $path);
+
+        self::assertSame(
+            [7.5, 7.5, 3.0, null],
+            array_map(
+                static fn (mixed $days): ?float => null === $days ? null : (float) $days,
+                [$created['maxJobDurationDays'], $untouched['maxJobDurationDays'], $changed['maxJobDurationDays'], $this->responseJson()['maxJobDurationDays']],
+            ),
+        );
+    }
+
     #[Group('issue-1000')]
     public function testProducerCharactersAreChosenAtCreationAndDefaultToAllTheCharactersOfTheOwner(): void
     {

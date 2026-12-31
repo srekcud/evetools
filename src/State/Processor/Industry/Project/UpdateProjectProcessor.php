@@ -99,6 +99,7 @@ class UpdateProjectProcessor implements ProcessorInterface
         $this->changeTheInventionInventor($user, $project, $data);
         $this->changeTheSellStructure($user, $project, $data);
         $this->changeTheProducerCharacters($project, $data);
+        $this->changeTheMaxJobDuration($project, $data);
 
         if ($data->name !== null) {
             $project->rename($data->name);
@@ -226,6 +227,19 @@ class UpdateProjectProcessor implements ProcessorInterface
         } catch (\InvalidArgumentException $e) {
             throw new BadRequestHttpException($e->getMessage());
         }
+    }
+
+    private function changeTheMaxJobDuration(IndustryProject $project, UpdateProjectInput $data): void
+    {
+        if (!$data->sendsMaxJobDurationDays()) {
+            return;
+        }
+
+        if ($project->isCompleted()) {
+            throw new BadRequestHttpException('The maximum job duration of a completed project cannot be changed');
+        }
+
+        $project->changeProductionSettings($project->getProductionSettings()->withMaxJobDurationDays($data->getMaxJobDurationDays()));
     }
 
     private function changeTheInventionExclusion(IndustryProject $project, UpdateProjectInput $data): void

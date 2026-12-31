@@ -24,6 +24,7 @@ export type CreateGroupProjectInput = {
   excludesInvention?: boolean
   minimumOutsideSaving: number
   producerCharacterIds?: number[]
+  maxJobDurationDays?: number
   templateId?: string
   sellStructureId?: number
 }

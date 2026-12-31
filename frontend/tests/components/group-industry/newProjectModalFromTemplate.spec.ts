@@ -62,6 +62,7 @@ describe('NewProjectModal from a template', () => {
       blacklistTypeIds: [34],
       acceptsOutsideFavoriteSystem: true,
       minimumOutsideSaving: 5_000_000,
+      maxJobDurationDays: null,
     })
   })
 

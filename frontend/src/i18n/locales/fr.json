@@ -6050,6 +6050,11 @@
       "hint": "Les jobs prévus ne sont attribués qu'aux personnages cochés. Au moins un doit rester coché.",
       "loadFailed": "Vos personnages n'ont pas pu être chargés : tous seront utilisés"
     },
+    "maxJobDuration": {
+      "useDefault": "Reprendre ma valeur par défaut",
+      "defaultHint": "Valeur de vos réglages industrie. Les jobs plus longs sont découpés.",
+      "projectHint": "Propre à ce projet. Les jobs plus longs sont découpés."
+    },
     "sellStructure": {
       "label": "Structure de vente",
       "none": "Aucune structure de marché configurée",

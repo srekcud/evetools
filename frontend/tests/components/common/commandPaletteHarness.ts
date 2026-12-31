@@ -57,6 +57,7 @@ export function groupIndustryProject(id: string, name: string | null, status: Gr
     acceptsOutsideFavoriteSystem: false,
     excludesInvention: false,
     minimumOutsideSaving: 500000,
+    maxJobDurationDays: null,
     sellStructureId: null,
     sellStructureName: null,
     notes: null,

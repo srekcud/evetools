@@ -99,6 +99,7 @@ class CreateProjectProcessor implements ProcessorInterface
                 minimumOutsideSaving: $data->minimumOutsideSaving,
                 template: $template,
                 excludesInvention: $excludesInvention,
+                maxJobDurationDays: $data->maxJobDurationDays,
                 producerCharacterIds: null === $data->producerCharacterIds ? null : ProjectProducerCharacters::chooseAmongTheCharactersOf($user, $data->producerCharacterIds),
                 sellStructure: null === $data->sellStructureId ? $this->sellStructures->defaultFor($user) : $this->sellStructures->choose($user, $data->sellStructureId),
             );

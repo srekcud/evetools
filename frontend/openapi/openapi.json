@@ -55393,6 +55393,7 @@
                     "workStations",
                     "producerCharacterIds",
                     "minimumOutsideSaving",
+                    "maxJobDurationDays",
                     "notes",
                     "sellStructureId",
                     "sellStructureName",
@@ -55509,6 +55510,12 @@
                     },
                     "minimumOutsideSaving": {
                         "type": "number"
+                    },
+                    "maxJobDurationDays": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
                     },
                     "notes": {
                         "type": [
@@ -55802,6 +55809,14 @@
                         "default": 500000,
                         "type": "number"
                     },
+                    "maxJobDurationDays": {
+                        "minimum": 0.5,
+                        "maximum": 3650,
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
                     "templateId": {
                         "format": "uuid",
                         "externalDocs": {
@@ -55994,6 +56009,14 @@
                         "items": {
                             "type": "string"
                         }
+                    },
+                    "maxJobDurationDays": {
+                        "minimum": 0.5,
+                        "maximum": 3650,
+                        "type": [
+                            "number",
+                            "null"
+                        ]
                     }
                 }
             },
@@ -56020,6 +56043,7 @@
                             "workStations",
                             "producerCharacterIds",
                             "minimumOutsideSaving",
+                            "maxJobDurationDays",
                             "notes",
                             "sellStructureId",
                             "sellStructureName",
@@ -56136,6 +56160,12 @@
                             },
                             "minimumOutsideSaving": {
                                 "type": "number"
+                            },
+                            "maxJobDurationDays": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
                             },
                             "notes": {
                                 "type": [

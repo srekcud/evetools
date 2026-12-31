@@ -13,13 +13,14 @@ export interface ProjectEditForm {
   private: boolean
   sellStructureId: number | null
   producerCharacterIds: number[] | null
+  maxJobDurationDays: number | null
 }
 
 function feeOrNull(percent: number | string | null): number | null {
   return typeof percent === 'number' ? percent : null
 }
 
-export function useGroupIndustryDetailEdit(projectId: Readonly<Ref<string>>, project: Readonly<Ref<GroupProject | null>>) {
+export function useGroupIndustryDetailEdit(projectId: Readonly<Ref<string>>, project: Readonly<Ref<GroupProject | null>>, onMaxJobDurationSaved: () => void = () => {}) {
   const { t } = useI18n()
   const projectStore = useGroupProjectStore()
   const { announce } = useAnnouncer()
@@ -34,6 +35,7 @@ export function useGroupIndustryDetailEdit(projectId: Readonly<Ref<string>>, pro
     private: true,
     sellStructureId: null,
     producerCharacterIds: null,
+    maxJobDurationDays: null,
   })
   const isEditSaving = ref(false)
   const editError = ref<string | null>(null)
@@ -65,6 +67,7 @@ export function useGroupIndustryDetailEdit(projectId: Readonly<Ref<string>>, pro
       private: project.value.private,
       sellStructureId: project.value.sellStructureId,
       producerCharacterIds: project.value.producerCharacterIds ?? null,
+      maxJobDurationDays: project.value.maxJobDurationDays ?? null,
     }
     editError.value = null
     isEditSaving.value = false
@@ -72,6 +75,7 @@ export function useGroupIndustryDetailEdit(projectId: Readonly<Ref<string>>, pro
   }
 
   async function handleEditSave(): Promise<void> {
+    const durationChanged = editForm.value.maxJobDurationDays !== (project.value?.maxJobDurationDays ?? null)
     isEditSaving.value = true
     editError.value = null
     try {
@@ -83,7 +87,9 @@ export function useGroupIndustryDetailEdit(projectId: Readonly<Ref<string>>, pro
         private: editForm.value.private,
         ...(sellStructureChanged.value ? { sellStructureId: editForm.value.sellStructureId } : {}),
         ...(producerCharactersChanged.value ? { producerCharacterIds: editForm.value.producerCharacterIds } : {}),
+        ...(durationChanged ? { maxJobDurationDays: editForm.value.maxJobDurationDays } : {}),
       } as Partial<GroupProject>)
+      if (durationChanged) onMaxJobDurationSaved()
       showEditModal.value = false
       announce(t('groupIndustry.toasts.projectSaved'))
     } catch (e) {

@@ -48,7 +48,8 @@ final class DoctrineJobRunCaps implements JobRunCaps, ResetInterface
         }
 
         $skillLevelsByName = $this->skillLevelsOf($viewer);
-        $maxSeconds = $this->maxSecondsOf($viewer);
+        $projectMaxDays = $project->getMaxJobDurationDays();
+        $maxSeconds = null === $projectMaxDays ? $this->maxSecondsOf($viewer) : $projectMaxDays * self::SECONDS_PER_DAY;
 
         $caps = [];
         foreach ($this->planningInputLoader->durationLinesOf($project, $lines) as $line) {

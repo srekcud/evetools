@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ApiResource\Input\Industry\Project;
 
+use App\Entity\IndustryUserSettings;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
@@ -79,6 +80,28 @@ class UpdateProjectInput
     /** @var string[]|null */
     #[Assert\Count(max: self::MAXIMUM_BLACKLIST_ENTRIES)]
     public ?array $blacklistCategoryKeys = null;
+
+    #[Assert\GreaterThanOrEqual(IndustryUserSettings::MINIMUM_MAX_JOB_DURATION_DAYS)]
+    #[Assert\LessThanOrEqual(IndustryUserSettings::MAXIMUM_MAX_JOB_DURATION_DAYS)]
+    private ?float $maxJobDurationDays = null;
+
+    private bool $maxJobDurationDaysSent = false;
+
+    public function getMaxJobDurationDays(): ?float
+    {
+        return $this->maxJobDurationDays;
+    }
+
+    public function setMaxJobDurationDays(?float $maxJobDurationDays): void
+    {
+        $this->maxJobDurationDays = $maxJobDurationDays;
+        $this->maxJobDurationDaysSent = true;
+    }
+
+    public function sendsMaxJobDurationDays(): bool
+    {
+        return $this->maxJobDurationDaysSent;
+    }
 
     #[Assert\Callback]
     public function validateTheInventionDecryptorKeys(ExecutionContextInterface $context): void
