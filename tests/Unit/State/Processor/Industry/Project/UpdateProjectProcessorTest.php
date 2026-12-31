@@ -77,6 +77,26 @@ class UpdateProjectProcessorTest extends TestCase
         $this->processor = $this->processorActingAs($this->owner, null);
     }
 
+    #[Group('issue-2183')]
+    public function testTheMaximumJobDurationIsChangedOnlyWhenSentAndNullClearsIt(): void
+    {
+        $this->project->changeProductionSettings($this->project->getProductionSettings()->withMaxJobDurationDays(7.0));
+        $rename = new UpdateProjectInput();
+        $rename->name = 'Rorqual batch';
+        $change = new UpdateProjectInput();
+        $change->setMaxJobDurationDays(3.0);
+        $clear = new UpdateProjectInput();
+        $clear->setMaxJobDurationDays(null);
+        $days = [];
+
+        foreach ([$rename, $change, $clear] as $input) {
+            $this->update($input);
+            $days[] = $this->project->getMaxJobDurationDays();
+        }
+
+        self::assertSame([7.0, 3.0, null], $days);
+    }
+
     #[Group('issue-50')]
     public function testOwnerChangesTheSellStructureToOneOfTheirMarketStructures(): void
     {
