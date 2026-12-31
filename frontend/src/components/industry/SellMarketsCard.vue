@@ -55,6 +55,12 @@ function volumeCauseKey(market: SellMarketLine): string {
     : 'industry.sellMarkets.unknown.noRegionVolume'
 }
 
+function volumeSourceTitle(market: SellMarketLine): string {
+  return market.volumeKind === 'structure_estimate'
+    ? t('industry.sellMarkets.volumeSource.structureEstimate')
+    : t('industry.sellMarkets.volumeSource.regionHistory')
+}
+
 function formatDays(days: number): string {
   return t('industry.sellMarkets.days', { days: Math.round(days * DAYS_DECIMALS_FACTOR) / DAYS_DECIMALS_FACTOR })
 }
@@ -119,7 +125,11 @@ function formatFeeRate(feeRate: number): string {
                   {{ formatIskFull(market.unitPrice) }}<PartialPriceMarker :percent="market.coveragePercent" tooltip-key="industry.partialPrice.sellTooltip" />
                 </template>
               </td>
-              <td data-testid="sell-market-volume" class="py-2.5 px-3 text-right font-mono tabular-nums text-slate-300">
+              <td
+                data-testid="sell-market-volume"
+                :title="market.dailyVolume === null ? undefined : volumeSourceTitle(market)"
+                class="py-2.5 px-3 text-right font-mono tabular-nums text-slate-300"
+              >
                 <SellMarketUnknownValue v-if="market.dailyVolume === null" :cause="t(volumeCauseKey(market))" />
                 <template v-else>
                   {{ market.dailyVolume }}
