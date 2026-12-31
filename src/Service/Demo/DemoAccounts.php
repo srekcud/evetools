@@ -60,6 +60,7 @@ final readonly class DemoAccounts
     public function create(): DemoWorld
     {
         $owner = $this->user(DemoCast::OWNER_CHARACTERS);
+        $owner->setPlanetaryHomeLocation(DemoCast::ASSEMBLY_STRUCTURE_ID, DemoCast::ASSEMBLY_STRUCTURE_NAME);
         $participants = [];
         foreach (DemoCast::PARTICIPANT_CHARACTERS as $eveCharacterId => $name) {
             $participants[] = $this->user([$eveCharacterId => $name]);

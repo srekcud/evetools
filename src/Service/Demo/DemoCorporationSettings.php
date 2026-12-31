@@ -11,7 +11,6 @@ use Doctrine\ORM\EntityManagerInterface;
 
 final readonly class DemoCorporationSettings
 {
-    private const string ASSEMBLY_STRUCTURE_NAME = 'Perimeter - Lantern Deepworks Assembly Complex';
     private const string ASSEMBLY_STRUCTURE_TYPE = 'azbel';
     private const string ASSEMBLY_SECURITY_TYPE = 'highsec';
     private const array ASSEMBLY_RIGS = [
@@ -37,7 +36,7 @@ final readonly class DemoCorporationSettings
     public function seed(DemoWorld $world): void
     {
         $this->entityManager->persist($this->structure($world)
-            ->setName(self::ASSEMBLY_STRUCTURE_NAME)
+            ->setName(DemoCast::ASSEMBLY_STRUCTURE_NAME)
             ->setStructureType(self::ASSEMBLY_STRUCTURE_TYPE)
             ->setSecurityType(self::ASSEMBLY_SECURITY_TYPE)
             ->setRigs(self::ASSEMBLY_RIGS)

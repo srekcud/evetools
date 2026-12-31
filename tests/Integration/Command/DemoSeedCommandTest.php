@@ -305,6 +305,33 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         self::assertSame([], $this->em->getRepository(PlanetaryColony::class)->findBy(['character' => $realCharacter->getId()]));
     }
 
+    #[Group('issue-2171')]
+    public function testTheDemoOwnerHasAPlanetaryHomeLocationAtTheAssemblyStructure(): void
+    {
+        $this->seed();
+
+        $owner = $this->demoOwner();
+        $assembly = $this->em->getRepository(IndustryStructureConfig::class)->findOneBy(['user' => $owner, 'isDefault' => true]) ?? self::fail('No demo structure config.');
+        self::assertSame(DemoCast::ASSEMBLY_STRUCTURE_ID, $owner->getPlanetaryHomeLocationId());
+        self::assertSame($assembly->getName(), $owner->getPlanetaryHomeLocationName());
+    }
+
+    #[Group('issue-2171')]
+    public function testTheDemoHomeLocationSurvivesClearAndLeavesOtherUsersWithoutOne(): void
+    {
+        $realUser = (new User())->setPlanetaryHomeLocation(60003760, 'Jita IV - Moon 4 - Caldari Navy Assembly Plant');
+        $this->em->persist($realUser);
+        $this->em->flush();
+        $realUserId = $realUser->getId();
+
+        $this->seed();
+        $this->seed(['--clear' => true]);
+
+        self::assertSame(DemoCast::ASSEMBLY_STRUCTURE_ID, $this->demoOwner()->getPlanetaryHomeLocationId());
+        self::assertSame(60003760, $this->em->getRepository(User::class)->find($realUserId)?->getPlanetaryHomeLocationId());
+        self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM users WHERE planetary_home_location_id = ?', [DemoCast::ASSEMBLY_STRUCTURE_ID]));
+    }
+
     public function testClearingTheColoniesOfSomeCharactersKeepsTheColoniesOfTheOthers(): void
     {
         $this->seed();

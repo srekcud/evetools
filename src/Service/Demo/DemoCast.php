@@ -27,6 +27,7 @@ final class DemoCast
     public const int FIRST_STRUCTURE_ID = 2_147_300_000;
     public const int STRUCTURE_COUNT = 2;
     public const int ASSEMBLY_STRUCTURE_ID = 2_147_300_002;
+    public const string ASSEMBLY_STRUCTURE_NAME = 'Perimeter - Lantern Deepworks Assembly Complex';
     public const int SOLAR_SYSTEM_ID = 30000144;
     public const int REACTION_STRUCTURE_ID = 2_147_300_003;
     public const int REACTION_SOLAR_SYSTEM_ID = 30002813;
