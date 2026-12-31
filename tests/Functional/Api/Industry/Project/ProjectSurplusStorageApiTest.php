@@ -263,8 +263,12 @@ final class ProjectSurplusStorageApiTest extends WebTestCase
         $after = $this->responseJson();
         self::assertTrue($after['surplusStored']);
         self::assertSame(self::TRITANIUM_SURPLUS_VALUE, $after['storedSurplusValue']);
-        self::assertSame($before['marginPercent'], $after['marginPercent']);
-        self::assertSame($before['totalProjectCost'], $after['totalProjectCost']);
+        self::assertEqualsWithDelta($before['totalProjectCost'] + self::TRITANIUM_SURPLUS_VALUE, $after['totalProjectCost'], 0.001);
+        self::assertEqualsWithDelta(
+            $before['netRevenue'] - $before['totalProjectCost'],
+            $after['netRevenue'] - $after['totalProjectCost'] + $after['storedSurplusValue'],
+            0.001,
+        );
     }
 
     public function testStoredSurplusWithAnUnpricedMaterialIsStoredWithAnExplicitNullValueNeverZero(): void

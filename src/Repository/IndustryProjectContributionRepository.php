@@ -31,8 +31,9 @@ class IndustryProjectContributionRepository extends ServiceEntityRepository
     public function findApprovedByProject(IndustryProject $project): array
     {
         return $this->createQueryBuilder('c')
-            ->addSelect('contributor', 'contributorUser', 'contributorCharacter', 'contributorToken')
+            ->addSelect('contributor', 'contributorUser', 'contributorCharacter', 'contributorToken', 'requiredLine')
             ->join('c.member', 'contributor')
+            ->leftJoin('c.bomItem', 'requiredLine')
             ->leftJoin('contributor.user', 'contributorUser')
             ->leftJoin('contributorUser.mainCharacter', 'contributorCharacter')
             ->leftJoin('contributorCharacter.eveToken', 'contributorToken')
@@ -57,22 +58,62 @@ class IndustryProjectContributionRepository extends ServiceEntityRepository
             return [];
         }
 
-        $rows = $this->createQueryBuilder('c')
-            ->select('IDENTITY(c.project) AS projectId', 'SUM(c.estimatedValue) AS approvedValue', 'SUM(CASE WHEN c.estimatedValue IS NULL THEN 1 ELSE 0 END) AS unknownValueCount')
-            ->andWhere('c.project IN (:projects)')
-            ->andWhere('c.status = :status')
-            ->setParameter('projects', $projects)
-            ->setParameter('status', ContributionStatus::Approved->value)
-            ->groupBy('c.project')
-            ->getQuery()
-            ->getScalarResult();
-
         $values = [];
         foreach ($projects as $project) {
             $values[(string) $project->getId()] = 0.0;
         }
-        foreach ($rows as $row) {
+
+        $uncappedRows = $this->createQueryBuilder('c')
+            ->select('IDENTITY(c.project) AS projectId', 'SUM(c.estimatedValue) AS approvedValue', 'SUM(CASE WHEN c.estimatedValue IS NULL THEN 1 ELSE 0 END) AS unknownValueCount')
+            ->andWhere('c.project IN (:projects)')
+            ->andWhere('c.status = :status')
+            ->innerJoin('c.project', 'project')
+            ->andWhere('(c.type != :material OR c.bomItem IS NULL OR project.lifecycle.surplusStoredAt IS NOT NULL)')
+            ->setParameter('projects', $projects)
+            ->setParameter('status', ContributionStatus::Approved->value)
+            ->setParameter('material', ContributionType::Material->value)
+            ->groupBy('c.project')
+            ->getQuery()
+            ->getScalarResult();
+
+        $cappedRows = $this->createQueryBuilder('c')
+            ->select(
+                'IDENTITY(c.project) AS projectId',
+                'SUM(c.estimatedValue) AS lineValue',
+                'SUM(CASE WHEN c.estimatedValue IS NULL THEN 1 ELSE 0 END) AS unknownValueCount',
+                'SUM(c.quantity) AS contributedQuantity',
+                'line.requiredQuantity AS requiredQuantity',
+            )
+            ->innerJoin('c.bomItem', 'line')
+            ->innerJoin('c.project', 'project')
+            ->andWhere('project.lifecycle.surplusStoredAt IS NULL')
+            ->andWhere('c.project IN (:projects)')
+            ->andWhere('c.status = :status')
+            ->andWhere('c.type = :material')
+            ->setParameter('projects', $projects)
+            ->setParameter('status', ContributionStatus::Approved->value)
+            ->setParameter('material', ContributionType::Material->value)
+            ->groupBy('c.project', 'line.id', 'line.requiredQuantity')
+            ->getQuery()
+            ->getScalarResult();
+
+        foreach ($uncappedRows as $row) {
             $values[(string) $row['projectId']] = (int) $row['unknownValueCount'] > 0 ? null : (float) $row['approvedValue'];
+        }
+        foreach ($cappedRows as $row) {
+            $projectId = (string) $row['projectId'];
+            if ((int) $row['unknownValueCount'] > 0) {
+                $values[$projectId] = null;
+                continue;
+            }
+            if ($values[$projectId] === null) {
+                continue;
+            }
+            $contributedQuantity = (int) $row['contributedQuantity'];
+            $requiredQuantity = (int) $row['requiredQuantity'];
+            $values[$projectId] += $contributedQuantity > $requiredQuantity
+                ? (float) $row['lineValue'] * $requiredQuantity / $contributedQuantity
+                : (float) $row['lineValue'];
         }
 
         return $values;
