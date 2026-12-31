@@ -28,7 +28,9 @@ use App\Enum\MiningOperationStatus;
 use App\Enum\ProjectStatus;
 use App\Service\Demo\DemoCast;
 use App\Service\ESI\CharacterService;
+use App\Service\Industry\Blueprint\BlueprintLibraryReader;
 use App\Service\Industry\SellOrders\ProjectSellOrdersReader;
+use App\Service\Industry\StockpileService;
 use App\Enum\OrderPositionState;
 use App\Service\Demo\DemoFinances;
 use App\Service\Demo\DemoIndustry;
@@ -532,6 +534,60 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         self::assertSame(0, $this->rows('user_reprocessing_profiles'));
     }
 
+    #[Group('issue-2176')]
+    public function testTheBlueprintLibraryListsPersonalOriginalsAndCopiesIncludingTheDemoProjectBlueprints(): void
+    {
+        $this->seed();
+
+        $library = self::getContainer()->get(BlueprintLibraryReader::class)->readFor($this->demoOwner());
+        $kindByTypeId = [];
+        foreach ($library->rows as $row) {
+            $kindByTypeId[$row->typeId] = $row->kind;
+        }
+
+        self::assertGreaterThan(0, $library->countByKind['bpo']);
+        self::assertGreaterThan(0, $library->countByKind['bpc']);
+        self::assertSame(BlueprintLibraryReader::KIND_COPY, $kindByTypeId[self::BLUEPRINT_ID_OFFSET + DemoIndustry::T2_PRODUCT_TYPE_ID] ?? null);
+        self::assertSame(BlueprintLibraryReader::KIND_ORIGINAL, $kindByTypeId[self::BLUEPRINT_ID_OFFSET + DemoIndustry::GROUP_PRODUCT_TYPE_ID] ?? null);
+    }
+
+    #[Group('issue-2176')]
+    public function testEveryDemoBlueprintBelongsToADemoOwnerCharacterWithAUniqueItemId(): void
+    {
+        $this->seed();
+
+        $total = (int) $this->connection->fetchOne('SELECT COUNT(*) FROM owned_blueprints');
+        $ownedByDemoCharacters = (int) $this->connection->fetchOne(
+            'SELECT COUNT(*) FROM owned_blueprints b JOIN characters c ON c.id = b.character_id WHERE c.eve_character_id IN (?)',
+            [array_keys(DemoCast::OWNER_CHARACTERS)],
+            [ArrayParameterType::INTEGER],
+        );
+        $distinctItems = (int) $this->connection->fetchOne('SELECT COUNT(DISTINCT item_id) FROM owned_blueprints');
+
+        self::assertGreaterThan(0, $total);
+        self::assertSame($total, $ownedByDemoCharacters);
+        self::assertSame($total, $distinctItems);
+    }
+
+    #[Group('issue-2176')]
+    public function testTheStockpileHasTargetsForTheActiveProjectProductWithProgress(): void
+    {
+        $this->seed();
+
+        $owner = $this->demoOwner();
+        $status = self::getContainer()->get(StockpileService::class)->getStockpileStatus($owner);
+        $items = array_merge(...array_column($status['stages'], 'items'));
+        $percents = array_map(static fn (array $item): float => $item['percent'], $items);
+
+        self::assertGreaterThan(0, $status['targetCount']);
+        self::assertSame(
+            [DemoIndustry::T2_PRODUCT_TYPE_ID],
+            array_values(array_unique(array_map(static fn (array $item): ?int => $item['sourceProductTypeId'], $items))),
+        );
+        self::assertGreaterThan(0.0, max($percents));
+        self::assertLessThan(100.0, min($percents));
+    }
+
     public function testRunningItTwiceSeedsNothingMoreAndKeepsTheSameAccount(): void
     {
         $this->seed();
@@ -854,7 +910,7 @@ final class DemoSeedCommandTest extends IntegrationTestCase
      */
     private function rowCounts(): array
     {
-        $tables = ['users', 'characters', 'eve_tokens', 'industry_projects', 'industry_project_purchases', 'industry_project_sales', 'cached_industry_jobs', 'mining_entries', 'mining_operations', 'corporation_mining_extractions', 'moon_tax_statements', 'planetary_colonies', 'cached_character_skills', 'cached_character_attributes', 'market_favorites', 'market_price_history', 'pve_income', 'notifications', 'cached_character_orders', 'industry_structure_configs', 'industry_user_settings', 'user_ledger_settings', 'user_reprocessing_profiles'];
+        $tables = ['users', 'characters', 'eve_tokens', 'industry_projects', 'industry_project_purchases', 'industry_project_sales', 'cached_industry_jobs', 'mining_entries', 'mining_operations', 'corporation_mining_extractions', 'moon_tax_statements', 'planetary_colonies', 'cached_character_skills', 'cached_character_attributes', 'market_favorites', 'market_price_history', 'pve_income', 'notifications', 'cached_character_orders', 'industry_structure_configs', 'industry_user_settings', 'user_ledger_settings', 'user_reprocessing_profiles', 'owned_blueprints', 'industry_stockpile_targets'];
 
         return array_combine($tables, array_map($this->rows(...), $tables));
     }
