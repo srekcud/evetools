@@ -33,6 +33,8 @@ Version 0.41.1 (2026-12-31)
   d'avertissement d'emplacement du blueprint pour une copie ou une
   recherche, une copie plus grande que sa ligne est bien repartie
 - Projets sans atelier et projets avec invention plus rapides a calculer
+- Pages des grands projets plus rapides : le plan calcule est garde et
+  reutilise tant qu'aucune de ses donnees ne change
 
 --------------------------------------------------------------------------------
 Version 0.41 (2026-12-31)
