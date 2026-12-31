@@ -161,11 +161,10 @@ class CreateProjectProcessor implements ProcessorInterface
         foreach ($items as $index => $item) {
             if ($item['typeId'] === 0 && !empty($item['typeName'])) {
                 $name = trim($item['typeName']);
-                $nameKey = mb_strtolower($name);
-                if (!\array_key_exists($nameKey, $typeByName)) {
-                    $typeByName[$nameKey] = $this->invTypeRepository->findOneByName($name);
+                if (!\array_key_exists($name, $typeByName)) {
+                    $typeByName[$name] = $this->invTypeRepository->findOneByName($name);
                 }
-                $type = $typeByName[$nameKey];
+                $type = $typeByName[$name];
 
                 if ($type === null) {
                     $unresolvedNames[] = $item['typeName'];

@@ -104,4 +104,27 @@ final class ProjectProductionPlanningSdeReadsTest extends TestCase
         $this->memory->within(fn (): mixed => $this->planning->planOf($project, $this->owner));
         $this->memory->within(fn (): mixed => $this->planning->planOf($project, $this->owner));
     }
+
+    public function testTheSameProductFromAnotherRelicAsksItsOwnInventionInTheReadScope(): void
+    {
+        $asked = [];
+        $this->inventions->method('inventionOf')->willReturnCallback(function (int $typeId, ?int $source) use (&$asked): null {
+            $asked[] = [$typeId, $source];
+
+            return null;
+        });
+        $firstRelic = $this->soloProjectOf([[self::CAPITAL_PROPULSION_ENGINE, 1, 5, 10]]);
+        $firstRelic->getItems()->first()->setInventionSourceTypeId(11);
+        $secondRelic = $this->soloProjectOf([[self::CAPITAL_PROPULSION_ENGINE, 1, 5, 10]]);
+        $secondRelic->getItems()->first()->setInventionSourceTypeId(12);
+        $withoutRelic = $this->soloProjectOf([[self::CAPITAL_PROPULSION_ENGINE, 1, 5, 10]]);
+
+        $this->memory->within(function () use ($firstRelic, $secondRelic, $withoutRelic): void {
+            foreach ([$firstRelic, $secondRelic, $withoutRelic, $firstRelic] as $project) {
+                $this->planning->planOf($project, $this->owner);
+            }
+        });
+
+        self::assertSame([[self::CAPITAL_PROPULSION_ENGINE, 11], [self::CAPITAL_PROPULSION_ENGINE, 12], [self::CAPITAL_PROPULSION_ENGINE, null]], $asked);
+    }
 }
