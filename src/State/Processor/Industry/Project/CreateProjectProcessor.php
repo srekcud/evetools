@@ -156,10 +156,16 @@ class CreateProjectProcessor implements ProcessorInterface
     private function resolveItemTypeIds(array $items): array
     {
         $unresolvedNames = [];
+        $typeByName = [];
 
         foreach ($items as $index => $item) {
             if ($item['typeId'] === 0 && !empty($item['typeName'])) {
-                $type = $this->invTypeRepository->findOneByName(trim($item['typeName']));
+                $name = trim($item['typeName']);
+                $nameKey = mb_strtolower($name);
+                if (!\array_key_exists($nameKey, $typeByName)) {
+                    $typeByName[$nameKey] = $this->invTypeRepository->findOneByName($name);
+                }
+                $type = $typeByName[$nameKey];
 
                 if ($type === null) {
                     $unresolvedNames[] = $item['typeName'];
