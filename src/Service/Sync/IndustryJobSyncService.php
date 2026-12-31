@@ -289,6 +289,10 @@ class IndustryJobSyncService
                 && in_array($job->getStatus(), self::COMPLETED_STATUSES, true),
         ));
 
+        if (!$personalJobsUnknown) {
+            $character->setIndustryJobsSyncedAt(new \DateTimeImmutable());
+        }
+
         $this->entityManager->flush();
 
         $this->logger->info('Industry jobs synced', [

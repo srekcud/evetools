@@ -59,6 +59,9 @@ class Character
     private ?\DateTimeImmutable $lastSyncAt = null;
 
     #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $industryJobsSyncedAt = null;
+
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $standingsSyncedAt = null;
 
     #[ORM\ManyToOne(targetEntity: IndustryProject::class)]
@@ -232,6 +235,18 @@ class Character
     public function setStandingsSyncedAt(?\DateTimeImmutable $standingsSyncedAt): static
     {
         $this->standingsSyncedAt = $standingsSyncedAt;
+
+        return $this;
+    }
+
+    public function getIndustryJobsSyncedAt(): ?\DateTimeImmutable
+    {
+        return $this->industryJobsSyncedAt;
+    }
+
+    public function setIndustryJobsSyncedAt(?\DateTimeImmutable $industryJobsSyncedAt): static
+    {
+        $this->industryJobsSyncedAt = $industryJobsSyncedAt;
 
         return $this;
     }
