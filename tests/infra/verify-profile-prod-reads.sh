@@ -161,6 +161,28 @@ open_answer="$(docker run --rm --entrypoint php --add-host login.eveonline.com:1
 [[ "$status" != 0 ]] && absent "$open_answer" 'can reach the outside' && status=0 || status=1
 report "$status" "driver.php goes past the egress guard when both hosts resolve to the loopback"
 
+selectors_of() {
+    docker run --rm --entrypoint php --volume "${tool_directory}:/profile:ro" --volume "${fixture_directory}:/fixture:ro" "$BASE_IMAGE" /fixture/probe-options.php profile "$@" 2>&1
+}
+
+status=0
+[[ "$(selectors_of --project=Leviathan)" == '["Leviathan"]' ]] || status=1
+report "$status" "driver.php reads one --project as one selector"
+
+status=0
+[[ "$(selectors_of --project=Leviathan,Nomad)" == '["Leviathan","Nomad"]' ]] || status=1
+report "$status" "driver.php reads a comma separated --project as several selectors"
+
+status=0
+repeated_answer="$(selectors_of --project=Leviathan --project=Nomad)"
+[[ "$repeated_answer" == '["Leviathan","Nomad"]' ]] || status=1
+report "$status" "driver.php keeps every repeated --project (got ${repeated_answer})"
+
+status=0
+mixed_answer="$(selectors_of --project=Leviathan,Nomad --passes=2 --project=Cargo)"
+[[ "$mixed_answer" == '["Leviathan","Nomad","Cargo"]' ]] || status=1
+report "$status" "driver.php appends a repeated --project to a comma separated one (got ${mixed_answer})"
+
 docker network create "$network" > /dev/null
 docker run --detach --name "$postgres" --network "$network" --network-alias pg --tmpfs /var/lib/postgresql/data \
     --env POSTGRES_PASSWORD=probe "$POSTGRES_IMAGE" > /dev/null

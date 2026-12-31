@@ -89,6 +89,8 @@ Attendu : `excimer=1.2.x`, `default_transaction_read_only=on`, `application_name
 ./run.sh profile --project=Leviathan --project=Nomad --passes=4
 ```
 
+`--project` se répète ou prend une liste séparée par des virgules (`--project=Leviathan,Nomad`) : les deux formes profilent tous les projets cités.
+
 Mesure V0.41 du 2026-12-31 (#1983, #2041) : les lectures restées lentes sont dominées par le PHP hors SQL (`overview` 4,2 s sur 5,5 s, `place-actions-all` 4,3 s sur 5,3 s, `slots` 3,9 s sur 4,8 s). Les profiler aussi, en une seconde passe :
 
 ```bash
