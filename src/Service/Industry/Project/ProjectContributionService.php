@@ -509,7 +509,7 @@ class ProjectContributionService
         $project = $contribution->getProject();
 
         try {
-            $this->projectService->buildBom($project, $project->getOwner(), refuseToDropWorkedLines: true);
+            $this->projectService->buildBom($project, $project->getOwner(), refuseToDropWorkedLines: true, releaseContributedLines: true);
         } catch (\RuntimeException $refusal) {
             throw new \DomainException($refusal->getMessage(), 0, $refusal);
         }

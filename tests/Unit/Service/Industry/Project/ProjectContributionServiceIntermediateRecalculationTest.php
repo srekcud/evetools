@@ -101,6 +101,23 @@ final class ProjectContributionServiceIntermediateRecalculationTest extends Test
         $this->service->approve($pending, $this->reviewer);
     }
 
+    #[Group('issue-2163')]
+    public function testApprovingAPendingIntermediateContributionReleasesTheContributedLinesTheRecalculatedPlanNoLongerNeeds(): void
+    {
+        $pending = $this->contributionOn($this->hydrogenFuelBlock, ContributionType::Material, 30, ContributionStatus::Pending);
+        $this->projectService->expects(self::once())->method('buildBom')->with($this->project, $this->owner, true, true);
+
+        $this->service->approve($pending, $this->reviewer);
+    }
+
+    #[Group('issue-2163')]
+    public function testSubmittingAnIntermediateContributionOnASoloProjectReleasesTheContributedLinesTheRecalculatedPlanNoLongerNeeds(): void
+    {
+        $this->projectService->expects(self::once())->method('buildBom')->with($this->project, $this->owner, true, true);
+
+        $this->service->submit($this->ownerParticipant, $this->hydrogenFuelBlock, ContributionType::Material, 30);
+    }
+
     public function testRejectingAnApprovedIntermediateContributionThatDuplicatesADerivedOneRecalculatesTheBomForTheOwnerOfTheProject(): void
     {
         $declared = $this->contributionOn($this->hydrogenFuelBlock, ContributionType::Material, 30, ContributionStatus::Approved);

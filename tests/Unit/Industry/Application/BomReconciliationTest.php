@@ -321,6 +321,85 @@ final class BomReconciliationTest extends TestCase
         self::assertSame([], $plan->updates);
     }
 
+    #[Group('issue-2163')]
+    public function testMaterialLineCarryingAContributionAndLeftOutOfThePlanIsReleasedInsteadOfRefusedWhenContributedLinesAreReleased(): void
+    {
+        $existing = [$this->existingMaterial('line-a', self::PYERITE_TYPE_ID, 'Pyerite', requiredQuantity: 70, fulfilledQuantity: 70, carriesContribution: true)];
+
+        $plan = (new BomReconciliation())->decide($existing, [], true, true);
+
+        self::assertSame(['line-a'], $plan->releases);
+        self::assertSame([], $plan->removals);
+        self::assertSame([], $plan->updates);
+    }
+
+    #[Group('issue-2163')]
+    public function testMaterialLineWithoutContributionAndLeftOutOfThePlanIsRemovedNotReleasedWhenContributedLinesAreReleased(): void
+    {
+        $existing = [$this->existingMaterial('line-a', self::PYERITE_TYPE_ID, 'Pyerite', requiredQuantity: 70)];
+
+        $plan = (new BomReconciliation())->decide($existing, [], true, true);
+
+        self::assertSame(['line-a'], $plan->removals);
+        self::assertSame([], $plan->releases);
+    }
+
+    #[Group('issue-2163')]
+    public function testPurchasedMaterialLineCarryingAContributionIsStillRefusedWhenContributedLinesAreReleased(): void
+    {
+        $existing = [$this->existingMaterial('line-a', self::PYERITE_TYPE_ID, 'Pyerite', requiredQuantity: 70, carriesContribution: true, hasLinkedWork: true)];
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('The line "Pyerite" carries a linked job, a purchase or a contribution and cannot be removed from the plan.');
+
+        (new BomReconciliation())->decide($existing, [], true, true);
+    }
+
+    #[Group('issue-2163')]
+    public function testJobLineCarryingAContributionIsStillRefusedWhenContributedLinesAreReleased(): void
+    {
+        $existing = [new ExistingBomLine('line-j', BomLineKey::job(self::NITROGEN_FUEL_BLOCK_TYPE_ID, 'manufacturing', 'main', 10, 20), 'Nitrogen Fuel Block', 4, 400, 0, true, true, false, 0, null)];
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('The line "Nitrogen Fuel Block" carries a linked job, a purchase or a contribution and cannot be removed from the plan.');
+
+        (new BomReconciliation())->decide($existing, [], true, true);
+    }
+
+    #[Group('issue-2163')]
+    public function testContributedMaterialLineFulfilledAboveTheNewRequiredQuantityIsUpdatedWhenContributedLinesAreReleased(): void
+    {
+        $existing = [$this->existingMaterial('line-a', self::TRITANIUM_TYPE_ID, 'Tritanium', requiredQuantity: 200, fulfilledQuantity: 150, carriesContribution: true)];
+        $planned = [new PlannedBomLine(BomLineKey::material(self::TRITANIUM_TYPE_ID), 'Tritanium', 1, 100)];
+
+        $plan = (new BomReconciliation())->decide($existing, $planned, true, true);
+
+        self::assertSame([['existingId' => 'line-a', 'plannedIndex' => 0]], $plan->updates);
+    }
+
+    #[Group('issue-2163')]
+    public function testMaterialLineWithoutContributionFulfilledAboveTheNewRequiredQuantityIsStillRefusedWhenContributedLinesAreReleased(): void
+    {
+        $existing = [$this->existingMaterial('line-a', self::TRITANIUM_TYPE_ID, 'Tritanium', requiredQuantity: 200, fulfilledQuantity: 150)];
+        $planned = [new PlannedBomLine(BomLineKey::material(self::TRITANIUM_TYPE_ID), 'Tritanium', 1, 100)];
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('The line "Tritanium" has already received 150, more than the 100 the plan now needs.');
+
+        (new BomReconciliation())->decide($existing, $planned, true, true);
+    }
+
+    #[Group('issue-2163')]
+    public function testContributedMaterialLineLeftOutOfThePlanIsKeptUntouchedWhenTheFlagIsFalseWhateverTheReleaseFlag(): void
+    {
+        $existing = [$this->existingMaterial('line-a', self::PYERITE_TYPE_ID, 'Pyerite', requiredQuantity: 70, carriesContribution: true)];
+
+        $plan = (new BomReconciliation())->decide($existing, [], false, true);
+
+        self::assertSame([], $plan->releases);
+        self::assertSame([], $plan->removals);
+    }
+
     private function existingMaterial(
         string $id,
         int $typeId,

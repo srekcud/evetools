@@ -283,6 +283,46 @@ final class GroupIndustryBomPersistenceTest extends IntegrationTestCase
         self::assertSame(11, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM industry_project_bom_lines WHERE project_id = ?', [$projectId]));
     }
 
+    #[Group('issue-2163')]
+    public function testLineWithAnApprovedContributionDroppedFromThePlanIsKeptAtZeroRequiredWhenContributedLinesAreReleased(): void
+    {
+        $projectId = (string) $this->createNitrogenFuelBlockProject(runs: 1, meLevel: 0, teLevel: 0)->getId();
+        $this->flushAndClear();
+        $roboticsId = $this->lineIdOf($projectId, self::ROBOTICS);
+        $this->insertMaterialContributionOfOneUnit($projectId, $roboticsId, ContributionStatus::Approved);
+        $this->connection->update('industry_project_bom_lines', ['fulfilled_quantity' => 1], ['id' => $roboticsId]);
+        $this->connection->delete('sde_industry_activity_materials', ['type_id' => self::NITROGEN_FUEL_BLOCK_BLUEPRINT, 'material_type_id' => self::ROBOTICS]);
+        [$project, $owner] = $this->loadedProjectAndOwner($projectId);
+
+        $this->service->buildBom($project, $owner, refuseToDropWorkedLines: true, releaseContributedLines: true);
+        $this->flushAndClear();
+
+        self::assertSame(
+            [[$roboticsId, 0, 1]],
+            $this->connection->fetchAllNumeric(
+                'SELECT id, required_quantity, fulfilled_quantity FROM industry_project_bom_lines WHERE project_id = ? AND type_id = ?',
+                [$projectId, self::ROBOTICS],
+            ),
+        );
+        self::assertSame([[ContributionType::Material->value, 1, ContributionStatus::Approved->value, $roboticsId]], $this->persistedContributionRows($projectId));
+    }
+
+    #[Group('issue-2163')]
+    public function testLineWithAnApprovedContributionDroppedFromThePlanIsStillRefusedWhenContributedLinesAreNotReleased(): void
+    {
+        $projectId = (string) $this->createNitrogenFuelBlockProject(runs: 1, meLevel: 0, teLevel: 0)->getId();
+        $this->flushAndClear();
+        $roboticsId = $this->lineIdOf($projectId, self::ROBOTICS);
+        $this->insertMaterialContributionOfOneUnit($projectId, $roboticsId, ContributionStatus::Approved);
+        $this->connection->delete('sde_industry_activity_materials', ['type_id' => self::NITROGEN_FUEL_BLOCK_BLUEPRINT, 'material_type_id' => self::ROBOTICS]);
+        [$project, $owner] = $this->loadedProjectAndOwner($projectId);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('The line "Robotics" carries a linked job, a purchase or a contribution and cannot be removed from the plan.');
+
+        $this->service->buildBom($project, $owner, refuseToDropWorkedLines: true);
+    }
+
     #[Group('issue-1287')]
     public function testRebuildingThePersistedBomKeepsTheSourcingMarketOfTheLineUpdatedInPlaceAndOfTheLinesLeftUntouched(): void
     {
@@ -381,12 +421,12 @@ final class GroupIndustryBomPersistenceTest extends IntegrationTestCase
         return [$project, $owner];
     }
 
-    private function insertMaterialContributionOfOneUnit(string $projectId, string $bomItemId): void
+    private function insertMaterialContributionOfOneUnit(string $projectId, string $bomItemId, ContributionStatus $status = ContributionStatus::Pending): void
     {
         $this->connection->executeStatement(
             "INSERT INTO industry_project_contributions (id, project_id, member_id, bom_item_id, type, quantity, estimated_value, status, is_auto_detected, is_verified, created_at)
              SELECT ?, project_id, id, ?, ?, 1, 76000, ?, false, false, NOW() FROM industry_project_participants WHERE project_id = ?",
-            [Uuid::v7()->toRfc4122(), $bomItemId, ContributionType::Material->value, ContributionStatus::Pending->value, $projectId],
+            [Uuid::v7()->toRfc4122(), $bomItemId, ContributionType::Material->value, $status->value, $projectId],
         );
     }
 
