@@ -5749,6 +5749,8 @@
       "transportUnknownProducts": "{count} product(s) without a packaged volume or a known location",
       "remainingCost": "Cost of what is left to produce",
       "remainingCostUnknownLines": "{count} material line(s) without a price",
+      "undeclaredConsumption": "Undeclared consumption",
+      "undeclaredConsumptionHint": "Materials of jobs that are all delivered, still short in the plan: declare them or ignore them, they are not counted in the cost left.",
       "plannedProfit": "Margin on what is left to sell",
       "nothingToSell": "Nothing left to sell.",
       "loadError": "Could not load the sell forecast."

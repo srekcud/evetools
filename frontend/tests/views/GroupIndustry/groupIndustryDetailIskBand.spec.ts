@@ -70,7 +70,7 @@ const FORECAST: SellForecast = {
     structureUnknownProductCount: 0,
     jitaUnknownProductCount: 0,
     remainingCost: 1_000_000,
-    remainingCostUnknownLineCount: 0,
+    remainingCostUnknownLineCount: 0, undeclaredConsumptionValue: 0, undeclaredConsumption: [],
     structureProfit: null,
     jitaProfit: 8_000_000,
     structureTransportCost: 0,

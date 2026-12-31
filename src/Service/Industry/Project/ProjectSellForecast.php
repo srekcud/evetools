@@ -17,6 +17,7 @@ final readonly class ProjectSellForecast
         private SellMarketComparison $comparison,
         private UnsoldProductsOfProject $unsoldProducts,
         private RemainingBomCost $remainingBomCost,
+        private ProjectJobMaterialNeedsLoader $jobMaterialNeedsLoader,
         private ProjectSellTransport $sellTransport,
         private ProductPackagedVolumes $packagedVolumes,
     ) {
@@ -51,7 +52,10 @@ final readonly class ProjectSellForecast
         $jitaTransports = array_map(static fn (ForecastedProduct $product): ?float => $product->jitaTransportCost, $products);
         $structureTransportCost = $this->totalOf($structureTransports);
         $jitaTransportCost = $this->totalOf($jitaTransports);
-        $remainingCost = $this->remainingBomCost->of($project);
+        $remainingCost = $this->remainingBomCost->of(
+            $project,
+            fn (): ?array => $this->jobMaterialNeedsLoader->load($project, $project->getBomItems()->toArray()),
+        );
 
         return new SellForecast(
             $sellStructure,
@@ -64,6 +68,8 @@ final readonly class ProjectSellForecast
             $remainingCost->unknownLineCount,
             $this->profitOf($structureNetRevenue, $structureTransportCost, $remainingCost->total),
             $this->profitOf($jitaNetRevenue, $jitaTransportCost, $remainingCost->total),
+            $remainingCost->undeclaredConsumption,
+            $remainingCost->undeclaredConsumptionValue(),
             $structureTransportCost,
             $jitaTransportCost,
             $this->unknownCountOf($structureTransports),

@@ -48,7 +48,7 @@ function forecastOf(fields: Partial<SellForecast['totals']> = {}, structure: boo
       structureUnknownProductCount: 0,
       jitaUnknownProductCount: 0,
       remainingCost: 500,
-      remainingCostUnknownLineCount: 0,
+      remainingCostUnknownLineCount: 0, undeclaredConsumptionValue: 0, undeclaredConsumption: [],
       structureProfit: 4_500,
       jitaProfit: 3_500,
       structureTransportCost: 0,

@@ -22,7 +22,7 @@ function forecastOf(totals: Partial<SellForecast['totals']> = {}): SellForecast 
       structureUnknownProductCount: 0,
       jitaUnknownProductCount: 0,
       remainingCost: 1_000_000,
-      remainingCostUnknownLineCount: 0,
+      remainingCostUnknownLineCount: 0, undeclaredConsumptionValue: 0, undeclaredConsumption: [],
       structureProfit: null,
       jitaProfit: null,
       structureTransportCost: 0,

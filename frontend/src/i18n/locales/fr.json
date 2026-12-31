@@ -5749,6 +5749,8 @@
       "transportUnknownProducts": "{count} produit(s) sans volume reconditionné ou sans lieu connu",
       "remainingCost": "Coût du reste à produire",
       "remainingCostUnknownLines": "{count} ligne(s) de matières sans prix",
+      "undeclaredConsumption": "Consommation non déclarée",
+      "undeclaredConsumptionHint": "Matières de jobs tous livrés, encore manquantes au plan : déclare-les ou ignore-les, elles ne sont pas comptées dans le coût restant.",
       "plannedProfit": "Marge sur le reste à vendre",
       "nothingToSell": "Rien à vendre.",
       "loadError": "Impossible de charger la prévision de vente."

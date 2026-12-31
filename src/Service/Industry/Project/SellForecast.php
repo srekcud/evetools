@@ -7,7 +7,8 @@ namespace App\Service\Industry\Project;
 final readonly class SellForecast
 {
     /**
-     * @param list<ForecastedProduct> $products
+     * @param list<ForecastedProduct>         $products
+     * @param list<UndeclaredConsumptionLine> $undeclaredConsumption
      */
     public function __construct(
         public ?SellStructure $sellStructure,
@@ -20,6 +21,8 @@ final readonly class SellForecast
         public int $remainingCostUnknownLineCount = 0,
         public ?float $structureProfit = null,
         public ?float $jitaProfit = null,
+        public array $undeclaredConsumption = [],
+        public ?float $undeclaredConsumptionValue = 0.0,
         public ?float $structureTransportCost = null,
         public ?float $jitaTransportCost = null,
         public int $structureTransportUnknownProductCount = 0,

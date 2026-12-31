@@ -139,6 +139,19 @@ watch(
               <p v-if="forecast.totals.remainingCostUnknownLineCount > 0" class="font-sans text-xs font-normal text-amber-400">{{ t('groupIndustry.sellForecast.remainingCostUnknownLines', { count: forecast.totals.remainingCostUnknownLineCount }) }}</p>
             </td>
           </tr>
+          <tr v-if="forecast.totals.undeclaredConsumption.length > 0" class="border-t border-slate-800" data-testid="sell-forecast-undeclared-consumption">
+            <td colspan="2" class="px-4 py-2 align-top text-xs uppercase tracking-wider text-slate-400">{{ t('groupIndustry.sellForecast.undeclaredConsumption') }}</td>
+            <td :colspan="hasStructure ? 4 : 2" class="px-4 py-2 text-right font-mono text-slate-300">
+              <UnknownValue v-if="forecast.totals.undeclaredConsumptionValue === null" /><template v-else>{{ formatIsk(forecast.totals.undeclaredConsumptionValue) }}</template>
+              <p class="font-sans text-xs font-normal text-slate-500">{{ t('groupIndustry.sellForecast.undeclaredConsumptionHint') }}</p>
+              <ul class="font-sans text-xs font-normal text-slate-400">
+                <li v-for="line in forecast.totals.undeclaredConsumption" :key="line.typeId" data-testid="sell-forecast-undeclared-line">
+                  {{ line.typeName }} × {{ line.quantity }}
+                  <template v-if="line.value !== null"> · {{ formatIsk(line.value) }}</template>
+                </li>
+              </ul>
+            </td>
+          </tr>
           <tr class="border-t border-slate-700" data-testid="sell-forecast-profit">
             <td colspan="2" class="px-4 py-2 text-xs uppercase tracking-wider text-slate-400">{{ t('groupIndustry.sellForecast.plannedProfit') }}</td>
             <td v-if="hasStructure" colspan="2" :class="['px-4 py-2 text-right font-mono font-bold', profitClassOf(forecast.totals.structureProfit)]" data-testid="sell-forecast-profit-structure">

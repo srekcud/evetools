@@ -90922,6 +90922,8 @@
                             "remainingCostUnknownLineCount",
                             "structureProfit",
                             "jitaProfit",
+                            "undeclaredConsumptionValue",
+                            "undeclaredConsumption",
                             "structureTransportCost",
                             "jitaTransportCost",
                             "structureTransportUnknownProductCount",
@@ -90966,6 +90968,41 @@
                                     "number",
                                     "null"
                                 ]
+                            },
+                            "undeclaredConsumptionValue": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "undeclaredConsumption": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "typeId",
+                                        "typeName",
+                                        "quantity",
+                                        "value"
+                                    ],
+                                    "properties": {
+                                        "typeId": {
+                                            "type": "integer"
+                                        },
+                                        "typeName": {
+                                            "type": "string"
+                                        },
+                                        "quantity": {
+                                            "type": "integer"
+                                        },
+                                        "value": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        }
+                                    }
+                                }
                             },
                             "structureTransportCost": {
                                 "type": [
@@ -91182,6 +91219,8 @@
                                     "remainingCostUnknownLineCount",
                                     "structureProfit",
                                     "jitaProfit",
+                                    "undeclaredConsumptionValue",
+                                    "undeclaredConsumption",
                                     "structureTransportCost",
                                     "jitaTransportCost",
                                     "structureTransportUnknownProductCount",
@@ -91226,6 +91265,41 @@
                                             "number",
                                             "null"
                                         ]
+                                    },
+                                    "undeclaredConsumptionValue": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "undeclaredConsumption": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "typeId",
+                                                "typeName",
+                                                "quantity",
+                                                "value"
+                                            ],
+                                            "properties": {
+                                                "typeId": {
+                                                    "type": "integer"
+                                                },
+                                                "typeName": {
+                                                    "type": "string"
+                                                },
+                                                "quantity": {
+                                                    "type": "integer"
+                                                },
+                                                "value": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                }
+                                            }
+                                        }
                                     },
                                     "structureTransportCost": {
                                         "type": [
