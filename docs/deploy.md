@@ -87,6 +87,12 @@ docker compose -f docker-compose.yaml -f docker-compose.prod.yml logs -f worker
 docker compose -f docker-compose.yaml -f docker-compose.prod.yml exec app php bin/console <commande>
 ```
 
+Le plan stocké des projets industriels (`stored_plan.cache`) n'est invalidé ni par `app:seed-rig-categories` ni par un réimport forcé de la même build SDE : le vider après l'une de ces deux commandes.
+
+```bash
+docker compose -f docker-compose.yaml -f docker-compose.prod.yml exec app php bin/console cache:pool:clear stored_plan.cache
+```
+
 ## Mise en place (une fois)
 
 ### Serveur

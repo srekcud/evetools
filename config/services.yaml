@@ -131,6 +131,11 @@ services:
         arguments:
             $pool: '@sde.cache'
             $containerFile: '%kernel.build_dir%/%kernel.container_class%.php'
+    App\Industry\Application\StoredPlans: '@App\Industry\Infrastructure\Cache\PooledStoredPlans'
+    App\Industry\Infrastructure\Cache\PooledStoredPlans:
+        arguments:
+            $pool: '@stored_plan.cache'
+            $containerFile: '%kernel.build_dir%/%kernel.container_class%.php'
     App\Service\Industry\Project\Action\FreeJobSlots: '@App\Service\Industry\Project\Action\DoctrineFreeJobSlots'
     App\Service\Industry\Project\Action\JobRunCaps: '@App\Service\Industry\Project\Action\DoctrineJobRunCaps'
     App\Industry\Application\InventionCatalog: '@App\Industry\Infrastructure\Sde\SdeInventionCatalog'
