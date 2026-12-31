@@ -3,6 +3,38 @@
 ================================================================================
 
 --------------------------------------------------------------------------------
+Version 0.41.1 (2026-12-31)
+--------------------------------------------------------------------------------
+
+### Industrie
+- Creation de projet : le collage en masse accepte jusqu'a 500 jobs
+  (100 avant)
+- Duree maximale des jobs reglable par projet, a la creation et dans les
+  reglages du projet ; sans valeur, celle de vos reglages s'applique
+- Option "runs fixes" par projet : chaque ligne collee devient un job avec
+  ses propres runs, sans regroupement ni redecoupage
+- Le proprietaire peut recalculer le plan d'un projet en cours ; les
+  lignes deja travaillees (job, achat, apport) sont gardees
+- Sourcing : ce qui demande une action est en tete de la section, les
+  blocs secondaires sont repliables
+- Stock declare sans achat wallet valorise au melange des prix Jita
+  vente et achat, et seule la part necessaire au projet est comptee ; le
+  reste passe en surplus du contributeur
+- Les intrants d'un composant declare fini ne sont plus comptes
+- Cout restant : plus de matieres comptees une fois les jobs livres ; la
+  consommation non declaree des jobs livres est affichee dans la prevision
+- Prevision de vente : transport vers chaque marche compte
+- Volume regional utilise quand le marche d'une structure n'a pas
+  d'estimation
+- Transport : le stock deja dans le conteneur du projet n'est plus facture
+- Passage en vente : un job livre n'est plus propose comme non livre
+- Heure de la derniere synchro des jobs juste, meme sans job recent
+- Chaine : totaux du groupe sur une carte de copie groupee, plus
+  d'avertissement d'emplacement du blueprint pour une copie ou une
+  recherche, une copie plus grande que sa ligne est bien repartie
+- Projets sans atelier et projets avec invention plus rapides a calculer
+
+--------------------------------------------------------------------------------
 Version 0.41 (2026-12-31)
 --------------------------------------------------------------------------------
 
