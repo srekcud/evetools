@@ -41,6 +41,19 @@ final class PastedEfficiencyInventionDecryptorTest extends TestCase
         $this->owner = new User();
     }
 
+    #[Group('issue-2182')]
+    public function testTheInventionsOfTheDistinctProductsArePreloadedOnceForAllTheirCopies(): void
+    {
+        $inventions = $this->createMock(InventionCatalog::class);
+        $inventions->expects(self::once())->method('preload')->with(self::identicalTo([self::RIFTER, self::HECATE]));
+
+        $this->resolver($inventions)->resolve($this->owner, [
+            $this->itemOf(self::RIFTER, 'Rifter', 10, 20, 1),
+            $this->itemOf(self::RIFTER, 'Rifter', 10, 20, 2),
+            $this->itemOf(self::HECATE, 'Hecate', 2, 4, 1),
+        ], false);
+    }
+
     public function testEfficienciesOfTheBlueprintCopyInventedWithoutDecryptorChangeNothing(): void
     {
         $this->profitMargin->expects(self::never())->method('analyzeInvention');
