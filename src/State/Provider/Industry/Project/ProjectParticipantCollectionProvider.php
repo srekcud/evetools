@@ -8,7 +8,6 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\Project\ProjectParticipantResource;
 use App\Entity\IndustryProjectParticipant;
-use App\Enum\ContributionStatus;
 use App\Enum\ParticipantStatus;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectParticipantRepository;
@@ -61,10 +60,7 @@ class ProjectParticipantCollectionProvider implements ProviderInterface
         $this->memberRepository->loadUsersWithMainCharacter($members);
 
         // Pre-load approved contributions for all members in one query
-        $approvedContributions = $this->contributionRepository->findBy([
-            'project' => $project,
-            'status' => ContributionStatus::Approved,
-        ]);
+        $approvedContributions = $this->contributionRepository->findApprovedByProject($project);
 
         // Index contributions by member ID for efficient lookup
         $contributionsByMember = [];

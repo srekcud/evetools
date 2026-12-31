@@ -70,7 +70,7 @@ class ProjectParticipantCollectionProviderTest extends TestCase
         );
 
         $contributionRepository = $this->createStub(IndustryProjectContributionRepository::class);
-        $contributionRepository->method('findBy')->willReturnCallback(fn (): array => $this->approvedContributions);
+        $contributionRepository->method('findApprovedByProject')->willReturnCallback(fn (): array => $this->approvedContributions);
 
         $this->provider = new ProjectParticipantCollectionProvider(
             new AuthenticatedUser($security),
