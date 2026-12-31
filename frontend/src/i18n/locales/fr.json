@@ -4088,7 +4088,8 @@
       "memberAccepted": "Membre accepté",
       "requestRejected": "Demande refusée",
       "jobLinked": "Job lié",
-      "jobUnlinked": "Job délié"
+      "jobUnlinked": "Job délié",
+      "planRecalculated": "Plan recalculé"
     },
     "station": {
       "back": "Projets",
@@ -5433,6 +5434,8 @@
       "coveredCount": "{count} couvert(s) par le container",
       "matchJobs": "Associer les jobs",
       "matchError": "Échec de l'association des jobs",
+      "recalculatePlan": "Recalculer le plan",
+      "recalculatePlanError": "Échec du recalcul du plan",
       "matchFailedCharacters": "Certains personnages n'ont pas pu être synchronisés :",
       "matchFailedLines": "Certaines lignes n'ont pas pu être rapprochées :",
       "matchLineReasons": {

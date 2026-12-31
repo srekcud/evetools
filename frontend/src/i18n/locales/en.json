@@ -4088,7 +4088,8 @@
       "memberAccepted": "Member accepted",
       "requestRejected": "Request rejected",
       "jobLinked": "Job linked",
-      "jobUnlinked": "Job unlinked"
+      "jobUnlinked": "Job unlinked",
+      "planRecalculated": "Plan recalculated"
     },
     "station": {
       "back": "Projects",
@@ -5433,6 +5434,8 @@
       "coveredCount": "{count} covered by container",
       "matchJobs": "Match jobs",
       "matchError": "Failed to match jobs",
+      "recalculatePlan": "Recalculate the plan",
+      "recalculatePlanError": "Failed to recalculate the plan",
       "matchFailedCharacters": "Some characters could not be synced:",
       "matchFailedLines": "Some lines could not be matched:",
       "matchLineReasons": {

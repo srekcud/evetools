@@ -364,6 +364,7 @@ function onBuyOrBuildSwitched(): void {
             :can-mark="isOwnerOrAdmin && !isCompleted"
             :markable-node-ids="markableNodeIds"
             :can-match-jobs="isOwner"
+            :can-recalculate-plan="isOwner && !isCompleted"
             :can-link-jobs="isAcceptedMember"
             @toggle="toggleSection('chain')"
             @marked="onMarked"

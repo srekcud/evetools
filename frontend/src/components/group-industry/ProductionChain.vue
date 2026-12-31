@@ -25,6 +25,7 @@ const props = defineProps<{
   canMark?: boolean
   markableNodeIds?: readonly string[]
   canMatchJobs?: boolean
+  canRecalculatePlan?: boolean
   canLinkJobs?: boolean
   excludesInvention?: boolean
   focusRequest?: ChainFocusRequest | null
@@ -47,6 +48,8 @@ const jobActions = useProjectJobActions()
 const {
   isMatchingJobs,
   matchJobsError,
+  isRecalculatingPlan,
+  recalculatePlanError,
   failedCharacters,
   failedLines,
   linkScreenLine,
@@ -86,6 +89,17 @@ async function matchJobs(): Promise<void> {
     emit('marked')
   } catch (e) {
     matchJobsError.value = e instanceof Error ? e.message : t('groupIndustry.jobs.matchError')
+  }
+}
+
+async function recalculatePlan(): Promise<void> {
+  const recalculated = await jobActions.recalculatePlan(props.projectId)
+  if (!recalculated) return
+  try {
+    await Promise.all([chainStore.fetchChain(props.projectId), toProvideStore.fetchToProvide(props.projectId)])
+    emit('marked')
+  } catch (e) {
+    recalculatePlanError.value = e instanceof Error ? e.message : t('groupIndustry.jobs.recalculatePlanError')
   }
 }
 
@@ -163,6 +177,14 @@ useRefetchOnReconnect(() => Promise.all([chainStore.fetchChain(props.projectId),
           :disabled="isMatchingJobs"
           @click="matchJobs"
         >{{ t('groupIndustry.jobs.matchJobs') }}</button>
+        <button
+          v-if="canRecalculatePlan === true"
+          type="button"
+          data-testid="chain-recalculate-plan"
+          class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-slate-200 text-xs font-medium transition-colors disabled:opacity-50"
+          :disabled="isRecalculatingPlan"
+          @click="recalculatePlan"
+        >{{ t('groupIndustry.jobs.recalculatePlan') }}</button>
         <div class="inline-flex rounded border border-slate-700 overflow-hidden" role="group">
           <button
             v-for="candidate in CHAIN_VIEWS"
@@ -184,6 +206,12 @@ useRefetchOnReconnect(() => Promise.all([chainStore.fetchChain(props.projectId),
       role="alert"
       class="mx-4 mt-3 text-sm text-red-400"
     >{{ matchJobsError }}</p>
+    <p
+      v-if="recalculatePlanError !== null"
+      data-testid="chain-recalculate-plan-error"
+      role="alert"
+      class="mx-4 mt-3 text-sm text-red-400"
+    >{{ recalculatePlanError }}</p>
     <div v-if="failedCharacters.length > 0" class="mx-4 mt-3 rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3">
       <p class="text-sm text-amber-400">{{ t('groupIndustry.jobs.matchFailedCharacters') }}</p>
       <ul class="mt-1 space-y-0.5 text-xs text-amber-400/80">

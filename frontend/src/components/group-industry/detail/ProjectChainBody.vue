@@ -9,6 +9,7 @@ defineProps<{
   excludesInvention: boolean
   canMark: boolean
   canMatchJobs: boolean
+  canRecalculatePlan: boolean
   canLinkJobs: boolean
   markableNodeIds: string[]
 }>()
@@ -29,6 +30,7 @@ const emit = defineEmits<{
         :can-mark="canMark"
         :markable-node-ids="markableNodeIds"
         :can-match-jobs="canMatchJobs"
+        :can-recalculate-plan="canRecalculatePlan"
         :can-link-jobs="canLinkJobs"
         @marked="emit('marked')"
         @contribute="emit('contribute', $event)"
