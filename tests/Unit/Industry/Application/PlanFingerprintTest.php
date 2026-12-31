@@ -9,8 +9,10 @@ use App\Industry\Application\OwnedBlueprintUse;
 use App\Industry\Application\PlanFingerprint;
 use App\Industry\Application\ProductionPlanRequest;
 use App\Industry\Application\ProductionStructure;
+use App\Industry\Application\StructureSelectionPolicy;
 use App\Industry\Domain\ActivityKind;
 use App\Industry\Domain\BlueprintEfficiency;
+use App\Industry\Domain\Isk;
 use App\Industry\Domain\MaterialEfficiency;
 use App\Industry\Domain\PlanTarget;
 use App\Industry\Domain\Quantity;
@@ -97,6 +99,49 @@ final class PlanFingerprintTest extends TestCase
             $this->fingerprintOf($request),
             $this->fingerprintOf($request, [self::MANUFACTURING_SYSTEM => [ActivityKind::Copying->name => 0.0]]),
         );
+    }
+
+    public function testEveryPropertyOfThePlanRequestChangesTheFingerprint(): void
+    {
+        $base = [
+            'targets' => [$this->target(16673, 196)],
+            'structures' => [],
+            'favoriteSystems' => FavoriteSystems::none(),
+            'blacklist' => [16660],
+            'startingStock' => [16656 => new Quantity(300)],
+            'selectionPolicy' => StructureSelectionPolicy::favoriteSystemOnly(),
+            'ownedBlueprints' => [],
+            'workStructures' => [],
+            'inventedCopyRuns' => [4051 => new Runs(10)],
+            'keepsEveryTarget' => false,
+        ];
+        $tatara = ProductionStructures::tatara('bbb', SecurityClass::NullSec, self::REACTION_SYSTEM);
+        $changes = [
+            'targets' => [$this->target(16673, 200)],
+            'structures' => [$tatara],
+            'favoriteSystems' => new FavoriteSystems(self::MANUFACTURING_SYSTEM, null),
+            'blacklist' => [16656],
+            'startingStock' => [16656 => new Quantity(500)],
+            'selectionPolicy' => new StructureSelectionPolicy(false, new Isk(1_000_000.0)),
+            'ownedBlueprints' => [4246 => new OwnedBlueprintUse($this->efficiency(4, 8), false)],
+            'workStructures' => ['reactions' => $tatara],
+            'inventedCopyRuns' => [4051 => new Runs(3)],
+            'keepsEveryTarget' => true,
+        ];
+        $properties = array_map(
+            static fn (\ReflectionProperty $property): string => $property->getName(),
+            (new \ReflectionClass(ProductionPlanRequest::class))->getProperties(),
+        );
+        self::assertEqualsCanonicalizing($properties, array_keys($changes));
+        $reference = $this->fingerprintOf(new ProductionPlanRequest(...$base));
+
+        $unnoticed = array_keys(array_filter(
+            $changes,
+            fn (mixed $value, string $property): bool => $reference === $this->fingerprintOf(new ProductionPlanRequest(...array_replace($base, [$property => $value]))),
+            \ARRAY_FILTER_USE_BOTH,
+        ));
+
+        self::assertSame([], $unnoticed);
     }
 
     private function fingerprintOf(ProductionPlanRequest $request, array $costIndices = []): string

@@ -14,6 +14,8 @@ use App\Industry\Infrastructure\Cache\PooledStoredPlans;
 use App\Tests\Integration\IntegrationTestCase;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Yaml\Yaml;
 
@@ -49,6 +51,46 @@ final class StoredPlansWiringTest extends IntegrationTestCase
         $storedPlans->remember($projectId, $ownerId, $request, $compute);
 
         self::assertSame(1, $computations);
+    }
+
+    public function testTheStoredPlanLivesInTheDedicatedPoolAndNotInTheApplicationCache(): void
+    {
+        $container = self::getContainer();
+        $storedPlans = $container->get(StoredPlans::class);
+        $state = $this->em->find(SdeBuildState::class, SdeBuildState::SINGLE_ROW_ID) ?? new SdeBuildState();
+        $this->em->persist($state->setImportedBuildNumber(self::BUILD));
+        $this->em->flush();
+        $projectId = Uuid::v7()->toRfc4122();
+        $ownerId = Uuid::v7()->toRfc4122();
+        $computations = 0;
+        $compute = static function () use (&$computations): PlannedProduction {
+            ++$computations;
+
+            return new PlannedProduction(new Plan([], [], []), []);
+        };
+        $request = new ProductionPlanRequest([], [], FavoriteSystems::none());
+        $storedPlans->remember($projectId, $ownerId, $request, $compute);
+
+        $container->get('cache.app')->clear();
+        $storedPlans->remember($projectId, $ownerId, $request, $compute);
+        self::assertSame(1, $computations);
+
+        $container->get('stored_plan.cache')->clear();
+        $storedPlans->remember($projectId, $ownerId, $request, $compute);
+        self::assertSame(2, $computations);
+    }
+
+    public function testSeedingTheRigCategoriesEmptiesTheStoredPlans(): void
+    {
+        $pool = self::getContainer()->get('stored_plan.cache');
+        $pool->save($pool->getItem('plan_computed_with_the_previous_categories')->set('plan'));
+        self::assertTrue($pool->hasItem('plan_computed_with_the_previous_categories'));
+        $command = new CommandTester((new Application(self::$kernel))->find('app:seed-rig-categories'));
+
+        $command->execute(['--force' => true]);
+
+        $command->assertCommandIsSuccessful();
+        self::assertFalse($pool->hasItem('plan_computed_with_the_previous_categories'));
     }
 
     public function testThePoolIsARedisPoolKeptSevenDays(): void

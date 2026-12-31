@@ -21,11 +21,14 @@ use App\Tests\Unit\Industry\Application\Double\InMemorySystemCostIndices;
 use App\Tests\Unit\Industry\Application\Double\ProductionStructures;
 use App\Tests\Unit\Industry\Domain\Double\InMemoryBlueprintCatalog;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LogLevel;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Cache\Marshaller\DefaultMarshaller;
+use Symfony\Component\Cache\Marshaller\DeflateMarshaller;
 
 #[CoversClass(PooledStoredPlans::class)]
 #[Group('issue-2187')]
@@ -178,9 +181,81 @@ final class PooledStoredPlansTest extends TestCase
         self::assertSame([LogLevel::WARNING], $this->logger->levels);
     }
 
-    private function read(PooledStoredPlans $storedPlans, string $projectId = self::PROJECT, string $ownerId = self::OWNER): PlannedProduction
+    public function testTenRequestsOfAProjectShareOnePoolItemThatKeepsTheFourLatestPlans(): void
     {
-        $request = $this->request();
+        $computed = [];
+        foreach (range(191, 200) as $runs) {
+            $computed[$runs] = $this->read($this->storedPlans(), runs: $runs);
+        }
+        self::assertSame(10, $this->computations);
+        self::assertCount(1, $this->pool->getValues());
+
+        foreach ([197, 198, 199, 200] as $runs) {
+            self::assertEquals($computed[$runs], $this->read($this->storedPlans(), runs: $runs));
+        }
+        self::assertSame(10, $this->computations);
+
+        $this->read($this->storedPlans(), runs: 191);
+
+        self::assertSame(11, $this->computations);
+        self::assertCount(1, $this->pool->getValues());
+    }
+
+    public function testThePoolHoldsOneItemPerProjectAndOwnerWhateverTheBuildAndTheVersion(): void
+    {
+        $this->read($this->storedPlans());
+        $this->read($this->storedPlans(build: self::NEXT_BUILD));
+        touch($this->containerFile, 2_000_000);
+        $this->read($this->storedPlans(build: self::NEXT_BUILD));
+        self::assertSame(3, $this->computations);
+        self::assertCount(1, $this->pool->getValues());
+
+        $this->read($this->storedPlans(), projectId: self::OTHER_PROJECT);
+        $this->read($this->storedPlans(), ownerId: self::OTHER_OWNER);
+
+        self::assertCount(3, $this->pool->getValues());
+    }
+
+    #[DataProvider('readableValuesThatAreNoPlan')]
+    public function testAStoredValueThatDoesNotGiveBackAPlanIsComputedAgainWithAWarning(string $storedValue): void
+    {
+        $original = $this->read($this->storedPlans());
+        $this->overwriteStoredStrings($storedValue);
+
+        $recomputed = $this->read($this->storedPlans());
+
+        self::assertSame(2, $this->computations);
+        self::assertEquals($original, $recomputed);
+        self::assertSame([LogLevel::WARNING], $this->logger->levels);
+    }
+
+    public static function readableValuesThatAreNoPlan(): iterable
+    {
+        yield 'an object that is no plan' => [(new DeflateMarshaller(new DefaultMarshaller()))->marshall(['value' => new \stdClass()], $failed)['value']];
+        yield 'an object whose deserialization raises an Error' => [\sprintf('O:%d:"%s":1:{s:5:"value";s:3:"abc";}', \strlen(Runs::class), Runs::class)];
+    }
+
+    private function overwriteStoredStrings(string $replacement): void
+    {
+        $keys = array_keys($this->pool->getValues());
+        self::assertCount(1, $keys);
+        $item = $this->pool->getItem($keys[0]);
+        $value = $item->get();
+        if (\is_array($value)) {
+            array_walk_recursive($value, static function (mixed &$leaf) use ($replacement): void {
+                if (\is_string($leaf)) {
+                    $leaf = $replacement;
+                }
+            });
+        } else {
+            $value = $replacement;
+        }
+        $this->pool->save($item->set($value));
+    }
+
+    private function read(PooledStoredPlans $storedPlans, string $projectId = self::PROJECT, string $ownerId = self::OWNER, int $runs = 196): PlannedProduction
+    {
+        $request = $this->request($runs);
 
         return $storedPlans->remember($projectId, $ownerId, $request, function () use ($request): PlannedProduction {
             ++$this->computations;
@@ -190,10 +265,10 @@ final class PooledStoredPlansTest extends TestCase
         });
     }
 
-    private function request(): ProductionPlanRequest
+    private function request(int $runs = 196): ProductionPlanRequest
     {
         return new ProductionPlanRequest(
-            [new PlanTarget(self::FERNITE_CARBIDE, new Runs(196), new BlueprintEfficiency(new MaterialEfficiency(0), new TimeEfficiency(0)))],
+            [new PlanTarget(self::FERNITE_CARBIDE, new Runs($runs), new BlueprintEfficiency(new MaterialEfficiency(0), new TimeEfficiency(0)))],
             [ProductionStructures::tatara('aaa', SecurityClass::NullSec, self::REACTION_SYSTEM)],
             new FavoriteSystems(null, self::REACTION_SYSTEM),
             keepsEveryTarget: true,

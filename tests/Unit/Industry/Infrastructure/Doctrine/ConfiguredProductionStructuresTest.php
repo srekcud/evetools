@@ -10,7 +10,9 @@ use App\Entity\Sde\DgmTypeEffect;
 use App\Entity\Sde\InvGroup;
 use App\Entity\Sde\InvType;
 use App\Entity\User;
+use App\Industry\Application\FavoriteSystems;
 use App\Industry\Application\ProductionStructure;
+use App\Industry\Application\StructureSelector;
 use App\Industry\Application\StructureType;
 use App\Industry\Domain\ActivityKind;
 use App\Industry\Domain\SecurityClass;
@@ -22,6 +24,7 @@ use App\Repository\IndustryStructureConfigRepository;
 use App\Repository\Sde\DgmTypeAttributeRepository;
 use App\Repository\Sde\DgmTypeEffectRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Tests\Unit\Industry\Application\Double\InMemorySystemCostIndices;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -167,6 +170,19 @@ final class ConfiguredProductionStructuresTest extends TestCase
         $this->assertSame($configuration->getId()->toRfc4122(), $structure->id);
         $this->assertSame(self::SOLAR_SYSTEM_ID, $structure->solarSystemId);
         $this->assertEquals(new \DateTimeImmutable('2026-03-14 09:26:53'), $structure->configuredAt);
+    }
+
+    public function testTwoStructuresConfiguredWithinTheSameSecondAreSeparatedByTheirId(): void
+    {
+        $lowerId = '0199f0a8-3b7e-7c1a-9d2e-000000000001';
+        $higherId = '0199f0a8-3b7e-7c1a-9d2e-000000000002';
+        foreach ([$higherId => '2026-03-14 09:26:53.900000', $lowerId => '2026-03-14 09:26:53.100000'] as $id => $createdAt) {
+            $configuration = $this->configure('raitaru', 'nullsec', createdAt: $createdAt);
+            (new \ReflectionProperty(IndustryStructureConfig::class, 'id'))->setValue($configuration, Uuid::fromString($id));
+        }
+        $selector = new StructureSelector($this->structures()->configuredBy(self::USER_ID), FavoriteSystems::none(), InMemorySystemCostIndices::none());
+
+        self::assertSame($lowerId, $selector->select(ActivityKind::Manufacturing, null)->structure?->id);
     }
 
     public function testFacilityTaxStoredAsAPercentIsGivenAsAFraction(): void
