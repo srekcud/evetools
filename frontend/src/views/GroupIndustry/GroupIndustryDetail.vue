@@ -103,7 +103,10 @@ const purchasesToDeliverCount = computed(() => cockpit.value?.purchasesToDeliver
 const purchasesToDeliverUnknownCount = computed(() => cockpit.value?.purchasesToDeliverUnknownCount ?? null)
 
 const { showContributeModal, prefilledBomItem, openContributeModal, openContributionOfQuery, onContributionSubmitted } = useGroupIndustryDetailContribute({ projectId, activeTab, loadCockpit })
-const { showEditModal, editForm, isEditSaving, editError, editFeesUnknown, currentSellStructure, openEditModal, handleEditSave } = useGroupIndustryDetailEdit(projectId, project, () => void refreshGroupProject.cockpit(projectId.value))
+const { showEditModal, editForm, isEditSaving, editError, editFeesUnknown, currentSellStructure, openEditModal, handleEditSave } = useGroupIndustryDetailEdit(projectId, project, () => {
+  void refreshGroupProject.bom(projectId.value)
+  void refreshGroupProject.cockpit(projectId.value)
+})
 const {
   showDeleteConfirm,
   isDeleting,

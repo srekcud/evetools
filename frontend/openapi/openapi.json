@@ -55394,6 +55394,7 @@
                     "producerCharacterIds",
                     "minimumOutsideSaving",
                     "maxJobDurationDays",
+                    "fixedRuns",
                     "notes",
                     "sellStructureId",
                     "sellStructureName",
@@ -55516,6 +55517,10 @@
                             "number",
                             "null"
                         ]
+                    },
+                    "fixedRuns": {
+                        "default": false,
+                        "type": "boolean"
                     },
                     "notes": {
                         "type": [
@@ -55817,6 +55822,10 @@
                             "null"
                         ]
                     },
+                    "fixedRuns": {
+                        "default": false,
+                        "type": "boolean"
+                    },
                     "templateId": {
                         "format": "uuid",
                         "externalDocs": {
@@ -55921,6 +55930,12 @@
                         ]
                     },
                     "excludesInvention": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "fixedRuns": {
                         "type": [
                             "boolean",
                             "null"
@@ -56044,6 +56059,7 @@
                             "producerCharacterIds",
                             "minimumOutsideSaving",
                             "maxJobDurationDays",
+                            "fixedRuns",
                             "notes",
                             "sellStructureId",
                             "sellStructureName",
@@ -56166,6 +56182,10 @@
                                     "number",
                                     "null"
                                 ]
+                            },
+                            "fixedRuns": {
+                                "default": false,
+                                "type": "boolean"
                             },
                             "notes": {
                                 "type": [

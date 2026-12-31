@@ -55,6 +55,7 @@ const FEROX_BATCH: GroupProject = {
   excludesInvention: false,
   minimumOutsideSaving: 5,
   maxJobDurationDays: null,
+  fixedRuns: false,
   sellStructureId: null,
   sellStructureName: null,
   planStatus: 'ready',

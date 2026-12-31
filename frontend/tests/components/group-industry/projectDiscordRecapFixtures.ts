@@ -15,6 +15,7 @@ export function completedProject(overrides: Partial<GroupProject> = {}): GroupPr
     excludesInvention: false,
     minimumOutsideSaving: 0,
     maxJobDurationDays: null,
+    fixedRuns: false,
     sellStructureId: null,
     sellStructureName: null,
     notes: null,

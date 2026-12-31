@@ -108,4 +108,20 @@ describe('useGroupIndustryDetailEdit', () => {
     expect(sentPatch()).toHaveProperty('maxJobDurationDays', null)
     expect(onDurationSaved).toHaveBeenCalledOnce()
   })
+
+  it('sends the fixed runs option only once it changed and refreshes the plan', async () => {
+    const onPlanSettingSaved = vi.fn()
+    const edit = mountEdit(nyxProject('in_progress', 'owner', { fixedRuns: false }), onPlanSettingSaved)
+    edit.openEditModal()
+    await edit.handleEditSave()
+    expect(sentPatch()).not.toHaveProperty('fixedRuns')
+
+    vi.mocked(apiRequest).mockClear()
+    edit.openEditModal()
+    edit.editForm.value.fixedRuns = true
+    await edit.handleEditSave()
+
+    expect(sentPatch()).toHaveProperty('fixedRuns', true)
+    expect(onPlanSettingSaved).toHaveBeenCalledOnce()
+  })
 })
