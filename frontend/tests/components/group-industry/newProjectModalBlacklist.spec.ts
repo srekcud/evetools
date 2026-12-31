@@ -99,6 +99,7 @@ describe('NewProjectModal production blacklist', () => {
       private: true,
       personalUse: false,
       excludesInvention: false,
+      fixedRuns: false,
       acceptsOutsideFavoriteSystem: false,
       minimumOutsideSaving: DEFAULT_MINIMUM_OUTSIDE_SAVING,
     })
