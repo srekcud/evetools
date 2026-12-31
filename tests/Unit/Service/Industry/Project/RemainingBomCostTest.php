@@ -31,7 +31,7 @@ final class RemainingBomCostTest extends TestCase
             $this->materialLine(self::PYERITE_TYPE_ID, 3, 0, 1_000.0),
         );
 
-        $cost = (new RemainingBomCost())->of($project);
+        $cost = (new RemainingBomCost())->of($project, static fn (): ?array => null);
 
         self::assertSame(3_600.0, $cost->total);
         self::assertSame(0, $cost->unknownLineCount);
@@ -44,7 +44,7 @@ final class RemainingBomCostTest extends TestCase
             $this->materialLine(self::PYERITE_TYPE_ID, 3, 3, 1_000.0),
         );
 
-        $cost = (new RemainingBomCost())->of($project);
+        $cost = (new RemainingBomCost())->of($project, static fn (): ?array => null);
 
         self::assertSame(0.0, $cost->total);
         self::assertSame(0, $cost->unknownLineCount);
@@ -52,7 +52,7 @@ final class RemainingBomCostTest extends TestCase
 
     public function testRemainingCostIsZeroWhenTheProjectHasNoMaterialLine(): void
     {
-        $cost = (new RemainingBomCost())->of($this->projectOf());
+        $cost = (new RemainingBomCost())->of($this->projectOf(), static fn (): ?array => null);
 
         self::assertSame(0.0, $cost->total);
         self::assertSame(0, $cost->unknownLineCount);
@@ -65,7 +65,7 @@ final class RemainingBomCostTest extends TestCase
             $this->materialLine(self::PYERITE_TYPE_ID, 7, 2, null),
         );
 
-        $cost = (new RemainingBomCost())->of($project);
+        $cost = (new RemainingBomCost())->of($project, static fn (): ?array => null);
 
         self::assertNull($cost->total);
         self::assertSame(1, $cost->unknownLineCount);
@@ -79,7 +79,7 @@ final class RemainingBomCostTest extends TestCase
             $this->materialLine(self::MEXALLON_TYPE_ID, 5, 0, 20.0),
         );
 
-        $cost = (new RemainingBomCost())->of($project);
+        $cost = (new RemainingBomCost())->of($project, static fn (): ?array => null);
 
         self::assertNull($cost->total);
         self::assertSame(2, $cost->unknownLineCount);
@@ -92,7 +92,7 @@ final class RemainingBomCostTest extends TestCase
             $this->materialLine(self::PYERITE_TYPE_ID, 3, 0, 1_000.0),
         );
 
-        $cost = (new RemainingBomCost())->of($project);
+        $cost = (new RemainingBomCost())->of($project, static fn (): ?array => null);
 
         self::assertSame(3_000.0, $cost->total);
         self::assertSame(0, $cost->unknownLineCount);
@@ -105,7 +105,7 @@ final class RemainingBomCostTest extends TestCase
             $this->materialLine(self::PYERITE_TYPE_ID, 3, 0, 1_000.0),
         );
 
-        $cost = (new RemainingBomCost())->of($project);
+        $cost = (new RemainingBomCost())->of($project, static fn (): ?array => null);
 
         self::assertSame(3_000.0, $cost->total);
     }
@@ -118,7 +118,7 @@ final class RemainingBomCostTest extends TestCase
             $this->jobLine(self::SABRE_TYPE_ID, 3, 0, null),
         );
 
-        $cost = (new RemainingBomCost())->of($project);
+        $cost = (new RemainingBomCost())->of($project, static fn (): ?array => null);
 
         self::assertSame(600.0, $cost->total);
         self::assertSame(0, $cost->unknownLineCount);

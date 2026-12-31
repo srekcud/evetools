@@ -55,7 +55,7 @@ class ProjectSellForecastResource
     public array $products = [];
 
     /**
-     * @var array{structureNetRevenue: float|null, jitaNetRevenue: float|null, structureUnknownProductCount: int, jitaUnknownProductCount: int, remainingCost: float|null, remainingCostUnknownLineCount: int, structureProfit: float|null, jitaProfit: float|null}
+     * @var array{structureNetRevenue: float|null, jitaNetRevenue: float|null, structureUnknownProductCount: int, jitaUnknownProductCount: int, remainingCost: float|null, remainingCostUnknownLineCount: int, structureProfit: float|null, jitaProfit: float|null, undeclaredConsumptionValue: float|null, undeclaredConsumption: list<array{typeId: int, typeName: string, quantity: int, value: float|null}>}
      */
     #[ApiProperty(required: true, schema: ProjectLedgerSchema::FORECAST_TOTALS)]
     public array $totals;

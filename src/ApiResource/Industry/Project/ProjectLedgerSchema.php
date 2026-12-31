@@ -197,7 +197,7 @@ final class ProjectLedgerSchema
         'type' => 'object',
         'required' => [
             'structureNetRevenue', 'jitaNetRevenue', 'structureUnknownProductCount', 'jitaUnknownProductCount', 'remainingCost',
-            'remainingCostUnknownLineCount', 'structureProfit', 'jitaProfit',
+            'remainingCostUnknownLineCount', 'structureProfit', 'jitaProfit', 'undeclaredConsumptionValue', 'undeclaredConsumption',
         ],
         'properties' => [
             'structureNetRevenue' => ['type' => ['number', 'null']],
@@ -208,6 +208,19 @@ final class ProjectLedgerSchema
             'remainingCostUnknownLineCount' => ['type' => 'integer'],
             'structureProfit' => ['type' => ['number', 'null']],
             'jitaProfit' => ['type' => ['number', 'null']],
+            'undeclaredConsumptionValue' => ['type' => ['number', 'null']],
+            'undeclaredConsumption' => ['type' => 'array', 'items' => self::UNDECLARED_CONSUMPTION_LINE],
+        ],
+    ];
+
+    public const array UNDECLARED_CONSUMPTION_LINE = [
+        'type' => 'object',
+        'required' => ['typeId', 'typeName', 'quantity', 'value'],
+        'properties' => [
+            'typeId' => ['type' => 'integer'],
+            'typeName' => ['type' => 'string'],
+            'quantity' => ['type' => 'integer'],
+            'value' => ['type' => ['number', 'null']],
         ],
     ];
 

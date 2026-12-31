@@ -11,6 +11,7 @@ use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\ForecastedProduct;
 use App\Service\Industry\Project\ProjectSellForecast;
+use App\Service\Industry\Project\UndeclaredConsumptionLine;
 use App\Service\Industry\SellMarkets\SellMarketRow;
 use App\Service\Industry\PartialPricePresenter;
 use App\Service\UuidOrNotFound;
@@ -63,6 +64,11 @@ class ProjectSellForecastProvider implements ProviderInterface
             'remainingCostUnknownLineCount' => $forecast->remainingCostUnknownLineCount,
             'structureProfit' => $forecast->structureProfit,
             'jitaProfit' => $forecast->jitaProfit,
+            'undeclaredConsumptionValue' => $forecast->undeclaredConsumptionValue,
+            'undeclaredConsumption' => array_map(
+                static fn (UndeclaredConsumptionLine $line): array => ['typeId' => $line->typeId, 'typeName' => $line->typeName, 'quantity' => $line->quantity, 'value' => $line->value],
+                $forecast->undeclaredConsumption,
+            ),
         ];
 
         return $resource;
