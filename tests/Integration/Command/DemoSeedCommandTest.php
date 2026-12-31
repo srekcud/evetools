@@ -30,6 +30,7 @@ use App\Service\MoonChunk\MoonChunkValuer;
 use App\Service\MoonChunk\MoonChunkValueReader;
 use App\Service\Industry\SlotTrackerService;
 use App\Service\Industry\Skills\SkillGainEstimator;
+use App\Service\Planetary\PlanetaryInputNeedsCalculator;
 use App\Service\Planetary\PlanetarySlotCalculator;
 use App\Repository\CachedCharacterSkillRepository;
 use App\Service\Industry\InventorSkills;
@@ -91,6 +92,13 @@ final class DemoSeedCommandTest extends IntegrationTestCase
     private const float MOON_ORE_UNIT_VOLUME = 10.0;
     private const int MOON_ORE_PORTION_SIZE = 100;
     private const int COMPRESSED_MOON_ORE_ID_OFFSET = 800_000_000;
+    private const int LAUNCHPAD_TYPE_ID = 2256;
+    private const int SPACEPORTS_GROUP_ID = 1030;
+    private const float LAUNCHPAD_CAPACITY = 10000.0;
+    private const float PLANETARY_COMMODITY_VOLUME = 0.38;
+    private const int PLANETARY_CYCLE_SECONDS = 3600;
+    private const int PLANETARY_INPUT_QUANTITY = 40;
+    private const array PLANETARY_SCHEMATICS = [66 => [3645, 2390], 73 => [2398, 2399], 76 => [2400, 2401]];
     private const int OTHER_CORPORATION_ID = 98_999_911;
     private const int OTHER_CORPORATION_MOON_ID = 40_999_911;
     private const array OTHER_TYPE_IDS = [self::TRITANIUM, self::PYERITE, self::MEXALLON, 2048, 1230, 1228, 1224, 45490, 45492, 45494];
@@ -330,6 +338,48 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         self::assertSame(DemoCast::ASSEMBLY_STRUCTURE_ID, $this->demoOwner()->getPlanetaryHomeLocationId());
         self::assertSame(60003760, $this->em->getRepository(User::class)->find($realUserId)?->getPlanetaryHomeLocationId());
         self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM users WHERE planetary_home_location_id = ?', [DemoCast::ASSEMBLY_STRUCTURE_ID]));
+    }
+
+    #[Group('issue-2172')]
+    public function testEveryDemoColonyHasAPlanetName(): void
+    {
+        $this->seed();
+
+        $colonies = $this->em->getRepository(PlanetaryColony::class)->findAll();
+        self::assertCount(6, $colonies);
+        foreach ($colonies as $colony) {
+            self::assertNotNull($colony->getPlanetName(), sprintf('Planet %d has no name', $colony->getPlanetId()));
+            self::assertNotSame('', $colony->getPlanetName());
+        }
+    }
+
+    #[Group('issue-2172')]
+    public function testAtLeastOneDemoLaunchpadFeedsAFactoryAndClearKeepsThatCount(): void
+    {
+        $this->seedPlanetarySde();
+
+        $this->seed();
+        $fedAfterFirstSeed = $this->fedLaunchpadCount();
+        $this->seed(['--clear' => true]);
+
+        self::assertGreaterThanOrEqual(1, $fedAfterFirstSeed);
+        self::assertSame($fedAfterFirstSeed, $this->fedLaunchpadCount());
+    }
+
+    #[Group('issue-2172')]
+    public function testEveryFeedOfADemoLaunchpadNamesItsPlanetAndAGoodWithAKnownDailyRate(): void
+    {
+        $this->seedPlanetarySde();
+        $this->seed();
+
+        $launchpads = $this->planetaryNeeds()['launchpads'];
+        foreach ($launchpads as $launchpad) {
+            self::assertNotNull($launchpad['planetName']);
+            foreach ($launchpad['feeds'] as $feed) {
+                self::assertGreaterThan(0.0, $feed['dailyRate']);
+                self::assertNotNull($feed['typeName']);
+            }
+        }
     }
 
     public function testClearingTheColoniesOfSomeCharactersKeepsTheColoniesOfTheOthers(): void
@@ -591,6 +641,39 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         $tester = new CommandTester((new Application(self::$kernel))->find('app:seed-planetary'));
         self::assertSame(Command::SUCCESS, $tester->execute($input));
         $this->em->clear();
+    }
+
+    private function seedPlanetarySde(): void
+    {
+        $group = (new InvGroup())->setGroupId(self::SPACEPORTS_GROUP_ID)->setGroupName('Spaceports')->setCategory($this->em->getRepository(InvCategory::class)->find(self::FIXTURE_CATEGORY_ID) ?? self::fail('No fixture category.'));
+        $this->em->persist($group);
+        $this->em->persist((new InvType())->setTypeId(self::LAUNCHPAD_TYPE_ID)->setTypeName('Launchpad')->setGroup($group)->setPublished(true)->setCapacity(self::LAUNCHPAD_CAPACITY));
+        $this->em->flush();
+
+        foreach (self::PLANETARY_SCHEMATICS as $schematicId => $inputTypeIds) {
+            $this->connection->insert('sde_planet_schematics', ['schematic_id' => $schematicId, 'schematic_name' => 'Schematic ' . $schematicId, 'cycle_time' => self::PLANETARY_CYCLE_SECONDS]);
+            foreach ($inputTypeIds as $inputTypeId) {
+                $this->connection->insert('sde_planet_schematic_types', ['schematic_id' => $schematicId, 'type_id' => $inputTypeId, 'is_input' => 'true', 'quantity' => self::PLANETARY_INPUT_QUANTITY]);
+                $this->em->persist((new InvType())->setTypeId($inputTypeId)->setTypeName('Commodity ' . $inputTypeId)->setGroup($group)->setPublished(true)->setVolume(self::PLANETARY_COMMODITY_VOLUME));
+            }
+            $this->connection->insert('sde_planet_schematic_types', ['schematic_id' => $schematicId, 'type_id' => 9_000_000 + $schematicId, 'is_input' => 'false', 'quantity' => 5]);
+        }
+        $this->em->flush();
+    }
+
+    /**
+     * @return array{launchpads: list<array<string, mixed>>}
+     */
+    private function planetaryNeeds(): array
+    {
+        $colonies = $this->em->getRepository(PlanetaryColony::class)->findAll();
+
+        return self::getContainer()->get(PlanetaryInputNeedsCalculator::class)->calculate($colonies);
+    }
+
+    private function fedLaunchpadCount(): int
+    {
+        return \count(array_filter($this->planetaryNeeds()['launchpads'], static fn (array $launchpad): bool => $launchpad['feeds'] !== []));
     }
 
     private function tester(): CommandTester

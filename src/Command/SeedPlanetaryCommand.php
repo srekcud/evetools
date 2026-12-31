@@ -79,6 +79,7 @@ class SeedPlanetaryCommand extends Command
         [
             'charIndex' => 0,
             'planetId' => 40009081,
+            'planetName' => 'Jita IV',
             'planetType' => 'temperate',
             'solarSystemId' => 30000142,
             'solarSystemName' => 'Jita',
@@ -98,13 +99,14 @@ class SeedPlanetaryCommand extends Command
                 ['type' => 'hightech_factory', 'schematicId' => self::SCHEMATIC_ROBOTICS],
                 // Storage + launchpad
                 ['type' => 'storage', 'contents' => [['type_id' => 2389, 'amount' => 4500], ['type_id' => 2390, 'amount' => 3200]]],
-                ['type' => 'launchpad', 'contents' => [['type_id' => 9832, 'amount' => 120], ['type_id' => 2389, 'amount' => 1800]]],
+                ['type' => 'launchpad', 'contents' => [['type_id' => 9832, 'amount' => 120], ['type_id' => 2389, 'amount' => 1800], ['type_id' => 2390, 'amount' => 1500]], 'feeds' => [['factoryIndex' => 4, 'typeId' => 2390, 'quantity' => 100]]],
                 ['type' => 'command_center'],
             ],
         ],
         [
             'charIndex' => 0,
             'planetId' => 40009082,
+            'planetName' => 'Jita V',
             'planetType' => 'barren',
             'solarSystemId' => 30000142,
             'solarSystemName' => 'Jita',
@@ -122,6 +124,7 @@ class SeedPlanetaryCommand extends Command
         [
             'charIndex' => 0,
             'planetId' => 40009085,
+            'planetName' => 'Perimeter II',
             'planetType' => 'lava',
             'solarSystemId' => 30000144,
             'solarSystemName' => 'Perimeter',
@@ -139,6 +142,7 @@ class SeedPlanetaryCommand extends Command
         [
             'charIndex' => 2,
             'planetId' => 40009090,
+            'planetName' => 'Maurasi III',
             'planetType' => 'ice',
             'solarSystemId' => 30000143,
             'solarSystemName' => 'Maurasi',
@@ -151,13 +155,14 @@ class SeedPlanetaryCommand extends Command
                 ['type' => 'basic_factory', 'schematicId' => self::SCHEMATIC_WATER],
                 ['type' => 'advanced_factory', 'schematicId' => self::SCHEMATIC_CONSUMER_ELECTRONICS],
                 ['type' => 'storage', 'contents' => [['type_id' => 2393, 'amount' => 6000], ['type_id' => 2390, 'amount' => 2000]]],
-                ['type' => 'launchpad', 'contents' => [['type_id' => 9836, 'amount' => 60]]],
+                ['type' => 'launchpad', 'contents' => [['type_id' => 9836, 'amount' => 60], ['type_id' => 2400, 'amount' => 900], ['type_id' => 2401, 'amount' => 900]], 'feeds' => [['factoryIndex' => 3, 'typeId' => 2400, 'quantity' => 100], ['factoryIndex' => 3, 'typeId' => 2401, 'quantity' => 100]]],
                 ['type' => 'command_center'],
             ],
         ],
         [
             'charIndex' => 2,
             'planetId' => 40009091,
+            'planetName' => 'Maurasi IV',
             'planetType' => 'gas',
             'solarSystemId' => 30000143,
             'solarSystemName' => 'Maurasi',
@@ -176,6 +181,7 @@ class SeedPlanetaryCommand extends Command
         [
             'charIndex' => 4,
             'planetId' => 40009095,
+            'planetName' => 'Kisogo II',
             'planetType' => 'oceanic',
             'solarSystemId' => 30000145,
             'solarSystemName' => 'Kisogo',
@@ -193,7 +199,7 @@ class SeedPlanetaryCommand extends Command
                 // 1 high-tech factory (P3→P4)
                 ['type' => 'hightech_factory', 'schematicId' => self::SCHEMATIC_NANO_FACTORY],
                 ['type' => 'storage', 'contents' => [['type_id' => 2396, 'amount' => 8000], ['type_id' => 2397, 'amount' => 5000], ['type_id' => 3689, 'amount' => 2400]]],
-                ['type' => 'launchpad', 'contents' => [['type_id' => 9834, 'amount' => 240], ['type_id' => 2396, 'amount' => 3000]]],
+                ['type' => 'launchpad', 'contents' => [['type_id' => 9834, 'amount' => 240], ['type_id' => 2396, 'amount' => 3000], ['type_id' => 2398, 'amount' => 2000], ['type_id' => 2399, 'amount' => 1200]], 'feeds' => [['factoryIndex' => 3, 'typeId' => 2398, 'quantity' => 100], ['factoryIndex' => 3, 'typeId' => 2399, 'quantity' => 100]]],
                 ['type' => 'command_center'],
             ],
         ],
@@ -260,6 +266,7 @@ class SeedPlanetaryCommand extends Command
             $colony = new PlanetaryColony();
             $colony->setCharacter($character);
             $colony->setPlanetId($colonyDef['planetId']);
+            $colony->setPlanetName($colonyDef['planetName']);
             $colony->setPlanetType($colonyDef['planetType']);
             $colony->setSolarSystemId($colonyDef['solarSystemId']);
             $colony->setSolarSystemName($colonyDef['solarSystemName']);
@@ -273,6 +280,7 @@ class SeedPlanetaryCommand extends Command
             $extractorPinIds = [];
             $factoryPinIds = [];
             $storagePinIds = [];
+            $launchpadFeeds = [];
 
             foreach ($colonyDef['pins'] as $pinDef) {
                 $pin = new PlanetaryPin();
@@ -328,6 +336,7 @@ class SeedPlanetaryCommand extends Command
                         $pin->setTypeName('Launchpad');
                         $pin->setContents($pinDef['contents']);
                         $storagePinIds[] = $pinIdCounter;
+                        $launchpadFeeds[$pinIdCounter] = $pinDef['feeds'] ?? [];
                         break;
 
                     case 'command_center':
@@ -368,6 +377,18 @@ class SeedPlanetaryCommand extends Command
                     $route->setDestinationPinId($storagePinIds[0]);
                     $route->setContentTypeId(2389); // Reactive Metals
                     $route->setQuantity(20);
+                    $colony->addRoute($route);
+                }
+            }
+
+            foreach ($launchpadFeeds as $launchpadPinId => $feeds) {
+                foreach ($feeds as $feed) {
+                    $route = new PlanetaryRoute();
+                    $route->setRouteId(++$routeIdCounter);
+                    $route->setSourcePinId($launchpadPinId);
+                    $route->setDestinationPinId($factoryPinIds[$feed['factoryIndex']]);
+                    $route->setContentTypeId($feed['typeId']);
+                    $route->setQuantity($feed['quantity']);
                     $colony->addRoute($route);
                 }
             }
