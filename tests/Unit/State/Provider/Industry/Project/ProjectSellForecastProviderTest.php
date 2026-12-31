@@ -23,7 +23,11 @@ use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
+use App\Industry\Application\CourierHub;
+use App\Industry\Application\SellTransportRoute;
+use App\Service\Industry\Project\ProductPackagedVolumes;
 use App\Service\Industry\Project\ProjectSellForecast;
+use App\Service\Industry\Project\ProjectSellTransport;
 use App\Service\Industry\Project\RemainingBomCost;
 use App\Service\Industry\Project\SellStructure;
 use App\Service\Industry\Project\UnsoldProductsOfProject;
@@ -58,6 +62,7 @@ final class ProjectSellForecastProviderTest extends TestCase
     private const string SELL_STRUCTURE_NAME = 'Ishtar Citadel';
     private const string JITA_NAME = 'Jita IV - Moon 4';
     private const string NOT_A_UUID = 'not-a-uuid';
+    private const int HUB_SOLAR_SYSTEM_ID = 30000772;
 
     private Security&Stub $security;
     private SellMarketComparison&MockObject $comparison;
@@ -160,6 +165,7 @@ final class ProjectSellForecastProviderTest extends TestCase
                         'feeRate' => 0.04755,
                         'netUnitPrice' => 761_960.0,
                         'netRevenue' => 4_571_760.0,
+                        'transportCost' => 0.0,
                         'daysToSell' => 250.0,
                     ],
                     'jita' => [
@@ -169,6 +175,7 @@ final class ProjectSellForecastProviderTest extends TestCase
                         'feeRate' => 0.04755,
                         'netUnitPrice' => 716_000.0,
                         'netRevenue' => 4_296_000.0,
+                        'transportCost' => 48_000.0,
                         'daysToSell' => 12.5,
                     ],
                 ],
@@ -183,6 +190,7 @@ final class ProjectSellForecastProviderTest extends TestCase
                         'feeRate' => 0.04755,
                         'netUnitPrice' => null,
                         'netRevenue' => null,
+                        'transportCost' => 0.0,
                         'daysToSell' => null,
                     ],
                     'jita' => [
@@ -192,6 +200,7 @@ final class ProjectSellForecastProviderTest extends TestCase
                         'feeRate' => 0.04755,
                         'netUnitPrice' => 1_190_550.0,
                         'netRevenue' => 3_571_650.0,
+                        'transportCost' => 24_000.0,
                         'daysToSell' => 30.0,
                     ],
                 ],
@@ -204,9 +213,13 @@ final class ProjectSellForecastProviderTest extends TestCase
                 'remainingCost' => 3_300.0,
                 'remainingCostUnknownLineCount' => 0,
                 'structureProfit' => null,
-                'jitaProfit' => 7_864_350.0,
+                'jitaProfit' => 7_792_350.0,
                 'undeclaredConsumptionValue' => 0.0,
                 'undeclaredConsumption' => [],
+                'structureTransportCost' => 0.0,
+                'jitaTransportCost' => 72_000.0,
+                'structureTransportUnknownProductCount' => 0,
+                'jitaTransportUnknownProductCount' => 0,
             ],
         ], get_object_vars($forecast));
         self::assertSame($this->sabreBatchOwner, $calls[0][0]);
@@ -235,7 +248,9 @@ final class ProjectSellForecastProviderTest extends TestCase
         self::assertSame(1_250_000.0, $forecast->products[1]['jita']['unitPrice']);
         self::assertSame(3_300.0, $forecast->totals['remainingCost']);
         self::assertNull($forecast->totals['structureProfit']);
-        self::assertSame(7_864_350.0, $forecast->totals['jitaProfit']);
+        self::assertSame(7_792_350.0, $forecast->totals['jitaProfit']);
+        self::assertNull($forecast->totals['structureTransportCost']);
+        self::assertSame(72_000.0, $forecast->totals['jitaTransportCost']);
     }
 
     public function testProjectWithNothingLeftToSellIsMappedWithoutProductAndWithUnknownTotals(): void
@@ -262,6 +277,10 @@ final class ProjectSellForecastProviderTest extends TestCase
                 'jitaProfit' => null,
                 'undeclaredConsumptionValue' => 0.0,
                 'undeclaredConsumption' => [],
+                'structureTransportCost' => null,
+                'jitaTransportCost' => null,
+                'structureTransportUnknownProductCount' => 0,
+                'jitaTransportUnknownProductCount' => 0,
             ],
             $forecast->totals,
         );
@@ -319,8 +338,24 @@ final class ProjectSellForecastProviderTest extends TestCase
             new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
-            new ProjectSellForecast($this->comparison, new UnsoldProductsOfProject(), new RemainingBomCost(), $needsLoader ?? $this->unknownPlanNeedsLoader()),
+            new ProjectSellForecast($this->comparison, new UnsoldProductsOfProject(), new RemainingBomCost(), $needsLoader ?? $this->unknownPlanNeedsLoader(), $this->sellTransportAtJita(), $this->packagedVolumesOfTen()),
             $this->clock);
+    }
+
+    private function sellTransportAtJita(): ProjectSellTransport
+    {
+        $transport = $this->createStub(ProjectSellTransport::class);
+        $transport->method('routeOf')->willReturn(new SellTransportRoute(new CourierHub(self::HUB_SOLAR_SYSTEM_ID, 800.0, 0.0), self::HUB_SOLAR_SYSTEM_ID, self::HUB_SOLAR_SYSTEM_ID));
+
+        return $transport;
+    }
+
+    private function packagedVolumesOfTen(): ProductPackagedVolumes
+    {
+        $volumes = $this->createStub(ProductPackagedVolumes::class);
+        $volumes->method('volumeOf')->willReturn(10.0);
+
+        return $volumes;
     }
 
     private function comparisonPricesTheSabreBatch(): void

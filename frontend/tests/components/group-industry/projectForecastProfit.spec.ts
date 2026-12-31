@@ -37,7 +37,7 @@ function forecastOf(totals: Partial<SellForecast['totals']> = {}, sellStructure:
   return {
     projectId: 'project-nyx',
     sellStructure,
-    products: [{ typeId: 1, typeName: 'Barrage L', quantity: 10, structure: null, jita: { name: 'Jita', unitPrice: 1, coveragePercent: null, feeRate: 0, netUnitPrice: 1, netRevenue: 1, daysToSell: 1 } }],
+    products: [{ typeId: 1, typeName: 'Barrage L', quantity: 10, structure: null, jita: { name: 'Jita', unitPrice: 1, coveragePercent: null, feeRate: 0, netUnitPrice: 1, netRevenue: 1, transportCost: 0, daysToSell: 1 } }],
     totals: {
       structureNetRevenue: 80_000_000,
       jitaNetRevenue: 70_000_000,
@@ -47,6 +47,10 @@ function forecastOf(totals: Partial<SellForecast['totals']> = {}, sellStructure:
       remainingCostUnknownLineCount: 0, undeclaredConsumptionValue: 0, undeclaredConsumption: [],
       structureProfit: null,
       jitaProfit: null,
+      structureTransportCost: 0,
+      jitaTransportCost: 0,
+      structureTransportUnknownProductCount: 0,
+      jitaTransportUnknownProductCount: 0,
       ...totals,
     },
   }
@@ -56,8 +60,24 @@ describe('buildForecastProfit', () => {
   it('adds the revenue already sold to the revenue left to sell and subtracts the cost incurred and the cost left, once per market', () => {
     const profit = buildForecastProfit(distributionOf(), forecastOf())
 
-    expect(profit.structure).toEqual({ netRevenueSold: 30_000_000, netRevenueLeft: 80_000_000, costIncurred: 100_000_000, costLeft: 20_000_000, profit: -10_000_000, marginPercent: -10_000_000 / 120_000_000 * 100 })
-    expect(profit.jita).toEqual({ netRevenueSold: 30_000_000, netRevenueLeft: 70_000_000, costIncurred: 100_000_000, costLeft: 20_000_000, profit: -20_000_000, marginPercent: -20_000_000 / 120_000_000 * 100 })
+    expect(profit.structure).toEqual({ netRevenueSold: 30_000_000, netRevenueLeft: 80_000_000, transportLeft: 0, costIncurred: 100_000_000, costLeft: 20_000_000, profit: -10_000_000, marginPercent: -10_000_000 / 120_000_000 * 100 })
+    expect(profit.jita).toEqual({ netRevenueSold: 30_000_000, netRevenueLeft: 70_000_000, transportLeft: 0, costIncurred: 100_000_000, costLeft: 20_000_000, profit: -20_000_000, marginPercent: -20_000_000 / 120_000_000 * 100 })
+  })
+
+  it('subtracts the transport of what is left to sell from the profit of each market, Jita paying the haul the hub does not', () => {
+    const profit = buildForecastProfit(distributionOf(), forecastOf({ structureTransportCost: 0, jitaTransportCost: 168_000_000 }))
+
+    expect(profit.structure).toMatchObject({ transportLeft: 0, profit: -10_000_000 })
+    expect(profit.jita).toMatchObject({ transportLeft: 168_000_000, profit: -188_000_000 })
+  })
+
+  it('leaves only the market with an unknown transport unknown, never 0', () => {
+    const profit = buildForecastProfit(distributionOf(), forecastOf({ jitaTransportCost: null }))
+
+    expect(profit.jita.transportLeft).toBeNull()
+    expect(profit.jita.profit).toBeNull()
+    expect(profit.jita.marginPercent).toBeNull()
+    expect(profit.structure?.profit).toBe(-10_000_000)
   })
 
   it('has no structure column without a sell structure', () => {

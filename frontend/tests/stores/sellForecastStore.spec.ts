@@ -20,6 +20,7 @@ const JITA_MARKET: SellForecastMarket = {
   feeRate: 0.04755,
   netUnitPrice: 723_862,
   netRevenue: 4_343_172,
+  transportCost: 0,
   daysToSell: 12.5,
 }
 
@@ -28,7 +29,7 @@ function forecastOf(projectId: string, typeName: string, quantity: number): Sell
     projectId,
     sellStructure: null,
     products: [{ typeId: 12_779, typeName, quantity, structure: null, jita: JITA_MARKET }],
-    totals: { structureNetRevenue: null, jitaNetRevenue: 4_343_172, structureUnknownProductCount: 0, jitaUnknownProductCount: 0, remainingCost: 3_600, remainingCostUnknownLineCount: 0, undeclaredConsumptionValue: 0, undeclaredConsumption: [], structureProfit: null, jitaProfit: 4_339_572 },
+    totals: { structureNetRevenue: null, jitaNetRevenue: 4_343_172, structureUnknownProductCount: 0, jitaUnknownProductCount: 0, remainingCost: 3_600, remainingCostUnknownLineCount: 0, undeclaredConsumptionValue: 0, undeclaredConsumption: [], structureProfit: null, jitaProfit: 4_339_572, structureTransportCost: 0, jitaTransportCost: 0, structureTransportUnknownProductCount: 0, jitaTransportUnknownProductCount: 0 },
   }
 }
 

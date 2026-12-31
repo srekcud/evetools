@@ -23,6 +23,10 @@ final readonly class SellForecast
         public ?float $jitaProfit = null,
         public array $undeclaredConsumption = [],
         public ?float $undeclaredConsumptionValue = 0.0,
+        public ?float $structureTransportCost = null,
+        public ?float $jitaTransportCost = null,
+        public int $structureTransportUnknownProductCount = 0,
+        public int $jitaTransportUnknownProductCount = 0,
     ) {
     }
 }

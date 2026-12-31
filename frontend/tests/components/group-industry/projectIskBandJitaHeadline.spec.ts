@@ -38,7 +38,7 @@ const DISTRIBUTION: Distribution = {
 }
 
 function marketOf(daysToSell: number | null): SellForecastMarket {
-  return { name: 'market', unitPrice: 100, coveragePercent: 100, feeRate: 0.02, netUnitPrice: 98, netRevenue: 980, daysToSell }
+  return { name: 'market', unitPrice: 100, coveragePercent: 100, feeRate: 0.02, netUnitPrice: 98, netRevenue: 980, transportCost: 0, daysToSell }
 }
 
 function productOf(structureDays: number | null, jitaDays: number | null): SellForecastProduct {
@@ -59,6 +59,10 @@ function forecastOf(structureDays: number | null, jitaDays: number | null, total
       remainingCostUnknownLineCount: 0, undeclaredConsumptionValue: 0, undeclaredConsumption: [],
       structureProfit: STRUCTURE_PROFIT,
       jitaProfit: JITA_PROFIT,
+      structureTransportCost: 0,
+      jitaTransportCost: 0,
+      structureTransportUnknownProductCount: 0,
+      jitaTransportUnknownProductCount: 0,
       ...totals,
     },
   }

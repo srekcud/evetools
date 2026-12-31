@@ -12274,7 +12274,7 @@
                     }
                 },
                 "summary": "Get project sell forecast",
-                "description": "Values the remaining quantity of each product at the lowest sell order of the project sell structure, with Jita beside it",
+                "description": "Values the remaining quantity of each product at the lowest sell order of the project sell structure, with Jita beside it, transport of the products to each market included",
                 "parameters": [
                     {
                         "name": "projectId",
@@ -90997,6 +90997,7 @@
                                         "feeRate",
                                         "netUnitPrice",
                                         "netRevenue",
+                                        "transportCost",
                                         "daysToSell"
                                     ],
                                     "properties": {
@@ -91028,6 +91029,12 @@
                                             ]
                                         },
                                         "netRevenue": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "transportCost": {
                                             "type": [
                                                 "number",
                                                 "null"
@@ -91050,6 +91057,7 @@
                                         "feeRate",
                                         "netUnitPrice",
                                         "netRevenue",
+                                        "transportCost",
                                         "daysToSell"
                                     ],
                                     "properties": {
@@ -91081,6 +91089,12 @@
                                             ]
                                         },
                                         "netRevenue": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "transportCost": {
                                             "type": [
                                                 "number",
                                                 "null"
@@ -91109,7 +91123,11 @@
                             "structureProfit",
                             "jitaProfit",
                             "undeclaredConsumptionValue",
-                            "undeclaredConsumption"
+                            "undeclaredConsumption",
+                            "structureTransportCost",
+                            "jitaTransportCost",
+                            "structureTransportUnknownProductCount",
+                            "jitaTransportUnknownProductCount"
                         ],
                         "properties": {
                             "structureNetRevenue": {
@@ -91185,6 +91203,24 @@
                                         }
                                     }
                                 }
+                            },
+                            "structureTransportCost": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "jitaTransportCost": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "structureTransportUnknownProductCount": {
+                                "type": "integer"
+                            },
+                            "jitaTransportUnknownProductCount": {
+                                "type": "integer"
                             }
                         }
                     }
@@ -91258,6 +91294,7 @@
                                                 "feeRate",
                                                 "netUnitPrice",
                                                 "netRevenue",
+                                                "transportCost",
                                                 "daysToSell"
                                             ],
                                             "properties": {
@@ -91289,6 +91326,12 @@
                                                     ]
                                                 },
                                                 "netRevenue": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "transportCost": {
                                                     "type": [
                                                         "number",
                                                         "null"
@@ -91311,6 +91354,7 @@
                                                 "feeRate",
                                                 "netUnitPrice",
                                                 "netRevenue",
+                                                "transportCost",
                                                 "daysToSell"
                                             ],
                                             "properties": {
@@ -91342,6 +91386,12 @@
                                                     ]
                                                 },
                                                 "netRevenue": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "transportCost": {
                                                     "type": [
                                                         "number",
                                                         "null"
@@ -91370,7 +91420,11 @@
                                     "structureProfit",
                                     "jitaProfit",
                                     "undeclaredConsumptionValue",
-                                    "undeclaredConsumption"
+                                    "undeclaredConsumption",
+                                    "structureTransportCost",
+                                    "jitaTransportCost",
+                                    "structureTransportUnknownProductCount",
+                                    "jitaTransportUnknownProductCount"
                                 ],
                                 "properties": {
                                     "structureNetRevenue": {
@@ -91446,6 +91500,24 @@
                                                 }
                                             }
                                         }
+                                    },
+                                    "structureTransportCost": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "jitaTransportCost": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "structureTransportUnknownProductCount": {
+                                        "type": "integer"
+                                    },
+                                    "jitaTransportUnknownProductCount": {
+                                        "type": "integer"
                                     }
                                 }
                             }

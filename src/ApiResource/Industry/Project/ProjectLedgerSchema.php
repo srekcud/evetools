@@ -160,7 +160,7 @@ final class ProjectLedgerSchema
 
     public const array FORECAST_MARKET = [
         'type' => 'object',
-        'required' => ['name', 'unitPrice', 'coveragePercent', 'feeRate', 'netUnitPrice', 'netRevenue', 'daysToSell'],
+        'required' => ['name', 'unitPrice', 'coveragePercent', 'feeRate', 'netUnitPrice', 'netRevenue', 'transportCost', 'daysToSell'],
         'properties' => [
             'name' => ['type' => 'string'],
             'unitPrice' => ['type' => ['number', 'null']],
@@ -168,6 +168,7 @@ final class ProjectLedgerSchema
             'feeRate' => ['type' => ['number', 'null']],
             'netUnitPrice' => ['type' => ['number', 'null']],
             'netRevenue' => ['type' => ['number', 'null']],
+            'transportCost' => ['type' => ['number', 'null']],
             'daysToSell' => ['type' => ['number', 'null']],
         ],
     ];
@@ -197,7 +198,8 @@ final class ProjectLedgerSchema
         'type' => 'object',
         'required' => [
             'structureNetRevenue', 'jitaNetRevenue', 'structureUnknownProductCount', 'jitaUnknownProductCount', 'remainingCost',
-            'remainingCostUnknownLineCount', 'structureProfit', 'jitaProfit', 'undeclaredConsumptionValue', 'undeclaredConsumption',
+            'remainingCostUnknownLineCount', 'structureProfit', 'jitaProfit', 'undeclaredConsumptionValue', 'undeclaredConsumption', 'structureTransportCost', 'jitaTransportCost',
+            'structureTransportUnknownProductCount', 'jitaTransportUnknownProductCount',
         ],
         'properties' => [
             'structureNetRevenue' => ['type' => ['number', 'null']],
@@ -210,6 +212,10 @@ final class ProjectLedgerSchema
             'jitaProfit' => ['type' => ['number', 'null']],
             'undeclaredConsumptionValue' => ['type' => ['number', 'null']],
             'undeclaredConsumption' => ['type' => 'array', 'items' => self::UNDECLARED_CONSUMPTION_LINE],
+            'structureTransportCost' => ['type' => ['number', 'null']],
+            'jitaTransportCost' => ['type' => ['number', 'null']],
+            'structureTransportUnknownProductCount' => ['type' => 'integer'],
+            'jitaTransportUnknownProductCount' => ['type' => 'integer'],
         ],
     ];
 

@@ -46,6 +46,13 @@ class TypePackagedVolumeRepository extends ServiceEntityRepository
         return $volumes;
     }
 
+    public function findByTypeId(int $typeId): ?float
+    {
+        $volume = $this->getEntityManager()->getConnection()->fetchOne('SELECT packaged_volume FROM type_packaged_volumes WHERE type_id = :typeId', ['typeId' => $typeId]);
+
+        return false === $volume ? null : (float) $volume;
+    }
+
     public function findLatestRefreshedAt(): ?\DateTimeImmutable
     {
         $latest = $this->getEntityManager()->getConnection()->fetchOne('SELECT MAX(refreshed_at) FROM type_packaged_volumes');

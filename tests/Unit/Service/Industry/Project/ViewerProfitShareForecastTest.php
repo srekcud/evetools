@@ -93,6 +93,6 @@ final class ViewerProfitShareForecastTest extends TestCase
 
     private function forecastOf(?float $jitaNetRevenue, ?float $remainingCost): SellForecast
     {
-        return new SellForecast(null, [], null, $jitaNetRevenue, 0, 0, $remainingCost);
+        return new SellForecast(null, [], null, $jitaNetRevenue, 0, 0, $remainingCost, jitaTransportCost: 0.0);
     }
 }
