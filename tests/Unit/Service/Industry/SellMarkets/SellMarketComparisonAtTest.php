@@ -12,6 +12,7 @@ use App\Service\Industry\SellMarkets\SellMarketComparison;
 use App\Service\Industry\SellMarkets\SellMarketComparisonResult;
 use App\Service\Industry\SellMarkets\SellMarketRow;
 use App\Service\JitaMarketService;
+use App\Service\Market\StructureRegionResolver;
 use App\Service\StructureMarketService;
 use App\Service\StructureTradedVolumeService;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -186,7 +187,7 @@ final class SellMarketComparisonAtTest extends TestCase
             static fn (User $user): ?SalesFees => $user === $seller ? $salesFees : self::fail('Fees resolved for another user.'),
         );
 
-        return new SellMarketComparison($jitaMarketService, $structureMarketService, $structureTradedVolumeService, $salesFeesResolver);
+        return new SellMarketComparison($jitaMarketService, $structureMarketService, $structureTradedVolumeService, $salesFeesResolver, $this->createStub(StructureRegionResolver::class));
     }
 
     private function row(SellMarketComparisonResult $result, string $key): SellMarketRow

@@ -31,6 +31,10 @@ const SELL_MARKETS_MESSAGES = {
   daysToSellAll: 'To sell everything',
   days: '{days} d',
   capitalEstimate: 'estimate, lower bound',
+  volumeSource: {
+    structureEstimate: 'Estimated from the structure syncs, lower bound',
+    regionHistory: 'Region market history',
+  },
   immediateSale: 'Immediate sale · Jita buy orders',
   averagePrice: 'Average price',
   unknown: {
@@ -134,6 +138,21 @@ describe('SellMarketsCard', () => {
 
     expect(cell(wrapper, 'capital', 'volume').text()).toContain(t('industry.sellMarkets.capitalEstimate'))
     expect(cell(wrapper, 'jita', 'volume').text()).not.toContain(t('industry.sellMarkets.capitalEstimate'))
+  })
+
+  it('says in the volume tooltip which source the volume comes from, the structure estimate or the region history', async () => {
+    const capitalOnRegionHistory: SellMarketLine = { ...CAPITAL_LINE, volumeKind: 'region_history' }
+    const { wrapper, t } = await mountCard(sellMarketsResponse([JITA_LINE, capitalOnRegionHistory]))
+
+    expect(cell(wrapper, 'jita', 'volume').attributes('title')).toBe(t('industry.sellMarkets.volumeSource.regionHistory'))
+    expect(cell(wrapper, 'capital', 'volume').attributes('title')).toBe(t('industry.sellMarkets.volumeSource.regionHistory'))
+    expect(cell(wrapper, 'capital', 'volume').text()).not.toContain(t('industry.sellMarkets.capitalEstimate'))
+  })
+
+  it('names the lower bound limit in the tooltip of a structure estimate', async () => {
+    const { wrapper, t } = await mountCard(sellMarketsResponse([JITA_LINE, CAPITAL_LINE]))
+
+    expect(cell(wrapper, 'capital', 'volume').attributes('title')).toBe(t('industry.sellMarkets.volumeSource.structureEstimate'))
   })
 
   it('shows a price without sell order as an unknown value with its cause, never as zero', async () => {

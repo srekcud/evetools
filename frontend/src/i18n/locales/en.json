@@ -2794,6 +2794,10 @@
       "daysToSellAll": "To sell everything",
       "days": "{days} d",
       "capitalEstimate": "estimate, lower bound",
+      "volumeSource": {
+        "structureEstimate": "Estimated from the drops in remaining quantity between two market syncs of the structure. An order fully sold between two syncs is not counted, so this is a lower bound, and single-unit sales such as ships read low.",
+        "regionHistory": "Daily volume of the whole region (ESI market history), not only of this market. A structure uses it when it has no estimate of its own."
+      },
       "immediateSale": "Immediate sale · Jita buy orders",
       "averagePrice": "Average price",
       "shareOfVolume": "At {percent}% of the daily volume",

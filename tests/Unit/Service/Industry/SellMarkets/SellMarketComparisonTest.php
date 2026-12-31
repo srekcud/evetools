@@ -12,6 +12,7 @@ use App\Service\Industry\SellMarkets\SellMarketComparison;
 use App\Service\Industry\SellMarkets\SellMarketComparisonResult;
 use App\Service\Industry\SellMarkets\SellMarketRow;
 use App\Service\JitaMarketService;
+use App\Service\Market\StructureRegionResolver;
 use App\Service\StructureMarketService;
 use App\Service\StructureTradedVolumeService;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -32,6 +33,7 @@ final class SellMarketComparisonTest extends TestCase
     private const string PREFERRED_MARKET_STRUCTURE_NAME = 'Perimeter - Tranquility Trade Hub';
     private const float BROKER_FEE_RATE = 0.0138;
     private const float SALES_TAX_RATE = 0.03375;
+    private const int PREFERRED_MARKET_REGION_ID = 10000043;
     private const float DELTA = 0.001;
 
     public function testJitaRowIsPricedNetOfFeesAndSoldInDaysFromTheRegionVolume(): void
@@ -78,6 +80,52 @@ final class SellMarketComparisonTest extends TestCase
         $capital = $this->row($result, 'capital');
         $this->assertSame(800000.0, $capital->unitPrice);
         $this->assertEqualsWithDelta(761960.0, $capital->netUnitPrice, 0.01);
+        $this->assertNull($capital->dailyVolume);
+        $this->assertNull($capital->daysToSell);
+    }
+
+    public function testCapitalFallsBackToTheRegionHistoryVolumeWhenTheStructureHasNoEstimate(): void
+    {
+        $result = $this->compare(50, capitalPrice: 800000.0, capitalVolume: null, regionVolumes: [self::HAIL_L_TYPE_ID => 8.0]);
+
+        $capital = $this->row($result, 'capital');
+        $this->assertSame(8.0, $capital->dailyVolume);
+        $this->assertSame('region_history', $capital->volumeKind);
+        $this->assertEqualsWithDelta(62.5, $capital->daysToSell, self::DELTA);
+    }
+
+    public function testCapitalKeepsTheStructureEstimateWhenItExists(): void
+    {
+        $result = $this->compare(50, capitalPrice: 800000.0, capitalVolume: 2.0, regionVolumesMustNotBeRead: true);
+
+        $capital = $this->row($result, 'capital');
+        $this->assertSame(2.0, $capital->dailyVolume);
+        $this->assertSame('structure_estimate', $capital->volumeKind);
+    }
+
+    public function testCapitalStaysUnknownWhenNeitherTheEstimateNorTheRegionHistoryExist(): void
+    {
+        $result = $this->compare(50, capitalPrice: 800000.0, capitalVolume: null, regionVolumes: []);
+
+        $capital = $this->row($result, 'capital');
+        $this->assertNull($capital->dailyVolume);
+        $this->assertNull($capital->daysToSell);
+    }
+
+    public function testCapitalRegionHistoryVolumeOfZeroIsUnknownNotZero(): void
+    {
+        $result = $this->compare(50, capitalPrice: 800000.0, capitalVolume: null, regionVolumes: [self::HAIL_L_TYPE_ID => 0.0]);
+
+        $capital = $this->row($result, 'capital');
+        $this->assertNull($capital->dailyVolume);
+        $this->assertNull($capital->daysToSell);
+    }
+
+    public function testCapitalStaysUnknownWhenTheStructureRegionCannotBeResolved(): void
+    {
+        $result = $this->compare(50, capitalPrice: 800000.0, capitalVolume: null, capitalRegionId: null);
+
+        $capital = $this->row($result, 'capital');
         $this->assertNull($capital->dailyVolume);
         $this->assertNull($capital->daysToSell);
     }
@@ -239,6 +287,9 @@ final class SellMarketComparisonTest extends TestCase
         ?SalesFees $salesFees = new SalesFees(self::BROKER_FEE_RATE, self::SALES_TAX_RATE),
         bool $withCapital = true,
         ?string $capitalName = self::PREFERRED_MARKET_STRUCTURE_NAME,
+        ?int $capitalRegionId = self::PREFERRED_MARKET_REGION_ID,
+        array $regionVolumes = [],
+        bool $regionVolumesMustNotBeRead = false,
     ): SellMarketComparisonResult {
         $today = new \DateTimeImmutable('2026-11-05');
         $typeQuantities = [$typeId => $quantity];
@@ -268,6 +319,18 @@ final class SellMarketComparisonTest extends TestCase
                 : self::fail('Capital volume read for another structure, type or day.'),
         );
 
+        $structureRegionResolver = $this->createStub(StructureRegionResolver::class);
+        $structureRegionResolver->method('regionIdOf')->willReturnCallback(
+            static fn (int $structureId): ?int => $structureId === self::PREFERRED_MARKET_STRUCTURE_ID ? $capitalRegionId : self::fail('Region resolved for another structure.'),
+        );
+        $jitaMarketService->method('getCachedDailyVolumesForRegion')->willReturnCallback(
+            static fn (int $regionId, array $requested): array => match (true) {
+                $regionVolumesMustNotBeRead => self::fail('Region volume read although the structure has an estimate.'),
+                $regionId === self::PREFERRED_MARKET_REGION_ID && $requested === [$typeId] => $regionVolumes,
+                default => self::fail('Region volume read for another region or type.'),
+            },
+        );
+
         $user = new User();
         if ($withCapital) {
             $user->setPreferredMarketStructureId(self::PREFERRED_MARKET_STRUCTURE_ID);
@@ -279,7 +342,7 @@ final class SellMarketComparisonTest extends TestCase
             static fn (User $seller): ?SalesFees => $seller === $user ? $salesFees : self::fail('Fees resolved for another user.'),
         );
 
-        return (new SellMarketComparison($jitaMarketService, $structureMarketService, $structureTradedVolumeService, $salesFeesResolver))
+        return (new SellMarketComparison($jitaMarketService, $structureMarketService, $structureTradedVolumeService, $salesFeesResolver, $structureRegionResolver))
             ->compare($user, $typeId, $quantity, $today);
     }
 

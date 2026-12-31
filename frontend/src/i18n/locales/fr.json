@@ -2794,6 +2794,10 @@
       "daysToSellAll": "Pour tout vendre",
       "days": "{days} j",
       "capitalEstimate": "estimation, borne basse",
+      "volumeSource": {
+        "structureEstimate": "Estimé à partir des baisses de quantité restante entre deux synchronisations du marché de la structure. Un ordre entièrement vendu entre deux synchronisations n'est pas compté : c'est une borne basse, et les ventes à l'unité comme les vaisseaux sortent trop bas.",
+        "regionHistory": "Volume journalier de toute la région (historique de marché ESI), pas seulement de ce marché. Une structure l'utilise quand elle n'a pas d'estimation propre."
+      },
       "immediateSale": "Vente immédiate · ordres d'achat Jita",
       "averagePrice": "Prix moyen",
       "shareOfVolume": "À {percent} % du volume quotidien",

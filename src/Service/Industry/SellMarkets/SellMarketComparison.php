@@ -10,6 +10,7 @@ use App\Service\Industry\Project\SellStructure;
 use App\Service\Industry\SalesFees\SalesFees;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
 use App\Service\JitaMarketService;
+use App\Service\Market\StructureRegionResolver;
 use App\Service\StructureMarketService;
 use App\Service\StructureTradedVolumeService;
 
@@ -29,6 +30,7 @@ class SellMarketComparison
         private readonly StructureMarketService $structureMarketService,
         private readonly StructureTradedVolumeService $structureTradedVolumeService,
         private readonly SellerSalesFeesResolver $salesFeesResolver,
+        private readonly StructureRegionResolver $structureRegionResolver,
     ) {
     }
 
@@ -70,17 +72,30 @@ class SellMarketComparison
     private function capitalRow(int $structureId, string $name, int $typeId, int $quantity, \DateTimeImmutable $today, ?SalesFees $fees): SellMarketRow
     {
         $estimatedVolume = $this->structureTradedVolumeService->getAverageDailyVolumes($structureId, [$typeId], $today)[$typeId] ?? null;
+        $regionVolume = null === $estimatedVolume ? $this->regionVolumeOfStructure($structureId, $typeId) : null;
 
         return $this->row(
             self::CAPITAL_KEY,
             $name,
             $this->structureMarketService->getLowestSellPrice($structureId, $typeId),
             null,
-            $estimatedVolume,
-            self::STRUCTURE_ESTIMATE_VOLUME,
+            $estimatedVolume ?? $regionVolume,
+            null === $regionVolume ? self::STRUCTURE_ESTIMATE_VOLUME : self::REGION_HISTORY_VOLUME,
             $quantity,
             $fees,
         );
+    }
+
+    private function regionVolumeOfStructure(int $structureId, int $typeId): ?float
+    {
+        $regionId = $this->structureRegionResolver->regionIdOf($structureId);
+        if (null === $regionId) {
+            return null;
+        }
+
+        $volume = $this->jitaMarketService->getCachedDailyVolumesForRegion($regionId, [$typeId])[$typeId] ?? null;
+
+        return null !== $volume && $volume > self::NO_VOLUME ? $volume : null;
     }
 
     private function row(string $key, string $name, ?float $unitPrice, ?float $coverage, ?float $dailyVolume, string $volumeKind, int $quantity, ?SalesFees $fees): SellMarketRow
