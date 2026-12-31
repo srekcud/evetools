@@ -10,6 +10,7 @@ use App\Entity\CorporationMiningExtraction;
 use App\Entity\CorporationMiningSyncState;
 use App\Entity\CachedStructure;
 use App\Entity\EveToken;
+use App\Entity\MoonComposition;
 use App\Entity\MoonObserverRecord;
 use App\Entity\MoonTaxRefinerySetting;
 use App\Entity\MoonTaxStatement;
@@ -29,6 +30,7 @@ final readonly class DemoAccounts
         CorpAssetVisibility::class,
         CorporationMiningExtraction::class,
         CorporationMiningSyncState::class,
+        MoonComposition::class,
         MoonObserverRecord::class,
         MoonTaxRefinerySetting::class,
         MoonTaxStatement::class,

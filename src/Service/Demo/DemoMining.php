@@ -12,6 +12,7 @@ use App\Entity\MiningOperation;
 use App\Entity\MiningOperationCharacter;
 use App\Entity\MiningOperationMember;
 use App\Entity\MiningOperationRecurrence;
+use App\Entity\MoonComposition;
 use App\Entity\MoonObserverRecord;
 use App\Entity\MoonRefineryFollow;
 use App\Entity\MoonTaxRefinerySetting;
@@ -36,6 +37,7 @@ final readonly class DemoMining
     private const int BASE_MINED_QUANTITY = 9_000;
     private const int MINED_QUANTITY_STEP = 1_700;
     private const int FIRST_MOON_ID = 40009100;
+    private const array MOON_COMPOSITION_SHARES = [0.45, 0.35, 0.20];
     private const array REFINERIES = [
         ['name' => 'Perimeter - Lantern Deepworks First Refinery', 'moon' => 'Perimeter I - Moon 1', 'arrival' => '+5 hours'],
         ['name' => 'Perimeter - The Long Haul Drill Platform', 'moon' => 'Perimeter II - Moon 3', 'arrival' => '+3 days'],
@@ -155,6 +157,7 @@ final readonly class DemoMining
                 ->setSolarSystemName(DemoCast::SOLAR_SYSTEM_NAME)
                 ->setMoonName($refinery['moon']);
             $this->entityManager->persist($extraction);
+            $this->entityManager->persist($this->moonComposition($owner, $extraction->getMoonId(), $index));
 
             $follow = (new MoonRefineryFollow())
                 ->setUser($owner)
@@ -168,6 +171,22 @@ final readonly class DemoMining
             ->setCorporationId(DemoCast::CORPORATION_ID)
             ->setLastAttemptAt(new \DateTimeImmutable())
             ->setLastSuccessAt(new \DateTimeImmutable()));
+    }
+
+    private function moonComposition(User $owner, int $moonId, int $index): MoonComposition
+    {
+        $typeIds = self::MOON_ORE_TYPE_IDS;
+        $lines = [];
+        foreach (self::MOON_COMPOSITION_SHARES as $position => $share) {
+            $lines[] = ['typeId' => $typeIds[($position + $index) % \count($typeIds)], 'share' => $share];
+        }
+
+        return (new MoonComposition())
+            ->setCorporationId(DemoCast::CORPORATION_ID)
+            ->setMoonId($moonId)
+            ->setRecordedBy($owner)
+            ->setRecordedAt(new \DateTimeImmutable())
+            ->setLines($lines);
     }
 
     private function seedMoonTax(DemoWorld $world): void
