@@ -37,10 +37,16 @@ describe('collapseIdenticalCopyNodes', () => {
     expect(collapsed[0].copyCount).toBe(3)
   })
 
+  it('lists every collapsed copy step as a member of the group', () => {
+    const collapsed = collapseIdenticalCopyNodes([fenrirCopy('copy-1'), fenrirCopy('copy-2'), fenrirCopy('copy-3')])
+
+    expect(collapsed[0].memberIds).toEqual(['copy-1', 'copy-2', 'copy-3'])
+  })
+
   it('leaves a single copy step alone, without a total duration', () => {
     const collapsed = collapseIdenticalCopyNodes([fenrirCopy('copy-1', { plannedCopyDuration: copyDuration(600) })])
 
-    expect(collapsed).toEqual([{ node: expect.objectContaining({ id: 'copy-1' }), copyCount: 1, totalCopySeconds: null }])
+    expect(collapsed).toEqual([{ node: expect.objectContaining({ id: 'copy-1' }), copyCount: 1, totalCopySeconds: null, memberIds: ['copy-1'] }])
   })
 
   it('totals the planned duration of the collapsed copies', () => {
