@@ -75,4 +75,5 @@ Projets sans runs fixes ou avec choix hors système favori (prix dans la sélect
   - B : table PostgreSQL (une ligne par projet et empreinte, payload, date). Survit au redémarrage de Redis ; demande une migration, une purge et une suppression avec le projet et le compte.
 - D2 : empreinte plutôt qu'événements (environ dix sources d'écriture à câbler, un oubli servirait un plan faux). Retenue.
 - D3 : périmètre R1. Retenu (recommandation de la session principale, plus l'exclusion hors système favori).
+- D5 (**ouverte**) : ce que « plan figé » montre, maquette `docs/design/mockups/project-frozen-plan.html`. A, recommandée : mise à jour automatique (R1 à R8), heure du calcul en option. B : plan figé jusqu’à « Recalculer le plan » avec bandeau ; remplace R2 et impose le stockage en base (D1-B).
 - D4, à vérifier avant la phase rouge : mesurer après #2185 le coût restant d'un plan et celui de la construction de la requête. Si le gain attendu est faible, fermer #2187 est une option.
