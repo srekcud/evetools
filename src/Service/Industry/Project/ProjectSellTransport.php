@@ -25,26 +25,24 @@ class ProjectSellTransport
     public function routeOf(IndustryProject $project, ?SellStructure $sellStructure): SellTransportRoute
     {
         $owner = $project->getOwner();
-        $ownerKey = $this->ownerKeyOf($owner);
-        $favoriteSystems = $this->memory->remember('sell-transport.favorite-systems', $ownerKey, fn (): FavoriteSystems => $this->planning->favoriteSystemsOf($owner));
+        $favoriteSystems = $this->favoriteSystemsOf($owner);
         $hub = $favoriteSystems->courierHub ?? throw new \LogicException('The favorite systems of a project owner always carry a courier hub.');
 
         return new SellTransportRoute(
             $hub,
-            $this->productsSolarSystemIdOf($project, $ownerKey, $favoriteSystems->manufacturingSystemId),
+            $this->productsSolarSystemIdOf($project, $favoriteSystems->manufacturingSystemId),
             null === $sellStructure ? null : $this->memory->remember('sell-transport.structure-system', $sellStructure->id, fn (): ?int => $this->cachedStructures->findByStructureId($sellStructure->id)?->getSolarSystemId()),
         );
     }
 
-    private function productsSolarSystemIdOf(IndustryProject $project, string $ownerKey, ?int $favoriteManufacturingSystemId): ?int
+    private function productsSolarSystemIdOf(IndustryProject $project, ?int $favoriteManufacturingSystemId): ?int
     {
         $choice = $project->getWorkStations()[WorkType::FinalProducts->value] ?? null;
         if (null === $choice) {
             return $favoriteManufacturingSystemId;
         }
 
-        $structures = $this->memory->remember('sell-transport.structures', $ownerKey, fn (): array => $this->planning->structuresOf($project->getOwner()));
-        foreach ($structures as $structure) {
+        foreach ($this->structuresOf($project->getOwner()) as $structure) {
             if ($structure->id === $choice['structureId']) {
                 return $structure->solarSystemId;
             }
@@ -53,8 +51,16 @@ class ProjectSellTransport
         return null;
     }
 
-    private function ownerKeyOf(User $owner): string
+    private function favoriteSystemsOf(User $owner): FavoriteSystems
     {
-        return $owner->getId()?->toRfc4122() ?? (string) spl_object_id($owner);
+        return $this->memory->remember('sell-transport.favorite-systems', spl_object_id($owner), fn (): FavoriteSystems => $this->planning->favoriteSystemsOf($owner));
+    }
+
+    /**
+     * @return list<ProductionStructure>
+     */
+    private function structuresOf(User $owner): array
+    {
+        return $this->memory->remember('sell-transport.structures', spl_object_id($owner), fn (): array => $this->planning->structuresOf($owner));
     }
 }
