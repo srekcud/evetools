@@ -13,6 +13,7 @@ import { showsBlueprintEfficiency } from './blueprintEfficiency'
 import BlueprintNameCopyButton from './BlueprintNameCopyButton.vue'
 import { chainStatusChipClass, chainStatusDotClass } from './chainStatus'
 import { filterChainNodes } from './chainStatusFilter'
+import { copyGroupTotalsOf, type GroupJobMatch } from './copyGroupTotals'
 import { collapseIdenticalCopyNodes } from './copyNodeGroups'
 import ChainJobLocations from './ChainJobLocations.vue'
 import ContainerLineStatus from './ContainerLineStatus.vue'
@@ -40,6 +41,9 @@ type JobRow = {
   endDate: string | null
   copyCount: number
   totalCopySeconds: number | null
+  runs: number | null
+  matchedRuns: number | undefined
+  jobMatches: GroupJobMatch[]
 }
 
 type CharacterEntry = {
@@ -151,13 +155,18 @@ const listItems = computed<(LevelHeader | JobRow)[]>(() => {
   const items: (LevelHeader | JobRow)[] = []
   let currentHeader: LevelHeader | null = null
   const visibleNodes = [...filterChainNodes(jobNodes.value, props.statusFilter ?? [])].sort(compareJobs)
-  for (const { node, copyCount, totalCopySeconds } of collapseIdenticalCopyNodes(visibleNodes)) {
+  for (const { node, copyCount, totalCopySeconds, memberIds } of collapseIdenticalCopyNodes(visibleNodes)) {
     if (currentHeader === null || currentHeader.level !== node.level) {
       currentHeader = { kind: 'header', key: `level-${levelKeyOf(node.level)}`, levelKey: levelKeyOf(node.level), level: node.level, jobCount: 0 }
       items.push(currentHeader)
     }
     currentHeader.jobCount += 1
-    items.push({ kind: 'row', key: `row-${node.id}`, node, endDate: latestEndDate(node.jobs), copyCount, totalCopySeconds })
+    const members = memberIds.flatMap(memberId => {
+      const member = jobNodeById.value.get(memberId)
+      return member === undefined ? [] : [member]
+    })
+    const { runs, matchedRuns, jobMatches } = copyGroupTotalsOf(members, bomItemOf)
+    items.push({ kind: 'row', key: `row-${node.id}`, node, endDate: latestEndDate(node.jobs), copyCount, totalCopySeconds, runs, matchedRuns, jobMatches })
   }
   return items
 })
@@ -300,9 +309,9 @@ function plansStructure(node: ChainNode): boolean {
                 class="mt-1 text-xs text-sky-400"
               >{{ t('groupIndustry.jobs.expectedBlueprintCopies', { count: formatNumber(bomItemOf(item.node)!.expectedBlueprintCopies, 1) }) }}</p>
               <UnclaimedStockBadge v-if="bomItemOf(item.node)!.jobGroup === 'component'" :item="bomItemOf(item.node)!" />
-              <ul v-if="bomItemOf(item.node)!.jobMatches !== undefined && bomItemOf(item.node)!.jobMatches.length > 0" class="mt-1 space-y-0.5">
+              <ul v-if="item.jobMatches.length > 0" class="mt-1 space-y-0.5">
                 <li
-                  v-for="jobMatch in bomItemOf(item.node)!.jobMatches"
+                  v-for="{ match: jobMatch, lineCount } in item.jobMatches"
                   :key="jobMatch.id"
                   data-testid="job-match"
                   class="text-xs text-slate-500"
@@ -317,7 +326,7 @@ function plansStructure(node: ChainNode): boolean {
                     &middot; <span data-testid="job-match-obtained-copies" class="text-sky-400">{{ t('groupIndustry.jobs.obtainedBlueprintCopies', { count: formatNumber(jobMatch.successfulRuns, 0) }) }}</span>
                   </template>
                   <button
-                    v-if="canUnlinkJobs === true"
+                    v-if="canUnlinkJobs === true && lineCount === 1"
                     type="button"
                     data-testid="job-match-unlink"
                     class="ml-2 px-1.5 py-0.5 rounded-sm text-xs text-slate-400 hover:text-red-400 border border-slate-700 hover:border-red-500/30 transition-colors"
@@ -338,13 +347,13 @@ function plansStructure(node: ChainNode): boolean {
 
           <td class="py-2 px-2 text-right font-mono text-slate-300">
             <span data-testid="chain-runs" class="block">
-              <template v-if="item.node.runs !== null">{{ formatNumber(item.node.runs, 0) }}</template>
+              <template v-if="item.runs !== null">{{ formatNumber(item.runs, 0) }}</template>
             </span>
             <span
-              v-if="bomItemOf(item.node)?.matchedRuns !== undefined"
+              v-if="item.matchedRuns !== undefined"
               data-testid="matched-runs"
               class="block text-xs font-sans text-cyan-400"
-            >{{ t('groupIndustry.jobs.matchedRuns', { runs: formatNumber(bomItemOf(item.node)!.matchedRuns!, 0) }) }}</span>
+            >{{ t('groupIndustry.jobs.matchedRuns', { runs: formatNumber(item.matchedRuns, 0) }) }}</span>
             <span
               data-testid="chain-me-te"
               class="block text-xs font-sans text-slate-400 break-words"

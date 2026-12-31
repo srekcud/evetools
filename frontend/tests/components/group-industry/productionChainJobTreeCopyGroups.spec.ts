@@ -4,8 +4,10 @@ import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
 import fr from '@/i18n/locales/fr.json'
 import ProductionChainJobTree from '@/components/group-industry/ProductionChainJobTree.vue'
-import type { ChainNode, ChainStatus } from '@/stores/group-industry/types'
+import { useGroupProjectStore } from '@/stores/group-industry/project'
+import type { BomItem, ChainNode, ChainStatus } from '@/stores/group-industry/types'
 import { chainNode } from '../../productionChainNodes'
+import { bomLine, jobMatch } from './companionFixtures'
 
 const COPY_COUNT = '[data-testid="chain-copy-count"]'
 const PLANNED_DURATION = '[data-testid="chain-planned-copy-duration"]'
@@ -32,10 +34,29 @@ function copies(count: number, overrides: Partial<ChainNode> = {}, prefix = 'cop
   return Array.from({ length: count }, (_unused, index) => fenrirCopy(`${prefix}-${index + 1}`, overrides))
 }
 
-function mountTree(nodes: ChainNode[], statusFilter?: ChainStatus[]) {
+function mountTree(nodes: ChainNode[], statusFilter?: ChainStatus[], bomItems: BomItem[] = []) {
   setActivePinia(createPinia())
+  useGroupProjectStore().bomItems = bomItems
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, fr } })
-  return mount(ProductionChainJobTree, { props: { nodes, selectedId: null, statusFilter }, global: { plugins: [i18n] } })
+  return mount(ProductionChainJobTree, { props: { nodes, selectedId: null, statusFilter, canUnlinkJobs: true }, global: { plugins: [i18n] } })
+}
+
+function copyLine(id: string, matchedRuns: number, esiJobIds: number[] = []): BomItem {
+  return bomLine({
+    id,
+    typeId: 20_125,
+    typeName: 'Fenrir Blueprint',
+    isJob: true,
+    jobGroup: 'blueprint',
+    activityType: 'copy',
+    runs: 1,
+    matchedRuns,
+    jobMatches: esiJobIds.map(esiJobId => jobMatch({ id: `match-${id}-${esiJobId}`, bomLineId: id, esiJobId, status: 'active', runs: 1 })),
+  })
+}
+
+function copyLines(count: number, esiJobId: number, prefix = 'copy'): BomItem[] {
+  return Array.from({ length: count }, (_unused, index) => copyLine(`${prefix}-${index + 1}`, 1, [esiJobId]))
 }
 
 describe('job tree copy steps of an invention plan', () => {
@@ -88,5 +109,54 @@ describe('job tree copy steps of an invention plan', () => {
     expect(wrapper.findAll('[data-testid^="chain-row-"]')).toHaveLength(1)
     expect(wrapper.get('[data-testid="chain-row-delivered-1"]').get(COPY_COUNT).text()).toBe('× 2')
     expect(wrapper.get('[data-testid="chain-level-2"]').text()).toContain('1 job')
+  })
+
+  it('shows the group quantity instead of the quantity of the first line', () => {
+    const wrapper = mountTree(copies(10))
+
+    expect(wrapper.get('[data-testid="chain-runs"]').text()).toBe('10')
+  })
+
+  it('keeps the quantity of a copy that is alone', () => {
+    const wrapper = mountTree(copies(1))
+
+    expect(wrapper.get('[data-testid="chain-runs"]').text()).toBe('1')
+  })
+
+  it('totals the matched runs of the grouped lines', () => {
+    const wrapper = mountTree(copies(10), undefined, copyLines(10, 9_001))
+
+    expect(wrapper.get('[data-testid="matched-runs"]').text()).toBe('10 runs matched')
+  })
+
+  it('keeps the matched runs of a copy that is alone', () => {
+    const wrapper = mountTree(copies(1), undefined, copyLines(1, 9_001))
+
+    expect(wrapper.get('[data-testid="matched-runs"]').text()).toBe('1 runs matched')
+  })
+
+  it('shows one job with the real runs when a single job is spread over the grouped lines', () => {
+    const wrapper = mountTree(copies(10), undefined, copyLines(10, 9_001))
+
+    const jobs = wrapper.findAll('[data-testid="job-match"]')
+    expect(jobs).toHaveLength(1)
+    expect(jobs[0].text()).toContain('10 Runs')
+  })
+
+  it('keeps separate jobs apart in the group', () => {
+    const lines = [...copyLines(3, 9_001, 'first'), ...copyLines(2, 9_002, 'second')]
+    const wrapper = mountTree([...copies(3, {}, 'first'), ...copies(2, {}, 'second')], undefined, lines)
+
+    const jobs = wrapper.findAll('[data-testid="job-match"]')
+    expect(jobs).toHaveLength(2)
+    expect(jobs.map(job => job.text().match(/(\d+) Runs/)?.[1])).toEqual(['3', '2'])
+  })
+
+  it('offers to unlink the match of a copy that is alone but not the shared match of a group', () => {
+    const alone = mountTree(copies(1), undefined, copyLines(1, 9_001))
+    const grouped = mountTree(copies(10), undefined, copyLines(10, 9_001))
+
+    expect(alone.find('[data-testid="job-match-unlink"]').exists()).toBe(true)
+    expect(grouped.find('[data-testid="job-match-unlink"]').exists()).toBe(false)
   })
 })
