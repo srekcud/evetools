@@ -22,7 +22,6 @@ final readonly class StructureJobBasis
         }
 
         return serialize([
-            'total-cost',
             $activity->name,
             $productCategory,
             $favoriteSolarSystemId,
