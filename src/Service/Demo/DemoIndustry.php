@@ -33,6 +33,7 @@ final class DemoIndustry
     private const float BROKER_FEE_PERCENT = 1.0;
     private const float SALES_TAX_PERCENT = 3.37;
     private const float SALE_PRICE_FACTOR = 1.04;
+    private const int ACTIVE_SOLD_UNITS = 1;
     private const float JOB_INSTALL_FEE_RATE = 0.02;
     private const float COMPLETED_PROJECT_NET_MARGIN_PERCENT = 20.0;
     private const float FIRST_SALE_SHARE = 0.6;
@@ -56,6 +57,7 @@ final class DemoIndustry
         private readonly DerivedContributionService $derivedContributionService,
         private readonly DemoReference $reference,
         private readonly ProjectDistributionService $distributionService,
+        private readonly DemoSellOrders $sellOrders,
     ) {
     }
 
@@ -85,9 +87,10 @@ final class DemoIndustry
             };
         }
         $this->deriveContributions($project);
-        $this->sell($project, $world->character(0), self::T2_PRODUCT_TYPE_ID, 3, '-1 day', $this->jitaSalePrice(self::T2_PRODUCT_TYPE_ID));
+        $this->sell($project, $world->character(0), self::T2_PRODUCT_TYPE_ID, self::ACTIVE_SOLD_UNITS, '-1 day', $this->jitaSalePrice(self::T2_PRODUCT_TYPE_ID));
         $project->advanceTo(ProjectStatus::InProgress, new \DateTimeImmutable());
         $this->entityManager->flush();
+        $this->sellOrders->seed($world, self::T2_PRODUCT_TYPE_ID, $this->producedUnitsOf($project) - self::ACTIVE_SOLD_UNITS);
     }
 
     private function seedCompletedProject(DemoWorld $world): void

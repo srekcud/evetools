@@ -21,6 +21,12 @@ docker compose exec app php bin/console app:demo:seed           # crée le compt
 docker compose exec app php bin/console app:demo:seed --clear   # le supprime puis le recrée
 ```
 
+## Contenu
+
+- Trois projets industrie : un Ishtar en cours (une unité vendue), un Hammerhead II terminé, un projet de groupe. Le projet terminé vend exactement sa production, au prix qui donne une marge nette de 20 % sur son coût ; quelques matériaux sont achetés au-dessus du besoin pour que le tableau du surplus ait des lignes valorisées.
+- Deux structures configurées avant les projets, pour que chaque étape ait sa station : l'Azbel de Perimeter (fabrication, copie, invention) et un Athanor à Tama (réactions), avec leurs rigs, Perimeter et Tama en systèmes favoris.
+- Deux ordres de vente de l'Ishtar à Jita 4-4 pour les unités non vendues du projet en cours : un en tête du carnet, un sous-coté depuis 3 heures, lus sans worker ni faux ESI.
+
 `--clear` supprime les comptes des personnages fictifs et les données de leur corporation fictive. Les autres comptes ne sont pas touchés. L'historique de marché inventé (seulement pour les types qui n'en avaient pas) reste en base après `--clear`.
 
 ## Connexion

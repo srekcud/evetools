@@ -78,10 +78,10 @@ HELP;
             try {
                 $owner = $this->entityManager->wrapInTransaction(function () use ($output) {
                     $world = $this->accounts->create();
+                    $this->corporationSettings->seed($world);
                     $this->industry->seed($world);
                     $this->mining->seed($world);
                     $this->finances->seed($world);
-                    $this->corporationSettings->seed($world);
                     $this->skills->seed($world);
                     $this->seedPlanetary($output);
 

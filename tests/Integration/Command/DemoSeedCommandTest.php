@@ -20,6 +20,8 @@ use App\Entity\User;
 use App\Enum\ContributionType;
 use App\Enum\ProjectStatus;
 use App\Service\Demo\DemoCast;
+use App\Service\Industry\SellOrders\ProjectSellOrdersReader;
+use App\Enum\OrderPositionState;
 use App\Service\Demo\DemoFinances;
 use App\Service\Demo\DemoIndustry;
 use App\Service\Industry\InventorSkills;
@@ -178,8 +180,42 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         $sales = $active->getSales()->toArray();
 
         self::assertCount(1, $sales);
-        self::assertSame(3, $sales[0]->getQuantity());
+        self::assertSame(1, $sales[0]->getQuantity());
         self::assertEqualsWithDelta(self::UNIT_PRICE * 1.04, $sales[0]->getUnitPrice(), 0.01);
+    }
+
+    #[Group('issue-2125')]
+    public function testEveryStepOfTheDemoProjectsIsPlannedInAConfiguredStructure(): void
+    {
+        $this->seed();
+
+        $steps = $this->em->getRepository(IndustryProjectBomLine::class)->findBy(['isJob' => true]);
+
+        self::assertNotEmpty($steps);
+        foreach ($steps as $step) {
+            self::assertNotNull($step->getPlannedStructureId(), sprintf('Step of type %d (%s)', $step->getTypeId(), (string) $step->getActivityType()));
+        }
+    }
+
+    #[Group('issue-2126')]
+    public function testTheActiveProjectListsTwoSellOrdersOfItsUnsoldUnitsOneOfThemUndercut(): void
+    {
+        $this->seed();
+
+        $owner = $this->demoOwner();
+        $active = $this->em->getRepository(IndustryProject::class)->findOneBy(['owner' => $owner, 'usage.private' => true, 'lifecycle.status' => ProjectStatus::InProgress]) ?? self::fail('No active project.');
+        $orders = self::getContainer()->get(ProjectSellOrdersReader::class)->of($active, $owner)->orders;
+
+        self::assertCount(2, $orders);
+        [$undercut, $first] = $orders;
+        self::assertSame(OrderPositionState::Undercut, $undercut->state);
+        self::assertNotNull($undercut->undercutSince);
+        self::assertSame(3, $undercut->rank);
+        self::assertSame(self::UNIT_PRICE, $undercut->bestPrice);
+        self::assertSame(99.99, $undercut->suggestedPrice);
+        self::assertSame(OrderPositionState::First, $first->state);
+        self::assertSame(1, $first->rank);
+        self::assertSame(3, $undercut->volumeRemain + $first->volumeRemain);
     }
 
     public function testSeedsMiningMarketPveAndNotificationData(): void
@@ -342,8 +378,8 @@ final class DemoSeedCommandTest extends IntegrationTestCase
     private function assertDemoStructureConfigAndAssetVisibility(): void
     {
         $owner = $this->demoOwner();
-        self::assertSame(1, $this->rows('industry_structure_configs'));
-        $config = $this->em->getRepository(IndustryStructureConfig::class)->findOneBy(['user' => $owner]) ?? self::fail('No demo structure config.');
+        self::assertSame(2, $this->rows('industry_structure_configs'));
+        $config = $this->em->getRepository(IndustryStructureConfig::class)->findOneBy(['user' => $owner, 'isDefault' => true]) ?? self::fail('No demo structure config.');
         self::assertSame('azbel', $config->getStructureType());
         self::assertTrue($config->isDefault());
         self::assertSame(DemoCast::CORPORATION_ID, (int) $config->getCorporationId());
@@ -405,7 +441,7 @@ final class DemoSeedCommandTest extends IntegrationTestCase
      */
     private function rowCounts(): array
     {
-        $tables = ['users', 'characters', 'eve_tokens', 'industry_projects', 'industry_project_purchases', 'industry_project_sales', 'cached_industry_jobs', 'mining_entries', 'mining_operations', 'corporation_mining_extractions', 'moon_tax_statements', 'planetary_colonies', 'cached_character_skills', 'market_favorites', 'market_price_history', 'pve_income', 'notifications'];
+        $tables = ['users', 'characters', 'eve_tokens', 'industry_projects', 'industry_project_purchases', 'industry_project_sales', 'cached_industry_jobs', 'mining_entries', 'mining_operations', 'corporation_mining_extractions', 'moon_tax_statements', 'planetary_colonies', 'cached_character_skills', 'market_favorites', 'market_price_history', 'pve_income', 'notifications', 'cached_character_orders', 'industry_structure_configs', 'industry_user_settings'];
 
         return array_combine($tables, array_map($this->rows(...), $tables));
     }
