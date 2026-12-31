@@ -98,9 +98,9 @@ class IndustryProjectService
         return PriceSource::jitaSellPercentile(JitaMarketService::CHEAPEST_PERCENTILE * PriceSource::PERCENT_PER_FRACTION);
     }
 
-    public function buildBom(IndustryProject $project, User $owner, bool $refuseToDropWorkedLines = false): void
+    public function buildBom(IndustryProject $project, User $owner, bool $refuseToDropWorkedLines = false, bool $releaseContributedLines = false): void
     {
-        $this->bomBuilder->buildBom($project, $owner, $refuseToDropWorkedLines);
+        $this->bomBuilder->buildBom($project, $owner, $refuseToDropWorkedLines, $releaseContributedLines);
     }
 
     public function planOf(IndustryProject $project, User $owner): PlannedProduction

@@ -10,8 +10,10 @@ final readonly class BomReconciliation
      * @param list<ExistingBomLine> $existing
      * @param list<PlannedBomLine>  $planned
      */
-    public function decide(array $existing, array $planned, bool $refuseToDropWorkedLines): BomReconciliationPlan
+    public function decide(array $existing, array $planned, bool $refuseToDropWorkedLines, bool $releaseContributedLines = false): BomReconciliationPlan
     {
+        $releasesContributedLines = $refuseToDropWorkedLines && $releaseContributedLines;
+
         $existingByKey = [];
         foreach ($existing as $line) {
             $existingByKey[$line->key][] = $line;
@@ -33,8 +35,8 @@ final readonly class BomReconciliation
         unset($plannedIndexes);
 
         if ($refuseToDropWorkedLines) {
-            $this->assertNoWorkedLineIsDropped($existingByKey, $plannedByKey);
-            $this->assertNoLineIsCutBelowItsProgress($existingByKey, $plannedByKey, $planned);
+            $this->assertNoWorkedLineIsDropped($existingByKey, $plannedByKey, $releasesContributedLines);
+            $this->assertNoLineIsCutBelowItsProgress($existingByKey, $plannedByKey, $planned, $releasesContributedLines);
         }
 
         $updates = [];
@@ -52,26 +54,30 @@ final readonly class BomReconciliation
         }
 
         $removals = [];
+        $releases = [];
         foreach ($existingByKey as $unmatchedLines) {
             foreach ($unmatchedLines as $unmatchedLine) {
                 if (!$unmatchedLine->carriesContribution) {
                     $removals[] = $unmatchedLine->id;
+                } elseif ($releasesContributedLines && !$unmatchedLine->isJob) {
+                    $releases[] = $unmatchedLine->id;
                 }
             }
         }
 
-        return new BomReconciliationPlan($updates, $additions, $removals);
+        return new BomReconciliationPlan($updates, $additions, $removals, $releases);
     }
 
     /**
      * @param array<string, list<ExistingBomLine>> $existingByKey
      * @param array<string, list<int>>             $plannedByKey
      */
-    private function assertNoWorkedLineIsDropped(array $existingByKey, array $plannedByKey): void
+    private function assertNoWorkedLineIsDropped(array $existingByKey, array $plannedByKey, bool $releasesContributedLines): void
     {
         foreach ($existingByKey as $key => $existingLines) {
             foreach (\array_slice($existingLines, \count($plannedByKey[$key] ?? [])) as $droppedLine) {
-                if ($droppedLine->hasLinkedWork || $droppedLine->carriesContribution) {
+                $isReleased = $releasesContributedLines && !$droppedLine->isJob && !$droppedLine->hasLinkedWork;
+                if ($droppedLine->hasLinkedWork || ($droppedLine->carriesContribution && !$isReleased)) {
                     throw new \RuntimeException(\sprintf('The line "%s" carries a linked job, a purchase or a contribution and cannot be removed from the plan.', $droppedLine->typeName));
                 }
             }
@@ -83,7 +89,7 @@ final readonly class BomReconciliation
      * @param array<string, list<int>>             $plannedByKey
      * @param list<PlannedBomLine>                 $planned
      */
-    private function assertNoLineIsCutBelowItsProgress(array $existingByKey, array $plannedByKey, array $planned): void
+    private function assertNoLineIsCutBelowItsProgress(array $existingByKey, array $plannedByKey, array $planned, bool $releasesContributedLines): void
     {
         foreach ($plannedByKey as $key => $plannedIndexes) {
             foreach ($plannedIndexes as $rank => $plannedIndex) {
@@ -93,7 +99,8 @@ final readonly class BomReconciliation
                 }
                 $plannedLine = $planned[$plannedIndex];
 
-                if (!$existingLine->isJob && $existingLine->fulfilledQuantity > $plannedLine->requiredQuantity) {
+                $excessIsSurplus = $releasesContributedLines && $existingLine->carriesContribution;
+                if (!$existingLine->isJob && !$excessIsSurplus && $existingLine->fulfilledQuantity > $plannedLine->requiredQuantity) {
                     throw new \RuntimeException(\sprintf('The line "%s" has already received %d, more than the %d the plan now needs.', $existingLine->typeName, $existingLine->fulfilledQuantity, $plannedLine->requiredQuantity));
                 }
 

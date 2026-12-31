@@ -16,6 +16,7 @@ use App\Enum\ContributionStatus;
 use App\Enum\ContributionValueSource;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
+use App\Service\Industry\Project\ChargedContributionValues;
 use App\Service\Industry\Project\PilotName;
 use App\Service\Industry\Project\ProjectContributionService;
 
@@ -107,12 +108,14 @@ class ProjectResourceMapper
 
     private function approvedValueOf(IndustryProject $project): ?float
     {
+        $approvedContributions = array_filter(
+            $project->getContributions()->toArray(),
+            static fn (IndustryProjectContribution $contribution): bool => $contribution->getStatus() === ContributionStatus::Approved,
+        );
+        $chargedValues = new ChargedContributionValues($approvedContributions, $project->getSurplusStoredAt() !== null);
         $total = 0.0;
-        foreach ($project->getContributions() as $contribution) {
-            if ($contribution->getStatus() !== ContributionStatus::Approved) {
-                continue;
-            }
-            $value = $contribution->getEstimatedValue();
+        foreach ($approvedContributions as $contribution) {
+            $value = $chargedValues->of($contribution);
             if ($value === null) {
                 return null;
             }

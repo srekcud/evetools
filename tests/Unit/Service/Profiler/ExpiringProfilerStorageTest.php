@@ -25,7 +25,7 @@ final class ExpiringProfilerStorageTest extends TestCase
     protected function setUp(): void
     {
         $this->folder = sys_get_temp_dir().'/profiler-storage-'.bin2hex(random_bytes(4));
-        $this->clock = new MockClock('now');
+        $this->clock = new MockClock();
         $this->storage = new ExpiringProfilerStorage('file:'.$this->folder, $this->clock);
     }
 

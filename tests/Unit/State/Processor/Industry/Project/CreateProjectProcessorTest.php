@@ -24,6 +24,7 @@ use App\Repository\IndustryProjectTemplateRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Memory\ReadScopeMemory;
 use App\Service\Industry\Project\CreateProjectData;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\ProfitMarginService;
@@ -100,7 +101,9 @@ class CreateProjectProcessorTest extends TestCase
                 new InMemoryInventionCatalog([self::SABRE_TYPE_ID => new InventionRecipe(self::SABRE_BLUEPRINT_TYPE_ID, 2_000 + self::SABRE_TYPE_ID, 0.34, new Runs(10), [])]),
                 $this->createStub(ProfitMarginService::class),
                 $this->createStub(IndustryUserSettingsRepository::class),
-            ));
+            ),
+            new ReadScopeMemory(),
+        );
     }
 
     public static function projectFeesProvider(): iterable

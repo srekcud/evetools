@@ -111,13 +111,50 @@ final class CreateProjectInputValidationTest extends TestCase
     }
 
     #[Group('issue-49')]
-    public function testOneHundredItemsAreAcceptedAndOneMoreIsRejected(): void
+    public function testFiveHundredItemsAreAcceptedAndOneMoreIsRejected(): void
     {
         self::assertSame(
             [[], ['items']],
             [
-                $this->violatedPathsOfTheInputWithItems(array_fill(0, 100, $this->fenrirItem())),
-                $this->violatedPathsOfTheInputWithItems(array_fill(0, 101, $this->fenrirItem())),
+                $this->violatedPathsOfTheInputWithItems(array_fill(0, 500, $this->fenrirItem())),
+                $this->violatedPathsOfTheInputWithItems(array_fill(0, 501, $this->fenrirItem())),
+            ],
+        );
+    }
+
+    #[Group('issue-2182')]
+    public function testAnUnreadableItemIsNotCountedAsAProduct(): void
+    {
+        $items = array_map(fn (int $index): array => $this->fenrirItem(['typeId' => 1 + $index]), range(1, 100));
+
+        self::assertSame(['items[100]'], $this->violatedPathsOfTheInputWithItems([...$items, null]));
+    }
+
+    #[Group('issue-2182')]
+    public function testItemsPastedByNameAreToldApartByTheirEfficienciesToo(): void
+    {
+        $items = array_map(fn (int $index): array => $this->fenrirItem(['typeId' => 0, 'meLevel' => $index % 11, 'teLevel' => intdiv($index, 11)]), range(0, 100));
+
+        self::assertSame(['items'], $this->violatedPathsOfTheInputWithItems($items));
+    }
+
+    #[Group('issue-2182')]
+    public function testOneHundredDistinctProductsOrEfficienciesAreAcceptedAndOneMoreIsRejected(): void
+    {
+        $products = fn (int $count): array => array_map(fn (int $index): array => $this->fenrirItem(['typeId' => 1 + $index]), range(1, $count));
+        $namedProducts = fn (int $count): array => array_map(fn (int $index): array => $this->fenrirItem(['typeId' => 0, 'typeName' => 'Hull '.$index]), range(1, $count));
+        $efficiencies = array_map(fn (int $index): array => $this->fenrirItem(['meLevel' => $index % 11, 'teLevel' => intdiv($index, 11)]), range(0, 100));
+
+        $decryptors = array_map(fn (int $index): array => $this->fenrirItem(['typeId' => 1 + intdiv($index, 2), 'inventionDecryptorTypeId' => 34201 + $index % 2]), range(0, 100));
+
+        self::assertSame(
+            [[], ['items'], ['items'], ['items'], ['items']],
+            [
+                $this->violatedPathsOfTheInputWithItems($products(100)),
+                $this->violatedPathsOfTheInputWithItems($products(101)),
+                $this->violatedPathsOfTheInputWithItems($namedProducts(101)),
+                $this->violatedPathsOfTheInputWithItems($efficiencies),
+                $this->violatedPathsOfTheInputWithItems($decryptors),
             ],
         );
     }

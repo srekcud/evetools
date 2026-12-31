@@ -94,6 +94,14 @@ final class RecalculateProjectPlanProcessorTest extends TestCase
         self::assertSame(['buildBom', 'flush', 'matchJobs', 'flush'], $calls);
     }
 
+    #[Group('issue-2163')]
+    public function testOwnerRebuildReleasesTheContributedLinesTheRecalculatedPlanNoLongerNeeds(): void
+    {
+        $this->projectService->expects($this->once())->method('buildBom')->with($this->project, $this->owner, true, true);
+
+        $this->recalculate();
+    }
+
     public function testDraftProjectAlsoRefusesToDropWorkedLines(): void
     {
         $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Draft));

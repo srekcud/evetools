@@ -8,12 +8,12 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\Project\ProjectParticipantResource;
 use App\Entity\IndustryProjectParticipant;
-use App\Enum\ContributionStatus;
 use App\Enum\ParticipantStatus;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Project\ChargedContributionValues;
 use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\UuidOrNotFound;
 use App\State\Mapper\Industry\Project\ProjectResourceMapper;
@@ -60,10 +60,7 @@ class ProjectParticipantCollectionProvider implements ProviderInterface
         $this->memberRepository->loadUsersWithMainCharacter($members);
 
         // Pre-load approved contributions for all members in one query
-        $approvedContributions = $this->contributionRepository->findBy([
-            'project' => $project,
-            'status' => ContributionStatus::Approved,
-        ]);
+        $approvedContributions = $this->contributionRepository->findApprovedByProject($project);
 
         // Index contributions by member ID for efficient lookup
         $contributionsByMember = [];
@@ -72,14 +69,16 @@ class ProjectParticipantCollectionProvider implements ProviderInterface
             $contributionsByMember[$memberId][] = $contribution;
         }
 
+        $chargedValues = new ChargedContributionValues($approvedContributions, $project->getSurplusStoredAt() !== null);
+
         return array_map(
-            function (IndustryProjectParticipant $member) use ($contributionsByMember) {
+            function (IndustryProjectParticipant $member) use ($contributionsByMember, $chargedValues) {
                 $memberId = $member->getId()->toString();
                 $memberContributions = $contributionsByMember[$memberId] ?? [];
 
                 $totalValue = 0.0;
                 foreach ($memberContributions as $contribution) {
-                    $value = $contribution->getEstimatedValue();
+                    $value = $chargedValues->of($contribution);
                     if ($value === null) {
                         $totalValue = null;
                         break;

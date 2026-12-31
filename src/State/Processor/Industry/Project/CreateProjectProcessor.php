@@ -17,6 +17,7 @@ use App\Repository\IndustryProjectTemplateRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Memory\ReadScopeMemory;
 use App\Service\Industry\Project\CreateProjectData;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\PastedEfficiencyInventionDecryptor;
@@ -47,6 +48,7 @@ class CreateProjectProcessor implements ProcessorInterface
         private readonly IndustryProjectTemplateRepository $templateRepository,
         private readonly ProjectSellStructures $sellStructures,
         private readonly PastedEfficiencyInventionDecryptor $pastedEfficiencyDecryptor,
+        private readonly ReadScopeMemory $memory,
     ) {
     }
 
@@ -56,6 +58,11 @@ class CreateProjectProcessor implements ProcessorInterface
 
         assert($data instanceof CreateProjectInput);
 
+        return $this->memory->within(fn (): IndustryProjectResource => $this->create($user, $data));
+    }
+
+    private function create(User $user, CreateProjectInput $data): IndustryProjectResource
+    {
         if (empty($data->items)) {
             throw new BadRequestHttpException('At least one item is required');
         }

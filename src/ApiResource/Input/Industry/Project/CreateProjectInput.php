@@ -17,7 +17,8 @@ class CreateProjectInput
     private const int MAXIMUM_RUNS = 100000;
     private const int MAXIMUM_BLACKLIST_ENTRIES = 200;
     private const int MAXIMUM_CONTAINER_NAMES = 20;
-    private const int MAXIMUM_ITEMS = 100;
+    private const int MAXIMUM_ITEMS = 500;
+    private const int MAXIMUM_DISTINCT_PRODUCTS = 100;
 
     #[Assert\Length(max: 255)]
     public ?string $name = null;
@@ -101,9 +102,33 @@ class CreateProjectInput
     }
 
     #[Assert\Callback]
+    public function validateTheNumberOfDistinctProducts(ExecutionContextInterface $context): void
+    {
+        $distinctProducts = array_unique(array_filter(array_map(self::productKeyOf(...), $this->items)));
+
+        if (\count($distinctProducts) > self::MAXIMUM_DISTINCT_PRODUCTS) {
+            $context->buildViolation(sprintf('The items cover more than %d different products or efficiencies.', self::MAXIMUM_DISTINCT_PRODUCTS))->atPath('items')->addViolation();
+        }
+    }
+
+    #[Assert\Callback]
     public function validateTheSumOfTheFees(ExecutionContextInterface $context): void
     {
         ProjectFees::validateSentFees($this->brokerFeePercent, $this->salesTaxPercent, $context);
+    }
+
+    private static function productKeyOf(mixed $item): ?string
+    {
+        if (!is_array($item)) {
+            return null;
+        }
+
+        $product = [$item['typeId'] ?? null, $item['meLevel'] ?? null, $item['teLevel'] ?? null, $item['inventionDecryptorTypeId'] ?? null];
+        if (0 === $product[0]) {
+            $product[0] = $item['typeName'] ?? null;
+        }
+
+        return serialize($product);
     }
 
     private static function validRunsOf(mixed $item): int
