@@ -317,7 +317,26 @@ final readonly class JitaPriceReader
      */
     public function getCheapestPercentilePrices(array $typeIds, float $percentile = OrderBookPricing::CHEAPEST_PERCENTILE): array
     {
-        $orderBook = $this->orderBookStore->readOrderBooks(OrderBookStore::SELL_SIDE, $typeIds);
+        return $this->percentilePricesOfSide(OrderBookStore::SELL_SIDE, 'sell', $typeIds, $percentile);
+    }
+
+    /**
+     * @param int[] $typeIds
+     * @return array<int, float|null> typeId => price of the best share of the buy volume (null if no buy orders)
+     */
+    public function getBestBuyPercentilePrices(array $typeIds, float $percentile = OrderBookPricing::CHEAPEST_PERCENTILE): array
+    {
+        return $this->percentilePricesOfSide(OrderBookStore::BUY_SIDE, 'buy', $typeIds, $percentile);
+    }
+
+    /**
+     * @param int[] $typeIds
+     * @param 'sell'|'buy' $onDemandKey
+     * @return array<int, float|null>
+     */
+    private function percentilePricesOfSide(string $storeSide, string $onDemandKey, array $typeIds, float $percentile): array
+    {
+        $orderBook = $this->orderBookStore->readOrderBooks($storeSide, $typeIds);
 
         $result = [];
         $missingTypeIds = [];
@@ -332,10 +351,10 @@ final readonly class JitaPriceReader
         }
 
         if ($missingTypeIds !== []) {
-            $onDemandSellBooks = $this->fetchOnDemandOrderBooks($missingTypeIds)['sell'];
+            $onDemandBooks = $this->fetchOnDemandOrderBooks($missingTypeIds)[$onDemandKey];
 
             foreach ($missingTypeIds as $typeId) {
-                $result[$typeId] = $this->pricing->percentilePrice($onDemandSellBooks[$typeId] ?? [], $percentile);
+                $result[$typeId] = $this->pricing->percentilePrice($onDemandBooks[$typeId] ?? [], $percentile);
             }
         }
 

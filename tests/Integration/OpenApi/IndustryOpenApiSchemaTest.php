@@ -59,7 +59,7 @@ final class IndustryOpenApiSchemaTest extends KernelTestCase
         $materials = $this->schemas()['IndustryProfitMargin']['properties']['priceSources']['properties']['materials'];
 
         self::assertSame(['jita', 'structure', 'contracts'], $materials['properties']['market']['enum']);
-        self::assertSame(['sell', 'buy'], $materials['properties']['side']['enum']);
+        self::assertSame(['sell', 'buy', 'mix'], $materials['properties']['side']['enum']);
         self::assertSame(['weighted', 'lowest', 'median', 'percentile'], $materials['properties']['method']['enum']);
         self::assertSame(self::PRICE_SOURCE_PROPERTIES, array_keys($materials['properties']));
         self::assertSame(['market', 'side', 'method', 'coveragePercent'], $materials['required']);

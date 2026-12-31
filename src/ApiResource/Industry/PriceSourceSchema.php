@@ -11,7 +11,7 @@ final class PriceSourceSchema
         'required' => ['market', 'side', 'method', 'coveragePercent'],
         'properties' => [
             'market' => ['type' => 'string', 'enum' => ['jita', 'structure', 'contracts']],
-            'side' => ['type' => 'string', 'enum' => ['sell', 'buy']],
+            'side' => ['type' => 'string', 'enum' => ['sell', 'buy', 'mix']],
             'method' => ['type' => 'string', 'enum' => ['weighted', 'lowest', 'median', 'percentile']],
             'coveragePercent' => ['type' => ['number', 'null']],
             'percentile' => ['type' => 'number'],

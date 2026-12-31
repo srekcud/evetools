@@ -25,7 +25,7 @@ The "Contributions" tab is hidden while you are alone on the project, with no re
 | "Line Rental" | Whoever declares it | Entered "Estimated Value", required; 0 is accepted | "entered value" |
 | "Courier" | The owner | Reward of the linked courier contract, once delivered | "entered value" (see Traps) |
 
-- **Jita price of the deposit day**: weighted average of the cheapest 5% of the volume of Jita sell orders. It is read once, at submission, and kept as is: the review does not read it again. With no Jita price that day, the contribution is refused ("No market price for type N: no Jita price for the deposit day."), never valued at 0.
+- **Jita price of the deposit day**: mean of two prices: the weighted average of the cheapest 5% of the volume of Jita sell orders and that of the best-paid 5% of the volume of Jita buy orders. With no buy order, the sell price is used alone. It is read once, at submission, and kept as is: the review does not read it again. With no Jita price that day, the contribution is refused ("No market price for type N: no Jita price for the deposit day."), never valued at 0.
 - **Paid price**: for a purchase linked from the wallet, unit price of the transaction × linked quantity; for a "Manual purchase", entered unit price × quantity. Only the owner links purchases: another participant's purchase only counts if they declare it as "Material".
 - **Wallet purchase** (choice offered by "Contribute" for a material): the participant states they bought the units. The buy transactions of their characters (same type, after the project creation, not linked yet, oldest first) are valued at the price paid and linked to the line as purchases of that participant, so no purchase is counted twice. Units with no transaction read yet wait for it: the contribution stays "Pending", its value is unknown for those units (never 0, never a Jita estimate), a wallet refresh is requested and it cannot be approved. The value is completed when the transaction is read; the participant can instead choose "Value at Jita price" for the waiting units. A pending contribution valued at the Jita price is also revalued for the units a later transaction matches.
 - **ESI cost**: the cost the ESI gives for the job. A job installed by a character that EVE Tools does not match to any participant is credited to the owner.
@@ -85,7 +85,7 @@ Each transfer carries the project's **payment reference** in its reason: `IP-` f
 
 | Term | Source | Freshness |
 |---|---|---|
-| Jita price of the deposit day | Jita sell orders (ESI); a type missing from the cache is read on demand | Cache synced every hour; read at submission, then frozen |
+| Jita price of the deposit day | Jita sell and buy orders (ESI); a type missing from the cache is read on demand | Cache synced every hour; read at submission, then frozen |
 | Paid price | Wallet transaction of one of the owner's characters (ESI), or "Manual purchase" | When linked; wallet read again on a 5-minute tick, or on demand ("Refresh wallet") |
 | Cost of a linked job | Character industry jobs (ESI) | Jobs sync every 30 minutes, until the project is completed |
 | "Estimated Value" | Your entry | At submission |
@@ -148,10 +148,10 @@ Missing data makes the result **unknown**, never 0. An unknown amount shows as "
 - **"Undistributable distribution" also shows when the fees are unknown.** The message says "no approved contribution has a cost", but the cause can be an empty "Broker Fee %" or "Sales Tax %".
 - **The transfers message "The broker fee or the sales tax of the project is unknown"** also shows when it is the fees of an attached contract that are missing.
 - **"Total Engaged Costs" is not the project cost.** This footer of the "Contributions" tab adds up every contribution, pending and rejected ones included. The project cost is "Approved Value".
-- **"Method" is wrong in two cases.** A "Courier" contribution shows "entered value", whereas its value is the contract reward. A manual purchase shows "paid price (wallet)". Under any "Material" value, even a paid price, the price badge says Jita P5.
+- **"Method" is wrong in two cases.** A "Courier" contribution shows "entered value", whereas its value is the contract reward. A manual purchase shows "paid price (wallet)". Under any "Material" value, even a paid price, the price badge says Jita mix P5.
 - **A participant with no approved contribution** does not appear in "Profit Distribution", but may have to send ISK if they recorded sales.
 - **An admin who recorded sales, then leaves the project or is removed from it, blocks the transfers**, even once the project is completed.
 
 ## Technical note
 
-Declared value: `ProjectContributionService::submit()` (`resolveMaterialValue()`, constant `DEPOSIT_DAY_PERCENTILE` = 0.05), price from `JitaMarketService::getCheapestPercentilePrices()`. Detected contributions: `DerivedContributionService::refreshLine()` (`paidPriceOf()`, `installCostOf()`) and `syncCourier()`. Distribution: `ProjectDistributionService::calculateDistribution()` and `buildMemberDistributions()`. Transfers: `ProjectSettlementCalculator::calculate()` (`heldCentsByParticipant()`, `dueCentsByParticipant()`, `unavailableReason()`), `TransferPlanner::plan()` (constant `MAX_EXACT_PARTICIPANTS` = 12). Reference: `ProjectPaymentReference::of()`.
+Declared value: `ProjectContributionService::submit()` (`resolveMaterialValue()`, constant `DEPOSIT_DAY_PERCENTILE` = 0.05), price from `DepositDayMixPrice::of()` over `JitaMarketService::getCheapestPercentilePrices()` and `getBestBuyPercentilePrices()`. Detected contributions: `DerivedContributionService::refreshLine()` (`paidPriceOf()`, `installCostOf()`) and `syncCourier()`. Distribution: `ProjectDistributionService::calculateDistribution()` and `buildMemberDistributions()`. Transfers: `ProjectSettlementCalculator::calculate()` (`heldCentsByParticipant()`, `dueCentsByParticipant()`, `unavailableReason()`), `TransferPlanner::plan()` (constant `MAX_EXACT_PARTICIPANTS` = 12). Reference: `ProjectPaymentReference::of()`.

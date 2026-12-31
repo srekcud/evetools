@@ -239,6 +239,17 @@ class JitaMarketService implements ResetInterface
     }
 
     /**
+     * Price of the best share of the buy volume: buy orders sorted highest first, accumulated until the target percentile of total buy volume is reached.
+     *
+     * @param int[] $typeIds
+     * @return array<int, float|null> typeId => percentile price (null if no buy orders)
+     */
+    public function getBestBuyPercentilePrices(array $typeIds, float $percentile = self::CHEAPEST_PERCENTILE): array
+    {
+        return $this->priceReader->getBestBuyPercentilePrices($typeIds, $percentile);
+    }
+
+    /**
      * Get sell orders for a specific type from the cached order book.
      *
      * @return list<array{price: float, volume: int}>

@@ -45,7 +45,9 @@ class ProjectContributionServiceTest extends TestCase
     private ProjectContributionService $service;
 
     private array $jitaPrices = [];
+    private array $jitaBuyPrices = [];
     private array $jitaLookups = [];
+    private array $jitaBuyLookups = [];
 
     private IndustryProject $project;
     private IndustryProjectParticipant $member;
@@ -63,6 +65,14 @@ class ProjectContributionServiceTest extends TestCase
                 $this->jitaLookups[] = [$typeIds, $percentile];
 
                 return array_combine($typeIds, array_map(fn (int $typeId): ?float => $this->jitaPrices[$typeId] ?? null, $typeIds));
+            },
+        );
+
+        $this->jitaMarket->method('getBestBuyPercentilePrices')->willReturnCallback(
+            function (array $typeIds, float $percentile = 0.05): array {
+                $this->jitaBuyLookups[] = [$typeIds, $percentile];
+
+                return array_combine($typeIds, array_map(fn (int $typeId): ?float => $this->jitaBuyPrices[$typeId] ?? null, $typeIds));
             },
         );
 
@@ -128,16 +138,59 @@ class ProjectContributionServiceTest extends TestCase
     }
 
     #[Group('issue-538')]
-    public function testMaterialContributionPriceSourceIsTheJitaSellPercentileFivePercentLabel(): void
+    #[Group('issue-2160')]
+    public function testMaterialContributionPriceSourceIsTheJitaMixOfTheFivePercentPercentilesLabel(): void
     {
         $label = ProjectContributionService::materialContributionPriceSource()->toArray();
 
         $this->assertSame('jita', $label['market']);
-        $this->assertSame('sell', $label['side']);
+        $this->assertSame('mix', $label['side']);
         $this->assertSame('percentile', $label['method']);
         $this->assertNull($label['coveragePercent']);
         $this->assertArrayHasKey('percentile', $label);
         $this->assertSame(5.0, $label['percentile']);
+    }
+
+    #[Group('issue-2160')]
+    public function testDeclaredStockIsValuedAtTheMeanOfTheSellAndBuyFivePercentPercentilesOfTheDepositDay(): void
+    {
+        $this->givenNoExistingContribution();
+        $this->jitaPrices = [self::MEXALLON_TYPE_ID => 100.0];
+        $this->jitaBuyPrices = [self::MEXALLON_TYPE_ID => 60.0];
+        $mexallon = $this->materialLine(self::MEXALLON_TYPE_ID, 'Mexallon', self::MEXALLON_BOM_PRICE);
+
+        $contribution = $this->service->submit($this->member, $mexallon, ContributionType::Material, 10);
+
+        $this->assertSame(800.0, $contribution->getEstimatedValue());
+        $this->assertTrue($contribution->isValuedAtJitaPrice());
+        $this->assertSame([[[self::MEXALLON_TYPE_ID], 0.05]], $this->jitaLookups);
+        $this->assertSame([[[self::MEXALLON_TYPE_ID], 0.05]], $this->jitaBuyLookups);
+    }
+
+    #[Group('issue-2160')]
+    public function testDeclaredStockIsValuedAtTheSellSideWhenTheBuySideOfTheBookIsEmpty(): void
+    {
+        $this->givenNoExistingContribution();
+        $this->jitaPrices = [self::MEXALLON_TYPE_ID => 100.0];
+        $this->jitaBuyPrices = [self::MEXALLON_TYPE_ID => null];
+        $mexallon = $this->materialLine(self::MEXALLON_TYPE_ID, 'Mexallon', self::MEXALLON_BOM_PRICE);
+
+        $contribution = $this->service->submit($this->member, $mexallon, ContributionType::Material, 10);
+
+        $this->assertSame(1000.0, $contribution->getEstimatedValue());
+    }
+
+    #[Group('issue-2160')]
+    public function testDeclaredStockIsRefusedWhenTheSellSideOfTheBookIsEmptyEvenWithBuyOrders(): void
+    {
+        $this->givenNoExistingContribution();
+        $this->jitaPrices = [self::MEXALLON_TYPE_ID => null];
+        $this->jitaBuyPrices = [self::MEXALLON_TYPE_ID => 60.0];
+        $mexallon = $this->materialLine(self::MEXALLON_TYPE_ID, 'Mexallon', self::MEXALLON_BOM_PRICE);
+
+        $this->expectException(\DomainException::class);
+
+        $this->service->submit($this->member, $mexallon, ContributionType::Material, 10);
     }
 
     #[Group('issue-363')]

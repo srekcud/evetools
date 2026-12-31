@@ -1711,7 +1711,8 @@
       },
       "sides": {
         "sell": "vente",
-        "buy": "achat"
+        "buy": "achat",
+        "mix": "mix achat et vente"
       },
       "methods": {
         "weighted": "pondéré",
@@ -1727,6 +1728,7 @@
       },
       "label": "{market} · {method}",
       "labelBuy": "{market} achat · {method}",
+      "labelMix": "{market} mix · {method}",
       "tooltip": "Marché : {market} · Côté : {side} · Méthode : {method}",
       "tooltipCoverage": "Couverture du carnet : {percent} %"
     },

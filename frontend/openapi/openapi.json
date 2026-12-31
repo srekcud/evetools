@@ -50167,7 +50167,8 @@
                                         "type": "string",
                                         "enum": [
                                             "sell",
-                                            "buy"
+                                            "buy",
+                                            "mix"
                                         ]
                                     },
                                     "method": {
@@ -50214,7 +50215,8 @@
                                         "type": "string",
                                         "enum": [
                                             "sell",
-                                            "buy"
+                                            "buy",
+                                            "mix"
                                         ]
                                     },
                                     "method": {
@@ -50467,7 +50469,8 @@
                                                 "type": "string",
                                                 "enum": [
                                                     "sell",
-                                                    "buy"
+                                                    "buy",
+                                                    "mix"
                                                 ]
                                             },
                                             "method": {
@@ -50514,7 +50517,8 @@
                                                 "type": "string",
                                                 "enum": [
                                                     "sell",
-                                                    "buy"
+                                                    "buy",
+                                                    "mix"
                                                 ]
                                             },
                                             "method": {
@@ -51022,7 +51026,8 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "sell",
-                                                        "buy"
+                                                        "buy",
+                                                        "mix"
                                                     ]
                                                 },
                                                 "method": {
@@ -51066,7 +51071,8 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "sell",
-                                                        "buy"
+                                                        "buy",
+                                                        "mix"
                                                     ]
                                                 },
                                                 "method": {
@@ -51113,7 +51119,8 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "sell",
-                                                        "buy"
+                                                        "buy",
+                                                        "mix"
                                                     ]
                                                 },
                                                 "method": {
@@ -51240,7 +51247,8 @@
                                         "type": "string",
                                         "enum": [
                                             "sell",
-                                            "buy"
+                                            "buy",
+                                            "mix"
                                         ]
                                     },
                                     "method": {
@@ -51287,7 +51295,8 @@
                                         "type": "string",
                                         "enum": [
                                             "sell",
-                                            "buy"
+                                            "buy",
+                                            "mix"
                                         ]
                                     },
                                     "method": {
@@ -51603,7 +51612,8 @@
                                                             "type": "string",
                                                             "enum": [
                                                                 "sell",
-                                                                "buy"
+                                                                "buy",
+                                                                "mix"
                                                             ]
                                                         },
                                                         "method": {
@@ -51647,7 +51657,8 @@
                                                             "type": "string",
                                                             "enum": [
                                                                 "sell",
-                                                                "buy"
+                                                                "buy",
+                                                                "mix"
                                                             ]
                                                         },
                                                         "method": {
@@ -51694,7 +51705,8 @@
                                                             "type": "string",
                                                             "enum": [
                                                                 "sell",
-                                                                "buy"
+                                                                "buy",
+                                                                "mix"
                                                             ]
                                                         },
                                                         "method": {
@@ -51821,7 +51833,8 @@
                                                 "type": "string",
                                                 "enum": [
                                                     "sell",
-                                                    "buy"
+                                                    "buy",
+                                                    "mix"
                                                 ]
                                             },
                                             "method": {
@@ -51868,7 +51881,8 @@
                                                 "type": "string",
                                                 "enum": [
                                                     "sell",
-                                                    "buy"
+                                                    "buy",
+                                                    "mix"
                                                 ]
                                             },
                                             "method": {
@@ -52721,7 +52735,8 @@
                                                 "type": "string",
                                                 "enum": [
                                                     "sell",
-                                                    "buy"
+                                                    "buy",
+                                                    "mix"
                                                 ]
                                             },
                                             "method": {
@@ -52768,7 +52783,8 @@
                                                 "type": "string",
                                                 "enum": [
                                                     "sell",
-                                                    "buy"
+                                                    "buy",
+                                                    "mix"
                                                 ]
                                             },
                                             "method": {
@@ -53032,7 +53048,8 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "sell",
-                                                        "buy"
+                                                        "buy",
+                                                        "mix"
                                                     ]
                                                 },
                                                 "method": {
@@ -53079,7 +53096,8 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "sell",
-                                                        "buy"
+                                                        "buy",
+                                                        "mix"
                                                     ]
                                                 },
                                                 "method": {
@@ -53298,7 +53316,8 @@
                                                         "type": "string",
                                                         "enum": [
                                                             "sell",
-                                                            "buy"
+                                                            "buy",
+                                                            "mix"
                                                         ]
                                                     },
                                                     "method": {
@@ -53345,7 +53364,8 @@
                                                         "type": "string",
                                                         "enum": [
                                                             "sell",
-                                                            "buy"
+                                                            "buy",
+                                                            "mix"
                                                         ]
                                                     },
                                                     "method": {
@@ -53609,7 +53629,8 @@
                                                             "type": "string",
                                                             "enum": [
                                                                 "sell",
-                                                                "buy"
+                                                                "buy",
+                                                                "mix"
                                                             ]
                                                         },
                                                         "method": {
@@ -53656,7 +53677,8 @@
                                                             "type": "string",
                                                             "enum": [
                                                                 "sell",
-                                                                "buy"
+                                                                "buy",
+                                                                "mix"
                                                             ]
                                                         },
                                                         "method": {
@@ -54322,7 +54344,8 @@
                                         "type": "string",
                                         "enum": [
                                             "sell",
-                                            "buy"
+                                            "buy",
+                                            "mix"
                                         ]
                                     },
                                     "method": {
@@ -54369,7 +54392,8 @@
                                                 "type": "string",
                                                 "enum": [
                                                     "sell",
-                                                    "buy"
+                                                    "buy",
+                                                    "mix"
                                                 ]
                                             },
                                             "method": {
@@ -54413,7 +54437,8 @@
                                                 "type": "string",
                                                 "enum": [
                                                     "sell",
-                                                    "buy"
+                                                    "buy",
+                                                    "mix"
                                                 ]
                                             },
                                             "method": {
@@ -54457,7 +54482,8 @@
                                                 "type": "string",
                                                 "enum": [
                                                     "sell",
-                                                    "buy"
+                                                    "buy",
+                                                    "mix"
                                                 ]
                                             },
                                             "method": {
@@ -54501,7 +54527,8 @@
                                                 "type": "string",
                                                 "enum": [
                                                     "sell",
-                                                    "buy"
+                                                    "buy",
+                                                    "mix"
                                                 ]
                                             },
                                             "method": {
@@ -55131,7 +55158,8 @@
                                                 "type": "string",
                                                 "enum": [
                                                     "sell",
-                                                    "buy"
+                                                    "buy",
+                                                    "mix"
                                                 ]
                                             },
                                             "method": {
@@ -55178,7 +55206,8 @@
                                                         "type": "string",
                                                         "enum": [
                                                             "sell",
-                                                            "buy"
+                                                            "buy",
+                                                            "mix"
                                                         ]
                                                     },
                                                     "method": {
@@ -55222,7 +55251,8 @@
                                                         "type": "string",
                                                         "enum": [
                                                             "sell",
-                                                            "buy"
+                                                            "buy",
+                                                            "mix"
                                                         ]
                                                     },
                                                     "method": {
@@ -55266,7 +55296,8 @@
                                                         "type": "string",
                                                         "enum": [
                                                             "sell",
-                                                            "buy"
+                                                            "buy",
+                                                            "mix"
                                                         ]
                                                     },
                                                     "method": {
@@ -55310,7 +55341,8 @@
                                                         "type": "string",
                                                         "enum": [
                                                             "sell",
-                                                            "buy"
+                                                            "buy",
+                                                            "mix"
                                                         ]
                                                     },
                                                     "method": {
@@ -56546,7 +56578,8 @@
                                 "type": "string",
                                 "enum": [
                                     "sell",
-                                    "buy"
+                                    "buy",
+                                    "mix"
                                 ]
                             },
                             "method": {
@@ -56912,7 +56945,8 @@
                                         "type": "string",
                                         "enum": [
                                             "sell",
-                                            "buy"
+                                            "buy",
+                                            "mix"
                                         ]
                                     },
                                     "method": {
@@ -77601,7 +77635,8 @@
                                 "type": "string",
                                 "enum": [
                                     "sell",
-                                    "buy"
+                                    "buy",
+                                    "mix"
                                 ]
                             },
                             "method": {
@@ -78214,7 +78249,8 @@
                                         "type": "string",
                                         "enum": [
                                             "sell",
-                                            "buy"
+                                            "buy",
+                                            "mix"
                                         ]
                                     },
                                     "method": {
@@ -100717,7 +100753,8 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "sell",
-                                                        "buy"
+                                                        "buy",
+                                                        "mix"
                                                     ]
                                                 },
                                                 "method": {
@@ -100794,7 +100831,8 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "sell",
-                                                        "buy"
+                                                        "buy",
+                                                        "mix"
                                                     ]
                                                 },
                                                 "method": {
@@ -100871,7 +100909,8 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "sell",
-                                                        "buy"
+                                                        "buy",
+                                                        "mix"
                                                     ]
                                                 },
                                                 "method": {
@@ -100948,7 +100987,8 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "sell",
-                                                        "buy"
+                                                        "buy",
+                                                        "mix"
                                                     ]
                                                 },
                                                 "method": {
@@ -101019,7 +101059,8 @@
                                         "type": "string",
                                         "enum": [
                                             "sell",
-                                            "buy"
+                                            "buy",
+                                            "mix"
                                         ]
                                     },
                                     "method": {
@@ -101151,7 +101192,8 @@
                                                             "type": "string",
                                                             "enum": [
                                                                 "sell",
-                                                                "buy"
+                                                                "buy",
+                                                                "mix"
                                                             ]
                                                         },
                                                         "method": {
@@ -101228,7 +101270,8 @@
                                                             "type": "string",
                                                             "enum": [
                                                                 "sell",
-                                                                "buy"
+                                                                "buy",
+                                                                "mix"
                                                             ]
                                                         },
                                                         "method": {
@@ -101305,7 +101348,8 @@
                                                             "type": "string",
                                                             "enum": [
                                                                 "sell",
-                                                                "buy"
+                                                                "buy",
+                                                                "mix"
                                                             ]
                                                         },
                                                         "method": {
@@ -101382,7 +101426,8 @@
                                                             "type": "string",
                                                             "enum": [
                                                                 "sell",
-                                                                "buy"
+                                                                "buy",
+                                                                "mix"
                                                             ]
                                                         },
                                                         "method": {
@@ -101453,7 +101498,8 @@
                                                 "type": "string",
                                                 "enum": [
                                                     "sell",
-                                                    "buy"
+                                                    "buy",
+                                                    "mix"
                                                 ]
                                             },
                                             "method": {
@@ -101689,7 +101735,8 @@
                                                                     "type": "string",
                                                                     "enum": [
                                                                         "sell",
-                                                                        "buy"
+                                                                        "buy",
+                                                                        "mix"
                                                                     ]
                                                                 },
                                                                 "method": {
@@ -101736,7 +101783,8 @@
                                                                     "type": "string",
                                                                     "enum": [
                                                                         "sell",
-                                                                        "buy"
+                                                                        "buy",
+                                                                        "mix"
                                                                     ]
                                                                 },
                                                                 "method": {
@@ -101938,7 +101986,8 @@
                                                                     "type": "string",
                                                                     "enum": [
                                                                         "sell",
-                                                                        "buy"
+                                                                        "buy",
+                                                                        "mix"
                                                                     ]
                                                                 },
                                                                 "method": {
@@ -101985,7 +102034,8 @@
                                                                     "type": "string",
                                                                     "enum": [
                                                                         "sell",
-                                                                        "buy"
+                                                                        "buy",
+                                                                        "mix"
                                                                     ]
                                                                 },
                                                                 "method": {
@@ -102187,7 +102237,8 @@
                                                                     "type": "string",
                                                                     "enum": [
                                                                         "sell",
-                                                                        "buy"
+                                                                        "buy",
+                                                                        "mix"
                                                                     ]
                                                                 },
                                                                 "method": {
@@ -102234,7 +102285,8 @@
                                                                     "type": "string",
                                                                     "enum": [
                                                                         "sell",
-                                                                        "buy"
+                                                                        "buy",
+                                                                        "mix"
                                                                     ]
                                                                 },
                                                                 "method": {
@@ -102436,7 +102488,8 @@
                                                                     "type": "string",
                                                                     "enum": [
                                                                         "sell",
-                                                                        "buy"
+                                                                        "buy",
+                                                                        "mix"
                                                                     ]
                                                                 },
                                                                 "method": {
@@ -102483,7 +102536,8 @@
                                                                     "type": "string",
                                                                     "enum": [
                                                                         "sell",
-                                                                        "buy"
+                                                                        "buy",
+                                                                        "mix"
                                                                     ]
                                                                 },
                                                                 "method": {
@@ -102747,7 +102801,8 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "sell",
-                                                        "buy"
+                                                        "buy",
+                                                        "mix"
                                                     ]
                                                 },
                                                 "method": {
@@ -102794,7 +102849,8 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "sell",
-                                                        "buy"
+                                                        "buy",
+                                                        "mix"
                                                     ]
                                                 },
                                                 "method": {
@@ -102880,7 +102936,8 @@
                                         "type": "string",
                                         "enum": [
                                             "sell",
-                                            "buy"
+                                            "buy",
+                                            "mix"
                                         ]
                                     },
                                     "method": {
@@ -102927,7 +102984,8 @@
                                         "type": "string",
                                         "enum": [
                                             "sell",
-                                            "buy"
+                                            "buy",
+                                            "mix"
                                         ]
                                     },
                                     "method": {
@@ -103164,7 +103222,8 @@
                                                                             "type": "string",
                                                                             "enum": [
                                                                                 "sell",
-                                                                                "buy"
+                                                                                "buy",
+                                                                                "mix"
                                                                             ]
                                                                         },
                                                                         "method": {
@@ -103211,7 +103270,8 @@
                                                                             "type": "string",
                                                                             "enum": [
                                                                                 "sell",
-                                                                                "buy"
+                                                                                "buy",
+                                                                                "mix"
                                                                             ]
                                                                         },
                                                                         "method": {
@@ -103413,7 +103473,8 @@
                                                                             "type": "string",
                                                                             "enum": [
                                                                                 "sell",
-                                                                                "buy"
+                                                                                "buy",
+                                                                                "mix"
                                                                             ]
                                                                         },
                                                                         "method": {
@@ -103460,7 +103521,8 @@
                                                                             "type": "string",
                                                                             "enum": [
                                                                                 "sell",
-                                                                                "buy"
+                                                                                "buy",
+                                                                                "mix"
                                                                             ]
                                                                         },
                                                                         "method": {
@@ -103662,7 +103724,8 @@
                                                                             "type": "string",
                                                                             "enum": [
                                                                                 "sell",
-                                                                                "buy"
+                                                                                "buy",
+                                                                                "mix"
                                                                             ]
                                                                         },
                                                                         "method": {
@@ -103709,7 +103772,8 @@
                                                                             "type": "string",
                                                                             "enum": [
                                                                                 "sell",
-                                                                                "buy"
+                                                                                "buy",
+                                                                                "mix"
                                                                             ]
                                                                         },
                                                                         "method": {
@@ -103911,7 +103975,8 @@
                                                                             "type": "string",
                                                                             "enum": [
                                                                                 "sell",
-                                                                                "buy"
+                                                                                "buy",
+                                                                                "mix"
                                                                             ]
                                                                         },
                                                                         "method": {
@@ -103958,7 +104023,8 @@
                                                                             "type": "string",
                                                                             "enum": [
                                                                                 "sell",
-                                                                                "buy"
+                                                                                "buy",
+                                                                                "mix"
                                                                             ]
                                                                         },
                                                                         "method": {
@@ -104222,7 +104288,8 @@
                                                             "type": "string",
                                                             "enum": [
                                                                 "sell",
-                                                                "buy"
+                                                                "buy",
+                                                                "mix"
                                                             ]
                                                         },
                                                         "method": {
@@ -104269,7 +104336,8 @@
                                                             "type": "string",
                                                             "enum": [
                                                                 "sell",
-                                                                "buy"
+                                                                "buy",
+                                                                "mix"
                                                             ]
                                                         },
                                                         "method": {
@@ -104355,7 +104423,8 @@
                                                 "type": "string",
                                                 "enum": [
                                                     "sell",
-                                                    "buy"
+                                                    "buy",
+                                                    "mix"
                                                 ]
                                             },
                                             "method": {
@@ -104402,7 +104471,8 @@
                                                 "type": "string",
                                                 "enum": [
                                                     "sell",
-                                                    "buy"
+                                                    "buy",
+                                                    "mix"
                                                 ]
                                             },
                                             "method": {

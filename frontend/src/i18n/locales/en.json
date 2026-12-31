@@ -1711,7 +1711,8 @@
       },
       "sides": {
         "sell": "sell",
-        "buy": "buy"
+        "buy": "buy",
+        "mix": "buy and sell mix"
       },
       "methods": {
         "weighted": "weighted",
@@ -1727,6 +1728,7 @@
       },
       "label": "{market} · {method}",
       "labelBuy": "{market} buy · {method}",
+      "labelMix": "{market} mix · {method}",
       "tooltip": "Market: {market} · Side: {side} · Method: {method}",
       "tooltipCoverage": "Order book coverage: {percent}%"
     },
