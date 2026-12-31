@@ -96,6 +96,7 @@ export const useMiningOperationStore = defineStore('miningOperation', () => {
         body: JSON.stringify(input),
       })
       myOperations.value = [created, ...myOperations.value]
+      trackEvent('mining_operation_created', {})
       if (input.recurrence !== undefined) await fetchRecurrences()
       return created
     } catch (cause) {

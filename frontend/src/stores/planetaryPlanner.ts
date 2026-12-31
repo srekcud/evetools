@@ -1,3 +1,4 @@
+import { trackEvent } from '@/analytics/trackEvent'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { i18n } from '@/i18n'
@@ -181,6 +182,7 @@ export const usePlanetaryPlannerStore = defineStore('planetaryPlanner', () => {
         body: JSON.stringify(templateToPayload(productions.value, choices.value, settings.value, trimmedName)),
       })
       templates.value = [saved, ...templates.value]
+      trackEvent('pi_plan_template_created', {})
       return true
     } catch {
       error.value = i18n.global.t('pi.planner.errors.templateSave')

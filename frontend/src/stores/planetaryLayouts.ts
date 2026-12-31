@@ -1,3 +1,4 @@
+import { trackEvent } from '@/analytics/trackEvent'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { i18n } from '@/i18n'
@@ -75,6 +76,7 @@ export const usePlanetaryLayoutsStore = defineStore('planetaryLayouts', () => {
     try {
       const created = await apiRequest<ColonyLayout>(LAYOUTS_ENDPOINT, { method: 'POST', body: JSON.stringify(body) })
       layouts.value = [created, ...layouts.value]
+      trackEvent('pi_layout_imported', {})
       return []
     } catch (caught) {
       if (caught instanceof ValidationError) {

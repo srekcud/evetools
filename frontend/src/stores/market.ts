@@ -1,3 +1,4 @@
+import { trackEvent } from '@/analytics/trackEvent'
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiRequest } from '@/services/api'
@@ -359,6 +360,7 @@ export const useMarketStore = defineStore('market', () => {
         body: JSON.stringify(input),
       })
       alerts.value.unshift(created)
+      trackEvent('market_price_alert_created', {})
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Failed to create alert'
       throw e
