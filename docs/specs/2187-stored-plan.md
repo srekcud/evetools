@@ -14,7 +14,7 @@ Sur un projet de réactions de 400 items (18 produits), mesuré le 2026-12-31 (#
 ## Règles
 - R1. Périmètre : projets en **runs fixes** (#2186) dont `acceptsOutsideFavoriteSystem` est faux. Tout autre projet se comporte comme aujourd'hui.
 - R2. L'invalidation est une **empreinte du plan**, pas des événements : à chaque lecture, la requête de plan (`ProductionPlanRequest`) est reconstruite, puis son empreinte cherche le plan stocké. Empreinte différente : le plan est calculé et stocké.
-- R3. L'empreinte couvre toute la requête, la build SDE importée, la version de l'application et les indices de coût des systèmes des structures du propriétaire.
+- R3. L'empreinte couvre toute la requête, la build SDE importée, la version de l'application (date du conteneur compilé) et l'indice de coût de **copie** des systèmes des structures du propriétaire (système favori de fabrication pour une structure sans système). Sans build SDE connue, rien n'est stocké. Le plan est compressé en Redis.
 - R4. Un plan servi depuis le stock est égal au plan calculé avec les mêmes entrées (jobs, intermédiaires, feuilles, surplus, choix de structure, structure de copie). Aucune valeur affichée ne change.
 - R5. Le point d'accès unique est `ProjectProductionPlanning` (`plannedProductionWithBlacklistOf`) : `planOf`, `planWithPurchasesOf` et la reconstruction de la BOM en profitent, lectures et écritures.
 - R6. Stock, achats, contributions non approuvées, jobs, matches, prix et transport restent lus en direct : seul le plan est repris.
@@ -44,7 +44,7 @@ Sur un projet de réactions de 400 items (18 produits), mesuré le 2026-12-31 (#
 | E3 | Contribution approuvée de 500 unités d'un intermédiaire | recalcul, demande réduite de 500 |
 | E4 | Taxe d'une structure du propriétaire 1 % → 3 % | recalcul |
 | E5 | Sync blueprints : un original ME 10 apparaît | recalcul |
-| E6 | Indice de coût d'un système de structure 0,04 → 0,05 | recalcul |
+| E6 | Indice de coût de copie d'un système de structure 0,04 → 0,05 | recalcul |
 | E7 | Nouvelle build SDE ou nouvelle version de l'application | recalcul |
 | E8 | Projet sans runs fixes, deux lectures | deux calculs, rien de stocké |
 | E9 | Runs fixes avec `acceptsOutsideFavoriteSystem` vrai | deux calculs, rien de stocké |
