@@ -318,6 +318,17 @@ export const useGroupProjectStore = defineStore('group-project', () => {
     }
   }
 
+  async function recalculatePlan(projectId: string): Promise<void> {
+    error.value = null
+    try {
+      await apiRequest(`/industry/projects/${projectId}/recalculate-plan`, { method: 'POST', body: '{}' })
+      await fetchBom(projectId)
+    } catch (e) {
+      error.value = e instanceof Error ? e.message : 'Failed to recalculate the plan'
+      throw e
+    }
+  }
+
   async function fetchAvailableJobs(projectId: string): Promise<AvailableJob[]> {
     return apiRequest<AvailableJob[]>(`/industry/projects/${projectId}/available-jobs`)
   }
@@ -438,6 +449,7 @@ export const useGroupProjectStore = defineStore('group-project', () => {
     deleteProject,
     joinProject,
     matchJobs,
+    recalculatePlan,
     fetchAvailableJobs,
     linkJob,
     unlinkJob,

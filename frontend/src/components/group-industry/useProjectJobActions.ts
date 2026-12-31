@@ -13,6 +13,8 @@ export function useProjectJobActions() {
 
   const isMatchingJobs = ref(false)
   const matchJobsError = ref<string | null>(null)
+  const isRecalculatingPlan = ref(false)
+  const recalculatePlanError = ref<string | null>(null)
   const failedCharacters = ref<CharacterMatchFailure[]>([])
   const failedLines = ref<LineMatchFailure[]>([])
 
@@ -54,6 +56,22 @@ export function useProjectJobActions() {
       return false
     } finally {
       isMatchingJobs.value = false
+    }
+  }
+
+  async function recalculatePlan(projectId: string): Promise<boolean> {
+    isRecalculatingPlan.value = true
+    recalculatePlanError.value = null
+    try {
+      await projectStore.recalculatePlan(projectId)
+      announce(t('groupIndustry.toasts.planRecalculated'))
+      return true
+    } catch (e) {
+      recalculatePlanError.value = failureMessage(e, 'groupIndustry.jobs.recalculatePlanError')
+      announce(recalculatePlanError.value, 'assertive')
+      return false
+    } finally {
+      isRecalculatingPlan.value = false
     }
   }
 
@@ -106,6 +124,8 @@ export function useProjectJobActions() {
   return {
     isMatchingJobs,
     matchJobsError,
+    isRecalculatingPlan,
+    recalculatePlanError,
     failedCharacters,
     failedLines,
     linkScreenLine,
@@ -115,6 +135,7 @@ export function useProjectJobActions() {
     jobLinkError,
     characterFailureReason,
     matchJobs,
+    recalculatePlan,
     openLinkScreen,
     closeLinkScreen,
     linkJob,
