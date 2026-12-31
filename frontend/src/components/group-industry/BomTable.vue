@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import { useGroupStationQuantitiesStore } from '@/stores/group-industry/stationQuantities'
@@ -15,9 +15,10 @@ import PriceSourceBadge from '@/components/industry/PriceSourceBadge.vue'
 import ContainerLineStations from './ContainerLineStations.vue'
 import ContainerLineStatus from './ContainerLineStatus.vue'
 import UnclaimedStockBadge from './UnclaimedStockBadge.vue'
+import { itemIdsNotAtJobStation, LINE_VERIFICATION_STATUSES, MATERIAL_FILTERS, materialNeedsAction, materialsOfFilter, type MaterialFilter } from './sourcingToAct'
 import LinePurchases from './LinePurchases.vue'
 import LineReservation from './LineReservation.vue'
-import type { BomItem, ContainerVerification, ContainerVerificationStatus, TypeStationQuantities } from '@/stores/group-industry/types'
+import type { BomItem, ContainerVerification, TypeStationQuantities } from '@/stores/group-industry/types'
 import { CHART_COLORS } from '@/utils/chartColors'
 import type { SkeletonColumn } from '@/utils/skeleton'
 
@@ -39,18 +40,17 @@ const skeletonHeaders = computed<SkeletonColumn[]>(() => [
   { label: t('groupIndustry.bom.fulfilled'), align: 'end', width: '48px' },
   { label: t('groupIndustry.bom.remaining'), align: 'end', width: '48px' },
   { label: t('groupIndustry.bom.progress'), width: '90px', cellClass: 'w-36' },
+  { label: t('groupIndustry.bom.statusColumn'), width: '70px' },
   { label: isSoloProject.value ? '' : t('groupIndustry.reservation.reservedBy'), width: '70px' },
   { label: t('groupIndustry.bom.remainingEstCost'), align: 'end', width: '72px' },
 ])
-
-const LINE_STATUSES: readonly ContainerVerificationStatus[] = ['verified', 'partial', 'missing']
 
 const materials = computed(() => projectStore.materials)
 const knownMaterialCount = useLastKnownCount('bom-materials', () => materials.value.length)
 const verificationMap = computed(() => {
   const map = new Map<string, ContainerVerification>()
   for (const v of projectStore.containerVerification) {
-    if (LINE_STATUSES.includes(v.status)) {
+    if (LINE_VERIFICATION_STATUSES.includes(v.status)) {
       map.set(v.bomItemId, v)
     }
   }
@@ -60,6 +60,37 @@ const verificationMap = computed(() => {
 function stationQuantitiesOf(typeId: number): TypeStationQuantities | null {
   if (stationQuantitiesStore.error !== null) return null
   return stationQuantitiesStore.quantities.find(quantity => quantity.typeId === typeId) ?? null
+}
+
+const materialFilter = defineModel<MaterialFilter>('filter', { default: 'toAct' })
+const expandedItemIds = ref<ReadonlySet<string>>(new Set())
+
+const notAtJobStationIds = computed(() => itemIdsNotAtJobStation(
+  materials.value,
+  projectStore.containerVerification,
+  stationQuantitiesStore.error === null ? stationQuantitiesStore.quantities : null,
+))
+const visibleMaterials = computed(() => materialsOfFilter(materials.value, materialFilter.value, notAtJobStationIds.value))
+const toActCount = computed(() => materials.value.filter(item => materialNeedsAction(item, notAtJobStationIds.value)).length)
+const coveredCount = computed(() => materials.value.length - toActCount.value)
+const filterCounts = computed<Record<MaterialFilter, number>>(() => ({ toAct: toActCount.value, covered: coveredCount.value, all: materials.value.length }))
+const foldedCoveredCount = computed(() => (materialFilter.value === 'toAct' ? coveredCount.value : 0))
+
+function toggleDetail(itemId: string): void {
+  const next = new Set(expandedItemIds.value)
+  if (!next.delete(itemId)) next.add(itemId)
+  expandedItemIds.value = next
+}
+
+function statusOf(item: BomItem): 'notAtJobStation' | 'toSource' | 'covered' {
+  if (notAtJobStationIds.value.has(item.id)) return 'notAtJobStation'
+  return item.remainingQuantity > 0 ? 'toSource' : 'covered'
+}
+
+const STATUS_CLASS: Record<ReturnType<typeof statusOf>, string> = {
+  notAtJobStation: 'border-amber-500/40 text-amber-300',
+  toSource: 'border-slate-600 text-slate-400',
+  covered: 'border-emerald-500/40 text-emerald-400',
 }
 
 const multibuyLines = computed(() =>
@@ -129,12 +160,24 @@ function ringStrokeColor(percent: number): string {
 
 <template>
   <!-- Materials to Source -->
-  <div class="mb-6">
+  <div id="sourcing-materials" class="mb-6 scroll-mt-16">
     <div class="flex items-center justify-between gap-3 mb-3">
       <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">
         {{ t('groupIndustry.bom.materialsToSource') }}
       </h2>
       <MultibuyBridgeActions :lines="multibuyLines" :show-copy="false" />
+    </div>
+    <div v-if="materials.length > 0" data-testid="bom-filters" class="mb-2 flex flex-wrap gap-1">
+      <button
+        v-for="filter in MATERIAL_FILTERS"
+        :key="filter"
+        type="button"
+        :data-testid="`bom-filter-${filter}`"
+        :aria-pressed="materialFilter === filter"
+        class="rounded-full border px-3 py-1 text-xs transition-colors"
+        :class="materialFilter === filter ? 'border-cyan-500/50 bg-cyan-500/10 text-cyan-300' : 'border-slate-700 text-slate-300 hover:text-cyan-300'"
+        @click="materialFilter = filter"
+      >{{ t(`groupIndustry.bom.filters.${filter}`) }} · {{ filterCounts[filter] }}</button>
     </div>
     <div class="bg-slate-900/80 rounded-xl border border-slate-800 overflow-hidden">
       <SkeletonRows
@@ -156,6 +199,7 @@ function ringStrokeColor(percent: number): string {
               <th class="text-right py-2.5 px-3">{{ t('groupIndustry.bom.fulfilled') }}</th>
               <th class="text-right py-2.5 px-3">{{ t('groupIndustry.bom.remaining') }}</th>
               <th class="text-left py-2.5 px-3 w-36">{{ t('groupIndustry.bom.progress') }}</th>
+              <th class="text-left py-2.5 px-3">{{ t('groupIndustry.bom.statusColumn') }}</th>
               <th class="text-left py-2.5 px-3">{{ isSoloProject ? '' : t('groupIndustry.reservation.reservedBy') }}</th>
               <th class="text-right py-2.5 px-6">
                 <div class="flex items-center justify-end gap-1">
@@ -167,12 +211,11 @@ function ringStrokeColor(percent: number): string {
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-800/30">
+            <template v-for="item in visibleMaterials" :key="item.id">
             <tr
-              v-for="item in materials"
-              :key="item.id"
+              :data-testid="`bom-row-${item.id}`"
               class="hover:bg-slate-800/30"
             >
-              <!-- Icon -->
               <td class="py-2.5 px-6">
                 <div class="w-7 h-7 rounded bg-slate-800 border border-slate-700 overflow-hidden">
                   <img
@@ -186,46 +229,43 @@ function ringStrokeColor(percent: number): string {
                 </div>
               </td>
 
-              <!-- Name + Container verification -->
-              <td class="py-2.5 px-3">
-                <span class="inline-flex items-center gap-1.5">
-                  <span class="text-slate-200">{{ item.typeName }}</span>
+              <td class="py-2.5 px-3 max-w-[16rem]">
+                <span class="flex items-center gap-1.5 min-w-0">
+                  <button
+                    type="button"
+                    :data-testid="`bom-row-toggle-${item.id}`"
+                    :aria-expanded="expandedItemIds.has(item.id)"
+                    :title="item.typeName"
+                    class="flex min-w-0 items-center gap-1.5 text-left"
+                    @click="toggleDetail(item.id)"
+                  >
+                    <svg class="h-3 w-3 flex-none text-slate-500 transition-transform" :class="{ 'rotate-90': expandedItemIds.has(item.id) }" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                    <span class="truncate text-slate-200">{{ item.typeName }}</span>
+                  </button>
                   <OpenInGameButton type="market" :target-id="item.typeId" />
-                </span>{{ ' ' }}
-                <!-- Container verification indicator -->
-                <ContainerLineStatus v-if="verificationMap.has(item.id)" :verification="verificationMap.get(item.id)!" />
-                <ContainerLineStations v-if="verificationMap.has(item.id)" :verification="verificationMap.get(item.id)!" :quantities="stationQuantitiesOf(item.typeId)" />
-                <UnclaimedStockBadge :item="item" />
+                </span>
               </td>
 
-              <!-- Required -->
               <td class="py-2.5 px-3 text-right font-mono text-slate-300" style="font-variant-numeric: tabular-nums;">
                 {{ formatNumber(item.requiredQuantity, 0) }}
               </td>
 
-              <!-- Fulfilled -->
-              <td data-testid="fulfilled-quantity" class="py-2.5 px-3 text-right font-mono" :class="fulfillmentTextClass(item.fulfillmentPercent)" style="font-variant-numeric: tabular-nums;">
+              <td data-testid="fulfilled-quantity" class="py-2.5 px-3 text-right font-mono whitespace-nowrap" :class="fulfillmentTextClass(item.fulfillmentPercent)" style="font-variant-numeric: tabular-nums;">
                 <template v-if="item.containerStockState === 'unknown'">≥ </template>{{ formatNumber(item.fulfilledQuantity, 0) }}
                 <span
                   v-if="item.containerStockState === 'unknown'"
                   data-testid="container-stock-unknown"
-                  class="block text-xs font-sans text-amber-400"
+                  class="ml-1 text-xs font-sans text-amber-400"
                   :title="t('groupIndustry.bom.containerStockUnknown')"
                 >{{ t('groupIndustry.container.statuses.unknown') }}</span>
-                <span
-                  v-if="item.purchasedQuantity !== undefined"
-                  data-testid="purchased-quantity"
-                  class="block text-xs font-sans text-slate-500"
-                >{{ t('groupIndustry.bom.purchasedQuantity', { quantity: formatNumber(item.purchasedQuantity, 0) }) }}</span>
-                <LinePurchases :item="item" class="font-sans" @contribute="emit('contribute', $event)" />
               </td>
 
-              <!-- Remaining -->
               <td data-testid="remaining-quantity" class="py-2.5 px-3 text-right font-mono" :class="fulfillmentTextClass(item.fulfillmentPercent)" style="font-variant-numeric: tabular-nums;">
                 <template v-if="item.containerStockState === 'unknown' && item.remainingQuantity > 0">≤ </template>{{ formatNumber(item.remainingQuantity, 0) }}
               </td>
 
-              <!-- Progress bar -->
               <td class="py-2.5 px-3">
                 <div class="flex items-center gap-2">
                   <div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
@@ -238,7 +278,6 @@ function ringStrokeColor(percent: number): string {
                   <span data-testid="line-fulfillment-percent" class="text-xs font-mono min-w-8 shrink-0 text-right whitespace-nowrap" :class="percentTextClass(item.fulfillmentPercent)">
                     {{ lineFulfillmentLabel(item) }}
                   </span>
-                  <!-- Lock icon for fully fulfilled -->
                   <svg
                     v-if="item.isFulfilled"
                     class="w-3 h-3 text-slate-500 inline ml-1"
@@ -249,14 +288,42 @@ function ringStrokeColor(percent: number): string {
                 </div>
               </td>
 
-              <td class="py-2.5 px-3">
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span
+                  :data-testid="`bom-row-status-${item.id}`"
+                  class="rounded border px-1.5 py-0.5 text-xs uppercase tracking-wider"
+                  :class="STATUS_CLASS[statusOf(item)]"
+                >{{ t(`groupIndustry.bom.status.${statusOf(item)}`) }}</span>
+              </td>
+
+              <td class="py-2.5 px-3 whitespace-nowrap">
                 <LineReservation :item="item" @contribute="emit('contribute', $event)" />
               </td>
 
-              <!-- Est. Cost -->
               <td class="py-2.5 px-6 text-right font-mono text-slate-400 max-w-[10rem]" style="font-variant-numeric: tabular-nums;">
                 {{ formatIsk(remainingCost(item), 1) }}
                 <div v-if="remainingCost(item) !== null"><PriceSourceBadge :source="item.estimatedPriceSource" /></div>
+              </td>
+            </tr>
+            <tr v-if="expandedItemIds.has(item.id)" :data-testid="`bom-row-detail-${item.id}`" class="bg-cyan-500/5">
+              <td></td>
+              <td colspan="7" class="px-3 pb-3 pt-1 text-xs">
+                <ContainerLineStatus v-if="verificationMap.has(item.id)" :verification="verificationMap.get(item.id)!" />
+                <ContainerLineStations v-if="verificationMap.has(item.id)" :verification="verificationMap.get(item.id)!" :quantities="stationQuantitiesOf(item.typeId)" />
+                <UnclaimedStockBadge :item="item" />
+                <span
+                  v-if="item.purchasedQuantity !== undefined"
+                  data-testid="purchased-quantity"
+                  class="mt-1 block text-xs text-slate-500"
+                >{{ t('groupIndustry.bom.purchasedQuantity', { quantity: formatNumber(item.purchasedQuantity, 0) }) }}</span>
+                <LinePurchases :item="item" class="mt-1" @contribute="emit('contribute', $event)" />
+              </td>
+            </tr>
+            </template>
+            <tr v-if="foldedCoveredCount > 0" data-testid="bom-covered-fold" class="bg-emerald-500/5">
+              <td colspan="8" class="px-6 py-2.5 text-xs text-emerald-400">
+                {{ t('groupIndustry.sourcingDone.summary', { count: foldedCoveredCount }, foldedCoveredCount) }}
+                <button type="button" data-testid="bom-covered-show" class="ml-2 rounded-lg border border-slate-600 px-3 py-1 text-xs text-slate-300 hover:bg-slate-700/40" @click="materialFilter = 'all'">{{ t('groupIndustry.bom.showCovered') }}</button>
               </td>
             </tr>
           </tbody>

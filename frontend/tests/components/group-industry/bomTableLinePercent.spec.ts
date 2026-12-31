@@ -50,7 +50,7 @@ function percentCellText(line: BomItem): string {
   projectStore.currentProject = { id: PROJECT_ID, name: 'Line percent', status: 'in_progress', myRole: 'owner', items: [] } as unknown as GroupProject
   projectStore.bomItems = [line]
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, fr } })
-  const wrapper = mount(BomTable, { global: { plugins: [i18n] } })
+  const wrapper = mount(BomTable, { props: { filter: 'all' }, global: { plugins: [i18n] } })
   return wrapper.get(LINE_PERCENT).text()
 }
 
@@ -112,7 +112,7 @@ describe('BomTable line fulfillment percent', () => {
     projectStore.currentProject = { id: PROJECT_ID, name: 'Line percent', status: 'in_progress', myRole: 'owner', items: [] } as unknown as GroupProject
     projectStore.bomItems = [materialLine({ fulfillmentPercent: 99.2820945945946 })]
     const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, fr } })
-    const wrapper = mount(BomTable, { global: { plugins: [i18n] } })
+    const wrapper = mount(BomTable, { props: { filter: 'all' }, global: { plugins: [i18n] } })
 
     const classes = wrapper.get(LINE_PERCENT).classes()
 

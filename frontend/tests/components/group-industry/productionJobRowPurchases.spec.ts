@@ -10,6 +10,7 @@ import type { BomItem, GroupMemberRole, GroupProject, ProjectPurchase } from '@/
 import { present } from '../../present'
 import { callsTo, mountProductionJobRows } from '../../productionJobRows'
 import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
+import { openBomDetails } from './openBomDetails'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -159,7 +160,7 @@ function mountBomTable(myRole: GroupMemberRole, lines: BomItem[]): VueWrapper {
   projectStore.currentProject = projectAs(myRole)
   projectStore.bomItems = lines
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, fr } })
-  return mount(BomTable, { global: { plugins: [i18n], stubs: { teleport: true } } })
+  return mount(BomTable, { props: { filter: 'all' }, global: { plugins: [i18n], stubs: { teleport: true } } })
 }
 
 function mountRows(myRole: GroupMemberRole, lines: BomItem[]): Promise<VueWrapper> {
@@ -243,7 +244,7 @@ describe('Production job row purchases', () => {
     const actionsOf = async (myRole: GroupMemberRole) => {
       const components = await mountRows(myRole, [CAPITAL_ARMOR_PLATES])
       const componentActions = { componentOpen: components.findAll(OPEN_PURCHASES).length, componentDelete: components.findAll(PURCHASE_DELETE).length }
-      const materials = mountBomTable(myRole, [PYERITE])
+      const materials = await openBomDetails(mountBomTable(myRole, [PYERITE]))
       return {
         ...componentActions,
         materialOpen: materials.findAll(OPEN_PURCHASES).length,

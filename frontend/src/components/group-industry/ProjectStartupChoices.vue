@@ -7,7 +7,9 @@ import type { ProjectWorkStations, SourcingDecisions, WorkStationType } from '@/
 import { ACTIVITY_STYLES } from './companionActivityStyles'
 import { canEditStations, sourcingChoiceSummary, stationChoiceLines } from './projectStartupChoices'
 
-const props = defineProps<{ projectId: string; status: string; canEdit: boolean }>()
+const props = defineProps<{ projectId: string; status: string; canEdit: boolean; folded?: boolean; foldable?: boolean }>()
+
+const emit = defineEmits<{ expand: []; fold: [] }>()
 
 const { t } = useI18n()
 const { formatIsk } = useFormatters()
@@ -63,7 +65,28 @@ watch(() => [props.projectId, props.status], load, { immediate: true })
 </script>
 
 <template>
-  <section data-testid="startup-choices" class="mb-4 rounded-lg border border-slate-700 bg-slate-900/50 p-3">
+  <div
+    v-if="folded"
+    data-testid="startup-choices-folded"
+    class="mb-4 flex items-center justify-between gap-3 rounded-xl border border-slate-800 px-3 py-1.5 text-xs text-slate-400"
+  >
+    <span class="min-w-0 truncate">
+      <b class="mr-2 font-semibold uppercase tracking-wider text-slate-300">{{ t('groupIndustry.prepare.title') }}</b>
+      <span v-if="sourcingError" data-testid="startup-sourcing-error" class="text-red-300">{{ t('groupIndustry.startupChoices.sourcingFailed', { message: sourcingError }) }}</span>
+      <template v-else-if="sourcing">
+        <span data-testid="startup-sourcing-counts">{{ t('groupIndustry.startupChoices.sourcingCounts', { build: sourcing.build, jita: sourcing.jita, structure: sourcing.structure }) }}</span>
+        <span v-if="sourcing.offRecommended > 0" data-testid="startup-sourcing-off" class="ml-2 text-amber-300">{{ t('groupIndustry.startupChoices.sourcingOff', { count: sourcing.offRecommended, amount: gapText(sourcing.gap) }) }}</span>
+        <span v-else data-testid="startup-sourcing-on-recommended" class="ml-2 text-emerald-300">{{ t('groupIndustry.startupChoices.sourcingOnRecommended') }}</span>
+      </template>
+    </span>
+    <button
+      type="button"
+      data-testid="startup-choices-expand"
+      class="flex-shrink-0 whitespace-nowrap rounded-lg border border-slate-600 px-3 py-1 text-xs text-slate-300 transition-colors hover:bg-slate-700/40"
+      @click="emit('expand')"
+    >{{ t('groupIndustry.prepare.edit') }}</button>
+  </div>
+  <section v-else data-testid="startup-choices" class="mb-4 rounded-lg border border-slate-700 bg-slate-900/50 p-3">
     <div class="mb-2 flex flex-wrap items-center gap-2">
       <h3 class="font-display text-xs font-semibold uppercase tracking-widest text-cyan-400">
         {{ t('groupIndustry.startupChoices.title') }}
@@ -77,6 +100,13 @@ watch(() => [props.projectId, props.status], load, { immediate: true })
       >
         {{ t('groupIndustry.startupChoices.editStations') }}
       </router-link>
+      <button
+        v-if="foldable"
+        type="button"
+        data-testid="startup-choices-fold"
+        class="rounded-lg border border-slate-600 px-3 py-1 text-xs text-slate-300 transition-colors hover:bg-slate-700/40"
+        @click="emit('fold')"
+      >{{ t('groupIndustry.prepare.fold') }}</button>
     </div>
 
     <p v-if="stationsError" data-testid="startup-choices-error" class="text-sm text-red-300">

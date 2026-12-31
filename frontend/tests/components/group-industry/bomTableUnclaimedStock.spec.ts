@@ -7,6 +7,7 @@ import BomTable from '@/components/group-industry/BomTable.vue'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, GroupProject } from '@/stores/group-industry/types'
 import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
+import { openBomDetails } from './openBomDetails'
 
 const PROJECT_ID = 'project-ram-batch'
 const BADGE = '[data-testid="unclaimed-stock-badge"]'
@@ -52,7 +53,7 @@ function mountBomWith(lines: BomItem[], role: 'owner' | 'member' = 'owner') {
   projectStore.currentProject = { id: PROJECT_ID, name: 'RAM batch', status: 'in_progress', myRole: role, items: [] } as unknown as GroupProject
   projectStore.bomItems = lines
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, fr } })
-  return mount(BomTable, { global: { plugins: [i18n] } })
+  return mount(BomTable, { props: { filter: 'all' }, global: { plugins: [i18n] } })
 }
 
 beforeEach(() => {
@@ -60,16 +61,16 @@ beforeEach(() => {
 })
 
 describe('BomTable unclaimed stock badge', () => {
-  it('shows the unclaimed quantity and its value at the frozen launch price', () => {
-    const wrapper = mountBomWith([materialLine({ unclaimedQuantity: 80, launchPrice: 12.5, unclaimedValue: 1000 })])
+  it('shows the unclaimed quantity and its value at the frozen launch price', async () => {
+    const wrapper = await openBomDetails(mountBomWith([materialLine({ unclaimedQuantity: 80, launchPrice: 12.5, unclaimedValue: 1000 })]))
 
     expect(wrapper.get(BADGE).text()).toContain('80')
     expect(wrapper.find(BADGE_VALUE).exists()).toBe(true)
     expect(wrapper.find(BADGE_PRICE_UNKNOWN).exists()).toBe(false)
   })
 
-  it('says the launch price is unknown instead of showing a value when none was frozen', () => {
-    const wrapper = mountBomWith([materialLine({ unclaimedQuantity: 80, launchPrice: null, unclaimedValue: null })])
+  it('says the launch price is unknown instead of showing a value when none was frozen', async () => {
+    const wrapper = await openBomDetails(mountBomWith([materialLine({ unclaimedQuantity: 80, launchPrice: null, unclaimedValue: null })]))
 
     expect(wrapper.get(BADGE).text()).toContain('80')
     expect(wrapper.find(BADGE_PRICE_UNKNOWN).exists()).toBe(true)
@@ -90,8 +91,8 @@ describe('BomTable unclaimed stock badge', () => {
     expect(absent.find(BADGE).exists()).toBe(false)
   })
 
-  it('is read only for a participant who does not own the project: the badge carries no button', () => {
-    const wrapper = mountBomWith([materialLine({ unclaimedQuantity: 80, launchPrice: 12.5, unclaimedValue: 1000 })], 'member')
+  it('is read only for a participant who does not own the project: the badge carries no button', async () => {
+    const wrapper = await openBomDetails(mountBomWith([materialLine({ unclaimedQuantity: 80, launchPrice: 12.5, unclaimedValue: 1000 })], 'member'))
 
     expect(wrapper.get(BADGE).find('button').exists()).toBe(false)
   })

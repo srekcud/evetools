@@ -5148,7 +5148,28 @@
     },
     "prepare": {
       "title": "Préparer",
-      "help": "Réglez la blacklist et l'exclusion de l'invention avant de démarrer. Le démarrage les verrouille."
+      "help": "Réglez la blacklist et l'exclusion de l'invention avant de démarrer. Le démarrage les verrouille.",
+      "edit": "Modifier",
+      "fold": "Replier"
+    },
+    "sourcingToAct": {
+      "title": "À traiter",
+      "badge": "{count} à traiter",
+      "show": "Afficher",
+      "showThem": "Les afficher",
+      "notAtJobStation": "{count} matériau n'est pas là où tourne le job | {count} matériaux ne sont pas là où tourne le job"
+    },
+    "sourcingAnchors": {
+      "label": "Blocs du sourcing"
+    },
+    "sourcingPanels": {
+      "containers": "Containers",
+      "whereToBuySummary": "Jita + import {jita} · structure {structure}",
+      "purchasesSummary": "{count} achat à apporter | {count} achats à apporter",
+      "courierLinked": "contrat lié",
+      "courierNotLinked": "aucun contrat lié",
+      "stationsWithoutContainer": "{count} station sans container de projet | {count} stations sans container de projet",
+      "containersToCheck": "containers à vérifier"
     },
     "inventionExclusion": {
       "label": "Exclure l'invention",
@@ -5329,6 +5350,18 @@
       "unclaimedStockHint": "Unités déjà présentes dans les containers du projet que personne n'a encore réclamées",
       "unclaimedStockAssign": "Attribuer",
       "unclaimedStockDonate": "Donner",
+      "statusColumn": "Statut",
+      "showCovered": "Afficher",
+      "filters": {
+        "toAct": "À traiter",
+        "covered": "Couverts",
+        "all": "Tous"
+      },
+      "status": {
+        "notAtJobStation": "Pas là où tourne le job",
+        "toSource": "À sourcer",
+        "covered": "Couvert"
+      },
       "allocation": {
         "assignTitle": "Attribuer le stock non réclamé",
         "donateTitle": "Donner le stock non réclamé",

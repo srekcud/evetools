@@ -5148,7 +5148,28 @@
     },
     "prepare": {
       "title": "Prepare",
-      "help": "Set up the blacklist and the invention exclusion before starting. Starting locks them."
+      "help": "Set up the blacklist and the invention exclusion before starting. Starting locks them.",
+      "edit": "Edit",
+      "fold": "Fold"
+    },
+    "sourcingToAct": {
+      "title": "To act on",
+      "badge": "{count} to act on",
+      "show": "Show",
+      "showThem": "Show them",
+      "notAtJobStation": "{count} material is not where the job runs | {count} materials are not where the job runs"
+    },
+    "sourcingAnchors": {
+      "label": "Sourcing blocks"
+    },
+    "sourcingPanels": {
+      "containers": "Containers",
+      "whereToBuySummary": "Jita + import {jita} · structure {structure}",
+      "purchasesSummary": "{count} purchase to bring | {count} purchases to bring",
+      "courierLinked": "contract linked",
+      "courierNotLinked": "no contract linked",
+      "stationsWithoutContainer": "{count} station without a project container | {count} stations without a project container",
+      "containersToCheck": "containers to check"
     },
     "inventionExclusion": {
       "label": "Exclude the invention",
@@ -5329,6 +5350,18 @@
       "unclaimedStockHint": "Units already in the project containers that nobody has claimed yet",
       "unclaimedStockAssign": "Assign",
       "unclaimedStockDonate": "Donate",
+      "statusColumn": "Status",
+      "showCovered": "Show",
+      "filters": {
+        "toAct": "To act on",
+        "covered": "Covered",
+        "all": "All"
+      },
+      "status": {
+        "notAtJobStation": "Not where the job runs",
+        "toSource": "To source",
+        "covered": "Covered"
+      },
       "allocation": {
         "assignTitle": "Assign unclaimed stock",
         "donateTitle": "Donate unclaimed stock",

@@ -291,7 +291,7 @@ describe('BomTable reservation column', () => {
     store.bomItems = [item]
     const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, fr } })
 
-    const wrapper = mount(BomTable, { global: { plugins: [i18n] } })
+    const wrapper = mount(BomTable, { props: { filter: 'all' }, global: { plugins: [i18n] } })
     await present(buttonLabelled(wrapper, 'Contribute')).trigger('click')
 
     expect(wrapper.text()).toContain('Reserved by')
@@ -333,7 +333,7 @@ describe('BomTable on a solo project', () => {
     store.bomItems = [line({})]
     const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, fr } })
 
-    return mount(BomTable, { global: { plugins: [i18n] } })
+    return mount(BomTable, { props: { filter: 'all' }, global: { plugins: [i18n] } })
   }
 
   it('drops the Reserved by column but keeps the line action', () => {

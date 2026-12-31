@@ -114,7 +114,7 @@ function mountBomTable(project: GroupProject, materials: BomItem[]): VueWrapper 
   projectStore.currentProject = project
   projectStore.bomItems = materials
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, fr } })
-  return mount(BomTable, { global: { plugins: [i18n] } })
+  return mount(BomTable, { props: { filter: 'all' }, global: { plugins: [i18n] } })
 }
 
 function footerFigure(wrapper: VueWrapper, label: string): DOMWrapper<Element> {

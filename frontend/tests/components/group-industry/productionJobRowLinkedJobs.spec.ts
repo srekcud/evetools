@@ -9,6 +9,7 @@ import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, GroupMemberRole, GroupProject } from '@/stores/group-industry/types'
 import { callsTo, chainNodeOfLine, mountProductionJobRows } from '../../productionJobRows'
 import { BOM_LINE_DEFAULTS, JOB_MATCH_DEFAULTS } from '../../bomLineDefaults'
+import { openBomDetails } from './openBomDetails'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -112,7 +113,7 @@ function mountBomTable(myRole: GroupMemberRole, lines: BomItem[]): VueWrapper {
   projectStore.currentProject = projectAs(myRole)
   projectStore.bomItems = lines
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, fr } })
-  return mount(BomTable, { global: { plugins: [i18n] } })
+  return mount(BomTable, { props: { filter: 'all' }, global: { plugins: [i18n] } })
 }
 
 function mountRows(myRole: GroupMemberRole, lines: BomItem[], answers: Record<string, unknown> = {}): Promise<VueWrapper> {
@@ -261,7 +262,7 @@ describe('BOM lines without linked job data', () => {
 
     const productionRows = await mountRows('owner', [jobWithoutMatching as BomItem])
     const jobsRendering = { matchedRuns: productionRows.findAll(MATCHED_RUNS).length, linkedJobs: productionRows.findAll(JOB_MATCH).length }
-    const bomTable = mountBomTable('owner', [tritaniumWithoutPurchases as BomItem, pyeriteWithPurchases])
+    const bomTable = await openBomDetails(mountBomTable('owner', [tritaniumWithoutPurchases as BomItem, pyeriteWithPurchases]))
 
     expect({
       ...jobsRendering,

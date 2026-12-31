@@ -82,6 +82,7 @@ describe('sourcing tab card order', () => {
 
   it('keeps the preparation cards above the materials table', async () => {
     const sourcing = await mountSourcingWithContainers()
+    await sourcing.find('[data-testid="startup-choices-expand"]').trigger('click')
     const invention = sourcing.findComponent(ProjectInventionExclusionToggle)
     const table = sourcing.findComponent(BomTable)
 

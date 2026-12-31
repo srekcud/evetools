@@ -65,6 +65,7 @@ describe('reads of a project page load', () => {
       'GET project': 1,
       'GET bom': 1,
       'GET cockpit': 1,
+      'GET container-stations': 1,
       'GET members': 1,
       'GET invention': 1,
       'GET plan-reads?parts=stationQuantities,transportLegs': 1,
