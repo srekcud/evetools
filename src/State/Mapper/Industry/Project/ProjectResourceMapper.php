@@ -52,7 +52,7 @@ class ProjectResourceMapper
         $resource->workStations = $project->getWorkStations();
         $resource->producerCharacterIds = $project->getProducerCharacterIds();
         $resource->minimumOutsideSaving = $project->getMinimumOutsideSaving();
-        $resource->maxJobDurationDays = $project->getMaxJobDurationDays();
+        $resource->maxJobDurationDays = ParticipantStatus::Accepted === $myMembership?->getStatus() ? $project->getMaxJobDurationDays() : null;
         $resource->notes = $project->getNotes();
         $resource->sellStructureId = $project->getSellStructureId();
         $resource->sellStructureName = $project->getSellStructureName();

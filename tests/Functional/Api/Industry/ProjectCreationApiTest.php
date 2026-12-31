@@ -14,6 +14,8 @@ use App\Entity\User;
 use App\Tests\Functional\Api\Industry\Project\BuildsIshtarGroupProject;
 use App\Tests\Integration\RecordsSqlQueries;
 use Doctrine\DBAL\Connection;
+use App\State\Mapper\Industry\Project\ProjectResourceMapper;
+use Symfony\Component\Uid\Uuid;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -108,6 +110,8 @@ final class ProjectCreationApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(201);
         $created = $this->responseJson();
         $path = '/api/industry/projects/'.$created['id'];
+        $project = $this->em->getRepository(IndustryProject::class)->find(Uuid::fromString($created['id']));
+        self::assertNull(static::getContainer()->get(ProjectResourceMapper::class)->projectToResource($project, null)->maxJobDurationDays);
 
         $this->actAs($this->owner);
         $this->request('PATCH', $path, ['name' => 'Renamed']);
@@ -137,6 +141,27 @@ final class ProjectCreationApiTest extends WebTestCase
                 [$created['maxJobDurationDays'], $untouched['maxJobDurationDays'], $changed['maxJobDurationDays'], $this->responseJson()['maxJobDurationDays']],
             ),
         );
+    }
+
+    #[Group('issue-2183')]
+    public function testTheMaximumJobDurationOfACompletedProjectCannotBeChanged(): void
+    {
+        $this->actAs($this->owner);
+        $this->request('POST', '/api/industry/projects', [
+            'name' => 'Done',
+            'items' => [['typeId' => self::ALPHA_HULL, 'typeName' => 'Fixture Alpha Hull', 'meLevel' => 10, 'teLevel' => 20, 'runs' => 5]],
+            'maxJobDurationDays' => 7,
+        ]);
+        self::assertResponseStatusCodeSame(201);
+        $id = $this->responseJson()['id'];
+        $this->em->getConnection()->executeStatement("UPDATE industry_projects SET status = 'completed' WHERE id = ?", [$id]);
+        $this->em->clear();
+
+        foreach ([3, null] as $days) {
+            $this->actAs($this->owner);
+            $this->request('PATCH', '/api/industry/projects/'.$id, ['maxJobDurationDays' => $days]);
+            self::assertResponseStatusCodeSame(400);
+        }
     }
 
     #[Group('issue-1000')]
