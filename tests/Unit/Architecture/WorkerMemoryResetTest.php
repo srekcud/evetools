@@ -14,6 +14,7 @@ final class WorkerMemoryResetTest extends TestCase
     private const array UNSCANNED_DIRECTORIES = ['Entity', 'DependencyInjection', 'Migrations'];
 
     private const array REVIEWED_WITHOUT_RESET = [
+        'App\\ApiResource\\Input\\Industry\\Project\\UpdateProjectInput' => 'denormalized for one request, never shared',
         'App\\Security\\AdminChecker' => 'read only after construction from the environment',
         'App\\Service\\ESI\\EsiClient' => 'error limit and pause windows are timestamped against the clock',
         'App\\Service\\ESI\\EsiErrorBudget' => 'last write is timestamped, the budget itself lives in the shared cache pool',
