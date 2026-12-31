@@ -420,9 +420,14 @@ class IndustryJobMatcher implements ResetInterface
 
     private function releaseStaleMatches(IndustryProject $project): void
     {
-        foreach ($this->recomputableJobLinesOf($project) as $line) {
+        foreach ($project->getBomItems() as $line) {
+            if (!$line->isMatchableJob()) {
+                continue;
+            }
+
+            $recomputable = !$line->hasManualJobMatch();
             foreach ($line->getJobMatches()->toArray() as $match) {
-                if ($match->hasNoOutput() || $this->isCopyPartLargerThanItsLine($match, $line)) {
+                if (($recomputable && $match->hasNoOutput()) || $this->isCopyPartLargerThanItsLine($match, $line)) {
                     $line->getJobMatches()->removeElement($match);
                     $this->entityManager->remove($match);
                 }

@@ -606,20 +606,39 @@ final class IndustryJobMatcherTest extends TestCase
         self::assertSame(10, $copyLine->getMatchedRuns());
     }
 
-    #[Group('issue-1785')]
-    public function testAManualMatchHoldingMoreRunsThanItsLineNeedsIsNeverRecomputed(): void
+    #[Group('issue-2142')]
+    public function testAManualMatchHoldingMoreRunsThanItsCopyLineNeedsIsSpreadOverTheCopyLines(): void
     {
         $copyLines = $this->copyLinesOfOneRun(16);
         $project = $this->project(...$copyLines);
         $manualJob = $this->job(7_785_031, 10, '2026-11-02 08:00:00', activityId: self::ESI_COPYING_ACTIVITY_ID);
         $this->givenJobs(self::ISHTAR_BLUEPRINT_TYPE_ID, $manualJob);
-        $manualMatch = $this->matcher->linkJobToBomLine($manualJob, $copyLines[12]);
+        $this->matcher->linkJobToBomLine($manualJob, $copyLines[12]);
 
         $this->matcher->matchOpenProjects([$project]);
 
-        self::assertSame([$manualMatch], $copyLines[12]->getJobMatches()->toArray());
-        self::assertSame(10, $copyLines[12]->getMatchedRuns());
-        self::assertSame(10, array_sum(array_map(static fn (IndustryProjectBomLine $line): int => $line->getMatchedRuns(), $copyLines)));
+        self::assertSame(
+            [...array_fill(0, 10, [[7_785_031], 1, [1], [[]], [false]]), ...array_fill(0, 6, [[], 0, [], [], []])],
+            $this->coverageOf($copyLines),
+        );
+        self::assertSame([], $this->persistedUnassignedJobs());
+    }
+
+    #[Group('issue-2142')]
+    public function testAManualMatchThatFitsItsCopyLineStaysTheSameMatchAcrossPasses(): void
+    {
+        $copyLine = $this->jobLine(self::ISHTAR_TYPE_ID, 'Ishtar', 'blueprint', self::ISHTAR_COPY_LINE_RUNS, 'copy');
+        $project = $this->project($copyLine);
+        $manualJob = $this->job(7_785_041, 10, '2026-11-02 08:00:00', activityId: self::ESI_COPYING_ACTIVITY_ID);
+        $this->givenJobs(self::ISHTAR_BLUEPRINT_TYPE_ID, $manualJob);
+        $manualMatch = $this->matcher->linkJobToBomLine($manualJob, $copyLine);
+        $removedBefore = \count($this->removed);
+
+        $this->matcher->matchOpenProjects([$project]);
+
+        self::assertSame([$manualMatch], $copyLine->getJobMatches()->toArray());
+        self::assertTrue($manualMatch->isManual());
+        self::assertCount($removedBefore, $this->removed);
     }
 
     #[Group('issue-1719')]
