@@ -263,6 +263,27 @@ final class WorkStationAdvisorTest extends TestCase
         $this->assertEqualsWithDelta(50.0, $this->legOfKind($this->rowOf($components, 'A'), WorkTransportKind::Courier)->cubicMeters, self::ISK_TOLERANCE);
     }
 
+    #[Group('issue-2156')]
+    public function testEveryPurchasedMaterialKeepsOnlyTheQuantityMissingOnSite(): void
+    {
+        $plan = new Plan(
+            [$this->jobOf(self::ISHTAR, ActivityKind::Manufacturing, 10, [self::MORPHITE => 100_000, self::TRITANIUM => 50_000, self::FERNITE_COMPOSITE => 100])],
+            [self::MORPHITE => new Quantity(100_000), self::TRITANIUM => new Quantity(50_000), self::FERNITE_COMPOSITE => new Quantity(100)],
+            [],
+        );
+
+        $advices = $this->advisor()->advise(
+            new PlannedProduction($plan, []),
+            [Example::workshopStructureWithoutRig(), Example::structureC()],
+            $this->favoriteSystems(),
+            [self::ISHTAR],
+            onSiteStockByTypeId: [self::MORPHITE => 30_000, self::TRITANIUM => 50_000, self::FERNITE_COMPOSITE => 40],
+        );
+
+        $courier = $this->legOfKind($this->rowOf($this->adviceFor(WorkType::FinalProducts, $advices), 'C'), WorkTransportKind::Courier);
+        $this->assertEqualsWithDelta(700.0 + 300.0, $courier->cubicMeters, self::ISK_TOLERANCE);
+    }
+
     public function testIntermediatesFromAnotherTypeTravelFromItsStationOverTheJumpBridgeWhenTheSystemsDiffer(): void
     {
         $components = $this->adviceFor(WorkType::Components, $this->adviseChain());
