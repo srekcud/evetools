@@ -31,6 +31,7 @@ final readonly class WorkStationAdvisor
      * @param list<ProductionStructure> $structures
      * @param list<int>                 $targetProductTypeIds
      * @param array<string, string>     $storedStructureIds   structure id stored by WorkType value
+     * @param array<int, int>           $onSiteStockByTypeId
      *
      * @return list<WorkTypeAdvice>
      */
@@ -41,6 +42,7 @@ final readonly class WorkStationAdvisor
         array $targetProductTypeIds,
         array $storedStructureIds = [],
         bool $includesBlueprints = false,
+        array $onSiteStockByTypeId = [],
     ): array {
         $jobsByType = $this->jobsByWorkType($planned->plan, $targetProductTypeIds);
         $structuresById = [];
@@ -48,7 +50,7 @@ final readonly class WorkStationAdvisor
             $structuresById[$structure->id] = $structure;
         }
         $costsByType = $this->installationAndMaterialCostsOf($jobsByType, $structures, $favoriteSystems, self::producedTypeIdsOf($jobsByType));
-        $cargoByType = $this->cargoByWorkType($jobsByType, $planned->plan);
+        $cargoByType = $this->cargoByWorkType($jobsByType, $planned->plan, $onSiteStockByTypeId);
 
         $stations = array_map(static fn (array $costsByStructure): ?string => self::cheapestStationOf($costsByStructure), $costsByType);
         for ($pass = 0; $pass < self::STATION_REFINEMENT_PASSES; ++$pass) {
@@ -180,10 +182,11 @@ final readonly class WorkStationAdvisor
 
     /**
      * @param array<string, non-empty-list<Job>> $jobsByType
+     * @param array<int, int>                    $onSiteStockByTypeId
      *
      * @return array<string, list<WorkCargo>> by WorkType value
      */
-    private function cargoByWorkType(array $jobsByType, Plan $plan): array
+    private function cargoByWorkType(array $jobsByType, Plan $plan, array $onSiteStockByTypeId): array
     {
         $producerOf = [];
         foreach ($jobsByType as $type => $jobs) {
@@ -193,6 +196,7 @@ final readonly class WorkStationAdvisor
         }
 
         $cargoByType = [];
+        $remainingOnSiteStock = $onSiteStockByTypeId;
         foreach ($jobsByType as $type => $jobs) {
             $purchasedUnits = [];
             $unitsByProducer = [];
@@ -206,6 +210,8 @@ final readonly class WorkStationAdvisor
                     }
                 }
             }
+
+            $purchasedUnits = self::withoutOnSiteStock($purchasedUnits, $remainingOnSiteStock);
 
             $cargo = [];
             if ([] !== $purchasedUnits) {
@@ -221,6 +227,28 @@ final readonly class WorkStationAdvisor
         }
 
         return $cargoByType;
+    }
+
+    /**
+     * @param array<int, int> $purchasedUnits
+     * @param array<int, int> $remainingOnSiteStock
+     *
+     * @return array<int, int>
+     */
+    private static function withoutOnSiteStock(array $purchasedUnits, array &$remainingOnSiteStock): array
+    {
+        $unitsToCarry = [];
+        foreach ($purchasedUnits as $typeId => $units) {
+            $onSiteUnits = isset($remainingOnSiteStock[$typeId]) ? min($units, $remainingOnSiteStock[$typeId]) : 0;
+            if ($onSiteUnits > 0) {
+                $remainingOnSiteStock[$typeId] -= $onSiteUnits;
+            }
+            if ($units > $onSiteUnits) {
+                $unitsToCarry[$typeId] = $units - $onSiteUnits;
+            }
+        }
+
+        return $unitsToCarry;
     }
 
     /**

@@ -17,6 +17,8 @@ use App\Industry\Domain\Quantity;
 use App\Industry\Domain\Runs;
 use App\Industry\Domain\TimeEfficiency;
 use App\Service\Industry\Project\IndustryProjectService;
+use App\Service\Industry\Project\ProjectContainerFulfillment;
+use App\Service\Industry\Project\ProjectLineFulfillments;
 use App\Service\Industry\Project\ProjectWorkStationChoices;
 use App\Service\Industry\Project\ProjectWorkStations;
 use App\Tests\Unit\Industry\Application\Double\InMemoryRigCategories;
@@ -32,6 +34,11 @@ trait BuildsWorkStationChoices
     private const string COMPONENTS_WORK = 'components';
 
     private function workStationChoicesOver(IndustryProjectService&MockObject $projectService): ProjectWorkStationChoices
+    {
+        return new ProjectWorkStationChoices($projectService, $this->workStationsOver($projectService, ProjectLineFulfillments::none()));
+    }
+
+    private function workStationsOver(IndustryProjectService&MockObject $projectService, ProjectLineFulfillments $fulfillments): ProjectWorkStations
     {
         $plan = new Plan(
             [new Job(Example::PRODUCT_TYPE_ID, ActivityKind::Manufacturing, new Runs(10), new MaterialEfficiency(0), new TimeEfficiency(0), [Example::MATERIAL_TYPE_ID => new Quantity(100_000)])],
@@ -53,6 +60,9 @@ trait BuildsWorkStationChoices
             Example::jumpDistances(),
         );
 
-        return new ProjectWorkStationChoices($projectService, new ProjectWorkStations($projectService, $advisor, $classifier));
+        $containerFulfillment = $this->createStub(ProjectContainerFulfillment::class);
+        $containerFulfillment->method('of')->willReturn($fulfillments);
+
+        return new ProjectWorkStations($projectService, $advisor, $classifier, $containerFulfillment);
     }
 }

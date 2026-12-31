@@ -4521,7 +4521,7 @@
           "item": "{name}"
         },
         "legs": {
-          "courier": "courier",
+          "courier": "courier depuis Jita",
           "jump_bridge": "pont",
           "to_hub": "vers le hub"
         },
@@ -4542,8 +4542,8 @@
         "showLess": "Voir moins",
         "change": "Changer ({count} stations)",
         "next": "Suivant : acheter ou fabriquer ▶",
-        "footnote": "Tarif courier {courier} ISK/m³, tarif du pont {bridge} ISK/m³. Même calcul que la comparaison « Structures » de l'onglet Production, fait une fois pour tout le plan, avec les trajets entre stations. Après validation, une station se change tant que rien n'y a été acheté ni lancé.",
-        "footnoteWithHub": "Courier Jita vers {hub} : {courier} ISK/m³, tarif du pont {bridge} ISK/m³. Même calcul que la comparaison « Structures » de l'onglet Production, fait une fois pour tout le plan, avec les trajets entre stations. Après validation, une station se change tant que rien n'y a été acheté ni lancé.",
+        "footnote": "Tarif courier {courier} ISK/m³, tarif du pont {bridge} ISK/m³. Les matériaux déjà dans le container du projet ne sont pas transportés. Même calcul que la comparaison « Structures » de l'onglet Production, fait une fois pour tout le plan, avec les trajets entre stations. Après validation, une station se change tant que rien n'y a été acheté ni lancé.",
+        "footnoteWithHub": "Courier Jita vers {hub} : {courier} ISK/m³, tarif du pont {bridge} ISK/m³. Les matériaux déjà dans le container du projet ne sont pas transportés. Même calcul que la comparaison « Structures » de l'onglet Production, fait une fois pour tout le plan, avec les trajets entre stations. Après validation, une station se change tant que rien n'y a été acheté ni lancé.",
         "footnoteUnknownRates": "Les tarifs de transport ne sont pas lus : les trajets sont chiffrés inconnus.",
         "empty": "Aucun travail à placer pour ce projet : passez à l'étape suivante.",
         "rigs": {

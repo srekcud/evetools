@@ -24,6 +24,7 @@ final readonly class ProjectWorkStations
         private IndustryProjectService $projectService,
         private WorkStationAdvisor $advisor,
         private WorkTypeClassifier $classifier,
+        private ProjectContainerFulfillment $containerFulfillment,
     ) {
     }
 
@@ -33,14 +34,16 @@ final readonly class ProjectWorkStations
     public function adviceOf(IndustryProject $project, PlannedProduction $planned): array
     {
         $owner = $project->getOwner();
+        $fulfillments = $this->containerFulfillment->of($project);
 
         return $this->advisor->advise(
-            $planned,
+            $fulfillments->nettedProduction() ?? $planned,
             $this->projectService->structuresOf($owner),
             $this->projectService->favoriteSystemsOf($owner),
             $this->targetProductTypeIdsOf($project),
             array_map(static fn (array $choice): string => $choice['structureId'], $project->getWorkStations()),
             $this->hasBlueprintLines($project),
+            $fulfillments->containerQuantitiesByTypeId(),
         );
     }
 

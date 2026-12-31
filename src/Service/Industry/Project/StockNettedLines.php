@@ -6,6 +6,7 @@ namespace App\Service\Industry\Project;
 
 use App\Entity\CachedIndustryJob;
 use App\Entity\IndustryProjectBomLine;
+use App\Industry\Application\PlannedProduction;
 use App\Industry\Domain\Intermediate;
 use App\Industry\Domain\Plan;
 
@@ -18,7 +19,7 @@ final readonly class StockNettedLines
      * @param array<string, int> $runsByLineId
      * @param array<string, int> $requiredQuantityByLineId
      */
-    public function __construct(private array $runsByLineId = [], private array $requiredQuantityByLineId = [])
+    public function __construct(private array $runsByLineId = [], private array $requiredQuantityByLineId = [], private ?PlannedProduction $nettedProduction = null)
     {
     }
 
@@ -67,6 +68,16 @@ final readonly class StockNettedLines
         }
 
         return new self($runsByLineId, $requiredQuantityByLineId);
+    }
+
+    public function withNettedProduction(PlannedProduction $nettedProduction): self
+    {
+        return new self($this->runsByLineId, $this->requiredQuantityByLineId, $nettedProduction);
+    }
+
+    public function nettedProduction(): ?PlannedProduction
+    {
+        return $this->nettedProduction;
     }
 
     public function runsOf(IndustryProjectBomLine $line): ?int

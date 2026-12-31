@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Industry\Project;
 
 use App\Entity\IndustryProjectBomLine;
+use App\Industry\Application\PlannedProduction;
 
 final readonly class ProjectLineFulfillments
 {
@@ -31,6 +32,19 @@ final readonly class ProjectLineFulfillments
     public static function none(): self
     {
         return new self(ContainerStockState::None);
+    }
+
+    public function nettedProduction(): ?PlannedProduction
+    {
+        return $this->nettedLines->nettedProduction();
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    public function containerQuantitiesByTypeId(): array
+    {
+        return ContainerStockState::Known === $this->state ? $this->containerQuantitiesByTypeId : [];
     }
 
     public function requiredOf(IndustryProjectBomLine $line): int

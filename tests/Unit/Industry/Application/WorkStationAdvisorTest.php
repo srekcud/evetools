@@ -233,6 +233,36 @@ final class WorkStationAdvisorTest extends TestCase
         $this->assertLeg($this->legOfKind($this->rowOf($components, 'C'), WorkTransportKind::Courier), WorkTransportKind::Courier, null, 'C', 100.0, 80_000.0);
     }
 
+    #[Group('issue-2156')]
+    public function testMaterialsAlreadyOnSiteAreNotChargedAsCourierTransport(): void
+    {
+        $components = $this->adviceFor(WorkType::Components, $this->adviseChain(onSiteStockByTypeId: [self::TRITANIUM => 45_000]));
+
+        $this->assertSame([], array_filter($this->rowOf($components, 'A')->transportLegs, static fn (WorkTransportLeg $leg): bool => WorkTransportKind::Courier === $leg->kind));
+        $this->assertNotNull($this->rowOf($components, 'A')->transportCost);
+        $this->assertEqualsWithDelta(0.0, $this->rowOf($components, 'A')->transportCost, self::ISK_TOLERANCE);
+    }
+
+    #[Group('issue-2156')]
+    public function testOnlyTheMaterialsMissingOnSiteAreChargedAsCourierTransport(): void
+    {
+        $components = $this->adviceFor(WorkType::Components, $this->adviseChain(onSiteStockByTypeId: [self::TRITANIUM => 39_000]));
+
+        $this->assertLeg($this->legOfKind($this->rowOf($components, 'A'), WorkTransportKind::Courier), WorkTransportKind::Courier, null, 'A', 60.0, 51_000.0);
+    }
+
+    #[Group('issue-2156')]
+    public function testStockOnSiteIsSpentOnceAcrossTheStepsThatConsumeTheSameMaterial(): void
+    {
+        $advices = $this->adviseChain(onSiteStockByTypeId: [self::TRITANIUM => 40_000]);
+        $reaction = $this->adviceFor(WorkType::Reaction, $advices);
+        $components = $this->adviceFor(WorkType::Components, $advices);
+
+        $courierLegsOfReaction = array_filter($this->rowOf($reaction, 'A-refinery')->transportLegs, static fn (WorkTransportLeg $leg): bool => WorkTransportKind::Courier === $leg->kind);
+        $this->assertSame([], $courierLegsOfReaction);
+        $this->assertEqualsWithDelta(50.0, $this->legOfKind($this->rowOf($components, 'A'), WorkTransportKind::Courier)->cubicMeters, self::ISK_TOLERANCE);
+    }
+
     public function testIntermediatesFromAnotherTypeTravelFromItsStationOverTheJumpBridgeWhenTheSystemsDiffer(): void
     {
         $components = $this->adviceFor(WorkType::Components, $this->adviseChain());
@@ -456,7 +486,7 @@ final class WorkStationAdvisorTest extends TestCase
      *
      * @return list<WorkTypeAdvice>
      */
-    private function adviseChain(array $storedStructureIds = [], ?FavoriteSystems $favoriteSystems = null, ?array $structures = null): array
+    private function adviseChain(array $storedStructureIds = [], ?FavoriteSystems $favoriteSystems = null, ?array $structures = null, array $onSiteStockByTypeId = []): array
     {
         $plan = new Plan(
             [
@@ -475,6 +505,7 @@ final class WorkStationAdvisorTest extends TestCase
             $favoriteSystems ?? $this->favoriteSystems(),
             [self::ARBITRATOR],
             $storedStructureIds,
+            onSiteStockByTypeId: $onSiteStockByTypeId,
         );
     }
 
