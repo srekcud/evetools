@@ -12,7 +12,7 @@ final readonly class RemainingBomCost
     private const array JOB_GROUPS_CONSUMING_MATERIALS = ['component', 'final'];
 
     /**
-     * @param \Closure(): (array<string, array<int, int>>|null) $jobMaterialNeeds read only when a job line is fully delivered
+     * @param \Closure(): (array<string, array<int, int>>|null) $jobMaterialNeeds
      */
     public function of(IndustryProject $project, \Closure $jobMaterialNeeds): RemainingCost
     {
@@ -73,6 +73,9 @@ final readonly class RemainingBomCost
         foreach ($jobLines as $line) {
             $needs = $needsByLineId[$line->getId()->toRfc4122()] ?? null;
             if (null === $needs) {
+                if (!self::isDelivered($line)) {
+                    return MaterialConsumers::none();
+                }
                 continue;
             }
             foreach (array_keys($needs) as $materialTypeId) {

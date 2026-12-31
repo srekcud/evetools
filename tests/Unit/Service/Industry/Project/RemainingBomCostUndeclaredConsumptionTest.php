@@ -83,6 +83,18 @@ final class RemainingBomCostUndeclaredConsumptionTest extends TestCase
         self::assertSame([], $cost->undeclaredConsumption);
     }
 
+    public function testNothingLeavesTheCostWhenAnOpenJobLineHasNoKnownNeeds(): void
+    {
+        $delivered = $this->deliveredJob(self::EOS_TYPE_ID, self::RUNS);
+        $openWithoutNeeds = $this->jobLine(self::HAMMERHEAD_TYPE_ID, 'Open job', 'final', null, self::RUNS);
+        $project = $this->projectOf($delivered, $openWithoutNeeds, $this->materialOf(self::TRITANIUM_TYPE_ID, 10, 5, 100.0));
+
+        $cost = $this->costOf($project, [self::lineId($delivered) => [self::TRITANIUM_TYPE_ID => 10]]);
+
+        self::assertSame(500.0, $cost->total);
+        self::assertSame([], $cost->undeclaredConsumption);
+    }
+
     public function testNothingLeavesTheCostWhenThePlanCannotBeComputed(): void
     {
         $job = $this->deliveredJob(self::EOS_TYPE_ID, self::RUNS);
