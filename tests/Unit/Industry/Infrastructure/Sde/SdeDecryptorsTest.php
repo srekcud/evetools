@@ -13,6 +13,8 @@ use App\Industry\Infrastructure\Sde\DogmaAttributeValues;
 use App\Industry\Infrastructure\Sde\SdeDecryptors;
 use App\Repository\Sde\DgmTypeAttributeRepository;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Memory\ReadScopeMemory;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -90,6 +92,19 @@ final class SdeDecryptorsTest extends TestCase
     public function testOfTypeIsNullForATypeOutsideTheDecryptorGroup(): void
     {
         $this->assertNull($this->decryptors()->ofType(self::TRITANIUM));
+    }
+
+    #[Group('issue-2182')]
+    public function testADecryptorIsReadOnceInAReadScopeHoweverManyTimesItIsAsked(): void
+    {
+        $types = $this->createMock(InvTypeRepository::class);
+        $types->expects($this->once())->method('findOneBy')->willReturn(self::type(self::PARITY_DECRYPTOR, 'Parity Decryptor', self::DECRYPTOR_GROUP_ID));
+        $memory = new ReadScopeMemory();
+        $decryptors = new SdeDecryptors($types, new DogmaAttributeValues($this->dogmaRepository()), $memory);
+
+        $read = $memory->within(fn (): array => [$decryptors->ofType(self::PARITY_DECRYPTOR), $decryptors->ofType(self::PARITY_DECRYPTOR)]);
+
+        $this->assertEquals(array_fill(0, 2, new Decryptor(34204, new Multiplier(1.5), 3, 1, -2)), $read);
     }
 
     public function testDecryptorWithoutItsRunModifierIsAnIncompleteSdeNeverZeroRuns(): void

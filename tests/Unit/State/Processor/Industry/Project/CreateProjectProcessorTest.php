@@ -86,8 +86,6 @@ class CreateProjectProcessorTest extends TestCase
             fn (User $user): ?SalesFees => $user === $this->owner ? $this->sellerFees : null,
         );
 
-        $inventions = new InMemoryInventionCatalog([self::SABRE_TYPE_ID => new InventionRecipe(self::SABRE_BLUEPRINT_TYPE_ID, 2_000 + self::SABRE_TYPE_ID, 0.34, new Runs(10), [])]);
-
         $this->processor = new CreateProjectProcessor(
             new AuthenticatedUser($this->security),
             $this->projectService,
@@ -100,11 +98,10 @@ class CreateProjectProcessorTest extends TestCase
             new ProjectSellStructures(),
             new PastedEfficiencyInventionDecryptor(
                 InMemoryDecryptors::ofTheSde(),
-                $inventions,
+                new InMemoryInventionCatalog([self::SABRE_TYPE_ID => new InventionRecipe(self::SABRE_BLUEPRINT_TYPE_ID, 2_000 + self::SABRE_TYPE_ID, 0.34, new Runs(10), [])]),
                 $this->createStub(ProfitMarginService::class),
                 $this->createStub(IndustryUserSettingsRepository::class),
             ),
-            $inventions,
             new ReadScopeMemory(),
         );
     }
