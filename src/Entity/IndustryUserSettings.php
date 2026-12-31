@@ -149,7 +149,7 @@ class IndustryUserSettings
      */
     public function setPersonalStockLocationIds(array $personalStockLocationIds): static
     {
-        $this->personalStockLocationIds = array_values($personalStockLocationIds);
+        $this->personalStockLocationIds = $personalStockLocationIds;
 
         return $this;
     }
