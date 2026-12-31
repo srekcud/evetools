@@ -40,6 +40,8 @@ final readonly class PastedEfficiencyInventionDecryptor
             return $items;
         }
 
+        $this->inventions->preload(array_values(array_unique(array_column($items, 'typeId'))));
+
         $decryptorOfProductTypeId = [];
         $resolved = [];
         foreach ($items as $item) {

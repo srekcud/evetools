@@ -7,7 +7,7 @@ namespace App\Repository\Sde;
 use App\Entity\Sde\IndustryActivityProduct;
 use App\Enum\IndustryActivityType;
 use App\Exception\ProducerMissingFromSdeException;
-use App\Service\Memory\ReadScopeMemory;
+use App\Repository\ReadMemory;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\ParameterType;
@@ -22,7 +22,7 @@ class IndustryActivityProductRepository extends ServiceEntityRepository
     public function __construct(
         ManagerRegistry $registry,
         private readonly LoggerInterface $logger,
-        private readonly ReadScopeMemory $memory,
+        private readonly ReadMemory $memory,
     ) {
         parent::__construct($registry, IndustryActivityProduct::class);
     }

@@ -9,6 +9,7 @@ use App\Industry\Application\Decryptors;
 use App\Industry\Domain\Decryptor;
 use App\Industry\Domain\Multiplier;
 use App\Repository\Sde\InvTypeRepository;
+use App\Service\Memory\ReadScopeMemory;
 
 final readonly class SdeDecryptors implements Decryptors
 {
@@ -21,6 +22,7 @@ final readonly class SdeDecryptors implements Decryptors
     public function __construct(
         private InvTypeRepository $invTypeRepository,
         private DogmaAttributeValues $dogmaAttributeValues,
+        private ReadScopeMemory $memory = new ReadScopeMemory(),
     ) {
     }
 
@@ -33,6 +35,11 @@ final readonly class SdeDecryptors implements Decryptors
     }
 
     public function ofType(int $typeId): ?Decryptor
+    {
+        return $this->memory->remember(self::class, $typeId, fn (): ?Decryptor => $this->readOfType($typeId));
+    }
+
+    private function readOfType(int $typeId): ?Decryptor
     {
         $type = $this->invTypeRepository->findOneBy(['typeId' => $typeId, 'group' => self::DECRYPTOR_GROUP_ID]);
 

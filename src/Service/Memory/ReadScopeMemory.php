@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Service\Memory;
 
+use App\Repository\ReadMemory;
 use Symfony\Contracts\Service\ResetInterface;
 
-final class ReadScopeMemory implements ResetInterface
+final class ReadScopeMemory implements ReadMemory, ResetInterface
 {
     private int $depth = 0;
 

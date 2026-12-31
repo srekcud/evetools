@@ -129,13 +129,16 @@ final class CreateProjectInputValidationTest extends TestCase
         $namedProducts = fn (int $count): array => array_map(fn (int $index): array => $this->fenrirItem(['typeId' => 0, 'typeName' => 'Hull '.$index]), range(1, $count));
         $efficiencies = array_map(fn (int $index): array => $this->fenrirItem(['meLevel' => $index % 11, 'teLevel' => intdiv($index, 11)]), range(0, 100));
 
+        $decryptors = array_map(fn (int $index): array => $this->fenrirItem(['typeId' => 1 + intdiv($index, 2), 'inventionDecryptorTypeId' => 34201 + $index % 2]), range(0, 100));
+
         self::assertSame(
-            [[], ['items'], ['items'], ['items']],
+            [[], ['items'], ['items'], ['items'], ['items']],
             [
                 $this->violatedPathsOfTheInputWithItems($products(100)),
                 $this->violatedPathsOfTheInputWithItems($products(101)),
                 $this->violatedPathsOfTheInputWithItems($namedProducts(101)),
                 $this->violatedPathsOfTheInputWithItems($efficiencies),
+                $this->violatedPathsOfTheInputWithItems($decryptors),
             ],
         );
     }

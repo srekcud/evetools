@@ -123,7 +123,7 @@ class CreateProjectInput
             return null;
         }
 
-        $product = [$item['typeId'] ?? null, $item['meLevel'] ?? null, $item['teLevel'] ?? null];
+        $product = [$item['typeId'] ?? null, $item['meLevel'] ?? null, $item['teLevel'] ?? null, $item['inventionDecryptorTypeId'] ?? null];
         if (0 === $product[0]) {
             $product[0] = $item['typeName'] ?? null;
         }
