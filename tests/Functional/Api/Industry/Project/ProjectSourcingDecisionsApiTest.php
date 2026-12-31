@@ -8,9 +8,11 @@ use App\Constant\EveConstants;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryStructureConfig;
 use App\Entity\IndustryUserSettings;
+use App\Entity\SdeBuildState;
 use App\Entity\Sde\InvType;
 use App\Tests\Functional\Api\Industry\SeedsJitaOrderBooksAndCostIndices;
 use PHPUnit\Framework\Attributes\Group;
+use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Uid\Uuid;
 
@@ -32,6 +34,10 @@ final class ProjectSourcingDecisionsApiTest extends WebTestCase
     private const float COURIER_ISK_PER_CUBIC_METER = 800.0;
     private const float JUMP_BRIDGE_ISK_PER_CUBIC_METER = 0.0;
     private const float CENTS = 0.01;
+    private const int FIRST_SDE_BUILD = 3_100_000;
+    private const int SECOND_SDE_BUILD = 3_100_001;
+    private const int RAISED_ISHTAR_TRITANIUM_PER_RUN = 6_000;
+    private const int TRITANIUM_DEMAND_WITH_THE_RAISED_RECIPE = 12_600;
 
     private const int RAM_DEMAND = 298;
     private const int RAM_SURPLUS = 2;
@@ -184,6 +190,37 @@ final class ProjectSourcingDecisionsApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(200);
         $this->assertTheComponentIsBoughtAndItsJobIsGone();
+    }
+
+    #[Group('issue-2187')]
+    public function testASecondReadOfAFixedRunsProjectServesTheStoredPlanUntilTheSdeBuildChanges(): void
+    {
+        $this->ishtarBatch->changeProductionSettings($this->ishtarBatch->getProductionSettings()->withFixedRuns(true));
+        $state = $this->em->find(SdeBuildState::class, SdeBuildState::SINGLE_ROW_ID) ?? new SdeBuildState();
+        $this->em->persist($state->setImportedBuildNumber(self::FIRST_SDE_BUILD));
+        $this->em->flush();
+        $uri = $this->sourcingDecisionsUri($this->ishtarBatch->getId()->toRfc4122()).'?buy='.self::TRITANIUM_TYPE_ID;
+        $this->actAs($this->owner);
+        $this->request('GET', $uri);
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame(self::TRITANIUM_DEMAND_OF_THE_FULL_PLAN, $this->rowOf(self::TRITANIUM_TYPE_ID)['quantity']);
+
+        self::getContainer()->get(Connection::class)->update(
+            'sde_industry_activity_materials',
+            ['quantity' => self::RAISED_ISHTAR_TRITANIUM_PER_RUN],
+            ['type_id' => self::ISHTAR_BLUEPRINT_TYPE_ID, 'material_type_id' => self::TRITANIUM_TYPE_ID],
+        );
+        $this->actAs($this->owner);
+        $this->request('GET', $uri);
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame(self::TRITANIUM_DEMAND_OF_THE_FULL_PLAN, $this->rowOf(self::TRITANIUM_TYPE_ID)['quantity']);
+
+        $this->em->find(SdeBuildState::class, SdeBuildState::SINGLE_ROW_ID)->setImportedBuildNumber(self::SECOND_SDE_BUILD);
+        $this->em->flush();
+        $this->actAs($this->owner);
+        $this->request('GET', $uri);
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame(self::TRITANIUM_DEMAND_WITH_THE_RAISED_RECIPE, $this->rowOf(self::TRITANIUM_TYPE_ID)['quantity']);
     }
 
     private function assertTheComponentIsBoughtAndItsJobIsGone(): void
