@@ -1,9 +1,12 @@
 import { exceptionAutocapture } from '@/analytics/exceptions'
 import type { BeforeSendFn, PostHogConfig, SessionRecordingOptions } from 'posthog-js'
 
+const POSTHOG_UI_HOST = 'https://eu.posthog.com'
+
 export function posthogOptions(apiHost: string, beforeSend: BeforeSendFn, sessionRecording: SessionRecordingOptions): Partial<PostHogConfig> {
   return {
     api_host: apiHost,
+    ui_host: POSTHOG_UI_HOST,
     before_send: beforeSend,
     person_profiles: 'identified_only',
     persistence: 'localStorage',

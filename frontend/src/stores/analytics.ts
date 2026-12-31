@@ -7,7 +7,7 @@ import { posthogOptions } from '@/analytics/options'
 import { replayOptions, routerAddressSanitiser } from '@/analytics/replay'
 import { pagePath, pageQuery, routeTemplate, sanitiseEvent } from '@/analytics/urls'
 
-const DEFAULT_POSTHOG_HOST = 'https://eu.i.posthog.com'
+const DEFAULT_POSTHOG_HOST = '/ingest'
 
 export const useAnalyticsStore = defineStore('analytics', () => {
   const projectKey = import.meta.env.VITE_POSTHOG_KEY ?? ''

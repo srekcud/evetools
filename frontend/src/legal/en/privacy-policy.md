@@ -37,7 +37,7 @@ Sylvain. Contact: infos@srekcud.be
 
 Nothing is loaded or sent until you have accepted.
 
-- **Processor:** PostHog, EU Cloud hosting (Frankfurt)
+- **Processor:** PostHog, EU Cloud hosting (Frankfurt); the data transits through the EVE Tools server, which relays it to PostHog together with your IP address
 - **Purposes:** usage statistics, session replay with every text and input masked, interface error tracking
 - **Data sent:** your internal account ID, the pages you visit as their address template (without identifiers), with the open tab or the help page being read, usage events (for example a requested synchronisation), masked sessions, errors (type and position in the code, message only for errors raised by the JavaScript engine), device and session identifiers, clicks, scrolls and pointer movements in recordings, technical information about the browser (type, system, screen size, language, time zone) and the IP address, inherent to any web request, from which an approximate location can be derived
 - **Data never sent:** names and EVE IDs of your characters, corporations and alliances. In recordings, portraits and logos are replaced by a generic image; item icons stay visible
