@@ -17,7 +17,6 @@ final class ExpiringProfilerStorageTest extends TestCase
 {
     private const int ONE_DAY = 86_400;
     private const int ONE_HOUR = 3_600;
-    private const string NOW = '2026-12-30 12:00:00';
 
     private string $folder;
     private MockClock $clock;
@@ -26,7 +25,7 @@ final class ExpiringProfilerStorageTest extends TestCase
     protected function setUp(): void
     {
         $this->folder = sys_get_temp_dir().'/profiler-storage-'.bin2hex(random_bytes(4));
-        $this->clock = new MockClock(self::NOW);
+        $this->clock = new MockClock('now');
         $this->storage = new ExpiringProfilerStorage('file:'.$this->folder, $this->clock);
     }
 
