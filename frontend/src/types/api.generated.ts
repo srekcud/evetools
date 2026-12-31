@@ -16605,6 +16605,8 @@ export type components = {
             containerQuantity: number | null;
             /** @enum {string} */
             containerStockState: "known" | "unknown" | "none";
+            /** @default 0 */
+            deliveredRuns: number;
             estimatedPrice: number | null;
             estimatedPriceSource: {
                 coveragePercent: number | null;
@@ -16724,6 +16726,8 @@ export type components = {
             containerQuantity: number | null;
             /** @enum {string} */
             containerStockState: "known" | "unknown" | "none";
+            /** @default 0 */
+            deliveredRuns: number;
             estimatedPrice: number | null;
             estimatedPriceSource: {
                 coveragePercent: number | null;

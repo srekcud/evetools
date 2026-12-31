@@ -19,7 +19,7 @@ final class ProjectReadSerializationTest extends KernelTestCase
         'containerQuantity', 'containerStockState', 'estimatedPrice', 'launchPrice', 'unclaimedQuantity', 'unclaimedValue',
         'estimatedTotal', 'estimatedPriceSource', 'isJob', 'jobGroup', 'activityType', 'blueprintName', 'parentTypeId',
         'meLevel', 'teLevel', 'runs', 'expectedBlueprintCopies', 'inventionConfidence', 'isFulfilled', 'jobMatches',
-        'matchedRuns', 'purchases', 'purchasedQuantity', 'reservations', 'pendingContributions', 'reservedQuantity', 'freeQuantity',
+        'matchedRuns', 'deliveredRuns', 'purchases', 'purchasedQuantity', 'reservations', 'pendingContributions', 'reservedQuantity', 'freeQuantity',
     ];
 
     private const array PLACED_ACTION_FIELDS = [

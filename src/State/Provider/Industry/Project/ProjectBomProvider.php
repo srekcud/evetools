@@ -216,6 +216,7 @@ class ProjectBomProvider implements ProviderInterface
             },
         )->toArray());
         $resource->matchedRuns = $item->getMatchedRuns();
+        $resource->deliveredRuns = $item->getDeliveredRuns();
         $resource->purchases = array_values($item->getPurchases()->map(
             static function (IndustryProjectPurchase $purchase) use ($project, $viewer): array {
                 $buyerUser = ($purchase->getBuyer() ?? $project->getOwnerParticipant())->getUser();

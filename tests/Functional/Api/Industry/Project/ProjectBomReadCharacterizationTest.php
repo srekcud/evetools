@@ -61,7 +61,7 @@ final class ProjectBomReadCharacterizationTest extends WebTestCase
                 $this->jobRow($this->ramJobLine, 11478, 'R.A.M.- Starship Tech', [300, 0, 300, 0.0], 'unknown', 'component', 'manufacturing', 'R.A.M.- Starship Tech Blueprint', 12005, [10, 20, 3], false, [
                     $this->jobMatchRow($deliveredRamJob, $this->ramJobLine, 718_520_101, 1_250.5, 'delivered', 1),
                     $this->jobMatchRow($activeRamJob, $this->ramJobLine, 718_520_102, 2_750.0, 'active', 2),
-                ], 3, [['participantId' => $this->idOf($this->memberMembership), 'characterName' => 'Brann Holt', 'quantity' => 3, 'isMine' => false]]),
+                ], 3, [['participantId' => $this->idOf($this->memberMembership), 'characterName' => 'Brann Holt', 'quantity' => 3, 'isMine' => false]], 1),
                 $this->jobRow($this->ishtarJobLine, 12005, 'Ishtar', [2, 2, 0, 100.0], 'none', 'final', 'manufacturing', 'Ishtar Blueprint', null, [4, 8, 2], true, [
                     $this->jobMatchRow($ishtarJob, $this->ishtarJobLine, 718_520_103, 99_000.0, 'active', 2),
                 ], 2, []),
@@ -106,6 +106,7 @@ final class ProjectBomReadCharacterizationTest extends WebTestCase
             'isFulfilled' => false,
             'jobMatches' => [],
             'matchedRuns' => 0,
+            'deliveredRuns' => 0,
             'purchases' => $purchases,
             'purchasedQuantity' => $purchasedQuantity,
             'reservations' => [],
@@ -115,7 +116,7 @@ final class ProjectBomReadCharacterizationTest extends WebTestCase
         ];
     }
 
-    private function jobRow(IndustryProjectBomLine $line, int $typeId, string $typeName, array $progress, string $containerStockState, string $jobGroup, string $activityType, ?string $blueprintName, ?int $parentTypeId, array $efficiencyAndRuns, bool $isFulfilled, array $jobMatches, int $matchedRuns, array $pendingContributions): array
+    private function jobRow(IndustryProjectBomLine $line, int $typeId, string $typeName, array $progress, string $containerStockState, string $jobGroup, string $activityType, ?string $blueprintName, ?int $parentTypeId, array $efficiencyAndRuns, bool $isFulfilled, array $jobMatches, int $matchedRuns, array $pendingContributions, int $deliveredRuns = 0): array
     {
         [$requiredQuantity, $fulfilledQuantity, $remainingQuantity, $fulfillmentPercent] = $progress;
         [$meLevel, $teLevel, $runs] = $efficiencyAndRuns;
@@ -149,6 +150,7 @@ final class ProjectBomReadCharacterizationTest extends WebTestCase
             'isFulfilled' => $isFulfilled,
             'jobMatches' => $jobMatches,
             'matchedRuns' => $matchedRuns,
+            'deliveredRuns' => $deliveredRuns,
             'purchases' => [],
             'purchasedQuantity' => 0,
             'reservations' => [],
