@@ -15,6 +15,7 @@ final readonly class ProjectSellForecast
         private SellMarketComparison $comparison,
         private UnsoldProductsOfProject $unsoldProducts,
         private RemainingBomCost $remainingBomCost,
+        private ProjectJobMaterialNeedsLoader $jobMaterialNeedsLoader,
     ) {
     }
 
@@ -39,7 +40,10 @@ final readonly class ProjectSellForecast
 
         $structureNetRevenue = $this->totalOf($structureRevenues);
         $jitaNetRevenue = $this->totalOf($jitaRevenues);
-        $remainingCost = $this->remainingBomCost->of($project);
+        $remainingCost = $this->remainingBomCost->of(
+            $project,
+            fn (): ?array => $this->jobMaterialNeedsLoader->load($project, $project->getBomItems()->toArray()),
+        );
 
         return new SellForecast(
             $sellStructure,
@@ -52,6 +56,8 @@ final readonly class ProjectSellForecast
             $remainingCost->unknownLineCount,
             $this->profitOf($structureNetRevenue, $remainingCost->total),
             $this->profitOf($jitaNetRevenue, $remainingCost->total),
+            $remainingCost->undeclaredConsumption,
+            $remainingCost->undeclaredConsumptionValue(),
         );
     }
 

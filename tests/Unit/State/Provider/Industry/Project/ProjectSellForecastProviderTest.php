@@ -10,7 +10,9 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectSale;
 use App\Entity\User;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectAccessChecker;
+use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
 use App\Service\Industry\Project\ProjectSellForecast;
 use App\Service\Industry\Project\RemainingBomCost;
 use App\Service\Industry\Project\SellStructure;
@@ -19,7 +21,9 @@ use App\Service\Industry\SellMarkets\ImmediateSale;
 use App\Service\Industry\SellMarkets\SellMarketComparison;
 use App\Service\Industry\SellMarkets\SellMarketComparisonResult;
 use App\Service\Industry\SellMarkets\SellMarketRow;
+use App\Service\Memory\ReadScopeMemory;
 use App\State\Provider\Industry\Project\ProjectSellForecastProvider;
+use App\Tests\Unit\Service\Industry\Project\BuildsLaunchedJobNeeds;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -34,6 +38,7 @@ use Symfony\Component\Uid\Uuid;
 final class ProjectSellForecastProviderTest extends TestCase
 {
     use GroupProjectAccessProfiles;
+    use BuildsLaunchedJobNeeds;
 
     private const int HAMMERHEAD_TYPE_ID = 2185;
     private const int SABRE_TYPE_ID = 22456;
@@ -189,6 +194,8 @@ final class ProjectSellForecastProviderTest extends TestCase
                 'remainingCostUnknownLineCount' => 0,
                 'structureProfit' => null,
                 'jitaProfit' => 7_864_350.0,
+                'undeclaredConsumptionValue' => 0.0,
+                'undeclaredConsumption' => [],
             ],
         ], get_object_vars($forecast));
         self::assertSame($this->sabreBatchOwner, $calls[0][0]);
@@ -242,6 +249,8 @@ final class ProjectSellForecastProviderTest extends TestCase
                 'remainingCostUnknownLineCount' => 0,
                 'structureProfit' => null,
                 'jitaProfit' => null,
+                'undeclaredConsumptionValue' => 0.0,
+                'undeclaredConsumption' => [],
             ],
             $forecast->totals,
         );
@@ -253,13 +262,21 @@ final class ProjectSellForecastProviderTest extends TestCase
         return $this->outcomeOf(fn () => $this->provider()->provide(new Get(), ['projectId' => $projectId]));
     }
 
+    private function unknownPlanNeedsLoader(): ProjectJobMaterialNeedsLoader
+    {
+        $service = $this->createStub(IndustryProjectService::class);
+        $service->method('planOf')->willThrowException(new \RuntimeException('plan unknown'));
+
+        return new ProjectJobMaterialNeedsLoader($service, new ReadScopeMemory(), $this->launchedJobNeeds());
+    }
+
     private function provider(): ProjectSellForecastProvider
     {
         return new ProjectSellForecastProvider(
             new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
-            new ProjectSellForecast($this->comparison, new UnsoldProductsOfProject(), new RemainingBomCost()),
+            new ProjectSellForecast($this->comparison, new UnsoldProductsOfProject(), new RemainingBomCost(), $this->unknownPlanNeedsLoader()),
             $this->clock);
     }
 

@@ -4,12 +4,24 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Industry\Project;
 
+use App\Entity\CachedIndustryJob;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryProjectSale;
 use App\Entity\ProjectSaleSettings;
 use App\Entity\User;
+use App\Industry\Application\PlannedProduction;
+use App\Industry\Domain\ActivityKind;
+use App\Industry\Domain\Job;
+use App\Industry\Domain\MaterialEfficiency;
+use App\Industry\Domain\Plan;
+use App\Industry\Domain\Quantity;
+use App\Industry\Domain\Runs;
+use App\Industry\Domain\TimeEfficiency;
 use App\Service\Industry\Project\ForecastedProduct;
+use App\Service\Industry\Project\IndustryProjectService;
+use App\Service\Industry\Project\ProjectJobMaterialNeedsLoader;
 use App\Service\Industry\Project\ProjectSellForecast;
 use App\Service\Industry\Project\RemainingBomCost;
 use App\Service\Industry\Project\SellForecast;
@@ -19,10 +31,12 @@ use App\Service\Industry\SellMarkets\ImmediateSale;
 use App\Service\Industry\SellMarkets\SellMarketComparison;
 use App\Service\Industry\SellMarkets\SellMarketComparisonResult;
 use App\Service\Industry\SellMarkets\SellMarketRow;
+use App\Service\Memory\ReadScopeMemory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Uid\Uuid;
 
 #[CoversClass(ProjectSellForecast::class)]
 #[CoversClass(ForecastedProduct::class)]
@@ -30,6 +44,8 @@ use PHPUnit\Framework\TestCase;
 #[Group('issue-50')]
 final class ProjectSellForecastTest extends TestCase
 {
+    use BuildsLaunchedJobNeeds;
+
     private const int HAMMERHEAD_TYPE_ID = 2185;
     private const int SABRE_TYPE_ID = 22456;
     private const int RAVEN_TYPE_ID = 638;
@@ -496,7 +512,7 @@ final class ProjectSellForecastTest extends TestCase
             ->with(self::identicalTo($this->owner), self::isNull(), self::SABRE_TYPE_ID, 3, self::anything())
             ->willReturn($this->comparisonResultOf(self::SABRE_TYPE_ID, 3, [$this->row('jita', self::JITA_NAME, 1_250_000.0, 1_190_550.0)]));
 
-        $forecast = (new ProjectSellForecast($this->comparison, new UnsoldProductsOfProject(), new RemainingBomCost()))->forecast($project, $this->today, true);
+        $forecast = (new ProjectSellForecast($this->comparison, new UnsoldProductsOfProject(), new RemainingBomCost(), $this->unknownPlanNeedsLoader()))->forecast($project, $this->today, true);
 
         self::assertNull($forecast->sellStructure);
         self::assertNull($forecast->structureProfit);
@@ -525,9 +541,45 @@ final class ProjectSellForecastTest extends TestCase
         self::assertNull($forecast->jitaProfit);
     }
 
+    #[Group('issue-2161')]
+    public function testMaterialsOfFullyDeliveredJobsLeaveTheRemainingCostAndAreReportedAsUndeclaredConsumption(): void
+    {
+        $job = $this->finalJobLine(self::SABRE_TYPE_ID, 'Sabre', 10, 10)->setActivityType('manufacturing')->setMeLevel(10)->setTeLevel(20)->addJobMatch(
+            (new IndustryProjectJobMatch())->setStatus(CachedIndustryJob::STATUS_DELIVERED)->setRuns(10),
+        );
+        (new \ReflectionProperty(IndustryProjectBomLine::class, 'id'))->setValue($job, Uuid::fromString('01970000-0000-7000-8000-000000002161'));
+        (new \ReflectionProperty(User::class, 'id'))->setValue($this->owner, Uuid::fromString('01970000-0000-7000-8000-000000000001'));
+        $project = $this->projectWithoutSellStructure([$job, $this->materialLine(self::TRITANIUM_TYPE_ID, 10, 5, 100.0)], [$this->sale(self::SABRE_TYPE_ID, 10)]);
+        $service = $this->createStub(IndustryProjectService::class);
+        $service->method('planOf')->willReturn(new PlannedProduction(new Plan([
+            new Job(self::SABRE_TYPE_ID, ActivityKind::Manufacturing, new Runs(10), new MaterialEfficiency(10), new TimeEfficiency(20), [self::TRITANIUM_TYPE_ID => new Quantity(10)]),
+        ], [], []), []));
+
+        $forecast = (new ProjectSellForecast($this->comparison, new UnsoldProductsOfProject(), new RemainingBomCost(), $this->needsLoaderOf($service)))->forecast($project, $this->today);
+
+        self::assertSame(0.0, $forecast->remainingCost);
+        self::assertSame(500.0, $forecast->undeclaredConsumptionValue);
+        self::assertCount(1, $forecast->undeclaredConsumption);
+        self::assertSame(self::TRITANIUM_TYPE_ID, $forecast->undeclaredConsumption[0]->typeId);
+        self::assertSame(5, $forecast->undeclaredConsumption[0]->quantity);
+    }
+
+    private function unknownPlanNeedsLoader(): ProjectJobMaterialNeedsLoader
+    {
+        $service = $this->createStub(IndustryProjectService::class);
+        $service->method('planOf')->willThrowException(new \RuntimeException('plan unknown'));
+
+        return $this->needsLoaderOf($service);
+    }
+
+    private function needsLoaderOf(IndustryProjectService $service): ProjectJobMaterialNeedsLoader
+    {
+        return new ProjectJobMaterialNeedsLoader($service, new ReadScopeMemory(), $this->launchedJobNeeds());
+    }
+
     private function forecastOf(IndustryProject $project): SellForecast
     {
-        return (new ProjectSellForecast($this->comparison, new UnsoldProductsOfProject(), new RemainingBomCost()))->forecast($project, $this->today);
+        return (new ProjectSellForecast($this->comparison, new UnsoldProductsOfProject(), new RemainingBomCost(), $this->unknownPlanNeedsLoader()))->forecast($project, $this->today);
     }
 
     /**
