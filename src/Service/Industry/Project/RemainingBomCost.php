@@ -16,7 +16,7 @@ final readonly class RemainingBomCost
      */
     public function of(IndustryProject $project, \Closure $jobMaterialNeeds): RemainingCost
     {
-        $lines = array_values($project->getBomItems()->toArray());
+        $lines = $project->getBomItems()->toArray();
         $consumers = $this->deliveredAndOpenConsumers($lines, $jobMaterialNeeds);
 
         $total = 0.0;
@@ -50,24 +50,21 @@ final readonly class RemainingBomCost
     }
 
     /**
-     * @param list<IndustryProjectBomLine>                      $lines
+     * @param array<int, IndustryProjectBomLine>                   $lines
      * @param \Closure(): (array<string, array<int, int>>|null) $jobMaterialNeeds
      */
     private function deliveredAndOpenConsumers(array $lines, \Closure $jobMaterialNeeds): MaterialConsumers
     {
-        $jobLines = array_values(array_filter(
+        $jobLines = array_filter(
             $lines,
             static fn (IndustryProjectBomLine $line): bool => $line->isJob() && \in_array($line->getJobGroup(), self::JOB_GROUPS_CONSUMING_MATERIALS, true),
-        ));
+        );
         $hasDeliveredJob = [] !== array_filter($jobLines, static fn (IndustryProjectBomLine $line): bool => self::isDelivered($line));
         if (!$hasDeliveredJob) {
             return MaterialConsumers::none();
         }
 
-        $needsByLineId = $jobMaterialNeeds();
-        if (null === $needsByLineId) {
-            return MaterialConsumers::none();
-        }
+        $needsByLineId = $jobMaterialNeeds() ?? [];
 
         $consumers = MaterialConsumers::none();
         foreach ($jobLines as $line) {

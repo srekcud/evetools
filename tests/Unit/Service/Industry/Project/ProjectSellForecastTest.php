@@ -564,6 +564,15 @@ final class ProjectSellForecastTest extends TestCase
         self::assertSame(5, $forecast->undeclaredConsumption[0]->quantity);
     }
 
+    #[Group('issue-2161')]
+    public function testAForecastWithoutUndeclaredConsumptionDefaultsToNoLineAndAZeroValue(): void
+    {
+        $forecast = new SellForecast(null, [], null, null, 0, 0);
+
+        self::assertSame([], $forecast->undeclaredConsumption);
+        self::assertSame(0.0, $forecast->undeclaredConsumptionValue);
+    }
+
     private function unknownPlanNeedsLoader(): ProjectJobMaterialNeedsLoader
     {
         $service = $this->createStub(IndustryProjectService::class);

@@ -83,6 +83,47 @@ final class RemainingBomCostUndeclaredConsumptionTest extends TestCase
         self::assertSame([], $cost->undeclaredConsumption);
     }
 
+    public function testMaterialStaysInTheCostWhateverTheOrderOfAnOpenAndADeliveredConsumer(): void
+    {
+        $open = $this->jobLine(self::HAMMERHEAD_TYPE_ID, 'Open job', 'final', null, self::RUNS);
+        $delivered = $this->deliveredJob(self::EOS_TYPE_ID, self::RUNS);
+        $project = $this->projectOf($open, $delivered, $this->materialOf(self::TRITANIUM_TYPE_ID, 10, 5, 100.0));
+
+        $cost = $this->costOf($project, [
+            self::lineId($open) => [self::TRITANIUM_TYPE_ID => 10],
+            self::lineId($delivered) => [self::TRITANIUM_TYPE_ID => 10],
+        ]);
+
+        self::assertSame(500.0, $cost->total);
+        self::assertSame([], $cost->undeclaredConsumption);
+    }
+
+    public function testAJobLineOfAnotherGroupIsNotAConsumerOfTheMaterial(): void
+    {
+        $intermediate = $this->deliveredJob(self::EOS_TYPE_ID, self::RUNS, 'intermediate');
+        $project = $this->projectOf($intermediate, $this->materialOf(self::TRITANIUM_TYPE_ID, 10, 5, 100.0));
+
+        $cost = $this->costOf($project, [self::lineId($intermediate) => [self::TRITANIUM_TYPE_ID => 10]]);
+
+        self::assertSame(500.0, $cost->total);
+        self::assertSame([], $cost->undeclaredConsumption);
+    }
+
+    public function testAJobLineWithoutRunsIsNeverDelivered(): void
+    {
+        $delivered = $this->deliveredJob(self::EOS_TYPE_ID, self::RUNS);
+        $withoutRuns = $this->jobLine(self::HAMMERHEAD_TYPE_ID, 'Job without runs', 'final', null, 0);
+        $project = $this->projectOf($delivered, $withoutRuns, $this->materialOf(self::TRITANIUM_TYPE_ID, 10, 5, 100.0));
+
+        $cost = $this->costOf($project, [
+            self::lineId($delivered) => [self::TRITANIUM_TYPE_ID => 10],
+            self::lineId($withoutRuns) => [self::TRITANIUM_TYPE_ID => 10],
+        ]);
+
+        self::assertSame(500.0, $cost->total);
+        self::assertSame([], $cost->undeclaredConsumption);
+    }
+
     public function testNothingLeavesTheCostWhenAnOpenJobLineHasNoKnownNeeds(): void
     {
         $delivered = $this->deliveredJob(self::EOS_TYPE_ID, self::RUNS);
@@ -174,9 +215,9 @@ final class RemainingBomCostUndeclaredConsumptionTest extends TestCase
         return (new RemainingBomCost())->of($project, static fn (): array => $needsByLineId);
     }
 
-    private function deliveredJob(int $typeId, int $deliveredRuns): IndustryProjectBomLine
+    private function deliveredJob(int $typeId, int $deliveredRuns, string $jobGroup = 'final'): IndustryProjectBomLine
     {
-        $line = $this->jobLine($typeId, 'Job ' . $typeId, 'final', null, self::RUNS);
+        $line = $this->jobLine($typeId, 'Job ' . $typeId, $jobGroup, null, self::RUNS);
         $line->addJobMatch(
             (new IndustryProjectJobMatch())
                 ->setStatus(CachedIndustryJob::STATUS_DELIVERED)
