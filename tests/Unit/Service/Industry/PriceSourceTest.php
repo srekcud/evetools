@@ -23,6 +23,15 @@ final class PriceSourceTest extends TestCase
         );
     }
 
+    #[Group('issue-2160')]
+    public function testJitaMixPercentileIsLabelledMixWithThePercentileInPercentAndNoCoverage(): void
+    {
+        $this->assertSame(
+            ['coveragePercent' => null, 'market' => 'jita', 'method' => 'percentile', 'percentile' => 5.0, 'side' => 'mix'],
+            $this->sortedByKey(PriceSource::jitaMixPercentile(5.0)->toArray()),
+        );
+    }
+
     public function testJitaSellPercentileCarriesTheGivenPercentileNotAFixedOne(): void
     {
         $label = PriceSource::jitaSellPercentile(2.5)->toArray();

@@ -81,6 +81,37 @@ final class JitaPriceReaderTest extends TestCase
         $this->assertSame([self::PYERITE => 20.0], $reader->getCheapestPercentilePrices([self::PYERITE], 1.0));
     }
 
+    public function testBestBuyPercentilePriceIsTheVolumeWeightedPriceOfTheBestFivePercentOfTheStoredBuyBook(): void
+    {
+        $this->store->storeOrderBooks(OrderBookStore::BUY_SIDE, [
+            self::PYERITE => [['price' => 9.0, 'volume' => 20], ['price' => 5.0, 'volume' => 80]],
+        ]);
+        $reader = $this->readerOverEsiSellPrices([]);
+
+        $this->assertSame([self::PYERITE => 9.0], $reader->getBestBuyPercentilePrices([self::PYERITE]));
+        $this->assertSame([self::PYERITE => 6.6], $reader->getBestBuyPercentilePrices([self::PYERITE], 0.5));
+        $this->assertSame([], $this->requestedBatches);
+    }
+
+    public function testBestBuyPercentilePriceFetchesTheBuyBookOfATypeAbsentFromTheStoreAndIgnoresTheSellOrders(): void
+    {
+        $reader = $this->readerOverEsiOrders([
+            self::TRITANIUM => [$this->esiOrder(10.0, 500, false), $this->esiOrder(9.0, 300, true), $this->esiOrder(8.0, 300, true)],
+        ]);
+
+        $this->assertSame([self::TRITANIUM => 9.0], $reader->getBestBuyPercentilePrices([self::TRITANIUM]));
+        $this->assertCount(1, $this->requestedBatches);
+    }
+
+    public function testBestBuyPercentilePriceIsNullForATypeWithoutBuyOrders(): void
+    {
+        $reader = $this->readerOverEsiOrders([
+            self::TRITANIUM => [$this->esiOrder(10.0, 500, false)],
+        ]);
+
+        $this->assertSame([self::TRITANIUM => null], $reader->getBestBuyPercentilePrices([self::TRITANIUM]));
+    }
+
     public function testStoredBooksOfBothSidesAreReadFromTheirOwnSide(): void
     {
         $this->store->storeOrderBooks(OrderBookStore::SELL_SIDE, [

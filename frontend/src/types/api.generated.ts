@@ -9834,7 +9834,7 @@ export type components = {
                     method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
                     /** @enum {string} */
-                    side: "sell" | "buy";
+                    side: "sell" | "buy" | "mix";
                 };
                 sale?: {
                     coveragePercent: number | null;
@@ -9844,7 +9844,7 @@ export type components = {
                     method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
                     /** @enum {string} */
-                    side: "sell" | "buy";
+                    side: "sell" | "buy" | "mix";
                 } | null;
             };
             profitPerUnit: number | null;
@@ -9902,7 +9902,7 @@ export type components = {
                     method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
                     /** @enum {string} */
-                    side: "sell" | "buy";
+                    side: "sell" | "buy" | "mix";
                 };
                 sale?: {
                     coveragePercent: number | null;
@@ -9912,7 +9912,7 @@ export type components = {
                     method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
                     /** @enum {string} */
-                    side: "sell" | "buy";
+                    side: "sell" | "buy" | "mix";
                 } | null;
             };
             profitPerUnit: number | null;
@@ -10003,7 +10003,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     };
                     buyJita: {
                         coveragePercent: number | null;
@@ -10013,7 +10013,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     };
                     buyStructure: {
                         coveragePercent: number | null;
@@ -10023,7 +10023,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                 };
                 quantity: number;
@@ -10062,7 +10062,7 @@ export type components = {
                     method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
                     /** @enum {string} */
-                    side: "sell" | "buy";
+                    side: "sell" | "buy" | "mix";
                 };
                 sale?: {
                     coveragePercent: number | null;
@@ -10072,7 +10072,7 @@ export type components = {
                     method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
                     /** @enum {string} */
-                    side: "sell" | "buy";
+                    side: "sell" | "buy" | "mix";
                 } | null;
             };
             /** @default 1 */
@@ -10121,7 +10121,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     };
                     buyJita: {
                         coveragePercent: number | null;
@@ -10131,7 +10131,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     };
                     buyStructure: {
                         coveragePercent: number | null;
@@ -10141,7 +10141,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                 };
                 quantity: number;
@@ -10180,7 +10180,7 @@ export type components = {
                     method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
                     /** @enum {string} */
-                    side: "sell" | "buy";
+                    side: "sell" | "buy" | "mix";
                 };
                 sale?: {
                     coveragePercent: number | null;
@@ -10190,7 +10190,7 @@ export type components = {
                     method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
                     /** @enum {string} */
-                    side: "sell" | "buy";
+                    side: "sell" | "buy" | "mix";
                 } | null;
             };
             /** @default 1 */
@@ -10390,7 +10390,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     };
                     sale?: {
                         coveragePercent: number | null;
@@ -10400,7 +10400,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                 };
                 profitPerUnit: number | null;
@@ -10457,7 +10457,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     };
                     sale?: {
                         coveragePercent: number | null;
@@ -10467,7 +10467,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                 };
                 sellPrice: number | null;
@@ -10509,7 +10509,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     };
                     sale?: {
                         coveragePercent: number | null;
@@ -10519,7 +10519,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                 };
                 profitPerUnit: number | null;
@@ -10576,7 +10576,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     };
                     sale?: {
                         coveragePercent: number | null;
@@ -10586,7 +10586,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                 };
                 sellPrice: number | null;
@@ -10686,7 +10686,7 @@ export type components = {
                     method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
                     /** @enum {string} */
-                    side: "sell" | "buy";
+                    side: "sell" | "buy" | "mix";
                 };
                 sale?: {
                     contractSell?: {
@@ -10697,7 +10697,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     };
                     jitaSell?: {
                         coveragePercent: number | null;
@@ -10707,7 +10707,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     };
                     structureBuy?: {
                         coveragePercent: number | null;
@@ -10717,7 +10717,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     };
                     structureSell?: {
                         coveragePercent: number | null;
@@ -10727,7 +10727,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     };
                 };
             };
@@ -10855,7 +10855,7 @@ export type components = {
                     method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
                     /** @enum {string} */
-                    side: "sell" | "buy";
+                    side: "sell" | "buy" | "mix";
                 };
                 sale?: {
                     contractSell?: {
@@ -10866,7 +10866,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     };
                     jitaSell?: {
                         coveragePercent: number | null;
@@ -10876,7 +10876,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     };
                     structureBuy?: {
                         coveragePercent: number | null;
@@ -10886,7 +10886,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     };
                     structureSell?: {
                         coveragePercent: number | null;
@@ -10896,7 +10896,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     };
                 };
             };
@@ -11186,7 +11186,7 @@ export type components = {
                 method: "weighted" | "lowest" | "median" | "percentile";
                 percentile?: number;
                 /** @enum {string} */
-                side: "sell" | "buy";
+                side: "sell" | "buy" | "mix";
             } | null;
             id: string;
             isAutoDetected: boolean;
@@ -11251,7 +11251,7 @@ export type components = {
                 method: "weighted" | "lowest" | "median" | "percentile";
                 percentile?: number;
                 /** @enum {string} */
-                side: "sell" | "buy";
+                side: "sell" | "buy" | "mix";
             } | null;
             id: string;
             isAutoDetected: boolean;
@@ -16616,7 +16616,7 @@ export type components = {
                 method: "weighted" | "lowest" | "median" | "percentile";
                 percentile?: number;
                 /** @enum {string} */
-                side: "sell" | "buy";
+                side: "sell" | "buy" | "mix";
             } | null;
             estimatedTotal: number | null;
             expectedBlueprintCopies: number | null;
@@ -16737,7 +16737,7 @@ export type components = {
                 method: "weighted" | "lowest" | "median" | "percentile";
                 percentile?: number;
                 /** @enum {string} */
-                side: "sell" | "buy";
+                side: "sell" | "buy" | "mix";
             } | null;
             estimatedTotal: number | null;
             expectedBlueprintCopies: number | null;
@@ -21502,7 +21502,7 @@ export type components = {
                     method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
                     /** @enum {string} */
-                    side: "sell" | "buy";
+                    side: "sell" | "buy" | "mix";
                 } | null;
             };
             stages: {
@@ -21515,7 +21515,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                     quantity: number;
                     typeId: number;
@@ -21531,7 +21531,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                     quantity: number;
                     typeId: number;
@@ -21547,7 +21547,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                     quantity: number;
                     typeId: number;
@@ -21563,7 +21563,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                     quantity: number;
                     typeId: number;
@@ -21587,7 +21587,7 @@ export type components = {
                     method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
                     /** @enum {string} */
-                    side: "sell" | "buy";
+                    side: "sell" | "buy" | "mix";
                 } | null;
             };
             stages: {
@@ -21600,7 +21600,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                     quantity: number;
                     typeId: number;
@@ -21616,7 +21616,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                     quantity: number;
                     typeId: number;
@@ -21632,7 +21632,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                     quantity: number;
                     typeId: number;
@@ -21648,7 +21648,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                     quantity: number;
                     typeId: number;
@@ -21707,7 +21707,7 @@ export type components = {
                     method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
                     /** @enum {string} */
-                    side: "sell" | "buy";
+                    side: "sell" | "buy" | "mix";
                 } | null;
                 stockValue?: {
                     coveragePercent: number | null;
@@ -21717,7 +21717,7 @@ export type components = {
                     method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
                     /** @enum {string} */
-                    side: "sell" | "buy";
+                    side: "sell" | "buy" | "mix";
                 } | null;
             };
             shoppingList: {
@@ -21740,7 +21740,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                     stock: {
                         coveragePercent: number | null;
@@ -21750,7 +21750,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                 };
                 remainingTargetQuantity: number;
@@ -21790,7 +21790,7 @@ export type components = {
                                 method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
                                 /** @enum {string} */
-                                side: "sell" | "buy";
+                                side: "sell" | "buy" | "mix";
                             } | null;
                             stock: {
                                 coveragePercent: number | null;
@@ -21800,7 +21800,7 @@ export type components = {
                                 method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
                                 /** @enum {string} */
-                                side: "sell" | "buy";
+                                side: "sell" | "buy" | "mix";
                             } | null;
                         };
                         remainingTargetQuantity: number;
@@ -21841,7 +21841,7 @@ export type components = {
                                 method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
                                 /** @enum {string} */
-                                side: "sell" | "buy";
+                                side: "sell" | "buy" | "mix";
                             } | null;
                             stock: {
                                 coveragePercent: number | null;
@@ -21851,7 +21851,7 @@ export type components = {
                                 method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
                                 /** @enum {string} */
-                                side: "sell" | "buy";
+                                side: "sell" | "buy" | "mix";
                             } | null;
                         };
                         remainingTargetQuantity: number;
@@ -21892,7 +21892,7 @@ export type components = {
                                 method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
                                 /** @enum {string} */
-                                side: "sell" | "buy";
+                                side: "sell" | "buy" | "mix";
                             } | null;
                             stock: {
                                 coveragePercent: number | null;
@@ -21902,7 +21902,7 @@ export type components = {
                                 method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
                                 /** @enum {string} */
-                                side: "sell" | "buy";
+                                side: "sell" | "buy" | "mix";
                             } | null;
                         };
                         remainingTargetQuantity: number;
@@ -21943,7 +21943,7 @@ export type components = {
                                 method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
                                 /** @enum {string} */
-                                side: "sell" | "buy";
+                                side: "sell" | "buy" | "mix";
                             } | null;
                             stock: {
                                 coveragePercent: number | null;
@@ -21953,7 +21953,7 @@ export type components = {
                                 method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
                                 /** @enum {string} */
-                                side: "sell" | "buy";
+                                side: "sell" | "buy" | "mix";
                             } | null;
                         };
                         remainingTargetQuantity: number;
@@ -22011,7 +22011,7 @@ export type components = {
                     method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
                     /** @enum {string} */
-                    side: "sell" | "buy";
+                    side: "sell" | "buy" | "mix";
                 } | null;
                 stockValue?: {
                     coveragePercent: number | null;
@@ -22021,7 +22021,7 @@ export type components = {
                     method: "weighted" | "lowest" | "median" | "percentile";
                     percentile?: number;
                     /** @enum {string} */
-                    side: "sell" | "buy";
+                    side: "sell" | "buy" | "mix";
                 } | null;
             };
             shoppingList: {
@@ -22044,7 +22044,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                     stock: {
                         coveragePercent: number | null;
@@ -22054,7 +22054,7 @@ export type components = {
                         method: "weighted" | "lowest" | "median" | "percentile";
                         percentile?: number;
                         /** @enum {string} */
-                        side: "sell" | "buy";
+                        side: "sell" | "buy" | "mix";
                     } | null;
                 };
                 remainingTargetQuantity: number;
@@ -22094,7 +22094,7 @@ export type components = {
                                 method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
                                 /** @enum {string} */
-                                side: "sell" | "buy";
+                                side: "sell" | "buy" | "mix";
                             } | null;
                             stock: {
                                 coveragePercent: number | null;
@@ -22104,7 +22104,7 @@ export type components = {
                                 method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
                                 /** @enum {string} */
-                                side: "sell" | "buy";
+                                side: "sell" | "buy" | "mix";
                             } | null;
                         };
                         remainingTargetQuantity: number;
@@ -22145,7 +22145,7 @@ export type components = {
                                 method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
                                 /** @enum {string} */
-                                side: "sell" | "buy";
+                                side: "sell" | "buy" | "mix";
                             } | null;
                             stock: {
                                 coveragePercent: number | null;
@@ -22155,7 +22155,7 @@ export type components = {
                                 method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
                                 /** @enum {string} */
-                                side: "sell" | "buy";
+                                side: "sell" | "buy" | "mix";
                             } | null;
                         };
                         remainingTargetQuantity: number;
@@ -22196,7 +22196,7 @@ export type components = {
                                 method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
                                 /** @enum {string} */
-                                side: "sell" | "buy";
+                                side: "sell" | "buy" | "mix";
                             } | null;
                             stock: {
                                 coveragePercent: number | null;
@@ -22206,7 +22206,7 @@ export type components = {
                                 method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
                                 /** @enum {string} */
-                                side: "sell" | "buy";
+                                side: "sell" | "buy" | "mix";
                             } | null;
                         };
                         remainingTargetQuantity: number;
@@ -22247,7 +22247,7 @@ export type components = {
                                 method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
                                 /** @enum {string} */
-                                side: "sell" | "buy";
+                                side: "sell" | "buy" | "mix";
                             } | null;
                             stock: {
                                 coveragePercent: number | null;
@@ -22257,7 +22257,7 @@ export type components = {
                                 method: "weighted" | "lowest" | "median" | "percentile";
                                 percentile?: number;
                                 /** @enum {string} */
-                                side: "sell" | "buy";
+                                side: "sell" | "buy" | "mix";
                             } | null;
                         };
                         remainingTargetQuantity: number;

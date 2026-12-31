@@ -22,7 +22,9 @@ const label = computed((): string => {
     market: t(`industry.priceSource.markets.${source.market}`),
     method: t(`industry.priceSource.methods.${source.method}`, { percentile: source.percentile }),
   }
-  return source.side === 'buy' ? t('industry.priceSource.labelBuy', params) : t('industry.priceSource.label', params)
+  if (source.side === 'buy') return t('industry.priceSource.labelBuy', params)
+  if (source.side === 'mix') return t('industry.priceSource.labelMix', params)
+  return t('industry.priceSource.label', params)
 })
 
 const tooltip = computed((): string => {

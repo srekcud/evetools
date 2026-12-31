@@ -15,6 +15,7 @@ final readonly class PriceSource
     private const string MARKET_CONTRACTS = 'contracts';
     private const string SIDE_SELL = 'sell';
     private const string SIDE_BUY = 'buy';
+    private const string SIDE_MIX = 'mix';
     private const string METHOD_WEIGHTED = 'weighted';
     private const string METHOD_LOWEST = 'lowest';
     private const string METHOD_MEDIAN = 'median';
@@ -37,6 +38,11 @@ final readonly class PriceSource
     public static function jitaSellPercentile(float $percent): self
     {
         return new self(self::MARKET_JITA, self::SIDE_SELL, self::METHOD_PERCENTILE, null, $percent);
+    }
+
+    public static function jitaMixPercentile(float $percent): self
+    {
+        return new self(self::MARKET_JITA, self::SIDE_MIX, self::METHOD_PERCENTILE, null, $percent);
     }
 
     public static function jitaSellLowest(): self

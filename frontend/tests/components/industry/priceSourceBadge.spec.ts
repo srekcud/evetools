@@ -7,6 +7,7 @@ import type { PriceSource } from '@/stores/industry/types'
 import { present } from '../../present'
 
 const JITA_SELL_PERCENTILE_5: PriceSource = { market: 'jita', side: 'sell', method: 'percentile', coveragePercent: null, percentile: 5 }
+const JITA_MIX_PERCENTILE_5: PriceSource = { market: 'jita', side: 'mix', method: 'percentile', coveragePercent: null, percentile: 5 }
 const JITA_SELL_WEIGHTED_COMPLETE: PriceSource = { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: null }
 const JITA_SELL_WEIGHTED_75: PriceSource = { market: 'jita', side: 'sell', method: 'weighted', coveragePercent: 75 }
 const JITA_BUY_WEIGHTED_COMPLETE: PriceSource = { market: 'jita', side: 'buy', method: 'weighted', coveragePercent: null }
@@ -43,6 +44,16 @@ describe('PriceSourceBadge', () => {
     expect(tooltip).toContain('Jita')
     expect(tooltip).toContain(sideWord)
     expect(tooltip).toContain('percentile')
+  })
+
+  it.each([
+    ['fr', 'mix achat et vente'],
+    ['en', 'buy and sell mix'],
+  ] as const)('labels the percentile 5.0 of the Jita mix "Jita mix · P5" and names the mix in the tooltip (%s)', (locale, sideWord) => {
+    const { wrapper } = mountBadge(JITA_MIX_PERCENTILE_5, locale)
+
+    expect(wrapper.text()).toBe('Jita mix · P5')
+    expect(present(wrapper.get('[title]').attributes('title'))).toContain(sideWord)
   })
 
   it('labels a weighted Jita sell price without coverage marker when the order book is complete', () => {

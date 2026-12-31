@@ -25,7 +25,7 @@ class ProjectContributionService
 
     public static function materialContributionPriceSource(): PriceSource
     {
-        return PriceSource::jitaSellPercentile(self::DEPOSIT_DAY_PERCENTILE * PriceSource::PERCENT_PER_FRACTION);
+        return PriceSource::jitaMixPercentile(self::DEPOSIT_DAY_PERCENTILE * PriceSource::PERCENT_PER_FRACTION);
     }
 
     public function __construct(
@@ -577,7 +577,10 @@ class ProjectContributionService
 
     private function depositDayJitaPrice(int $typeId): float
     {
-        $jitaPrice = $this->jitaMarket->getCheapestPercentilePrices([$typeId], self::DEPOSIT_DAY_PERCENTILE)[$typeId] ?? null;
+        $jitaPrice = DepositDayMixPrice::of(
+            $this->jitaMarket->getCheapestPercentilePrices([$typeId], self::DEPOSIT_DAY_PERCENTILE)[$typeId] ?? null,
+            $this->jitaMarket->getBestBuyPercentilePrices([$typeId], self::DEPOSIT_DAY_PERCENTILE)[$typeId] ?? null,
+        );
 
         if ($jitaPrice === null || $jitaPrice <= 0) {
             throw new \DomainException(sprintf('No market price for type %d: no Jita price for the deposit day.', $typeId));

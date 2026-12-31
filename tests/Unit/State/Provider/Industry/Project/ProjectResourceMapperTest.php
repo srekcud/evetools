@@ -158,7 +158,7 @@ class ProjectResourceMapperTest extends TestCase
 
         $this->assertSame(500.0, $resource->estimatedValue);
         $this->assertSame(
-            ['market' => 'jita', 'side' => 'sell', 'method' => 'percentile', 'coveragePercent' => null, 'percentile' => 5.0],
+            ['market' => 'jita', 'side' => 'mix', 'method' => 'percentile', 'coveragePercent' => null, 'percentile' => 5.0],
             $resource->estimatedValueSource,
         );
     }

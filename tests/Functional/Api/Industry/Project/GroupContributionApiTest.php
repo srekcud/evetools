@@ -55,7 +55,7 @@ final class GroupContributionApiTest extends WebTestCase
         self::assertCount(1, $materialContributions);
         self::assertArrayHasKey('estimatedValueSource', $materialContributions[0]);
         self::assertSame(
-            ['market' => 'jita', 'side' => 'sell', 'method' => 'percentile', 'coveragePercent' => null, 'percentile' => 5.0],
+            ['market' => 'jita', 'side' => 'mix', 'method' => 'percentile', 'coveragePercent' => null, 'percentile' => 5.0],
             $materialContributions[0]['estimatedValueSource'],
         );
     }
