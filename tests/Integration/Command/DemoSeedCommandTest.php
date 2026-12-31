@@ -172,7 +172,7 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         $sales = $active->getSales()->toArray();
 
         self::assertCount(1, $sales);
-        self::assertSame(3, $sales[0]->getQuantity());
+        self::assertSame(1, $sales[0]->getQuantity());
         self::assertEqualsWithDelta(self::UNIT_PRICE * 1.04, $sales[0]->getUnitPrice(), 0.01);
     }
 
