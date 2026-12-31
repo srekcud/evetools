@@ -26,9 +26,9 @@ final readonly class ProjectSellForecast
     {
         $sellStructure = $onJitaOnly ? null : $this->sellStructureOf($project);
         $products = [];
-        $unsoldProducts = $this->unsoldProducts->of($project, $project->getSales());
-        $route = [] === $unsoldProducts ? null : $this->sellTransport->routeOf($project, $sellStructure);
-        foreach ($unsoldProducts as $unsold) {
+        $route = null;
+        foreach ($this->unsoldProducts->of($project, $project->getSales()) as $unsold) {
+            $route ??= $this->sellTransport->routeOf($project, $sellStructure);
             $comparison = $this->comparison->compareAt($project->getOwner(), $sellStructure, $unsold->typeId, $unsold->unsoldQuantity, $today);
             $products[] = new ForecastedProduct(
                 $unsold->typeId,
@@ -36,8 +36,8 @@ final readonly class ProjectSellForecast
                 $unsold->unsoldQuantity,
                 null === $sellStructure ? null : $this->rowOf($comparison, SellMarketComparison::CAPITAL_KEY),
                 $this->rowOf($comparison, SellMarketComparison::JITA_KEY),
-                null === $sellStructure || null === $route ? null : $this->transportCostOf($unsold, static fn (float $cubicMeters): Cost => $route->toSellStructure($cubicMeters)),
-                null === $route ? null : $this->transportCostOf($unsold, static fn (float $cubicMeters): Cost => $route->toJita($cubicMeters)),
+                null === $sellStructure ? null : $this->transportCostOf($unsold, $route->toSellStructure(...)),
+                $this->transportCostOf($unsold, $route->toJita(...)),
             );
         }
         usort($products, static fn (ForecastedProduct $first, ForecastedProduct $second): int => $first->typeName <=> $second->typeName);
