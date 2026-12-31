@@ -210,6 +210,45 @@ final class ProjectStockNettingTest extends TestCase
         );
     }
 
+    #[Group('issue-2156')]
+    public function testFulfillmentsExposeTheNetProductionAndTheContainerQuantitiesForTheWorkStations(): void
+    {
+        $netted = new PlannedProduction(self::planOf([self::CRYSTALLITE_ALLOY => self::intermediateOf(1_000, 600, self::CRYSTALLITE_ALLOY_PER_RUN, [self::reactionJobOf(self::CRYSTALLITE_ALLOY, 2)])], [self::COBALT => 200, self::CADMIUM => 180]), []);
+        $projectService = $this->createMock(IndustryProjectService::class);
+        $projectService->method('planOf')->willReturn($this->grossPlannedProduction());
+        $projectService->method('planWithIntermediateStockOf')->willReturn($netted);
+
+        $fulfillments = $this->fulfillmentsOf($projectService, [self::CRYSTALLITE_ALLOY => 600, self::COBALT => 50]);
+
+        self::assertSame($netted, $fulfillments->nettedProduction());
+        self::assertSame([self::CRYSTALLITE_ALLOY => 600, self::COBALT => 50], $fulfillments->containerQuantitiesByTypeId());
+    }
+
+    #[Group('issue-2156')]
+    public function testContainerWithoutIntermediateStockHasNoNetProductionButKeepsItsQuantities(): void
+    {
+        $projectService = $this->createMock(IndustryProjectService::class);
+
+        $fulfillments = $this->fulfillmentsOf($projectService, [self::COBALT => 300]);
+
+        self::assertNull($fulfillments->nettedProduction());
+        self::assertSame([self::COBALT => 300], $fulfillments->containerQuantitiesByTypeId());
+    }
+
+    #[Group('issue-2156')]
+    public function testUnreadableContainerExposesNoQuantityToTheWorkStations(): void
+    {
+        $fulfillments = (new ProjectContainerFulfillment(
+            $this->containerServiceAnswering(new ProjectContainerStock('no_director')),
+            $this->readerOfNoStartedJob(),
+            new ReadScopeMemory(),
+            $this->createMock(ProjectStockNetting::class),
+        ))->of($this->project);
+
+        self::assertNull($fulfillments->nettedProduction());
+        self::assertSame([], $fulfillments->containerQuantitiesByTypeId());
+    }
+
     private function stockNettingOf(IndustryProjectService $projectService): ProjectStockNetting
     {
         return new ProjectStockNetting($projectService, new ProjectJobMaterialNeedsLoader($projectService, new ReadScopeMemory(), $this->launchedJobNeeds()));

@@ -49,7 +49,7 @@ class ProjectStockNetting
             return StockNettedLines::none();
         }
 
-        return StockNettedLines::of($bomLines, $grossProduction->plan, $nettedProduction->plan);
+        return StockNettedLines::of($bomLines, $grossProduction->plan, $nettedProduction->plan)->withNettedProduction($nettedProduction);
     }
 
     /**

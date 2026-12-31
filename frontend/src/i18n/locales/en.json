@@ -4525,7 +4525,7 @@
           "item": "{name}"
         },
         "legs": {
-          "courier": "courier",
+          "courier": "courier from Jita",
           "jump_bridge": "bridge",
           "to_hub": "to the hub"
         },
@@ -4546,8 +4546,8 @@
         "showLess": "Show less",
         "change": "Change ({count} stations)",
         "next": "Next: buy or build ▶",
-        "footnote": "Courier rate {courier} ISK/m³, bridge rate {bridge} ISK/m³. Same calculation as the « Structures » comparison of the Production tab, done once for the whole plan, with the legs between stations. After validation a station can change as long as nothing was bought or launched there.",
-        "footnoteWithHub": "Courier Jita to {hub}: {courier} ISK/m³, bridge rate {bridge} ISK/m³. Same calculation as the « Structures » comparison of the Production tab, done once for the whole plan, with the legs between stations. After validation a station can change as long as nothing was bought or launched there.",
+        "footnote": "Courier rate {courier} ISK/m³, bridge rate {bridge} ISK/m³. Materials already in the project container are not carried. Same calculation as the « Structures » comparison of the Production tab, done once for the whole plan, with the legs between stations. After validation a station can change as long as nothing was bought or launched there.",
+        "footnoteWithHub": "Courier Jita to {hub}: {courier} ISK/m³, bridge rate {bridge} ISK/m³. Materials already in the project container are not carried. Same calculation as the « Structures » comparison of the Production tab, done once for the whole plan, with the legs between stations. After validation a station can change as long as nothing was bought or launched there.",
         "footnoteUnknownRates": "The transport rates are not read: the legs are priced as unknown.",
         "empty": "No work to place for this project: go to the next step.",
         "rigs": {
