@@ -89,7 +89,13 @@ Attendu : `excimer=1.2.x`, `default_transaction_read_only=on`, `application_name
 ./run.sh profile --project=Leviathan --project=Nomad --passes=4
 ```
 
-Par défaut : `bom`, `place-actions`, `sourcing-decisions`, 4 passes dans le même processus (la passe 0 est froide, les passes 1 à 3 imitent un worker chaud), échantillonnage Excimer toutes les 1 ms en temps réel. Options : `--reads=` (aussi `station-quantities`, `work-stations`, `overview`, `place-actions-all`), `--passes=`, `--period-ms=`, `--speedscope` (un fichier JSON par lecture, à ouvrir sur speedscope.app). Environ 2 à 4 minutes en tout, dont la compilation d'Excimer (réutilisée si le dossier de sortie la contient déjà). `Ctrl-C` arrête et supprime le conteneur.
+Mesure V0.41 du 2026-12-31 (#1983, #2041) : les lectures restées lentes sont dominées par le PHP hors SQL (`overview` 4,2 s sur 5,5 s, `place-actions-all` 4,3 s sur 5,3 s, `slots` 3,9 s sur 4,8 s). Les profiler aussi, en une seconde passe :
+
+```bash
+./run.sh profile --project=Nomad --reads=overview,place-actions-all,slots --passes=4
+```
+
+Par défaut : `bom`, `place-actions`, `sourcing-decisions`, 4 passes dans le même processus (la passe 0 est froide, les passes 1 à 3 imitent un worker chaud), échantillonnage Excimer toutes les 1 ms en temps réel. Options : `--reads=` (aussi `station-quantities`, `work-stations`, `overview`, `place-actions-all`, `slots`), `--passes=`, `--period-ms=`, `--speedscope` (un fichier JSON par lecture, à ouvrir sur speedscope.app). Environ 2 à 4 minutes en tout, dont la compilation d'Excimer (réutilisée si le dossier de sortie la contient déjà). `Ctrl-C` arrête et supprime le conteneur.
 
 **6. Vérifier le nettoyage** (`run.sh` le fait déjà en sortie, à relancer après une interruption) :
 

@@ -27,9 +27,10 @@ const READ_PATHS = [
     'work-stations' => '/api/industry/projects/{project}/work-stations',
     'place-actions-all' => '/api/industry/place-actions',
     'overview' => '/api/industry/projects/overview',
+    'slots' => '/api/industry/slots',
 ];
 const HOSTS_THAT_MUST_BE_BLOCKED = ['login.eveonline.com', 'esi.evetech.net'];
-const READS_WITHOUT_PROJECT = ['place-actions-all', 'overview'];
+const READS_WITHOUT_PROJECT = ['place-actions-all', 'overview', 'slots'];
 
 final class StatementRecorder
 {
