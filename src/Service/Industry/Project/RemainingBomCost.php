@@ -16,7 +16,7 @@ final readonly class RemainingBomCost
      */
     public function of(IndustryProject $project, \Closure $jobMaterialNeeds): RemainingCost
     {
-        $lines = $project->getBomItems()->toArray();
+        $lines = array_values($project->getBomItems()->toArray());
         $consumers = $this->deliveredAndOpenConsumers($lines, $jobMaterialNeeds);
 
         $total = 0.0;
