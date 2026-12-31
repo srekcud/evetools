@@ -26,6 +26,8 @@ final class DemoCast
     public const int FIRST_ORDER_ID = 2_147_400_000;
     public const int FIRST_STRUCTURE_ID = 2_147_300_000;
     public const int FIRST_ASSET_ITEM_ID = 2_147_500_000;
+    public const int FIRST_PERSONAL_ASSET_ITEM_ID = 2_147_550_000;
+    public const int FIRST_BLUEPRINT_ITEM_ID = 2_147_600_000;
     public const int STRUCTURE_COUNT = 2;
     public const int ASSEMBLY_STRUCTURE_ID = 2_147_300_002;
     public const string ASSEMBLY_STRUCTURE_NAME = 'Perimeter - Lantern Deepworks Assembly Complex';

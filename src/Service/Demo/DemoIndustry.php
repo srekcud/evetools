@@ -59,18 +59,22 @@ final class DemoIndustry
         private readonly ProjectDistributionService $distributionService,
         private readonly DemoSellOrders $sellOrders,
         private readonly DemoCorporationAssets $corporationAssets,
+        private readonly DemoBlueprints $blueprints,
+        private readonly DemoStockpile $stockpile,
     ) {
     }
 
     public function seed(DemoWorld $world): void
     {
         $this->nextJobId = DemoCast::FIRST_JOB_ID;
-        $this->seedActiveProject($world);
-        $this->seedCompletedProject($world);
-        $this->seedGroupProject($world);
+        $activeProject = $this->seedActiveProject($world);
+        $completedProject = $this->seedCompletedProject($world);
+        $groupProject = $this->seedGroupProject($world);
+        $this->blueprints->seed($world, [$activeProject, $completedProject, $groupProject]);
+        $this->stockpile->seed($world, $activeProject, self::T2_PRODUCT_TYPE_ID);
     }
 
-    private function seedActiveProject(DemoWorld $world): void
+    private function seedActiveProject(DemoWorld $world): IndustryProject
     {
         $project = $this->createProject($world, self::ACTIVE_PROJECT_NAME, self::T2_PRODUCT_TYPE_ID, runs: self::ACTIVE_PROJECT_RUNS, meLevel: 2, teLevel: 4);
         $owner = $project->getOwnerParticipant();
@@ -97,9 +101,11 @@ final class DemoIndustry
         $this->entityManager->flush();
         $this->corporationAssets->stockProjectContainers($project, $stockedQuantities);
         $this->sellOrders->seed($world, self::T2_PRODUCT_TYPE_ID, $this->producedUnitsOf($project) - $soldUnits);
+
+        return $project;
     }
 
-    private function seedCompletedProject(DemoWorld $world): void
+    private function seedCompletedProject(DemoWorld $world): IndustryProject
     {
         $project = $this->createProject($world, self::COMPLETED_PROJECT_NAME, self::COMPLETED_PRODUCT_TYPE_ID, runs: 10, meLevel: 2, teLevel: 4);
         $owner = $project->getOwnerParticipant();
@@ -121,9 +127,11 @@ final class DemoIndustry
         $project->advanceTo(ProjectStatus::Selling, new \DateTimeImmutable());
         $project->advanceTo(ProjectStatus::Completed, new \DateTimeImmutable('-10 days'));
         $this->entityManager->flush();
+
+        return $project;
     }
 
-    private function seedGroupProject(DemoWorld $world): void
+    private function seedGroupProject(DemoWorld $world): IndustryProject
     {
         $project = $this->createProject($world, self::GROUP_PROJECT_NAME, self::GROUP_PRODUCT_TYPE_ID, runs: 3, meLevel: 10, teLevel: 20, private: false);
         $contributors = [$project->getOwnerParticipant()];
@@ -145,6 +153,8 @@ final class DemoIndustry
         $this->deriveContributions($project);
         $project->advanceTo(ProjectStatus::InProgress, new \DateTimeImmutable());
         $this->entityManager->flush();
+
+        return $project;
     }
 
     private function deriveContributions(IndustryProject $project): void
