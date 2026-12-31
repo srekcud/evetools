@@ -134,18 +134,13 @@ class ProjectProductionPlanning
                 );
                 $compute = fn (): PlannedProduction => $this->productionPlanning->planWithStructuresOf($request);
 
-                return $this->isPlanStorable($project)
+                return $project->getProductionSettings()->allowsStoredPlan()
                     ? $this->storedPlans->remember($project->getId()->toRfc4122(), $this->idOf($owner), $request, $compute)
                     : $compute();
             });
         } catch (\DomainException $e) {
             throw new \RuntimeException($e->getMessage(), 0, $e);
         }
-    }
-
-    private function isPlanStorable(IndustryProject $project): bool
-    {
-        return $project->isFixedRuns() && !$project->isAcceptsOutsideFavoriteSystem();
     }
 
     /**

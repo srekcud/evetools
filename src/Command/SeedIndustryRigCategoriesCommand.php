@@ -6,6 +6,7 @@ namespace App\Command;
 
 use App\Entity\IndustryRigCategory;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -21,6 +22,7 @@ class SeedIndustryRigCategoriesCommand extends Command
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
+        private readonly CacheItemPoolInterface $storedPlanPool,
     ) {
         parent::__construct();
     }
@@ -46,25 +48,13 @@ class SeedIndustryRigCategoriesCommand extends Command
             return Command::SUCCESS;
         }
 
-        if ($force && $existingCount > 0) {
-            $io->info("Deleting {$existingCount} existing mappings...");
-            $this->entityManager->createQuery('DELETE FROM App\Entity\IndustryRigCategory')->execute();
-        }
-
         $mappings = $this->getCategoryMappings();
-        $count = 0;
 
-        foreach ($mappings as $category => $groupIds) {
-            foreach ($groupIds as $groupId) {
-                $entity = new IndustryRigCategory();
-                $entity->setCategory($category);
-                $entity->setGroupId($groupId);
-                $this->entityManager->persist($entity);
-                $count++;
-            }
+        try {
+            $count = $this->replaceMappings($io, $mappings, $force ? $existingCount : 0);
+        } finally {
+            $this->storedPlanPool->clear();
         }
-
-        $this->entityManager->flush();
 
         $io->success("Seeded {$count} category mappings for " . count($mappings) . " categories.");
 
@@ -79,6 +69,32 @@ class SeedIndustryRigCategoriesCommand extends Command
         );
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * @param array<string, int[]> $mappings
+     */
+    private function replaceMappings(SymfonyStyle $io, array $mappings, int $mappingsToDelete): int
+    {
+        if ($mappingsToDelete > 0) {
+            $io->info("Deleting {$mappingsToDelete} existing mappings...");
+            $this->entityManager->createQuery('DELETE FROM App\Entity\IndustryRigCategory')->execute();
+        }
+
+        $count = 0;
+        foreach ($mappings as $category => $groupIds) {
+            foreach ($groupIds as $groupId) {
+                $entity = new IndustryRigCategory();
+                $entity->setCategory($category);
+                $entity->setGroupId($groupId);
+                $this->entityManager->persist($entity);
+                $count++;
+            }
+        }
+
+        $this->entityManager->flush();
+
+        return $count;
     }
 
     /**

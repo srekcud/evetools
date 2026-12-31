@@ -20,6 +20,7 @@ Sur un projet de réactions de 400 items (18 produits), mesuré le 2026-12-31 (#
 - R6. Stock, achats, contributions non approuvées, jobs, matches, prix et transport restent lus en direct : seul le plan est repris.
 - R7. Un calcul qui échoue n'est pas stocké : la même erreur remonte à la lecture suivante.
 - R8. Un plan stocké illisible est recalculé et remplacé, avec un log `warning` ; il ne fait pas échouer la lecture.
+- R9. Au plus 4 plans stockés par projet (et propriétaire), dans une seule entrée du pool ; le plus ancien est évincé. Le seed des catégories de rigs et l'import SDE, même en échec, vident le pool.
 
 ## Entrées du plan et ce qui les change
 | Entrée de la requête | Changée par |
@@ -45,7 +46,7 @@ Sur un projet de réactions de 400 items (18 produits), mesuré le 2026-12-31 (#
 | E4 | Taxe d'une structure du propriétaire 1 % → 3 % | recalcul |
 | E5 | Sync blueprints : un original ME 10 apparaît | recalcul |
 | E6 | Indice de coût de copie d'un système de structure 0,04 → 0,05 | recalcul |
-| E7 | Nouvelle build SDE ou nouvelle version de l'application | recalcul |
+| E7 | Nouvelle build SDE ou nouvelle version de l'application | recalcul, dans la même entrée du projet (R9) |
 | E8 | Projet sans runs fixes, deux lectures | deux calculs, rien de stocké |
 | E9 | Runs fixes avec `acceptsOutsideFavoriteSystem` vrai | deux calculs, rien de stocké |
 | E10 | `sourcing-decisions` lu deux fois avec le même `buy=34` | deux calculs au premier appel, zéro au second |
@@ -56,6 +57,7 @@ Sur un projet de réactions de 400 items (18 produits), mesuré le 2026-12-31 (#
 - Runs fixes activés ou désactivés : la requête change, ou le projet sort du périmètre.
 - Deux lectures simultanées sans plan stocké : deux calculs, la dernière écriture gagne (résultats égaux).
 - Projet supprimé : l'entrée expire seule.
+- Cinquième plan d'un projet (runs, `buy`/`build`) : le plus ancien est évincé, et recalculé s'il est redemandé.
 - Stockage indisponible : la lecture calcule comme aujourd'hui.
 
 ## Accès et fraîcheur
@@ -71,7 +73,7 @@ Projets sans runs fixes ou avec choix hors système favori (prix dans la sélect
 
 ## Décisions
 - D1 (tranchée le 2026-12-31 : **A**) : où stocker le plan.
-  - A, recommandée : pool Redis dédié, clé = projet + propriétaire + empreinte, TTL 7 jours, `PlannedProduction` sérialisé. Pas de migration ; une perte de cache ne coûte qu'un recalcul.
+  - A, recommandée : pool Redis dédié, clé = projet + propriétaire, plans indexés par empreinte (R9), TTL 7 jours, `PlannedProduction` sérialisé. Pas de migration ; une perte de cache ne coûte qu'un recalcul.
   - B : table PostgreSQL (une ligne par projet et empreinte, payload, date). Survit au redémarrage de Redis ; demande une migration, une purge et une suppression avec le projet et le compte.
 - D2 : empreinte plutôt qu'événements (environ dix sources d'écriture à câbler, un oubli servirait un plan faux). Retenue.
 - D3 : périmètre R1. Retenu (recommandation de la session principale, plus l'exclusion hors système favori).

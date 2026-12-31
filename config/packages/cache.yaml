@@ -53,6 +53,7 @@ framework:
 when@test:
     framework:
         cache:
+            directory: '%kernel.cache_dir%/pools/test%env(default::TEST_TOKEN)%'
             app: cache.adapter.array
             pools:
                 doctrine.result_cache_pool:

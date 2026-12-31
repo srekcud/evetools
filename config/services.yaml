@@ -118,6 +118,7 @@ services:
     App\Service\Sde\SdeImportService:
         arguments:
             $projectDir: '%kernel.project_dir%'
+            $storedPlanPool: '@stored_plan.cache'
 
     App\Service\MiningOperation\MountableCompressorCatalog: '@App\Service\MiningOperation\SdeMountableCompressorCatalog'
 
@@ -131,6 +132,9 @@ services:
         arguments:
             $pool: '@sde.cache'
             $containerFile: '%kernel.build_dir%/%kernel.container_class%.php'
+    App\Command\SeedIndustryRigCategoriesCommand:
+        arguments:
+            $storedPlanPool: '@stored_plan.cache'
     App\Industry\Application\StoredPlans: '@App\Industry\Infrastructure\Cache\PooledStoredPlans'
     App\Industry\Infrastructure\Cache\PooledStoredPlans:
         arguments:

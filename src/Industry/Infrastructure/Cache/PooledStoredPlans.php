@@ -18,6 +18,7 @@ use Symfony\Component\Cache\Marshaller\DeflateMarshaller;
 final readonly class PooledStoredPlans implements StoredPlans
 {
     private const string PLAN_VALUE_ID = 'plan';
+    private const int MAX_PLANS_PER_PROJECT = 4;
 
     public function __construct(
         private CacheItemPoolInterface $pool,
@@ -31,29 +32,46 @@ final readonly class PooledStoredPlans implements StoredPlans
     public function remember(string $projectId, string $ownerId, ProductionPlanRequest $request, \Closure $compute): PlannedProduction
     {
         $importedBuild = $this->buildState->importedBuildNumber();
-        $codeVersion = is_file($this->containerFile) ? filemtime($this->containerFile) : false;
-        if (null === $importedBuild || false === $codeVersion) {
+        $applicationVersion = is_file($this->containerFile) ? filemtime($this->containerFile) : false;
+        if (null === $importedBuild || false === $applicationVersion) {
             return $compute();
         }
 
-        $key = hash('xxh128', implode(':', [
-            $projectId,
-            $ownerId,
+        $projectKey = hash('xxh128', implode(':', [$projectId, $ownerId]));
+        $plans = $this->pool->hasItem($projectKey) ? $this->plansOf($this->pool->getItem($projectKey)->get(), $projectId) : [];
+        $planKey = hash('xxh128', implode(':', [
             $importedBuild,
-            $codeVersion,
+            $applicationVersion,
             PlanFingerprint::of($request, $this->costIndices),
         ]));
-        if ($this->pool->hasItem($key)) {
-            $stored = $this->readablePlanOf($this->pool->getItem($key)->get(), $projectId);
+        if (\array_key_exists($planKey, $plans)) {
+            $stored = $this->readablePlanOf($plans[$planKey], $projectId);
             if (null !== $stored) {
                 return $stored;
             }
         }
 
         $planned = $compute();
-        $this->pool->save($this->pool->getItem($key)->set($this->compressed($planned)));
+        unset($plans[$planKey]);
+        $plans[$planKey] = $this->compressed($planned);
+        $latestPlans = \array_slice($plans, -self::MAX_PLANS_PER_PROJECT, preserve_keys: true);
+        $this->pool->save($this->pool->getItem($projectKey)->set($latestPlans));
 
         return $planned;
+    }
+
+    /**
+     * @return array<array-key, mixed>
+     */
+    private function plansOf(mixed $stored, string $projectId): array
+    {
+        if (!\is_array($stored)) {
+            $this->logger->warning('The stored production plans are not a list of plans and are computed again.', ['projectId' => $projectId]);
+
+            return [];
+        }
+
+        return $stored;
     }
 
     private function compressed(PlannedProduction $planned): string
@@ -69,7 +87,7 @@ final readonly class PooledStoredPlans implements StoredPlans
     {
         try {
             $stored = \is_string($compressed) ? $this->marshaller()->unmarshall($compressed) : null;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->logger->warning('The stored production plan is unreadable and is computed again.', ['projectId' => $projectId, 'exception' => $e]);
 
             return null;

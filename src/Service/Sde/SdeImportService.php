@@ -6,7 +6,9 @@ namespace App\Service\Sde;
 
 use App\Repository\SdeBuildStateRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Cache\Adapter\NullAdapter;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
@@ -40,6 +42,7 @@ class SdeImportService
         private readonly EntityManagerInterface $entityManager,
         private readonly ClockInterface $clock,
         string $projectDir,
+        private readonly CacheItemPoolInterface $storedPlanPool = new NullAdapter(),
     ) {
         $this->tempDir = $projectDir . '/var/sde';
         $this->filesystem = new Filesystem();
@@ -86,6 +89,8 @@ class SdeImportService
             $this->logger->error('SDE import failed, the previous SDE is kept', ['exception' => $e]);
 
             throw $e;
+        } finally {
+            $this->storedPlanPool->clear();
         }
 
         $this->analyzeSdeTables();
