@@ -11,6 +11,7 @@ use App\Enum\IndustryActivityType;
 use App\Industry\Application\Decryptors;
 use App\Industry\Application\FavoriteSystems;
 use App\Industry\Application\InventionCatalog;
+use App\Industry\Application\InventionRecipe;
 use App\Industry\Application\OwnedBlueprintUse;
 use App\Industry\Application\PlannedProduction;
 use App\Industry\Application\ProductionPlanning;
@@ -39,6 +40,7 @@ use Doctrine\ORM\EntityManagerInterface;
 class ProjectProductionPlanning
 {
     private const string OWNED_BLUEPRINTS = 'owned-blueprints-by-product';
+    private const string INVENTIONS = 'invention-by-product';
 
     public function __construct(
         private readonly ProductionPlanning $productionPlanning,
@@ -114,7 +116,7 @@ class ProjectProductionPlanning
         $structures = $this->structuresOf($owner);
 
         try {
-            return $this->productionPlanning->planWithStructuresOf(new ProductionPlanRequest(
+            return $this->memory->within(fn (): PlannedProduction => $this->productionPlanning->planWithStructuresOf(new ProductionPlanRequest(
                 $this->targetsOf($project, $stockByTypeId),
                 $structures,
                 $this->favoriteSystemsOf($owner),
@@ -125,7 +127,7 @@ class ProjectProductionPlanning
                 $this->workStructuresOf($project, $structures),
                 $this->inventedCopyRunsOf($project),
                 $project->isFixedRuns(),
-            ));
+            )));
         } catch (\DomainException $e) {
             throw new \RuntimeException($e->getMessage(), 0, $e);
         }
@@ -149,7 +151,7 @@ class ProjectProductionPlanning
             if (isset($copyRuns[$productTypeId]) || ($declaredRunsByProductTypeId[$productTypeId] ?? 0) > 0) {
                 continue;
             }
-            $invention = $this->inventionCatalog->inventionOf($productTypeId, $sourceTypeIds[$productTypeId] ?? null);
+            $invention = $this->inventionOf($productTypeId, $sourceTypeIds[$productTypeId] ?? null);
             if (null === $invention) {
                 continue;
             }
@@ -322,6 +324,15 @@ class ProjectProductionPlanning
     public function isReaction(int $typeId): bool
     {
         return $this->activityProductRepository->producerOf($typeId)->getActivityId() === IndustryActivityType::Reaction->value;
+    }
+
+    private function inventionOf(int $productTypeId, ?int $sourceTypeId): ?InventionRecipe
+    {
+        return $this->memory->remember(
+            self::INVENTIONS,
+            \sprintf('%d:%s', $productTypeId, $sourceTypeId),
+            fn (): ?InventionRecipe => $this->inventionCatalog->inventionOf($productTypeId, $sourceTypeId),
+        );
     }
 
     /**
