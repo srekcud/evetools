@@ -81,6 +81,7 @@ describe('old buy or build and stations screens', () => {
 
   it('keeps the invention toggle above the materials table on the sourcing tab', async () => {
     const sourcing = await mountOwnerNyxOn('bom', 'in_progress')
+    await sourcing.find('[data-testid="startup-choices-expand"]').trigger('click')
     const toggle = sourcing.findComponent(ProjectInventionExclusionToggle)
     const table = sourcing.findComponent(BomTable)
 

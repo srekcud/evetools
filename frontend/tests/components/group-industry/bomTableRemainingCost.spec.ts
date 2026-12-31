@@ -8,7 +8,7 @@ import { useGroupProjectStore } from '@/stores/group-industry/project'
 import type { BomItem, GroupProject } from '@/stores/group-industry/types'
 import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
 
-const COST_COLUMN_INDEX = 7
+const COST_COLUMN_INDEX = 8
 const REMAINING_COST_HEADER = 'Remaining Est. Cost'
 const TOTAL_COST_FOOTER = 'Total Est. Cost'
 
@@ -133,7 +133,7 @@ function mountBomTable(materials: BomItem[]): VueWrapper {
   projectStore.currentProject = SABRE_PROJECT
   projectStore.bomItems = materials
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, fr } })
-  return mount(BomTable, { global: { plugins: [i18n] } })
+  return mount(BomTable, { props: { filter: 'all' }, global: { plugins: [i18n] } })
 }
 
 function costCell(wrapper: VueWrapper, typeName: string): string {

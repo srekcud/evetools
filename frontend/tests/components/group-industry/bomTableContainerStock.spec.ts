@@ -51,7 +51,7 @@ function mountBomWith(lines: BomItem[]) {
   projectStore.currentProject = { id: PROJECT_ID, name: 'RAM batch', status: 'in_progress', myRole: 'owner', items: [] } as unknown as GroupProject
   projectStore.bomItems = lines
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, fr } })
-  return mount(BomTable, { global: { plugins: [i18n] } })
+  return mount(BomTable, { props: { filter: 'all' }, global: { plugins: [i18n] } })
 }
 
 beforeEach(() => {

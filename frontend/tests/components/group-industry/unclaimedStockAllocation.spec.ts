@@ -10,6 +10,7 @@ import type { BomItem, GroupMemberRole, GroupProject } from '@/stores/group-indu
 import { groupProjectRefreshes } from '@/views/GroupIndustry/groupProjectRefreshes'
 import { present } from '../../present'
 import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
+import { openBomDetails } from './openBomDetails'
 
 vi.mock(import('@/services/api'), async importOriginal => ({
   ...(await importOriginal()),
@@ -68,7 +69,7 @@ function mountBomAs(role: GroupMemberRole, line: BomItem): VueWrapper {
   projectStore.currentProject = { id: PROJECT_ID, name: 'RAM batch', status: 'in_progress', myRole: role, items: [] } as unknown as GroupProject
   projectStore.bomItems = [line]
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, fr } })
-  return mount(BomTable, { global: { plugins: [i18n], stubs: { teleport: true } } })
+  return mount(BomTable, { props: { filter: 'all' }, global: { plugins: [i18n], stubs: { teleport: true } } })
 }
 
 function postedBody(): Record<string, unknown> {
@@ -90,26 +91,26 @@ beforeEach(() => {
 })
 
 describe('unclaimed stock owner actions', () => {
-  it('offers the owner to assign or donate the unclaimed stock', () => {
-    const wrapper = mountBomAs('owner', materialLine({}))
+  it('offers the owner to assign or donate the unclaimed stock', async () => {
+    const wrapper = await openBomDetails(mountBomAs('owner', materialLine({})))
 
     expect([wrapper.find(ASSIGN_BUTTON).exists(), wrapper.find(DONATE_BUTTON).exists()]).toEqual([true, true])
   })
 
-  it.each<GroupMemberRole>(['admin', 'member'])('shows no allocation action to a %s', (role) => {
-    const wrapper = mountBomAs(role, materialLine({}))
+  it.each<GroupMemberRole>(['admin', 'member'])('shows no allocation action to a %s', async (role) => {
+    const wrapper = await openBomDetails(mountBomAs(role, materialLine({})))
 
     expect([wrapper.find(ASSIGN_BUTTON).exists(), wrapper.find(DONATE_BUTTON).exists()]).toEqual([false, false])
   })
 
-  it('keeps the badge read only for the owner when nothing is unclaimed', () => {
-    const wrapper = mountBomAs('owner', materialLine({ unclaimedQuantity: 0, unclaimedValue: 0 }))
+  it('keeps the badge read only for the owner when nothing is unclaimed', async () => {
+    const wrapper = await openBomDetails(mountBomAs('owner', materialLine({ unclaimedQuantity: 0, unclaimedValue: 0 })))
 
     expect([wrapper.find('[data-testid="unclaimed-stock-badge"]').exists(), wrapper.find(DONATE_BUTTON).exists()]).toEqual([false, false])
   })
 
-  it('disables the assignment without a launch price but still allows the donation', () => {
-    const wrapper = mountBomAs('owner', materialLine({ launchPrice: null, unclaimedValue: null }))
+  it('disables the assignment without a launch price but still allows the donation', async () => {
+    const wrapper = await openBomDetails(mountBomAs('owner', materialLine({ launchPrice: null, unclaimedValue: null })))
 
     expect([
       wrapper.find<HTMLButtonElement>(ASSIGN_BUTTON).element.disabled,
@@ -119,7 +120,7 @@ describe('unclaimed stock owner actions', () => {
 
   it('donates the unclaimed quantity of the line', async () => {
     const line = materialLine({})
-    const wrapper = mountBomAs('owner', line)
+    const wrapper = await openBomDetails(mountBomAs('owner', line))
 
     await click(wrapper, DONATE_BUTTON)
     expect(wrapper.find<HTMLInputElement>('[data-testid="allocation-quantity"]').element.value).toBe('50')
@@ -130,7 +131,7 @@ describe('unclaimed stock owner actions', () => {
 
   it('assigns a part of the unclaimed stock to an accepted participant only', async () => {
     const line = materialLine({})
-    const wrapper = mountBomAs('owner', line)
+    const wrapper = await openBomDetails(mountBomAs('owner', line))
 
     await click(wrapper, ASSIGN_BUTTON)
     const options = wrapper.findAll('[data-testid="allocation-participant"] option').map(option => option.text())
@@ -145,7 +146,7 @@ describe('unclaimed stock owner actions', () => {
   })
 
   it('does not submit an assignment before a participant is chosen', async () => {
-    const wrapper = mountBomAs('owner', materialLine({}))
+    const wrapper = await openBomDetails(mountBomAs('owner', materialLine({})))
 
     await click(wrapper, ASSIGN_BUTTON)
     await click(wrapper, '[data-testid="allocation-submit"]')

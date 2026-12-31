@@ -114,7 +114,7 @@ function mountBomTable(bomItems: BomItem[]): { wrapper: VueWrapper; router: Rout
   projectStore.bomItems = bomItems
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/appraisal', name: 'appraisal', component: EmptyView }] })
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
-  return { wrapper: mount(BomTable, { global: { plugins: [i18n, router] } }), router }
+  return { wrapper: mount(BomTable, { props: { filter: 'all' }, global: { plugins: [i18n, router] } }), router }
 }
 
 function control(wrapper: VueWrapper, selector: string) {

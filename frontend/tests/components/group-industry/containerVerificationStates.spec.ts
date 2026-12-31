@@ -14,6 +14,7 @@ import type {
   GroupProject,
 } from '@/stores/group-industry/types'
 import { BOM_LINE_DEFAULTS } from '../../bomLineDefaults'
+import { openBomDetails } from './openBomDetails'
 
 type Locale = 'en' | 'fr'
 
@@ -134,7 +135,7 @@ function givenVerification(lines: ContainerVerification[]): void {
 
 function mountBomTable(locale: Locale, lines: ContainerVerification[]): VueWrapper {
   givenVerification(lines)
-  return mount(BomTable, { global: { plugins: [i18nFor(locale)] } })
+  return mount(BomTable, { props: { filter: 'all' }, global: { plugins: [i18nFor(locale)] } })
 }
 
 function mountBanner(locale: Locale, lines: ContainerVerification[]): VueWrapper {
@@ -150,9 +151,12 @@ function normalized(text: string): string {
 }
 
 function nameCellOf(wrapper: VueWrapper, material: Material): string {
-  const row = wrapper.findAll('tbody tr').find(candidate => candidate.findAll('td')[1]?.text().startsWith(material.typeName))
-  if (row === undefined) throw new Error(`no BOM row for ${material.typeName}`)
-  return normalized(row.findAll('td')[1].text())
+  const rows = wrapper.findAll('tbody tr')
+  const index = rows.findIndex(candidate => candidate.findAll('td')[1]?.text().startsWith(material.typeName))
+  if (index === -1) throw new Error(`no BOM row for ${material.typeName}`)
+  const detailRow = rows[index + 1]?.attributes('data-testid')?.startsWith('bom-row-detail-') ? rows[index + 1] : undefined
+  const detail = detailRow === undefined ? '' : detailRow.findAll('[data-testid^="container-line"]').map(line => line.text()).join(' ')
+  return normalized(`${rows[index].findAll('td')[1].text()} ${detail}`)
 }
 
 function occurrencesOf(text: string, searched: string): number {
@@ -166,8 +170,8 @@ const CHECKED_LINES = [
 ]
 
 describe('BomTable state of each material line in the container', () => {
-  it('shows a verified, a partial and a missing line in English', () => {
-    const wrapper = mountBomTable('en', CHECKED_LINES)
+  it('shows a verified, a partial and a missing line in English', async () => {
+    const wrapper = await openBomDetails(mountBomTable('en', CHECKED_LINES))
 
     expect([nameCellOf(wrapper, TRITANIUM), nameCellOf(wrapper, PYERITE), nameCellOf(wrapper, MEXALLON)]).toEqual([
       expect.stringMatching(/^Tritanium Partly in container\b.*\b450 \/ 500\b/),
@@ -176,8 +180,8 @@ describe('BomTable state of each material line in the container', () => {
     ])
   })
 
-  it('shows a verified, a partial and a missing line in French', () => {
-    const wrapper = mountBomTable('fr', CHECKED_LINES)
+  it('shows a verified, a partial and a missing line in French', async () => {
+    const wrapper = await openBomDetails(mountBomTable('fr', CHECKED_LINES))
 
     expect([nameCellOf(wrapper, TRITANIUM), nameCellOf(wrapper, PYERITE), nameCellOf(wrapper, MEXALLON)]).toEqual([
       expect.stringMatching(/^Tritanium En partie dans le container\b.*\b450 \/ 500\b/),
@@ -186,20 +190,20 @@ describe('BomTable state of each material line in the container', () => {
     ])
   })
 
-  it('shows a missing line without the label of a found or partial line', () => {
-    const wrapper = mountBomTable('en', CHECKED_LINES)
+  it('shows a missing line without the label of a found or partial line', async () => {
+    const wrapper = await openBomDetails(mountBomTable('en', CHECKED_LINES))
 
     expect(nameCellOf(wrapper, MEXALLON)).not.toMatch(/In container|Partly/)
   })
 
-  it.each<Locale>(['en', 'fr'])('never words a container quantity as a verification in %s', (locale) => {
-    const wrapper = mountBomTable(locale, CHECKED_LINES)
+  it.each<Locale>(['en', 'fr'])('never words a container quantity as a verification in %s', async (locale) => {
+    const wrapper = await openBomDetails(mountBomTable(locale, CHECKED_LINES))
 
     expect([nameCellOf(wrapper, TRITANIUM), nameCellOf(wrapper, PYERITE)].join(' ')).not.toMatch(/Verified|Vérifié/)
   })
 
-  it('renders each checked line through the shared container line status', () => {
-    const wrapper = mountBomTable('en', CHECKED_LINES)
+  it('renders each checked line through the shared container line status', async () => {
+    const wrapper = await openBomDetails(mountBomTable('en', CHECKED_LINES))
 
     expect(wrapper.findAll('[data-testid="container-line-status"]').map(status => status.attributes('data-status'))).toEqual(['partial', 'verified', 'missing'])
   })
@@ -207,8 +211,8 @@ describe('BomTable state of each material line in the container', () => {
   it.each<[string, ContainerVerification[]]>([
     ['container not found', [verification(TRITANIUM, 'container_not_found', null), verification(PYERITE, 'container_not_found', null), verification(MEXALLON, 'container_not_found', null)]],
     ['unknown', [verification(TRITANIUM, 'unknown', null, 'corporation_assets_not_synced'), verification(PYERITE, 'unknown', null, 'corporation_assets_not_synced'), verification(MEXALLON, 'unknown', null, 'corporation_assets_not_synced')]],
-  ])('shows nothing on the lines when the check is %s, the banner tells it once', (_state, lines) => {
-    const wrapper = mountBomTable('en', lines)
+  ])('shows nothing on the lines when the check is %s, the banner tells it once', async (_state, lines) => {
+    const wrapper = await openBomDetails(mountBomTable('en', lines))
 
     expect([nameCellOf(wrapper, TRITANIUM), nameCellOf(wrapper, PYERITE), nameCellOf(wrapper, MEXALLON)]).toEqual(['Tritanium', 'Pyerite', 'Mexallon'])
   })

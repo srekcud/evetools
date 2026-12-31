@@ -90,7 +90,7 @@ function mountBomTable(bomItems: BomItem[], locale: 'en' | 'fr' = 'en'): VueWrap
   projectStore.bomItems = bomItems
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/appraisal', name: 'appraisal', component: EmptyView }] })
   const i18n = createI18n({ legacy: false, locale, messages: { en, fr } })
-  return mount(BomTable, { global: { plugins: [i18n, router] } })
+  return mount(BomTable, { props: { filter: 'all' }, global: { plugins: [i18n, router] } })
 }
 
 function mountCompanion(tasks: CompanionTasks): VueWrapper {

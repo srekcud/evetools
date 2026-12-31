@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormatters } from '@/composables/useFormatters'
+import { jobStationsOf, lackingStationsOf } from './sourcingToAct'
 import type { ContainerStockStation, ContainerVerification, StationQuantity, TypeStationQuantities } from '@/stores/group-industry/types'
 
 const props = defineProps<{
@@ -14,33 +15,13 @@ const { formatNumber } = useFormatters()
 
 const holdings = computed<ContainerStockStation[]>(() => props.verification.stockStations ?? [])
 
-const jobStations = computed<StationQuantity[]>(() =>
-  (props.quantities?.stations ?? []).filter(station => station.needed - station.consumed > 0),
-)
+const jobStations = computed<StationQuantity[]>(() => jobStationsOf(props.quantities))
 
 function stationLabel(stationName: string | null): string {
   return stationName ?? t('groupIndustry.container.unknownStation')
 }
 
-function heldAt(locationId: number): number {
-  return holdings.value
-    .filter(holding => holding.locationId === locationId)
-    .reduce((total, holding) => total + holding.quantity, 0)
-}
-
-const hasUnresolvedHolding = computed(() => holdings.value.some(holding => holding.locationId === null))
-
-const lackingStations = computed(() => {
-  if (holdings.value.length === 0 || props.quantities === null || hasUnresolvedHolding.value) return []
-  const lacking: { station: StationQuantity; missing: number }[] = []
-  for (const station of jobStations.value) {
-    if (station.locationId === null) continue
-    const missing = station.needed - station.consumed - heldAt(station.locationId)
-    const heldElsewhere = holdings.value.some(holding => holding.locationId !== station.locationId)
-    if (missing > 0 && heldElsewhere) lacking.push({ station, missing })
-  }
-  return lacking
-})
+const lackingStations = computed(() => lackingStationsOf(holdings.value, props.quantities))
 
 const showStock = computed(() => {
   if (holdings.value.length === 0) return false

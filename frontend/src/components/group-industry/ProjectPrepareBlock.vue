@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
@@ -9,6 +9,16 @@ const props = defineProps<{
 const { t } = useI18n()
 
 const isDraft = computed(() => props.status === 'draft')
+const expanded = ref(false)
+const folded = computed(() => !isDraft.value && !expanded.value)
+
+function expand(): void {
+  expanded.value = true
+}
+
+function fold(): void {
+  expanded.value = false
+}
 </script>
 
 <template>
@@ -21,7 +31,7 @@ const isDraft = computed(() => props.status === 'draft')
       {{ t('groupIndustry.prepare.title') }}
     </h2>
     <p class="mb-4 mt-1 text-xs text-slate-500">{{ t('groupIndustry.prepare.help') }}</p>
-    <slot />
+    <slot :folded="false" :foldable="false" :expand="expand" :fold="fold" />
   </section>
-  <slot v-else />
+  <slot v-else :folded="folded" :foldable="true" :expand="expand" :fold="fold" />
 </template>
