@@ -73,6 +73,14 @@ final class PlanFingerprintTest extends TestCase
         self::assertNotSame($reference, $swappedTargets);
     }
 
+    public function testAChangeInTheSecondEntryOfAMapChangesTheFingerprint(): void
+    {
+        $reference = $this->fingerprintOf($this->request(startingStock: [16656 => new Quantity(300), 16660 => new Quantity(500)]));
+        $changed = $this->fingerprintOf($this->request(startingStock: [16656 => new Quantity(300), 16660 => new Quantity(501)]));
+
+        self::assertNotSame($reference, $changed);
+    }
+
     public function testAStructureWithoutSystemFollowsTheCopyIndexOfTheFavoriteManufacturingSystemOnly(): void
     {
         $request = $this->request(
