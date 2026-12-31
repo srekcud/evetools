@@ -26,7 +26,7 @@ function side(overrides: Partial<JobLocation>): JobLocation {
   }
 }
 
-function jobLineWith(locations: JobLocations | null): BomItem {
+function jobLineWith(locations: Omit<JobLocations, 'blueprintConsumed'> | null): BomItem {
   const match: JobMatch = {
     ...JOB_MATCH_DEFAULTS,
     id: 'match-aria',
@@ -41,7 +41,7 @@ function jobLineWith(locations: JobLocations | null): BomItem {
     facilityId: null,
     facilityName: null,
     manual: false,
-    locations,
+    locations: locations === null ? null : { ...locations, blueprintConsumed: true },
   }
   return {
     ...BOM_LINE_DEFAULTS,
@@ -73,7 +73,7 @@ function jobLineWith(locations: JobLocations | null): BomItem {
   }
 }
 
-function mountWith(locations: JobLocations | null) {
+function mountWith(locations: Omit<JobLocations, 'blueprintConsumed'> | null) {
   return mountProductionJobRows({ lines: [jobLineWith(locations)], projectId: PROJECT_ID, role: 'owner' })
 }
 

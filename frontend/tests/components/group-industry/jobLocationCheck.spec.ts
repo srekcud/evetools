@@ -5,8 +5,8 @@ function side(status: JobLocation['status'], unknownReason: string | null = null
   return { locationId: 1_049_000_000_001, kind: 'container', name: 'ISHTAR-319', divisionName: null, status, unknownReason }
 }
 
-function locations(blueprint: JobLocation, output: JobLocation): JobLocations {
-  return { blueprint, output }
+function locations(blueprint: JobLocation, output: JobLocation, blueprintConsumed = true): JobLocations {
+  return { blueprint, output, blueprintConsumed }
 }
 
 describe('jobLocationCheck', () => {
@@ -41,5 +41,10 @@ describe('jobInputOutside', () => {
     ['input unknown and output outside', side('unknown', 'no_director'), side('outside'), false],
   ])('%s', (_label, blueprint, output, expected) => {
     expect(jobInputOutside(locations(blueprint, output))).toBe(expected)
+  })
+
+  it('never flags the input of a job that does not consume its blueprint', () => {
+    expect(jobInputOutside(locations(side('outside'), side('inside'), false))).toBe(false)
+    expect(jobInputOutside(locations({ ...side('outside'), kind: 'hangar' }, side('inside'), false))).toBe(false)
   })
 })

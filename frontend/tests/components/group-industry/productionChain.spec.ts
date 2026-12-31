@@ -125,8 +125,8 @@ function sideOf(status: JobLocation['status'], overrides: Partial<JobLocation> =
   return { locationId: 1_049_000_000_001, kind: 'container', name: 'ISHTAR-319', divisionName: null, status, unknownReason: null, ...overrides }
 }
 
-function locationsOf(blueprint: JobLocation, output: JobLocation): JobLocations {
-  return { blueprint, output }
+function locationsOf(blueprint: JobLocation, output: JobLocation, blueprintConsumed = true): JobLocations {
+  return { blueprint, output, blueprintConsumed }
 }
 
 function jobWith(esiJobId: number, locations?: JobLocations | null) {
@@ -360,6 +360,23 @@ describe('ProductionChain job tree', () => {
     expect(flagsOf(1)).toHaveLength(1)
     expect(flagsOf(1)[0]?.text()).toContain(INPUT_OUTSIDE_FLAG)
     expect(flagsOf(2)).toHaveLength(0)
+  })
+
+  it('flags no input outside the project container on a copy or research job, whose blueprint is not consumed, and keeps the output judged', async () => {
+    const wrapper = await mountChain([jobNode('job-ishtar', [
+      jobWith(920_001, locationsOf(sideOf('outside', { name: 'Perso' }), sideOf('inside'), false)),
+      jobWith(920_002, locationsOf(sideOf('outside', { name: 'Perso' }), sideOf('outside', { name: 'Perso' }), false)),
+    ])])
+    await openTree(wrapper)
+
+    const entries = ioEntries(wrapper, 'job-ishtar')
+
+    expect(entries).toHaveLength(2)
+    expect(entries[0]?.find('[data-testid="chain-job-input-outside"]').exists()).toBe(false)
+    expect(entries[0]?.get('[data-testid="chain-job-output"]').text()).toContain(PROJECT_CONTAINER_TAG)
+    expect(entries[0]?.get('[data-testid="chain-job-check"]').attributes('data-check')).toBe('ok')
+    expect(entries[1]?.find('[data-testid="chain-job-input-outside"]').exists()).toBe(false)
+    expect(entries[1]?.get('[data-testid="chain-job-check"]').attributes('data-check')).toBe('output-outside')
   })
 
   it('keeps the output check on a job whose output is outside and flags no input when the input is unknown', async () => {

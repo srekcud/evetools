@@ -182,6 +182,7 @@ export function jobLocations(
   return {
     blueprint: jobLocation(options.blueprint ?? 'inside'),
     output: jobLocation(output, options.unknownReason ?? null),
+    blueprintConsumed: true,
   }
 }
 

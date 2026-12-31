@@ -16653,6 +16653,7 @@ export type components = {
                         status: "inside" | "outside" | "unknown";
                         unknownReason: string | null;
                     };
+                    blueprintConsumed: boolean;
                     output: {
                         divisionName: string | null;
                         /** @enum {string|null} */
@@ -16771,6 +16772,7 @@ export type components = {
                         status: "inside" | "outside" | "unknown";
                         unknownReason: string | null;
                     };
+                    blueprintConsumed: boolean;
                     output: {
                         divisionName: string | null;
                         /** @enum {string|null} */
@@ -16904,6 +16906,7 @@ export type components = {
                             status: "inside" | "outside" | "unknown";
                             unknownReason: string | null;
                         };
+                        blueprintConsumed: boolean;
                         output: {
                             divisionName: string | null;
                             /** @enum {string|null} */
@@ -16995,6 +16998,7 @@ export type components = {
                             status: "inside" | "outside" | "unknown";
                             unknownReason: string | null;
                         };
+                        blueprintConsumed: boolean;
                         output: {
                             divisionName: string | null;
                             /** @enum {string|null} */
@@ -17681,6 +17685,7 @@ export type components = {
                     status: "inside" | "outside" | "unknown";
                     unknownReason: string | null;
                 };
+                blueprintConsumed: boolean;
                 output: {
                     divisionName: string | null;
                     /** @enum {string|null} */
@@ -17727,6 +17732,7 @@ export type components = {
                     status: "inside" | "outside" | "unknown";
                     unknownReason: string | null;
                 };
+                blueprintConsumed: boolean;
                 output: {
                     divisionName: string | null;
                     /** @enum {string|null} */
