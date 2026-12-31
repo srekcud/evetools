@@ -1,6 +1,6 @@
 # #2187 — Plan stocké : calculer une fois, resservir tant que les entrées ne changent pas
 
-Statut : spec rédigée en mode nuit le 2026-12-31. **Décision D1 (stockage) ouverte, à trancher par Sylvain avant la phase rouge.** Dépend de #2185 et #2186.
+Statut : spec rédigée en mode nuit le 2026-12-31. Stockage Redis retenu par Sylvain le 2026-12-31. Phase rouge après la fusion de #2185 et #2186.
 
 ## Contexte
 Sur un projet de réactions de 400 items (18 produits), mesuré le 2026-12-31 (#2182) : 1 570 requêtes par calcul de plan, `sourcing-decisions` (deux plans) 2 834 requêtes et environ 1,65 s à chaud. #2185 en retirerait environ 1 100 par plan (estimation de la mesure) : il resterait de l'ordre de 470 requêtes par plan.
@@ -70,10 +70,10 @@ Aucune assertion ne change. `tests/Unit/Service/Industry/Project/ProjectServiceF
 Projets sans runs fixes ou avec choix hors système favori (prix dans la sélection), Stockpile, lectures de prix, précalcul en tâche de fond, cache des réponses API.
 
 ## Décisions
-- D1 (**ouverte**) : où stocker le plan.
+- D1 (tranchée le 2026-12-31 : **A**) : où stocker le plan.
   - A, recommandée : pool Redis dédié, clé = projet + propriétaire + empreinte, TTL 7 jours, `PlannedProduction` sérialisé. Pas de migration ; une perte de cache ne coûte qu'un recalcul.
   - B : table PostgreSQL (une ligne par projet et empreinte, payload, date). Survit au redémarrage de Redis ; demande une migration, une purge et une suppression avec le projet et le compte.
 - D2 : empreinte plutôt qu'événements (environ dix sources d'écriture à câbler, un oubli servirait un plan faux). Retenue.
 - D3 : périmètre R1. Retenu (recommandation de la session principale, plus l'exclusion hors système favori).
-- D5 (**ouverte**) : ce que « plan figé » montre, maquette `docs/design/mockups/project-frozen-plan.html`. A, recommandée : mise à jour automatique (R1 à R8), heure du calcul en option. B : plan figé jusqu’à « Recalculer le plan » avec bandeau ; remplace R2 et impose le stockage en base (D1-B).
-- D4, à vérifier avant la phase rouge : mesurer après #2185 le coût restant d'un plan et celui de la construction de la requête. Si le gain attendu est faible, fermer #2187 est une option.
+- D5 (tranchée le 2026-12-31 : **A** sans heure de calcul, aucun changement à l'écran) : ce que « plan figé » montre, maquette `docs/design/mockups/project-frozen-plan.html`. A, recommandée : mise à jour automatique (R1 à R8), heure du calcul en option. B : plan figé jusqu’à « Recalculer le plan » avec bandeau ; remplace R2 et impose le stockage en base (D1-B).
+- D4, à vérifier avant la phase rouge : mesurer après #2185 le coût restant d'un plan et celui de la construction de la requête. Sylvain lance le lot malgré un gain attendu faible ; la mesure sert de référence avant/après.
