@@ -56,7 +56,7 @@ function forecastOf(structureDays: number | null, jitaDays: number | null, total
       structureUnknownProductCount: 0,
       jitaUnknownProductCount: 0,
       remainingCost: 500,
-      remainingCostUnknownLineCount: 0,
+      remainingCostUnknownLineCount: 0, undeclaredConsumptionValue: 0, undeclaredConsumption: [],
       structureProfit: STRUCTURE_PROFIT,
       jitaProfit: JITA_PROFIT,
       ...totals,

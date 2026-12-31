@@ -5747,6 +5747,8 @@
       "profitBasis": "Marge sur le reste à vendre = revenu net à vendre moins le coût des matières restantes ; sans installation des jobs ni coûts déjà engagés. Le profit prévu du projet entier est dans le Résumé financier.",
       "remainingCost": "Coût du reste à produire",
       "remainingCostUnknownLines": "{count} ligne(s) de matières sans prix",
+      "undeclaredConsumption": "Consommation non déclarée",
+      "undeclaredConsumptionHint": "Matières de jobs tous livrés, encore manquantes au plan : déclare-les ou ignore-les, elles ne sont pas comptées dans le coût restant.",
       "plannedProfit": "Marge sur le reste à vendre",
       "nothingToSell": "Rien à vendre.",
       "loadError": "Impossible de charger la prévision de vente."

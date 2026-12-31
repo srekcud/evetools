@@ -116,6 +116,8 @@ final class ProjectSellForecastApiTest extends WebTestCase
                 'remainingCostUnknownLineCount' => 1,
                 'structureProfit' => null,
                 'jitaProfit' => null,
+                'undeclaredConsumptionValue' => 0.0,
+                'undeclaredConsumption' => [],
             ],
         ], $forecast, self::DELTA);
         self::assertArrayHasKey('structureNetRevenue', $forecast['totals']);
@@ -204,6 +206,8 @@ final class ProjectSellForecastApiTest extends WebTestCase
                 'remainingCostUnknownLineCount' => 1,
                 'structureProfit' => null,
                 'jitaProfit' => null,
+                'undeclaredConsumptionValue' => 0.0,
+                'undeclaredConsumption' => [],
             ],
             $forecast['totals'],
         );
