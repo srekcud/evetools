@@ -116,7 +116,7 @@ class ProjectProductionPlanning
         $structures = $this->structuresOf($owner);
 
         try {
-            return $this->productionPlanning->planWithStructuresOf(new ProductionPlanRequest(
+            return $this->memory->within(fn (): PlannedProduction => $this->productionPlanning->planWithStructuresOf(new ProductionPlanRequest(
                 $this->targetsOf($project, $stockByTypeId),
                 $structures,
                 $this->favoriteSystemsOf($owner),
@@ -126,7 +126,7 @@ class ProjectProductionPlanning
                 $ownedBlueprints,
                 $this->workStructuresOf($project, $structures),
                 $this->inventedCopyRunsOf($project),
-            ));
+            )));
         } catch (\DomainException $e) {
             throw new \RuntimeException($e->getMessage(), 0, $e);
         }
@@ -145,13 +145,11 @@ class ProjectProductionPlanning
         $decryptorTypeIds = $project->inventionDecryptorsByProductTypeId();
         $sourceTypeIds = $project->inventionSourcesByProductTypeId();
         $copyRuns = [];
-        $askedProductTypeIds = [];
         foreach ($project->getItems() as $item) {
             $productTypeId = $item->getTypeId();
-            if (isset($askedProductTypeIds[$productTypeId]) || ($declaredRunsByProductTypeId[$productTypeId] ?? 0) > 0) {
+            if (isset($copyRuns[$productTypeId]) || ($declaredRunsByProductTypeId[$productTypeId] ?? 0) > 0) {
                 continue;
             }
-            $askedProductTypeIds[$productTypeId] = true;
             $invention = $this->inventionOf($productTypeId, $sourceTypeIds[$productTypeId] ?? null);
             if (null === $invention) {
                 continue;
@@ -305,7 +303,7 @@ class ProjectProductionPlanning
     {
         return $this->memory->remember(
             self::INVENTIONS,
-            $productTypeId.':'.($sourceTypeId ?? ''),
+            \sprintf('%d:%s', $productTypeId, $sourceTypeId),
             fn (): ?InventionRecipe => $this->inventionCatalog->inventionOf($productTypeId, $sourceTypeId),
         );
     }

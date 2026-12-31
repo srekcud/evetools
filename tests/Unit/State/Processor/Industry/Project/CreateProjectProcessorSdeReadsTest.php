@@ -92,7 +92,7 @@ final class CreateProjectProcessorSdeReadsTest extends TestCase
         });
         $this->producers->method('findBlueprintForProduct')->willReturn($this->blueprintOf(self::REDEEMER_TYPE_ID));
 
-        $this->processor->process($this->pastedInput(['Redeemer', 'Sabre', 'Redeemer', 'REDEEMER', 'Sabre']), new Post());
+        $this->processor->process($this->pastedInput(['Redeemer', 'Sabre', 'Redeemer', ' Redeemer ', 'Sabre']), new Post());
 
         self::assertSame(['Redeemer', 'Sabre'], $resolved);
         self::assertNotNull($this->createdProjectData);
