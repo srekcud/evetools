@@ -101,6 +101,7 @@ describe('NewProjectModal production blacklist', () => {
       excludesInvention: false,
       acceptsOutsideFavoriteSystem: false,
       minimumOutsideSaving: DEFAULT_MINIMUM_OUTSIDE_SAVING,
+      maxJobDurationDays: null,
     })
     expect(body).not.toHaveProperty('blacklistTypeIds')
   })

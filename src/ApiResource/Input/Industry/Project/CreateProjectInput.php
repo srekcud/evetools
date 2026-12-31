@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ApiResource\Input\Industry\Project;
 
 use App\Entity\IndustryProject;
+use App\Entity\IndustryUserSettings;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
@@ -84,6 +85,10 @@ class CreateProjectInput
 
     #[Assert\PositiveOrZero]
     public float $minimumOutsideSaving = IndustryProject::DEFAULT_MINIMUM_OUTSIDE_SAVING;
+
+    #[Assert\GreaterThanOrEqual(IndustryUserSettings::MINIMUM_MAX_JOB_DURATION_DAYS)]
+    #[Assert\LessThanOrEqual(IndustryUserSettings::MAXIMUM_MAX_JOB_DURATION_DAYS)]
+    public ?float $maxJobDurationDays = null;
 
     #[Assert\Uuid]
     public ?string $templateId = null;

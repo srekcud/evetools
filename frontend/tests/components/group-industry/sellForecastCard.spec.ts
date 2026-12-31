@@ -160,6 +160,7 @@ function projectOf(sellStructureId: number | null): GroupProject {
     acceptsOutsideFavoriteSystem: false,
     excludesInvention: false,
     minimumOutsideSaving: 5,
+    maxJobDurationDays: null,
     sellStructureId,
     sellStructureName: sellStructureId === null ? null : PERIMETER_STRUCTURE.name,
     planStatus: 'ready',

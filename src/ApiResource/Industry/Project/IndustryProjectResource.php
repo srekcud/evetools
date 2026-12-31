@@ -163,6 +163,9 @@ class IndustryProjectResource
     public float $minimumOutsideSaving;
 
     #[ApiProperty(required: true)]
+    public ?float $maxJobDurationDays = null;
+
+    #[ApiProperty(required: true)]
     public ?string $notes = null;
 
     #[ApiProperty(required: true)]

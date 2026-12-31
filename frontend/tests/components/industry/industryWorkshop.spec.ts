@@ -47,6 +47,7 @@ function groupProject(id: string, name: string, status: GroupProjectStatus, over
     acceptsOutsideFavoriteSystem: false,
     excludesInvention: false,
     minimumOutsideSaving: 500000,
+    maxJobDurationDays: null,
     sellStructureId: null,
     sellStructureName: null,
     notes: null,

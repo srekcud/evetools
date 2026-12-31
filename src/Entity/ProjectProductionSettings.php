@@ -33,12 +33,14 @@ final class ProjectProductionSettings
         private array $blacklistTypeIds,
         #[ORM\Column(type: 'json', nullable: true)]
         private ?array $lineRentalRatesOverride,
+        #[ORM\Column(type: 'float', nullable: true)]
+        private ?float $maxJobDurationDays,
     ) {
     }
 
     public static function defaults(): self
     {
-        return new self(null, false, IndustryProject::DEFAULT_MINIMUM_OUTSIDE_SAVING, false, null, [], [], null);
+        return new self(null, false, IndustryProject::DEFAULT_MINIMUM_OUTSIDE_SAVING, false, null, [], [], null, null);
     }
 
     /**
@@ -130,6 +132,23 @@ final class ProjectProductionSettings
         $changed->lineRentalRatesOverride = $lineRentalRatesOverride;
 
         return $changed;
+    }
+
+    public function withMaxJobDurationDays(?float $maxJobDurationDays): self
+    {
+        if (null !== $maxJobDurationDays && !($maxJobDurationDays >= IndustryUserSettings::MINIMUM_MAX_JOB_DURATION_DAYS && $maxJobDurationDays <= IndustryUserSettings::MAXIMUM_MAX_JOB_DURATION_DAYS)) {
+            throw new \InvalidArgumentException('The maximum job duration is out of range.');
+        }
+
+        $changed = clone $this;
+        $changed->maxJobDurationDays = $maxJobDurationDays;
+
+        return $changed;
+    }
+
+    public function getMaxJobDurationDays(): ?float
+    {
+        return $this->maxJobDurationDays;
     }
 
     /**

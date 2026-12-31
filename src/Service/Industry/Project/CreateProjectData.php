@@ -38,6 +38,7 @@ final readonly class CreateProjectData
         public bool $personalUse = false,
         public bool $excludesInvention = false,
         public ?array $producerCharacterIds = null,
+        public ?float $maxJobDurationDays = null,
     ) {
     }
 }

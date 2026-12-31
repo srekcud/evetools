@@ -10982,6 +10982,7 @@ export type components = {
             lineRentalRatesOverride: {
                 [key: string]: number;
             } | null;
+            maxJobDurationDays: number | null;
             /** @default 0 */
             membersCount: number;
             minimumOutsideSaving: number;
@@ -11040,6 +11041,7 @@ export type components = {
             lineRentalRatesOverride?: {
                 [key: string]: number;
             } | null;
+            maxJobDurationDays?: number | null;
             /** @default 500000 */
             minimumOutsideSaving: number;
             name?: string | null;
@@ -11083,6 +11085,7 @@ export type components = {
             lineRentalRatesOverride: {
                 [key: string]: number;
             } | null;
+            maxJobDurationDays: number | null;
             /** @default 0 */
             membersCount: number;
             minimumOutsideSaving: number;
@@ -11131,6 +11134,7 @@ export type components = {
             inventionDecryptors?: (number | null)[] | null;
             /** Format: uuid */
             inventionInventorCharacterId?: string | null;
+            maxJobDurationDays?: number | null;
             minimumOutsideSaving?: number | null;
             name?: string | null;
             notes?: string | null;

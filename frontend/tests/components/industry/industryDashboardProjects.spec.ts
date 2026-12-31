@@ -25,6 +25,7 @@ function groupProject(id: string, name: string, status: GroupProjectStatus): Gro
     acceptsOutsideFavoriteSystem: false,
     excludesInvention: false,
     minimumOutsideSaving: 500000,
+    maxJobDurationDays: null,
     sellStructureId: null,
     sellStructureName: null,
     notes: null,

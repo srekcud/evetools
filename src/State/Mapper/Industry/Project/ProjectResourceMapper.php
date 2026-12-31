@@ -52,6 +52,7 @@ class ProjectResourceMapper
         $resource->workStations = $project->getWorkStations();
         $resource->producerCharacterIds = $project->getProducerCharacterIds();
         $resource->minimumOutsideSaving = $project->getMinimumOutsideSaving();
+        $resource->maxJobDurationDays = $project->getMaxJobDurationDays();
         $resource->notes = $project->getNotes();
         $resource->sellStructureId = $project->getSellStructureId();
         $resource->sellStructureName = $project->getSellStructureName();

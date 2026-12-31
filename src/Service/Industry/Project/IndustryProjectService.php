@@ -46,7 +46,8 @@ class IndustryProjectService
                 ->withAcceptsOutsideFavoriteSystem($data->acceptsOutsideFavoriteSystem)
                 ->withExcludesInvention($data->excludesInvention)
                 ->withProducerCharacterIds($data->producerCharacterIds)
-                ->withMinimumOutsideSaving($data->minimumOutsideSaving),
+                ->withMinimumOutsideSaving($data->minimumOutsideSaving)
+                ->withMaxJobDurationDays($data->maxJobDurationDays),
         );
         $saleSettings = ProjectSaleSettings::unset()->withFees($data->brokerFeePercent, $data->salesTaxPercent);
         $project->changeSaleSettings(

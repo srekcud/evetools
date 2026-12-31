@@ -12,8 +12,8 @@ vi.mock(import('@/services/api'), async importOriginal => ({
 
 const KEEPSTAR_ID = 1_042_000_000_001
 
-function mountEdit(project: GroupProject) {
-  return mountComposable(() => useGroupIndustryDetailEdit(ref(PROJECT_ID), ref(project))).result
+function mountEdit(project: GroupProject, onMaxJobDurationSaved?: () => void) {
+  return mountComposable(() => useGroupIndustryDetailEdit(ref(PROJECT_ID), ref(project), onMaxJobDurationSaved)).result
 }
 
 function sentPatch(): Record<string, unknown> {
@@ -90,5 +90,22 @@ describe('useGroupIndustryDetailEdit', () => {
     expect(edit.showEditModal.value).toBe(true)
     expect(edit.editError.value).toBe('forbidden')
     expect(edit.isEditSaving.value).toBe(false)
+  })
+
+  it('sends the maximum job duration only once it changed, null giving it back to the user setting', async () => {
+    const onDurationSaved = vi.fn()
+    const edit = mountEdit(nyxProject('in_progress', 'owner', { maxJobDurationDays: 7 }), onDurationSaved)
+    edit.openEditModal()
+    await edit.handleEditSave()
+    expect(sentPatch()).not.toHaveProperty('maxJobDurationDays')
+    expect(onDurationSaved).not.toHaveBeenCalled()
+
+    vi.mocked(apiRequest).mockClear()
+    edit.openEditModal()
+    edit.editForm.value.maxJobDurationDays = null
+    await edit.handleEditSave()
+
+    expect(sentPatch()).toHaveProperty('maxJobDurationDays', null)
+    expect(onDurationSaved).toHaveBeenCalledOnce()
   })
 })
