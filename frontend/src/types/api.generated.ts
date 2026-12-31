@@ -3115,6 +3115,30 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/api/industry/settings/personal-stock-stations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieves a IndustryPersonalStockStations resource.
+         * @description Retrieves a IndustryPersonalStockStations resource.
+         */
+        get: operations["api_industrysettingspersonal-stock-stations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Updates the IndustryPersonalStockStations resource.
+         * @description Updates the IndustryPersonalStockStations resource.
+         */
+        patch: operations["api_industrysettingspersonal-stock-stations_patch"];
+        trace?: never;
+    };
     "/api/industry/slots": {
         parameters: {
             query?: never;
@@ -10377,6 +10401,25 @@ export type components = {
             sellShareOfDailyVolume: number;
             /** @default 0 */
             unknownProductCount: number;
+        };
+        IndustryPersonalStockStations: {
+            choices: {
+                locationId: number;
+                locationName: string | null;
+                systemName: string | null;
+            }[];
+            locationIds: number[];
+        };
+        "IndustryPersonalStockStations.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            choices: {
+                locationId: number;
+                locationName: string | null;
+                systemName: string | null;
+            }[];
+            locationIds: number[];
+        };
+        "IndustryPersonalStockStations.UpdatePersonalStockStationsInput.jsonMergePatch": {
+            locationIds?: number[] | null;
         };
         /** @description Pivot Advisor - find alternative products using shared components */
         IndustryPivotAdvisor: {
@@ -31772,6 +31815,119 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                     "application/ld+json": components["schemas"]["Error.jsonld"];
                     "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "api_industrysettingspersonal-stock-stations_get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description IndustryPersonalStockStations resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IndustryPersonalStockStations"];
+                    "application/ld+json": components["schemas"]["IndustryPersonalStockStations.jsonld"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "api_industrysettingspersonal-stock-stations_patch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The updated IndustryPersonalStockStations resource */
+        requestBody: {
+            content: {
+                "application/merge-patch+json": components["schemas"]["IndustryPersonalStockStations.UpdatePersonalStockStationsInput.jsonMergePatch"];
+            };
+        };
+        responses: {
+            /** @description IndustryPersonalStockStations resource updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IndustryPersonalStockStations"];
+                    "application/ld+json": components["schemas"]["IndustryPersonalStockStations.jsonld"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
                 };
             };
         };

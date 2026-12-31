@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFactoryStore } from '@/stores/industry/factory'
-import type { PersonalStockContainer } from '@/stores/industry/types'
+import type { PersonalStockContainer, PersonalStockStationChoice } from '@/stores/industry/types'
 
 const { t, te } = useI18n()
 const store = useFactoryStore()
@@ -25,7 +25,28 @@ async function declare(): Promise<void> {
   if (await store.declareContainer(itemId.value)) typedItemId.value = ''
 }
 
-onMounted(() => store.fetchPersonalContainers())
+const savedStationIds = computed(() => store.personalStockStations?.locationIds ?? [])
+const stationChoices = computed(() => store.personalStockStations?.choices ?? [])
+const namedStations = computed(() => stationChoices.value.filter(choice => choice.locationName !== null))
+const unnamedStations = computed(() => stationChoices.value.filter(choice => choice.locationName === null))
+
+function isCounted(choice: PersonalStockStationChoice): boolean {
+  return savedStationIds.value.includes(choice.locationId)
+}
+
+async function toggleStation(choice: PersonalStockStationChoice, event: Event): Promise<void> {
+  const checkbox = event.target as HTMLInputElement
+  const counted = checkbox.checked
+  const next = counted
+    ? [...savedStationIds.value, choice.locationId]
+    : savedStationIds.value.filter(locationId => locationId !== choice.locationId)
+  if (!(await store.updatePersonalStockStations(next))) checkbox.checked = !counted
+}
+
+onMounted(() => {
+  store.fetchPersonalContainers()
+  store.fetchPersonalStockStations()
+})
 </script>
 
 <template>
@@ -91,5 +112,26 @@ onMounted(() => store.fetchPersonalContainers())
     </form>
     <p id="factory-container-item-id-help" class="mt-2 text-xs text-slate-400">{{ t('industryFactory.personalStock.itemIdHelp') }}</p>
     <p v-if="store.declareError" data-testid="factory-container-error" role="alert" class="mt-2 text-sm text-red-400">{{ store.declareError }}</p>
+
+    <div v-if="store.personalStockStations !== null" data-testid="factory-stations" class="mt-6">
+      <h3 class="text-sm font-semibold text-slate-200">{{ t('industryFactory.personalStock.stations.title') }}</h3>
+      <p class="mb-2 text-xs text-slate-400">{{ t('industryFactory.personalStock.stations.help') }}</p>
+      <ul class="grid gap-1 sm:grid-cols-2">
+        <li v-for="choice in namedStations" :key="choice.locationId" data-testid="factory-station-option">
+          <label class="flex items-center gap-2 text-sm text-slate-200">
+            <input type="checkbox" :checked="isCounted(choice)" @change="toggleStation(choice, $event)" />
+            <span>{{ choice.locationName }}</span>
+            <span v-if="choice.systemName !== null" class="text-xs text-slate-400">{{ choice.systemName }}</span>
+          </label>
+        </li>
+        <li v-for="choice in unnamedStations" :key="choice.locationId" data-testid="factory-station-unknown">
+          <label class="flex items-center gap-2 text-sm text-amber-400">
+            <input type="checkbox" :checked="isCounted(choice)" @change="toggleStation(choice, $event)" />
+            <span>{{ t('industryFactory.personalStock.stations.unknown', { id: choice.locationId }) }}</span>
+          </label>
+        </li>
+      </ul>
+      <p v-if="store.stationsError" role="alert" class="mt-2 text-sm text-red-400">{{ store.stationsError }}</p>
+    </div>
   </section>
 </template>

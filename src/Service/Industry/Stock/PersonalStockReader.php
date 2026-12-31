@@ -9,6 +9,7 @@ use App\Entity\IndustryProjectContainer;
 use App\Entity\PersonalStockContainer;
 use App\Entity\User;
 use App\Repository\CachedAssetRepository;
+use App\Repository\IndustryUserSettingsRepository;
 use App\Repository\PersonalStockContainerRepository;
 use App\Service\Assets\VisibleCorporationAssetsFinder;
 use App\Service\Industry\Project\AssetStation;
@@ -24,12 +25,13 @@ final readonly class PersonalStockReader
         private PersonalStockContainerRepository $containerRepository,
         private VisibleCorporationAssetsFinder $visibleAssetsFinder,
         private ProjectContainerService $containerService,
+        private IndustryUserSettingsRepository $settingsRepository,
     ) {
     }
 
     public function of(User $user): PersonalStock
     {
-        $locations = $this->assetRepository->getQuantitiesByUserWithLocations($user);
+        $locations = $this->onlyCountedStations($this->assetRepository->getQuantitiesByUserWithLocations($user), $user);
         $quantities = array_map(static fn (array $located): int => $located['total'], $locations);
         $readings = [];
 
@@ -47,6 +49,37 @@ final readonly class PersonalStockReader
         }
 
         return new PersonalStock($quantities, $locations, $readings, $this->assetsReadStateOf($user));
+    }
+
+    /**
+     * @param array<int, array{total: int, locations: list<array{locationId: int, locationName: string, systemName: string|null, quantity: int}>}> $locations
+     *
+     * @return array<int, array{total: int, locations: list<array{locationId: int, locationName: string, systemName: string|null, quantity: int}>}>
+     */
+    private function onlyCountedStations(array $locations, User $user): array
+    {
+        $countedLocationIds = $this->settingsRepository->findOneBy(['user' => $user])?->getPersonalStockLocationIds() ?? [];
+        if ([] === $countedLocationIds) {
+            return $locations;
+        }
+
+        $counted = [];
+        foreach ($locations as $typeId => $entry) {
+            $keptLocations = array_values(array_filter(
+                $entry['locations'],
+                static fn (array $location): bool => \in_array($location['locationId'], $countedLocationIds, true),
+            ));
+            if ([] === $keptLocations) {
+                continue;
+            }
+
+            $counted[$typeId] = [
+                'total' => array_sum(array_column($keptLocations, 'quantity')),
+                'locations' => $keptLocations,
+            ];
+        }
+
+        return $counted;
     }
 
     public function assetsReadStateOf(User $user): AssetsReadState

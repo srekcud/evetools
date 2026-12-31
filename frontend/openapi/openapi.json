@@ -19574,6 +19574,198 @@
                 }
             }
         },
+        "/api/industry/settings/personal-stock-stations": {
+            "get": {
+                "operationId": "api_industrysettingspersonal-stock-stations_get",
+                "tags": [
+                    "IndustryPersonalStockStations"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "IndustryPersonalStockStations resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IndustryPersonalStockStations.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IndustryPersonalStockStations"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Retrieves a IndustryPersonalStockStations resource.",
+                "description": "Retrieves a IndustryPersonalStockStations resource.",
+                "parameters": []
+            },
+            "patch": {
+                "operationId": "api_industrysettingspersonal-stock-stations_patch",
+                "tags": [
+                    "IndustryPersonalStockStations"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "IndustryPersonalStockStations resource updated",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IndustryPersonalStockStations.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IndustryPersonalStockStations"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Updates the IndustryPersonalStockStations resource.",
+                "description": "Updates the IndustryPersonalStockStations resource.",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The updated IndustryPersonalStockStations resource",
+                    "content": {
+                        "application/merge-patch+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/IndustryPersonalStockStations.UpdatePersonalStockStationsInput.jsonMergePatch"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
         "/api/industry/project-templates": {
             "get": {
                 "operationId": "api_industryproject-templates_get_collection",
@@ -52585,6 +52777,117 @@
                     }
                 ],
                 "description": "Profitable products ranked by what the player can produce and sell in a week"
+            },
+            "IndustryPersonalStockStations": {
+                "type": "object",
+                "required": [
+                    "locationIds",
+                    "choices"
+                ],
+                "properties": {
+                    "locationIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "choices": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "locationId": {
+                                    "type": "integer"
+                                },
+                                "locationName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "systemName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "locationId",
+                                "locationName",
+                                "systemName"
+                            ],
+                            "additionalProperties": false
+                        }
+                    }
+                }
+            },
+            "IndustryPersonalStockStations.UpdatePersonalStockStationsInput.jsonMergePatch": {
+                "type": "object",
+                "properties": {
+                    "locationIds": {
+                        "maxItems": 100,
+                        "uniqueItems": true,
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                }
+            },
+            "IndustryPersonalStockStations.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "locationIds",
+                            "choices"
+                        ],
+                        "properties": {
+                            "locationIds": {
+                                "type": "array",
+                                "items": {
+                                    "type": "integer"
+                                }
+                            },
+                            "choices": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "locationId": {
+                                            "type": "integer"
+                                        },
+                                        "locationName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "systemName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "locationId",
+                                        "locationName",
+                                        "systemName"
+                                    ],
+                                    "additionalProperties": false
+                                }
+                            }
+                        }
+                    }
+                ]
             },
             "IndustryPivotAdvisor": {
                 "type": "object",
@@ -105869,6 +106172,10 @@
         {
             "name": "Industry - Factory",
             "description": "Stations of the user with specialisation, cost index, access per character, lines in use and open projects"
+        },
+        {
+            "name": "IndustryPersonalStockStations",
+            "description": "Resource 'IndustryPersonalStockStations' operations."
         },
         {
             "name": "Industry - Opportunities",

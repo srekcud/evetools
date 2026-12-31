@@ -6,8 +6,9 @@ import {
   INDUSTRY_FACTORY_PROJECT_STOCK_ENDPOINT,
   INDUSTRY_FACTORY_STATIONS_ENDPOINT,
   INDUSTRY_PERSONAL_STOCK_CONTAINERS_ENDPOINT,
+  INDUSTRY_PERSONAL_STOCK_STATIONS_ENDPOINT,
 } from '@/services/keptEndpoints'
-import type { FactoryProjectStockLine, FactoryStation, PersonalStockContainer } from './types'
+import type { FactoryProjectStockLine, FactoryStation, PersonalStockContainer, PersonalStockStations } from './types'
 
 function hasRows(rows: unknown[]): boolean {
   return rows.length > 0
@@ -21,6 +22,8 @@ export const useFactoryStore = defineStore('industry-factory', () => {
   const stations = ref<FactoryStation[] | null>(null)
   const projectStock = ref<FactoryProjectStockLine[] | null>(null)
   const personalContainers = ref<PersonalStockContainer[] | null>(null)
+  const personalStockStations = ref<PersonalStockStations | null>(null)
+  const stationsError = ref<string | null>(null)
   const loading = ref(false)
   const error = ref<string | null>(null)
   const declareError = ref<string | null>(null)
@@ -130,7 +133,31 @@ export const useFactoryStore = defineStore('industry-factory', () => {
     await fetchPersonalContainers()
   }
 
+  async function fetchPersonalStockStations(): Promise<void> {
+    stationsError.value = null
+    try {
+      personalStockStations.value = await apiRequest<PersonalStockStations>(INDUSTRY_PERSONAL_STOCK_STATIONS_ENDPOINT)
+    } catch (e) {
+      stationsError.value = messageOf(e, 'Failed to fetch the personal stock stations')
+    }
+  }
+
+  async function updatePersonalStockStations(locationIds: number[]): Promise<boolean> {
+    stationsError.value = null
+    try {
+      personalStockStations.value = await apiRequest<PersonalStockStations>(INDUSTRY_PERSONAL_STOCK_STATIONS_ENDPOINT, {
+        method: 'PATCH',
+        body: JSON.stringify({ locationIds }),
+      })
+    } catch (e) {
+      stationsError.value = messageOf(e, 'Failed to save the personal stock stations')
+      return false
+    }
+    return true
+  }
+
   return {
+    personalStockStations, stationsError, fetchPersonalStockStations, updatePersonalStockStations,
     stations, projectStock, personalContainers, loading, error, declareError, isShowingKeptFactory,
     showKeptFactory, dropKeptFactory, fetchStations, fetchProjectStock, fetchPersonalContainers, declareContainer, removeContainer,
   }
