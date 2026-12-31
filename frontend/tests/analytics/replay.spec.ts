@@ -72,7 +72,8 @@ describe('Session replay', () => {
     ['data-pilot', 'Pilot', 'div', '*****'],
     ['src', 'https://images.evetech.net/characters/95465499/portrait?size=64', 'img', 'https://images.evetech.net/characters/1/portrait?size=64'],
     ['src', 'https://images.evetech.net/types/34/icon?size=32', 'img', 'https://images.evetech.net/types/34/icon?size=32'],
-    ['href', '/industry/projects/7f1c2d3e-1111-2222-3333-444455556666?tab=sales', 'a', '/industry/projects/:id'],
+    ['href', '/industry/projects/7f1c2d3e-1111-2222-3333-444455556666?tab=sales', 'a', '/industry/projects/:id?tab=sales'],
+    ['href', '/industry/projects/7f1c2d3e-1111-2222-3333-444455556666?search=thanatos', 'a', '/industry/projects/:id'],
     ['id', 'row-95465499', 'div', 'row-:id'],
     ['class', 'w-4 h-4', 'div', 'w-4 h-4'],
   ])('leaves no name or id in the %s attribute %s', async (name, value, tag, expected) => {

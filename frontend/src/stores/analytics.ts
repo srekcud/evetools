@@ -5,7 +5,7 @@ import type { RouteLocationNormalizedLoaded, Router } from 'vue-router'
 import { analyticsConsentStorageKey, readAnalyticsConsent, writeAnalyticsConsent, type AnalyticsConsent } from '@/analytics/consent'
 import { posthogOptions } from '@/analytics/options'
 import { replayOptions, routerAddressSanitiser } from '@/analytics/replay'
-import { routeTemplate, sanitiseEvent } from '@/analytics/urls'
+import { pagePath, pageQuery, routeTemplate, sanitiseEvent } from '@/analytics/urls'
 
 const DEFAULT_POSTHOG_HOST = 'https://eu.i.posthog.com'
 
@@ -21,6 +21,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
   let library: Promise<PostHog> | null = null
   let client: PostHog | null = null
   let router: Router | null = null
+  let lastPagePath: string | null = null
 
   function isCapturing(): boolean {
     return isAvailable && consent.value === 'granted' && userId.value !== null
@@ -82,11 +83,17 @@ export const useAnalyticsStore = defineStore('analytics', () => {
 
   function capturePageview(route: RouteLocationNormalizedLoaded): void {
     const template = routeTemplate(route)
-    if (template === null) return
+    if (template === null || !isCapturing()) return
+    const path = pagePath(template, route.query)
+    if (path === lastPagePath) return
+    lastPagePath = path
+    const { tab, page } = pageQuery(route.query)
     capture('$pageview', {
       route_name: route.name,
-      $current_url: `${window.location.origin}${template}`,
-      $pathname: template,
+      ...(tab === undefined ? {} : { page_tab: tab }),
+      ...(page === undefined ? {} : { help_page: page }),
+      $current_url: `${window.location.origin}${path}`,
+      $pathname: path,
     })
   }
 
@@ -97,6 +104,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
       client?.reset()
     }
     userId.value = id
+    lastPagePath = null
     consent.value = id === null ? null : readAnalyticsConsent(id)
     identifyUser()
   }
@@ -116,6 +124,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
 
   function accept(): void {
     choose('granted')
+    lastPagePath = null
     identifyUser()
     if (router !== null) capturePageview(router.currentRoute.value)
   }

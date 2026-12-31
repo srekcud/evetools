@@ -41,6 +41,10 @@ function appRouter() {
       { path: '/', name: 'home', component: PAGE },
       { path: '/industry/projects/:id', name: 'industry-project', component: PAGE },
       { path: '/industry/stations/:locationId(\\d+)', name: 'industry-station', component: PAGE },
+      { path: '/planetary', name: 'planetary', component: PAGE },
+      { path: '/help', name: 'help', component: PAGE },
+      { path: '/settings/:section(account|display)?', name: 'settings', component: PAGE },
+      { path: '/settings/:unknownSection', redirect: '/settings/account' },
       { path: '/:pathMatch(.*)*', name: 'not-found', component: PAGE },
     ],
   })
@@ -69,7 +73,7 @@ describe('Page views', () => {
   it('sends the path template of a parametrised route, without the query string', async () => {
     const router = await signedInApp('granted')
 
-    await router.push(`/industry/projects/${PROJECT_ID}?tab=sales`)
+    await router.push(`/industry/projects/${PROJECT_ID}?search=thanatos`)
     await settle()
 
     expect(client().capture.mock.calls).toEqual([['$pageview', {
@@ -77,6 +81,70 @@ describe('Page views', () => {
       $current_url: `${origin}/industry/projects/:id`,
       $pathname: '/industry/projects/:id',
     }]])
+  })
+
+  it('sends the value of a parameter restricted to a list of sections', async () => {
+    const router = await signedInApp('granted')
+
+    await router.push('/settings/display')
+    await settle()
+
+    expect(client().capture.mock.calls).toEqual([['$pageview', {
+      route_name: 'settings',
+      $current_url: `${origin}/settings/display`,
+      $pathname: '/settings/display',
+    }]])
+  })
+
+  it('keeps the open tab and drops every other query parameter', async () => {
+    const router = await signedInApp('granted')
+
+    await router.push('/planetary?tab=planner&type=34')
+    await settle()
+
+    expect(client().capture.mock.calls).toEqual([['$pageview', {
+      route_name: 'planetary',
+      page_tab: 'planner',
+      $current_url: `${origin}/planetary?tab=planner`,
+      $pathname: '/planetary?tab=planner',
+    }]])
+  })
+
+  it('keeps the help page being read', async () => {
+    const router = await signedInApp('granted')
+
+    await router.push('/help?page=industry/projects')
+    await settle()
+
+    expect(client().capture).toHaveBeenCalledWith('$pageview', expect.objectContaining({
+      help_page: 'industry/projects',
+      $pathname: '/help?page=industry/projects',
+    }))
+  })
+
+  it('drops a tab value that is not a plain slug', async () => {
+    const router = await signedInApp('granted')
+
+    await router.push('/planetary?tab=95465499')
+    await settle()
+
+    expect(client().capture.mock.calls).toEqual([['$pageview', {
+      route_name: 'planetary',
+      $current_url: `${origin}/planetary`,
+      $pathname: '/planetary',
+    }]])
+  })
+
+  it('captures one page view per page shown, not per filter change', async () => {
+    const router = await signedInApp('granted')
+
+    await router.push('/planetary?type=34')
+    await router.push('/planetary?type=35')
+    await router.push('/planetary?tab=planner')
+    await router.push('/planetary')
+    await settle()
+
+    expect(client().capture.mock.calls.map(call => call[1].$pathname)).toEqual(['/planetary', '/planetary?tab=planner', '/planetary'])
   })
 
   it('sends the current page as soon as consent is given', async () => {
@@ -122,6 +190,26 @@ describe('Outgoing events', () => {
         $referring_domain: '$direct',
       },
       $set_once: { $initial_referrer: 'https://login.eveonline.com/v2/oauth', $initial_current_url: `${origin}/industry/projects/:id` },
+    })
+  })
+
+  it('leave a URL that is already a route template unchanged', async () => {
+    await signedInApp('granted')
+
+    const sent = beforeSend()({
+      uuid: 'event',
+      event: '$pageview',
+      properties: {
+        $current_url: `${origin}/settings/:section`,
+        $pathname: '/industry/stations/:locationId',
+        $referrer: `${origin}/planetary?tab=planner&type=34`,
+      },
+    } as CaptureResult)
+
+    expect(sent?.properties).toEqual({
+      $current_url: `${origin}/settings/:section`,
+      $pathname: '/industry/stations/:locationId',
+      $referrer: `${origin}/planetary?tab=planner`,
     })
   })
 
