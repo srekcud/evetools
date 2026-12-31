@@ -8,6 +8,8 @@ use App\Command\DemoSeedCommand;
 use App\Command\SeedPlanetaryCommand;
 use App\Entity\CachedCharacterSkill;
 use App\Entity\CorpAssetVisibility;
+use App\Entity\CorporationMiningExtraction;
+use App\Entity\MoonComposition;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectSale;
@@ -24,6 +26,8 @@ use App\Service\Industry\SellOrders\ProjectSellOrdersReader;
 use App\Enum\OrderPositionState;
 use App\Service\Demo\DemoFinances;
 use App\Service\Demo\DemoIndustry;
+use App\Service\MoonChunk\MoonChunkValuer;
+use App\Service\MoonChunk\MoonChunkValueReader;
 use App\Service\Industry\SlotTrackerService;
 use App\Service\Industry\Skills\SkillGainEstimator;
 use App\Service\Planetary\PlanetarySlotCalculator;
@@ -83,6 +87,12 @@ final class DemoSeedCommandTest extends IntegrationTestCase
     private const int SECONDARY_ATTRIBUTE_ID = 181;
     private const int INTELLIGENCE_ATTRIBUTE_ID = 165;
     private const int MEMORY_ATTRIBUTE_ID = 166;
+    private const array MOON_ORE_TYPE_IDS = [45490, 45492, 45494];
+    private const float MOON_ORE_UNIT_VOLUME = 10.0;
+    private const int MOON_ORE_PORTION_SIZE = 100;
+    private const int COMPRESSED_MOON_ORE_ID_OFFSET = 800_000_000;
+    private const int OTHER_CORPORATION_ID = 98_999_911;
+    private const int OTHER_CORPORATION_MOON_ID = 40_999_911;
     private const array OTHER_TYPE_IDS = [self::TRITANIUM, self::PYERITE, self::MEXALLON, 2048, 1230, 1228, 1224, 45490, 45492, 45494];
 
     private Connection $connection;
@@ -248,6 +258,40 @@ final class DemoSeedCommandTest extends IntegrationTestCase
             self::assertGreaterThan(0, $this->rows($table), $table);
         }
         self::assertSame(3, $this->rows('mining_operation_members'));
+    }
+
+    #[Group('issue-2170')]
+    public function testEveryDemoMoonChunkShowsAKnownValue(): void
+    {
+        $this->seed();
+
+        $extractions = $this->em->getRepository(CorporationMiningExtraction::class)->findBy(['corporationId' => DemoCast::CORPORATION_ID]);
+        self::assertNotSame([], $extractions);
+        $views = self::getContainer()->get(MoonChunkValueReader::class)->read($this->demoOwner(), $extractions, new \DateTimeImmutable());
+        foreach ($extractions as $extraction) {
+            self::assertSame(MoonChunkValuer::STATUS_KNOWN, $views[$extraction]['status'], $extraction->getMoonName() . ' ' . (string) $views[$extraction]['reason']);
+            self::assertGreaterThan(0.0, $views[$extraction]['totalValue']);
+        }
+    }
+
+    #[Group('issue-2170')]
+    public function testDemoMoonCompositionsAreRecreatedByClearWithoutDuplicatesAndLeaveOtherCorporationsAlone(): void
+    {
+        $this->em->persist((new MoonComposition())
+            ->setCorporationId(self::OTHER_CORPORATION_ID)
+            ->setMoonId(self::OTHER_CORPORATION_MOON_ID)
+            ->setRecordedAt(new \DateTimeImmutable())
+            ->setLines([['typeId' => self::MOON_ORE_TYPE_IDS[0], 'share' => 0.5]]));
+        $this->em->flush();
+
+        $this->seed();
+        $demoCompositions = $this->demoCompositionCount();
+        self::assertGreaterThan(0, $demoCompositions);
+
+        $this->seed(['--clear' => true]);
+
+        self::assertSame($demoCompositions, $this->demoCompositionCount());
+        self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM moon_compositions WHERE corporation_id = ?', [self::OTHER_CORPORATION_ID]));
     }
 
     public function testSeedsPlanetaryColoniesForTheDemoCharactersOnly(): void
@@ -539,6 +583,11 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         return $character?->getUser() ?? self::fail('The demo account was not seeded.');
     }
 
+    private function demoCompositionCount(): int
+    {
+        return (int) $this->connection->fetchOne('SELECT COUNT(*) FROM moon_compositions WHERE corporation_id = ?', [DemoCast::CORPORATION_ID]);
+    }
+
     private function rows(string $table): int
     {
         return (int) $this->connection->fetchOne(sprintf('SELECT COUNT(*) FROM %s', $table));
@@ -559,9 +608,17 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         return self::getContainer()->get('structure_market.cache');
     }
 
+    private function compressedTypeId(int $rawTypeId): int
+    {
+        return self::COMPRESSED_MOON_ORE_ID_OFFSET + $rawTypeId;
+    }
+
     private function seedJitaPrices(): void
     {
         $cache = $this->jitaCache();
+        foreach (self::MOON_ORE_TYPE_IDS as $rawTypeId) {
+            $cache->save($cache->getItem('jita_orders_buy_' . $this->compressedTypeId($rawTypeId))->set([['price' => self::UNIT_PRICE, 'volume' => 1_000_000_000]]));
+        }
         foreach ([...$this->productTypeIds(), self::COMPONENT_TYPE_ID, ...self::OTHER_TYPE_IDS] as $typeId) {
             $cache->save($cache->getItem('jita_orders_sell_' . $typeId)->set([['price' => self::UNIT_PRICE, 'volume' => 1_000_000_000]]));
         }
@@ -588,7 +645,10 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         $this->em->persist($group);
         $typeIds = [...$this->productTypeIds(), self::COMPONENT_TYPE_ID, self::T1_BLUEPRINT_ID, ...self::OTHER_TYPE_IDS];
         foreach ($typeIds as $typeId) {
-            $this->em->persist((new InvType())->setTypeId($typeId)->setTypeName('Type ' . $typeId)->setGroup($group)->setPublished(true));
+            $this->em->persist((new InvType())->setTypeId($typeId)->setTypeName('Type ' . $typeId)->setGroup($group)->setPublished(true)->setVolume(\in_array($typeId, self::MOON_ORE_TYPE_IDS, true) ? self::MOON_ORE_UNIT_VOLUME : null)->setPortionSize(\in_array($typeId, self::MOON_ORE_TYPE_IDS, true) ? self::MOON_ORE_PORTION_SIZE : null));
+        }
+        foreach (self::MOON_ORE_TYPE_IDS as $rawTypeId) {
+            $this->em->persist((new InvType())->setTypeId($this->compressedTypeId($rawTypeId))->setTypeName('Compressed Type ' . $rawTypeId)->setGroup($group)->setPublished(true)->setPortionSize(1));
         }
         $scienceGroup = (new InvGroup())->setGroupId(self::SCIENCE_GROUP_ID)->setGroupName('Science')->setCategory($category);
         $this->em->persist($scienceGroup);
