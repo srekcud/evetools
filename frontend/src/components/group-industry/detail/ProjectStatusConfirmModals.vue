@@ -100,7 +100,9 @@ function startActionLabel(): string {
       <ul class="max-h-40 space-y-1 overflow-y-auto rounded-sm border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-amber-200">
         <li v-for="line in unfinishedLines.undeliveredJobs" :key="line.id" class="flex justify-between gap-3 font-mono text-xs">
           <span class="min-w-0 truncate" :title="line.typeName">{{ line.typeName }}</span>
-          <span>× {{ formatNumber(line.remainingQuantity, 0) }}</span>
+          <span class="shrink-0">
+            <template v-if="line.runs !== null">{{ t('groupIndustry.detail.sellingConfirm.runsDelivered', { delivered: formatNumber(line.deliveredRuns, 0), runs: formatNumber(line.runs, 0) }) }} · </template>× {{ formatNumber(line.remainingQuantity, 0) }}
+          </span>
         </li>
       </ul>
     </section>

@@ -6328,6 +6328,7 @@
         "message": "Passer à la vente est irréversible : les contributions ne peuvent plus être rouvertes et le projet ne revient ni à l'approvisionnement ni à la production.",
         "uncoveredTitle": "Matériaux non couverts",
         "undeliveredTitle": "Jobs non livrés",
+        "runsDelivered": "{delivered} / {runs} runs livrés",
         "confirm": "Passer à la vente"
       },
       "startConfirm": {

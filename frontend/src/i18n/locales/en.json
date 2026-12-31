@@ -6328,6 +6328,7 @@
         "message": "Moving to selling cannot be undone: contributions can no longer be reopened and the project cannot go back to sourcing or production.",
         "uncoveredTitle": "Materials not covered",
         "undeliveredTitle": "Jobs not delivered",
+        "runsDelivered": "{delivered} / {runs} runs delivered",
         "confirm": "Move to selling"
       },
       "startConfirm": {

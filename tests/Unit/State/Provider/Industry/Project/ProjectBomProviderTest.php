@@ -331,6 +331,25 @@ class ProjectBomProviderTest extends TestCase
         $this->assertNull($resource->estimatedTotal); // No price for jobs
     }
 
+    #[Group('issue-2154')]
+    public function testJobLineCarriesTheRunsOfItsDeliveredJobMatchesOnly(): void
+    {
+        $line = $this->createBomItem(self::HAIL_L, 'Hail L', 3, 0, null, true, 'final', 'manufacturing', null, 0, 0, 3);
+        $line->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(1)->setStatus('delivered')->setRuns(2));
+        $line->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(2)->setStatus('active')->setRuns(1));
+
+        self::assertSame(2, $this->bomLineOf($line)->deliveredRuns);
+    }
+
+    #[Group('issue-2154')]
+    public function testJobLineWithoutDeliveredJobMatchHasNoDeliveredRuns(): void
+    {
+        $line = $this->createBomItem(self::HAIL_L, 'Hail L', 3, 0, null, true, 'final', 'manufacturing', null, 0, 0, 3);
+        $line->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(2)->setStatus('active')->setRuns(3));
+
+        self::assertSame(0, $this->bomLineOf($line)->deliveredRuns);
+    }
+
     public function testEstimatedTotalIsNullWhenNoPriceSet(): void
     {
         $user = $this->createUserStub();

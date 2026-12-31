@@ -77382,6 +77382,7 @@
                     "isFulfilled",
                     "jobMatches",
                     "matchedRuns",
+                    "deliveredRuns",
                     "purchases",
                     "purchasedQuantity",
                     "reservations",
@@ -77818,6 +77819,10 @@
                         "default": 0,
                         "type": "integer"
                     },
+                    "deliveredRuns": {
+                        "default": 0,
+                        "type": "integer"
+                    },
                     "purchases": {
                         "type": "array",
                         "items": {
@@ -77990,6 +77995,7 @@
                             "isFulfilled",
                             "jobMatches",
                             "matchedRuns",
+                            "deliveredRuns",
                             "purchases",
                             "purchasedQuantity",
                             "reservations",
@@ -78423,6 +78429,10 @@
                                 }
                             },
                             "matchedRuns": {
+                                "default": 0,
+                                "type": "integer"
+                            },
+                            "deliveredRuns": {
                                 "default": 0,
                                 "type": "integer"
                             },

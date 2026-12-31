@@ -122,6 +122,9 @@ class ProjectBomLineResource
     #[ApiProperty(required: true)]
     public int $matchedRuns = 0;
 
+    #[ApiProperty(required: true)]
+    public int $deliveredRuns = 0;
+
     /** @var list<array<string, mixed>> */
     #[ApiProperty(required: true, schema: ProjectPlanSchema::PURCHASE_LIST)]
     public array $purchases = [];

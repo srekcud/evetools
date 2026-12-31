@@ -101,6 +101,23 @@ describe('group project detail move to selling confirmation', () => {
     }
   })
 
+  it('tells for each open job line how many of its runs are delivered, and hides a line whose runs are all delivered', async () => {
+    const wrapper = await mountInProgress([
+      bomLine({ id: 'carbonide', typeId: 16_670, typeName: 'Crystalline Carbonide', isJob: true, jobGroup: 'component', runs: 3, deliveredRuns: 1, remainingQuantity: 2 }),
+      bomLine({ id: 'eos', typeId: 22_442, typeName: 'Eos', isJob: true, jobGroup: 'final', runs: 1, deliveredRuns: 1, remainingQuantity: 1 }),
+    ])
+
+    await sellButtonOf(wrapper, 'en')?.trigger('click')
+    await flushPromises()
+
+    const undelivered = textOf(wrapper, UNDELIVERED)
+    expect({
+      carbonide: undelivered.includes('Crystalline Carbonide'),
+      eos: undelivered.includes('Eos'),
+      reason: undelivered.includes('1 / 3 runs delivered'),
+    }).toEqual({ carbonide: true, eos: false, reason: true })
+  })
+
   it('asks the same confirmation from the header button when the cockpit points to the move to selling', async () => {
     const wrapper = await mountInProgress(OPEN_LINES)
 
